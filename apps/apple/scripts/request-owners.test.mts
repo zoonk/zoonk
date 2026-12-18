@@ -59,6 +59,8 @@ const OWNERS: Record<string, string> = {
   "Features/MindMaps/OwnMindMapScreen.swift: deleting, maker, sharing, stopping":
     "A learner's map, a task with no split; closing it is leaving the map.",
   "Features/Mock/MockChooserScreen.swift: starting": "The mock chooser, which holds its PaneSplit.",
+  "Features/Mock/MockResultView.swift: export":
+    "The mock report holds the export above its steps and split until the report closes.",
   "Features/Mock/MockScreen.swift: closing":
     "The learner's own close of the mock, held above its panes.",
   "Features/Onboarding/CourseStartScreen.swift: startTask": "A course's start has no split.",

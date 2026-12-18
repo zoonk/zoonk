@@ -59,7 +59,6 @@ describe(createChapterChallenge, () => {
         { description: null, name: "Read a conversion rate" },
         { description: null, name: "Judge a gap" },
       ],
-      variant: "work",
     });
 
     expect(isChallengeIdentityKey(lesson.identityKey)).toBe(true);

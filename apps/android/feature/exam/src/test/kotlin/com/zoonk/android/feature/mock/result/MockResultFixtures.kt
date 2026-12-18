@@ -88,7 +88,7 @@ internal const val IRT = """"irt":{"high":680,"low":610,"scale":$IRT_SCALE,"scor
 internal const val MISSED =
     """{"area":"Languages","citation":null,"context":null,"correctAnswer":"house","explanation":"A noun names a thing.",
     "format":"multipleChoice","itemId":"$ITEM_THREE","learnerAnswer":"run","number":3,"outcome":"wrong",
-    "question":"Which word is a noun?","set":null,"unsure":false}"""
+    "question":"Which word is a noun?","options":null,"seconds":0,"set":null,"topic":null,"unsure":false}"""
 
 private const val ESSAY_WRITING =
     """{"charactersPerLine":87,"keySource":"practiceKey","lines":30,"maxCharactersPerLine":160,"minimumWords":30,"points":null,

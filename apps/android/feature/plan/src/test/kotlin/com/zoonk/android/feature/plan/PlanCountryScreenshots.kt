@@ -37,6 +37,7 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.models.GoalAudience
 import com.zoonk.api.models.GoalContentCountry
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.LearningProfileSuggestedInner
@@ -97,13 +98,12 @@ class PlanCountryScreenshots {
             LearningProfileSuggestedInner.Tag.HOME,
         )
 
-    private fun country(rebuild: GoalContentCountry.Rebuild) =
+    private val country =
         GoalContentCountry(
             "PT",
             "Portugal",
             editable = true,
             kind = GoalContentCountry.Kind.CONTENT,
-            rebuild = rebuild,
             source = GoalContentCountry.Source.PICKED,
         )
 
@@ -114,8 +114,13 @@ class PlanCountryScreenshots {
     ) {
         val summary = learnerSummary(title = "Manage personal finances")
 
-        fun goal(rebuild: GoalContentCountry.Rebuild) =
-            summary.goals.first().copy(contentCountry = country(rebuild), countryDependent = true, suggested = listOf(portugal, brasil))
+        fun goal(rebuild: LearnerSummaryGoal.Rebuild) =
+            summary.goals.first().copy(
+                contentCountry = country,
+                countryDependent = true,
+                rebuild = rebuild,
+                suggested = listOf(portugal, brasil),
+            )
         val exam =
             summary.goals.first().copy(
                 kind = LearnerSummaryGoal.Kind.EXAM,
@@ -127,7 +132,6 @@ class PlanCountryScreenshots {
                         "Argentina",
                         editable = false,
                         kind = GoalContentCountry.Kind.EXAM,
-                        rebuild = GoalContentCountry.Rebuild.NONE,
                         source = GoalContentCountry.Source.SAID,
                     ),
             )
@@ -139,9 +143,12 @@ class PlanCountryScreenshots {
             )
         val pages =
             linkedMapOf(
-                "plan-country-preparing" to (goal(GoalContentCountry.Rebuild.PREPARING) to CountryRebuild.Preparing),
-                "plan-country-failed" to (goal(GoalContentCountry.Rebuild.FAILED) to CountryRebuild.Failed),
-                "plan-country-ready" to (goal(GoalContentCountry.Rebuild.NONE) to CountryRebuild.Ready),
+                "plan-rebuild-preparing" to (goal(LearnerSummaryGoal.Rebuild.PREPARING) to RebuildNotice.Shown(PlanRebuild.Preparing)),
+                "plan-rebuild-failed" to (goal(LearnerSummaryGoal.Rebuild.FAILED) to RebuildNotice.Shown(PlanRebuild.Failed)),
+                "plan-rebuild-limit" to (goal(LearnerSummaryGoal.Rebuild.LIMIT_REACHED) to RebuildNotice.Shown(PlanRebuild.LimitReached)),
+                "plan-rebuild-sign-up" to
+                    (goal(LearnerSummaryGoal.Rebuild.SIGN_UP_REQUIRED) to RebuildNotice.Shown(PlanRebuild.SignUpRequired)),
+                "plan-rebuild-ready" to (goal(LearnerSummaryGoal.Rebuild.NONE) to RebuildNotice.Ready),
                 "plan-country-exam" to (exam to null),
                 "plan-country-examples" to (general to null),
             )
@@ -164,6 +171,7 @@ class PlanCountryScreenshots {
                 cache,
             )
         var shown by mutableStateOf<String?>(pages.keys.first())
+        var audience by mutableStateOf<PlanRebuild?>(null)
 
         compose.setContent {
             val navigator = rememberAppNavigator()
@@ -171,8 +179,17 @@ class PlanCountryScreenshots {
                 CompositionLocalProvider(LocalCountryCatalog provides countries.catalog) {
                     Surface {
                         val name = shown
-                        if (name == null) {
-                            EditorRows(goal(GoalContentCountry.Rebuild.NONE), general)
+                        val switching = audience
+                        if (switching != null) {
+                            PlanAudienceChoice(
+                                GoalAudience(GoalAudience.Built.GENERAL, choice = null, GoalAudience.Switching.PRACTITIONER),
+                                switching,
+                                PlanEdits(),
+                                remember { EditorDrafts() },
+                                Modifier.padding(16.dp),
+                            )
+                        } else if (name == null) {
+                            EditorRows(goal(LearnerSummaryGoal.Rebuild.NONE), general)
                         } else {
                             val (goal, rebuild) = pages.getValue(name)
                             val page = PlanPageState(goal, learnPlan(), summary.copy(goals = listOf(goal)))
@@ -185,7 +202,7 @@ class PlanCountryScreenshots {
                                 isSaving = false,
                                 onSetStatus = {},
                                 onAdjust = {},
-                                countryRebuild = rebuild,
+                                rebuild = rebuild,
                             )
                         }
                     }
@@ -200,6 +217,13 @@ class PlanCountryScreenshots {
         shown = null
         compose.waitForIdle()
         write("plan-country-editor-$suffix", compose.onRoot().captureRender().asAndroidBitmap())
+        listOf(PlanRebuild.Preparing, PlanRebuild.Failed, PlanRebuild.LimitReached, PlanRebuild.SignUpRequired).forEach {
+            audience = it
+            compose.waitForIdle()
+            write("plan-audience-${it.name.lowercase()}-$suffix", compose.onRoot().captureRender().asAndroidBitmap())
+        }
+        audience = null
+        compose.waitForIdle()
         if (!interactive) return
 
         compose.onNode(hasText(appString(R.string.country_label)) and hasClickAction()).tapForRender()

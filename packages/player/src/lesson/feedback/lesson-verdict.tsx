@@ -54,7 +54,7 @@ export type ShownVerdict = {
   step: PlayableLibraryStep;
 };
 
-/** A challenge ends on its own debrief, so it has no verdict in the bar. */
+/** A case's verdicts are its picks' (`challenge-verdict`), so its check shows none here. */
 export function useShownVerdict(): ShownVerdict | null {
   const { state } = useLessonPlayer();
   const step = usePresentedStep();

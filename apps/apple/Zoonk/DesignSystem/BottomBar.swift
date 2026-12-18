@@ -196,7 +196,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   func body(content: Content) -> some View {
     content
       .barNote(note, inBar: noteIsInBar) {
-        $0.barNoteLines(isWide: isWide).barColumn(column, isTask: isTask)
+        $0.barNoteLines(isWide: isWide).barColumn(column, isTask: isTask, spansWideBar: isWide)
       }
       .onPreferenceChange(ColumnMarginsKey.self) { columns = $0 }
       .bottomSafeAreaBar {
@@ -206,7 +206,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
             VStack(spacing: 0) {
               if noteIsInBar, let note {
                 note.barNoteLines(isWide: isWide)
-                  .barColumn(column, isTask: isTask)
+                  .barColumn(column, isTask: isTask, spansWideBar: isWide)
                   .barNoteInBar()
                   .barNoteBackdrop(overVerdict: band != nil, hairline: hasHairline)
                   .background {
@@ -245,7 +245,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       .environment(\.mainActionFillsRow, !isWide)
       .environment(\.mainActionMinWidth, isWide ? WideBar.mainActionMinWidth : nil)
       .frame(maxWidth: .infinity)
-      .barColumn(column, isTask: isTask)
+      .barColumn(column, isTask: isTask, spansWideBar: isWide)
       .padding(.top, pageMargin)
       .barFootRoom()
     }
@@ -588,13 +588,18 @@ struct BarNote: View {
 
 extension View {
   /// The bar lines up with the screen's one readable column, such as a list's 768pt one on iPad,
-  /// so both its note and actions end where the rows do.
+  /// so both its note and actions end where the rows do. A task's buttons and note on a wide bar
+  /// take its corners instead, as main's do, while its verdict stays in the column.
   @ViewBuilder
-  fileprivate func barColumn(_ column: ColumnMargins?, isTask: Bool) -> some View {
+  fileprivate func barColumn(_ column: ColumnMargins?, isTask: Bool, spansWideBar: Bool = false)
+    -> some View
+  {
     if let column {
       listMarginsPadding()
         .padding(.leading, column.leading)
         .padding(.trailing, column.trailing)
+    } else if isTask, spansWideBar {
+      scenePadding(.horizontal)
     } else if isTask {
       frame(maxWidth: 680)
         .frame(maxWidth: .infinity)

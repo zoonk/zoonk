@@ -27,11 +27,11 @@ describe("country views", () => {
             editable: true,
             kind: "content",
             name: "Portugal",
-            rebuild: "preparing",
             source: "picked",
           },
           countryDependent: true,
           languageCountry: { code: "BR", name: "Brasil" },
+          rebuild: "preparing",
         },
       ],
     });
@@ -42,7 +42,7 @@ describe("country views", () => {
     });
 
     await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
-      goals: [{ contentCountry: { rebuild: "failed" } }],
+      goals: [{ rebuild: "failed" }],
     });
   });
 });

@@ -296,7 +296,7 @@ export function JourneyClient({
     return started;
   };
 
-  const { audience, contentCountry } = props.goal;
+  const { rebuild } = props.goal;
 
   const retryThenRead = (onRetry: () => Promise<boolean>) => async () => {
     const here = currentVisit();
@@ -311,7 +311,7 @@ export function JourneyClient({
 
   return (
     <TopicOutlineProvider value={outlineActions}>
-      {(contentCountry ?? audience)?.rebuild === "preparing" && (
+      {rebuild?.state === "preparing" && (
         <RebuildFollower goalId={goalId} onSettled={() => router.refresh()} />
       )}
 
@@ -328,11 +328,7 @@ export function JourneyClient({
         }}
         goal={{
           ...props.goal,
-          audience: audience && { ...audience, onRetry: retryThenRead(audience.onRetry) },
-          contentCountry: contentCountry && {
-            ...contentCountry,
-            onRetry: retryThenRead(contentCountry.onRetry),
-          },
+          rebuild: rebuild && { ...rebuild, onRetry: retryThenRead(rebuild.onRetry) },
         }}
         goalStatus={status}
         links={getJourneyLinks({ goalId, goalKind: props.goal.kind, lessons })}

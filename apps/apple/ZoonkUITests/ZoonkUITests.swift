@@ -78,7 +78,7 @@ final class ZoonkUITests: XCTestCase {
     let yearly = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Yearly"))
       .firstMatch
     XCTAssertTrue(
-      yearly.waitForExistence(timeout: 30) && yearly.label.contains("$99.00"),
+      yearly.waitForExistence(timeout: 30) && yearly.label.contains("$119.00"),
       "Expected the yearly plan with the App Store's price")
     XCTAssertTrue(
       app.staticTexts["Subscription"].firstMatch.exists,

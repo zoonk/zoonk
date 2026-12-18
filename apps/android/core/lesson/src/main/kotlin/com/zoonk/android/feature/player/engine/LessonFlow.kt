@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.player.engine
 
+import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
@@ -64,7 +65,8 @@ fun LessonPlayerState.enterPosition(
         passed = if (quickCheck == null) passed + queue.take(position) else passed,
         phase = if (answered) LessonPhase.Feedback else LessonPhase.Playing,
         position = position,
-        reviewing = answered,
+        challengeBack = 0,
+        reviewing = answered || (steps[id]?.content is StepContent.Challenge && (entered.revealed[id] ?: 0) > 1),
         enteredByContinue = byContinue,
         stepStartedAt = now,
     )
@@ -177,19 +179,17 @@ fun LessonPlayerState.continueReading(now: Long): LessonPlayerState {
 
 fun LessonPlayerState.continueChallenge(): LessonPlayerState {
     val step = currentStep ?: return this
-    val challenge = step.content as? StepContent.Challenge ?: return this
-    val shown = revealed[step.id] ?: 0
-    val progress = challengeProgress(challenge.content, answers[step.id], shown)
-    val canMove = progress is ChallengeProgress.Intro || (progress is ChallengeProgress.Deciding && progress.pendingChoiceId != null)
-
-    return if (canMove) copy(revealed = revealed + (step.id to shown + 1)) else this
+    val progress = challengeProgress ?: return this
+    if (challengeBack > 0) return copy(challengeBack = challengeBack - 1)
+    if (progress.lastResult || (progress.node != null && progress.pick == null)) return this
+    return copy(revealed = revealed + (step.id to progress.screen + 1), reviewing = reviewing && progress.node == null)
 }
 
 val LessonPlayerState.canGoBack: Boolean
     get() =
-        (phase == LessonPhase.Playing || phase == LessonPhase.Feedback) && position > 0 && quickCheck == null &&
+        (phase == LessonPhase.Playing || phase == LessonPhase.Feedback) && quickCheck == null &&
             run !is LessonRun.Refused &&
-            !comesBackLater(position - 1)
+            ((challengeProgress?.screen ?: 0) > 0 || (position > 0 && !comesBackLater(position - 1)))
 
 /** An earlier copy of a question with no attempt to show would ask it again, which its retry does. */
 private fun LessonPlayerState.comesBackLater(index: Int): Boolean = isEarlierCopy(index) && !hasAttemptAt(index)
@@ -197,7 +197,13 @@ private fun LessonPlayerState.comesBackLater(index: Int): Boolean = isEarlierCop
 fun LessonPlayerState.goBack(now: Long): LessonPlayerState {
     val previousId = queue.getOrNull(position - 1)
 
-    if (!canGoBack || previousId == null) return this
+    if (!canGoBack) return this
+    if ((challengeProgress?.screen ?: 0) >
+        0
+    ) {
+        return copy(challengeBack = challengeBack + 1, reviewing = true, checkFailed = false, checkIssue = null)
+    }
+    if (previousId == null) return this
 
     val reviewingPrevious = hasAttemptAt(position - 1)
 
@@ -209,6 +215,7 @@ fun LessonPlayerState.goBack(now: Long): LessonPlayerState {
         notice = if (reviewingPrevious) null else recoveryNotice(position - 1),
         phase = if (reviewingPrevious) LessonPhase.Feedback else LessonPhase.Playing,
         position = position - 1,
+        challengeBack = 0,
         reviewing = reviewingPrevious,
         stepStartedAt = now,
     )
@@ -248,6 +255,7 @@ fun LessonPlayerState.resolveCheck(
         return offerSelfCorrection(stepId, result)
     }
 
+    val challenge = answers[stepId] as? LessonAnswer.Challenge
     val willRetry =
         isMiss && quickCheck == null && step != null && step.isRetryStep && stepId !in retried && stepId !in unavailableStepIds
 
@@ -260,6 +268,7 @@ fun LessonPlayerState.resolveCheck(
         phase = LessonPhase.Feedback,
         queue = if (willRetry) queue + stepId else queue,
         quickCheck = if (isMiss) quickCheck?.copy(missed = true) else quickCheck,
+        revealed = if (challenge == null) revealed else revealed + (stepId to (challenge.choiceIds.size * 2 + 1)),
         results = results + (stepId to result),
         retried = if (willRetry) retried + stepId else retried,
     )

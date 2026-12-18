@@ -73,6 +73,31 @@ struct APIClientFactory {
         + (body.map { [JSONBodyMiddleware(body: $0)] } ?? []) + extra)
   }
 
+  /// An attachment keeps the server's bytes and filename. The generated JSON client decodes the
+  /// body into a model and discards Content-Disposition.
+  func attachment(token: String, path: String, operationID: String) async throws -> (String, Data) {
+    let request = HTTPRequest(method: .get, scheme: nil, authority: nil, path: path)
+    do {
+      let (response, body) = try await APIRequestMiddleware(token: token).intercept(
+        request, body: nil, baseURL: serverURL, operationID: operationID
+      ) { [transport] request, body, baseURL in
+        try await transport.send(request, body: body, baseURL: baseURL, operationID: operationID)
+      }
+      if response.status == .unauthorized { throw APIError.unauthorized }
+      guard response.status == .ok, let body,
+        let disposition = response.headerFields[.contentDisposition],
+        let name = HTTPURLResponse(
+          url: serverURL, statusCode: 200, httpVersion: nil,
+          headerFields: ["Content-Disposition": disposition])?.suggestedFilename,
+        name.hasSuffix(".md")
+      else { throw APIError.unavailable }
+
+      return (name, try await Data(collecting: body, upTo: .max))
+    } catch {
+      throw apiError(from: error)
+    }
+  }
+
   private static func sessionConfiguration() -> URLSessionConfiguration {
     let configuration = URLSessionConfiguration.ephemeral
     configuration.httpCookieAcceptPolicy = .never

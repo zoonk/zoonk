@@ -8,9 +8,19 @@ struct ShownVerdict: Equatable {
   /// What the learner sent on this conversation's turns, by the lesson's sentence for each.
   var sentReplies: [String: String] = [:]
 
-  /// A challenge ends on its own debrief, so it has no verdict in the bar.
-  init?(_ state: LessonPlayerState) {
-    guard let step = state.currentStep, !step.showsOwnResult else { return nil }
+  init?(_ state: LessonPlayerState, team: [String] = []) {
+    guard let step = state.currentStep else { return nil }
+
+    if case .challenge(let content) = step.content {
+      guard case .result(let choice, _) = state.challengeProgress else { return nil }
+      var result = LessonStepResult(
+        isCorrect: choice.verdict == .right, answerText: content.named(choice.text, names: team),
+        correctAnswer: choice.note.example.map { content.named($0, names: team) },
+        feedback: content.named(choice.note.text, names: team))
+      if choice.verdict == .almost { result.score = 0.5 }
+      self.init(step: step, answer: state.currentAnswer, result: result)
+      return
+    }
 
     if state.phase == .playing, state.isSelfCorrecting {
       self.init(step: step, answer: state.currentAnswer, result: nil, fixing: true)
@@ -101,7 +111,7 @@ extension ShownVerdict {
       return .diff(placed)
     }
 
-    if let correct = correctAnswer, correct.count <= Self.answerLength {
+    if let correct = correctAnswer, step.kind == .challenge || correct.count <= Self.answerLength {
       if let written, let parts = AnswerDiff.diff(answer: written, correct: correct) {
         return .diff(parts)
       }
@@ -217,6 +227,7 @@ extension ShownVerdict {
 
   func reason(language: String?) -> (reason: String?, more: Bool) {
     guard let result, !fixing, result.checked || result.isSampleAnswer else { return (nil, false) }
+    if step.kind == .challenge { return (result.feedback, false) }
     if result.checked, !result.isCorrect, case .activity(let content) = step.content,
       content.template == ActivityRenderer.categorize.template,
       let fields = try? content.fields(as: CategorizeFields.self),

@@ -89,7 +89,7 @@ fun BottomBar(
     modifier: Modifier = Modifier,
     note: (@Composable () -> Unit)? = null,
     columnWidth: Dp = Dp.Unspecified,
-    bandWidth: Dp = columnWidth,
+    bandColumnWidth: Dp = columnWidth,
     columnAtStart: Boolean = false,
     columnMargin: Dp = pageMargin(),
     noteRoom: BarNoteRoom? = null,
@@ -162,7 +162,7 @@ fun BottomBar(
                     } else {
                         HorizontalDivider(thickness = TONE_LINE, color = shownTone.markColor())
                     }
-                    BarBand(shownBand, shownArrives, bandWidth, columnAtStart, columnMargin, foldEnd)
+                    BarBand(shownBand, shownArrives, bandColumnWidth, columnAtStart, columnMargin, foldEnd)
                     CompositionLocalProvider(LocalButtonSize provides ButtonSize.Large) {
                         BarRow(
                             insets =

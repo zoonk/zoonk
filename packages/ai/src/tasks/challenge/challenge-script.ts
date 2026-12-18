@@ -8,16 +8,16 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 import { CHALLENGE_MODELS } from "./challenge-models";
 import { type BoundChallengePlan, getChallengeSystemPrompt } from "./challenge-plan";
 import { describePlanForScript } from "./challenge-plan-paths";
-import { type ChallengeCaseParams, challengePanelSchema } from "./challenge-schema";
+import {
+  type ChallengeCaseParams,
+  challengeNoteSchema,
+  challengePanelSchema,
+} from "./challenge-schema";
 import promptTemplate from "./challenge-script.prompt.md";
 
 function idEnum(ids: readonly string[]) {
   const [first, ...rest] = [...new Set(ids)];
   return first === undefined ? null : z.enum([first, ...rest]);
-}
-
-function hasMeters(plan: BoundChallengePlan): boolean {
-  return plan.meters.length > 0;
 }
 
 function passesTime(plan: BoundChallengePlan): boolean {
@@ -27,8 +27,6 @@ function passesTime(plan: BoundChallengePlan): boolean {
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: what's said before a pick comes before the choices and what follows them. */
 function buildFullScriptSchema(plan: BoundChallengePlan) {
   const from = idEnum(plan.team.map((slot) => slot.id)) ?? z.string();
-  const meter = idEnum(plan.meters.map((item) => item.id)) ?? z.string();
-  const skill = idEnum(plan.skills.map((item) => item.id)) ?? z.string();
   const message = z.object({ from, text: z.string() });
 
   const choice = z.object({
@@ -37,16 +35,8 @@ function buildFullScriptSchema(plan: BoundChallengePlan) {
       z.string(),
     text: z.string(),
     replies: z.array(message),
-    effects: z.array(z.object({ meter, change: z.number().int() })),
     panel: challengePanelSchema.nullable(),
-    notes: z.array(
-      z.object({
-        skill,
-        kind: z.enum(["good", "improve"]),
-        text: z.string(),
-        example: z.string().nullable(),
-      }),
-    ),
+    note: challengeNoteSchema,
   });
 
   return z.object({
@@ -73,22 +63,29 @@ type FullScript = z.infer<ReturnType<typeof buildFullScriptSchema>>;
 type FullDecision = FullScript["decisions"][number];
 type FullChoice = FullDecision["choices"][number];
 
-type ScriptChoice = Omit<FullChoice, "effects" | "panel"> &
-  Partial<Pick<FullChoice, "effects" | "panel">>;
+type ScriptChoice = Omit<FullChoice, "panel" | "replies"> &
+  Partial<Pick<FullChoice, "panel" | "replies">>;
 
 export type ChallengeScript = Omit<FullScript, "decisions"> & {
   decisions: (Omit<FullDecision, "choices"> & { choices: ScriptChoice[] })[];
 };
 
-/** `effects` only for a plan with meters and `panel` only for one that lets time pass. */
-function buildChallengeScriptSchema(plan: BoundChallengePlan) {
+/**
+ * `panel` only for a plan that lets time pass. A "What if" guess is answered by the panel its wait
+ * reveals, so its choices have that panel and no replies.
+ */
+function buildChallengeScriptSchema({
+  plan,
+  variant,
+}: Pick<ChallengeScriptParams, "plan" | "variant">) {
   const full = buildFullScriptSchema(plan);
   const decision = full.shape.decisions.element;
+  const element = decision.shape.choices.element;
 
-  const choice = decision.shape.choices.element.omit({
-    ...(!hasMeters(plan) && { effects: true }),
-    ...(!passesTime(plan) && { panel: true }),
-  });
+  const choice =
+    variant === "whatIf"
+      ? element.omit({ replies: true }).extend({ panel: challengePanelSchema })
+      : element.omit({ ...(!passesTime(plan) && { panel: true }) });
 
   return full.extend({ decisions: z.array(decision.extend({ choices: z.array(choice) })) });
 }
@@ -128,7 +125,7 @@ export async function generateChallengeScript(params: ChallengeScriptParams) {
   const systemPrompt = getChallengeSystemPrompt({
     ...params,
     template: promptTemplate,
-    variants: { meters: hasMeters(plan), timeJumps: passesTime(plan) },
+    variants: { timeJumps: passesTime(plan) },
   });
 
   const userPrompt = buildUserPrompt(params);
@@ -147,7 +144,7 @@ export async function generateChallengeScript(params: ChallengeScriptParams) {
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object<ChallengeScript>({ schema: buildChallengeScriptSchema(plan) }),
+        output: Output.object<ChallengeScript>({ schema: buildChallengeScriptSchema(params) }),
         prompt: userPrompt,
         providerOptions,
         reasoning,

@@ -238,7 +238,7 @@ describe("a mock in the exam's own answer formats", () => {
 
     const review = new Map(finished.review.map((entry) => [entry.itemId, entry]));
 
-    expect(review.size).toBe(4);
+    expect(review.size).toBe(6);
     expect(review.get(itemIds.miss ?? "")?.outcome).toBe("wrong");
 
     expect(review.get(itemIds.pick ?? "")).toMatchObject({

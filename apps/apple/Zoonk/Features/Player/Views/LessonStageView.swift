@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct LessonStageView: View {
+  @Environment(\.windowWidth) private var windowWidth
   @Environment(\.windowHeight) private var windowHeight
   @Environment(\.stacksContent) private var isStacked
   @Environment(\.lessonTutor) private var tutor
@@ -26,35 +27,6 @@ struct LessonStageView: View {
   private static let screenId = "screen"
   /// How long the bar takes to rise to a verdict.
   private static let verdictRise = 250
-
-  /// What a step has added under the rest, where the page may have run out of room: "Show the
-  /// next step" adds a worked example's step, and each decision a challenge's replies and what
-  /// comes next. As on main, a challenge's first screen after its intro adds nothing.
-  private func addedBelow(_ step: LessonStep) -> Int? {
-    switch step.kind {
-    case .workedExample: state.revealed[step.id]
-    case .challenge: max((state.revealed[step.id] ?? 0) - 1, 0)
-    default: nil
-    }
-  }
-
-  /// The open decision's chart scrolls into view ahead of the turn, so the learner reads the data
-  /// before the choices.
-  private func decisionVisual(_ step: LessonStep) -> String? {
-    guard case .challenge(let content) = step.content else {
-      return nil
-    }
-
-    return ChallengeProgress(
-      content: content, picks: state.challengePicks(step.id), shown: state.revealed[step.id] ?? 0
-    ).decisionVisual
-  }
-
-  private func showDecisionVisual(_ scroll: ScrollViewProxy) {
-    withAnimation(reduceMotion ? nil : .default) {
-      scroll.scrollTo(ChallengeStepView.decisionVisualId)
-    }
-  }
 
   private var listenAgain: Bool {
     state.isSelfCorrecting && store.promptAudio.prompt != nil && store.promptAudio.failed == nil
@@ -143,7 +115,8 @@ struct LessonStageView: View {
         stepId: step.id,
         url: step.shownPromptAudio(spokenMode: spokenMode, cantListen: store.cantListenToday))
       let reply = ReplyLine(step: step, language: store.lesson?.targetLanguage)
-      let shown = ShownVerdict(state)
+      let shown = ShownVerdict(state, team: store.challengeTeam)
+      let sound = step.kind == .challenge ? shown?.result?.isCorrect : state.countedVerdict(step.id)
       let work = store.work(for: step.id, round: state.rounds[step.id] ?? 0)
       let explains =
         shown.map { store.explains($0, renderers: activityRenderers, work: work) } ?? false
@@ -152,7 +125,8 @@ struct LessonStageView: View {
       // A reader, so a wide screen never shows the one-column version first.
       GeometryReader { proxy in
         let space = PaneSpace(proxy)
-        let pages = space.panes(primaryShare: 0.5, stacked: isStacked)
+        let window = CGSize(width: windowWidth, height: windowHeight)
+        let pages = space.panes(primaryShare: 0.5, stacked: isStacked, window: window)
         let isExplainingBeside = pages != nil && isExplaining
         let isAskingBeside = pages != nil && store.isAsking && !isExplainingBeside
         let isPanelBeside = isAskingBeside || isExplainingBeside
@@ -163,9 +137,7 @@ struct LessonStageView: View {
           isPanelBeside || isConversationColumn
           ? nil
           : space.panes(
-            primaryShare: 0.5, stacked: isStacked,
-            passageHeight: step.hasPassage ? windowHeight : nil
-          )
+            primaryShare: 0.5, stacked: isStacked, window: window, hasPassage: step.hasPassage)
         // Help that's always beside a teaching screen leaves its pause nothing to offer.
         let offersHelp =
           spread != nil && step.teachesInText && tutor.panel != nil && !store.isGuest
@@ -182,37 +154,26 @@ struct LessonStageView: View {
 
         HStack(spacing: 0) {
           if let pages = spread {
-            ScrollViewReader { scroll in
-              LessonPage(store: store) {
-                LessonNotice(state: state, store: store)
+            LessonPage(store: store) {
+              LessonNotice(state: state, store: store)
 
-                VStack(alignment: .leading, spacing: 20) {
-                  LessonIdeaHeader(step: step, map: map)
-                  LessonStepView(step: step, state: state, store: store, part: .screen)
-                  LessonStepNotes(step: step, store: store, isChecked: isChecked)
-                }
-                .id(Self.screenId)
-
-                if offersDidntGetIt {
-                  LessonDidntGetIt(store: store)
-                }
-
-                // The page the learner reads ends with what the question rests on.
-                if let recap {
-                  recapView(recap, on: step)
-                }
+              VStack(alignment: .leading, spacing: 20) {
+                LessonIdeaHeader(step: step, map: map)
+                LessonStepView(step: step, state: state, store: store, part: .screen)
+                LessonStepNotes(step: step, store: store, isChecked: isChecked)
               }
-              // A worked example adds its steps beside this page; a challenge adds to its end.
-              .onChange(of: step.kind == .challenge ? addedBelow(step) : nil) {
-                guard decisionVisual(step) == nil else { return }
-                withAnimation(reduceMotion ? nil : .default) {
-                  scroll.scrollTo(Self.screenId, anchor: .bottom)
-                }
+              .id(Self.screenId)
+
+              if offersDidntGetIt {
+                LessonDidntGetIt(store: store)
               }
-              .onChange(of: decisionVisual(step)) { _, visual in
-                if visual != nil { showDecisionVisual(scroll) }
+
+              // The page the learner reads ends with what the question rests on.
+              if let recap {
+                recapView(recap, on: step)
               }
             }
+            .id(state.challengeScreen)
             .frame(width: pages.primary)
           }
 
@@ -223,7 +184,7 @@ struct LessonStageView: View {
               }
 
               VStack(alignment: .leading, spacing: 20) {
-                if spread == nil, !(step.showsOwnResult && state.currentResult != nil) {
+                if spread == nil {
                   LessonIdeaHeader(step: step, map: map)
                   LessonStepView(step: step, state: state, store: store, part: .screen)
                 }
@@ -264,8 +225,9 @@ struct LessonStageView: View {
                 recapView(recap, on: step)
               }
             }
+            .id(state.challengeScreen)
             .onChange(of: shown) { old, shown in
-              guard let shown else { return }
+              guard let shown, step.kind != .challenge || !state.reviewing else { return }
 
               // A verdict "I said it right" changed takes focus instead (`SpokenDisputedVerdict`).
               let isDisputed = old?.step.id == shown.step.id && shown.result?.isDisputed == true
@@ -275,26 +237,16 @@ struct LessonStageView: View {
                 announce(shown, step: step)
               }
             }
-            .onChange(of: step.showsOwnResult && state.currentResult != nil) {
-              if $1 { scroll.scrollTo(Self.turnId, anchor: .top) }
-            }
-            // A worked example's newest step is its last. A challenge's turn is its newest
-            // decision, which main scrolls into view as little as it can.
-            .onChange(of: addedBelow(step)) {
-              // A spread shows the chart on the other page; this one still shows the turn.
-              guard spread != nil || decisionVisual(step) == nil else { return }
+            .onChange(of: step.kind == .workedExample ? state.revealed[step.id] : nil) {
               withAnimation(reduceMotion ? nil : .default) {
-                scroll.scrollTo(Self.turnId, anchor: step.kind == .challenge ? nil : .bottom)
+                scroll.scrollTo(Self.turnId, anchor: .bottom)
               }
-            }
-            .onChange(of: decisionVisual(step)) { _, visual in
-              if spread == nil, visual != nil { showDecisionVisual(scroll) }
             }
             // As main's `RevealWhenShown`, a checked answer scrolls into sight over the verdict
             // under it, a screen come back to already checked included, once the bar has its
             // new height.
             .onChange(of: isChecked, initial: true) { _, isChecked in
-              guard isChecked else { return }
+              guard isChecked, step.kind != .challenge else { return }
               Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(Self.verdictRise))
                 withAnimation(reduceMotion ? nil : .default) {
@@ -377,7 +329,7 @@ struct LessonStageView: View {
       // A screen whose answer starts over (a missed question coming straight back) is made anew,
       // as another screen would be, so its canvas starts over too.
       .id(reply?.partner ?? visit(step))
-      .announcesBuddyOffer(.misses, isShown: store.showsStruggleOffer && !step.showsOwnResult)
+      .announcesBuddyOffer(.misses, isShown: store.showsStruggleOffer && step.kind != .challenge)
       // A first miss's verdict leaves when the learner presses Try again or changes the answer,
       // which VoiceOver can't see: it hears this once, and Check is back.
       .announcesStatus(
@@ -399,7 +351,7 @@ struct LessonStageView: View {
       .simultaneousGesture(TapGesture().onEnded { store.touches += 1 })
       .scrollDismissesKeyboard(.interactively)
       .answerSounds(
-        verdict: state.countedVerdict(step.id).map(SoundCue.verdict), live: !state.reviewing,
+        verdict: sound.map(SoundCue.verdict), live: !state.reviewing,
         soundsEnabled: store.soundsEnabled
       )
       .onChange(of: shown?.fixing == true) { _, isFixing in
@@ -640,27 +592,26 @@ struct LessonActionBar: View {
     var isBusy = false
     var isDisabled = false
 
-    static func challenge(_ step: LessonStep, state: LessonPlayerState) -> PrimaryAction? {
-      guard case .challenge(let content) = step.content else { return nil }
-      switch ChallengeProgress(
-        content: content, picks: state.challengePicks(step.id), shown: state.revealed[step.id] ?? 0)
-      {
+    @MainActor static func challenge(_ state: LessonPlayerState) -> PrimaryAction? {
+      guard let progress = state.challengeProgress else { return nil }
+      switch progress {
       case .intro:
         return PrimaryAction(
           action: .continueLesson,
           title: LocalizedStringResource(
             "Start", table: "Player", comment: "[start-button] Starts a challenge after its intro"))
-      case .ended:
+      case .deciding(_, _, let pick) where !state.reviewing:
+        return PrimaryAction(
+          action: .continueLesson, title: LocalizedStringResource("Check", table: "Player"),
+          isDisabled: pick == nil)
+      case .result(_, true) where state.currentResult == nil:
         return PrimaryAction(
           action: .check,
-          title: LocalizedStringResource(
-            "See result", table: "Player"))
-      case .deciding(_, _, _, let pending):
-        return PrimaryAction(
-          action: .continueLesson,
-          title: LocalizedStringResource(
-            "Confirm", table: "Player"),
-          isDisabled: pending == nil)
+          title: state.checkFailed
+            ? LocalizedStringResource("Try again", table: "Player") : LessonActionBar.continueTitle,
+          isBusy: state.phase == .checking)
+      case .deciding, .result, .ended:
+        return PrimaryAction(action: .continueLesson, title: LessonActionBar.continueTitle)
       }
     }
   }
@@ -669,6 +620,8 @@ struct LessonActionBar: View {
     guard let step else {
       return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
     }
+
+    if let challenge = PrimaryAction.challenge(state) { return challenge }
 
     if state.phase == .playing, recordInBar?.isChecking == true {
       return PrimaryAction(action: .check, title: checkTitle(step), isBusy: true)
@@ -711,8 +664,6 @@ struct LessonActionBar: View {
 
       return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
     }
-
-    if let challenge = PrimaryAction.challenge(step, state: state) { return challenge }
 
     // The opening guess reveals with or without a pick, under one label. The reveal often points at
     // the picture, so it waits for one still being drawn, as the options do.

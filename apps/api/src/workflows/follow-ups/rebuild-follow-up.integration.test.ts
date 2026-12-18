@@ -189,7 +189,7 @@ describe("a learner's owed rebuild", () => {
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
 
       await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
-        goals: [{ contentCountry: { rebuild: "failed" } }],
+        goals: [{ rebuild: "failed" }],
       });
 
       await expect(

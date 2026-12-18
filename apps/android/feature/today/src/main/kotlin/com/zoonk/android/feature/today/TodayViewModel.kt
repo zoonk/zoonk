@@ -229,7 +229,7 @@ class TodayViewModel(
         rebuildRetry.send(started, pending)
 
         viewModelScope.launch {
-            when (plans.retryCountryRebuild(pending.on.goalId)) {
+            when (plans.retryGoalRebuild(pending.on.goalId)) {
                 is MutationResult.Done -> {
                     store.today.refresh()
                     rebuildRetry.acted(pending)

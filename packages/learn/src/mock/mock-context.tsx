@@ -29,6 +29,8 @@ export type MockActions = {
   adapt: () => Promise<MockPlanOfferOutcome | null>;
   answer: (input: MockAnswerInput) => Promise<boolean | null>;
   endBreak: () => Promise<MockView | null>;
+  /** The finished mock as a file for the learner's own tools; null when it couldn't be read. */
+  exportFile: () => Promise<{ file: Blob; name: string } | null>;
   finish: () => Promise<MockView | null>;
   gradeEssays: () => Promise<MockEssayGrading | null>;
   onEssayGraded: () => void;

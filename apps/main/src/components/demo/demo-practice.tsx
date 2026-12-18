@@ -35,7 +35,12 @@ export function DemoLevel({ level }: { level: DemoLevelStory }) {
 export function DemoMockReview({ review }: { review: DemoReviewStory }) {
   return (
     <div className="pt-2 pb-8">
-      <MockReview review={review.review} sections={review.sections} trueFalseLabels="trueFalse" />
+      <MockReview
+        opensOn="unsure"
+        review={review.review}
+        sections={review.sections}
+        trueFalseLabels="trueFalse"
+      />
     </div>
   );
 }

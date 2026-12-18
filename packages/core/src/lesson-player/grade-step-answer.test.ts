@@ -335,13 +335,13 @@ describe(gradeStepAnswer, () => {
 
     expect(
       gradeStepAnswer({
-        answer: { choiceIds: ["ask-ai", "explain-plain", "ship"], kind: "challenge" },
+        answer: { choiceIds: ["keep-testing", "explain-plain", "ship"], kind: "challenge" },
         language: "en",
         step: challenge,
       }),
     ).toStrictEqual({
       answerText:
-        "Ask the AI to check if the difference is real → A gap this small shows up by chance all the time. One more week will tell us. → Launch B for everyone",
+        "Not yet: 1,200 visits can't tell 3.1% from 3.4%. Keep testing. → A gap this small shows up by chance all the time. One more week will tell us. → Launch B for everyone",
       correctAnswer: null,
       expected: null,
       feedback: "Version B went to everyone: 3.1% → 3.7%, or 19% more purchases per visit.",
@@ -358,7 +358,7 @@ describe(gradeStepAnswer, () => {
 
     expect(
       gradeStepAnswer({
-        answer: { choiceIds: ["ask-ai"], kind: "challenge" },
+        answer: { choiceIds: ["keep-testing"], kind: "challenge" },
         language: "en",
         step: challenge,
       }),

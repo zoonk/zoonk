@@ -77,9 +77,13 @@ export function postFromBrowser(write: BrowserWrite): Promise<Response | null> {
  * For screens that ask again every few seconds: a Server Action runs in a transition, which holds the
  * screen's other actions as pending. Null when the API couldn't be reached.
  */
-export async function getFromBrowser(path: `/v1/${string}`): Promise<Response | null> {
+export async function getFromBrowser(
+  path: `/v1/${string}`,
+  { language }: { language?: string } = {},
+): Promise<Response | null> {
   const { data: response } = await safeAsync(async () => {
-    const headers = await getWorkflowAuthHeaders();
+    const auth = await getWorkflowAuthHeaders();
+    const headers = language ? { ...auth, "Accept-Language": language } : auth;
     return fetch(`${getBrowserApiUrl()}${path}`, { headers });
   });
 

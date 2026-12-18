@@ -30,7 +30,7 @@ function save({
   });
 }
 
-/** Hands the mock in; its review lists only the questions not answered right. */
+/** Hands the mock in; its review lists every question with how it went. */
 async function handIn(blockId: string) {
   await finishMock({ blockId, input: {} });
   const finished = await getMock(blockId);
@@ -95,7 +95,7 @@ describe("the order a mock shows each question's options in", () => {
     const { correct, review } = await handIn(blockId);
 
     expect(correct).toBe(1);
-    expect(review.has(tapped.itemId)).toBe(false);
+    expect(review.get(tapped.itemId)?.outcome).toBe("right");
 
     expect(review.get(moved.itemId)).toMatchObject({
       learnerAnswer: moved.options?.[0],
@@ -127,7 +127,7 @@ describe("the order a mock shows each question's options in", () => {
     const { correct, review } = await handIn(blockId);
 
     expect(correct).toBe(1);
-    expect(review.has(right.itemId)).toBe(false);
+    expect(review.get(right.itemId)?.outcome).toBe("right");
 
     expect(review.get(wrong.itemId)).toMatchObject({
       learnerAnswer: STORED_ORDER[1],

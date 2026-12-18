@@ -22,16 +22,14 @@ async function lesson(ownerId?: string) {
   return libraryLessonFixture({
     homeChapterId: chapter.id,
     ownerId,
-    spec: { kind: "challenge", skills: [{ description: null, name: "Chance" }], variant: "work" },
+    spec: { kind: "challenge", skills: [{ description: null, name: "Chance" }] },
     specStatus: "completed",
   });
 }
 
 async function fieldStep() {
   const { steps } = await playableLessonFixture({
-    lesson: {
-      spec: { kind: "challenge", skills: [{ description: null, name: "Chance" }], variant: "work" },
-    },
+    lesson: { spec: { kind: "challenge", skills: [{ description: null, name: "Chance" }] } },
     steps: ["challenge"],
   });
 

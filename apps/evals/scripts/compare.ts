@@ -6,6 +6,7 @@ import {
   decide,
   decisionSchema,
   decisiveUnresolved,
+  needsCoverageReads,
   needsModelReads,
 } from "@/lib/comparisons/decision";
 import {
@@ -297,8 +298,13 @@ function activeReserveCap(manifest: Manifest) {
   return Math.min(frozen, reserveCap ?? frozen);
 }
 
-async function readOrder(comparison: Comparison, reverse: boolean, reserve = false) {
-  if (!needsModelReads(comparison)) {
+async function readOrder(
+  comparison: Comparison,
+  reverse: boolean,
+  reserve = false,
+  wanted = needsModelReads,
+) {
+  if (!wanted(comparison)) {
     return false;
   }
 
@@ -350,7 +356,7 @@ async function readOrder(comparison: Comparison, reverse: boolean, reserve = fal
   }
 
   await runInOrder(available, async (packet) => {
-    if (!needsModelReads(comparison)) {
+    if (!wanted(comparison)) {
       return;
     }
 
@@ -384,9 +390,14 @@ async function evidenceStep(attempted: Set<string>) {
   const previous = checked.verifications.length;
   await verifyClaims(checked, attempt, attempted);
 
-  return checked.verifications.length !== previous && needsModelReads(checked)
-    ? "read again"
-    : "report";
+  if (checked.verifications.length !== previous) {
+    return needsModelReads(checked) || needsCoverageReads(checked) ? "read again" : "report";
+  }
+
+  const before = checked.attempts.length;
+  await readOrder(checked, false, false, needsCoverageReads);
+
+  return checked.attempts.length === before ? "report" : "read again";
 }
 
 async function collectEvidence() {

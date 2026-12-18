@@ -3,7 +3,6 @@ import { type BoundChallengePlan } from "../challenge-plan";
 /** @internal Tests in other packages import it through `@zoonk/ai/tasks/challenge/_test-utils/challenge-plan`. */
 export function challengePlanFixture(): BoundChallengePlan {
   return {
-    deadline: "Meeting at 3 pm",
     decisions: [
       {
         choices: [
@@ -74,15 +73,14 @@ export function challengePlanFixture(): BoundChallengePlan {
       { derivation: "given", fact: "1,200 visits per version", id: "visits", known: "start" },
       { derivation: "given", fact: "The test finds p = 0.21", id: "test", known: "later" },
     ],
-    meters: [{ goodWhen: "low", id: "risk", label: "Risk of a wrong call", start: 50 }],
     mission: "Decide whether **version B** is ready.",
     panels: [
       { metrics: [{ label: "Visits", note: null, value: "1,200" }], note: null, title: null },
     ],
     setting: "Day 3 at Aurora Shop",
     skills: [
-      { id: "chance", name: "Chance", practice: "Name one gap that could be chance." },
-      { id: "explain", name: "Explaining", practice: "Explain one result in a sentence." },
+      { id: "chance", name: "Chance" },
+      { id: "explain", name: "Explaining" },
     ],
     startDecisionId: "start",
     team: [

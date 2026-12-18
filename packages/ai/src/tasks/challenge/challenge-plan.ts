@@ -15,7 +15,7 @@ import { type ChallengeCaseParams, challengeCaseSchema } from "./challenge-schem
 
 const knownSchema = z.enum(["start", "later"]);
 
-const { meters, mission, panels, setting, skills, team, title } = challengeCaseSchema.shape;
+const { mission, panels, setting, team, title } = challengeCaseSchema.shape;
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the facts come before the panels and decisions that use them. */
 const planChoiceSchema = z.object({
@@ -29,15 +29,13 @@ const planChoiceSchema = z.object({
   next: z.string(),
 });
 
-function buildJobPlanSchema({ data }: { data: boolean }) {
+function buildPlanSchema({ data }: { data: boolean }) {
   return z.object({
     title,
     setting,
     mission,
-    deadline: z.string(),
     team,
-    skills,
-    meters,
+    skills: z.array(z.object({ id: z.string(), name: z.string() })),
     facts: z.array(
       z.object({ id: z.string(), fact: z.string(), derivation: z.string(), known: knownSchema }),
     ),
@@ -65,14 +63,11 @@ function buildJobPlanSchema({ data }: { data: boolean }) {
 /* oxlint-enable eslint/sort-keys */
 
 /** Table-drawn charts only with `DATA`, so a call without tables never reads their schema. */
-function getChallengePlanSchema({ data, variant }: Pick<ChallengeCaseParams, "data" | "variant">) {
-  const jobPlanSchema = buildJobPlanSchema({ data: Boolean(data?.length) });
-  return variant === "work" ? jobPlanSchema : jobPlanSchema.omit({ deadline: true });
+function getChallengePlanSchema({ data }: Pick<ChallengeCaseParams, "data">) {
+  return buildPlanSchema({ data: Boolean(data?.length) });
 }
 
-export type ChallengePlan = Omit<z.infer<ReturnType<typeof buildJobPlanSchema>>, "deadline"> & {
-  deadline?: string;
-};
+export type ChallengePlan = z.infer<ReturnType<typeof buildPlanSchema>>;
 
 type PlannedVisual = ChallengePlan["visuals"][number];
 

@@ -4,6 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { examChoiceViewSchema } from "../../exams/choices/exam-choice-contract";
 import { examDocumentSchema } from "../../exams/exam-document-schema";
+import { goalRebuildSchema } from "../../goals/country-contract";
 import { todayFocusTestSchema } from "../../learner/placement/focus-test-contract";
 import { lessonGenerationStatusSchema } from "../../sessions/block-view-contract";
 import { goalMissionSchema } from "../../sessions/mission-contract";
@@ -92,12 +93,12 @@ export const todayViewSchema = z.object({
     ])
     .nullable()
     .meta({ description: "The goal's measure. Null for a quick explanation" }),
-  rebuild: z
-    .enum(["preparing", "failed"])
+  rebuild: goalRebuildSchema
+    .exclude(["none"])
     .nullable()
     .meta({
       description:
-        "New lessons the learner asked for (another content country or audience) while they're written, or `failed` when writing them stopped. Null when none are owed",
+        "New lessons for the goal (another content country or audience, or an onboarding answer) while they're written, `failed` when writing them stopped, `limitReached` when the day's AI allowance refused them, or `signUpRequired` when a guest needs an account for them. Null when none are owed",
     }),
   sourceChange: z
     .string()

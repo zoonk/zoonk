@@ -4,8 +4,16 @@ import { getLanguageCountry } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getAnsweredQuestions } from "../../view-models/onboarding/onboarding-steps";
 import { type GoalAudience } from "../audience-contract";
-import { type GoalContentCountry, type GoalCountryFields } from "../country-contract";
-import { getAudienceRebuildTarget } from "../goal-rebuild-follow-up";
+import {
+  type GoalContentCountry,
+  type GoalCountryFields,
+  type GoalRebuild,
+} from "../country-contract";
+import {
+  getAudienceRebuildTarget,
+  getGoalRebuildRefusal,
+  goalRebuildGraphWasSaved,
+} from "../goal-rebuild-follow-up";
 import { toContentCountryView, toCountryChoice } from "./content-country-view";
 import {
   type RecentCountries,
@@ -24,13 +32,11 @@ function toGoalCountries({
   examCode,
   goal,
   homeCountry,
-  rebuild,
   recent,
 }: {
   examCode: string | null;
   goal: Goal;
   homeCountry: string | null;
-  rebuild: GoalContentCountry["rebuild"];
   recent: RecentCountries;
 }): GoalCountryFields {
   const { language } = goal;
@@ -57,7 +63,6 @@ function toGoalCountries({
       editable: true,
       kind: "content",
       language,
-      rebuild,
       source: getSource(goal.details),
     });
   } else if (goal.kind === "exam" && exam && exam.code !== own) {
@@ -96,31 +101,33 @@ function toGoalAudience({
 }: {
   goal: Goal;
   owedInput: unknown;
-  rebuild: GoalAudience["rebuild"];
+  rebuild: GoalRebuild;
 }): GoalAudience {
   const built = goal.audience === "practitioner" ? "practitioner" : "general";
   const switching = rebuild === "none" ? null : (getAudienceRebuildTarget(owedInput) ?? null);
 
-  return { built, choice: goal.audienceChoice, rebuild, switching };
+  return { built, choice: goal.audienceChoice, switching };
 }
 
 type OwedRebuild = { failedAt: Date | null; input: unknown };
 
 /** A rebuild whose new graph saved is done for the learner, whatever work it still finishes. */
-function toRebuildState(owed: OwedRebuild | undefined): GoalContentCountry["rebuild"] {
-  const saved = owed && isJsonObject(owed.input) && owed.input.graphSaved === true;
-
-  if (!owed || saved) {
+function toRebuildState(owed: OwedRebuild | undefined): GoalRebuild {
+  if (!owed || goalRebuildGraphWasSaved(owed.input)) {
     return "none";
   }
 
-  return owed.failedAt ? "failed" : "preparing";
+  if (!owed.failedAt) {
+    return "preparing";
+  }
+
+  return getGoalRebuildRefusal(owed.input) ?? "failed";
 }
 
 /** The goal's one rebuild, for a new country or a new audience alike; null when none is owed. */
 export async function loadGoalRebuild(
   goal: Pick<Goal, "id" | "userId">,
-): Promise<"failed" | "preparing" | null> {
+): Promise<Exclude<GoalRebuild, "none"> | null> {
   const owed = await prisma.followUp.findFirst({
     select: { failedAt: true, input: true },
     where: { key: goal.id, kind: "rebuildGoalCurriculum", userId: goal.userId },
@@ -176,10 +183,10 @@ export async function loadGoalCountryViews({
         examCode: recent.find((row) => row.id === goal.id)?.examBlueprint?.country ?? null,
         goal,
         homeCountry: savedProfile?.homeCountry ?? null,
-        rebuild,
         recent,
       }),
       goal,
+      rebuild,
     };
   });
 }

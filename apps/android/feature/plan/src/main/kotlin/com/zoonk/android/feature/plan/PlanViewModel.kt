@@ -45,7 +45,7 @@ enum class PlanPart {
     Region,
     Script,
     Country,
-    CountryRebuild,
+    Rebuild,
     Audience,
     AudienceRebuild,
     Date,
@@ -235,11 +235,10 @@ class PlanViewModel(
     fun setAudience(audience: String) =
         saveGoal(PlanPart.Audience, outcomes.editor, outcomes.audienceSaved) { store.setAudience(goalId, audience) }
 
-    fun retryAudienceRebuild() = saveGoal(PlanPart.AudienceRebuild, outcomes.editor, saved = null) { store.retryCountryRebuild(goalId) }
+    fun retryAudienceRebuild() = saveGoal(PlanPart.AudienceRebuild, outcomes.editor, saved = null) { store.retryGoalRebuild(goalId) }
 
-    /** Prepares the new country's plan again after that failed; a retry that doesn't start says so in a snackbar. */
-    fun retryCountryRebuild() =
-        saveGoal(PlanPart.CountryRebuild, visit, saved = null, failed = outcomes.saveFailed) { store.retryCountryRebuild(goalId) }
+    /** Writes the goal's new lessons again after they stopped; a retry that doesn't start says so in a snackbar. */
+    fun retryRebuild() = saveGoal(PlanPart.Rebuild, visit, saved = null, failed = outcomes.saveFailed) { store.retryGoalRebuild(goalId) }
 
     /**
      * What [write] did shows only on the visit of what asked ([asker]: the editor opening for a picker, the Plan for a

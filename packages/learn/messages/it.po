@@ -380,6 +380,7 @@ msgid "Download"
 msgstr "Scarica"
 
 #: src/_components/download-row.tsx
+#: src/mock/mock-result-export.tsx
 msgctxt "595BXg"
 msgid "We couldn’t prepare the download. Try again."
 msgstr "Non siamo riusciti a preparare il file da scaricare. Riprova."
@@ -1049,7 +1050,6 @@ msgid "Close"
 msgstr "Chiudi"
 
 #: src/_components/skill-list.tsx
-#: src/mock/mock-review.tsx
 msgctxt "IIe6nO"
 msgid "To review"
 msgstr "Da ripassare"
@@ -2859,7 +2859,7 @@ msgstr "Sfida completata"
 
 #: src/checkpoints/checkpoint-review.tsx
 #: src/mistakes/mistake-practice-run.tsx
-#: src/mock/mock-review.tsx
+#: src/mock/mock-review-row.tsx
 #: src/questions/choice-questions-run.tsx
 #: src/session/question-block/question-block.tsx
 #: src/writing/writing-feedback-menu.tsx
@@ -3976,7 +3976,7 @@ msgid "To pass: {score} or more."
 msgstr "Per superare l’esame: almeno {score}."
 
 #: src/exam/exam-scoring-section.tsx
-#: src/mock/mock-result-score.tsx
+#: src/mock/mock-result-details.tsx
 msgctxt "XffT_n"
 msgid "How the score works"
 msgstr "Come funziona il punteggio"
@@ -8406,35 +8406,6 @@ msgctxt "practiceMistakesAction"
 msgid "Practice mistakes"
 msgstr "Esercitati sugli errori"
 
-#. After a count of a mock exam's answers, like "2 partly right".
-#: src/mock/mock-result-answers.tsx
-msgctxt "7XNMAQ"
-msgid "partly right"
-msgstr "parzialmente corrette"
-
-#. After a count of a mock exam's answers, like "3 blank".
-#: src/mock/mock-result-answers.tsx
-msgctxt "x1A6tI"
-msgid "blank"
-msgstr "senza risposta"
-
-#. After a count of a mock exam's answers, like "22 right".
-#: src/mock/mock-result-answers.tsx
-msgctxt "VclyEG"
-msgid "right"
-msgstr "corrette"
-
-#. After a count of a mock exam's answers, like "9 wrong".
-#: src/mock/mock-result-answers.tsx
-msgctxt "SoDN1K"
-msgid "wrong"
-msgstr "sbagliate"
-
-#: src/mock/mock-result-answers.tsx
-msgctxt "z4KSsF"
-msgid "Blank answers count as wrong."
-msgstr "Le risposte in bianco contano come errori."
-
 #: src/mock/mock-result-breakdown.tsx
 #: src/mock/mock-result-details.tsx
 #: src/mock/mock-result-points.tsx
@@ -8458,6 +8429,16 @@ msgstr "{count, plural, one {# altro argomento} other {# altri argomenti}}"
 msgctxt "AIeIsk"
 msgid "By topic"
 msgstr "Per argomento"
+
+#: src/mock/mock-result-details.tsx
+msgctxt "P1OH13"
+msgid "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test."
+msgstr "La stima tiene conto della difficoltà delle domande a cui hai risposto. Anche rispondendo correttamente a tutte, puoi ottenere un punteggio più alto in una prova più difficile."
+
+#: src/mock/mock-result-details.tsx
+msgctxt "z4KSsF"
+msgid "Blank answers count as wrong."
+msgstr "Le risposte in bianco contano come errori."
 
 #: src/mock/mock-result-details.tsx
 msgctxt "zRzcwu"
@@ -8490,6 +8471,11 @@ msgstr "Hai lasciato la risposta in bianco."
 msgctxt "nKGYED"
 msgid "See feedback"
 msgstr "Leggi i commenti"
+
+#: src/mock/mock-result-export.tsx
+msgctxt "SVwJTM"
+msgid "Export"
+msgstr "Esporta"
 
 #: src/mock/mock-result-insights.tsx
 msgctxt "_rKJc5"
@@ -8677,11 +8663,6 @@ msgctxt "ReJFaN"
 msgid "{range} estimated"
 msgstr "{range} stimati"
 
-#: src/mock/mock-result-score.tsx
-msgctxt "P1OH13"
-msgid "The estimate uses the difficulty of the questions you answered. Getting them all right can still leave room for a higher score on a harder test."
-msgstr "La stima tiene conto della difficoltà delle domande a cui hai risposto. Anche rispondendo correttamente a tutte, puoi ottenere un punteggio più alto in una prova più difficile."
-
 #: src/mock/mock-result-speaking.tsx
 msgctxt "VFOaix"
 msgid "The exam asks for at least {min, number} of {of, number} on this paper and listening together."
@@ -8747,29 +8728,40 @@ msgctxt "InkuxH"
 msgid "After this mock exam"
 msgstr "Dopo questa simulazione"
 
-#. How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
-#: src/mock/mock-review.tsx
+#. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
+#: src/mock/mock-review-row.tsx
 msgctxt "mockReviewBlank"
 msgid "Blank"
 msgstr "In bianco"
 
-#. How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
-#: src/mock/mock-review.tsx
+#. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
+#: src/mock/mock-review-row.tsx
 msgctxt "mockReviewPartlyRight"
 msgid "Partly right"
 msgstr "Parzialmente corretta"
 
 #. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
-#: src/mock/mock-review.tsx
+#: src/mock/mock-review-row.tsx
 msgctxt "mockReviewRight"
 msgid "Right"
 msgstr "Corretta"
 
 #. [answer-status] How the learner's answer to one question went, on its row in the mock exam's review list, like "Question 3 · Biology · Right".
-#: src/mock/mock-review.tsx
+#: src/mock/mock-review-row.tsx
 msgctxt "mockReviewWrong"
 msgid "Wrong"
 msgstr "Errata"
+
+#. Under a true-or-false question in a mock exam's review: the answer the exam expected, like "Answer key: False".
+#: src/mock/mock-review-row.tsx
+msgctxt "hBoS8B"
+msgid "Answer key: {answer}"
+msgstr "Soluzione: {answer}"
+
+#: src/mock/mock-review-row.tsx
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "Risposta corretta"
 
 #. Progress through one section of a mock exam. These are exam questions.
 #: src/mock/mock-runner-view.tsx
@@ -10532,6 +10524,11 @@ msgid "Your new plan couldn’t be made"
 msgstr "Non siamo riusciti a creare il tuo nuovo piano"
 
 #: src/plan/plan-rebuild-notice.tsx
+msgctxt "iJOts1"
+msgid "You’ve reached your limit."
+msgstr "Hai raggiunto il limite."
+
+#: src/plan/plan-rebuild-notice.tsx
 msgctxt "UyJ0-k"
 msgid "Keep studying this one until then."
 msgstr "Nel frattempo, continua a studiare con questo piano."
@@ -10540,6 +10537,11 @@ msgstr "Nel frattempo, continua a studiare con questo piano."
 msgctxt "pTY-Gt"
 msgid "Getting your new plan ready"
 msgstr "Stiamo preparando il tuo nuovo piano"
+
+#: src/plan/plan-rebuild-notice.tsx
+msgctxt "Lkjujc"
+msgid "Your new plan needs a free account"
+msgstr "Per creare il tuo nuovo piano serve un account gratuito"
 
 #: src/plan/plan-rebuild-notice.tsx
 msgctxt "jvdY5E"

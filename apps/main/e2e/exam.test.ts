@@ -114,9 +114,9 @@ test.describe("Exam goal", () => {
         page.getByRole("heading", { level: 1, name: /^Mock exam \d+\s*\d+–\d+ estimated$/u }),
       ).toBeVisible();
 
-      const review = page.getByRole("region", { name: "To review" });
-
-      const wrongAnswer = review.getByRole("button", { name: /Question 1\b.+Wrong.+Not sure$/u });
+      // On a wide screen the answers sit under the score, opening on the misses.
+      const answers = page.getByRole("region", { name: "Answers" });
+      const wrongAnswer = answers.getByRole("button", { name: /, Wrong, Not sure/u });
 
       await expect(wrongAnswer).toHaveAttribute("aria-expanded", "false");
 
@@ -128,9 +128,13 @@ test.describe("Exam goal", () => {
 
       await expect(wrongAnswer).toHaveAttribute("aria-expanded", "false");
 
-      await expect(
-        review.getByRole("button", { name: /Question 2\b.+Right.+Not sure$/u }),
-      ).toBeVisible();
+      // A right answer the learner marked as unsure is a tab away, with the miss.
+      await answers.getByRole("tab", { name: /Not sure/u }).click();
+
+      const unsure = answers.getByRole("tabpanel", { name: /Not sure/u });
+
+      await expect(unsure.getByRole("button", { name: /, Right, Not sure/u })).toBeVisible();
+      await expect(unsure.getByRole("button", { name: /, Wrong, Not sure/u })).toBeVisible();
     });
   });
 });

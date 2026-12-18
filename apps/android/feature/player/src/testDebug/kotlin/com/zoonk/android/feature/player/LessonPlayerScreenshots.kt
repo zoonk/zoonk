@@ -40,7 +40,9 @@ import com.zoonk.android.feature.player.engine.LESSON_MAP_STEP_ID
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonRefusal
+import com.zoonk.android.feature.player.engine.recordPlace
 import com.zoonk.android.feature.player.engine.reduce
+import com.zoonk.android.feature.player.engine.resume
 import com.zoonk.android.feature.player.engine.revealGuess
 import com.zoonk.android.feature.player.model.ExplanationStepContent
 import com.zoonk.android.feature.player.model.GuessOption
@@ -278,7 +280,7 @@ class LessonPlayerScreenshots {
                     LessonAction.CheckResolved("act", checkResult(false, correctAnswer = "Line A").toStepResult(null), counts = true),
                 )
             },
-            "challenge-intro" to { at(*toQuiz(), LessonAction.SkipSteps(listOf("quiz", "why", "say", "act"))) },
+            "challenge-intro" to { played(listOf(CHART_CASE)) },
             "challenge-deciding" to {
                 at(
                     *toQuiz(),
@@ -287,7 +289,7 @@ class LessonPlayerScreenshots {
                     LessonAction.SelectAnswer("case", LessonAnswer.Challenge(listOf("ask"))),
                 )
             },
-            "challenge-debrief" to {
+            "challenge-ending" to {
                 at(
                     *toQuiz(),
                     LessonAction.SkipSteps(listOf("quiz", "why", "say", "act")),
@@ -298,11 +300,46 @@ class LessonPlayerScreenshots {
                 )
             },
             "challenge-chart-deciding" to { played(listOf(CHART_CASE), LessonAction.Continue) },
+            "challenge-result-wrong" to {
+                played(
+                    listOf(challengeStep("case")),
+                    LessonAction.Continue,
+                    LessonAction.SelectAnswer("case", LessonAnswer.Challenge(listOf("quote"))),
+                    LessonAction.Continue,
+                )
+            },
+            "challenge-result-right" to {
+                played(
+                    listOf(CHART_CASE),
+                    LessonAction.Continue,
+                    LessonAction.SelectAnswer("chart", LessonAnswer.Challenge(listOf("fine-scan"))),
+                    LessonAction.Continue,
+                )
+            },
+            "challenge-result-fair" to {
+                played(
+                    listOf(CHART_CASE),
+                    LessonAction.Continue,
+                    LessonAction.SelectAnswer("chart", LessonAnswer.Challenge(listOf("fine-scan"))),
+                    LessonAction.Continue,
+                    LessonAction.Continue,
+                    LessonAction.SelectAnswer("chart", LessonAnswer.Challenge(listOf("fine-scan", "park-c-anyway"))),
+                    LessonAction.Continue,
+                )
+            },
+            "challenge-result-resumed" to {
+                val step = chartChallengeStep("00000000-0000-4000-8000-000000000202")
+                val before = played(listOf(step), LessonAction.Continue)
+                val picked = reduce(before, LessonAction.SelectAnswer(step.id, LessonAnswer.Challenge(listOf("fine-scan"))), 0)
+                val result = reduce(picked, LessonAction.Continue, 0).recordPlace(picked, LessonAction.Continue)
+                played(listOf(step)).resume(emptyList(), 0, result.localPlace)
+            },
             "challenge-chart-second" to {
                 played(
                     listOf(CHART_CASE),
                     LessonAction.Continue,
                     LessonAction.SelectAnswer("chart", LessonAnswer.Challenge(listOf("fine-scan"))),
+                    LessonAction.Continue,
                     LessonAction.Continue,
                 )
             },

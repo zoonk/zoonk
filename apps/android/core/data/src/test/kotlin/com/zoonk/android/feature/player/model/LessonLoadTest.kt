@@ -38,21 +38,18 @@ class LessonLoadTest {
         val challenge =
             """
             {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"challenge",
-             "content":{"variant":"work","setting":"Plant floor","title":"Fill line","mission":"Keep it in spec.","team":[],
-              "meters":[{"id":"quality","label":"Quality","start":50,"goodWhen":"high"}],"panels":[],"skills":[],"startNodeId":"n1",
+             "content":{"setting":"Plant floor","title":"Fill line","mission":"Keep it in spec.","team":[],
+              "panels":[],"startNodeId":"n1",
               "nodes":[{"id":"n1","prompt":"Stop the line?","messages":[],
-                "choices":[{"id":"stop","text":"Stop it","next":"end","quality":"strong","effects":[],"notes":[],"replies":[]}]}],
+                "choices":[{"id":"stop","text":"Stop it","next":"end","quality":"strong","note":{"text":"A stop catches the fault."},"replies":[]}]}],
               "endings":[{"id":"end","outcome":"Caught early."}]}}
             """.trimIndent()
         assertEquals(StepKind.Challenge, ApiJson.decodeFromString<PlayableLibraryStep>(challenge).toLessonStep().kind)
 
-        for (future in listOf(""""variant":"futureVariant"""", """"goodWhen":"futureDirection"""", """"quality":"futureQuality"""")) {
-            val known = future.substringBefore(":")
-            val step = challenge.replace(Regex("""$known:"[a-z]+""""), future)
-            val placeholder = assertOpensWithPlaceholder(step)
-            assertEquals(StepContent.Unsupported(UNSUPPORTED_ID), placeholder.content)
-            assertEquals(1, placeholder.position)
-        }
+        val step = challenge.replace("strong", "futureQuality")
+        val placeholder = assertOpensWithPlaceholder(step)
+        assertEquals(StepContent.Unsupported(UNSUPPORTED_ID), placeholder.content)
+        assertEquals(1, placeholder.position)
 
         val hook =
             """

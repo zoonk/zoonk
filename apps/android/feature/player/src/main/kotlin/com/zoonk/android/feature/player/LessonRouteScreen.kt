@@ -66,8 +66,10 @@ import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.mindmaps.item
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonRefusal
+import com.zoonk.android.feature.player.engine.challengeProgress
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.showAttemptInView
+import com.zoonk.android.feature.player.engine.verdict
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonOutline
 import com.zoonk.android.feature.player.model.StepContent
@@ -290,6 +292,7 @@ internal fun PlayingLesson(
         }
 
     val active = state?.takeUnless { it.reviewing }
+    val challenge = active?.challengeProgress
     val missedTry = active?.missedTry
     val result =
         missedTry ?: active?.takeIf { it.phase == LessonPhase.Feedback }?.let { shown ->
@@ -297,7 +300,11 @@ internal fun PlayingLesson(
         }
     val checkKey =
         result?.attemptId ?: active?.let { shown -> shown.currentStep?.id?.let { Triple(it, shown.round(it), missedTry != null) } }
-    val pickSound = rememberAnswerSounds(result?.isCorrect, checkKey)
+    val pickSound =
+        rememberAnswerSounds(
+            if (challenge == null) result?.isCorrect else challenge.result?.let { it.verdict == Verdict.Correct },
+            if (challenge == null) checkKey else active.currentStep?.id to challenge.screen,
+        )
     CompositionLocalProvider(
         LocalTutorResources provides resources,
         LocalLessonSpeech provides app.speech,

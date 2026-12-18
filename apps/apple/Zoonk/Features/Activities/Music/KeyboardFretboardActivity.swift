@@ -160,9 +160,15 @@ private struct KeyboardFretboardState {
     isChecked && (isInteraction || fields.isByEar)
   }
 
-  func heading(shown: [Int]) -> NoteTarget? {
-    if fields.isByEar, context.phase == .answering { return nil }
-    let isBuilding = context.phase == .answering && isInteraction
+  /// The target the check reveals, or the learner's own notes where nothing is revealed.
+  func revealed(pressed: [Int]) -> [Int] {
+    context.phase != .explore && (isInteraction || fields.isByEar)
+      ? fields.target.pitches : pressed
+  }
+
+  func heading(shown: [Int], isAnswering: Bool) -> NoteTarget? {
+    if fields.isByEar, isAnswering { return nil }
+    let isBuilding = isAnswering && isInteraction
     if !isBuilding, shown.sorted() == fields.target.pitches.sorted() { return fields.target }
     if let start = fields.start, shown.sorted() == start.pitches.sorted() { return start }
     return nil
@@ -202,7 +208,8 @@ private struct PianoBoard: View {
   var body: some View {
     let state = KeyboardFretboardState(fields: fields, context: context)
     let spell = state.spell
-    let shown = state.showsAnswer ? fields.target.pitches : pressed
+    let revealed = state.revealed(pressed: pressed)
+    let shown = state.isChecked ? revealed : pressed
     let marks =
       state.showsAnswer
       ? KeyboardFretboard.checkedMarks(
@@ -210,8 +217,11 @@ private struct PianoBoard: View {
       : KeyboardFretboard.answeringMarks(pressed: pressed, start: fields.start?.pitches ?? [])
 
     KeyboardFretboardHeader(
-      fields: fields, heading: state.heading(shown: shown),
-      isRevealed: context.phase != .answering, notes: shown.map(spell),
+      fields: fields, phase: context.phase,
+      answering: NoteReadout(
+        heading: state.heading(shown: pressed, isAnswering: true), notes: pressed.map(spell)),
+      revealed: NoteReadout(
+        heading: state.heading(shown: revealed, isAnswering: false), notes: revealed.map(spell)),
       onPlayTarget: cantListen
         ? nil : { audio.play(KeyboardFretboard.targetSound(fields.target), on: .piano) },
       onHear: {
@@ -223,15 +233,15 @@ private struct PianoBoard: View {
 
     PianoKeyboard(
       from: KeyboardFretboard.keyboardFrom, to: KeyboardFretboard.keyboardTo,
-      label: String(
-        localized: "Piano keys", table: "ActivitiesMusic"),
+      label: state.isChecked
+        ? pressedSummary(spell: spell) : String(localized: "Piano keys", table: "ActivitiesMusic"),
       marks: marks, nameOf: { MusicLabels.display(spell($0)) },
       spokenNameOf: { MusicLabels.spoken(spell($0)) },
       isPressed: { pressed.contains($0 % MusicNotes.octave) },
       onPress: state.isChecked ? nil : { press($0) })
 
     // Checked, the sound's words keep their room, so the name landing in the header moves nothing.
-    if fields.isByEar {
+    if fields.isByEar, context.phase != .explore {
       SoundAsText(
         cantListen: $cantListen, isAnswering: context.phase == .answering || state.isChecked,
         notes: fields.target.spelling, isSoundUnavailable: audio.isUnavailable
@@ -244,6 +254,16 @@ private struct PianoBoard: View {
     if fields.showsGuitar {
       GuitarMirror(pitches: shown, spell: spell, isChecked: state.showsAnswer)
     }
+  }
+
+  /// Checked, the keys can't be pressed, so VoiceOver reads the notes the learner pressed, as main
+  /// does.
+  private func pressedSummary(spell: (Int) -> String) -> String {
+    let notes = MusicLabels.spokenList(pressed.map(spell))
+
+    return String(
+      localized: "A piano keyboard from C to B. Pressed: \(notes).", table: "ActivitiesMusic",
+      comment: "What a checked piano reads to VoiceOver: the notes the learner pressed")
   }
 
   private func press(_ midi: Int) {
@@ -294,8 +314,11 @@ private struct GuitarOnlyBoard: View {
     let played = KeyboardFretboard.pitches(of: voicing)
 
     KeyboardFretboardHeader(
-      fields: fields, heading: state.heading(shown: played),
-      isRevealed: context.phase != .answering, notes: played.map(spell),
+      fields: fields, phase: context.phase,
+      answering: NoteReadout(
+        heading: state.heading(shown: played, isAnswering: true), notes: played.map(spell)),
+      revealed: NoteReadout(
+        heading: state.heading(shown: played, isAnswering: false), notes: played.map(spell)),
       onPlayTarget: cantListen
         ? nil : { audio.play(KeyboardFretboard.targetSound(fields.target), on: .guitar) },
       onHear: {
@@ -317,7 +340,7 @@ private struct GuitarOnlyBoard: View {
       ))
 
     // Checked, the sound's words keep their room, so the name landing in the header moves nothing.
-    if fields.isByEar {
+    if fields.isByEar, context.phase != .explore {
       SoundAsText(
         cantListen: $cantListen, isAnswering: context.phase == .answering || state.isChecked,
         notes: fields.target.spelling, isSoundUnavailable: audio.isUnavailable
@@ -405,12 +428,19 @@ private struct GuitarOnlyBoard: View {
   }
 }
 
-/// Found by ear, the target isn't named until it's answered.
+/// What a header names and the notes under that name.
+private struct NoteReadout {
+  let heading: NoteTarget?
+  let notes: [String]
+}
+
+/// Found by ear, the target isn't named until it's answered. The readout the check reveals holds
+/// its room while the learner answers, and theirs holds it after, so the check moves nothing.
 private struct KeyboardFretboardHeader: View {
   let fields: KeyboardFretboardFields
-  let heading: NoteTarget?
-  let isRevealed: Bool
-  let notes: [String]
+  let phase: ActivityPhase
+  let answering: NoteReadout
+  let revealed: NoteReadout
   /// Nil while the learner can't listen: the sound's notes show as text instead.
   let onPlayTarget: (() -> Void)?
   let onHear: () -> Void
@@ -423,20 +453,53 @@ private struct KeyboardFretboardHeader: View {
     .announcesStatus(spokenNotes)
   }
 
+  private var isAnswering: Bool {
+    phase == .answering
+  }
+
+  private var current: NoteReadout {
+    isAnswering ? answering : revealed
+  }
+
+  private var notes: [String] {
+    current.notes
+  }
+
   private var titles: some View {
+    ZStack(alignment: .topLeading) {
+      if phase != .explore {
+        readout(answering)
+          .opacity(isAnswering ? 1 : 0)
+          .accessibilityHidden(!isAnswering)
+      }
+
+      readout(revealed)
+        .opacity(isAnswering ? 0 : 1)
+        .accessibilityHidden(isAnswering)
+    }
+  }
+
+  private func readout(_ readout: NoteReadout) -> some View {
     VStack(alignment: .leading, spacing: 2) {
-      title
+      title(readout.heading)
         .typeStyle(.body.weight(.semibold))
 
-      Text(notes.isEmpty ? noNotes : notes.map(MusicLabels.display).joined(separator: ", "))
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-        .accessibilityLabel(Text(spokenNotes))
+      Text(
+        readout.notes.isEmpty
+          ? noNotes : readout.notes.map(MusicLabels.display).joined(separator: ", ")
+      )
+      .typeStyle(.note)
+      .foregroundStyle(.mutedForeground)
+      .accessibilityLabel(Text(spoken(readout.notes)))
     }
     .fixedSize(horizontal: false, vertical: true)
   }
 
   private var spokenNotes: String {
+    spoken(notes)
+  }
+
+  private func spoken(_ notes: [String]) -> String {
     notes.isEmpty
       ? noNotes
       : String(
@@ -444,21 +507,30 @@ private struct KeyboardFretboardHeader: View {
         table: "ActivitiesMusic")
   }
 
+  /// A sound found by ear, until the explore: there are two sounds to hear, so each button names
+  /// its own, and the check keeps both labels so the buttons hold still.
+  private var asksByEar: Bool {
+    fields.isByEar && phase != .explore
+  }
+
+  private var isChecked: Bool {
+    if case .checked = phase { true } else { false }
+  }
+
   @ViewBuilder
   private var buttons: some View {
-    if fields.isByEar, let onPlayTarget {
+    if asksByEar, let onPlayTarget {
       MusicSoundButton(
         title: Text(
           "Play the sound", tableName: "ActivitiesMusic"),
         action: onPlayTarget)
     }
 
-    // While the sound is a mystery there are two sounds to hear, so each button names its own.
     MusicSoundButton(
-      title: fields.isByEar && !isRevealed
+      title: asksByEar
         ? Text("Hear your notes", tableName: "ActivitiesMusic")
-        : Text("Hear it", tableName: "ActivitiesMusic", comment: "Plays the notes on the keys"),
-      isDisabled: notes.isEmpty, action: onHear)
+        : Text("Play the sound", tableName: "ActivitiesMusic"),
+      isDisabled: notes.isEmpty || (asksByEar && isChecked), action: onHear)
   }
 
   private var noNotes: String {
@@ -466,7 +538,7 @@ private struct KeyboardFretboardHeader: View {
       localized: "No notes yet", table: "ActivitiesMusic")
   }
 
-  private var title: Text {
+  private func title(_ heading: NoteTarget?) -> Text {
     guard let heading else {
       return Text("Your notes", tableName: "ActivitiesMusic")
     }

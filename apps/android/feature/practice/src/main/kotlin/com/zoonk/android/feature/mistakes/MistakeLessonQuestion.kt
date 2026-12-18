@@ -154,8 +154,7 @@ internal fun MistakeLessonQuestion(
                     current.run.stage == DrillStage.Ideas -> viewModel.startDrill()
                     current.run.phase is RunPhase.Checked -> viewModel.next(current.read.questions)
                     primary?.enabled != true -> Unit
-                    primary.isCheck -> viewModel.checkLesson()
-                    else -> viewModel.continueLesson()
+                    else -> viewModel.checkLesson()
                 }
             }
 

@@ -88,7 +88,7 @@ describe("playing a challenge lesson", () => {
   });
 
   it("refuses a path that doesn't end", async () => {
-    const { checked } = await playChallenge(["ask-ai"]);
+    const { checked } = await playChallenge(["keep-testing"]);
 
     expect(checked).toStrictEqual({ status: "invalid" });
   });

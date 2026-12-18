@@ -5,7 +5,6 @@ import { StepDetail, StepHeader } from "@zoonk/learn/_components/step-card";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { MissionMoment } from "@zoonk/learn/missions/mission-moment";
-import { MockResultAnswers } from "@zoonk/learn/mock/mock-result-answers";
 import { ScoreHeading } from "@zoonk/learn/mock/mock-result-score";
 import { MomentSavingTitle } from "@zoonk/learn/session/moment-header";
 
@@ -105,7 +104,6 @@ export function MockEndSpecimen() {
   return (
     <div className="max-w-column flex flex-col gap-6">
       <ScoreHeading counts="rightAnswers" result={MOCK_RESULT} title="Mock exam 2" />
-      <MockResultAnswers result={MOCK_RESULT} />
     </div>
   );
 }

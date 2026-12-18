@@ -34,7 +34,6 @@ public struct ContentCountry: Codable, Equatable, Sendable {
   public let kind: Kind
   public let editable: Bool
   public let source: Source
-  public var rebuild: Rebuild
 
   public enum Kind: String, Codable, Sendable {
     case content
@@ -48,21 +47,12 @@ public struct ContentCountry: Codable, Equatable, Sendable {
     case `default`
   }
 
-  public enum Rebuild: String, Codable, Sendable {
-    case none
-    case preparing
-    case failed
-  }
-
-  public init(
-    code: String, name: String, kind: Kind, editable: Bool, source: Source, rebuild: Rebuild
-  ) {
+  public init(code: String, name: String, kind: Kind, editable: Bool, source: Source) {
     self.code = code
     self.name = name
     self.kind = kind
     self.editable = editable
     self.source = source
-    self.rebuild = rebuild
   }
 }
 

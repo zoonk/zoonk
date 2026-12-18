@@ -14,7 +14,8 @@ import androidx.window.core.layout.WindowSizeClass
 
 /**
  * A screen that shows as two pages: across an unfolded book's fold, and down the middle of a window
- * Material calls expanded (840dp and wider) with or without one. It decides once for the whole
+ * Material calls expanded (840dp and wider) that's wider than it's tall. In portrait the turn fits
+ * under the question, and two halves would leave the bottom of both blank. It decides once for the whole
  * screen, so its frame, top bar, docked action bar, snackbars, sheets and pages ([spreadFold]) agree
  * on every frame. A short phone can split for [hasPassage]. Otherwise narrower windows stay one column, as does text too
  * large for two pages, except while the screen shows its [result] ([ResultPages]): the fold sets each
@@ -116,7 +117,11 @@ private fun spread(
         Rect(window.width / 2f, 0f, window.width / 2f, window.height.toFloat())
             .takeIf {
                 passage ||
-                    (acrossWindow && info.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND))
+                    (
+                        acrossWindow &&
+                            window.width > window.height &&
+                            info.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+                    )
             }
     val pages = hinge ?: middle
     val textScale = if (result && hinge != null) 1f else density.fontScale.coerceAtLeast(1f)
