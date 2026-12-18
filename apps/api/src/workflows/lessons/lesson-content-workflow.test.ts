@@ -37,6 +37,7 @@ import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
 import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
+import { getWorkflowWriteMock } from "../_test-utils/workflow-mock";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { lessonMarksWorkflow } from "../marks/lesson-marks-workflow";
 import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
@@ -592,6 +593,8 @@ describe(lessonContentWorkflow, () => {
     };
 
     const ends = new Map<string, () => void>();
+    const bothStarted = Promise.withResolvers<null>();
+    const marksReported = Promise.withResolvers<null>();
 
     getStartMock().mockImplementation(async (workflow) => {
       const runId = workflow === lessonMarksWorkflow ? "marks-run" : "pictures-run";
@@ -604,7 +607,23 @@ describe(lessonContentWorkflow, () => {
         });
       });
 
+      if (ends.size === 2) {
+        bothStarted.resolve(null);
+      }
+
       return { returnValue, runId } as never;
+    });
+
+    getWorkflowWriteMock().mockImplementation(async () => {
+      if (
+        getStreamedEvents().some(
+          (event) => event.step === "markLesson" && event.status === "completed",
+        )
+      ) {
+        marksReported.resolve(null);
+      }
+
+      return null;
     });
 
     vi.mocked(getRun).mockImplementation(
@@ -620,17 +639,11 @@ describe(lessonContentWorkflow, () => {
 
     const written = lessonContentWorkflow({ lessonId: lesson.id });
 
-    await vi.waitFor(() => {
-      expect(ends.size).toBe(2);
-    });
-
+    await Promise.race([bothStarted.promise, written]);
     await readState();
     ends.get("marks-run")?.();
 
-    await vi.waitFor(() => {
-      expect(getStreamedEvents().map((event) => event.step)).toContain("markLesson");
-    });
-
+    await Promise.race([marksReported.promise, written]);
     await readState();
     ends.get("pictures-run")?.();
 
