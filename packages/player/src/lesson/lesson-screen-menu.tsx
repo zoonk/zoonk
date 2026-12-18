@@ -199,7 +199,7 @@ export function LessonScreenMenu() {
               : t({
                   description:
                     "Lesson menu item: plays the rest of this lesson with each question or task before the explanation of it",
-                  message: "Try this lesson myself",
+                  message: "Try this lesson first",
                 })}
           </DropdownMenuItem>
         )}

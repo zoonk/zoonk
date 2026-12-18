@@ -15803,10 +15803,10 @@
     "Less %@" : {
       "comment" : "VoiceOver label of the minus button beside a value in a lesson situation"
     },
-    "Lessons now start with explanations, since you often read them first." : {
+    "Lessons now explain first, since you often pick that." : {
       "comment" : "Shown once, on the first screen of a lesson, after the app changed the course's lessons to put the explanation before the situation, because the learner kept choosing that."
     },
-    "Lessons now start with situations, since you often try them first." : {
+    "Lessons now let you try first, since you often pick that." : {
       "comment" : "Shown once, on the first screen of a lesson, after the app changed the course's lessons to put the situation (something to decide or try) before its explanation, because the learner kept choosing that."
     },
     "More %@" : {
@@ -15825,7 +15825,7 @@
     "Start over" : {
       "comment" : "Returns the world to its start"
     },
-    "Try this lesson myself" : {
+    "Try this lesson first" : {
       "comment" : "Lesson menu item: plays the rest of this lesson with each question or task before the explanation of it"
     },
     "Your last move" : {

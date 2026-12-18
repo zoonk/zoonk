@@ -97,10 +97,10 @@ Marks the learner's answer as wrong. -->
     <string name="player_cant_write_now">Skip writing questions today</string>
     <!-- Button the learner taps to see the lesson's explanation before answering this question. -->
     <string name="player_explain_first">Explain this lesson first</string>
-    <string name="player_try_first">Try this lesson myself</string>
+    <string name="player_try_first">Try this lesson first</string>
     <string name="player_order_change">Change</string>
-    <string name="player_order_try">Lessons now start with situations, since you often try them first.</string>
-    <string name="player_order_explain">Lessons now start with explanations, since you often read them first.</string>
+    <string name="player_order_try">Lessons now let you try first, since you often pick that.</string>
+    <string name="player_order_explain">Lessons now explain first, since you often pick that.</string>
     <string name="player_keep_this_one">Keep this one</string>
     <string name="player_save_rule">Save rule</string>
     <string name="player_enter_hint">Press Enter to check, Shift+Enter for a new line.</string>

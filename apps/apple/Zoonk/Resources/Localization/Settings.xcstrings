@@ -3957,7 +3957,7 @@
     "Explain with football examples" : {
       "comment" : "An example the learner could write about how they learn best."
     },
-    "Explanations first" : {
+    "Explain it first" : {
       "comment" : "A way to order a course's lessons: each explains the idea before the learner decides or tries something."
     },
     "Follows how you study" : {
@@ -3970,7 +3970,7 @@
     "How you learn" : {
       "comment" : "A page inside Settings with the learner's own sentences about how they learn and how lessons start.\nThe field where the learner writes, in their own words, how they learn best."
     },
-    "Situations first" : {
+    "Try it first" : {
       "comment" : "A way to order a course's lessons: each starts with something to decide or try, then explains it."
     }
   },

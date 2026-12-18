@@ -64,8 +64,8 @@
     <string name="settings_edit_saying">Edit</string>
     <string name="settings_remove_saying">Remove</string>
     <string name="settings_saying_example">Explain with football examples</string>
-    <string name="settings_situations_first">Situations first</string>
-    <string name="settings_explanations_first">Explanations first</string>
+    <string name="settings_situations_first">Try it first</string>
+    <string name="settings_explanations_first">Explain it first</string>
     <string name="settings_study_order">How lessons start</string>
     <string name="settings_follows_study">Follows how you study</string>
 </resources>

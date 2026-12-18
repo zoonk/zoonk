@@ -98,12 +98,12 @@ function OrderNotice({ order }: { order: "explainFirst" | "tryFirst" }) {
         ? t({
             description:
               "Shown once, on the first screen of a lesson, after the app changed the course's lessons to put the situation (something to decide or try) before its explanation, because the learner kept choosing that.",
-            message: "Lessons now start with situations, since you often try them first.",
+            message: "Lessons now let you try first, since you often pick that.",
           })
         : t({
             description:
               "Shown once, on the first screen of a lesson, after the app changed the course's lessons to put the explanation before the situation, because the learner kept choosing that.",
-            message: "Lessons now start with explanations, since you often read them first.",
+            message: "Lessons now explain first, since you often pick that.",
           })}
     </NoticeLine>
   );

@@ -237,13 +237,13 @@ struct HowYouLearnView: View {
           Section {
             Picker(selection: orderBinding(order)) {
               Text(
-                "Situations first", tableName: "Settings",
+                "Try it first", tableName: "Settings",
                 comment:
                   "A way to order a course's lessons: each starts with something to decide or try, then explains it."
               )
               .tag(LessonOrderValue.tryFirst)
               Text(
-                "Explanations first", tableName: "Settings",
+                "Explain it first", tableName: "Settings",
                 comment:
                   "A way to order a course's lessons: each explains the idea before the learner decides or tries something."
               )

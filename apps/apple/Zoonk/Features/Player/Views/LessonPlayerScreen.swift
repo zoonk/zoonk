@@ -562,7 +562,7 @@ private struct LessonPlayerContent: View {
             )
           } else {
             Text(
-              "Try this lesson myself", tableName: "Player",
+              "Try this lesson first", tableName: "Player",
               comment:
                 "Lesson menu item: plays the rest of this lesson with each question or task before the explanation of it"
             )

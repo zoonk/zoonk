@@ -129,7 +129,7 @@ function OrderSection({
             label: t({
               description:
                 "A way to order a course's lessons: each starts with something to decide or try, then explains it.",
-              message: "Situations first",
+              message: "Try it first",
             }),
             value: "tryFirst",
           },
@@ -137,7 +137,7 @@ function OrderSection({
             label: t({
               description:
                 "A way to order a course's lessons: each explains the idea before the learner decides or tries something.",
-              message: "Explanations first",
+              message: "Explain it first",
             }),
             value: "explainFirst",
           },
