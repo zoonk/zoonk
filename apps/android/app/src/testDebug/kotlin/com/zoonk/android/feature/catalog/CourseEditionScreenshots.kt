@@ -82,7 +82,6 @@ class CourseEditionScreenshots {
     }
 }
 
-/** The catalog fixture's English course, with an edition in the Portuguese reader's language. */
 private class EditionCatalogApi(
     private val base: FakeCatalogApi = FakeCatalogApi(),
 ) : CatalogApi by base {
