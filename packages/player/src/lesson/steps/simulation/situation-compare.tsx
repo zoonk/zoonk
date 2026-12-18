@@ -13,11 +13,8 @@ export function SituationCompare({
 }) {
   const t = useExtracted();
 
-  return (
-    <table
-      className={cn("w-full table-fixed text-left", hidden && "sr-only")}
-      data-slot="situation-compare"
-    >
+  const table = (
+    <table className="w-full table-fixed text-left" data-slot="situation-compare">
       <thead>
         <tr className="text-muted-foreground text-sm">
           <th className="w-[38%] pb-3 font-normal" scope="col">
@@ -61,4 +58,7 @@ export function SituationCompare({
       </tbody>
     </table>
   );
+
+  // A table sizes to its cells whatever its width says, so `sr-only` holds only on a wrapper.
+  return hidden ? <div className="sr-only">{table}</div> : table;
 }
