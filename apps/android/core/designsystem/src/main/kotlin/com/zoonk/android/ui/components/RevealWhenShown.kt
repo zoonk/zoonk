@@ -97,38 +97,6 @@ fun Modifier.revealWhenShown(key: Any? = Unit): Modifier {
     return bringIntoViewRequester(inView).onSizeChanged { size.value = it }.onGloballyPositioned { placed.value = it }
 }
 
-/**
- * Main's `scrollIntoView({ block: "nearest" })` inside a board: once this shows while [active], and again for each new [key],
- * the page scrolls the least it takes to show it whole with a gap under it, but never so far that the top of the box it sits
- * in, its board, leaves the page. Outside a [RevealPage], it scrolls the least it takes.
- */
-@Composable
-fun Modifier.revealInBoard(
-    key: Any?,
-    active: Boolean,
-): Modifier {
-    val inView = remember { BringIntoViewRequester() }
-    val placed = remember { mutableStateOf<LayoutCoordinates?>(null) }
-    val page = LocalRevealPage.current
-    val room = with(LocalDensity.current) { REVEAL_ROOM.toPx() }
-    LaunchedEffect(key, active) {
-        if (!active) return@LaunchedEffect
-        // A frame later, so the row is laid out where it shows.
-        withFrameNanos {}
-        val shown = placed.value?.takeIf { it.isAttached } ?: return@LaunchedEffect
-        val view = page?.viewport?.takeIf { it.isAttached }
-        if (page == null || view == null) {
-            inView.bringIntoView()
-            return@LaunchedEffect
-        }
-        val bottom = view.localBoundingBoxOf(shown, clipBounds = false).bottom
-        val boardTop = shown.parentLayoutCoordinates?.let { view.localBoundingBoxOf(it, clipBounds = false).top } ?: 0f
-        val delta = min(bottom + room - view.size.height, boardTop)
-        if (delta > 0f) page.scroll.animateScrollBy(delta)
-    }
-    return bringIntoViewRequester(inView).onGloballyPositioned { placed.value = it }
-}
-
 private fun RevealPage.reveal(
     shown: LayoutCoordinates,
     margin: Float,

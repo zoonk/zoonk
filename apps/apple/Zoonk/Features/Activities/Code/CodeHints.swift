@@ -173,7 +173,6 @@ struct ActivityHintRow<Content: View>: View {
 
 struct HintNoteShown: PreferenceKey, Equatable {
   let text: String
-  let bottom: CGFloat
 
   static var defaultValue: Self? { nil }
   static func reduce(value: inout Self?, nextValue: () -> Self?) {
@@ -218,12 +217,7 @@ struct CodeHintNote: View {
       .id(Self.id)
       .background {
         if !checked, let message = problem == nil ? text : "problem" {
-          GeometryReader { geometry in
-            Color.clear.preference(
-              key: HintNoteShown.self,
-              value: HintNoteShown(
-                text: message, bottom: geometry.frame(in: .named(Self.id)).maxY))
-          }
+          Color.clear.preference(key: HintNoteShown.self, value: HintNoteShown(text: message))
         }
       }
       .announcesStatus(checked ? nil : announcement(problem, text))

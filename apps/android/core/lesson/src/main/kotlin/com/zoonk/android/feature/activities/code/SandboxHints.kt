@@ -46,7 +46,7 @@ import com.zoonk.android.ui.components.LocalClock
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.liveLimit
 import com.zoonk.android.ui.components.reservesRoom
-import com.zoonk.android.ui.components.revealInBoard
+import com.zoonk.android.ui.components.revealWhenShown
 import com.zoonk.api.models.ActivityHintFocus
 import com.zoonk.api.models.ActivityHintRequest
 import com.zoonk.api.models.ActivityHintRequestWork
@@ -383,12 +383,15 @@ internal fun HintNote(
     val limit = liveLimit((problem as? HintProblem.Refused)?.limit)
     val failed = problem == HintProblem.Failed
     if (hint == null && outgrown == null && !held && !failed && limit == null) return
+    val shown = !isChecked && (hint != null || problem != null)
+    // The whole hint comes into sight, even when the exercise's top scrolls away for it.
+    val reveal = if (shown) Modifier.revealWhenShown(key = hint to problem) else Modifier
 
     Box(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 40.dp)
-            .revealInBoard(key = hint to problem, active = !isChecked && (hint != null || problem != null))
+            .then(reveal)
             .then(if (isChecked) Modifier.reservesRoom() else Modifier.semantics { liveRegion = LiveRegionMode.Polite }),
     ) {
         when {
