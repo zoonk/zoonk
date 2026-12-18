@@ -71,6 +71,8 @@ struct ActivityRenderer: Sendable {
     answersOnCanvas: Bool = false,
     grade: (@Sendable (ActivityStepContent, ActivityAnswer) -> Bool)? = nil,
     canAnswer: @escaping @Sendable (Fields) -> Bool = { _ in true },
+    /// Main's `bg-transparent p-0` canvas: a board of cards and sentences that needs no panel.
+    isBare: Bool = false,
     explain: (@MainActor @Sendable (ActivityChecked, Fields) -> AnyView?)? = nil,
     @ViewBuilder canvas: @escaping @MainActor @Sendable (ActivityCanvasContext, Fields) -> Canvas
   ) {
@@ -91,13 +93,13 @@ struct ActivityRenderer: Sendable {
     }
     self.canvas = { context in
       guard let fields = try? context.fields(as: Fields.self) else { return AnyView(EmptyView()) }
-      return AnyView(
-        VStack(alignment: .leading, spacing: 12) {
-          canvas(context, fields)
-          ActivityDataNote(data: context.data)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .activityPanel())
+      let board = VStack(alignment: .leading, spacing: 12) {
+        canvas(context, fields)
+        ActivityDataNote(data: context.data)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+
+      return isBare ? AnyView(board) : AnyView(board.activityPanel())
     }
   }
 }

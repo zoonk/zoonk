@@ -108,6 +108,8 @@ enum ActionIcon: String {
   /// Shows the same screen another way: a lesson screen's other form.
   case swap = "arrow.left.arrow.right"
   case undo = "arrow.uturn.backward"
+  /// Returns something to its start: a world's "Start over".
+  case restart = "arrow.counterclockwise"
 
   var trails: Bool { self == .forward }
 }

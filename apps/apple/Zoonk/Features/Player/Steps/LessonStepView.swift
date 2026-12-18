@@ -141,15 +141,14 @@ struct LessonQuestionStepView: View {
 
 extension LessonOption {
   /// The mark on the option a way back's learner picked last time, so they can try another.
-  static func lastMove(_ id: String, context: LessonStepContext) -> RichInline? {
+  static func lastMove(_ id: String, context: LessonStepContext) -> String? {
     guard id == context.lastMoveId else { return nil }
 
-    return LessonRichText.typeset(
-      String(
-        localized: "Last time", table: "Player",
-        comment:
-          "Small mark on one option when the lesson brings the learner back to a decision they already made: the option they picked that time, so they can try another."
-      ))
+    return String(
+      localized: "Last time", table: "Player",
+      comment:
+        "Small mark on one option when the lesson brings the learner back to a decision they already made: the option they picked that time, so they can try another."
+    )
   }
 }
 
@@ -250,7 +249,7 @@ private struct HookStepView: View {
       LessonOptionList(
         options: options.map {
           LessonOption(
-            id: $0.id, text: $0.text, detail: LessonOption.lastMove($0.id, context: context),
+            id: $0.id, text: $0.text, tag: LessonOption.lastMove($0.id, context: context),
             isCorrect: $0.isCorrect)
         },
         selectedId: context.answer.flatMap { if case .hookGuess(let id) = $0 { id } else { nil } },

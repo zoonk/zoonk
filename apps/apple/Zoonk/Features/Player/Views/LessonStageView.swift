@@ -166,7 +166,8 @@ struct LessonStageView: View {
         // Help that's always beside a teaching screen leaves its pause nothing to offer.
         let offersHelp =
           spread != nil && step.teachesInText && tutor.panel != nil && !store.isGuest
-        let recap = state.recap
+        // The explain panel keeps it; the row beside the question waits for the screens after it.
+        let recap = state.explanationsFollow ? nil : state.recap
         let map = store.lesson?.summary
         let teachesKnowledge = store.lesson?.targetLanguage == nil
         let offersDidntGetIt = store.lesson?.offersDidntGetIt(on: step) == true

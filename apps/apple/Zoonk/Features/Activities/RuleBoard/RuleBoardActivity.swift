@@ -1,7 +1,7 @@
 import SwiftUI
 
 extension ActivityRenderer {
-  static let ruleBoard = ActivityRenderer(template: "ruleBoard") { context, fields in
+  static let ruleBoard = ActivityRenderer(template: "ruleBoard", isBare: true) { context, fields in
     RuleBoardCanvas(fields: fields, context: context)
   }
 }

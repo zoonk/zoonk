@@ -33,6 +33,20 @@ extension LessonPlayerEngine {
   }
 }
 
+extension LessonPlayerEngine {
+  /// Main's `getExplanationsAfter`: the screens that explain this question come right after it (a
+  /// decision tried first), so the screen before it isn't offered beside it yet.
+  public var explanationsFollow: Bool {
+    guard let question = currentStep, queue.indices.contains(position + 1),
+      let next = steps[queue[position + 1]], next.isExplaining
+    else {
+      return false
+    }
+
+    return question.skillId == nil || next.skillId == nil || question.skillId == next.skillId
+  }
+}
+
 extension LessonStep {
   fileprivate var isRecapped: Bool {
     switch content {

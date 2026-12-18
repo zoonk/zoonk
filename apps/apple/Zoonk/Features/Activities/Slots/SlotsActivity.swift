@@ -12,6 +12,7 @@ extension ActivityRenderer {
 
       return fields.accepts(ids)
     },
+    isBare: true,
     explain: { (checked: ActivityChecked, fields: SlotsFields) in
       AnyView(SlotsExplain(fields: fields, ids: checked.answer?.ids ?? []))
     },
@@ -91,17 +92,17 @@ private struct SlotsCanvas: View {
     }
   }
 
-  /// Main's sentence: the lead, then each slot's card, or an underlined blank while it's empty.
+  /// Main's sentence: the lead, then each slot's card in bold over a dashed line, or the dashed line
+  /// alone while it's empty.
   private var sentence: some View {
     let picked = fields.slots.map { $0.picked(in: picks)?.text }
     var sentence = AttributedString(fields.lead)
 
     for text in picked {
-      var part = AttributedString(text ?? "________")
-      if text == nil {
-        part.foregroundColor = Color(.mutedForeground)
-      } else {
-        part.underlineStyle = .single
+      var part = AttributedString(text ?? String(repeating: "\u{2007}", count: 8))
+      part.underlineStyle = Text.LineStyle(pattern: .dash, color: Color(.mutedForeground))
+      if text != nil {
+        part.inlinePresentationIntent = .stronglyEmphasized
       }
       sentence += AttributedString(" ") + part
     }

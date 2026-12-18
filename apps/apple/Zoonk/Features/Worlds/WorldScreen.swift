@@ -74,7 +74,16 @@ struct WorldScreen: View {
 
     return ZoonkList {
       Section {
-        PageHeader(world.title, chip: goalTitle.map { Chip(Text(verbatim: $0)) })
+        // Main's world hero: the goal's name, small and muted, over the world's title.
+        VStack(alignment: .leading, spacing: 4) {
+          if let goalTitle {
+            Text(verbatim: goalTitle)
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
+          }
+
+          PageHeader(world.title)
+        }
       }
 
       if !world.values.isEmpty || !world.pending.isEmpty {
@@ -89,6 +98,7 @@ struct WorldScreen: View {
                   verbatim: SituationEngine.format(
                     abs(record.amount), unit: record.unit, locale: locale)
                 )
+                .typeStyle(.body)
                 .monospacedDigit()
               }
               .accessibilityElement(children: .ignore)
@@ -105,6 +115,7 @@ struct WorldScreen: View {
               EmptyView()
             } trailing: {
               Text(verbatim: SituationEngine.format(value.value, unit: value.unit, locale: locale))
+                .typeStyle(.body)
                 .monospacedDigit()
             }
           }
@@ -157,16 +168,22 @@ struct WorldScreen: View {
 
       if !world.decisions.isEmpty || !world.dropped.isEmpty {
         Section {
-          Button {
-            startOver(world)
-          } label: {
-            Label {
+          VStack(spacing: 8) {
+            BusyButton(isBusy: restart.isRunning, icon: .restart) {
+              startOver(world)
+            } label: {
               Text("Start over", tableName: "Player", comment: "Returns the world to its start")
-            } icon: {
-              Image(systemName: "arrow.counterclockwise")
+            }
+            .buttonStyle(.ghost)
+
+            if restart.outcome == false {
+              FailureLine(
+                message: LocalizedStringResource(
+                  "That didn’t save. Try again.", table: "Player",
+                  comment: "Starting a world over failed"),
+                systemImage: "exclamationmark.circle")
             }
           }
-          .disabled(restart.isRunning)
           .frame(maxWidth: .infinity)
         }
       }

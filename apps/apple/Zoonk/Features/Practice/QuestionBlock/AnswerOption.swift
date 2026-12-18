@@ -22,6 +22,8 @@ struct AnswerOption: View {
   var isLocked = false
   let text: RichInline
   var detail: RichInline?
+  /// Main's option `tag`: a small mark that follows the words, such as "Last time".
+  var tag: String?
   /// Without one, the answer is shown after the fact: the same look, with nothing to press and no
   /// mark, led by its marker (such as a step's place) in ink once picked, or else by its verdict's.
   let action: (() -> Void)?
@@ -105,7 +107,7 @@ struct AnswerOption: View {
   }
 
   private var answerContent: some View {
-    AnswerWords(text: text, detail: detail, hasMarker: marker != nil || action != nil)
+    AnswerWords(text: text, detail: detail, tag: tag, hasMarker: marker != nil || action != nil)
   }
 
   private var spokenResult: Text? {
@@ -137,15 +139,33 @@ private struct AnswerWords: View {
 
   let text: RichInline
   var detail: RichInline?
+  var tag: String?
   var hasMarker = false
+
+  /// Main's `TagBesideOrUnder`: the tag follows the words inline, muted and smaller.
+  private var tagged: RichInline {
+    guard let tag else { return text }
+
+    var mark = AttributedString("\u{2002}\(tag)")
+    mark.foregroundColor = Color(.mutedForeground)
+    mark.font = .subheadline
+    return text + RichInline(text: mark)
+  }
 
   var body: some View {
     AnswerOptionLayout(hasMarker: hasMarker) {
       VStack(alignment: .leading, spacing: 2) {
         if let snippet = text.snippet {
           CodeSnippet(code: snippet.code, language: snippet.language)
+
+          if let tag {
+            Text(verbatim: tag)
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
+              .frame(maxWidth: .infinity, alignment: .trailing)
+          }
         } else {
-          RichInlineText(text)
+          RichInlineText(tagged)
         }
 
         if let detail {

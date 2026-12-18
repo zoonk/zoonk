@@ -23,6 +23,17 @@ struct LessonOrderTests {
     #expect(explainFirst.queue == ["context", "why", "more", "decide", "last"])
   }
 
+  /// Main's `getExplanationsAfter`: a decision tried first offers no earlier screen beside it,
+  /// since its own explanations come next.
+  @Test func aDecisionTriedFirstOffersNoScreenBesideIt() {
+    var state = LessonPlayerState(lessonId: "lesson", steps: steps)
+    state.continueLesson()
+
+    #expect(state.currentStep?.id == "decide")
+    #expect(state.explanationsFollow)
+    #expect(state.recap?.step.id == "context", "the explain panel keeps it")
+  }
+
   @Test func aLessonWithoutLinksHasNoOrderToSwitch() throws {
     let state = LessonPlayerState(
       lessonId: "lesson", steps: try [explanation("a", position: 0), check("b", position: 1)],

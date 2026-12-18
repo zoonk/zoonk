@@ -4,6 +4,8 @@ struct LessonOption: Identifiable {
   let id: String
   let text: String
   var detail: RichInline?
+  /// A small mark after the words, such as a way back's "Last time".
+  var tag: String?
   var isCorrect: Bool?
   /// A picture option's description, shown with its text until its picture is drawn.
   var pictureAlt: String?
@@ -69,7 +71,7 @@ struct LessonOptionList: View {
           AnswerOption(
             marker: marker, isPicked: option.id == selectedId, result: result(option),
             isGuessed: isGuess, isLocked: isLocked || isChecked,
-            text: LessonRichText.typeset(option.text), detail: option.detail
+            text: LessonRichText.typeset(option.text), detail: option.detail, tag: option.tag
           ) {
             select(option.id)
           }

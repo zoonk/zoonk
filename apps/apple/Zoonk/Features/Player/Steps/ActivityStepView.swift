@@ -139,7 +139,7 @@ struct ActivityStepView: View {
       LessonOptionList(
         options: options.map {
           LessonOption(
-            id: $0.id, text: $0.text, detail: LessonOption.lastMove($0.id, context: context),
+            id: $0.id, text: $0.text, tag: LessonOption.lastMove($0.id, context: context),
             isCorrect: $0.isCorrect)
         },
         selectedId: answer?.optionId,

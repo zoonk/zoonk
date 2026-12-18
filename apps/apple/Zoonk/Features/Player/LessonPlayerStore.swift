@@ -72,8 +72,10 @@ final class LessonPlayerStore {
   /// the app, a guest's lesson ends as a learner's.
   private let fromCatalog: Bool
   private var firstAnswer: String?
-  /// A world's kept decision the lesson opens on, once.
+  /// A world's kept decision the lesson opens on, once: the screen it's made on, which the run
+  /// places the learner at in place of its own, as main's page does.
   private var replay: String?
+  private var replayPlace: LessonPlace?
   private(set) var screen = Screen.loading
   private(set) var writingProgress = GenerationWait(kind: .lesson).started
   private(set) var writingKind = GenerationWait.Kind.lesson
@@ -450,8 +452,9 @@ final class LessonPlayerStore {
     leaveOutDictation(&state)
     localPlace = nil
     let known = lesson.resume.filter { state.steps[$0.stepId] != nil }
-    state.resume(from: known, place: LessonPlace.replay(replay, in: lesson.steps) ?? lesson.place)
+    replayPlace = LessonPlace.replay(replay, in: lesson.steps)
     replay = nil
+    state.resume(from: known, place: replayPlace ?? lesson.place)
     workedHere = []
     if let firstAnswer, state.results.isEmpty {
       state.pickFirst(firstAnswer)
@@ -679,9 +682,11 @@ final class LessonPlayerStore {
       startClock(run)
       self.studySessionId = run.sessionId
       self.state?.startRun(
-        runId: run.runId, answers: run.answers, place: run.place, held: held.map(\.runAnswer),
+        runId: run.runId, answers: run.answers, place: replayPlace ?? run.place,
+        held: held.map(\.runAnswer),
         startedAt: run.startedAt, hyperdrive: run.hyperdrive, optionalStepIds: run.optionalStepIds,
         keepsScreen: acted, workedStepIds: workedHere)
+      replayPlace = nil
       for answer in heldForRun {
         hold(answer(run.runId))
       }
