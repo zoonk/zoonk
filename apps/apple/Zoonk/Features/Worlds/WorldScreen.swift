@@ -134,6 +134,7 @@ struct WorldScreen: View {
                 } icon: {
                   Image(systemName: "arrow.counterclockwise")
                 }
+                .typeStyle(.body)
                 .foregroundStyle(.mutedForeground)
               }
             }

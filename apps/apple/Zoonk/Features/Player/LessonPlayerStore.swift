@@ -425,6 +425,14 @@ final class LessonPlayerStore {
   private func showLesson(_ lesson: PlayableLesson) {
     if screen != .playing { openedAt = .now }
     self.lesson = lesson
+    if forms == nil {
+      forms = lesson.order.goalId.map { goalId in
+        LessonForms(view: lesson.presentation) { [weak self] action, form, stepId in
+          await self?.changePresentation(
+            goalId: goalId, action: action, form: form, stepId: stepId)
+        }
+      }
+    }
     heldForRun = []
     var state = LessonPlayerState(
       lessonId: lesson.id, steps: lesson.steps.map(playable), hasMap: lesson.summary != nil,
@@ -691,12 +699,6 @@ final class LessonPlayerStore {
 
     self.lesson = lesson
     self.state = state
-    forms = lesson.order.goalId.map { goalId in
-      LessonForms(view: lesson.presentation) { [weak self] action, form, stepId in
-        await self?.changePresentation(
-          goalId: goalId, action: action, form: form, stepId: stepId)
-      }
-    }
     openRecap = nil
     soundsEnabled = preferences.value?.soundsEnabled ?? true
     self.challengeTeam = challengeTeam

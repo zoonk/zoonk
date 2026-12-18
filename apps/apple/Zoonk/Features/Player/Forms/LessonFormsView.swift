@@ -62,12 +62,15 @@ struct LessonFormDrawing: View {
     case .drawing(_, let explore):
       ExploredActivityView(explore: explore)
     case .table(let table):
-      LessonRichText(Self.markdown(table))
+      LessonTextBlocks(Self.markdown(table))
     case .steps(let steps):
-      LessonRichText(
-        steps.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n"))
+      LessonTextBlocks(
+        steps.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n")
+      )
+      .typeStyle(.lessonText)
     case .scene(let scene):
-      LessonRichText(scene)
+      LessonTextBlocks(scene)
+        .typeStyle(.lessonText)
     }
   }
 

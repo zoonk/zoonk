@@ -91,7 +91,9 @@ struct TutorSuggestionChips: View {
 
   /// The learner's own kind of question takes the comparison's place, sent as their own words.
   private var offered: [TutorSuggestion] {
-    guard let learned = conversation.learned?.value ?? nil else { return suggestions }
+    guard let learned = conversation.learned?.value ?? nil, !learned.isEmpty else {
+      return suggestions
+    }
 
     return suggestions.map { suggestion in
       suggestion.lessonSuggestionID == "comparison"
