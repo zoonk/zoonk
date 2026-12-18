@@ -130,6 +130,8 @@ async function cleanUpRemovedWorktrees(source: URL): Promise<void> {
 }
 
 async function setupDatabases({ isolated, source }: { isolated: boolean; source: URL }) {
+  const databaseStarted = performance.now();
+
   if (isolated) {
     writeEnvironment({ source, worktree });
   }
@@ -167,7 +169,10 @@ async function setupDatabases({ isolated, source }: { isolated: boolean; source:
   );
 
   await cleanUpRemovedWorktrees(source);
-  log(`Databases ready: ${databases.map((database) => databaseName(database)).join(", ")}`);
+
+  const databaseSeconds = ((performance.now() - databaseStarted) / 1000).toFixed(2);
+  const names = databases.map((database) => databaseName(database)).join(", ");
+  log(`Databases ready in ${databaseSeconds}s: ${names}`);
 }
 
 async function main(): Promise<void> {

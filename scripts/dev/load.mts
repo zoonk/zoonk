@@ -4,7 +4,12 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { tryExclusiveLock } from "./exclusive-lock.mts";
 import { LOAD_DIRECTORY, RECORDER_LOCK, recordLoad, startLoadRecorder } from "./load-record.mts";
-import { formatLoadReport, readMinuteRecords, summarizeLoad } from "./load-report.mts";
+import {
+  formatLoadReport,
+  readMinuteRecords,
+  readQueueRecords,
+  summarizeLoad,
+} from "./load-report.mts";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DEFAULT_HOURS = 24;
@@ -49,7 +54,8 @@ function report(hours: number): void {
   const until = new Date();
   const since = new Date(until.getTime() - hours * HOUR_MS);
   const records = readMinuteRecords({ directory: LOAD_DIRECTORY, since });
-  const summary = summarizeLoad({ records, since, until });
+  const queueRecords = readQueueRecords({ directory: LOAD_DIRECTORY, since });
+  const summary = summarizeLoad({ queueRecords, records, since, until });
 
   const status = recording
     ? `Recording every minute to ${LOAD_DIRECTORY}.`
