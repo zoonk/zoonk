@@ -118,9 +118,11 @@ private struct MockWrittenRow: View {
     VStack(alignment: .leading, spacing: 8) {
       LabeledContent {
         if let range = part.range, let max = part.max {
-          Text(verbatim: WritingLabels.range(range, of: max, decimals: part.decimals))
-            .monospacedDigit()
-            .foregroundStyle(.primary)
+          Text(
+            verbatim: WritingLabels.range(range, of: max, decimals: part.decimals, headline: true)
+          )
+          .monospacedDigit()
+          .foregroundStyle(.primary)
         } else {
           let status =
             part.pending == true

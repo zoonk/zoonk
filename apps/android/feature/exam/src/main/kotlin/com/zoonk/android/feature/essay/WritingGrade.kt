@@ -1,6 +1,9 @@
 package com.zoonk.android.feature.essay
 
 import androidx.compose.runtime.Immutable
+import com.zoonk.api.models.WritingGuideOutput
+import com.zoonk.api.models.WritingGuideOutputStepsInner
+import com.zoonk.api.models.WritingGuideStepOutput.Kind
 import com.zoonk.api.models.WritingRangeOutput
 import com.zoonk.api.models.WritingResultOutput
 import com.zoonk.api.models.WritingResultOutputLevelsCriteriaInner
@@ -17,6 +20,7 @@ import com.zoonk.api.models.WritingZeroKind
  */
 @Immutable
 data class WritingGrade(
+    val guide: WritingGuideOutput,
     val criteria: List<WritingResultOutputLevelsCriteriaInner>,
     val errors: List<WritingResultOutputLevelsErrorsInner>,
     val ignoredFrom: Int?,
@@ -29,15 +33,61 @@ data class WritingGrade(
     val zeroReason: String? = null,
     /** Which rule zeroed it; older answers leave it out. */
     val zeroKind: WritingZeroKind? = null,
+    val zeroQuote: String? = null,
 ) {
-    fun criterionName(id: String): String = criteria.firstOrNull { it.id == id }?.name ?: id
+    val onlyItems get() = !criteria.singleOrNull()?.items.isNullOrEmpty()
+
+    val focus =
+        if (nextStep?.kind ==
+            WritingResultOutputLevelsNextStep.Kind.CRITERION
+        ) {
+            criteria.firstOrNull { it.id == nextStep.criterionId }
+        } else {
+            null
+        }
+    val turnedBack get() = screens.last() == WritingScreen.Zero || screens.last() == WritingScreen.Short
+
+    fun canRewrite(unsent: Boolean) = unsent || screens.any { it != WritingScreen.Score && it != WritingScreen.Everything }
+
+    val opening =
+        guide.steps
+            .filterIsInstance<WritingGuideOutputStepsInner.WritingGuideScoreOutputValue>()
+            .firstOrNull()
+            ?.value
+            ?.comment
+    val screens =
+        buildList {
+            for (step in guide.steps) {
+                when (step) {
+                    is WritingGuideOutputStepsInner.WritingGuideScoreOutputValue -> {
+                        add(WritingScreen.Score)
+                    }
+
+                    is WritingGuideOutputStepsInner.WritingGuideStepOutputValue -> {
+                        add(
+                            when (step.value.kind) {
+                                Kind.FIX -> WritingScreen.Fix
+                                Kind.LIMIT -> WritingScreen.Limit
+                                Kind.CORRECTIONS -> WritingScreen.Corrections
+                                Kind.ZERO -> WritingScreen.Zero
+                                Kind.SHORT -> WritingScreen.Short
+                            },
+                        )
+                    }
+
+                    is WritingGuideOutputStepsInner.WritingGuideOutputStepsItemUnknownValue -> {
+                        continue
+                    }
+                }
+            }
+            if (lastOrNull() != WritingScreen.Zero && lastOrNull() != WritingScreen.Short) add(WritingScreen.Everything)
+        }
 }
 
 @Immutable
 data class WritingPoints(
     val max: Double,
     val total: WritingRangeOutput,
-    val content: WritingRangeOutput,
     /** Positive: what language errors take away. */
     val deduction: WritingRangeOutput,
     val rows: List<WritingResultOutputPointsRowsInner>,
@@ -45,65 +95,7 @@ data class WritingPoints(
     val decimals: Int,
 )
 
-sealed interface NextStep {
-    data object Done : NextStep
-
-    data object Limit : NextStep
-
-    data object Short : NextStep
-
-    data class Zero(
-        val text: String,
-        val zeroKind: WritingZeroKind?,
-    ) : NextStep
-
-    data class Criterion(
-        val title: String?,
-        val text: String,
-        val quote: String?,
-        val example: String?,
-    ) : NextStep
-}
-
-/** With points, full marks on every row; with levels, every criterion complete. */
-private fun WritingGrade.isComplete(): Boolean =
-    points?.let { points -> zeroReason == null && points.rows.all { (it.range?.low ?: it.earned) >= it.max } }
-        ?: criteria.all { it.level == WritingResultOutputLevelsCriteriaInner.Level.COMPLETE }
-
-/** The answer broke a rule that scores it zero, whatever its criteria say. */
-val WritingGrade.zeroed: Boolean
-    get() = nextStep?.kind == WritingResultOutputLevelsNextStep.Kind.ZERO || zeroReason != null
-
-/** Too short to grade, or zeroed by a rule: its criteria weren't read. */
-val WritingGrade.turnedBack: Boolean
-    get() = zeroed || nextStep?.kind == WritingResultOutputLevelsNextStep.Kind.SHORT
-
-/**
- * The one thing to work on next. "Nothing left" only when every criterion is complete and every
- * line is read; a zeroed answer's step is the rule it broke; text past the limit is the step when
- * nothing else is. A quote shows only when it's in [text], where it's underlined. Older saved
- * answers have no `kind` or `title`, so the same rules read them.
- */
-fun WritingGrade.nextStep(text: String): NextStep {
-    val step = nextStep
-    if (zeroed) {
-        return NextStep.Zero(step?.text.orEmpty(), zeroKind)
-    }
-    if (step?.kind == WritingResultOutputLevelsNextStep.Kind.SHORT) return NextStep.Short
-    if (step?.kind == WritingResultOutputLevelsNextStep.Kind.LIMIT || (ignoredFrom != null && isComplete())) return NextStep.Limit
-    if (step == null) {
-        if (isComplete()) return NextStep.Done
-        // Answers graded before the grader always named a step: the first criterion short of complete.
-        val criterion = criteria.firstOrNull { it.level != WritingResultOutputLevelsCriteriaInner.Level.COMPLETE }
-        return NextStep.Criterion(criterion?.name, criterion?.comment.orEmpty(), quote = null, example = null)
-    }
-    return NextStep.Criterion(
-        title = step.title ?: criteria.firstOrNull { it.id == step.criterionId }?.name,
-        text = step.text,
-        quote = step.quote?.takeIf { it.isNotEmpty() && text.contains(it) },
-        example = step.example,
-    )
-}
+enum class WritingScreen { Score, Fix, Limit, Corrections, Zero, Short, Everything }
 
 fun WritingResultOutput.toGrade(): WritingGrade? =
     when (this) {
@@ -113,8 +105,9 @@ fun WritingResultOutput.toGrade(): WritingGrade? =
 
         is WritingResultOutput.WritingResultOutputLevelsValue -> {
             WritingGrade(
+                value.guide,
                 value.criteria,
-                value.errors,
+                value.errors.sortedBy { it.start },
                 value.ignoredFrom?.toInt(),
                 value.nextStep,
                 value.progress,
@@ -122,20 +115,21 @@ fun WritingResultOutput.toGrade(): WritingGrade? =
                 estimatedLines = value.estimatedLines?.toInt(),
                 zeroReason = value.zeroReason,
                 zeroKind = value.zeroKind,
+                zeroQuote = value.zeroQuote,
             )
         }
 
         is WritingResultOutput.WritingResultOutputPointsValue -> {
             WritingGrade(
+                value.guide,
                 value.criteria,
-                value.errors,
+                value.errors.sortedBy { it.start },
                 value.ignoredFrom?.toInt(),
                 value.nextStep,
                 value.progress,
                 WritingPoints(
                     value.max,
                     value.total,
-                    value.content,
                     value.deduction,
                     value.rows,
                     value.decimals?.toInt() ?: 0,
@@ -143,6 +137,7 @@ fun WritingResultOutput.toGrade(): WritingGrade? =
                 value.estimatedLines?.toInt(),
                 value.zeroReason,
                 value.zeroKind,
+                value.zeroQuote,
             )
         }
     }

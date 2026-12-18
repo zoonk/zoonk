@@ -1,22 +1,26 @@
 "use client";
 
 import { MAX_ESSAY_CHARACTERS, MAX_WRITING_MS } from "@zoonk/core/exams/essays/essay-limits";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { deviceStorage, subscribeToDeviceStorage } from "../_utils/device-storage";
+import { useEffect, useRef, useState } from "react";
+import { deviceStorage } from "../_utils/device-storage";
 import { useActivityClock } from "../_utils/use-activity-clock";
+import { useDeviceDraft } from "./use-device-draft";
 import {
   type DraftPosition,
   type Kept,
   type ServerDraft,
   acknowledgeSave,
   keepDraftText,
+  keptAfterGrade,
   keptDraftKey,
+  keptFor,
   openDraft,
-  parseKeptDraft,
 } from "./writing-draft-choice";
 import { type WritingActions, type WrittenEssay } from "./writing-types";
 
 const DRAFT_SAVE_MS = 1500;
+
+type Restart = { admissionId: string; from: string; other?: string | null };
 
 /**
  * Leaving by any route saves the latest edit: the tab hidden or closed, with a request that
@@ -54,18 +58,12 @@ function useSaveOnLeave(flush: (options?: { keepalive?: boolean }) => Promise<bo
 
 /** What the editor opens with: this device's copy when it belongs to the admission, else the saved draft. */
 function useOpenedDraft(essay: WrittenEssay) {
-  const raw = useSyncExternalStore(
-    subscribeToDeviceStorage,
-    () => deviceStorage.get(keptDraftKey(essay.blockId)),
-    () => null,
-  );
-
-  const kept = parseKeptDraft(raw);
+  const { kept, raw } = useDeviceDraft(essay.blockId);
   const admissionId = essay.admissionId ?? null;
 
   return {
     ...openDraft({ admissionId, kept, saved: essay.draft ?? null }),
-    raw: kept?.admissionId === admissionId ? raw : null,
+    raw: keptFor(kept, admissionId) ? raw : null,
   };
 }
 
@@ -80,6 +78,9 @@ function useKeptDraft(blockId: string, openedRaw: () => string | null) {
 
     return owned.current;
   }
+
+  // Edits typed after a replayed grade that the device couldn't keep, for this visit's rewrite.
+  const [held, setHeld] = useState<Kept | null>(null);
 
   function keep(draft: Kept) {
     owned.current = keepDraftText(blockId, draft);
@@ -99,7 +100,17 @@ function useKeptDraft(blockId: string, openedRaw: () => string | null) {
     }
   }
 
-  return { claimOpened, keep, replace };
+  /**
+   * Edits of a graded answer, kept on the device for opening it again. Only when the device can't
+   * keep them does this visit hold them: otherwise the device's copy is the one to use, since another
+   * tab may have changed it since.
+   */
+  function hold(edits: Kept | null) {
+    replace(edits);
+    setHeld(edits && owned.current === null ? edits : null);
+  }
+
+  return { claimOpened, held, hold, keep, replace };
 }
 
 /**
@@ -237,7 +248,10 @@ export function useWritingDraft({
     timer.current = setTimeout(() => void flush(), DRAFT_SAVE_MS);
   }
 
-  /** "Keep this one" saves what's typed here over the other device's draft; "Use the other" takes it. */
+  /**
+   * "Keep this one" saves what's typed here over the other device's draft; "Use the other" takes it.
+   * At revision 0 the other version isn't saved yet, so whichever is chosen is saved next.
+   */
   function answerConflict(keepHere: boolean) {
     const other = live.current.conflict;
 
@@ -245,48 +259,53 @@ export function useWritingDraft({
       return;
     }
 
-    position.current = { ...at(), revision: other.revision, text: other.text };
+    const saved = other.revision === 0 ? null : other.text;
+    position.current = { ...at(), revision: other.revision, text: saved };
+
     show({ conflict: null, text: keepHere ? live.current.text : other.text });
 
     if (keepHere) {
       keep(live.current.text);
-      void flush();
     } else {
       kept.replace(null);
     }
+
+    void flush();
   }
 
-  function restart({ admissionId, from }: { admissionId: string; from: string }) {
+  /**
+   * A rewrite opens with `from`. `other`: a newer answer from another device; the learner picks one
+   * first, and until then the device keeps the edits as they were, so a reload asks again.
+   */
+  function restart({ admissionId, from, other = null }: Restart) {
     gradedAdmission.current = false;
     locked.current = false;
-    position.current = { admissionId, revision: 0, text: "" };
+    position.current = { admissionId, revision: 0, text: null };
     clock.reset();
-    show({ conflict: null, text: from });
-    keep(from);
-    timer.current = setTimeout(() => void flush(), DRAFT_SAVE_MS);
+    show({ conflict: other === null ? null : { revision: 0, text: other }, text: from });
+
+    if (other === null) {
+      keep(from);
+      timer.current = setTimeout(() => void flush(), DRAFT_SAVE_MS);
+    }
   }
 
   return {
     admissionId: ensureAdmission,
     conflict,
     conflicted: () => Boolean(live.current.conflict),
-    discard: () => kept.replace(null),
     durationMs: clock.durationMs,
     flush,
     /**
-     * A grade came back for `gradedText`. When it's a replay of a send whose answer was lost, what's
-     * typed here since stays on this device for the rewrite: the server stops offering its draft once
-     * the admission is graded.
+     * A grade came back for `answer`. When it's a replay of a send whose answer was lost, what's
+     * typed here since stays on this device for the block's next rewrite: the server stops offering
+     * its draft once the admission is graded.
      */
-    graded: (gradedText: string) => {
+    graded: (answer: { attemptId: string; text: string }) => {
       gradedAdmission.current = true;
-
-      kept.replace(
-        gradedText === live.current.text
-          ? null
-          : { admissionId: at().admissionId, base: at().revision, text: live.current.text },
-      );
+      kept.hold(keptAfterGrade({ answer, position: at(), typed: live.current.text }));
     },
+    held: kept.held,
     keepMine: () => answerConflict(true),
     /** While an answer is out for grading, the field takes no edits. */
     lock: (value: boolean) => {

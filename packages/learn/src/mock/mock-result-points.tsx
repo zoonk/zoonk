@@ -209,7 +209,7 @@ function WrittenRowItem({ part }: { part: WrittenPart }) {
           <span className="shrink-0 tabular-nums">
             {t("{range} of {max}", {
               max: formatScore(max),
-              range: formatRange(range, { decimals: part.decimals }),
+              range: formatRange(range, { decimals: part.decimals, kind: "estimate" }),
             })}
           </span>
         ) : (

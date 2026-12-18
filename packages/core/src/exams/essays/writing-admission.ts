@@ -6,6 +6,7 @@ import { ESSAY_GRADE_COST_MICROS } from "../../entitlements/limits";
 import { getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { addDays, toIsoDate } from "../../plans/path/plan-date";
 import { readBlockPayload } from "../../sessions/block-payload";
+import { getWritingAttemptId } from "./_utils/writing-attempt-id";
 import { writtenAnswerSchema } from "./writing-contract";
 
 const DAILY_EXTRA_WRITES = 6;
@@ -88,11 +89,17 @@ export async function admitWriting({
 
   const previousAttemptId = "block" in owner ? owner.previousAttemptId : undefined;
 
-  if (target.currentId && (!previousAttemptId || target.currentId === admissionId)) {
+  if (target.currentId && !previousAttemptId) {
     return { admissionId: target.currentId, status: "ready" };
   }
 
   if (previousAttemptId && "checkRewrite" in target) {
+    // This answer's rewrite, begun elsewhere, is joined while it's still being written; once it's
+    // graded, a rewrite starts from that newer answer instead.
+    if (target.currentId === admissionId && !(await target.isGraded(admissionId))) {
+      return { admissionId, status: "ready" };
+    }
+
     await target.checkRewrite(previousAttemptId, itemIds[0]);
   }
 
@@ -159,6 +166,16 @@ function blockAdmission({
       }
     },
     currentId: writing.admissionId,
+    isGraded: async (admissionId: string) => {
+      const [itemId] = payload.itemIds;
+
+      return (
+        itemId !== undefined &&
+        (await tx.attempt.count({
+          where: { id: getWritingAttemptId({ admissionId, itemId }), userId },
+        })) > 0
+      );
+    },
     save: (admissionId: string, itemIds: string[]) =>
       tx.studySessionBlock.update({
         data: {

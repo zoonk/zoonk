@@ -1,14 +1,13 @@
 "use client";
 
+import { AnswerDiffPair } from "@zoonk/learn/_components/answer-diff-parts";
 import {
   VerdictBar,
   VerdictBarAnswer,
   VerdictBarCount,
-  VerdictBarFix,
   VerdictBarHeader,
   VerdictBarReason,
   VerdictBarSave,
-  VerdictBarStruck,
   VerdictBarVerdict,
 } from "@zoonk/learn/_components/verdict-bar";
 import { VerdictExplainRow } from "@zoonk/learn/_components/verdict-explain";
@@ -50,8 +49,7 @@ export const WRITTEN_SHOTS: Readonly<Record<string, Shot>> = {
           <VerdictBarSave save="saved" />
         </VerdictBarHeader>
         <VerdictBarAnswer lang="pt">
-          Quero dois <VerdictBarStruck>pão</VerdictBarStruck> <VerdictBarFix>pães</VerdictBarFix>,
-          por favor.
+          Quero dois <AnswerDiffPair right="pães" wrong="pão" />, por favor.
         </VerdictBarAnswer>
         <VerdictExplainRow />
       </VerdictBar>
@@ -130,8 +128,7 @@ export const WRITTEN_SHOTS: Readonly<Record<string, Shot>> = {
           <VerdictBarSave save="saved" />
         </VerdictBarHeader>
         <VerdictBarAnswer lang="pt">
-          Dois <VerdictBarStruck>pão</VerdictBarStruck> <VerdictBarFix>pães</VerdictBarFix>, por
-          favor.
+          Dois <AnswerDiffPair right="pães" wrong="pão" />, por favor.
         </VerdictBarAnswer>
         <VerdictBarReason>
           After <b>dois</b> the noun is plural.

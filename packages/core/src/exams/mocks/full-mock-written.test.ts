@@ -70,7 +70,6 @@ const EVIDENCE = {
   errors: [],
   limits: [],
   nextStep: null,
-  onTopicQuote: null,
   zeroKind: null,
   zeroQuote: null,
 };
@@ -679,15 +678,7 @@ describe("written mock sittings", () => {
         writtenPractice: {
           subjects: [
             {
-              answers: [
-                {
-                  estimatedLines: 167,
-                  range: null,
-                  taskKey: "short",
-                  title: "Topic for short",
-                  versions: 1,
-                },
-              ],
+              answers: [{ range: null, taskKey: "short", title: "Topic for short" }],
               minutes: 210,
               points: { standing: "unmeasured" },
               questions: 2,
@@ -755,7 +746,10 @@ describe("written mock sittings", () => {
     const before = await readHistory();
 
     expect(before).toMatchObject({
-      detail: { attempt: { writingTask: { lines: 30, number: 1, total: 2 } }, status: "ready" },
+      detail: {
+        attempt: { goalId: goal.id, writingTask: { lines: 30, number: 1, total: 2 } },
+        status: "ready",
+      },
       evidence: [{ attemptId: attempt.id, kind: "writing", skillId: writing.id }],
       mock: {
         essays: [{ itemId: short.id, status: "graded" }, { status: "blank" }],

@@ -230,7 +230,11 @@ internal fun WrittenRowItem(part: WrittenPartPoints) {
             Text(part.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             if (range != null && max != null) {
                 Text(
-                    stringResource(R.string.mock_result_points_of, pointsRange(range.low, range.high, decimals), points(max)),
+                    stringResource(
+                        R.string.mock_result_points_of,
+                        pointsRange(range.low, range.high, decimals, headline = true),
+                        points(max),
+                    ),
                     style = MaterialTheme.typography.labelLarge.withTabularFigures(),
                 )
             } else {

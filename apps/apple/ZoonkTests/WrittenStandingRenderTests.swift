@@ -119,14 +119,20 @@ final class WrittenStandingRenderTests: XCTestCase {
     let rewritten = try decode(
       GoalPlan.WrittenPractice.Subject.self,
       """
-      {"answers":[{"attemptId":"first","date":"2026-11-19","lines":30,"range":{"low":2,"high":2},\
+      {"answers":[{"attemptId":"first","date":"2026-11-19","max":30,"range":{"low":2,"high":2},\
       "latestRewrite":{"range":{"low":21,"high":21}},\
-      "taskKey":"q1","title":"Internal and external control","versions":2}],\
-      "trend":[],"scale":"points","points":{"name":"Written test","max":30,"range":{"low":2,"high":2},"tasks":[]}}
+      "taskKey":"q1","title":"Internal and external control"},\
+      {"attemptId":"second","date":"2026-11-18","max":70,"range":{"low":45,"high":46},\
+      "taskKey":"q2","title":"Accountability of public managers"},\
+      {"attemptId":"third","date":"2026-11-17","criteria":{"complete":2,"total":3},"range":null,\
+      "taskKey":"q3","title":"Paragraph with a cause and an example"}],\
+      "trend":[{"date":"2026-11-17","contentShare":0.4,"presentationShare":0.5,"errors":6},\
+      {"date":"2026-11-18","contentShare":0.6,"presentationShare":0.7,"errors":4},\
+      {"date":"2026-11-19","contentShare":0.1,"presentationShare":null,"errors":2}],"scale":"points","points":{"name":"Written test","max":30,"range":{"low":2,"high":2},"tasks":[]}}
       """)
     try await write(
       ZoonkList { SubjectWrittenSections(written: rewritten) }.environment(AppRouter()),
-      height: 520, to: folder.appending(path: "ios-rewrite-history.png"))
+      height: 900, to: folder.appending(path: "ios-rewrite-history.png"))
 
     let cguPrompt = try decode(
       WritingPrompt.self,
@@ -142,7 +148,8 @@ final class WrittenStandingRenderTests: XCTestCase {
         "name":"Argument","quote":null}],"errors":[],"ignoredFrom":null,"nextStep":null,\
         "progress":null,"content":{"high":\(total),"low":\(total)},"deduction":{"high":0,"low":0},\
         "max":70,"decimals":0,"rows":[{"earned":\(total == 0 ? 0 : 14.67),"id":"c1","max":22,"decimals":0}],\
-        "total":{"high":\(total),"low":\(total)},"zeroReason":\(zeroReason)}
+        "total":{"high":\(total),"low":\(total)},"zeroReason":\(zeroReason),\
+        "guide":{"steps":[{"kind":"score","comment":null}]}}
         """)
       if name == "points" {
         var question = cguPrompt
@@ -158,16 +165,13 @@ final class WrittenStandingRenderTests: XCTestCase {
         latest.points?.rows[0].max = 30
         latest.progress = .init(fixed: [], persists: ["c1"])
         try await write(
-          ZoonkList {
-            WritingResultSections(
-              grade: latest, prompt: question, text: "Transparency matters.", firstDraft: first)
-          },
+          walkScreen(
+            .score, grade: latest, prompt: question, text: "Transparency matters.",
+            firstDraft: first),
           height: 850, to: folder.appending(path: "ios-rewrite.png"))
       }
       try await write(
-        ZoonkList {
-          WritingResultSections(grade: grade, prompt: cguPrompt, text: "Transparency matters.")
-        },
+        walkScreen(.everything, grade: grade, prompt: cguPrompt, text: "Transparency matters."),
         height: 900, to: folder.appending(path: "ios-result-\(name).png"))
     }
 
@@ -177,11 +181,11 @@ final class WrittenStandingRenderTests: XCTestCase {
       {"kind":"levels","criteria":[{"comment":"Loose.","id":"c1","level":"partial","name":"Argument","quote":null},\
       {"comment":"Linked.","id":"c2","level":"strong","name":"Cohesion","quote":null},\
       {"comment":"Few slips.","id":"c3","level":"strong","name":"Language","quote":null}],\
-      "errors":[],"ignoredFrom":null,"nextStep":null,"progress":null}
+      "errors":[],"ignoredFrom":null,"nextStep":null,"progress":null,"guide":{"steps":[]}}
       """)
     let prompt = try decode(WritingPrompt.self, Self.prompt)
     try await write(
-      ZoonkList { WritingResultSections(grade: levels, prompt: prompt, text: "Cities grow.") },
+      walkScreen(.everything, grade: levels, prompt: prompt, text: "Cities grow."),
       height: 1100, to: folder.appending(path: "ios-result-levels.png"))
 
     let zeroed = try decode(
@@ -192,14 +196,12 @@ final class WrittenStandingRenderTests: XCTestCase {
       {"comment":"Few slips.","id":"c3","level":"strong","name":"Language","quote":null}],\
       "errors":[],"ignoredFrom":null,"progress":null,\
       "nextStep":{"criterionId":"","example":null,"kind":"zero","quote":null,"text":"","title":null},\
-      "zeroKind":"identification",\
+      "zeroKind":"identification","guide":{"steps":[{"kind":"score","comment":null},{"kind":"zero"}]},\
       "zeroReason":"An answer with a name, a signature or any other mark that identifies the candidate scores zero."}
       """)
     try await write(
-      ZoonkList {
-        WritingResultSections(
-          grade: zeroed, prompt: prompt, text: "Cities grow.\nSigned by Maria Silva")
-      },
+      walkScreen(
+        .score, grade: zeroed, prompt: prompt, text: "Cities grow.\nSigned by Maria Silva"),
       height: 844, to: folder.appending(path: "ios-result-levels-zero.png"),
       measuredAs: "written-result-levels-zero")
 
@@ -209,7 +211,7 @@ final class WrittenStandingRenderTests: XCTestCase {
         EssayView.self,
         """
         {"blockId":"00000000-0000-4000-8000-0000000000b1","context":null,"drafts":[],"draft":null,\
-        "gradesLeft":6,"pacing":{"minutes":70,"source":"estimated"},"question":"Write it.",\
+        "goalId":null,"gradesLeft":6,"itemId":"00000000-0000-4000-8000-0000000000e1","pacing":{"minutes":70,"source":"estimated"},"question":"Write it.",\
         "sessionId":"01a1fac7-1f46-7548-a88d-e54152b01cad","status":"active","writing":\(Self.prompt)}
         """)
       let writer = EssayWriter(store: store, view: essay, admissionId: nil, defaults: ownDefaults())
@@ -227,14 +229,26 @@ final class WrittenStandingRenderTests: XCTestCase {
       WritingResult.self,
       WritingLinesTests.levels(ignoredFrom: past, errors: "[]"))
     try await write(
-      ZoonkList { WritingMarkedTextSection(grade: cut, lines: prompt.lines, text: text) },
+      ZoonkList { WritingMarkedText(grade: cut, lines: prompt.lines, text: text) },
       height: 1600, to: folder.appending(path: "ios-result-not-read.png"))
+  }
+
+  private func walkScreen(
+    _ screen: WritingWalkScreen, grade: WritingResult, prompt: WritingPrompt, text: String,
+    firstDraft: WritingResult? = nil
+  ) -> some View {
+    WritingWalk(
+      grade: grade, prompt: prompt, text: text, firstDraft: firstDraft, itemId: "item",
+      reported: .result, opened: .constant([])
+    )
+    .page(screen, allFeedback: nil)
   }
 
   private func write(
     _ view: some View, height: Double, to file: URL, measuredAs shot: String? = nil
   ) async throws {
-    let window = try show(view.zoonkStyles())
+    let window = try show(
+      view.environment(AppRouter()).appDependencies(.hosted()).zoonkStyles())
     window.frame = CGRect(x: 0, y: 0, width: 390, height: height)
     try await waitForLayout(in: window)
     try await Task.sleep(for: .milliseconds(600))

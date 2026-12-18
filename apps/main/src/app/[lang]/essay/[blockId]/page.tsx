@@ -2,8 +2,10 @@ import { AuthGateScreen } from "@/components/auth-gate";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
+import { getAnswersHref } from "@/lib/essays/answers-href";
 import { readBlockSkip } from "@/lib/session/read-stop-skip";
 import { getEssay } from "@zoonk/core/exams/essays/get-essay";
+import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getOwnStudyBlock } from "@zoonk/core/sessions/get-study-block";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
@@ -23,21 +25,18 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function EssaySkeleton() {
   return (
-    <TaskSkeleton
-      aside={<Skeleton className="h-40 w-full" />}
-      title={<Skeleton className="h-4 w-40" />}
-    >
-      <div className="flex flex-col gap-3 lg:hidden">
-        <Skeleton className="h-3 w-32" />
-        <Skeleton className="h-24 w-full" />
-      </div>
+    <TaskSkeleton menu title={<Skeleton className="h-4 w-40" />}>
       <div className="flex flex-col gap-2">
-        <Skeleton className="h-6 w-full" />
-        <Skeleton className="h-6 w-5/6" />
+        <Skeleton className="h-7 w-5/6" />
+        <Skeleton className="h-4 w-48" />
       </div>
-      <div className="flex flex-1 flex-col gap-2">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="min-h-72 w-full flex-1 rounded-lg lg:min-h-36" />
+      <div className="mt-4 flex flex-col gap-3">
+        <Skeleton className="h-3 w-28" />
+        <Skeleton className="h-32 w-full" />
+      </div>
+      <div className="mt-4 flex flex-col gap-3">
+        <Skeleton className="h-3 w-28" />
+        <Skeleton className="h-24 w-full" />
       </div>
     </TaskSkeleton>
   );
@@ -77,7 +76,11 @@ async function getUnadmittedWriting(blockId: string) {
 async function EssayContent({ params }: Pick<Props, "params">) {
   const { blockId } = await params;
 
-  const [result, skip] = await Promise.all([getEssay({ blockId }), readBlockSkip(blockId)]);
+  const [result, skip, currentGoalId] = await Promise.all([
+    getEssay({ blockId }),
+    readBlockSkip(blockId),
+    getActiveGoalId(),
+  ]);
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next={`/essay/${blockId}`} />;
@@ -99,11 +102,14 @@ async function EssayContent({ params }: Pick<Props, "params">) {
     return <TaskNotFound />;
   }
 
+  const { essay } = result;
+  const answersHref = getAnswersHref({ currentGoalId, ...essay });
+
   return (
     <MainLearnProvider>
       <TaskStudyBlockSkip offer={skip}>
-        <DrawnMath content={result.essay}>
-          <EssayClient essay={result.essay} />
+        <DrawnMath content={essay}>
+          <EssayClient answersHref={answersHref} essay={essay} />
         </DrawnMath>
       </TaskStudyBlockSkip>
     </MainLearnProvider>

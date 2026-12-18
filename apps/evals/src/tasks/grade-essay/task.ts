@@ -6,7 +6,7 @@ import {
   buildWritingFeedback,
 } from "@zoonk/core/exams/essays/_utils/writing-feedback";
 import { getWritingGraderSheet } from "@zoonk/core/exams/essays/_utils/writing-sheet";
-import { type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
+import { type SavedWritingResult } from "@zoonk/core/exams/essays/writing-contract";
 import {
   WRITING_CHARACTERS_PER_LINE,
   WRITING_MAX_CHARACTERS_PER_LINE,
@@ -21,7 +21,7 @@ export type GradeWritingOutput = {
   evidence: Omit<WritingEvidence, "nextStep"> & {
     nextStep: (Omit<NonNullable<WritingEvidence["nextStep"]>, "title"> & { title?: string }) | null;
   };
-  result: WritingResult;
+  result: SavedWritingResult;
 };
 
 /** Grades as production does, then applies the arithmetic a numeric enablement would pin. */
@@ -60,13 +60,7 @@ async function generate({
 
   const evidence = graded.data;
 
-  const feedback = buildWritingFeedback({
-    basis,
-    eligible,
-    evidence,
-    ignoredFrom,
-    previousNextSteps: [],
-  });
+  const feedback = buildWritingFeedback({ basis, eligible, evidence, ignoredFrom });
 
   const result = applyWritingArithmetic({
     basis,

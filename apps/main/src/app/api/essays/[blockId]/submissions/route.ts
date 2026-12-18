@@ -4,7 +4,6 @@ import {
   type EssayDraft,
   essaySubmissionInputSchema,
 } from "@zoonk/core/exams/essays/essay-contract";
-import { getEssay } from "@zoonk/core/exams/essays/get-essay";
 import { submitEssay } from "@zoonk/core/exams/essays/submit-essay";
 
 /** A route, not a Server Action: grading takes seconds, and an action would hold up the screen's other requests. */
@@ -24,12 +23,6 @@ export const POST = appPostRoute<{ blockId: string }>(
       return result.status;
     }
 
-    if (result.status !== "writingGraded") {
-      return null;
-    }
-
-    // The saved answer carries the id a rewrite starts from.
-    const read = await getEssay({ blockId });
-    return read.status === "ready" ? (read.essay.drafts[0] ?? null) : null;
+    return result.status === "writingGraded" ? result.draft : null;
   },
 );
