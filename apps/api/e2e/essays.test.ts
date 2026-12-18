@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
+import { essayDraftSchema } from "@zoonk/core/exams/essays/essay-contract";
 import { MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/essay-limits";
-import { writingResultSchema, writingStartSchema } from "@zoonk/core/exams/essays/writing-contract";
+import { writingStartSchema } from "@zoonk/core/exams/essays/writing-contract";
 import {
   WRITING_CHARACTERS_PER_LINE,
   WRITING_MAX_CHARACTERS_PER_LINE,
@@ -264,9 +265,12 @@ test.describe("Essays API", () => {
       const submit = () =>
         learner.api
           .post(`${path}/submissions`, { data: submission })
-          .then((response) => readBody({ response, schema: writingResultSchema }));
+          .then((response) => readBody({ response, schema: essayDraftSchema }));
 
-      const grade = await submit();
+      const saved = await submit();
+      const { grade } = saved;
+
+      expect(saved.text).toBe(SHORT_DRAFT.text);
 
       expect(grade).toMatchObject({
         criteria: [{ id: CRITERION.id, level: "missing" }],
@@ -276,17 +280,18 @@ test.describe("Essays API", () => {
         nextStep: { criterionId: "", kind: "short", text: "", title: null },
       });
 
-      await expect(submit()).resolves.toStrictEqual(grade);
+      await expect(submit()).resolves.toStrictEqual(saved);
 
       const attempts = await prisma.attempt.findMany({ where: { itemId, userId: learner.userId } });
 
       expect(attempts).toHaveLength(1);
+      expect(attempts[0]?.id).toBe(saved.attemptId);
 
-      const { guide: _guide, ...saved } = grade;
+      const { guide: _guide, progress: _progress, ...stored } = grade;
 
       expect(attempts[0]?.answer).toMatchObject({
         conditions: { admissionId },
-        grade: saved,
+        grade: stored,
         text: SHORT_DRAFT.text,
       });
 
