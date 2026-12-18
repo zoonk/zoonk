@@ -55,6 +55,7 @@ internal fun UnsureButton(
     on: Boolean,
     tip: TooltipState,
     forwardOnly: Boolean,
+    enabled: Boolean,
     onClick: () -> Unit,
 ) {
     val bar = LocalSnackbarAnchors.current
@@ -76,6 +77,7 @@ internal fun UnsureButton(
     ) {
         OutlinedButton(
             onClick = onClick,
+            enabled = enabled,
             modifier =
                 Modifier.onPlaced { top = it.positionInRoot().y }.semantics {
                     role = Role.Switch
@@ -86,7 +88,7 @@ internal fun UnsureButton(
                 ButtonDefaults.outlinedButtonColors(
                     contentColor = if (on) MaterialTheme.zoonk.warningText else MaterialTheme.colorScheme.onSurface,
                 ),
-            border = if (on) BorderStroke(1.dp, MaterialTheme.zoonk.warning) else ButtonDefaults.outlinedButtonBorder(enabled = true),
+            border = if (on) BorderStroke(1.dp, MaterialTheme.zoonk.warning) else ButtonDefaults.outlinedButtonBorder(enabled = enabled),
         ) {
             Text(stringResource(R.string.mock_not_sure))
             // Its bookmark is its state, so the key follows the words, as main's keycap does.

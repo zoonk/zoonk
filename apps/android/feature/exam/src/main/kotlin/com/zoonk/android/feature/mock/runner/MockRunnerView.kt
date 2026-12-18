@@ -479,7 +479,13 @@ private fun RunnerActions(
 
     TaskActionBar {
         TaskActions { width ->
-            UnsureButton(on = unsure, tip = tip, forwardOnly = run.moves.forwardOnly, onClick = onUnsure)
+            UnsureButton(
+                on = unsure,
+                tip = tip,
+                forwardOnly = run.moves.forwardOnly,
+                enabled = !run.pending && !run.timeUp,
+                onClick = onUnsure,
+            )
             MockMainButton(
                 text =
                     when {
