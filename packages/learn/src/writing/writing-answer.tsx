@@ -6,7 +6,7 @@ import { useState } from "react";
 import { type z } from "zod";
 import { Steps } from "../_components/steps";
 import { useDeviceDraft } from "./use-device-draft";
-import { getUnsentEdit } from "./writing-draft-choice";
+import { type UnsentEdit, getUnsentEdit } from "./writing-draft-choice";
 import { AllFeedbackItem, WritingFeedbackMenu } from "./writing-feedback-menu";
 import { useHeaderLabel } from "./writing-header";
 import { type RefusedRewrite, RewriteButton, RewriteNote, UnsentNote } from "./writing-rewrite";
@@ -17,6 +17,7 @@ const refusedScreen = createOnDemand(() => import("./writing-refused"));
 
 type Answer = z.infer<typeof writingAttemptSchema>;
 
+/** "ready": another page opens next, the rewrite or the block's newer answer. */
 export type RewriteAnswer = RefusedRewrite | "limitReached" | "ready";
 
 export function WritingAnswerScreen({
@@ -29,10 +30,10 @@ export function WritingAnswerScreen({
   answersHref?: string | null;
   exitHref: string;
   /**
-   * Starts a rewrite and opens it, from the edits this device kept after the answer was sent when it
-   * has any; only where this answer can still be rewritten.
+   * Starts a rewrite and opens it, with the edits this device kept after one of the block's answers
+   * was graded when it has any; only where this answer can still be rewritten.
    */
-  rewrite?: (unsent: string | null) => Promise<RewriteAnswer>;
+  rewrite?: (unsent: UnsentEdit | null) => Promise<RewriteAnswer>;
 }) {
   const label = useHeaderLabel();
   const [asked, setAsked] = useState<RewriteAnswer | null>(null);
@@ -41,7 +42,7 @@ export function WritingAnswerScreen({
   const WritingRefused = refusedScreen.useModule({ enabled: limited })?.WritingRefused;
   const { kept } = useDeviceDraft(answer.blockId);
 
-  const unsent = getUnsentEdit({ admissionId: answer.admissionId, gradedText: answer.text, kept });
+  const unsent = getUnsentEdit({ admissionId: answer.admissionId, kept, latest: answer });
   const offered = canRewrite(answer.grade, unsent !== null) ? rewrite : undefined;
 
   if (limited && WritingRefused) {
@@ -102,7 +103,13 @@ export function WritingAnswerScreen({
         )
       }
       items={items}
-      note={refused ? <RewriteNote refused={refused} /> : unsent && <UnsentNote />}
+      note={
+        refused ? (
+          <RewriteNote refused={refused} />
+        ) : (
+          unsent?.over === answer.attemptId && <UnsentNote />
+        )
+      }
       startAtEnd
       title={answer.writing.title || label}
     />

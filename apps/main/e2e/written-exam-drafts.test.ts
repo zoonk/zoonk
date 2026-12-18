@@ -436,13 +436,14 @@ test.describe("Written answer drafts", () => {
     }
   });
 
-  test("rewriting a replayed answer that another device rewrote and graded since starts from that newer answer, with the edits made here", async ({
+  test("rewriting a replayed answer that another device rewrote and graded since shows that newer answer, and its own rewrite offers the edits made here", async ({
     browser,
   }) => {
     const learner = await createWrittenExamGoal();
     const page = await openAs(browser, learner.user);
     const first = "The version sent first";
     const changed = "The version sent first, then edited here";
+    const elsewhere = "The version rewritten on another device";
 
     try {
       const { blockId, field, sessionId } = await openEditor(page);
@@ -467,45 +468,32 @@ test.describe("Written answer drafts", () => {
       await field.fill(changed);
       await page.getByRole("button", { name: "Grade answer" }).click();
 
-      await expect(
-        page.getByText(
-          "This grade is for the version you sent first. Your changes are kept for your rewrite.",
-        ),
-      ).toBeVisible();
+      const note = page.getByText(
+        "This grade is for the version you sent first. Your changes are kept for your rewrite.",
+      );
+
+      await expect(note).toBeVisible();
 
       // Meanwhile another device rewrote that answer and had it graded.
-      const newer = {
-        attemptId: crypto.randomUUID(),
-        grade: deliverWritingGrade({ grade: POINTS_GRADE, previous: null, text: "Elsewhere" }),
-        submittedAt: new Date().toISOString(),
-        text: "Elsewhere",
-      };
+      await addGradedAnswer({
+        blockId,
+        itemId: admission.itemIds[0]!,
+        sessionId,
+        text: elsewhere,
+        userId: learner.user.id,
+      });
 
       const starts: unknown[] = [];
 
-      await page.route("**/starts", async (route) => {
-        const body: unknown = route.request().postDataJSON();
-        starts.push(body);
-
-        await (typeof body === "object" &&
-        body !== null &&
-        "previousAttemptId" in body &&
-        body.previousAttemptId === graded.attemptId
-          ? route.fulfill({
-              json: { error: { code: "CONFLICT", message: "Choose the latest answer to rewrite" } },
-              status: 409,
-            })
-          : route.fulfill({ json: { admissionId: crypto.randomUUID(), status: "ready" } }));
+      page.on("request", (request) => {
+        if (request.method() === "POST" && request.url().endsWith("/starts")) {
+          starts.push(request.postDataJSON());
+        }
       });
 
-      await page.route(
-        (url) => url.pathname === `/v1/essays/${blockId}`,
-        (route) => route.fulfill({ json: { drafts: [newer, graded] } }),
-      );
-
-      await page.route("**/draft", (route) =>
-        route.fulfill({ json: { admissionId, revision: 1, text: changed } }),
-      );
+      const admissions = await prisma.writingAdmission.count({
+        where: { userId: learner.user.id },
+      });
 
       const rewrite = page.getByRole("button", { exact: true, name: "Rewrite" });
       const walkOn = page.getByRole("button", { exact: true, name: "Continue" });
@@ -516,12 +504,35 @@ test.describe("Written answer drafts", () => {
       await walkOn.click();
       await rewrite.click();
 
-      await expect(page.getByLabel("Rewrite what needs work")).toHaveValue(changed);
+      // Nothing starts: the newer answer shows instead, from its score.
+      await expect(note).toBeHidden();
+      await expect(walkOn).toBeVisible();
 
-      expect(starts).toStrictEqual([
-        { previousAttemptId: graded.attemptId },
-        { previousAttemptId: newer.attemptId },
-      ]);
+      expect(starts).toStrictEqual([{ previousAttemptId: graded.attemptId }]);
+
+      await expect(
+        prisma.writingAdmission.count({ where: { userId: learner.user.id } }),
+      ).resolves.toBe(admissions);
+
+      // Leaving and coming back, the newer answer's rewrite asks which version to rewrite.
+      await page.goto("/today");
+      await page.goto(`/essay/${blockId}`);
+
+      await walkOn.click();
+      await walkOn.click();
+      await walkOn.click();
+      await rewrite.click();
+
+      const dialog = page.getByRole("alertdialog", {
+        name: "This answer changed on another device",
+      });
+
+      await expect(dialog.getByRole("definition")).toHaveText([changed, elsewhere]);
+
+      await dialog.getByRole("button", { name: "Keep this one" }).click();
+
+      await expect(page.getByLabel("Rewrite what needs work")).toHaveValue(changed);
+      await expect.poll(() => savedDraftText(blockId)).toBe(changed);
     } finally {
       await page.context().close();
     }

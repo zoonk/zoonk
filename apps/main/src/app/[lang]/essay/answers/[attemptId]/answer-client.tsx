@@ -6,14 +6,15 @@ import {
   startWritingFromBrowser,
 } from "@/lib/essays/writing-requests";
 import { type RewriteAnswer, WritingAnswerScreen } from "@zoonk/learn/writing/writing-answer";
-import { keepDraftText } from "@zoonk/learn/writing/writing-draft-choice";
+import { type UnsentEdit, keepDraftText } from "@zoonk/learn/writing/writing-draft-choice";
 
 type Answer = React.ComponentProps<typeof WritingAnswerScreen>["answer"];
 
 /**
  * A rewrite opens on its block with this answer's text in the field, or the edits this device kept
- * after it was sent. A rewrite already begun keeps its own draft: the save that starts it finds a
- * newer one and changes nothing, and kept edits then ask which of the two to keep.
+ * after it was graded. Edits kept from an earlier answer, and a rewrite already begun elsewhere, stay
+ * this device's copy over what's saved, so the block asks which of the two to keep. When another
+ * device rewrote this answer and had it graded since, nothing starts: that newer answer opens.
  */
 export function AnswerClient({
   answer,
@@ -25,44 +26,44 @@ export function AnswerClient({
   const router = useRouter();
   const { attemptId, blockId, text } = answer;
 
-  /** From this answer, or from the newer one another device rewrote it into since. */
-  const rewrite = async (
-    block: string,
-    unsent: string | null,
-    from?: { attemptId: string; text: string },
-  ): Promise<RewriteAnswer> => {
-    const base = from ?? { attemptId, text };
+  const rewrite = async (block: string, unsent: UnsentEdit | null): Promise<RewriteAnswer> => {
+    const started = await startWritingFromBrowser({ blockId: block, previousAttemptId: attemptId });
 
-    const started = await startWritingFromBrowser({
-      blockId: block,
-      previousAttemptId: base.attemptId,
-    });
-
-    if (started !== "notWriting" && started.status === "moved" && !from) {
-      return rewrite(block, unsent, started.latest);
+    if (started === "notWriting") {
+      return "failed";
     }
 
-    if (started === "notWriting" || started.status !== "ready") {
-      return started !== "notWriting" &&
-        (started.status === "limitReached" || started.status === "signUpRequired")
+    if (started.status === "moved") {
+      router.replace(`/essay/answers/${started.latest.attemptId}`);
+      return "ready";
+    }
+
+    if (started.status !== "ready") {
+      return started.status === "limitReached" || started.status === "signUpRequired"
         ? started.status
         : "failed";
     }
 
     const { admissionId } = started;
+    const editsOfThis = unsent?.over === attemptId ? unsent.text : null;
 
     const saved = await saveWritingDraftFromBrowser({
       blockId: block,
-      draft: { admissionId, revision: 0, text: unsent ?? base.text },
+      draft: { admissionId, revision: 0, text: editsOfThis ?? text },
       keepalive: false,
     });
 
-    if (saved.status === "failed") {
+    // Closed: the rewrite this joined was graded elsewhere before the save, so there's nothing to open.
+    if (saved.status === "failed" || saved.status === "closed") {
       return "failed";
     }
 
-    if (saved.status === "conflict" && unsent !== null) {
-      keepDraftText(block, { admissionId, base: 0, text: unsent });
+    if (unsent) {
+      keepDraftText(block, {
+        admissionId,
+        base: saved.status === "saved" && editsOfThis !== null ? saved.draft.revision : 0,
+        text: unsent.text,
+      });
     }
 
     router.push(`/essay/${block}`);

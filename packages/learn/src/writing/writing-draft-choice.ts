@@ -3,9 +3,11 @@ import { deviceStorage } from "../_utils/device-storage";
 
 /**
  * What this device typed, with the admission it was typed under and the saved draft's revision it
- * was typed over. Null admission: typed on a block the server hadn't admitted yet.
+ * was typed over. Null admission: typed on a block the server hadn't admitted yet. `graded`: the
+ * answer these are edits of, typed after it was graded (a retried send that came back with the
+ * grade of the text sent first), kept for the block's next rewrite.
  */
-export type Kept = { admissionId: string | null; base: number; text: string };
+export type Kept = { admissionId: string | null; base: number; graded?: string; text: string };
 
 /** A saved draft on the server, as a conflict or a save's answer returns it. */
 export type ServerDraft = { revision: number; text: string };
@@ -42,7 +44,10 @@ export function parseKeptDraft(raw: string | null): Kept | null {
     const admissionId =
       "admissionId" in parsed && typeof parsed.admissionId === "string" ? parsed.admissionId : null;
 
-    return { admissionId, base: parsed.base, text: parsed.text };
+    const graded =
+      "graded" in parsed && typeof parsed.graded === "string" ? parsed.graded : undefined;
+
+    return { admissionId, base: parsed.base, text: parsed.text, ...(graded && { graded }) };
   } catch {
     return null;
   }
@@ -53,24 +58,47 @@ export function keepDraftText(blockId: string, kept: Kept) {
   return deviceStorage.set(keptDraftKey(blockId), raw) ? raw : null;
 }
 
-/** The edits this device kept past the text graded under an admission, for that answer's rewrite. */
+/**
+ * Edits this device kept for the rewrite of the block's newest answer: `over` is the answer they
+ * were typed over, which another device may have rewritten since.
+ */
+export type UnsentEdit = { over: string; text: string };
+
+/**
+ * Edits typed after one of the block's answers was graded, whichever admission the block names by
+ * now, or typed under the admission it names, which has nothing saved.
+ */
 export function getUnsentEdit({
   admissionId,
-  gradedText,
   kept,
+  latest,
 }: {
   admissionId: string | null;
-  gradedText: string;
   kept: Kept | null;
-}): string | null {
-  return kept?.admissionId === admissionId && kept.text.trim() !== "" && kept.text !== gradedText
-    ? kept.text
+  latest: { attemptId: string; text: string };
+}): UnsentEdit | null {
+  const over = kept?.graded ?? (kept?.admissionId === admissionId ? latest.attemptId : null);
+
+  return over && kept && kept.text.trim() !== "" && kept.text !== latest.text
+    ? { over, text: kept.text }
     : null;
 }
 
 /**
- * What the editor opens with. This device's copy is offered only for the admission the learner is
- * writing under now, never for an earlier one (a rewrite, another device's new start), and an edit
+ * This device's copy for the admission the learner is writing under now: typed under it, or edits
+ * kept after one of the block's answers was graded, which nothing saved under it has seen yet.
+ * Never a copy typed under an earlier admission (a rewrite, another device's new start).
+ */
+export function keptFor(kept: Kept | null, admissionId: string | null): Kept | null {
+  if (kept?.admissionId === admissionId) {
+    return kept;
+  }
+
+  return kept?.graded ? { admissionId, base: 0, graded: kept.graded, text: kept.text } : null;
+}
+
+/**
+ * What the editor opens with: this device's copy for the admission, else the saved draft. An edit
  * typed over an older revision than the server's isn't chosen by number: the learner is asked. A
  * cleared field is an edit like any other.
  */
@@ -87,19 +115,21 @@ export function openDraft({
     ? { admissionId: saved.admissionId, revision: saved.revision, text: saved.text }
     : { admissionId, revision: 0, text: "" };
 
-  if (!kept || kept.admissionId !== admissionId) {
+  const ours = keptFor(kept, admissionId);
+
+  if (!ours) {
     return { conflict: null, position, text: position.text };
   }
 
-  if (!saved || kept.base >= saved.revision || kept.text === saved.text) {
-    return { conflict: null, position, text: kept.text };
+  if (!saved || ours.base >= saved.revision || ours.text === saved.text) {
+    return { conflict: null, position, text: ours.text };
   }
 
   // Until the learner answers, edits here stay typed over the revision they were typed over.
   return {
     conflict: { revision: saved.revision, text: saved.text },
-    position: { ...position, revision: kept.base },
-    text: kept.text,
+    position: { ...position, revision: ours.base },
+    text: ours.text,
   };
 }
 

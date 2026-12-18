@@ -10,7 +10,9 @@ import { TaskHeaderTitle } from "../_components/task-header";
 import { TaskActions } from "../_components/task-layout";
 import { TaskStudyBlockSkipItem } from "../session/study-block-skip-menu";
 import { TaskFrame, TaskMainButton } from "../shell/task-frame";
+import { useDeviceDraft } from "./use-device-draft";
 import { type WritingDraftState, useWritingDraft } from "./use-writing-draft";
+import { getUnsentEdit } from "./writing-draft-choice";
 import { WritingFeedbackMenu } from "./writing-feedback-menu";
 import { useHeaderLabel } from "./writing-header";
 import { WritingQuestionScreen } from "./writing-question";
@@ -121,6 +123,7 @@ export function WritingScreen({
   const [refused, setRefused] = useState<RefusedRewrite | null>(null);
   const [gradedHere, setGradedHere] = useState(false);
   const draft = useWritingDraft({ actions, essay, showingGrade: mode === "result" });
+  const { kept } = useDeviceDraft(essay.blockId);
   const latest = results[0];
   const closed = essay.status === "completed" || essay.status === "skipped";
 
@@ -128,11 +131,10 @@ export function WritingScreen({
     void afterPageLoad().then(() => resultScreen.load());
   }, []);
 
-  const unsent =
-    latest !== undefined &&
-    essay.status !== "skipped" &&
-    draft.text.trim() !== "" &&
-    draft.text !== latest.text;
+  const edit =
+    latest && essay.status !== "skipped"
+      ? getUnsentEdit({ admissionId: essay.admissionId ?? null, kept, latest })
+      : null;
 
   const backToResult = async () => {
     setMode("result");
@@ -140,32 +142,34 @@ export function WritingScreen({
   };
 
   /**
-   * Starts from the answer shown, or, when another device rewrote and graded it since, from that
-   * newer answer: what's typed here goes with it either way.
+   * Starts from the answer shown, with the edits kept here when there are any. When another device
+   * rewrote that answer and had it graded since, nothing starts: the newer answer shows instead.
    */
-  async function rewrite(from: EssayDraft, typed: string | null, moved = false) {
+  async function rewrite(from: EssayDraft) {
     setRewriting(true);
 
     const started = await actions
       .start({ previousAttemptId: from.attemptId })
       .catch(() => ({ status: "failed" as const }));
 
-    if (started.status === "moved" && !moved) {
+    setRewriting(false);
+
+    if (started.status === "moved") {
       const { latest: newer } = started;
-      await rewrite(newer, typed, true);
 
       setResults((current) => [
         newer,
-        ...current.filter(({ attemptId }) => attemptId !== newer.attemptId),
+        ...current.filter((one) => one.attemptId !== newer.attemptId),
       ]);
 
-      return;
-    }
+      setRefused(null);
+    } else if (started.status === "ready") {
+      draft.restart({
+        admissionId: started.admissionId,
+        from: edit?.text ?? from.text,
+        other: edit && edit.over !== from.attemptId ? from.text : null,
+      });
 
-    setRewriting(false);
-
-    if (started.status === "ready") {
-      draft.restart({ admissionId: started.admissionId, from: typed ?? from.text });
       setRefused(null);
       setMode("write");
     } else if (started.status === "limitReached") {
@@ -200,10 +204,10 @@ export function WritingScreen({
           graded={latest}
           gradedHere={gradedHere}
           hrefs={hrefs}
-          onRewrite={() => void rewrite(latest, unsent ? draft.text : null)}
+          onRewrite={() => void rewrite(latest)}
           refused={refused}
           rewriting={rewriting}
-          unsent={unsent}
+          unsent={edit}
         />
       );
     }

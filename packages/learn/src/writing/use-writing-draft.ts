@@ -12,11 +12,14 @@ import {
   acknowledgeSave,
   keepDraftText,
   keptDraftKey,
+  keptFor,
   openDraft,
 } from "./writing-draft-choice";
 import { type WritingActions, type WrittenEssay } from "./writing-types";
 
 const DRAFT_SAVE_MS = 1500;
+
+type Restart = { admissionId: string; from: string; other?: string | null };
 
 /**
  * Leaving by any route saves the latest edit: the tab hidden or closed, with a request that
@@ -59,7 +62,7 @@ function useOpenedDraft(essay: WrittenEssay) {
 
   return {
     ...openDraft({ admissionId, kept, saved: essay.draft ?? null }),
-    raw: kept?.admissionId === admissionId ? raw : null,
+    raw: keptFor(kept, admissionId) ? raw : null,
   };
 }
 
@@ -231,7 +234,10 @@ export function useWritingDraft({
     timer.current = setTimeout(() => void flush(), DRAFT_SAVE_MS);
   }
 
-  /** "Keep this one" saves what's typed here over the other device's draft; "Use the other" takes it. */
+  /**
+   * "Keep this one" saves what's typed here over the other device's draft; "Use the other" takes it.
+   * At revision 0 the other version isn't saved yet, so whichever is chosen is saved next.
+   */
   function answerConflict(keepHere: boolean) {
     const other = live.current.conflict;
 
@@ -239,23 +245,30 @@ export function useWritingDraft({
       return;
     }
 
-    position.current = { ...at(), revision: other.revision, text: other.text };
+    const saved = other.revision === 0 ? null : other.text;
+    position.current = { ...at(), revision: other.revision, text: saved };
+
     show({ conflict: null, text: keepHere ? live.current.text : other.text });
 
     if (keepHere) {
       keep(live.current.text);
-      void flush();
     } else {
       kept.replace(null);
     }
+
+    void flush();
   }
 
-  function restart({ admissionId, from }: { admissionId: string; from: string }) {
+  /**
+   * A rewrite opens with `from`. `other`: the newer answer another device wrote since `from` was
+   * typed, so the learner picks which of the two to rewrite before anything is saved.
+   */
+  function restart({ admissionId, from, other = null }: Restart) {
     gradedAdmission.current = false;
     locked.current = false;
     position.current = { admissionId, revision: 0, text: null };
     clock.reset();
-    show({ conflict: null, text: from });
+    show({ conflict: other === null ? null : { revision: 0, text: other }, text: from });
     keep(from);
     timer.current = setTimeout(() => void flush(), DRAFT_SAVE_MS);
   }
@@ -267,17 +280,18 @@ export function useWritingDraft({
     durationMs: clock.durationMs,
     flush,
     /**
-     * A grade came back for `gradedText`. When it's a replay of a send whose answer was lost, what's
-     * typed here since stays on this device for the rewrite: the server stops offering its draft once
-     * the admission is graded.
+     * A grade came back for `answer`. When it's a replay of a send whose answer was lost, what's
+     * typed here since stays on this device for the block's next rewrite: the server stops offering
+     * its draft once the admission is graded.
      */
-    graded: (gradedText: string) => {
+    graded: (answer: { attemptId: string; text: string }) => {
       gradedAdmission.current = true;
 
+      const { admissionId, revision: base } = at();
+      const { text: typed } = live.current;
+
       kept.replace(
-        gradedText === live.current.text
-          ? null
-          : { admissionId: at().admissionId, base: at().revision, text: live.current.text },
+        answer.text === typed ? null : { admissionId, base, graded: answer.attemptId, text: typed },
       );
     },
     keepMine: () => answerConflict(true),

@@ -115,7 +115,7 @@ export function WriteScreen({
       return;
     }
 
-    draft.graded(result.text);
+    draft.graded(result);
     await onGraded(result);
   }
 

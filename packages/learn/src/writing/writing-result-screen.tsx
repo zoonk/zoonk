@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { AnswersSaveError } from "../_components/save-error";
 import { Steps, focusStepTitle } from "../_components/steps";
 import { useFinishTask } from "../essay/use-finish-essay";
+import { type UnsentEdit } from "./writing-draft-choice";
 import { AllFeedbackItem, WritingFeedbackMenu } from "./writing-feedback-menu";
 import { useHeaderLabel } from "./writing-header";
 import { ResultActions } from "./writing-result-actions";
@@ -27,8 +28,11 @@ export type ResultScreenProps = {
   onRewrite: () => void;
   refused: RefusedRewrite | null;
   rewriting: boolean;
-  /** Changes made after a send whose answer was lost: the grade is the first text's. */
-  unsent: boolean;
+  /**
+   * Edits this device kept after a send whose answer was lost, for the rewrite: of this answer, its
+   * grade is the first text's; of an earlier one, another device has rewritten it since.
+   */
+  unsent: UnsentEdit | null;
 };
 
 export function ResultScreen({
@@ -62,7 +66,7 @@ export function ResultScreen({
       return <RewriteNote refused={refused} />;
     }
 
-    return unsent && <UnsentNote />;
+    return unsent?.over === graded.attemptId && <UnsentNote />;
   };
 
   const items = toWalkItems({
@@ -78,7 +82,7 @@ export function ResultScreen({
         grade={graded.grade}
         prompt={writing}
         question={essay}
-        rewritable={!skipped && canRewrite(graded.grade, unsent)}
+        rewritable={!skipped && canRewrite(graded.grade, unsent !== null)}
         screen={screen}
         text={graded.text}
       />
@@ -98,7 +102,7 @@ export function ResultScreen({
           refused={refused}
           rewriting={rewriting}
           ungraded={!skipped && isUngraded(graded.grade)}
-          unsent={unsent}
+          unsent={unsent !== null}
         />
       }
       items={items}
