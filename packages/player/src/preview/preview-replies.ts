@@ -16,6 +16,8 @@ type ReplyTurn = {
   cue: string;
   distractors: string[];
   explanation: string;
+  /** Other replies the bank builds that a speaker would also say, as a lesson's reviewed answers are. */
+  otherAnswers?: string[];
   /** Each tile's word and its reading, for a script read by its sounds. */
   readings?: [word: string, reading: string][];
   romanization?: string;
@@ -75,7 +77,7 @@ export function replyTurn({
     explanation: turn.explanation,
     id: `${id}-sentence`,
     ordersPending: false,
-    otherSentenceOrders: [],
+    otherSentenceOrders: turn.otherAnswers ?? [],
     otherTranslationOrders: [],
     romanization: turn.romanization ?? null,
     sentence: turn.sentence,
@@ -139,7 +141,7 @@ const FLAT_CONVERSATION: ReplyConversation = {
   turns: [
     {
       cue: "Diga que sim e que viu o anúncio na internet.",
-      distractors: ["saw", "him"],
+      distractors: ["see", "him"],
       explanation: "Saw é o passado de see; online vem no fim, como na internet.",
       sentence: "Yes, I saw it online.",
       them: {
@@ -152,6 +154,7 @@ const FLAT_CONVERSATION: ReplyConversation = {
       cue: "Pergunte se fica perto da estação.",
       distractors: ["far", "are"],
       explanation: "Em perguntas com is, o verbo vem antes de it.",
+      otherAnswers: ["Near the station?", "Is the station near?"],
       sentence: "Is it near the station?",
       them: {
         text: "Great. It has two bedrooms and a small garden.",
@@ -183,6 +186,7 @@ const COFFEE_CONVERSATION: ReplyConversation = {
       cue: "Ask for a coffee.",
       distractors: ["が", "です"],
       explanation: "を marks the coffee as what you want, and ください asks politely.",
+      otherAnswers: ["コーヒーください。"],
       readings: [
         ["コーヒー", "kōhī"],
         ["を", "o"],
@@ -210,6 +214,7 @@ const BAKERY_CONVERSATION: ReplyConversation = {
       cue: "Ask for bread.",
       distractors: ["ماء", "شكرا"],
       explanation: "من فضلك after what you want makes it polite.",
+      otherAnswers: ["من فضلك، خبز."],
       sentence: "خبز من فضلك.",
       them: { text: "صباح الخير! ماذا تريد؟", translation: "Good morning! What would you like?" },
       translation: "Bread, please.",

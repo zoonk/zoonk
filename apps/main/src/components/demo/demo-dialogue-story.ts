@@ -8,9 +8,14 @@ import { type DemoLessonStory } from "./demo-exam-lesson";
 /** What the driver and the visitor say in the visitor's example language, and the extra tiles. */
 const TAXI = {
   en: {
-    arrive: { distractors: ["sorry", "bad"], sentence: "That's fine, thank you." },
+    arrive: {
+      distractors: ["sorry", "bad"],
+      otherAnswers: ["Fine, thank you.", "Thank you, that's fine."],
+      sentence: "That's fine, thank you.",
+    },
     destination: {
-      distractors: ["from", "thanks"],
+      distractors: ["from", "in"],
+      otherAnswers: ["The Natural History Museum, please.", "Natural History Museum, please."],
       sentence: "To the Natural History Museum, please.",
     },
     them: {
@@ -19,9 +24,14 @@ const TAXI = {
     },
   },
   es: {
-    arrive: { distractors: ["perdón", "mal"], sentence: "Está bien, gracias." },
+    arrive: {
+      distractors: ["perdón", "mal"],
+      otherAnswers: ["Bien, gracias.", "Gracias, está bien."],
+      sentence: "Está bien, gracias.",
+    },
     destination: {
-      distractors: ["del", "gracias"],
+      distractors: ["del", "para"],
+      otherAnswers: ["Museo de Antropología, por favor.", "Por favor, al Museo de Antropología."],
       sentence: "Al Museo de Antropología, por favor.",
     },
     them: {
@@ -65,6 +75,7 @@ export async function getDialogueLesson(): Promise<DemoLessonStory> {
             "Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.",
           message: "Say where you’re going, then please: polite with someone you don’t know.",
         }),
+        otherAnswers: [...spoken.destination.otherAnswers],
         sentence: spoken.destination.sentence,
         them: {
           text: spoken.them.greet,
@@ -99,6 +110,7 @@ export async function getDialogueLesson(): Promise<DemoLessonStory> {
             "Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.",
           message: "A short yes and a thank-you is all the driver needs.",
         }),
+        otherAnswers: [...spoken.arrive.otherAnswers],
         sentence: spoken.arrive.sentence,
         them: {
           text: spoken.them.arrive,
