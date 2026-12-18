@@ -418,8 +418,9 @@ private struct SimulationPlanView: View {
   let store: LessonPlayerStore
   let words: SituationWords
 
-  /// The picks stay while a later beat is still open, which the answer can't hold yet.
-  @State private var picks: [SituationChoice]
+  /// The picks stay while a later beat is still open, which the answer can't hold yet, so they're
+  /// kept with the screen's work: rereading an earlier screen and coming back finds them.
+  @ActivityState private var picks: [SituationChoice]
 
   init(
     step: LessonStep, plan: Situation.Twist.Plan, situation: Situation, state: LessonPlayerState,
@@ -431,7 +432,7 @@ private struct SimulationPlanView: View {
     self.state = state
     self.store = store
     self.words = words
-    _picks = State(initialValue: state.simulationChoices(step.id))
+    _picks = ActivityState(wrappedValue: state.simulationChoices(step.id), "picks")
   }
 
   var body: some View {
