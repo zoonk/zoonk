@@ -273,7 +273,12 @@ class EssayViewModel(
             val started = store.start(blockId, latest.attemptId)
             when (val answer = (started as? MutationResult.Done)?.value) {
                 is WritingStartAnswer.Moved -> {
-                    mutableUi.update { it.copy(rewriting = false, results = answer.newest.firstIn(it.results.orEmpty())) }
+                    // A newer answer that already holds the edits kept here leaves nothing to choose between.
+                    val held = ui.unsent?.takeUnless { it.text == answer.newest.text }
+                    if (held == null && ui.unsent != null) replaceKept(null)
+                    mutableUi.update {
+                        it.copy(rewriting = false, results = answer.newest.firstIn(it.results.orEmpty()), unsent = held)
+                    }
                 }
 
                 is WritingStartAnswer.Ready -> {
@@ -289,12 +294,14 @@ class EssayViewModel(
                             rewriting = false,
                             unsent = null,
                             conflict = other?.let { text -> WritingDraft(answer.admissionId, 0, text) },
+                            // The two versions to pick from are shown, not typed: the device keeps the edits as they were.
+                            field = if (other != null) TextFieldState(edits?.text.orEmpty()) else it.field,
                             readClosed = false,
                             mode = WritingMode.Write,
                             switched = true,
                         )
                     }
-                    putBack(edits?.text ?: latest.text)
+                    if (other == null) putBack(edits?.text ?: latest.text)
                 }
 
                 is WritingStartAnswer.LimitReached -> {
@@ -425,10 +432,14 @@ class EssayViewModel(
         }
     }
 
-    /** The device's copy of what's on screen, with the draft it was typed over; none once the server has it. */
+    /**
+     * The device's copy of what's on screen, with the draft it was typed over; none once the server has it. Two
+     * versions shown to pick from, with nothing typed since, leave the copy as it was, so opening the block asks again.
+     */
     private fun currentDraft(): KeptWriting? {
-        val admissionId = admission ?: return keptText?.takeIf { it.graded != null }
         val ui = mutableUi.value
+        if (ui.conflict != null && ui.text == keptText?.text) return keptText
+        val admissionId = admission ?: return keptText?.takeIf { it.graded != null }
         if (ui.results == null || (ui.text == savedText && sendingText == null && ui.conflict == null)) return null
         return KeptWriting(
             ui.text,

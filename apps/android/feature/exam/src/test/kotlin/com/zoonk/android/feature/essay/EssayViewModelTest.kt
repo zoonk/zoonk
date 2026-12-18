@@ -675,9 +675,61 @@ class EssayViewModelTest {
             assertEquals(edits, reopened.ui.value.text)
             assertEquals(WritingDraft(rewrite, 0, newer.text), reopened.ui.value.conflict)
 
-            reopened.keepThis()
+            // The app stops before the learner picks: the block names the rewrite, which has no draft, and asks again.
+            reopened.onStop()
+            advanceUntilIdle()
+            api.read = api.read.copy(admissionId = rewrite)
+            val again = with(device) { open() }
+            assertEquals(original.attemptId.toString(), device.keptOnDisk()?.graded)
+            assertEquals(UnsentEdit(edits, original.attemptId.toString()), again.ui.value.unsent)
+
+            again.rewrite()
+            advanceUntilIdle()
+            Snapshot.sendApplyNotifications()
+            advanceUntilIdle()
+
+            assertEquals(edits, again.ui.value.text)
+            assertEquals(WritingDraft(rewrite, 0, newer.text), again.ui.value.conflict)
+            assertEquals(emptyList<Any>(), api.saved.filter { it.admissionId == rewrite })
+
+            again.keepThis()
             advanceUntilIdle()
             assertEquals(SaveWritingDraft(rewrite, 0, edits), api.saved.last())
+        }
+
+    @Test
+    fun aNewerAnswerThatAlreadyHoldsTheEditsKeptHereLeavesNothingToRewriteFrom() =
+        runTest(dispatcher) {
+            val api = FakeEssayApi(essay(draft = ANSWER_TEXT))
+            val device = Device(this, api)
+            val writer = with(device) { open() }
+            writer.startWriting()
+            api.grade = { throw ApiException(ApiError.Network) }
+            writer.send()
+            advanceUntilIdle()
+
+            val original = savedAnswer
+            val edits = "$ANSWER_TEXT Edited here."
+            val newer = original.copy(attemptId = UUID.randomUUID(), text = edits)
+            api.read = essay().copy(admissionId = UUID.randomUUID(), drafts = listOf(newer, original))
+            api.grade = { original }
+            type(writer, edits)
+            writer.send()
+            advanceUntilIdle()
+            writer.arrive(api.read)
+            assertEquals(
+                edits,
+                writer.ui.value.unsent
+                    ?.text,
+            )
+
+            api.staleAttempt = original.attemptId
+            writer.rewrite()
+            advanceUntilIdle()
+
+            assertEquals(newer, writer.ui.value.latest)
+            assertNull(writer.ui.value.unsent)
+            assertNull(device.keptOnDisk())
         }
 
     @Test

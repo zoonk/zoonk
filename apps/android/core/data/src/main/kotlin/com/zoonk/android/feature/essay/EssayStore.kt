@@ -418,8 +418,9 @@ class EssayStore(
                 val ofThis = pending?.text?.takeIf { pending.over == answer.attemptId.toString() }
                 val saved = api.saveDraft(session, blockId, SaveWritingDraft(start.admissionId, 0, ofThis ?: answer.text))
                 check(saved != DraftSave.Closed) { "The rewrite this joined was graded before its draft was saved" }
-                if (pending != null && !(saved is DraftSave.Saved && ofThis != null)) {
-                    kept.replace(copy, KeptWriting(pending.text, 0, start.admissionId.toString()))
+                // Edits of an earlier answer stay as they were kept, so the block asks until the learner picks.
+                if (ofThis != null && saved !is DraftSave.Saved) {
+                    kept.replace(copy, KeptWriting(ofThis, 0, start.admissionId.toString()))
                 }
                 opened = api.essay(session, blockId, timeZone())
             }
