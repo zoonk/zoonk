@@ -86,9 +86,11 @@ function FigureFrame({ figure, labelId }: { figure: TutorFigureView; labelId: st
 
   if (figure.status === "drawing" || !figure.content) {
     return (
-      <div className="flex flex-col gap-3">
+      <div className="bg-muted/40 flex flex-col gap-3 rounded-xl p-4">
+        <Skeleton className="h-4 w-1/3" />
+        <Skeleton className="h-18 w-1/2" />
         <Skeleton className="aspect-8/5 w-full rounded-xl" />
-        <Skeleton className="h-16 w-full rounded-xl" />
+        <Skeleton className="h-40 w-full rounded-xl" />
         <span className="sr-only">{t("Drawing it…")}</span>
       </div>
     );
