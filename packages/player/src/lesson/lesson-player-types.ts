@@ -22,6 +22,7 @@ import {
   type CodeRunResult,
 } from "@zoonk/core/library/activities/programs/sandbox-contract";
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
+import { type SituationChoice } from "@zoonk/core/library/steps/contract/simulation-content";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { type SaveLesson } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 import { type SpokenDispute, type SpokenTakeRequests } from "@zoonk/learn/speech/spoken-dispute";
@@ -156,6 +157,21 @@ export type RunCode = (input: {
 export type ExampleLine = { line: string | null };
 
 /** Hosts own auth and transport; omitting an optional adapter disables its controls. */
+export type SituationAdapters = {
+  keepRun: (input: { choices: SituationChoice[]; stepId: string }) => Promise<boolean>;
+  saveExploration: (input: {
+    stepId: string;
+    values: { choices: SituationChoice[] };
+  }) => Promise<boolean>;
+  saveRule: (input: {
+    action: string;
+    slot: string;
+    stepId: string;
+    trigger: string;
+    value: number;
+  }) => Promise<boolean>;
+};
+
 export type LessonPlayerAdapters = {
   /** Retries must reuse the answer's `attemptId` so the server records it only once. */
   checkStep: (input: {
@@ -164,11 +180,12 @@ export type LessonPlayerAdapters = {
     durationMs: number;
     runId: string;
     stepId: string;
-    usedHelp: boolean;
   }) => Promise<LessonCheckOutcome>;
   /** `dismissPlacementOffer`: the learner's "Not now" on a finished lesson's offer to check their level. */
   completeLesson: (input: {
     dismissPlacementOffer?: boolean;
+    /** Omitted for a lesson its order can't move; see the completion input's `orderOverride`. */
+    orderOverride?: "explainFirst" | "tryFirst" | null;
     runId: string;
     skippedWritingStepIds?: string[];
   }) => Promise<LessonCompletionOutcome>;
@@ -192,6 +209,8 @@ export type LessonPlayerAdapters = {
   spokenTakes?: SpokenTakeRequests;
   /** Saves the lesson for later, or stops keeping it; without it, the player has no bookmark. */
   saveLesson?: SaveLesson;
+  /** Saves the other order as the learner's pick for the goal; without it, a switch holds for this lesson only. */
+  saveLessonOrder?: (order: "explainFirst" | "tryFirst") => Promise<boolean>;
   /** Keeps the learner's Sounds preference; without it, the menu's switch holds for this lesson only. */
   saveSounds?: (enabled: boolean) => Promise<boolean>;
   /**

@@ -1,7 +1,7 @@
 import { StudyBlockSkipContext } from "@zoonk/learn/session/study-block-skip-menu";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import { render } from "../_test-utils/render";
 import {
   buildAdapters,
@@ -44,12 +44,6 @@ async function openScreenOptions() {
   await expect.element(page.getByRole("menu")).toBeVisible();
 }
 
-async function closeScreenOptions() {
-  await userEvent.keyboard("{Escape}");
-
-  await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
-}
-
 async function skipWritingToday() {
   await openScreenOptions();
   await page.getByRole("menuitem", { name: SKIP_WRITING }).click();
@@ -80,10 +74,15 @@ describe("open answer skip", () => {
     await expect.element(page.getByRole("textbox")).toBeVisible();
   });
 
-  it("explains first while the explanation is ahead, then shows a good answer without grading", async () => {
+  it("explains the lesson first from its menu, then shows a good answer without grading", async () => {
     const first = explanationStep();
     const last = explanationStep();
-    const lesson = buildLesson([first, teachingStep("explanation"), last]);
+
+    const linked = contentStep("explanation", {
+      content: { ...playableStepContent.explanation, explains: 0 },
+    });
+
+    const lesson = buildLesson([first, linked, last]);
     const local = localAdapters(lesson);
 
     const adapters = buildAdapters(lesson, {
@@ -101,17 +100,11 @@ describe("open answer skip", () => {
     await expect.element(page.getByText("In your own words")).toBeVisible();
     await expect.element(page.getByRole("button", { name: /^Check/u })).toBeDisabled();
 
-    await expect
-      .element(page.getByRole("button", { name: "I don’t know yet" }))
-      .not.toBeInTheDocument();
-
     await openScreenOptions();
 
     await expect.element(page.getByRole("menuitem", { name: SKIP_WRITING })).toBeVisible();
 
-    await closeScreenOptions();
-
-    await page.getByRole("button", { name: "Explain first" }).click();
+    await page.getByRole("menuitem", { name: "Explain this lesson first" }).click();
 
     await expect.element(page.getByText("A cloud, not a little ball")).toBeVisible();
 
@@ -142,6 +135,7 @@ describe("open answer skip", () => {
     expect(adapters.checkStep).not.toHaveBeenCalled();
 
     expect(adapters.completeLesson).toHaveBeenCalledExactlyOnceWith({
+      orderOverride: "explainFirst",
       runId: expect.any(String),
       skippedWritingStepIds: [first.id, last.id],
     });

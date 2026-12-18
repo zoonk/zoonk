@@ -21,6 +21,7 @@ export const TASK_WAITS = {
   "check-word-pronunciation": "soon",
   "cite-material": "later",
   "compare-release-lessons": "later",
+  "compile-lens": "soon",
   "conversation-feedback": "learner",
   "conversation-objectives": "learner",
   "conversation-scenario": "soon",

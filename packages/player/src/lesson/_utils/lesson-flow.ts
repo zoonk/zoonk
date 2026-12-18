@@ -1,15 +1,11 @@
 import { isAnswerableStep, isRetryStep } from "@zoonk/core/lesson-player/lesson-run";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
+import { isRunDeciding } from "../steps/simulation/simulation-action";
 import { getChallengeProgress } from "./challenge-progress";
 import { hasAttemptAt } from "./lesson-attempts";
 import { finishScreens, isAtEnd } from "./lesson-end";
-import {
-  canSelfCorrect,
-  getExplanationsAfter,
-  getQuickCheckQueue,
-  isQuestionStep,
-} from "./lesson-steps";
+import { canSelfCorrect, getQuickCheckQueue } from "./lesson-steps";
 import { omitKeys } from "./records";
 
 function startOver(state: LessonPlayerState, ids: readonly string[]): LessonPlayerState {
@@ -209,6 +205,25 @@ export function continueReading(state: LessonPlayerState): LessonPlayerState {
   return { ...state, revealed: { ...state.revealed, [step.id]: shown + 1 } };
 }
 
+/** The run confirms its picked move, and once the run has ended, goes on from its consequence. */
+export function continueSimulationRun(state: LessonPlayerState): LessonPlayerState {
+  const step = getCurrentStep(state);
+
+  if (step?.kind !== "simulation") {
+    return state;
+  }
+
+  const confirmed = state.revealed[step.id] ?? 0;
+  const answer = state.answers[step.id];
+  const picked = answer?.kind === "simulation" ? (answer.choices?.length ?? 0) : 0;
+
+  if (picked > confirmed) {
+    return { ...state, revealed: { ...state.revealed, [step.id]: confirmed + 1 } };
+  }
+
+  return isRunDeciding(state, step) ? state : advance(state);
+}
+
 export function continueChallenge(state: LessonPlayerState): LessonPlayerState {
   const step = getCurrentStep(state);
 
@@ -310,30 +325,6 @@ export function resolveCheck(
   return resolved;
 }
 
-export function explainFirst(state: LessonPlayerState): LessonPlayerState {
-  const step = getCurrentStep(state);
-
-  if (state.phase !== "playing" || !step || !isQuestionStep(step)) {
-    return state;
-  }
-
-  const ids = getExplanationsAfter(state);
-
-  if (ids.length === 0) {
-    return state;
-  }
-
-  const before = state.queue.slice(0, state.position);
-  const rest = state.queue.slice(state.position).filter((id) => !ids.includes(id));
-
-  return {
-    ...state,
-    helped: [...state.helped, step.id],
-    queue: [...before, ...ids, ...rest],
-    stepStartedAt: Date.now(),
-  };
-}
-
 export function startQuickCheck(state: LessonPlayerState): LessonPlayerState {
   const queue = getQuickCheckQueue(state);
 
@@ -344,6 +335,7 @@ export function startQuickCheck(state: LessonPlayerState): LessonPlayerState {
   return enterPosition(
     {
       ...state,
+      order: { ...state.order, forced: true, noticeOwed: false },
       queue,
       quickCheck: { missed: false, returnPosition: state.position, returnQueue: state.queue },
     },

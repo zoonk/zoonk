@@ -65,18 +65,10 @@ const ANSWERS = [
   },
   { answer: { conditions: [], consented: false, declined: true }, question: "conditions" },
   {
-    answer: {
-      declined: false,
-      needs: ["stepByStep"],
-      note: "I understand diagrams better than text",
-      soundEffects: false,
-    },
+    answer: { declined: false, text: "I understand diagrams better than text" },
     question: "learningSupport",
   },
-  {
-    answer: { declined: true, needs: [], note: null, soundEffects: true },
-    question: "learningSupport",
-  },
+  { answer: { declined: true, text: null }, question: "learningSupport" },
   { answer: { declined: false, form: "feminine" }, question: "addressForm" },
   { answer: { declined: false, form: "neutral" }, locale: "pt", question: "addressForm" },
   { answer: { declined: true, form: null }, question: "addressForm" },
@@ -128,7 +120,7 @@ describe("profile answers as native clients read them back", () => {
     mockSession(user.id);
 
     const support = profileAnswerInputSchema.parse({
-      answer: { note: "Use diagrams for me", soundEffects: false },
+      answer: { text: "Use diagrams for me" },
       question: "learningSupport",
     });
 
@@ -137,7 +129,7 @@ describe("profile answers as native clients read them back", () => {
 
     await answerProfileQuestion({
       input: profileAnswerInputSchema.parse({
-        answer: { declined: true, soundEffects: false },
+        answer: { declined: true },
         question: "learningSupport",
       }),
       locale: "en",
@@ -148,7 +140,7 @@ describe("profile answers as native clients read them back", () => {
     const view = profile?.questions.find((question) => question.id === "learningSupport");
 
     expect(view).toMatchObject({
-      saved: { picks: ["noSoundEffects"], studies: [], text: "Use diagrams for me" },
+      saved: { picks: [], studies: [], text: "Use diagrams for me" },
       status: "declined",
     });
 

@@ -30,6 +30,7 @@ enum StepKind {
   alphabet
   summary
   challenge
+  simulation
 
   @@map("LibraryStepKind")
 }

@@ -124,6 +124,7 @@ function FormulaModelBoard({
 
   const axisLabels = { format: labels.format, left: labels.room, right: THUMB_RADIUS, ticks };
   const readouts = useModelReadouts({ charted, formatOutput, view });
+  const repeatsReadout = view.compared?.x === view.x;
 
   return (
     <ActivityCanvas labelId={labelId}>
@@ -174,11 +175,10 @@ function FormulaModelBoard({
             yDomain={view.yDomain}
           />
 
-          {/* At the compared input this line would repeat the readout, so it keeps its room and says nothing. */}
           {view.compared && (
             <ActivityCanvasLabel
               aria-hidden="true"
-              className={cn("tabular-nums", view.compared.x === view.x && "invisible")}
+              className={cn("tabular-nums", repeatsReadout && "invisible")}
             >
               {t("{output} at {input}: {value}", {
                 input: formatX(view.compared.x),

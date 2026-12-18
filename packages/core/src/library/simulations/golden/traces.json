@@ -1,0 +1,1811 @@
+{
+  "cases": [
+    {
+      "choices": [
+        {
+          "beat": "jan",
+          "inputs": {
+            "save": 0
+          },
+          "move": "buy"
+        }
+      ],
+      "name": "buys in 6x without saving: março falls R$ 30 short",
+      "situation": "parcelamento",
+      "context": {},
+      "expected": {
+        "changes": [
+          {
+            "from": 0,
+            "quantity": "month",
+            "to": 12000,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "bought",
+            "to": 1,
+            "turn": 0
+          },
+          {
+            "from": 12000,
+            "quantity": "month",
+            "to": 4000,
+            "turn": 0
+          },
+          {
+            "from": 4000,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 1
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 2000,
+            "turn": 1
+          },
+          {
+            "from": 2000,
+            "quantity": "month",
+            "to": 5000,
+            "turn": 2
+          },
+          {
+            "from": 5000,
+            "quantity": "month",
+            "to": -3000,
+            "turn": 2
+          },
+          {
+            "from": -3000,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 3
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 2000,
+            "turn": 3
+          },
+          {
+            "from": 2000,
+            "quantity": "month",
+            "to": 9000,
+            "turn": 4
+          },
+          {
+            "from": 9000,
+            "quantity": "month",
+            "to": 1000,
+            "turn": 4
+          },
+          {
+            "from": 1000,
+            "quantity": "month",
+            "to": 8000,
+            "turn": 5
+          },
+          {
+            "from": 8000,
+            "quantity": "month",
+            "to": 0,
+            "turn": 5
+          }
+        ],
+        "outcome": "short",
+        "outcomeTurn": 2,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 5
+              }
+            ],
+            "turn": 0,
+            "values": {
+              "month": 4000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 4
+              }
+            ],
+            "turn": 1,
+            "values": {
+              "month": 2000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 3
+              }
+            ],
+            "turn": 2,
+            "values": {
+              "month": -3000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 2
+              }
+            ],
+            "turn": 3,
+            "values": {
+              "month": 2000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 1
+              }
+            ],
+            "turn": 4,
+            "values": {
+              "month": 1000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [],
+            "turn": 5,
+            "values": {
+              "month": 0,
+              "reserve": 0,
+              "bought": 1
+            }
+          }
+        ],
+        "values": {
+          "month": 0,
+          "reserve": 0,
+          "bought": 1
+        }
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "jan",
+          "inputs": {
+            "save": 3000
+          },
+          "move": "buy"
+        }
+      ],
+      "name": "saves R$ 30 in janeiro: março closes at R$ 0",
+      "situation": "parcelamento",
+      "context": {},
+      "expected": {
+        "changes": [
+          {
+            "from": 0,
+            "quantity": "month",
+            "to": 12000,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "bought",
+            "to": 1,
+            "turn": 0
+          },
+          {
+            "from": 12000,
+            "quantity": "month",
+            "to": 9000,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "reserve",
+            "to": 3000,
+            "turn": 0
+          },
+          {
+            "from": 9000,
+            "quantity": "month",
+            "to": 1000,
+            "turn": 0
+          },
+          {
+            "from": 1000,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 1
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 2000,
+            "turn": 1
+          },
+          {
+            "from": 2000,
+            "quantity": "month",
+            "to": 5000,
+            "turn": 2
+          },
+          {
+            "from": 5000,
+            "quantity": "month",
+            "to": -3000,
+            "turn": 2
+          },
+          {
+            "from": 3000,
+            "quantity": "reserve",
+            "to": 0,
+            "turn": 2
+          },
+          {
+            "from": -3000,
+            "quantity": "month",
+            "to": 0,
+            "turn": 2
+          },
+          {
+            "from": 0,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 3
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 2000,
+            "turn": 3
+          },
+          {
+            "from": 2000,
+            "quantity": "month",
+            "to": 9000,
+            "turn": 4
+          },
+          {
+            "from": 9000,
+            "quantity": "month",
+            "to": 1000,
+            "turn": 4
+          },
+          {
+            "from": 1000,
+            "quantity": "month",
+            "to": 8000,
+            "turn": 5
+          },
+          {
+            "from": 8000,
+            "quantity": "month",
+            "to": 0,
+            "turn": 5
+          }
+        ],
+        "outcome": "closes",
+        "outcomeTurn": null,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 5
+              }
+            ],
+            "turn": 0,
+            "values": {
+              "month": 1000,
+              "reserve": 3000,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 4
+              }
+            ],
+            "turn": 1,
+            "values": {
+              "month": 2000,
+              "reserve": 3000,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 3
+              }
+            ],
+            "turn": 2,
+            "values": {
+              "month": 0,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 2
+              }
+            ],
+            "turn": 3,
+            "values": {
+              "month": 2000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 1
+              }
+            ],
+            "turn": 4,
+            "values": {
+              "month": 1000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [],
+            "turn": 5,
+            "values": {
+              "month": 0,
+              "reserve": 0,
+              "bought": 1
+            }
+          }
+        ],
+        "values": {
+          "month": 0,
+          "reserve": 0,
+          "bought": 1
+        }
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "jan",
+          "inputs": {
+            "save": 1000
+          },
+          "move": "buy"
+        }
+      ],
+      "name": "saves R$ 10: março still falls R$ 20 short",
+      "situation": "parcelamento",
+      "context": {},
+      "expected": {
+        "changes": [
+          {
+            "from": 0,
+            "quantity": "month",
+            "to": 12000,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "bought",
+            "to": 1,
+            "turn": 0
+          },
+          {
+            "from": 12000,
+            "quantity": "month",
+            "to": 11000,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "reserve",
+            "to": 1000,
+            "turn": 0
+          },
+          {
+            "from": 11000,
+            "quantity": "month",
+            "to": 3000,
+            "turn": 0
+          },
+          {
+            "from": 3000,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 1
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 2000,
+            "turn": 1
+          },
+          {
+            "from": 2000,
+            "quantity": "month",
+            "to": 5000,
+            "turn": 2
+          },
+          {
+            "from": 5000,
+            "quantity": "month",
+            "to": -3000,
+            "turn": 2
+          },
+          {
+            "from": 1000,
+            "quantity": "reserve",
+            "to": 0,
+            "turn": 2
+          },
+          {
+            "from": -3000,
+            "quantity": "month",
+            "to": -2000,
+            "turn": 2
+          },
+          {
+            "from": -2000,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 3
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 2000,
+            "turn": 3
+          },
+          {
+            "from": 2000,
+            "quantity": "month",
+            "to": 9000,
+            "turn": 4
+          },
+          {
+            "from": 9000,
+            "quantity": "month",
+            "to": 1000,
+            "turn": 4
+          },
+          {
+            "from": 1000,
+            "quantity": "month",
+            "to": 8000,
+            "turn": 5
+          },
+          {
+            "from": 8000,
+            "quantity": "month",
+            "to": 0,
+            "turn": 5
+          }
+        ],
+        "outcome": "short",
+        "outcomeTurn": 2,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 5
+              }
+            ],
+            "turn": 0,
+            "values": {
+              "month": 3000,
+              "reserve": 1000,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 4
+              }
+            ],
+            "turn": 1,
+            "values": {
+              "month": 2000,
+              "reserve": 1000,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 3
+              }
+            ],
+            "turn": 2,
+            "values": {
+              "month": -2000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 2
+              }
+            ],
+            "turn": 3,
+            "values": {
+              "month": 2000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 1
+              }
+            ],
+            "turn": 4,
+            "values": {
+              "month": 1000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [],
+            "turn": 5,
+            "values": {
+              "month": 0,
+              "reserve": 0,
+              "bought": 1
+            }
+          }
+        ],
+        "values": {
+          "month": 0,
+          "reserve": 0,
+          "bought": 1
+        }
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "jan",
+          "inputs": {},
+          "move": "wait"
+        }
+      ],
+      "name": "waits",
+      "situation": "parcelamento",
+      "context": {},
+      "expected": {
+        "changes": [
+          {
+            "from": 0,
+            "quantity": "month",
+            "to": 12000,
+            "turn": 0
+          },
+          {
+            "from": 12000,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 1
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 5000,
+            "turn": 2
+          },
+          {
+            "from": 5000,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 3
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 9000,
+            "turn": 4
+          },
+          {
+            "from": 9000,
+            "quantity": "month",
+            "to": 8000,
+            "turn": 5
+          }
+        ],
+        "outcome": "skipped",
+        "outcomeTurn": null,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [],
+            "turn": 0,
+            "values": {
+              "month": 12000,
+              "reserve": 0,
+              "bought": 0
+            }
+          },
+          {
+            "pending": [],
+            "turn": 1,
+            "values": {
+              "month": 10000,
+              "reserve": 0,
+              "bought": 0
+            }
+          },
+          {
+            "pending": [],
+            "turn": 2,
+            "values": {
+              "month": 5000,
+              "reserve": 0,
+              "bought": 0
+            }
+          },
+          {
+            "pending": [],
+            "turn": 3,
+            "values": {
+              "month": 10000,
+              "reserve": 0,
+              "bought": 0
+            }
+          },
+          {
+            "pending": [],
+            "turn": 4,
+            "values": {
+              "month": 9000,
+              "reserve": 0,
+              "bought": 0
+            }
+          },
+          {
+            "pending": [],
+            "turn": 5,
+            "values": {
+              "month": 8000,
+              "reserve": 0,
+              "bought": 0
+            }
+          }
+        ],
+        "values": {
+          "month": 8000,
+          "reserve": 0,
+          "bought": 0
+        }
+      }
+    },
+    {
+      "choices": [],
+      "name": "awaits the janeiro decision",
+      "situation": "parcelamento",
+      "context": {},
+      "expected": {
+        "beat": "jan",
+        "status": "awaiting"
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "jan",
+          "inputs": {
+            "save": 0
+          },
+          "move": "buy"
+        }
+      ],
+      "context": {
+        "starts": {
+          "reserve": 3000
+        }
+      },
+      "name": "a carried reserve of R$ 30 covers março",
+      "situation": "parcelamento",
+      "expected": {
+        "changes": [
+          {
+            "from": 0,
+            "quantity": "month",
+            "to": 12000,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "bought",
+            "to": 1,
+            "turn": 0
+          },
+          {
+            "from": 12000,
+            "quantity": "month",
+            "to": 4000,
+            "turn": 0
+          },
+          {
+            "from": 4000,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 1
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 2000,
+            "turn": 1
+          },
+          {
+            "from": 2000,
+            "quantity": "month",
+            "to": 5000,
+            "turn": 2
+          },
+          {
+            "from": 5000,
+            "quantity": "month",
+            "to": -3000,
+            "turn": 2
+          },
+          {
+            "from": 3000,
+            "quantity": "reserve",
+            "to": 0,
+            "turn": 2
+          },
+          {
+            "from": -3000,
+            "quantity": "month",
+            "to": 0,
+            "turn": 2
+          },
+          {
+            "from": 0,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 3
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 2000,
+            "turn": 3
+          },
+          {
+            "from": 2000,
+            "quantity": "month",
+            "to": 9000,
+            "turn": 4
+          },
+          {
+            "from": 9000,
+            "quantity": "month",
+            "to": 1000,
+            "turn": 4
+          },
+          {
+            "from": 1000,
+            "quantity": "month",
+            "to": 8000,
+            "turn": 5
+          },
+          {
+            "from": 8000,
+            "quantity": "month",
+            "to": 0,
+            "turn": 5
+          }
+        ],
+        "outcome": "closes",
+        "outcomeTurn": null,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 5
+              }
+            ],
+            "turn": 0,
+            "values": {
+              "month": 4000,
+              "reserve": 3000,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 4
+              }
+            ],
+            "turn": 1,
+            "values": {
+              "month": 2000,
+              "reserve": 3000,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 3
+              }
+            ],
+            "turn": 2,
+            "values": {
+              "month": 0,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 2
+              }
+            ],
+            "turn": 3,
+            "values": {
+              "month": 2000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 1
+              }
+            ],
+            "turn": 4,
+            "values": {
+              "month": 1000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [],
+            "turn": 5,
+            "values": {
+              "month": 0,
+              "reserve": 0,
+              "bought": 1
+            }
+          }
+        ],
+        "values": {
+          "month": 0,
+          "reserve": 0,
+          "bought": 1
+        }
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "jan",
+          "inputs": {
+            "save": 0
+          },
+          "move": "buy"
+        }
+      ],
+      "context": {
+        "rule": {
+          "action": "keep",
+          "slot": "reserveRule",
+          "trigger": "onBuy",
+          "value": 3000
+        }
+      },
+      "name": "the learner's rule saves R$ 30 when they buy",
+      "situation": "parcelamento",
+      "expected": {
+        "changes": [
+          {
+            "from": 0,
+            "quantity": "month",
+            "to": 12000,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "bought",
+            "to": 1,
+            "turn": 0
+          },
+          {
+            "from": 12000,
+            "quantity": "month",
+            "to": 9000,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "reserve",
+            "to": 3000,
+            "turn": 0
+          },
+          {
+            "from": 9000,
+            "quantity": "month",
+            "to": 1000,
+            "turn": 0
+          },
+          {
+            "from": 1000,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 1
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 2000,
+            "turn": 1
+          },
+          {
+            "from": 2000,
+            "quantity": "month",
+            "to": 5000,
+            "turn": 2
+          },
+          {
+            "from": 5000,
+            "quantity": "month",
+            "to": -3000,
+            "turn": 2
+          },
+          {
+            "from": 3000,
+            "quantity": "reserve",
+            "to": 0,
+            "turn": 2
+          },
+          {
+            "from": -3000,
+            "quantity": "month",
+            "to": 0,
+            "turn": 2
+          },
+          {
+            "from": 0,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 3
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 2000,
+            "turn": 3
+          },
+          {
+            "from": 2000,
+            "quantity": "month",
+            "to": 9000,
+            "turn": 4
+          },
+          {
+            "from": 9000,
+            "quantity": "month",
+            "to": 1000,
+            "turn": 4
+          },
+          {
+            "from": 1000,
+            "quantity": "month",
+            "to": 8000,
+            "turn": 5
+          },
+          {
+            "from": 8000,
+            "quantity": "month",
+            "to": 0,
+            "turn": 5
+          }
+        ],
+        "outcome": "closes",
+        "outcomeTurn": null,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 5
+              }
+            ],
+            "turn": 0,
+            "values": {
+              "month": 1000,
+              "reserve": 3000,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 4
+              }
+            ],
+            "turn": 1,
+            "values": {
+              "month": 2000,
+              "reserve": 3000,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 3
+              }
+            ],
+            "turn": 2,
+            "values": {
+              "month": 0,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 2
+              }
+            ],
+            "turn": 3,
+            "values": {
+              "month": 2000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 1
+              }
+            ],
+            "turn": 4,
+            "values": {
+              "month": 1000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [],
+            "turn": 5,
+            "values": {
+              "month": 0,
+              "reserve": 0,
+              "bought": 1
+            }
+          }
+        ],
+        "values": {
+          "month": 0,
+          "reserve": 0,
+          "bought": 1
+        }
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "jan",
+          "inputs": {
+            "save": 0
+          },
+          "move": "buy"
+        }
+      ],
+      "context": {
+        "facts": {
+          "installment": 4000,
+          "installments": 12
+        }
+      },
+      "name": "the twist: 12x de R$ 40 leaves R$ 10 in março and six still pending",
+      "situation": "parcelamento",
+      "expected": {
+        "changes": [
+          {
+            "from": 0,
+            "quantity": "month",
+            "to": 12000,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "bought",
+            "to": 1,
+            "turn": 0
+          },
+          {
+            "from": 12000,
+            "quantity": "month",
+            "to": 8000,
+            "turn": 0
+          },
+          {
+            "from": 8000,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 1
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 6000,
+            "turn": 1
+          },
+          {
+            "from": 6000,
+            "quantity": "month",
+            "to": 5000,
+            "turn": 2
+          },
+          {
+            "from": 5000,
+            "quantity": "month",
+            "to": 1000,
+            "turn": 2
+          },
+          {
+            "from": 1000,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 3
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 6000,
+            "turn": 3
+          },
+          {
+            "from": 6000,
+            "quantity": "month",
+            "to": 9000,
+            "turn": 4
+          },
+          {
+            "from": 9000,
+            "quantity": "month",
+            "to": 5000,
+            "turn": 4
+          },
+          {
+            "from": 5000,
+            "quantity": "month",
+            "to": 8000,
+            "turn": 5
+          },
+          {
+            "from": 8000,
+            "quantity": "month",
+            "to": 4000,
+            "turn": 5
+          }
+        ],
+        "outcome": "closes",
+        "outcomeTurn": null,
+        "pending": [
+          {
+            "amount": -4000,
+            "count": 12,
+            "record": "parcela",
+            "remaining": 6
+          }
+        ],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [
+              {
+                "amount": -4000,
+                "count": 12,
+                "record": "parcela",
+                "remaining": 11
+              }
+            ],
+            "turn": 0,
+            "values": {
+              "month": 8000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -4000,
+                "count": 12,
+                "record": "parcela",
+                "remaining": 10
+              }
+            ],
+            "turn": 1,
+            "values": {
+              "month": 6000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -4000,
+                "count": 12,
+                "record": "parcela",
+                "remaining": 9
+              }
+            ],
+            "turn": 2,
+            "values": {
+              "month": 1000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -4000,
+                "count": 12,
+                "record": "parcela",
+                "remaining": 8
+              }
+            ],
+            "turn": 3,
+            "values": {
+              "month": 6000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -4000,
+                "count": 12,
+                "record": "parcela",
+                "remaining": 7
+              }
+            ],
+            "turn": 4,
+            "values": {
+              "month": 5000,
+              "reserve": 0,
+              "bought": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -4000,
+                "count": 12,
+                "record": "parcela",
+                "remaining": 6
+              }
+            ],
+            "turn": 5,
+            "values": {
+              "month": 4000,
+              "reserve": 0,
+              "bought": 1
+            }
+          }
+        ],
+        "values": {
+          "month": 4000,
+          "reserve": 0,
+          "bought": 1
+        }
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "jan",
+          "inputs": {
+            "save": 500
+          },
+          "move": "buy"
+        }
+      ],
+      "name": "an input off its steps is refused",
+      "situation": "parcelamento",
+      "context": {},
+      "expected": {
+        "status": "invalid"
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "jan",
+          "inputs": {
+            "save": 0
+          },
+          "move": "buy"
+        },
+        {
+          "beat": "jan",
+          "inputs": {
+            "save": 0
+          },
+          "move": "buy"
+        }
+      ],
+      "name": "a choice past the last beat is refused",
+      "situation": "parcelamento",
+      "context": {},
+      "expected": {
+        "status": "invalid"
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "lamp",
+          "inputs": {
+            "level": 3
+          },
+          "move": "red"
+        },
+        {
+          "beat": "look",
+          "inputs": {},
+          "move": "aside"
+        }
+      ],
+      "name": "bright red: the atoms stay quiet",
+      "situation": "atomicLight",
+      "context": {},
+      "expected": {
+        "changes": [
+          {
+            "from": 0,
+            "quantity": "photon",
+            "to": 1.9,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "brightness",
+            "to": 3,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "side",
+            "to": 1,
+            "turn": 0
+          }
+        ],
+        "outcome": "quiet",
+        "outcomeTurn": null,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [],
+            "turn": 0,
+            "values": {
+              "photon": 1.9,
+              "brightness": 3,
+              "absorbed": 0,
+              "side": 1
+            }
+          }
+        ],
+        "values": {
+          "photon": 1.9,
+          "brightness": 3,
+          "absorbed": 0,
+          "side": 1
+        }
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "lamp",
+          "inputs": {
+            "level": 1
+          },
+          "move": "yellow"
+        },
+        {
+          "beat": "look",
+          "inputs": {},
+          "move": "aside"
+        }
+      ],
+      "name": "dim yellow seen from the side glows",
+      "situation": "atomicLight",
+      "context": {},
+      "expected": {
+        "changes": [
+          {
+            "from": 0,
+            "quantity": "photon",
+            "to": 2.1,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "brightness",
+            "to": 1,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "side",
+            "to": 1,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "absorbed",
+            "to": 1,
+            "turn": 0
+          }
+        ],
+        "outcome": "glow",
+        "outcomeTurn": null,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [],
+            "turn": 0,
+            "values": {
+              "photon": 2.1,
+              "brightness": 1,
+              "absorbed": 1,
+              "side": 1
+            }
+          }
+        ],
+        "values": {
+          "photon": 2.1,
+          "brightness": 1,
+          "absorbed": 1,
+          "side": 1
+        }
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "lamp",
+          "inputs": {
+            "level": 2
+          },
+          "move": "yellow"
+        },
+        {
+          "beat": "look",
+          "inputs": {},
+          "move": "beam"
+        }
+      ],
+      "name": "yellow seen along the beam is dimmer",
+      "situation": "atomicLight",
+      "context": {},
+      "expected": {
+        "changes": [
+          {
+            "from": 0,
+            "quantity": "photon",
+            "to": 2.1,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "brightness",
+            "to": 2,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "absorbed",
+            "to": 2,
+            "turn": 0
+          }
+        ],
+        "outcome": "dimmed",
+        "outcomeTurn": null,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [],
+            "turn": 0,
+            "values": {
+              "photon": 2.1,
+              "brightness": 2,
+              "absorbed": 2,
+              "side": 0
+            }
+          }
+        ],
+        "values": {
+          "photon": 2.1,
+          "brightness": 2,
+          "absorbed": 2,
+          "side": 0
+        }
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "lamp",
+          "inputs": {
+            "level": 3
+          },
+          "move": "blue"
+        },
+        {
+          "beat": "look",
+          "inputs": {},
+          "move": "aside"
+        }
+      ],
+      "name": "blue on sodium stays quiet",
+      "situation": "atomicLight",
+      "context": {},
+      "expected": {
+        "changes": [
+          {
+            "from": 0,
+            "quantity": "photon",
+            "to": 2.6,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "brightness",
+            "to": 3,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "side",
+            "to": 1,
+            "turn": 0
+          }
+        ],
+        "outcome": "quiet",
+        "outcomeTurn": null,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [],
+            "turn": 0,
+            "values": {
+              "photon": 2.6,
+              "brightness": 3,
+              "absorbed": 0,
+              "side": 1
+            }
+          }
+        ],
+        "values": {
+          "photon": 2.6,
+          "brightness": 3,
+          "absorbed": 0,
+          "side": 1
+        }
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "lamp",
+          "inputs": {
+            "level": 1
+          },
+          "move": "blue"
+        },
+        {
+          "beat": "look",
+          "inputs": {},
+          "move": "aside"
+        }
+      ],
+      "context": {
+        "facts": {
+          "gap": 2.6
+        }
+      },
+      "name": "the twist: blue on a 2.6 eV gap glows",
+      "situation": "atomicLight",
+      "expected": {
+        "changes": [
+          {
+            "from": 0,
+            "quantity": "photon",
+            "to": 2.6,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "brightness",
+            "to": 1,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "side",
+            "to": 1,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "absorbed",
+            "to": 1,
+            "turn": 0
+          }
+        ],
+        "outcome": "glow",
+        "outcomeTurn": null,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [],
+            "turn": 0,
+            "values": {
+              "photon": 2.6,
+              "brightness": 1,
+              "absorbed": 1,
+              "side": 1
+            }
+          }
+        ],
+        "values": {
+          "photon": 2.6,
+          "brightness": 1,
+          "absorbed": 1,
+          "side": 1
+        }
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "lamp",
+          "inputs": {
+            "level": 2
+          },
+          "move": "red"
+        }
+      ],
+      "name": "awaits where to look",
+      "situation": "atomicLight",
+      "context": {},
+      "expected": {
+        "beat": "look",
+        "status": "awaiting"
+      }
+    }
+  ]
+}

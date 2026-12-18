@@ -14,6 +14,7 @@ import {
 } from "@/lib/public/public-hrefs";
 import { readLessonOpening } from "@/lib/session/lesson-opening";
 import { readStopSkip } from "@/lib/session/read-stop-skip";
+import { loadLessonSituations } from "@/lib/situations/load-lesson-situations";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getFinishedLessonStudyBlock } from "@zoonk/core/lesson-player/get-finished-study-block";
 import { getLessonVisit } from "@zoonk/core/lesson-player/get-lesson-progress";
@@ -28,6 +29,7 @@ import { getWarmUp } from "@zoonk/core/library/warm-ups/get-warm-up";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { getLessonGoalConnection } from "@zoonk/core/plans/get-lesson-goal-connection";
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
+import { getLessonOrder } from "@zoonk/core/profile/lens/get-lesson-order";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getLessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit";
 import { LessonSkeleton } from "@zoonk/learn/_components/lesson-skeleton";
@@ -235,6 +237,8 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     [challengeTeam, tutorWords, waiting, goalConnection],
     routing,
     skip,
+    order,
+    situations,
   ] = await Promise.all([
     lessonRead,
     sessionRead,
@@ -247,6 +251,13 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     lessonDetailsRead,
     routingRead,
     skipRead,
+    getLessonOrder(),
+    Promise.all([lessonRead, getActiveGoalId()]).then(([lessonResult, activeGoalId]) =>
+      loadLessonSituations({
+        goalId: activeGoalId,
+        lesson: lessonResult?.status === "ready" ? lessonResult.lesson : null,
+      }),
+    ),
   ]);
 
   const isGuest = isGuestLesson({ origin, session, studySessionId });
@@ -285,10 +296,12 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
             firstAnswer={firstAnswer}
             learnerId={session?.user.id ?? null}
             lesson={played.lesson}
+            order={order}
             place={place}
             resume={resume}
             saved={saved}
             routing={routing}
+            situations={situations}
             finishedBlockId={finishedBlockId}
             opening={opening}
             soundsEnabled={soundsEnabled}

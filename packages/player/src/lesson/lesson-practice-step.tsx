@@ -225,7 +225,7 @@ export function LessonPracticeStep(props: Props) {
     revealed: { [step.id]: shown },
   };
 
-  const screen = { ...getLessonScreen(state), canExplainFirst: false };
+  const screen = { ...getLessonScreen(state), orderNotice: null, otherOrder: null };
 
   const actions: LessonPlayerActions = {
     check: () => {
@@ -243,7 +243,6 @@ export function LessonPracticeStep(props: Props) {
     disputeSpokenAnswer: onDispute,
     dontKnow: onDontKnow,
     engage: idle,
-    explainFirst: idle,
     goBack: idle,
     knowThis: idle,
     restoreSkipped: idle,
@@ -259,6 +258,7 @@ export function LessonPracticeStep(props: Props) {
     skipWriting: onDontKnow,
     startRecording: idle,
     submitSpokenAnswer: onRecord ?? idle,
+    switchOrder: idle,
     tryAgain: idle,
   };
 

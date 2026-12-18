@@ -1,6 +1,7 @@
 import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
 import { numberedCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
+import { goldenSituations } from "../../simulations/situation-fixtures";
 import { type StepContentByKind, parseStepContent, safeParseStepContent } from "./step-contract";
 
 const options = [
@@ -65,6 +66,7 @@ const contents: StepContentByKind = {
   matchColumns: { pairs: [{ left: "perro", right: "dog" }] },
   multipleChoice: { options: [{ feedback: "Right.", id: "a", isCorrect: true, text: "dog" }] },
   reading: {},
+  simulation: { screen: { kind: "run" }, situation: goldenSituations.parcelamento },
   spokenAnswer: {
     language: "es",
     prompt: "Say it out loud.",

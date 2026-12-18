@@ -1,3 +1,4 @@
+import { type SimulationContent } from "@zoonk/core/library/steps/contract/simulation-content";
 import { findCodeFenceLines } from "@zoonk/utils/code-fence";
 import { findMarkdownTableLines } from "@zoonk/utils/markdown-table";
 import { type LessonPlayerState } from "../lesson-player-state";
@@ -147,6 +148,21 @@ export function getLessonOutline(state: Pick<LessonPlayerState, "position" | "qu
 
 const QUOTE_LENGTH = 80;
 
+function simulationTitle({ screen, situation }: SimulationContent): string {
+  switch (screen.kind) {
+    case "run":
+      return situation.beats[0]?.prompt ?? "";
+    case "wayBack":
+      return situation.wayBack.afterBite;
+    case "rule":
+      return situation.ruleSlots.find((slot) => slot.id === screen.slot)?.prompt ?? "";
+    case "twist":
+      return situation.twists.find((twist) => twist.id === screen.twist)?.prompt ?? "";
+    default:
+      return screen satisfies never;
+  }
+}
+
 function shorten(text: string): string {
   const line = text.replaceAll(/\s+/gu, " ").trim();
 
@@ -179,6 +195,8 @@ export function getTutorQuoteText(step: PlayableLibraryStep): string | null {
     case "explanation":
     case "workedExample":
       return step.content.title ? shorten(step.content.title) : null;
+    case "simulation":
+      return shorten(simulationTitle(step.content)) || null;
     case "challenge":
     case "summary":
       return null;

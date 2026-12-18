@@ -6,7 +6,6 @@ import { exploreActivitySchema } from "../../activities/activity-templates";
 import {
   choiceOptionSchema,
   choiceOptionsSchema,
-  consequenceSchema,
   explanationSchema,
   idSchema,
   languageCodeSchema,
@@ -14,7 +13,6 @@ import {
   pictureRequestSchema,
   promptSchema,
   richTextSchema,
-  situationSchema,
   stepImageRequestSchema,
 } from "./content-schemas";
 import { grammarTipSchema } from "./grammar-tip-schema";
@@ -25,29 +23,15 @@ const mathSchema = aimForCharacters(z.string().min(1), MATH_TARGET);
 
 const visualSchema = lessonVisualSchema.optional();
 
-/**
- * A guess is the learner's unscored move. Inside a situation it's the decision: `question` is the
- * instruction line, `context` sets the case, and each option shows its own `consequence` once
- * picked (`reveal` is the sound move's, for readers that show one line to everyone).
- */
 export const hookContentSchema = z.discriminatedUnion("variant", [
   z
     .object({
-      context: richTextSchema.optional(),
       image: stepImageRequestSchema.optional(),
       options: choiceOptionsSchema(
-        z
-          .object({
-            consequence: consequenceSchema.optional(),
-            id: idSchema,
-            isCorrect: z.boolean(),
-            text: optionTextSchema,
-          })
-          .strict(),
+        z.object({ id: idSchema, isCorrect: z.boolean(), text: optionTextSchema }).strict(),
       ),
       question: promptSchema,
       reveal: explanationSchema,
-      situation: situationSchema.optional(),
       variant: z.literal("guess"),
       visual: visualSchema,
     })
@@ -73,17 +57,27 @@ const exampleLineSlotSchema = z
   .refine((slot) => Boolean(slot.idea ?? slot.line), { error: "Needs a line or an idea" });
 
 /**
+ * Links a teaching screen to the decision it explains: the players put it right after that screen
+ * under Try it myself and right before it under Explain first.
+ */
+const explainsSchema = z
+  .number()
+  .int()
+  .min(0)
+  .optional()
+  .meta({
+    description:
+      "Position of the acting screen this screen explains, so the lesson can play it after the decision (Try it myself) or before it (Explain first)",
+  });
+
+/**
  * A language lesson's tip carries its steps in `tip`, which the players draw; `text` then lists the
  * same steps for readers that take text alone.
- */
-/**
- * `explains` is the step position of the situation's decision this explanation names, so a learner
- * who reads first sees it before that decision.
  */
 export const explanationContentSchema = z
   .object({
     exampleLineSlot: exampleLineSlotSchema.optional(),
-    explains: z.number().int().nonnegative().optional(),
+    explains: explainsSchema,
     explore: exploreActivitySchema.optional(),
     image: stepImageRequestSchema.optional(),
     text: richTextSchema,
@@ -95,6 +89,7 @@ export const explanationContentSchema = z
 
 export const workedExampleContentSchema = z
   .object({
+    explains: explainsSchema,
     image: stepImageRequestSchema.optional(),
     problem: richTextSchema,
     result: explanationSchema,
@@ -106,7 +101,7 @@ export const workedExampleContentSchema = z
   })
   .strict();
 
-const questionBasisSchema = z
+export const questionBasisSchema = z
   .object({ position: z.number().int().min(0), quote: explanationSchema })
   .strict();
 

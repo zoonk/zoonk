@@ -46,6 +46,7 @@ import { goalMapPaths } from "./paths/goal-maps";
 import { goalNextPaths } from "./paths/goal-next";
 import { goalPaths } from "./paths/goals";
 import { guestPaths } from "./paths/guests";
+import { howYouLearnPaths } from "./paths/how-you-learn";
 import { instrumentWaitlistPaths } from "./paths/instrument-waitlist";
 import { languagePaths } from "./paths/language";
 import { languageConversationPaths } from "./paths/language-conversations";
@@ -76,6 +77,7 @@ import { researchSourcePaths } from "./paths/research-sources";
 import { reviewFlagPaths } from "./paths/review-flags";
 import { savedLessonPaths } from "./paths/saved-lessons";
 import { sessionPaths } from "./paths/sessions";
+import { situationPaths } from "./paths/situations";
 import { skillOutlinePaths } from "./paths/skill-outlines";
 import { speechClipPaths } from "./paths/speech-clips";
 import { spokenTakePaths } from "./paths/spoken-takes";
@@ -152,6 +154,7 @@ const paths = withInternalErrorResponses({
   ...speechClipPaths,
   ...spokenTakePaths,
   ...learnerProfilePaths,
+  ...howYouLearnPaths,
   ...learnerSummaryPaths,
   ...libraryLessonPaths,
   ...lessonRegenerationPaths,
@@ -181,6 +184,7 @@ const paths = withInternalErrorResponses({
   ...ownMindMapPaths,
   ...sharedMindMapPaths,
   ...savedLessonPaths,
+  ...situationPaths,
   ...skillOutlinePaths,
   ...mistakePaths,
   ...mockPaths,

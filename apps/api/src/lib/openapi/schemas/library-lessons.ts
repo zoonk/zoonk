@@ -194,6 +194,7 @@ export const playableStepSchema = z
     teachingStepSchema("check"),
     explanationStepSchema,
     teachingStepSchema("hook"),
+    teachingStepSchema("simulation"),
     spokenAnswerStepSchema,
     teachingStepSchema("summary"),
     teachingStepSchema("typedAnswer"),

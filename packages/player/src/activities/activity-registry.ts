@@ -163,7 +163,7 @@ export const activityRenderers: {
   }),
   slots: defineActivityRenderer({
     explain: {
-      load: () => import("./slots/slots-activity").then((module) => module.SlotsExplain),
+      load: () => import("./slots/slots-explain").then((module) => module.SlotsExplain),
       when: () => true,
     },
     load: () => import("./slots/slots-activity").then((module) => module.SlotsActivity),

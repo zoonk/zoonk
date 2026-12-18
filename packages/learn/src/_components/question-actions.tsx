@@ -19,8 +19,10 @@ export type QuestionAction =
   | "confirm"
   | "continue"
   | "finish"
+  | "keepThisOne"
   | "next"
   | "nextStep"
+  | "saveRule"
   | "seeAnswer"
   | "seeResult"
   | "start"
@@ -37,11 +39,17 @@ function useActionLabel(action: QuestionAction): string {
       description: "[finish-button] Completes an activity, submits answers, or closes the summary.",
       message: "Finish",
     }),
+    keepThisOne: t({
+      description:
+        "[situation-keep] After changing one move and comparing, keeps the new run as the learner's.",
+      message: "Keep this one",
+    }),
     next: t({
       description: "[navigation-action] Advance to the next question, screen, map, or suggestion.",
       message: "Next",
     }),
     nextStep: t("Next step"),
+    saveRule: t("Save rule"),
     seeAnswer: t("See answer"),
     seeResult: t("See result"),
     start: t({

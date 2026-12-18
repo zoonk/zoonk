@@ -20,6 +20,7 @@ import {
   updateLessonsShowingStep,
   writeDailyInsightStep,
 } from "./steps/background-task-steps";
+import { finishGoalLensStep, writeGoalLensStep } from "./steps/compile-goal-lens-steps";
 import { endFollowUpStep } from "./steps/follow-up-steps";
 import {
   finishProfileToolSuggestionsStep,
@@ -92,6 +93,16 @@ async function suggestProfileTools(
   await finishProfileToolSuggestionsStep({ result, task });
 }
 
+/** The model call and the save are separate steps, so a retried save never asks the model again. */
+async function compileGoalLens(task: Extract<BackgroundTask, { kind: "compileGoalLens" }>) {
+  const result = await writeGoalLensStep(task).then(
+    (lens) => ({ lens, status: "compiled" as const }),
+    () => ({ status: "failed" as const }),
+  );
+
+  await finishGoalLensStep({ result, task });
+}
+
 async function voiceWord({ userId, wordId }: { userId: string; wordId: string }): Promise<void> {
   await voiceSilentAudio({ analytics: { distinctId: userId }, item: { id: wordId, kind: "word" } });
 }
@@ -137,6 +148,8 @@ async function runTask(task: BackgroundTask): Promise<void> {
       return rememberProposedMemory(await proposeOnboardingMemoryStep({ ...task.input, userId }));
     case "suggestProfileTools":
       return suggestProfileTools(task);
+    case "compileGoalLens":
+      return compileGoalLens(task);
     case "checkDailyInsight":
       return checkDailyInsight(task);
     case "checkFactSensitivity":

@@ -244,6 +244,7 @@ export async function completeLibraryLesson({
     answers: attempts,
     identityKey: ready.lesson.identityKey,
     lessonId,
+    orderOverride: input.orderOverride,
     planSkillIds: heldSkillIds.get(lessonId) ?? [],
     run,
     skippedWritingStepIds,

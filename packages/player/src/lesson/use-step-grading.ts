@@ -59,10 +59,9 @@ export function useStepGrading({
         durationMs: getAnswerDurationMs(state.stepStartedAt),
         isCorrect,
         stepId: step.id,
-        usedHelp: state.helped.includes(step.id),
       });
     },
-    [hold, state.helped, state.stepStartedAt],
+    [hold, state.stepStartedAt],
   );
 
   const gradeOnServer = useCallback(
@@ -73,7 +72,6 @@ export function useStepGrading({
     }: CheckContext & { answerText?: string | null }) => {
       const durationMs = getAnswerDurationMs(state.stepStartedAt);
       dispatch({ stepId: step.id, type: "checkStarted" });
-      const usedHelp = state.helped.includes(step.id);
       const answerText = localAnswerText ?? ("text" in answer ? answer.text : "");
       const pending = pendingRef.current.get(step.id);
 
@@ -91,7 +89,6 @@ export function useStepGrading({
                   durationMs,
                   runId: run.runId,
                   stepId: step.id,
-                  usedHelp,
                 })
               : null,
           ),
@@ -115,7 +112,7 @@ export function useStepGrading({
 
       dispatch({ stepId: step.id, type: "checkFailed" });
     },
-    [adapters, dispatch, ensureRun, keepGrade, resendUnsaved, state.helped, state.stepStartedAt],
+    [adapters, dispatch, ensureRun, keepGrade, resendUnsaved, state.stepStartedAt],
   );
 
   // After a missed start, grade every later take on this step as heard.

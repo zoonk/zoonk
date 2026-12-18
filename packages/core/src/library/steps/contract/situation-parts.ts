@@ -1,0 +1,189 @@
+import { z } from "zod";
+import { idSchema, labelSchema, optionTextSchema, uniqueIdsSchema } from "./content-schemas";
+
+const MAX_TURNS = 24;
+const MAX_INPUTS = 2;
+const MAX_OPS = 12;
+const MAX_EXPRESSION_LENGTH = 200;
+const MAX_PENDING = 6;
+const MAX_RECORD_COUNT = 60;
+const MAX_CURRENCY_DIGITS = 3;
+const MAX_DECIMALS = 6;
+const MAX_SYMBOL_LENGTH = 12;
+
+/** Quantities, facts and inputs are read by name in expressions, so their ids are identifiers. */
+export const situationNameSchema = z
+  .string()
+  .regex(/^[A-Za-z_][A-Za-z0-9_]{0,39}$/u)
+  .describe("An identifier (letters, digits, underscore) that expressions read by this name");
+
+const expressionSchema = z
+  .string()
+  .min(1)
+  .max(MAX_EXPRESSION_LENGTH)
+  .describe(
+    "A formula over quantity, fact and input names and `turn`, e.g. `free - 8000` or `min(reserve, -month)`",
+  );
+
+export const unitSchema = z
+  .discriminatedUnion("kind", [
+    z
+      .object({
+        currency: z.string().regex(/^[A-Z]{3}$/u),
+        kind: z.literal("money"),
+        minorDigits: z.int().min(0).max(MAX_CURRENCY_DIGITS),
+      })
+      .strict()
+      .describe("Money in whole minor units (cents): R$ 30 is 3000 with minorDigits 2"),
+    z
+      .object({ kind: z.literal("count") })
+      .strict()
+      .describe("Whole things"),
+    z
+      .object({
+        decimals: z.int().min(0).max(MAX_DECIMALS),
+        kind: z.literal("measure"),
+        symbol: z.string().max(MAX_SYMBOL_LENGTH),
+      })
+      .strict()
+      .describe("A real measurement, compared only by a margin, never for equality"),
+  ])
+  .describe("How a value is stored, rounded and shown");
+
+export const quantitySchema = z
+  .object({
+    carry: z
+      .object({ max: z.number(), min: z.number(), step: z.number().positive() })
+      .strict()
+      .optional()
+      .describe(
+        "Set when the value crosses lessons in the learner's world: the stepped range it may arrive with",
+      ),
+    id: situationNameSchema,
+    label: labelSchema,
+    max: z.number(),
+    min: z.number().describe("The floor: no run may take the value below it"),
+    start: z.number(),
+    unit: unitSchema,
+  })
+  .strict();
+
+export const factSchema = z
+  .object({
+    id: situationNameSchema,
+    label: labelSchema,
+    unit: unitSchema,
+    value: z
+      .union([z.number(), z.array(z.number()).min(1).max(MAX_TURNS)])
+      .describe("One value, or one per turn; expressions read the current turn's"),
+  })
+  .strict();
+
+export const recordSchema = z
+  .object({
+    id: idSchema,
+    label: labelSchema.describe("What one pending record is, e.g. Parcela"),
+    maxCount: z.int().min(1).max(MAX_RECORD_COUNT),
+    maxPending: z.int().min(1).max(MAX_PENDING),
+    target: situationNameSchema.describe("The quantity each turn's amount is added to"),
+  })
+  .strict();
+
+type ComparisonOp = "eq" | "gt" | "gte" | "lt" | "lte";
+
+export type SituationPredicate =
+  | { left: string; op: ComparisonOp; right: string }
+  | { of: SituationPredicate[]; op: "all" | "any" };
+
+const comparisonSchema = z
+  .object({
+    left: expressionSchema,
+    op: z.enum(["lt", "lte", "eq", "gte", "gt"]),
+    right: expressionSchema,
+  })
+  .strict();
+
+export const situationPredicateSchema: z.ZodType<SituationPredicate> = z
+  .lazy(() =>
+    z.union([
+      comparisonSchema,
+      z
+        .object({ of: z.array(situationPredicateSchema).min(1), op: z.enum(["all", "any"]) })
+        .strict(),
+    ]),
+  )
+  .meta({ id: "SituationPredicate" });
+
+const when = { when: situationPredicateSchema.optional() };
+
+export const operationSchema = z.discriminatedUnion("op", [
+  z
+    .object({
+      op: z.literal("set"),
+      quantity: situationNameSchema,
+      value: expressionSchema,
+      ...when,
+    })
+    .strict(),
+  z
+    .object({
+      amount: expressionSchema,
+      op: z.literal("add"),
+      quantity: situationNameSchema,
+      ...when,
+    })
+    .strict(),
+  z
+    .object({
+      amount: expressionSchema,
+      from: situationNameSchema,
+      op: z.literal("transfer"),
+      to: situationNameSchema,
+      ...when,
+    })
+    .strict(),
+  z
+    .object({
+      amount: expressionSchema.describe(
+        "Added to the record's target every turn, negative to take",
+      ),
+      count: expressionSchema.describe("How many turns it runs, this one included"),
+      op: z.literal("schedule"),
+      record: idSchema,
+      ...when,
+    })
+    .strict(),
+  z.object({ fact: situationNameSchema, op: z.literal("reveal"), ...when }).strict(),
+  z.object({ beat: idSchema, op: z.literal("goto"), ...when }).strict(),
+]);
+
+export type SituationOperation = z.output<typeof operationSchema>;
+
+export const inputSchema = z
+  .object({
+    id: situationNameSchema,
+    inRun: z
+      .boolean()
+      .describe(
+        "False keeps the default in the first run; the way back lets the learner change it",
+      ),
+    label: labelSchema,
+    max: z.number(),
+    min: z.number(),
+    start: z.number(),
+    step: z.number().positive(),
+    unit: unitSchema,
+  })
+  .strict();
+
+export const moveSchema = z
+  .object({
+    decision: labelSchema
+      .optional()
+      .describe("How the world home names this choice among past decisions, e.g. Máquina em 6x"),
+    id: idSchema,
+    inputs: uniqueIdsSchema(inputSchema, { max: MAX_INPUTS, min: 0 }),
+    label: optionTextSchema,
+    ops: z.array(operationSchema).max(MAX_OPS),
+  })
+  .strict();

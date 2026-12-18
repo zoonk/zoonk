@@ -42,11 +42,13 @@ import {
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
 import { type LessonScreen } from "./lesson-player-screen";
+import { useSituationLeave } from "./steps/simulation/use-situation-leave";
 
 /** The bar's main action, from its button or the Enter key: it leaves Explain behind. */
 export function useRunPrimary(): () => void {
-  const { actions, screen } = useLessonPlayer();
+  const { actions, screen, state } = useLessonPlayer();
   const { setExplaining } = useLessonInteraction();
+  const leaveSituation = useSituationLeave(state);
 
   return () => {
     const { primary, step } = screen;
@@ -60,6 +62,7 @@ export function useRunPrimary(): () => void {
     } else if (primary?.action === "reveal" && step) {
       actions.dontKnow(step.id);
     } else {
+      leaveSituation();
       actions.continue();
     }
   };
@@ -92,7 +95,7 @@ function PromptAudio() {
   return <PromptAudioButton audio={audio} variant="icon" />;
 }
 
-/** A written answer can be given up; one that has its explanation ahead offers that first instead. */
+/** A written answer can be given up. */
 function DontKnow() {
   const { actions, screen, state } = useLessonPlayer();
   const { showWritingAlternatives = true } = useLessonPlayerConfig();
@@ -102,7 +105,6 @@ function DontKnow() {
     step?.kind === "typedAnswer" &&
     state.phase === "playing" &&
     showWritingAlternatives &&
-    !screen.canExplainFirst &&
     !isNumberAnswer(step.content.acceptedAnswers);
 
   if (!offered) {

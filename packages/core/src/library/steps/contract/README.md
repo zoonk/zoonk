@@ -19,6 +19,10 @@
 
 Rich text is Markdown limited to emphasis, lists, GFM pipe tables of data, inline code, fenced code blocks named by their language and `$...$` LaTeX. `@zoonk/utils/code-fence` reads a block for the players and the checks alike, and checks and repairs leave its lines exactly as written. A step asks for at most one image with `image: { prompt, alt }`; the generated file is linked through `Step.mediaAssetId`, never stored as a URL in the JSON. `image.parts` (English, in order) has code draw number 1 on the first part, and so on, so a question's answer key comes from the request, never from the drawing; a screen asked about a numbered picture is left out once that picture is gone. Hooks, explanations, worked examples, checks and typed answers may carry a `visual`: a bar or line chart (`categories` and one or more `series` of values) or a timeline (dated `events`), the shape in `@zoonk/ai/tasks/visuals/visual-schema`, which the player draws from data. A screen whose words point at something to see (a picture, a table, a chart, a timeline) shows it: code checks that (`library/quality/_utils/visual-references.ts`). Text fields state a length target in their schema descriptions, so the model sees it too; nothing rejects or cuts text that runs past one.
 
+## Linked explanations
+
+An `explanation` or `workedExample` may carry `explains`: the position of the acting screen it explains (a decision such as an `activity`, a `check` or a simulation). The stored order is Try it myself, each decision before its explanations. The players build the queue from the learner's order for the goal: under Explain first, each decision's linked screens move right before it; under Try it myself, right after it. A screen without `explains` stays where it is in both orders, so every screen must read true before the learner acts.
+
 ## Reading and writing
 
 - `stepContentSchemas[kind]`: the zod schema for one kind, for AI output or API docs.

@@ -4,6 +4,7 @@ import { levelTestOutLevelSchema } from "../language/level-test/level-test-contr
 import { answerDurationSchema, answerTimeZoneSchema } from "../learner/contract";
 import { activityAnswerSchema } from "../library/activities/activity-answer-schema";
 import { activityExpectedSchema } from "../library/activities/activity-expected-answer";
+import { situationTwistAnswerSchema } from "../library/simulations/situation-replay";
 import { MAX_STEP_ID_LENGTH } from "../library/steps/contract/content-schemas";
 import { selectedAnswerSchema } from "../player/contracts/_utils/selected-answer-schema";
 import { finishedChapterSchema, studyBlockCompletionSchema } from "../sessions/completion-contract";
@@ -35,6 +36,12 @@ export const lessonStepAnswerSchema = z
         .meta({ description: "The choice picked at each decision of a challenge, in order" }),
       kind: z.literal("challenge"),
     }),
+    situationTwistAnswerSchema
+      .extend({ kind: z.literal("simulation") })
+      .meta({
+        description:
+          "A situation's twist: the option picked (predict) or the moves made (plan). Only a twist screen records an answer",
+      }),
     ...selectedAnswerSchema.options,
   ])
   .meta({ id: "LessonStepAnswer" });
@@ -54,7 +61,8 @@ export const lessonStepCheckInputSchema = z
       .boolean()
       .optional()
       .meta({
-        description: 'The learner saw the explanation first ("Explain first") before answering',
+        description:
+          "Ignored. Apps from before a lesson's order sent it when the learner read the explanation first; reading it first no longer changes how an answer counts",
       }),
   })
   .strict()

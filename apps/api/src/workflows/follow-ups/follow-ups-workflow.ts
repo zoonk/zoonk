@@ -227,6 +227,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     // These read the state as of when they run, and a run that's working may have read it before
     // this ask. So each ask (a row at a revision) gets one run of its own, which waits its turn.
     case "checkDailyInsight":
+    case "compileGoalLens":
     case "findMistakePattern":
     case "judgeGoalAudience":
     case "prepareContentFixMedia":
@@ -292,7 +293,8 @@ async function runFollowUp(followUp: OwedFollowUp): Promise<void> {
     followUp.kind !== "answerResearchUpload" &&
     followUp.kind !== "rebuildGoalCurriculum" &&
     followUp.kind !== "prepareMockSupply" &&
-    followUp.kind !== "suggestProfileTools"
+    followUp.kind !== "suggestProfileTools" &&
+    followUp.kind !== "compileGoalLens"
   ) {
     await endFollowUpStep({ id: followUp.id, revision: followUp.revision });
   }

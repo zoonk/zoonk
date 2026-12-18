@@ -1019,24 +1019,6 @@ describe(lessonPlayerReducer, () => {
     },
   );
 
-  it('brings the explanation in front of a question with "Explain first" and marks it helped', () => {
-    const steps = [
-      checkStep("quiz"),
-      explanationStep("e1"),
-      workedExampleStep("w"),
-      checkStep("quiz2"),
-    ];
-
-    const state = play(steps, [{ type: "explainFirst" }]);
-
-    expect(state.queue).toStrictEqual(["e1", "w", "quiz", "quiz2"]);
-    expect([getCurrentStep(state)?.id, state.helped]).toStrictEqual(["e1", ["quiz"]]);
-
-    const noExplanation = play([checkStep("quiz"), checkStep("quiz2")], [{ type: "explainFirst" }]);
-
-    expect(noExplanation.queue).toStrictEqual(["quiz", "quiz2"]);
-  });
-
   it('ends the lesson when "I know this" gets every check right', () => {
     const steps = [
       explanationStep("e"),
@@ -1104,8 +1086,6 @@ describe(lessonPlayerReducer, () => {
       null,
       undefined,
     ]);
-
-    expect(getLessonScreen(retry).canExplainFirst).toBe(false);
   });
 
   it("keeps a skipped guess and a worked example's revealed steps while an earlier required answer limits the saved place", () => {
@@ -1964,7 +1944,6 @@ describe(lessonPlayerReducer, () => {
         durationMs: 1000,
         isCorrect: false,
         stepId: "q1",
-        usedHelp: false,
       },
       lesson: { id: "lesson", language: "en", steps },
     });

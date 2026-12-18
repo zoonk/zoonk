@@ -1,11 +1,13 @@
-/* oxlint-disable no-magic-numbers -- Fixture coordinates and angles. */
 import { numericCheck } from "./activity-checks";
+
+const SLANTED = 45;
+const LENGTHWISE = 90;
 
 export const tubeSection = {
   basis: ["A lengthwise cut through the center shows both walls as bands."],
-  check: numericCheck(90, {
+  check: numericCheck(LENGTHWISE, {
     explanation: "At 90° the cut runs along both walls.",
-    inputs: [{ name: "angle", value: 90 }],
+    inputs: [{ name: "angle", value: LENGTHWISE }],
     question: "At what angle do you see two bands?",
     unit: "°",
   }),
@@ -19,7 +21,7 @@ export const tubeSection = {
           kind: "ellipse",
           rx: "65 / cos(rad(angle))",
           ry: "65",
-          when: { name: "angle", values: [0, 45] },
+          when: { name: "angle", values: [0, SLANTED] },
           x: "160",
           y: "100",
         },
@@ -28,14 +30,14 @@ export const tubeSection = {
           rx: "36 / cos(rad(angle))",
           ry: "36",
           tone: "background",
-          when: { name: "angle", values: [0, 45] },
+          when: { name: "angle", values: [0, SLANTED] },
           x: "160",
           y: "100",
         },
         {
           height: "29",
           kind: "rectangle",
-          when: { name: "angle", values: [90] },
+          when: { name: "angle", values: [LENGTHWISE] },
           width: "256",
           x: "32",
           y: "35",
@@ -44,7 +46,7 @@ export const tubeSection = {
           description: "The cut shows two separate bands.",
           height: "29",
           kind: "rectangle",
-          when: { name: "angle", values: [90] },
+          when: { name: "angle", values: [LENGTHWISE] },
           width: "256",
           x: "32",
           y: "136",
@@ -52,7 +54,15 @@ export const tubeSection = {
       ],
     },
     variables: [
-      { initial: 0, label: "Cut angle", max: 90, min: 0, name: "angle", step: 45, unit: "°" },
+      {
+        initial: 0,
+        label: "Cut angle",
+        max: LENGTHWISE,
+        min: 0,
+        name: "angle",
+        step: SLANTED,
+        unit: "°",
+      },
     ],
   },
   prompt: "Turn the cut through a round tube. Watch the outline change.",

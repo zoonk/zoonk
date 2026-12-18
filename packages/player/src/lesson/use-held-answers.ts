@@ -162,13 +162,13 @@ export function useHeldAnswers({
 
   const send = useCallback(
     async (held: HeldAnswer): Promise<boolean> => {
-      const { answer, attemptId, durationMs, stepId, usedHelp } = held.check;
+      const { answer, attemptId, durationMs, stepId } = held.check;
       const run = held.run ?? (await keepInRun(held.check));
 
       const outcome =
         run &&
         (await adapters
-          .checkStep({ answer, attemptId, durationMs, runId: run.runId, stepId, usedHelp })
+          .checkStep({ answer, attemptId, durationMs, runId: run.runId, stepId })
           .catch(() => null));
 
       if (outcome?.status === "checked" || outcome?.status === "refused") {

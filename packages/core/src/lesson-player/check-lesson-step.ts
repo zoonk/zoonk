@@ -95,7 +95,6 @@ async function recordCheck({
         expectedDurationMs: EXPECTED_ANSWER_MS[answeredKind],
         isCorrect: verdict.isCorrect,
         score: verdict.score,
-        usedHint: input.usedHelp ?? false,
       },
       itemId: row.itemId,
       language: row.lesson.language,

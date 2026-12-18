@@ -24,6 +24,7 @@ export async function completeLibraryLessonAction({
 }: {
   dismissPlacementOffer?: boolean;
   lessonId: string;
+  orderOverride?: "explainFirst" | "tryFirst" | null;
   runId: string;
   skippedWritingStepIds?: string[];
   supportsTimelineDates?: true;

@@ -7,18 +7,36 @@ import { checkInstrumentBases } from "../quality/instrument-bases";
 import { checkLessonPrograms } from "../quality/lesson-program-checks";
 import { checkActivityAnswer } from "./activity-answers";
 import { activityContentSchema } from "./activity-templates";
+import { type ActivityIssueCode } from "./define-activity-template";
 import { verifyActivityPrograms } from "./programs/verify-activity-programs";
 import { closestSlots } from "./templates/slots";
 import { validateActivity } from "./validate-activity";
 
-function codes(input: unknown) {
-  const result = validateActivity(input);
-  return result.ok ? [] : result.issues.map((item) => item.code);
+const { categorize, ruleBoard, slots } = fixtures;
+const { calculator, shapes: tube } = engineModeFixtures.formulaModel;
+const weekendRule = ruleBoard.fields.rules[0]!;
+
+function withFields<TContent extends { fields: object }>(content: TContent, fields: object) {
+  return { ...content, fields: { ...content.fields, ...fields } };
+}
+
+function withHours(max: number) {
+  const hours = { initial: 0, label: "Hours", max, min: 0, name: "hours", step: 1 };
+  return withFields(calculator, { variables: [...calculator.fields.variables, hours] });
+}
+
+function reading(text: string, explore?: unknown) {
+  return {
+    content: { text, ...(explore ? { explore } : {}) },
+    kind: "explanation",
+    mathItem: null,
+    ok: true,
+  } as const;
 }
 
 describe("instrument publication and grading", () => {
   it("accepts both consistent stories but rejects a contradictory or incomplete selection", () => {
-    const content = activityContentSchema.parse(fixtures.slots);
+    const content = activityContentSchema.parse(slots);
     const accepts = (...ids: string[]) => checkActivityAnswer(content, { ids, kind: "selection" });
 
     expect(accepts("keys", "yes")).toBe(true);
@@ -27,148 +45,127 @@ describe("instrument publication and grading", () => {
     expect(accepts("keys", "no")).toBe(false);
     expect(accepts("keys", "keys")).toBe(false);
     expect(accepts("keys")).toBe(false);
-    expect(closestSlots(fixtures.slots.fields, ["summary", "no"])).toStrictEqual(["pocket", "no"]);
+    expect(closestSlots(slots.fields, ["summary", "no"])).toStrictEqual(["pocket", "no"]);
   });
 
-  it("declines a solved starter and cards that no complete story can use", () => {
-    const { fields } = fixtures.slots;
-    const { slots } = fields;
-
-    const withSlots = (items: unknown[]) =>
-      codes({ ...fixtures.slots, fields: { ...fields, slots: items } });
-
-    expect(withSlots(slots.map((slot) => ({ ...slot, initial: slot.cards[0]?.id })))).toContain(
+  it.each<[string, unknown, ActivityIssueCode]>([
+    [
+      "a scene that starts solved",
+      withFields(slots, {
+        slots: slots.fields.slots.map((slot) => ({ ...slot, initial: slot.cards[0]?.id })),
+      }),
       "missingInteraction",
-    );
-
-    expect(
-      withSlots(
-        slots.map((slot) => ({
+    ],
+    [
+      "an accepted card no complete scene can use",
+      withFields(slots, {
+        slots: slots.fields.slots.map((slot) => ({
           ...slot,
           cards: slot.cards.map((card) => (card.id === "no" ? { ...card, accepted: false } : card)),
         })),
-      ),
-    ).toContain("answerMismatch");
-  });
-
-  it("declines overlapping rules even when the checked case has one match", () => {
-    const board = fixtures.ruleBoard;
-    const [rule] = board.fields.rules;
-    const overlap = { ...rule, name: "Saturday rule", when: [{ fact: "day", oneOf: [1] }] };
-
-    expect(codes({ ...board, fields: { ...board.fields, rules: [rule, overlap] } })).toContain(
-      "inconsistentFields",
-    );
-  });
-
-  it("declines a fact that never changes which sentence applies", () => {
-    const board = fixtures.ruleBoard;
-
-    const facts = [
-      ...board.fields.facts,
-      { id: "size", initial: 0, label: "Book size", options: ["Small", "Large"] },
-    ];
-
-    const inputs = [...board.check.inputs, { name: "size", value: 1 }];
-
-    expect(
-      codes({ ...board, check: { ...board.check, inputs }, fields: { ...board.fields, facts } }),
-    ).toContain("missingInteraction");
-  });
-
-  it("rejects singularities between the endpoints and an uncovered lengthwise cut", () => {
-    const model = engineModeFixtures.formulaModel.shapes;
-    const { fields } = model;
-    const variables = fields.variables.map((item) => ({ ...item, step: 1 }));
-    const outputs = fields.outputs.map((item) => ({ ...item, formula: "1 / (angle - 17)" }));
-
-    expect(
-      codes({ ...model, data: { isExample: true }, fields: { outputs, variables } }),
-    ).toContain("formulaFails");
-
-    const items = fields.shapes.items.filter((item) => item.kind === "ellipse");
-
-    expect(
-      codes({ ...model, fields: { ...fields, shapes: { ...fields.shapes, items } } }),
-    ).toContain("formulaFails");
-  });
-
-  it("rejects predictions that produce the same result even on a changing curve", () => {
-    const model = engineModeFixtures.formulaModel.calculator;
-
-    const outputs = [
-      { formula: "(extra - 100)^2", id: "months", label: "Months" },
-      { formula: "extra", id: "paid", label: "Payment" },
-    ];
-
-    const check = { ...model.check, answer: 10_000 };
-
-    expect(codes({ ...model, check, fields: { ...model.fields, outputs } })).toContain(
+      }),
       "answerMismatch",
-    );
-  });
-
-  it("rejects a control with no effect and refuses oversized combinations", () => {
-    const model = engineModeFixtures.formulaModel.calculator;
-    const extra = { initial: 0, label: "Hours", max: 10, min: 0, name: "hours", step: 1 };
-
-    const withExtra = (max: number) =>
-      codes({
-        ...model,
-        fields: { ...model.fields, variables: [...model.fields.variables, { ...extra, max }] },
-      });
-
-    expect(withExtra(10)).toContain("missingInteraction");
-    expect(withExtra(500)).toContain("inconsistentFields");
-  });
-
-  it("blocks visually identical choices with different keys", () => {
-    const { categorize } = fixtures;
-    const items = categorize.fields.items.map((item) => ({ ...item, text: "Rust" }));
-
-    expect(codes({ ...categorize, fields: { ...categorize.fields, items } })).toContain(
+    ],
+    [
+      "rules that overlap away from the checked case",
+      withFields(ruleBoard, {
+        rules: [
+          weekendRule,
+          { ...weekendRule, name: "Saturday rule", when: [{ fact: "day", oneOf: [1] }] },
+        ],
+      }),
       "inconsistentFields",
-    );
+    ],
+    [
+      "a fact that never changes which sentence applies",
+      {
+        ...withFields(ruleBoard, {
+          facts: [
+            ...ruleBoard.fields.facts,
+            { id: "size", initial: 0, label: "Book size", options: ["Small", "Large"] },
+          ],
+        }),
+        check: {
+          ...ruleBoard.check,
+          inputs: [...ruleBoard.check.inputs, { name: "size", value: 1 }],
+        },
+      },
+      "missingInteraction",
+    ],
+    [
+      "a formula undefined between its endpoints",
+      {
+        ...tube,
+        data: { isExample: true },
+        fields: {
+          outputs: tube.fields.outputs.map((item) => ({ ...item, formula: "1 / (angle - 17)" })),
+          variables: tube.fields.variables.map((item) => ({ ...item, step: 1 })),
+        },
+      },
+      "formulaFails",
+    ],
+    [
+      "a control position that draws nothing",
+      withFields(tube, {
+        shapes: {
+          ...tube.fields.shapes,
+          items: tube.fields.shapes.items.filter((item) => item.kind === "ellipse"),
+        },
+      }),
+      "formulaFails",
+    ],
+    [
+      "a prediction whose result equals the start's",
+      {
+        ...withFields(calculator, {
+          outputs: [
+            { formula: "(extra - 100)^2", id: "months", label: "Months" },
+            { formula: "extra", id: "paid", label: "Payment" },
+          ],
+        }),
+        check: { ...calculator.check, answer: 10_000 },
+      },
+      "answerMismatch",
+    ],
+    ["a control with no effect", withHours(10), "missingInteraction"],
+    ["more combinations than code can prove", withHours(500), "inconsistentFields"],
+    [
+      "cards that look the same and belong in different groups",
+      withFields(categorize, {
+        items: categorize.fields.items.map((item) => ({ ...item, text: "Rust" })),
+      }),
+      "inconsistentFields",
+    ],
+  ])("declines %s", (_name, content, code) => {
+    const result = validateActivity(content);
+
+    expect(result.ok ? [] : result.issues.map((item) => item.code)).toContain(code);
   });
 
-  it("allows later teaching to support an instrument and drops it if the quote changes", () => {
-    const { ruleBoard } = fixtures;
+  it("keeps an instrument only while the lesson teaches its quote, and fixes an explore's quote before dropping it", () => {
+    const { check: _check, prompt: _prompt, ...explore } = ruleBoard;
     const screen = { content: ruleBoard, kind: "activity", mathItem: null, ok: true } as const;
-    const text = ruleBoard.fields.rules[0]!.basis;
-    const reading = { content: { text }, kind: "explanation", mathItem: null, ok: true } as const;
+
+    const taught = reading(weekendRule.basis);
+    const changed = weekendRule.basis.replace("Sunday", "Monday");
 
     expect(
-      checkInstrumentBases({ allowFallback: false, converted: [screen, reading] }).problems,
-    ).toStrictEqual([]);
+      checkInstrumentBases({ allowFallback: false, converted: [screen, taught] }),
+    ).toStrictEqual({ problems: [], screens: [screen, taught] });
 
-    const changed = { ...reading, content: { text: text.replace("Sunday", "Monday") } };
+    const misquoted = [screen, reading(changed, explore)];
 
-    expect(
-      checkInstrumentBases({ allowFallback: false, converted: [screen, changed] }),
-    ).toMatchObject({
-      problems: [{ code: "instrumentBasis", screen: 0 }],
-      screens: [{ ok: false }, changed],
-    });
-  });
-
-  it("sends an embedded board that quotes text the lesson never taught to the fix, then keeps the reading without it", () => {
-    const { fields, template } = fixtures.ruleBoard;
-
-    const reading = {
-      content: { explore: { fields, template }, text: "The library opens at noon." },
-      kind: "explanation",
-      mathItem: null,
-      ok: true,
-    } as const;
-
-    expect(checkInstrumentBases({ allowFallback: false, converted: [reading] })).toMatchObject({
-      problems: [{ code: "instrumentBasis", screen: 0 }],
-      screens: [reading],
+    expect(checkInstrumentBases({ allowFallback: false, converted: misquoted })).toMatchObject({
+      problems: [
+        { code: "instrumentBasis", screen: 0 },
+        { code: "instrumentBasis", screen: 1 },
+      ],
+      screens: [{ ok: false }, reading(changed, explore)],
     });
 
-    expect(checkInstrumentBases({ allowFallback: true, converted: [reading] })).toStrictEqual({
-      problems: [],
-      screens: [{ ...reading, content: { text: reading.content.text } }],
+    expect(checkInstrumentBases({ allowFallback: true, converted: misquoted })).toMatchObject({
+      problems: [{ code: "instrumentBasis", screen: 0 }],
+      screens: [{ ok: false }, reading(changed)],
     });
   });
 

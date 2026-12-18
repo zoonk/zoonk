@@ -6,15 +6,12 @@ import { canGoBack } from "./_utils/lesson-back";
 import { isAtEnd } from "./_utils/lesson-end";
 import { continueStopsAt } from "./_utils/lesson-flow";
 import { getHyperdriveStreak } from "./_utils/lesson-hyperdrive";
-import {
-  getExplanationsAfter,
-  getQuickCheckQueue,
-  isQuestionStep,
-  isReadStep,
-} from "./_utils/lesson-steps";
+import { getOrderNoticeStepId, getOtherOrder } from "./_utils/lesson-order";
+import { getQuickCheckQueue, isReadStep } from "./_utils/lesson-steps";
 import { type ExplainingStep, getStruggleOffer } from "./_utils/lesson-struggle";
 import { type LessonPlayerState, getCurrentStep } from "./lesson-player-state";
 import { type LessonPlayerAnswer, type PlayableLibraryStep } from "./lesson-player-types";
+import { getSimulationAction } from "./steps/simulation/simulation-action";
 
 /**
  * `reveal`: an opening guess with nothing picked shows its answer, counting for nothing.
@@ -27,12 +24,17 @@ type LessonPrimaryAction = {
   label: QuestionAction;
 };
 
+type LessonOrderValue = LessonPlayerState["order"]["current"];
+
 export type LessonScreen = {
-  canExplainFirst: boolean;
   canGoBack: boolean;
   canGoForward: boolean;
   canKnowThis: boolean;
   hyperdriveStreak: number | null;
+  /** The app changed the goal's order: this screen says so, naming the order lessons now start in. */
+  orderNotice: LessonOrderValue | null;
+  /** The order the menu offers for the rest of this lesson; null when switching would move nothing. */
+  otherOrder: LessonOrderValue | null;
   primary: LessonPrimaryAction | null;
   progress: { current: number; total: number };
   segments: TaskSegment[];
@@ -102,6 +104,12 @@ function getChallengeAction(
 }
 
 function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): LessonPrimaryAction {
+  const simulation = getSimulationAction(state, step);
+
+  if (simulation) {
+    return simulation;
+  }
+
   if (isReadStep(step)) {
     return { action: "continue", busy: false, disabled: false, label: getReadLabel(state, step) };
   }
@@ -272,11 +280,6 @@ export function getLessonScreen(state: LessonPlayerState): LessonScreen {
   const segments = getSegments(state);
 
   return {
-    canExplainFirst:
-      isPlaying &&
-      Boolean(step && isQuestionStep(step)) &&
-      !state.answers[step?.id ?? ""] &&
-      getExplanationsAfter(state).length > 0,
     ...getScreenActions(state, step),
     canKnowThis:
       isPlaying &&
@@ -285,6 +288,9 @@ export function getLessonScreen(state: LessonPlayerState): LessonScreen {
       getQuickCheckQueue(state).length > 0,
     hyperdriveStreak:
       state.phase === "feedback" && step ? getHyperdriveStreak({ state, stepId: step.id }) : null,
+    orderNotice:
+      isPlaying && step && getOrderNoticeStepId(state) === step.id ? state.order.current : null,
+    otherOrder: getOtherOrder(state),
     progress: getProgress(segments),
     quickCheck: state.quickCheck ? { current: state.position, total: state.queue.length } : null,
     secondTry: !state.quickCheck && step !== null && state.queue.indexOf(step.id) < state.position,

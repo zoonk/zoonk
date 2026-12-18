@@ -1,6 +1,7 @@
 "use client";
 
 import { setSoundsEnabledAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
+import { setLessonOrderAction } from "@/app/[lang]/(app)/(settings)/settings/how-you-learn/actions";
 import { LESSON_FEEDBACK_SLOTS } from "@/components/feedback/lesson-feedback-slots";
 import { LearningLink } from "@/components/learn/learning-link";
 import { type TutorViewer } from "@/components/learn/main-ask-tutor";
@@ -26,11 +27,14 @@ import { getLevelCheckHref } from "@/lib/placement-test/level-check-href";
 import { saveLessonIn } from "@/lib/saved-lessons/save-lesson";
 import { type LessonOpening } from "@/lib/session/lesson-opening";
 import { SESSION_BLOCK_PARAM } from "@/lib/session/session-block-param";
+import { type LessonSituations } from "@/lib/situations/load-lesson-situations";
+import { situationAdaptersFor } from "@/lib/situations/situation-adapters";
 import { requestSpokenGrade } from "@/lib/speech/spoken-answer-request";
 import { SPOKEN_TAKE_REQUESTS } from "@/lib/speech/spoken-take-requests";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonPlaceOutcome } from "@zoonk/core/lesson-player/update-lesson-place";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
+import { type PlayerLessonOrder } from "@zoonk/core/profile/lens/lens-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
   LessonPlayerProvider,
@@ -43,6 +47,7 @@ import {
   type LessonPlayerRoutes,
   type LessonRunAnswers,
 } from "@zoonk/player/lesson/lesson-player-types";
+import { SituationHostProvider } from "@zoonk/player/lesson/steps/simulation/situation-host";
 import { type LessonTutorWords } from "@zoonk/player/questions/tutor-suggestion-words";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -74,6 +79,7 @@ function createAdapters({
   goalId,
   learnerId,
   lessonId,
+  orderGoalId,
   studySessionId,
   opening,
   onOpened,
@@ -81,6 +87,8 @@ function createAdapters({
 }: {
   /** The active goal: a lesson is saved from one, so without it the player has no bookmark. */
   goalId: string | null;
+  /** The goal whose lesson order this lesson plays in; without it, a switch holds for this lesson. */
+  orderGoalId: string | null;
   opening: LessonOpening;
   onOpened: () => void;
   learnerId: string | null;
@@ -106,6 +114,9 @@ function createAdapters({
     requestExampleLine,
     runCode: requestCodeRun,
     ...(goalId && { saveLesson: saveLessonIn(goalId) }),
+    ...(orderGoalId && {
+      saveLessonOrder: (order) => setLessonOrderAction({ goalId: orderGoalId, order }),
+    }),
     ...(learnerId && { saveSounds: setSoundsEnabledAction }),
     ...(learnerId &&
       targetLanguage && {
@@ -135,6 +146,9 @@ function createAdapters({
   };
 }
 
+const NO_SAVED_RUNS = {};
+const NO_WORLDS: LessonSituations["worlds"] = [];
+
 type LessonPlayerClientProps = {
   challengeTeam?: ChallengeTeam | null;
   endingSlots?: Pick<
@@ -148,6 +162,8 @@ type LessonPlayerClientProps = {
   firstAnswer: string | null;
   goalId?: string | null;
   guestRuns?: LessonPlayerProviderProps["viewer"]["guestRuns"];
+  /** The order the learner's goal plays lessons in; without it, Try it myself. */
+  order?: PlayerLessonOrder | null;
   learnerId: string | null;
   lesson: LessonPlayerLessonInput;
   outline?: boolean;
@@ -155,6 +171,8 @@ type LessonPlayerClientProps = {
   resume?: LessonRunAnswers;
   saved?: boolean;
   routing?: LessonRouting;
+  /** The learner's last runs and world, when the lesson has situation screens and a goal. */
+  situations?: LessonSituations | null;
   finishedBlockId?: string | null;
   opening?: LessonOpening;
   soundsEnabled: boolean;
@@ -173,11 +191,13 @@ function LessonPlayerVisit({
   firstAnswer,
   learnerId,
   lesson,
+  order = null,
   outline = false,
   place,
   resume,
   saved,
   routing = DEFAULT_ROUTING,
+  situations = null,
   finishedBlockId = null,
   opening = null,
   soundsEnabled,
@@ -199,10 +219,20 @@ function LessonPlayerVisit({
         lessonId: lesson.id,
         onOpened: () => router.replace("/today"),
         opening,
+        orderGoalId: order?.goalId ?? null,
         studySessionId,
         targetLanguage: lesson.targetLanguage,
       }),
-    [learnerId, lesson.id, lesson.targetLanguage, lessonGoalId, opening, router, studySessionId],
+    [
+      learnerId,
+      lesson.id,
+      lesson.targetLanguage,
+      lessonGoalId,
+      opening,
+      order?.goalId,
+      router,
+      studySessionId,
+    ],
   );
 
   const { buddy, canAsk, goalId } = tutorViewer;
@@ -254,28 +284,40 @@ function LessonPlayerVisit({
     });
   }
 
+  const situationAdapters = useMemo(
+    () => (situations ? situationAdaptersFor(situations.goalId) : null),
+    [situations],
+  );
+
   return (
-    <LessonPlayerProvider
-      adapters={adapters}
-      challengeTeam={challengeTeam}
-      firstAnswer={firstAnswer}
-      goalId={lessonGoalId}
-      lesson={lesson}
-      linkComponent={LearningLink}
-      outline={outline}
-      place={place}
-      resume={resume}
-      saved={saved}
-      routes={routes}
-      slots={slots}
-      soundsEnabled={soundsEnabled}
-      takeNavigationStart={opening ? takeStudyNavigation : undefined}
-      track={trackEvent}
-      tutor={tutor}
-      viewer={{ guestRuns, learnerId }}
+    <SituationHostProvider
+      adapters={situationAdapters}
+      saved={situations?.saved ?? NO_SAVED_RUNS}
+      worlds={situations?.worlds ?? NO_WORLDS}
     >
-      <LessonPlayerShell />
-    </LessonPlayerProvider>
+      <LessonPlayerProvider
+        adapters={adapters}
+        challengeTeam={challengeTeam}
+        firstAnswer={firstAnswer}
+        goalId={lessonGoalId}
+        lesson={lesson}
+        linkComponent={LearningLink}
+        order={order ?? undefined}
+        outline={outline}
+        place={place}
+        resume={resume}
+        saved={saved}
+        routes={routes}
+        slots={slots}
+        soundsEnabled={soundsEnabled}
+        takeNavigationStart={opening ? takeStudyNavigation : undefined}
+        track={trackEvent}
+        tutor={tutor}
+        viewer={{ guestRuns, learnerId }}
+      >
+        <LessonPlayerShell />
+      </LessonPlayerProvider>
+    </SituationHostProvider>
   );
 }
 

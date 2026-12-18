@@ -17,7 +17,7 @@ const SKIPPED_ALL = [
   "What do you like to do?",
   "Which apps and tools do you use most?",
   "Do any of these apply to you?",
-  "What helps you learn?",
+  "How do you learn best?",
 ];
 
 async function createGoalAtAboutYou(userId: string, answered: string[] = BEFORE_ABOUT_YOU) {
@@ -190,12 +190,17 @@ test("picked conditions are saved with Something else's words, and the next scre
   await note.fill("Migraines");
   await next.click();
 
-  await expect(page.getByRole("heading", { name: "What helps you learn?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How do you learn best?" })).toBeVisible();
 
-  await expect(page.getByRole("checkbox", { name: /^Step by step/u })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: /^Short answers/u })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: /^Shorter study days/u })).toHaveCount(0);
-  await expect(page.getByRole("checkbox", { name: /^Examples first/u })).not.toBeChecked();
+  // Conditions reach the buddy on their own: nothing on this screen is filled in from them.
+  const howYouLearn = page.getByRole("textbox", { name: "How do you learn best?" });
+
+  await expect(howYouLearn).toHaveValue("");
+
+  await page.getByRole("button", { name: "Let me try it first" }).click();
+
+  await expect(howYouLearn).toHaveValue("Let me try it first");
+  await expect(page.getByRole("button", { name: "Let me try it first" })).toHaveCount(0);
 
   // The next screen shows while the answer saves.
   await expect

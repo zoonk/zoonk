@@ -111,20 +111,6 @@ function buildContentSchema<TId extends string, TFields extends z.ZodType>(
     .strict();
 }
 
-function buildExploreSchema<TId extends string, TFields extends z.ZodType>(
-  id: TId,
-  fields: TFields,
-) {
-  return z
-    .object({
-      basis: z.array(z.string().trim().min(1)).min(1).optional(),
-      data: activityDataSchema.optional(),
-      fields,
-      template: z.literal(id),
-    })
-    .strict();
-}
-
 export function defineActivityTemplate<const TId extends string, TFields extends z.ZodType>(
   definition: ActivityTemplateDefinition<TId, TFields>,
 ) {
@@ -141,6 +127,8 @@ export function defineActivityTemplate<const TId extends string, TFields extends
     writtenFields = fields,
     ...meta
   } = definition;
+
+  const content = buildContentSchema(definition.id, fields);
 
   function parseFields(input: unknown): z.output<TFields> | null {
     const parsed = fields.safeParse(input);
@@ -163,7 +151,7 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       const parsed = parseFields(input);
       return parsed === null || !value ? null : value(parsed, target);
     },
-    content: buildContentSchema(definition.id, fields),
+    content,
     drawData: (input: unknown, drawn: DrawnCells): DrawnFields | null => {
       const parsed = parseFields(input);
 
@@ -185,7 +173,7 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       return { fields: problems.length > 0 ? input : drawsData.fill(parsed, drawn), problems };
     },
     drawsData: Boolean(drawsData),
-    explore: buildExploreSchema(definition.id, fields),
+    explore: content.omit({ check: true, image: true, prompt: true }),
     fields,
     listFormulas: (input: unknown): ActivityFormula[] => {
       const parsed = parseFields(input);

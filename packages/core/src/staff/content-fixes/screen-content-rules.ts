@@ -202,7 +202,7 @@ function classify({
 
 function isAnswered({ content, kind }: { content: unknown; kind: StepKind }): boolean {
   return (
-    isAnswerableStep({ kind }) ||
+    isAnswerableStep({ content, kind }) ||
     (kind === "hook" && isJsonObject(content) && content.variant === "guess")
   );
 }

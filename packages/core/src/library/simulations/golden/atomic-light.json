@@ -1,0 +1,209 @@
+{
+  "id": "atomicLight",
+  "turns": [{ "label": "now", "name": "now" }],
+  "facts": [
+    {
+      "id": "gap",
+      "label": "Energy gap",
+      "unit": { "kind": "measure", "symbol": "eV", "decimals": 1 },
+      "value": 2.1
+    }
+  ],
+  "quantities": [
+    {
+      "id": "photon",
+      "label": "Photon energy",
+      "unit": { "kind": "measure", "symbol": "eV", "decimals": 1 },
+      "start": 0,
+      "min": 0,
+      "max": 5
+    },
+    {
+      "id": "brightness",
+      "label": "Brightness",
+      "unit": { "kind": "count" },
+      "start": 0,
+      "min": 0,
+      "max": 3
+    },
+    {
+      "id": "absorbed",
+      "label": "Photons taken in",
+      "unit": { "kind": "count" },
+      "start": 0,
+      "min": 0,
+      "max": 3
+    },
+    {
+      "id": "side",
+      "label": "Looked from the side",
+      "unit": { "kind": "count" },
+      "start": 0,
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "records": [],
+  "eachTurn": {
+    "start": [],
+    "end": [
+      {
+        "op": "set",
+        "quantity": "absorbed",
+        "value": "brightness",
+        "when": { "op": "lte", "left": "abs(photon - gap)", "right": "0.05" }
+      }
+    ]
+  },
+  "beats": [
+    {
+      "id": "lamp",
+      "turn": 0,
+      "prompt": "Make the sodium gas in the tube glow. Pick a lamp and how bright it shines.",
+      "moves": [
+        {
+          "id": "red",
+          "label": "Red lamp, 1.9 eV photons",
+          "inputs": [
+            {
+              "id": "level",
+              "label": "Brightness",
+              "unit": { "kind": "count" },
+              "min": 1,
+              "max": 3,
+              "step": 1,
+              "start": 3,
+              "inRun": true
+            }
+          ],
+          "ops": [
+            { "op": "set", "quantity": "photon", "value": "1.9" },
+            { "op": "set", "quantity": "brightness", "value": "level" }
+          ]
+        },
+        {
+          "id": "yellow",
+          "label": "Yellow lamp, 2.1 eV photons",
+          "inputs": [
+            {
+              "id": "level",
+              "label": "Brightness",
+              "unit": { "kind": "count" },
+              "min": 1,
+              "max": 3,
+              "step": 1,
+              "start": 1,
+              "inRun": true
+            }
+          ],
+          "ops": [
+            { "op": "set", "quantity": "photon", "value": "2.1" },
+            { "op": "set", "quantity": "brightness", "value": "level" }
+          ]
+        },
+        {
+          "id": "blue",
+          "label": "Blue lamp, 2.6 eV photons",
+          "inputs": [
+            {
+              "id": "level",
+              "label": "Brightness",
+              "unit": { "kind": "count" },
+              "min": 1,
+              "max": 3,
+              "step": 1,
+              "start": 1,
+              "inRun": true
+            }
+          ],
+          "ops": [
+            { "op": "set", "quantity": "photon", "value": "2.6" },
+            { "op": "set", "quantity": "brightness", "value": "level" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "turn": 0,
+      "prompt": "Where do you look to see if the atoms took the light in?",
+      "moves": [
+        { "id": "beam", "label": "Along the beam, into the lamp", "inputs": [], "ops": [] },
+        {
+          "id": "aside",
+          "label": "From the side of the tube",
+          "inputs": [],
+          "ops": [{ "op": "set", "quantity": "side", "value": "1" }]
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "quiet",
+      "kind": "bite",
+      "check": "end",
+      "when": { "op": "eq", "left": "absorbed", "right": "0" },
+      "title": "The atoms stay quiet.",
+      "text": "Each photon carries {photon}, and the gap is {gap}. No photon is taken in, however bright the lamp.",
+      "basis": {
+        "position": 3,
+        "quote": "An atom takes in a photon only when its energy matches a gap between two levels."
+      }
+    },
+    {
+      "id": "glow",
+      "kind": "sound",
+      "check": "end",
+      "when": { "op": "eq", "left": "side", "right": "1" },
+      "title": "The gas glows.",
+      "text": "Photons of {photon} match the gap. The atoms take them in and give the same light back in every direction.",
+      "basis": {
+        "position": 3,
+        "quote": "An excited atom gives the energy back as a photon of the same energy."
+      }
+    },
+    {
+      "id": "dimmed",
+      "kind": "sound",
+      "check": "end",
+      "title": "The beam comes out dimmer.",
+      "text": "The atoms took in photons of {photon} and gave them back in every direction, so less light reaches you along the beam.",
+      "basis": {
+        "position": 3,
+        "quote": "An excited atom gives the energy back as a photon of the same energy."
+      }
+    }
+  ],
+  "readings": [
+    { "id": "photonR", "label": "Photon energy", "quantity": "photon" },
+    { "id": "brightR", "label": "Brightness", "quantity": "brightness" },
+    { "id": "absorbedR", "label": "Photons taken in", "quantity": "absorbed" }
+  ],
+  "view": { "kind": "conversation", "readings": ["photonR", "absorbedR"] },
+  "paths": {
+    "tempting": [
+      { "beat": "lamp", "move": "red", "inputs": { "level": 3 }, "tagged": true },
+      { "beat": "look", "move": "aside", "inputs": {} }
+    ],
+    "sound": [
+      { "beat": "lamp", "move": "yellow", "inputs": { "level": 1 } },
+      { "beat": "look", "move": "aside", "inputs": {} }
+    ]
+  },
+  "wayBack": {
+    "afterBite": "Go back to the lamp. Change only its color.",
+    "afterSound": "Go back to the lamp. Try another color.",
+    "readings": ["photonR", "brightR", "absorbedR"]
+  },
+  "ruleSlots": [],
+  "twists": [
+    {
+      "id": "blueGas",
+      "kind": "plan",
+      "prompt": "A new gas has a gap of 2.6 eV. Make it take the light in.",
+      "facts": { "gap": 2.6 },
+      "accept": ["glow", "dimmed"]
+    }
+  ]
+}

@@ -46,16 +46,7 @@ export function toProfileFacts(
 
   switch (input.question) {
     case "learningSupport":
-      return input.answer.note
-        ? [
-            {
-              category: "learning",
-              profileAnswer: { note: input.answer.note },
-              sensitive: true,
-              statement: input.answer.note,
-            },
-          ]
-        : [];
+      return [];
     case "studies":
       return input.answer.studies.map((study) => ({
         category: "background",

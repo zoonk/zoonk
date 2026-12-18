@@ -14,6 +14,7 @@ function getFollowUpKey(followUp: FollowUp): string {
       return followUp.input.testOutId;
     case "settleSessionDay":
       return followUp.input.blockId ?? followUp.input.removalId ?? followUp.input.sessionId;
+    case "compileGoalLens":
     case "judgeGoalAudience":
     case "prepareGoal":
     case "prepareGoalWarmUp":
