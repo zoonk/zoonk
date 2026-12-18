@@ -18,7 +18,6 @@ function choice(overrides: Pick<PlanChoice, "id" | "next" | "quality">): PlanCho
 
 function plan(): BoundChallengePlan {
   return {
-    deadline: "Meeting at 3 pm",
     decisions: [
       {
         choices: [
@@ -50,11 +49,10 @@ function plan(): BoundChallengePlan {
       { id: "unclear", restsOn: [], result: "The manager launches." },
     ],
     facts: [{ derivation: "given", fact: "The test finds p = 0.21", id: "test", known: "later" }],
-    meters: [{ goodWhen: "low", id: "risk", label: "Risk", start: 50 }],
     mission: "Decide whether **version B** is ready.",
     panels: [],
     setting: "Day 3 at Aurora Shop",
-    skills: [{ id: "chance", name: "Chance", practice: "Name one gap that could be chance." }],
+    skills: [{ id: "chance", name: "Chance" }],
     startDecisionId: "start",
     team: [{ ai: true, expertise: "Runs checks", id: "ai", role: "AI assistant" }],
     title: "Is version B ready?",
@@ -89,6 +87,45 @@ describe(checkChallengePlan, () => {
     ).toStrictEqual([
       "The plan trains 1 of the 5 skills it must: `skills` needs one entry for each skill in SKILLS, in the same order, each trained by a decision",
     ]);
+  });
+
+  it("finds a decision training an unlisted skill and a listed skill no decision trains", () => {
+    const base = plan();
+
+    const written = {
+      ...base,
+      decisions: base.decisions.map((decision) =>
+        decision.id === "report" ? { ...decision, skills: ["ghost"] } : decision,
+      ),
+      skills: [...base.skills, { id: "sample", name: "Sample size" }],
+    };
+
+    expect(
+      checkChallengePlan({
+        language: "en",
+        plan: written,
+        skills: ["chance", "sample"],
+        tables: [],
+        variant: "work",
+      }),
+    ).toStrictEqual([
+      'Decision "report" trains skill "ghost", which `skills` doesn\'t list',
+      'Skill "sample" is listed in `skills` but no decision trains it',
+    ]);
+  });
+
+  it("refuses a what-if whose reveal depends on the guess", () => {
+    expect(
+      checkChallengePlan({
+        language: "en",
+        plan: plan(),
+        skills: ["chance"],
+        tables: [],
+        variant: "whatIf",
+      }),
+    ).toStrictEqual(
+      expect.arrayContaining([expect.stringContaining('Prediction "start": every choice needs')]),
+    );
   });
 });
 

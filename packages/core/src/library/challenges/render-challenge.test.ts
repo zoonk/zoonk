@@ -46,25 +46,4 @@ describe("challenge review rendering", () => {
       ].join("\n"),
     );
   });
-
-  it("clamps meters at each choice before applying the next effect", () => {
-    const base = challengeCaseFixture();
-
-    const content = {
-      ...base,
-      meters: [{ goodWhen: "high" as const, id: "evidence", label: "Evidence", start: 90 }],
-      nodes: base.nodes.map((node) => ({
-        ...node,
-        choices: node.choices.map((choice) => ({
-          ...choice,
-          effects: [{ change: node.id === base.startNodeId ? 50 : -50, meter: "evidence" }],
-        })),
-      })),
-    };
-
-    const rendered = renderChallengeMap({ ...content, summary: [] });
-
-    expect(rendered.text).toContain("evidence 50");
-    expect(rendered.text).not.toContain("evidence 90");
-  });
 });

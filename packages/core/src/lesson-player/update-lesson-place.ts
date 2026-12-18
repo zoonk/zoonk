@@ -7,6 +7,7 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { walkChallenge } from "../library/challenges/challenge-graph";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { safeParseStepContent } from "../library/steps/contract/step-contract";
+import { withLearnerVersionRows } from "../library/variants/learner-versions";
 import { getSession } from "../users/get-session";
 import { loadProgressRuns } from "./_utils/lesson-runs";
 import { readPlaces } from "./_utils/saved-place";
@@ -91,11 +92,13 @@ export async function updateLessonPlace({
       return unchanged({ status: "notFound" });
     }
 
-    const steps = await tx.step.findMany({
+    const rows = await tx.step.findMany({
       orderBy: { position: "asc" },
-      select: { content: true, id: true, kind: true },
+      select: { content: true, id: true, itemId: true, kind: true },
       where: { lessonId, ...CURRENT_STEPS },
     });
+
+    const steps = await withLearnerVersionRows({ client: tx, lessonId, rows, userId });
 
     if (!fitsLesson(place, steps)) {
       return unchanged({ status: "ignored" });

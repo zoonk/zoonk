@@ -11,7 +11,7 @@ import {
 import { toVariantKey } from "../variants/variant-keys";
 import { toChallengeCaseInputs } from "./_utils/challenge-inputs";
 import { type ChallengeDraft } from "./challenge-draft";
-import { parseChallengeLessonSpec } from "./challenge-lesson-spec";
+import { getChallengeVariant, parseChallengeLessonSpec } from "./challenge-lesson-spec";
 
 function findFieldChallenge({ key, stepId }: { key: string; stepId: string }) {
   return prisma.stepVariant.findUnique({
@@ -57,7 +57,7 @@ export async function prepareFieldChallengeDraft({
 
   const spec = parseChallengeLessonSpec(step.lesson.spec);
 
-  if (spec?.variant !== "work" || step.lesson.ownerId) {
+  if (!spec || getChallengeVariant(step.lesson.level) !== "work" || step.lesson.ownerId) {
     return { status: "unsupported" as const };
   }
 

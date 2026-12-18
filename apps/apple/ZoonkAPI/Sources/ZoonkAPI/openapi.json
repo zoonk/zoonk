@@ -77786,11 +77786,6 @@
           "content": {
             "type": "object",
             "properties": {
-              "deadline": {
-                "type": "string",
-                "minLength": 1,
-                "description": "Aim for 160 characters or fewer."
-              },
               "endings": {
                 "minItems": 1,
                 "type": "array",
@@ -77814,44 +77809,6 @@
                   ]
                 }
               },
-              "meters": {
-                "minItems": 0,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "goodWhen": {
-                      "type": "string",
-                      "enum": [
-                        "high",
-                        "low",
-                        "__unknown_api_value__"
-                      ]
-                    },
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 40
-                    },
-                    "label": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 40 characters or fewer."
-                    },
-                    "start": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 100
-                    }
-                  },
-                  "required": [
-                    "goodWhen",
-                    "id",
-                    "label",
-                    "start"
-                  ]
-                }
-              },
               "mission": {
                 "type": "string",
                 "minLength": 1,
@@ -77869,28 +77826,6 @@
                       "items": {
                         "type": "object",
                         "properties": {
-                          "effects": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "change": {
-                                  "type": "integer",
-                                  "minimum": -50,
-                                  "maximum": 50
-                                },
-                                "meter": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 40
-                                }
-                              },
-                              "required": [
-                                "change",
-                                "meter"
-                              ]
-                            }
-                          },
                           "id": {
                             "type": "string",
                             "minLength": 1,
@@ -77901,41 +77836,23 @@
                             "minLength": 1,
                             "maxLength": 40
                           },
-                          "notes": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "example": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "description": "Aim for 160 characters or fewer."
-                                },
-                                "kind": {
-                                  "type": "string",
-                                  "enum": [
-                                    "good",
-                                    "improve",
-                                    "__unknown_api_value__"
-                                  ]
-                                },
-                                "skill": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 40
-                                },
-                                "text": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "description": "Aim for 400 characters or fewer."
-                                }
+                          "note": {
+                            "type": "object",
+                            "properties": {
+                              "example": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 160 characters or fewer."
                               },
-                              "required": [
-                                "kind",
-                                "skill",
-                                "text"
-                              ]
-                            }
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "Aim for 400 characters or fewer."
+                              }
+                            },
+                            "required": [
+                              "text"
+                            ]
                           },
                           "quality": {
                             "type": "string",
@@ -78034,10 +77951,9 @@
                           }
                         },
                         "required": [
-                          "effects",
                           "id",
                           "next",
-                          "notes",
+                          "note",
                           "quality",
                           "replies",
                           "text"
@@ -78155,35 +78071,6 @@
                 "minLength": 1,
                 "description": "Aim for 40 characters or fewer."
               },
-              "skills": {
-                "minItems": 1,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 40
-                    },
-                    "name": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 40 characters or fewer."
-                    },
-                    "practice": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 400 characters or fewer."
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "name",
-                    "practice"
-                  ]
-                }
-              },
               "startNodeId": {
                 "type": "string",
                 "minLength": 1,
@@ -78226,28 +78113,17 @@
                 "type": "string",
                 "minLength": 1,
                 "description": "Aim for 240 characters or fewer."
-              },
-              "variant": {
-                "type": "string",
-                "enum": [
-                  "work",
-                  "whatIf",
-                  "__unknown_api_value__"
-                ]
               }
             },
             "required": [
               "endings",
-              "meters",
               "mission",
               "nodes",
               "panels",
               "setting",
-              "skills",
               "startNodeId",
               "team",
-              "title",
-              "variant"
+              "title"
             ]
           },
           "image": {

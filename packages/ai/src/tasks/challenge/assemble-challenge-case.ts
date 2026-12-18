@@ -5,25 +5,49 @@ import { type ChallengeScript } from "./challenge-script";
 type PlanDecision = BoundChallengePlan["decisions"][number];
 type ScriptDecision = ChallengeScript["decisions"][number];
 
+type PlanChoice = PlanDecision["choices"][number];
+type ScriptChoice = ScriptDecision["choices"][number];
+type WrittenPanel = WrittenChallengeCase["panels"][number];
+
+/** Choices that wait the same time and make the same facts known show those facts on one panel. */
+function revealKey(planned: PlanChoice): string {
+  return `${planned.timePasses}|${planned.establishes.toSorted().join(",")}`;
+}
+
+function shareReveals(
+  pairs: readonly { planned: PlanChoice; written: ScriptChoice }[],
+): Map<string, WrittenPanel> {
+  const panels = new Map<string, WrittenPanel>();
+
+  for (const { planned, written } of pairs) {
+    const key = revealKey(planned);
+
+    if (written.panel && !panels.has(key)) {
+      panels.set(key, written.panel);
+    }
+  }
+
+  return panels;
+}
+
 function assembleChoice({
-  meters,
+  panels,
   planned,
   written,
 }: {
-  meters: ReadonlySet<string>;
-  planned: PlanDecision["choices"][number];
-  written: ScriptDecision["choices"][number];
+  panels: ReadonlyMap<string, WrittenPanel>;
+  planned: PlanChoice;
+  written: ScriptChoice;
 }): WrittenChallengeCase["nodes"][number]["choices"][number] {
   return {
-    effects: (written.effects ?? []).filter((effect) => meters.has(effect.meter)),
     id: planned.id,
     next: planned.next,
-    notes: written.notes,
+    note: written.note,
     quality: planned.quality,
-    replies: written.replies,
+    replies: written.replies ?? [],
     text: written.text,
     timeJump: planned.timePasses
-      ? { label: planned.timePasses, panel: written.panel ?? null }
+      ? { label: planned.timePasses, panel: panels.get(revealKey(planned)) ?? null }
       : null,
   };
 }
@@ -36,7 +60,6 @@ export function assembleChallengeCase({
   script: ChallengeScript;
 }): { missing: string[]; written: WrittenChallengeCase } {
   const missing: string[] = [];
-  const meters = new Set(plan.meters.map((meter) => meter.id));
   const visuals = new Map(plan.visuals.map((entry) => [entry.id, entry.visual]));
 
   const nodes = plan.decisions.flatMap((decision) => {
@@ -47,7 +70,7 @@ export function assembleChallengeCase({
       return [];
     }
 
-    const choices = decision.choices.flatMap((planned) => {
+    const pairs = decision.choices.flatMap((planned) => {
       const written = scripted.choices.find((item) => item.id === planned.id);
 
       if (!written) {
@@ -55,8 +78,11 @@ export function assembleChallengeCase({
         return [];
       }
 
-      return [assembleChoice({ meters, planned, written })];
+      return [{ planned, written }];
     });
+
+    const panels = shareReveals(pairs);
+    const choices = pairs.map((pair) => assembleChoice({ ...pair, panels }));
 
     return [
       {
@@ -83,14 +109,11 @@ export function assembleChallengeCase({
   return {
     missing,
     written: {
-      deadline: plan.deadline ?? null,
       endings,
-      meters: plan.meters,
       mission: plan.mission,
       nodes,
       panels: plan.panels,
       setting: plan.setting,
-      skills: plan.skills,
       startNodeId: plan.startDecisionId,
       summary: script.summary,
       team: plan.team,
@@ -105,14 +128,8 @@ export function draftEmptyScript(plan: BoundChallengePlan): ChallengeScript {
   return {
     decisions: plan.decisions.map((decision) => ({
       choices: decision.choices.map((choice) => ({
-        effects: [],
         id: choice.id,
-        notes: decision.skills.map((skill) => ({
-          example: null,
-          kind: "good" as const,
-          skill,
-          text: placeholder,
-        })),
+        note: { example: null, text: placeholder },
         panel: null,
         replies: [],
         text: placeholder,

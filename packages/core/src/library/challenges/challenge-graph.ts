@@ -77,6 +77,21 @@ export function listChallengePaths(content: ChallengeContent): ChallengePath[] {
   return visit(content.startNodeId, []);
 }
 
+/**
+ * The picks made plus the longest way on from where they lead, so a header can count a case's
+ * decisions before the learner knows which path they'll take.
+ */
+export function countChallengeDecisions(
+  content: ChallengeContent,
+  choiceIds: readonly string[],
+): number {
+  const lengths = listChallengePaths(content)
+    .filter(({ steps }) => choiceIds.every((id, index) => steps[index]?.choice.id === id))
+    .map(({ steps }) => steps.length);
+
+  return Math.max(choiceIds.length, ...lengths);
+}
+
 function explorePaths(content: ChallengeContent) {
   const paths = listChallengePaths(content);
 
@@ -92,8 +107,6 @@ function explorePaths(content: ChallengeContent) {
 function referenceIssues(content: ChallengeContent): ChallengeGraphIssue[] {
   const targets = new Set([...content.nodes, ...content.endings].map((item) => item.id));
   const team = new Set(content.team.map((slot) => slot.id));
-  const meters = new Set(content.meters.map((meter) => meter.id));
-  const skills = new Set(content.skills.map((skill) => skill.id));
 
   return content.nodes.flatMap((node, nodeIndex) => {
     const path = ["nodes", nodeIndex];
@@ -120,15 +133,6 @@ function referenceIssues(content: ChallengeContent): ChallengeGraphIssue[] {
           message: `A reply is from "${reply.from}", who isn't on the team`,
           path,
         })),
-      ...choice.effects
-        .filter((effect) => !meters.has(effect.meter))
-        .map((effect) => ({
-          message: `Choice "${choice.id}" moves unknown meter "${effect.meter}"`,
-          path,
-        })),
-      ...choice.notes
-        .filter((note) => !skills.has(note.skill))
-        .map((note) => ({ message: `A note trains unknown skill "${note.skill}"`, path })),
     ]);
 
     return [...messages, ...choices];
@@ -153,12 +157,6 @@ function decisionIssues(content: ChallengeContent): ChallengeGraphIssue[] {
 function shapeIssues(content: ChallengeContent): ChallengeGraphIssue[] {
   const nodeIds = new Set(content.nodes.map((node) => node.id));
 
-  const notedSkills = new Set(
-    content.nodes.flatMap((node) =>
-      node.choices.flatMap((choice) => choice.notes.map((note) => note.skill)),
-    ),
-  );
-
   const slotIds = new Set(content.team.map((slot) => slot.id));
 
   const unknownNames = [...JSON.stringify(content).matchAll(CHALLENGE_NAME_PATTERN)]
@@ -182,9 +180,6 @@ function shapeIssues(content: ChallengeContent): ChallengeGraphIssue[] {
       message: `"{{${slotId}}}" names someone who isn't on the team`,
       path: ["team"],
     })),
-    ...content.skills
-      .filter((skill) => !notedSkills.has(skill.id))
-      .map((skill) => ({ message: `No decision trains skill "${skill.id}"`, path: ["skills"] })),
   ].filter((item) => item !== false);
 }
 

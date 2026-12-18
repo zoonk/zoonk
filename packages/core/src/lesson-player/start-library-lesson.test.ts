@@ -366,7 +366,7 @@ describe(startLibraryLesson, () => {
           ...challenge,
           ...restored,
           answerText:
-            "Ask the AI to check if the difference is real → A gap this small shows up by chance all the time. One more week will tell us. → Launch B for everyone",
+            "Not yet: 1,200 visits can't tell 3.1% from 3.4%. Keep testing. → A gap this small shows up by chance all the time. One more week will tell us. → Launch B for everyone",
         },
         stepId: stepOfKind(steps, "challenge").id,
       },

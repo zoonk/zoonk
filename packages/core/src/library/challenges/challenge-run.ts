@@ -2,8 +2,6 @@ import {
   type ChallengeChoice,
   type ChallengeContent,
   type ChallengeEnding,
-  type ChallengeMeter,
-  type ChallengeNote,
 } from "../steps/contract/challenge-content";
 import { type ChallengeStep, walkChallenge } from "./challenge-graph";
 
@@ -15,17 +13,13 @@ const QUALITY_SCORES: Record<ChallengeChoice["quality"], number> = {
 
 const PASS_SCORE = 0.5;
 
-const METER_MIN = 0;
-const METER_MAX = 100;
+const CHOICE_VERDICTS = {
+  fair: "almost",
+  strong: "correct",
+  weak: "incorrect",
+} as const satisfies Record<ChallengeChoice["quality"], string>;
 
-export type ChallengeMeterState = ChallengeMeter & { change: number; value: number };
-
-type ChallengeDebrief = {
-  good: ChallengeNote[];
-  improve: ChallengeNote[];
-  practice: ChallengeContent["skills"][number] | null;
-  skills: ChallengeContent["skills"];
-};
+type ChallengeChoiceVerdict = (typeof CHOICE_VERDICTS)[ChallengeChoice["quality"]];
 
 type ChallengeResult = {
   ending: ChallengeEnding;
@@ -58,52 +52,7 @@ export function gradeChallengePath(
   return { ending: walk.ending, isCorrect: score >= PASS_SCORE, score, steps: walk.steps };
 }
 
-function clampMeter(value: number): number {
-  return Math.min(METER_MAX, Math.max(METER_MIN, value));
-}
-
-export function getChallengeMeters(
-  content: ChallengeContent,
-  steps: readonly ChallengeStep[],
-): ChallengeMeterState[] {
-  const last = steps.at(-1);
-
-  return content.meters.map((meter) => {
-    const value = steps.reduce((current, step) => {
-      const effect = step.choice.effects.find((item) => item.meter === meter.id);
-      return clampMeter(current + (effect?.change ?? 0));
-    }, meter.start);
-
-    const change = last?.choice.effects.find((item) => item.meter === meter.id)?.change ?? 0;
-
-    return { ...meter, change, value };
-  });
-}
-
-function countImprovements(notes: readonly ChallengeNote[], skillId: string): number {
-  return notes.filter((note) => note.skill === skillId).length;
-}
-
-export function getChallengeDebrief(
-  content: ChallengeContent,
-  steps: readonly ChallengeStep[],
-): ChallengeDebrief {
-  const notes = steps.flatMap((step) => step.choice.notes);
-  const improve = notes.filter((note) => note.kind === "improve");
-
-  const practice = content.skills.reduce<ChallengeContent["skills"][number] | null>(
-    (weakest, skill) => {
-      const count = countImprovements(improve, skill.id);
-      const best = weakest ? countImprovements(improve, weakest.id) : 0;
-      return count > best ? skill : weakest;
-    },
-    null,
-  );
-
-  return {
-    good: notes.filter((note) => note.kind === "good"),
-    improve,
-    practice,
-    skills: content.skills,
-  };
+/** How the screen marks one pick: a strong choice is correct, a fair one almost, a weak one incorrect. */
+export function getChallengeChoiceVerdict(choice: ChallengeChoice): ChallengeChoiceVerdict {
+  return CHOICE_VERDICTS[choice.quality];
 }

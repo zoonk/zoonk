@@ -17,11 +17,6 @@ import {
   teachingStep,
 } from "../preview/preview-steps";
 
-async function confirmChoice() {
-  await page.getByRole("radio").first().click();
-  await page.getByRole("button", { exact: true, name: "Confirm" }).click();
-}
-
 function matchCard(name: string) {
   return page.getByRole("button", { exact: true, name });
 }
@@ -310,28 +305,6 @@ describe("exact lesson mistake practice", () => {
     await page.getByRole("button", { name: /^Check/u }).click();
 
     await expect.element(verdict()).toBeVisible();
-  });
-
-  it("walks the original challenge through its decisions before checking", async () => {
-    const step = teachingStep("challenge");
-    const actions = openPractice(step);
-    const start = page.getByRole("button", { exact: true, name: "Start" });
-
-    await expect.element(start).toBeVisible();
-    expect(start.element().closest("[data-slot=question-actions]")).not.toBeNull();
-
-    await userEvent.keyboard("{Enter}");
-    await confirmChoice();
-    await confirmChoice();
-    await confirmChoice();
-    await page.getByRole("button", { exact: true, name: "See result" }).click();
-
-    expect(actions.answer).toHaveBeenCalledWith(
-      expect.objectContaining({
-        answer: expect.objectContaining({ kind: "challenge" }),
-        stepId: step.id,
-      }),
-    );
   });
 
   it("keeps a throttled recording for retry, but starts a fresh attempt when no speech was heard", async () => {

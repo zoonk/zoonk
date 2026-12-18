@@ -4,8 +4,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { createContext, use } from "react";
 import { ACTIVITY_COLOR } from "../_utils/activity-colors";
 
-export const ACTIVITY_PANEL_CLASS =
-  "bg-muted/50 rounded-[calc(var(--radius-xl)+var(--spacing)*4)] p-4";
+const ACTIVITY_PANEL_CLASS = "bg-muted/50 rounded-[calc(var(--radius-xl)+var(--spacing)*4)] p-4";
 
 /** A box inside an activity's panel. Every card, slot, cell and code block there is this box. */
 export const ACTIVITY_BOX_CLASS = "bg-background rounded-xl border";

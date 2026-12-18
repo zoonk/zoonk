@@ -1,4 +1,7 @@
 import { prisma } from "@zoonk/db";
+import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { stepVariantFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
@@ -92,6 +95,47 @@ describe(updateLessonPlace, () => {
       place: path("launch"),
       resume: [],
     });
+  });
+
+  it("keeps a path through the learner's field version of the case", async () => {
+    const { lesson, user, steps } = await setupPlayableLesson({ steps: ["challenge"] });
+    const lessonId = lesson.id;
+    const stepId = stepOfKind(steps, "challenge").id;
+
+    const goal = await goalFixture({
+      details: { field: "nursing", purpose: "work", role: "Nurse" },
+      userId: user.id,
+    });
+
+    const plan = await planFixture({ goalId: goal.id });
+    await planItemFixture({ lessonId, planId: plan.id });
+
+    const shared = challengeCaseFixture();
+
+    const nodes = shared.nodes.map((node) =>
+      node.id === shared.startNodeId
+        ? {
+            ...node,
+            choices: node.choices.map((choice) => ({ ...choice, id: `ward-${choice.id}` })),
+          }
+        : node,
+    );
+
+    await stepVariantFixture({
+      content: { ...shared, nodes },
+      key: "nursing",
+      kind: "field",
+      stepId,
+    });
+
+    const { id: runId } = await lessonRunFixture({ lessonId, userId: user.id });
+    const place = { ...lessonPlace(stepId), challenges: [{ choiceIds: ["ward-launch"], stepId }] };
+
+    await expect(updateLessonPlace({ input: { place, runId }, lessonId })).resolves.toStrictEqual({
+      status: "updated",
+    });
+
+    await expect(getLessonVisit({ lessonId })).resolves.toMatchObject({ place });
   });
 
   it("does not carry a held place into a replacement lesson or a new week", async () => {
