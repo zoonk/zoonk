@@ -47,9 +47,11 @@ export function ThreadViewport({ children, className, ...props }: React.Componen
         >
           {children}
         </MessageScrollerViewport>
+        {/* In the faces' column, a size up from a face so it covers one it passes. */}
         <MessageScrollerButton
           aria-label={t("Scroll to latest")}
           className="inset-s-8 sm:inset-s-9"
+          size="icon"
         >
           <ArrowDownIcon aria-hidden="true" />
         </MessageScrollerButton>

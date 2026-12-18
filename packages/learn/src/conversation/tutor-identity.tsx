@@ -55,10 +55,7 @@ export function TutorMessage({
 
   return (
     <Message className="gap-3">
-      <span
-        aria-hidden="true"
-        className="flex size-8 shrink-0 items-center justify-center group-has-[[data-slot=message-scroller-button][data-active=true]]/message-scroller:invisible"
-      >
+      <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center">
         {identity.avatar}
       </span>
       <MessageContent className="pt-1">
