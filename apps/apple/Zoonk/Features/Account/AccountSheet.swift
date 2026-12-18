@@ -29,6 +29,21 @@ enum AccountPage: Hashable {
 }
 
 extension AccountDestination {
+  /// A page with nothing to show until someone logs in.
+  fileprivate var needsAccount: Bool {
+    switch self {
+    case .aboutYou, .aboutYouQuestion, .certificate, .certificates, .memory, .plus, .privacy,
+      .profile, .reminders:
+      true
+    case .createAccount, .deleteAccount, .preferences, .subscription:
+      false
+    }
+  }
+
+  fileprivate var isDeletion: Bool {
+    if case .deleteAccount = self { true } else { false }
+  }
+
   fileprivate init(_ page: AccountPage) {
     switch page {
     case .certificates: self = .certificates
@@ -62,8 +77,8 @@ private struct AccountSheetSizing: PresentationSizing {
 }
 
 struct AccountSheet: View {
-  /// A guest gets sign-in instead of the hub. Any sign-in made in the sheet closes it once the
-  /// profile is set up.
+  /// Sign-in instead of the hub, for a guest or a visitor. Any sign-in made in the sheet closes it
+  /// once the profile is set up.
   let signsIn: Bool
   private let onSignedIn: (() -> Void)?
 
@@ -125,10 +140,12 @@ struct AccountSheet: View {
     .onChange(of: session.state) { previous, state in
       reconcileNavigation(from: previous, to: state)
     }
-    .onChange(of: path) {
+    .onChange(of: path) { previous, path in
       // Closing a deletion's result leaves nothing of the deleted account to show.
-      if session.account == nil, !isShowingDeletion {
-        path.removeAll()
+      if session.account == nil, previous.contains(where: \.isDeletion),
+        !path.contains(where: \.isDeletion)
+      {
+        self.path.removeAll()
       }
 
       openDefaultSectionBeside()
@@ -153,16 +170,13 @@ struct AccountSheet: View {
     }
   }
 
-  private var isShowingDeletion: Bool {
-    path.contains { if case .deleteAccount = $0 { true } else { false } }
-  }
-
+  /// A visitor has the settings that need no account, as on main.
   private var isShowingHub: Bool {
-    guard case .signedIn(let account) = session.state else {
-      return false
+    switch session.state {
+    case .signedIn(let account): isGuest ? !signsIn : !account.needsProfileSetup
+    case .signedOut: !signsIn
+    case .restoring, .unavailable: false
     }
-
-    return isGuest ? !signsIn : !account.needsProfileSetup
   }
 
   private func show(_ section: AccountDestination) {
@@ -171,10 +185,10 @@ struct AccountSheet: View {
     }
   }
 
-  /// As main: the profile, or preferences for a guest, who has none.
+  /// As main: the profile, or preferences for a guest or a visitor, who have none.
   private func openDefaultSectionBeside() {
     if isBeside, path.isEmpty {
-      show(isGuest ? .preferences : .profile)
+      show(session.account == nil || isGuest ? .preferences : .profile)
     }
   }
 
@@ -200,6 +214,15 @@ struct AccountSheet: View {
 
   @ViewBuilder
   private func destination(_ destination: AccountDestination, isBeside: Bool) -> some View {
+    if session.state.isSignedOut, destination.needsAccount {
+      LoginView()
+    } else {
+      accountPage(destination, isBeside: isBeside)
+    }
+  }
+
+  @ViewBuilder
+  private func accountPage(_ destination: AccountDestination, isBeside: Bool) -> some View {
     switch destination {
     case .aboutYou:
       AboutYouView {
@@ -296,32 +319,37 @@ struct AccountSheet: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .navigationTitle(accountTitle)
         .toolbarTitleDisplayMode(.inline)
+    case .signedOut where signsIn, .signedIn where signsIn && isGuest:
+      LoginView()
     case .signedOut:
-      LoginView()
-    case .signedIn where signsIn && isGuest:
-      LoginView()
+      settingsHub(account: nil, sectionOpen: sectionOpen)
     case .signedIn(let account):
       // A guest's anonymous account has no name to set up: the hub offers "Create a free account".
       if account.needsProfileSetup, !isGuest {
         ProfileEditorView(account: account, isRequiredSetup: true)
           .id(account.user.id)
       } else {
-        SettingsHubView(
-          account: account,
-          sectionOpen: sectionOpen,
-          showHelp: { isFeedbackPresented = true },
-          sendFeedback: { isPlainFeedbackPresented = true }
-        )
-        .navigationTitle(
-          Text("Settings", tableName: "Account", comment: "Title of the settings hub")
-        )
-        .toolbarTitleDisplayMode(.inline)
+        settingsHub(account: account, sectionOpen: sectionOpen)
       }
     case .unavailable:
       AccountUnavailable()
         .navigationTitle(accountTitle)
         .toolbarTitleDisplayMode(.inline)
     }
+  }
+
+  private func settingsHub(account: CurrentAccount?, sectionOpen: AccountSectionOpen?) -> some View
+  {
+    SettingsHubView(
+      account: account,
+      sectionOpen: sectionOpen,
+      showHelp: { isFeedbackPresented = true },
+      sendFeedback: { isPlainFeedbackPresented = true }
+    )
+    .navigationTitle(
+      Text("Settings", tableName: "Account", comment: "Title of the settings hub")
+    )
+    .toolbarTitleDisplayMode(.inline)
   }
 
   private var accountTitle: Text {
@@ -388,7 +416,8 @@ struct AccountUnavailable: View {
   }
 }
 
-/// A guest gets "Create a free account" instead of logging out, which would lose their plan.
+/// A guest gets "Create a free account" instead of logging out, which would lose their plan, and a
+/// visitor, with no `account`, gets "Log in".
 private struct SettingsHubView: View {
   @Environment(\.sidebarHasFeedback) private var sidebarHasFeedback
   @Environment(AppRouter.self) private var router
@@ -399,14 +428,14 @@ private struct SettingsHubView: View {
   @ScaledMetric(relativeTo: .body) private var avatarSize = 56.0
   @ScaledMetric(relativeTo: .body) private var buddySize = 28.0
 
-  let account: CurrentAccount
+  let account: CurrentAccount?
   let sectionOpen: AccountSectionOpen?
   let showHelp: () -> Void
   let sendFeedback: () -> Void
 
   var body: some View {
     ZoonkList {
-      if !isGuest {
+      if let account, !isGuest {
         Section {
           AccountSectionLink(destination: .profile, sectionOpen: sectionOpen) {
             ListRow(
@@ -421,30 +450,32 @@ private struct SettingsHubView: View {
         }
       }
 
-      Section {
-        // A tab's page, not a settings page: it opens where the tab's pages do, as main's menu does.
-        Button {
-          router.sheet = nil
-          router.open(.statistics())
-        } label: {
-          ListRow(AppTab.statistics.title) {
-            RowSymbol(AppTab.statistics.systemImage)
-          } trailing: {
-            EmptyView()
+      if account != nil {
+        Section {
+          // A tab's page, not a settings page: it opens where the tab's pages do, as main's menu does.
+          Button {
+            router.sheet = nil
+            router.open(.statistics())
+          } label: {
+            ListRow(AppTab.statistics.title) {
+              RowSymbol(AppTab.statistics.systemImage)
+            } trailing: {
+              EmptyView()
+            }
+            .disclosureChevron()
           }
-          .disclosureChevron()
-        }
-        .foregroundStyle(.primary)
+          .foregroundStyle(.primary)
 
-        AccountSectionLink(destination: .certificates, sectionOpen: sectionOpen) {
-          ListRow(
-            LocalizedStringResource(
-              "Certificates", table: "Account",
-              comment: "Settings row for the learner's certificates")
-          ) {
-            RowSymbol("rosette")
-          } trailing: {
-            EmptyView()
+          AccountSectionLink(destination: .certificates, sectionOpen: sectionOpen) {
+            ListRow(
+              LocalizedStringResource(
+                "Certificates", table: "Account",
+                comment: "Settings row for the learner's certificates")
+            ) {
+              RowSymbol("rosette")
+            } trailing: {
+              EmptyView()
+            }
           }
         }
       }
@@ -527,7 +558,7 @@ private struct SettingsHubView: View {
 
       Section {
         AccountSubscriptionRow(
-          access: account.account,
+          subscription: account?.account.subscription,
           sectionOpen: sectionOpen)
 
         contactRow(
@@ -544,7 +575,13 @@ private struct SettingsHubView: View {
       }
 
       Section {
-        if isGuest {
+        if account == nil {
+          AccountSectionLink(destination: .createAccount, sectionOpen: sectionOpen) {
+            ListRow(
+              LocalizedStringResource(
+                "Log in", table: "Account"))
+          }
+        } else if isGuest {
           AccountSectionLink(destination: .createAccount, sectionOpen: sectionOpen) {
             ListRow(
               LocalizedStringResource(
@@ -680,7 +717,7 @@ private func makeDeletionDestination(_ account: CurrentAccount) -> AccountDeleti
 
 /// A subscriber's row shows the plain value "Plus"; a free learner's shows nothing.
 private struct AccountSubscriptionRow: View {
-  let access: AccountAccess
+  let subscription: AccountSubscription?
   let sectionOpen: AccountSectionOpen?
 
   var body: some View {
@@ -691,7 +728,7 @@ private struct AccountSubscriptionRow: View {
       ) {
         RowSymbol("sparkles")
       } trailing: {
-        if access.subscription != nil {
+        if subscription != nil {
           Text(
             "Plus", tableName: "Account",
             comment:
@@ -704,7 +741,7 @@ private struct AccountSubscriptionRow: View {
   }
 
   private var destination: AccountDestination {
-    access.subscription.map(AccountDestination.plus) ?? .subscription
+    subscription.map(AccountDestination.plus) ?? .subscription
   }
 }
 
