@@ -48,8 +48,16 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
   }
 
   let finished: OnboardingSettlement["finished"] = [];
+  const revealed = owned.goal.planRevealedAt !== null;
 
-  if (!owned.goal.planRevealedAt && (await canReveal(owned))) {
+  if (!revealed && !(await canReveal(owned))) {
+    return {
+      onboardingMissions: await loadOnboardingMissionsView({ goalId, userId: owned.userId }),
+      status: "ready",
+    };
+  }
+
+  if (!revealed) {
     const plan = await prisma.plan.findUnique({ select: { id: true }, where: { goalId } });
 
     finished = await writeLearnerChange(

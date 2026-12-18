@@ -446,6 +446,10 @@ describe("onboarding missions", () => {
 
     await markPlanRevealed(goal.id);
 
+    await expect(
+      prisma.followUp.count({ where: { kind: "rememberOnboarding", userId: user.id } }),
+    ).resolves.toBe(0);
+
     await expect(readRecord(user.id)).resolves.toMatchObject({
       done: expect.not.arrayContaining(["plan"]),
     });
