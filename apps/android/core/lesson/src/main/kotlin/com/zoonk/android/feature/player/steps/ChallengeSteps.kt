@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.player.steps
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,23 +10,27 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.recode
@@ -44,10 +49,12 @@ import com.zoonk.android.feature.player.model.StepVisual
 import com.zoonk.android.feature.questions.ChoiceRows
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.FeedbackTone
+import com.zoonk.android.ui.components.LearnerBubble
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.OutlinedCard
-import com.zoonk.android.ui.components.glyph
-import com.zoonk.android.ui.components.markColor
+import com.zoonk.android.ui.components.rowMarkSize
+import com.zoonk.android.ui.components.wordColor
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.richLine
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -80,7 +87,7 @@ internal fun ChallengeView(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing)) {
         when {
             progress.ending != null -> {
-                if (part.showsScreen) QuestionTitle(names.fill(progress.ending.outcome))
+                if (part.showsScreen) RichText(text = names.fill(progress.ending.outcome), style = MaterialTheme.zoonkType.lessonText)
             }
 
             node != null -> {
@@ -132,28 +139,14 @@ internal fun ChallengeView(
                     val pick = names.fill(choice.text)
                     val line = richLine(pick)
                     val spoken = stringResource(R.string.conversation_you_said, line.spoken ?: line.text.text)
-                    Surface(
-                        modifier = Modifier.align(Alignment.End),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shape = MaterialTheme.shapes.large,
+                    LearnerBubble(
+                        Modifier
+                            .align(Alignment.End)
+                            .fillMaxWidth(PICK_SHARE)
+                            .wrapContentWidth(Alignment.End)
+                            .clearAndSetSemantics { contentDescription = spoken },
                     ) {
-                        Row(
-                            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                painterResource(verdict.tone.glyph()),
-                                stringResource(verdict.label),
-                                Modifier.size(18.dp),
-                                tint = verdict.tone.markColor(),
-                            )
-                            RichText(
-                                text = pick,
-                                modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
+                        PickRow(verdict.tone, pick)
                     }
                     choice.timeJump?.let { jump ->
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -350,18 +343,46 @@ private fun ChallengeMessageView(
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         ChallengeAvatar(name, slot)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(name, Modifier.alignByBaseline(), style = MaterialTheme.typography.labelLarge)
-                role?.let {
-                    Text(
-                        it,
-                        Modifier.alignByBaseline(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
+            val muted = MaterialTheme.colorScheme.onSurfaceVariant
+            Text(
+                buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(name) }
+                    role?.let { withStyle(SpanStyle(color = muted)) { append(" · $it") } }
+                },
+                style = MaterialTheme.typography.bodyMedium,
+            )
             RichText(text = names.fill(message.text), style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
+
+/** Main's `max-w-[80%]` on the learner's bubble. */
+private const val PICK_SHARE = 0.8f
+
+/** The learner's pick with its verdict mark first, both in main's `text-reading`; the mark is stroke-3, as main's. */
+@Composable
+private fun PickRow(
+    tone: FeedbackTone,
+    pick: String,
+) {
+    val style = MaterialTheme.zoonkType.message
+    val mark = rowMarkSize()
+    val markTop = with(LocalDensity.current) { (style.lineHeight.toDp() - mark) / 2 }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(
+            painterResource(tone.heavyGlyph()),
+            contentDescription = null,
+            modifier = Modifier.padding(top = markTop).size(mark),
+            tint = tone.wordColor(),
+        )
+        RichText(text = pick, style = style)
+    }
+}
+
+@DrawableRes
+private fun FeedbackTone.heavyGlyph(): Int =
+    when (this) {
+        FeedbackTone.Right -> R.drawable.ic_check_heavy
+        FeedbackTone.Almost -> R.drawable.ic_minus_heavy
+        FeedbackTone.Neutral, FeedbackTone.Wrong -> R.drawable.ic_x_heavy
+    }
