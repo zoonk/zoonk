@@ -57,7 +57,7 @@ describe(countChallengeDecisions, () => {
     expect(countChallengeDecisions(content, [])).toBe(3);
     expect(countChallengeDecisions(content, ["launch"])).toBe(3);
     expect(countChallengeDecisions(content, CHALLENGE_WEAK_PATH)).toBe(2);
-    expect(countChallengeDecisions(content, ["ask-ai", "explain-plain"])).toBe(3);
+    expect(countChallengeDecisions(content, ["keep-testing", "explain-plain"])).toBe(3);
   });
 });
 

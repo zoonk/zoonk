@@ -539,10 +539,10 @@ describe(lessonPlayerReducer, () => {
       [
         { type: "continue" },
         { type: "continue" },
-        pickChallenge(["ask"]),
+        pickChallenge(["check"]),
         { type: "continue" },
         { type: "continue" },
-        pickChallenge(["ask", "ship"]),
+        pickChallenge(["check", "ship"]),
         ...Array.from({ length: 4 }, () => ({ direction: "prev", type: "navigate" }) as const),
         { type: "continue" },
       ],
@@ -1579,7 +1579,7 @@ describe(lessonPlayerReducer, () => {
     };
 
     const challenge: LessonRunAnswers[number] = {
-      answer: { choiceIds: ["ask", "ship"], kind: "challenge" },
+      answer: { choiceIds: ["check", "ship"], kind: "challenge" },
       answeredAt: ANSWERED_AT,
       isCorrect: true,
       result: stepResult(true),

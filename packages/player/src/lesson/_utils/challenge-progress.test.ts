@@ -80,11 +80,11 @@ function scored(choiceIds: string[]): LessonRunAnswers {
 
 describe("a case in the lesson player", () => {
   it("shows what the pick caused before the next decision", () => {
-    const result = play([START, pick(["ask"]), CONTINUE]);
+    const result = play([START, pick(["check"]), CONTINUE]);
 
     expect(screenOf(result)).toMatchObject({
       stage: "result",
-      step: { choice: { id: "ask", replies: [{ text: "It looks safe." }] } },
+      step: { choice: { id: "check", replies: [{ text: "It looks safe." }] } },
     });
 
     expect(getChallengeSegments(result, step)).toStrictEqual(["right", "ahead"]);
@@ -102,21 +102,26 @@ describe("a case in the lesson player", () => {
   });
 
   it("goes back over a checked decision with its pick locked, and on again without a check", () => {
-    const result = play([START, pick(["ask"]), CONTINUE]);
+    const result = play([START, pick(["check"]), CONTINUE]);
     const back = playOn(result, [BACK]);
 
-    expect(screenOf(back)).toMatchObject({ locked: true, pendingChoiceId: "ask", stage: "decide" });
+    expect(screenOf(back)).toMatchObject({
+      locked: true,
+      pendingChoiceId: "check",
+      stage: "decide",
+    });
+
     expect(getLessonScreen(back).primary).toMatchObject({ action: "continue", label: "continue" });
 
     const again = playOn(back, [CONTINUE]);
 
-    expect(screenOf(again)).toMatchObject({ stage: "result", step: { choice: { id: "ask" } } });
+    expect(screenOf(again)).toMatchObject({ stage: "result", step: { choice: { id: "check" } } });
     expect(again.revealed).toStrictEqual(result.revealed);
     expect(again.answers).toStrictEqual(result.answers);
   });
 
   it("keeps a pick not yet checked when the learner goes back", () => {
-    const picked = play([START, pick(["ask"]), CONTINUE, CONTINUE, pick(["ask", "ship"])]);
+    const picked = play([START, pick(["check"]), CONTINUE, CONTINUE, pick(["check", "ship"])]);
     const returned = playOn(picked, [BACK, CONTINUE]);
 
     expect(screenOf(returned)).toMatchObject({ pendingChoiceId: "ship", stage: "decide" });
@@ -124,7 +129,14 @@ describe("a case in the lesson player", () => {
   });
 
   it("checks the whole path with the last result's Continue, then shows the ending", () => {
-    const last = play([START, pick(["ask"]), CONTINUE, CONTINUE, pick(["ask", "ship"]), CONTINUE]);
+    const last = play([
+      START,
+      pick(["check"]),
+      CONTINUE,
+      CONTINUE,
+      pick(["check", "ship"]),
+      CONTINUE,
+    ]);
 
     expect(getLessonScreen(last).primary).toMatchObject({ action: "check", label: "continue" });
 
@@ -138,9 +150,9 @@ describe("a case in the lesson player", () => {
   });
 
   it("opens again on the last result a learner saw, or the first decision before any check", () => {
-    expect(screenOf(resumed({ choiceIds: ["ask"] }))).toMatchObject({
+    expect(screenOf(resumed({ choiceIds: ["check"] }))).toMatchObject({
       stage: "result",
-      step: { choice: { id: "ask" } },
+      step: { choice: { id: "check" } },
     });
 
     expect(screenOf(resumed({ choiceIds: [] }))).toMatchObject({
@@ -150,8 +162,8 @@ describe("a case in the lesson player", () => {
   });
 
   it("opens a checked case on its ending, and on its intro once its path no longer walks", () => {
-    expect(screenOf(resumed({ answers: scored(["ask", "ship"]) })).stage).toBe("ending");
-    expect(screenOf(resumed({ answers: scored(["ask", "gone"]) })).stage).toBe("intro");
+    expect(screenOf(resumed({ answers: scored(["check", "ship"]) })).stage).toBe("ending");
+    expect(screenOf(resumed({ answers: scored(["check", "gone"]) })).stage).toBe("intro");
     expect(screenOf(resumed({ choiceIds: ["gone"] })).stage).toBe("intro");
   });
 });

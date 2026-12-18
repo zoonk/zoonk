@@ -32,18 +32,14 @@ export function startDecision() {
         text: "Have we had enough visits to decide?",
       },
       {
-        id: "ask-ai",
+        id: "keep-testing",
         next: "report",
-        note: { text: "You checked whether the gap could be chance before deciding." },
+        note: { text: "You saw that a gap this small could be chance before deciding." },
         quality: "strong" as const,
         replies: [
-          {
-            from: "ai",
-            text: "With 1,200 visits per version, 3.1% vs. 3.4% could be pure chance (p ≈ 0.6). We need a lot more visits.",
-          },
           { from: "data", text: "Agreed. I'd wait a full week so we catch a weekend too." },
         ],
-        text: "Ask the AI to check if the difference is real",
+        text: "Not yet: 1,200 visits can't tell 3.1% from 3.4%. Keep testing.",
       },
     ],
     id: "start",

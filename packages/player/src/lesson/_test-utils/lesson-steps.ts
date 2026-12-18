@@ -157,12 +157,12 @@ export function challengeStep(id: string): PlayableTeachingStepOf<"challenge"> {
       {
         choices: [
           {
-            id: "ask",
+            id: "check",
             next: "ship-it",
             note: { text: "You checked first." },
             quality: "strong",
-            replies: [{ from: "ai", text: "It looks safe." }],
-            text: "Ask the AI to check",
+            replies: [{ from: "boss", text: "It looks safe." }],
+            text: "Check the numbers first",
           },
           {
             id: "rush",
@@ -204,10 +204,7 @@ export function challengeStep(id: string): PlayableTeachingStepOf<"challenge"> {
     panels: [],
     setting: "Day 1 at a shop",
     startNodeId: "start",
-    team: [
-      { ai: false, expertise: "Wants to ship", id: "boss", role: "Manager" },
-      { ai: true, expertise: "Runs checks", id: "ai", role: "AI assistant" },
-    ],
+    team: [{ ai: false, expertise: "Wants to ship", id: "boss", role: "Manager" }],
     title: "Should we ship?",
   });
 }

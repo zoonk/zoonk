@@ -29,8 +29,10 @@ export function challengeCaseFixture() {
         metrics: [
           { label: "Version A · current", value: "3.1%" },
           { label: "Version B · new", value: "3.4%" },
+          { label: "Visits per version", value: "1,200" },
+          { label: "Live for", value: "1 day" },
         ],
-        note: "Conversion · 1,200 visits per version · live for 1 day",
+        title: "Conversion",
       },
     ],
     setting: "Day 3 at Aurora Shop",
@@ -54,6 +56,6 @@ export function challengeCaseFixture() {
   };
 }
 
-export const CHALLENGE_STRONG_PATH = ["ask-ai", "explain-plain", "ship"];
+export const CHALLENGE_STRONG_PATH = ["keep-testing", "explain-plain", "ship"];
 
 export const CHALLENGE_WEAK_PATH = ["launch", "keep-live"];

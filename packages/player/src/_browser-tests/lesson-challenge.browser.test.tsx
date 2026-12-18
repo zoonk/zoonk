@@ -32,9 +32,7 @@ describe("challenge lesson", () => {
 
     await expect.element(question).toBeVisible();
 
-    await expect
-      .element(page.getByText("Conversion · 1,200 visits per version · live for 1 day"))
-      .toBeVisible();
+    await expect.element(page.getByRole("definition").filter({ hasText: "1,200" })).toBeVisible();
 
     await expect.element(button("Check")).toBeDisabled();
 

@@ -33,7 +33,7 @@ describe(gradeChallengePath, () => {
   });
 
   it("returns null for a path that hasn't ended or isn't in the case", () => {
-    expect(gradeChallengePath(content, ["ask-ai"])).toBeNull();
-    expect(gradeChallengePath(content, ["ship", "ask-ai"])).toBeNull();
+    expect(gradeChallengePath(content, ["keep-testing"])).toBeNull();
+    expect(gradeChallengePath(content, ["ship", "keep-testing"])).toBeNull();
   });
 });
