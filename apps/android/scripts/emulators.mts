@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { arch, homedir, platform } from "node:os";
 import path from "node:path";
 import { parseElapsedMs } from "../../../scripts/dev/process-time.mts";
+import { androidDeviceClaims } from "./android-device-claims.mts";
 
 /** Long enough for any pause in someone's work; an emulator left this long belongs to a task that ended. */
 const IDLE_EMULATOR_MS = 2 * 60 * 60 * 1000;
@@ -265,13 +266,15 @@ export function reclaimOrphanedTestEmulators({
 }
 
 /**
- * Shuts down each emulator nobody tapped or opened an app on for `IDLE_EMULATOR_MS`. An idle
- * emulator can keep a CPU core busy, and agents leave theirs running for days.
+ * Shuts down each unclaimed emulator nobody tapped or opened an app on for `IDLE_EMULATOR_MS`. An
+ * idle emulator can keep a CPU core busy, and agents leave theirs running for days.
  */
 export function shutDownIdleEmulators({
+  claimedSerials,
   dryRun,
   report,
 }: {
+  claimedSerials?: ReadonlySet<string>;
   dryRun: boolean;
   report: (line: string) => void;
 }): void {
@@ -281,12 +284,27 @@ export function shutDownIdleEmulators({
     return;
   }
 
+  let claims = claimedSerials;
+
+  if (claims === undefined) {
+    try {
+      claims = androidDeviceClaims();
+    } catch (error) {
+      report(
+        `Skipped emulator reclamation: could not read agent-device claims (${error instanceof Error ? error.message : String(error)}).`,
+      );
+
+      return;
+    }
+  }
+
   reclaimOrphanedTestEmulators({ adb, dryRun, report });
 
   const serials = (run(adb, ["devices"]) ?? "")
     .split(/\r?\n/u)
     .flatMap((line) => parseConnectedEmulator(line))
-    .map(({ serial }) => serial);
+    .map(({ serial }) => serial)
+    .filter((serial) => !claims.has(serial.toLowerCase()));
 
   for (const serial of serials) {
     const idle = getIdleMs({ adb, serial });

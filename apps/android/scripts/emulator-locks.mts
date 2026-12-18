@@ -1,13 +1,12 @@
 import { closeSync } from "node:fs";
-import { availableParallelism, homedir, loadavg } from "node:os";
+import { homedir } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { openExclusiveLock, tryExclusiveLock } from "../../../scripts/dev/exclusive-lock.mts";
 import { type AndroidToolchain } from "./android-toolchain.mts";
 import { countConnectedEmulators } from "./emulator-process.mts";
 
-const BUSY_MAX_EMULATORS = 2;
-const QUIET_MAX_EMULATORS = 4;
+const MAX_EMULATORS = 2;
 const POLL_INTERVAL_MS = 2000;
 const REPORT_INTERVAL_MS = 30_000;
 const MAX_WAIT_MS = 600_000;
@@ -17,11 +16,8 @@ export type EmulatorLock = { release: () => void };
 
 const NOOP_LOCK: EmulatorLock = { release: () => false };
 
-export function getMaxRunningEmulators({
-  cpus = availableParallelism(),
-  loadAverage = loadavg()[0] ?? Number.POSITIVE_INFINITY,
-}: { cpus?: number; loadAverage?: number } = {}): number {
-  return loadAverage < cpus ? QUIET_MAX_EMULATORS : BUSY_MAX_EMULATORS;
+export function getMaxRunningEmulators(): number {
+  return MAX_EMULATORS;
 }
 
 export function underChoosingLock<T>(action: () => T, lockDirectory = DEFAULT_LOCK_DIRECTORY): T {
@@ -87,7 +83,7 @@ function tryClaimBootSlotOnce({
     let pending = 0;
     let claimedDescriptor: number | undefined;
 
-    for (let slot = 0; slot < QUIET_MAX_EMULATORS; slot += 1) {
+    for (let slot = 0; slot < MAX_EMULATORS; slot += 1) {
       const descriptor = tryExclusiveLock(path.join(lockDirectory, `boot-${slot}`));
 
       if (descriptor === undefined) {

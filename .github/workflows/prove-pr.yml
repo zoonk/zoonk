@@ -1,0 +1,149 @@
+name: Prove PR
+
+# Runs `pnpm pr:prove` on a dedicated runner (before/after screenshots, zoomed diff sheets, videos,
+# or `--measure` page timings) and uploads `tmp/pr-media/` so local machines skip two full builds.
+on:
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: Paths to capture or measure, separated by spaces (optional when steps is set)
+        default: ""
+      steps:
+        description: Capture steps module path, as `pnpm pr:prove --steps <file>`
+        default: ""
+      email:
+        description: Seeded learner email to sign in as on both sides
+        default: ""
+      persona:
+        description: Arguments for `pnpm dev:persona` on each side
+        default: ""
+      app:
+        description: App to serve and capture
+        default: main
+      video:
+        description: Record a video of each side
+        type: boolean
+        default: false
+      viewports:
+        description: Comma-separated viewports
+        default: phone,laptop
+      schemes:
+        description: Comma-separated color schemes
+        default: light
+      measure:
+        description: Run `pnpm pr:prove --measure` instead of capturing screenshots
+        type: boolean
+        default: false
+      base:
+        description: Base ref to compare against (defaults to merge base with origin/main)
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  # setup-node gives this job Node 26 already, so pnpm skips downloading devEngines' runtime.
+  PNPM_CONFIG_RUNTIME: "false"
+  TURBO_LOG_ORDER: stream
+  ZOONK_NO_AI_SPEND: "1"
+
+jobs:
+  prove:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    env:
+      PROVE_APP: ${{ inputs.app }}
+      PROVE_BASE: ${{ inputs.base }}
+      PROVE_EMAIL: ${{ inputs.email }}
+      PROVE_MEASURE: ${{ inputs.measure }}
+      PROVE_PATHS: ${{ inputs.paths }}
+      PROVE_PERSONA: ${{ inputs.persona }}
+      PROVE_SCHEMES: ${{ inputs.schemes }}
+      PROVE_STEPS: ${{ inputs.steps }}
+      PROVE_VIDEO: ${{ inputs.video }}
+      PROVE_VIEWPORTS: ${{ inputs.viewports }}
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+
+    steps:
+      - name: Check out branch with history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Ensure origin/main is available
+        run: git fetch origin main:refs/remotes/origin/main
+
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+
+      - name: Setup pnpm
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: false
+          cache: true
+          save-cache: false
+
+      - name: Wait for Postgres
+        uses: ./.github/actions/wait-for-postgres
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Prepare database and Prisma client
+        run: env -u CI pnpm db:setup
+
+      - name: Run pnpm pr:prove
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [ -n "$PROVE_APP" ]; then
+            args+=(--app "$PROVE_APP")
+          fi
+          if [ -n "$PROVE_BASE" ]; then
+            args+=(--base "$PROVE_BASE")
+          fi
+          if [ -n "$PROVE_EMAIL" ]; then
+            args+=(--email "$PROVE_EMAIL")
+          fi
+          if [ -n "$PROVE_PERSONA" ]; then
+            args+=(--persona "$PROVE_PERSONA")
+          fi
+          if [ -n "$PROVE_STEPS" ]; then
+            args+=(--steps "$PROVE_STEPS")
+          fi
+          if [ -n "$PROVE_VIEWPORTS" ]; then
+            args+=(--viewports "$PROVE_VIEWPORTS")
+          fi
+          if [ -n "$PROVE_SCHEMES" ]; then
+            args+=(--schemes "$PROVE_SCHEMES")
+          fi
+          if [ "$PROVE_VIDEO" = "true" ]; then
+            args+=(--video)
+          fi
+          if [ "$PROVE_MEASURE" = "true" ]; then
+            args+=(--measure)
+          fi
+          if [ -n "$PROVE_PATHS" ]; then
+            read -r -a paths <<< "$PROVE_PATHS"
+            args+=("${paths[@]}")
+          fi
+          # Unset CI so `pnpm pr:prove` prepares the base checkout and runs both sides identically to local.
+          env -u CI pnpm pr:prove "${args[@]}"
+
+      - name: Upload proof media
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-media
+          path: tmp/pr-media
+          if-no-files-found: warn

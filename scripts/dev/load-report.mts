@@ -1,6 +1,17 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { SHORT_LIVED_LABEL, labelOf } from "./load-kinds.mts";
+import {
+  type ConcurrencyBucket,
+  type QueueRecord,
+  type QueueSummary,
+  formatConcurrencyLines,
+  formatQueueLines,
+  summarizeConcurrency,
+  summarizeQueue,
+} from "./load-queue.mts";
+
+export { readQueueRecords } from "./load-queue.mts";
 
 export type MinuteRecord = {
   at: string;
@@ -33,6 +44,7 @@ export type LoadSummary = {
   busy: number;
   capacity: number;
   compressedMbPerSecond?: number;
+  concurrency: ConcurrencyBucket[];
   cores: number;
   expectedMinutes: number;
   hours: HourSummary[];
@@ -40,6 +52,7 @@ export type LoadSummary = {
   load: number;
   minutes: number;
   others: Ranked;
+  queue?: QueueSummary;
   resident: Ranked;
   shortLived: number;
   swapGb?: number;
@@ -123,10 +136,12 @@ function summarizeWorktrees(records: MinuteRecord[]): LoadSummary["worktrees"] {
 
 /** What the minutes since `since` say about where the machine's CPU and memory went. */
 export function summarizeLoad({
+  queueRecords = [],
   records,
   since,
   until,
 }: {
+  queueRecords?: QueueRecord[];
   records: MinuteRecord[];
   since: Date;
   until: Date;
@@ -136,6 +151,10 @@ export function summarizeLoad({
   if (window.length === 0) {
     return undefined;
   }
+
+  const queueWindow = queueRecords.filter(
+    ({ at }) => at > since.toISOString() && at <= until.toISOString(),
+  );
 
   const user = sum(window.map(({ cpu }) => cpu.user));
   const system = sum(window.map(({ cpu }) => cpu.system));
@@ -154,6 +173,7 @@ export function summarizeLoad({
     busy: user + system,
     capacity,
     compressedMbPerSecond: average(window.map(({ memory }) => memory.compressedMbPerSecond)),
+    concurrency: summarizeConcurrency(window),
     cores: window.at(-1)?.cores ?? 0,
     expectedMinutes: Math.round((until.getTime() - since.getTime()) / MINUTE_MS),
     hours: groupByHour(window),
@@ -161,6 +181,7 @@ export function summarizeLoad({
     load: average(window.map(({ load }) => load)) ?? 0,
     minutes: window.length,
     others: rank(others).slice(0, TOP_OTHERS),
+    queue: summarizeQueue(queueWindow),
     resident: rank(resident).slice(0, TOP_RESIDENT),
     shortLived: Math.max(0, user + system - sum([...kinds.values()])),
     swapGb: average(window.map(({ memory }) => memory.swapGb)),
@@ -258,6 +279,11 @@ export function formatLoadReport({
       ({ busy, hour, system, top }) =>
         `  ${hourLabel(hour)}  ${bar(busy)} ${percent(busy)}, kernel ${percent(system).trim()}${top ? `; ${labelOf(top[0]).split(" (")[0]} ${percent(top[1]).trim()}` : ""}`,
     ),
+    ...section(
+      "Build overlap (active build kinds per minute)",
+      formatConcurrencyLines({ buckets: summary.concurrency, minutes: summary.minutes, percent }),
+    ),
+    ...section("Build queue", formatQueueLines(summary.queue)),
     "",
     "Memory held on average",
     ...summary.resident.map(
