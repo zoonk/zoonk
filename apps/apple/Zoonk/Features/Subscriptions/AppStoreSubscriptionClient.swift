@@ -10,10 +10,14 @@ struct StoreKitSubscriptionClient: AppStoreSubscriptionClient {
   /// Includes unfinished deliveries: Zoonk finishes a verified transaction only after the account
   /// server records it.
   func currentEntitlements() async -> [AppStoreSubscriptionTransaction] {
-    let unfinished = await collectVerifiedTransactions(from: Transaction.unfinished)
+    let unfinished = await unfinishedTransactions()
     let current = await collectCurrentEntitlements()
 
     return unfinished + current
+  }
+
+  func unfinishedTransactions() async -> [AppStoreSubscriptionTransaction] {
+    await collectVerifiedTransactions(from: Transaction.unfinished)
   }
 
   func observeTransactionUpdates(

@@ -2745,65 +2745,6 @@
         }
       }
     },
-    "Couldn’t update your account" : {
-      "comment" : "Title shown when a verified App Store transaction could not reach Zoonk",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Konto konnte nicht aktualisiert werden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No pudimos actualizar tu cuenta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de mettre à jour ton compte"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile aggiornare il tuo account"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アカウントを更新できませんでした"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계정을 업데이트하지 못했어요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się zaktualizować konta"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível atualizar sua conta"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hesabın güncellenemedi"
-          }
-        }
-      }
-    },
     "Create a free account" : {
       "comment" : "Opens sign-up for a guest who reached what they can try without an account",
       "localizations" : {
@@ -3213,6 +3154,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ücretsiz dersler"
+          }
+        }
+      }
+    },
+    "Get help" : {
+      "comment" : "Opens Zoonk's Help page when a purchase couldn't be confirmed yet",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfe erhalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener ayuda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir de l’aide"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiedi aiuto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問い合わせる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도움 받기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzyskaj pomoc"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedir ajuda"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yardım al"
           }
         }
       }
@@ -7393,61 +7393,61 @@
         }
       }
     },
-    "The App Store couldn’t complete this purchase. Check your connection and try again." : {
+    "The App Store couldn’t complete the purchase. Try again." : {
       "comment" : "Recovery guidance after an App Store purchase fails",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der App Store konnte den Kauf nicht abschließen. Prüf deine Verbindung und versuch es noch einmal."
+            "value" : "Der App Store konnte den Kauf nicht abschließen. Versuch es noch einmal."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El App Store no pudo completar esta compra. Revisa tu conexión e inténtalo de nuevo."
+            "value" : "El App Store no pudo completar la compra. Inténtalo de nuevo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’App Store n’a pas pu finaliser cet achat. Vérifie ta connexion et réessaie."
+            "value" : "L’App Store n’a pas pu effectuer l’achat. Réessaie."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Store non ha potuto completare l’acquisto. Controlla la connessione e riprova."
+            "value" : "L’App Store non è riuscito a completare l’acquisto. Riprova."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Storeで購入を完了できませんでした。インターネット接続を確認して、もう一度お試しください。"
+            "value" : "App Storeで購入を完了できませんでした。もう一度お試しください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Store에서 구매를 완료하지 못했어요. 연결 상태를 확인한 후 다시 시도해 보세요."
+            "value" : "App Store에서 결제를 완료하지 못했어요. 다시 시도해 보세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się sfinalizować zakupu w App Store. Sprawdź połączenie i spróbuj ponownie."
+            "value" : "Sklep App Store nie mógł zrealizować zakupu. Spróbuj ponownie."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A App Store não conseguiu concluir esta compra. Confira sua conexão e tente de novo."
+            "value" : "A App Store não conseguiu concluir a compra. Tente de novo."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Store bu satın alma işlemini tamamlayamadı. Bağlantını kontrol et ve tekrar dene."
+            "value" : "App Store satın alma işlemini tamamlayamadı. Tekrar dene."
           }
         }
       }
@@ -8173,6 +8173,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugünkü yüklemeler"
+          }
+        }
+      }
+    },
+    "We couldn’t confirm it yet. We’ll try again when you come back." : {
+      "comment" : "Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir konnten den Kauf noch nicht bestätigen. Wir versuchen es noch einmal, wenn du zurückkommst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no pudimos confirmarla. Lo intentaremos de nuevo cuando vuelvas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous n’avons pas encore pu confirmer l’achat. Nous réessaierons quand tu reviendras."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non siamo ancora riusciti a confermarlo. Ci riproveremo quando tornerai."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ確認できませんでした。アプリを開き直すと、もう一度確認します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 확인하지 못했어요. 앱에 다시 오면 다시 시도할게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało nam się jeszcze tego potwierdzić. Spróbujemy ponownie, gdy wrócisz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não conseguimos confirmar. Vamos tentar de novo quando você voltar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz doğrulayamadık. Uygulamayı tekrar açtığında yeniden deneyeceğiz."
           }
         }
       }
@@ -10808,61 +10867,61 @@
         }
       }
     },
-    "Your purchase is safe. Restore purchases when you’re back online." : {
-      "comment" : "Explains that a transaction remains available after server synchronization fails",
+    "Your purchase went through" : {
+      "comment" : "Title shown when Zoonk couldn't record a verified App Store purchase yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Kauf bleibt erhalten. Stell deine Käufe wieder her, wenn du wieder online bist."
+            "value" : "Dein Kauf wurde abgeschlossen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu compra está segura. Restaura tus compras cuando vuelvas a tener conexión."
+            "value" : "Tu compra se realizó"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton achat est bien enregistré. Restaure tes achats quand tu seras de nouveau en ligne."
+            "value" : "Ton achat a bien été effectué"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo acquisto è al sicuro. Ripristina gli acquisti quando torni online."
+            "value" : "Acquisto riuscito"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "購入情報は保存されています。インターネットに接続できたら、購入を復元してください。"
+            "value" : "購入が完了しました"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "구입 내역은 그대로 남아 있어요. 인터넷에 다시 연결되면 구입 항목을 복원하세요."
+            "value" : "결제가 완료됐어요"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój zakup nie przepadł. Przywróć zakupy, gdy znów połączysz się z internetem."
+            "value" : "Zakup się powiódł"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sua compra está segura. Restaure as compras quando tiver internet de novo."
+            "value" : "Sua compra foi concluída"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Satın aldığın abonelik güvende. Yeniden internete bağlandığında satın aldıklarını geri yükle."
+            "value" : "Satın alma işlemin tamamlandı"
           }
         }
       }

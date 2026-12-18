@@ -50,7 +50,7 @@ struct AppView: View {
         buddy.status.invalidate()
       }
       .onChange(of: scenePhase, initial: true) { _, scenePhase in
-        reconcileSessionOnReturn(scenePhase)
+        reconcileOnReturn(scenePhase)
 
         if scenePhase == .active {
           Task {
@@ -60,9 +60,10 @@ struct AppView: View {
       }
   }
 
-  /// iCloud Keychain brings sign-ins and sign-outs from the learner's other Apple devices. Launch's
-  /// first activation skips this: `restore()` just read the Keychain.
-  private func reconcileSessionOnReturn(_ scenePhase: ScenePhase) {
+  /// iCloud Keychain brings sign-ins and sign-outs from the learner's other Apple devices, and a
+  /// purchase the server couldn't record gets another try. Launch's first activation skips this:
+  /// `restore()` just read the Keychain, and launch reconciles every entitlement.
+  private func reconcileOnReturn(_ scenePhase: ScenePhase) {
     switch scenePhase {
     case .background:
       wasInBackground = true
@@ -71,6 +72,17 @@ struct AppView: View {
 
       Task {
         await session.reconcileSynchronizedCredential()
+
+        guard let accountID = session.account?.user.id else {
+          return
+        }
+
+        await subscriptions.reconcileUnfinishedTransactions(synchronizationScope: accountID) {
+          signedTransaction, expectedAccountID in
+          await session.synchronizeAppleSubscription(
+            signedTransaction: signedTransaction,
+            expectedAccountID: expectedAccountID)
+        }
       }
     default:
       break

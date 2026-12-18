@@ -149,6 +149,21 @@ public final class AppStoreSubscriptionStore {
       using: synchronize)
   }
 
+  /// A purchase the server couldn't record is tried again each time the learner comes back, as on
+  /// Android, without asking Apple again about subscriptions the server already has.
+  public func reconcileUnfinishedTransactions(
+    synchronizationScope: String?,
+    synchronize:
+      @escaping @MainActor @Sendable (String, String?) async
+      -> AccountSubscriptionSynchronizationResult
+  ) async {
+    _ = await synchronizeTransactions(
+      await client.unfinishedTransactions(),
+      with: synchronizationCoordinator,
+      synchronizationScope: synchronizationScope,
+      using: synchronize)
+  }
+
   public func restorePurchases(
     owner: @MainActor @Sendable () -> AppStoreSubscriptionOwner?,
     synchronize:
