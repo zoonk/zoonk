@@ -3,14 +3,19 @@
 import { useEffect } from "react";
 import { activityRenderers } from "../activities/activity-registry";
 import { type PlayableLibraryStep } from "./lesson-player-types";
+import { simulationView } from "./steps/simulation/on-demand";
 
-function canvasTemplate(step: PlayableLibraryStep) {
-  if (step.kind === "activity") {
-    return step.content.template;
+function canvasFor(step: PlayableLibraryStep) {
+  if (step.kind === "simulation") {
+    return simulationView;
   }
 
-  if (step.kind === "explanation") {
-    return step.content.explore?.template;
+  if (step.kind === "activity") {
+    return activityRenderers[step.content.template];
+  }
+
+  if (step.kind === "explanation" && step.content.explore) {
+    return activityRenderers[step.content.explore.template];
   }
 
   return null;
@@ -19,11 +24,7 @@ function canvasTemplate(step: PlayableLibraryStep) {
 export function usePreloadActivityCanvases(steps: readonly PlayableLibraryStep[]) {
   useEffect(() => {
     for (const step of steps) {
-      const template = canvasTemplate(step);
-
-      if (template) {
-        void activityRenderers[template].load();
-      }
+      void canvasFor(step)?.load();
     }
   }, [steps]);
 }
