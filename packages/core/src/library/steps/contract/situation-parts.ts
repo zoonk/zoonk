@@ -4,6 +4,8 @@ import { idSchema, labelSchema, optionTextSchema, uniqueIdsSchema } from "./cont
 export const MAX_TURNS = 24;
 export const MAX_INPUTS = 2;
 export const MAX_OPS = 12;
+export const MIN_MOVES = 2;
+export const MAX_MOVES = 4;
 const MAX_EXPRESSION_LENGTH = 200;
 const MAX_PENDING = 6;
 const MAX_RECORD_COUNT = 60;

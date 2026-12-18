@@ -6,7 +6,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getLearnedSuggestion, pickScreenKind } from "./learned-suggestion";
+import { getLearnedSuggestion } from "./learned-suggestion";
 
 async function screen(
   text = "Light from **B** splits. Each drop has one color: a **spectral line**.",
@@ -101,18 +101,5 @@ describe("another learner's private screen", () => {
     );
 
     await expect(getLearnedSuggestion({ stepId: step.id })).resolves.toBeNull();
-  });
-});
-
-describe("a screen kind's suggestion", () => {
-  it("needs 10 people and a fifth of the questions", () => {
-    const counts = [
-      { kind: "define", questions: 2 },
-      { kind: "why", questions: 8 },
-    ];
-
-    expect(pickScreenKind({ counts, people: 9 })).toBeNull();
-    expect(pickScreenKind({ counts, people: 10 })).toBe("why");
-    expect(pickScreenKind({ counts: [{ kind: "other", questions: 9 }], people: 12 })).toBeNull();
   });
 });

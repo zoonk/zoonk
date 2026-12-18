@@ -1,5 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { cacheTag } from "next/cache";
+import { getGoalsCacheTag } from "../cache/tags";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { toSituationWorld } from "./_utils/situation-world-rows";
 import { type SituationWorld } from "./contract";
@@ -13,11 +15,15 @@ export async function listSituationWorlds({
 }: {
   goalId: string;
 }): Promise<ListSituationWorldsResult> {
+  "use cache: private";
+
   const owned = await findOwnedGoal(goalId);
 
   if (owned.status !== "ready") {
     return owned;
   }
+
+  cacheTag(getGoalsCacheTag(owned.userId));
 
   const rows = await prisma.situationWorld.findMany({
     orderBy: { updatedAt: "desc" },

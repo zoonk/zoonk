@@ -61,7 +61,6 @@ function MeterChange({ meter }: { meter: CaseMeterState }) {
   );
 }
 
-/** What one move did to each meter it changed. */
 export function CaseEffectsView({
   fill,
   meters,

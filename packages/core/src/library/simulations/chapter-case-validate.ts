@@ -68,7 +68,7 @@ function pathIssues(value: ChapterCase): CaseIssue[] {
   ];
 }
 
-/** @public The publication check: every path ends in an outcome after 2 to 4 decisions. */
+/** The publication check: every path ends in an outcome after 2 to 4 decisions. */
 export function validateChapterCase(value: ChapterCase): CaseIssue[] {
   const shape = getChapterCaseShapeIssues(value);
   return shape.length > 0 ? shape : pathIssues(value);

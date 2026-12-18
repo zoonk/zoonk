@@ -800,7 +800,7 @@ describe(lessonContentWorkflow, () => {
 
     await expect(
       prisma.step.findMany({ select: { kind: true }, where: { lessonId: lesson.id } }),
-    ).resolves.toStrictEqual([{ kind: "challenge" }]);
+    ).resolves.toStrictEqual([{ kind: "simulation" }]);
 
     await expect(prisma.lessonSkill.count({ where: { lessonId: lesson.id } })).resolves.toBe(0);
 

@@ -10,8 +10,10 @@ import {
   uniqueIdsSchema,
 } from "./content-schemas";
 import {
+  MAX_MOVES,
   MAX_OPS,
   MAX_TURNS,
+  MIN_MOVES,
   factSchema,
   inputSchema,
   moveSchema,
@@ -31,8 +33,6 @@ export {
 } from "./situation-parts";
 
 const MAX_BEATS = 12;
-const MIN_MOVES = 2;
-const MAX_MOVES = 4;
 const MAX_LINES = 3;
 const MAX_RULE_PARTS = 3;
 const MAX_OPTIONS = 4;
@@ -246,7 +246,7 @@ export type SituationUnit = z.output<typeof unitSchema>;
 export type SituationBeat = Situation["beats"][number];
 export type SituationMove = SituationBeat["moves"][number];
 export type SituationInput = SituationMove["inputs"][number];
-export type SituationOutcome = Situation["outcomes"][number];
+type SituationOutcome = Situation["outcomes"][number];
 export type SituationReading = Situation["readings"][number];
 export type SituationRecord = Situation["records"][number];
 export type SituationTwist = Situation["twists"][number];

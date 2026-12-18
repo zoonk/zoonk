@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { toChoicesOfCase } from "../../_test-utils/case-choices";
 import { getCaseMeters, getCaseProgress, gradeCasePath } from "../simulations/chapter-case-run";
 import { listCasePaths, validateChapterCase } from "../simulations/chapter-case-validate";
 import { type ChapterCase, caseContentSchema } from "../steps/contract/chapter-case-content";
 import { type SituationChoice } from "../steps/contract/simulation-content";
-import { type ChallengeGraph, toChapterCase, toChoicesOfCase } from "./challenge-case";
+import { type ChallengeGraph, toChapterCase } from "./challenge-case";
 import oldWalk from "./golden/old-walk.json";
 
 type OldPath = {

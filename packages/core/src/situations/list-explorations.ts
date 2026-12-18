@@ -1,5 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { cacheTag } from "next/cache";
+import { getGoalsCacheTag } from "../cache/tags";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { type Exploration, explorationValuesSchema } from "./contract";
 
@@ -14,11 +16,15 @@ export async function listExplorations({
   goalId: string;
   stepIds: readonly string[];
 }): Promise<ListExplorationsResult> {
+  "use cache: private";
+
   const owned = await findOwnedGoal(goalId);
 
   if (owned.status !== "ready") {
     return owned;
   }
+
+  cacheTag(getGoalsCacheTag(owned.userId));
 
   const rows = await prisma.explorationInput.findMany({
     select: { stepId: true, updatedAt: true, values: true },

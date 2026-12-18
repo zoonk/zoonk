@@ -17,7 +17,6 @@ export type Apply = {
   state: RunState;
 };
 
-/** Where a move sends the run: a later beat, or its end with an outcome. */
 type Jump = { beat: string } | { outcome: string };
 
 export type BeatPlayed = { end: string } | { next: number };

@@ -3,7 +3,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { recordLessonOrderEvidence } from "./_utils/record-order-evidence";
+import { recordFinishedLessonOrder } from "./_utils/record-order-evidence";
 import { getLessonOrder } from "./get-lesson-order";
 import { setLessonOrder } from "./set-lesson-order";
 
@@ -24,11 +24,12 @@ async function finish(
   for (const override of overrides) {
     // oxlint-disable-next-line no-await-in-loop -- each completion reads the evidence the one before it saved.
     await prisma.$transaction((tx) =>
-      recordLessonOrderEvidence(tx, {
-        goalId,
+      recordFinishedLessonOrder(tx, {
+        isFirstCompletion: true,
         now: new Date(),
         override,
         runId: crypto.randomUUID(),
+        sessionGoalId: goalId,
         userId,
       }),
     );
