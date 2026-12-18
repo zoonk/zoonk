@@ -121,10 +121,6 @@ enum AnswerExplanationOutcome: Hashable, Sendable {
 struct LessonPlayerAPI: Sendable {
   let clients: APIClientFactory
 
-  init(clients: APIClientFactory) {
-    self.clients = clients
-  }
-
   func getLesson(id: String, token: String?) async throws -> LessonLoad {
     let output = try await clients.perform(token: token) {
       try await $0.getLibraryLesson(path: .init(lessonId: id))
@@ -137,20 +133,20 @@ struct LessonPlayerAPI: Sendable {
       case .PlayableLibraryLessonResponseReady(let ready):
         let lesson = ready.lesson
         var playable = PlayableLesson(
-            id: lesson.id, title: lesson.title, language: lesson.language,
-            targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapter?.title,
-            chapterID: lesson.chapter?.id, steps: lesson.steps,
-            summary: lesson.summary?.value1,
-            tutorSuggestions: ready.tutorSuggestions,
-            guestRuns: Dictionary(
-              (ready.guestRuns ?? []).map { ($0.runId, $0.guestId) },
-              uniquingKeysWith: { first, _ in first }),
-            resume: (ready.resume ?? []).map(lessonRunAnswer), place: ready.place?.value1,
-            saved: ready.saved,
-            scripts: ReadingScripts(
-              language: lesson.targetLanguage, current: lesson.readingScript?.value1,
-              choices: lesson.scriptChoices),
-            tutorAsksWhy: ready.goalConnection != nil)
+          id: lesson.id, title: lesson.title, language: lesson.language,
+          targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapter?.title,
+          chapterID: lesson.chapter?.id, steps: lesson.steps,
+          summary: lesson.summary?.value1,
+          tutorSuggestions: ready.tutorSuggestions,
+          guestRuns: Dictionary(
+            (ready.guestRuns ?? []).map { ($0.runId, $0.guestId) },
+            uniquingKeysWith: { first, _ in first }),
+          resume: (ready.resume ?? []).map(lessonRunAnswer), place: ready.place?.value1,
+          saved: ready.saved,
+          scripts: ReadingScripts(
+            language: lesson.targetLanguage, current: lesson.readingScript?.value1,
+            choices: lesson.scriptChoices),
+          tutorAsksWhy: ready.goalConnection != nil)
         if let token { await addLearnerParts(to: &playable, token: token) }
         return .ready(playable)
       case .PlayableLibraryLessonResponseNotGenerated(let outline):

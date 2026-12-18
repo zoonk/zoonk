@@ -44,7 +44,9 @@ private struct RuleBoardCanvas: View {
               } label: {
                 Text(verbatim: option)
               }
-              .buttonStyle(ActivityTileStyle(mark: isPicked ? .selected : .plain, isGridChoice: true))
+              .buttonStyle(
+                ActivityTileStyle(mark: isPicked ? .selected : .plain, isGridChoice: true)
+              )
               .disabled(isChecked)
               .accessibilityAddTraits(isPicked ? .isSelected : [])
             }

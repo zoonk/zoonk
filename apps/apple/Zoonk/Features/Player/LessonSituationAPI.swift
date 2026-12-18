@@ -147,8 +147,7 @@ extension LessonPlayerAPI {
   }
 
   /// Starts the world over from its seed, keeping the learner's rules.
-  func restartWorld(goalId: String, worldId: String, token: String) async throws -> SituationWorld
-  {
+  func restartWorld(goalId: String, worldId: String, token: String) async throws -> SituationWorld {
     let output = try await clients.perform(token: token) {
       try await $0.restartSituationWorld(path: .init(goalId: goalId, worldId: worldId))
     }

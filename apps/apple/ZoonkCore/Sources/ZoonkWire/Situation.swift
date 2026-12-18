@@ -227,7 +227,8 @@ public struct SituationOperation: Codable, Hashable, Sendable {
     case "transfer":
       kind = .transfer(from: try text(.from), to: try text(.to), amount: try text(.amount))
     case "schedule":
-      kind = .schedule(record: try text(.record), amount: try text(.amount), count: try text(.count))
+      kind = .schedule(
+        record: try text(.record), amount: try text(.amount), count: try text(.count))
     case "reveal": kind = .reveal(fact: try text(.fact))
     case "goto": kind = .goto(beat: try text(.beat))
     case let op:

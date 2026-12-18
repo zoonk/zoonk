@@ -66,7 +66,9 @@ struct SituationGoldenTests {
   private static let folder = repoRootURL()
     .appending(path: "packages/core/src/library/simulations/golden")
 
-  private static let files = ["atomicLight": "atomic-light.json", "parcelamento": "parcelamento.json"]
+  private static let files = [
+    "atomicLight": "atomic-light.json", "parcelamento": "parcelamento.json",
+  ]
 
   @Test func everyCaseMatchesCore() throws {
     let corpus = try JSONDecoder().decode(

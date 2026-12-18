@@ -111,8 +111,9 @@ final class HowYouLearnStore {
   func add(_ text: String) async -> Bool {
     let pending = HowYouLearn.Saying(id: "new-\(text)", text: text)
 
-    let result = await saves.save({ $0.adding(pending) }, invalidating: [.learningProfile]) {
-      [api] in
+    let change = { (view: HowYouLearn) in view.adding(pending) }
+
+    let result = await saves.save(change, invalidating: [.learningProfile]) { [api] in
       try await api.add(text, token: $0.bearerToken)
     } confirm: { view, saved in
       var view = view
@@ -223,7 +224,9 @@ struct HowYouLearnView: View {
 
           Button(action: add) {
             Label {
-              Text("Add", tableName: "Settings", comment: "Adds a sentence about how the learner learns")
+              Text(
+                "Add", tableName: "Settings",
+                comment: "Adds a sentence about how the learner learns")
             } icon: {
               Image(systemName: "plus")
             }
@@ -248,7 +251,8 @@ struct HowYouLearnView: View {
             } label: {
               Text(
                 "How lessons start", tableName: "Settings",
-                comment: "Names the choice of how a course's lessons are ordered, for screen readers.")
+                comment:
+                  "Names the choice of how a course's lessons are ordered, for screen readers.")
             }
             .pickerStyle(.inline)
             .labelsHidden()

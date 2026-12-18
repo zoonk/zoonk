@@ -707,7 +707,9 @@ final class LessonPlayerStore {
 
     let api = api
     exampleLinesWriting = Task {
-      _ = await self.write { token in try await api.requestExampleLines(stepId: first.id, token: token) }
+      _ = await self.write { token in
+        try await api.requestExampleLines(stepId: first.id, token: token)
+      }
       await loadExampleLines(afterWrite: true)
     }
   }

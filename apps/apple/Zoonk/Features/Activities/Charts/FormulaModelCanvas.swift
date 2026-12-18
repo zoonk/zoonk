@@ -96,23 +96,23 @@ struct FormulaModelCanvas: View {
 
   @ViewBuilder
   private func chartArea(_ view: FormulaModelView) -> some View {
-      if let compared = view.compared {
-        Text(
-          "\(view.charted.label) at \(ActivityNumberFormat.format(compared.x, unit: view.axis.unit)): \(ActivityNumberFormat.format(compared.y, unit: view.charted.unit))",
-          tableName: "ActivitiesCharts"
-        )
-        .typeStyle(.meta.monospacedDigit())
-        .foregroundStyle(.vizHighlight)
-        // At the compared input it would repeat the readout, so it keeps its room and says nothing.
-        .opacity(compared.x == view.x ? 0 : 1)
-        .accessibilityHidden(true)
-      }
+    if let compared = view.compared {
+      Text(
+        "\(view.charted.label) at \(ActivityNumberFormat.format(compared.x, unit: view.axis.unit)): \(ActivityNumberFormat.format(compared.y, unit: view.charted.unit))",
+        tableName: "ActivitiesCharts"
+      )
+      .typeStyle(.meta.monospacedDigit())
+      .foregroundStyle(.vizHighlight)
+      // At the compared input it would repeat the readout, so it keeps its room and says nothing.
+      .opacity(compared.x == view.x ? 0 : 1)
+      .accessibilityHidden(true)
+    }
 
-      chart(view)
+    chart(view)
 
-      if let baseline = view.baseline {
-        legend(baseline.kind, activeLabels: view.activeLabels)
-      }
+    if let baseline = view.baseline {
+      legend(baseline.kind, activeLabels: view.activeLabels)
+    }
   }
 
   private func readoutGrid(_ readouts: [FormulaModelView.Readout]) -> some View {

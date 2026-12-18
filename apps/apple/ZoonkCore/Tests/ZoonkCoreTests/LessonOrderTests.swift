@@ -55,7 +55,8 @@ struct LessonOrderTests {
     let decide = try #require(state.currentStep)
     state.select(.check(optionId: "right"), for: decide.id)
     let grade = try #require(
-      LessonGrading.grade(.check(optionId: "right"), step: decide, locale: Locale(identifier: "en")))
+      LessonGrading.grade(.check(optionId: "right"), step: decide, locale: Locale(identifier: "en"))
+    )
     state.resolve(decide.id, result: LessonStepResult(grade))
 
     #expect(state.otherOrder == nil, "the decision's explanations are behind it")

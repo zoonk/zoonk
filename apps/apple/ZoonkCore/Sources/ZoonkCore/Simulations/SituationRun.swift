@@ -290,7 +290,8 @@ public enum SituationEngine {
     for input in move.inputs {
       let value = choice.inputs[input.id] ?? input.start
 
-      guard value >= input.min, value <= input.max, isOnSteps(value, min: input.min, step: input.step)
+      guard value >= input.min, value <= input.max,
+        isOnSteps(value, min: input.min, step: input.step)
       else {
         throw RunError(message: "Input \"\(input.id)\" can't be \(value)")
       }

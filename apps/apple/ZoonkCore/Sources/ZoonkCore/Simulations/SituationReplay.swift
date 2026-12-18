@@ -155,7 +155,8 @@ extension SituationEngine {
     }
 
     let values =
-      reading.turn.map { turn in state.trace.indices.contains(turn) ? state.trace[turn].values : nil }
+      reading.turn.map { turn in state.trace.indices.contains(turn) ? state.trace[turn].values : nil
+      }
       ?? state.values
     return values?[reading.quantity]
   }
