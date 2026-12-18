@@ -52,6 +52,50 @@ function exerciseStep(kind: PlayableLanguageStep["kind"], content: object): Play
 describe(gradeStepAnswer, () => {
   const check = teachingStep("check", playableStepContent.check);
 
+  it("grades replies in the target language, including reviewed orders and text without spaces", () => {
+    const step = exerciseStep("reply", {
+      cue: "Say you travel tomorrow.",
+      scene: "The ticket office",
+      thread: [{ speaker: "them", text: "¿Cuándo viajas?" }],
+    });
+
+    const sentence = {
+      audioUrl: null,
+      distractors: [],
+      explanation: "Mañana means tomorrow.",
+      id: "sentence",
+      ordersPending: false,
+      otherSentenceOrders: [["Mañana", "viajo"]],
+      otherTranslationOrders: [],
+      readsItself: false,
+      romanization: null,
+      sentence: "Viajo mañana.",
+      translation: "I travel tomorrow.",
+      translationDistractors: [],
+    };
+
+    step.exercise.sentence = sentence;
+
+    const grade = (arrangedWords: string[]) =>
+      gradeStepAnswer({ answer: { arrangedWords, kind: "reply" }, language: "en", step });
+
+    expect(grade(["viajo", "mañana"])).toMatchObject({ correctAnswer: null, isCorrect: true });
+
+    expect(grade(["Mañana", "viajo"])).toMatchObject({
+      correctAnswer: sentence.sentence,
+      isCorrect: true,
+    });
+
+    expect(grade(["I", "travel", "tomorrow"])).toMatchObject({
+      correctAnswer: sentence.sentence,
+      isCorrect: false,
+    });
+
+    step.exercise.sentence = { ...sentence, sentence: "明日行きます。" };
+
+    expect(grade(["明日", "行きます"])).toMatchObject({ isCorrect: true });
+  });
+
   it("requires a single real miss and every solved link, and restores the first tries for older players", async () => {
     const pairs = ["aa", "bb", "cc", "dd", "ee"].map((id) => ({
       id,

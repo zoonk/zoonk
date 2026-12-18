@@ -27766,6 +27766,9 @@
             "$ref": "#/components/schemas/LessonStepAnswerReading"
           },
           {
+            "$ref": "#/components/schemas/LessonStepAnswerReply"
+          },
+          {
             "$ref": "#/components/schemas/LessonStepAnswerTranslation"
           }
         ],
@@ -44850,6 +44853,9 @@
           },
           {
             "$ref": "#/components/schemas/LessonExerciseReading"
+          },
+          {
+            "$ref": "#/components/schemas/LessonExerciseReply"
           },
           {
             "$ref": "#/components/schemas/LessonExerciseTranslation"
@@ -63414,6 +63420,9 @@
             "$ref": "#/components/schemas/LessonStepAnswerOutputReading"
           },
           {
+            "$ref": "#/components/schemas/LessonStepAnswerOutputReply"
+          },
+          {
             "$ref": "#/components/schemas/LessonStepAnswerOutputTranslation"
           },
           {
@@ -65132,6 +65141,29 @@
             "type": "string",
             "enum": [
               "reading"
+            ]
+          }
+        },
+        "required": [
+          "arrangedWords",
+          "kind"
+        ]
+      },
+      "LessonStepAnswerReply": {
+        "type": "object",
+        "properties": {
+          "arrangedWords": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "reply"
             ]
           }
         },
@@ -71279,9 +71311,6 @@
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentPatternTable"
               },
               {
-                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentDialogueSimulator"
-              },
-              {
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentTimeline"
               },
               {
@@ -75452,159 +75481,6 @@
           "template"
         ]
       },
-      "PlayableLibraryStepActivityContentDialogueSimulator": {
-        "type": "object",
-        "properties": {
-          "check": {
-            "$ref": "#/components/schemas/ActivityCheck"
-          },
-          "data": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ActivityData"
-              }
-            ]
-          },
-          "fields": {
-            "type": "object",
-            "properties": {
-              "language": {
-                "type": "string",
-                "pattern": "^[a-zA-Z]{2,3}(?:-[a-zA-Z]{4})?(?:-(?:[a-zA-Z]{2}|\\d{3}))?$"
-              },
-              "lines": {
-                "minItems": 1,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "speaker": {
-                      "type": "string",
-                      "enum": [
-                        "them",
-                        "you",
-                        "__unknown_api_value__"
-                      ]
-                    },
-                    "text": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 160 characters or fewer."
-                    },
-                    "translation": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 160 characters or fewer."
-                    }
-                  },
-                  "required": [
-                    "speaker",
-                    "text",
-                    "translation"
-                  ]
-                },
-                "description": "Aim for 6 or fewer."
-              },
-              "replies": {
-                "minItems": 2,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 40
-                    },
-                    "isBest": {
-                      "type": "boolean"
-                    },
-                    "text": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 160 characters or fewer."
-                    },
-                    "translation": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 160 characters or fewer."
-                    },
-                    "why": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 400 characters or fewer."
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "isBest",
-                    "text",
-                    "translation",
-                    "why"
-                  ]
-                },
-                "description": "Aim for 4 or fewer."
-              },
-              "scene": {
-                "type": "string",
-                "minLength": 1,
-                "description": "Aim for 400 characters or fewer."
-              }
-            },
-            "required": [
-              "language",
-              "lines",
-              "replies",
-              "scene"
-            ]
-          },
-          "image": {
-            "type": "object",
-            "properties": {
-              "alt": {
-                "type": "string",
-                "minLength": 1,
-                "description": "Aim for 160 characters or fewer."
-              },
-              "prompt": {
-                "type": "string",
-                "minLength": 1,
-                "description": "Aim for 400 characters or fewer."
-              },
-              "parts": {
-                "minItems": 2,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1,
-                  "description": "Aim for 80 characters or fewer."
-                }
-              }
-            },
-            "required": [
-              "alt",
-              "prompt"
-            ]
-          },
-          "prompt": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Aim for 240 characters or fewer."
-          },
-          "template": {
-            "type": "string",
-            "enum": [
-              "dialogueSimulator"
-            ]
-          }
-        },
-        "required": [
-          "check",
-          "fields",
-          "prompt",
-          "template"
-        ]
-      },
       "PlayableLibraryStepActivityContentTimeline": {
         "type": "object",
         "properties": {
@@ -77190,7 +77066,6 @@
               "sqlPlayground",
               "patternTester",
               "patternTable",
-              "dialogueSimulator",
               "timeline",
               "mapExplorer",
               "causeEffectChain",
@@ -85962,6 +85837,7 @@
               "matchColumns",
               "multipleChoice",
               "reading",
+              "reply",
               "translation",
               "vocabulary"
             ]
@@ -86015,6 +85891,7 @@
               "matchColumns",
               "multipleChoice",
               "reading",
+              "reply",
               "translation",
               "vocabulary",
               "__unknown_api_union_tag__"
@@ -88780,6 +88657,410 @@
           "kind"
         ]
       },
+      "LessonExerciseReply": {
+        "type": "object",
+        "properties": {
+          "fillBlankOptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "audioUrl": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "romanization": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
+                "translation": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "word": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "audioUrl",
+                "romanization",
+                "translation",
+                "word"
+              ]
+            },
+            "description": "A fill-in-the-blank's tiles. Their audioUrl is always null: the wrong options are near-misses a voice can say as the answer."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "matchColumnsRightItems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "readingPromptWords": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "translation": {
+                  "nullable": true,
+                  "description": "The sentence's words it translates, or null when no sure match exists",
+                  "type": "string"
+                },
+                "word": {
+                  "type": "string",
+                  "description": "A word of the prompt, or a phrase the lesson translates as a unit"
+                }
+              },
+              "required": [
+                "translation",
+                "word"
+              ]
+            }
+          },
+          "sentence": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "audioUrl": {
+                "nullable": true,
+                "type": "string"
+              },
+              "distractors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "explanation": {
+                "nullable": true,
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "ordersPending": {
+                "type": "boolean"
+              },
+              "otherSentenceOrders": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "otherTranslationOrders": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "readsItself": {
+                "type": "boolean"
+              },
+              "romanization": {
+                "nullable": true,
+                "type": "string"
+              },
+              "sentence": {
+                "type": "string"
+              },
+              "translation": {
+                "type": "string"
+              },
+              "translationDistractors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "audioUrl",
+              "distractors",
+              "explanation",
+              "id",
+              "ordersPending",
+              "otherSentenceOrders",
+              "otherTranslationOrders",
+              "readsItself",
+              "romanization",
+              "sentence",
+              "translation",
+              "translationDistractors"
+            ]
+          },
+          "sentenceWordOptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "audioUrl": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "romanization": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
+                "translation": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "word": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "audioUrl",
+                "romanization",
+                "translation",
+                "word"
+              ]
+            }
+          },
+          "translationOptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "audioUrl": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "romanization": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "word": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "audioUrl",
+                "id",
+                "romanization",
+                "word"
+              ]
+            }
+          },
+          "vocabularyOptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "audioUrl": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "distractors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "id": {
+                  "type": "string"
+                },
+                "pronunciation": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "romanization": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "translation": {
+                  "type": "string"
+                },
+                "word": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "audioUrl",
+                "distractors",
+                "id",
+                "pronunciation",
+                "romanization",
+                "translation",
+                "word"
+              ]
+            }
+          },
+          "word": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "audioUrl": {
+                "nullable": true,
+                "type": "string"
+              },
+              "distractors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "id": {
+                "type": "string"
+              },
+              "pronunciation": {
+                "nullable": true,
+                "type": "string"
+              },
+              "romanization": {
+                "nullable": true,
+                "type": "string"
+              },
+              "translation": {
+                "type": "string"
+              },
+              "word": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "audioUrl",
+              "distractors",
+              "id",
+              "pronunciation",
+              "romanization",
+              "translation",
+              "word"
+            ]
+          },
+          "wordBankOptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "audioUrl": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "romanization": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "tileWord": {
+                  "description": "The word outside its sentence, when its spelling differs from the original word.",
+                  "type": "string"
+                },
+                "translation": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "word": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "audioUrl",
+                "romanization",
+                "translation",
+                "word"
+              ]
+            }
+          },
+          "content": {
+            "type": "object",
+            "properties": {
+              "cue": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scene": {
+                "type": "string",
+                "minLength": 1
+              },
+              "thread": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "romanization": {
+                      "type": "string"
+                    },
+                    "speaker": {
+                      "type": "string",
+                      "enum": [
+                        "them",
+                        "you",
+                        "__unknown_api_value__"
+                      ]
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "translation": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "speaker",
+                    "text"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "cue",
+              "scene",
+              "thread"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "reply"
+            ]
+          }
+        },
+        "required": [
+          "fillBlankOptions",
+          "id",
+          "matchColumnsRightItems",
+          "position",
+          "readingPromptWords",
+          "sentence",
+          "sentenceWordOptions",
+          "translationOptions",
+          "vocabularyOptions",
+          "word",
+          "wordBankOptions",
+          "content",
+          "kind"
+        ]
+      },
       "LessonExerciseTranslation": {
         "type": "object",
         "properties": {
@@ -89506,6 +89787,7 @@
               "matchColumns",
               "multipleChoice",
               "reading",
+              "reply",
               "translation",
               "vocabulary",
               "__unknown_api_union_tag__"
@@ -94264,6 +94546,29 @@
           "kind"
         ]
       },
+      "LessonStepAnswerOutputReply": {
+        "type": "object",
+        "properties": {
+          "arrangedWords": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "reply"
+            ]
+          }
+        },
+        "required": [
+          "arrangedWords",
+          "kind"
+        ]
+      },
       "LessonStepAnswerOutputTranslation": {
         "type": "object",
         "properties": {
@@ -94297,6 +94602,7 @@
               "matchColumns",
               "multipleChoice",
               "reading",
+              "reply",
               "translation",
               "__unknown_api_union_tag__"
             ],

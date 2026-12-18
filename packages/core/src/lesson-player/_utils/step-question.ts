@@ -9,6 +9,8 @@ function getExerciseQuestion({ content, kind, sentence, word }: SerializedStep):
   switch (kind) {
     case "listening":
       return sentence?.sentence ?? null;
+    case "reply":
+      return "thread" in content ? joinContext(content.thread.at(-1)?.text, content.cue) : null;
     case "reading":
       return sentence?.translation ?? null;
     case "translation":

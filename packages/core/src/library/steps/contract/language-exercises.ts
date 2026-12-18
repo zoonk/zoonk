@@ -1,5 +1,33 @@
 import { z } from "zod";
 
+const MAX_THREAD_LINES = 5;
+
+const threadLineSchema = z
+  .object({
+    romanization: z.string().optional(),
+    speaker: z.enum(["them", "you"]),
+    text: z.string().min(1),
+    translation: z.string().optional(),
+  })
+  .strict();
+
+export const replyContentSchema = z
+  .object({
+    cue: z.string().min(1),
+    scene: z.string().min(1),
+    thread: z
+      .array(threadLineSchema)
+      .min(1)
+      .max(MAX_THREAD_LINES)
+      .refine(
+        (lines) =>
+          lines.at(-1)?.speaker === "them" &&
+          lines.every((line, index) => line.speaker === (index % 2 === 0 ? "them" : "you")),
+        "A conversation alternates speakers and ends with their line.",
+      ),
+  })
+  .strict();
+
 const exerciseImageSchema = z.object({ prompt: z.string(), url: z.string().optional() }).strict();
 
 const multipleChoiceOptionSchema = z

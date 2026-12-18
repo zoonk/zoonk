@@ -21,13 +21,15 @@ function listPatternTableGroups(table: LanguageLessonContent["patternTable"]): S
   ];
 }
 
-function listDialogueGroups(dialogue: LanguageLessonContent["dialogue"]): ScriptGroup[] {
-  if (!dialogue) {
-    return [];
-  }
-
-  const replies = dialogue.replies.map((reply) => reply.text);
-  return [{ texts: [...dialogue.lines.map((line) => line.text), ...replies], tiles: replies }];
+function listConversationGroups(
+  conversation: LanguageLessonContent["conversation"],
+): ScriptGroup[] {
+  return (
+    conversation?.turns.map(({ reply, them }) => ({
+      texts: [them.text, reply.sentence, ...reply.distractors],
+      tiles: [...segmentWords(reply.sentence), ...reply.distractors],
+    })) ?? []
+  );
 }
 
 function tipScriptGroup(tip: LanguageLessonContent["tip"]): ScriptGroup {
@@ -65,7 +67,6 @@ function listScriptGroups(content: LanguageLessonContent): ScriptGroup[] {
     tipScriptGroup(content.tip),
     { texts: content.writing.answers },
     ...listPatternTableGroups(content.patternTable),
-    ...listDialogueGroups(content.dialogue),
   ];
 }
 
@@ -95,9 +96,9 @@ export function listActivityScriptProblems({
       group,
       template: "patternTable" as const,
     })),
-    ...listDialogueGroups(activities.dialogue).map((group) => ({
+    ...listConversationGroups(activities.conversation).map((group) => ({
       group,
-      template: "dialogue" as const,
+      template: "conversation" as const,
     })),
   ];
 

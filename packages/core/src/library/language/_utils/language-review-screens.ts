@@ -1,7 +1,13 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { writesNumberInDigits } from "@zoonk/ai/tasks/language/language-lesson-rules";
+import { getArrangeBankWords } from "../../../player/contracts/arrange-bank-words";
 import { parseStepContent } from "../../steps/contract/step-contract";
-import { type LanguageStepToSave, buildLanguageLessonSteps } from "./language-lesson-steps";
+import { buildLanguageActivities } from "./language-lesson-activities";
+import {
+  type LanguageStepToSave,
+  buildLanguageLessonSteps,
+  listLessonSentences,
+} from "./language-lesson-steps";
 
 export type LanguageReviewScreen = { kind: string; content: unknown };
 
@@ -54,11 +60,27 @@ function toWordScreen({ kind, word }: { kind: string; word: ReviewWord }): Langu
 function toSentenceScreen({
   kind,
   sentence,
+  language,
+  content,
 }: {
   kind: string;
   sentence: ReviewSentence;
+  language: string;
+  content: unknown;
 }): LanguageReviewScreen {
   const { explanation } = sentence;
+
+  if (kind === "reply") {
+    return {
+      content: {
+        ...parseStepContent("reply", content),
+        answer: sentence.sentence,
+        explanation,
+        extraTiles: getArrangeBankWords({ kind, language, sentence }).distractors,
+      },
+      kind,
+    };
+  }
 
   if (kind === "reading") {
     const { distractors, translation } = sentence;
@@ -118,23 +140,28 @@ type ReviewScreensParams = {
 
 /** Steps point at words and sentences by position here instead of stored ids. */
 function listScreenSteps({ content, learnerLanguage, targetLanguage }: ReviewScreensParams) {
+  const sentences = listLessonSentences(
+    content,
+    buildLanguageActivities({ content, targetLanguage }).conversation,
+  );
+
   const steps = buildLanguageLessonSteps({
     content,
     learnerLanguage,
-    sentenceIds: content.sentences.map((_, index) => String(index)),
+    sentenceIds: sentences.map((_, index) => String(index)),
     targetLanguage,
     wordIds: content.words.map((_, index) => String(index)),
   });
 
   return steps.map((step) => ({
-    sentence: step.sentenceId === null ? undefined : content.sentences[Number(step.sentenceId)],
+    sentence: step.sentenceId === null ? undefined : sentences[Number(step.sentenceId)],
     step,
     word: step.wordId === null ? undefined : content.words[Number(step.wordId)],
   }));
 }
 
 function isTileSentence(step: LanguageStepToSave): boolean {
-  return step.kind === "reading" || step.kind === "listening";
+  return step.kind === "reply" || step.kind === "reading" || step.kind === "listening";
 }
 
 /**
@@ -148,7 +175,12 @@ export function listLanguageReviewScreens(params: ReviewScreensParams): Language
     }
 
     if (sentence && isTileSentence(step)) {
-      return toSentenceScreen({ kind: step.kind, sentence });
+      return toSentenceScreen({
+        content: step.content,
+        kind: step.kind,
+        language: params.targetLanguage,
+        sentence,
+      });
     }
 
     return toContentScreen(step);
@@ -156,6 +188,7 @@ export function listLanguageReviewScreens(params: ReviewScreensParams): Language
 }
 
 export function listStoredLanguageReviewScreens(
+  language: string,
   steps: readonly {
     kind: LanguageStepToSave["kind"];
     content: unknown;
@@ -168,8 +201,8 @@ export function listStoredLanguageReviewScreens(
       return toWordScreen({ kind, word });
     }
 
-    if (sentence && (kind === "reading" || kind === "listening")) {
-      return toSentenceScreen({ kind, sentence });
+    if (sentence && (kind === "reply" || kind === "reading" || kind === "listening")) {
+      return toSentenceScreen({ content, kind, language, sentence });
     }
 
     return toContentScreen({ content, kind });

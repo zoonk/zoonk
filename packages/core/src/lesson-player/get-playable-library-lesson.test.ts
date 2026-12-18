@@ -237,13 +237,12 @@ describe(getPlayableLibraryLesson, () => {
     expect(sittings.some((order) => order.join(",") !== first.join(","))).toBe(true);
   });
 
-  it("lays out a challenge's choices, a choice check and a dialogue's replies for the sitting", async () => {
+  it("lays out a challenge's choices and a choice check for the sitting", async () => {
     const challenge = playableStepContent.challenge;
 
     const { lesson } = await setupPlayableLesson({
       steps: [
         { content: activityContentFixtures.areaModel, kind: "activity" },
-        { content: activityContentFixtures.dialogueSimulator, kind: "activity" },
         { content: challenge, kind: "challenge" },
         "summary",
       ],
@@ -264,15 +263,12 @@ describe(getPlayableLibraryLesson, () => {
 
         const { check } = step.content;
 
-        return step.content.template === "dialogueSimulator"
-          ? [step.content.fields.replies.map((reply) => reply.id)]
-          : [check.kind === "choice" ? check.options.map((option) => option.id) : []];
+        return [check.kind === "choice" ? check.options.map((option) => option.id) : []];
       });
     };
 
     const stored = [
       activityContentFixtures.areaModel.check.options.map((option) => option.id),
-      activityContentFixtures.dialogueSimulator.fields.replies.map((reply) => reply.id),
       ...challenge.nodes.map((node) => node.choices.map((choice) => choice.id)),
     ];
 
@@ -283,7 +279,7 @@ describe(getPlayableLibraryLesson, () => {
 
     const longLists = shown.filter((ids) => ids.length > 2);
 
-    expect(longLists.length).toBeGreaterThan(2);
+    expect(longLists.length).toBeGreaterThan(1);
 
     expect(
       shown.filter((ids, index) => ids.length > 2 && ids.join(",") === stored[index]?.join(",")),
@@ -633,6 +629,18 @@ describe(getPlayableLibraryLesson, () => {
       }),
     ]);
 
+    await prisma.step.updateMany({
+      data: {
+        content: {
+          cue: "Ask about the monthly price.",
+          scene: "At an apartment viewing",
+          thread: [{ speaker: "them", text: "What would you like to know?" }],
+        },
+        kind: "reply",
+      },
+      where: { kind: "reading", lessonId: silent.lesson.id },
+    });
+
     const [heard, unheard] = await Promise.all([
       getPlayableLibraryLesson({ lessonId: ownLanguage.lesson.id }),
       getPlayableLibraryLesson({ lessonId: silent.lesson.id }),
@@ -645,7 +653,20 @@ describe(getPlayableLibraryLesson, () => {
 
     expect(
       unheard?.status === "ready" && unheard.lesson.steps.map((step) => step.kind),
-    ).toStrictEqual(["vocabulary", "translation", "spokenAnswer"]);
+    ).toStrictEqual(["vocabulary", "translation", "reply", "spokenAnswer"]);
+
+    const reply =
+      unheard?.status === "ready" && unheard.lesson.steps.find((step) => step.kind === "reply");
+
+    expect(reply).toMatchObject({
+      exercise: {
+        sentence: { readsItself: true },
+        wordBankOptions: expect.arrayContaining([
+          expect.objectContaining({ word: "rent?" }),
+          expect.objectContaining({ word: "many" }),
+        ]),
+      },
+    });
 
     expect(unheard?.status === "ready" && unheard.lesson.steps.at(-1)).toMatchObject({
       kind: "spokenAnswer",

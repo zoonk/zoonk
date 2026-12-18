@@ -5,6 +5,7 @@ import {
 } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { prisma } from "@zoonk/db";
+import { type ScreenList } from "../../staff/content-fixes/handlers/lesson-screens/schema";
 import {
   type LanguageDraftState,
   checkLanguageDraft,
@@ -40,6 +41,7 @@ type Analytics = Parameters<typeof planLessonActivities>[0]["analytics"];
 export type LessonDraftKind = "activities" | "tip";
 
 export type ScreenEntry =
+  | { content: object; idea: null; kind: "reply"; sentence: string; skillId: string }
   | { id: string }
   | {
       content: object;
@@ -65,7 +67,7 @@ export type LessonActivitiesDraft =
       dropped: string[];
       /** Absent for a language lesson, which has no plan. */
       setPlan?: LessonSpec;
-      setScreens: { screens: ScreenEntry[]; version: number };
+      setScreens: { screens: ScreenEntry[]; sentences?: ScreenList["sentences"]; version: number };
     })
   /** A grammar tip rewrites its explanation screen in place, so learners mid-lesson keep their place. */
   | (Drafted & { setStep: { content: object; id: string } });
@@ -266,7 +268,7 @@ async function start(
  * For a Library lesson written before lessons practised a skill by doing it: the planner picks which
  * of its practice screens become the activity built for the skill, the writer writes only those (once
  * more those whose content or programs fail), and the lesson check reviews the result. A language
- * lesson gets the dialogue and pattern table it lacks instead, and a new dialogue in place of the
+ * lesson gets the conversation and pattern table it lacks instead, and a new conversation in place of the
  * one it has. Each call takes one stage and makes at most one model call, so a workflow step runs
  * each. A lesson drafted before, unchanged since, replays its draft. Nothing changes in the lesson:
  * a staff person proposes the fix and another approves it.

@@ -9,7 +9,7 @@ import {
   useSpeechPlayer,
 } from "./speech-player-provider";
 
-export type SpokenText =
+type SpokenText =
   | string
   | { audioUrl: string; text: null }
   | { audioUrl: string | null; personal?: boolean; text: string };

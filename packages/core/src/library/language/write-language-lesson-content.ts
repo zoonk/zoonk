@@ -16,12 +16,15 @@ import { type LibraryProvenance } from "../_utils/library-rows";
 import { finishLibraryGeneration } from "../claims/generation-claim";
 import { recordLessonQualityDecision } from "../quality/lesson-quality-decision";
 import { cleanLanguageLesson } from "./_utils/clean-language-lesson";
-import { listDroppedLanguageActivities } from "./_utils/language-lesson-activities";
+import {
+  buildLanguageActivities,
+  listDroppedLanguageActivities,
+} from "./_utils/language-lesson-activities";
 import {
   type LanguageLessonInputs,
   loadLanguageLessonInputs,
 } from "./_utils/language-lesson-inputs";
-import { buildLanguageLessonSteps } from "./_utils/language-lesson-steps";
+import { buildLanguageLessonSteps, listLessonSentences } from "./_utils/language-lesson-steps";
 import { saveLanguageLesson } from "./_utils/save-language-lesson";
 import {
   type SharedVocabulary,
@@ -103,7 +106,7 @@ function checkWrittenLanguageLesson({
     cleaned.tip.steps.length > 0;
 
   // Optional screens have their own checks and can be left out without losing the lesson.
-  const problems = findLessonTextProblems({ ...cleaned, dialogue: null, patternTable: null });
+  const problems = findLessonTextProblems({ ...cleaned, conversation: null, patternTable: null });
 
   const blocking = problems.map((problem) => ({
     code: "unrenderedText",
@@ -149,18 +152,31 @@ async function storeLanguageLesson({
 }): Promise<{ rows: LanguageLessonRows; silent: SilentRow[] }> {
   const organization = await getSharedOrganization();
 
-  const shared = await saveSharedVocabulary({
+  const { conversation } = buildLanguageActivities({
     content,
+    targetLanguage: inputs.targetLanguage,
+  });
+
+  const sentences = listLessonSentences(content, conversation);
+
+  const shared = await saveSharedVocabulary({
+    content: { ...content, sentences },
     learnerLanguage: inputs.learnerLanguage,
     organizationId: organization.id,
     provenance,
     targetLanguage: inputs.targetLanguage,
   });
 
-  const stored = withSharedIds({ content, shared });
+  const stored = withSharedIds({ content: { ...content, sentences }, shared });
 
   const steps = buildLanguageLessonSteps({
     ...stored,
+    content: {
+      ...stored.content,
+      sentences: stored.content.sentences.filter((sentence) =>
+        content.sentences.includes(sentence),
+      ),
+    },
     learnerLanguage: inputs.learnerLanguage,
     targetLanguage: inputs.targetLanguage,
   });

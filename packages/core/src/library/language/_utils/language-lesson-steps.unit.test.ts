@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseStepContent } from "../../steps/contract/step-contract";
 import {
-  languageDialogue,
+  languageConversation,
   languageLessonDraft,
   languagePatternTable,
   sameLanguageLessonDraft,
@@ -15,7 +15,7 @@ function build(content = languageLessonDraft(), learnerLanguage = "pt") {
   return buildLanguageLessonSteps({
     content,
     learnerLanguage,
-    sentenceIds: SENTENCE_IDS,
+    sentenceIds: [...SENTENCE_IDS, "sentence-reply"],
     targetLanguage: "en",
     wordIds: WORD_IDS,
   });
@@ -110,9 +110,12 @@ describe(buildLanguageLessonSteps, () => {
     });
   });
 
-  it("shows the pattern table after the tip and the dialogue before the learner speaks", () => {
+  it("shows the pattern table after the tip and the conversation before the learner speaks", () => {
     const steps = build(
-      languageLessonDraft({ dialogue: languageDialogue(), patternTable: languagePatternTable() }),
+      languageLessonDraft({
+        conversation: languageConversation(),
+        patternTable: languagePatternTable(),
+      }),
     );
 
     expect(steps.map((step) => step.kind)).toStrictEqual([
@@ -128,7 +131,8 @@ describe(buildLanguageLessonSteps, () => {
       "reading",
       "reading",
       "listening",
-      "activity",
+      "reply",
+      "reply",
       "spokenAnswer",
       "spokenAnswer",
       "typedAnswer",
@@ -137,31 +141,29 @@ describe(buildLanguageLessonSteps, () => {
 
     expect(
       steps.filter((step) => step.kind === "activity").map((step) => step.content),
-    ).toMatchObject([
-      { check: { kind: "interaction" }, template: "patternTable" },
+    ).toMatchObject([{ check: { kind: "interaction" }, template: "patternTable" }]);
+
+    expect(steps.filter((step) => step.kind === "reply")).toMatchObject([
+      { sentenceId: "sentence-rent" },
       {
-        check: { kind: "interaction" },
-        fields: {
-          language: "en",
-          replies: [{ id: "reply-1" }, { id: "reply-2" }, { id: "reply-3" }],
+        content: {
+          thread: [
+            { speaker: "them" },
+            { speaker: "you", text: "How much is the rent?" },
+            { speaker: "them" },
+          ],
         },
-        template: "dialogueSimulator",
+        sentenceId: "sentence-reply",
       },
     ]);
   });
 
-  it("leaves out a dialogue whose replies don't have exactly one best", () => {
-    const dialogue = languageDialogue();
+  it("drops the entire conversation when the last bank loses its extra tiles", () => {
+    const conversation = languageConversation();
+    conversation.turns[1]!.reply.distractors = ["take", "them", "them"];
 
-    const steps = build(
-      languageLessonDraft({
-        dialogue: {
-          ...dialogue,
-          replies: dialogue.replies.map((reply) => ({ ...reply, isBest: true })),
-        },
-      }),
+    expect(build(languageLessonDraft({ conversation })).some((step) => step.kind === "reply")).toBe(
+      false,
     );
-
-    expect(steps.some((step) => step.kind === "activity")).toBe(false);
   });
 });

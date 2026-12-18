@@ -1,0 +1,549 @@
+{
+  "italian": {
+    "language": "en",
+    "targetLanguage": "it",
+    "steps": [
+      {
+        "id": "a121a121-1111-4111-8111-000000000001",
+        "position": 0,
+        "kind": "reply",
+        "exercise": {
+          "fillBlankOptions": [],
+          "id": "a121a121-1111-4111-8111-000000000001",
+          "matchColumnsRightItems": [],
+          "position": 0,
+          "readingPromptWords": [],
+          "sentence": {
+            "audioUrl": null,
+            "distractors": ["una", "di"],
+            "explanation": "Use per before the destination.",
+            "id": "a121a121-1111-4111-8111-000000000002",
+            "ordersPending": false,
+            "otherSentenceOrders": [],
+            "otherTranslationOrders": [],
+            "readsItself": false,
+            "romanization": null,
+            "sentence": "Un biglietto per Firenze.",
+            "translation": "A ticket to Florence.",
+            "translationDistractors": []
+          },
+          "sentenceWordOptions": [
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "Un" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "biglietto" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "per" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "Firenze." }
+          ],
+          "translationOptions": [],
+          "vocabularyOptions": [],
+          "word": null,
+          "wordBankOptions": [
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "biglietto" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "per" },
+            {
+              "audioUrl": null,
+              "romanization": null,
+              "tileWord": "un",
+              "translation": null,
+              "word": "Un"
+            },
+            {
+              "audioUrl": null,
+              "romanization": null,
+              "tileWord": "Firenze",
+              "translation": null,
+              "word": "Firenze."
+            },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "una" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "di" }
+          ],
+          "content": {
+            "cue": "Ask for a ticket to Florence.",
+            "scene": "At the ticket counter in Rome",
+            "thread": [
+              {
+                "speaker": "them",
+                "text": "Buongiorno! Dove vuole andare?",
+                "translation": "Good morning! Where would you like to go?"
+              }
+            ]
+          },
+          "kind": "reply"
+        },
+        "skillId": null,
+        "wordHints": null
+      },
+      {
+        "id": "a121a121-1111-4111-8111-000000000003",
+        "position": 1,
+        "kind": "reply",
+        "exercise": {
+          "fillBlankOptions": [],
+          "id": "a121a121-1111-4111-8111-000000000003",
+          "matchColumnsRightItems": [],
+          "position": 1,
+          "readingPromptWords": [],
+          "sentence": {
+            "audioUrl": null,
+            "distractors": ["andato", "sola"],
+            "explanation": "Solo andata means a one-way trip.",
+            "id": "a121a121-1111-4111-8111-000000000004",
+            "ordersPending": false,
+            "otherSentenceOrders": [],
+            "otherTranslationOrders": [],
+            "readsItself": false,
+            "romanization": null,
+            "sentence": "Solo andata, grazie.",
+            "translation": "One way, thank you.",
+            "translationDistractors": []
+          },
+          "sentenceWordOptions": [
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "Solo" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "andata," },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "grazie." }
+          ],
+          "translationOptions": [],
+          "vocabularyOptions": [],
+          "word": null,
+          "wordBankOptions": [
+            {
+              "audioUrl": null,
+              "romanization": null,
+              "tileWord": "solo",
+              "translation": null,
+              "word": "Solo"
+            },
+            {
+              "audioUrl": null,
+              "romanization": null,
+              "tileWord": "grazie",
+              "translation": null,
+              "word": "grazie."
+            },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "sola" },
+            {
+              "audioUrl": null,
+              "romanization": null,
+              "tileWord": "andata",
+              "translation": null,
+              "word": "andata,"
+            },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "andato" }
+          ],
+          "content": {
+            "cue": "Ask for a one-way ticket politely.",
+            "scene": "At the ticket counter in Rome",
+            "thread": [
+              {
+                "speaker": "them",
+                "text": "Buongiorno! Dove vuole andare?",
+                "translation": "Good morning! Where would you like to go?"
+              },
+              {
+                "speaker": "you",
+                "text": "Un biglietto per Firenze.",
+                "translation": "A ticket to Florence."
+              },
+              {
+                "speaker": "them",
+                "text": "Vuole anche il ritorno?",
+                "translation": "Would you like a return ticket too?"
+              }
+            ]
+          },
+          "kind": "reply"
+        },
+        "skillId": null,
+        "wordHints": null
+      },
+      {
+        "id": "a121a121-1111-4111-8111-000000000005",
+        "position": 2,
+        "kind": "reply",
+        "exercise": {
+          "fillBlankOptions": [],
+          "id": "a121a121-1111-4111-8111-000000000005",
+          "matchColumnsRightItems": [],
+          "position": 2,
+          "readingPromptWords": [],
+          "sentence": {
+            "audioUrl": null,
+            "distractors": ["la", "prendi"],
+            "explanation": "Lo stands for the ticket.",
+            "id": "a121a121-1111-4111-8111-000000000006",
+            "ordersPending": false,
+            "otherSentenceOrders": [],
+            "otherTranslationOrders": [],
+            "readsItself": false,
+            "romanization": null,
+            "sentence": "Sì, lo prendo.",
+            "translation": "Yes, I'll take it.",
+            "translationDistractors": []
+          },
+          "sentenceWordOptions": [
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "Sì," },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "lo" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "prendo." }
+          ],
+          "translationOptions": [],
+          "vocabularyOptions": [],
+          "word": null,
+          "wordBankOptions": [
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "prendi" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "lo" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "la" },
+            {
+              "audioUrl": null,
+              "romanization": null,
+              "tileWord": "prendo",
+              "translation": null,
+              "word": "prendo."
+            },
+            {
+              "audioUrl": null,
+              "romanization": null,
+              "tileWord": "sì",
+              "translation": null,
+              "word": "Sì,"
+            }
+          ],
+          "content": {
+            "cue": "Say yes and take it.",
+            "scene": "At the ticket counter in Rome",
+            "thread": [
+              {
+                "speaker": "them",
+                "text": "Buongiorno! Dove vuole andare?",
+                "translation": "Good morning! Where would you like to go?"
+              },
+              {
+                "speaker": "you",
+                "text": "Un biglietto per Firenze.",
+                "translation": "A ticket to Florence."
+              },
+              {
+                "speaker": "them",
+                "text": "Vuole anche il ritorno?",
+                "translation": "Would you like a return ticket too?"
+              },
+              {
+                "speaker": "you",
+                "text": "Solo andata, grazie.",
+                "translation": "One way, thank you."
+              },
+              {
+                "speaker": "them",
+                "text": "Il prossimo treno parte alle nove. Va bene?",
+                "translation": "The next train leaves at nine. Is that OK?"
+              }
+            ]
+          },
+          "kind": "reply"
+        },
+        "skillId": null,
+        "wordHints": null
+      }
+    ]
+  },
+  "sameLanguage": {
+    "language": "en",
+    "targetLanguage": "en",
+    "steps": [
+      {
+        "id": "a121a121-1111-4111-8111-000000000007",
+        "position": 0,
+        "kind": "reply",
+        "exercise": {
+          "fillBlankOptions": [],
+          "id": "a121a121-1111-4111-8111-000000000007",
+          "matchColumnsRightItems": [],
+          "position": 0,
+          "readingPromptWords": [],
+          "sentence": {
+            "audioUrl": null,
+            "distractors": ["they", "renews"],
+            "explanation": "Renew means to extend the time you can keep the books.",
+            "id": "a121a121-1111-4111-8111-000000000008",
+            "ordersPending": false,
+            "otherSentenceOrders": [],
+            "otherTranslationOrders": [],
+            "readsItself": true,
+            "romanization": null,
+            "sentence": "Can I renew them?",
+            "translation": "Can I renew them?",
+            "translationDistractors": []
+          },
+          "sentenceWordOptions": [
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "Can" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "I" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "renew" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "them?" }
+          ],
+          "translationOptions": [],
+          "vocabularyOptions": [],
+          "word": null,
+          "wordBankOptions": [
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "I" },
+            {
+              "audioUrl": null,
+              "romanization": null,
+              "tileWord": "them",
+              "translation": null,
+              "word": "them?"
+            },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "renews" },
+            {
+              "audioUrl": null,
+              "romanization": null,
+              "tileWord": "can",
+              "translation": null,
+              "word": "Can"
+            },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "they" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "renew" }
+          ],
+          "content": {
+            "cue": "Ask to keep them longer.",
+            "scene": "At the library",
+            "thread": [
+              {
+                "speaker": "them",
+                "text": "Are you bringing those books back?",
+                "translation": "Are you returning the books?"
+              }
+            ]
+          },
+          "kind": "reply"
+        },
+        "skillId": null,
+        "wordHints": null
+      },
+      {
+        "id": "a121a121-1111-4111-8111-000000000009",
+        "position": 1,
+        "kind": "reply",
+        "exercise": {
+          "fillBlankOptions": [],
+          "id": "a121a121-1111-4111-8111-000000000009",
+          "matchColumnsRightItems": [],
+          "position": 1,
+          "readingPromptWords": [],
+          "sentence": {
+            "audioUrl": null,
+            "distractors": ["you", "helps"],
+            "explanation": "Thanks for is followed by the thing you appreciate.",
+            "id": "a121a121-1111-4111-8111-000000000010",
+            "ordersPending": false,
+            "otherSentenceOrders": [],
+            "otherTranslationOrders": [],
+            "readsItself": true,
+            "romanization": null,
+            "sentence": "Thanks for your help.",
+            "translation": "Thanks for your help.",
+            "translationDistractors": []
+          },
+          "sentenceWordOptions": [
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "Thanks" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "for" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "your" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "help." }
+          ],
+          "translationOptions": [],
+          "vocabularyOptions": [],
+          "word": null,
+          "wordBankOptions": [
+            {
+              "audioUrl": null,
+              "romanization": null,
+              "tileWord": "thanks",
+              "translation": null,
+              "word": "Thanks"
+            },
+            {
+              "audioUrl": null,
+              "romanization": null,
+              "tileWord": "help",
+              "translation": null,
+              "word": "help."
+            },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "for" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "you" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "helps" },
+            { "audioUrl": null, "romanization": null, "translation": null, "word": "your" }
+          ],
+          "content": {
+            "cue": "Thank the librarian for helping.",
+            "scene": "At the library",
+            "thread": [
+              {
+                "speaker": "them",
+                "text": "Are you bringing those books back?",
+                "translation": "Are you returning the books?"
+              },
+              { "speaker": "you", "text": "Can I renew them?" },
+              {
+                "speaker": "them",
+                "text": "Of course. They're due next Friday now.",
+                "translation": "You can keep them until next Friday."
+              }
+            ]
+          },
+          "kind": "reply"
+        },
+        "skillId": null,
+        "wordHints": null
+      }
+    ]
+  },
+  "japanese": {
+    "language": "en",
+    "targetLanguage": "ja",
+    "steps": [
+      {
+        "id": "a121a121-1111-4111-8111-000000000011",
+        "position": 0,
+        "kind": "reply",
+        "exercise": {
+          "fillBlankOptions": [],
+          "id": "a121a121-1111-4111-8111-000000000011",
+          "matchColumnsRightItems": [],
+          "position": 0,
+          "readingPromptWords": [],
+          "sentence": {
+            "audioUrl": null,
+            "distractors": ["が", "です"],
+            "explanation": "Use を before ください to ask for something.",
+            "id": "a121a121-1111-4111-8111-000000000012",
+            "ordersPending": false,
+            "otherSentenceOrders": [],
+            "otherTranslationOrders": [],
+            "readsItself": false,
+            "romanization": "Kōhī o kudasai.",
+            "sentence": "コーヒーをください。",
+            "translation": "Coffee, please.",
+            "translationDistractors": []
+          },
+          "sentenceWordOptions": [
+            { "audioUrl": null, "romanization": "kōhī", "translation": null, "word": "コーヒー" },
+            { "audioUrl": null, "romanization": "o", "translation": null, "word": "を" },
+            {
+              "audioUrl": null,
+              "romanization": "kudasai",
+              "translation": null,
+              "word": "ください。"
+            }
+          ],
+          "translationOptions": [],
+          "vocabularyOptions": [],
+          "word": null,
+          "wordBankOptions": [
+            { "audioUrl": null, "romanization": "ga", "translation": null, "word": "が" },
+            { "audioUrl": null, "romanization": "desu", "translation": null, "word": "です" },
+            { "audioUrl": null, "romanization": "o", "translation": null, "word": "を" },
+            { "audioUrl": null, "romanization": "kōhī", "translation": null, "word": "コーヒー" },
+            {
+              "audioUrl": null,
+              "romanization": "kudasai",
+              "tileWord": "ください",
+              "translation": null,
+              "word": "ください。"
+            }
+          ],
+          "content": {
+            "cue": "Ask for coffee.",
+            "scene": "At a café in Kyoto",
+            "thread": [
+              {
+                "romanization": "Gochūmon wa?",
+                "speaker": "them",
+                "text": "ご注文は？",
+                "translation": "What would you like?"
+              }
+            ]
+          },
+          "kind": "reply"
+        },
+        "skillId": null,
+        "wordHints": null
+      },
+      {
+        "id": "a121a121-1111-4111-8111-000000000013",
+        "position": 1,
+        "kind": "reply",
+        "exercise": {
+          "fillBlankOptions": [],
+          "id": "a121a121-1111-4111-8111-000000000013",
+          "matchColumnsRightItems": [],
+          "position": 1,
+          "readingPromptWords": [],
+          "sentence": {
+            "audioUrl": null,
+            "distractors": ["です", "ます"],
+            "explanation": "Use で to name the option you want.",
+            "id": "a121a121-1111-4111-8111-000000000014",
+            "ordersPending": false,
+            "otherSentenceOrders": [],
+            "otherTranslationOrders": [],
+            "readsItself": false,
+            "romanization": "Aisu de onegai shimasu.",
+            "sentence": "アイスでお願いします。",
+            "translation": "Iced, please.",
+            "translationDistractors": []
+          },
+          "sentenceWordOptions": [
+            { "audioUrl": null, "romanization": "aisu", "translation": null, "word": "アイス" },
+            { "audioUrl": null, "romanization": "de", "translation": null, "word": "で" },
+            {
+              "audioUrl": null,
+              "romanization": "onegai shimasu",
+              "translation": null,
+              "word": "お願いします。"
+            }
+          ],
+          "translationOptions": [],
+          "vocabularyOptions": [],
+          "word": null,
+          "wordBankOptions": [
+            { "audioUrl": null, "romanization": "de", "translation": null, "word": "で" },
+            {
+              "audioUrl": null,
+              "romanization": "onegai shimasu",
+              "tileWord": "お願いします",
+              "translation": null,
+              "word": "お願いします。"
+            },
+            { "audioUrl": null, "romanization": "masu", "translation": null, "word": "ます" },
+            { "audioUrl": null, "romanization": "desu", "translation": null, "word": "です" },
+            { "audioUrl": null, "romanization": "aisu", "translation": null, "word": "アイス" }
+          ],
+          "content": {
+            "cue": "Ask for iced coffee instead.",
+            "scene": "At a café in Kyoto",
+            "thread": [
+              {
+                "romanization": "Gochūmon wa?",
+                "speaker": "them",
+                "text": "ご注文は？",
+                "translation": "What would you like?"
+              },
+              {
+                "romanization": "Kōhī o kudasai.",
+                "speaker": "you",
+                "text": "コーヒーをください。",
+                "translation": "Coffee, please."
+              },
+              {
+                "romanization": "Hotto de ii desu ka?",
+                "speaker": "them",
+                "text": "ホットでいいですか？",
+                "translation": "Is hot coffee OK?"
+              }
+            ]
+          },
+          "kind": "reply"
+        },
+        "skillId": null,
+        "wordHints": null
+      }
+    ]
+  }
+}

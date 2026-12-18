@@ -83,6 +83,8 @@ export function ExerciseStepView({
   const shared = { onSelectAnswer: handleSelect, selectedAnswer, step: exercise };
 
   switch (step.kind) {
+    case "reply":
+      return null;
     case "alphabet":
       return <AlphabetStep step={exercise} />;
     case "vocabulary":

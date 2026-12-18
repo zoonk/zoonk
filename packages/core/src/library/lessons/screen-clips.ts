@@ -2,14 +2,12 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { getReadingScripts, inReadingScript } from "@zoonk/utils/reading-script";
 import { listUnvoicedTexts } from "../../audio/shared-speech-clips";
-import { dialogueSimulatorTemplate } from "../activities/templates/languages";
+import { replyContentSchema } from "../steps/contract/language-exercises";
 
 /** A screen whose lines every voice failed this many runs stays silent until a learner taps one. */
 const CLIP_FAILURES = 3;
 
 const LESSONS_PER_SWEEP = 200;
-
-type HeardLines = { language: string; texts: string[] };
 
 /** A learner reading the language in another script taps the line as they read it. */
 function inEveryScript({ language, text }: { language: string; text: string }): string[] {
@@ -20,30 +18,15 @@ function inEveryScript({ language, text }: { language: string; text: string }): 
     : scripts.map((script) => inReadingScript({ language, script, text }));
 }
 
-/** The lines a screen plays when a learner taps one: a dialogue's other speaker and its best reply. */
-function readHeardLines(content: unknown): HeardLines | null {
-  const dialogue = dialogueSimulatorTemplate.content.safeParse(content);
-
-  if (!dialogue.success) {
-    return null;
-  }
-
-  const { language, lines, replies } = dialogue.data.fields;
-
-  const texts = [
-    ...lines.filter((line) => line.speaker === "them").map((line) => line.text),
-    ...replies.filter((reply) => reply.isBest).map((reply) => reply.text),
-  ];
-
-  return { language, texts: texts.flatMap((text) => inEveryScript({ language, text })) };
-}
-
 /** Every write of a screen's content spreads this, so lines learners can hear get voiced ahead. */
 export function owedClipsData(content: unknown): {
   clipFailures: number;
   clipsOwedAt: Date | null;
 } {
-  return { clipFailures: 0, clipsOwedAt: readHeardLines(content) ? new Date() : null };
+  return {
+    clipFailures: 0,
+    clipsOwedAt: replyContentSchema.safeParse(content).success ? new Date() : null,
+  };
 }
 
 /** A private lesson's lines are voiced only when its learner taps one, so none is stored unasked. */
@@ -68,11 +51,17 @@ export async function listLessonsOwingClips(): Promise<string[]> {
 
 export type OwedClipStep = { clipFailures: number; clipsOwedAt: Date; id: string };
 
-type OwedStepRow = OwedClipStep & { content: unknown };
+type OwedStepRow = OwedClipStep & { content: unknown; lesson: { targetLanguage: string | null } };
 
 async function readOwedSteps(lessonId: string): Promise<OwedStepRow[]> {
   const steps = await prisma.step.findMany({
-    select: { clipFailures: true, clipsOwedAt: true, content: true, id: true },
+    select: {
+      clipFailures: true,
+      clipsOwedAt: true,
+      content: true,
+      id: true,
+      lesson: { select: { targetLanguage: true } },
+    },
     where: { ...owesClips, lessonId },
   });
 
@@ -81,15 +70,20 @@ async function readOwedSteps(lessonId: string): Promise<OwedStepRow[]> {
   );
 }
 
-async function listSilentLines(content: unknown): Promise<{ language: string; text: string }[]> {
-  const heard = readHeardLines(content);
+async function listSilentLines({
+  content,
+  lesson,
+}: OwedStepRow): Promise<{ language: string; text: string }[]> {
+  const { targetLanguage: language } = lesson;
+  const parsed = replyContentSchema.safeParse(content);
 
-  if (!heard) {
+  if (!language || !parsed.success) {
     return [];
   }
 
-  const texts = await listUnvoicedTexts(heard);
-  return texts.map((text) => ({ language: heard.language, text }));
+  const texts = parsed.data.thread.flatMap(({ text }) => inEveryScript({ language, text }));
+  const silent = await listUnvoicedTexts({ language, texts });
+  return silent.map((text) => ({ language, text }));
 }
 
 /** Internal workflow bridge: the lesson's screens that owe clips, and each line still silent once. */
@@ -97,10 +91,13 @@ export async function findOwedLessonClips(
   lessonId: string,
 ): Promise<{ lines: { language: string; text: string }[]; steps: OwedClipStep[] }> {
   const steps = await readOwedSteps(lessonId);
-  const silent = await Promise.all(steps.map((step) => listSilentLines(step.content)));
+  const silent = await Promise.all(steps.map((step) => listSilentLines(step)));
   const lines = new Map(silent.flat().map((line) => [`${line.language}\n${line.text}`, line]));
 
-  return { lines: [...lines.values()], steps: steps.map(({ content: _content, ...step }) => step) };
+  return {
+    lines: [...lines.values()],
+    steps: steps.map(({ content: _content, lesson: _lesson, ...step }) => step),
+  };
 }
 
 async function settleStep({
@@ -112,7 +109,7 @@ async function settleStep({
   owed: OwedClipStep;
   step: OwedStepRow | undefined;
 }): Promise<void> {
-  const silent = step ? await listSilentLines(step.content) : [];
+  const silent = step ? await listSilentLines(step) : [];
 
   if (silent.length > 0 && !countFailure) {
     return;

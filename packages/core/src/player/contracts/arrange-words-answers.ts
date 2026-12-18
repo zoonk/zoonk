@@ -21,7 +21,7 @@ function getSequenceKey({ joiner, words }: { joiner: string; words: string[] }):
   return words.map((word) => normalizeArrangeWord(word)).join(joiner);
 }
 
-export type ArrangeText = { kind: "listening" | "reading"; text: string };
+export type ArrangeText = { kind: "listening" | "reading" | "reply"; text: string };
 
 /** A reading builds the sentence in the language learned; a listening, its translation in the learner's. */
 export function segmentArrangeWords({ kind, text }: ArrangeText): string[] {

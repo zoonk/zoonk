@@ -109,7 +109,7 @@ function storedExerciseAnswer({
   exercise: SerializedStep;
   language: string;
 }): LessonStepAnswer {
-  if (answer.kind === "reading" && exercise.kind === "reading") {
+  if ((answer.kind === "reading" || answer.kind === "reply") && exercise.kind === answer.kind) {
     const tiles = readTiles({ language, tiles: getReadingTiles(exercise) });
     return { ...answer, arrangedWords: toStored(answer.arrangedWords, tiles) };
   }

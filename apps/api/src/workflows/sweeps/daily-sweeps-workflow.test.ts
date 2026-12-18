@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
 import { recordSourceChangeNotice } from "@zoonk/core/library/sources/source-change-notices";
 import { prisma } from "@zoonk/db";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { evaluationRunFixture } from "@zoonk/testing/fixtures/evaluation-runs";
 import {
@@ -510,8 +509,12 @@ describe(dailySweepsWorkflow, () => {
     ]);
 
     const screen = {
-      content: activityContentFixtures.dialogueSimulator,
-      kind: "activity",
+      content: {
+        cue: "Ask the price.",
+        scene: "At the shop",
+        thread: [{ speaker: "them", text: "¿Algo más?" }],
+      },
+      kind: "reply",
     } as const;
 
     await Promise.all([

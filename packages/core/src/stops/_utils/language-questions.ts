@@ -253,7 +253,9 @@ function toLetterQuestions(taught: TaughtStep): LanguageQuestion[] {
 }
 
 export function writeLanguageQuestions(steps: readonly TaughtStep[]): LanguageQuestion[] {
-  const sentences = steps.flatMap(({ shown }) => shown.exercise.sentence ?? []);
+  const sentences = steps.flatMap(({ shown }) =>
+    shown.kind === "reply" ? [] : (shown.exercise.sentence ?? []),
+  );
 
   return steps.flatMap((taught) => {
     switch (taught.step.kind) {
@@ -266,6 +268,7 @@ export function writeLanguageQuestions(steps: readonly TaughtStep[]): LanguageQu
         return toSentenceQuestion(taught, sentences);
       case "matchColumns":
         return toLetterQuestions(taught);
+      case "reply":
       case "alphabet":
       case "multipleChoice":
       case "vocabulary":

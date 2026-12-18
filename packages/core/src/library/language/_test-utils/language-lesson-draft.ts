@@ -1,42 +1,43 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 
-type Dialogue = NonNullable<LanguageLessonContent["dialogue"]>;
+type Conversation = NonNullable<LanguageLessonContent["conversation"]>;
 type PatternTable = NonNullable<LanguageLessonContent["patternTable"]>;
 
-export function languageDialogue(overrides: Partial<Dialogue> = {}): Dialogue {
+export function languageConversation(overrides: Partial<Conversation> = {}): Conversation {
   return {
-    explanation: "Uma pergunta direta sobre o valor é educada e natural com o proprietário.",
-    lines: [
-      {
-        speaker: "them",
-        text: "Hi, are you here about the apartment?",
-        translation: "Oi, você veio pelo apartamento?",
-      },
-      { speaker: "you", text: "Yes, I am", translation: "Sim, vim" },
-      { speaker: "them", text: "Great. Any questions?", translation: "Ótimo. Alguma pergunta?" },
-    ],
-    prompt: "O proprietário pergunta se você tem dúvidas. O que você responde?",
-    replies: [
-      {
-        isBest: true,
-        text: "How much is the rent?",
-        translation: "Quanto é o aluguel?",
-        why: "Pergunta o valor do aluguel de forma clara.",
-      },
-      {
-        isBest: false,
-        text: "How many is the rent?",
-        translation: "Quantos é o aluguel?",
-        why: "'How many' é para coisas que se contam; aluguel pede 'how much'.",
-      },
-      {
-        isBest: false,
-        text: "Give me the rent",
-        translation: "Me dá o aluguel",
-        why: "Soa como uma ordem e não pergunta o valor.",
-      },
-    ],
     scene: "Visitando um apartamento em Chicago",
+    turns: [
+      {
+        cue: "Pergunte o valor do aluguel.",
+        reply: {
+          distractors: ["many", "are"],
+          explanation: "Use 'how much' para perguntar um preço.",
+          romanization: null,
+          sentence: "How much is the rent?",
+          translation: "Quanto é o aluguel?",
+        },
+        them: {
+          romanization: null,
+          text: "Any questions about the apartment?",
+          translation: "Alguma pergunta sobre o apartamento?",
+        },
+      },
+      {
+        cue: "Diga que vai ficar com o apartamento.",
+        reply: {
+          distractors: ["took", "them"],
+          explanation: "Use 'I’ll' para uma decisão tomada agora.",
+          romanization: null,
+          sentence: "I'll take it.",
+          translation: "Vou ficar com ele.",
+        },
+        them: {
+          romanization: null,
+          text: "Nine hundred, including utilities.",
+          translation: "Novecentos, com as contas incluídas.",
+        },
+      },
+    ],
     ...overrides,
   };
 }
@@ -62,7 +63,7 @@ export function languageLessonDraft(
   overrides: Partial<LanguageLessonContent> = {},
 ): LanguageLessonContent {
   return {
-    dialogue: null,
+    conversation: null,
     patternTable: null,
     practice: [
       {

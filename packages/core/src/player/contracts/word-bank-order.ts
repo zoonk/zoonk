@@ -3,13 +3,13 @@ import { normalizeArrangeWord, segmentArrangeWords } from "./arrange-words-answe
 type BankScreen = { kind: string; sentence: { sentence: string; translation: string } | null };
 
 function answerWordsOf({ kind, sentence }: BankScreen): string[] {
-  if (!sentence || (kind !== "reading" && kind !== "listening")) {
+  if (!sentence || (kind !== "reading" && kind !== "reply" && kind !== "listening")) {
     return [];
   }
 
   return segmentArrangeWords({
     kind,
-    text: kind === "reading" ? sentence.sentence : sentence.translation,
+    text: kind === "listening" ? sentence.translation : sentence.sentence,
   });
 }
 

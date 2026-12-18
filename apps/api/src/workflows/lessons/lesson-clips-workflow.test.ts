@@ -2,7 +2,6 @@ import { put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { getSpeechClipKey } from "@zoonk/core/audio/speech-clip-key";
 import { prisma } from "@zoonk/db";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -29,32 +28,18 @@ const voiced = {
   status: "voiced" as const,
 };
 
-/** A dialogue as its writer saved it, owing its clips, with lines no other test voices. */
-async function dialogueOwingClips() {
+/** A reply as its writer saved it, owing its clips, with lines no other test voices. */
+async function replyOwingClips() {
   const tag = crypto.randomUUID().slice(0, 8);
-  const { fields, ...content } = activityContentFixtures.dialogueSimulator;
-  const [them] = fields.lines;
-  const [best, worse] = fields.replies;
-
-  const heard = [`${tag} Buenos días, dígame.`, `${tag} ¿Tiene algo para la garganta?`];
-  const silent = [`${tag} Hola.`, `${tag} Dame algo.`];
-
-  const lines = [
-    { ...them, text: heard[0] },
-    { speaker: "you", text: silent[0], translation: "Hello." },
-  ];
-
-  const replies = [
-    { ...best, text: heard[1] },
-    { ...worse, text: silent[1] },
-  ];
-
-  const lesson = await libraryLessonFixture();
+  const heard = [`${tag} Buenos días.`, `${tag} Hola.`, `${tag} ¿Qué necesita?`];
+  const silent = [`${tag} Ask for help.`];
+  const thread = heard.map((text, index) => ({ speaker: index === 1 ? "you" : "them", text }));
+  const lesson = await libraryLessonFixture({ targetLanguage: "es" });
 
   const step = await libraryStepFixture({
     clipsOwedAt: new Date(Date.now() - 60_000),
-    content: { ...content, fields: { ...fields, lines, replies } },
-    kind: "activity",
+    content: { cue: silent[0]!, scene: "At the pharmacy", thread },
+    kind: "reply",
     lessonId: lesson.id,
     position: 0,
   });
@@ -91,7 +76,7 @@ describe(lessonClipsWorkflow, () => {
   });
 
   it("stores a shared clip for each line a learner can tap and clears what the screen owes", async () => {
-    const { heard, lessonId, silent, stepId } = await dialogueOwingClips();
+    const { heard, lessonId, silent, stepId } = await replyOwingClips();
     vi.mocked(voiceClipWithModel).mockResolvedValue(voiced);
 
     await lessonClipsWorkflow({ lessonId });
@@ -105,17 +90,16 @@ describe(lessonClipsWorkflow, () => {
 
   it("voices a Serbian line in Latin too, since a Latin reader taps the line as they read it", async () => {
     const tag = crypto.randomUUID().slice(0, 8);
-    const { fields, ...content } = activityContentFixtures.dialogueSimulator;
-    const [them] = fields.lines;
-    const lesson = await libraryLessonFixture();
+    const lesson = await libraryLessonFixture({ targetLanguage: "sr" });
 
     await libraryStepFixture({
       clipsOwedAt: new Date(),
       content: {
-        ...content,
-        fields: { ...fields, language: "sr", lines: [{ ...them, text: `Добар дан ${tag}.` }] },
+        cue: "Say hello.",
+        scene: "In the street",
+        thread: [{ speaker: "them", text: `Добар дан ${tag}.` }],
       },
-      kind: "activity",
+      kind: "reply",
       lessonId: lesson.id,
       position: 0,
     });
@@ -132,7 +116,7 @@ describe(lessonClipsWorkflow, () => {
   });
 
   it("leaves a private lesson's lines for its learner's tap, so none is stored unasked", async () => {
-    const { heard, lessonId } = await dialogueOwingClips();
+    const { heard, lessonId } = await replyOwingClips();
     const owner = await userFixture();
     await prisma.lesson.update({ data: { ownerId: owner.id }, where: { id: lessonId } });
     vi.mocked(voiceClipWithModel).mockClear();
@@ -144,7 +128,7 @@ describe(lessonClipsWorkflow, () => {
   });
 
   it("counts a run that leaves a line silent, and stops trying after three", async () => {
-    const { lessonId, stepId } = await dialogueOwingClips();
+    const { lessonId, stepId } = await replyOwingClips();
     vi.mocked(voiceClipWithModel).mockResolvedValue({ reason: "Refused", status: "rejected" });
 
     await lessonClipsWorkflow({ lessonId });
@@ -163,7 +147,7 @@ describe(lessonClipsWorkflow, () => {
   });
 
   it("leaves the screen owing without counting a run no voice could be reached for", async () => {
-    const { lessonId, stepId } = await dialogueOwingClips();
+    const { lessonId, stepId } = await replyOwingClips();
 
     vi.mocked(voiceClipWithModel).mockResolvedValue({
       reason: "Gateway down",
@@ -179,7 +163,7 @@ describe(lessonClipsWorkflow, () => {
   });
 
   it("keeps a screen rewritten during the run owing, so its new lines get voiced", async () => {
-    const { lessonId, stepId } = await dialogueOwingClips();
+    const { lessonId, stepId } = await replyOwingClips();
 
     vi.mocked(voiceClipWithModel).mockImplementation(async () => {
       await prisma.step.update({ data: { clipsOwedAt: new Date() }, where: { id: stepId } });

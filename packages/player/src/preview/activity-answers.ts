@@ -122,11 +122,6 @@ function missedInteraction(answer: ActivityAnswer): ActivityAnswer | null {
 
 /** A template whose answer is one pick has no part to drop: its miss is another pick. */
 function missedPick(content: ActivityStepContent): ActivityAnswer | null {
-  if (content.template === "dialogueSimulator") {
-    const other = content.fields.replies.find((reply) => !reply.isBest);
-    return other ? { ids: [other.id], kind: "selection" } : null;
-  }
-
   if (content.template === "argumentBuilder") {
     const weak = content.fields.evidence.find((item) => !item.isStrong);
     const strong = content.fields.reasoning.find((item) => item.isStrong);

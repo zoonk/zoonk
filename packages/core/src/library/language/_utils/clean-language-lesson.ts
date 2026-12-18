@@ -147,30 +147,35 @@ function cleanWords({
   }));
 }
 
-function cleanSentences({
-  content,
-  targetLanguage,
-}: {
-  content: LanguageLessonContent;
-  targetLanguage: string;
-}): LanguageLessonContent["sentences"] {
-  const sentences = content.sentences.map((sentence) => ({
-    ...sentence,
-    explanation: cleanProse(sentence.explanation),
-    sentence: cleanText(sentence.sentence),
-    translation: cleanText(sentence.translation),
+function cleanSentence(
+  row: Pick<
+    LanguageLessonContent["sentences"][number],
+    "sentence" | "translation" | "explanation" | "distractors" | "romanization"
+  >,
+  language: string,
+) {
+  const sentence = cleanText(row.sentence);
+  const { distractors, romanization } = row;
+
+  return {
+    distractors: withoutWordsOf({ distractors, text: sentence }),
+    explanation: cleanProse(row.explanation),
+    romanization: cleanRomanization({ language, romanization, text: sentence }),
+    sentence,
+    translation: cleanText(row.translation),
+  };
+}
+
+function cleanSentences({ content, targetLanguage }: CleanLessonInput) {
+  const sentences = content.sentences.map((row) => ({
+    ...row,
+    ...cleanSentence(row, targetLanguage),
   }));
 
   return uniqueBy(sentences, (sentence) => normalizeDistractorKey(sentence.sentence))
     .filter((sentence) => sentence.translation && sentence.explanation)
     .map((sentence) => ({
       ...sentence,
-      distractors: withoutWordsOf({ distractors: sentence.distractors, text: sentence.sentence }),
-      romanization: cleanRomanization({
-        language: targetLanguage,
-        romanization: sentence.romanization,
-        text: sentence.sentence,
-      }),
       speakingPrompt: cleanOptional(sentence.speakingPrompt),
       translationDistractors: withoutWordsOf({
         distractors: sentence.translationDistractors,
@@ -237,25 +242,26 @@ function cleanPatternTable(
   );
 }
 
-function cleanDialogue(
-  dialogue: LanguageLessonContent["dialogue"],
-): LanguageLessonContent["dialogue"] {
+function cleanConversation(
+  conversation: LanguageLessonContent["conversation"],
+  language: string,
+): LanguageLessonContent["conversation"] {
   return (
-    dialogue && {
-      explanation: cleanProse(dialogue.explanation),
-      lines: dialogue.lines.map((line) => ({
-        speaker: line.speaker,
-        text: cleanText(line.text),
-        translation: cleanText(line.translation),
-      })),
-      prompt: cleanText(dialogue.prompt),
-      replies: dialogue.replies.map((reply) => ({
-        isBest: reply.isBest,
-        text: cleanText(reply.text),
-        translation: cleanText(reply.translation),
-        why: cleanProse(reply.why),
-      })),
-      scene: cleanText(dialogue.scene),
+    conversation && {
+      scene: cleanText(conversation.scene),
+      turns: conversation.turns.map(({ cue, reply, them }) => {
+        const text = cleanText(them.text);
+
+        return {
+          cue: cleanText(cue),
+          reply: cleanSentence(reply, language),
+          them: {
+            romanization: cleanRomanization({ language, romanization: them.romanization, text }),
+            text,
+            translation: cleanText(them.translation),
+          },
+        };
+      }),
     }
   );
 }
@@ -310,9 +316,10 @@ export function cleanLanguageTip({
 
 export function cleanLanguageActivities(
   activities: LanguageLessonActivities,
+  language: string,
 ): LanguageLessonActivities {
   return {
-    dialogue: cleanDialogue(activities.dialogue),
+    conversation: cleanConversation(activities.conversation, language),
     patternTable: cleanPatternTable(activities.patternTable),
   };
 }
@@ -321,9 +328,9 @@ export function cleanLanguageLesson(input: CleanLessonInput): LanguageLessonCont
   const { content, sameLanguage, targetLanguage } = input;
 
   return {
-    ...cleanLanguageActivities(content),
+    ...cleanLanguageActivities(content, targetLanguage),
     practice: cleanPractice(content),
-    sentences: cleanSentences({ content, targetLanguage }),
+    sentences: cleanSentences(input),
     summary: content.summary.map(cleanProse).filter(Boolean),
     tip: cleanLanguageTip({ sameLanguage, targetLanguage, tip: content.tip }),
     words: cleanWords(input),

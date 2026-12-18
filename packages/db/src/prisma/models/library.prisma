@@ -25,6 +25,7 @@ enum StepKind {
   matchColumns   @map("match_columns")
   vocabulary
   reading
+  reply
   listening
   translation
   alphabet
