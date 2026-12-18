@@ -45,6 +45,12 @@ export async function trackActivityMissions<Result>(write: () => Promise<Result>
   return result;
 }
 
+/** Internal: missions a part of the tracked write that ran elsewhere, such as a workflow step, finished. */
+export function noteFinishedMissions(keys: readonly OnboardingMissionKey[]): void {
+  const tracked = finishedInWrite.getStore();
+  keys.forEach((key) => tracked?.add(key));
+}
+
 /** The missions the tracked write around this call finished so far, or null outside one. */
 export function readTrackedMissions(): OnboardingMissionKey[] | null {
   const tracked = finishedInWrite.getStore();

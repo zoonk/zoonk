@@ -4,7 +4,10 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { after } from "next/server";
 import { getLearnerTimeZone } from "../../learner/_utils/goal-time-zone";
 import { type OnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-contract";
-import { trackActivityMissions } from "../../onboarding-missions/settle-onboarding-missions";
+import {
+  noteFinishedMissions,
+  trackActivityMissions,
+} from "../../onboarding-missions/settle-onboarding-missions";
 import { type WeekBeat } from "../../sessions/_utils/week-beat";
 import { type MissionMomentView } from "../../sessions/completion-contract";
 import { type ProgressCelebration } from "../../sessions/progress-celebration";
@@ -167,6 +170,7 @@ async function runCompleteLanguageConversation({
     return { status: outcome.status };
   }
 
+  noteFinishedMissions(outcome.onboardingFinished);
   const settledHere = started && reviewed.data.runId === runId && outcome.progress;
 
   if (settledHere && outcome.won && owned.row.kind === "checkpoint") {
