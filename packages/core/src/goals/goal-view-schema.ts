@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readerScriptFields } from "../language/reading-script/reading-script-contract";
 import { goalAudienceSchema } from "./audience-contract";
-import { goalCountryFieldsSchema } from "./country-contract";
+import { goalCountryFieldsSchema, goalRebuildSchema } from "./country-contract";
 import { type GoalView, regionChoiceSchema } from "./goal-contract";
 
 const isoDateSchema = z.iso.date();
@@ -50,6 +50,7 @@ export const pathGoalSchema = z
       .nullable(),
     primaryCourseId: uuidSchema().nullable(),
     prompt: z.string().meta({ description: "What the learner typed" }),
+    rebuild: goalRebuildSchema,
     regionChoices: z
       .array(regionChoiceSchema)
       .meta({

@@ -24,7 +24,7 @@ import { ChoiceList } from "../onboarding/choice-list";
 import { useAudienceText } from "../plan-diff/use-audience-text";
 import { useAudienceSwitchWords } from "./audience-words";
 import { PlanChangeDialog } from "./plan-change-dialog";
-import { type PlanAudience, usePlanScreen } from "./plan-context";
+import { usePlanScreen } from "./plan-context";
 import {
   StoppedRebuildAction,
   StoppedRebuildMark,
@@ -81,10 +81,12 @@ function ChangeAudienceDialog({
  * Under the pick, what it promises; while its lessons are written, or after writing them stopped,
  * how that's going instead, with Today's and Plan's mark for it, since the promise isn't true yet.
  */
-function usePickedLine(audience: PlanAudience | null | undefined) {
+function usePickedLine() {
   const words = useRebuildWords();
+  const { audience, rebuild: owed } = usePlanScreen().goal;
+  const rebuild = owed?.state ?? "none";
 
-  if (audience?.switching && audience.rebuild === "preparing") {
+  if (audience?.switching && rebuild === "preparing") {
     return (
       <span className="flex items-center gap-1.5">
         <Spinner className="size-3" />
@@ -93,11 +95,11 @@ function usePickedLine(audience: PlanAudience | null | undefined) {
     );
   }
 
-  if (audience?.switching && isStoppedRebuild(audience.rebuild)) {
+  if (audience?.switching && isStoppedRebuild(rebuild)) {
     return (
       <span className="flex items-center gap-1.5">
-        <StoppedRebuildMark className="size-3 shrink-0" rebuild={audience.rebuild} />
-        {words[audience.rebuild].title}
+        <StoppedRebuildMark className="size-3 shrink-0" rebuild={rebuild} />
+        {words[rebuild].title}
       </span>
     );
   }
@@ -107,7 +109,7 @@ function usePickedLine(audience: PlanAudience | null | undefined) {
 
 export function usePlanAudienceChoice(open: boolean) {
   const { isCurrent, visit } = usePageVisit(open);
-  const audience = usePlanScreen().goal.audience;
+  const { audience, rebuild } = usePlanScreen().goal;
 
   const [request, setRequest] = useState<{
     audience: LessonAudience;
@@ -149,12 +151,12 @@ export function usePlanAudienceChoice(open: boolean) {
   };
 
   const retry = () => {
-    if (!audience) {
+    if (!rebuild) {
       return;
     }
 
     startRetry(async () => {
-      const { data: started } = await safeAsync(() => untilNavigation(audience.onRetry()));
+      const { data: started } = await safeAsync(() => untilNavigation(rebuild.onRetry()));
 
       if (started === LEFT) {
         return;
@@ -190,8 +192,9 @@ export function PlanAudienceChoice({
   const labelId = useId();
   const names = useAudienceNames();
   const title = useAudienceSectionTitle();
-  const audience = usePlanScreen().goal.audience;
-  const pickedLine = usePickedLine(audience);
+  const { audience, rebuild: owed } = usePlanScreen().goal;
+  const rebuild = owed?.state ?? "none";
+  const pickedLine = usePickedLine();
 
   if (!audience) {
     return null;
@@ -203,8 +206,8 @@ export function PlanAudienceChoice({
     value === shown && pickedLine ? pickedLine : promise;
 
   const retryButton =
-    audience.switching && isStoppedRebuild(audience.rebuild) ? (
-      <StoppedRebuildAction onRetry={retry} rebuild={audience.rebuild} retrying={retrying} />
+    audience.switching && isStoppedRebuild(rebuild) ? (
+      <StoppedRebuildAction onRetry={retry} rebuild={rebuild} retrying={retrying} />
     ) : undefined;
 
   return (

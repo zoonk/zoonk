@@ -159,15 +159,13 @@ function StoppedNotice({
 }
 
 /**
- * While a new country's or audience's plan is prepared, the old one stays fully usable. The line that says it's
- * ready shows only on the visit that saw it being prepared.
+ * While the goal's new lessons are written, the old plan stays fully usable. The line that says
+ * they're ready shows only on the visit that saw them being written.
  */
 export function PlanRebuildNotice({ className }: { className?: string }) {
   const t = useExtracted();
-  const { audience, contentCountry } = usePlanScreen().goal;
-  // A new country and a new audience share the goal's one rebuild.
-  const owner = contentCountry ?? audience;
-  const rebuild = owner?.rebuild ?? "none";
+  const owed = usePlanScreen().goal.rebuild;
+  const rebuild = owed?.state ?? "none";
   const [seen, setSeen] = useState(rebuild);
 
   if (rebuild !== "none" && seen !== rebuild) {
@@ -179,8 +177,8 @@ export function PlanRebuildNotice({ className }: { className?: string }) {
   return (
     <StatusRegion className={className}>
       {rebuild === "preparing" && <PreparingNotice />}
-      {isStoppedRebuild(rebuild) && owner && (
-        <StoppedNotice onRetry={owner.onRetry} rebuild={rebuild} />
+      {isStoppedRebuild(rebuild) && owed && (
+        <StoppedNotice onRetry={owed.onRetry} rebuild={rebuild} />
       )}
       {ready && <p className="text-muted-foreground text-sm">{t("Your new plan is ready.")}</p>}
     </StatusRegion>

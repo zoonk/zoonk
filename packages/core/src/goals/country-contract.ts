@@ -19,7 +19,6 @@ export const goalContentCountrySchema = countryChoiceSchema
   .extend({
     editable: z.boolean(),
     kind: z.enum(["content", "exam"]),
-    rebuild: goalRebuildSchema,
     source: z.enum(["said", "home", "picked", "default"]),
   })
   .meta({ id: "GoalContentCountry" });
