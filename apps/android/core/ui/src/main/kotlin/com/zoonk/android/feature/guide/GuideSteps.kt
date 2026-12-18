@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -34,6 +35,27 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.format.factsLine
+
+/**
+ * Personalize's line wherever the first mission's steps show: what's left to answer ([planQuestions], and the level test
+ * when [testMinutes] is set), "Optional".
+ */
+@Composable
+fun personalizeLine(
+    planQuestions: Long,
+    testMinutes: Long?,
+): String {
+    val questions = planQuestions.toInt()
+    val what =
+        when {
+            testMinutes == null && questions == 0 -> null
+            testMinutes == null -> pluralStringResource(R.plurals.onboarding_guide_questions, questions, questions)
+            questions == 0 -> stringResource(R.string.onboarding_guide_short_test)
+            else -> pluralStringResource(R.plurals.onboarding_guide_questions_and_test, questions, questions)
+        }
+    return factsLine(what, stringResource(R.string.onboarding_guide_optional))
+}
 
 /** Where a step of the way to the plan stands: done, the one to do now, put off by the learner, or after the current one. */
 enum class GuideMark { Done, Current, Later, Todo }

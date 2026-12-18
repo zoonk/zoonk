@@ -356,7 +356,7 @@ private val LEVEL_CHECK =
 private val PLAN_REVEAL =
     SIGNED_IN.replace(
         "\"studyBlock\":null",
-        "\"studyBlock\":null,\"planReveal\":{\"goalId\":\"00000000-0000-4000-8000-000000000031\",\"goalTitle\":\"Learn bird songs\",\"planReady\":true}",
+        "\"studyBlock\":null,\"planReveal\":{\"goalId\":\"00000000-0000-4000-8000-000000000031\",\"goalTitle\":\"Learn bird songs\",\"planQuestions\":0,\"planReady\":true,\"questionsLater\":false,\"testMinutes\":null}",
     )
 
 private val IN_SESSION =
