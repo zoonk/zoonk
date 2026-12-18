@@ -465,7 +465,6 @@ struct LessonExplainView: View {
 
       if let hints = shown.wordHints {
         LessonWordHints(hints: hints)
-          .typeStyle(.reading)
       }
 
       if shown.canAskWhy, let store {
