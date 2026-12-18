@@ -342,11 +342,13 @@ describe("CGU written exam preparation", () => {
     const input = { admissionId: started.admissionId, durationMs: 1000, text, timeZone: "UTC" };
 
     await expect(submitEssay({ blockId: block.id, input })).resolves.toMatchObject({
-      grade: {
-        criteria: [{ id: "case", level: "complete" }],
-        estimatedLines: 22,
-        ignoredFrom: null,
-        kind: "levels",
+      draft: {
+        grade: {
+          criteria: [{ id: "case", level: "complete" }],
+          estimatedLines: 22,
+          ignoredFrom: null,
+          kind: "levels",
+        },
       },
       status: "writingGraded",
     });
@@ -488,10 +490,13 @@ describe("CGU written exam preparation", () => {
 
     // The walk quotes the text that was graded, so a retry sending later edits replays it unchanged.
     expect(result).toMatchObject({
-      grade: {
-        guide: { steps: [{ kind: "fix" }] },
-        kind: "levels",
-        nextStep: { kind: "criterion", quote: owner, title: "Name the owner" },
+      draft: {
+        grade: {
+          guide: { steps: [{ kind: "fix" }] },
+          kind: "levels",
+          nextStep: { kind: "criterion", quote: owner, title: "Name the owner" },
+        },
+        text: rewritten.text,
       },
       status: "writingGraded",
     });
@@ -503,6 +508,11 @@ describe("CGU written exam preparation", () => {
     await expect(
       submitEssay({ blockId: block.id, input: { ...rewritten, text: "A stale duplicate." } }),
     ).resolves.toStrictEqual(result);
+
+    // The first answer's lost response, retried with edits after its rewrite was graded, is still that answer.
+    await expect(
+      submitEssay({ blockId: block.id, input: { ...input, text: `${text} Edited later.` } }),
+    ).resolves.toMatchObject({ draft: { attemptId: first.id, text }, status: "writingGraded" });
 
     expect(gradeWritingEvidence).toHaveBeenCalledTimes(3);
     await expect(prisma.attempt.count({ where: { itemId, userId: user.id } })).resolves.toBe(2);
