@@ -85,7 +85,6 @@ msgstr "{total, plural, one {{done, number} of # lesson done} other {{done, numb
 #. [item-status] Status of an individual chapter or study step that was skipped.
 #: src/_components/chapter-mark.tsx
 #: src/missions/onboarding-mission-steps.tsx
-#: src/missions/onboarding-missions-sheet.tsx
 msgctxt "djZCU5"
 msgid "Skipped"
 msgstr "Skipped"
@@ -1134,11 +1133,14 @@ msgstr "We couldn’t open this step. Try again."
 
 #: src/_components/steps-bar.tsx
 #: src/essay/essay-skip-button.tsx
+#: src/language/level-test/level-test-offer.tsx
 #: src/language/level-test/level-test-questions.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/missions/onboarding-mission-steps.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/step-form.tsx
 #: src/plan/plan-bases-choices.tsx
+#: src/profile-questions/about-you-question-screen.tsx
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-action.tsx
 msgctxt "_4tOwT"
@@ -1153,24 +1155,6 @@ msgstr "Skip"
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "Back"
-
-#: src/_components/steps.tsx
-#: src/essay/essay-skip-button.tsx
-#: src/language/level-test/level-test-offer.tsx
-#: src/language/level-test/level-test-questions.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/missions/onboarding-mission-steps.tsx
-#: src/mock/mock-result-actions.tsx
-#: src/onboarding/steps/placement-waiting.tsx
-#: src/onboarding/steps/step-form.tsx
-#: src/plan/plan-bases-choices.tsx
-#: src/profile-questions/about-you-question-screen.tsx
-#: src/session/story/result-story.tsx
-#: src/session/study-block-skip-menu.tsx
-#: src/today/today-action.tsx
-msgctxt "_4tOwT"
-msgid "Skip"
-msgstr "Skip"
 
 #: src/_components/stop-copy.ts
 msgctxt "stepKinds.n1W87b"
@@ -2774,10 +2758,8 @@ msgid "Chapter summary"
 msgstr "Chapter summary"
 
 #. [noun] Name of a practice section, phase, block, or study step.
-#. An onboarding mission: practicing what was learned.
 #: src/chapter/chapter-screen.tsx
 #: src/language/unit/language-unit-screen.tsx
-#: src/missions/onboarding-mission-words.tsx
 msgctxt "KV-O0y"
 msgid "Practice"
 msgstr "Practice"
@@ -7769,6 +7751,12 @@ msgctxt "jFnewz"
 msgid "{done, number} of {total, number} missions done"
 msgstr "{done, number} of {total, number} missions done"
 
+#: src/missions/mission-moment.tsx
+#: src/session/story/story-onboarding-mission.tsx
+msgctxt "inl5xi"
+msgid "Mission done"
+msgstr "Mission done"
+
 #: src/missions/missions-row.tsx
 #: src/missions/missions-section.tsx
 #: src/missions/onboarding-missions-row.tsx
@@ -7781,6 +7769,12 @@ msgstr "Missions"
 msgctxt "3ell_z"
 msgid "Study tools"
 msgstr "Study tools"
+
+#. [mission] Onboarding mission's name: practice, review and the Trickster.
+#: src/missions/onboarding-mission-words.tsx
+msgctxt "practiceMission"
+msgid "Practice"
+msgstr "Practice"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "R85gsW"
@@ -7881,10 +7875,11 @@ msgctxt "M1Gs1D"
 msgid "Revisit your mistakes"
 msgstr "Revisit your mistakes"
 
+#. [mission-step] The step of the first mission that asks the optional questions shaping the plan.
 #: src/missions/onboarding-mission-words.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
-msgctxt "lnDCLk"
+msgctxt "personalizeStep"
 msgid "Personalize"
 msgstr "Personalize"
 
@@ -7961,6 +7956,12 @@ msgstr "Bring this mission back"
 msgctxt "OS6nio"
 msgid "Skip this mission"
 msgstr "Skip this mission"
+
+#. [mission-status] An onboarding mission the learner skipped.
+#: src/missions/onboarding-missions-sheet.tsx
+msgctxt "missionSkipped"
+msgid "Skipped"
+msgstr "Skipped"
 
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "3U9H5n"
@@ -9692,6 +9693,12 @@ msgctxt "5DbVEk"
 msgid "Wait for lesson 1"
 msgstr "Wait for lesson 1"
 
+#. [personalize] The button that asks the optional questions shaping the plan. Verb.
+#: src/onboarding/goal-overview.tsx
+msgctxt "lnDCLk"
+msgid "Personalize"
+msgstr "Personalize"
+
 #: src/onboarding/goal-overview.tsx
 msgctxt "XRS1wZ"
 msgid "Your first mission"
@@ -9853,6 +9860,7 @@ msgctxt "d_QK8o"
 msgid "Tell me about yourself so I can use examples you’ll recognize."
 msgstr "Tell me about yourself so I can use examples you’ll recognize."
 
+#. Under the big number of About-you questions, such as "10" then "optional questions": the number is already shown, so leave it out.
 #: src/onboarding/steps/about-you-intro.tsx
 msgctxt "HhoHbC"
 msgid "{count, plural, one {optional question} other {optional questions}}"
@@ -12592,11 +12600,6 @@ msgstr "Next level"
 msgctxt "wiwSt5"
 msgid "Aim for {level}"
 msgstr "Aim for {level}"
-
-#: src/session/story/story-onboarding-mission.tsx
-msgctxt "inl5xi"
-msgid "Mission done"
-msgstr "Mission done"
 
 #: src/session/story/story-onboarding-mission.tsx
 msgctxt "w9K5wR"

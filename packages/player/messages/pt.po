@@ -3136,35 +3136,42 @@ msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "Ver plano"
 
+#. [personalize] The button that asks the optional questions shaping the plan. Verb.
 #: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "lnDCLk"
 msgid "Personalize"
-msgstr ""
+msgstr "Personalizar"
+
+#. [mission-step] The step of the first mission that asks the optional questions shaping the plan.
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "personalizeStep"
+msgid "Personalize"
+msgstr "Personalizar"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "yp1cB1"
 msgid "What to study next"
-msgstr ""
+msgstr "O que estudar em seguida"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "SedhMm"
 msgid "See your plan"
-msgstr ""
+msgstr "Ver seu plano"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "m-4u6y"
 msgid "Lesson 1 done"
-msgstr ""
+msgstr "Aula 1 concluída"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "rEyXO-"
 msgid "Tell me what you know so I can adjust the lessons ahead."
-msgstr ""
+msgstr "Me conte o que você sabe para eu ajustar as próximas aulas."
 
 #: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "BuN4JR"
 msgid "Let’s see what comes after your first lesson."
-msgstr ""
+msgstr "Vamos ver o que vem depois da sua primeira aula."
 
 #. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/lesson/completion/lesson-completion-ready.tsx

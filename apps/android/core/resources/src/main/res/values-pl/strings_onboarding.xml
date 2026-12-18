@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
+  "onboarding_about_you_count": "a1bd543e9b01a123c8d9e1999d757a2fbf0169cac8e99471d8be2cc57b344172",
+  "onboarding_about_you_enjoy": "ae96c4bbf0d3228d9a8822acf0ad5fc92bef3c5b02ea40f5e7f9edb4a2cecfbf",
+  "onboarding_about_you_later": "7d79b5febdfc3b6b82a36faf3740c42eb69361b1659dc61bc5bd8b803cf69a56",
+  "onboarding_about_you_learning": "67b5c4eac515fa3e6d7428a12f7d232423f1df6e6eed97d8e1dc30655c79fc29",
+  "onboarding_about_you_now": "05f625baee171b48b289c1b79f612098f7b1535ee486a5ff89edf5e633896dc4",
+  "onboarding_about_you_title": "61b6741fabbdad14403e2605d2222695ac45e4bbbd441127d0ab4aecbf1fd1cb",
+  "onboarding_about_you_why": "be658097afabbb95c77de162a744b6b28c61e9bc4568d68f6c11394edda46edd",
+  "onboarding_about_you_work": "1a369678f55f2022140f683f67f25b9c9b3b399f25088349625ba6b7c7873bd2",
   "onboarding_admission_placeholder": "f336b11e432c3279b5e567b7660503f576214fa849375cf56741c96791d426fa",
   "onboarding_admission_title": "0d5f8fad0d369f8710a41d9c4ef715dcfee2c7be6596354e10c659cffa55e79c",
   "onboarding_aim_change": "42618b7b3fa4887205f5ffc88cbbf948a656553779cdc92120333aef8f3ff338",
@@ -23,7 +31,7 @@
   "onboarding_attach_unreadable_link": "7d1282a4ecacc368833854f7264076b46e235721ee84c93ca0c6ff2532968a1e",
   "onboarding_attach_unsupported": "d692dd3390af5abe8ea9e71303ac1e469137df55e3cccce92e2cf6a300e51cc6",
   "onboarding_back_to_today": "2da6c12fc70e30f7f9887fb7fe939cc442f8f1e6285dfdd31ff4149493438e42",
-  "onboarding_buddy_description": "af68f3efb439b65a20107e3c93a3542ee0402991cbac5384795ba736d1473aab",
+  "onboarding_buddy_description": "55b9d62c57f1210f74bf7c5b9b41979aa72cadc1c6d5b84b519221a8863c5ade",
   "onboarding_buddy_title": "ed19ec370e00c852c8343e201aa722fb58ed2efcaaada4b49d04ea4e8788ae8b",
   "onboarding_cancel": "63f4d6bf872960b3a566c8478a757ccbb3ec2645049f2e25239bcc9082393d82",
   "onboarding_continue": "66346dc40f787c5f51921d49e6b4b3cce5822b0a858636576dc45a2babb020b2",
@@ -63,6 +71,11 @@
   "onboarding_exam_date_pick_note": "4dd4c388dca1fe956a797ae6c7f1c61e611be276f5bbf97415f97e9de0cc60e2",
   "onboarding_exam_dates_confirm": "cf39cb5554f3ed541fc6369dcff3dade231099d84036c02098d9cd46325d6363",
   "onboarding_exam_expected": "6608fbefeccc3c3d3565e22efe2ded89f5df9f372925188794c9a6e4c6a4dc74",
+  "onboarding_example_exam": "8001e585ea5aa33c3a20f56f9f5d2eab3c04decf30646b2d970ded8e4620ec11",
+  "onboarding_example_language": "42663be2eb87d8ef54049c9f24e04d1a1764f19f8bb8b713a9ac4e8f8fffcd3e",
+  "onboarding_example_question": "08653cdc8354d05d93a5e0204957ff38fec0994b5745308d33c1762aaf9c03d3",
+  "onboarding_example_subject": "f0e2c54d5edf8232f281f9e579010e4fe790a1ddb8cd63af4764a5fe3ffa2e6d",
+  "onboarding_examples": "c3b2524e0a3d30e73e3d58b617cc932d261c643ace8f976bdd17532e75eb6748",
   "onboarding_explain_description": "6ccd61061fb436072f7f3b9eff26be39414185d652bac3d2b461ba99ba155e90",
   "onboarding_explain_it": "7355f27fd3e88efb9872429af2fcef3a5cac1c02c093389ce31defbd02adb70a",
   "onboarding_finish_later": "24edf1b24c8dd3b7a3616f6796e093caf81c224b27da7768e802c65b28a9bb95",
@@ -73,6 +86,27 @@
   "onboarding_goals_at_once_title": "dc52a768146d811df1047cf9d24c08364bfa98174e1c6d02e78dc78ccbaac976",
   "onboarding_guest_gate_description": "f1ab6e687bba2fbb63ac921ecbdad5b67b537bf9896bad9428d8d08c56e63645",
   "onboarding_guest_gate_title": "8d5090ec49a0b3672cb74a454a40ac871fa70316011cada354ac9856135c5002",
+  "onboarding_guide_goal": "c494ee55d1c72ad23232643299a57c4f1bf212a044623c83205d97e5fb854325",
+  "onboarding_guide_lesson_prepare": "c8b32eeaa55c86f91a88a31067c8ba4148f70a7482cfa8a0decb7baedb4e6b5f",
+  "onboarding_guide_mission": "051a0a6176104bd363fa92dfe0af3bf3aef10fc843b548b71b598ced6d4889e0",
+  "onboarding_guide_now": "95c4266c0fa8a9cd573940ec2af079dfade32c44c95b01447bb63c36c4118e76",
+  "onboarding_guide_optional": "af87628cb4008f5c447d7de3e0b1c43d38c067aeb8e348aa946d8509d6ed32d6",
+  "onboarding_guide_personalize": "b06186a95d863348a056605d83a279add2a3a98e6cb86c465323248882e89b82",
+  "onboarding_guide_plan": "0365c79b26f7ae9f7f080639cfc06fa387315281eba9b9a1c9e403df48700f63",
+  "onboarding_guide_plan_line": "0da8675a302e975b5d9125588147eab21b0b03c61360c631b05702bfb9b0b89c",
+  "onboarding_guide_play_lesson_one": "58cb891ed023a198f02c90b8300a8d06c0a3b86382c34dffb69f22430c395d43",
+  "onboarding_guide_questions": "d3047697a7831c5acfdc888414d7a1ad78742d7194ab4d21ab64ca857fc14c06",
+  "onboarding_guide_questions_and_test": "e2fad802c78be4a4511343dba0cd9ec88dd55c842f81891514e72eb6ba32e991",
+  "onboarding_guide_questions_later": "221d1c757ae07a46a31d96ecea0fefb9adc66b193ff609c86341093c001f75d3",
+  "onboarding_guide_short_test": "878de67f5b410d6f92d16050207cafa9d66f8e4833ceff9dfe5896c048e413dc",
+  "onboarding_guide_time_left": "2297f9f7d12108b2cc360e27a30d3a529bda27a3fc230e8ed1e2b59118f52d37",
+  "onboarding_guide_wait_lesson_one": "a98bdeae9ecd43b80eeedc95a73a6c5c1d3cc57c96b6b1427bbb3d8213c5cce9",
+  "onboarding_guide_why_course": "aa5c3efcf6c2d1ba79e1af7a7a805d0d085cda3377f5efa6ba7750526b557be9",
+  "onboarding_guide_why_exam": "e0d3a668ee06b145b1e8ae38acd77c650407282426f06415a0b9efc19d9bce87",
+  "onboarding_guide_why_language": "2b330e931c330e3ac3343c79f9d67822da7fe407bd85ed1006b050c3c2ac2071",
+  "onboarding_guide_why_plan": "8bab069075414c84d2968c0b92b5f9127d59cfd28321b76b293777d686f22db0",
+  "onboarding_guide_why_ready": "3a42d2629efbbd0676bcfa4bf49c61c08e2640ebc3e36dcbe60168192fe23ca0",
+  "onboarding_guide_why_wait": "b2b31cddb182b3122182bc5995f18155d0e6bed472295884903f99c08b69fb23",
   "onboarding_instrument_description": "1b15d5b50e0f8fb736729155721a390547b84b47c7e5cb42ae3da4dd48114e26",
   "onboarding_instrument_title": "641278f3a7f7575101c9dfc10bcbb1b11d7c682bcf4764e370637b761c51f48f",
   "onboarding_intent_exam": "6c4e7f016b4c0cd2d54865da76f5cdbfee8682454fb935436eba9792d50139c7",
@@ -92,6 +126,9 @@
   "onboarding_language_test_play_again": "aa7e12de37291f1f6e994ecdf8014899217b9e9c99afa9eb34ca4e25c5b4dae4",
   "onboarding_language_test_reading": "05dd2e9dc31591b3e5a10fc5905d8fb6a7a614d90ec02040539e5768cfd51762",
   "onboarding_language_test_use_app_in": "156d076098e9e4ed6bef7541d273c21ad2b2767e5a481c8724691603e0400e7f",
+  "onboarding_lesson_one_done": "2021a3a01fb6e9e3a62a995151da7fce679bd3b8dc39caeebc3f7f95008c9c7d",
+  "onboarding_lesson_one_why_personalize": "9d9afb401e9dcf7c808ceb90118d45b3cd10adf902ffbcdb41477af7d7174b2b",
+  "onboarding_lesson_one_why_plan": "eb3e1515a33ce0ff0b25f01f8551a15912abeb789ca086d50c91ac7d5c1a7e64",
   "onboarding_level_advanced": "0ff8abcde66f70f6a457d4f33624aa420653268501c022b7321366058a0d12f0",
   "onboarding_level_advanced_description": "ca8e2c17a15f4ffb546cc3ad4f90215e02e67385036fcb175599afa05c1f7762",
   "onboarding_level_basic": "e02304b63d57bd7264e13bc0daa834e5a73ae81a405099f3eddf22407e72bb0f",
@@ -101,6 +138,10 @@
   "onboarding_level_label": "b044707d65e854a4792643999d723838c192a0a191eecebfdd33afc07ab808dd",
   "onboarding_level_none": "d988ae37c76b70ee746a8543db18fdeacf1dcefad7f65ac147bc0008b79d3f8b",
   "onboarding_level_none_description": "3710f34accb6a071bf9b4fc2249cb5cc337083f4cbfeeada0eff590578433fc5",
+  "onboarding_level_offer_questions": "9f6ee8f101b5f8c6419f8b04ad79cb2a4b228d68c5cbf1b0ab5070b4616c050c",
+  "onboarding_level_offer_start": "f7276dd10fecfd76dbbb11b0cebbcb0396edb6005ab12ab3e5f458f9602c8115",
+  "onboarding_level_offer_title": "5db90eb3597d3b1da5e3d58cdaa20bf909d1a270d1228e464242cb13ee5a76ff",
+  "onboarding_level_offer_why": "354cb8e074799c085ebe0a42298a4520f535a9d45b0924a54dd39de46755cd96",
   "onboarding_level_test": "3f1ab2b473bc26db0689945ef9bf11f96788a871233afe8fbafc98a622e27bcb",
   "onboarding_level_test_description": "19e766b467fa3156935469a776ba10473aed9711ff63564069cbe3c0368d6559",
   "onboarding_level_title": "5655fca8ae915b03f5cca84703172fba0e479b345106853be92e6eec4a5d81eb",
@@ -286,6 +327,11 @@
   "onboarding_waitlist_joined": "791af225846f7ecece3334230178b4df045e6911cc9959ca179ae8aca36ad35a",
   "onboarding_waitlist_sign_in": "c75cc8fd64955bd94be1ae5110e7a031728e50c0c8709b07be8d1cf8b427f21c",
   "onboarding_what_you_wrote": "0af93cd40af17d4c908032d9bd2a10edd9f65830557a482af0e38f62b6e82ca3",
+  "onboarding_why_country_exam": "cd37cace9b92d971cf6375e12003b14d84dd1595f22d18e8c5f18783d11d9ee2",
+  "onboarding_why_exam_choice": "7161000a3962b2a3eaeeb13ec1c309513804b1d79316fd6e89fd92743d9bd057",
+  "onboarding_why_level": "930063199e53d057d0d549a3d2191edec049533aa339083e5c8bed4b1bd24ba3",
+  "onboarding_why_purpose": "d6e9a92c9ef4e6a07406a31bab2d61d70372e0033035516240b4c4b82f50485b",
+  "onboarding_why_reason": "27ba414eb6ea2c5bb7df634246c5d7bab19f02a34dc2d1c5f5ee55ad74b7a527",
   "onboarding_you_picked": "ffe750da8ae99b1099104dc6d9ff13cf4cadae1817fd07389156a082a9ceb36c",
   "onboarding_your_answer": "34dd1f0af93181901993eb04ab3702776134ca00b6d85a93f5199e3a18b79b8e",
   "onboarding_your_question": "f6bdf5b746ea6b5661d3f9a04e2b2b0096e0e19326ca93d4beb9347848678523",
@@ -619,7 +665,7 @@
     <string name="onboarding_date_label">Data</string>
     <string name="onboarding_decide_later">Zdecyduję później</string>
     <string name="onboarding_buddy_title">Wybierz swojego kumpla</string>
-    <string name="onboarding_buddy_description">Twój kumpel rośnie, gdy się uczysz.</string>
+    <string name="onboarding_buddy_description">Twój kumpel do nauki z AI poprowadzi cię przez pierwszą lekcję i plan.</string>
     <!-- [other-options] Read by TalkBack for the button that opens additional goal setup options. -->
     <string name="onboarding_more">Więcej</string>
     <string name="onboarding_finish_later">Dokończ później</string>
@@ -719,26 +765,92 @@
         <item quantity="other">%d etapu</item>
     </plurals>
     <!-- The guided first visit. Heading over the first mission's four steps on the screen after a goal is read. -->
+    <string name="onboarding_guide_mission">Twoja pierwsza misja</string>
     <!-- The first mission's steps: set a goal, personalize, lesson 1, see your plan. -->
-    <!-- [personalize] The step and button that asks the optional questions shaping the plan. Verb. -->
+    <string name="onboarding_guide_goal">Ustal cel</string>
+    <!-- [personalize] The button that asks the optional questions shaping the plan. Verb. -->
+    <string name="onboarding_guide_personalize">Dostosuj</string>
+    <string name="onboarding_guide_plan">Zobacz swój plan</string>
+    <string name="onboarding_guide_plan_line">Czego uczyć się dalej</string>
     <!-- Marks the step the learner is on now, for TalkBack. -->
+    <string name="onboarding_guide_now">Teraz</string>
     <!-- The optional questions the learner put off for lesson 1, on the step list. -->
+    <string name="onboarding_guide_questions_later">Pytania na później</string>
     <!-- [setup-count] How many optional questions Personalize asks, as one fact in a line such as "2 questions · Optional". -->
+    <plurals name="onboarding_guide_questions">
+        <item quantity="few">%1$d pytania</item>
+        <item quantity="many">%1$d pytań</item>
+        <item quantity="one">%1$d pytanie</item>
+        <item quantity="other">%1$d pytania</item>
+    </plurals>
     <!-- A language goal's optional questions and its level test, as one fact in a line such as "2 questions and a short test · Optional". -->
-    <!-- Says the personalizing questions can be skipped. -->
+    <plurals name="onboarding_guide_questions_and_test">
+        <item quantity="few">%1$d pytania i krótki test</item>
+        <item quantity="many">%1$d pytań i krótki test</item>
+        <item quantity="one">%1$d pytanie i krótki test</item>
+        <item quantity="other">%1$d pytania i krótki test</item>
+    </plurals>
+    <string name="onboarding_guide_short_test">Krótki test</string>
+    <!-- [plan-label] After what personalizing asks, such as "2 questions · Optional": it can be skipped. -->
+    <string name="onboarding_guide_optional">Opcjonalne</string>
     <!-- How long lesson 1 takes to be written, such as "About 2 min to prepare". -->
+    <string name="onboarding_guide_lesson_prepare">Przygotowanie zajmie około %1$s</string>
     <!-- How much of lesson 1's writing is left, such as "About 1 min left". -->
+    <string name="onboarding_guide_time_left">Około %1$s do końca</string>
     <!-- Quiet action beside Personalize: go to lesson 1 now and answer the questions later. -->
+    <string name="onboarding_guide_play_lesson_one">Rozpocznij lekcję 1</string>
+    <string name="onboarding_guide_wait_lesson_one">Poczekaj na lekcję 1</string>
     <!-- The buddy's one sentence on the first mission, %1$s its name, for a course, a language and an exam. -->
+    <string name="onboarding_guide_why_course">Mam na imię %1$s. Na podstawie twoich odpowiedzi dobiorę lekcje do tego, co już wiesz.</string>
+    <string name="onboarding_guide_why_language">Mam na imię %1$s. Na podstawie twoich odpowiedzi dobiorę lekcje do tego, co już umiesz powiedzieć.</string>
+    <string name="onboarding_guide_why_exam">Mam na imię %1$s. Na podstawie twoich odpowiedzi dobiorę lekcje do tego, co chcesz poćwiczyć.</string>
     <!-- The buddy while lesson 1 is written, and once it's ready. -->
+    <string name="onboarding_guide_why_wait">Przygotowuję twoją pierwszą lekcję. W tym czasie możesz zacząć gotową.</string>
+    <string name="onboarding_guide_why_ready">Wypróbuj pierwszą lekcję i zobacz, jak to działa.</string>
+    <string name="onboarding_guide_why_plan">Układam twój plan na podstawie podanych przez ciebie informacji.</string>
     <!-- The buddy on a question the plan can't be made without: an exam's country, and an option that is a whole exam. -->
+    <string name="onboarding_why_country_exam">Każdy kraj ma własną wersję egzaminu, więc potrzebuję informacji o twoim kraju, żeby przygotować twój plan.</string>
+    <string name="onboarding_why_exam_choice">Każdy z nich to inny egzamin, więc muszę wiedzieć, który wybierasz, żeby przygotować twój plan.</string>
     <!-- The buddy on an optional question: what its answer changes. -->
+    <string name="onboarding_why_level">Dzięki temu wiem, od czego zacząć lekcje.</string>
+    <string name="onboarding_why_purpose">Dzięki temu wiem, jak szczegółowe powinny być twoje lekcje.</string>
+    <string name="onboarding_why_reason">To mi mówi, które sytuacje ćwiczyć najpierw.</string>
     <!-- A language goal's level test, offered once: "Already know some Hebrew?" -->
+    <string name="onboarding_level_offer_title">Znasz już trochę języka %1$s?</string>
+    <string name="onboarding_level_offer_why">Krótki test pomoże znaleźć lekcje, które możesz pominąć.</string>
+    <plurals name="onboarding_level_offer_questions">
+        <item quantity="one">Maksymalnie %1$d pytanie</item>
+        <item quantity="few">Maksymalnie %1$d pytania</item>
+        <item quantity="many">Maksymalnie %1$d pytań</item>
+        <item quantity="other">Maksymalnie %1$d pytania</item>
+    </plurals>
+    <string name="onboarding_level_offer_start">Rozpocznij test</string>
     <!-- The About-you questions' intro: how many, what they're about, now or later. -->
-    <!-- Under the big number of About-you questions, such as "10" then "optional questions". -->
+    <string name="onboarding_about_you_title">O tobie</string>
+    <string name="onboarding_about_you_why">Opowiedz mi o sobie, żebym móc podać przykłady, które znasz.</string>
+    <!-- Under the big number of About-you questions, such as "10" then "optional questions": the number is already shown, so leave it out. -->
+    <plurals name="onboarding_about_you_count">
+        <item quantity="one">opcjonalne pytanie</item>
+        <item quantity="few">opcjonalne pytania</item>
+        <item quantity="many">opcjonalnych pytań</item>
+        <item quantity="other">opcjonalne pytania</item>
+    </plurals>
+    <string name="onboarding_about_you_work">Praca i nauka</string>
+    <string name="onboarding_about_you_enjoy">Co lubisz</string>
+    <string name="onboarding_about_you_learning">Co pomaga ci w nauce</string>
+    <string name="onboarding_about_you_later">Później, w Ustawieniach</string>
+    <string name="onboarding_about_you_now">Odpowiedz teraz</string>
     <!-- The start page's examples, under "Try a lesson": a tap starts that goal. -->
+    <string name="onboarding_examples">Przykłady</string>
     <!-- Name the main national exam where the language is spoken, as goal_box_placeholder does: the SAT in English, the ENEM in Portuguese. -->
+    <string name="onboarding_example_exam">Zdaj maturę</string>
     <!-- %1$s is a language other than the app's, as in goal_box_placeholder. -->
+    <string name="onboarding_example_language">Mów po %1$s podczas rozmowy kwalifikacyjnej</string>
+    <string name="onboarding_example_subject">Zrozumieć fizykę kwantową</string>
     <!-- A question answered by a quick explanation, read in a few minutes. -->
+    <string name="onboarding_example_question">Jak działa inflacja?</string>
     <!-- Lesson 1's end, its title, then the buddy's line: on to the plan, or Personalize offered once. -->
+    <string name="onboarding_lesson_one_done">Lekcja 1 ukończona</string>
+    <string name="onboarding_lesson_one_why_plan">Zobaczmy, co czeka cię po pierwszej lekcji.</string>
+    <string name="onboarding_lesson_one_why_personalize">Powiedz mi, co już wiesz, a dostosuję kolejne lekcje.</string>
 </resources>

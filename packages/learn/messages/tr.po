@@ -85,7 +85,6 @@ msgstr "{total, plural, other {{done, number} ders tamamlandı (toplam # ders)}}
 #. [item-status] Status of an individual chapter or study step that was skipped.
 #: src/_components/chapter-mark.tsx
 #: src/missions/onboarding-mission-steps.tsx
-#: src/missions/onboarding-missions-sheet.tsx
 msgctxt "djZCU5"
 msgid "Skipped"
 msgstr "Atlandı"
@@ -1134,11 +1133,14 @@ msgstr "Bu adımı açamadık. Tekrar dene."
 
 #: src/_components/steps-bar.tsx
 #: src/essay/essay-skip-button.tsx
+#: src/language/level-test/level-test-offer.tsx
 #: src/language/level-test/level-test-questions.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/missions/onboarding-mission-steps.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/step-form.tsx
 #: src/plan/plan-bases-choices.tsx
+#: src/profile-questions/about-you-question-screen.tsx
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-action.tsx
 msgctxt "_4tOwT"
@@ -1153,24 +1155,6 @@ msgstr "Atla"
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "Geri dön"
-
-#: src/_components/steps.tsx
-#: src/essay/essay-skip-button.tsx
-#: src/language/level-test/level-test-offer.tsx
-#: src/language/level-test/level-test-questions.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/missions/onboarding-mission-steps.tsx
-#: src/mock/mock-result-actions.tsx
-#: src/onboarding/steps/placement-waiting.tsx
-#: src/onboarding/steps/step-form.tsx
-#: src/plan/plan-bases-choices.tsx
-#: src/profile-questions/about-you-question-screen.tsx
-#: src/session/story/result-story.tsx
-#: src/session/study-block-skip-menu.tsx
-#: src/today/today-action.tsx
-msgctxt "_4tOwT"
-msgid "Skip"
-msgstr "Atla"
 
 #: src/_components/stop-copy.ts
 msgctxt "stepKinds.n1W87b"
@@ -2774,10 +2758,8 @@ msgid "Chapter summary"
 msgstr "Ünite özeti"
 
 #. [noun] Name of a practice section, phase, block, or study step.
-#. An onboarding mission: practicing what was learned.
 #: src/chapter/chapter-screen.tsx
 #: src/language/unit/language-unit-screen.tsx
-#: src/missions/onboarding-mission-words.tsx
 msgctxt "KV-O0y"
 msgid "Practice"
 msgstr "Alıştırma"
@@ -6499,22 +6481,22 @@ msgstr "Doğru hâli"
 #: src/language/level-test/level-test-offer.tsx
 msgctxt "mAeEfP"
 msgid "Start test"
-msgstr ""
+msgstr "Teste başla"
 
 #: src/language/level-test/level-test-offer.tsx
 msgctxt "odtoPd"
 msgid "Already know some {language}?"
-msgstr ""
+msgstr "{language} dilinin bir kısmını zaten biliyor musun?"
 
 #: src/language/level-test/level-test-offer.tsx
 msgctxt "3FiqBW"
 msgid "A short test finds the lessons you can skip."
-msgstr ""
+msgstr "Kısa bir test, atlayabileceğin dersleri bulur."
 
 #: src/language/level-test/level-test-offer.tsx
 msgctxt "zW1CeZ"
 msgid "{test} · Up to {count, plural, one {# question} other {# questions}}"
-msgstr ""
+msgstr "{test} · En fazla {count, plural, one {# soru} other {toplam # soru}}"
 
 #. A short test of one language level, such as “Test out of B2”.
 #: src/language/level-test/level-test-offer.tsx
@@ -7769,6 +7751,12 @@ msgctxt "jFnewz"
 msgid "{done, number} of {total, number} missions done"
 msgstr "Tamamlanan görev: {done, number} / {total, number}"
 
+#: src/missions/mission-moment.tsx
+#: src/session/story/story-onboarding-mission.tsx
+msgctxt "inl5xi"
+msgid "Mission done"
+msgstr "Görev tamamlandı"
+
 #: src/missions/missions-row.tsx
 #: src/missions/missions-section.tsx
 #: src/missions/onboarding-missions-row.tsx
@@ -7780,57 +7768,63 @@ msgstr "Görevler"
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "3ell_z"
 msgid "Study tools"
-msgstr ""
+msgstr "Çalışma araçları"
+
+#. [mission] Onboarding mission's name: practice, review and the Trickster.
+#: src/missions/onboarding-mission-words.tsx
+msgctxt "practiceMission"
+msgid "Practice"
+msgstr "Pratik"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "R85gsW"
 msgid "Courses"
-msgstr ""
+msgstr "Kurslar"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "GsBRWL"
 msgid "Languages"
-msgstr ""
+msgstr "Diller"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "aTYLZQ"
 msgid "Exams"
-msgstr ""
+msgstr "Sınavlar"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "3_YJkO"
 msgid "First steps"
-msgstr ""
+msgstr "İlk adımlar"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "COoWE7"
 msgid "Have a conversation"
-msgstr ""
+msgstr "Bir sohbet et"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "NjYD5A"
 msgid "Face the Trickster"
-msgstr ""
+msgstr "Hilebaz’la yüzleş"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "RKI5Rt"
 msgid "Take a chapter test"
-msgstr ""
+msgstr "Ünite sınavına gir"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "9m9h0p"
 msgid "Start a course"
-msgstr ""
+msgstr "Bir kursa başla"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "S5KIez"
 msgid "Change your plan"
-msgstr ""
+msgstr "Planını değiştir"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "svZf3i"
 msgid "Write an essay"
-msgstr ""
+msgstr "Kompozisyon yaz"
 
 #. The learner preparing themselves for an exam.
 #: src/missions/onboarding-mission-words.tsx
@@ -7842,68 +7836,69 @@ msgstr "Sınava hazırlanmak"
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "Qfv3l2"
 msgid "Get a quick explanation"
-msgstr ""
+msgstr "Kısa bir açıklama al"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "xwPeuF"
 msgid "Choose a focus"
-msgstr ""
+msgstr "Bir odak seç"
 
 #: src/missions/onboarding-mission-words.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "hJ3NNi"
 msgid "Set a goal"
-msgstr ""
+msgstr "Bir hedef belirle"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "uzvmmL"
 msgid "Start a language"
-msgstr ""
+msgstr "Yeni bir dil öğrenmeye başla"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "Fav0qZ"
 msgid "Finish a lesson"
-msgstr ""
+msgstr "Bir dersi tamamla"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "DNupET"
 msgid "Check your language level"
-msgstr ""
+msgstr "Dil seviyeni kontrol et"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "CS30uW"
 msgid "Make a mind map"
-msgstr ""
+msgstr "Bir zihin haritası oluştur"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "M1Gs1D"
 msgid "Revisit your mistakes"
-msgstr ""
+msgstr "Yanlışlarını tekrar gözden geçir"
 
+#. [mission-step] The step of the first mission that asks the optional questions shaping the plan.
 #: src/missions/onboarding-mission-words.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
-msgctxt "lnDCLk"
+msgctxt "personalizeStep"
 msgid "Personalize"
-msgstr ""
+msgstr "Kişiselleştir"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "tfAM1M"
 msgid "Check your level"
-msgstr ""
+msgstr "Seviyeni kontrol et"
 
 #: src/missions/onboarding-mission-words.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "SedhMm"
 msgid "See your plan"
-msgstr ""
+msgstr "Planını gör"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "9vENaj"
 msgid "Practice what you learned"
-msgstr ""
+msgstr "Öğrendiklerini uygula"
 
 #. [noun] Names a review activity.
 #: src/missions/onboarding-mission-words.tsx
@@ -7915,57 +7910,63 @@ msgstr "Tekrar"
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "atfok5"
 msgid "Save a lesson"
-msgstr ""
+msgstr "Bir dersi kaydet"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "QVo_X8"
 msgid "Add your own material"
-msgstr ""
+msgstr "Kendi materyalini ekle"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "IEMzhU"
 msgid "With an account"
-msgstr ""
+msgstr "Bir hesapla"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "tl9V-d"
 msgid "Start one first"
-msgstr ""
+msgstr "Önce bir tane başlat"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "ATDuSB"
 msgid "After a few lessons"
-msgstr ""
+msgstr "Birkaç dersten sonra"
 
 #: src/missions/onboarding-missions-row.tsx
 msgctxt "QwQ2nI"
 msgid "Next: {step}"
-msgstr ""
+msgstr "Sıradaki: {step}"
 
 #: src/missions/onboarding-missions-row.tsx
 msgctxt "g5pc3a"
 msgid "Daily missions start tomorrow."
-msgstr ""
+msgstr "Günlük görevler yarın başlıyor."
 
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "fy6Z45"
 msgid "Bring back"
-msgstr ""
+msgstr "Geri getir"
 
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "oiftrw"
 msgid "Bring this mission back"
-msgstr ""
+msgstr "Bu görevi geri getir"
 
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "OS6nio"
 msgid "Skip this mission"
-msgstr ""
+msgstr "Bu görevi atla"
+
+#. [mission-status] An onboarding mission the learner skipped.
+#: src/missions/onboarding-missions-sheet.tsx
+msgctxt "missionSkipped"
+msgid "Skipped"
+msgstr "Atlandı"
 
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "3U9H5n"
 msgid "Skip a step"
-msgstr ""
+msgstr "Bir adımı atla"
 
 #. Skips every remaining question about the learner in this setup.
 #: src/missions/onboarding-missions-sheet.tsx
@@ -7977,12 +7978,12 @@ msgstr "Hepsini atla"
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "Xb5cX6"
 msgid "Skip every mission?"
-msgstr ""
+msgstr "Tüm görevleri atla?"
 
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "v8enB4"
 msgid "Daily missions start tomorrow instead."
-msgstr ""
+msgstr "Günlük görevler yarın başlayacak."
 
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "EAPzKr"
@@ -9347,25 +9348,25 @@ msgstr "Planın, birinin seninle paylaştığı plandan başlıyor."
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "P9mfHe"
 msgid "Pass the SAT"
-msgstr ""
+msgstr "SAT’ı geç"
 
 #. An example goal on the start page: a language for a reason. Use a language other than the app's own.
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "YUWuMv"
 msgid "Speak Spanish for a job interview"
-msgstr ""
+msgstr "İş görüşmesi için İspanyolca konuş"
 
 #. An example goal on the start page: a subject.
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "Zqp_hg"
 msgid "Understand quantum physics"
-msgstr ""
+msgstr "Kuantum fiziğini anla"
 
 #. An example on the start page: one question, explained in a few minutes.
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "_g7xra"
 msgid "How does inflation work?"
-msgstr ""
+msgstr "Enflasyon nasıl işler?"
 
 #: src/onboarding/entry/goal-field.tsx
 msgctxt "goalField.0u-6yz"
@@ -9648,27 +9649,27 @@ msgstr "Hedefini okuyamadık. Biraz sonra tekrar dene."
 #: src/onboarding/goal-overview.tsx
 msgctxt "IZEf0J"
 msgid "About {time} to prepare"
-msgstr ""
+msgstr "Hazırlanması yaklaşık {time} sürer"
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "wN6Jlw"
 msgid "I’m {name}, and I’ll use your answers to choose lessons that fit what you need to practice."
-msgstr ""
+msgstr "Ben {name}. Cevaplarını, pratik yapman gereken konulara uygun dersleri seçmek için kullanacağım."
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "14JH2J"
 msgid "I’m {name}, and I’ll use your answers to choose lessons that fit what you can already say."
-msgstr ""
+msgstr "Ben {name}. Cevaplarını, zaten söyleyebildiklerine uygun dersleri seçmek için kullanacağım."
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "vVUSMg"
 msgid "I’m {name}, and I’ll use your answers to choose lessons that fit what you know."
-msgstr ""
+msgstr "Ben {name}. Cevaplarını, bildiklerine uygun dersleri seçmek için kullanacağım."
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "htXmZL"
 msgid "Set a goal · {answers}"
-msgstr ""
+msgstr "Bir hedef belirle · {answers}"
 
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
@@ -9680,22 +9681,28 @@ msgstr "1. ders"
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "yp1cB1"
 msgid "What to study next"
-msgstr ""
+msgstr "Sırada ne çalışacağın"
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "nk547p"
 msgid "Play lesson 1"
-msgstr ""
+msgstr "1. dersi aç"
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "5DbVEk"
 msgid "Wait for lesson 1"
-msgstr ""
+msgstr "1. dersi bekle"
+
+#. [personalize] The button that asks the optional questions shaping the plan. Verb.
+#: src/onboarding/goal-overview.tsx
+msgctxt "lnDCLk"
+msgid "Personalize"
+msgstr "Kişiselleştir"
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "XRS1wZ"
 msgid "Your first mission"
-msgstr ""
+msgstr "İlk görevin"
 
 #: src/onboarding/guest-lesson-ending.tsx
 msgctxt "_SKZXL"
@@ -9726,22 +9733,22 @@ msgstr "Şu an ne kadar bilgin var?"
 #: src/onboarding/personalize-detail.ts
 msgctxt "iPwPtj"
 msgid "{count, plural, one {# question and a short test} other {# questions and a short test}} · Optional"
-msgstr ""
+msgstr "{count, plural, one {# soru ve kısa bir test} other {Toplam # soru ve kısa bir test}} · İsteğe bağlı"
 
 #: src/onboarding/personalize-detail.ts
 msgctxt "Z4AvBV"
 msgid "A short test · Optional"
-msgstr ""
+msgstr "Kısa bir test · İsteğe bağlı"
 
 #: src/onboarding/personalize-detail.ts
 msgctxt "knwWpS"
 msgid "{count, plural, one {# question} other {# questions}} · Optional"
-msgstr ""
+msgstr "{count, plural, one {# isteğe bağlı soru} other {İsteğe bağlı # soru}} · İsteğe bağlı"
 
 #: src/onboarding/personalize-detail.ts
 msgctxt "wd9g5G"
 msgid "About you · Optional"
-msgstr ""
+msgstr "Senin hakkında · İsteğe bağlı"
 
 #. Row with what the learner said they already know about their goal's subject, such as "I know a few things".
 #: src/onboarding/plan-receipt.tsx
@@ -9819,7 +9826,7 @@ msgstr "Bu hedef için verdiğin cevaplar silinir ve yeniden bir hedef yazarsın
 #: src/onboarding/steps/about-you-intro.tsx
 msgctxt "ukx91w"
 msgid "What you enjoy"
-msgstr ""
+msgstr "Hoşlandıkların"
 
 #: src/onboarding/steps/about-you-intro.tsx
 #: src/profile-questions/about-you-names.tsx
@@ -9830,38 +9837,39 @@ msgstr "Öğrenmene yardımcı olanlar"
 #: src/onboarding/steps/about-you-intro.tsx
 msgctxt "2HGlsm"
 msgid "Work and studies"
-msgstr ""
+msgstr "İş ve eğitim"
 
 #. Puts off the questions about the learner: Settings keeps them, to answer any time.
 #: src/onboarding/steps/about-you-intro.tsx
 msgctxt "iDWbpe"
 msgid "Later, in Settings"
-msgstr ""
+msgstr "Daha sonra, Ayarlar’da"
 
 #: src/onboarding/steps/about-you-intro.tsx
 msgctxt "Bpz0xZ"
 msgid "Answer now"
-msgstr ""
+msgstr "Şimdi cevapla"
 
 #: src/onboarding/steps/about-you-intro.tsx
 msgctxt "c2z6MR"
 msgid "About you"
-msgstr ""
+msgstr "Senin hakkında"
 
 #: src/onboarding/steps/about-you-intro.tsx
 msgctxt "d_QK8o"
 msgid "Tell me about yourself so I can use examples you’ll recognize."
-msgstr ""
+msgstr "Tanıyacağın örnekler kullanabilmem için bana kendinden bahset."
 
+#. Under the big number of About-you questions, such as "10" then "optional questions": the number is already shown, so leave it out.
 #: src/onboarding/steps/about-you-intro.tsx
 msgctxt "HhoHbC"
 msgid "{count, plural, one {optional question} other {optional questions}}"
-msgstr ""
+msgstr "{count, plural, one {isteğe bağlı soru} other {isteğe bağlı soru}}"
 
 #: src/onboarding/steps/buddy-step.tsx
 msgctxt "MEBsFu"
 msgid "Your AI study buddy will guide you through your first lesson and plan."
-msgstr ""
+msgstr "Yapay zekâ ders arkadaşın, ilk dersinde ve planında sana yol gösterecek."
 
 #: src/onboarding/steps/country-step.tsx
 msgctxt "pBUysu"
@@ -9871,7 +9879,7 @@ msgstr "Derslerindeki örnekleri, para birimini ve ölçü birimlerini ülkene g
 #: src/onboarding/steps/country-step.tsx
 msgctxt "ABB8sS"
 msgid "The same exam differs from country to country, so I need yours to build your plan."
-msgstr ""
+msgstr "Aynı sınav ülkeden ülkeye değişir. Planını hazırlamak için senin hangi sınava gireceğini bilmem gerekiyor."
 
 #: src/onboarding/steps/country-step.tsx
 msgctxt "yhtjIE"
@@ -9953,7 +9961,7 @@ msgstr "Bugünden sonraki bir tarih seç."
 #: src/onboarding/steps/exam-choice-step.tsx
 msgctxt "Mj4jT9"
 msgid "Each option is a different exam, so I need yours to build your plan."
-msgstr ""
+msgstr "Her seçenek farklı bir sınav. Planını hazırlamak için seninkini bilmem gerekiyor."
 
 #: src/onboarding/steps/exam-choice-step.tsx
 msgctxt "K8LmJV"
@@ -10064,27 +10072,27 @@ msgstr "1. ders hazırlanıyor"
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "Rj4KjJ"
 msgid "Questions for later"
-msgstr ""
+msgstr "Daha sonraki sorular"
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "xTrrrJ"
 msgid "While I write your first lesson, you can play one that’s ready."
-msgstr ""
+msgstr "İlk dersini hazırlarken hazır olan bir dersi oynayabilirsin."
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "L8oQfC"
 msgid "Try your first lesson to see how it works."
-msgstr ""
+msgstr "Nasıl işlediğini görmek için ilk dersini dene."
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "G8fPIa"
 msgid "I’m choosing what comes after your first lesson."
-msgstr ""
+msgstr "İlk dersinden sonra ne geleceğini seçiyorum."
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "BuN4JR"
 msgid "Let’s see what comes after your first lesson."
-msgstr ""
+msgstr "İlk dersinden sonra neler olduğuna bakalım."
 
 #: src/onboarding/steps/plan-wait.tsx
 #: src/today/today-preparing.tsx
@@ -10155,7 +10163,7 @@ msgstr "Çalıştığım konuları tekrar etmek"
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "fIEubL"
 msgid "This tells me how deep your lessons should go."
-msgstr ""
+msgstr "Bu, derslerinin ne kadar derinlemesine olması gerektiğini anlamama yardımcı oluyor."
 
 #. Asks what the learner hopes to get out of learning this subject.
 #: src/onboarding/steps/question-steps.tsx
@@ -10173,7 +10181,7 @@ msgstr "Bunu öğrenmekten beklentin"
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "1AVh7F"
 msgid "This tells me where your lessons should start."
-msgstr ""
+msgstr "Bu, derslerine nereden başlamam gerektiğini gösterir."
 
 #: src/onboarding/steps/question-steps.tsx
 #: src/onboarding/use-step-label.ts
@@ -11961,24 +11969,24 @@ msgstr "Bir ders dene"
 #: src/ready-lessons/ready-lessons-sheet.tsx
 msgctxt "n-IpeF"
 msgid "Search lessons"
-msgstr ""
+msgstr "Ders ara"
 
 #: src/ready-lessons/ready-lessons-sheet.tsx
 msgctxt "WuMIih"
 msgid "No ready lesson matches “{query}”."
-msgstr ""
+msgstr "“{query}” ile eşleşen hazır ders yok."
 
 #. Under the title of a list of real lessons that are already written, so they open at once.
 #: src/ready-lessons/ready-lessons-sheet.tsx
 msgctxt "ct-al2"
 msgid "These lessons are ready to play now, no waiting."
-msgstr ""
+msgstr "Bu dersler hazır, hemen başlayabilirsin."
 
 #. Opens a list of lessons that are already written, to play one while the learner's own first lesson is still being written.
 #: src/ready-lessons/ready-lessons-sheet.tsx
 msgctxt "Q1mLAf"
 msgid "Play a lesson now"
-msgstr ""
+msgstr "Şimdi bir ders aç"
 
 #. Under a time of day: a study reminder comes by email every day at that time.
 #: src/reminders/reminder-offer.tsx
@@ -12594,19 +12602,14 @@ msgid "Aim for {level}"
 msgstr "Hedefin: {level}"
 
 #: src/session/story/story-onboarding-mission.tsx
-msgctxt "inl5xi"
-msgid "Mission done"
-msgstr ""
-
-#: src/session/story/story-onboarding-mission.tsx
 msgctxt "w9K5wR"
 msgid "Next: {mission}"
-msgstr ""
+msgstr "Sıradaki: {mission}"
 
 #: src/session/story/story-onboarding-mission.tsx
 msgctxt "vAKAnI"
 msgid "{count, plural, one {# step} other {# steps}}"
-msgstr ""
+msgstr "{count, plural, other {# adım}}"
 
 #: src/session/story/story-screens.tsx
 msgctxt "bzSrZ6"

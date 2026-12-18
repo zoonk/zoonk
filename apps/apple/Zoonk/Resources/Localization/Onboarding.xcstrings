@@ -878,6 +878,376 @@
         }
       }
     },
+    "%lld questions" : {
+      "comment" : "[setup-count] What personalizing asks: the questions that shape the plan",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Frage"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Fragen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld question"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld questions"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pregunta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld preguntas"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld question"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld questions"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld domanda"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld domande"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld個の質問"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld개 질문"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pytania"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pytań"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pytanie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pytania"
+                }
+              }
+            }
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pergunta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld perguntas"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld soru"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld soru"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld questions and a short test" : {
+      "comment" : "What personalizing asks: the plan's questions and a language's level test",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Frage und ein kurzer Test"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Fragen und ein kurzer Test"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld question and a short test"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld questions and a short test"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pregunta y una prueba breve"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld preguntas y una prueba breve"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld question et un petit test"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld questions et un petit test"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld domanda e un test breve"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld domande e un test breve"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld個の質問と短いテスト"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld개 질문과 짧은 테스트"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pytania i krótki test"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pytań i krótki test"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pytanie i krótki test"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pytania i krótki test"
+                }
+              }
+            }
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pergunta e um teste curto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld perguntas e um teste curto"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld soru ve kısa bir test"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld adet soru ve kısa bir test"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld uploads left" : {
       "comment" : "Beside the cells of uploads a free learner has left, as in “2 uploads left”.",
       "localizations" : {
@@ -1122,6 +1492,65 @@
         }
       }
     },
+    "A short test" : {
+      "comment" : "What personalizing asks of a language goal: only its level test",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein kurzer Test"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una prueba breve"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un petit test"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un test breve"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短いテスト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "짧은 테스트"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krótki test"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um teste curto"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısa bir test"
+          }
+        }
+      }
+    },
     "A short test can skip %@ if you already know it." : {
       "comment" : "A lesson end's offer to test out of a language level, such as B2",
       "localizations" : {
@@ -1177,6 +1606,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zaten biliyorsan kısa bir testle %@ düzeyini atlayabilirsin."
+          }
+        }
+      }
+    },
+    "A short test finds the lessons you can skip." : {
+      "comment" : "The buddy, on onboarding's level test offer",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein kurzer Test findet heraus, welche Lektionen du überspringen kannst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una prueba breve encuentra las lecciones que puedes saltarte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un petit test repère les leçons que tu peux sauter."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un test breve individua le lezioni che puoi saltare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短いテストでスキップできるレッスンがわかります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "짧은 테스트로 건너뛸 수 있는 레슨을 찾아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krótki test pomoże znaleźć lekcje, które możesz pominąć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um teste curto identifica as aulas que você pode pular."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısa bir test, atlayabileceğin dersleri bulur."
           }
         }
       }
@@ -1354,6 +1842,183 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "yaklaşık %@"
+          }
+        }
+      }
+    },
+    "About %@ left" : {
+      "comment" : "How long the step being written has left, such as About 1 min left",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch etwa %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan aproximadamente %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore environ %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora circa %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残り約%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "약 %@ 남음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Około %@ do końca"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca de %@ para terminar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşık %@ kaldı"
+          }
+        }
+      }
+    },
+    "About %@ to prepare" : {
+      "comment" : "How long the learner's first lesson takes to prepare, such as About 2 min",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorbereitung dauert etwa %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aproximadamente %@ para preparar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ %@ de préparation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circa %@ per preparare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "準備に約%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "준비하는 데 약 %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przygotowanie zajmie około %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca de %@ para preparar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazırlanması yaklaşık %@ sürer"
+          }
+        }
+      }
+    },
+    "About you" : {
+      "comment" : "What personalizing asks when only questions about the learner are left",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über dich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre ti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos de toi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su di te"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分について"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 정보"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tobie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre você"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senin hakkında"
           }
         }
       }
@@ -1652,6 +2317,65 @@
         }
       }
     },
+    "Already know some %@?" : {
+      "comment" : "Title of onboarding's level test offer; the argument is a language, like Hebrew",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kannst du schon etwas %@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Ya sabes algo de %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu connais déjà un peu le %@ ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conosci già un po’ di %@?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を少し知っていますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 %@에 대해 조금 알고 있나요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znasz już trochę języka %@?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já sabe um pouco de %@?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dilinin bir kısmını zaten biliyor musun?"
+          }
+        }
+      }
+    },
     "Another country" : {
       "comment" : "Opens every country, after the ones the content country question suggests",
       "localizations" : {
@@ -1766,6 +2490,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Başka bir tarih"
+          }
+        }
+      }
+    },
+    "Answer now" : {
+      "comment" : "Starts the About you questions during onboarding",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt beantworten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responder ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répondre maintenant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rispondi ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今すぐ答える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 답하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiedz teraz"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responder agora"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi cevapla"
           }
         }
       }
@@ -3780,6 +4563,65 @@
         }
       }
     },
+    "Do well on the Common Test" : {
+      "comment" : "Example goal: Japan's Common Test for University Admissions, 共通テスト",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Common Test gut abschneiden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener un buen puntaje en el Common Test"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir le Common Test"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare il test di ammissione all’università"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大学入学共通テストで良い成績を取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공통 테스트에서 좋은 성적 받기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrze zdać maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir bem no Common Test"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YKS’de başarılı ol"
+          }
+        }
+      }
+    },
     "do well on the Common Test, speak %@…" : {
       "comment" : "Example goal in the empty goal box: Japan's Common Test for University Admissions, 共通テスト; the language is one the learner could speak",
       "localizations" : {
@@ -3839,6 +4681,65 @@
         }
       }
     },
+    "Do well on the CSAT" : {
+      "comment" : "Example goal: South Korea's college entrance exam, 수능",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim CSAT gut abschneiden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener un buen puntaje en el CSAT"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir le CSAT"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare il test di ammissione all’università"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "韓国の大学修学能力試験で良い成績を取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수능에서 좋은 성적 받기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrze zdać maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir bem no CSAT"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSAT’de başarılı ol"
+          }
+        }
+      }
+    },
     "do well on the CSAT, speak %@…" : {
       "comment" : "Example goal in the empty goal box: South Korea's college entrance exam, 수능; the language is one the learner could speak",
       "localizations" : {
@@ -3894,6 +4795,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "YKS’de başarılı olmak, %@ konuşmak…"
+          }
+        }
+      }
+    },
+    "Do well on the YKS" : {
+      "comment" : "Example goal: an exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim YKS gut abschneiden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener un buen puntaje en el YKS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir le YKS"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare il test di ammissione all’università"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YKSで良い成績を取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YKS에서 좋은 성적 받기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrze zdać maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir bem no YKS"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YKS’de başarılı ol"
           }
         }
       }
@@ -3958,7 +4918,7 @@
       }
     },
     "Done" : {
-      "comment" : "A step of the way to the plan that's done\n[button] Finishes an interaction, dismisses a screen, or returns from a result.",
+      "comment" : "[button] Finishes an interaction, dismisses a screen, or returns from a result.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4366,6 +5326,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Örn. öğretmen, öğrenci"
+          }
+        }
+      }
+    },
+    "Each option is a different exam, so I need yours to build your plan." : {
+      "comment" : "The buddy, under an exam's required choice, such as which subject test",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Option steht für eine andere Prüfung. Ich brauche deine, um deinen Plan zu erstellen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada opción corresponde a un examen distinto, así que necesito saber cuál presentarás para crear tu plan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque option correspond à un examen différent. J’ai besoin de savoir lequel tu prépares pour créer ton plan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni opzione corrisponde a un esame diverso, quindi mi serve sapere qual è il tuo per preparare il tuo piano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択肢ごとに試験が違うので、学習計画を作るために受ける試験を教えてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각 항목은 서로 다른 시험이에요. 계획을 세우려면 어떤 시험인지 알아야 해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każda opcja oznacza inny egzamin, więc potrzebuję informacji o twoim, żeby przygotować twój plan."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada alternativa corresponde a uma prova diferente, então preciso saber qual é a sua para montar seu plano."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her seçenek farklı bir sınav. Planını hazırlamak için seninkini bilmem gerekiyor."
           }
         }
       }
@@ -4778,6 +5797,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sınav tarihleri"
+          }
+        }
+      }
+    },
+    "Examples" : {
+      "comment" : "Over goals a learner can tap to start with, on the start page",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beispiele"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejemplos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemples"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esempi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예시"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przykłady"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemplos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Örnekler"
           }
         }
       }
@@ -5547,6 +6625,72 @@
         }
       }
     },
+    "guideStepDone" : {
+      "comment" : "[completion-status] A step of the way to the plan that's done",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Done"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukończone"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluído"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlandı"
+          }
+        }
+      }
+    },
     "Here’s what we understood" : {
       "localizations" : {
         "de" : {
@@ -5601,6 +6745,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anladıklarımız şöyle"
+          }
+        }
+      }
+    },
+    "How does inflation work?" : {
+      "comment" : "Example on the start page: a question explained in a few minutes",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie funktioniert Inflation?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo funciona la inflación?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment fonctionne l’inflation ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come funziona l’inflazione?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インフレはどういう仕組み？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인플레이션은 어떻게 작동할까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak działa inflacja?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como funciona a inflação?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enflasyon nasıl işler?"
           }
         }
       }
@@ -6309,6 +7512,360 @@
         }
       }
     },
+    "I’ll use examples from your work." : {
+      "comment" : "The buddy, under the question of the learner's work",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich verwende Beispiele aus deinem Beruf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usaré ejemplos de tu trabajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je prendrai des exemples liés à ton travail."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Userò esempi legati al tuo lavoro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仕事に関する例を使います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일과 관련된 예시를 활용할게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykorzystam przykłady związane z twoją pracą."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vou usar exemplos do seu trabalho."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İşinden örnekler kullanacağım."
+          }
+        }
+      }
+    },
+    "I’ll use it for examples, money and units in your lessons." : {
+      "comment" : "The buddy, under the question of which country the lessons are about",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich verwende es für Beispiele, Geld und Maßeinheiten in deinen Lektionen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo usaré para elegir ejemplos, monedas y unidades para tus lecciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je m’en servirai pour choisir les exemples, les monnaies et les unités de tes leçons."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo userò per gli esempi, la valuta e le unità di misura delle tue lezioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスンの例や金額、単位に使います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레슨의 예시와 화폐, 단위에 반영할게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykorzystam te informacje w przykładach oraz przy kwotach i jednostkach na lekcjach."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vou usar isso nos exemplos, no dinheiro e nas unidades das suas aulas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derslerindeki örnekler, para birimi ve ölçü birimleri için bunu kullanacağım."
+          }
+        }
+      }
+    },
+    "I’m %@, and I’ll use your answers to choose lessons that fit what you can already say." : {
+      "comment" : "The buddy on a language goal's overview; the argument is the buddy's name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich bin %@ und wähle anhand deiner Antworten Lektionen aus, die zu dem passen, was du schon sagen kannst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soy %@ y usaré tus respuestas para elegir lecciones que se adapten a lo que ya puedes decir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je suis %@, et je choisirai des leçons adaptées à ce que tu sais déjà dire."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono %@ e userò le tue risposte per scegliere lezioni adatte a quello che sai già dire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "わたしは%@です。答えをもとに、すでに話せることに合ったレッスンを選びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저는 %@예요. 답변을 바탕으로 이미 말할 수 있는 내용에 맞는 레슨을 고를게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mam na imię %@. Na podstawie twoich odpowiedzi dobiorę lekcje do tego, co już umiesz powiedzieć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sou %@ e vou usar suas respostas para escolher aulas adequadas ao que você já consegue falar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ben %@. Cevaplarını, zaten söyleyebildiklerine uygun dersleri seçmek için kullanacağım."
+          }
+        }
+      }
+    },
+    "I’m %@, and I’ll use your answers to choose lessons that fit what you know." : {
+      "comment" : "The buddy on a goal's overview; the argument is the buddy's name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich bin %@ und wähle anhand deiner Antworten Lektionen aus, die zu deinem Wissen passen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soy %@ y usaré tus respuestas para elegir lecciones que se adapten a lo que sabes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je suis %@, et je choisirai des leçons adaptées à ce que tu sais déjà."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono %@ e userò le tue risposte per scegliere lezioni adatte a quello che sai."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "わたしは%@です。答えをもとに、知っていることに合ったレッスンを選びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저는 %@예요. 답변을 바탕으로 이미 알고 있는 내용에 맞는 레슨을 고를게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mam na imię %@. Na podstawie twoich odpowiedzi dobiorę lekcje do tego, co już wiesz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sou %@ e vou usar suas respostas para escolher aulas adequadas ao que você já sabe."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ben %@. Cevaplarını, bildiklerine uygun dersleri seçmek için kullanacağım."
+          }
+        }
+      }
+    },
+    "I’m %@, and I’ll use your answers to choose lessons that fit what you need to practice." : {
+      "comment" : "The buddy on an exam goal's overview; the argument is the buddy's name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich bin %@ und wähle anhand deiner Antworten Lektionen aus, die zu dem passen, was du üben musst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soy %@ y usaré tus respuestas para elegir lecciones que se adapten a lo que necesitas practicar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je suis %@, et je choisirai des leçons adaptées à ce que tu as besoin de travailler."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono %@ e userò le tue risposte per scegliere lezioni adatte a ciò che devi esercitare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "わたしは%@です。答えをもとに、練習が必要なことに合ったレッスンを選びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저는 %@예요. 답변을 바탕으로 연습이 필요한 내용에 맞는 레슨을 고를게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mam na imię %@. Na podstawie twoich odpowiedzi dobiorę lekcje do tego, co chcesz poćwiczyć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sou %@ e vou usar suas respostas para escolher aulas adequadas ao que você precisa praticar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ben %@. Cevaplarını, pratik yapman gereken konulara uygun dersleri seçmek için kullanacağım."
+          }
+        }
+      }
+    },
+    "I’m building the rest of your plan." : {
+      "comment" : "The buddy while the learner's plan is built after lesson 1",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir erstellen den Rest deines Plans."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estoy preparando el resto de tu plan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je prépare la suite de ton plan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sto preparando il resto del tuo piano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習計画の続きを作成しています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계획의 나머지 부분을 만들고 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przygotowuję resztę twojego planu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estou montando o restante do seu plano."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planının geri kalanını hazırlıyorum."
+          }
+        }
+      }
+    },
     "If you stop now, questions you haven’t answered won’t count." : {
       "comment" : "Under the title of the sheet behind a test's ✕",
       "localizations" : {
@@ -6838,6 +8395,124 @@
         }
       }
     },
+    "Later" : {
+      "comment" : "[item-status] A step of the way to the plan the learner put off",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Später"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más tarde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più tardi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "後で"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나중에"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Później"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais tarde"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha sonra"
+          }
+        }
+      }
+    },
+    "Later, in Settings" : {
+      "comment" : "Puts the About you questions off; Settings keeps them",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Später in den Einstellungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más tarde, en Configuración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard, dans les réglages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più tardi, nelle Impostazioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "後で設定から"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나중에 설정에서"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Później, w Ustawieniach"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais tarde, em Configurações"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha sonra, Ayarlar’da"
+          }
+        }
+      }
+    },
     "Leave the test?" : {
       "comment" : "Title of the sheet behind a test's ✕",
       "localizations" : {
@@ -7081,6 +8756,65 @@
         }
       }
     },
+    "Lesson 1 done" : {
+      "comment" : "Title at the end of the learner's first lesson",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lektion 1 abgeschlossen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lección 1 completada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leçon 1 terminée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lezione 1 completata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスン1完了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레슨 1 완료"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lekcja 1 ukończona"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aula 1 concluída"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. ders tamamlandı"
+          }
+        }
+      }
+    },
     "Lesson 1 is ready" : {
       "comment" : "Said when the learner's first lesson gets ready while they wait",
       "localizations" : {
@@ -7254,6 +8988,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sınav gününe kadar dersler ve alıştırmalar"
+          }
+        }
+      }
+    },
+    "Let’s see what comes after your first lesson." : {
+      "comment" : "The buddy at lesson 1's end, before the plan",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schauen wir uns an, was nach deiner ersten Lektion kommt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veamos qué sigue después de tu primera lección."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voyons ce qui vient après ta première leçon."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vediamo cosa c’è dopo la tua prima lezione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初のレッスンの次に何があるか見てみましょう。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 레슨 다음에 무엇이 있는지 볼게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobaczmy, co czeka cię po pierwszej lekcji."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos ver o que vem depois da sua primeira aula."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk dersinden sonra neler olduğuna bakalım."
           }
         }
       }
@@ -8672,6 +10465,65 @@
         }
       }
     },
+    "Now" : {
+      "comment" : "The step of the way to the plan to do now",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현재"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu an"
+          }
+        }
+      }
+    },
     "One moment. Try again in a few seconds." : {
       "comment" : "The learner is sending goals too quickly",
       "localizations" : {
@@ -8849,6 +10701,183 @@
         }
       }
     },
+    "Optional" : {
+      "comment" : "[plan-label] After what personalizing asks, such as “2 questions · Optional”: it can be skipped",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facoltativo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任意"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택 사항"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcjonalne"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İsteğe bağlı"
+          }
+        }
+      }
+    },
+    "optional question" : {
+      "comment" : "Under the number of About you questions when there's one",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "optionale Frage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pregunta opcional"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "question facultative"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "domanda facoltativa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任意の質問"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택 질문"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "opcjonalne pytanie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pergunta opcional"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "isteğe bağlı soru"
+          }
+        }
+      }
+    },
+    "optional questions" : {
+      "comment" : "Under the number of About you questions, such as 10",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "optionale Fragen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "preguntas opcionales"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "questions facultatives"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "domande facoltative"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任意の質問"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택 질문"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "opcjonalne pytania"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "perguntas opcionais"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "isteğe bağlı soru"
+          }
+        }
+      }
+    },
     "Over 5 MB" : {
       "comment" : "On the chip of a file a visitor without an account attached, which wasn't added: it's bigger than 5 MB, the most a visitor can add.",
       "localizations" : {
@@ -8967,6 +10996,65 @@
         }
       }
     },
+    "Pass the Abitur" : {
+      "comment" : "Example goal: an exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Abitur bestehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar el Abitur"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir l’Abitur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare la Maturità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アビトゥーアに合格する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아비투어 합격하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdaj maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar no Abitur"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abitur’u geç"
+          }
+        }
+      }
+    },
     "pass the Abitur, speak %@…" : {
       "comment" : "Example goal in the empty goal box; the language is one the learner could speak",
       "localizations" : {
@@ -9022,6 +11110,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "YKS’yi kazanmak, %@ konuşmak…"
+          }
+        }
+      }
+    },
+    "Pass the bac" : {
+      "comment" : "Example goal: an exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das bac bestehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar el bac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir le bac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare la Maturità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バカロレアに合格する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바칼로레아 합격하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdaj maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar no bac"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bac’ı geç"
           }
         }
       }
@@ -9085,6 +11232,65 @@
         }
       }
     },
+    "Pass the ENEM" : {
+      "comment" : "Example goal: an exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ENEM bestehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar el ENEM"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir l’ENEM"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare il test di ammissione all’università"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ENEMに合格する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ENEM 합격하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdaj maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar no Enem"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ENEM’i geç"
+          }
+        }
+      }
+    },
     "pass the ENEM, speak %@…" : {
       "comment" : "Example goal in the empty goal box; the language is one the learner could speak",
       "localizations" : {
@@ -9140,6 +11346,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "YKS’yi kazanmak, %@ konuşmak…"
+          }
+        }
+      }
+    },
+    "Pass the EXANI-II" : {
+      "comment" : "Example goal: an exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den EXANI-II bestehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar el EXANI-II"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir l’EXANI-II"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare il test di ammissione all’università"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EXANI-IIに合格する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EXANI-II 합격하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdaj maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar no EXANI-II"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EXANI-II’yi geç"
           }
         }
       }
@@ -9203,6 +11468,65 @@
         }
       }
     },
+    "Pass the matura" : {
+      "comment" : "Example goal: an exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Matura bestehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar la matura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir la matura"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare la Maturità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マトゥーラに合格する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마투라 합격하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdaj maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar no matura"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "matura’yı geç"
+          }
+        }
+      }
+    },
     "pass the matura, speak %@…" : {
       "comment" : "Example goal in the empty goal box; the language is one the learner could speak",
       "localizations" : {
@@ -9262,6 +11586,65 @@
         }
       }
     },
+    "Pass the maturità" : {
+      "comment" : "Example goal: an exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die maturità bestehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar la maturità"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir la maturità"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare la Maturità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マトゥリタに合格する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마투리타 합격하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdaj maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar na maturità"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "maturità’yı geç"
+          }
+        }
+      }
+    },
     "pass the maturità, speak %@…" : {
       "comment" : "Example goal in the empty goal box; the language is one the learner could speak",
       "localizations" : {
@@ -9317,6 +11700,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "YKS’de başarılı olmak, %@ konuşmak…"
+          }
+        }
+      }
+    },
+    "Pass the SAT" : {
+      "comment" : "Example goal: an exam",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den SAT bestehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar el SAT"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réussir le SAT"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superare il test di ammissione all’università"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SATに合格する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SAT 합격하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdaj maturę"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar no SAT"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SAT’ı geç"
           }
         }
       }
@@ -9557,6 +11999,190 @@
         }
       }
     },
+    "Personalize" : {
+      "comment" : "[personalize] The button that asks the optional questions shaping the plan. Verb.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalisieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnaliser"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizza"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カスタマイズ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맞춤 설정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostosuj"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişiselleştir"
+          }
+        }
+      }
+    },
+    "Personalize, step 2 of 4" : {
+      "comment" : "Where a question sits among the first mission's four steps",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalisieren, Schritt 2 von 4"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizar, paso 2 de 4"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnaliser, étape 2 sur 4"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizza, fase 2 di 4"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カスタマイズ、全4ステップ中2番目"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맞춤 설정, 4단계 중 2단계"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostosuj plan, krok 2 z 4"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizar, passo 2 de 4"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişiselleştir · 4 adımın 2.’si"
+          }
+        }
+      }
+    },
+    "personalizeStep" : {
+      "comment" : "[mission-step] The step of the first mission that asks the optional questions shaping the plan.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalisieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Personalize"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personaliza"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnaliser"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizza"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カスタマイズ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맞춤 설정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostosuj"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişiselleştir"
+          }
+        }
+      }
+    },
     "Photo Library" : {
       "comment" : "In the goal box's paperclip menu: picks photos to add as material",
       "localizations" : {
@@ -9730,6 +12356,124 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İlk derslerini planlıyoruz"
+          }
+        }
+      }
+    },
+    "Play a lesson now" : {
+      "comment" : "On a wait for the learner's own lesson: opens lessons that are ready to play at once",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt eine Lektion starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproducir una lección ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancer une leçon maintenant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia una lezione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今すぐレッスンを始める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 레슨 시작하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz lekcję"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fazer uma aula agora"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi bir ders aç"
+          }
+        }
+      }
+    },
+    "Play lesson 1" : {
+      "comment" : "Opens the learner's first lesson, written already, before personalizing",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lektion 1 starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproducir la lección 1"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancer la leçon 1"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia la lezione 1"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスン1を始める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레슨 1 시작하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpocznij lekcję 1"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fazer a aula 1"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. dersi aç"
           }
         }
       }
@@ -10324,6 +13068,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En fazla %2$lld sorudan %1$lld. soru"
+          }
+        }
+      }
+    },
+    "Questions for later" : {
+      "comment" : "A step of the first mission the learner put off: the plan's questions",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragen für später"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntas para después"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questions pour plus tard"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domande da fare più tardi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "後で答える質問"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나중에 답할 질문"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pytania na później"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perguntas para depois"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha sonraki sorular"
           }
         }
       }
@@ -11330,6 +14133,65 @@
         }
       }
     },
+    "Search lessons" : {
+      "comment" : "Placeholder of the search field over the lessons ready to play",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lektionen suchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar lecciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des leçons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca lezioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスンを検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레슨 검색"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szukaj lekcji"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar aulas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ders ara"
+          }
+        }
+      }
+    },
     "See plan" : {
       "comment" : "Leaves the plan's wait, once the plan is ready, for the plan\nOpens the Plan, whose menu pauses a goal and keeps its progress",
       "localizations" : {
@@ -11385,6 +14247,183 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planı gör"
+          }
+        }
+      }
+    },
+    "See your plan" : {
+      "comment" : "The last step of the first mission: the learner's plan",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deinen Plan ansehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver tu plan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir ton plan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visualizza il tuo piano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習計画を見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계획 보기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobacz swój plan"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver seu plano"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planını gör"
+          }
+        }
+      }
+    },
+    "Set a goal" : {
+      "comment" : "The first step of the first mission",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel festlegen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Define un objetivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définir un objectif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un obiettivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標を設定する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목표 설정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustal cel"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar um objetivo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir hedef belirle"
+          }
+        }
+      }
+    },
+    "Set a goal · %@" : {
+      "comment" : "The first step of the first mission, with what the learner picked for it",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel festlegen · %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Define un objetivo · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définir un objectif · %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un obiettivo · %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標を設定する · %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목표 설정 · %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustal cel · %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar um objetivo · %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir hedef belirle · %@"
           }
         }
       }
@@ -11914,6 +14953,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaynak: %@"
+          }
+        }
+      }
+    },
+    "Speak %@ for a job interview" : {
+      "comment" : "Example goal on the start page; the language is one the learner could speak",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für ein Vorstellungsgespräch %@ sprechen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hablar %@ en una entrevista de trabajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parler %@ pour un entretien d’embauche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parlare %@ a un colloquio di lavoro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "就職面接に向けて%@を話せるようになる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취업 면접을 위해 %@ 말하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mów po %@ podczas rozmowy kwalifikacyjnej"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falar %@ em uma entrevista de emprego"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İş görüşmesi için %@ konuş"
           }
         }
       }
@@ -13346,6 +16444,124 @@
         }
       }
     },
+    "Tell me about yourself so I can use examples you’ll recognize." : {
+      "comment" : "The buddy, before the About you questions: why they're asked",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erzähl mir etwas über dich, damit ich Beispiele verwenden kann, die du kennst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuéntame sobre ti para usar ejemplos que reconozcas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parle-moi de toi pour que je puisse choisir des exemples qui te parlent."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raccontami qualcosa di te, così potrò usare esempi che riconoscerai."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よく知っている例を使えるように、あなたのことを教えてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "익숙한 예시를 들 수 있도록 자신에 대해 알려 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opowiedz mi o sobie, żebym móc podać przykłady, które znasz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me conte sobre você para eu usar exemplos que você vai reconhecer."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanıyacağın örnekler kullanabilmem için bana kendinden bahset."
+          }
+        }
+      }
+    },
+    "Tell me what you know so I can adjust the lessons ahead." : {
+      "comment" : "The buddy at lesson 1's end, offering the questions the learner put off",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erzähl mir, was du schon weißt, damit ich die nächsten Lektionen anpassen kann."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuéntame qué sabes para ajustar las próximas lecciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dis-moi ce que tu sais déjà pour que je puisse adapter les prochaines leçons."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimmi cosa sai, così posso adattare le prossime lezioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この先のレッスンを調整できるように、知っていることを教えてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로의 레슨을 조정할 수 있도록 이미 알고 있는 내용을 알려 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiedz mi, co już wiesz, a dostosuję kolejne lekcje."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me conte o que você sabe para eu ajustar as próximas aulas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlerideki dersleri düzenleyebilmem için bana bildiklerini söyle."
+          }
+        }
+      }
+    },
     "Test" : {
       "comment" : "[placement-test] The name of a course's placement test, on the card that offers it.",
       "localizations" : {
@@ -14168,6 +17384,65 @@
         }
       }
     },
+    "The same exam differs from country to country, so I need yours to build your plan." : {
+      "comment" : "The buddy, under the required question of which country's exam it is",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieselbe Prüfung ist von Land zu Land anders. Ich brauche dein Land, um deinen Plan zu erstellen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mismo examen cambia de un país a otro, así que necesito saber cuál presentarás para crear tu plan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un même examen varie d’un pays à l’autre. J’ai besoin de savoir lequel tu prépares pour créer ton plan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo stesso esame cambia da un Paese all’altro, quindi mi serve sapere qual è il tuo per preparare il tuo piano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同じ試験でも国によって内容が違うので、学習計画を作るために受ける国を教えてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "같은 시험도 나라마다 달라요. 계획을 세우려면 어느 나라 시험인지 알아야 해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten sam egzamin wygląda inaczej w każdym kraju, więc potrzebuję informacji o twoim, żeby przygotować twój plan."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mesma prova muda de um país para outro, então preciso saber qual é a sua para montar seu plano."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı sınav ülkeden ülkeye değişir. Planını hazırlamak için senin hangi sınava gireceğini bilmem gerekiyor."
+          }
+        }
+      }
+    },
     "The voice message is on its way…" : {
       "comment" : "While a level test listening question's recording is still being made",
       "localizations" : {
@@ -14282,6 +17557,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İlan bunları doğrulayana kadar beklenen tarihler bunlar. Sınava bu tarihlerden birinde girersin."
+          }
+        }
+      }
+    },
+    "These lessons are ready to play now, no waiting." : {
+      "comment" : "Under the title of the lessons ready to play: none of them needs preparing",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Lektionen kannst du sofort starten, ohne zu warten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas lecciones ya están listas para reproducirse, sin tener que esperar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces leçons sont prêtes, tu peux les lancer tout de suite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi iniziare subito queste lezioni, senza aspettare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これらのレッスンは準備済みなので、今すぐ始められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 레슨들은 기다릴 필요 없이 지금 바로 시작할 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te lekcje są gotowe. Możesz zacząć od razu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas aulas já estão prontas, sem precisar esperar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu dersler hazır, hemen başlayabilirsin."
           }
         }
       }
@@ -14701,6 +18035,360 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Resmî belgeleri okumayı bitirene kadar bu plan sınavın her zamanki yapısını temel alır. Belgeler planında değişiklik gerektirirse Bugün ekranında kararı sen verirsin."
+          }
+        }
+      }
+    },
+    "This tells me how to pace your plan." : {
+      "comment" : "The buddy, under the question of when the learner's exam is",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daran erkenne ich, wie ich deinen Plan einteilen soll."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto me indica cómo distribuir tu plan en el tiempo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça me permet de répartir les leçons de ton plan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo mi aiuta a stabilire il ritmo del tuo piano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これをもとに学習計画のペースを決めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 답변을 바탕으로 계획의 속도를 조절할게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzięki temu wiem, jak rozłożyć naukę w twoim planie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso me ajuda a definir o ritmo do seu plano."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, planının temposunu nasıl ayarlayacağımı gösterir."
+          }
+        }
+      }
+    },
+    "This tells me what your lessons should help you do." : {
+      "comment" : "The buddy, under the question of what the learner wants from a goal",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daran erkenne ich, wobei dir deine Lektionen helfen sollen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto me indica qué deberían ayudarte a hacer tus lecciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça me permet de savoir ce que tes leçons doivent t’aider à faire."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo mi dice cosa dovrebbero aiutarti a fare le tue lezioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これをもとに、レッスンでできるようになることを決めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 답변을 바탕으로 레슨에서 무엇을 도와야 할지 알 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzięki temu wiem, w czym mają ci pomóc lekcje."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso me ajuda a entender o que suas aulas devem ajudar você a fazer."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, derslerinin sana ne yapmanda yardımcı olması gerektiğini gösterir."
+          }
+        }
+      }
+    },
+    "This tells me what your plan should aim for." : {
+      "comment" : "The buddy, under the question of the learner's target, such as a score",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daran erkenne ich, worauf dein Plan hinarbeiten soll."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto me indica qué meta debería tener tu plan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça me permet de savoir quel objectif viser dans ton plan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo mi dice quale obiettivo dovrebbe raggiungere il tuo piano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これをもとに、学習計画の目標を決めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 답변을 바탕으로 계획의 목표를 정할게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzięki temu wiem, jaki cel ma mieć twój plan."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso me ajuda a entender o que seu plano deve buscar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, planının hangi hedefe yönelik olması gerektiğini gösterir."
+          }
+        }
+      }
+    },
+    "This tells me where your lessons should start." : {
+      "comment" : "The buddy, under the question of how much the learner already knows",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daran erkenne ich, wo deine Lektionen anfangen sollen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto me indica desde dónde deberían empezar tus lecciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça me permet de savoir par où tes leçons doivent commencer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo mi dice da dove dovrebbero iniziare le tue lezioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これをもとに、レッスンを始めるレベルを決めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 답변을 바탕으로 레슨을 어디서부터 시작할지 정할게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzięki temu wiem, od czego zacząć lekcje."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso me ajuda a entender por onde suas aulas devem começar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, derslerine nereden başlamam gerektiğini gösterir."
+          }
+        }
+      }
+    },
+    "This tells me which parts of the exam to put in your plan." : {
+      "comment" : "The buddy, under an exam's optional choices, such as a language section",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So weiß ich, welche Prüfungsteile ich in deinen Plan aufnehmen soll."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto me indica qué partes del examen incluir en tu plan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça me permet de savoir quelles parties de l’examen ajouter à ton plan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Così capisco quali parti dell’esame inserire nel tuo piano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習計画にどの試験項目を入れるか、これでわかります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이걸 보면 시험의 어떤 파트를 계획에 넣을지 알 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzięki temu wiem, które części egzaminu uwzględnić w twoim planie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso me diz quais partes da prova incluir no seu plano."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, sınavın hangi bölümlerini planına ekleyeceğimi gösteriyor."
+          }
+        }
+      }
+    },
+    "This tells me which situations to practice with you." : {
+      "comment" : "The buddy, under the question of why the learner learns a language",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So weiß ich, welche Situationen ich mit dir üben soll."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto me indica qué situaciones practicar contigo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça me permet de savoir quelles situations travailler avec toi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Così capisco in quali situazioni esercitarmi con te."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どんな場面を一緒に練習するか、これでわかります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이걸 보면 어떤 상황을 함께 연습할지 알 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzięki temu wiem, jakie sytuacje ćwiczyć z tobą."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso me diz quais situações praticar com você."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, seninle hangi durumları çalışacağımı gösteriyor."
           }
         }
       }
@@ -15295,6 +18983,65 @@
         }
       }
     },
+    "Try your first lesson to see how it works." : {
+      "comment" : "The buddy once the learner's first lesson is ready",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probier deine erste Lektion aus, um zu sehen, wie es funktioniert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba tu primera lección para ver cómo funciona."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essaie ta première leçon pour voir comment ça marche."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova la tua prima lezione per vedere come funziona."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初のレッスンを試して、どんな感じか見てみましょう。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 레슨을 해 보고 어떻게 진행되는지 알아보세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wypróbuj pierwszą lekcję i zobacz, jak to działa."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faça sua primeira aula para ver como funciona."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nasıl işlediğini görmek için ilk dersini dene."
+          }
+        }
+      }
+    },
     "unconfirmedExamYear" : {
       "comment" : "[bare-year-row] An exam date that isn't out yet, with the year the learner named",
       "extractionState" : "extracted_with_value",
@@ -15475,6 +19222,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Materyalimi anlamak: %@"
+          }
+        }
+      }
+    },
+    "Understand quantum physics" : {
+      "comment" : "Example goal on the start page: a subject to learn",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantenphysik verstehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entender física cuántica"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprendre la physique quantique"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capire la fisica quantistica"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "量子物理学を理解する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "양자 물리학 이해하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrozumieć fizykę kwantową"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entender física quântica"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuantum fiziğini anla"
           }
         }
       }
@@ -16075,6 +19881,65 @@
         }
       }
     },
+    "Wait for lesson 1" : {
+      "comment" : "Skips personalizing for now and waits while the first lesson is written",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf Lektion 1 warten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperar la lección 1"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attendre la leçon 1"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspetta la lezione 1"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスン1を待つ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 레슨 기다리기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poczekaj na lekcję 1"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperar pela aula 1"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. dersi bekle"
+          }
+        }
+      }
+    },
     "We already read this document. Upload a different one." : {
       "comment" : "The learner sent again a document research already read for an earlier ask",
       "localizations" : {
@@ -16602,6 +20467,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu soruyu cevaplayamadık. Birazdan tekrar dene."
+          }
+        }
+      }
+    },
+    "We couldn’t load the lessons" : {
+      "comment" : "The lessons ready to play failed to load",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir konnten die Lektionen nicht laden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar las lecciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger les leçons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non siamo riusciti a caricare le lezioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レッスンを読み込めませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레슨을 불러오지 못했어요"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się załadować lekcji"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar as aulas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dersleri yükleyemedik"
           }
         }
       }
@@ -17615,6 +21539,65 @@
         }
       }
     },
+    "What helps you learn" : {
+      "comment" : "What some About you questions are about: conditions and support",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was dir beim Lernen hilft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que te ayuda a aprender"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui t’aide à apprendre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa ti aiuta a imparare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習の助けになること"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배울 때 도움이 되는 것"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co pomaga ci w nauce"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que te ajuda a aprender"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğrenmene yardımcı olanlar"
+          }
+        }
+      }
+    },
     "What score do you need?" : {
       "comment" : "Onboarding question for an exam goal",
       "localizations" : {
@@ -17670,6 +21653,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaç puan alman gerekiyor?"
+          }
+        }
+      }
+    },
+    "What to study next" : {
+      "comment" : "Under See your plan: what the plan shows",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du als Nächstes lernst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué estudiar después"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quoi étudier ensuite"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa studiare dopo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次に学ぶこと"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음에 공부할 내용"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czego uczyć się dalej"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que estudar em seguida"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sırada ne çalışacağın"
           }
         }
       }
@@ -17788,6 +21830,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şu anki uğraşın"
+          }
+        }
+      }
+    },
+    "What you enjoy" : {
+      "comment" : "What some About you questions are about: shows, music, games, books",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was dir Spaß macht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que disfrutas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que tu aimes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa ti piace"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好きなこと"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "좋아하는 것"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co lubisz"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do que você gosta"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoşlandıkların"
           }
         }
       }
@@ -18732,6 +22833,65 @@
         }
       }
     },
+    "While I write your first lesson, you can play one that’s ready." : {
+      "comment" : "The buddy while the learner's first lesson is written",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Während ich deine erste Lektion erstelle, kannst du schon eine fertige Lektion machen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras preparo tu primera lección, puedes hacer una que ya esté lista."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant que je prépare ta première leçon, tu peux en suivre une qui est prête."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mentre preparo la tua prima lezione, puoi seguire quella già pronta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初のレッスンを作成している間、準備できているレッスンを学べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 레슨을 만드는 동안 준비된 레슨을 해 볼 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przygotowuję twoją pierwszą lekcję. W tym czasie możesz zacząć gotową."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enquanto crio sua primeira aula, você pode fazer uma que já está pronta."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk dersini hazırlarken hazır olan bir dersi oynayabilirsin."
+          }
+        }
+      }
+    },
     "Why are you learning it?" : {
       "comment" : "Onboarding question for a language goal",
       "localizations" : {
@@ -18905,6 +23065,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hesap açmadan tek bir hedef üzerinde çalışabilirsin. Başka bir hedefe başlamak için ücretsiz hesap aç."
+          }
+        }
+      }
+    },
+    "Work and studies" : {
+      "comment" : "What some About you questions are about",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeit und Studium"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabajo y estudios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travail et études"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavoro e studio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仕事と勉強"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일과 공부"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Praca i nauka"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabalho e estudos"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İş ve eğitim"
           }
         }
       }
@@ -19966,6 +24185,65 @@
         }
       }
     },
+    "Your AI study buddy will guide you through your first lesson and plan." : {
+      "comment" : "Under the buddy step",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein KI-Lernbuddy begleitet dich durch deine erste Lektion und deinen Plan."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compa de estudio con IA te guiará por tu primera lección y tu plan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton binôme d’étude IA te guidera dans ta première leçon et ton plan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo socio di studio con l’IA ti guiderà nella prima lezione e nel piano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AIの学習の相棒が、最初のレッスンと学習計画を案内します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 공부 짝꿍이 첫 레슨과 계획을 안내해 드려요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój kumpel do nauki z AI poprowadzi cię przez pierwszą lekcję i plan."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu colega de estudos com IA vai acompanhar você na primeira aula e no plano."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapay zekâ ders arkadaşın, ilk dersinde ve planında sana yol gösterecek."
+          }
+        }
+      }
+    },
     "Your answer" : {
       "comment" : "Box answering a follow-up question",
       "localizations" : {
@@ -20197,6 +24475,124 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu hedef için verdiğin cevaplar silinir ve yeniden bir hedef yazarsın."
+          }
+        }
+      }
+    },
+    "Your exam date has passed, so I need a new one to plan your time." : {
+      "comment" : "The buddy, under the exam date question when the date saved has passed",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Prüfungstermin liegt in der Vergangenheit. Deshalb brauche ich einen neuen, um deine Lernzeit zu planen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fecha de tu examen ya pasó, así que necesito una nueva para planear tu tiempo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La date de ton examen est passée, il m’en faut une nouvelle pour organiser ton temps."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La data dell’esame è passata, quindi me ne serve una nuova per pianificare il tuo tempo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試験日が過ぎているため、学習時間を計画するには新しい試験日が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시험 날짜가 지나서 학습 시간을 계획하려면 새 날짜가 필요해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termin twojego egzaminu już minął, więc potrzebuję nowego, żeby zaplanować twój czas nauki."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A data da sua prova já passou, então preciso de uma nova para planejar seu tempo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınav tarihin geçti, bu yüzden çalışma süreni planlamak için yeni bir tarihe ihtiyacım var."
+          }
+        }
+      }
+    },
+    "Your first mission" : {
+      "comment" : "Over the steps a new learner takes from their goal to their plan",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine erste Mission"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu primera misión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta première mission"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua prima missione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初のミッション"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 미션"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja pierwsza misja"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua primeira missão"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk görevin"
           }
         }
       }
@@ -20667,6 +25063,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planın hazır"
+          }
+        }
+      }
+    },
+    "Your plan is ready. Let’s see what comes next." : {
+      "comment" : "The buddy once the learner's plan is ready",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Plan ist fertig. Schauen wir, was als Nächstes kommt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan está listo. Veamos qué sigue."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton plan est prêt. Voyons la suite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo piano è pronto. Vediamo cosa ti aspetta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習計画ができました。次に何をするか見てみましょう。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계획이 준비됐어요. 다음에 무엇을 할지 살펴봐요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój plan jest gotowy. Zobaczmy, co dalej."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano está pronto. Vamos ver o que vem a seguir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planın hazır. Sırada ne olduğuna bakalım."
           }
         }
       }
@@ -21317,253 +25772,6 @@
           }
         }
       }
-    },
-    "%lld questions" : {
-      "comment" : "What personalizing asks: the questions that shape the plan",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld question"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld questions"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld questions and a short test" : {
-      "comment" : "What personalizing asks: the plan's questions and a language's level test",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld question and a short test"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld questions and a short test"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "A short test" : {
-      "comment" : "What personalizing asks of a language goal: only its level test"
-    },
-    "A short test finds the lessons you can skip." : {
-      "comment" : "The buddy, on onboarding's level test offer"
-    },
-    "About %@ left" : {
-      "comment" : "How long the step being written has left, such as About 1 min left"
-    },
-    "About %@ to prepare" : {
-      "comment" : "How long the learner's first lesson takes to prepare, such as About 2 min"
-    },
-    "Already know some %@?" : {
-      "comment" : "Title of onboarding's level test offer; the argument is a language, like Hebrew"
-    },
-    "Answer now" : {
-      "comment" : "Starts the About you questions during onboarding"
-    },
-    "Do well on the Common Test" : {
-      "comment" : "Example goal: Japan's Common Test for University Admissions, 共通テスト"
-    },
-    "Do well on the CSAT" : {
-      "comment" : "Example goal: South Korea's college entrance exam, 수능"
-    },
-    "Do well on the YKS" : {
-      "comment" : "Example goal: an exam"
-    },
-    "Each option is a different exam, so I need yours to build your plan." : {
-      "comment" : "The buddy, under an exam's required choice, such as which subject test"
-    },
-    "Examples" : {
-      "comment" : "Over goals a learner can tap to start with, on the start page"
-    },
-    "How does inflation work?" : {
-      "comment" : "Example on the start page: a question explained in a few minutes"
-    },
-    "I’ll use examples from your work." : {
-      "comment" : "The buddy, under the question of the learner's work"
-    },
-    "I’ll use it for examples, money and units in your lessons." : {
-      "comment" : "The buddy, under the question of which country the lessons are about"
-    },
-    "I’m %@, and I’ll use your answers to choose lessons that fit what you can already say." : {
-      "comment" : "The buddy on a language goal's overview; the argument is the buddy's name"
-    },
-    "I’m %@, and I’ll use your answers to choose lessons that fit what you know." : {
-      "comment" : "The buddy on a goal's overview; the argument is the buddy's name"
-    },
-    "I’m %@, and I’ll use your answers to choose lessons that fit what you need to practice." : {
-      "comment" : "The buddy on an exam goal's overview; the argument is the buddy's name"
-    },
-    "I’m building the rest of your plan." : {
-      "comment" : "The buddy while the learner's plan is built after lesson 1"
-    },
-    "Later" : {
-      "comment" : "A step the learner put off"
-    },
-    "Later, in Settings" : {
-      "comment" : "Puts the About you questions off; Settings keeps them"
-    },
-    "Lesson 1 done" : {
-      "comment" : "Title at the end of the learner's first lesson"
-    },
-    "Let’s see what comes after your first lesson." : {
-      "comment" : "The buddy at lesson 1's end, before the plan"
-    },
-    "Now" : {
-      "comment" : "The step of the way to the plan to do now"
-    },
-    "Optional" : {
-      "comment" : "After what personalizing asks: it can be skipped"
-    },
-    "optional questions" : {
-      "comment" : "Under the number of About you questions, such as 10"
-    },
-    "Pass the Abitur" : {
-      "comment" : "Example goal: an exam"
-    },
-    "Pass the bac" : {
-      "comment" : "Example goal: an exam"
-    },
-    "Pass the ENEM" : {
-      "comment" : "Example goal: an exam"
-    },
-    "Pass the EXANI-II" : {
-      "comment" : "Example goal: an exam"
-    },
-    "Pass the matura" : {
-      "comment" : "Example goal: an exam"
-    },
-    "Pass the maturità" : {
-      "comment" : "Example goal: an exam"
-    },
-    "Pass the SAT" : {
-      "comment" : "Example goal: an exam"
-    },
-    "Personalize" : {
-      "comment" : "[personalize] The step, and its button, where the learner answers questions that shape their plan"
-    },
-    "Personalize, step 2 of 4" : {
-      "comment" : "Where a question sits among the first mission's four steps"
-    },
-    "Play a lesson now" : {
-      "comment" : "On a wait for the learner's own lesson: opens lessons that are ready to play at once"
-    },
-    "Play lesson 1" : {
-      "comment" : "Opens the learner's first lesson, written already, before personalizing"
-    },
-    "Questions for later" : {
-      "comment" : "A step of the first mission the learner put off: the plan's questions"
-    },
-    "Search lessons" : {
-      "comment" : "Placeholder of the search field over the lessons ready to play"
-    },
-    "See your plan" : {
-      "comment" : "The last step of the first mission: the learner's plan"
-    },
-    "Set a goal" : {
-      "comment" : "The first step of the first mission"
-    },
-    "Set a goal · %@" : {
-      "comment" : "The first step of the first mission, with what the learner picked for it"
-    },
-    "Speak %@ for a job interview" : {
-      "comment" : "Example goal on the start page; the language is one the learner could speak"
-    },
-    "Tell me about yourself so I can use examples you’ll recognize." : {
-      "comment" : "The buddy, before the About you questions: why they're asked"
-    },
-    "Tell me what you know so I can adjust the lessons ahead." : {
-      "comment" : "The buddy at lesson 1's end, offering the questions the learner put off"
-    },
-    "These lessons are ready to play now, no waiting." : {
-      "comment" : "Under the title of the lessons ready to play: none of them needs preparing"
-    },
-    "This tells me how to pace your plan." : {
-      "comment" : "The buddy, under the question of when the learner's exam is"
-    },
-    "This tells me what your lessons should help you do." : {
-      "comment" : "The buddy, under the question of what the learner wants from a goal"
-    },
-    "This tells me what your plan should aim for." : {
-      "comment" : "The buddy, under the question of the learner's target, such as a score"
-    },
-    "This tells me where your lessons should start." : {
-      "comment" : "The buddy, under the question of how much the learner already knows"
-    },
-    "This tells me which parts of the exam to put in your plan." : {
-      "comment" : "The buddy, under an exam's optional choices, such as a language section"
-    },
-    "This tells me which situations to practice with you." : {
-      "comment" : "The buddy, under the question of why the learner learns a language"
-    },
-    "Try your first lesson to see how it works." : {
-      "comment" : "The buddy once the learner's first lesson is ready"
-    },
-    "Understand quantum physics" : {
-      "comment" : "Example goal on the start page: a subject to learn"
-    },
-    "Wait for lesson 1" : {
-      "comment" : "Skips personalizing for now and waits while the first lesson is written"
-    },
-    "We couldn’t load the lessons" : {
-      "comment" : "The lessons ready to play failed to load"
-    },
-    "What helps you learn" : {
-      "comment" : "What some About you questions are about: conditions and support"
-    },
-    "What to study next" : {
-      "comment" : "Under See your plan: what the plan shows"
-    },
-    "What you enjoy" : {
-      "comment" : "What some About you questions are about: shows, music, games, books"
-    },
-    "While I write your first lesson, you can play one that’s ready." : {
-      "comment" : "The buddy while the learner's first lesson is written"
-    },
-    "Work and studies" : {
-      "comment" : "What some About you questions are about"
-    },
-    "Your AI study buddy will guide you through your first lesson and plan." : {
-      "comment" : "Under the buddy step"
-    },
-    "Your exam date has passed, so I need a new one to plan your time." : {
-      "comment" : "The buddy, under the exam date question when the date saved has passed"
-    },
-    "Your first mission" : {
-      "comment" : "Over the steps a new learner takes from their goal to their plan"
-    },
-    "Your plan is ready. Let’s see what comes next." : {
-      "comment" : "The buddy once the learner's plan is ready"
-    },
-    "optional question" : {
-      "comment" : "Under the number of About you questions when there's one"
-    },
-    "About you" : {
-      "comment" : "What personalizing asks when only questions about the learner are left"
-    },
-    "The same exam differs from country to country, so I need yours to build your plan." : {
-      "comment" : "The buddy, under the required question of which country's exam it is"
     }
   },
   "version" : "1.0"

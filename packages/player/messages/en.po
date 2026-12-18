@@ -3136,8 +3136,15 @@ msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "See plan"
 
+#. [personalize] The button that asks the optional questions shaping the plan. Verb.
 #: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "lnDCLk"
+msgid "Personalize"
+msgstr "Personalize"
+
+#. [mission-step] The step of the first mission that asks the optional questions shaping the plan.
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "personalizeStep"
 msgid "Personalize"
 msgstr "Personalize"
 

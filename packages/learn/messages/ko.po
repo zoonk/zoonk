@@ -85,7 +85,6 @@ msgstr "{total, plural, other {레슨 {done, number}개 완료(전체 #개)}}"
 #. [item-status] Status of an individual chapter or study step that was skipped.
 #: src/_components/chapter-mark.tsx
 #: src/missions/onboarding-mission-steps.tsx
-#: src/missions/onboarding-missions-sheet.tsx
 msgctxt "djZCU5"
 msgid "Skipped"
 msgstr "건너뜀"
@@ -1134,11 +1133,14 @@ msgstr "이 단계를 열지 못했어요. 다시 시도해 보세요."
 
 #: src/_components/steps-bar.tsx
 #: src/essay/essay-skip-button.tsx
+#: src/language/level-test/level-test-offer.tsx
 #: src/language/level-test/level-test-questions.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/missions/onboarding-mission-steps.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/step-form.tsx
 #: src/plan/plan-bases-choices.tsx
+#: src/profile-questions/about-you-question-screen.tsx
 #: src/session/study-block-skip-menu.tsx
 #: src/today/today-action.tsx
 msgctxt "_4tOwT"
@@ -1153,24 +1155,6 @@ msgstr "건너뛰기"
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "돌아가기"
-
-#: src/_components/steps.tsx
-#: src/essay/essay-skip-button.tsx
-#: src/language/level-test/level-test-offer.tsx
-#: src/language/level-test/level-test-questions.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/missions/onboarding-mission-steps.tsx
-#: src/mock/mock-result-actions.tsx
-#: src/onboarding/steps/placement-waiting.tsx
-#: src/onboarding/steps/step-form.tsx
-#: src/plan/plan-bases-choices.tsx
-#: src/profile-questions/about-you-question-screen.tsx
-#: src/session/story/result-story.tsx
-#: src/session/study-block-skip-menu.tsx
-#: src/today/today-action.tsx
-msgctxt "_4tOwT"
-msgid "Skip"
-msgstr "건너뛰기"
 
 #: src/_components/stop-copy.ts
 msgctxt "stepKinds.n1W87b"
@@ -2774,10 +2758,8 @@ msgid "Chapter summary"
 msgstr "챕터 요약"
 
 #. [noun] Name of a practice section, phase, block, or study step.
-#. An onboarding mission: practicing what was learned.
 #: src/chapter/chapter-screen.tsx
 #: src/language/unit/language-unit-screen.tsx
-#: src/missions/onboarding-mission-words.tsx
 msgctxt "KV-O0y"
 msgid "Practice"
 msgstr "연습"
@@ -6499,22 +6481,22 @@ msgstr "올바른 문장"
 #: src/language/level-test/level-test-offer.tsx
 msgctxt "mAeEfP"
 msgid "Start test"
-msgstr ""
+msgstr "테스트 시작하기"
 
 #: src/language/level-test/level-test-offer.tsx
 msgctxt "odtoPd"
 msgid "Already know some {language}?"
-msgstr ""
+msgstr "이미 {language}에 대해 조금 알고 있나요?"
 
 #: src/language/level-test/level-test-offer.tsx
 msgctxt "3FiqBW"
 msgid "A short test finds the lessons you can skip."
-msgstr ""
+msgstr "짧은 테스트로 건너뛸 수 있는 레슨을 찾아요."
 
 #: src/language/level-test/level-test-offer.tsx
 msgctxt "zW1CeZ"
 msgid "{test} · Up to {count, plural, one {# question} other {# questions}}"
-msgstr ""
+msgstr "{test} · 최대 {count, plural, other {#개 문제}}"
 
 #. A short test of one language level, such as “Test out of B2”.
 #: src/language/level-test/level-test-offer.tsx
@@ -7769,6 +7751,12 @@ msgctxt "jFnewz"
 msgid "{done, number} of {total, number} missions done"
 msgstr "미션 {done, number}/{total, number}개 완료"
 
+#: src/missions/mission-moment.tsx
+#: src/session/story/story-onboarding-mission.tsx
+msgctxt "inl5xi"
+msgid "Mission done"
+msgstr "미션 완료"
+
 #: src/missions/missions-row.tsx
 #: src/missions/missions-section.tsx
 #: src/missions/onboarding-missions-row.tsx
@@ -7780,57 +7768,63 @@ msgstr "미션"
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "3ell_z"
 msgid "Study tools"
-msgstr ""
+msgstr "학습 도구"
+
+#. [mission] Onboarding mission's name: practice, review and the Trickster.
+#: src/missions/onboarding-mission-words.tsx
+msgctxt "practiceMission"
+msgid "Practice"
+msgstr "연습"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "R85gsW"
 msgid "Courses"
-msgstr ""
+msgstr "코스"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "GsBRWL"
 msgid "Languages"
-msgstr ""
+msgstr "언어"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "aTYLZQ"
 msgid "Exams"
-msgstr ""
+msgstr "시험"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "3_YJkO"
 msgid "First steps"
-msgstr ""
+msgstr "첫걸음"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "COoWE7"
 msgid "Have a conversation"
-msgstr ""
+msgstr "대화하기"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "NjYD5A"
 msgid "Face the Trickster"
-msgstr ""
+msgstr "트릭스터와 대결하기"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "RKI5Rt"
 msgid "Take a chapter test"
-msgstr ""
+msgstr "챕터 테스트 보기"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "9m9h0p"
 msgid "Start a course"
-msgstr ""
+msgstr "코스 시작하기"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "S5KIez"
 msgid "Change your plan"
-msgstr ""
+msgstr "계획 바꾸기"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "svZf3i"
 msgid "Write an essay"
-msgstr ""
+msgstr "에세이 쓰기"
 
 #. The learner preparing themselves for an exam.
 #: src/missions/onboarding-mission-words.tsx
@@ -7842,68 +7836,69 @@ msgstr "시험을 준비하고 싶어요"
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "Qfv3l2"
 msgid "Get a quick explanation"
-msgstr ""
+msgstr "간단한 설명 듣기"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "xwPeuF"
 msgid "Choose a focus"
-msgstr ""
+msgstr "집중할 영역 선택하기"
 
 #: src/missions/onboarding-mission-words.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "hJ3NNi"
 msgid "Set a goal"
-msgstr ""
+msgstr "목표 설정"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "uzvmmL"
 msgid "Start a language"
-msgstr ""
+msgstr "언어 시작하기"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "Fav0qZ"
 msgid "Finish a lesson"
-msgstr ""
+msgstr "레슨 끝내기"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "DNupET"
 msgid "Check your language level"
-msgstr ""
+msgstr "언어 레벨 테스트하기"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "CS30uW"
 msgid "Make a mind map"
-msgstr ""
+msgstr "마인드맵 만들기"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "M1Gs1D"
 msgid "Revisit your mistakes"
-msgstr ""
+msgstr "오답 다시 보기"
 
+#. [mission-step] The step of the first mission that asks the optional questions shaping the plan.
 #: src/missions/onboarding-mission-words.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
-msgctxt "lnDCLk"
+msgctxt "personalizeStep"
 msgid "Personalize"
-msgstr ""
+msgstr "맞춤 설정"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "tfAM1M"
 msgid "Check your level"
-msgstr ""
+msgstr "레벨 테스트하기"
 
 #: src/missions/onboarding-mission-words.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "SedhMm"
 msgid "See your plan"
-msgstr ""
+msgstr "계획 보기"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "9vENaj"
 msgid "Practice what you learned"
-msgstr ""
+msgstr "배운 내용 연습하기"
 
 #. [noun] Names a review activity.
 #: src/missions/onboarding-mission-words.tsx
@@ -7915,57 +7910,63 @@ msgstr "복습"
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "atfok5"
 msgid "Save a lesson"
-msgstr ""
+msgstr "레슨 저장하기"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "QVo_X8"
 msgid "Add your own material"
-msgstr ""
+msgstr "내 자료 추가하기"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "IEMzhU"
 msgid "With an account"
-msgstr ""
+msgstr "계정이 있어야 해요"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "tl9V-d"
 msgid "Start one first"
-msgstr ""
+msgstr "먼저 시작하기"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "ATDuSB"
 msgid "After a few lessons"
-msgstr ""
+msgstr "레슨 몇 개를 마친 후"
 
 #: src/missions/onboarding-missions-row.tsx
 msgctxt "QwQ2nI"
 msgid "Next: {step}"
-msgstr ""
+msgstr "다음: {step}"
 
 #: src/missions/onboarding-missions-row.tsx
 msgctxt "g5pc3a"
 msgid "Daily missions start tomorrow."
-msgstr ""
+msgstr "일일 미션은 내일부터 시작해요."
 
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "fy6Z45"
 msgid "Bring back"
-msgstr ""
+msgstr "다시 가져오기"
 
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "oiftrw"
 msgid "Bring this mission back"
-msgstr ""
+msgstr "이 미션 다시 가져오기"
 
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "OS6nio"
 msgid "Skip this mission"
-msgstr ""
+msgstr "이 미션 건너뛰기"
+
+#. [mission-status] An onboarding mission the learner skipped.
+#: src/missions/onboarding-missions-sheet.tsx
+msgctxt "missionSkipped"
+msgid "Skipped"
+msgstr "건너뜀"
 
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "3U9H5n"
 msgid "Skip a step"
-msgstr ""
+msgstr "단계 건너뛰기"
 
 #. Skips every remaining question about the learner in this setup.
 #: src/missions/onboarding-missions-sheet.tsx
@@ -7977,12 +7978,12 @@ msgstr "모두 건너뛰기"
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "Xb5cX6"
 msgid "Skip every mission?"
-msgstr ""
+msgstr "모든 미션을 건너뛸까요?"
 
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "v8enB4"
 msgid "Daily missions start tomorrow instead."
-msgstr ""
+msgstr "대신 일일 미션은 내일부터 시작해요."
 
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "EAPzKr"
@@ -9347,25 +9348,25 @@ msgstr "내 계획은 누군가가 공유해 준 계획을 바탕으로 시작�
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "P9mfHe"
 msgid "Pass the SAT"
-msgstr ""
+msgstr "SAT 합격하기"
 
 #. An example goal on the start page: a language for a reason. Use a language other than the app's own.
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "YUWuMv"
 msgid "Speak Spanish for a job interview"
-msgstr ""
+msgstr "취업 면접을 위해 스페인어 말하기"
 
 #. An example goal on the start page: a subject.
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "Zqp_hg"
 msgid "Understand quantum physics"
-msgstr ""
+msgstr "양자 물리학 이해하기"
 
 #. An example on the start page: one question, explained in a few minutes.
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "_g7xra"
 msgid "How does inflation work?"
-msgstr ""
+msgstr "인플레이션은 어떻게 작동할까요?"
 
 #: src/onboarding/entry/goal-field.tsx
 msgctxt "goalField.0u-6yz"
@@ -9648,27 +9649,27 @@ msgstr "입력한 목표를 읽지 못했어요. 잠시 후에 다시 시도해 
 #: src/onboarding/goal-overview.tsx
 msgctxt "IZEf0J"
 msgid "About {time} to prepare"
-msgstr ""
+msgstr "준비하는 데 약 {time}"
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "wN6Jlw"
 msgid "I’m {name}, and I’ll use your answers to choose lessons that fit what you need to practice."
-msgstr ""
+msgstr "저는 {name}예요. 답변을 바탕으로 연습이 필요한 내용에 맞는 레슨을 고를게요."
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "14JH2J"
 msgid "I’m {name}, and I’ll use your answers to choose lessons that fit what you can already say."
-msgstr ""
+msgstr "저는 {name}예요. 답변을 바탕으로 이미 말할 수 있는 내용에 맞는 레슨을 고를게요."
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "vVUSMg"
 msgid "I’m {name}, and I’ll use your answers to choose lessons that fit what you know."
-msgstr ""
+msgstr "저는 {name}예요. 답변을 바탕으로 이미 알고 있는 내용에 맞는 레슨을 고를게요."
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "htXmZL"
 msgid "Set a goal · {answers}"
-msgstr ""
+msgstr "목표 설정 · {answers}"
 
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
@@ -9680,22 +9681,28 @@ msgstr "레슨 1"
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "yp1cB1"
 msgid "What to study next"
-msgstr ""
+msgstr "다음에 공부할 내용"
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "nk547p"
 msgid "Play lesson 1"
-msgstr ""
+msgstr "레슨 1 시작하기"
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "5DbVEk"
 msgid "Wait for lesson 1"
-msgstr ""
+msgstr "첫 레슨 기다리기"
+
+#. [personalize] The button that asks the optional questions shaping the plan. Verb.
+#: src/onboarding/goal-overview.tsx
+msgctxt "lnDCLk"
+msgid "Personalize"
+msgstr "맞춤 설정"
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "XRS1wZ"
 msgid "Your first mission"
-msgstr ""
+msgstr "첫 미션"
 
 #: src/onboarding/guest-lesson-ending.tsx
 msgctxt "_SKZXL"
@@ -9726,22 +9733,22 @@ msgstr "이미 어느 정도 알고 있나요?"
 #: src/onboarding/personalize-detail.ts
 msgctxt "iPwPtj"
 msgid "{count, plural, one {# question and a short test} other {# questions and a short test}} · Optional"
-msgstr ""
+msgstr "{count, plural, other {#개 문제와 짧은 테스트}} · 선택 사항"
 
 #: src/onboarding/personalize-detail.ts
 msgctxt "Z4AvBV"
 msgid "A short test · Optional"
-msgstr ""
+msgstr "짧은 테스트 · 선택 사항"
 
 #: src/onboarding/personalize-detail.ts
 msgctxt "knwWpS"
 msgid "{count, plural, one {# question} other {# questions}} · Optional"
-msgstr ""
+msgstr "{count, plural, other {#개 문제}} · 선택 사항"
 
 #: src/onboarding/personalize-detail.ts
 msgctxt "wd9g5G"
 msgid "About you · Optional"
-msgstr ""
+msgstr "나에 대해 · 선택 사항"
 
 #. Row with what the learner said they already know about their goal's subject, such as "I know a few things".
 #: src/onboarding/plan-receipt.tsx
@@ -9819,7 +9826,7 @@ msgstr "이 목표에 대한 답변이 지워지고 목표를 다시 입력하�
 #: src/onboarding/steps/about-you-intro.tsx
 msgctxt "ukx91w"
 msgid "What you enjoy"
-msgstr ""
+msgstr "좋아하는 것"
 
 #: src/onboarding/steps/about-you-intro.tsx
 #: src/profile-questions/about-you-names.tsx
@@ -9830,38 +9837,39 @@ msgstr "배울 때 도움이 되는 것"
 #: src/onboarding/steps/about-you-intro.tsx
 msgctxt "2HGlsm"
 msgid "Work and studies"
-msgstr ""
+msgstr "일과 공부"
 
 #. Puts off the questions about the learner: Settings keeps them, to answer any time.
 #: src/onboarding/steps/about-you-intro.tsx
 msgctxt "iDWbpe"
 msgid "Later, in Settings"
-msgstr ""
+msgstr "나중에 설정에서"
 
 #: src/onboarding/steps/about-you-intro.tsx
 msgctxt "Bpz0xZ"
 msgid "Answer now"
-msgstr ""
+msgstr "지금 답하기"
 
 #: src/onboarding/steps/about-you-intro.tsx
 msgctxt "c2z6MR"
 msgid "About you"
-msgstr ""
+msgstr "내 정보"
 
 #: src/onboarding/steps/about-you-intro.tsx
 msgctxt "d_QK8o"
 msgid "Tell me about yourself so I can use examples you’ll recognize."
-msgstr ""
+msgstr "익숙한 예시를 들 수 있도록 자신에 대해 알려 주세요."
 
+#. Under the big number of About-you questions, such as "10" then "optional questions": the number is already shown, so leave it out.
 #: src/onboarding/steps/about-you-intro.tsx
 msgctxt "HhoHbC"
 msgid "{count, plural, one {optional question} other {optional questions}}"
-msgstr ""
+msgstr "{count, plural, other {선택 질문}}"
 
 #: src/onboarding/steps/buddy-step.tsx
 msgctxt "MEBsFu"
 msgid "Your AI study buddy will guide you through your first lesson and plan."
-msgstr ""
+msgstr "AI 공부 짝꿍이 첫 레슨과 계획을 안내해 드려요."
 
 #: src/onboarding/steps/country-step.tsx
 msgctxt "pBUysu"
@@ -9871,7 +9879,7 @@ msgstr "레슨에 나오는 예시, 화폐, 단위를 나라에 맞춰 정해요
 #: src/onboarding/steps/country-step.tsx
 msgctxt "ABB8sS"
 msgid "The same exam differs from country to country, so I need yours to build your plan."
-msgstr ""
+msgstr "같은 시험도 나라마다 달라요. 계획을 세우려면 어느 나라 시험인지 알아야 해요."
 
 #: src/onboarding/steps/country-step.tsx
 msgctxt "yhtjIE"
@@ -9953,7 +9961,7 @@ msgstr "내일 이후 날짜를 선택하세요."
 #: src/onboarding/steps/exam-choice-step.tsx
 msgctxt "Mj4jT9"
 msgid "Each option is a different exam, so I need yours to build your plan."
-msgstr ""
+msgstr "각 항목은 서로 다른 시험이에요. 계획을 세우려면 어떤 시험인지 알아야 해요."
 
 #: src/onboarding/steps/exam-choice-step.tsx
 msgctxt "K8LmJV"
@@ -10064,27 +10072,27 @@ msgstr "첫 레슨을 만들고 있어요"
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "Rj4KjJ"
 msgid "Questions for later"
-msgstr ""
+msgstr "나중에 답할 질문"
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "xTrrrJ"
 msgid "While I write your first lesson, you can play one that’s ready."
-msgstr ""
+msgstr "첫 레슨을 만드는 동안 준비된 레슨을 해 볼 수 있어요."
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "L8oQfC"
 msgid "Try your first lesson to see how it works."
-msgstr ""
+msgstr "첫 레슨을 해 보고 어떻게 진행되는지 알아보세요."
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "G8fPIa"
 msgid "I’m choosing what comes after your first lesson."
-msgstr ""
+msgstr "첫 레슨 다음에 뭘 할지 고르고 있어요."
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "BuN4JR"
 msgid "Let’s see what comes after your first lesson."
-msgstr ""
+msgstr "첫 레슨 다음에 무엇이 있는지 볼게요."
 
 #: src/onboarding/steps/plan-wait.tsx
 #: src/today/today-preparing.tsx
@@ -10155,7 +10163,7 @@ msgstr "배운 내용을 복습하고 싶어요"
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "fIEubL"
 msgid "This tells me how deep your lessons should go."
-msgstr ""
+msgstr "레슨을 어느 정도 깊이로 만들지 알려 줘요."
 
 #. Asks what the learner hopes to get out of learning this subject.
 #: src/onboarding/steps/question-steps.tsx
@@ -10173,7 +10181,7 @@ msgstr "배워서 얻고 싶은 것"
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "1AVh7F"
 msgid "This tells me where your lessons should start."
-msgstr ""
+msgstr "이 답변을 바탕으로 레슨을 어디서부터 시작할지 정할게요."
 
 #: src/onboarding/steps/question-steps.tsx
 #: src/onboarding/use-step-label.ts
@@ -11961,24 +11969,24 @@ msgstr "레슨 체험하기"
 #: src/ready-lessons/ready-lessons-sheet.tsx
 msgctxt "n-IpeF"
 msgid "Search lessons"
-msgstr ""
+msgstr "레슨 검색"
 
 #: src/ready-lessons/ready-lessons-sheet.tsx
 msgctxt "WuMIih"
 msgid "No ready lesson matches “{query}”."
-msgstr ""
+msgstr "“{query}”에 맞는 준비된 레슨이 없어요."
 
 #. Under the title of a list of real lessons that are already written, so they open at once.
 #: src/ready-lessons/ready-lessons-sheet.tsx
 msgctxt "ct-al2"
 msgid "These lessons are ready to play now, no waiting."
-msgstr ""
+msgstr "이 레슨들은 기다릴 필요 없이 지금 바로 시작할 수 있어요."
 
 #. Opens a list of lessons that are already written, to play one while the learner's own first lesson is still being written.
 #: src/ready-lessons/ready-lessons-sheet.tsx
 msgctxt "Q1mLAf"
 msgid "Play a lesson now"
-msgstr ""
+msgstr "지금 레슨 시작하기"
 
 #. Under a time of day: a study reminder comes by email every day at that time.
 #: src/reminders/reminder-offer.tsx
@@ -12594,19 +12602,14 @@ msgid "Aim for {level}"
 msgstr "목표: {level}"
 
 #: src/session/story/story-onboarding-mission.tsx
-msgctxt "inl5xi"
-msgid "Mission done"
-msgstr ""
-
-#: src/session/story/story-onboarding-mission.tsx
 msgctxt "w9K5wR"
 msgid "Next: {mission}"
-msgstr ""
+msgstr "다음: {mission}"
 
 #: src/session/story/story-onboarding-mission.tsx
 msgctxt "vAKAnI"
 msgid "{count, plural, one {# step} other {# steps}}"
-msgstr ""
+msgstr "{count, plural, other {#단계}}"
 
 #: src/session/story/story-screens.tsx
 msgctxt "bzSrZ6"
