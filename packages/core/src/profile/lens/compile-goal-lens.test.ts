@@ -1,9 +1,11 @@
 import { type CompiledLensEntry, compileLens } from "@zoonk/ai/tasks/profile/compile-lens";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { getDailySpendBudgetMicros } from "../../entitlements/limits";
 import { listFollowUps } from "../../follow-ups/follow-up-rows";
 import { addSaying } from "../sayings/add-saying";
 import { removeSaying } from "../sayings/change-saying";
@@ -67,6 +69,10 @@ describe("compiling a goal's lens from sayings", () => {
 
     expect(compileLens).toHaveBeenCalledOnce();
 
+    await expect(
+      prisma.usageRecord.findMany({ where: { kind: "assist", userId } }),
+    ).resolves.toMatchObject([{ costMicros: expect.any(Number), releasedAt: expect.any(Date) }]);
+
     await expect(loadGoalLens({ goalId, userId })).resolves.toMatchObject({
       catalogVersion: 1,
       forms: [
@@ -87,6 +93,22 @@ describe("compiling a goal's lens from sayings", () => {
 
     expect(compileLens).toHaveBeenCalledOnce();
     await expect(loadGoalLens({ goalId, userId })).resolves.toMatchObject({ forms: [] });
+  });
+
+  it("compiles at the Assist limit but still observes the daily spend budget", async () => {
+    const { userId } = await learner();
+    mockEntries(() => []);
+    await usageRecordsFixture({ count: 100, kind: "assist", userId });
+    await addSaying({ text: "Use diagrams" });
+    await compileOwed(userId);
+
+    expect(compileLens).toHaveBeenCalledOnce();
+
+    await usageRecordsFixture({ costMicros: getDailySpendBudgetMicros("free"), count: 1, userId });
+    await addSaying({ text: "Explain first" });
+    await compileOwed(userId);
+
+    expect(compileLens).toHaveBeenCalledOnce();
   });
 
   it("locks an order a saying asks for as the learner's, until they pick another", async () => {

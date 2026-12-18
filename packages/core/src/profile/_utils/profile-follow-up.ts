@@ -24,7 +24,14 @@ export async function isAskCurrent(task: ProfileTask): Promise<boolean> {
 
 export async function claimAskUsage(task: ProfileTask): Promise<boolean> {
   const targetId = toUsageClaimTarget(`${CLAIM_PREFIX[task.kind]}:${task.id}:${task.revision}`);
-  const claim = await claimUsageFor({ kind: "assist", targetId, userId: task.userId });
+
+  const claim = await claimUsageFor({
+    kind: "assist",
+    spendOnly: task.kind === "compileGoalLens",
+    targetId,
+    userId: task.userId,
+  });
+
   return claim.status === "allowed";
 }
 
