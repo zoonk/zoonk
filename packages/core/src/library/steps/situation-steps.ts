@@ -159,9 +159,9 @@ export function linkSituationSteps({
           };
     }
 
-    return planned?.kind === "explanation" && decided
-      ? withField(converted, { explains: decision })
-      : converted;
+    const explaining = planned?.kind === "explanation" || planned?.kind === "workedExample";
+
+    return explaining && decided ? withField(converted, { explains: decision }) : converted;
   });
 }
 

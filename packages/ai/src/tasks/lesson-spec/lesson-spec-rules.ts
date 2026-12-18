@@ -180,6 +180,9 @@ function getOpeningIssue(spec: LessonSpec) {
   );
 }
 
+/** Screens that can explain a decision: the players move them ahead of it under Explain first. */
+const EXPLAINING_KINDS: ReadonlySet<LessonScreenKind> = new Set(["explanation", "workedExample"]);
+
 /** Every explanation and way back of a situation points at a decision planned before it. */
 function getDecisionIssues(spec: LessonSpec) {
   const { screens } = spec;
@@ -193,7 +196,7 @@ function getDecisionIssues(spec: LessonSpec) {
       return target !== null && target < index && decisions.includes(target);
     }
 
-    return target === null || (screen.kind === "explanation" && decisions.includes(target));
+    return target === null || (EXPLAINING_KINDS.has(screen.kind) && decisions.includes(target));
   });
 
   return [

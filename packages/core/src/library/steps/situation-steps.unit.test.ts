@@ -142,7 +142,7 @@ describe(linkSituationSteps, () => {
   it("marks the decision and its way back as unscored and links each explanation to its decision", () => {
     const linked = linkSituationSteps({
       screens: [shown({}), shown({}), shown({}), shown({})],
-      spec: specOf(["explanation", "decision", "explanation", "wayBack"], [null, null, 1, 1]),
+      spec: specOf(["explanation", "decision", "workedExample", "wayBack"], [null, null, 1, 1]),
     });
 
     expect(linked.map((screen) => (screen.ok ? screen.content : null))).toStrictEqual([

@@ -36,7 +36,7 @@ Read every brief before writing any screen. When briefs come back to one case, s
 This lesson puts the learner in the job `SITUATION` gives: its context screens introduce what they'll act on, the decision comes before the idea is explained, the explanations after it name what happened, and the way back lets them change one thing. Every acting screen of the situation (the decision, the way back, an activity or check that continues the job) is titled by an instruction in the situation's own words, from its goal: what to do, to what, for whom ("Label these slides for the training set. Does the oval rule out a round tube?"). An activity in the situation puts that instruction in its `prompt`.
 
 - **Context screens** (the explanations planned before the decision): say what the object in front of the learner is and why it matters for this job, in plain literal words, and introduce every object, term and number the decision uses, so a learner who opens this lesson alone understands each move. They never say which move is the sound one and never explain the idea the decision is about.
-- **Explanations of a decision** (planned with "Explains"): some learners read them before they decide, so each one reads true before as well as after. It states what the sound path gives, with its worked values, and never says or guesses what the learner picked ("you chose", "your price").
+- **Explanations and worked examples of a decision** (planned with "Explains"): some learners read them before they decide, so each one reads true before as well as after. It states what the sound path gives, with its worked values, and never says or guesses what the learner picked ("you chose", "your price").
 
 ### Decision (`decision`)
 
