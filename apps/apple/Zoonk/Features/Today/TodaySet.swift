@@ -20,9 +20,9 @@ struct TodayPathStageSection: View {
 
         PathStageBar(stage: stage, share: share)
       }
+      .listBlock()
     }
     .listRowSeparator(.hidden)
-    .sectionSpacing(8)
   }
 }
 

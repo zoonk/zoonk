@@ -1,0 +1,1350 @@
+{
+  "web /en/plan, phone": {
+    "activeSurface": "page",
+    "configuration": {
+      "height": 844,
+      "locale": "en",
+      "pointer": "touch",
+      "scheme": "light",
+      "size": "phone",
+      "textScale": 1,
+      "width": 390
+    },
+    "platform": "web",
+    "scale": 3,
+    "scenario": null,
+    "screen": "/en/plan",
+    "unit": "px",
+    "version": 2,
+    "elements": [
+      {
+        "id": "list-group.0.0.label0",
+        "piece": "list-group",
+        "part": "label",
+        "group": "list-group.0",
+        "row": "list-group.0.0",
+        "bounds": [52, 229, 47.078125, 20],
+        "ink": [52, 230, 47.078125, 18],
+        "text": "Stage 1"
+      },
+      {
+        "id": "list-group.0.0.value0",
+        "piece": "list-group",
+        "part": "value",
+        "group": "list-group.0",
+        "row": "list-group.0.0",
+        "bounds": [296.265625, 231, 49.734375, 16],
+        "ink": [296.265625, 231, 49.734375, 16],
+        "text": "2 of 10"
+      },
+      {
+        "id": "list-group.1.0.label0",
+        "piece": "list-group",
+        "part": "label",
+        "group": "list-group.1",
+        "row": "list-group.1.0",
+        "bounds": [80, 274, 215.15625, 20],
+        "ink": [80, 275, 215.15625, 18],
+        "text": "Chegando: aeroporto e imigração"
+      },
+      {
+        "id": "list-group.1.1.label0",
+        "piece": "list-group",
+        "part": "label",
+        "group": "list-group.1",
+        "row": "list-group.1.1",
+        "bounds": [80, 319, 53.390625, 20],
+        "ink": [80, 320, 53.390625, 18],
+        "text": "Practice"
+      },
+      {
+        "id": "list-group.1.2.label0",
+        "piece": "list-group",
+        "part": "label",
+        "group": "list-group.1",
+        "row": "list-group.1.2",
+        "bounds": [80, 363, 241, 40],
+        "ink": [80, 364, 148.640625, 38],
+        "text": "Conexões e mudanças de trajeto n"
+      },
+      {
+        "id": "list-group.1.2.value0",
+        "piece": "list-group",
+        "part": "value",
+        "group": "list-group.1",
+        "row": "list-group.1.2",
+        "bounds": [333, 379, 41, 8],
+        "ink": [333, 379, 41, 8]
+      },
+      {
+        "id": "list-group.1.3.label0",
+        "piece": "list-group",
+        "part": "label",
+        "group": "list-group.1",
+        "row": "list-group.1.3",
+        "bounds": [80, 427, 53.390625, 20],
+        "ink": [80, 428, 53.390625, 18],
+        "text": "Practice"
+      },
+      {
+        "id": "list-group.1.4.label0",
+        "piece": "list-group",
+        "part": "label",
+        "group": "list-group.1",
+        "row": "list-group.1.4",
+        "bounds": [80, 471, 218.0625, 40],
+        "ink": [80, 472, 202.921875, 38],
+        "text": "Perguntas de acompanhamento na i"
+      },
+      {
+        "id": "list-group.1.4.value0",
+        "piece": "list-group",
+        "part": "value",
+        "group": "list-group.1",
+        "row": "list-group.1.4",
+        "bounds": [310.0625, 483, 63.9375, 16],
+        "ink": [310.0625, 483, 63.9375, 16],
+        "text": "4 lessons"
+      },
+      {
+        "id": "journey-path.0.0.label0",
+        "piece": "journey-path",
+        "part": "label",
+        "group": "journey-path.0",
+        "row": "journey-path.0.0",
+        "bounds": [52, 229, 47.078125, 20],
+        "ink": [52, 230, 47.078125, 18],
+        "text": "Stage 1"
+      },
+      {
+        "id": "journey-path.0.0.value0",
+        "piece": "journey-path",
+        "part": "value",
+        "group": "journey-path.0",
+        "row": "journey-path.0.0",
+        "bounds": [296.265625, 231, 49.734375, 16],
+        "ink": [296.265625, 231, 49.734375, 16],
+        "text": "2 of 10"
+      },
+      {
+        "id": "page-top-bar.0.0.label0",
+        "piece": "page-top-bar",
+        "part": "label",
+        "group": "page-top-bar.0",
+        "row": "page-top-bar.0.0",
+        "bounds": [278.578125, 16, 59.421875, 36],
+        "ink": [294.28125, 25.5, 35.71875, 17],
+        "text": "9"
+      },
+      {
+        "id": "text.0",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [44, 23, 136.015625, 22],
+        "ink": null,
+        "text": "Inglês para Toronto"
+      },
+      {
+        "id": "text.1",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [322.28125, 24.5, 7.71875, 19],
+        "ink": null,
+        "text": "9"
+      },
+      {
+        "id": "text.2",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [346, 20, 28, 28],
+        "ink": null,
+        "text": "M"
+      },
+      {
+        "id": "text.3",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [16, 69, 59.984375, 34],
+        "ink": [16, 66.640625, 59.984375, 39],
+        "text": "Plan"
+      },
+      {
+        "id": "text.4",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [266.15625, 74.5, 67.84375, 19],
+        "ink": [266.15625, 75.5, 67.84375, 17],
+        "text": "Adjust plan"
+      },
+      {
+        "id": "text.5",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [16, 131, 104.625, 40],
+        "ink": [16, 125, 104.625, 52],
+        "text": "A1 → B1+Lesson level A1, Goal B1+"
+      },
+      {
+        "id": "text.6",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [15, 217, 29.8125, 38],
+        "ink": [15, 217, 1, 18],
+        "text": "Your path"
+      },
+      {
+        "id": "text.7",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [52, 229, 47.078125, 20],
+        "ink": [52, 230, 47.078125, 18],
+        "text": "Stage 1, you are here"
+      },
+      {
+        "id": "text.8",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [296.265625, 231, 49.734375, 16],
+        "ink": [296.265625, 231, 49.734375, 16],
+        "text": "2 of 10"
+      },
+      {
+        "id": "text.9",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [80, 274, 215.15625, 20],
+        "ink": [80, 275, 215.15625, 18],
+        "text": "Chegando: aeroporto e imigração"
+      },
+      {
+        "id": "text.10",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [80, 319, 53.390625, 20],
+        "ink": [80, 320, 53.390625, 18],
+        "text": "Practice, done"
+      },
+      {
+        "id": "text.11",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [80, 363, 241, 40],
+        "ink": [80, 364, 148.640625, 38],
+        "text": "Conexões e mudanças de trajeto no aeroporto"
+      },
+      {
+        "id": "text.12",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [80, 427, 53.390625, 20],
+        "ink": [80, 428, 53.390625, 18],
+        "text": "Practice"
+      },
+      {
+        "id": "text.13",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [80, 471, 218.0625, 40],
+        "ink": [80, 472, 202.921875, 38],
+        "text": "Perguntas de acompanhamento na imigração"
+      },
+      {
+        "id": "text.14",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [310.0625, 483, 63.9375, 16],
+        "ink": [310.0625, 483, 63.9375, 16],
+        "text": "4 lessons"
+      }
+    ]
+  },
+  "web /en/stats, phone": {
+    "activeSurface": "page",
+    "configuration": {
+      "height": 844,
+      "locale": "en",
+      "pointer": "touch",
+      "scheme": "light",
+      "size": "phone",
+      "textScale": 1,
+      "width": 390
+    },
+    "platform": "web",
+    "scale": 3,
+    "scenario": null,
+    "screen": "/en/stats",
+    "unit": "px",
+    "version": 2,
+    "elements": [
+      {
+        "id": "list-group.0.0.label0",
+        "piece": "list-group",
+        "part": "label",
+        "group": "list-group.0",
+        "row": "list-group.0.0",
+        "bounds": [52, 143, 34.296875, 20],
+        "ink": [52, 144, 34.296875, 18],
+        "text": "Level"
+      },
+      {
+        "id": "list-group.0.0.value0",
+        "piece": "list-group",
+        "part": "value",
+        "group": "list-group.0",
+        "row": "list-group.0.0",
+        "bounds": [338.890625, 145, 7.109375, 16],
+        "ink": [338.890625, 145, 7.109375, 16],
+        "text": "9"
+      },
+      {
+        "id": "list-group.0.1.label0",
+        "piece": "list-group",
+        "part": "label",
+        "group": "list-group.0",
+        "row": "list-group.0.1",
+        "bounds": [52, 188, 44.90625, 20],
+        "ink": [52, 189, 44.90625, 18],
+        "text": "Energy"
+      },
+      {
+        "id": "list-group.0.1.value0",
+        "piece": "list-group",
+        "part": "value",
+        "group": "list-group.0",
+        "row": "list-group.0.1",
+        "bounds": [324.6875, 190, 21.3125, 16],
+        "ink": [324.6875, 190, 21.3125, 16],
+        "text": "81%"
+      },
+      {
+        "id": "list-group.0.2.label0",
+        "piece": "list-group",
+        "part": "label",
+        "group": "list-group.0",
+        "row": "list-group.0.2",
+        "bounds": [52, 233, 83.578125, 20],
+        "ink": [52, 234, 83.578125, 18],
+        "text": "Days studied"
+      },
+      {
+        "id": "list-group.0.2.value0",
+        "piece": "list-group",
+        "part": "value",
+        "group": "list-group.0",
+        "row": "list-group.0.2",
+        "bounds": [331.78125, 235, 14.21875, 16],
+        "ink": [331.78125, 235, 14.21875, 16],
+        "text": "21"
+      },
+      {
+        "id": "list-group.0.3.label0",
+        "piece": "list-group",
+        "part": "label",
+        "group": "list-group.0",
+        "row": "list-group.0.3",
+        "bounds": [52, 278, 91.671875, 20],
+        "ink": [52, 279, 91.671875, 18],
+        "text": "Right answers"
+      },
+      {
+        "id": "list-group.0.3.value0",
+        "piece": "list-group",
+        "part": "value",
+        "group": "list-group.0",
+        "row": "list-group.0.3",
+        "bounds": [310.46875, 280, 35.53125, 16],
+        "ink": [310.46875, 280, 35.53125, 16],
+        "text": "76.4%"
+      },
+      {
+        "id": "list-group.0.4.label0",
+        "piece": "list-group",
+        "part": "label",
+        "group": "list-group.0",
+        "row": "list-group.0.4",
+        "bounds": [52, 323, 56.640625, 20],
+        "ink": [52, 324, 56.640625, 18],
+        "text": "Best day"
+      },
+      {
+        "id": "list-group.0.4.value0",
+        "piece": "list-group",
+        "part": "value",
+        "group": "list-group.0",
+        "row": "list-group.0.4",
+        "bounds": [246.53125, 325, 99.46875, 16],
+        "ink": [246.53125, 325, 99.46875, 16],
+        "text": "Similar scores"
+      },
+      {
+        "id": "text.0",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [32, 24.5, 35.34375, 19],
+        "ink": [32, 25.5, 35.34375, 17],
+        "text": "Today"
+      },
+      {
+        "id": "text.1",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [16, 69, 127.3125, 34],
+        "ink": [16, 66.640625, 127.3125, 39],
+        "text": "Statistics"
+      },
+      {
+        "id": "text.2",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [52, 143, 34.296875, 20],
+        "ink": [52, 144, 34.296875, 18],
+        "text": "Level"
+      },
+      {
+        "id": "text.3",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [338.890625, 145, 7.109375, 16],
+        "ink": [338.890625, 145, 7.109375, 16],
+        "text": "9"
+      },
+      {
+        "id": "text.4",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [52, 188, 44.90625, 20],
+        "ink": [52, 189, 44.90625, 18],
+        "text": "Energy"
+      },
+      {
+        "id": "text.5",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [324.6875, 190, 21.3125, 16],
+        "ink": [324.6875, 190, 21.3125, 16],
+        "text": "81%"
+      },
+      {
+        "id": "text.6",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [52, 233, 83.578125, 20],
+        "ink": [52, 234, 83.578125, 18],
+        "text": "Days studied"
+      },
+      {
+        "id": "text.7",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [331.78125, 235, 14.21875, 16],
+        "ink": [331.78125, 235, 14.21875, 16],
+        "text": "21"
+      },
+      {
+        "id": "text.8",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [52, 278, 91.671875, 20],
+        "ink": [52, 279, 91.671875, 18],
+        "text": "Right answers"
+      },
+      {
+        "id": "text.9",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [310.46875, 280, 35.53125, 16],
+        "ink": [310.46875, 280, 35.53125, 16],
+        "text": "76.4%"
+      },
+      {
+        "id": "text.10",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [52, 323, 56.640625, 20],
+        "ink": [52, 324, 56.640625, 18],
+        "text": "Best day"
+      },
+      {
+        "id": "text.11",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [246.53125, 325, 99.46875, 16],
+        "ink": [246.53125, 325, 99.46875, 16],
+        "text": "Similar scores"
+      }
+    ]
+  },
+  "apple /plan before, phone": {
+    "activeSurface": "page",
+    "configuration": {
+      "contentSize": "UICTContentSizeCategoryL",
+      "height": 874,
+      "locale": "en",
+      "pointer": "touch",
+      "scheme": "light",
+      "size": "phone",
+      "textScale": 1,
+      "width": 402
+    },
+    "platform": "apple",
+    "scale": 3,
+    "scenario": "plan",
+    "screen": "/plan",
+    "unit": "pt",
+    "version": 2,
+    "elements": [
+      {
+        "id": "block10",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [16, 211, 370, 70],
+        "ink": [16, 211, 370, 70]
+      },
+      {
+        "id": "block11",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [16, 128, 60, 39],
+        "ink": [16, 128, 60, 39],
+        "text": "Plan"
+      },
+      {
+        "id": "g2.r6.p16",
+        "piece": "list-group",
+        "part": "value",
+        "group": "g2",
+        "row": "g2.r6",
+        "bounds": [317, 509.33, 41, 8],
+        "ink": [317, 509.33, 8, 8]
+      },
+      {
+        "id": "g2.r6.p17",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g2",
+        "row": "g2.r6",
+        "bounds": [80, 495, 210.67, 36.67],
+        "ink": [80, 495, 210.67, 36.67],
+        "text": "Conexões e mudanças de trajeto no aeroporto"
+      },
+      {
+        "id": "g0.r7.p20",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g0",
+        "row": "g0.r7",
+        "bounds": [80, 451.83, 53.67, 18.33],
+        "ink": [80, 451.83, 53.67, 18.33],
+        "text": "Practice"
+      },
+      {
+        "id": "g3.r9.p24",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g3",
+        "row": "g3.r9",
+        "bounds": [80, 407.83, 210.67, 18.33],
+        "ink": [80, 407.83, 210.67, 18.33],
+        "text": "Chegando: aeroporto e imigração"
+      },
+      {
+        "id": "g0.r33.p27",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g0",
+        "row": "g0.r33",
+        "bounds": [52, 359.83, 46, 18.33],
+        "ink": [52, 359.83, 46, 18.33]
+      }
+    ]
+  },
+  "apple /stats before, phone": {
+    "activeSurface": "page",
+    "configuration": {
+      "contentSize": "UICTContentSizeCategoryL",
+      "height": 874,
+      "locale": "en",
+      "pointer": "touch",
+      "scheme": "light",
+      "size": "phone",
+      "textScale": 1,
+      "width": 402
+    },
+    "platform": "apple",
+    "scale": 3,
+    "scenario": "stats",
+    "screen": "/stats",
+    "unit": "pt",
+    "version": 2,
+    "elements": [
+      {
+        "id": "block6",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [16, 128, 127.33, 39],
+        "ink": [16, 128, 127.33, 39],
+        "text": "Statistics"
+      },
+      {
+        "id": "g0.r1.p5",
+        "piece": "list-group",
+        "part": "value",
+        "group": "g0",
+        "row": "g0.r1",
+        "bounds": [266, 376.67, 92, 18.33],
+        "ink": [266, 376.67, 92, 18.33],
+        "text": "Similar scores"
+      },
+      {
+        "id": "g0.r1.p6",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g0",
+        "row": "g0.r1",
+        "bounds": [52, 376.67, 57, 18.33],
+        "ink": [52, 376.67, 57, 18.33],
+        "text": "Best day"
+      },
+      {
+        "id": "g0.r2.p11",
+        "piece": "list-group",
+        "part": "value",
+        "group": "g0",
+        "row": "g0.r2",
+        "bounds": [319.67, 336, 38.33, 18.33],
+        "ink": [319.67, 336, 38.33, 18.33],
+        "text": "76.4%"
+      },
+      {
+        "id": "g0.r2.p12",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g0",
+        "row": "g0.r2",
+        "bounds": [52, 336, 92, 18.33],
+        "ink": [52, 336, 92, 18.33],
+        "text": "Right answers"
+      },
+      {
+        "id": "g0.r3.p17",
+        "piece": "list-group",
+        "part": "value",
+        "group": "g0",
+        "row": "g0.r3",
+        "bounds": [343.67, 295.33, 14.33, 18.33],
+        "ink": [343.67, 295.33, 14.33, 18.33],
+        "text": "21"
+      },
+      {
+        "id": "g0.r3.p18",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g0",
+        "row": "g0.r3",
+        "bounds": [52, 295.33, 84, 18.33],
+        "ink": [52, 295.33, 84, 18.33],
+        "text": "Days studied"
+      },
+      {
+        "id": "g0.r4.p23",
+        "piece": "list-group",
+        "part": "value",
+        "group": "g0",
+        "row": "g0.r4",
+        "bounds": [332.67, 254.67, 25.33, 18.33],
+        "ink": [332.67, 254.67, 25.33, 18.33],
+        "text": "81%"
+      },
+      {
+        "id": "g0.r4.p24",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g0",
+        "row": "g0.r4",
+        "bounds": [52, 254.67, 45, 18.33],
+        "ink": [52, 254.67, 45, 18.33],
+        "text": "Energy"
+      },
+      {
+        "id": "g0.r5.p29",
+        "piece": "list-group",
+        "part": "value",
+        "group": "g0",
+        "row": "g0.r5",
+        "bounds": [349.33, 214, 8.67, 18.33],
+        "ink": [349.33, 214, 8.67, 18.33],
+        "text": "9"
+      },
+      {
+        "id": "g0.r5.p30",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g0",
+        "row": "g0.r5",
+        "bounds": [52, 214, 34.67, 18.33],
+        "ink": [52, 214, 34.67, 18.33],
+        "text": "Level"
+      }
+    ]
+  },
+  "apple /plan after, phone": {
+    "activeSurface": "page",
+    "configuration": {
+      "contentSize": "UICTContentSizeCategoryL",
+      "height": 874,
+      "locale": "en",
+      "pointer": "touch",
+      "scheme": "light",
+      "size": "phone",
+      "textScale": 1,
+      "width": 402
+    },
+    "platform": "apple",
+    "scale": 3,
+    "scenario": "plan",
+    "screen": "/plan",
+    "unit": "pt",
+    "version": 2,
+    "elements": [
+      {
+        "id": "block10",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [16, 195, 370, 70],
+        "ink": [16, 195, 370, 70]
+      },
+      {
+        "id": "block11",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [16, 128, 60, 39],
+        "ink": [16, 128, 60, 39],
+        "text": "Plan"
+      },
+      {
+        "id": "g0.r4.p13",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g0",
+        "row": "g0.r4",
+        "bounds": [80, 498.5, 53.67, 18.33],
+        "ink": [80, 498.5, 53.67, 18.33],
+        "text": "Practice"
+      },
+      {
+        "id": "g2.r6.p17",
+        "piece": "list-group",
+        "part": "value",
+        "group": "g2",
+        "row": "g2.r6",
+        "bounds": [317, 451.33, 41, 8],
+        "ink": [317, 451.33, 8, 8]
+      },
+      {
+        "id": "g2.r6.p18",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g2",
+        "row": "g2.r6",
+        "bounds": [80, 437, 210.67, 36.67],
+        "ink": [80, 437, 210.67, 36.67],
+        "text": "Conexões e mudanças de trajeto no aeroporto"
+      },
+      {
+        "id": "g0.r7.p21",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g0",
+        "row": "g0.r7",
+        "bounds": [80, 393.83, 53.67, 18.33],
+        "ink": [80, 393.83, 53.67, 18.33],
+        "text": "Practice"
+      },
+      {
+        "id": "g3.r9.p25",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g3",
+        "row": "g3.r9",
+        "bounds": [80, 349.83, 210.67, 18.33],
+        "ink": [80, 349.83, 210.67, 18.33],
+        "text": "Chegando: aeroporto e imigração"
+      }
+    ]
+  },
+  "apple /stats after, phone": {
+    "activeSurface": "page",
+    "configuration": {
+      "contentSize": "UICTContentSizeCategoryL",
+      "height": 874,
+      "locale": "en",
+      "pointer": "touch",
+      "scheme": "light",
+      "size": "phone",
+      "textScale": 1,
+      "width": 402
+    },
+    "platform": "apple",
+    "scale": 3,
+    "scenario": "stats",
+    "screen": "/stats",
+    "unit": "pt",
+    "version": 2,
+    "elements": [
+      {
+        "id": "block6",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [16, 128, 127.33, 39],
+        "ink": [16, 128, 127.33, 39],
+        "text": "Statistics"
+      },
+      {
+        "id": "g0.r1.p5",
+        "piece": "list-group",
+        "part": "value",
+        "group": "g0",
+        "row": "g0.r1",
+        "bounds": [266, 385.17, 92, 18.33],
+        "ink": [266, 385.17, 92, 18.33],
+        "text": "Similar scores"
+      },
+      {
+        "id": "g0.r1.p6",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g0",
+        "row": "g0.r1",
+        "bounds": [52, 385.17, 57, 18.33],
+        "ink": [52, 385.17, 57, 18.33],
+        "text": "Best day"
+      },
+      {
+        "id": "g0.r2.p11",
+        "piece": "list-group",
+        "part": "value",
+        "group": "g0",
+        "row": "g0.r2",
+        "bounds": [319.67, 340.83, 38.33, 18.33],
+        "ink": [319.67, 340.83, 38.33, 18.33],
+        "text": "76.4%"
+      },
+      {
+        "id": "g0.r2.p12",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g0",
+        "row": "g0.r2",
+        "bounds": [52, 340.83, 92, 18.33],
+        "ink": [52, 340.83, 92, 18.33],
+        "text": "Right answers"
+      },
+      {
+        "id": "g0.r3.p17",
+        "piece": "list-group",
+        "part": "value",
+        "group": "g0",
+        "row": "g0.r3",
+        "bounds": [343.67, 296.5, 14.33, 18.33],
+        "ink": [343.67, 296.5, 14.33, 18.33],
+        "text": "21"
+      },
+      {
+        "id": "g0.r3.p18",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g0",
+        "row": "g0.r3",
+        "bounds": [52, 296.5, 84, 18.33],
+        "ink": [52, 296.5, 84, 18.33],
+        "text": "Days studied"
+      },
+      {
+        "id": "g0.r4.p23",
+        "piece": "list-group",
+        "part": "value",
+        "group": "g0",
+        "row": "g0.r4",
+        "bounds": [332.67, 252.17, 25.33, 18.33],
+        "ink": [332.67, 252.17, 25.33, 18.33],
+        "text": "81%"
+      },
+      {
+        "id": "g0.r4.p24",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g0",
+        "row": "g0.r4",
+        "bounds": [52, 252.17, 45, 18.33],
+        "ink": [52, 252.17, 45, 18.33],
+        "text": "Energy"
+      },
+      {
+        "id": "g0.r5.p29",
+        "piece": "list-group",
+        "part": "value",
+        "group": "g0",
+        "row": "g0.r5",
+        "bounds": [349.33, 207.83, 8.67, 18.33],
+        "ink": [349.33, 207.83, 8.67, 18.33],
+        "text": "9"
+      },
+      {
+        "id": "g0.r5.p30",
+        "piece": "list-group",
+        "part": "label",
+        "group": "g0",
+        "row": "g0.r5",
+        "bounds": [52, 207.83, 34.67, 18.33],
+        "ink": [52, 207.83, 34.67, 18.33],
+        "text": "Level"
+      }
+    ]
+  },
+  "android stats overview before, phone": {
+    "version": 2,
+    "platform": "android",
+    "scenario": "not declared",
+    "screen": "StatsScreenshots.phone",
+    "configuration": {
+      "size": "phone",
+      "width": 411,
+      "height": 1800,
+      "pointer": "touch",
+      "locale": "en-US",
+      "textScale": 1,
+      "scheme": "light"
+    },
+    "unit": "dp",
+    "scale": 3,
+    "activeSurface": "page",
+    "elements": [
+      {
+        "id": "e2",
+        "piece": "list-group",
+        "part": "label",
+        "group": "e25",
+        "row": "e0",
+        "bounds": [52, 141, 35, 20],
+        "ink": [52, 141, 34.35, 20],
+        "text": "Level"
+      },
+      {
+        "id": "e7",
+        "piece": "list-group",
+        "part": "label",
+        "group": "e25",
+        "row": "e5",
+        "bounds": [52, 190, 46, 20],
+        "ink": [52, 190, 45.43, 20],
+        "text": "Energy"
+      },
+      {
+        "id": "e12",
+        "piece": "list-group",
+        "part": "label",
+        "group": "e25",
+        "row": "e10",
+        "bounds": [52, 239, 84.67, 20],
+        "ink": [52, 239, 84.29, 20],
+        "text": "Days studied"
+      },
+      {
+        "id": "e17",
+        "piece": "list-group",
+        "part": "label",
+        "group": "e25",
+        "row": "e15",
+        "bounds": [52, 288, 93.33, 20],
+        "ink": [52, 288, 92.81, 20],
+        "text": "Right answers"
+      },
+      {
+        "id": "e22",
+        "piece": "list-group",
+        "part": "label",
+        "group": "e25",
+        "row": "e20",
+        "bounds": [52, 337, 64.67, 20],
+        "ink": [52, 337, 64.17, 20],
+        "text": "Best days"
+      },
+      {
+        "id": "page.2802.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [16, 72, 129.67, 39],
+        "ink": [16, 72, 129.13, 39],
+        "text": "Statistics"
+      },
+      {
+        "id": "page.2816.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [52, 141, 35, 20],
+        "ink": [52, 141, 34.35, 20],
+        "text": "Level"
+      },
+      {
+        "id": "page.2820.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [359.33, 143, 7.67, 16],
+        "ink": [359.67, 143, 7.33, 16],
+        "text": "3"
+      },
+      {
+        "id": "page.2834.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [52, 190, 46, 20],
+        "ink": [52, 190, 45.43, 20],
+        "text": "Energy"
+      },
+      {
+        "id": "page.2838.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [344.67, 192, 22.33, 16],
+        "ink": [345.14, 192, 21.86, 16],
+        "text": "64%"
+      },
+      {
+        "id": "page.2875.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [52, 239, 84.67, 20],
+        "ink": [52, 239, 84.29, 20],
+        "text": "Days studied"
+      },
+      {
+        "id": "page.2879.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [352, 241, 15, 16],
+        "ink": [352.41, 241, 14.59, 16],
+        "text": "23"
+      },
+      {
+        "id": "page.2855.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [52, 288, 93.33, 20],
+        "ink": [52, 288, 92.81, 20],
+        "text": "Right answers"
+      },
+      {
+        "id": "page.2859.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [344.67, 290, 22.33, 16],
+        "ink": [345.14, 290, 21.86, 16],
+        "text": "75%"
+      },
+      {
+        "id": "page.2892.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [52, 337, 64.67, 20],
+        "ink": [52, 337, 64.17, 20],
+        "text": "Best days"
+      },
+      {
+        "id": "page.2896.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [286.67, 339, 80.33, 16],
+        "ink": [287.05, 339, 79.95, 16],
+        "text": "Tue and Sun"
+      },
+      {
+        "id": "page.2774.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [56, 19, 89, 26],
+        "ink": [56, 19, 88.53, 26],
+        "text": "Statistics"
+      }
+    ]
+  },
+  "android stats overview after, phone": {
+    "version": 2,
+    "platform": "android",
+    "scenario": "not declared",
+    "screen": "StatsScreenshots.phone",
+    "configuration": {
+      "size": "phone",
+      "width": 411,
+      "height": 1800,
+      "pointer": "touch",
+      "locale": "en-US",
+      "textScale": 1,
+      "scheme": "light"
+    },
+    "unit": "dp",
+    "scale": 3,
+    "activeSurface": "page",
+    "elements": [
+      {
+        "id": "e2",
+        "piece": "list-group",
+        "part": "label",
+        "group": "e25",
+        "row": "e0",
+        "bounds": [52, 153, 35, 20],
+        "ink": [52, 153, 34.35, 20],
+        "text": "Level"
+      },
+      {
+        "id": "e7",
+        "piece": "list-group",
+        "part": "label",
+        "group": "e25",
+        "row": "e5",
+        "bounds": [52, 202, 46, 20],
+        "ink": [52, 202, 45.43, 20],
+        "text": "Energy"
+      },
+      {
+        "id": "e12",
+        "piece": "list-group",
+        "part": "label",
+        "group": "e25",
+        "row": "e10",
+        "bounds": [52, 251, 84.67, 20],
+        "ink": [52, 251, 84.29, 20],
+        "text": "Days studied"
+      },
+      {
+        "id": "e17",
+        "piece": "list-group",
+        "part": "label",
+        "group": "e25",
+        "row": "e15",
+        "bounds": [52, 300, 93.33, 20],
+        "ink": [52, 300, 92.81, 20],
+        "text": "Right answers"
+      },
+      {
+        "id": "e22",
+        "piece": "list-group",
+        "part": "label",
+        "group": "e25",
+        "row": "e20",
+        "bounds": [52, 349, 64.67, 20],
+        "ink": [52, 349, 64.17, 20],
+        "text": "Best days"
+      },
+      {
+        "id": "page.2802.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [16, 72, 129.67, 39],
+        "ink": [16, 72, 129.13, 39],
+        "text": "Statistics"
+      },
+      {
+        "id": "page.2816.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [52, 153, 35, 20],
+        "ink": [52, 153, 34.35, 20],
+        "text": "Level"
+      },
+      {
+        "id": "page.2820.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [359.33, 155, 7.67, 16],
+        "ink": [359.67, 155, 7.33, 16],
+        "text": "3"
+      },
+      {
+        "id": "page.2834.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [52, 202, 46, 20],
+        "ink": [52, 202, 45.43, 20],
+        "text": "Energy"
+      },
+      {
+        "id": "page.2838.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [344.67, 204, 22.33, 16],
+        "ink": [345.14, 204, 21.86, 16],
+        "text": "64%"
+      },
+      {
+        "id": "page.2875.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [52, 251, 84.67, 20],
+        "ink": [52, 251, 84.29, 20],
+        "text": "Days studied"
+      },
+      {
+        "id": "page.2879.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [352, 253, 15, 16],
+        "ink": [352.41, 253, 14.59, 16],
+        "text": "23"
+      },
+      {
+        "id": "page.2855.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [52, 300, 93.33, 20],
+        "ink": [52, 300, 92.81, 20],
+        "text": "Right answers"
+      },
+      {
+        "id": "page.2859.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [344.67, 302, 22.33, 16],
+        "ink": [345.14, 302, 21.86, 16],
+        "text": "75%"
+      },
+      {
+        "id": "page.2892.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [52, 349, 64.67, 20],
+        "ink": [52, 349, 64.17, 20],
+        "text": "Best days"
+      },
+      {
+        "id": "page.2896.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [286.67, 351, 80.33, 16],
+        "ink": [287.05, 351, 79.95, 16],
+        "text": "Tue and Sun"
+      },
+      {
+        "id": "page.2774.text",
+        "piece": "page",
+        "part": "text",
+        "group": null,
+        "row": null,
+        "bounds": [56, 19, 89, 26],
+        "ink": [56, 19, 88.53, 26],
+        "text": "Statistics"
+      }
+    ]
+  }
+}

@@ -110,7 +110,7 @@ private struct SubjectContent: View {
       ZoonkList {
         header
           // A written part's estimate reads with its title, as main's does.
-          .sectionSpacing(written != nil && !beside ? 0 : listSectionGap)
+          .sectionSpacing(written != nil && !beside ? 0 : detailSectionGap)
         if !beside { writtenSections }
         coversSection
         chaptersSection
@@ -396,7 +396,7 @@ private struct SubjectContent: View {
         SectionTitle(
           Text("Chapters", tableName: "Plan", comment: "Section of a subject's chapters"))
       }
-      .sectionSpacing(listSectionGap)
+      .sectionSpacing(detailSectionGap)
     }
   }
 
