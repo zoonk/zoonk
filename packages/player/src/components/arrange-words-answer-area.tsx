@@ -127,7 +127,7 @@ export function AnswerWords({
       : null;
 
   function mark(index: number) {
-    if (!result) {
+    if (!result || result.checked === false) {
       return;
     }
 
