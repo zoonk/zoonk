@@ -30,11 +30,13 @@ struct SituationWorld: Decodable, Hashable, Sendable {
   }
 
   struct Rule: Decodable, Hashable, Sendable {
+    let action: String
     let actionLabel: String
     let afterAmount: String?
     let beforeAction: String
     let beforeTrigger: String
     let slot: String
+    let trigger: String
     let triggerLabel: String
     let unit: SituationUnit
     let value: Double
@@ -54,6 +56,8 @@ struct SituationWorld: Decodable, Hashable, Sendable {
   }
 
   struct Decision: Decodable, Hashable, Sendable {
+    /// One per beat reached, in the order played.
+    let choices: [SituationChoice]
     let label: String
     let lessonId: String
     /// Null for the situation's seed.

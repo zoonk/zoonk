@@ -36,7 +36,7 @@ struct WorldRecordDots: View {
     HStack(spacing: 6) {
       ForEach(0..<max(total, 0), id: \.self) { index in
         Circle()
-          .fill(index < done ? Color(.foreground) : .muted)
+          .fill(index < done ? Color.success : .muted)
           .frame(width: 10, height: 10)
       }
     }

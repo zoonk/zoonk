@@ -142,6 +142,11 @@ final class LessonForms {
     return entries(stepId, applied: applied).first { $0.key == selected && $0.content != nil }
   }
 
+  /// The learner's settings leave this explanation's picture out; its words and the rest stay.
+  func hidesPicture(_ stepId: String) -> Bool {
+    view?.suppressedPictureStepIds?.contains(stepId) == true
+  }
+
   func worldLine(_ stepId: String) -> String? {
     view(stepId)?.worldLine
   }
@@ -178,7 +183,9 @@ final class LessonForms {
           view = LessonPresentation(
             stepId: prepared.stepId, original: prepared.original, lead: prepared.lead,
             ready: prepared.ready, available: prepared.available, worldLine: prepared.worldLine,
-            applied: prepared.applied ?? view?.applied)
+            applied: prepared.applied ?? view?.applied,
+            suppressedPictureStepIds: prepared.suppressedPictureStepIds
+              ?? view?.suppressedPictureStepIds)
         }
 
         guard !Task.isCancelled,

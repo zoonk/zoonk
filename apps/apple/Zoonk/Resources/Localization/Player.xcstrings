@@ -4486,64 +4486,6 @@
         }
       }
     },
-    "Confirm" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bestätigen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirmar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirmer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conferma"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "確定する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "확인"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Potwierdź"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirmar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Onayla"
-          }
-        }
-      }
-    },
     "Continue" : {
       "localizations" : {
         "de" : {
@@ -13399,7 +13341,7 @@
       }
     },
     "That didn’t save. Try again." : {
-      "comment" : "Starting a world over failed",
+      "comment" : "A change couldn't be saved",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17481,6 +17423,15 @@
           }
         }
       }
+    },
+    "Carried over" : {
+      "comment" : "Heads the values and payments a learner's decisions carried into their world"
+    },
+    "Decisions" : {
+      "comment" : "Heads the decisions the learner kept in their world, each opening its lesson"
+    },
+    "My rules" : {
+      "comment" : "Heads the rules the learner saved in their world"
     }
   },
   "version" : "1.0"

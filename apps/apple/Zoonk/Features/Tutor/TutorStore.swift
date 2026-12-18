@@ -189,7 +189,7 @@ final class TutorConversation {
       return
     }
 
-    let suggestion = draftSuggestion.flatMap { $0.label == question ? $0.lessonSuggestionID : nil }
+    let suggestion = draftSuggestion.flatMap { $0.label == question ? sent($0) : nil }
     await ask(question, suggestion: suggestion)
   }
 
@@ -228,7 +228,15 @@ final class TutorConversation {
 
   /// A lesson's own suggestion goes by its id, so its shared answer is reused.
   func send(_ suggestion: TutorSuggestion) async {
-    await ask(suggestion.label, suggestion: suggestion.lessonSuggestionID)
+    await ask(suggestion.label, suggestion: sent(suggestion))
+  }
+
+  /// How a tapped suggestion goes: a lesson's own by its id; any other is `personal`, so the
+  /// server keeps its words private and doesn't count it as typed. A call's go as typed, as on main.
+  private func sent(_ suggestion: TutorSuggestion) -> String? {
+    if let id = suggestion.lessonSuggestionID { return id }
+    if case .call = scope { return nil }
+    return "personal"
   }
 
   func canRetry(_ id: String) -> Bool {
@@ -305,12 +313,13 @@ final class TutorConversation {
   }
 
   /// Apply takes the teaching change and its plan change together; Undo takes both back. The
-  /// drawing goes onto the lesson screen the question was asked from, and off it again.
+  /// drawing goes onto the lesson screen the question was asked from, and off it again. False when
+  /// the plan moved on since, so Undo was refused and everything stays applied.
   func decide(
     _ change: Components.Schemas.TeachingChange, in turnID: String,
     as decision: TeachingChangeDecision
   )
-    async -> MutationResult<Void>
+    async -> MutationResult<Bool>
   {
     let turn = thread.value?.turns.first { $0.id == turnID }
     let quote = change.reach.contains(.plan) ? turn?.planChange?.quote?.value1 : nil
@@ -318,13 +327,15 @@ final class TutorConversation {
       change.reach.contains(.plan) ? [.learningProfile, .goals, .userSession] : [.learningProfile]
 
     return await saves.save { [self] in
-      let result = await cache.mutate(invalidating: domains) { identity in
+      let result = await cache.mutate(invalidating: domains, wrote: { $0 != nil }) { identity in
         try await api.decideTeachingChange(
           changeId: change.id, decision: decision, quote: quote, token: identity.bearerToken)
       }
 
       switch result {
-      case .done(let answer):
+      case .done(nil):
+        return .done(false)
+      case .done(let answer?):
         update(turnID) { turn in
           turn.teachingChange = answer.change
           turn.figure = answer.figure?.value1
@@ -337,7 +348,7 @@ final class TutorConversation {
           appliedFigures?.record(answer, stepId: stepId)
         }
 
-        return .done(())
+        return .done(true)
       case .failed(let error): return .failed(error)
       case .obsolete: return .obsolete
       }
@@ -440,7 +451,8 @@ final class TutorConversation {
         return page
       }
 
-      missionMoment = asked.missionMoment
+      // A moment shows only in the Buddy conversation whose question earned it, as on main.
+      if case .plan = scope { missionMoment = asked.missionMoment }
       // A learner's first question earns the Diamond glasses, which the collection and the buddy
       // count read as progress.
       var changed: Set<DataDomain> = [.userProgress]

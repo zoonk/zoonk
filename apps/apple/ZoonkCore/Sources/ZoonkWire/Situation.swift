@@ -556,6 +556,8 @@ public struct Situation: Codable, Hashable, Sendable {
   public enum View: Codable, Hashable, Sendable {
     case ledger(fact: String, factLabel: String, quantity: String, quantityLabel: String)
     case conversation(readings: [String])
+    /// The situation drawn: expressions over its quantity and fact ids and `turn`.
+    case drawing(ModelShapes)
 
     private enum CodingKeys: String, CodingKey {
       case fact, factLabel, kind, quantity, quantityLabel, readings
@@ -573,6 +575,8 @@ public struct Situation: Codable, Hashable, Sendable {
           quantityLabel: try container.decode(String.self, forKey: .quantityLabel))
       case "conversation":
         self = .conversation(readings: try container.decode([String].self, forKey: .readings))
+      case "drawing":
+        self = .drawing(try ModelShapes(from: decoder))
       case let kind:
         throw DecodingError.dataCorruptedError(
           forKey: .kind, in: container, debugDescription: "Unknown view \(kind)")
@@ -592,6 +596,9 @@ public struct Situation: Codable, Hashable, Sendable {
       case .conversation(let readings):
         try container.encode("conversation", forKey: .kind)
         try container.encode(readings, forKey: .readings)
+      case .drawing(let shapes):
+        try container.encode("drawing", forKey: .kind)
+        try shapes.encode(to: encoder)
       }
     }
   }

@@ -268,11 +268,12 @@ final class LessonPlayerStore {
   /// A 401 signs the session that opened the lesson out, and the lesson reloads for whoever is
   /// signed in.
   private func write<Value: Sendable>(
-    invalidating domains: Set<DataDomain> = [], _ operation: (String) async throws -> Value
+    invalidating domains: Set<DataDomain> = [], wrote: (Value) -> Bool = { _ in true },
+    _ operation: (String) async throws -> Value
   ) async -> MutationResult<Value> {
     let expected = identity
 
-    return await cache.mutate(invalidating: domains) { identity in
+    return await cache.mutate(invalidating: domains, wrote: wrote) { identity in
       guard identity == expected else {
         throw CancellationError()
       }
@@ -458,6 +459,7 @@ final class LessonPlayerStore {
       self.replay = nil
     }
     state.resume(from: known, place: replayPlace ?? lesson.place)
+    reopenRun(&state, saved: lesson.situations?.saved ?? [:])
     workedHere = []
     if let firstAnswer, state.results.isEmpty {
       state.pickFirst(firstAnswer)
@@ -1098,6 +1100,19 @@ final class LessonPlayerStore {
     }
   }
 
+  /// A run the lesson opens on starts from the learner's last moves, picked but not confirmed, as
+  /// the run view does when it's reached; every read builds the state again, so it's set here too.
+  private func reopenRun(_ state: inout LessonPlayerState, saved: [String: [SituationChoice]]) {
+    guard let step = state.currentStep, case .simulation(let content) = step.content,
+      content.screen == .run, state.answers[step.id] == nil,
+      let last = saved[step.id], !last.isEmpty
+    else {
+      return
+    }
+
+    state.select(.simulation(choices: last, optionId: nil), for: step.id)
+  }
+
   func continueLesson() {
     act()
     explaining = nil
@@ -1148,10 +1163,28 @@ final class LessonPlayerStore {
       })
   }
 
-  /// The rule being built on a rule screen, read when the learner leaves it forward.
-  func ruleDraft(_ stepId: String) -> SituationRuleDraft? { ruleDrafts[stepId] }
+  /// The rule a rule screen shows, which leaving it forward saves: the learner's edits, else the
+  /// rule they saved for its slot, else its first chips.
+  func ruleDraft(_ stepId: String, situation: Situation, slot: Situation.RuleSlot)
+    -> SituationRuleDraft
+  {
+    SituationLeave.ruleDraft(
+      edited: ruleDrafts[stepId], world: currentWorld(situation), slot: slot)
+  }
 
   func setRuleDraft(_ draft: SituationRuleDraft, for stepId: String) { ruleDrafts[stepId] = draft }
+
+  /// Whether this lesson has somewhere to keep the situation's runs and rules.
+  func canKeep(_ situation: Situation) -> Bool {
+    SituationLeave.canKeep(situation, situations: lesson?.situations)
+  }
+
+  /// The world as this lesson last left it: what it kept, else what the lesson loaded.
+  private func currentWorld(_ situation: Situation) -> SituationWorld? {
+    let id = situation.world?.id
+    return keptWorlds.first { $0.worldId == id }
+      ?? lesson?.situations?.worlds.first { $0.worldId == id }
+  }
 
   /// "Not now" on a rule screen: it goes on without saving the rule the screen shows, touched or not.
   func skipRule(_ shown: SituationRuleDraft) {
@@ -1164,35 +1197,65 @@ final class LessonPlayerStore {
   }
 
   /// What leaving a situation screen forward keeps, from the learner's own press: the run they
-  /// ended on, the way back's new run ("Keep this one"), or their rule unless "Not now".
+  /// ended on unless it's the decision the world already kept, the way back as it shows, or their
+  /// rule unless "Not now".
   private func leaveSituation() {
     guard let state, state.phase == .playing, let step = state.currentStep,
-      case .simulation(let content) = step.content, let goalId = lesson?.situations?.goalId
+      case .simulation(let content) = step.content, let lesson,
+      let goalId = lesson.situations?.goalId, canKeep(content.situation)
     else {
       return
     }
 
+    let situation = content.situation
     let choices = state.simulationChoices(step.id)
-    let confirmed = state.revealed[step.id] ?? 0
-    let kept: [SituationChoice]? =
-      switch content.screen {
-      case .run where choices.count > confirmed: Array(choices.prefix(confirmed + 1))
-      case .wayBack: choices
-      default: nil
+
+    switch content.screen {
+    case .run:
+      let confirmed = state.revealed[step.id] ?? 0
+      let played = Array(choices.prefix(confirmed + 1))
+      let kept = currentWorld(situation)?.decisions.first { $0.lessonId == lesson.id }?.choices
+
+      if choices.count > confirmed,
+        !SituationLeave.isKeptDecision(kept: kept, played: played, situation: situation)
+      {
+        keep(played, of: situation, stepId: step.id, goalId: goalId)
+      }
+    case .wayBack:
+      let all = lesson.situations?.saved ?? [:]
+      let context = state.situationContexts[situation.id] ?? SituationEngine.Context()
+      let back = SituationLeave.shownWayBack(
+        situation,
+        before: SituationLeave.learnerRun(situation, state: state, saved: all, context: context),
+        edited: choices, saved: all[step.id], context: context)
+
+      if let back, back.now != nil, !choices.isEmpty || all[step.id] != nil {
+        keep(back.nowChoices, of: situation, stepId: step.id, goalId: goalId)
+      }
+    case .rule:
+      guard let slot = content.ruleSlot,
+        let rule = SituationLeave.rule(
+          slot, draft: ruleDraft(step.id, situation: situation, slot: slot))
+      else {
+        return
       }
 
-    if let kept {
-      keep(kept, of: content.situation, stepId: step.id, goalId: goalId)
-    } else if case .rule = content.screen,
-      let rule = SituationLeave.rule(content, draft: ruleDrafts[step.id])
-    {
       let api = api
       let stepId = step.id
       writeInOrder {
-        await self.write(invalidating: [.worlds]) { token in
+        let result = await self.write(invalidating: [.worlds], wrote: { $0 != nil }) { token in
           try await api.saveRule(goalId: goalId, stepId: stepId, rule: rule, token: token)
         }
+
+        switch result {
+        case .done(nil), .failed: self.state?.say(.changeNotSaved)
+        case .done, .obsolete: break
+        }
+
+        return result
       }
+    case .twist:
+      break
     }
   }
 

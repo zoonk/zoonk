@@ -21,16 +21,19 @@ extension TutorSuggestion {
       .simpler, .example, .deeper, .comparison,
     ]
 
-    return ids.map { id in
-      let label =
+    return ids.compactMap { id in
+      let label: String? =
         switch id {
         case .simpler: String(localized: "Explain it more simply", table: "Tutor")
         case .deeper: String(localized: "Explain in more detail", table: "Tutor")
         case .example: String(localized: "Give me another example", table: "Tutor")
         case .comparison: String(localized: "Give me a comparison", table: "Tutor")
+        case .personal: nil
         }
 
-      return TutorSuggestion(id: id.rawValue, label: label, lessonSuggestionID: id.rawValue)
+      return label.map {
+        TutorSuggestion(id: id.rawValue, label: $0, lessonSuggestionID: id.rawValue)
+      }
     }
   }
 

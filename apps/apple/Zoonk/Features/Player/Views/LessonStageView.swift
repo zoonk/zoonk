@@ -460,6 +460,10 @@ extension LessonPlayerState.Notice {
     case .writingSkipped:
       String(
         localized: "Writing is off for today.", table: "Player")
+    case .changeNotSaved:
+      String(
+        localized: "That didn’t save. Try again.", table: "Player",
+        comment: "A change couldn't be saved")
     case .speakingSkipped:
       String(
         localized: "Speaking is off for today.", table: "Player",
@@ -627,15 +631,18 @@ struct LessonActionBar: View {
     var isDisabled = false
 
     /// The run confirms each move, then goes on from its consequence; the way back keeps the new
-    /// run once a move changed; a rule saves; only the twist is checked, as any question.
-    static func situation(_ step: LessonStep, state: LessonPlayerState) -> PrimaryAction? {
+    /// run once a move changed; a rule saves where it has somewhere to, else it just continues;
+    /// only the twist is checked, as any question.
+    static func situation(
+      _ step: LessonStep, state: LessonPlayerState, canKeep: (Situation) -> Bool
+    ) -> PrimaryAction? {
       guard case .simulation(let content) = step.content else { return nil }
 
       switch content.screen {
       case .run where state.isRunDeciding(step.id, content: content):
         return PrimaryAction(
           action: .continueLesson,
-          title: LocalizedStringResource("Confirm", table: "Player"),
+          title: LocalizedStringResource("See result", table: "Player"),
           isDisabled: state.simulationChoices(step.id).count <= (state.revealed[step.id] ?? 0))
       case .run:
         return PrimaryAction(action: .continueLesson, title: LessonActionBar.continueTitle)
@@ -649,6 +656,8 @@ struct LessonActionBar: View {
             comment:
               "After changing one move and comparing, keeps the new run as the learner's."
           ))
+      case .rule where !canKeep(content.situation):
+        return PrimaryAction(action: .continueLesson, title: LessonActionBar.continueTitle)
       case .rule:
         return PrimaryAction(
           action: .continueLesson, title: LocalizedStringResource("Save rule", table: "Player"))
@@ -676,8 +685,7 @@ struct LessonActionBar: View {
       case .deciding(_, _, _, let pending):
         return PrimaryAction(
           action: .continueLesson,
-          title: LocalizedStringResource(
-            "Confirm", table: "Player"),
+          title: LocalizedStringResource("See result", table: "Player"),
           isDisabled: pending == nil)
       }
     }
@@ -717,7 +725,9 @@ struct LessonActionBar: View {
       return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
     }
 
-    if let situation = PrimaryAction.situation(step, state: state) { return situation }
+    if let situation = PrimaryAction.situation(step, state: state, canKeep: store.canKeep) {
+      return situation
+    }
 
     // The learner's own rule moves on once it's a sentence, prefilled or built; never checked.
     if step.isSituationRule {
@@ -871,6 +881,14 @@ private struct LessonNotice: View {
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
         .waitsForAnswer(state.phase == .playing)
+      case .changeNotSaved:
+        Label {
+          Text(LessonPlayerState.Notice.changeNotSaved.line)
+        } icon: {
+          Image(systemName: "icloud.slash")
+        }
+        .typeStyle(.note)
+        .foregroundStyle(.mutedForeground)
       case .writingSkipped:
         skipped(.writingSkipped, systemImage: "pencil.slash")
       case .speakingSkipped:
