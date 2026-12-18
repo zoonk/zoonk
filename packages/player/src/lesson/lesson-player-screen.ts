@@ -128,7 +128,7 @@ function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): L
     return getCaseAction(state, step);
   }
 
-  if (step.kind === "hook" && isSituationStep(step)) {
+  if (isSituationStep(step)) {
     return { action: "check", busy: false, disabled: !state.answers[step.id], label: "seeResult" };
   }
 

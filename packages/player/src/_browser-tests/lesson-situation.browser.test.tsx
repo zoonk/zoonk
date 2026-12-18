@@ -175,7 +175,7 @@ describe("a lesson's situation", () => {
 
     await expect.element(page.getByText("The cut shows two separate bands.")).toBeInTheDocument();
 
-    await page.getByRole("button", { exact: true, name: "Check" }).click();
+    await page.getByRole("button", { exact: true, name: "See result" }).click();
 
     await expect.element(page.getByText(/Correct!|Not quite/u)).not.toBeInTheDocument();
     await expect.element(page.getByText("The cut shows two separate bands.")).toBeInTheDocument();
@@ -196,7 +196,7 @@ describe("a lesson's situation", () => {
     renderLessonPlayer({ adapters, lesson });
 
     await page.getByRole("radio", { name: "No" }).click();
-    await page.getByRole("button", { exact: true, name: "Check" }).click();
+    await page.getByRole("button", { exact: true, name: "See result" }).click();
 
     const band = page.getByRole("region", { name: "Answer feedback" });
 

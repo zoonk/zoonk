@@ -755,7 +755,7 @@ struct LessonActionBar: View {
   }
 
   private func checkTitle(_ step: LessonStep) -> LocalizedStringResource {
-    if step.kind == .hook, step.isSituation {
+    if step.isSituation {
       return LocalizedStringResource("See result", table: "Player")
     }
 
