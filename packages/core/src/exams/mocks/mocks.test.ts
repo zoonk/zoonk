@@ -46,6 +46,24 @@ async function readChange(blockId: string) {
   return { preparation: finished.mock.result?.preparation, reached: finished.mock.reached };
 }
 
+/** The settled mock as the file a learner exports: every question, both answers, the unsure mark. */
+async function expectExport(blockId: string) {
+  const exported = await getMockExport(blockId);
+
+  if (exported.status !== "ready") {
+    throw new Error("Expected the mock's export");
+  }
+
+  const [first, , third] = exported.file.questions;
+
+  expect(exported.file.questions).toHaveLength(9);
+  expect(first).toMatchObject({ notSure: true, outcome: "wrong", seconds: 90 });
+  expect(first?.yourAnswer).not.toBe(first?.rightAnswer);
+  expect(third).toMatchObject({ outcome: "blank", yourAnswer: null });
+  expect(exported.file.result).toMatchObject({ blank: 1, right: 6, total: 9, wrong: 2 });
+  expect(exported.file.mistakeCauses).not.toBeNull();
+}
+
 describe("mock exams", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -163,15 +181,7 @@ describe("mock exams", () => {
         .map((question) => ({ itemId: question.itemId, outcome: "right", unsure: false })),
     ]);
 
-    const exported = await getMockExport(blockId);
-    const file = exported.status === "ready" ? exported.file : null;
-
-    expect(file?.questions).toHaveLength(9);
-    expect(file?.questions[0]).toMatchObject({ notSure: true, outcome: "wrong", seconds: 90 });
-    expect(file?.questions[0]?.yourAnswer).not.toBe(file?.questions[0]?.rightAnswer);
-    expect(file?.questions[2]).toMatchObject({ outcome: "blank", yourAnswer: null });
-    expect(file).toMatchObject({ result: { blank: 1, right: 6, total: 9 } });
-    expect(file?.mistakeCauses).not.toBeNull();
+    await expectExport(blockId);
 
     const event = await prisma.learningEvent.findFirst({
       where: { goalId: goal.id, kind: "mock" },

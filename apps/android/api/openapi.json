@@ -59901,6 +59901,14 @@
                     "typed"
                   ]
                 },
+                "image": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/QuestionImage"
+                    }
+                  ]
+                },
                 "itemId": {
                   "type": "string",
                   "format": "uuid",
@@ -59971,6 +59979,14 @@
                 "unsure": {
                   "type": "boolean",
                   "description": "Whether the learner marked the question as unsure"
+                },
+                "visual": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/LessonVisual"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -59980,6 +59996,7 @@
                 "correctAnswer",
                 "explanation",
                 "format",
+                "image",
                 "itemId",
                 "learnerAnswer",
                 "number",
@@ -59989,7 +60006,8 @@
                 "seconds",
                 "set",
                 "topic",
-                "unsure"
+                "unsure",
+                "visual"
               ],
               "additionalProperties": false
             }
@@ -61423,7 +61441,7 @@
           },
           "result": {
             "nullable": true,
-            "description": "The score (net, points or an estimated range), counts, the subject that stood out, and right answers among sure and unsure ones",
+            "description": "The score (net, points or an estimated range), how many questions went right, wrong, partly right and blank, the subject that stood out, and right answers among sure and unsure ones",
             "type": "object",
             "additionalProperties": {}
           },
@@ -61450,7 +61468,7 @@
               "type": "object",
               "additionalProperties": {}
             },
-            "description": "Shared passages, each once, referenced by a question's `textId`"
+            "description": "Shared passages and recordings' transcripts, each once, referenced by a question's `textId`"
           },
           "topics": {
             "type": "array",

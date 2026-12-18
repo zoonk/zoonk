@@ -8,7 +8,14 @@ import { type MockReviewEntry } from "./mock-view-contract";
 /** Bumped when a field changes meaning, so a reader comparing files across mocks can tell. */
 const EXPORT_VERSION = 1;
 
-type Text = { id: string; source: string | null; text: string | null; title: string | null };
+type Text = {
+  id: string;
+  source: string | null;
+  text: string | null;
+  title: string | null;
+  /** What a recording says, line by line. */
+  transcript: { speaker: string; text: string }[] | null;
+};
 
 /** A true-or-false answer is saved as `true` or `false`; the file keeps it as a boolean. */
 function readAnswer(entry: MockReviewEntry, answer: string | null): boolean | string | null {
@@ -37,7 +44,7 @@ function toQuestion({
     context: entry.context,
     explanation: entry.explanation,
     format: entry.format,
-    hasPicture: Boolean(entry.set?.visual),
+    hasPicture: Boolean(entry.image ?? entry.visual ?? entry.set?.visual),
     notSure: entry.unsure,
     number: entry.number,
     options: entry.options,
@@ -67,7 +74,13 @@ function listTexts(review: readonly MockReviewEntry[]): Text[] {
 
   for (const { set } of review) {
     if (set && !texts.has(set.id)) {
-      texts.set(set.id, { id: set.id, source: set.source, text: set.text, title: set.title });
+      texts.set(set.id, {
+        id: set.id,
+        source: set.source,
+        text: set.text,
+        title: set.title,
+        transcript: set.listening?.transcript ?? null,
+      });
     }
   }
 
@@ -108,12 +121,25 @@ function toScoring({ conditions, view }: { conditions: MockConditions; view: Moc
   };
 }
 
+/** How many questions went each way: a partly right one counts once, whatever share it earned. */
+function countOutcomes(review: readonly MockReviewEntry[]) {
+  const count = (outcome: MockReviewEntry["outcome"]) =>
+    review.filter((entry) => entry.outcome === outcome).length;
+
+  return {
+    blank: count("blank"),
+    partlyRight: count("partial"),
+    right: count("right"),
+    wrong: count("wrong"),
+  };
+}
+
 function toResult(view: MockView) {
   const { result } = view;
 
   return (
     result && {
-      blank: result.blank,
+      ...countOutcomes(view.review),
       easyQuestionsMissed: result.coherence?.easyWrong ?? null,
       estimate: result.irt && {
         high: result.irt.high,
@@ -125,7 +151,6 @@ function toResult(view: MockView) {
       notSure: result.calibration,
       points: result.points ?? null,
       previous: result.previous,
-      right: result.correct,
       total: result.total,
       unansweredAtTimeout: result.unansweredAtTimeout,
       verdict: view.verdict,

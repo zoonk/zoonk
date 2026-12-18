@@ -8,7 +8,7 @@ import { MOCK_REVIEW_OUTCOMES } from "@zoonk/core/exams/mocks/mock-view-contract
 import { sectionNavigationSchema } from "@zoonk/core/library/exams/blueprint-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { itemCitationSchema } from "./common";
+import { itemCitationSchema, questionImageSchema, questionVisualSchema } from "./common";
 import { itemSetSchema } from "./item-set";
 
 export const mockResultViewSchema = mockResultSchema
@@ -234,6 +234,7 @@ export const mockReviewSchema = z.object({
   correctAnswer: z.string().nullable(),
   explanation: z.string().nullable(),
   format: z.enum(MOCK_QUESTION_FORMATS),
+  image: questionImageSchema,
   itemId: uuidSchema(),
   learnerAnswer: z.string().nullable(),
   number: z.number().int().min(1).meta({ description: "The question's position in its section" }),
@@ -262,4 +263,5 @@ export const mockReviewSchema = z.object({
     .optional()
     .meta({ description: "The number of numbered questions in this section" }),
   unsure: z.boolean().meta({ description: "Whether the learner marked the question as unsure" }),
+  visual: questionVisualSchema,
 });

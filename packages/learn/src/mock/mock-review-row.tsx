@@ -29,7 +29,7 @@ import {
 import { FactSegments } from "../_components/task-meta";
 import { ContentFeedbackMenu } from "../feedback/content-feedback-menu";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
-import { ItemLine, ItemText } from "../questions/item-text";
+import { ItemLine, ItemSupport, ItemText } from "../questions/item-text";
 import { useTrueFalseLabels } from "../questions/use-true-false-labels";
 import {
   UnsureMark,
@@ -142,9 +142,12 @@ function ReviewEntryBody({ entry, labels }: { entry: MockReviewEntry; labels: Tr
   return (
     <div className="flex flex-col gap-3 pt-1 pb-3">
       {entry.set && <ItemSetStimulus continued={false} set={entry.set} />}
-      {entry.context && (
-        <ItemText className="text-muted-foreground text-reading" text={entry.context} />
-      )}
+      <ItemSupport
+        className="text-muted-foreground"
+        context={entry.context}
+        image={entry.image}
+        visual={entry.visual}
+      />
       <ReviewAnswers entry={entry} labels={labels} />
       {entry.explanation && <ItemText className="text-reading" text={entry.explanation} />}
 

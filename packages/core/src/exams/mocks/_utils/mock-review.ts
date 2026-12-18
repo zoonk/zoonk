@@ -55,6 +55,7 @@ function toEntry({
     correctAnswer: grade.snapshot.correctAnswer ?? null,
     explanation: grade.snapshot.explanation ?? null,
     format: item.format,
+    image: shown.image,
     itemId: item.id,
     learnerAnswer: grade.snapshot.answer,
     number,
@@ -67,6 +68,7 @@ function toEntry({
     topic,
     total,
     unsure,
+    visual: shown.visual,
   };
 }
 

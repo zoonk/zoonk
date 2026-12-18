@@ -68,7 +68,7 @@ export const mockExportSchema = z
       .nullable()
       .meta({
         description:
-          "The score (net, points or an estimated range), counts, the subject that stood out, and right answers among sure and unsure ones",
+          "The score (net, points or an estimated range), how many questions went right, wrong, partly right and blank, the subject that stood out, and right answers among sure and unsure ones",
       }),
     scoring: sectionsSchema.meta({
       description:
@@ -78,7 +78,10 @@ export const mockExportSchema = z
     subjects: z.array(sectionsSchema),
     texts: z
       .array(sectionsSchema)
-      .meta({ description: "Shared passages, each once, referenced by a question's `textId`" }),
+      .meta({
+        description:
+          "Shared passages and recordings' transcripts, each once, referenced by a question's `textId`",
+      }),
     topics: z.array(sectionsSchema),
     version: z.number().int().meta({ description: "Changes when a field changes meaning" }),
   })

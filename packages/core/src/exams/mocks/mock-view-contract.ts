@@ -82,6 +82,7 @@ export type MockReviewEntry = {
   correctAnswer: string | null;
   explanation: string | null;
   format: MockQuestionFormat;
+  image: ItemImage | null;
   itemId: string;
   learnerAnswer: string | null;
   number: number;
@@ -96,6 +97,7 @@ export type MockReviewEntry = {
   topic: string | null;
   total: number;
   unsure: boolean;
+  visual: LessonVisual | null;
 };
 
 export type MockEssayView = {

@@ -6,10 +6,11 @@ import { type MockExport, getMockExport } from "@zoonk/core/exams/mocks/get-mock
 import { toSlug } from "@zoonk/utils/string";
 import { NextResponse } from "next/server";
 
+/** A header carries ASCII only, so an exam named in another script keeps just "mock". */
 function getFileName({ exam }: MockExport): string {
-  const name = [exam.name && toSlug(exam.name), "mock", exam.mockNumber, exam.date]
-    .filter(Boolean)
-    .join("-");
+  const slug = exam.name && toSlug(exam.name).replaceAll(/[^a-z0-9-]/gu, "");
+
+  const name = [slug, "mock", exam.mockNumber, exam.date].filter(Boolean).join("-");
 
   return `zoonk-${name}.json`;
 }

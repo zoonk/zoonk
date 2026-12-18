@@ -12,6 +12,7 @@ function entry(overrides: Partial<MockReviewEntry> & { number: number }): MockRe
     correctAnswer: "The right option",
     explanation: `Why question ${overrides.number} went wrong.`,
     format: "multipleChoice",
+    image: null,
     itemId: `item-${overrides.number}`,
     learnerAnswer: "The picked option",
     options: null,
@@ -23,6 +24,7 @@ function entry(overrides: Partial<MockReviewEntry> & { number: number }): MockRe
     topic: "Reading",
     total: 10,
     unsure: false,
+    visual: null,
     ...overrides,
   };
 }

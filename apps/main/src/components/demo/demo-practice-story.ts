@@ -68,6 +68,7 @@ function entry(
     citation: null,
     context: null,
     format: "multipleChoice",
+    image: null,
     itemId: `00000000-0000-4000-8000-0000000006a${position}`,
     number: position,
     options: null,
@@ -78,6 +79,7 @@ function entry(
     total: REVIEWED,
     // Every example answer was marked as a guess, so the guess that went right shows beside the miss.
     unsure: true,
+    visual: null,
     ...fields,
   };
 }
