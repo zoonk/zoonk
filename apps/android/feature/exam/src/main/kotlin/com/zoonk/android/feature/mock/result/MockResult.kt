@@ -313,7 +313,10 @@ internal fun MockResult(
                         modifier = Modifier.screenKeys(pager::onKey),
                         title = { StepsTitle(mockTitle(view.number), pager.dots, pager.position) },
                         actions = {
-                            TextButton(onClick = { detailsOpen = true }, edge = ButtonEdge.End) { Text(stringResource(R.string.mock_result_details)) }
+                            TextButton(
+                                onClick = { detailsOpen = true },
+                                edge = ButtonEdge.End,
+                            ) { Text(stringResource(R.string.mock_result_details)) }
                             essays.firstOrNull { it.id == current.id && it.essay.grade != null }?.let {
                                 WritingFeedbackMenu(
                                     writingReport(app, "mock-result", it.essay.itemId),
