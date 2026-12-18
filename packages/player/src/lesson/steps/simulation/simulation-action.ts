@@ -39,8 +39,16 @@ export function getSimulationAction(
         ? { action: "continue", busy: false, disabled: !pending, label: "confirm" }
         : { action: "continue", busy: false, disabled: false, label: "continue" };
     }
-    case "wayBack":
-      return { action: "continue", busy: false, disabled: false, label: "keepThisOne" };
+    case "wayBack": {
+      const edited = answerChoices(state.answers[step.id]).length > 0;
+
+      return {
+        action: "continue",
+        busy: false,
+        disabled: false,
+        label: edited ? "keepThisOne" : "continue",
+      };
+    }
     case "rule":
       return { action: "continue", busy: false, disabled: false, label: "saveRule" };
     case "twist":

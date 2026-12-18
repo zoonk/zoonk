@@ -44,6 +44,20 @@ function openSituation() {
 }
 
 describe("situation screens", () => {
+  it("offer to keep a way back only once the learner changed a move", async () => {
+    openSituation();
+
+    await expect.element(page.getByRole("button", { name: "Continue" })).toBeEnabled();
+
+    await expect
+      .element(page.getByRole("button", { name: "Keep this one" }))
+      .not.toBeInTheDocument();
+
+    await page.getByRole("button", { name: "More Guardar em janeiro" }).click();
+
+    await expect.element(page.getByRole("button", { name: "Keep this one" })).toBeEnabled();
+  });
+
   it("keep the learner's way back and rule when they go forward by key, as the button does", async () => {
     const { adapters, rule, wayBack } = openSituation();
     const more = page.getByRole("button", { name: "More Guardar em janeiro" });

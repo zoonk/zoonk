@@ -627,7 +627,7 @@ struct LessonActionBar: View {
     var isDisabled = false
 
     /// The run confirms each move, then goes on from its consequence; the way back keeps the new
-    /// run; a rule saves; only the twist is checked, as any question.
+    /// run once a move changed; a rule saves; only the twist is checked, as any question.
     static func situation(_ step: LessonStep, state: LessonPlayerState) -> PrimaryAction? {
       guard case .simulation(let content) = step.content else { return nil }
 
@@ -638,6 +638,8 @@ struct LessonActionBar: View {
           title: LocalizedStringResource("Confirm", table: "Player"),
           isDisabled: state.simulationChoices(step.id).count <= (state.revealed[step.id] ?? 0))
       case .run:
+        return PrimaryAction(action: .continueLesson, title: LessonActionBar.continueTitle)
+      case .wayBack where state.simulationChoices(step.id).isEmpty:
         return PrimaryAction(action: .continueLesson, title: LessonActionBar.continueTitle)
       case .wayBack:
         return PrimaryAction(

@@ -55,7 +55,7 @@ function saveRule(host: Host, step: SimulationStep, draft: RuleDraft | null) {
 
 /**
  * Every way forward keeps what the learner left on a situation screen, as the main button does:
- * the run they ended on, the way back's new run ("Keep this one"), or their rule unless "Not now".
+ * the run they ended on, the way back's new run, or their rule unless "Not now".
  */
 export function useSituationLeave(state: LessonPlayerState): () => void {
   const host = useSituationHost();
