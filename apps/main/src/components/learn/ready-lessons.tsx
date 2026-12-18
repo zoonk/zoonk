@@ -3,6 +3,7 @@
 import { getReadyLessonHref } from "@/lib/public/public-hrefs";
 import { readReadyLessonsAction } from "@/lib/ready-lessons/ready-lessons-action";
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ReadyLessonsProvider } from "@zoonk/learn/ready-lessons/ready-lessons-context";
 import { type ReactNode } from "react";
 
@@ -16,12 +17,13 @@ export function ReadyLessons({
   firstPage: ReadyLessonsPage;
 }) {
   const goalId = typeof origin === "string" ? undefined : origin.goalId;
+  const language = useAppLocale();
 
   return (
     <ReadyLessonsProvider
       firstPage={firstPage}
       hrefOf={(lessonId) => getReadyLessonHref({ lessonId, origin })}
-      read={(input) => readReadyLessonsAction({ ...input, goalId })}
+      read={(input) => readReadyLessonsAction({ ...input, goalId, language })}
     >
       {children}
     </ReadyLessonsProvider>
