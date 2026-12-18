@@ -829,7 +829,7 @@
     <string name="onboarding_about_you_title">O tobie</string>
     <string name="onboarding_about_you_why">Opowiedz mi o sobie, żebym móc podać przykłady, które znasz.</string>
     <!-- Under the big number of About-you questions, such as "10" then "optional questions": the number is already shown, so leave it out. -->
-    <plurals name="onboarding_about_you_count">
+    <plurals name="onboarding_about_you_count" tools:ignore="ImpliedQuantity">
         <item quantity="one">opcjonalne pytanie</item>
         <item quantity="few">opcjonalne pytania</item>
         <item quantity="many">opcjonalnych pytań</item>

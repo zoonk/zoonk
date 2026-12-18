@@ -796,7 +796,7 @@
     <string name="onboarding_about_you_title">自分について</string>
     <string name="onboarding_about_you_why">よく知っている例を使えるように、あなたのことを教えてください。</string>
     <!-- Under the big number of About-you questions, such as "10" then "optional questions": the number is already shown, so leave it out. -->
-    <plurals name="onboarding_about_you_count">
+    <plurals name="onboarding_about_you_count" tools:ignore="ImpliedQuantity">
         <item quantity="other">任意の質問</item>
     </plurals>
     <string name="onboarding_about_you_work">仕事と勉強</string>

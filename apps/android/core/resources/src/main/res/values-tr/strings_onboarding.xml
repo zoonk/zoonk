@@ -807,7 +807,7 @@
     <string name="onboarding_about_you_title">Senin hakkında</string>
     <string name="onboarding_about_you_why">Tanıyacağın örnekler kullanabilmem için bana kendinden bahset.</string>
     <!-- Under the big number of About-you questions, such as "10" then "optional questions": the number is already shown, so leave it out. -->
-    <plurals name="onboarding_about_you_count">
+    <plurals name="onboarding_about_you_count" tools:ignore="ImpliedQuantity">
         <item quantity="one">isteğe bağlı soru</item>
         <item quantity="other">isteğe bağlı soru</item>
     </plurals>
