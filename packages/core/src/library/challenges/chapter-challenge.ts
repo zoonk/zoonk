@@ -7,18 +7,17 @@ import { createLibraryLesson } from "../lessons/create-library-lesson";
 import {
   CHALLENGE_KEY_PREFIX,
   type ChallengeLessonSpec,
+  type ChallengeVariant,
   getChallengeVariant,
 } from "./challenge-lesson-spec";
 
 type ChallengeCopy = { canDo: string; description: string; title: string };
 
-const CHALLENGE_COPY: Readonly<
-  Record<SupportedLocale, Record<ChallengeLessonSpec["variant"], ChallengeCopy>>
-> = {
+const CHALLENGE_COPY: Readonly<Record<SupportedLocale, Record<ChallengeVariant, ChallengeCopy>>> = {
   de: {
     whatIf: {
-      canDo: "Sich vorstellen, wie die Ideen dieses Kapitels wirken",
-      description: "Spiele ein „Was wäre, wenn?“ mit den Ideen dieses Kapitels durch.",
+      canDo: "Vorhersagen, was die Ideen dieses Kapitels im Alltag bewirken",
+      description: "Triff zwei Vorhersagen zum Alltag mit den Ideen dieses Kapitels.",
       title: "Was wäre, wenn? {title}",
     },
     work: {
@@ -29,8 +28,8 @@ const CHALLENGE_COPY: Readonly<
   },
   en: {
     whatIf: {
-      canDo: "Imagine how this chapter's ideas play out",
-      description: "Play out a “What if” with this chapter's ideas.",
+      canDo: "Predict what this chapter's ideas do in everyday life",
+      description: "Make two predictions about everyday life with this chapter's ideas.",
       title: "What if? {title}",
     },
     work: {
@@ -41,8 +40,8 @@ const CHALLENGE_COPY: Readonly<
   },
   es: {
     whatIf: {
-      canDo: "Imaginar cómo funcionan las ideas de este capítulo",
-      description: "Explora un “¿Y si…?” con las ideas de este capítulo.",
+      canDo: "Predecir qué hacen las ideas de este capítulo en la vida diaria",
+      description: "Haz dos predicciones sobre la vida diaria con las ideas de este capítulo.",
       title: "¿Y si…? {title}",
     },
     work: {
@@ -53,8 +52,8 @@ const CHALLENGE_COPY: Readonly<
   },
   fr: {
     whatIf: {
-      canDo: "Imaginer comment les idées de ce chapitre s'appliquent",
-      description: "Explorez un « Et si ? » avec les idées de ce chapitre.",
+      canDo: "Prédire l'effet des idées de ce chapitre au quotidien",
+      description: "Faites deux prédictions sur la vie quotidienne avec les idées de ce chapitre.",
       title: "Et si ? {title}",
     },
     work: {
@@ -65,8 +64,9 @@ const CHALLENGE_COPY: Readonly<
   },
   it: {
     whatIf: {
-      canDo: "Immaginare come si sviluppano le idee di questo capitolo",
-      description: "Esplora un «E se…?» con le idee di questo capitolo.",
+      canDo: "Prevedere cosa fanno le idee di questo capitolo nella vita di tutti i giorni",
+      description:
+        "Fai due previsioni sulla vita di tutti i giorni con le idee di questo capitolo.",
       title: "E se…? {title}",
     },
     work: {
@@ -78,8 +78,8 @@ const CHALLENGE_COPY: Readonly<
   },
   ja: {
     whatIf: {
-      canDo: "この章の考え方を使うとどうなるか想像する",
-      description: "この章の考え方を使って、「もしも」を考えてみましょう。",
+      canDo: "この章の考え方で身近な出来事を予想する",
+      description: "この章の考え方を使って、身近な出来事を2つ予想してみましょう。",
       title: "もしも：{title}",
     },
     work: {
@@ -90,8 +90,8 @@ const CHALLENGE_COPY: Readonly<
   },
   ko: {
     whatIf: {
-      canDo: "이 장의 개념이 실제로 어떻게 작동할지 상상하기",
-      description: "이 장의 개념으로 ‘만약에?’ 상황을 상상해 보세요.",
+      canDo: "이 장의 개념으로 일상 속 결과를 예측하기",
+      description: "이 장의 개념으로 일상 속 상황 두 가지를 예측해 보세요.",
       title: "만약에? {title}",
     },
     work: {
@@ -102,8 +102,8 @@ const CHALLENGE_COPY: Readonly<
   },
   pl: {
     whatIf: {
-      canDo: "Wyobrazić sobie, jak działają idee z tego rozdziału",
-      description: "Rozegraj scenariusz „A co, jeśli…?”, korzystając z tego rozdziału.",
+      canDo: "Przewidywać, jak idee z tego rozdziału działają na co dzień",
+      description: "Przewidź dwie rzeczy z codziennego życia, korzystając z tego rozdziału.",
       title: "A co, jeśli? {title}",
     },
     work: {
@@ -115,8 +115,8 @@ const CHALLENGE_COPY: Readonly<
   },
   pt: {
     whatIf: {
-      canDo: "Imaginar como as ideias deste capítulo funcionam",
-      description: "Explore um “E se?” com as ideias deste capítulo.",
+      canDo: "Prever o que as ideias deste capítulo fazem no dia a dia",
+      description: "Faça duas previsões sobre o dia a dia com as ideias deste capítulo.",
       title: "E se? {title}",
     },
     work: {
@@ -127,8 +127,8 @@ const CHALLENGE_COPY: Readonly<
   },
   tr: {
     whatIf: {
-      canDo: "Bu bölümdeki fikirlerin nasıl işlediğini hayal etmek",
-      description: "Bu bölümdeki fikirlerle bir “farz edelim ki” senaryosu kur.",
+      canDo: "Bu bölümdeki fikirlerin günlük hayatta ne yaptığını tahmin etmek",
+      description: "Bu bölümdeki fikirlerle günlük hayata dair iki tahminde bulun.",
       title: "Farz edelim ki: {title}",
     },
     work: {
@@ -158,7 +158,7 @@ function getChallengeCopy({
   variant,
 }: {
   language: string;
-  variant: ChallengeLessonSpec["variant"];
+  variant: ChallengeVariant;
 }): ChallengeCopy {
   return CHALLENGE_COPY[getSupportedLocaleFromLanguage(language)][variant];
 }
@@ -195,7 +195,6 @@ export async function createChapterChallenge({
   const spec: ChallengeLessonSpec = {
     kind: "challenge",
     skills: names.map((name) => ({ description: null, name })),
-    variant,
   };
 
   const { lesson } = await createLibraryLesson({

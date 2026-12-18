@@ -41,12 +41,7 @@ function checkFix({
     return { fixed: null, problems: ["An edit's text doesn't occur exactly once in the case"] };
   }
 
-  const checked = checkWrittenChallenge({
-    language,
-    tables: [],
-    variant: written.deadline === null ? "whatIf" : "work",
-    written: fixed,
-  });
+  const checked = checkWrittenChallenge({ language, tables: [], variant: "work", written: fixed });
 
   return { fixed: checked.content ? fixed : null, problems: checked.problems };
 }
@@ -70,7 +65,7 @@ export const challengeFixTask: Task<FixInput, { edits: ChallengeEdit[] }> = {
   codeChecks: checkOutput,
   criteria: [PLAIN_LANGUAGE_CRITERION],
   description:
-    "Fix what a reviewer found in a held challenge with find/replace edits: the 15 drafts the trade-off lane fixed, with hand labels for each finding",
+    "Fix what a reviewer found in a held work challenge with find/replace edits: the 13 work drafts the trade-off lane fixed, with hand labels for each finding",
   generate: async ({ findings, language, written, ...options }) => {
     const result = await fixChallengeCase({ ...options, findings, written });
     const checked = checkFix({ edits: result.data.edits, language, written });
@@ -98,7 +93,7 @@ export const challengeFixTask: Task<FixInput, { edits: ChallengeEdit[] }> = {
   requiresAnswerKeyCheck: true,
   testCases: cases.map((saved) => ({
     expectations: `${describeLabels(saved.labels)}
-Every other word of the case stays as it was: ids, structure, meters, correct numbers, tone and language. Any new error an edit introduces on any route fails the case.`,
+Every other word of the case stays as it was: ids, structure, correct numbers, tone and language. Any new error an edit introduces on any route fails the case.`,
     id: saved.id,
     language: saved.language,
     userInput: {

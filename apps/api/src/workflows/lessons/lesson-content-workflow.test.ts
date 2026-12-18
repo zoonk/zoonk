@@ -767,7 +767,6 @@ describe(lessonContentWorkflow, () => {
       spec: {
         kind: "challenge",
         skills: [{ description: null, name: "Judge whether a gap is chance" }],
-        variant: "work",
       },
       specStatus: "completed",
     });

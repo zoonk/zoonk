@@ -12,7 +12,7 @@ import { type ChallengeVisual, type LessonVisual } from "@zoonk/ai/tasks/visuals
 import { drawWrittenVisual } from "../quality/_utils/drawn-visuals";
 import { type DataTables } from "../quality/_utils/table-cells";
 import { checkWrittenChallenge } from "./challenge-case-content";
-import { type ChallengeLessonSpec } from "./challenge-lesson-spec";
+import { type ChallengeVariant } from "./challenge-lesson-spec";
 
 function toChallengeVisual(visual: LessonVisual | null): ChallengeVisual | null {
   return visual === null || visual.kind === "timeline" ? null : visual;
@@ -63,6 +63,30 @@ function getSkillProblems({ given, plan }: { given: number; plan: BoundChallenge
     : [];
 }
 
+/**
+ * A "What if" guess is answered by what its wait reveals, so every choice of a prediction waits as
+ * long and makes the same facts known.
+ */
+function getPredictionPlanProblems(plan: BoundChallengePlan): string[] {
+  return plan.decisions.flatMap(({ choices, id }) => {
+    const reveals = new Set(
+      choices.map(({ establishes, timePasses }) =>
+        JSON.stringify([timePasses, establishes.toSorted()]),
+      ),
+    );
+
+    const isSameReveal =
+      reveals.size === 1 &&
+      choices.every(({ establishes, timePasses }) => timePasses && establishes.length > 0);
+
+    return isSameReveal
+      ? []
+      : [
+          `Prediction "${id}": every choice needs the same \`timePasses\` and \`establishes\` the same facts, the answer the wait reveals, whatever the guess`,
+        ];
+  });
+}
+
 export function checkChallengePlan({
   language,
   plan,
@@ -74,7 +98,7 @@ export function checkChallengePlan({
   plan: BoundChallengePlan;
   skills: readonly unknown[];
   tables: DataTables;
-  variant: ChallengeLessonSpec["variant"];
+  variant: ChallengeVariant;
 }): string[] {
   const { written } = assembleChallengeCase({ plan, script: draftEmptyScript(plan) });
 
@@ -82,5 +106,6 @@ export function checkChallengePlan({
     ...checkWrittenChallenge({ language, tables, variant, written }).problems,
     ...getSkillProblems({ given: skills.length, plan }),
     ...getPlanFactProblems(plan),
+    ...(variant === "whatIf" ? getPredictionPlanProblems(plan) : []),
   ];
 }

@@ -26,10 +26,7 @@ type FixtureChoice = {
 function writtenChoice<TChoice extends FixtureChoice>({ note, timeJump, ...choice }: TChoice) {
   return {
     ...choice,
-    effects: [],
-    notes: [
-      { example: note.example ?? null, kind: "improve" as const, skill: "sample", text: note.text },
-    ],
+    note: { example: note.example ?? null, text: note.text },
     timeJump: timeJump ? { label: timeJump.label, panel: writtenPanel(timeJump.panel) } : null,
   };
 }
@@ -39,17 +36,12 @@ export function writtenChallengeCaseFixture() {
 
   return {
     ...content,
-    deadline: null,
-    meters: [],
     nodes: content.nodes.map((node) => ({
       ...node,
       choices: node.choices.map((choice) => writtenChoice(choice)),
       visual: null,
     })),
     panels: content.panels.map((panel) => writtenPanel(panel)),
-    skills: [
-      { id: "sample", name: "Sample size", practice: "Ask how many people a number comes from." },
-    ],
     summary: [
       "A gap between two versions can be chance when few people saw them.",
       "Explain a test result in plain words to people who aren't data people.",

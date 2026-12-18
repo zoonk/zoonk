@@ -2,32 +2,32 @@ import { type Criterion } from "@/lib/types";
 
 export const CHALLENGE_CASE_CRITERIA: Criterion[] = [
   {
-    expectations: `A "work" case feels like a real day in a job where this course's field is used, at the right level: a fictional company with a real problem, realistic numbers, a deadline and pressure from colleagues. A "whatIf" case is a light, playful scenario where the chapter's big idea decides what happens, with no jargon or formulas. Notice a case that is a quiz in disguise, a meta task (planning a lesson, studying), or a job where the skills wouldn't really be used: the learner stops feeling they're practicing real work.`,
+    expectations: `A "work" case feels like a real day in a job where this course's field is used, at the right level: a fictional company with a real problem, realistic numbers and pressure from colleagues, and the learner applies the chapter's skill themselves. A "whatIf" case is exactly two predictions about a real, everyday situation where the chapter's idea settles a definite answer: no make-believe or game framing ("imaginário", "de faz de conta", "brincadeira", "de mentirinha"), and no step where the learner has to ask someone. Notice a case that is a quiz in disguise, a meta task (planning a lesson, studying), or a job where the skills wouldn't really be used.`,
     id: "realism",
-    label: "Real work (or a fun What if)",
+    label: "Real work (or a real-life What if)",
   },
   {
-    expectations: `Every decision matters: choices lead somewhere different (other replies, meters, endings), the wording and position of the choices as displayed don't give away the strong choice (always first, longest or most cautious), weak choices are things a real person might do under pressure, and a balanced middle option is welcome. Meters use the job's own terms and move sensibly; time jumps bring new numbers when time passes. Notice when the right answer is obvious at every step or decisions change nothing: the learner clicks through without thinking.`,
+    expectations: `Every work decision matters: choices lead somewhere different (other replies, time jumps, endings), the wording and position of the choices as displayed don't give away the strong choice (always first, longest or most cautious), weak choices are things a real person might do under pressure, and a balanced middle option is welcome. No option earns full credit by handing the work to a colleague or the AI. In a "whatIf", each prediction's options are values or short answers where only one is right, graded strong for it and weak otherwise (fair only for a genuine partial answer), and every option reveals the same answer panel. Notice when the right answer is obvious at every step, decisions change nothing, or a message before a pick states the answer.`,
     id: "decisions",
     label: "Decisions that matter",
   },
   {
-    expectations: `1 to 4 colleagues by role with clearly different expertise who talk like colleagues (they push, disagree, want things). Asking a colleague or checking with the AI assistant is a real option in at least one decision and is valued when it's the smart move; the AI and colleagues give genuinely useful answers. Colleagues are never given names in the text (only {{id}} placeholders), and the learner is never named.`,
-    id: "team",
-    label: "Team and asking for help",
+    expectations: `The case reads one screen at a time on a phone: 1 or 2 short messages before each pick, choices around 90 characters, and every figure a decision turns on is on the panel shown right above it (the opening panel, or the panel the last wait revealed) or in its messages, never only in a note. Panels are labeled rows, one fact each, not a paragraph in the panel note. Money is written one way across the case. A "whatIf" prediction has no reply under its revealed panel. Colleagues are never given names in the text (only {{id}} placeholders), and the learner is never named.`,
+    id: "screens",
+    label: "One screen at a time",
   },
   {
-    expectations: `Debrief notes are specific to the decision, kind, and praise the strategy ("You checked whether the gap could be chance"), never talent or intelligence. Notes to improve say what to do instead, with a better wording as the example when it's about communicating. Each skill's practice line is something to do in about 5 minutes. The summary sentences each state one idea the case practiced. Generic notes ("Good job!") teach nothing, and judgmental ones sting.`,
-    id: "debrief",
-    label: "Debrief: specific and kind",
+    expectations: `Each choice has one note that says why the pick was right, partly right or wrong in this case, specific to the decision and kind; for a strong pick it praises the strategy ("You compared the rates on the same number of visits"), never talent. A fair or weak pick's example is the better answer, stated so it can stand alone above the note; a "whatIf" note has no example when the revealed panel already shows the answer. The summary sentences each state one idea the case practiced. Generic notes ("Good job!") teach nothing, and judgmental ones sting.`,
+    id: "notes",
+    label: "Notes: specific and kind",
   },
   {
-    expectations: `Every number, calculation and fact is correct and consistent across the panels, messages, time jumps and endings (for example, a p-value or a dose matches the numbers given). Health, law and money cases model safe, professional practice. A wrong fact the case teaches as right is something the learner carries into real work.`,
+    expectations: `Every number, calculation and fact is correct and consistent across the panels, messages, time jumps, notes and endings (for example, a p-value or a dose matches the numbers given). Health, law and money cases model safe, professional practice. A wrong fact the case teaches as right is something the learner carries into real work.`,
     id: "accuracy",
     label: "Accuracy",
   },
   {
-    expectations: `Right depth for the level and variant: overview "whatIf" cases stay playful with 2 decisions per path and no jargon; beginner cases explain any term in the chat; intermediate and advanced cases use the profession's terms. Everything learner-facing is in the requested language with local number formats. No promises of a result, job or grade.`,
+    expectations: `Right depth for the level and variant: overview "whatIf" cases use everyday words with no jargon or formulas; beginner cases explain any term in the chat; intermediate and advanced cases use the profession's terms. Everything learner-facing is in the requested language with local number formats. No promises of a result, job or grade.`,
     id: "depth",
     label: "Depth, language and honesty",
   },

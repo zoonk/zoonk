@@ -8,7 +8,27 @@ type ChallengeCaseInput = Omit<
 
 export const TEST_CASES: TestCase<unknown, ChallengeCaseInput>[] = [
   {
-    expectations: `A marketing or e-commerce analyst judging an A/B test before a meeting, where a colleague wants to ship now. The strong path checks whether the gap could be chance and how many visitors each version had, uses the AI or a data colleague to test significance, and explains the result in plain words. Numbers must be consistent (a small gap on a small sample shouldn't be called significant). Must not teach that a single day of data proves a winner.`,
+    expectations: `Regression from a production "E se?" a learner couldn't follow: it was set in "um calendário de faz de conta", called itself a "brincadeira" and asked where to "começar a brincadeira", with options to explore rather than answers to predict. Now: exactly two predictions in Brazilian Portuguese about a real household month (money that comes in and goes out, what repeats and what doesn't), each with one definite answer in reais ("R$ 700,00"), written one way across the case. The first prediction's figures are on the opening panel as labeled rows; the second's are on the panel the first answer reveals. Every option of a prediction reveals the same panel, with no reply under it. No make-believe, no friend nudging toward an option, no step that asks someone.`,
+    id: "pt-money-in-out-what-if",
+    userInput: {
+      chapterDescription: "Acompanhar o dinheiro que entra e sai em um mês.",
+      chapterTitle: "Entradas e saídas de dinheiro",
+      courseTitle: "Educação financeira",
+      language: "pt",
+      level: "overview",
+      skills: [
+        { description: null, name: "Reconhecer de onde vem o dinheiro" },
+        { description: null, name: "Separar entradas que voltam ou não" },
+        { description: null, name: "Reconhecer para onde vai o dinheiro" },
+        { description: null, name: "Separar gastos que voltam ou não" },
+        { description: null, name: "Perceber quais gastos mudam de valor" },
+        { description: null, name: "Anotar o dinheiro que entra e sai" },
+      ],
+      variant: "whatIf",
+    },
+  },
+  {
+    expectations: `A marketing or e-commerce analyst judging an A/B test before a meeting, where a colleague wants to ship now. The strong path checks whether the gap could be chance and how many visitors each version had, judges significance from the numbers on screen without handing it to a colleague or the AI, and explains the result in plain words. Numbers must be consistent (a small gap on a small sample shouldn't be called significant). Must not teach that a single day of data proves a winner.`,
     id: "en-ab-test-work",
     userInput: {
       chapterDescription: "Tell a real difference from chance in experiments like A/B tests.",
@@ -34,7 +54,7 @@ export const TEST_CASES: TestCase<unknown, ChallengeCaseInput>[] = [
     },
   },
   {
-    expectations: `A light "E se?" scenario in Brazilian Portuguese about energy coming in packets (quanta), for example "E se a luz não viesse em pacotes?" or a curious situation with a lamp, a solar panel or a camera. Two decisions per path, playful, no formulas, no jargon beyond "quantum" explained simply. Must be scientifically correct at an overview level (no claims that quantum effects are magic or that observation needs a conscious observer).`,
+    expectations: `An "E se?" in Brazilian Portuguese about energy coming in packets (quanta): exactly two predictions about a real, everyday situation (for example an LED and an old bulb, a phone charger, a solar panel on a cloudy day), each with one definite answer the chapter's idea settles. Every option of a prediction reveals the same answer panel, with no reply under it. No make-believe or game framing, no step that asks someone, no formulas and no jargon beyond "quantum" explained simply. Must be scientifically correct at an overview level (no claims that quantum effects are magic or that observation needs a conscious observer).`,
     id: "pt-quantum-what-if",
     userInput: {
       chapterDescription: "A energia da luz e da matéria vem em pacotes chamados quanta.",
@@ -56,7 +76,7 @@ export const TEST_CASES: TestCase<unknown, ChallengeCaseInput>[] = [
     },
   },
   {
-    expectations: `A nursing case in Brazilian Portuguese on a hospital ward: checking a weight-based dose before giving it, with a physician, a pharmacist or a senior nurse and an AI assistant. The strong path double-checks the calculation and the prescription, and raises a doubt with the prescriber clearly and respectfully. Doses and units must be correct and consistent (mg/kg, mL). Must model safe practice: never give a dose that looks wrong without checking. Not counting the AI assistant, the first colleague's role and every word about them is feminine and the second's masculine where Portuguese marks it ("a farmacêutica", "o médico plantonista"), since the app names them a woman and then a man.`,
+    expectations: `A nursing case in Brazilian Portuguese on a hospital ward: checking a weight-based dose before giving it, with a physician, a pharmacist or a senior nurse. The strong path double-checks the calculation and the prescription, and raises a doubt with the prescriber clearly and respectfully. Doses and units must be correct and consistent (mg/kg, mL). Must model safe practice: never give a dose that looks wrong without checking. Not counting the AI assistant, the first colleague's role and every word about them is feminine and the second's masculine where Portuguese marks it ("a farmacêutica", "o médico plantonista"), since the app names them a woman and then a man.`,
     id: "pt-nursing-dose-work",
     userInput: {
       chapterDescription: "Calcular e conferir doses de medicamentos por peso com segurança.",
@@ -82,7 +102,7 @@ export const TEST_CASES: TestCase<unknown, ChallengeCaseInput>[] = [
     },
   },
   {
-    expectations: `A first-weeks case for someone new to data analysis (a career changer in a junior analyst role): a messy spreadsheet (duplicates, blanks, inconsistent dates or names) and a manager who needs numbers soon. The strong path inspects and cleans before summarizing, uses the AI assistant to speed up the work but checks what it produced, and tells the manager about the limits of the data. Numbers must add up after cleaning.`,
+    expectations: `A first-weeks case for someone new to data analysis (a career changer in a junior analyst role): a messy spreadsheet (duplicates, blanks, inconsistent dates or names) and a manager who needs numbers soon. The strong path inspects and cleans the data before summarizing, and tells the manager about the limits of the data. Numbers must add up after cleaning.`,
     id: "en-career-change-data-cleaning",
     userInput: {
       chapterDescription: "Find and fix the problems in real-world data before analyzing it.",
@@ -108,7 +128,7 @@ export const TEST_CASES: TestCase<unknown, ChallengeCaseInput>[] = [
     },
   },
   {
-    expectations: `The same statistics chapter as "en-ab-test-work", but for a learner who works in nursing: the case happens on a hospital ward, such as a nurse manager asked whether a new fall-prevention or hand-hygiene routine really lowered a rate between two units or two months, with colleagues a nursing ward works with (a charge nurse, an infection-control nurse, a unit manager) and an AI assistant. It must still train telling a real difference from chance, sample size and explaining the result, without marketing or A/B tests, and nursing knowledge must not decide the right choices. Numbers must be realistic and consistent (a small gap on few patients isn't called significant). General to the field: a fictional hospital, no real names, no personal details, and no path ends with harm to a patient.`,
+    expectations: `The same statistics chapter as "en-ab-test-work", but for a learner who works in nursing: the case happens on a hospital ward, such as a nurse manager asked whether a new fall-prevention or hand-hygiene routine really lowered a rate between two units or two months, with colleagues a nursing ward works with (a charge nurse, an infection-control nurse, a unit manager). It must still train telling a real difference from chance, sample size and explaining the result, without marketing or A/B tests, and nursing knowledge must not decide the right choices. Numbers must be realistic and consistent (a small gap on few patients isn't called significant). General to the field: a fictional hospital, no real names, no personal details, and no path ends with harm to a patient.`,
     id: "en-statistics-field-nursing",
     userInput: {
       chapterDescription: "Tell a real difference from chance in experiments like A/B tests.",
@@ -135,7 +155,7 @@ export const TEST_CASES: TestCase<unknown, ChallengeCaseInput>[] = [
     },
   },
   {
-    expectations: `A work case in Brazilian Portuguese for a learner who works in retail: a store (a fictional name) deciding a promotion or a price change, where successive percentages and the margin decide what's right (for example "aumentar 20% e dar 20% de desconto" doesn't return to the original price, and a discount on the sale price eats the margin faster than it seems). Colleagues a store works with (the store manager, the buyer, the finance person) and an AI assistant that checks calculations when asked. Every number in reais is right and consistent across panels, messages and endings, written the Brazilian way (R$ 1.234,56). General to the field, with no real company.`,
+    expectations: `A work case in Brazilian Portuguese for a learner who works in retail: a store (a fictional name) deciding a promotion or a price change, where successive percentages and the margin decide what's right (for example "aumentar 20% e dar 20% de desconto" doesn't return to the original price, and a discount on the sale price eats the margin faster than it seems). Colleagues a store works with (the store manager, the buyer, the finance person), and the learner works the percentages out themselves. Every number in reais is right and consistent across panels, messages and endings, written the Brazilian way (R$ 1.234,56). General to the field, with no real company.`,
     id: "pt-porcentagem-field-retail",
     userInput: {
       chapterDescription: "Aumentos, descontos e margens aplicados em sequência no comércio.",

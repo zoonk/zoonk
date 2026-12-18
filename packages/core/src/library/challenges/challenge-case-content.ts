@@ -17,7 +17,7 @@ import {
 } from "../steps/contract/step-contract";
 import { getChallengeEditableTexts } from "./challenge-edits";
 import { listChallengePaths } from "./challenge-graph";
-import { type ChallengeLessonSpec } from "./challenge-lesson-spec";
+import { type ChallengeVariant } from "./challenge-lesson-spec";
 
 type WrittenPanel = WrittenChallengeCase["panels"][number];
 type WrittenNode = WrittenChallengeCase["nodes"][number];
@@ -38,18 +38,11 @@ function toPanel(panel: WrittenPanel) {
   };
 }
 
-type WrittenChoice = WrittenNode["choices"][number];
-
-function toNote(notes: WrittenChoice["notes"]) {
-  const note = notes.find((item) => item.kind === "improve") ?? notes[0];
-  return note && { example: optional(note.example), text: note.text };
-}
-
-function toChoice(choice: WrittenChoice) {
+function toChoice(choice: WrittenNode["choices"][number]) {
   return {
     id: choice.id,
     next: choice.next,
-    note: toNote(choice.notes),
+    note: { example: optional(choice.note.example), text: choice.note.text },
     quality: choice.quality,
     replies: choice.replies,
     text: choice.text,
@@ -206,7 +199,7 @@ const WHAT_IF_PREDICTIONS = 2;
 function getPredictionProblems(written: WrittenChallengeCase): string[] {
   return written.nodes.flatMap(({ choices, id }) => {
     const reveals = new Set(choices.map(({ timeJump }) => JSON.stringify(timeJump)));
-    const isSameReveal = reveals.size === 1 && choices.every(({ timeJump }) => timeJump?.panel);
+    const isSameReveal = reveals.size === 1 && choices.every(({ timeJump }) => timeJump);
 
     return [
       ...(isSameReveal
@@ -252,7 +245,7 @@ export function checkWrittenChallenge({
 }: {
   language: string;
   tables: DataTables;
-  variant: ChallengeLessonSpec["variant"];
+  variant: ChallengeVariant;
   written: WrittenChallengeCase;
 }) {
   const normalized = normalizeChallengeMaps({ language, written });
