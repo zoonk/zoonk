@@ -163,6 +163,10 @@ export function challengeStep(id: string): PlayableTeachingStepOf<"challenge"> {
             quality: "strong",
             replies: [{ from: "boss", text: "It looks safe." }],
             text: "Check the numbers first",
+            timeJump: {
+              label: "A week later",
+              panel: { metrics: [{ label: "Errors", value: "0" }] },
+            },
           },
           {
             id: "rush",

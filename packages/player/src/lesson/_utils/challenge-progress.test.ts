@@ -144,7 +144,11 @@ describe("a case in the lesson player", () => {
       { counts: true, result: stepResult(true), stepId: "case", type: "checkResolved" },
     ]);
 
-    expect(screenOf(ended)).toMatchObject({ stage: "ending", walk: { ending: { id: "shipped" } } });
+    expect(screenOf(ended)).toMatchObject({
+      panels: [{ metrics: [{ label: "Errors", value: "0" }] }],
+      stage: "ending",
+      walk: { ending: { id: "shipped" } },
+    });
 
     expect(screenOf(playOn(ended, [BACK]))).toMatchObject({ isLast: true, stage: "result" });
   });

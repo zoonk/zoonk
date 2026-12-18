@@ -32,7 +32,7 @@ export type ChallengeScreen =
       walk: DecidingWalk;
     }
   | { confirmed: string[]; isLast: boolean; stage: "result"; step: ChallengeStep }
-  | { confirmed: string[]; stage: "ending"; walk: EndedWalk };
+  | { confirmed: string[]; panels: ChallengePanel[]; stage: "ending"; walk: EndedWalk };
 
 function getPicks(answer: LessonPlayerAnswer | undefined): string[] {
   return answer?.kind === "challenge" ? answer.choiceIds : [];
@@ -50,6 +50,12 @@ function getRevealedPanels(content: ChallengeContent, steps: ChallengeStep[]): C
   return panel ? [panel] : [];
 }
 
+/** The ending shows the figures the case ended on: the last ones a pick revealed, else the starting ones. */
+function getEndingPanels(content: ChallengeContent, steps: ChallengeStep[]): ChallengePanel[] {
+  const panel = steps.findLast((step) => step.choice.timeJump?.panel)?.choice.timeJump?.panel;
+  return panel ? [panel] : content.panels;
+}
+
 function getDecideScreen({
   confirmed,
   content,
@@ -64,7 +70,7 @@ function getDecideScreen({
   const walk = walkChallenge(content, confirmed.slice(0, decision - 1));
 
   if (walk.status === "ended") {
-    return { confirmed, stage: "ending", walk };
+    return { confirmed, panels: getEndingPanels(content, walk.steps), stage: "ending", walk };
   }
 
   if (walk.status === "invalid") {
