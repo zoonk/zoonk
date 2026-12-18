@@ -2,9 +2,10 @@ import { getCourseHref } from "@/data/courses/course-href";
 import { Link } from "@/i18n/navigation";
 import { listCourseEditionLinks } from "@zoonk/core/courses/list-published-course-editions";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
+import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
 import { type SupportedLocale, getContentLocale } from "@zoonk/utils/locale";
-import { ChevronRightIcon, LanguagesIcon } from "lucide-react";
+import { LanguagesIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 export async function EditionNotice({
@@ -37,9 +38,7 @@ export async function EditionNotice({
           }),
         })}
       </span>
-      <LineMarker>
-        <ChevronRightIcon aria-hidden="true" className="size-4" />
-      </LineMarker>
+      <RowChevron />
     </Link>
   );
 }
