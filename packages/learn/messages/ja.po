@@ -7765,6 +7765,11 @@ msgctxt "6Fd8_d"
 msgid "Missions"
 msgstr "ミッション"
 
+#: src/missions/onboarding-mission-steps.tsx
+msgctxt "fy6Z45"
+msgid "Bring back"
+msgstr "再開する"
+
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "3ell_z"
 msgid "Study tools"
@@ -7875,6 +7880,11 @@ msgctxt "M1Gs1D"
 msgid "Revisit your mistakes"
 msgstr "間違いを見直す"
 
+#: src/missions/onboarding-mission-words.tsx
+msgctxt "9vENaj"
+msgid "Practice what you learned"
+msgstr "学んだことを練習する"
+
 #. [mission-step] The step of the first mission that asks the optional questions shaping the plan.
 #: src/missions/onboarding-mission-words.tsx
 #: src/onboarding/goal-overview.tsx
@@ -7895,11 +7905,6 @@ msgctxt "SedhMm"
 msgid "See your plan"
 msgstr "学習計画を見る"
 
-#: src/missions/onboarding-mission-words.tsx
-msgctxt "9vENaj"
-msgid "Practice what you learned"
-msgstr "学んだことを練習する"
-
 #. [noun] Names a review activity.
 #: src/missions/onboarding-mission-words.tsx
 #: src/session/use-review-title.ts
@@ -7918,14 +7923,29 @@ msgid "Add your own material"
 msgstr "自分の資料を追加する"
 
 #: src/missions/onboarding-mission-words.tsx
+msgctxt "jgx8zf"
+msgid "Start a course first"
+msgstr "まずコースを始めましょう"
+
+#: src/missions/onboarding-mission-words.tsx
+msgctxt "nLcLho"
+msgid "Start a language first"
+msgstr "まず言語を始めましょう"
+
+#: src/missions/onboarding-mission-words.tsx
+msgctxt "E-TGe9"
+msgid "Start an exam first"
+msgstr "まず試験を始めましょう"
+
+#: src/missions/onboarding-mission-words.tsx
+msgctxt "QBd9gS"
+msgid "Set a goal first"
+msgstr "まず目標を設定しましょう"
+
+#: src/missions/onboarding-mission-words.tsx
 msgctxt "IEMzhU"
 msgid "With an account"
 msgstr "アカウントが必要"
-
-#: src/missions/onboarding-mission-words.tsx
-msgctxt "tl9V-d"
-msgid "Start one first"
-msgstr "先に学習を始める"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "ATDuSB"
@@ -7941,11 +7961,6 @@ msgstr "次：{step}"
 msgctxt "g5pc3a"
 msgid "Daily missions start tomorrow."
 msgstr "デイリーミッションは明日から始まります。"
-
-#: src/missions/onboarding-missions-sheet.tsx
-msgctxt "fy6Z45"
-msgid "Bring back"
-msgstr "再開する"
 
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "oiftrw"
