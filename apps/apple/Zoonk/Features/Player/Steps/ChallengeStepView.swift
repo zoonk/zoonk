@@ -119,7 +119,7 @@ struct ChallengeStepView: View {
     .padding(.horizontal, 16)
     .padding(.vertical, 12)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .panel(cornerRadius: 12)
+    .panel()
   }
 
   private func metricValue(_ value: String, compact: Bool = false) -> some View {
