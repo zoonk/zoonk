@@ -56,6 +56,13 @@ function writeTexts({ file, words }: { file: MockExport; words: ExportWords }): 
   ];
 }
 
+/** A grade's range, or one number when both ends agree. */
+function essayScore(total: { high: number; low: number }, max: number, words: ExportWords) {
+  return total.low === total.high
+    ? words.points(total.low, max)
+    : words.writtenRange(total.low, total.high, max);
+}
+
 function writeEssays({ file, words }: { file: MockExport; words: ExportWords }): string[] {
   if (file.essays.length === 0) {
     return [];
@@ -66,7 +73,7 @@ function writeEssays({ file, words }: { file: MockExport; words: ExportWords }):
     `## ${words.writingHeading}`,
     ...file.essays.flatMap((essay) => {
       const grade = essay.grade;
-      const total = grade?.kind === "points" ? words.points(grade.total.low, grade.max) : null;
+      const total = grade?.kind === "points" ? essayScore(grade.total, grade.max, words) : null;
 
       return [
         "",
