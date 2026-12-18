@@ -1,3 +1,4 @@
+import { isSituationStep } from "@zoonk/core/lesson-player/lesson-run";
 import { type PlayerLessonOrder } from "@zoonk/core/profile/lens/lens-contract";
 import {
   type LessonPlayerAnswer,
@@ -31,6 +32,11 @@ export function isReadStep(step: PlayableLibraryStep): boolean {
   }
 
   return READ_KINDS.has(step.kind);
+}
+
+/** The learner's own rule in a situation: never graded, it shows what the sentence gives as it's built. */
+export function isSituationRule(step: PlayableLibraryStep): boolean {
+  return step.kind === "activity" && step.content.template === "slots" && isSituationStep(step);
 }
 
 export function isLanguageStep(step: PlayableLibraryStep): step is PlayableLanguageStep {

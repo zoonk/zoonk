@@ -140,8 +140,9 @@ function withField(converted: ConvertedScreen, field: Record<string, unknown>): 
 
 /**
  * Marks the steps of a lesson's situation, by written index: `situation` on each acting step (and
- * `replays` on a way back), `explains` on an explanation of a decision. `toStoredLinks` turns those
- * indexes into the positions the steps are saved at.
+ * `replays` on a way back), `explains` on an explanation of a decision. A `slots` activity in a
+ * lesson with a decision is the learner's own rule, so it's marked too and never graded.
+ * `toStoredLinks` turns those indexes into the positions the steps are saved at.
  */
 export function linkSituationSteps({
   screens,
@@ -150,6 +151,12 @@ export function linkSituationSteps({
   screens: readonly ConvertedScreen[];
   spec: LessonSpec;
 }): ConvertedScreen[] {
+  const decides = spec.screens.some((screen) => screen.kind === "decision");
+
+  const isActing = (planned: LessonSpec["screens"][number] | undefined) =>
+    planned?.kind === "decision" ||
+    (decides && planned?.kind === "activity" && planned.activityTemplate === "slots");
+
   return screens.map((converted, index) => {
     const planned = spec.screens[index];
     const decision = planned?.decision ?? null;
@@ -160,7 +167,7 @@ export function linkSituationSteps({
       return converted;
     }
 
-    if (planned?.kind === "decision") {
+    if (isActing(planned)) {
       return withField(converted, { situation: {} });
     }
 

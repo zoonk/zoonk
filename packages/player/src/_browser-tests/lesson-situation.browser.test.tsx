@@ -77,6 +77,7 @@ describe("a lesson's situation", () => {
     const band = page.getByRole("region", { name: "Answer feedback" });
 
     await expect.element(band.getByText("The rule applies here too")).toBeVisible();
+    await expect.element(band.getByText("Keep Friday")).not.toBeInTheDocument();
     await expect.element(band.getByText(RULE)).toBeVisible();
     await expect.element(band.getByText(`${SOURCE} · decides only the day`)).toBeVisible();
     await expect.element(band.getByText(/Here’s the answer|Good guess/u)).not.toBeInTheDocument();
@@ -93,6 +94,36 @@ describe("a lesson's situation", () => {
     await page.getByRole("button", { name: /^See result/u }).click();
 
     await expect.element(band.getByText("The day moves to Monday.")).toBeVisible();
+    expect(adapters.checkStep).not.toHaveBeenCalled();
+  });
+
+  it("shows what the learner's own rule gives as it's built, and moves on with no verdict or with Not now", async () => {
+    const content = { ...activityContentFixtures.slots, situation: {} };
+    const lesson = buildLesson([activityStep({ content }), context, activityStep({ content })]);
+    const adapters = buildAdapters(lesson);
+    renderLessonPlayer({ adapters, lesson });
+
+    const forward = page.getByRole("button", { name: /^Continue/u });
+
+    await expect.element(forward).toBeDisabled();
+
+    await page.getByRole("button", { name: /She handed him/u }).click();
+    await page.getByRole("button", { name: /I need it/u }).click();
+
+    await expect.element(page.getByText("Giving him the keys shows permission.")).toBeVisible();
+    await expect.element(page.getByText("She needs to keep the van.")).toBeVisible();
+
+    await forward.click();
+
+    await expect
+      .element(page.getByText(/Not quite|Correct!|Saved to your mistakes/u))
+      .not.toBeInTheDocument();
+
+    await expect.element(page.getByText("A cut notice names the reason")).toBeVisible();
+
+    await next();
+    await page.getByRole("button", { name: "Not now" }).click();
+
     expect(adapters.checkStep).not.toHaveBeenCalled();
   });
 

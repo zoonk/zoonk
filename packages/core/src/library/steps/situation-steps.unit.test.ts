@@ -139,6 +139,22 @@ function shown(content: object): ConvertedScreen {
   return { content, kind: "explanation", mathItem: null, ok: true };
 }
 
+function linkRule(kinds: LessonSpec["screens"][number]["kind"][]) {
+  const spec = specOf(kinds, []);
+
+  const screens = spec.screens.map((screen) =>
+    screen.kind === "activity" ? { ...screen, activityTemplate: "slots" } : screen,
+  );
+
+  const linked = linkSituationSteps({
+    screens: kinds.map(() => shown({})),
+    spec: { ...spec, screens },
+  });
+
+  const rule = linked.at(-1);
+  return rule?.ok ? rule.content : null;
+}
+
 describe(linkSituationSteps, () => {
   it("marks the decision and its way back as unscored and links each explanation to its decision", () => {
     const linked = linkSituationSteps({
@@ -152,6 +168,11 @@ describe(linkSituationSteps, () => {
       { explains: 1 },
       { situation: { replays: 1 } },
     ]);
+  });
+
+  it("marks the learner's own rule as unscored only in a lesson with a decision", () => {
+    expect(linkRule(["explanation", "decision", "activity"])).toStrictEqual({ situation: {} });
+    expect(linkRule(["explanation", "activity"])).toStrictEqual({});
   });
 
   it("stores a decision and its way back as guess steps the step contract accepts", () => {

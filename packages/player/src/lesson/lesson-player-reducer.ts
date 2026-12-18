@@ -13,7 +13,7 @@ import {
 } from "./_utils/lesson-flow";
 import { switchOrder } from "./_utils/lesson-order";
 import { rememberPlace } from "./_utils/lesson-place";
-import { isReadStep } from "./_utils/lesson-steps";
+import { isReadStep, isSituationRule } from "./_utils/lesson-steps";
 import { rewriteSteps } from "./_utils/rewritten-steps";
 import { placeUnsent, restartChanged, resyncRun, startRun } from "./_utils/run-placement";
 import { restoreSkipped, skipSpeaking, skipWriting } from "./_utils/today-skips";
@@ -80,7 +80,7 @@ function continueFrom(state: LessonPlayerState): LessonPlayerState {
     return continueSimulationRun(state);
   }
 
-  if (state.phase === "playing" && step && isReadStep(step)) {
+  if (state.phase === "playing" && step && (isReadStep(step) || isSituationRule(step))) {
     return continueReading(state);
   }
 

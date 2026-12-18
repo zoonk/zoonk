@@ -179,6 +179,7 @@ const CHART_PARTS = [
 ].join(", ");
 
 export function ActivityStep({
+  after,
   answer,
   content,
   isCorrect,
@@ -287,6 +288,7 @@ export function ActivityStep({
         (content.template === "lineCrossing" || content.template === "formulaModel") && (
           <RevealWhenShown keepWhole={CHART_PARTS} />
         )}
+      {after}
     </InteractiveStepLayout>
   );
 }

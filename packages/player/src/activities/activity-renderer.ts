@@ -5,7 +5,7 @@ import {
   type ActivityStepContent,
   type ActivityTemplateId,
 } from "@zoonk/core/library/activities/activity-templates";
-import { type ComponentType } from "react";
+import { type ComponentType, type ReactNode } from "react";
 
 export type ActivityPhase = "answering" | "checked" | "explore";
 
@@ -45,9 +45,11 @@ export type AnyActivityCheckedProps = {
 };
 
 export type ActivityStepProps = {
+  /** Drawn under the board, such as what a situation's rule gives as it's built. */
+  after?: ReactNode;
   answer: ActivityAnswer | null;
   content: ActivityStepContent;
-  picture: React.ReactNode;
+  picture: ReactNode;
   isCorrect: boolean | null;
   isLocked?: boolean;
   onAnswerChange: (answer: ActivityAnswer | null) => void;
