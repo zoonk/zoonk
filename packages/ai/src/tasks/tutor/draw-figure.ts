@@ -9,11 +9,12 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 import systemPrompt from "./draw-figure.prompt.md";
 
 /**
- * On the draw-figure eval (18 Dec 2026, 4 cases x 2 runs, every output through the lessons' own
- * validator), see `apps/evals/src/tasks/draw-figure` for the comparison these come from.
+ * On the draw-figure eval (18 Dec 2026, 4 cases x 2 runs, through the lessons' validator with one
+ * repair try), GPT-6 Luna and Terra passed all 8 with the screen's numbers, Luna at $3/1k to
+ * Terra's $25/1k. Gemini 3.8 Flash passed 6 ($63/1k); Haiku 5.5 wrote no JSON on 2.
  */
-export const DRAW_FIGURE_MODEL = "openai/gpt-6.1-terra";
-const fallbackModels = ["anthropic/claude-sonnet-5.5"] as const;
+export const DRAW_FIGURE_MODEL = "openai/gpt-6-luna";
+const fallbackModels = ["google/gemini-3.8-flash"] as const;
 
 export type DrawFigureTemplate = {
   description: string;

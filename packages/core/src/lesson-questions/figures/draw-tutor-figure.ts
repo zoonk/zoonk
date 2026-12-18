@@ -7,7 +7,7 @@ import { claimUsageFor } from "../../entitlements/claim-usage";
 import { type ExploreActivityContent } from "../../library/activities/activity-templates";
 import { type ActivityIssue } from "../../library/activities/define-activity-template";
 import { validateExploreActivity } from "../../library/activities/validate-activity";
-import { describeFigureTemplate, getFigureTemplateId, isDrawnForm } from "./figure-template";
+import { describeFigureTemplate, isDrawnForm, toFigureContent } from "./figure-template";
 
 /** Enough of what the validator found for a model to fix it, without flooding the prompt. */
 const MAX_PROBLEMS = 12;
@@ -91,10 +91,7 @@ export async function drawTutorFigure({
     template: describeFigureTemplate(form),
   });
 
-  const checked = validateExploreActivity({
-    fields: data.fields,
-    template: getFigureTemplateId(form),
-  });
+  const checked = validateExploreActivity(toFigureContent({ fields: data.fields, form }));
 
   if (!checked.ok) {
     return {
