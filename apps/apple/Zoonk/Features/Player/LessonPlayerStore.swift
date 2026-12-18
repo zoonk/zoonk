@@ -147,16 +147,15 @@ final class LessonPlayerStore {
   var touches = 0
   var isAsking = false
   private var askingOffer: LessonTutorOffer?
-  /// The lesson shows as a spread, where Ask opens beside it; elsewhere Ask is a sheet. Kept by the
-  /// stage, which measures it. Once Ask is beside the lesson, closing iPhone Duo doesn't bring its
-  /// sheet back.
+  /// The lesson shows as a spread, where Ask and Explain open beside it; elsewhere they're sheets.
+  /// Kept by the stage, which measures it. One open as a sheet moves beside the lesson when it
+  /// spreads, as rotating an iPad does; once beside it, closing iPhone Duo or rotating back doesn't
+  /// bring its sheet back.
   var isSpread = false {
     didSet {
       if isSpread {
         isAskingInSheet = false
-      }
-
-      if isSpread != oldValue {
+      } else if oldValue {
         explaining = nil
       }
     }

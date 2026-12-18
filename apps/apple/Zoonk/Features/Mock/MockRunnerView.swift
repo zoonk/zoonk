@@ -110,7 +110,7 @@ struct MockRunnerView: View {
   @ViewBuilder
   private func pages(_ question: MockQuestion) -> some View {
     if showsAnswerSheet, fitsTwoPages {
-      PaneSplit(primaryShare: 0.5) {
+      PaneSplit(primaryShare: 0.5, isSpread: true) {
         QuestionColumn(readableWidth: 720, spacing: 16, note: run.barNote) {
           progress
         } content: {
