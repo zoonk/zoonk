@@ -202,6 +202,15 @@ test.describe("Mocks whenever the learner wants", () => {
 
     await expect(page.getByText("Not sure", { exact: true })).toBeVisible();
     await expect(page.getByText("Back the thesis with the law.")).toBeVisible();
+
+    // The rest of the answer's feedback opens inside its step, and Back returns to it.
+    await page.getByRole("button", { exact: true, name: "See feedback" }).click();
+
+    await expect(page.getByRole("button", { name: /^Your text/u })).toBeVisible();
+
+    await page.getByRole("button", { exact: true, name: "Back" }).click();
+
+    await expect(page.getByText("Back the thesis with the law.")).toBeVisible();
   });
 
   test("a mock stop follows its paper after a long queue and offers Start when it is written", async ({

@@ -15,7 +15,8 @@ function usePracticedMock(): string | null {
   return practiceAvailable ? mockId : null;
 }
 
-export function MockResultActions({ skip = false }: { skip?: boolean }) {
+/** `quiet`: drawn as the bar's quiet way on, named so, beside a main action or past a wait. */
+export function MockResultActions({ quiet }: { quiet?: string }) {
   const t = useExtracted();
   const { hrefs } = useMockScreen();
   const mockId = usePracticedMock();
@@ -26,13 +27,13 @@ export function MockResultActions({ skip = false }: { skip?: boolean }) {
     message: "Practice mistakes",
   });
 
-  if (skip) {
+  if (quiet) {
     const outline = buttonVariants({ size: "xl", variant: "outline" });
 
     return (
       <>
         <LearnLink className={outline} href={hrefs.continue}>
-          {t("Skip")}
+          {quiet}
         </LearnLink>
         {mockId && (
           <LearnLink className={outline} href={hrefs.mistakes(mockId)}>

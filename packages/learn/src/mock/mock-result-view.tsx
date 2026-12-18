@@ -303,7 +303,9 @@ function MockResultSteps({ result }: { result: MockResult }) {
           finalSecondAction={page.next || view.settling || queued ? null : <MockResultContinue />}
           headerEnd={<MockResultDetails result={result} />}
           items={items}
-          skipFinalAction={page.skip ?? <MockResultActions skip />}
+          renderQuietFinal={(label) =>
+            page.renderQuiet?.(label) ?? <MockResultActions quiet={label} />
+          }
           startAtEnd={page.startAtEnd}
           title={title(runner.view)}
         />

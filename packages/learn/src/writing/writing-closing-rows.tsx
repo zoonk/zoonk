@@ -9,7 +9,6 @@ import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { Disclosure } from "../_components/disclosure";
 import {
-  ListGroup,
   ListRowContent,
   ListRowDescription,
   ListRowLink,
@@ -53,19 +52,23 @@ function QuestionRow({ prompt, question }: { prompt: WritingPrompt; question: An
   );
 }
 
+/**
+ * The rows that close the full feedback: the question, the text with where the board stopped
+ * reading, and where the answer is kept, which promises a rewrite only where one can start.
+ */
 export function WritingClosingRows({
   answersHref,
   grade,
   prompt,
   question,
-  reopened,
+  rewritable,
   text,
 }: {
   answersHref?: string | null;
   grade: WritingResult;
   prompt: WritingPrompt;
   question?: AnsweredQuestion | null;
-  reopened: boolean;
+  rewritable: boolean;
   text: string;
 }) {
   const t = useExtracted();
@@ -75,7 +78,7 @@ export function WritingClosingRows({
     estimateWritingLines({ charactersPerLine: prompt.charactersPerLine, text });
 
   return (
-    <ListGroup className="border-border border-t">
+    <>
       {question && <QuestionRow prompt={prompt} question={question} />}
       <Disclosure
         aside={
@@ -95,7 +98,7 @@ export function WritingClosingRows({
         <ListRowLink href={answersHref}>
           <ListRowContent>
             <ListRowTitle>{t("Your answers")}</ListRowTitle>
-            {!reopened && (
+            {rewritable && (
               <ListRowDescription>
                 {t("This feedback is saved here. Write again any time.")}
               </ListRowDescription>
@@ -103,6 +106,6 @@ export function WritingClosingRows({
           </ListRowContent>
         </ListRowLink>
       )}
-    </ListGroup>
+    </>
   );
 }

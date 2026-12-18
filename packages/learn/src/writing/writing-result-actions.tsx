@@ -7,7 +7,6 @@ import { EssaySkipButton } from "../essay/essay-skip-button";
 import { type useFinishTask } from "../essay/use-finish-essay";
 import { LearnLink } from "../learn-link";
 import { TaskMainButton, TaskMainLink } from "../shell/task-frame";
-import { type NextStep } from "./next-step";
 import { type RefusedRewrite, RewriteButton } from "./writing-rewrite";
 
 /**
@@ -22,7 +21,7 @@ export function ResultActions({
   onRewrite,
   refused,
   rewriting,
-  step,
+  ungraded,
   unsent,
 }: {
   closed: boolean;
@@ -31,11 +30,11 @@ export function ResultActions({
   onRewrite: () => void;
   refused: RefusedRewrite | null;
   rewriting: boolean;
-  step: NextStep["kind"];
+  /** Zeroed or too short: no grade to learn from, so the rewrite is offered now. */
+  ungraded: boolean;
   unsent: boolean;
 }) {
   const t = useExtracted();
-  const ungraded = step === "short" || step === "zero";
 
   if (closed) {
     return unsent ? (

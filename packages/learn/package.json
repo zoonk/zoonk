@@ -360,10 +360,11 @@
     "./writing/writing-answer": "./src/writing/writing-answer.tsx",
     "./writing/writing-criteria": "./src/writing/writing-criteria.tsx",
     "./writing/writing-draft-choice": "./src/writing/writing-draft-choice.ts",
-    "./writing/writing-next-step": "./src/writing/writing-next-step.tsx",
-    "./writing/writing-result": "./src/writing/writing-result.tsx",
+    "./writing/writing-fix": "./src/writing/writing-fix.tsx",
     "./writing/writing-screen": "./src/writing/writing-screen.tsx",
-    "./writing/writing-start": "./src/writing/writing-start.tsx"
+    "./writing/writing-start": "./src/writing/writing-start.tsx",
+    "./writing/writing-walk": "./src/writing/writing-walk.ts",
+    "./writing/writing-walk-screens": "./src/writing/writing-walk-screens.tsx"
   },
   "scripts": {
     "i18n:extract": "eloqnt extract",

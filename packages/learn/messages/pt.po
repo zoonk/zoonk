@@ -312,7 +312,7 @@ msgstr "{days, plural, one {Falta cerca de # dia} other {Faltam cerca de # dias}
 
 #: src/_components/detail-page.tsx
 #: src/_components/question-actions.tsx
-#: src/_components/steps.tsx
+#: src/_components/steps-bar.tsx
 #: src/ceremonies/use-ceremony-copy.ts
 #: src/challenge/challenge-footer.tsx
 #: src/checkpoints/checkpoint-result-view.tsx
@@ -955,7 +955,6 @@ msgid "Next"
 msgstr "Próximo"
 
 #: src/_components/question-actions.tsx
-#: src/writing/writing-next-step.tsx
 msgctxt "d-qgix"
 msgid "Next step"
 msgstr "Próximo passo"
@@ -1135,7 +1134,20 @@ msgctxt "kIrDAE"
 msgid "We couldn’t open this step. Try again."
 msgstr "A gente não conseguiu abrir este passo. Tente de novo."
 
-#: src/_components/steps.tsx
+#: src/_components/steps-bar.tsx
+#: src/essay/essay-skip-button.tsx
+#: src/language/level-test/level-test-questions.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/onboarding/steps/placement-waiting.tsx
+#: src/onboarding/steps/step-form.tsx
+#: src/plan/plan-bases-choices.tsx
+#: src/session/study-block-skip-menu.tsx
+#: src/today/today-action.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "Pular"
+
+#: src/_components/steps-bar.tsx
 #: src/_components/verdict-explain.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/mistakes/practice-done.tsx
@@ -1143,21 +1155,6 @@ msgstr "A gente não conseguiu abrir este passo. Tente de novo."
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "Voltar"
-
-#: src/_components/steps.tsx
-#: src/essay/essay-skip-button.tsx
-#: src/language/level-test/level-test-questions.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/mock/mock-result-actions.tsx
-#: src/onboarding/steps/placement-waiting.tsx
-#: src/onboarding/steps/step-form.tsx
-#: src/plan/plan-bases-choices.tsx
-#: src/session/story/result-story.tsx
-#: src/session/study-block-skip-menu.tsx
-#: src/today/today-action.tsx
-msgctxt "_4tOwT"
-msgid "Skip"
-msgstr "Pular"
 
 #: src/_components/stop-copy.ts
 msgctxt "stepKinds.n1W87b"
@@ -7309,6 +7306,7 @@ msgid "Remove"
 msgstr "Remover"
 
 #: src/mind-maps/mind-map-index.tsx
+#: src/writing/writing-corrections.tsx
 msgctxt "s0s9cE"
 msgid "Show all {count, number}"
 msgstr "Mostrar todos os {count, number}"
@@ -8505,6 +8503,13 @@ msgctxt "f31iBH"
 msgid "You left it blank."
 msgstr "Você deixou em branco."
 
+#. Opens the feedback on one written answer of a mock exam, one part at a time.
+#: src/mock/mock-result-essays.tsx
+#: src/mock/mock-result-speaking.tsx
+msgctxt "nKGYED"
+msgid "See feedback"
+msgstr "Ver comentários"
+
 #: src/mock/mock-result-insights.tsx
 msgctxt "_rKJc5"
 msgid "Timing"
@@ -8730,11 +8735,6 @@ msgstr "Não foi possível avaliar uma tarefa, então a parte de conversação f
 msgctxt "yhU1et"
 msgid "Tasks"
 msgstr "Tarefas"
-
-#: src/mock/mock-result-speaking.tsx
-msgctxt "nKGYED"
-msgid "See feedback"
-msgstr "Ver comentários"
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "zqV6aP"
@@ -9929,7 +9929,6 @@ msgid "Which exam?"
 msgstr "Qual prova?"
 
 #: src/onboarding/steps/reason-step.tsx
-#: src/writing/writing-labels.ts
 msgctxt "HiVJjN"
 msgid "For example: {example}"
 msgstr "Por exemplo: {example}"
@@ -12988,7 +12987,6 @@ msgid "{total, plural, one {{done, number} of # topic studied} other {{done, num
 msgstr "{total, plural, one {{done, number} de # tópico estudado} other {{done, number} de # tópicos estudados}}"
 
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
 msgctxt "Jq3FDz"
 msgid "Content"
 msgstr "Conteúdo"
@@ -12999,7 +12997,6 @@ msgid "Presentation and structure"
 msgstr "Apresentação e estrutura"
 
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
 msgctxt "a7of83"
 msgid "Language errors"
 msgstr "Erros de linguagem"
@@ -13502,11 +13499,11 @@ msgctxt "1w1sUa"
 msgid "For full marks"
 msgstr "Para obter a pontuação máxima"
 
+#. Read by screen readers beside a criterion a rewrite of a written answer improved.
 #: src/writing/writing-criteria.tsx
-#: src/writing/writing-question.tsx
-msgctxt "gsRERV"
-msgid "Grading criteria"
-msgstr "Critérios de correção"
+msgctxt "w-1FZ2"
+msgid "Better than your last version"
+msgstr "Melhor que sua versão anterior"
 
 #: src/writing/writing-editor.tsx
 msgctxt "a2NxUG"
@@ -13529,6 +13526,12 @@ msgstr "cerca de {used} de {lines} linhas · talvez não caiba no papel"
 msgctxt "F6UFzM"
 msgid "This answer is {count} characters too long. Shorten it to save and grade it."
 msgstr "Esta resposta passou do limite em {count} caracteres. Encurte para salvar e corrigir."
+
+#. The screen with every part of a written answer's feedback at once, and the menu item that skips to it.
+#: src/writing/writing-feedback-menu.tsx
+msgctxt "dcCBfl"
+msgid "All feedback"
+msgstr "Todo o feedback"
 
 #. A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list.
 #: src/writing/writing-header.ts
@@ -13595,6 +13598,12 @@ msgctxt "DkkVJF"
 msgid "Missing"
 msgstr "Não atendido"
 
+#. Over a sentence the grader suggests for a written answer.
+#: src/writing/writing-labels.ts
+msgctxt "qbXH6U"
+msgid "For example"
+msgstr "Por exemplo"
+
 #: src/writing/writing-labels.ts
 msgctxt "bL2guL"
 msgid "Back tomorrow: no more grading today"
@@ -13604,17 +13613,6 @@ msgstr "Volte amanhã: hoje não dá mais para corrigir"
 msgctxt "cvptXL"
 msgid "Back on {date}: no more grading today"
 msgstr "Volte em {date}: hoje não dá mais para corrigir"
-
-#: src/writing/writing-next-step.tsx
-msgctxt "BQrBD9"
-msgid "Nothing left to work on"
-msgstr "Nada mais para melhorar"
-
-#: src/writing/writing-next-step.tsx
-#: src/writing/writing-result.tsx
-msgctxt "xpK1rU"
-msgid "Every criterion is complete."
-msgstr "Todos os critérios foram atendidos."
 
 #: src/writing/writing-question.tsx
 msgctxt "U413N1"
@@ -13642,6 +13640,11 @@ msgid "From the exam notice. The answer key is ours, for practice."
 msgstr "Do edital da prova. O gabarito é nosso, para você praticar."
 
 #: src/writing/writing-question.tsx
+msgctxt "gsRERV"
+msgid "Grading criteria"
+msgstr "Critérios de correção"
+
+#: src/writing/writing-question.tsx
 msgctxt "guQrMp"
 msgid "Support text"
 msgstr "Texto de apoio"
@@ -13665,67 +13668,6 @@ msgstr "Hoje não dá para corrigir mais"
 msgctxt "5gWCSO"
 msgid "You can write your answer tomorrow."
 msgstr "Você pode escrever sua resposta amanhã."
-
-#: src/writing/writing-result.tsx
-msgctxt "LNSVOW"
-msgid "This answer is too short to grade. Add more and send it again."
-msgstr "Esta resposta é curta demais para ser corrigida. Escreva mais e envie de novo."
-
-#: src/writing/writing-result.tsx
-msgctxt "1LzJmn"
-msgid "Write a longer answer"
-msgstr "Escreva uma resposta mais longa"
-
-#: src/writing/writing-result.tsx
-msgctxt "8FoeAQ"
-msgid "Graders stop at line {lines}, so the rest isn’t read."
-msgstr "Quem corrige para na linha {lines}, então o restante não é lido."
-
-#: src/writing/writing-result.tsx
-msgctxt "ocv72-"
-msgid "Graders stop at the line limit, so the rest isn’t read."
-msgstr "Quem corrige para no limite de linhas, então o restante não é lido."
-
-#: src/writing/writing-result.tsx
-msgctxt "rxvcLB"
-msgid "Fit it in {lines} lines"
-msgstr "Faça caber em {lines} linhas"
-
-#: src/writing/writing-result.tsx
-msgctxt "EEutpJ"
-msgid "Fit it in the line limit"
-msgstr "Faça caber no limite de linhas"
-
-#: src/writing/writing-result.tsx
-msgctxt "ySOM1S"
-msgid "Rewrite it following the rule above."
-msgstr "Reescreva seguindo a regra acima."
-
-#: src/writing/writing-result.tsx
-#: src/writing/writing-zero-step.ts
-msgctxt "rY8RUj"
-msgid "Answer the question asked"
-msgstr "Responda ao que foi perguntado"
-
-#: src/writing/writing-result.tsx
-msgctxt "TvkYzM"
-msgid "What to rewrite"
-msgstr "O que reescrever"
-
-#: src/writing/writing-result.tsx
-msgctxt "RwlK46"
-msgid "Since your last version"
-msgstr "Desde sua última versão"
-
-#: src/writing/writing-result.tsx
-msgctxt "7Fg2Kp"
-msgid "You improved"
-msgstr "Você melhorou"
-
-#: src/writing/writing-result.tsx
-msgctxt "8Fj-Q0"
-msgid "Still to work on: {criteria}"
-msgstr "Ainda falta trabalhar em: {criteria}"
 
 #: src/writing/writing-rewrite.tsx
 msgctxt "scAuEr"
@@ -13786,6 +13728,42 @@ msgstr "Depois do limite: os corretores param de ler aqui"
 msgctxt "agrPL7"
 msgid ", language error"
 msgstr ", erro de idioma"
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "8FoeAQ"
+msgid "Graders stop at line {lines}, so the rest isn’t read."
+msgstr "Quem corrige para na linha {lines}, então o restante não é lido."
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "ocv72-"
+msgid "Graders stop at the line limit, so the rest isn’t read."
+msgstr "Quem corrige para no limite de linhas, então o restante não é lido."
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "rxvcLB"
+msgid "Fit it in {lines} lines"
+msgstr "Faça caber em {lines} linhas"
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "EEutpJ"
+msgid "Fit it in the line limit"
+msgstr "Faça caber no limite de linhas"
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "LNSVOW"
+msgid "This answer is too short to grade. Add more and send it again."
+msgstr "Esta resposta é curta demais para ser corrigida. Escreva mais e envie de novo."
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "1LzJmn"
+msgid "Write a longer answer"
+msgstr "Escreva uma resposta mais longa"
+
+#: src/writing/writing-walk-screens.tsx
+#: src/writing/writing-zero-step.ts
+msgctxt "rY8RUj"
+msgid "Answer the question asked"
+msgstr "Responda ao que foi perguntado"
 
 #: src/writing/writing-write-screen.tsx
 msgctxt "xNSBn4"

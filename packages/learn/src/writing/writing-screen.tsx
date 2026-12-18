@@ -4,22 +4,22 @@ import { type EssayDraft } from "@zoonk/core/exams/essays/essay-contract";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { AnswersSaveError } from "../_components/save-error";
-import { focusStepTitle } from "../_components/steps";
+import { Steps, focusStepTitle } from "../_components/steps";
 import { TaskHeaderTitle } from "../_components/task-header";
 import { TaskActions } from "../_components/task-layout";
 import { useFinishTask } from "../essay/use-finish-essay";
 import { TaskStudyBlockSkipItem } from "../session/study-block-skip-menu";
 import { TaskFrame, TaskMainButton } from "../shell/task-frame";
-import { getNextStep } from "./next-step";
 import { type WritingDraftState, useWritingDraft } from "./use-writing-draft";
-import { WritingFeedbackMenu } from "./writing-feedback-menu";
+import { AllFeedbackItem, WritingFeedbackMenu } from "./writing-feedback-menu";
 import { useHeaderLabel } from "./writing-header";
 import { WritingQuestionScreen } from "./writing-question";
 import { WritingRefused } from "./writing-refused";
-import { WritingResultView } from "./writing-result";
 import { ResultActions } from "./writing-result-actions";
 import { type RefusedRewrite, RewriteNote, UnsentNote } from "./writing-rewrite";
 import { type WritingActions, type WrittenEssay } from "./writing-types";
+import { getWalkScreens, isUngraded, toWalkItems } from "./writing-walk";
+import { WritingWalkScreen } from "./writing-walk-screens";
 import { WriteScreen } from "./writing-write-screen";
 
 export type {
@@ -77,36 +77,48 @@ function ResultScreen({
     return unsent && <UnsentNote />;
   };
 
-  return (
-    <TaskFrame
-      exitHref={hrefs.exit}
-      footer={
-        <TaskActions>
-          <ResultActions
-            closed={closed}
-            exitHref={hrefs.exit}
-            finishing={finishing}
-            onRewrite={onRewrite}
-            refused={refused}
-            rewriting={rewriting}
-            step={getNextStep({ grade: graded.grade, text: graded.text }).kind}
-            unsent={unsent}
-          />
-        </TaskActions>
-      }
-      footerNote={note()}
-      headerEnd={<WritingFeedbackMenu itemId={itemId} screen="writing-result" />}
-      headerTitle={<TaskHeaderTitle heading={false} title={label} />}
-    >
-      <WritingResultView
+  const items = toWalkItems({
+    renderMenu: (allFeedback) => (
+      <WritingFeedbackMenu itemId={itemId} screen="writing-result">
+        {allFeedback && <AllFeedbackItem to={allFeedback} />}
+      </WritingFeedbackMenu>
+    ),
+    renderScreen: (screen) => (
+      <WritingWalkScreen
         answersHref={hrefs.answers}
         firstDraft={firstDraft?.grade}
         grade={graded.grade}
         prompt={writing}
         question={essay}
+        rewritable
+        screen={screen}
         text={graded.text}
       />
-    </TaskFrame>
+    ),
+    screens: getWalkScreens(graded.grade),
+  });
+
+  return (
+    <Steps
+      exitHref={hrefs.exit}
+      finalAction={
+        <ResultActions
+          closed={closed}
+          exitHref={hrefs.exit}
+          finishing={finishing}
+          onRewrite={onRewrite}
+          refused={refused}
+          rewriting={rewriting}
+          ungraded={isUngraded(graded.grade)}
+          unsent={unsent}
+        />
+      }
+      items={items}
+      key={graded.attemptId}
+      note={note()}
+      startAtEnd={closed}
+      title={label}
+    />
   );
 }
 

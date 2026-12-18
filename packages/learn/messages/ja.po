@@ -312,7 +312,7 @@ msgstr "{days, plural, other {あと約#日}}"
 
 #: src/_components/detail-page.tsx
 #: src/_components/question-actions.tsx
-#: src/_components/steps.tsx
+#: src/_components/steps-bar.tsx
 #: src/ceremonies/use-ceremony-copy.ts
 #: src/challenge/challenge-footer.tsx
 #: src/checkpoints/checkpoint-result-view.tsx
@@ -955,7 +955,6 @@ msgid "Next"
 msgstr "次へ"
 
 #: src/_components/question-actions.tsx
-#: src/writing/writing-next-step.tsx
 msgctxt "d-qgix"
 msgid "Next step"
 msgstr "次のステップ"
@@ -1135,7 +1134,20 @@ msgctxt "kIrDAE"
 msgid "We couldn’t open this step. Try again."
 msgstr "このステップを開けませんでした。もう一度お試しください。"
 
-#: src/_components/steps.tsx
+#: src/_components/steps-bar.tsx
+#: src/essay/essay-skip-button.tsx
+#: src/language/level-test/level-test-questions.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/onboarding/steps/placement-waiting.tsx
+#: src/onboarding/steps/step-form.tsx
+#: src/plan/plan-bases-choices.tsx
+#: src/session/study-block-skip-menu.tsx
+#: src/today/today-action.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "スキップ"
+
+#: src/_components/steps-bar.tsx
 #: src/_components/verdict-explain.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/mistakes/practice-done.tsx
@@ -1143,21 +1155,6 @@ msgstr "このステップを開けませんでした。もう一度お試しく
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "戻る"
-
-#: src/_components/steps.tsx
-#: src/essay/essay-skip-button.tsx
-#: src/language/level-test/level-test-questions.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/mock/mock-result-actions.tsx
-#: src/onboarding/steps/placement-waiting.tsx
-#: src/onboarding/steps/step-form.tsx
-#: src/plan/plan-bases-choices.tsx
-#: src/session/story/result-story.tsx
-#: src/session/study-block-skip-menu.tsx
-#: src/today/today-action.tsx
-msgctxt "_4tOwT"
-msgid "Skip"
-msgstr "スキップ"
 
 #: src/_components/stop-copy.ts
 msgctxt "stepKinds.n1W87b"
@@ -7309,6 +7306,7 @@ msgid "Remove"
 msgstr "保存を解除する"
 
 #: src/mind-maps/mind-map-index.tsx
+#: src/writing/writing-corrections.tsx
 msgctxt "s0s9cE"
 msgid "Show all {count, number}"
 msgstr "全{count, number}件を表示する"
@@ -8505,6 +8503,13 @@ msgctxt "f31iBH"
 msgid "You left it blank."
 msgstr "空欄のままでした。"
 
+#. Opens the feedback on one written answer of a mock exam, one part at a time.
+#: src/mock/mock-result-essays.tsx
+#: src/mock/mock-result-speaking.tsx
+msgctxt "nKGYED"
+msgid "See feedback"
+msgstr "フィードバックを見る"
+
 #: src/mock/mock-result-insights.tsx
 msgctxt "_rKJc5"
 msgid "Timing"
@@ -8730,11 +8735,6 @@ msgstr "採点できなかったタスクがあるため、スピーキングの
 msgctxt "yhU1et"
 msgid "Tasks"
 msgstr "タスク"
-
-#: src/mock/mock-result-speaking.tsx
-msgctxt "nKGYED"
-msgid "See feedback"
-msgstr "フィードバックを見る"
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "zqV6aP"
@@ -9929,7 +9929,6 @@ msgid "Which exam?"
 msgstr "どの試験ですか？"
 
 #: src/onboarding/steps/reason-step.tsx
-#: src/writing/writing-labels.ts
 msgctxt "HiVJjN"
 msgid "For example: {example}"
 msgstr "例：{example}"
@@ -12988,7 +12987,6 @@ msgid "{total, plural, one {{done, number} of # topic studied} other {{done, num
 msgstr "{total, plural, other {{done, number}トピックを学習済み（全#トピック）}}"
 
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
 msgctxt "Jq3FDz"
 msgid "Content"
 msgstr "内容"
@@ -12999,7 +12997,6 @@ msgid "Presentation and structure"
 msgstr "表現と構成"
 
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
 msgctxt "a7of83"
 msgid "Language errors"
 msgstr "言語の誤り"
@@ -13502,11 +13499,11 @@ msgctxt "1w1sUa"
 msgid "For full marks"
 msgstr "満点を取るには"
 
+#. Read by screen readers beside a criterion a rewrite of a written answer improved.
 #: src/writing/writing-criteria.tsx
-#: src/writing/writing-question.tsx
-msgctxt "gsRERV"
-msgid "Grading criteria"
-msgstr "採点基準"
+msgctxt "w-1FZ2"
+msgid "Better than your last version"
+msgstr "前回の回答より良くなっています"
 
 #: src/writing/writing-editor.tsx
 msgctxt "a2NxUG"
@@ -13529,6 +13526,12 @@ msgstr "約{used}行／{lines}行 · 紙に収まらない可能性がありま
 msgctxt "F6UFzM"
 msgid "This answer is {count} characters too long. Shorten it to save and grade it."
 msgstr "文字数が{count}字超過しています。保存して採点するには、短くしてください。"
+
+#. The screen with every part of a written answer's feedback at once, and the menu item that skips to it.
+#: src/writing/writing-feedback-menu.tsx
+msgctxt "dcCBfl"
+msgid "All feedback"
+msgstr "すべてのフィードバック"
 
 #. A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list.
 #: src/writing/writing-header.ts
@@ -13595,6 +13598,12 @@ msgctxt "DkkVJF"
 msgid "Missing"
 msgstr "未達"
 
+#. Over a sentence the grader suggests for a written answer.
+#: src/writing/writing-labels.ts
+msgctxt "qbXH6U"
+msgid "For example"
+msgstr "例"
+
 #: src/writing/writing-labels.ts
 msgctxt "bL2guL"
 msgid "Back tomorrow: no more grading today"
@@ -13604,17 +13613,6 @@ msgstr "明日また利用できます：今日はこれ以上採点できませ
 msgctxt "cvptXL"
 msgid "Back on {date}: no more grading today"
 msgstr "{date}にまた利用できます：今日はこれ以上採点できません"
-
-#: src/writing/writing-next-step.tsx
-msgctxt "BQrBD9"
-msgid "Nothing left to work on"
-msgstr "直すところはありません"
-
-#: src/writing/writing-next-step.tsx
-#: src/writing/writing-result.tsx
-msgctxt "xpK1rU"
-msgid "Every criterion is complete."
-msgstr "すべての基準を満たしています。"
 
 #: src/writing/writing-question.tsx
 msgctxt "U413N1"
@@ -13642,6 +13640,11 @@ msgid "From the exam notice. The answer key is ours, for practice."
 msgstr "試験要項に記載されています。解答例は練習用にこちらで用意しています。"
 
 #: src/writing/writing-question.tsx
+msgctxt "gsRERV"
+msgid "Grading criteria"
+msgstr "採点基準"
+
+#: src/writing/writing-question.tsx
 msgctxt "guQrMp"
 msgid "Support text"
 msgstr "参考文"
@@ -13665,67 +13668,6 @@ msgstr "今日はこれ以上採点できません"
 msgctxt "5gWCSO"
 msgid "You can write your answer tomorrow."
 msgstr "明日、答えを書けます。"
-
-#: src/writing/writing-result.tsx
-msgctxt "LNSVOW"
-msgid "This answer is too short to grade. Add more and send it again."
-msgstr "この回答は短すぎて採点できません。書き足してから、もう一度送信してください。"
-
-#: src/writing/writing-result.tsx
-msgctxt "1LzJmn"
-msgid "Write a longer answer"
-msgstr "もっと長い回答を書く"
-
-#: src/writing/writing-result.tsx
-msgctxt "8FoeAQ"
-msgid "Graders stop at line {lines}, so the rest isn’t read."
-msgstr "採点者は{lines}行目で読むのをやめるため、その先は読まれません。"
-
-#: src/writing/writing-result.tsx
-msgctxt "ocv72-"
-msgid "Graders stop at the line limit, so the rest isn’t read."
-msgstr "採点者は行数の上限で読むのをやめるため、その先は読まれません。"
-
-#: src/writing/writing-result.tsx
-msgctxt "rxvcLB"
-msgid "Fit it in {lines} lines"
-msgstr "{lines}行に収める"
-
-#: src/writing/writing-result.tsx
-msgctxt "EEutpJ"
-msgid "Fit it in the line limit"
-msgstr "行数の上限に収める"
-
-#: src/writing/writing-result.tsx
-msgctxt "ySOM1S"
-msgid "Rewrite it following the rule above."
-msgstr "上のルールに従って書き直す。"
-
-#: src/writing/writing-result.tsx
-#: src/writing/writing-zero-step.ts
-msgctxt "rY8RUj"
-msgid "Answer the question asked"
-msgstr "質問に答える"
-
-#: src/writing/writing-result.tsx
-msgctxt "TvkYzM"
-msgid "What to rewrite"
-msgstr "書き直すところ"
-
-#: src/writing/writing-result.tsx
-msgctxt "RwlK46"
-msgid "Since your last version"
-msgstr "前回の答案から"
-
-#: src/writing/writing-result.tsx
-msgctxt "7Fg2Kp"
-msgid "You improved"
-msgstr "改善した点"
-
-#: src/writing/writing-result.tsx
-msgctxt "8Fj-Q0"
-msgid "Still to work on: {criteria}"
-msgstr "引き続き取り組む項目：{criteria}"
 
 #: src/writing/writing-rewrite.tsx
 msgctxt "scAuEr"
@@ -13786,6 +13728,42 @@ msgstr "上限を超えた部分は採点者は読みません"
 msgctxt "agrPL7"
 msgid ", language error"
 msgstr "、言語の誤り"
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "8FoeAQ"
+msgid "Graders stop at line {lines}, so the rest isn’t read."
+msgstr "採点者は{lines}行目で読むのをやめるため、その先は読まれません。"
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "ocv72-"
+msgid "Graders stop at the line limit, so the rest isn’t read."
+msgstr "採点者は行数の上限で読むのをやめるため、その先は読まれません。"
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "rxvcLB"
+msgid "Fit it in {lines} lines"
+msgstr "{lines}行に収める"
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "EEutpJ"
+msgid "Fit it in the line limit"
+msgstr "行数の上限に収める"
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "LNSVOW"
+msgid "This answer is too short to grade. Add more and send it again."
+msgstr "この回答は短すぎて採点できません。書き足してから、もう一度送信してください。"
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "1LzJmn"
+msgid "Write a longer answer"
+msgstr "もっと長い回答を書く"
+
+#: src/writing/writing-walk-screens.tsx
+#: src/writing/writing-zero-step.ts
+msgctxt "rY8RUj"
+msgid "Answer the question asked"
+msgstr "質問に答える"
 
 #: src/writing/writing-write-screen.tsx
 msgctxt "xNSBn4"

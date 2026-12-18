@@ -4,6 +4,7 @@ import {
   type SavedWritingResult,
   writtenAnswerSchema,
 } from "@zoonk/core/exams/essays/writing-contract";
+import { deliverWritingGrade } from "@zoonk/core/exams/essays/writing-guide";
 import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
@@ -292,5 +293,11 @@ export async function addGradedAnswer({
     },
   });
 
-  return { attemptId: attempt.id, grade, submittedAt: attempt.answeredAt, text };
+  // As a submission returns it: the saved grade with the walk core derives for it.
+  return {
+    attemptId: attempt.id,
+    grade: deliverWritingGrade({ grade, text }),
+    submittedAt: attempt.answeredAt,
+    text,
+  };
 }

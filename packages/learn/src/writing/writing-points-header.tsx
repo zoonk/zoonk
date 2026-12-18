@@ -11,15 +11,12 @@ import {
   StepCard,
   StepDetail,
   StepHeader,
-  StepRow,
-  StepRows,
   StepTitle,
 } from "../_components/step-card";
 import { ESSAY_QUOTE_CLASS } from "../essay/essay-labels";
 import { useMinimumLine } from "../exam/use-subject-score";
 import { getMinimumShare } from "./minimum-points";
 import { MinimumLegend, PointsMeter, PointsReadout } from "./points-readout";
-import { useFormatPointsRange } from "./writing-labels";
 
 type Points = Extract<WritingResult, { kind: "points" }>;
 
@@ -122,7 +119,7 @@ export function ZeroHeader({
   );
 }
 
-/** The total as a range on the question's scale, then what it's made of, so the parts never contradict it. */
+/** The total as a range on the question's scale, its meter with the minimum's tick, and a zero's rule. */
 export function PointsHeader({
   firstDraft,
   grade,
@@ -132,8 +129,6 @@ export function PointsHeader({
   grade: Points;
   prompt: WritingPrompt;
 }) {
-  const t = useExtracted();
-  const formatRange = useFormatPointsRange();
   const minimum = prompt.partMinimum;
 
   return (
@@ -151,26 +146,7 @@ export function PointsHeader({
         {minimum && <PartMinimum answerMax={grade.max} name={prompt.part} part={minimum} />}
       </div>
 
-      {grade.zeroReason ? (
-        <ZeroRule quote={grade.zeroQuote} reason={grade.zeroReason} />
-      ) : (
-        grade.deduction.high > 0 && (
-          <StepRows>
-            <StepRow>
-              <span className="min-w-0 flex-1">{t("Content")}</span>
-              <span className="font-mono text-xs tabular-nums">
-                {formatRange(grade.content, { decimals: grade.decimals })}
-              </span>
-            </StepRow>
-            <StepRow>
-              <span className="min-w-0 flex-1">{t("Language errors")}</span>
-              <span className="font-mono text-xs tabular-nums">
-                {formatRange(grade.deduction, { kind: "deduction" })}
-              </span>
-            </StepRow>
-          </StepRows>
-        )
-      )}
+      {grade.zeroReason && <ZeroRule quote={grade.zeroQuote} reason={grade.zeroReason} />}
     </StepCard>
   );
 }

@@ -5,12 +5,21 @@ import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { PageSectionTitle } from "../_components/page";
-import { DoneMark } from "../_components/status-mark";
-import { ESSAY_QUOTE_CLASS } from "../essay/essay-labels";
-import { type NextStep } from "./next-step";
-import { useExampleLine, useLevelName } from "./writing-labels";
+import { Fragment } from "react";
+import { Disclosure } from "../_components/disclosure";
 import {
+  ListRow,
+  ListRowBody,
+  ListRowContent,
+  ListRowLeading,
+  ListRowTitle,
+  ListRowTrailing,
+} from "../_components/list-group";
+import { DoneMark } from "../_components/status-mark";
+import { WritingFixBody, getFocusCriterion } from "./writing-fix";
+import { useLevelName } from "./writing-labels";
+import {
+  CriterionStanding,
   LONG_NAME,
   type Score,
   ScoreValue,
@@ -146,39 +155,6 @@ function CriterionItems({ items }: { items: readonly Item[] }) {
   );
 }
 
-/**
- * What the grader said of a criterion and, short of full marks, the passage it's about and how it
- * could read. The criterion the next step is about shows those there, not twice.
- */
-function CriterionFeedback({ criterion, step }: { criterion: Criterion; step: NextStep }) {
-  const exampleLine = useExampleLine();
-  const focus = step.kind === "criterion" ? step : null;
-  const isFocus = focus?.criterionId === criterion.id;
-  const worked = !isFocus && criterion.level !== "complete";
-  const comment = isFocus && focus?.text === criterion.comment ? null : criterion.comment;
-
-  return (
-    <>
-      {comment && <p className="text-sm text-pretty">{comment}</p>}
-      {criterion.limit && (
-        <p className="text-muted-foreground text-sm text-pretty">{criterion.limit}</p>
-      )}
-      {worked && criterion.quote && (
-        <blockquote
-          className={cn(ESSAY_QUOTE_CLASS, "text-muted-foreground border-border text-sm italic")}
-        >
-          {criterion.quote}
-        </blockquote>
-      )}
-      {worked && criterion.example && (
-        <p className="text-muted-foreground text-sm text-pretty">
-          {exampleLine(criterion.example)}
-        </p>
-      )}
-    </>
-  );
-}
-
 function getCriterionScore(grade: WritingResult, id: string): Score | null {
   if (grade.kind !== "points") {
     return null;
@@ -196,57 +172,159 @@ function getCriterionScore(grade: WritingResult, id: string): Score | null {
 }
 
 /** An exam whose one criterion only sums up the question's items: the items are what it marks. */
-export function isUmbrellaCriterion(grade: WritingResult): boolean {
+function isUmbrellaCriterion(grade: Pick<WritingResult, "criteria">): boolean {
   const [only, ...others] = grade.criteria;
   return others.length === 0 && (only?.items?.length ?? 0) > 0;
 }
 
-export function WritingCriteria({ grade, step }: { grade: WritingResult; step: NextStep }) {
+/** Where a criterion stands: its meter and points, or its level. */
+export function CriterionStandingOf({
+  criterion,
+  grade,
+}: {
+  criterion: Criterion;
+  grade: WritingResult;
+}) {
+  return (
+    <CriterionStanding level={criterion.level} score={getCriterionScore(grade, criterion.id)} />
+  );
+}
+
+function distinct(own: string | null | undefined, shown: string | null | undefined) {
+  return own && own.trim() !== shown?.trim() ? own : null;
+}
+
+/**
+ * What the grader said of a criterion and, short of full marks, the passage it's about and how it
+ * could read. The criterion the next step works on also holds that step, under its title; what
+ * the two say alike is drawn once.
+ */
+function CriterionFeedback({ criterion, grade }: { criterion: Criterion; grade: WritingResult }) {
+  const step = getFocusCriterion(grade)?.id === criterion.id ? grade.nextStep : null;
+  const worked = criterion.level !== "complete";
+
+  return (
+    <>
+      <WritingFixBody
+        example={worked ? distinct(criterion.example, step?.example) : null}
+        quote={worked ? distinct(criterion.quote, step?.quote) : null}
+        size="row"
+        text={distinct(criterion.comment, step?.text)}
+      />
+      {criterion.limit && (
+        <p className="text-muted-foreground text-sm text-pretty">{criterion.limit}</p>
+      )}
+      {step && (
+        <div className="flex flex-col gap-3">
+          {step.title && <h3 className="text-sm font-medium text-pretty">{step.title}</h3>}
+          <WritingFixBody example={step.example} quote={step.quote} size="row" text={step.text} />
+        </div>
+      )}
+    </>
+  );
+}
+
+function ImprovedMark() {
   const t = useExtracted();
 
-  const scoresWidth = useScoresWidth()(
-    grade.criteria.map(({ id }) => getCriterionScore(grade, id)),
+  return (
+    <ArrowUpIcon
+      aria-label={t({
+        description:
+          "Read by screen readers beside a criterion a rewrite of a written answer improved.",
+        message: "Better than your last version",
+      })}
+      className="text-success size-4 shrink-0"
+      role="img"
+    />
   );
+}
 
-  const stacked = grade.criteria.some(({ name }) => name.length > LONG_NAME);
+function ItemRow({ item }: { item: Item }) {
+  const levelName = useLevelName();
+  const score = toScore(item.points);
 
-  // A zeroed answer's criteria don't count, and one too short to grade has none marked.
-  if (step.kind === "zero" || step.kind === "short" || grade.criteria.length === 0) {
-    return null;
+  if (item.met === null) {
+    return (
+      <ListRow>
+        <ListRowLeading>
+          {item.level === "complete" ? (
+            <DoneMark />
+          ) : (
+            <span
+              aria-hidden="true"
+              className={cn(RING_CLASS, "ring-foreground/30 size-2.5 ring-[1.5px]")}
+            />
+          )}
+        </ListRowLeading>
+        <ListRowBody>
+          <ListRowContent>
+            <ListRowTitle className="font-normal">
+              <span className="sr-only">{`${levelName(item.level)}: `}</span>
+              {item.description}
+            </ListRowTitle>
+          </ListRowContent>
+          {score && (
+            <ListRowTrailing>
+              <ScoreValue score={score} />
+            </ListRowTrailing>
+          )}
+        </ListRowBody>
+      </ListRow>
+    );
   }
 
   return (
-    <section className="flex flex-col gap-3" data-slot="writing-criteria">
-      <PageSectionTitle>{t("Grading criteria")}</PageSectionTitle>
-      {isUmbrellaCriterion(grade) ? (
-        grade.criteria.map((criterion) => (
-          <div className="flex flex-col gap-6" key={criterion.id}>
-            <div className="flex flex-col gap-3 empty:hidden">
-              <CriterionFeedback criterion={criterion} step={step} />
-            </div>
-            <CriterionItems items={criterion.items ?? []} />
-          </div>
-        ))
-      ) : (
-        <ul className="flex flex-col">
-          {grade.criteria.map((criterion) => (
-            <li
-              className="border-border flex flex-col gap-3 border-b py-4 first:pt-1 last:border-b-0 last:pb-0"
-              key={criterion.id}
-            >
-              <ScoredName
-                level={criterion.level}
-                name={criterion.name}
-                score={getCriterionScore(grade, criterion.id)}
-                scoresWidth={scoresWidth}
-                stacked={stacked}
-              />
-              <CriterionFeedback criterion={criterion} step={step} />
-              <CriterionItems items={criterion.items ?? []} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <Disclosure
+      description={<CriterionStanding level={item.level} score={score} />}
+      icon={null}
+      title={item.description}
+    >
+      <ItemSteps item={item} />
+    </Disclosure>
   );
+}
+
+/**
+ * Every criterion as a row that opens in place, each with where it stands; or, where one criterion
+ * only sums up the question's items, that criterion's feedback first and then its items.
+ */
+export function WritingCriterionRows({
+  grade,
+  open = "none",
+}: {
+  grade: WritingResult;
+  /** `focus`: an answer opened again, with the criterion its next step works on open. */
+  open?: "all" | "focus" | "none";
+}) {
+  const openFocus = open !== "none";
+  const focus = getFocusCriterion(grade);
+  const improved = new Set(grade.progress?.fixed);
+
+  if (isUmbrellaCriterion(grade)) {
+    return grade.criteria.map((criterion) => (
+      <Fragment key={criterion.id}>
+        <Disclosure defaultOpen={openFocus} icon={null} title={criterion.name}>
+          <CriterionFeedback criterion={criterion} grade={grade} />
+        </Disclosure>
+        {criterion.items?.map((item) => (
+          <ItemRow item={item} key={item.description} />
+        ))}
+      </Fragment>
+    ));
+  }
+
+  return grade.criteria.map((criterion) => (
+    <Disclosure
+      aside={improved.has(criterion.id) ? <ImprovedMark /> : undefined}
+      defaultOpen={open === "all" || (openFocus && focus?.id === criterion.id)}
+      description={<CriterionStandingOf criterion={criterion} grade={grade} />}
+      icon={null}
+      key={criterion.id}
+      title={criterion.name}
+    >
+      <CriterionFeedback criterion={criterion} grade={grade} />
+      {criterion.items && criterion.items.length > 0 && <CriterionItems items={criterion.items} />}
+    </Disclosure>
+  ));
 }

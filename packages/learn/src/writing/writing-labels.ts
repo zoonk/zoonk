@@ -53,11 +53,16 @@ function dropLabel(example: string, label: string): string {
   return same && rest.join("") ? example.trim().slice(lead.length).replace(LABEL_END, "") : example;
 }
 
-export function useExampleLine() {
+/** "For example", over a rewrite the grader suggests, and the suggestion without its own such lead. */
+export function useExample() {
   const t = useExtracted();
-  const line = (example: string) => t("For example: {example}", { example });
 
-  return (example: string): string => line(dropLabel(example, line("")));
+  const label = t({
+    description: "Over a sentence the grader suggests for a written answer.",
+    message: "For example",
+  });
+
+  return { label, text: (example: string): string => dropLabel(example, label) };
 }
 
 export function useFormatPointsRange() {

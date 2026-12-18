@@ -334,9 +334,18 @@ test.describe("Written answer drafts", () => {
 
       const heading = page.getByRole("heading", { level: 1 });
 
+      const walkOn = page.getByRole("button", { exact: true, name: "Continue" });
+
+      // The result walks one screen at a time; the unsent edits stay in the bar's note on each,
+      // and the last one offers the rewrite that brings them back.
       await expect(note).toBeVisible();
       await expect(heading).toHaveAccessibleName("Estimated score 30 of 30");
       await expect(heading).toBeFocused();
+      await expect(rewrite).toBeHidden();
+
+      await walkOn.click();
+
+      await expect(note).toBeVisible();
       await expect(rewrite).toBeVisible();
       await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeVisible();
 
@@ -352,6 +361,7 @@ test.describe("Written answer drafts", () => {
       expect(lateSaves).toBe(savesBeforeLeaving);
 
       await page.unroute("**/draft");
+      await walkOn.click();
       await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
       await expect

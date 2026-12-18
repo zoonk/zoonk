@@ -4,16 +4,14 @@ import { type writingAttemptSchema } from "@zoonk/core/exams/essays/essay-contra
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useState } from "react";
 import { type z } from "zod";
-import { TaskHeaderTitle } from "../_components/task-header";
-import { TaskActions } from "../_components/task-layout";
-import { TaskFrame } from "../shell/task-frame";
-import { getNextStep } from "./next-step";
+import { Steps } from "../_components/steps";
 import { useDeviceDraft } from "./use-device-draft";
 import { getUnsentEdit } from "./writing-draft-choice";
-import { WritingFeedbackMenu } from "./writing-feedback-menu";
+import { AllFeedbackItem, WritingFeedbackMenu } from "./writing-feedback-menu";
 import { useHeaderLabel } from "./writing-header";
-import { WritingResultView } from "./writing-result";
 import { type RefusedRewrite, RewriteButton, RewriteNote, UnsentNote } from "./writing-rewrite";
+import { getWalkScreens, isComplete, toWalkItems } from "./writing-walk";
+import { WritingWalkScreen } from "./writing-walk-screens";
 
 const refusedScreen = createOnDemand(() => import("./writing-refused"));
 
@@ -44,8 +42,7 @@ export function WritingAnswerScreen({
   const { kept } = useDeviceDraft(answer.blockId);
 
   const unsent = getUnsentEdit({ admissionId: answer.admissionId, gradedText: answer.text, kept });
-  const step = getNextStep({ grade: answer.grade, text: answer.text });
-  const offered = step.kind === "done" && unsent === null ? undefined : rewrite;
+  const offered = isComplete(answer.grade) && unsent === null ? undefined : rewrite;
 
   if (limited && WritingRefused) {
     return (
@@ -74,21 +71,14 @@ export function WritingAnswerScreen({
 
   const refused = asked === "failed" || asked === "signUpRequired" ? asked : null;
 
-  return (
-    <TaskFrame
-      exitHref={exitHref}
-      footer={
-        offered && (
-          <TaskActions>
-            <RewriteButton busy={asking} onRewrite={() => void ask(offered)} refused={refused} />
-          </TaskActions>
-        )
-      }
-      footerNote={refused ? <RewriteNote refused={refused} /> : unsent && <UnsentNote />}
-      headerEnd={<WritingFeedbackMenu itemId={answer.itemId} screen="writing-result" />}
-      headerTitle={<TaskHeaderTitle heading={false} title={answer.writing.title || label} />}
-    >
-      <WritingResultView
+  const items = toWalkItems({
+    renderMenu: (allFeedback) => (
+      <WritingFeedbackMenu itemId={answer.itemId} screen="writing-result">
+        {allFeedback && <AllFeedbackItem to={allFeedback} />}
+      </WritingFeedbackMenu>
+    ),
+    renderScreen: (screen) => (
+      <WritingWalkScreen
         answersHref={answersHref}
         grade={answer.grade}
         prompt={answer.writing}
@@ -96,8 +86,25 @@ export function WritingAnswerScreen({
           answer.question === null ? null : { context: answer.context, question: answer.question }
         }
         reopened
+        screen={screen}
         text={answer.text}
       />
-    </TaskFrame>
+    ),
+    screens: getWalkScreens(answer.grade),
+  });
+
+  return (
+    <Steps
+      exitHref={exitHref}
+      finalAction={
+        offered && (
+          <RewriteButton busy={asking} onRewrite={() => void ask(offered)} refused={refused} />
+        )
+      }
+      items={items}
+      note={refused ? <RewriteNote refused={refused} /> : unsent && <UnsentNote />}
+      startAtEnd
+      title={answer.writing.title || label}
+    />
   );
 }

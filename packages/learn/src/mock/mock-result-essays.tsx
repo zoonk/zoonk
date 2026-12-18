@@ -8,10 +8,11 @@ import { useExtracted } from "next-intl";
 import { Eyebrow } from "../_components/eyebrow";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step-card";
 import { type StepsItem } from "../_components/steps";
-import { WritingFeedbackMenu } from "../writing/writing-feedback-menu";
+import { AllFeedbackItem, WritingFeedbackMenu } from "../writing/writing-feedback-menu";
+import { type WalkScreen, getWalkScreens, toWalkItems } from "../writing/writing-walk";
 import { useMockScreen } from "./mock-context";
 import { UnsureFact, useWrittenPlace } from "./mock-labels";
-import { MockWrittenResult } from "./mock-written-result";
+import { MockWrittenScreen } from "./mock-written-result";
 
 const SLOW_GRADING_MS = 30_000;
 
@@ -62,38 +63,60 @@ function UngradedEssayStep({ essay, eyebrow }: { essay: MockEssayView; eyebrow: 
   );
 }
 
+/**
+ * One step per written answer, which never moves when a late grade fills it. A graded answer's step
+ * is the first screen of its walk, under the question's name; "See feedback" opens the rest of the
+ * walk inside it, and the mock's own way on stays beside that.
+ */
 export function useEssayItems(): StepsItem[] {
+  const t = useExtracted();
   const writtenPlace = useWrittenPlace();
   const { runner } = useMockScreen();
   const { essays } = runner.view;
 
-  return essays.flatMap((essay): StepsItem[] => {
+  return essays.map((essay): StepsItem => {
     const eyebrow = writtenPlace(essay).label;
     const id = `essay-${essay.itemId}`;
     const { grade } = essay;
 
     if (!grade) {
-      return [
-        {
-          content: <UngradedEssayStep essay={essay} eyebrow={eyebrow} />,
-          id,
-          skippable: essay.status === "pending" && runner.essayGrading !== "grading",
-        },
-      ];
+      return {
+        content: <UngradedEssayStep essay={essay} eyebrow={eyebrow} />,
+        id,
+        skippable: essay.status === "pending" && runner.essayGrading !== "grading",
+      };
     }
 
-    return [
-      {
-        content: (
-          <MockWrittenResult
-            essay={essay}
-            grade={grade}
-            title={[eyebrow, essay.writing.title].join(" · ")}
-          />
-        ),
-        id,
-        menu: <WritingFeedbackMenu itemId={essay.itemId} screen="mock-result" />,
-      },
-    ];
+    const [first = "everything", ...rest] = getWalkScreens(grade);
+
+    const renderMenu = (allFeedback: string | null) => (
+      <WritingFeedbackMenu itemId={essay.itemId} screen="mock-result">
+        {allFeedback && <AllFeedbackItem to={allFeedback} />}
+      </WritingFeedbackMenu>
+    );
+
+    const renderScreen = (screen: WalkScreen, title: string | null) => (
+      <MockWrittenScreen essay={essay} grade={grade} screen={screen} title={title} />
+    );
+
+    return {
+      content: renderScreen(first, [eyebrow, essay.writing.title].filter(Boolean).join(" · ")),
+      id,
+      ...(rest.length > 0 && {
+        inner: {
+          label: t({
+            description:
+              "Opens the feedback on one written answer of a mock exam, one part at a time.",
+            message: "See feedback",
+          }),
+          steps: toWalkItems({
+            renderMenu,
+            renderScreen: (screen) => renderScreen(screen, null),
+            screens: rest,
+          }),
+        },
+      }),
+      menu: renderMenu(rest.at(-1) ?? null),
+    };
   });
 }

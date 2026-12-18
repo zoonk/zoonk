@@ -23,10 +23,10 @@ function ScoreMeter({ max, range }: Score) {
   const high = Math.min(1, range.high / max);
 
   return (
-    <MeterParts className="w-16 shrink-0 sm:w-20">
-      {low > 0 && <MeterPart className="bg-foreground" weight={low} />}
-      {high > low && <MeterPart className="bg-foreground/30" weight={high - low} />}
-      {high < 1 && <MeterPart weight={1 - high} />}
+    <MeterParts as="span" className="w-16 shrink-0 sm:w-20">
+      {low > 0 && <MeterPart as="span" className="bg-foreground" weight={low} />}
+      {high > low && <MeterPart as="span" className="bg-foreground/30" weight={high - low} />}
+      {high < 1 && <MeterPart as="span" weight={1 - high} />}
     </MeterParts>
   );
 }
@@ -95,6 +95,33 @@ export function useScoresWidth() {
 
   return (scores: readonly (Score | null)[]) =>
     `${Math.max(0, ...scores.map((score) => (score ? scoreLabel(score).length : 0)))}ch`;
+}
+
+/** Where a criterion stands, on one line under its name: its meter and points, or its level. */
+export function CriterionStanding({
+  className,
+  level,
+  score,
+}: {
+  className?: string;
+  level: WritingLevel;
+  score: Score | null;
+}) {
+  return (
+    <span className={cn("flex h-5 items-center gap-3", className)}>
+      {score ? (
+        <>
+          <ScoreMeter {...score} />
+          <ScoreValue className="text-foreground" score={score} />
+        </>
+      ) : (
+        <>
+          <LevelCells level={level} />
+          <LevelName level={level} />
+        </>
+      )}
+    </span>
+  );
 }
 
 export function ScoredName({

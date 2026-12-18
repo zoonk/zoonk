@@ -312,7 +312,7 @@ msgstr "{days, plural, other {약 #일 남았어요}}"
 
 #: src/_components/detail-page.tsx
 #: src/_components/question-actions.tsx
-#: src/_components/steps.tsx
+#: src/_components/steps-bar.tsx
 #: src/ceremonies/use-ceremony-copy.ts
 #: src/challenge/challenge-footer.tsx
 #: src/checkpoints/checkpoint-result-view.tsx
@@ -955,7 +955,6 @@ msgid "Next"
 msgstr "다음"
 
 #: src/_components/question-actions.tsx
-#: src/writing/writing-next-step.tsx
 msgctxt "d-qgix"
 msgid "Next step"
 msgstr "다음 단계"
@@ -1135,7 +1134,20 @@ msgctxt "kIrDAE"
 msgid "We couldn’t open this step. Try again."
 msgstr "이 단계를 열지 못했어요. 다시 시도해 보세요."
 
-#: src/_components/steps.tsx
+#: src/_components/steps-bar.tsx
+#: src/essay/essay-skip-button.tsx
+#: src/language/level-test/level-test-questions.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/onboarding/steps/placement-waiting.tsx
+#: src/onboarding/steps/step-form.tsx
+#: src/plan/plan-bases-choices.tsx
+#: src/session/study-block-skip-menu.tsx
+#: src/today/today-action.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "건너뛰기"
+
+#: src/_components/steps-bar.tsx
 #: src/_components/verdict-explain.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/mistakes/practice-done.tsx
@@ -1143,21 +1155,6 @@ msgstr "이 단계를 열지 못했어요. 다시 시도해 보세요."
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "돌아가기"
-
-#: src/_components/steps.tsx
-#: src/essay/essay-skip-button.tsx
-#: src/language/level-test/level-test-questions.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/mock/mock-result-actions.tsx
-#: src/onboarding/steps/placement-waiting.tsx
-#: src/onboarding/steps/step-form.tsx
-#: src/plan/plan-bases-choices.tsx
-#: src/session/story/result-story.tsx
-#: src/session/study-block-skip-menu.tsx
-#: src/today/today-action.tsx
-msgctxt "_4tOwT"
-msgid "Skip"
-msgstr "건너뛰기"
 
 #: src/_components/stop-copy.ts
 msgctxt "stepKinds.n1W87b"
@@ -7309,6 +7306,7 @@ msgid "Remove"
 msgstr "삭제"
 
 #: src/mind-maps/mind-map-index.tsx
+#: src/writing/writing-corrections.tsx
 msgctxt "s0s9cE"
 msgid "Show all {count, number}"
 msgstr "{count, number}개 모두 보기"
@@ -8505,6 +8503,13 @@ msgctxt "f31iBH"
 msgid "You left it blank."
 msgstr "답을 비워 뒀어요."
 
+#. Opens the feedback on one written answer of a mock exam, one part at a time.
+#: src/mock/mock-result-essays.tsx
+#: src/mock/mock-result-speaking.tsx
+msgctxt "nKGYED"
+msgid "See feedback"
+msgstr "피드백 보기"
+
 #: src/mock/mock-result-insights.tsx
 msgctxt "_rKJc5"
 msgid "Timing"
@@ -8730,11 +8735,6 @@ msgstr "채점하지 못한 과제가 있어서 말하기 예상 점수가 없�
 msgctxt "yhU1et"
 msgid "Tasks"
 msgstr "과제"
-
-#: src/mock/mock-result-speaking.tsx
-msgctxt "nKGYED"
-msgid "See feedback"
-msgstr "피드백 보기"
 
 #: src/mock/mock-result-speaking.tsx
 msgctxt "zqV6aP"
@@ -9929,7 +9929,6 @@ msgid "Which exam?"
 msgstr "어떤 시험인가요?"
 
 #: src/onboarding/steps/reason-step.tsx
-#: src/writing/writing-labels.ts
 msgctxt "HiVJjN"
 msgid "For example: {example}"
 msgstr "예: {example}"
@@ -12988,7 +12987,6 @@ msgid "{total, plural, one {{done, number} of # topic studied} other {{done, num
 msgstr "{total, plural, other {학습한 주제는 {done, number}개이고 전체 주제는 #개예요}}"
 
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
 msgctxt "Jq3FDz"
 msgid "Content"
 msgstr "내용"
@@ -12999,7 +12997,6 @@ msgid "Presentation and structure"
 msgstr "표현 및 구성"
 
 #: src/syllabus/subject-written-score.tsx
-#: src/writing/writing-points-header.tsx
 msgctxt "a7of83"
 msgid "Language errors"
 msgstr "언어 오류"
@@ -13502,11 +13499,11 @@ msgctxt "1w1sUa"
 msgid "For full marks"
 msgstr "만점을 받으려면"
 
+#. Read by screen readers beside a criterion a rewrite of a written answer improved.
 #: src/writing/writing-criteria.tsx
-#: src/writing/writing-question.tsx
-msgctxt "gsRERV"
-msgid "Grading criteria"
-msgstr "채점 기준"
+msgctxt "w-1FZ2"
+msgid "Better than your last version"
+msgstr "이전 버전보다 나아졌어요"
 
 #: src/writing/writing-editor.tsx
 msgctxt "a2NxUG"
@@ -13529,6 +13526,12 @@ msgstr "약 {used}/{lines}줄 · 종이에 다 들어가지 않을 수 있어�
 msgctxt "F6UFzM"
 msgid "This answer is {count} characters too long. Shorten it to save and grade it."
 msgstr "답변이 글자 수 제한보다 {count}자 많아요. 저장하고 채점하려면 줄여 주세요."
+
+#. The screen with every part of a written answer's feedback at once, and the menu item that skips to it.
+#: src/writing/writing-feedback-menu.tsx
+msgctxt "dcCBfl"
+msgid "All feedback"
+msgstr "전체 피드백"
 
 #. A task's name that asks the learner to write their whole answer to one question of an exam's written test, named by the answer's line limit, such as 30 lines. A verb, as in a to-do list.
 #: src/writing/writing-header.ts
@@ -13595,6 +13598,12 @@ msgctxt "DkkVJF"
 msgid "Missing"
 msgstr "미충족"
 
+#. Over a sentence the grader suggests for a written answer.
+#: src/writing/writing-labels.ts
+msgctxt "qbXH6U"
+msgid "For example"
+msgstr "예를 들면"
+
 #: src/writing/writing-labels.ts
 msgctxt "bL2guL"
 msgid "Back tomorrow: no more grading today"
@@ -13604,17 +13613,6 @@ msgstr "내일 다시: 오늘은 더 이상 채점할 수 없어요"
 msgctxt "cvptXL"
 msgid "Back on {date}: no more grading today"
 msgstr "{date}에 다시: 오늘은 더 이상 채점할 수 없어요"
-
-#: src/writing/writing-next-step.tsx
-msgctxt "BQrBD9"
-msgid "Nothing left to work on"
-msgstr "더 다듬을 부분이 없어요"
-
-#: src/writing/writing-next-step.tsx
-#: src/writing/writing-result.tsx
-msgctxt "xpK1rU"
-msgid "Every criterion is complete."
-msgstr "모든 기준을 충족했어요."
 
 #: src/writing/writing-question.tsx
 msgctxt "U413N1"
@@ -13642,6 +13640,11 @@ msgid "From the exam notice. The answer key is ours, for practice."
 msgstr "시험 공고에 나온 내용이에요. 답안 기준은 연습용으로 저희가 만들었어요."
 
 #: src/writing/writing-question.tsx
+msgctxt "gsRERV"
+msgid "Grading criteria"
+msgstr "채점 기준"
+
+#: src/writing/writing-question.tsx
 msgctxt "guQrMp"
 msgid "Support text"
 msgstr "제시문"
@@ -13665,67 +13668,6 @@ msgstr "오늘은 더 이상 채점할 수 없어요"
 msgctxt "5gWCSO"
 msgid "You can write your answer tomorrow."
 msgstr "내일 답을 쓰셔도 돼요."
-
-#: src/writing/writing-result.tsx
-msgctxt "LNSVOW"
-msgid "This answer is too short to grade. Add more and send it again."
-msgstr "이 답안은 너무 짧아서 채점할 수 없어요. 내용을 더 쓰고 다시 제출해 주세요."
-
-#: src/writing/writing-result.tsx
-msgctxt "1LzJmn"
-msgid "Write a longer answer"
-msgstr "답안을 더 길게 쓰기"
-
-#: src/writing/writing-result.tsx
-msgctxt "8FoeAQ"
-msgid "Graders stop at line {lines}, so the rest isn’t read."
-msgstr "채점은 {lines}번째 줄까지만 진행돼요. 그 뒤는 읽지 않아요."
-
-#: src/writing/writing-result.tsx
-msgctxt "ocv72-"
-msgid "Graders stop at the line limit, so the rest isn’t read."
-msgstr "채점은 줄 수 제한까지만 진행돼요. 그 뒤는 읽지 않아요."
-
-#: src/writing/writing-result.tsx
-msgctxt "rxvcLB"
-msgid "Fit it in {lines} lines"
-msgstr "답안을 {lines}줄에 맞추기"
-
-#: src/writing/writing-result.tsx
-msgctxt "EEutpJ"
-msgid "Fit it in the line limit"
-msgstr "줄 수 제한에 맞추기"
-
-#: src/writing/writing-result.tsx
-msgctxt "ySOM1S"
-msgid "Rewrite it following the rule above."
-msgstr "위 규칙에 따라 다시 써 보세요."
-
-#: src/writing/writing-result.tsx
-#: src/writing/writing-zero-step.ts
-msgctxt "rY8RUj"
-msgid "Answer the question asked"
-msgstr "질문에 맞게 답하기"
-
-#: src/writing/writing-result.tsx
-msgctxt "TvkYzM"
-msgid "What to rewrite"
-msgstr "다시 쓸 부분"
-
-#: src/writing/writing-result.tsx
-msgctxt "RwlK46"
-msgid "Since your last version"
-msgstr "이전 답안과 비교"
-
-#: src/writing/writing-result.tsx
-msgctxt "7Fg2Kp"
-msgid "You improved"
-msgstr "개선한 점"
-
-#: src/writing/writing-result.tsx
-msgctxt "8Fj-Q0"
-msgid "Still to work on: {criteria}"
-msgstr "아직 고칠 점: {criteria}"
 
 #: src/writing/writing-rewrite.tsx
 msgctxt "scAuEr"
@@ -13786,6 +13728,42 @@ msgstr "분량 제한 이후: 여기부터 채점자가 읽지 않아요"
 msgctxt "agrPL7"
 msgid ", language error"
 msgstr ", 언어 오류"
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "8FoeAQ"
+msgid "Graders stop at line {lines}, so the rest isn’t read."
+msgstr "채점은 {lines}번째 줄까지만 진행돼요. 그 뒤는 읽지 않아요."
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "ocv72-"
+msgid "Graders stop at the line limit, so the rest isn’t read."
+msgstr "채점은 줄 수 제한까지만 진행돼요. 그 뒤는 읽지 않아요."
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "rxvcLB"
+msgid "Fit it in {lines} lines"
+msgstr "답안을 {lines}줄에 맞추기"
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "EEutpJ"
+msgid "Fit it in the line limit"
+msgstr "줄 수 제한에 맞추기"
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "LNSVOW"
+msgid "This answer is too short to grade. Add more and send it again."
+msgstr "이 답안은 너무 짧아서 채점할 수 없어요. 내용을 더 쓰고 다시 제출해 주세요."
+
+#: src/writing/writing-walk-screens.tsx
+msgctxt "1LzJmn"
+msgid "Write a longer answer"
+msgstr "답안을 더 길게 쓰기"
+
+#: src/writing/writing-walk-screens.tsx
+#: src/writing/writing-zero-step.ts
+msgctxt "rY8RUj"
+msgid "Answer the question asked"
+msgstr "질문에 맞게 답하기"
 
 #: src/writing/writing-write-screen.tsx
 msgctxt "xNSBn4"

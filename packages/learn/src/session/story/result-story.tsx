@@ -31,14 +31,14 @@ function DoneSound() {
   return null;
 }
 
-function EarnedContinue({ next, skip }: { next: (shown: number) => void; skip?: boolean }) {
+function EarnedContinue({ next, quiet }: { next: (shown: number) => void; quiet?: string }) {
   const t = useExtracted();
   const shown = useStepsShown();
 
-  if (skip) {
+  if (quiet) {
     return (
       <Button size="xl" variant="outline" onClick={() => next(shown)}>
-        {t("Skip")}
+        {quiet}
       </Button>
     );
   }
@@ -54,7 +54,8 @@ export type ResultPage = {
   startAtEnd: boolean;
   /** Continue into what was earned, in place of the result's own way on; null when nothing follows. */
   next: ReactNode;
-  skip?: ReactNode;
+  /** `next` drawn quiet and named `label`, as `Steps` asks for its quiet way on. */
+  renderQuiet?: (label: string) => ReactNode;
 };
 
 /**
@@ -109,7 +110,7 @@ export function ResultStory({
         advance: next ?? null,
         after,
         next: next ? <EarnedContinue next={next} /> : null,
-        skip: next ? <EarnedContinue next={next} skip /> : null,
+        renderQuiet: next ? (label) => <EarnedContinue next={next} quiet={label} /> : undefined,
         startAtEnd: returned,
       })}
     </CelebrationScope>

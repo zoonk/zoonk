@@ -271,6 +271,7 @@ test.describe("Essays API", () => {
       expect(grade).toMatchObject({
         criteria: [{ id: CRITERION.id, level: "missing" }],
         estimatedLines: 1,
+        guide: { steps: [{ kind: "short" }] },
         kind: "levels",
         nextStep: { criterionId: "", kind: "short", text: "", title: null },
       });
@@ -281,9 +282,11 @@ test.describe("Essays API", () => {
 
       expect(attempts).toHaveLength(1);
 
+      const { guide: _guide, ...saved } = grade;
+
       expect(attempts[0]?.answer).toMatchObject({
         conditions: { admissionId },
-        grade,
+        grade: saved,
         text: SHORT_DRAFT.text,
       });
 

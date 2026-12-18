@@ -9,10 +9,11 @@ import { afterPageLoad } from "@zoonk/utils/after-page-load";
 import { Suspense, useEffect } from "react";
 import { PageSectionTitle } from "../_components/page";
 import { PendingMeter } from "../_components/pending-readout";
+import { type WalkScreen } from "../writing/writing-walk";
 import { useMockScreen } from "./mock-context";
 import { UnsureFact } from "./mock-labels";
 
-const writingResult = createOnDemand(() => import("../writing/writing-result"));
+const walkScreens = createOnDemand(() => import("../writing/writing-walk-screens"));
 
 /** Its grade can arrive on a worse connection than the one the mock opened on. */
 export function usePreloadWrittenResult(sections: readonly MockSectionView[]) {
@@ -20,49 +21,63 @@ export function usePreloadWrittenResult(sections: readonly MockSectionView[]) {
 
   useEffect(() => {
     if (written) {
-      void afterPageLoad().then(() => writingResult.load());
+      void afterPageLoad().then(() => walkScreens.load());
     }
   }, [written]);
 }
 
-type WrittenResult = {
+type WrittenScreen = {
   essay: MockEssayView;
   grade: NonNullable<MockEssayView["grade"]>;
-  title: string;
+  screen: WalkScreen;
+  /** Which answer this is, over the first screen of its walk. */
+  title: string | null;
 };
 
-function LoadedWrittenResult({ essay, grade, title }: WrittenResult) {
+function WrittenLead({ essay, title }: Pick<WrittenScreen, "essay" | "title">) {
+  return (
+    title && (
+      <div className="flex flex-col gap-1">
+        <PageSectionTitle>{title}</PageSectionTitle>
+        {essay.unsure && <UnsureFact className="text-sm" />}
+      </div>
+    )
+  );
+}
+
+function LoadedWrittenScreen({ essay, grade, screen, title }: WrittenScreen) {
   const { hrefs } = useMockScreen();
-  const { WritingResultView } = writingResult.useRequiredModule();
+  const { WritingWalkScreen } = walkScreens.useRequiredModule();
 
   return (
-    <WritingResultView
+    <WritingWalkScreen
       answersHref={hrefs.answers?.(essay.itemId)}
-      eyebrow={title}
       grade={grade}
-      note={essay.unsure && <UnsureFact className="text-sm" />}
+      lead={<WrittenLead essay={essay} title={title} />}
       prompt={essay.writing}
       question={essay}
+      screen={screen}
       text={essay.text ?? ""}
     />
   );
 }
 
-export function MockWrittenResult(props: WrittenResult) {
+/** One screen of a written answer's walk inside the mock's result. */
+export function MockWrittenScreen(props: WrittenScreen) {
   // Hydration waits here, above the boundary, so a result the server drew never turns back into its
   // placeholder.
-  writingResult.useModule();
+  walkScreens.useModule();
 
   return (
     <Suspense
       fallback={
-        <div aria-busy="true" className="flex flex-col gap-10">
-          <PageSectionTitle>{props.title}</PageSectionTitle>
+        <div aria-busy="true" className="flex flex-col gap-6">
+          <WrittenLead essay={props.essay} title={props.title} />
           <PendingMeter />
         </div>
       }
     >
-      <LoadedWrittenResult {...props} />
+      <LoadedWrittenScreen {...props} />
     </Suspense>
   );
 }
