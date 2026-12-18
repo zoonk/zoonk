@@ -1,7 +1,7 @@
 import "server-only";
 import { isOnSteps } from "../library/simulations/situation-shape-parts";
 import { type Situation } from "../library/steps/contract/simulation-content";
-import { findStepWorld, storeWorld } from "./_utils/situation-world-rows";
+import { changeWorld, emptyWorld, findStepWorld } from "./_utils/situation-world-rows";
 import {
   type SaveSituationRuleInput,
   type SituationWorld,
@@ -58,25 +58,32 @@ export async function saveSituationRule({
     return found;
   }
 
-  const rule = toRule(found.step.situation, found.input);
-  const { world } = found;
+  const { step, userId } = found;
+  const rule = toRule(step.situation, found.input);
+  const place = step.situation.world;
 
   if (!rule) {
     return { status: "invalid" };
   }
 
-  if (!world) {
+  if (!place) {
     return { status: "ignored" };
   }
 
-  const next = {
-    ...world,
-    rules: [rule, ...world.rules.filter((item) => item.slot !== rule.slot)].slice(
-      0,
-      MAX_WORLD_RULES,
-    ),
-  };
+  return changeWorld<SaveSituationRuleResult>(
+    { goalId: found.goalId, userId, worldId: place.id },
+    (stored) => {
+      const world = stored ?? emptyWorld(place);
 
-  await storeWorld({ goalId: found.goalId, userId: found.userId, world: next });
-  return { status: "saved", world: next };
+      const next = {
+        ...world,
+        rules: [rule, ...world.rules.filter((item) => item.slot !== rule.slot)].slice(
+          0,
+          MAX_WORLD_RULES,
+        ),
+      };
+
+      return { result: { status: "saved", world: next }, world: next };
+    },
+  );
 }

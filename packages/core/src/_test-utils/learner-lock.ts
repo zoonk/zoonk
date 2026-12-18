@@ -107,6 +107,13 @@ export function holdLessonLock(lessonId: string) {
   });
 }
 
+export function holdSituationWorldLock(worldRowId: string) {
+  return holdLock({
+    lock: (tx) =>
+      tx.$queryRaw`SELECT id FROM situation_worlds WHERE id = ${worldRowId}::uuid FOR UPDATE`,
+  });
+}
+
 export function holdProductLock({
   beforeCommit,
   productId,

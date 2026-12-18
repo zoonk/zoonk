@@ -1,8 +1,10 @@
+import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { holdSituationWorldLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
 import { goldenSituations } from "../library/simulations/situation-fixtures";
 import { type Situation, type SituationChoice } from "../library/steps/contract/simulation-content";
@@ -235,6 +237,39 @@ describe("situation worlds", () => {
         rules: [{ beforeTrigger: "Quando eu", triggerLabel: "parcelar", value: 3000 }],
         values: [],
       },
+    });
+  });
+
+  it("keeps both a kept run and a saved rule that land at the same moment", async () => {
+    const [{ goal }, { step }] = await Promise.all([learner(), situationLesson()]);
+    const rule = { action: "keep", slot: "reserveRule", stepId: step.id, trigger: "onBuy" };
+
+    await keepSituationRun({ goalId: goal.id, input: { choices: buy(6000), stepId: step.id } });
+
+    const row = await prisma.situationWorld.findUniqueOrThrow({
+      where: { goalWorld: { goalId: goal.id, worldId: "minhaCasa" } },
+    });
+
+    const held = holdSituationWorldLock(row.id);
+    const holder = await held.pid;
+
+    const both = Promise.all([
+      keepSituationRun({ goalId: goal.id, input: { choices: buy(3000), stepId: step.id } }),
+      saveSituationRule({ goalId: goal.id, input: { ...rule, value: 3000 } }),
+    ]);
+
+    await waitForBlockedStatement(holder, /situation_worlds|FROM users WHERE id/u, 2);
+    held.release();
+    await Promise.all([both, held.done]);
+
+    const [world] = await listSituationWorlds({ goalId: goal.id }).then((listed) =>
+      listed.status === "ready" ? listed.worlds : [],
+    );
+
+    expect(world).toMatchObject({
+      decisions: [{ choices: buy(3000) }],
+      rules: [{ slot: "reserveRule", value: 3000 }],
+      values: [{ quantity: "reserve", value: 0 }],
     });
   });
 });

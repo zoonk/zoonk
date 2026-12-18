@@ -1,6 +1,6 @@
 import "server-only";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
-import { findWorld, storeWorld } from "./_utils/situation-world-rows";
+import { changeWorld } from "./_utils/situation-world-rows";
 import { type SituationWorld } from "./contract";
 
 export type RestartSituationWorldResult =
@@ -21,14 +21,14 @@ export async function restartSituationWorld({
     return owned;
   }
 
-  const stored = await findWorld({ goalId: owned.goal.id, worldId });
+  const world = { goalId: owned.goal.id, userId: owned.userId, worldId };
 
-  if (!stored) {
-    return { status: "notFound" };
-  }
+  return changeWorld<RestartSituationWorldResult>(world, (stored) => {
+    if (!stored) {
+      return { result: { status: "notFound" } };
+    }
 
-  const world = { ...stored, decisions: [], dropped: [], pending: [], values: [] };
-  await storeWorld({ goalId: owned.goal.id, userId: owned.userId, world });
-
-  return { status: "restarted", world };
+    const next = { ...stored, decisions: [], dropped: [], pending: [], values: [] };
+    return { result: { status: "restarted", world: next }, world: next };
+  });
 }
