@@ -51,7 +51,7 @@ export const stepContentSchemas = {
   typedAnswer: typedAnswerContentSchema,
   vocabulary: relationContentSchema,
   workedExample: workedExampleContentSchema,
-} as const satisfies Record<Exclude<StepKind, "challenge">, z.ZodType>;
+} as const satisfies Partial<Record<StepKind, z.ZodType>>;
 
 /** A screen that holds no content of its own: it shows its word or sentence row. */
 export function isRelationKind(kind: StepKind): boolean {
@@ -64,24 +64,25 @@ export type StepContentByKind = {
   [TKind in keyof StepContentSchemas]: z.output<StepContentSchemas[TKind]>;
 };
 
-type StoredContent = StepContentByKind & { challenge: never };
+type StoredContent<Kind extends StepKind> = StepContentByKind[Kind & keyof StepContentByKind];
 
 const contentSchemaByKind: {
-  [TKind in StepKind]: z.ZodType<StoredContent[TKind]>;
-} = { ...stepContentSchemas, challenge: z.never() };
+  [TKind in StepKind]?: z.ZodType<StoredContent<TKind>>;
+} = stepContentSchemas;
 
 /** Returns a validation result; use `parseStepContent` when invalid stored content must throw. */
 export function safeParseStepContent<TKind extends StepKind>(kind: TKind, content: unknown) {
   const normalized = normalizeStepContentValue(content);
 
-  return contentSchemaByKind[kind].safeParse(normalized);
+  const schema = contentSchemaByKind[kind] ?? z.never();
+  return schema.safeParse(normalized);
 }
 
 /** Throws on invalid stored content, which indicates corrupted data. */
 export function parseStepContent<TKind extends StepKind>(
   kind: TKind,
   content: unknown,
-): StoredContent[TKind] {
+): StoredContent<TKind> {
   const parsed = safeParseStepContent(kind, content);
 
   if (!parsed.success) {

@@ -18,7 +18,7 @@ const feedbackContentKinds = {
   plan: "plan",
   planChange: "planChange",
   step: "step",
-} as const satisfies { [Kind in Exclude<DatabaseKind, "stepVariant">]: Kind };
+} as const satisfies { [Kind in DatabaseKind]?: Kind };
 
 export type FeedbackContentKind = keyof typeof feedbackContentKinds;
 export const feedbackContentKindSchema = z.enum(feedbackContentKinds);
