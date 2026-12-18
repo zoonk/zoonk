@@ -37,15 +37,29 @@ function isNameList(value: unknown[]): value is string[] {
   return value.every((item) => typeof item === "string");
 }
 
-/** A numbered item, such as a syllabus topic, by its number: each re-read words some topics anew. */
-function toNameKey(name: string): string {
-  return ITEM_NUMBER.exec(name)?.[0].trim() ?? name;
+function toItemNumber(name: string): string | null {
+  return ITEM_NUMBER.exec(name)?.[0].trim() ?? null;
+}
+
+/**
+ * A syllabus topic by its number, since each re-read words some topics anew; by its words when a
+ * number repeats, as when each heading counts from 1, or when the list isn't topics.
+ */
+function toNameKeys({ path, names }: { path: Path; names: string[] }): string[] {
+  const numbers = names.map((name) => toItemNumber(name));
+  const numbered = numbers.filter((number) => number !== null);
+  const isUnique = new Set(numbered).size === numbered.length;
+
+  return path.at(-1) === "topics" && isUnique
+    ? names.map((name, index) => numbers[index] ?? name)
+    : names;
 }
 
 function diffNames({ path, saved, stored }: { path: Path; saved: unknown; stored: string[] }) {
-  const names: unknown[] = Array.isArray(saved) ? saved : [];
-  const kept = new Set(names.map((name) => (typeof name === "string" ? toNameKey(name) : name)));
-  const lost = stored.filter((name) => !kept.has(toNameKey(name)));
+  const names = Array.isArray(saved) ? saved.filter((name) => typeof name === "string") : [];
+  const kept = new Set(toNameKeys({ names, path }));
+  const keys = toNameKeys({ names: stored, path });
+  const lost = stored.filter((_name, index) => !kept.has(keys[index] ?? ""));
 
   return lost.length > 0
     ? [`${path.join(".")}: ${lost.length} of ${stored.length} missing, such as ${show(lost[0])}`]
