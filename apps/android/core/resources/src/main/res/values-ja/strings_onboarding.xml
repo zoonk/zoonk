@@ -126,6 +126,7 @@
   "onboarding_language_test_play_again": "638ab7bcde3e0b8abeb971bf46b3505b96c6ddcac7e40ba92c8f613149d5dfea",
   "onboarding_language_test_reading": "591f0cb9521fb34d33d3f20376144e67cc67743375ce4d78f7423a201a49dcc1",
   "onboarding_language_test_use_app_in": "7814c2246b30f2ba01b657dc684eea74e6eb6d1ea8cdaacfece234422d6e0b42",
+  "onboarding_learn_title": "49b1c36ecc11cbbb6abf63e0111af6981bff8cc95271803967514abbb12d61d8",
   "onboarding_lesson_one_done": "724e364caec1b4f5fa5e7565475791ee32eba8440408749b8bb1d5d8969d6f0d",
   "onboarding_lesson_one_why_personalize": "8615bfdd35131f06df566efe1728b7b1d199daa11d96f5f0c0f35558d1de1e04",
   "onboarding_lesson_one_why_plan": "491ab077872f0bdb05cdfa2e0eb2aa80797e1ad7909efeb2d9ce428f4aded812",
@@ -297,7 +298,6 @@
   "onboarding_start_over_confirm": "f18c5ddfc0e2054e8a8921019c51839f176f79893cf3026ee14bf79d260c1fbb",
   "onboarding_start_over_description": "1c56b2d482e9f5341cde25a3d10da75f65299f5bc6645e6c6e31e8a680f6f495",
   "onboarding_start_over_title": "86d6f294f50acb2672516761bec100d76bdda65bc73fdb145176c4332edc511c",
-  "onboarding_start_title": "ec4250d29d1eca45ce6f98082886e597769df4d29292a8846e3e22ebac46ef29",
   "onboarding_subjects_description": "d960487c7ac14646b35ebd1da39db6147f9dfa36aeccbfaa7c2488378473f87f",
   "onboarding_subjects_label": "a09836ec95a763540547c0c78a89b37305a98dc2d62c0dd46636b203e21cfdd2",
   "onboarding_subjects_title": "dd42819d4864da6240f581531452f5c43f2c4a3415199c85a4369170727b570b",
@@ -311,7 +311,6 @@
   "onboarding_unclear_exam_title": "d6fb3db2969988bcdf07f9fc07bcfdbf5c15c5e30497d33827c4f7031aeb14c9",
   "onboarding_unclear_task_description": "72a4aab33da2c236a97fe963039ddf0c0583e234a63f386eb1cf7dc1ad97cf68",
   "onboarding_unclear_task_title": "ee995003194a3997f124e74737224941a18dc88d3ec80b15a0f3bfd33e48f7dd",
-  "onboarding_unclear_title": "22014c62cffead2e6edb2548779804e79b208a7a78e4ea5bd5d5f736aa4e4f3d",
   "onboarding_understanding_title": "82d2ec7ee65659994f0df07c4596ec58939145a8f559e008df5f6f3cf1b1188a",
   "onboarding_understood_free_account_title": "6056c10eb4172f6f121923f702c1c3c7c9528a6504342e1aec0b4ad172ea8512",
   "onboarding_understood_locked_line_more": "7bcc90e936cd0366968af0d2122bef91efbe7c1e3a601a799b3cf09b671c883e",
@@ -324,6 +323,7 @@
   "onboarding_variety_none": "460bcd8ac80c27821d4e72f3890e144f226dfe8eb2b030a545f37bc4a5e93af5",
   "onboarding_variety_note": "10044efefbe7bf3a5faf0a062a90940f8cdca8910c5f9c293bb50726501eca19",
   "onboarding_variety_title": "79742f4c2daa7761299a32044058dccab6e6e69d287374003e10998530820b0c",
+  "onboarding_visitor_title": "1041d60162523c9637f6dc8fd750f29dea5aeb0af4383bc4d29118663169b05c",
   "onboarding_waitlist_joined": "fc50e36ee7b18bb569041c3aa9ff2faa24126084ed1c357a947fca554e0a01b1",
   "onboarding_waitlist_sign_in": "6dcacf3124ae10d2ef121b7514e24e827f0390ad8b88a17a6dc75ccf87562de9",
   "onboarding_what_you_wrote": "127c9898fabd74953f59e504d37489d0d5675013410f01582e1281fc76018edd",
@@ -339,7 +339,7 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="onboarding_start_title">目標は何ですか？</string>
+    <string name="onboarding_visitor_title">目標は何ですか？</string>
     <!-- Under the title when the goal starts from a plan someone shared. -->
     <string name="onboarding_start_description_shared">学習計画は、共有してもらった学習計画をもとに作成されます。</string>
     <string name="onboarding_start_free">アカウントなしで、無料で始められます。</string>
@@ -457,7 +457,7 @@
     <string name="onboarding_declined_title">この目標には対応できません</string>
     <string name="onboarding_declined_description">Zoonkでは、自分やほかの人を傷つけるおそれのある内容、ギャンブル、不正をする方法は教えていません。ほかに学びたいことはありますか？</string>
     <string name="onboarding_try_another_goal">新しい目標</string>
-    <string name="onboarding_unclear_title">何を学びたいですか？</string>
+    <string name="onboarding_learn_title">何を学びたいですか？</string>
     <string name="onboarding_unclear_description">「旅行先でフランス語を話す」「運転免許試験に合格する」などと書いてみてください。</string>
     <string name="onboarding_unclear_exam_title">何の試験を受けますか？</string>
     <string name="onboarding_unclear_exam_description">「IELTS」や「細胞についての生物のテスト」のように、試験名や出題内容を追加してください。</string>

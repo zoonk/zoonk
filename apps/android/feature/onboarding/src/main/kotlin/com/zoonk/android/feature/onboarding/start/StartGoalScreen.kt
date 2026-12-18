@@ -254,6 +254,8 @@ fun StartGoalScreen(
             columnWidth = SETUP_COLUMN_WIDTH,
             onBack = { if (!creating) backInFlow?.invoke() ?: navigator.back() },
             backEnabled = !creating,
+            // The box is where onboarding starts: leaving it closes, every later screen goes back.
+            closes = backInFlow == null,
             actions = {
                 when {
                     draft != null && draft.choiceGoals() != null && !vm.editsCard && !draft.asksBuddy(buddy, vm.buddyChosen) -> {
@@ -418,7 +420,7 @@ private fun ColumnScope.Entry(
     LaunchedEffect(Unit) { vm.takeHandedOver(canAttach, canUpload, language) }
 
     OnboardingHeading(
-        stringResource(R.string.onboarding_start_title),
+        stringResource(R.string.onboarding_learn_title),
         if (route.planId != null) stringResource(R.string.onboarding_start_description_shared) else null,
     )
 
@@ -428,7 +430,7 @@ private fun ColumnScope.Entry(
         state = vm.words,
         onSubmit = { typed -> if (!canAttach && hasMaterial) actions.createAccount() else vm.submit(typed, language) },
         canSubmitEmpty = hasMaterial,
-        submitLabel = if (hasMaterial) stringResource(R.string.onboarding_continue) else null,
+        submitLabel = stringResource(R.string.onboarding_continue),
         hiddenLabel = if (hasMaterial) stringResource(R.string.goal_box_label) else null,
         buttonBeside = false,
         isSubmitting = vm.heldGoal != null || vm.isRegistering,

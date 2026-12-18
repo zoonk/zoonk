@@ -126,6 +126,7 @@
   "onboarding_language_test_play_again": "aa7e12de37291f1f6e994ecdf8014899217b9e9c99afa9eb34ca4e25c5b4dae4",
   "onboarding_language_test_reading": "05dd2e9dc31591b3e5a10fc5905d8fb6a7a614d90ec02040539e5768cfd51762",
   "onboarding_language_test_use_app_in": "156d076098e9e4ed6bef7541d273c21ad2b2767e5a481c8724691603e0400e7f",
+  "onboarding_learn_title": "cfa77e172b42aae4c6c633a906ce82706b62f395a869ebf9e098df8f3b69be36",
   "onboarding_lesson_one_done": "2021a3a01fb6e9e3a62a995151da7fce679bd3b8dc39caeebc3f7f95008c9c7d",
   "onboarding_lesson_one_why_personalize": "9d9afb401e9dcf7c808ceb90118d45b3cd10adf902ffbcdb41477af7d7174b2b",
   "onboarding_lesson_one_why_plan": "eb3e1515a33ce0ff0b25f01f8551a15912abeb789ca086d50c91ac7d5c1a7e64",
@@ -297,7 +298,6 @@
   "onboarding_start_over_confirm": "55a991d8867a4fa428ca9e0c84e2935236e8d2eec0d81ede7a4240b54a070bc5",
   "onboarding_start_over_description": "c016c746202f8148bc857885feef66c803822418b12105feba7fa5ca3eb5a4f7",
   "onboarding_start_over_title": "ae3319eb62c3cdab8a05e0f464183e68108a53f8cf82289132b2f9d323d1b1b5",
-  "onboarding_start_title": "eca7a214c0dc7e2e415b20533494d2534fdd69aeb0d2d5d391b9c278fd84417f",
   "onboarding_subjects_description": "bd713c224e11c01210146eaf698cba76d39edcc0b37e317142973c9a5c50c7c1",
   "onboarding_subjects_label": "3d4489133679f47c7262517f1d799221e2286ae72158396bd3ce0b9449b86367",
   "onboarding_subjects_title": "86047de2813437df70984e9a8f4818af73eebf0f5e9f7635f5da014585377fba",
@@ -311,7 +311,6 @@
   "onboarding_unclear_exam_title": "064a6dd76c4823ca4b476ca388ac834335bd5ec55e80b94542a52ddd669b5db5",
   "onboarding_unclear_task_description": "5db4bc31e7d6db181ff59d926625d5157ae4210c81d6a256ca85028979f111b0",
   "onboarding_unclear_task_title": "b5bd1789cece64cdb74fd57eec7cee7d71b6454a5f6af2a499010e1f3614237b",
-  "onboarding_unclear_title": "ab97898f51482d5b5c49e8c41bca95a5300dd0d95c61789a1c78da2596ff9901",
   "onboarding_understanding_title": "ac327d7e0f7b39ce9e9a063b49068d6e1808f4af92af6753522fca7b535f8981",
   "onboarding_understood_free_account_title": "1c70b5eafc57cddc388bfaa7d58ad1ae008102ebe3f5b7fdd70143c6a11f703d",
   "onboarding_understood_locked_line_more": "672c0cd032667ab1906ecde2af0b4a7ae782b3b5d50d4d2ecc2d596860726fdc",
@@ -324,6 +323,7 @@
   "onboarding_variety_none": "7720b6ad677a6ea5f7027f6c63142c6ba6df954bff116afdb890bc709a47142f",
   "onboarding_variety_note": "4771ebeb357de79239dc82bafa3c137db5ce594b9eb1712257c7de985136fd99",
   "onboarding_variety_title": "746c473c184fa5b7d614ace03d631ab6e04bc2ad8d0b303ddc04f14404a3ba7b",
+  "onboarding_visitor_title": "eea6f3b5c3a887fca281f58d993b287f4e2f936bc17be57021039395a2e1eb94",
   "onboarding_waitlist_joined": "791af225846f7ecece3334230178b4df045e6911cc9959ca179ae8aca36ad35a",
   "onboarding_waitlist_sign_in": "c75cc8fd64955bd94be1ae5110e7a031728e50c0c8709b07be8d1cf8b427f21c",
   "onboarding_what_you_wrote": "0af93cd40af17d4c908032d9bd2a10edd9f65830557a482af0e38f62b6e82ca3",
@@ -339,7 +339,7 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="onboarding_start_title">Jaki masz cel?</string>
+    <string name="onboarding_visitor_title">Jaki masz cel?</string>
     <!-- Under the title when the goal starts from a plan someone shared. -->
     <string name="onboarding_start_description_shared">Twój plan powstaje na podstawie planu udostępnionego ci przez inną osobę.</string>
     <string name="onboarding_start_free">Możesz zacząć za darmo, bez konta.</string>
@@ -460,7 +460,7 @@
     <string name="onboarding_declined_title">Nie możemy pomóc ci osiągnąć tego celu</string>
     <string name="onboarding_declined_description">Zoonk nie uczy hazardu, sposobów oszukiwania ani niczego, co mogłoby zaszkodzić tobie lub innym. Czy jest coś innego, czego chcesz się nauczyć?</string>
     <string name="onboarding_try_another_goal">Nowy cel</string>
-    <string name="onboarding_unclear_title">Czego chcesz się nauczyć?</string>
+    <string name="onboarding_learn_title">Czego chcesz się nauczyć?</string>
     <string name="onboarding_unclear_description">Napisz na przykład „mówić po francusku w podróży” lub „zdać egzamin na prawo jazdy”.</string>
     <string name="onboarding_unclear_exam_title">Do jakiego egzaminu się przygotowujesz?</string>
     <string name="onboarding_unclear_exam_description">Dodaj jego nazwę lub zakres, np. „IELTS” albo „sprawdzian z biologii o komórkach”.</string>

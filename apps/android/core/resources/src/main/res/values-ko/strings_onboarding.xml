@@ -126,6 +126,7 @@
   "onboarding_language_test_play_again": "be82aa1a60a6c687c61e6f89acc7f9cd3c30ae1a224e5f77dfa2891badcb5ea3",
   "onboarding_language_test_reading": "0051297ad6a930c747e8bc231b5885cefd451f8fbc285838064538af8eb81ac8",
   "onboarding_language_test_use_app_in": "4a015a54446312a995b62445b7ac4d001e2d9845036cdcd8a8b32da748118885",
+  "onboarding_learn_title": "cc7f4391ea45a31dd767ddcaaf640bbbe9fbe6458e36004e7bdc1106e3df2a9e",
   "onboarding_lesson_one_done": "23824176f75df6cb6a7e42565a84fbc58ec9504b3b8d20f1fea8a929f1d0c3f5",
   "onboarding_lesson_one_why_personalize": "8dacae337d05ae97e2118285990fa626fe967d2b99d7c58b0b1595d2a13dd4ed",
   "onboarding_lesson_one_why_plan": "ee074c75452e98a07c7b44dca7d6c885ee5f5503405a97e0af7309e16f3873dc",
@@ -297,7 +298,6 @@
   "onboarding_start_over_confirm": "5c73964ae954ee54ed0400c5a63a41a56510076a2e6abd065ee31063b1244a2a",
   "onboarding_start_over_description": "942dfe59dba0267e294e6c04e03186cc32b91b424322004d9054d09858893c54",
   "onboarding_start_over_title": "2e5657b6494ddfc470d9ab19f6c104eb6ed1486aecb90521ede270dc12677a20",
-  "onboarding_start_title": "cf98e7218acdbdd5326d03b29f2d9062380ce46503fd44f0608f2ad226f55e96",
   "onboarding_subjects_description": "4d7dee7ebe9da7dfc71b5c2c9556378e4a38fb778f4830fe459d2af8c7b61464",
   "onboarding_subjects_label": "648c31ee2e6e42f77a38d949ba7555bdd8ef40bf275d296cdded0b2fbaf79f98",
   "onboarding_subjects_title": "aa87d7116ac91ad8fe4be8afcdf13d1c55426653118bb54242aca8cebb9f39a6",
@@ -311,7 +311,6 @@
   "onboarding_unclear_exam_title": "dffb6eb7908312dc0bb94731740ca37ca977938c3c38966a20156fac47ec2a4b",
   "onboarding_unclear_task_description": "a503fdcb22e0edc04fc765c463d8c32566b6317441cafce04395dfc55e471176",
   "onboarding_unclear_task_title": "94879aaf6ea12e33392c2028681113183ec2b492c4d097a8603877ae9652f294",
-  "onboarding_unclear_title": "58d014c02de58e2516dfbda7b4eb12473c3a778e3da40b0ae10ba12afb126aed",
   "onboarding_understanding_title": "d7adb4154f726d5ea3eecfe0d535013d68664bc1b2002b89ccad3341dcd95a1f",
   "onboarding_understood_free_account_title": "1b81c1742ac9c6ad8144b3a722e966e97820876e7a7921798f88fee9b9e2f0b9",
   "onboarding_understood_locked_line_more": "c7b1a5ed05aad6ff561e33b54683fbf04b0c57d7090b46fdadb7708a2e80dca3",
@@ -324,6 +323,7 @@
   "onboarding_variety_none": "afec222bbba63b7053d1be0050ab4f704e9ef45219de8694e525927eee058d07",
   "onboarding_variety_note": "28562122e79a6356ec8082ddfd362937523fa6cd4514628bd90666b439710e3a",
   "onboarding_variety_title": "7adbda650c598dc76e1b91d8ef6feea1e5bdc033198a43a3a9652e58500e9c23",
+  "onboarding_visitor_title": "92f9c44e5890173ed005da528f291b8ca752b0af41221d11d7ba7e4116297a69",
   "onboarding_waitlist_joined": "24ec80a048454ab485c6ca94d78a36d89c6b516441af807afa29d273eceb17c6",
   "onboarding_waitlist_sign_in": "d1d789347a22996af41e37c333692abb72840d4c5abfb83fd7a1bac956bb1e3a",
   "onboarding_what_you_wrote": "92c4a7a89ff356d21d1a80a860d843190201b8199568cf94a750e9a0b10011d4",
@@ -339,7 +339,7 @@
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="onboarding_start_title">어떤 목표를 이루고 싶나요?</string>
+    <string name="onboarding_visitor_title">어떤 목표를 이루고 싶나요?</string>
     <!-- Under the title when the goal starts from a plan someone shared. -->
     <string name="onboarding_start_description_shared">내 계획은 누군가가 공유해 준 계획을 바탕으로 시작돼요.</string>
     <string name="onboarding_start_free">계정 없이 무료로 시작해 보세요.</string>
@@ -457,7 +457,7 @@
     <string name="onboarding_declined_title">이 목표는 도와드릴 수 없어요</string>
     <string name="onboarding_declined_description">Zoonk는 자신이나 다른 사람을 해칠 수 있는 내용이나 도박, 부정행위 방법은 가르치지 않아요. 그 밖에 배우고 싶은 게 있나요?</string>
     <string name="onboarding_try_another_goal">새 목표</string>
-    <string name="onboarding_unclear_title">무엇을 배우고 싶나요?</string>
+    <string name="onboarding_learn_title">무엇을 배우고 싶나요?</string>
     <string name="onboarding_unclear_description">“여행 중에 프랑스어로 대화하기”나 “운전면허 시험에 합격하기”처럼 적어 보세요.</string>
     <string name="onboarding_unclear_exam_title">어떤 시험을 준비하고 있나요?</string>
     <string name="onboarding_unclear_exam_description">“IELTS”나 “세포에 관한 생물 시험”처럼 시험 이름이나 범위를 추가해 주세요.</string>

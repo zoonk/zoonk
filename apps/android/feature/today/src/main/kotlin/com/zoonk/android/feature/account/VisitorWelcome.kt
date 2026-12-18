@@ -78,7 +78,7 @@ fun VisitorWelcome(
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.onboarding_start_title),
+                    text = stringResource(R.string.onboarding_visitor_title),
                     modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineMedium,
                 )

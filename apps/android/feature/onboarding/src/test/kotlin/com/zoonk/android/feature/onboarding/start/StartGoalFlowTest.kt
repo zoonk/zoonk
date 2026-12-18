@@ -202,7 +202,7 @@ class StartGoalFlowTest {
 
     private fun sendGoal(words: String) {
         rule.onNode(hasSetTextAction()).performTextInput(words)
-        rule.onNodeWithText(appString(R.string.goal_box_submit)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
     }
 
     @Test
@@ -972,7 +972,7 @@ class StartGoalFlowTest {
 
         sessionKey = "local-b"
 
-        rule.onNodeWithText(appString(R.string.onboarding_start_title)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_learn_title)).assertIsDisplayed()
         rule.onNodeWithText("pass the bar exam").assertDoesNotExist()
     }
 
@@ -1036,7 +1036,7 @@ class StartGoalFlowTest {
         rule.onNodeWithText(appString(R.string.onboarding_understanding_title)).assertIsDisplayed()
         rule.runOnUiThread { backDispatcher.onBackPressed() }
         rule.onNode(hasSetTextAction()).performTextReplacement("learn Brazilian Portuguese")
-        rule.onNodeWithText(appString(R.string.goal_box_submit)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
 
         first.complete(Unit)
@@ -1056,7 +1056,7 @@ class StartGoalFlowTest {
 
         rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
 
-        rule.onNodeWithText(appString(R.string.onboarding_start_title)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_learn_title)).assertIsDisplayed()
         assertFalse(store.wasSentHere(DRAFT_ID))
     }
 
@@ -1070,7 +1070,7 @@ class StartGoalFlowTest {
 
         rule.onNodeWithContentDescription(appString(R.string.navigation_back)).assertIsNotEnabled()
         rule.runOnUiThread { backDispatcher.onBackPressed() }
-        rule.onNodeWithText(appString(R.string.onboarding_start_title)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_learn_title)).assertDoesNotExist()
         create.complete(Unit)
         rule.waitForIdle()
 
@@ -1383,7 +1383,7 @@ class StartGoalFlowTest {
 
         rule.onNodeWithContentDescription(appString(R.string.navigation_back)).assertIsEnabled()
         rule.runOnUiThread { backDispatcher.onBackPressed() }
-        rule.onNodeWithText(appString(R.string.onboarding_start_title)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_learn_title)).assertIsDisplayed()
     }
 
     @Test
