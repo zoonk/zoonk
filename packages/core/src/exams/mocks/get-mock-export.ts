@@ -86,12 +86,28 @@ function listTexts(review: readonly MockReviewEntry[]): Text[] {
   return [...texts.values()];
 }
 
+/** The score the notice converts to, when it has a table for it: its range, or one value. */
+function toScaled(scale: MockView["scoreNotes"]["scale"]) {
+  if (!scale || scale.score === null) {
+    return null;
+  }
+
+  return {
+    high: scale.range?.high ?? scale.score,
+    low: scale.range?.low ?? scale.score,
+    max: scale.max,
+  };
+}
+
 function toResult(view: MockView) {
   const { result } = view;
+  const hasWriting = Boolean(result?.points?.written?.length);
 
   return (
     result && {
       blank: result.blank,
+      /** The whole exam's estimate, objective and written together, when the paper has both. */
+      combined: hasWriting ? (view.scoreNotes.total ?? null) : null,
       estimate: result.irt && {
         high: result.irt.high,
         low: result.irt.low,
@@ -102,6 +118,7 @@ function toResult(view: MockView) {
       points: result.points ?? null,
       previous: result.previous,
       right: result.correct,
+      scaled: toScaled(view.scoreNotes.scale),
       total: result.total,
       unansweredAtTimeout: result.unansweredAtTimeout,
       verdict: view.verdict,

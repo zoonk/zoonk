@@ -246,6 +246,12 @@ msgctxt "hyugyG"
 msgid "{low}–{high} estimated, on a scale of {min} to {max}"
 msgstr "{min}~{max}점 만점 중 예상 점수 {low}~{high}점"
 
+#. An estimated score out of a maximum in a learner's exported mock exam file, like "68–72 of 100, estimated".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "itxt4G"
+msgid "{score} of {max}, estimated"
+msgstr "{max}점 만점에 {score}점(추정)"
+
 #: src/lib/mock-export/export-score-words.ts
 msgctxt "_KiSij"
 msgid "Your last mock exam: {score}"
@@ -267,6 +273,12 @@ msgstr "총 {max}점 중 {earned}점 (최소 {minimum}점{met, select, true {: �
 msgctxt "y7pLO8"
 msgid "Mock exam {number}"
 msgstr "{number}회 모의고사"
+
+#. In a learner's exported mock exam file, under the whole exam's score: the points of its objective questions alone, like "Objective questions: 16 of 28 points".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "vAK6Le"
+msgid "Objective questions: {earned} of {asked} points"
+msgstr "객관식 문제 점수: {earned}/{asked}점"
 
 #: src/lib/mock-export/export-score-words.ts
 msgctxt "3YnSzO"
@@ -290,6 +302,12 @@ msgstr "{earned}점 / {total}점"
 msgctxt "QxmPIt"
 msgid "Your preparation: {before} → {after}"
 msgstr "준비도: {before} → {after}"
+
+#. In a learner's exported mock exam file, under the score: the same result on the exam's own scale, like "On the exam's scale: 68–72 of 100, estimated".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "86KKRh"
+msgid "On the exam’s scale: {score}"
+msgstr "시험 자체 점수 기준: {score}"
 
 #. A mock exam's best subject, in a learner's exported file.
 #: src/lib/mock-export/export-score-words.ts

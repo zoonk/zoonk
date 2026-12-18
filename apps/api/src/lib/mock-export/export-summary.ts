@@ -27,6 +27,13 @@ function scoreLine({ result, words }: { result: Result; words: ExportWords }): s
     return words.estimate(low, high, scale.min, scale.max);
   }
 
+  // A paper with writing scores as one exam, converted where the notice has a table for it.
+  const whole = result.combined ? (result.scaled ?? result.combined) : null;
+
+  if (whole) {
+    return words.estimatedOf(whole.low, whole.high, whole.max);
+  }
+
   if (result.points) {
     return result.points.asked > 0 ? words.points(result.points.earned, result.points.asked) : null;
   }
@@ -86,6 +93,16 @@ export function writeSummary({ file, words }: { file: MockExport; words: ExportW
 
   const score = scoreLine({ result, words });
 
+  const objective =
+    result.combined && result.points && result.points.asked > 0 ? result.points : null;
+
+  const scaled = !result.combined && !result.estimate ? result.scaled : null;
+
+  const scoreFacts = [
+    objective ? words.objectivePart(objective.earned, objective.asked) : null,
+    scaled ? words.scaledScore(words.estimatedOf(scaled.low, scaled.high, scaled.max)) : null,
+  ].filter((line): line is string => Boolean(line));
+
   const verdict = [
     result.verdict?.strongest ? words.strongest(result.verdict.strongest) : null,
     result.verdict?.weakest ? words.workOn(result.verdict.weakest) : null,
@@ -96,6 +113,7 @@ export function writeSummary({ file, words }: { file: MockExport; words: ExportW
     "",
     words.date(exam.date),
     ...(score ? ["", `**${words.scoreLabel}:** ${score}`] : []),
+    ...scoreFacts.flatMap((line) => ["", line]),
     "",
     words.unsureSplit(countBy(questions)),
     ...ruleLines({ file, words }).flatMap((line) => ["", line]),

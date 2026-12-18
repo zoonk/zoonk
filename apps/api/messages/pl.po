@@ -246,6 +246,12 @@ msgctxt "hyugyG"
 msgid "{low}–{high} estimated, on a scale of {min} to {max}"
 msgstr "szacunkowo {low}–{high}, w skali od {min} do {max}"
 
+#. An estimated score out of a maximum in a learner's exported mock exam file, like "68–72 of 100, estimated".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "itxt4G"
+msgid "{score} of {max}, estimated"
+msgstr "{score} z {max}, szacunkowo"
+
 #: src/lib/mock-export/export-score-words.ts
 msgctxt "_KiSij"
 msgid "Your last mock exam: {score}"
@@ -267,6 +273,12 @@ msgstr "{earned} z {max} pkt (minimum {minimum} pkt{met, select, true {: spełn
 msgctxt "y7pLO8"
 msgid "Mock exam {number}"
 msgstr "Egzamin próbny {number}"
+
+#. In a learner's exported mock exam file, under the whole exam's score: the points of its objective questions alone, like "Objective questions: 16 of 28 points".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "vAK6Le"
+msgid "Objective questions: {earned} of {asked} points"
+msgstr "Pytania zamknięte: {earned} z {asked} pkt"
 
 #: src/lib/mock-export/export-score-words.ts
 msgctxt "3YnSzO"
@@ -290,6 +302,12 @@ msgstr "{earned} z {total} pkt"
 msgctxt "QxmPIt"
 msgid "Your preparation: {before} → {after}"
 msgstr "Twoje przygotowanie: {before} → {after}"
+
+#. In a learner's exported mock exam file, under the score: the same result on the exam's own scale, like "On the exam's scale: 68–72 of 100, estimated".
+#: src/lib/mock-export/export-score-words.ts
+msgctxt "86KKRh"
+msgid "On the exam’s scale: {score}"
+msgstr "W skali egzaminu: {score}"
 
 #. A mock exam's best subject, in a learner's exported file.
 #: src/lib/mock-export/export-score-words.ts

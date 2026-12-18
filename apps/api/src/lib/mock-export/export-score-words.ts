@@ -61,6 +61,16 @@ export async function scoreWords(locale: string) {
           min: number.format(min),
         },
       }),
+    estimatedOf: (low: number, high: number, max: number) =>
+      t({
+        description:
+          'An estimated score out of a maximum in a learner\'s exported mock exam file, like "68–72 of 100, estimated".',
+        message: "{score} of {max}, estimated",
+        values: {
+          max: number.format(max),
+          score: low === high ? number.format(low) : `${number.format(low)}–${number.format(high)}`,
+        },
+      }),
     lastMock: (score: number) => t("Your last mock exam: {score}", { score: number.format(score) }),
     leftAtTimeout: (count: number) =>
       t({
@@ -83,6 +93,13 @@ export async function scoreWords(locale: string) {
         },
       }),
     mockTitle: (value: number) => t("Mock exam {number}", { number: String(value) }),
+    objectivePart: (earned: number, asked: number) =>
+      t({
+        description:
+          "In a learner's exported mock exam file, under the whole exam's score: the points of its objective questions alone, like \"Objective questions: 16 of 28 points\".",
+        message: "Objective questions: {earned} of {asked} points",
+        values: { asked: number.format(asked), earned: number.format(earned) },
+      }),
     of: (earned: number, total: number) =>
       t("{correct} of {total}", { correct: number.format(earned), total: number.format(total) }),
     penaltyRule: (share: number) =>
@@ -106,6 +123,13 @@ export async function scoreWords(locale: string) {
           "How ready for the exam the learner's study plan says they are, before and after a mock, in their exported file.",
         message: "Your preparation: {before} → {after}",
         values: { after: percent.format(after), before: percent.format(before) },
+      }),
+    scaledScore: (score: string) =>
+      t({
+        description:
+          "In a learner's exported mock exam file, under the score: the same result on the exam's own scale, like \"On the exam's scale: 68–72 of 100, estimated\".",
+        message: "On the exam’s scale: {score}",
+        values: { score },
       }),
     strongest: (subject: string) =>
       t({
