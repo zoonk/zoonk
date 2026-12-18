@@ -138,7 +138,7 @@ export function WorldScreen({
             <li key={lesson.stepId}>
               <ListRowLink
                 end={
-                  <span className="text-muted-foreground flex shrink-0 items-center gap-1.5">
+                  <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 self-center">
                     <RotateCcwIcon aria-hidden="true" className="size-5" />
                     {t("Replay")}
                   </span>
@@ -157,7 +157,12 @@ export function WorldScreen({
           {world.decisions.map((decision) => (
             <li key={decision.stepId}>
               <ListRowLink
-                end={<RotateCcwIcon aria-hidden="true" className="text-muted-foreground size-5" />}
+                end={
+                  <RotateCcwIcon
+                    aria-hidden="true"
+                    className="text-muted-foreground size-5 shrink-0 self-center"
+                  />
+                }
                 href={hrefs.lesson(decision.lessonId)}
               >
                 <ListRowContent>
