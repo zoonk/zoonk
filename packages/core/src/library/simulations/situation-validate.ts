@@ -28,6 +28,7 @@ type SituationIssueCode =
   | "temptingMissesBite"
   | "tooManyCombinations"
   | "twistAnswer"
+  | "twistRefusesSound"
   | "twistTrivial"
   | "unreachableOutcome";
 
@@ -247,7 +248,18 @@ function twistIssues(situation: Situation): SituationIssue[] {
         return [{ code: "twistTrivial", message: `Twist "${twist.id}": every plan passes` }];
       }
 
-      return [];
+      const refused = ends.find(
+        (run) => run.outcome.kind === "sound" && !twist.accept.includes(run.outcome.id),
+      );
+
+      return refused
+        ? [
+            {
+              code: "twistRefusesSound",
+              message: `Twist "${twist.id}": a plan that ends in "${refused.outcome.id}", a sound end, fails. Accept every sound end, or ask a predict twist when that makes every plan pass`,
+            },
+          ]
+        : [];
     }
 
     const run = endOf(situation, twist.choices, { facts: twist.facts });

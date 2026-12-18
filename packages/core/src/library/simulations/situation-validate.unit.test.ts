@@ -173,6 +173,18 @@ describe(validateSituation, () => {
     expect(codes(situation)).toContain("twistTrivial");
   });
 
+  it("a plan twist never marks a sound end wrong", () => {
+    const situation = edited(atomicLight, (draft) => {
+      const twist = draft.twists[0]!;
+
+      if (twist.kind === "plan") {
+        twist.accept = ["glow"];
+      }
+    });
+
+    expect(codes(situation)).toStrictEqual(["twistRefusesSound"]);
+  });
+
   it("the schema refuses unknown names and backward jumps", () => {
     const unknownName = edited(parcelamento, (draft) => {
       draft.eachTurn.start[0] = { op: "set", quantity: "month", value: "salary" };
