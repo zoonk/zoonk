@@ -48,17 +48,20 @@ function toWordings(text: string): Set<string>[] {
  * another reading kept whole. A rule covers another only when it states each of its sentences
  * whole, so an exception never stands in for the general rule it narrows.
  */
-function covers({ fuller, rule }: { fuller: string; rule: string }): boolean {
+export function coversConvention({ fuller, rule }: { fuller: string; rule: string }): boolean {
   const sentences = toSentences(normalizeText(rule));
   return toWordings(fuller).some((wording) => sentences.every((sentence) => wording.has(sentence)));
 }
 
 function addConvention(kept: Convention[], rule: Convention): Convention[] {
-  if (kept.some((other) => covers({ fuller: other.text, rule: rule.text }))) {
+  if (kept.some((other) => coversConvention({ fuller: other.text, rule: rule.text }))) {
     return kept;
   }
 
-  const covered = new Set(kept.filter((other) => covers({ fuller: rule.text, rule: other.text })));
+  const covered = new Set(
+    kept.filter((other) => coversConvention({ fuller: rule.text, rule: other.text })),
+  );
+
   const index = kept.findIndex((other) => covered.has(other));
 
   return index === -1
