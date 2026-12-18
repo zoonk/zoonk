@@ -191,12 +191,12 @@ fun LessonPlayerState.continueReading(now: Long): LessonPlayerState {
     return copy(revealed = revealed + (step.id to shown + 1))
 }
 
-fun LessonPlayerState.continueChallenge(): LessonPlayerState {
+fun LessonPlayerState.continueCase(): LessonPlayerState {
     val step = currentStep ?: return this
-    val challenge = step.content as? StepContent.Challenge ?: return this
+    val case = step.content as? StepContent.Case ?: return this
     val shown = revealed[step.id] ?: 0
-    val progress = challengeProgress(challenge.content, answers[step.id], shown)
-    val canMove = progress is ChallengeProgress.Intro || (progress is ChallengeProgress.Deciding && progress.pendingChoiceId != null)
+    val progress = case.progress(answers[step.id], shown)
+    val canMove = progress is CaseProgress.Intro || (progress is CaseProgress.Deciding && progress.pendingMoveId != null)
 
     return if (canMove) copy(revealed = revealed + (step.id to shown + 1)) else this
 }

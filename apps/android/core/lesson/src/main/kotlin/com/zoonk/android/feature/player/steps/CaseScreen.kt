@@ -53,22 +53,21 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.activities.ActivityAnnouncement
-import com.zoonk.android.feature.player.engine.ChallengeDebrief
-import com.zoonk.android.feature.player.engine.ChallengeMeterState
-import com.zoonk.android.feature.player.engine.ChallengeMove
-import com.zoonk.android.feature.player.engine.ChallengeProgress
+import com.zoonk.android.feature.player.engine.CaseDebrief
+import com.zoonk.android.feature.player.engine.CaseMeterState
+import com.zoonk.android.feature.player.engine.CaseProgress
+import com.zoonk.android.feature.player.engine.CaseStep
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
-import com.zoonk.android.feature.player.engine.challengeDebrief
-import com.zoonk.android.feature.player.engine.challengeMeters
-import com.zoonk.android.feature.player.engine.challengeNames
-import com.zoonk.android.feature.player.engine.challengeProgress
-import com.zoonk.android.feature.player.engine.fillChallengeNames
-import com.zoonk.android.feature.player.engine.pickChallengeChoice
-import com.zoonk.android.feature.player.model.ChallengeMessage
-import com.zoonk.android.feature.player.model.ChallengePanel
-import com.zoonk.android.feature.player.model.ChallengeSlot
-import com.zoonk.android.feature.player.model.ChallengeStepContent
+import com.zoonk.android.feature.player.engine.caseDebrief
+import com.zoonk.android.feature.player.engine.caseNames
+import com.zoonk.android.feature.player.engine.fillCaseNames
+import com.zoonk.android.feature.player.engine.meterHistory
+import com.zoonk.android.feature.player.engine.progress
+import com.zoonk.android.feature.player.model.CaseMessage
+import com.zoonk.android.feature.player.model.CasePanel
+import com.zoonk.android.feature.player.model.CaseSlot
+import com.zoonk.android.feature.player.model.ChapterCase
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
@@ -92,71 +91,73 @@ import com.zoonk.android.ui.richtext.rememberMathWords
 import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepChallengeContent.Variant
-import com.zoonk.api.models.PlayableLibraryStepChallengeContentMetersInner.GoodWhen
+import com.zoonk.api.models.PlayableLibraryStepSimulationContentCaseScreenCase.Variant
+import com.zoonk.api.models.PlayableLibraryStepSimulationContentCaseScreenCaseMetersInner.GoodWhen
 import kotlin.math.abs
 import kotlin.math.max
 
-/** The learner's colleagues' names for a challenge's `{{slot}}`s, read once for the lesson. */
-val LocalChallengeTeam = staticCompositionLocalOf<List<String>?> { null }
+/** The learner's colleagues' names for a case's `{{slot}}`s, read once for the lesson. */
+val LocalCaseTeam = staticCompositionLocalOf<List<String>?> { null }
 
 private const val BUBBLE_SHARE = 0.8f
 private const val BIG_METER_CHANGE = 25L
 private const val METER_MAX = 100f
 
-private class ChallengeNames(
+private class CaseNames(
     val names: Map<String, String>,
 ) {
-    fun fill(text: String) = fillChallengeNames(text, names)
+    fun fill(text: String) = fillCaseNames(text, names)
 }
 
-/** Main's `ChallengeStepView`: the case's intro, the conversation decision by decision, then its debrief. */
+/** Main's `CaseStepView`: the case's intro, the conversation decision by decision, then its debrief. */
 @Composable
-internal fun ChallengeView(
+internal fun CaseView(
     step: LessonStep,
-    content: StepContent.Challenge,
+    content: StepContent.Case,
     answer: LessonAnswer?,
     result: StepResult?,
     state: LessonPlayerState,
     actions: StepActions,
     part: StepPart,
 ) {
-    val challenge = content.content
-    val team = LocalChallengeTeam.current
-    val names = remember(challenge.team, team) { ChallengeNames(challengeNames(challenge.team, team)) }
+    val case = content.content
+    val team = LocalCaseTeam.current
+    val names = remember(case.team, team) { CaseNames(caseNames(case.team, team)) }
 
-    when (val progress = challengeProgress(challenge, answer, state.revealed[step.id] ?: 0)) {
-        ChallengeProgress.Intro -> {
-            if (part.showsScreen) ChallengeIntro(challenge, names)
+    val shown = state.revealed[step.id] ?: 0
+    val progress = remember(content, answer, shown) { content.progress(answer, shown) }
+    when (progress) {
+        CaseProgress.Intro -> {
+            if (part.showsScreen) CaseIntro(case, names)
         }
 
-        is ChallengeProgress.Ended -> {
+        is CaseProgress.Ended -> {
             when {
                 // On a spread the conversation stays beside its debrief; its outcome opens the debrief.
                 result != null && part == StepPart.Screen -> {
-                    ChallengeConversation(challenge, names, progress.walk.moves, progress, state, actions, part, showsOutcome = false)
+                    CaseConversation(content, names, progress, state, actions, part, showsOutcome = false)
                 }
 
                 result != null -> {
-                    ChallengeDebriefView(challenge, names, progress.walk.moves)
+                    CaseDebriefView(case, names, progress)
                 }
 
                 part.showsScreen -> {
-                    ChallengeConversation(challenge, names, progress.walk.moves, progress, state, actions, part)
+                    CaseConversation(content, names, progress, state, actions, part)
                 }
             }
         }
 
-        is ChallengeProgress.Deciding -> {
-            ChallengeConversation(challenge, names, progress.walk.moves, progress, state, actions, part)
+        is CaseProgress.Deciding -> {
+            CaseConversation(content, names, progress, state, actions, part)
         }
     }
 }
 
 @Composable
-private fun ChallengeIntro(
-    content: ChallengeStepContent,
-    names: ChallengeNames,
+private fun CaseIntro(
+    content: ChapterCase,
+    names: CaseNames,
 ) {
     val setting = names.fill(content.setting)
 
@@ -180,7 +181,7 @@ private fun ChallengeIntro(
 
         OutlinedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChallengeLabel(stringResource(R.string.player_challenge_mission), heading = true)
+                CaseLabel(stringResource(R.string.player_challenge_mission), heading = true)
                 RichText(
                     text = names.fill(content.mission),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal),
@@ -203,15 +204,15 @@ private fun ChallengeIntro(
             }
         }
 
-        content.panels.forEach { ChallengePanelView(it, names) }
+        content.panels.forEach { CasePanelView(it, names) }
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            ChallengeLabel(stringResource(R.string.player_challenge_team), heading = true)
+            CaseLabel(stringResource(R.string.player_challenge_team), heading = true)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 content.team.forEach { slot ->
                     val name = names.names[slot.id] ?: slot.role
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        ChallengeAvatar(name, slot)
+                        CaseAvatar(name, slot)
                         Column {
                             Text(name, style = MaterialTheme.typography.labelLarge)
                             if (!slot.ai && name != slot.role) {
@@ -230,32 +231,34 @@ private fun ChallengeIntro(
 }
 
 @Composable
-private fun ChallengeConversation(
-    content: ChallengeStepContent,
-    names: ChallengeNames,
-    moves: List<ChallengeMove>,
-    progress: ChallengeProgress,
+private fun CaseConversation(
+    case: StepContent.Case,
+    names: CaseNames,
+    progress: CaseProgress.Playing,
     state: LessonPlayerState,
     actions: StepActions,
     part: StepPart,
     showsOutcome: Boolean = true,
 ) {
+    val content = case.content
+    val moves = progress.steps
+    val history = remember(case, progress.confirmed) { case.meterHistory(progress.confirmed) }
     val newest = remember { BringIntoViewRequester() }
     val chart = remember { BringIntoViewRequester() }
     val placed = remember { DecisionPlace() }
     val resources = LocalResources.current
     val latest = moves.lastOrNull()
-    val jump = latest?.choice?.timeJump
+    val jump = latest?.move?.timeJump
     val panel =
         jump?.panel?.let { shown ->
             listOfNotNull(shown.title) + shown.metrics.flatMap { listOfNotNull(it.label, it.value, it.note) } + listOfNotNull(shown.note)
         }
-    val upcoming = (progress as? ChallengeProgress.Deciding)?.walk?.node
+    val upcoming = (progress as? CaseProgress.Deciding)?.beat
     val upcomingVisual = remember(upcoming?.visual) { upcoming?.visual?.recode<StepVisual, LessonVisual>() }
 
     val words = rememberMathWords()
 
-    fun said(message: ChallengeMessage): String =
+    fun said(message: CaseMessage): String =
         resources.getString(
             R.string.player_challenge_said,
             names.names[message.from] ?: message.from,
@@ -284,17 +287,17 @@ private fun ChallengeConversation(
                 } else {
                     val shown = (listOfNotNull(jump?.label) + panel.orEmpty()).map(names::fill)
                     val messages = upcoming?.messages.orEmpty().map(::said)
-                    (latest.choice.replies.map(::said) + shown + messages + listOfNotNull(upcomingVisual?.title)).joinToString(" ")
+                    (latest.move.replies.map(::said) + shown + messages + listOfNotNull(upcomingVisual?.title)).joinToString(" ")
                 },
             )
         }
 
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             if (part.showsScreen) {
-                ChallengeMoves(
+                CaseSteps(
                     content,
                     names,
-                    moves,
+                    history,
                     progress,
                     chart,
                     placed,
@@ -302,37 +305,37 @@ private fun ChallengeConversation(
             }
 
             Box(Modifier.bringIntoViewRequester(newest).onGloballyPositioned { placed.decision = it }) {
-                if (progress is ChallengeProgress.Deciding) {
+                if (progress is CaseProgress.Deciding) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         if (part.showsScreen) {
                             RichText(
-                                text = names.fill(progress.walk.node.prompt),
+                                text = names.fill(progress.beat.prompt),
                                 modifier = Modifier.semantics { heading() },
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             )
                         }
                         if (part.showsTurn) {
                             if (content.panels.isNotEmpty()) {
-                                key(progress.walk.node.id) { ChallengeStartingFigures(content, names) }
+                                key(progress.beat.id) { CaseStartingFigures(content, names) }
                             }
                             ChoiceOptions(
                                 options =
-                                    progress.walk.node.choices
-                                        .map { ChoiceOption(it.id, names.fill(it.text), isCorrect = false) },
-                                selectedId = progress.pendingChoiceId,
+                                    progress.beat.moves
+                                        .map { ChoiceOption(it.id, names.fill(it.label), isCorrect = false) },
+                                selectedId = progress.pendingMoveId,
                                 isChecked = false,
                                 isGuess = false,
                                 locked = state.phase != LessonPhase.Playing,
-                                onSelect = { id -> actions.select(pickChallengeChoice(id, progress.confirmed)) },
+                                onSelect = { id -> actions.select(progress.pick(id)) },
                                 label = stringResource(R.string.player_challenge_your_options),
                             )
                         }
                     }
-                } else if (progress is ChallengeProgress.Ended && showsOutcome) {
+                } else if (progress is CaseProgress.Ended && showsOutcome) {
                     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.large) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ChallengeLabel(stringResource(R.string.player_challenge_what_happened), heading = true)
-                            RichText(text = names.fill(progress.walk.ending.outcome), style = MaterialTheme.typography.bodyLarge)
+                            CaseLabel(stringResource(R.string.player_challenge_what_happened), heading = true)
+                            RichText(text = names.fill(progress.outcome), style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }
@@ -342,9 +345,9 @@ private fun ChallengeConversation(
 }
 
 @Composable
-private fun ChallengeStartingFigures(
-    content: ChallengeStepContent,
-    names: ChallengeNames,
+private fun CaseStartingFigures(
+    content: ChapterCase,
+    names: CaseNames,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     DisclosureRow(
@@ -355,30 +358,30 @@ private fun ChallengeStartingFigures(
         modifier = Modifier.bleed(LIST_ITEM_INSET),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            content.panels.forEach { ChallengePanelView(it, names) }
+            content.panels.forEach { CasePanelView(it, names) }
         }
     }
 }
 
 @Composable
-private fun ChallengeMoves(
-    content: ChallengeStepContent,
-    names: ChallengeNames,
-    moves: List<ChallengeMove>,
-    progress: ChallengeProgress,
+private fun CaseSteps(
+    content: ChapterCase,
+    names: CaseNames,
+    history: List<List<CaseMeterState>>,
+    progress: CaseProgress.Playing,
     chart: BringIntoViewRequester,
     placed: DecisionPlace,
 ) {
-    ChallengeMeters(challengeMeters(content, moves), names, moved = moves.isNotEmpty())
+    CaseMeters(history.last(), names, moved = progress.steps.isNotEmpty())
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        moves.forEach { move ->
-            move.node.messages.forEach { ChallengeMessageView(it, content.team, names) }
-            move.node.visual?.let { ChallengeVisual(it) }
-            ChallengePick(names.fill(move.choice.text))
-            ChallengeEffects(move, content, names)
-            move.choice.replies.forEach { ChallengeMessageView(it, content.team, names) }
-            move.choice.timeJump?.let { jump ->
+        progress.steps.forEachIndexed { index, step ->
+            step.beat.messages.forEach { CaseMessageView(it, content.team, names) }
+            step.beat.visual?.let { CaseVisual(it) }
+            CasePick(names.fill(step.move.label))
+            CaseEffects(history[index + 1], names)
+            step.move.replies.forEach { CaseMessageView(it, content.team, names) }
+            step.move.timeJump?.let { jump ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     HorizontalDivider(Modifier.weight(1f))
                     Icon(
@@ -394,20 +397,20 @@ private fun ChallengeMoves(
                     )
                     HorizontalDivider(Modifier.weight(1f))
                 }
-                jump.panel?.let { ChallengePanelView(it, names) }
+                jump.panel?.let { CasePanelView(it, names) }
             }
         }
-        if (progress is ChallengeProgress.Deciding) {
-            progress.walk.node.messages.forEach {
-                ChallengeMessageView(
+        if (progress is CaseProgress.Deciding) {
+            progress.beat.messages.forEach {
+                CaseMessageView(
                     it,
                     content.team,
                     names,
                 )
             }
-            progress.walk.node.visual
+            progress.beat.visual
                 ?.let { visual ->
-                    ChallengeVisual(visual, Modifier.bringIntoViewRequester(chart).onGloballyPositioned { placed.chart = it })
+                    CaseVisual(visual, Modifier.bringIntoViewRequester(chart).onGloballyPositioned { placed.chart = it })
                 }
         }
     }
@@ -419,7 +422,7 @@ private class DecisionPlace {
 }
 
 @Composable
-private fun ChallengeVisual(
+private fun CaseVisual(
     visual: StepVisual,
     modifier: Modifier = Modifier,
 ) {
@@ -428,7 +431,7 @@ private fun ChallengeVisual(
 }
 
 @Composable
-private fun ChallengeLabel(
+private fun CaseLabel(
     text: String,
     heading: Boolean = false,
     color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -442,9 +445,9 @@ private fun ChallengeLabel(
 }
 
 @Composable
-private fun ChallengeAvatar(
+private fun CaseAvatar(
     name: String,
-    slot: ChallengeSlot?,
+    slot: CaseSlot?,
 ) {
     val ai = slot?.ai == true
 
@@ -472,13 +475,13 @@ private fun ChallengeAvatar(
 }
 
 @Composable
-private fun ChallengePanelView(
-    panel: ChallengePanel,
-    names: ChallengeNames,
+private fun CasePanelView(
+    panel: CasePanel,
+    names: CaseNames,
 ) {
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            panel.title?.let { ChallengeLabel(names.fill(it)) }
+            panel.title?.let { CaseLabel(names.fill(it)) }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 panel.metrics.forEach { metric ->
                     Column(Modifier.widthIn(min = 120.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -515,17 +518,17 @@ private fun ChallengePanelView(
 }
 
 @Composable
-private fun ChallengeMessageView(
-    message: ChallengeMessage,
-    slots: List<ChallengeSlot>,
-    names: ChallengeNames,
+private fun CaseMessageView(
+    message: CaseMessage,
+    slots: List<CaseSlot>,
+    names: CaseNames,
 ) {
     val slot = slots.firstOrNull { it.id == message.from }
     val name = names.names[message.from] ?: message.from
     val role = slot?.takeUnless { it.ai || name == it.role }?.let { names.fill(it.role) }
 
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        ChallengeAvatar(name, slot)
+        CaseAvatar(name, slot)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(name, Modifier.alignByBaseline(), style = MaterialTheme.typography.labelLarge)
@@ -545,7 +548,7 @@ private fun ChallengeMessageView(
 
 /** The learner's pick, said as theirs. */
 @Composable
-private fun ChallengePick(text: String) {
+private fun CasePick(text: String) {
     val you = stringResource(R.string.player_challenge_you, text)
 
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
@@ -558,22 +561,11 @@ private fun ChallengePick(text: String) {
 }
 
 @Composable
-private fun ChallengeEffects(
-    move: ChallengeMove,
-    content: ChallengeStepContent,
-    names: ChallengeNames,
+private fun CaseEffects(
+    meters: List<CaseMeterState>,
+    names: CaseNames,
 ) {
-    val moved =
-        move.choice.effects.mapNotNull { effect ->
-            content.meters.firstOrNull { it.id == effect.meter }?.takeIf { effect.change != 0L }?.let {
-                ChallengeMeterState(
-                    it,
-                    0,
-                    effect.change,
-                )
-            }
-        }
-
+    val moved = meters.filter { it.change != 0L }
     if (moved.isEmpty()) return
 
     FlowRow(
@@ -594,7 +586,7 @@ private fun ChallengeEffects(
 }
 
 @Composable
-private fun MeterChange(meter: ChallengeMeterState) {
+private fun MeterChange(meter: CaseMeterState) {
     if (meter.change == 0L) {
         Text(
             stringResource(R.string.player_challenge_no_change),
@@ -629,9 +621,9 @@ private fun MeterChange(meter: ChallengeMeterState) {
 }
 
 @Composable
-private fun ChallengeMeters(
-    meters: List<ChallengeMeterState>,
-    names: ChallengeNames,
+private fun CaseMeters(
+    meters: List<CaseMeterState>,
+    names: CaseNames,
     moved: Boolean,
 ) {
     if (meters.isEmpty()) return
@@ -649,7 +641,7 @@ private fun ChallengeMeters(
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             meters.forEach { meter ->
-                val share by animateFloatAsState(meter.value / METER_MAX, label = "challenge meter")
+                val share by animateFloatAsState(meter.value / METER_MAX, label = "case meter")
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     FlowRow(
                         Modifier.fillMaxWidth(),
@@ -696,13 +688,12 @@ private fun ChallengeMeters(
 }
 
 @Composable
-private fun ChallengeDebriefView(
-    content: ChallengeStepContent,
-    names: ChallengeNames,
-    moves: List<ChallengeMove>,
+private fun CaseDebriefView(
+    content: ChapterCase,
+    names: CaseNames,
+    progress: CaseProgress.Ended,
 ) {
-    val debrief = challengeDebrief(content, moves)
-    val outcome = content.endings.firstOrNull { it.id == moves.lastOrNull()?.choice?.next }?.outcome
+    val debrief = caseDebrief(content, progress.steps)
     val top = remember { BringIntoViewRequester() }
 
     // It replaces the conversation, which left the screen scrolled to its end.
@@ -721,18 +712,16 @@ private fun ChallengeDebriefView(
                     },
                 ),
             )
-            outcome?.let {
-                RichText(
-                    text = names.fill(it),
-                    style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
-                )
-            }
+            RichText(
+                text = names.fill(progress.outcome),
+                style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
+            )
         }
 
         DebriefNotes(debrief, names)
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChallengeLabel(stringResource(R.string.player_challenge_skills), heading = true)
+            CaseLabel(stringResource(R.string.player_challenge_skills), heading = true)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 content.skills.forEach { skill ->
                     Surface(
@@ -752,7 +741,7 @@ private fun ChallengeDebriefView(
         debrief.practice?.let { practice ->
             Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.large) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    ChallengeLabel(stringResource(R.string.player_challenge_practice), heading = true)
+                    CaseLabel(stringResource(R.string.player_challenge_practice), heading = true)
                     RichText(text = names.fill(practice.practice), style = MaterialTheme.typography.bodyLarge)
                 }
             }
@@ -762,8 +751,8 @@ private fun ChallengeDebriefView(
 
 @Composable
 private fun DebriefNotes(
-    debrief: ChallengeDebrief,
-    names: ChallengeNames,
+    debrief: CaseDebrief,
+    names: CaseNames,
 ) {
     if (debrief.good.isEmpty() && debrief.improve.isEmpty()) return
 
@@ -818,7 +807,7 @@ private fun NoteSection(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ChallengeLabel(title, heading = true, color = color)
+        CaseLabel(title, heading = true, color = color)
         content()
     }
 }

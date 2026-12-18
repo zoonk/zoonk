@@ -1,8 +1,13 @@
 package com.zoonk.android.feature.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -10,8 +15,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.LoadState
@@ -73,7 +81,7 @@ internal fun WorldScreen(
             goal != null && world != null -> {
                 PageHeader(world.title, goal.displayName, Modifier.padding(horizontal = LIST_ITEM_INSET))
                 WorldDetails(world, navigator)
-                if (world.decisions.isNotEmpty()) {
+                if (world.decisions.isNotEmpty() || world.dropped.isNotEmpty()) {
                     TextButton(onClick = {
                         saving = true
                         scope.launch {
@@ -171,9 +179,23 @@ private fun WorldDetails(
             }
         }
     }
-    if (world.decisions.isNotEmpty()) {
+    if (world.decisions.isNotEmpty() || world.dropped.isNotEmpty()) {
         SectionHeader(stringResource(R.string.situation_decisions), Modifier.padding(horizontal = LIST_ITEM_INSET))
         Column {
+            world.dropped.forEach { lesson ->
+                val muted = MaterialTheme.colorScheme.onSurfaceVariant
+                ListRow(
+                    headline = { Text(lesson.lessonTitle, color = muted) },
+                    onClick = { navigator.open(AppRoute.Lesson(lesson.lessonId.toString())) },
+                    chevron = false,
+                    meta = {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(painterResource(R.drawable.ic_replay), null, Modifier.size(20.dp), tint = muted)
+                            Text(stringResource(R.string.situation_replay), color = muted, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    },
+                )
+            }
             world.decisions.forEach { decision ->
                 ListRow(headline = {
                     Text(stringResource(R.string.situation_decision, decision.label, decision.turn))

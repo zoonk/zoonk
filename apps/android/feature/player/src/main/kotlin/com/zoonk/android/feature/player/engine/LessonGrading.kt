@@ -53,13 +53,16 @@ fun gradeOnDevice(
             }
         }
 
-        is StepContent.Challenge -> {
-            val choiceIds = (answer as? LessonAnswer.Challenge)?.choiceIds.orEmpty()
-            gradeChallengePath(content.content, choiceIds)?.let { grade ->
+        is StepContent.Case -> {
+            val picks = answer as? LessonAnswer.Simulation
+            val ended = picks?.let { content.progress(it, it.choices.size + 1) } as? CaseProgress.Ended
+            ended?.let {
+                val score = it.score
                 StepResult(
-                    isCorrect = grade.isCorrect,
-                    answerText = grade.moves.joinToString(" → ") { it.choice.text },
-                    feedback = grade.ending.outcome,
+                    isCorrect = score >= 0.5,
+                    score = score,
+                    answerText = it.steps.joinToString(" → ") { step -> step.move.label },
+                    feedback = it.outcome,
                 )
             }
         }

@@ -72,23 +72,23 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     }
     if (step.isReadStep) return PrimaryAction(isCheck = false, label = readLabel(step))
 
-    val challenge = step.content as? StepContent.Challenge
-    if (challenge != null) {
-        return when (val progress = challengeProgress(challenge.content, answers[step.id], revealed[step.id] ?: 0)) {
-            ChallengeProgress.Intro -> {
+    val case = step.content as? StepContent.Case
+    if (case != null) {
+        return when (val progress = case.progress(answers[step.id], revealed[step.id] ?: 0)) {
+            CaseProgress.Intro -> {
                 PrimaryAction(isCheck = false, label = PrimaryLabel.Start)
             }
 
-            is ChallengeProgress.Ended -> {
+            is CaseProgress.Ended -> {
                 PrimaryAction(isCheck = true, label = PrimaryLabel.SeeHowItWent)
             }
 
-            is ChallengeProgress.Deciding -> {
+            is CaseProgress.Deciding -> {
                 PrimaryAction(
                     isCheck = false,
                     label = PrimaryLabel.Confirm,
                     enabled =
-                        progress.pendingChoiceId != null,
+                        progress.pendingMoveId != null,
                 )
             }
         }

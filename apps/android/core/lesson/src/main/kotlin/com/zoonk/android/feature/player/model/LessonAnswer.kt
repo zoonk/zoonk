@@ -7,7 +7,6 @@ import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.LessonRunAnswerResult
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.LessonStepAnswerActivity
-import com.zoonk.api.models.LessonStepAnswerChallenge
 import com.zoonk.api.models.LessonStepAnswerCheck
 import com.zoonk.api.models.LessonStepAnswerFillBlank
 import com.zoonk.api.models.LessonStepAnswerListening
@@ -71,12 +70,6 @@ sealed interface LessonAnswer {
     @Serializable
     data class Activity(
         val answer: ActivityAnswer,
-    ) : LessonAnswer
-
-    /** The choice picked at each decision, in order. */
-    @Serializable
-    data class Challenge(
-        val choiceIds: List<String>,
     ) : LessonAnswer
 
     @Serializable
@@ -160,10 +153,6 @@ fun LessonAnswer.toApi(): LessonStepAnswer? =
             )
         }
 
-        is LessonAnswer.Challenge -> {
-            LessonStepAnswer.LessonStepAnswerChallengeValue(LessonStepAnswerChallenge(choiceIds, LessonStepAnswerChallenge.Kind.CHALLENGE))
-        }
-
         is LessonAnswer.FillBlank -> {
             LessonStepAnswer.LessonStepAnswerFillBlankValue(
                 LessonStepAnswerFillBlank(LessonStepAnswerFillBlank.Kind.FILL_BLANK, userAnswers),
@@ -237,10 +226,6 @@ fun LessonStepAnswer.toLessonAnswer(): LessonAnswer =
 
         is LessonStepAnswer.LessonStepAnswerSimulationValue -> {
             LessonAnswer.Simulation(value.choices.orEmpty().map { Situation.Choice(it.beat, it.move, it.inputs) }, value.optionId)
-        }
-
-        is LessonStepAnswer.LessonStepAnswerChallengeValue -> {
-            LessonAnswer.Challenge(value.choiceIds)
         }
 
         is LessonStepAnswer.LessonStepAnswerFillBlankValue -> {

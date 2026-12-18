@@ -29,16 +29,26 @@ private fun LessonPlayerState.resumePosition(lessonLength: Int): Int {
     if (resumedPlace?.atMap == true && LESSON_MAP_STEP_ID in steps) return bound
     val last = queue.take(bound).indexOfLast { steps[it]?.isAnswerable == true }
     val id = queue.getOrNull(last)
-    val keepFeedback = id != null && (steps[id]?.content is StepContent.Challenge || id in skippedWritingStepIds)
+    val keepFeedback = id != null && (steps[id]?.content is StepContent.Case || id in skippedWritingStepIds)
     val afterScore = if (keepFeedback) last else last + 1
     return minOf(bound, maxOf(reached, afterScore))
 }
 
-/** Each screen as its last answer left it, a challenge on its ending. */
+/** Each screen as its last answer left it, a case on its ending. */
 private fun LessonPlayerState.answeredAs(saved: List<RunAnswer>): LessonPlayerState {
     val last = saved.associateBy(RunAnswer::stepId)
     val picks = last.values.mapNotNull { run -> run.answer?.let { run.stepId to it } }.toMap()
-    val endings = picks.mapNotNull { (id, answer) -> (answer as? LessonAnswer.Challenge)?.let { id to it.choiceIds.size + 1 } }.toMap()
+    val endings =
+        picks
+            .mapNotNull { (id, answer) ->
+                if (steps[id]?.content is StepContent.Case &&
+                    answer is LessonAnswer.Simulation
+                ) {
+                    id to answer.choices.size + 1
+                } else {
+                    null
+                }
+            }.toMap()
 
     return copy(answers = answers + picks, results = results + last.mapValues { it.value.result }, revealed = revealed + endings)
 }
@@ -90,7 +100,7 @@ internal fun LessonPlayerState.fillUntouched(
         answers.filter {
             val id = it.stepId
             val sample = id in skippedWritingStepIds && id in results
-            val untouched = id !in workedStepIds && (id !in this.answers || this.answers[id] is LessonAnswer.Challenge) && id !in results
+            val untouched = id !in workedStepIds && (id !in this.answers || steps[id]?.content is StepContent.Case) && id !in results
             id in steps && id != inPlay && (sample || untouched)
         }
 

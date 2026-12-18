@@ -169,7 +169,7 @@ class FakeLessonPlayerApi(
         return load
     }
 
-    override suspend fun challengeTeam(
+    override suspend fun caseTeam(
         session: AuthenticatedSession,
         lessonId: String,
     ) = emptyList<String>()

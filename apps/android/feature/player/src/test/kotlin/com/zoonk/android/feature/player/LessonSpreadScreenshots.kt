@@ -147,7 +147,7 @@ class LessonSpreadScreenshots {
 
     @Test
     @Config(qualifiers = BOOK)
-    fun bookChallenge() = capture("book-challenge", challengeStep("challenge")) { tap(appString(R.string.player_action_start)) }
+    fun bookCase() = capture("book-case", caseStep("case")) { tap(appString(R.string.player_action_start)) }
 
     @Test
     @Config(qualifiers = BOOK)

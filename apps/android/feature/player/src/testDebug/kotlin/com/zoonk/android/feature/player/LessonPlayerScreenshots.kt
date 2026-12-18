@@ -47,11 +47,12 @@ import com.zoonk.android.feature.player.model.GuessOption
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.Situation.Choice
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepImage
 import com.zoonk.android.feature.player.model.StepVisual
 import com.zoonk.android.feature.player.model.toStepResult
-import com.zoonk.android.feature.player.steps.LocalChallengeTeam
+import com.zoonk.android.feature.player.steps.LocalCaseTeam
 import com.zoonk.android.feature.savedlessons.LessonBookmark
 import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.navigation.AppRoute
@@ -156,7 +157,7 @@ class LessonPlayerScreenshots {
             typedAnswerStep("why"),
             spokenStep("say", targetText = "Tengo mucha hambre", translation = "I'm very hungry"),
             activityStep("act"),
-            challengeStep("case"),
+            caseStep("case"),
             summaryStep("end"),
         )
 
@@ -278,31 +279,31 @@ class LessonPlayerScreenshots {
                     LessonAction.CheckResolved("act", checkResult(false, correctAnswer = "Line A").toStepResult(null), counts = true),
                 )
             },
-            "challenge-intro" to { at(*toQuiz(), LessonAction.SkipSteps(listOf("quiz", "why", "say", "act"))) },
-            "challenge-deciding" to {
+            "case-intro" to { at(*toQuiz(), LessonAction.SkipSteps(listOf("quiz", "why", "say", "act"))) },
+            "case-deciding" to {
                 at(
                     *toQuiz(),
                     LessonAction.SkipSteps(listOf("quiz", "why", "say", "act")),
                     LessonAction.Continue,
-                    LessonAction.SelectAnswer("case", LessonAnswer.Challenge(listOf("ask"))),
+                    LessonAction.SelectAnswer("case", LessonAnswer.Simulation(listOf(Choice("n1", "ask")))),
                 )
             },
-            "challenge-debrief" to {
+            "case-debrief" to {
                 at(
                     *toQuiz(),
                     LessonAction.SkipSteps(listOf("quiz", "why", "say", "act")),
                     LessonAction.Continue,
-                    LessonAction.SelectAnswer("case", LessonAnswer.Challenge(listOf("quote"))),
+                    LessonAction.SelectAnswer("case", LessonAnswer.Simulation(listOf(Choice("n1", "quote")))),
                     LessonAction.Continue,
                     LessonAction.CheckResolved("case", stepResult(false), counts = true),
                 )
             },
-            "challenge-chart-deciding" to { played(listOf(CHART_CASE), LessonAction.Continue) },
-            "challenge-chart-second" to {
+            "case-chart-deciding" to { played(listOf(CHART_CASE), LessonAction.Continue) },
+            "case-chart-second" to {
                 played(
                     listOf(CHART_CASE),
                     LessonAction.Continue,
-                    LessonAction.SelectAnswer("chart", LessonAnswer.Challenge(listOf("fine-scan"))),
+                    LessonAction.SelectAnswer("chart", LessonAnswer.Simulation(listOf(Choice("start", "fine-scan")))),
                     LessonAction.Continue,
                 )
             },
@@ -435,7 +436,7 @@ class LessonPlayerScreenshots {
                     LocalSnackbarHostState provides SnackbarHostState(),
                     LocalPrivatePictures provides pictures,
                     LocalBaseMaps provides FixtureBaseMaps,
-                    LocalChallengeTeam provides listOf("Priya"),
+                    LocalCaseTeam provides listOf("Priya"),
                     LocalLessonSpeech provides previewSpeech(),
                 ) {
                     key(index) {
@@ -507,7 +508,7 @@ class LessonPlayerScreenshots {
     }
 }
 
-private val CHART_CASE = chartChallengeStep("chart")
+private val CHART_CASE = chartCaseStep("chart")
 
 private const val NESTED_TITLE = "Níveis de organização ecológica"
 

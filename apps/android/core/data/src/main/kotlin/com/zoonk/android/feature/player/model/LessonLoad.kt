@@ -169,7 +169,7 @@ private val StepContent.isKnown: Boolean
     get() =
         when (this) {
             is StepContent.Simulation, is StepContent.Activity, is StepContent.Map, is StepContent.Unsupported -> true
-            is StepContent.Challenge -> content.knownBy(ChallengeStepContent.serializer())
+            is StepContent.Case -> content.knownBy(ChapterCase.serializer())
             is StepContent.Check -> content.knownBy(CheckStepContent.serializer())
             is StepContent.Explanation -> content.copy(explore = null).knownBy(ExplanationStepContent.serializer())
             is StepContent.Guess -> content.knownBy(GuessHook.serializer())
@@ -234,28 +234,14 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                 teaching(
                     id.toString(),
                     skillId?.toString(),
-                    StepContent.Simulation(
-                        runCatching { ApiJson.decodeFromJsonElement(SimulationContent.serializer(), content) }.getOrNull()
-                            ?: return@with null,
-                    ),
-                    image,
-                    imagePending,
-                    pictureWaitStartedAt,
-                    optionPictures,
-                    citation,
-                    picture,
-                    position.toInt(),
-                    marks,
-                )
-            }
-        }
-
-        is PlayableLibraryStep.PlayableLibraryStepChallengeValue -> {
-            with(value) {
-                teaching(
-                    id.toString(),
-                    skillId?.toString(),
-                    StepContent.Challenge(content),
+                    runCatching {
+                        val screen = content.jsonObject.getValue("screen").jsonObject
+                        if (screen["kind"] == JsonPrimitive("case")) {
+                            StepContent.Case(ApiJson.decodeFromJsonElement(ChapterCase.serializer(), content.jsonObject.getValue("case")))
+                        } else {
+                            StepContent.Simulation(ApiJson.decodeFromJsonElement(SimulationContent.serializer(), content))
+                        }
+                    }.getOrNull() ?: return@with null,
                     image,
                     imagePending,
                     pictureWaitStartedAt,

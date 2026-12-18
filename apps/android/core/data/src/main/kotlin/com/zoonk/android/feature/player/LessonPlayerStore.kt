@@ -81,7 +81,7 @@ interface LessonPlayerApi {
         lessonId: String,
     ): LessonLoad
 
-    suspend fun challengeTeam(
+    suspend fun caseTeam(
         session: AuthenticatedSession,
         lessonId: String,
     ): List<String>
@@ -257,7 +257,7 @@ class LiveLessonPlayerApi(
         return if (carry) perform { learner.keepSituationRun(goal, input) } else null
     }
 
-    override suspend fun challengeTeam(
+    override suspend fun caseTeam(
         session: AuthenticatedSession,
         lessonId: String,
     ) = perform { api.clients(session).libraryLessons.getChallengeTeam(UUID.fromString(lessonId)) }.members.map { it.name }
@@ -413,7 +413,7 @@ class LessonPlayerStore(
 
     private val teams =
         cache.keyed<String, List<String>>(Audience.SignedIn) { session, id ->
-            session?.let { api.challengeTeam(it, id) }
+            session?.let { api.caseTeam(it, id) }
         }
 
     // A line is built from the facts the learner shared and their goal, so it follows them.
@@ -430,8 +430,8 @@ class LessonPlayerStore(
     /** The learner's own example on an explanation screen; empty when none fits or none is written yet. */
     fun exampleLine(stepId: String) = exampleLines[stepId]
 
-    /** The colleagues' names a challenge's `{{slot}}`s stand for, in slot order. */
-    fun challengeTeam(lessonId: String) = teams[lessonId]
+    /** The colleagues' names a case's `{{slot}}`s stand for, in slot order. */
+    fun caseTeam(lessonId: String) = teams[lessonId]
 }
 
 internal fun SituationWorld.lessonStart(lessonId: String): SituationCarriedWorld? {

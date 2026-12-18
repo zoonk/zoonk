@@ -13,17 +13,16 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.feature.activities.choiceAnswer
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
-import com.zoonk.android.feature.player.engine.ChallengeProgress
+import com.zoonk.android.feature.player.engine.CaseProgress
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
-import com.zoonk.android.feature.player.engine.challengeProgress
 import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.engine.isOwnPictureDrawing
 import com.zoonk.android.feature.player.engine.isRequiredPictureDrawing
 import com.zoonk.android.feature.player.engine.lastMoveId
 import com.zoonk.android.feature.player.engine.lessonMap
-import com.zoonk.android.feature.player.engine.pickChallengeChoice
+import com.zoonk.android.feature.player.engine.progress
 import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.LanguageStepView
 import com.zoonk.android.feature.player.language.LessonLanguage
@@ -138,7 +137,7 @@ fun StepView(
             is StepContent.SpokenAnswer -> SpokenAnswerView(step, content, answer, state, actions, navigator, language, part)
             is StepContent.Simulation -> SimulationView(step.id, content, state, actions, part, locked)
             is StepContent.Activity -> ActivityView(step, content, answer, result, locked, actions, navigator, part)
-            is StepContent.Challenge -> ChallengeView(step, content, answer, result, state, actions, part)
+            is StepContent.Case -> CaseView(step, content, answer, result, state, actions, part)
             is StepContent.Language -> LanguageStepView(content, answer, result ?: state.missedTry, locked, language, actions, part)
             is StepContent.Unsupported -> if (part.showsScreen) UnsupportedStepView()
         }
@@ -147,8 +146,8 @@ fun StepView(
         }
     }
 
-    // Once checked, the source moves into Explain with the rest of what the verdict leaves out; a challenge's debrief keeps it.
-    val explained = checked && step.kind != StepKind.Challenge
+    // Once checked, the source moves into Explain with the rest of what the verdict leaves out; a case's debrief keeps it.
+    val explained = checked && step.content !is StepContent.Case
     if (part.showsScreen && !explained && !step.isLanguageStep) step.citation?.let { LessonCitation(it) }
 }
 
@@ -253,20 +252,10 @@ fun keyPick(
     if (step.isRequiredPictureDrawing) return null
 
     val content = step.content
-    if (content is StepContent.Challenge) {
-        val progress =
-            challengeProgress(
-                content.content,
-                state.answers[step.id],
-                state.revealed[step.id] ?: 0,
-            ) as? ChallengeProgress.Deciding
-        val choice =
-            progress
-                ?.walk
-                ?.node
-                ?.choices
-                ?.getOrNull(index) ?: return null
-        return KeyPick(pickChallengeChoice(choice.id.takeUnless { it == progress.pendingChoiceId }, progress.confirmed))
+    if (content is StepContent.Case) {
+        val progress = content.progress(state.answers[step.id], state.revealed[step.id] ?: 0) as? CaseProgress.Deciding ?: return null
+        val move = progress.beat.moves.getOrNull(index) ?: return null
+        return KeyPick(progress.pick(move.id.takeUnless { it == progress.pendingMoveId }))
     }
 
     val answer =

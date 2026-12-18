@@ -236,7 +236,7 @@ private fun LessonPlayerState.continueFrom(now: Long): LessonPlayerState {
         }
         return advance(now)
     }
-    if (step.kind == StepKind.Challenge) return continueChallenge()
+    if (step.content is StepContent.Case) return continueCase()
     if (step.content is StepContent.Simulation && screen().primary?.label == PrimaryLabel.Confirm) {
         if (screen().primary?.enabled != true) return this
         return copy(revealed = revealed + (step.id to ((revealed[step.id] ?: 0) + 1)))

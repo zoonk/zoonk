@@ -35,20 +35,20 @@ class LessonLoadTest {
 
     @Test
     fun aKnownKindWithANewValueInItsContentOpensWithAPlaceholderNamingItsScreen() {
-        val challenge =
+        val case =
             """
-            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"challenge",
-             "content":{"variant":"work","setting":"Plant floor","title":"Fill line","mission":"Keep it in spec.","team":[],
-              "meters":[{"id":"quality","label":"Quality","start":50,"goodWhen":"high"}],"panels":[],"skills":[],"startNodeId":"n1",
-              "nodes":[{"id":"n1","prompt":"Stop the line?","messages":[],
-                "choices":[{"id":"stop","text":"Stop it","next":"end","quality":"strong","effects":[],"notes":[],"replies":[]}]}],
-              "endings":[{"id":"end","outcome":"Caught early."}]}}
+            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"simulation",
+             "content":{"screen":{"kind":"case"},"case":{"variant":"work","setting":"Plant floor","title":"Fill line","mission":"Keep it in spec.","team":[],
+              "meters":[{"id":"quality","label":"Quality","start":50,"goodWhen":"high"}],"panels":[],"skills":[],
+              "beats":[{"id":"n1","prompt":"Stop the line?","messages":[],
+                "moves":[{"id":"stop","label":"Stop it","ops":[{"op":"end","outcome":"end"}],"quality":"strong","notes":[],"replies":[]}]}],
+              "outcomes":[{"id":"end","text":"Caught early."}]}}}
             """.trimIndent()
-        assertEquals(StepKind.Challenge, ApiJson.decodeFromString<PlayableLibraryStep>(challenge).toLessonStep().kind)
+        assertEquals(StepKind.Simulation, ApiJson.decodeFromString<PlayableLibraryStep>(case).toLessonStep().kind)
 
         for (future in listOf(""""variant":"futureVariant"""", """"goodWhen":"futureDirection"""", """"quality":"futureQuality"""")) {
             val known = future.substringBefore(":")
-            val step = challenge.replace(Regex("""$known:"[a-z]+""""), future)
+            val step = case.replace(Regex("""$known:"[a-z]+""""), future)
             val placeholder = assertOpensWithPlaceholder(step)
             assertEquals(StepContent.Unsupported(UNSUPPORTED_ID), placeholder.content)
             assertEquals(1, placeholder.position)

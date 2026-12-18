@@ -111,13 +111,13 @@ data class ShownVerdict(
     val tone: FeedbackTone get() = verdict.tone
 }
 
-/** The verdict the bar shows, if any: a challenge ends on its own debrief, so it has none. */
+/** The verdict the bar shows, if any: a case ends on its own debrief, so it has none. */
 fun LessonPlayerState.shownVerdict(
     cantTalk: Boolean,
     cantListen: Boolean,
 ): ShownVerdict? {
     val step = currentStep ?: return null
-    if (step.kind == StepKind.Challenge || phase == LessonPhase.Completed) return null
+    if (step.content is StepContent.Case || phase == LessonPhase.Completed) return null
     val shown = shownStep(step, cantTalk, cantListen)
     missedTry?.let { return ShownVerdict(shown, answers[step.id], it, fixing = true) }
     val result = results[step.id]?.takeIf { phase == LessonPhase.Feedback } ?: return null

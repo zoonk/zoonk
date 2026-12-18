@@ -72,7 +72,7 @@ import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonOutline
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.LessonForms
-import com.zoonk.android.feature.player.steps.LocalChallengeTeam
+import com.zoonk.android.feature.player.steps.LocalCaseTeam
 import com.zoonk.android.feature.player.steps.LocalLessonForms
 import com.zoonk.android.feature.savedlessons.LessonBookmark
 import com.zoonk.android.feature.savedlessons.rememberLessonSaves
@@ -291,11 +291,11 @@ internal fun PlayingLesson(
             },
         )
 
-    val hasChallenge = remember(load.lesson) { load.lesson.steps.any { it.content is StepContent.Challenge } }
+    val hasCase = remember(load.lesson) { load.lesson.steps.any { it.content is StepContent.Case } }
     val team =
-        if (hasChallenge) {
+        if (hasCase) {
             app.lessonPlayer
-                .challengeTeam(route.lessonId)
+                .caseTeam(route.lessonId)
                 .collectShown()
                 .value.value
         } else {
@@ -317,7 +317,7 @@ internal fun PlayingLesson(
         LocalLessonSpeech provides app.speech,
         LocalCodeSandbox provides app.codeSandbox,
         LocalCodeRuns provides app.codeRuns,
-        LocalChallengeTeam provides team,
+        LocalCaseTeam provides team,
         LocalAnswerPick provides pickSound,
     ) {
         val saveReport = rememberSaveFailureReport(app, "lesson-end")
