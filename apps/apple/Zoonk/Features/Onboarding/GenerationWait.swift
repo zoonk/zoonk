@@ -14,7 +14,6 @@ struct GenerationWait: Equatable, Sendable {
     case explanation
     case levelTestBank
     case lesson
-    case challenge
     case challengeQuestions
     case writingPrompt
     /// The run writing the paper of a mock the learner waits to start.
@@ -165,7 +164,7 @@ struct GenerationWait: Equatable, Sendable {
   }
 
   /// How long a run usually takes, from its phases' usual durations: a phase only some runs have,
-  /// such as a challenge's fix, isn't usual.
+  /// such as a mock's listening, isn't usual.
   static func usualSeconds(_ kind: Kind) -> Double {
     phases(for: kind).filter { !$0.isOptional }.reduce(0) { $0 + $1.seconds }
   }
@@ -289,7 +288,7 @@ struct GenerationWait: Equatable, Sendable {
 
       phases[index].isReported = true
 
-      // A challenge's redraft reports its steps again: the step's first completion keeps its time.
+      // A step reported again keeps its first completion's time.
       if event.status == "completed", completedSteps.insert(event.step).inserted,
         Self.steps(of: id, kind: kind).isSubset(of: completedSteps)
       {
@@ -405,13 +404,6 @@ struct GenerationWait: Equatable, Sendable {
       [
         "planLesson": .phase("plan"), "writeLesson": .phase("write"), "markLesson": .phase("mark"),
         "drawPictures": .phase("draw"), "lessonReady": .done,
-      ]
-    case .challenge:
-      [
-        "planChallenge": .phase("plan"), "writeChallenge": .phase("write"),
-        "reviewChallenge": .phase("write"), "fixChallenge": .phase("fix"),
-        "recheckChallenge": .phase("fix"), "redraftChallenge": .phase("fix"),
-        "lessonReady": .done,
       ]
     case .challengeQuestions:
       ["writeChallengeQuestions": .phase("questions"), "challengeQuestionsReady": .done]
@@ -571,27 +563,6 @@ struct GenerationWait: Equatable, Sendable {
               "A step Zoonk shows while it prepares a lesson, saying what it is doing, like \"Planning the lesson\" and \"Writing the lesson\" before it."
           ),
           isOptional: false, runsAlongside: true, seconds: 45),
-      ]
-    case .challenge:
-      [
-        Phase(
-          id: "plan",
-          label: LocalizedStringResource(
-            "Planning the challenge", table: "Player"),
-          isOptional: false, seconds: 75),
-        Phase(
-          id: "write",
-          label: LocalizedStringResource(
-            "Writing the challenge", table: "Player"),
-          isOptional: false, seconds: 50),
-        Phase(
-          id: "fix",
-          label: LocalizedStringResource(
-            "Fixing what the check found", table: "Player",
-            comment:
-              "A step Zoonk shows while it prepares a challenge, after \"Writing the challenge\": its check found a problem, so Zoonk fixes it and checks the challenge again."
-          ),
-          isOptional: true, seconds: 25),
       ]
     case .challengeQuestions:
       [
@@ -987,7 +958,7 @@ struct GenerationTimeline: View {
   var body: some View {
     if let failure {
       GenerationFailureNotice(
-        failure: failure, standalone: wait.kind != .lesson && wait.kind != .challenge,
+        failure: failure, standalone: wait.kind != .lesson,
         isActing: isActing, act: act)
     } else {
       GenerationWaitBar(wait: wait)
@@ -1071,10 +1042,6 @@ struct QuestionWritingMeter: View {
 }
 
 extension GenerationWait.Kind {
-  init(_ readiness: Components.Schemas.LessonReadiness) {
-    self = readiness.kind == .challenge ? .challenge : .lesson
-  }
-
   /// What the wait is for, as its bar and strip say it.
   var name: LocalizedStringResource {
     switch self {
@@ -1100,7 +1067,7 @@ extension GenerationWait.Kind {
     case .lesson:
       LocalizedStringResource(
         "Writing your lesson", table: "Player")
-    case .challenge, .challengeQuestions:
+    case .challengeQuestions:
       LocalizedStringResource(
         "Writing your challenge", table: "Player")
     case .writingPrompt:

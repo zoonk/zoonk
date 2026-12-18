@@ -942,49 +942,16 @@ extension LessonRunRefusal.Period {
   }
 }
 
-/// Main's `useWaitWords`: a challenge's wait names a challenge, since the learner tapped one.
+/// Main's `useWaitWords`: how a lesson's wait names it.
 enum LessonWaitWords {
-  case lesson
-  case challenge
-
-  init(_ kind: GenerationWait.Kind) {
-    self = kind == .challenge ? .challenge : .lesson
-  }
-
-  var notReady: LocalizedStringResource {
-    switch self {
-    case .lesson: LocalizedStringResource("This lesson isn’t ready yet", table: "Player")
-    case .challenge: LocalizedStringResource("This challenge isn’t ready yet", table: "Player")
-    }
-  }
-
-  var gettingReady: LocalizedStringResource {
-    switch self {
-    case .lesson: LocalizedStringResource("Getting your lesson ready", table: "Player")
-    case .challenge: LocalizedStringResource("Getting your challenge ready", table: "Player")
-    }
-  }
-
-  var ready: LocalizedStringResource {
-    switch self {
-    case .lesson: LocalizedStringResource("Your lesson is ready", table: "Player")
-    case .challenge: LocalizedStringResource("Your challenge is ready", table: "Player")
-    }
-  }
-
-  var stopped: LocalizedStringResource {
-    switch self {
-    case .lesson: LocalizedStringResource("We couldn’t get this lesson ready", table: "Player")
-    case .challenge:
-      LocalizedStringResource("We couldn’t get this challenge ready", table: "Player")
-    }
-  }
-
-  var start: LocalizedStringResource {
-    LocalizedStringResource(
-      "Start", table: "Player",
-      comment: "[start-button] Starts a lesson or challenge from its wait screen.")
-  }
+  static let notReady = LocalizedStringResource("This lesson isn’t ready yet", table: "Player")
+  static let gettingReady = LocalizedStringResource("Getting your lesson ready", table: "Player")
+  static let ready = LocalizedStringResource("Your lesson is ready", table: "Player")
+  static let stopped = LocalizedStringResource(
+    "We couldn’t get this lesson ready", table: "Player")
+  static let start = LocalizedStringResource(
+    "Start", table: "Player",
+    comment: "[start-button] Starts a lesson from its wait screen.")
 }
 
 /// Main's `FirstLessonWait`: a goal's lesson 1 being written, the strip over the lessons to try. It
@@ -992,7 +959,6 @@ enum LessonWaitWords {
 /// about to pick.
 struct FirstLessonWaitView: View {
   let outline: LessonOutline
-  let kind: LessonWaitWords
   let writing: LessonPlayerStore.LessonWriting
   let progress: GenerationWait
   let goalID: String?
@@ -1005,7 +971,7 @@ struct FirstLessonWaitView: View {
     WaitScreen(
       tried: goalID.map { .wait(goalId: $0) } ?? .entry,
       stepsTitle: Text(Self.writing),
-      ready: holding.map { WaitReady(label: Text(kind.start), action: $0.moveOn) }
+      ready: holding.map { WaitReady(label: Text(LessonWaitWords.start), action: $0.moveOn) }
     ) {
       WaitPanel {
         if holding != nil {
@@ -1043,7 +1009,6 @@ struct FirstLessonWaitView: View {
 /// to do meanwhile. Only the learner asks for the lesson to be written: it runs AI.
 struct LessonWaitingView: View {
   let outline: LessonOutline
-  let kind: LessonWaitWords
   let writing: LessonPlayerStore.LessonWriting
   let progress: GenerationWait
   var alternative: Components.Schemas.ReadyAlternative?
@@ -1095,13 +1060,14 @@ struct LessonWaitingView: View {
   private var status: some View {
     switch (holding, writing) {
     case (nil, .notStarted):
-      LessonNoticeText(title: Text(kind.notReady), description: Text(Self.startTakesMinutes))
+      LessonNoticeText(
+        title: Text(LessonWaitWords.notReady), description: Text(Self.startTakesMinutes))
     case (nil, .refused(let refusal)):
       LessonUnavailableView(refusal: refusal, isNotice: true, retry: write)
     case (nil, .setAside):
       LessonNoticeText(title: Text(Self.setAsideTitle), description: Text(Self.setAsideLine))
     case (nil, .failed):
-      Text(kind.stopped)
+      Text(LessonWaitWords.stopped)
         .typeStyle(.screenTitle)
 
       // A run that reported a phase stopped there; otherwise it never got going.
@@ -1112,9 +1078,10 @@ struct LessonWaitingView: View {
     case (_?, _), (nil, .writing), (nil, .written):
       VStack(alignment: .leading, spacing: 24) {
         if holding == nil {
-          LessonNoticeText(title: Text(kind.gettingReady), description: Text(Self.keepsGoing))
+          LessonNoticeText(
+            title: Text(LessonWaitWords.gettingReady), description: Text(Self.keepsGoing))
         } else {
-          Text(kind.ready)
+          Text(LessonWaitWords.ready)
             .typeStyle(.screenTitle)
         }
 
@@ -1277,7 +1244,7 @@ struct LessonGuestGateView: View {
               if starting.outcome == false {
                 Text("Try again", tableName: "Player")
               } else {
-                Text(LessonWaitWords.lesson.start)
+                Text(LessonWaitWords.start)
               }
             }
             .buttonStyle(.mainAction)

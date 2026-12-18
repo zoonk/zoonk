@@ -1,16 +1,6 @@
 import Foundation
 
 public struct LessonPlace: Codable, Hashable, Sendable {
-  public struct Challenge: Codable, Hashable, Sendable {
-    package var choiceIds: [String]
-    package let stepId: String
-
-    package init(choiceIds: [String], stepId: String) {
-      self.choiceIds = choiceIds
-      self.stepId = stepId
-    }
-  }
-
   public struct Example: Codable, Hashable, Sendable {
     package let shown: Int
     package let stepId: String
@@ -49,7 +39,6 @@ public struct LessonPlace: Codable, Hashable, Sendable {
   }
 
   package let atMap: Bool
-  package var challenges: [Challenge] = []
   package var examples: [Example] = []
   package var guesses: [Guess] = []
   package var missing: [Missing] = []
