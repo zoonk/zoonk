@@ -246,7 +246,8 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       .environment(\.mainActionMinWidth, isWide ? WideBar.mainActionMinWidth : nil)
       .frame(maxWidth: .infinity)
       .barColumn(column, isTask: isTask)
-      .scenePadding(.vertical)
+      .padding(.top, pageMargin)
+      .barFootRoom()
     }
     .keepsOffFold()
     .barBackdrop(hairline: note == nil && hasHairline, tone: band?.tone)
@@ -396,12 +397,54 @@ extension View {
 
 private struct WindowReader: ViewModifier {
   @State private var size = CGSize.zero
+  @State private var homeIndicatorRoom: CGFloat = 0
 
   func body(content: Content) -> some View {
     content
       .environment(\.windowWidth, size.width)
       .environment(\.windowHeight, size.height)
+      .environment(\.homeIndicatorRoom, homeIndicatorRoom)
       .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
+      .background {
+        // Without the keyboard, which covers the home indicator's room rather than adding to it.
+        Color.clear
+          .onGeometryChange(for: CGFloat.self) {
+            $0.safeAreaInsets.bottom
+          } action: {
+            homeIndicatorRoom = $0
+          }
+          .ignoresSafeArea(.keyboard)
+      }
+  }
+}
+
+extension View {
+  /// The room under a bar's buttons: `room`, or the home indicator's where the bar rests on it and
+  /// that's more, as main's bar takes the larger of its gutter and the screen's bottom inset. Over
+  /// a tab bar or the keyboard, or at the foot of a sheet that floats, it's `room`.
+  func barFootRoom(_ room: CGFloat = pageMargin) -> some View {
+    modifier(BarFootRoom(room: room))
+  }
+}
+
+private struct BarFootRoom: ViewModifier {
+  let room: CGFloat
+
+  @Environment(\.homeIndicatorRoom) private var homeIndicatorRoom
+  @State private var roomBelow: CGFloat = 0
+
+  private var restsOnHomeIndicator: Bool {
+    roomBelow > 0 && abs(roomBelow - homeIndicatorRoom) < 1
+  }
+
+  func body(content: Content) -> some View {
+    content
+      .padding(.bottom, restsOnHomeIndicator ? max(room - roomBelow, 0) : room)
+      .onGeometryChange(for: CGFloat.self) {
+        $0.safeAreaInsets.bottom
+      } action: {
+        roomBelow = $0
+      }
   }
 }
 
@@ -411,6 +454,9 @@ extension EnvironmentValues {
   /// The window's height, as main's `height` queries read the viewport's: never the page left above
   /// a bar, which a verdict's band shortens.
   @Entry var windowHeight: CGFloat = 0
+  /// The window's bottom inset without the keyboard: the home indicator's room, or none on a screen
+  /// without one.
+  @Entry var homeIndicatorRoom: CGFloat = 0
   /// In a narrow bottom bar, the main action takes the room its row's other buttons
   /// leave.
   @Entry var mainActionFillsRow = false
