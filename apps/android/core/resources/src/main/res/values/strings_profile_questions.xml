@@ -39,16 +39,12 @@
     <string name="profile_questions_conditions_description">Optional. We use what you pick to adapt the content to your needs. You can remove it anytime in Settings.</string>
     <string name="profile_questions_conditions_description_settings">Optional. Your lessons adapt to what you pick.</string>
     <string name="profile_questions_condition_note">What should we know?</string>
-    <string name="profile_questions_support_title">What helps you learn?</string>
-    <string name="profile_questions_support_description">Pick anything that helps. No label or diagnosis needed.</string>
+    <string name="profile_questions_support_title">How do you learn best?</string>
+    <string name="profile_questions_try">Let me try it first</string>
+    <string name="profile_questions_explain">Explain it before I try</string>
+    <string name="profile_questions_short">Keep explanations short</string>
     <!-- Asks which grammatical forms (feminine, masculine or neutral wording) the app should use for words about the learner, such as "you're right". Not a question about pronouns or identity. -->
     <string name="profile_questions_address_title">How should we address you?</string>
-    <string name="profile_questions_suggested">We checked what often helps with what you picked. Change anything you like.</string>
-    <string name="profile_questions_something_else">+ Something else that helps</string>
-    <string name="profile_questions_support_note">What helps you, in your words (optional)</string>
-    <string name="profile_questions_support_placeholder">E.g., I understand diagrams better than text</string>
-    <string name="profile_questions_support_note_help">We’ll remember this. You can delete it anytime in Settings.</string>
-    <string name="profile_questions_support_note_help_settings">We’ll remember this. You can delete it anytime.</string>
     <string name="profile_questions_your_day">Your day</string>
     <string name="profile_questions_for_fun">For fun</string>
     <string name="profile_questions_how_learn">How you learn</string>

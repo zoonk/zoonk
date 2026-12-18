@@ -48,17 +48,10 @@
   "profile_questions_saved": "33cdb0b6e655f36b4cf0a3b6a0e6f2ba28ea4c45c4d15fe6296018ff4ef36289",
   "profile_questions_skip_all": "8af4869f68403606c4ae5f24eec49d4b74e9cd8fed286343594b39b39c4b3af8",
   "profile_questions_skip_all_label": "ac0c63d5f16b8d2c194670d49f3d7814f2d7378b1c6d3fb97d2c3345de9bb02e",
-  "profile_questions_something_else": "be3b65775842b4142db63ebd0047b75d7061f15d6414e4d8e6fb95df7aeb5400",
   "profile_questions_studies_description": "b3d83978fd32d7093650c594042435be5de21098c569f99f13a09f66a81278b0",
   "profile_questions_studies_title": "e14c285ef2ceab27f292a0ed5a8e0ee8a8a0fc1e73dc0355d9df533cc006ffe0",
   "profile_questions_subject": "cf5ef773bf0b44aaf54021e2587e5df4ebbc6a2791ee3a0312a3f8138e0969db",
   "profile_questions_subject_placeholder": "d9db78d22795893216ca39625948bde3ca4093fa8c645573c7aace4856540fd6",
-  "profile_questions_suggested": "51d65a25954315ad77f31ced861e53e29df7ef1bc4c0612bfa46a96deea139e5",
-  "profile_questions_support_description": "15d8ccdaac0c8b9073340aa9ce7aeeaf8ae339874b458f28cce3745d56d26e8c",
-  "profile_questions_support_note": "74dcb97c503a8edcba8db419d4809db6648ecfde708f9176cadcffb0423d615f",
-  "profile_questions_support_note_help": "81fb55b4d9e1befc349c6f50a87e08b7b01a6db903744d8de93e550ff403bd37",
-  "profile_questions_support_note_help_settings": "755d29d1c823a7565852ec100349ec47a9cf629fb462ea082b6f7c89400522d4",
-  "profile_questions_support_placeholder": "9eb15fd974e4470b5938c30ab9840a0e01e31d1a0145283c9a5832fe60cc5d6f",
   "profile_questions_support_title": "6c63a5c8df930e77602bc900ae1d6c847b62dc5341d7c1731ea4ec769a7b6875",
   "profile_questions_title": "857f8c31ee0982a4fe211bde3446e4aa6964f5a73c212821fa510a467867e4ba",
   "profile_questions_tools_other": "499069591c3e635c58439e9d30521f42877b3ff2ef649ecb1165539502403e94",
@@ -115,15 +108,8 @@
     <string name="profile_questions_conditions_description_settings">선택 사항이에요. 선택한 내용에 맞춰 레슨이 달라져요.</string>
     <string name="profile_questions_condition_note">어떤 점을 알아 두면 좋을까요?</string>
     <string name="profile_questions_support_title">배울 때 무엇이 도움이 되나요?</string>
-    <string name="profile_questions_support_description">도움이 되는 건 모두 고르세요. 특정 유형에 해당하지 않아도, 진단을 받지 않았어도 괜찮아요.</string>
     <!-- Asks which grammatical forms (feminine, masculine or neutral wording) the app should use for words about the learner, such as "you're right". Not a question about pronouns or identity. -->
     <string name="profile_questions_address_title">여성형, 남성형, 중립형 중 어떤 표현이 좋을까요?</string>
-    <string name="profile_questions_suggested">선택한 내용에 맞춰 도움이 되는 경우가 많은 방법을 미리 골라 뒀어요. 원하는 대로 바꿔 보세요.</string>
-    <string name="profile_questions_something_else">+ 그 밖에 도움이 되는 방법</string>
-    <string name="profile_questions_support_note">무엇이 도움이 되는지 자유롭게 적어 주세요 (선택)</string>
-    <string name="profile_questions_support_placeholder">예: 글보다 도표로 보면 더 잘 이해해요</string>
-    <string name="profile_questions_support_note_help">이 내용을 기억해 둘게요. 설정에서 언제든 삭제할 수 있어요.</string>
-    <string name="profile_questions_support_note_help_settings">이 내용을 기억해 둘게요. 언제든 삭제할 수 있어요.</string>
     <string name="profile_questions_your_day">내 일상</string>
     <string name="profile_questions_for_fun">취미와 관심사</string>
     <string name="profile_questions_how_learn">학습 방식</string>

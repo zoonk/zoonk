@@ -13,23 +13,36 @@ import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.model.LessonLoad
+import com.zoonk.android.feature.player.model.Situation
+import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.toLessonLoad
 import com.zoonk.android.ui.components.Limit
+import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AnswerExplanationRequest
+import com.zoonk.api.models.KeepSituationRunInput
 import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonFit
 import com.zoonk.api.models.LessonGeneration
+import com.zoonk.api.models.LessonOrderInput
 import com.zoonk.api.models.LessonPlaceInput
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.LessonStepCheckInput
 import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.LibraryLessonCompletion
-import com.zoonk.api.models.LibraryLessonCompletionInput
 import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.LibraryLessonStartInput
+import com.zoonk.api.models.SaveExplorationInput
+import com.zoonk.api.models.SaveSituationRuleInput
 import com.zoonk.api.models.SpokenAnswerGrade
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.put
 import java.time.ZoneId
 import java.util.UUID
 
@@ -41,6 +54,25 @@ sealed interface LessonStart {
 
 /** The public API's lesson operations, as the player calls them. */
 interface LessonPlayerApi {
+    suspend fun changeOrder(
+        session: AuthenticatedSession,
+        goal: UUID,
+        input: LessonOrderInput,
+    )
+
+    suspend fun saveRule(
+        session: AuthenticatedSession,
+        goal: UUID,
+        input: SaveSituationRuleInput,
+    )
+
+    suspend fun saveRun(
+        session: AuthenticatedSession,
+        goal: UUID,
+        input: KeepSituationRunInput,
+        carry: Boolean,
+    )
+
     suspend fun lesson(
         session: AuthenticatedSession?,
         lessonId: String,
@@ -98,6 +130,7 @@ interface LessonPlayerApi {
         runId: String,
         skippedWritingStepIds: List<String>,
         unplayableStepIds: List<String>,
+        orderOverride: kotlinx.serialization.json.JsonElement?,
     ): LibraryLessonCompletion
 
     /** "Not now" on the lesson end's offer to check the learner's level, sent with the run it ended. */
@@ -144,7 +177,84 @@ class LiveLessonPlayerApi(
     override suspend fun lesson(
         session: AuthenticatedSession?,
         lessonId: String,
-    ) = maps.prepareFor(perform { api.clients(session).libraryLessons.getLibraryLesson(UUID.fromString(lessonId)) }).toLessonLoad()
+    ): LessonLoad {
+        val clients = api.clients(session)
+        val response = perform { clients.libraryLessons.getLibraryLesson(UUID.fromString(lessonId)) }
+        val load = maps.prepareFor(response).toLessonLoad()
+        if (load !is LessonLoad.Ready || session == null) return load
+
+        val steps = load.lesson.steps
+        val simulations = steps.filter { it.content is StepContent.Simulation }
+        val linked =
+            steps.any { step ->
+                when (val part = step.content) {
+                    is StepContent.Explanation -> part.content.explains != null
+                    is StepContent.WorkedExample -> part.content.explains != null
+                    else -> false
+                }
+            }
+        if (simulations.isEmpty() && !linked) return load
+
+        val order = perform { clients.profile.getLessonOrder() }
+        val goal = order.goalId
+        val lesson = load.lesson.copy(order = order)
+        if (goal == null || simulations.isEmpty()) return LessonLoad.Ready(lesson)
+
+        val learner = clients.learner
+        val ids = simulations.joinToString(",") { it.id }
+        return coroutineScope {
+            val kept = async { perform { learner.listExplorations(goal, ids) }.explorations.associateBy { it.stepId.toString() } }
+            val worlds = perform { learner.listSituationWorlds(goal) }.worlds.associateBy { it.worldId }
+            val saved = kept.await()
+            val restored =
+                steps.map { step ->
+                    val simulation = step.content as? StepContent.Simulation ?: return@map step
+                    val world =
+                        worlds[
+                            simulation.content.situation.world
+                                ?.id,
+                        ]
+                    val carried = world?.propertyValues.orEmpty().associate { it.quantity to it.value }
+                    val choices =
+                        saved[step.id]
+                            ?.propertyValues
+                            ?.get("choices")
+                            ?.let {
+                                runCatching { ApiJson.decodeFromJsonElement<List<Situation.Choice>>(it) }.getOrNull()
+                            }.orEmpty()
+                    step.copy(content = simulation.copy(carried = carried, saved = choices))
+                }
+            LessonLoad.Ready(lesson.copy(steps = restored))
+        }
+    }
+
+    override suspend fun changeOrder(
+        session: AuthenticatedSession,
+        goal: UUID,
+        input: LessonOrderInput,
+    ) {
+        perform { api.clients(session).profile.setGoalLessonOrder(goal, input) }
+    }
+
+    override suspend fun saveRule(
+        session: AuthenticatedSession,
+        goal: UUID,
+        input: SaveSituationRuleInput,
+    ) {
+        perform { api.clients(session).learner.saveSituationRule(goal, input) }
+    }
+
+    override suspend fun saveRun(
+        session: AuthenticatedSession,
+        goal: UUID,
+        input: KeepSituationRunInput,
+        carry: Boolean,
+    ) {
+        val learner = api.clients(session).learner
+        val values = mapOf("choices" to ApiJson.encodeToJsonElement(input.choices))
+        perform { learner.saveExploration(goal, SaveExplorationInput(input.stepId, values)) }
+        if (carry) perform { learner.keepSituationRun(goal, input) }
+    }
 
     override suspend fun challengeTeam(
         session: AuthenticatedSession,
@@ -222,15 +332,19 @@ class LiveLessonPlayerApi(
         runId: String,
         skippedWritingStepIds: List<String>,
         unplayableStepIds: List<String>,
+        orderOverride: kotlinx.serialization.json.JsonElement?,
     ) = perform {
         api.clients(session).libraryLessons.createLibraryLessonCompletion(
             UUID.fromString(lessonId),
-            LibraryLessonCompletionInput(
-                runId = UUID.fromString(runId),
-                skippedWritingStepIds = skippedWritingStepIds.map(UUID::fromString).takeIf { it.isNotEmpty() },
-                unplayableStepIds = unplayableStepIds.map(UUID::fromString).takeIf { it.isNotEmpty() },
-                timeZone = timeZone(),
-            ),
+            buildJsonObject {
+                put("runId", runId)
+                put("timeZone", timeZone())
+                if (skippedWritingStepIds.isNotEmpty()) {
+                    put("skippedWritingStepIds", JsonArray(skippedWritingStepIds.map(::JsonPrimitive)))
+                }
+                if (unplayableStepIds.isNotEmpty()) put("unplayableStepIds", JsonArray(unplayableStepIds.map(::JsonPrimitive)))
+                if (orderOverride != null) put("orderOverride", orderOverride)
+            },
         )
     }
 
@@ -241,7 +355,11 @@ class LiveLessonPlayerApi(
     ) = perform {
         api.clients(session).libraryLessons.createLibraryLessonCompletion(
             UUID.fromString(lessonId),
-            LibraryLessonCompletionInput(runId = UUID.fromString(runId), dismissPlacementOffer = true, timeZone = timeZone()),
+            buildJsonObject {
+                put("runId", runId)
+                put("dismissPlacementOffer", true)
+                put("timeZone", timeZone())
+            },
         )
     }
 

@@ -276,6 +276,9 @@ class AppContainer private constructor(
     // Account and Plus (L1).
     val account = AccountStore(LiveAccountApi(api), sessions, cache)
     val memory = MemoryStore(LiveMemoryApi(api), cache)
+    val studySettings =
+        com.zoonk.android.feature.profile
+            .StudySettings(api, cache)
     val profileQuestions = ProfileQuestionsStore(LiveProfileQuestionsApi(api), cache)
     val feedback = FeedbackSender(LiveFeedbackApi(api), sessions)
     val subscriptions =

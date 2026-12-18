@@ -312,6 +312,10 @@ object AppLink {
                         AppRoute.GoalSetup(goalId = second)
                     }
 
+                    "worlds" -> {
+                        AppRoute.World(second)
+                    }
+
                     "learn" -> {
                         val blockId = query["block"]
                         if (blockId == null && listOf("goal", "day", "ref", "stop").any { it in query }) {
@@ -417,6 +421,7 @@ object AppLink {
             "memory" -> AppRoute.Memory
             "privacy" -> AppRoute.PrivacySettings
             "reminders" -> AppRoute.Reminders
+            "how-you-learn" -> AppRoute.HowYouLearn
             "about-you" -> AppRoute.AboutYou
             else -> null
         }

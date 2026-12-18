@@ -229,8 +229,6 @@ class LanguageStepsFlowTest {
 
                 override fun dontKnow(stepId: String) = Unit
 
-                override fun explainFirst() = Unit
-
                 override val cantTalk = false
 
                 override fun setCantTalk(chosen: Boolean) = Unit

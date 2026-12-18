@@ -68,6 +68,10 @@ val openApiGenerate =
                 "SpokenAnswerRequest",
                 "__schema0",
                 "__schema1",
+                "__schema2",
+                "__schema3",
+                "SimulationContent",
+                "LibraryLessonCompletionInput",
                 // The app reads a visual itself, so a kind it doesn't know yet draws nothing instead of failing the response.
                 "LessonVisual",
                 *inlineVisuals.values.toTypedArray(),
@@ -75,7 +79,7 @@ val openApiGenerate =
             // A new reason still means outside the plan; the UI gives it the plain label.
             mapOf("NotPlannedReason" to "kotlin.String")
         // The generator maps an inline schema only once it has a name.
-        inlineSchemaNameMappings = inlineVisuals
+        inlineSchemaNameMappings = inlineVisuals + ("PlayableLibraryStepSimulation_content" to "SimulationContent")
         // The plugin passes its own supporting-file list, which skips any ignore file; the app builds its
         // own client, so only the serializers the models use are listed.
         globalProperties =

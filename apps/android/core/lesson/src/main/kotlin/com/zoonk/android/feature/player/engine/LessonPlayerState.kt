@@ -135,7 +135,7 @@ data class LessonPlayerState(
     val checkFailed: Boolean = false,
     val checkIssue: CheckIssue? = null,
     val completion: LessonCompletion? = null,
-    val helped: List<String> = emptyList(),
+    val order: PlayOrder = PlayOrder(),
     val misses: List<Miss> = emptyList(),
     val notice: LessonNotice? = null,
     val quickCheck: QuickCheck? = null,
@@ -165,15 +165,18 @@ data class LessonPlayerState(
             lessonId: String,
             steps: List<LessonStep>,
             now: Long,
+            order: PlayOrder = PlayOrder(),
         ): LessonPlayerState {
             val byId = steps.associateBy(LessonStep::id)
             val queue = steps.filterNot { it.kind == StepKind.Map }.map(LessonStep::id)
+            val links = LinkedScreens(queue, byId)
             val isEmpty = queue.isEmpty()
 
             return LessonPlayerState(
                 lessonId = lessonId,
                 steps = byId,
-                queue = queue,
+                queue = links.arrange(order.current),
+                order = order.copy(linked = links.first != null),
                 phase = if (isEmpty) LessonPhase.Completed else LessonPhase.Playing,
                 completion = if (isEmpty) LessonCompletion(CompletionStatus.Ready) else null,
                 stepStartedAt = now,

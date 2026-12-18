@@ -1,5 +1,9 @@
 package com.zoonk.android.feature.player
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
@@ -8,10 +12,14 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.assignmentPairs
+import com.zoonk.android.feature.activities.choiceId
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.activities.links
+import com.zoonk.android.feature.activities.numericValue
+import com.zoonk.android.feature.activities.reasoning.SourcedQuote
 import com.zoonk.android.feature.activities.timelineHits
 import com.zoonk.android.feature.audio.DisputedVerdict
 import com.zoonk.android.feature.audio.SaidItRight
@@ -46,6 +54,10 @@ import com.zoonk.android.ui.components.VerdictStreak
 import com.zoonk.android.ui.components.diffAnswer
 import com.zoonk.android.ui.components.placeCorrections
 import com.zoonk.android.ui.components.verdictReason
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatMathAnswer
+import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityExpectedAnswer
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
@@ -339,6 +351,63 @@ fun resultNext(
         save = VerdictSave.Saved.takeIf { result.savedMistake && !result.isCorrect && !result.disputed },
         willReturn = !result.isCorrect && !result.disputed && state.queue.drop(state.position + 1).contains(stepId),
     )
+
+@Composable
+fun DecisionOutcome(
+    step: LessonStep,
+    answer: LessonAnswer,
+) {
+    VerdictBar(FeedbackTone.Neutral) {
+        when (val content = step.content) {
+            is StepContent.Guess -> {
+                val id = (answer as? LessonAnswer.Hook)?.optionId
+                val move = content.content.options.find { it.id == id } ?: return@VerdictBar
+                RichText(move.text, style = MaterialTheme.typography.titleMedium)
+                move.consequence?.let { consequence ->
+                    VerdictReason(consequence.text)
+                    consequence.quote?.let {
+                        Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            SourcedQuote(it.text, it.source, it.limit)
+                        }
+                    }
+                }
+            }
+
+            is StepContent.Activity -> {
+                val picked = (answer as? LessonAnswer.Activity)?.answer ?: return@VerdictBar
+                when (val check = content.frame.check) {
+                    is ActivityCheck.ActivityCheckChoiceValue -> {
+                        val option = check.value.options.find { it.id == picked.choiceId } ?: return@VerdictBar
+                        RichText(option.text, style = MaterialTheme.typography.titleMedium)
+                        VerdictReason(option.reason)
+                    }
+
+                    is ActivityCheck.ActivityCheckNumericValue -> {
+                        picked.numericValue?.let {
+                            RichText(
+                                formatMathAnswer(it, currentLocale(), check.value.unit),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                        }
+                        VerdictReason(check.value.explanation)
+                    }
+
+                    is ActivityCheck.ActivityCheckInteractionValue -> {
+                        VerdictReason(check.value.explanation)
+                    }
+
+                    else -> {
+                        return@VerdictBar
+                    }
+                }
+            }
+
+            else -> {
+                return@VerdictBar
+            }
+        }
+    }
+}
 
 /**
  * The lesson's verdict for the bottom bar's band (main's `LessonVerdict`): the small label, the right answer on a miss as its

@@ -11,7 +11,7 @@ type Request =
       code: string;
       id: number;
       input: string[];
-      language: "javascript" | "python";
+      language: "html" | "javascript" | "python";
       type: "runProgram";
     }
   | { id: number; query: string; tables: SqlTable[]; type: "runQuery" }

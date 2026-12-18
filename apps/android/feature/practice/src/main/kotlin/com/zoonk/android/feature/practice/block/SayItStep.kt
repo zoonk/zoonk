@@ -113,8 +113,6 @@ internal fun SayItStep(
 
             override fun dontKnow(stepId: String) = viewModel.selectSayIt(null)
 
-            override fun explainFirst() = Unit
-
             override val cantTalk get() = viewModel.cantTalk
 
             override fun setCantTalk(chosen: Boolean) = viewModel.setCantTalk(chosen)
@@ -198,7 +196,7 @@ internal fun SayItStep(
                 (if (part.showsTurn) Modifier.focusOnShow() else Modifier).heightIn(min = LocalStepViewHeight.current ?: 0.dp),
                 PAGE_SPACING,
             ) {
-                StepView(task.step, lesson, screen, actions, navigator, language, part, writingOptions = false)
+                StepView(task.step, lesson, screen, actions, navigator, language, part)
                 if (part.showsTurn) HeardWords(lesson, task.step, state.take)
             }
         }

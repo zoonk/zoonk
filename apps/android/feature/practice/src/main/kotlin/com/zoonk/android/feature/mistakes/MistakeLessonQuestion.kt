@@ -160,8 +160,6 @@ internal fun MistakeLessonQuestion(
 
             override fun dontKnow(stepId: String) = viewModel.checkLesson(dontKnow = true)
 
-            override fun explainFirst() = Unit
-
             override val cantTalk get() = viewModel.cantTalk
 
             override fun setCantTalk(chosen: Boolean) = viewModel.setCantTalk(chosen)
@@ -330,7 +328,7 @@ internal fun MistakeLessonQuestion(
                 if (part.showsScreen && !task.drill.isIdeaFirst) {
                     DrillNote(task.drill, openLesson)
                 }
-                StepView(task.step, lesson, screen, actions, navigator, language, part, writingOptions = false)
+                StepView(task.step, lesson, screen, actions, navigator, language, part)
                 if (part.showsTurn) HeardWords(lesson, task.step, state.dispute?.localTake)
             }
         }

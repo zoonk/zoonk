@@ -27,6 +27,8 @@ val routeSamples: List<AppRoute> =
         AppRoute.PrivacySettings,
         AppRoute.Reminders,
         AppRoute.AboutYou,
+        AppRoute.HowYouLearn,
+        AppRoute.World("city"),
         AppRoute.ProfileQuestionEdit("watch"),
         AppRoute.Profile,
         AppRoute.Subscription,

@@ -42,9 +42,10 @@ import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.activities.opensTitle
 import com.zoonk.android.feature.activities.patternTableRenderer
-import com.zoonk.android.feature.activities.reasoning.argumentBuilderRenderer
 import com.zoonk.android.feature.activities.reasoning.combinationGridRenderer
 import com.zoonk.android.feature.activities.reasoning.mapExplorerRenderer
+import com.zoonk.android.feature.activities.reasoning.ruleBoardRenderer
+import com.zoonk.android.feature.activities.reasoning.slotsRenderer
 import com.zoonk.android.feature.activities.reasoning.sourceComparisonRenderer
 import com.zoonk.android.feature.activities.sorting.categorizeRenderer
 import com.zoonk.android.feature.activities.sorting.causeEffectChainRenderer
@@ -53,9 +54,6 @@ import com.zoonk.android.feature.activities.sorting.matchPairsRenderer
 import com.zoonk.android.feature.activities.sorting.processOrderRenderer
 import com.zoonk.android.feature.activities.sorting.timelineRenderer
 import com.zoonk.android.feature.activities.stepSolverRenderer
-import com.zoonk.android.feature.player.engine.LessonPhase
-import com.zoonk.android.feature.player.engine.LessonPlayerState
-import com.zoonk.android.feature.player.engine.isRequiredPictureDrawing
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.ActivityFrame
 import com.zoonk.android.feature.player.model.ActivityTolerance
@@ -95,7 +93,8 @@ import com.zoonk.api.models.ActivityData.ActivityDataSourceValue as SourcedDataV
 val activityRenderers: Map<String, ActivityRenderer> =
     mapOf(
         "areaModel" to areaModelRenderer,
-        "argumentBuilder" to argumentBuilderRenderer,
+        "slots" to slotsRenderer,
+        "ruleBoard" to ruleBoardRenderer,
         "balance" to balanceRenderer,
         "beforeAfter" to beforeAfterRenderer,
         "categorize" to categorizeRenderer,
@@ -144,7 +143,7 @@ internal fun ActivityView(
     content: StepContent.Activity,
     answer: LessonAnswer?,
     result: StepResult?,
-    state: LessonPlayerState,
+    locked: Boolean,
     actions: StepActions,
     navigator: AppNavigator,
     part: StepPart,
@@ -153,7 +152,6 @@ internal fun ActivityView(
     val renderer = frame.renderer
     val phase = if (result == null) ActivityPhase.Answering else ActivityPhase.Checked
     val activityAnswer = (answer as? LessonAnswer.Activity)?.answer
-    val locked = state.phase != LessonPhase.Playing || step.isRequiredPictureDrawing
     val onAnswerChange = { next: ActivityAnswer? -> if (!locked) actions.select(next?.let(LessonAnswer::Activity)) }
     val ownsAnswer = canvasOwnsAnswer(frame.template)
     val rounded = content.roundedAnswer

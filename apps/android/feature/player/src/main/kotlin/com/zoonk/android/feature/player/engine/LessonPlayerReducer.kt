@@ -38,7 +38,7 @@ sealed interface LessonAction {
         val stepIds: List<String>,
     ) : LessonAction
 
-    data object ExplainFirst : LessonAction
+    data object SwitchOrder : LessonAction
 
     data object TryAgain : LessonAction
 
@@ -148,8 +148,8 @@ fun reduce(
             state.skipSteps(action.stepIds, now)
         }
 
-        LessonAction.ExplainFirst -> {
-            state.explainFirst(now)
+        LessonAction.SwitchOrder -> {
+            state.switchOrder(now)
         }
 
         LessonAction.TryAgain -> {
@@ -217,7 +217,7 @@ fun reduce(
 
 /** Under a first miss, the learner's first change to their answer does what Try again does. */
 private fun LessonPlayerState.selectAnswer(action: LessonAction.SelectAnswer): LessonPlayerState {
-    if (phase != LessonPhase.Playing) return this
+    if (phase != LessonPhase.Playing || (steps[action.stepId]?.decision != null && action.stepId in revealed)) return this
     val changed = if (answers[action.stepId] == action.answer) this else copy(missedTry = null)
     val answer = action.answer ?: return changed.copy(answers = answers - action.stepId, checkFailed = false, checkIssue = null)
     return changed.copy(answers = answers + (action.stepId to answer))
@@ -229,8 +229,19 @@ private fun LessonPlayerState.continueFrom(now: Long): LessonPlayerState {
     val step = currentStep ?: return this
 
     if (phase != LessonPhase.Playing) return this
+    if (step.decision != null) {
+        if (step.id !in revealed) {
+            if (step.id !in answers) return this
+            return copy(revealed = revealed + (step.id to 1))
+        }
+        return advance(now)
+    }
     if (step.kind == StepKind.Challenge) return continueChallenge()
-    if (step.isReadStep) return continueReading(now)
+    if (step.content is StepContent.Simulation && screen().primary?.label == PrimaryLabel.Confirm) {
+        if (screen().primary?.enabled != true) return this
+        return copy(revealed = revealed + (step.id to ((revealed[step.id] ?: 0) + 1)))
+    }
+    if (step.isReadStep || (step.content is StepContent.Simulation && !step.isAnswerable)) return continueReading(now)
 
     return this
 }
@@ -265,7 +276,7 @@ private fun LessonPlayerState.resumeFrom(
     now: Long,
     place: LessonPlace?,
 ): LessonPlayerState {
-    val fresh = LessonPlayerState.initial(lessonId, steps.values.toList(), now = now)
+    val fresh = LessonPlayerState.initial(lessonId, steps.values.toList(), now = now, order = order)
     val restore = skillRestore.takeIf { notice == LessonNotice.SkillSkipped }
     val before = restore?.let(::putBack) ?: this
     val skipped = before.skippedWritingStepIds.filterNot { it in before.results }

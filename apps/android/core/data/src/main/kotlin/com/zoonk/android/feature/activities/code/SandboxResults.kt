@@ -10,6 +10,9 @@ enum class SandboxLanguage(
     val displayName: String,
     val timeLimitSeconds: Int,
 ) {
+    @SerialName("html")
+    Html("HTML", 3),
+
     @SerialName("javascript")
     JavaScript("JavaScript", 3),
 
@@ -24,7 +27,7 @@ enum class SandboxLanguage(
 
     companion object {
         /** The code runner's own interpreter for core's [id]; the SQL playground runs queries, not programs. */
-        fun forProgram(id: String): SandboxLanguage? = listOf(JavaScript, Python).firstOrNull { it.id == id }
+        fun forProgram(id: String): SandboxLanguage? = listOf(Html, JavaScript, Python).firstOrNull { it.id == id }
     }
 }
 

@@ -48,17 +48,10 @@
   "profile_questions_saved": "654bceab1cfb640acff02676ccf4eee517af1001dde8d4c10b9acb0edcd33f1a",
   "profile_questions_skip_all": "3018d5643221ee1033aaa6972659db44a0fb8fa85c12ba8ba50c5fc3dbafb19e",
   "profile_questions_skip_all_label": "847f375964bc518d9fa5243d31ef79e5677c5ca5573cb95800c8703c99f88917",
-  "profile_questions_something_else": "29e0ea51f42396998530ce10fc3e7af02b46909b0586f49e140e1aaf556db85e",
   "profile_questions_studies_description": "321bc9358b7c441ea82f519f344e2b45812178c06226172750ea3b2be619156d",
   "profile_questions_studies_title": "bf1932f73c2f35a632104da8dde23b0ee1592bc3d475530e6cf083a2b05998fc",
   "profile_questions_subject": "c437180ffa3329dada1124d7c689b44e5d134f6c3a62bbe3c1f87d2c26b54483",
   "profile_questions_subject_placeholder": "d508e5bb15eaa92a4e5d6e369383065ded339e3a0b9dc1d5ec462e2d048e6f9f",
-  "profile_questions_suggested": "3f10bd47d69dade12cac100aa26dec347648f260b5c014dd1a42b4257bee9d5a",
-  "profile_questions_support_description": "14414bffc890ec669a4feffc862e368c12aa4a915098c26e9df354a7757dd667",
-  "profile_questions_support_note": "ec96085b2642af6b95fdf0bc644c10beee80be64daaad36e8e8718e594a01dcd",
-  "profile_questions_support_note_help": "1e6b10f2133738fb308f21dcac5d8477764c5729a8d8d92226e1c710529a2cac",
-  "profile_questions_support_note_help_settings": "38ed4c5b3babe08c14e6a671d73a5ee1b57897a9b54ff937d202d5b94cbe7b5c",
-  "profile_questions_support_placeholder": "8cee2563fa2ccd83315cdc90db33b712696a2db5587beeade57b320a06ca894d",
   "profile_questions_support_title": "de0e30dc94413c55218ac09c0f5472bf77bc2dd2e916bb3d2474811509055ebc",
   "profile_questions_title": "39d0fcb5d45e37611c7789092b67b284eb7bee2c77fd656ecc7bd4cce5bc7091",
   "profile_questions_tools_other": "430a5844031efe74098a9713a52585af06da9ec7d1995cc346bb9bcb2268d397",
@@ -115,15 +108,8 @@
     <string name="profile_questions_conditions_description_settings">任意です。選んだ内容に合わせてレッスンが変わります。</string>
     <string name="profile_questions_condition_note">知っておいてほしいことはありますか？</string>
     <string name="profile_questions_support_title">どんなことがあると学びやすいですか？</string>
-    <string name="profile_questions_support_description">役立つものをいくつでも選べます。特性に名前がついていなくても、診断を受けていなくても大丈夫です。</string>
     <!-- Asks which grammatical forms (feminine, masculine or neutral wording) the app should use for words about the learner, such as "you're right". Not a question about pronouns or identity. -->
     <string name="profile_questions_address_title">どんな表現で話しかけてほしいですか？</string>
-    <string name="profile_questions_suggested">選んだ内容に合わせて、役立つことの多い項目にチェックを入れました。自由に変更できます。</string>
-    <string name="profile_questions_something_else">+ ほかに役立つこと</string>
-    <string name="profile_questions_support_note">学びやすくなることを自分の言葉で（任意）</string>
-    <string name="profile_questions_support_placeholder">例：文章より図のほうがわかりやすいです</string>
-    <string name="profile_questions_support_note_help">この内容を覚えておきます。設定でいつでも削除できます。</string>
-    <string name="profile_questions_support_note_help_settings">この内容を覚えておきます。いつでも削除できます。</string>
     <string name="profile_questions_your_day">普段の生活</string>
     <string name="profile_questions_for_fun">趣味や好きなこと</string>
     <string name="profile_questions_how_learn">学び方</string>

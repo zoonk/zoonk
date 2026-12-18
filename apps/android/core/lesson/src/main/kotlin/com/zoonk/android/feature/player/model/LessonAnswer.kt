@@ -16,12 +16,14 @@ import com.zoonk.api.models.LessonStepAnswerMatchColumnsUserPairsInner
 import com.zoonk.api.models.LessonStepAnswerMultipleChoice
 import com.zoonk.api.models.LessonStepAnswerOutput
 import com.zoonk.api.models.LessonStepAnswerReading
+import com.zoonk.api.models.LessonStepAnswerSimulation
 import com.zoonk.api.models.LessonStepAnswerSpokenAnswer
 import com.zoonk.api.models.LessonStepAnswerTranslation
 import com.zoonk.api.models.LessonStepAnswerTypedAnswer
 import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.LessonStepCheckResultCorrectionsInner
 import com.zoonk.api.models.LessonStepCheckResultKeyPointsInner
+import com.zoonk.api.models.SituationChoice
 import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.SpokenPracticeWord
 import com.zoonk.api.models.SpokenWordResult
@@ -37,6 +39,14 @@ private const val MAX_MATCH_COLUMNS_MISTAKES = 50
 @Immutable
 @Serializable
 sealed interface LessonAnswer {
+    @Serializable
+    data class Simulation(
+        val choices: List<Situation.Choice> = emptyList(),
+        val optionId: String? = null,
+        val rule: com.zoonk.android.feature.player.engine.SituationRule? = null,
+        val skip: Boolean = false,
+    ) : LessonAnswer
+
     @Serializable
     data class Hook(
         val optionId: String,
@@ -136,6 +146,20 @@ fun LessonAnswer.toApi(): LessonStepAnswer? =
             LessonStepAnswer.LessonStepAnswerActivityValue(LessonStepAnswerActivity(answer, LessonStepAnswerActivity.Kind.ACTIVITY))
         }
 
+        is LessonAnswer.Simulation -> {
+            LessonStepAnswer.LessonStepAnswerSimulationValue(
+                LessonStepAnswerSimulation(
+                    kind = LessonStepAnswerSimulation.Kind.SIMULATION,
+                    optionId = optionId,
+                    choices =
+                        choices
+                            .takeIf {
+                                it.isNotEmpty()
+                            }?.map { SituationChoice(it.beat, it.inputs, it.move) },
+                ),
+            )
+        }
+
         is LessonAnswer.Challenge -> {
             LessonStepAnswer.LessonStepAnswerChallengeValue(LessonStepAnswerChallenge(choiceIds, LessonStepAnswerChallenge.Kind.CHALLENGE))
         }
@@ -209,6 +233,10 @@ fun LessonStepAnswer.toLessonAnswer(): LessonAnswer =
 
         is LessonStepAnswer.LessonStepAnswerActivityValue -> {
             LessonAnswer.Activity(value.answer)
+        }
+
+        is LessonStepAnswer.LessonStepAnswerSimulationValue -> {
+            LessonAnswer.Simulation(value.choices.orEmpty().map { Situation.Choice(it.beat, it.move, it.inputs) }, value.optionId)
         }
 
         is LessonStepAnswer.LessonStepAnswerChallengeValue -> {

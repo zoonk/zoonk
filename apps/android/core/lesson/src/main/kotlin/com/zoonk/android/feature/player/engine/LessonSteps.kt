@@ -3,6 +3,7 @@ package com.zoonk.android.feature.player.engine
 import com.zoonk.android.feature.player.language.toExercise
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.SimulationContent.Kind
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 
@@ -42,7 +43,9 @@ private val READ_ONLY_KINDS =
     )
 
 val LessonStep.isReadStep: Boolean
-    get() = content is StepContent.Fact || kind in READ_KINDS
+    get() =
+        content is StepContent.Fact || kind in READ_KINDS ||
+            (content as? StepContent.Simulation)?.content?.screen?.kind in listOf(Kind.WayBack, Kind.Rule)
 
 val LessonStep.isLanguageStep: Boolean get() = content is StepContent.Language
 
@@ -97,13 +100,17 @@ val LessonStep.hasWordBank: Boolean get() = isLanguageStep && kind in WORD_BANK_
 fun LessonStep.canSelfCorrect(answer: LessonAnswer?): Boolean =
     hasWordBank || (answer is LessonAnswer.Listening && (content as? StepContent.SpokenAnswer)?.listening != null)
 
-val LessonStep.isRetryStep: Boolean get() = kind in RETRY_KINDS
+val LessonStep.isRetryStep: Boolean get() = decision == null && kind in RETRY_KINDS
 
 val LessonStep.isQuestionStep: Boolean get() = kind in QUESTION_KINDS
 
 val LessonStep.isExplainingStep: Boolean get() = kind in EXPLAINING_KINDS
 
-val LessonStep.isAnswerable: Boolean get() = kind !in READ_ONLY_KINDS
+val LessonStep.isAnswerable: Boolean get() =
+    when (val part = content) {
+        is StepContent.Simulation -> part.content.screen.kind == Kind.Twist
+        else -> decision == null && kind !in READ_ONLY_KINDS
+    }
 
 val LessonStep.hasExampleLineSlot: Boolean get() = (content as? StepContent.Explanation)?.content?.exampleLineSlot != null
 

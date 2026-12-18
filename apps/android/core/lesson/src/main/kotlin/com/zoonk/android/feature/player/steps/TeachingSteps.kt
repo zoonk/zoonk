@@ -268,8 +268,10 @@ internal fun GuessHookView(
     actions: StepActions,
     part: StepPart,
     marking: LessonMarking?,
+    lastMoveId: String?,
 ) {
     val guess = content.content
+    val selected = (answer as? LessonAnswer.Hook)?.optionId
 
     HookScene(
         // Only a drawn picture gives up height: the placeholder and a picture's description need theirs.
@@ -278,7 +280,7 @@ internal fun GuessHookView(
             if (part.showsScreen) {
                 Column(verticalArrangement = Arrangement.spacedBy(QUESTION_SPACING)) {
                     if (marking != null) IdeaStrip(marking.map, step.marks)
-                    Eyebrow(stringResource(R.string.player_guess_chip), icon = R.drawable.ic_casino)
+                    if (step.decision == null) Eyebrow(stringResource(R.string.player_guess_chip), icon = R.drawable.ic_casino)
                 }
             }
         },
@@ -286,7 +288,10 @@ internal fun GuessHookView(
         // On a spread the question heads the learner's page, right over the answers it asks for.
         question = {
             Column(verticalArrangement = Arrangement.spacedBy(QUESTION_PART_SPACING)) {
-                if (part.showsScreen) LessonStepVisual(guess.visual, compact = true)
+                if (part.showsScreen) {
+                    ContextText(guess.context)
+                    LessonStepVisual(guess.visual, compact = true)
+                }
                 if (part.showsTurn) QuestionText(guess.question)
             }
         },
@@ -294,12 +299,29 @@ internal fun GuessHookView(
             if (part.showsTurn) {
                 ChoiceOptions(
                     options = guess.options.map { ChoiceOption(it.id, it.text, it.isCorrect) },
-                    selectedId = (answer as? LessonAnswer.Hook)?.optionId,
+                    selectedId = selected,
                     isChecked = result?.checked == true,
                     pickedCorrect = result?.isCorrect,
                     isGuess = true,
                     locked = locked,
                     onSelect = { id -> actions.select(id?.let(LessonAnswer::Hook)) },
+                    optionContent =
+                        if (lastMoveId == null) {
+                            null
+                        } else {
+                            { option ->
+                                Column {
+                                    RichText(option.text)
+                                    if (option.id == lastMoveId) {
+                                        Text(
+                                            stringResource(R.string.situation_last_time),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
+                        },
                 )
             }
         },
@@ -590,8 +612,6 @@ internal fun CheckView(
                         null
                     },
             )
-
-            ExplainFirstButton(screen, actions)
         }
     }
 }
@@ -619,16 +639,13 @@ internal fun TypedAnswerView(
     content: StepContent.TypedAnswer,
     answer: LessonAnswer?,
     state: LessonPlayerState,
-    screen: LessonScreen,
     actions: StepActions,
     part: StepPart,
     marking: LessonMarking?,
-    writingOptions: Boolean,
 ) {
     val typed = content.content
     val isNumber = isNumberAnswer(typed.acceptedAnswers)
     val inOwnWords = !isNumber && typed.acceptedAnswers.isNullOrEmpty()
-    val locked = state.phase != LessonPhase.Playing
     val text = (answer as? LessonAnswer.Typed)?.text.orEmpty()
 
     QuestionScene {
@@ -656,8 +673,6 @@ internal fun TypedAnswerView(
                 isNumber,
             )
         }
-
-        if (part.showsTurn && !locked && writingOptions) ExplainFirstButton(screen, actions)
     }
 }
 
@@ -754,13 +769,12 @@ fun SpokenRecordAction(
     VoiceAnswerButton(voice, modifier, onRecordTap = actions::engage)
 }
 
-/** Whether a written answer offers "I don't know yet" in the bar; one with its explanation ahead offers that first instead. */
 fun offersDontKnow(
     screen: LessonScreen,
     state: LessonPlayerState,
 ): Boolean {
     val typed = (screen.step?.content as? StepContent.TypedAnswer)?.content ?: return false
-    return state.phase == LessonPhase.Playing && !screen.canExplainFirst && !isNumberAnswer(typed.acceptedAnswers)
+    return state.phase == LessonPhase.Playing && !isNumberAnswer(typed.acceptedAnswers)
 }
 
 /**
@@ -869,16 +883,6 @@ private fun AnswerHint(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodySmall,
     )
-}
-
-@Composable
-internal fun ExplainFirstButton(
-    screen: LessonScreen,
-    actions: StepActions,
-) {
-    if (screen.canExplainFirst) {
-        GhostAction(R.drawable.ic_menu_book, stringResource(R.string.player_explain_first), actions::explainFirst)
-    }
 }
 
 /** Main's ghost actions line their icon up with the column's text. */

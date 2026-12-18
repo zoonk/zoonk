@@ -115,28 +115,11 @@
     <string name="activities_reasoning_map_label_united_kingdom">United Kingdom</string>
 
     <!-- An argument the learner builds from a claim, a quote as evidence and a line of reasoning. -->
-    <string name="activities_reasoning_claim">Claim</string>
-    <string name="activities_reasoning_evidence">Evidence</string>
-    <string name="activities_reasoning_reasoning">Reasoning</string>
     <!-- For TalkBack, after the learner puts a quote in the argument, like "Evidence: “It is too rash.”". The quote comes with its quotation marks. -->
-    <string name="activities_reasoning_evidence_chosen">Evidence: %1$s</string>
     <!-- For TalkBack, after the learner puts a line of reasoning in the argument, like "Reasoning: Juliet herself sees the rush." -->
-    <string name="activities_reasoning_reasoning_chosen">Reasoning: %1$s</string>
-    <string name="activities_reasoning_evidence_hint">Pick or drag the quote that best supports the claim</string>
-    <string name="activities_reasoning_reasoning_hint">Pick or drag how the quote proves the claim</string>
-    <string name="activities_reasoning_reasoning_next">Next: explain how the quote proves the claim</string>
-    <string name="activities_reasoning_take_quote_out">Take the quote out</string>
-    <string name="activities_reasoning_take_reasoning_out">Take the reasoning out</string>
-    <string name="activities_reasoning_quotes">Quotes</string>
     <!-- What tapping a quote does, read by TalkBack as "Double-tap to use as evidence". -->
-    <string name="activities_reasoning_use_as_evidence">Use as evidence</string>
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
-    <string name="activities_reasoning_use_as_reasoning">Use as reasoning</string>
-    <string name="activities_reasoning_argument_ready">Your argument is ready. Check it, or take a part out to change it.</string>
-    <string name="activities_reasoning_strong">Strong</string>
-    <string name="activities_reasoning_weak">Weak</string>
-    <string name="activities_reasoning_stronger_evidence">Stronger evidence</string>
-    <string name="activities_reasoning_stronger_reasoning">Stronger reasoning</string>
     <!-- A quote from a source, in the language's quotation marks. -->
-    <string name="activities_reasoning_quote">“%1$s”</string>
+    <string name="activities_reasoning_applies">%1$s applies</string>
+    <string name="activities_reasoning_not_applicable">%1$s doesn’t apply</string>
 </resources>

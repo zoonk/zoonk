@@ -42,8 +42,11 @@ import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
+import com.zoonk.android.feature.player.engine.PlayOrder
 import com.zoonk.android.feature.player.engine.RunAnswer
+import com.zoonk.android.feature.player.engine.SituationRun
 import com.zoonk.android.feature.player.engine.abandonEvent
+import com.zoonk.android.feature.player.engine.defaultRule
 import com.zoonk.android.feature.player.engine.enterPosition
 import com.zoonk.android.feature.player.engine.gradeOnDevice
 import com.zoonk.android.feature.player.engine.hasExampleLineSlot
@@ -55,12 +58,14 @@ import com.zoonk.android.feature.player.engine.reduce
 import com.zoonk.android.feature.player.engine.resume
 import com.zoonk.android.feature.player.engine.revealGuess
 import com.zoonk.android.feature.player.engine.round
+import com.zoonk.android.feature.player.engine.runSituation
 import com.zoonk.android.feature.player.engine.unplayableStepIds
 import com.zoonk.android.feature.player.language.isDictation
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.PlayableLesson
+import com.zoonk.android.feature.player.model.SimulationContent.Kind
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepImage
 import com.zoonk.android.feature.player.model.StepKind
@@ -72,9 +77,12 @@ import com.zoonk.android.feature.session.StopStart
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.KeepSituationRunInput
 import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonFit
+import com.zoonk.api.models.LessonOrder
+import com.zoonk.api.models.LessonOrderInput
 import com.zoonk.api.models.LessonPlaceInput
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.LessonStepCheckInput
@@ -83,6 +91,8 @@ import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.LibraryLessonRunAnswer
 import com.zoonk.api.models.ReadingScript
+import com.zoonk.api.models.SaveSituationRuleInput
+import com.zoonk.api.models.SituationChoice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -150,7 +160,6 @@ private data class HeldDeviceVerdict(
     val answer: LessonStepAnswer,
     val attemptId: UUID,
     val durationMs: Long,
-    val usedHelp: Boolean,
     val answeredAt: Instant,
     val isCorrect: Boolean,
     val timeZone: String,
@@ -158,7 +167,7 @@ private data class HeldDeviceVerdict(
     fun inRun(runId: UUID) =
         PendingCheck(
             stepId,
-            LessonStepCheckInput(answer, durationMs, runId, attemptId, timeZone, usedHelp),
+            LessonStepCheckInput(answer, durationMs, runId, attemptId, timeZone),
             isCorrect,
             answeredAt,
         )
@@ -395,11 +404,19 @@ class LessonPlayerViewModel(
         if (activated) startRun()
     }
 
+    private fun LessonPlayerState.withSavedOrder(): LessonPlayerState {
+        val ids = saved.get<ArrayList<String>>(ORDERED_STEPS) ?: return this
+        val json = saved.get<String>(ORDER) ?: return this
+        if (ids.size != queue.size || ids.toSet() != queue.toSet()) return this
+        return copy(queue = ids, order = ApiJson.decodeFromString(PlayOrder.serializer(), json))
+    }
+
     private fun showLesson(lesson: PlayableLesson) {
         this.lesson = lesson
         mutableState.value =
             LessonPlayerState
-                .initial(lesson.id, lesson.playedSteps, now = openedAt)
+                .initial(lesson.id, lesson.playedSteps, now = openedAt, order = lesson.playOrder())
+                .withSavedOrder()
                 .resume(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), openedAt, lesson.place)
                 .withFirstAnswer(openedAt)
     }
@@ -424,7 +441,7 @@ class LessonPlayerViewModel(
             val previous = mutableState.value
             forgetScreenWork()
             this@LessonPlayerViewModel.lesson = lesson
-            val fresh = LessonPlayerState.initial(lesson.id, lesson.playedSteps, now = openedAt)
+            val fresh = LessonPlayerState.initial(lesson.id, lesson.playedSteps, now = openedAt, order = lesson.playOrder())
             mutableState.value = previous?.run?.let { fresh.copy(run = it) } ?: fresh
             runClock(restarted.run)
             mutableState.value = playFrom(lesson, restarted.run).onScreen(shown)
@@ -434,6 +451,8 @@ class LessonPlayerViewModel(
 
     /** What the learner entered on screens written in the other script, which the new letters start without. */
     private fun forgetScreenWork() {
+        saved.remove<Any>(ORDER)
+        saved.remove<Any>(ORDERED_STEPS)
         saved.remove<Any>(ROUNDS)
         saved.remove<Any>(REVEALED)
         saved.remove<Any>(ANSWERS)
@@ -551,9 +570,54 @@ class LessonPlayerViewModel(
         activate()
     }
 
+    fun changeDefaultOrder() {
+        val goal = lesson?.order?.goalId ?: return
+        val order = mutableState.value?.order?.other ?: return
+        dispatch(LessonAction.SwitchOrder)
+        work.launch {
+            cache.mutate(setOf(DataDomain.LearningProfile)) { session ->
+                if (session == owner) store.api.changeOrder(session, goal, LessonOrderInput(order))
+            }
+        }
+    }
+
+    private fun keepSituation(state: LessonPlayerState) {
+        val step = state.currentStep ?: return
+        val simulation = step.content as? StepContent.Simulation ?: return
+        val goal = lesson?.order?.goalId ?: return
+        val (screen, scene) = simulation.content
+        val answer = state.answers[step.id] as? LessonAnswer.Simulation
+        val id = UUID.fromString(step.id)
+        if (screen.kind == Kind.Rule && answer?.skip != true) {
+            val rule = answer?.rule ?: scene.ruleSlots.first { it.id == screen.slot }.defaultRule()
+            val input = SaveSituationRuleInput(rule.action, rule.slot, id, rule.trigger, rule.value)
+            work.launch {
+                cache.mutate(
+                    setOf(DataDomain.Goals),
+                ) { session -> if (session == owner) store.api.saveRule(session, goal, input) }
+            }
+            return
+        }
+        val choices = answer?.choices ?: return
+        if (screen.kind == Kind.Run && choices.size <= (state.revealed[step.id] ?: 0)) return
+        if (screen.kind != Kind.Run && screen.kind != Kind.WayBack) return
+        val played = if (screen.kind == Kind.Run) choices.take((state.revealed[step.id] ?: 0) + 1) else choices
+        if (scene.runSituation(played) !is SituationRun.Ended) return
+        val input = KeepSituationRunInput(played.map { SituationChoice(it.beat, it.inputs, it.move) }, id)
+        work.launch {
+            cache.mutate(setOf(DataDomain.Goals)) { session ->
+                if (session ==
+                    owner
+                ) {
+                    store.api.saveRun(session, goal, input, scene.world != null)
+                }
+            }
+        }
+    }
+
     fun dispatch(action: LessonAction) {
         when (action) {
-            LessonAction.Continue, LessonAction.GoBack, LessonAction.ExplainFirst, LessonAction.KnowThis,
+            LessonAction.Continue, LessonAction.GoBack, LessonAction.SwitchOrder, LessonAction.KnowThis,
             LessonAction.RestoreSkill, LessonAction.CompletionRetried, is LessonAction.DontKnow,
             -> act()
 
@@ -566,7 +630,7 @@ class LessonPlayerViewModel(
         if (action is LessonAction.SelectAnswer) {
             workedHere += action.stepId
         }
-        if (action == LessonAction.ExplainFirst) {
+        if (action == LessonAction.SwitchOrder) {
             mutableState.value
                 ?.currentStep
                 ?.id
@@ -579,6 +643,7 @@ class LessonPlayerViewModel(
             state?.let { reduce(it, action, now()).recordPlace(it, action) }
         }
         val after = mutableState.value ?: return
+        if (action == LessonAction.Continue && before?.phase == LessonPhase.Playing && after != before) keepSituation(before)
         if (after.localPlace != before?.localPlace) savePlace(after)
         heldTake?.let { held -> if (after.currentStep?.id != held.stepId || after.phase != LessonPhase.Feedback) heldTake = null }
         if (after.completion?.status == CompletionStatus.Saving && before?.completion?.status != CompletionStatus.Saving) saveCompletion()
@@ -601,6 +666,10 @@ class LessonPlayerViewModel(
         // Until a run starts it holds none of the saved work, so what's saved waits for the run that restores it.
         if (state.run !is LessonRun.Started) return
         val checked = state.results.keys
+        if (state.order.linked && !state.order.forced) {
+            saved[ORDER] = ApiJson.encodeToString(PlayOrder.serializer(), state.order)
+            saved[ORDERED_STEPS] = ArrayList(state.queue.distinct())
+        }
         saved[ROUNDS] = HashMap(state.rounds + checked.associateWith { state.round(it) + 1 })
         saved[REVEALED] = HashMap(state.revealed - checked)
         saved[ANSWERS] = HashMap((state.answers - checked).mapNotNull { (id, answer) -> answerJson(id, answer)?.let { id to it } }.toMap())
@@ -826,6 +895,7 @@ class LessonPlayerViewModel(
         activate()
         val state = mutableState.value ?: return
         val step = state.currentStep ?: return
+        if (step.decision != null) return
         val answer = state.answers[step.id] ?: return
 
         // A switch resumes from the server's answers, which a check still grading isn't among yet.
@@ -854,7 +924,6 @@ class LessonPlayerViewModel(
                     apiAnswer,
                     attemptId,
                     durationMs,
-                    step.id in state.helped,
                     answeredAt,
                     local.isCorrect,
                     timeZone(),
@@ -888,7 +957,6 @@ class LessonPlayerViewModel(
                         runId = UUID.fromString(run.runId),
                         attemptId = attemptId,
                         timeZone = timeZone(),
-                        usedHelp = step.id in state.helped,
                     )
                 val pending = PendingCheck(step.id, input, answeredAt = answeredAt)
                 if (mutableState.value?.currentStep?.id == step.id) gradeOnServer(step, pending, answer.writtenText.orEmpty())
@@ -1043,7 +1111,9 @@ class LessonPlayerViewModel(
                     }
 
                     is StartOutcome.Refused -> {
-                        val current = mutableState.value ?: LessonPlayerState.initial(opened.id, opened.playedSteps, now = now())
+                        val current =
+                            mutableState.value
+                                ?: LessonPlayerState.initial(opened.id, opened.playedSteps, now = now(), order = opened.playOrder())
                         mutableState.value = reduce(current, LessonAction.RunRefused(outcome.refusal), now())
                     }
                 }
@@ -1093,7 +1163,7 @@ class LessonPlayerViewModel(
                         LessonStep::id,
                     )
             }
-                ?: LessonPlayerState.initial(lesson.id, lesson.playedSteps, now = started)
+                ?: LessonPlayerState.initial(lesson.id, lesson.playedSteps, now = started, order = lesson.playOrder())
         val steps = lesson.steps.associateBy(LessonStep::id)
         val held = unsaved.values.flatten().mapNotNull { it.held(steps[it.stepId]) }
         val action = run.toStartedAction(held, keepsScreen = acted)
@@ -1406,7 +1476,14 @@ class LessonPlayerViewModel(
                 if (session != owner) return@mutate null
                 try {
                     CompletionOutcome.Completed(
-                        store.api.complete(session, lessonId, runId, state.skippedWritingStepIds, state.unplayableStepIds),
+                        store.api.complete(
+                            session,
+                            lessonId,
+                            runId,
+                            state.skippedWritingStepIds,
+                            state.unplayableStepIds,
+                            state.order.overrideValue,
+                        ),
                     )
                 } catch (e: ApiException) {
                     if (e.status == UNPROCESSABLE) CompletionOutcome.Incomplete else throw e
@@ -1500,6 +1577,8 @@ class LessonPlayerViewModel(
         const val UNPROCESSABLE = 422
         const val RUN_FINISHED = 409
         val REFUSED_CHECK_STATUSES = setOf(400, 404, RUN_FINISHED, 422)
+        const val ORDER = "order"
+        const val ORDERED_STEPS = "orderedSteps"
         const val ROUNDS = "rounds"
         const val REVEALED = "revealed"
         const val ANSWERS = "answers"
@@ -1525,3 +1604,5 @@ private fun LibraryLessonRunAnswer.toRunAnswer() =
     RunAnswer(stepId.toString(), isCorrect, answeredAt, answer?.toLessonAnswer(), result.toStepResult(isRecording = answer == null))
 
 private fun List<LessonStep>.pictures(): Map<String, StepImage> = mapNotNull { step -> step.image?.let { step.id to it } }.toMap()
+
+private fun PlayableLesson.playOrder() = PlayOrder(goal = order?.value ?: LessonOrder.TRY_FIRST, noticeOwed = order?.noticeOwed == true)

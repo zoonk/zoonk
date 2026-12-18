@@ -48,17 +48,10 @@
   "profile_questions_saved": "68d9f0b30255125fb03be94f176641790c206a0923153892720eb1f095bdf0f8",
   "profile_questions_skip_all": "9218caeca3e351e7e6165d5b251d8e6cc41bf02f964936a6891fd79a1f56ef14",
   "profile_questions_skip_all_label": "7e0c89cd93c05a8accb8a5b6cf8575f20994da19d7d103f2a9398c9d88427b3b",
-  "profile_questions_something_else": "901331e4746338e6b22ba82495a9b6db18786e3388a3354a25be2989fc136b9b",
   "profile_questions_studies_description": "d88bb7d0467febbe5dabb7cf1507e790ca424fa35511c4c488e30770f676ef58",
   "profile_questions_studies_title": "9bafda741be87e066b67e66dda667db7d964fc86d5ed169a2a5a3455fae3b766",
   "profile_questions_subject": "93a89b0fe53a7a67a95f29734f2adb72e5aaee329fe8286f8f358e2f41c676f9",
   "profile_questions_subject_placeholder": "9511fcd427d8d6521c6dfcdfa08fe1c876148139fb9bfd06146a62c8a365d83c",
-  "profile_questions_suggested": "f37b3f3a421ed8638032dc18342279ed18932b257d3ffc5c39337ceb4fb1c2ba",
-  "profile_questions_support_description": "43bee5205d202d89cb777a70ce9f323fa50174bd4d524f7e1750685c80e5a29b",
-  "profile_questions_support_note": "d79babdbb0b05ab43c11f38e677b63c29c3a12435b92657ef5d607b56e3253f6",
-  "profile_questions_support_note_help": "3b92b72478ecfd37922e91da7dc6f67359a9de9cb0f29da56ac5740b4e6412a0",
-  "profile_questions_support_note_help_settings": "38602cc96f4e30225dd478bd8550715159f65305c339cd6a424273ca1ce8f8f4",
-  "profile_questions_support_placeholder": "3cd2038085f57512e8b9f67839b9ec62264b8f400cc7d8b2f24738b623a8c1b5",
   "profile_questions_support_title": "b4c8bddbdc597c740671cf04e432182acd2f42770794dedc5c6c2406e7865fe0",
   "profile_questions_title": "0681c17a4c741381e8c9ffbcdcc0f4af5444c9a5a39b0c05f06d8a0940b3fff8",
   "profile_questions_tools_other": "fc6b323840a9892a7a57486670ebafc072ffdff1b53762d4c32f4dd3b586671b",
@@ -115,15 +108,8 @@
     <string name="profile_questions_conditions_description_settings">İsteğe bağlı. Seçimlerine göre derslerin uyarlanır.</string>
     <string name="profile_questions_condition_note">Bilmemiz gereken neler var?</string>
     <string name="profile_questions_support_title">Öğrenmene neler yardımcı olur?</string>
-    <string name="profile_questions_support_description">Sana yardımcı olan her şeyi seç. Herhangi bir durum belirtmen ya da tanı almış olman gerekmez.</string>
     <!-- Asks which grammatical forms (feminine, masculine or neutral wording) the app should use for words about the learner, such as "you're right". Not a question about pronouns or identity. -->
     <string name="profile_questions_address_title">Sana nasıl hitap edelim?</string>
-    <string name="profile_questions_suggested">Seçtiklerine göre genellikle işe yarayan seçenekleri işaretledik. İstediğin gibi değiştirebilirsin.</string>
-    <string name="profile_questions_something_else">+ İşime yarayan başka bir şey</string>
-    <string name="profile_questions_support_note">Sana neyin yardımcı olduğunu kendi sözlerinle anlat (isteğe bağlı)</string>
-    <string name="profile_questions_support_placeholder">Örneğin, şemaları metinlerden daha iyi anlıyorum</string>
-    <string name="profile_questions_support_note_help">Bunu aklımızda tutacağız. İstediğin zaman Ayarlar’dan silebilirsin.</string>
-    <string name="profile_questions_support_note_help_settings">Bunu hatırlayacağız. İstediğin zaman silebilirsin.</string>
     <string name="profile_questions_your_day">Günlük hayatın</string>
     <string name="profile_questions_for_fun">Keyif aldıkların</string>
     <string name="profile_questions_how_learn">Öğrenme şeklin</string>

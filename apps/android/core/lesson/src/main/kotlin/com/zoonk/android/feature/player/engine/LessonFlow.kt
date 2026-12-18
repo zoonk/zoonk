@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.player.engine
 
+import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
@@ -40,6 +41,23 @@ fun LessonPlayerState.showAttemptInView(): LessonPlayerState {
     )
 }
 
+fun LessonPlayerState.lastMoveId(step: LessonStep): String? {
+    val position = step.decision?.replays ?: return null
+    val original = steps.values.find { it.position == position } ?: return null
+    val picked = (answers[original.id] as? LessonAnswer.Hook)?.optionId ?: return null
+    val text =
+        (original.content as? StepContent.Guess)
+            ?.content
+            ?.options
+            ?.find { it.id == picked }
+            ?.text ?: return null
+    return (step.content as? StepContent.Guess)
+        ?.content
+        ?.options
+        ?.find { it.text == text }
+        ?.id
+}
+
 fun LessonPlayerState.round(stepId: String): Int = rounds[stepId] ?: 0
 
 /**
@@ -56,6 +74,7 @@ fun LessonPlayerState.enterPosition(
     val entered = if (startsOver) startOver(id) else this
     val answered = entered.hasAttemptAt(position)
     return entered.copy(
+        order = if (position != this.position && showOrderNotice) order.copy(noticeOwed = false) else order,
         checkFailed = false,
         checkIssue = null,
         missedTry = null,
@@ -276,31 +295,13 @@ fun LessonPlayerState.uncountTake(stepId: String): LessonPlayerState {
     )
 }
 
-fun LessonPlayerState.explainFirst(now: Long): LessonPlayerState {
-    val step = currentStep
-
-    if (phase != LessonPhase.Playing || step == null || !step.isQuestionStep) return this
-
-    val ids = explanationsAfter()
-
-    if (ids.isEmpty()) return this
-
-    val before = queue.take(position)
-    val rest = queue.drop(position).filterNot(ids::contains)
-
-    return copy(
-        helped = helped + step.id,
-        queue = before + ids + rest,
-        stepStartedAt = now,
-    )
-}
-
 fun LessonPlayerState.startQuickCheck(now: Long): LessonPlayerState {
     val checks = quickCheckQueue()
 
     if (phase != LessonPhase.Playing || quickCheck != null || checks.isEmpty()) return this
 
     return copy(
+        order = order.copy(forced = true, noticeOwed = false),
         queue = checks,
         quickCheck = QuickCheck(missed = false, returnPosition = position, returnQueue = queue - LESSON_MAP_STEP_ID),
     ).enterPosition(0, now)

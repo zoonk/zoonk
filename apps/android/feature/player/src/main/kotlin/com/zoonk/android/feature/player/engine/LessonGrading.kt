@@ -10,6 +10,7 @@ fun revealGuess(
     step: LessonStep,
     optionId: String?,
 ): StepResult? {
+    if (step.decision != null) return null
     val guess = (step.content as? StepContent.Guess)?.content ?: return null
     val picked = optionId?.let { id -> guess.options.find { it.id == id } ?: return null }
     val isCorrect = picked?.isCorrect == true

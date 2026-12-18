@@ -1,3 +1,5 @@
+import com.zoonk.buildlogic.fixturePath
+
 plugins {
     id("zoonk.android.feature")
 }
@@ -13,4 +15,13 @@ dependencies {
     implementation(libs.coil.compose)
 
     testFixturesImplementation(project(":core:data"))
+}
+
+val situations =
+    isolated.rootProject.projectDirectory
+        .dir("../../packages/core/src/library/simulations/golden")
+        .asFile
+
+tasks.withType<Test>().configureEach {
+    fixturePath("zoonk.situations", situations)
 }
