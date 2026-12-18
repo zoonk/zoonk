@@ -4,6 +4,7 @@ import { z } from "zod";
 import { type LessonOrderView, lessonOrderSchema } from "../lens/lens-contract";
 
 export const MAX_SAYING_LENGTH = 300;
+export const MAX_SAYINGS_IN_PROMPT = 30;
 
 export const sayingTextSchema = z
   .string()
@@ -44,7 +45,6 @@ export type SayingView = {
 };
 
 export type HowYouLearnView = {
-  /** The active goal's lesson order; null without an active goal. */
   order: (LessonOrderView & { goalId: string; goalTitle: string; followsStudy: boolean }) | null;
   sayings: SayingView[];
 };

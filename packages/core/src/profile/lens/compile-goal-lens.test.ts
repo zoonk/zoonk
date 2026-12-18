@@ -32,18 +32,17 @@ function mockEntries(entries: (sayingIds: string[]) => CompiledLensEntry[]) {
   }));
 }
 
-/** Runs every owed compile the way the workflow does: the model step, then the save. */
 async function compileOwed(userId: string) {
   const owed = await listFollowUps(userId);
 
-  for (const task of owed) {
-    if (task.kind === "compileGoalLens") {
-      // oxlint-disable-next-line no-await-in-loop -- each goal compiles in turn, as its run would.
-      const lens = await writeGoalLens(task);
-      // oxlint-disable-next-line no-await-in-loop -- the save follows its own compile.
-      await finishGoalLens({ result: { lens, status: "compiled" }, task });
-    }
-  }
+  await Promise.all(
+    owed.map(async (task) => {
+      if (task.kind === "compileGoalLens") {
+        const lens = await writeGoalLens(task);
+        await finishGoalLens({ result: { lens, status: "compiled" }, task });
+      }
+    }),
+  );
 }
 
 async function learner() {
