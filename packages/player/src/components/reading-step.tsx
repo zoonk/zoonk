@@ -21,9 +21,12 @@ import { ArrangeWordsInteraction } from "./arrange-words";
 import { QuestionText } from "./question-text";
 
 export function PromptWord({
+  above,
   promptWord,
   standalone,
 }: {
+  /** Opens the meaning above this element instead of under the word, so it covers nothing below. */
+  above?: React.RefObject<HTMLElement | null>;
   promptWord: ReadingPromptWord;
   standalone: boolean;
 }) {
@@ -49,8 +52,10 @@ export function PromptWord({
       </PopoverTrigger>
 
       <PopoverContent
+        anchor={above}
         backdrop={false}
         className="w-fit max-w-(--available-width) min-w-0 gap-0 rounded-xl px-3 py-2 shadow-md"
+        side={above ? "top" : "bottom"}
         sideOffset={8}
       >
         <PopoverHeader className="gap-0.5">

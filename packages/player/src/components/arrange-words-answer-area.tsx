@@ -134,7 +134,7 @@ function bubbleClass({
     BUBBLE_CLASS,
     bubble.tall ? "min-h-35" : "min-h-28",
     empty && "border-dashed",
-    right ? "bg-success/9 border-success" : "border-border",
+    right ? "bg-success/9 border-success" : "border-input",
   );
 }
 

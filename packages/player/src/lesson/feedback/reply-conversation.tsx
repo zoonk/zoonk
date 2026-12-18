@@ -3,6 +3,7 @@
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
 import { LearnerBubble } from "@zoonk/ui/components/message";
+import { useHugLines } from "@zoonk/ui/hooks/use-hug-lines";
 import { useExtracted } from "next-intl";
 import { getTextDirection } from "../../components/_utils/text-direction";
 import { RomanizationText } from "../../components/romanization-text";
@@ -18,6 +19,7 @@ type Line = {
 
 function ConversationLine({ language, line }: { language: string; line: Line }) {
   const t = useExtracted();
+  const hugRef = useHugLines<HTMLDivElement>();
 
   const words = (
     <>
@@ -48,12 +50,17 @@ function ConversationLine({ language, line }: { language: string; line: Line }) 
     <li className="flex flex-col">
       {line.speaker === "them" ? (
         <Bubble variant="outline">
-          <BubbleContent className="text-reading flex flex-col gap-0.5 rounded-bl-sm leading-normal">
+          <BubbleContent
+            className="text-reading flex flex-col gap-0.5 rounded-bl-sm leading-normal"
+            ref={hugRef}
+          >
             {words}
           </BubbleContent>
         </Bubble>
       ) : (
-        <LearnerBubble className="flex flex-col gap-0.5">{words}</LearnerBubble>
+        <LearnerBubble className="flex flex-col gap-0.5" ref={hugRef}>
+          {words}
+        </LearnerBubble>
       )}
     </li>
   );
