@@ -36,7 +36,7 @@ msgstr "내 답과 정답"
 #: src/onboarding/steps/question-steps.tsx
 #: src/questions/numeric-answer-field.tsx
 #: src/questions/typed-answer-field.tsx
-#: src/writing/writing-criteria.tsx
+#: src/writing/writing-criterion-items.tsx
 #: src/writing/writing-write-screen.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
@@ -13494,16 +13494,16 @@ msgctxt "fDUDFU"
 msgid "You wrote “{quote}”. Correct: “{correction}”"
 msgstr "작성한 내용: “{quote}”. 수정: “{correction}”"
 
-#: src/writing/writing-criteria.tsx
-msgctxt "1w1sUa"
-msgid "For full marks"
-msgstr "만점을 받으려면"
-
 #. Read by screen readers beside a criterion a rewrite of a written answer improved.
 #: src/writing/writing-criteria.tsx
 msgctxt "w-1FZ2"
 msgid "Better than your last version"
 msgstr "이전 버전보다 나아졌어요"
+
+#: src/writing/writing-criterion-items.tsx
+msgctxt "1w1sUa"
+msgid "For full marks"
+msgstr "만점을 받으려면"
 
 #: src/writing/writing-editor.tsx
 msgctxt "a2NxUG"
