@@ -12,11 +12,13 @@ DELETE FROM plan_items WHERE lesson_id IN (SELECT id FROM retired_lessons);
 DELETE FROM content_fixes WHERE unit = 'lesson' AND unit_id IN (SELECT id FROM retired_lessons);
 DELETE FROM lesson_activity_drafts WHERE lesson_id IN (SELECT id FROM retired_lessons);
 
-UPDATE learning_events
-SET place = CASE WHEN content_ids ->> 'lessonId' IN (SELECT id::text FROM retired_lessons)
-                 THEN NULL ELSE place - 'challenges' END
-WHERE kind = 'lesson' AND place IS NOT NULL AND
-  (place ? 'challenges' OR content_ids ->> 'lessonId' IN (SELECT id::text FROM retired_lessons));
+-- Other lessons' places keep `challenges`: the release still serving requires it, and the new one
+-- ignores it.
+UPDATE learning_events SET place = NULL
+WHERE kind = 'lesson' AND place IS NOT NULL
+  AND content_ids ->> 'lessonId' IN (SELECT id::text FROM retired_lessons);
+
+DELETE FROM saved_lessons WHERE lesson_id IN (SELECT id FROM retired_lessons);
 
 UPDATE feedback SET context = context - 'contentKind' - 'contentId'
 WHERE context ->> 'contentKind' = 'stepVariant';

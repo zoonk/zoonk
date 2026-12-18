@@ -279,8 +279,8 @@ class LessonPlayerStore(
 ) {
     val places = LessonPlaceSaves(api, cache)
 
-    // A language lesson leaves out what the learner's goals for that language skip, and its field versions
-    // follow the plan it's in, or the active goal's plan for one in none, so it follows their goals and active goal.
+    // A language lesson leaves out what the learner's goals for that language skip, read from their active
+    // goal's plan, so it follows their goals and active goal.
     private val lessons =
         cache.keyed<String, LessonLoad>(Audience.Viewer, setOf(DataDomain.Goals, DataDomain.LearningProfile)) { session, id ->
             api.lesson(session, id)
