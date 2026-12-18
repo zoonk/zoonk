@@ -1,43 +1,42 @@
 import "server-only";
 import { type Attempt, prisma } from "@zoonk/db";
+import { type z } from "zod";
 import { type EssayDraft } from "../essay-contract";
 import { type SavedWritingResult, writtenAnswerSchema } from "../writing-contract";
 import { deliverWritingGrade } from "../writing-guide";
 
-type SavedAnswer = Pick<Attempt, "answer" | "answeredAt" | "id">;
+type SavedAnswer = Pick<Attempt, "answeredAt" | "id">;
+type WrittenAnswer = z.output<typeof writtenAnswerSchema>;
 
-/** A saved written answer as a client reads it; null when the attempt isn't one. */
-function readEssayDraft(
+/** A saved written answer as a client reads it. */
+function toEssayDraft(
   attempt: SavedAnswer,
+  answer: WrittenAnswer,
   previous: SavedWritingResult | null,
-): EssayDraft | null {
-  const answer = writtenAnswerSchema.safeParse(attempt.answer).data;
-
-  return answer
-    ? {
-        attemptId: attempt.id,
-        grade: deliverWritingGrade({ ...answer, previous }),
-        submittedAt: attempt.answeredAt.toISOString(),
-        text: answer.text,
-        ...(answer.writingTask && { writingTask: answer.writingTask }),
-      }
-    : null;
-}
-
-function readGrade(attempt: Pick<Attempt, "answer"> | null | undefined): SavedWritingResult | null {
-  return writtenAnswerSchema.safeParse(attempt?.answer).data?.grade ?? null;
+): EssayDraft {
+  return {
+    attemptId: attempt.id,
+    grade: deliverWritingGrade({ ...answer, previous }),
+    submittedAt: attempt.answeredAt.toISOString(),
+    text: answer.text,
+    ...(answer.writingTask && { writingTask: answer.writingTask }),
+  };
 }
 
 /**
  * The grade of the answer to the same question saved just before this one in its session: what a
- * rewrite's progress is measured from. Null for a first answer and for a mock's.
+ * rewrite's progress is measured from. Null for a first answer and for a mock's, which have none.
  */
-export async function findPreviousGrade(
-  attempt: Pick<Attempt, "answeredAt" | "itemId" | "studySessionId" | "userId">,
-): Promise<SavedWritingResult | null> {
-  const { answeredAt, itemId, studySessionId, userId } = attempt;
-
-  if (!studySessionId) {
+export async function findPreviousGrade({
+  answeredAt,
+  itemId,
+  studySessionId,
+  userId,
+  version,
+}: Pick<Attempt, "answeredAt" | "itemId" | "studySessionId" | "userId"> & {
+  version: WrittenAnswer["conditions"]["version"];
+}): Promise<SavedWritingResult | null> {
+  if (!studySessionId || version !== "rewrite") {
     return null;
   }
 
@@ -47,12 +46,19 @@ export async function findPreviousGrade(
     where: { answeredAt: { lt: answeredAt }, itemId, studySessionId, userId },
   });
 
-  return readGrade(previous);
+  return writtenAnswerSchema.safeParse(previous?.answer).data?.grade ?? null;
 }
 
 /** One saved answer as a client reads it, its progress measured from the answer before it. */
 export async function loadEssayDraft(attempt: Attempt): Promise<EssayDraft | null> {
-  return readEssayDraft(attempt, await findPreviousGrade(attempt));
+  const answer = writtenAnswerSchema.safeParse(attempt.answer).data;
+
+  if (!answer) {
+    return null;
+  }
+
+  const previous = await findPreviousGrade({ ...attempt, version: answer.conditions.version });
+  return toEssayDraft(attempt, answer, previous);
 }
 
 /** The block's answers, newest first, each with its progress since the one before it. */
@@ -71,7 +77,10 @@ export async function loadEssayDrafts({
     where: { itemId, studySessionId: sessionId, userId },
   });
 
-  return attempts.flatMap(
-    (attempt, index) => readEssayDraft(attempt, readGrade(attempts[index + 1])) ?? [],
-  );
+  const answers = attempts.map((attempt) => writtenAnswerSchema.safeParse(attempt.answer).data);
+
+  return attempts.flatMap((attempt, index) => {
+    const answer = answers[index];
+    return answer ? [toEssayDraft(attempt, answer, answers[index + 1]?.grade ?? null)] : [];
+  });
 }

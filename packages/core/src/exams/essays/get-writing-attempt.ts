@@ -102,7 +102,7 @@ export async function getWritingAttempt(attemptId: string) {
   const [item, blockId, previous] = await Promise.all([
     answer.mockPrompt ? null : prisma.item.findUnique({ where: { id: itemId } }),
     findRewriteBlock({ admissionId, attemptId, itemId, sessionId: attempt.studySessionId, userId }),
-    findPreviousGrade({ ...attempt, itemId, userId }),
+    findPreviousGrade({ ...attempt, itemId, userId, version: answer.conditions.version }),
   ]);
 
   const asked = answer.mockPrompt ?? readEssayContent(item);
