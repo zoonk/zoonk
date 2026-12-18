@@ -5,6 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
+import { addSaying } from "../profile/sayings/add-saying";
 import { createGoal } from "./_utils/create-goal-records";
 import { createPathGoals } from "./create-goals";
 import { type GoalDraft } from "./goal-contract";
@@ -49,6 +50,17 @@ async function createOne(goalDraft = draft()) {
 }
 
 describe("new goal plan marks", () => {
+  it("owes a compile for a saying saved before the first goal", async () => {
+    const { id: userId } = await userFixture();
+    mockSession(userId);
+    await addSaying({ text: "Explain first" });
+    const goal = await createOne();
+
+    await expect(
+      prisma.followUp.findMany({ where: { kind: "compileGoalLens", userId } }),
+    ).resolves.toMatchObject([{ key: goal.id }]);
+  });
+
   it("selects a new goal without changing another plan’s inputs", async () => {
     const day = await setup();
     const before = await versions(day);

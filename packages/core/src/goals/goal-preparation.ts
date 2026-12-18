@@ -10,9 +10,22 @@ export async function oweGoalPreparation(
   db: TransactionClient,
   { goalId, userId }: { goalId: string; userId: string },
 ): Promise<void> {
-  const input = { goalId, platform: await getRequestPlatform() };
+  const [platform, saying] = await Promise.all([
+    getRequestPlatform(),
+    db.learnerSaying.findFirst({
+      select: { id: true },
+      where: { goalId: null, removedAt: null, userId },
+    }),
+  ]);
 
-  await oweFollowUps({ db, followUps: [{ input, kind: "prepareGoal" }], userId });
+  await oweFollowUps({
+    db,
+    followUps: [
+      { input: { goalId, platform }, kind: "prepareGoal" },
+      ...(saying ? [{ input: { goalId }, kind: "compileGoalLens" as const }] : []),
+    ],
+    userId,
+  });
 }
 
 /** A shared plan and a catalog course already hold what research would find. */
