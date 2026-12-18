@@ -28,7 +28,7 @@ export const tutorFigureSchema = z
 
 export type TutorFigureView = z.infer<typeof tutorFigureSchema>;
 
-export const TEACHING_CHANGE_REACH = ["screen", "lessons", "plan"] as const;
+const TEACHING_CHANGE_REACH = ["screen", "lessons", "plan"] as const;
 
 export const teachingChangeSchema = z
   .object({

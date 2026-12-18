@@ -6,7 +6,7 @@ import { type LessonOrderView, lessonOrderSchema } from "../lens/lens-contract";
 export const MAX_SAYING_LENGTH = 300;
 export const MAX_SAYINGS_IN_PROMPT = 30;
 
-export const sayingTextSchema = z
+const sayingTextSchema = z
   .string()
   .trim()
   .min(1)

@@ -11,7 +11,7 @@ import { writtenLessonVisualOf, writtenVisualSchema } from "../visuals/visual-sc
 export const MIN_OPTIONS = 2;
 export const MAX_GUESS_OPTIONS = 4;
 export const MAX_CHECK_OPTIONS = 5;
-export const MAX_DECISION_OPTIONS = 3;
+const MAX_DECISION_OPTIONS = 3;
 const MIN_WORKED_STEPS = 2;
 
 export const LESSON_MAP_SHAPES = ["hub", "nested"] as const;
@@ -104,7 +104,7 @@ const typedAnswerScreen = z.object({
   visual,
 });
 
-export const CONSEQUENCE_KINDS = ["computed", "quoted", "shown"] as const;
+const CONSEQUENCE_KINDS = ["computed", "quoted", "shown"] as const;
 
 /**
  * The learner's unscored move in a situation, before the idea is explained. Each option's

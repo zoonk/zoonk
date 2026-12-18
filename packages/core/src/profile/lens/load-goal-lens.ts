@@ -13,7 +13,7 @@ export function sayingsReaching({ goalId, userId }: { goalId: string; userId: st
   return { OR: [{ goalId: null }, { goalId }], removedAt: null, userId };
 }
 
-export function readLensEntries(entries: unknown): LensEntry[] {
+function readLensEntries(entries: unknown): LensEntry[] {
   return lensEntriesSchema.safeParse(entries).data ?? [];
 }
 

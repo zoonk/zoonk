@@ -20,7 +20,7 @@ function isLearnedKind(kind: string | null): kind is LearnedKind {
 }
 
 /** A kind the learner typed in 3 of their last 10 questions, asked in at least 2 lessons. */
-export function pickLearnerKind(
+function pickLearnerKind(
   recent: readonly { kind: string | null; lessonId: string | null }[],
 ): LearnedKind | null {
   const lessons = new Map<LearnedKind, Set<string>>();

@@ -148,7 +148,7 @@ function noTracking() {
   return null;
 }
 
-export type LessonPlayerOrder = Pick<PlayerLessonOrder, "noticeOwed" | "value">;
+type LessonPlayerOrder = Pick<PlayerLessonOrder, "noticeOwed" | "value">;
 
 /**
  * The host passes the lesson again in the script the learner switched to; the screens follow it in

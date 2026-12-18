@@ -3,7 +3,7 @@ import { type LearnerSaying, type TransactionClient } from "@zoonk/db";
 import { type SayingSource } from "@zoonk/db/enums";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 
-export async function oweLensCompiles(
+async function oweLensCompiles(
   tx: TransactionClient,
   { goalId, userId }: { goalId: string | null; userId: string },
 ): Promise<void> {

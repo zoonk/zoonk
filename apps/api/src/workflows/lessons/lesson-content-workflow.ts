@@ -11,11 +11,10 @@ import { deliverCourseContent } from "../_shared/course-content-notification";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken } from "../_shared/run-token";
-import { settle } from "../_shared/workflow-report";
 import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { type LessonContentResult, getLessonContentHookToken } from "./lesson-content-result";
-import { preparePresentations } from "./lesson-presentation-workflow";
+import { prepareWrittenLessonViews } from "./lesson-presentation-workflow";
 import { markAndDraw } from "./mark-and-draw";
 import { publishLanguageDraft } from "./publish-language-draft";
 import { readLessonData } from "./read-lesson-data";
@@ -323,13 +322,7 @@ export async function lessonContentWorkflow(
   try {
     await Promise.all([
       input.planGoalId && !outcome.isLanguage
-        ? settle("initialPresentations", [
-            preparePresentations({
-              goalId: input.planGoalId,
-              lessonIds: [lessonId],
-              writing: true,
-            }),
-          ])
+        ? prepareWrittenLessonViews({ goalId: input.planGoalId, lessonId })
         : null,
       outcome.imageScope
         ? markAndDraw({

@@ -88,3 +88,16 @@ export async function preparePresentations(input: Parameters<typeof listPresenta
     }),
   );
 }
+
+/** The views a goal's learner leads with, drawn while the new lesson's pictures are. */
+export async function prepareWrittenLessonViews({
+  goalId,
+  lessonId,
+}: {
+  goalId: string;
+  lessonId: string;
+}) {
+  await settle("initialPresentations", [
+    preparePresentations({ goalId, lessonIds: [lessonId], writing: true }),
+  ]);
+}

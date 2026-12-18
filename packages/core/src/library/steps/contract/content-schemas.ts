@@ -45,7 +45,7 @@ export const situationSchema = z
   .object({ replays: z.number().int().nonnegative().optional() })
   .strict();
 
-export const CONSEQUENCE_KINDS = ["computed", "quoted", "shown"] as const;
+const CONSEQUENCE_KINDS = ["computed", "quoted", "shown"] as const;
 
 /**
  * What a decision's move causes. `quoted` shows a sentence of one of the lesson's teaching steps

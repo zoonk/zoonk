@@ -29,7 +29,7 @@ export function findDrawnForm(forms: readonly LensForm[]): DrawnForm | null {
   return forms.find((form) => isDrawnForm(form)) ?? null;
 }
 
-export function getFigureTemplateId(form: DrawnForm): ExploreTemplateId {
+function getFigureTemplateId(form: DrawnForm): ExploreTemplateId {
   return FORM_TEMPLATES[form];
 }
 
