@@ -154,12 +154,12 @@ function ErrorOutput({ run }: { run: ProgramRun }) {
 }
 
 /**
- * `output` is `hidden` while the working code, which didn't print it, shows, keeping its room, and
- * `none` once the solution is revealed with no run of the learner's to show.
+ * `hidesOutput` keeps the output's room with nothing in it: the working code didn't print it, and a
+ * solution revealed before any run has no output of the learner's to show.
  */
 function OutputComparison({
   expected,
-  output,
+  hidesOutput,
   isNeutral,
   isStale,
   run,
@@ -167,7 +167,7 @@ function OutputComparison({
   status,
 }: {
   expected: string | null;
-  output: "hidden" | "none" | "shown";
+  hidesOutput: boolean;
   isNeutral: boolean;
   isStale: boolean;
   run: ProgramRun | null;
@@ -175,7 +175,7 @@ function OutputComparison({
   status: string | null;
 }) {
   const t = useExtracted();
-  const comparesCells = expected !== null && output !== "none";
+  const comparesCells = expected !== null;
 
   const difference =
     showsDifference && run?.stop === "done" && expected !== null
@@ -190,24 +190,20 @@ function OutputComparison({
         comparesCells && "@md:grid-cols-2",
       )}
     >
-      {output !== "none" && (
-        <OutputCell
-          className={cn(isStale && run && "opacity-60")}
-          label={t("Output")}
-          status={status}
-        >
-          <div className={cn(output === "hidden" && "invisible")}>
-            <PrintedOutput
-              difference={difference?.output}
-              hasTarget={expected !== null && !isNeutral}
-              matches={
-                run?.stop === "done" && expected !== null && sameOutput(run.output, expected)
-              }
-              run={run}
-            />
-          </div>
-        </OutputCell>
-      )}
+      <OutputCell
+        className={cn(isStale && run && "opacity-60")}
+        label={t("Output")}
+        status={status}
+      >
+        <div className={cn(hidesOutput && "invisible")}>
+          <PrintedOutput
+            difference={difference?.output}
+            hasTarget={expected !== null && !isNeutral}
+            matches={run?.stop === "done" && expected !== null && sameOutput(run.output, expected)}
+            run={run}
+          />
+        </div>
+      </OutputCell>
 
       {expected !== null && (
         <OutputCell
@@ -248,22 +244,6 @@ function RunNote({
   return note && <p className="text-muted-foreground text-xs">{note}</p>;
 }
 
-function outputShown({
-  revealed,
-  run,
-  showsSolution,
-}: {
-  revealed: boolean;
-  run: ProgramRun | null;
-  showsSolution: boolean;
-}) {
-  if (revealed && run === null) {
-    return "none";
-  }
-
-  return showsSolution ? "hidden" : "shown";
-}
-
 /**
  * `changed` is what the learner changed since the last run. A run on their own input
  * (`isForOwnInput`) is shown as it is, never against the expected output, and so is everything once
@@ -302,7 +282,7 @@ export function CodeRunnerOutput({
     <div className="@container flex flex-col gap-3">
       <OutputComparison
         expected={expected}
-        output={outputShown({ revealed, run, showsSolution })}
+        hidesOutput={showsSolution || (revealed && run === null)}
         isNeutral={isNeutral}
         isStale={isStale}
         run={run}
