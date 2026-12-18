@@ -225,7 +225,8 @@ extension GuideStep {
   private static func personalizeFacts(questions: Int, testMinutes: Int?) -> String {
     let optional = String(
       localized: "Optional", table: "Onboarding",
-      comment: "[plan-label] After what personalizing asks, such as “2 questions · Optional”: it can be skipped")
+      comment: "[plan-label] Beside what personalizing asks, such as 2 questions: it can be skipped"
+    )
 
     let asks: String =
       switch (questions, testMinutes) {

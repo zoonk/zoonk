@@ -149,7 +149,8 @@ extension OnboardingMissions.StepKey {
     case .editPlan:
       String(localized: "Change your plan", table: "Today", comment: "Onboarding mission step")
     case .practice:
-      String(localized: "Practice what you learned", table: "Today", comment: "Onboarding mission step")
+      String(
+        localized: "Practice what you learned", table: "Today", comment: "Onboarding mission step")
     case .review:
       String(
         localized: "reviewMission", defaultValue: "Review", table: "Today",

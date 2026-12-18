@@ -326,8 +326,9 @@ private struct OnboardingMissionsSheet: View {
           Text(
             LocalizedStringResource(
               "missionSkipped", defaultValue: "Skipped", table: "Today",
-              comment: "[mission-status] An onboarding mission the learner skipped"))
-            .typeStyle(.meta)
+              comment: "[mission-status] An onboarding mission the learner skipped")
+          )
+          .typeStyle(.meta)
         default:
           HStack(spacing: 12) {
             Text("\(mission.done) of \(mission.total)", tableName: "DesignSystem")

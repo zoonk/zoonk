@@ -10702,7 +10702,7 @@
       }
     },
     "Optional" : {
-      "comment" : "[plan-label] After what personalizing asks, such as “2 questions · Optional”: it can be skipped",
+      "comment" : "[plan-label] Beside what personalizing asks, such as 2 questions: it can be skipped",
       "localizations" : {
         "de" : {
           "stringUnit" : {
