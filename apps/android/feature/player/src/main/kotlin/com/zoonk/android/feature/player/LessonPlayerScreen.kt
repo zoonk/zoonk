@@ -158,6 +158,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.LocalAnswerArrives
 import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.LocalPrivatePictures
@@ -362,6 +363,10 @@ fun LessonPlayer(
             ?.takeIf {
                 it.run !is LessonRun.Refused && screen?.primary != null
             }?.shownVerdict(viewModel.cantTalk, viewModel.cantListen)
+    val outcome: (@Composable () -> Unit)? =
+        shownStep?.takeIf { it.decision != null && state != null && it.id in state.revealed }?.let { step ->
+            state?.answers?.get(step.id)?.let { answer -> { DecisionOutcome(step, answer) } }
+        }
     val screenKey = screen?.step?.let { "${it.id}:${state?.position}" }
     val visibleAnswer = remember(screenKey, shown != null) { mutableStateOf<String?>(null) }
     val boardMisses = rememberBoardMisses(screenKey.orEmpty())
@@ -512,7 +517,7 @@ fun LessonPlayer(
                 state?.takeIf { screen?.primary != null }?.let { lessonBarNote(screen?.step, it, actions) }
                     ?: disputeNote(shown?.let { viewModel.disputeFor(it.step.id) }),
             barBand =
-                shown?.let { verdict ->
+                outcome ?: shown?.let { verdict ->
                     {
                         val prompt = language.prompt
                         val exercise = verdict.step.content as? StepContent.Language
@@ -533,7 +538,7 @@ fun LessonPlayer(
                         )
                     }
                 },
-            barTone = shown?.tone,
+            barTone = if (outcome != null) FeedbackTone.Neutral else shown?.tone,
             barArrives = state?.reviewing == false,
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).onLessonInput(viewModel::act)) {

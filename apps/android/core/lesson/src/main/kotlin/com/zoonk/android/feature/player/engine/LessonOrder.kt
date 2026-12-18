@@ -62,7 +62,8 @@ internal class LinkedScreens(
     }
 }
 
-private val LessonPlayerState.switchStart get() = if (phase == LessonPhase.Playing) position else position + 1
+private val LessonPlayerState.switchStart get() =
+    if (phase == LessonPhase.Playing && !(currentStep?.decision != null && queue[position] in revealed)) position else position + 1
 
 private fun LessonPlayerState.switched(): List<String>? {
     if (!order.linked || quickCheck != null || phase !in listOf(LessonPhase.Playing, LessonPhase.Feedback)) return null
@@ -75,7 +76,7 @@ val LessonPlayerState.showOrderNotice get() = order.noticeOwed && canSwitchOrder
 
 fun LessonPlayerState.switchOrder(now: Long): LessonPlayerState {
     val rest = switched() ?: return this
-    val answered = results.isNotEmpty()
+    val answered = results.isNotEmpty() || revealed.keys.any { steps[it]?.decision != null }
     val next =
         copy(
             queue = queue.take(switchStart) + rest,

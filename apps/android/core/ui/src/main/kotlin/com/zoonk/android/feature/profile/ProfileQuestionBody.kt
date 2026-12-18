@@ -219,18 +219,18 @@ fun ProfileQuestionBody(
 
             ProfileQuestion.LEARNING_SUPPORT -> {
                 val field = remember { TextFieldState(draft.text) }
-                ProfileField(field, stringResource(R.string.profile_questions_support_title), 300, enabled) {
+                val title = stringResource(R.string.profile_questions_support_title)
+                ProfileField(field, null, 300, enabled, Modifier.semantics { contentDescription = title }) {
                     onChange(draft.copy(text = it, declined = false))
                 }
                 if (enabled) {
-                    SelectionChips {
-                        listOf(
-                            R.string.profile_questions_try,
-                            R.string.profile_questions_explain,
-                            R.string.profile_questions_short,
-                        ).forEach { id ->
-                            val sentence = stringResource(id)
-                            if (sentence !in draft.text) {
+                    val orders = listOf(stringResource(R.string.profile_questions_try), stringResource(R.string.profile_questions_explain))
+                    val suggestions =
+                        orders.takeUnless { it.any(draft.text::contains) }.orEmpty() + stringResource(R.string.profile_questions_short)
+                    val remaining = suggestions.filterNot(draft.text::contains)
+                    if (remaining.isNotEmpty()) {
+                        SelectionChips {
+                            remaining.forEach { sentence ->
                                 val typed = draft.text.trimEnd()
                                 val next =
                                     when {
@@ -430,7 +430,7 @@ private fun ProfileText(
 @Composable
 private fun ProfileField(
     field: TextFieldState,
-    label: String,
+    label: String?,
     limit: Int,
     enabled: Boolean,
     modifier: Modifier = Modifier,

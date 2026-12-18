@@ -21,6 +21,7 @@ import com.zoonk.android.feature.player.engine.challengeProgress
 import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.engine.isOwnPictureDrawing
 import com.zoonk.android.feature.player.engine.isRequiredPictureDrawing
+import com.zoonk.android.feature.player.engine.lastMoveId
 import com.zoonk.android.feature.player.engine.lessonMap
 import com.zoonk.android.feature.player.engine.pickChallengeChoice
 import com.zoonk.android.feature.player.language.ExerciseContent
@@ -119,14 +120,14 @@ fun StepView(
 ) {
     val answer = state.answers[step.id]
     val result = state.results[step.id]
-    val locked = state.phase != LessonPhase.Playing || step.isRequiredPictureDrawing
+    val locked = state.phase != LessonPhase.Playing || step.isRequiredPictureDrawing || (step.decision != null && step.id in state.revealed)
     // Language lessons keep their look; a knowledge lesson's screens read the map its strip and opening draw.
     val marking = if (language.languages.isLanguageLesson) null else LessonMarking(state.lessonMap?.map)
 
     val checked = state.phase == LessonPhase.Feedback
     CompositionLocalProvider(LocalStepChecked provides checked) {
         when (val content = step.content) {
-            is StepContent.Guess -> GuessHookView(step, content, answer, result, locked, actions, part, marking, step.id in state.revealed)
+            is StepContent.Guess -> GuessHookView(step, content, answer, result, locked, actions, part, marking, state.lastMoveId(step))
             is StepContent.Fact -> FactHookView(step, content, part, marking)
             is StepContent.Explanation -> ExplanationView(step, content, actions, navigator, part, marking)
             is StepContent.WorkedExample -> WorkedExampleView(step, content, revealed = state.revealed[step.id] ?: 1, part, marking)
@@ -136,7 +137,7 @@ fun StepView(
             is StepContent.TypedAnswer -> TypedAnswerView(step, content, answer, state, actions, part, marking)
             is StepContent.SpokenAnswer -> SpokenAnswerView(step, content, answer, state, actions, navigator, language, part)
             is StepContent.Simulation -> SimulationView(step.id, content, state, actions, part, locked)
-            is StepContent.Activity -> ActivityView(step, content, answer, result, state, actions, navigator, part)
+            is StepContent.Activity -> ActivityView(step, content, answer, result, locked, actions, navigator, part)
             is StepContent.Challenge -> ChallengeView(step, content, answer, result, state, actions, part)
             is StepContent.Language -> LanguageStepView(content, answer, result ?: state.missedTry, locked, language, actions, part)
             is StepContent.Unsupported -> if (part.showsScreen) UnsupportedStepView()

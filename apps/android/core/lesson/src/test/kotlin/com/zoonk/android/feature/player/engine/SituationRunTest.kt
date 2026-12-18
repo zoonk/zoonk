@@ -12,9 +12,20 @@ import org.junit.Test
 import java.io.File
 
 class SituationRunTest {
+    private val folder = File(requireNotNull(System.getProperty("zoonk.situations")))
+
+    @Test
+    fun changingTheLampColorPreservesBrightness() {
+        val lamp = ApiJson.decodeFromString<Situation>(folder.resolve("atomic-light.json").readText()).beats.first()
+        val red = Situation.Choice(lamp.id, "red")
+        val yellow = lamp.moves.first { it.id == "yellow" }
+        assertEquals(3.0, lamp.switchMove(red, yellow).inputs["level"])
+        val dimmed = red.copy(inputs = mapOf("level" to 2.0))
+        assertEquals(2.0, lamp.switchMove(dimmed, yellow).inputs["level"])
+    }
+
     @Test
     fun matchesEverySharedTrace() {
-        val folder = File(requireNotNull(System.getProperty("zoonk.situations")))
         val scenes =
             folder
                 .listFiles()

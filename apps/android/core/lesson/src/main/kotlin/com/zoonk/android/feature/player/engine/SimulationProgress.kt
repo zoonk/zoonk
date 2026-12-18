@@ -19,6 +19,20 @@ private fun StepContent.Simulation.situationStarts() =
 
 fun Situation.Slot.defaultRule() = SituationRule(id, triggers.first().id, actions.first().id, actions.first().input.start)
 
+internal fun Situation.Beat.switchMove(
+    previous: Choice?,
+    move: Situation.Move,
+): Choice {
+    val last = moves.find { it.id == previous?.move }
+    val inputs =
+        move.inputs
+            .mapNotNull { input ->
+                val value = previous?.inputs[input.id] ?: last?.inputs?.find { it.id == input.id }?.start ?: return@mapNotNull null
+                if (onSteps(value, input.min, input.max, input.step)) input.id to value else null
+            }.toMap()
+    return Choice(id, move.id, inputs)
+}
+
 internal fun LessonPlayerState.simulationPrimary(
     id: String,
     step: StepContent.Simulation,

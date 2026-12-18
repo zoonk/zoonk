@@ -54,9 +54,6 @@ import com.zoonk.android.feature.activities.sorting.matchPairsRenderer
 import com.zoonk.android.feature.activities.sorting.processOrderRenderer
 import com.zoonk.android.feature.activities.sorting.timelineRenderer
 import com.zoonk.android.feature.activities.stepSolverRenderer
-import com.zoonk.android.feature.player.engine.LessonPhase
-import com.zoonk.android.feature.player.engine.LessonPlayerState
-import com.zoonk.android.feature.player.engine.isRequiredPictureDrawing
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.ActivityFrame
 import com.zoonk.android.feature.player.model.ActivityTolerance
@@ -146,21 +143,15 @@ internal fun ActivityView(
     content: StepContent.Activity,
     answer: LessonAnswer?,
     result: StepResult?,
-    state: LessonPlayerState,
+    locked: Boolean,
     actions: StepActions,
     navigator: AppNavigator,
     part: StepPart,
 ) {
     val frame = content.frame
     val renderer = frame.renderer
-    val phase =
-        when {
-            step.decision != null -> ActivityPhase.Explore
-            result == null -> ActivityPhase.Answering
-            else -> ActivityPhase.Checked
-        }
+    val phase = if (result == null) ActivityPhase.Answering else ActivityPhase.Checked
     val activityAnswer = (answer as? LessonAnswer.Activity)?.answer
-    val locked = state.phase != LessonPhase.Playing || step.isRequiredPictureDrawing
     val onAnswerChange = { next: ActivityAnswer? -> if (!locked) actions.select(next?.let(LessonAnswer::Activity)) }
     val ownsAnswer = canvasOwnsAnswer(frame.template)
     val rounded = content.roundedAnswer
@@ -170,7 +161,7 @@ internal fun ActivityView(
                 frame.template == "beforeAfter"
         }
     val check: @Composable () -> Unit = {
-        if (!ownsAnswer && step.decision == null) {
+        if (!ownsAnswer) {
             ActivityCheckArea(
                 frame.check,
                 activityAnswer,
@@ -211,7 +202,7 @@ internal fun ActivityView(
 
     // On a spread, a canvas the question asks about sits under its prompt; an interaction's canvas is the answer, so it stays
     // with the learner's turn.
-    val canvasOnScreen = step.decision == null && part != StepPart.Whole && frame.check !is InteractionCheckValue && !ownsAnswer
+    val canvasOnScreen = part != StepPart.Whole && frame.check !is InteractionCheckValue && !ownsAnswer
     val canvas: @Composable () -> Unit = {
         renderer?.let {
             ActivityPanelNote(frame, it.showsData(content.content)) { it.canvas(props) }

@@ -28,6 +28,7 @@ import com.zoonk.android.feature.player.engine.atTurn
 import com.zoonk.android.feature.player.engine.context
 import com.zoonk.android.feature.player.engine.defaultRule
 import com.zoonk.android.feature.player.engine.runSituation
+import com.zoonk.android.feature.player.engine.switchMove
 import com.zoonk.android.feature.player.engine.wayBack
 import com.zoonk.android.feature.player.model.LessonAnswer.Simulation
 import com.zoonk.android.feature.player.model.SimulationContent.Kind
@@ -116,7 +117,7 @@ internal fun SimulationView(
                             edited.wayBack(id, step)?.let { actions.select(Simulation(it.choices)) }
                         }
                     }
-                    Row(Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Spacer(Modifier.weight(1f))
                         Text(stringResource(R.string.situation_before), Modifier.weight(1f))
                         Text(stringResource(R.string.situation_now), Modifier.weight(1f))
@@ -125,7 +126,10 @@ internal fun SimulationView(
                         val reading = scene.readings.first { it.id == name }
                         val before = scene.reading(reading, back.before, locale)
                         val now = back.now?.let { scene.reading(reading, it, locale) }.orEmpty()
-                        Row(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+                        Row(
+                            Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
                             Text(reading.label, Modifier.weight(1f))
                             Text(before, Modifier.weight(1f))
                             Text(now, Modifier.weight(1f), fontWeight = if (now != before) FontWeight.Bold else null)
@@ -230,7 +234,7 @@ private fun Moves(
         val active = picked?.move == move.id
         if (!fixed) {
             AnswerOption(index + 1, active, null, {
-                select(if (active) null else Choice(beat.id, move.id))
+                select(if (active) null else beat.switchMove(picked, move))
             }, enabled = !locked) { RichText(move.label) }
         }
         if (active) {

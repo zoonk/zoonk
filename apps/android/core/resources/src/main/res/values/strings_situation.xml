@@ -1,4 +1,5 @@
 <resources>
+    <string name="situation_last_time">Last time</string>
     <string name="situation_before">Before</string>
     <string name="situation_now">Now</string>
     <string name="situation_skip">Not now</string>

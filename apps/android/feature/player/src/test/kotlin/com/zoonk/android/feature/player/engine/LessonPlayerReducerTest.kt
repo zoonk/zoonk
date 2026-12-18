@@ -7,6 +7,7 @@ import com.zoonk.android.feature.player.explanationStep
 import com.zoonk.android.feature.player.fillBlankStep
 import com.zoonk.android.feature.player.hookGuessStep
 import com.zoonk.android.feature.player.lessonMapStep
+import com.zoonk.android.feature.player.model.Decision
 import com.zoonk.android.feature.player.model.GuessHook
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
@@ -97,14 +98,42 @@ class LessonPlayerReducerTest {
                 )
             return LessonStep(id, null, StepContent.Guess(guess), position = position)
         }
-        val steps = listOf(decision("shop", 1, "{}"), decision("again", 2, """{"replays":1}"""))
+        val steps =
+            listOf(
+                decision("shop", 1, "{}"),
+                explanationStep("why", explains = 1).copy(position = 2),
+                decision("again", 3, """{"replays":1}"""),
+            )
         val picked = LessonAnswer.Hook("yes")
         val shown = play(steps, LessonAction.SelectAnswer("shop", picked), LessonAction.Continue)
         assertEquals("shop" to 1, shown.currentId to shown.revealed["shop"])
         assertFalse(requireNotNull(shown.currentStep).isAnswerable)
-        val again = shown.then(LessonAction.Continue)
-        assertEquals("again" to picked, again.currentId to again.answers["again"])
+        assertFalse(shown.canSwitchOrder)
+        val again = shown.then(LessonAction.Continue).then(LessonAction.Continue)
+        assertEquals("again", again.currentId)
+        assertEquals("yes", again.lastMoveId(requireNotNull(again.currentStep)))
+        assertFalse("again" in again.answers)
+        assertFalse(requireNotNull(again.screen().primary).enabled)
+        assertEquals(PrimaryLabel.SeeHowItWent, again.screen().primary?.label)
         assertTrue(again.results.isEmpty() && again.firstVerdicts.isEmpty() && again.retried.isEmpty())
+    }
+
+    @Test
+    fun aRuleBoardInsideASituationGivesLocalFeedbackWithoutRecordingAnAttempt() {
+        val board = ActivityFixtures.step("ruleBoard")
+        val content = board.content as StepContent.Activity
+        val move = board.copy(content = content.copy(frame = content.frame.copy(situation = Decision())))
+        val answer = LessonAnswer.Activity(requireNotNull(ActivityFixtures.rightAnswer("ruleBoard")))
+        val picked = play(listOf(move, explanationStep("why")), LessonAction.SelectAnswer(move.id, answer))
+        val primary = requireNotNull(picked.screen().primary)
+        assertTrue(primary.enabled)
+        assertFalse(primary.isCheck)
+        val shown = picked.then(LessonAction.Continue)
+        assertEquals(1, shown.revealed[move.id])
+        assertEquals(answer, shown.then(LessonAction.SelectAnswer(move.id, null)).answers[move.id])
+        val next = shown.then(LessonAction.Continue)
+        assertEquals("why", next.currentId)
+        assertTrue(next.results.isEmpty() && next.firstVerdicts.isEmpty() && next.retried.isEmpty())
     }
 
     @Test

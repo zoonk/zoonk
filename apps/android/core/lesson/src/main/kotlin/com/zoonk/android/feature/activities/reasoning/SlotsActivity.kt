@@ -158,9 +158,19 @@ private fun RuleBoard(props: ActivityProps) {
             (match?.let { listOf(it) } ?: fields.rules).forEach { rule ->
                 val label = if (match == null) R.string.activities_reasoning_not_applicable else R.string.activities_reasoning_applies
                 Text(stringResource(label, rule.name), fontWeight = FontWeight.SemiBold)
-                RichText(rule.basis)
-                ActivityCanvasLabel(factsLine(rule.source, rule.limit))
+                SourcedQuote(rule.basis, rule.source, rule.limit)
             }
         }
     }
+}
+
+@Composable
+internal fun SourcedQuote(
+    text: String,
+    source: String?,
+    limit: String?,
+) {
+    RichText(text)
+    val line = factsLine(source, limit)
+    if (line.isNotBlank()) ActivityCanvasLabel(line)
 }

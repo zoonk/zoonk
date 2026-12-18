@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.player.engine
 
+import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
@@ -40,6 +41,23 @@ fun LessonPlayerState.showAttemptInView(): LessonPlayerState {
     )
 }
 
+fun LessonPlayerState.lastMoveId(step: LessonStep): String? {
+    val position = step.decision?.replays ?: return null
+    val original = steps.values.find { it.position == position } ?: return null
+    val picked = (answers[original.id] as? LessonAnswer.Hook)?.optionId ?: return null
+    val text =
+        (original.content as? StepContent.Guess)
+            ?.content
+            ?.options
+            ?.find { it.id == picked }
+            ?.text ?: return null
+    return (step.content as? StepContent.Guess)
+        ?.content
+        ?.options
+        ?.find { it.text == text }
+        ?.id
+}
+
 fun LessonPlayerState.round(stepId: String): Int = rounds[stepId] ?: 0
 
 /**
@@ -54,12 +72,9 @@ fun LessonPlayerState.enterPosition(
     val isFirstRetry = id != null && queue.indexOf(id) < position && id !in firstAttempts
     val startsOver = id != null && id in results && (quickCheck != null || isFirstRetry)
     val entered = if (startsOver) startOver(id) else this
-    val replay = steps[id]?.decision?.replays
-    val original = replay?.let { at -> steps.values.find { it.position == at } }?.let { answers[it.id] }
     val answered = entered.hasAttemptAt(position)
     return entered.copy(
         order = if (position != this.position && showOrderNotice) order.copy(noticeOwed = false) else order,
-        answers = if (id != null && original != null && id !in entered.answers) entered.answers + (id to original) else entered.answers,
         checkFailed = false,
         checkIssue = null,
         missedTry = null,

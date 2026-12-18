@@ -217,7 +217,7 @@ fun reduce(
 
 /** Under a first miss, the learner's first change to their answer does what Try again does. */
 private fun LessonPlayerState.selectAnswer(action: LessonAction.SelectAnswer): LessonPlayerState {
-    if (phase != LessonPhase.Playing) return this
+    if (phase != LessonPhase.Playing || (steps[action.stepId]?.decision != null && action.stepId in revealed)) return this
     val changed = if (answers[action.stepId] == action.answer) this else copy(missedTry = null)
     val answer = action.answer ?: return changed.copy(answers = answers - action.stepId, checkFailed = false, checkIssue = null)
     return changed.copy(answers = answers + (action.stepId to answer))
@@ -230,7 +230,7 @@ private fun LessonPlayerState.continueFrom(now: Long): LessonPlayerState {
 
     if (phase != LessonPhase.Playing) return this
     if (step.decision != null) {
-        if (step.content is StepContent.Guess && step.id !in revealed) {
+        if (step.id !in revealed) {
             if (step.id !in answers) return this
             return copy(revealed = revealed + (step.id to 1))
         }

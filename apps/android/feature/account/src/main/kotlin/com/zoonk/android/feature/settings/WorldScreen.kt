@@ -2,6 +2,7 @@ package com.zoonk.android.feature.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,6 +24,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.NotFoundMessage
@@ -68,7 +70,7 @@ internal fun WorldScreen(
     ) {
         when {
             goal != null && world != null -> {
-                PageHeader(world.title, goal.displayName)
+                PageHeader(world.title, goal.displayName, Modifier.padding(horizontal = LIST_ITEM_INSET))
                 WorldDetails(world, navigator)
                 TextButton(onClick = {
                     saving = true
@@ -135,7 +137,7 @@ private fun WorldDetails(
         return measure.format(value, locale)
     }
     if (world.pending.isNotEmpty() || world.propertyValues.isNotEmpty()) {
-        SectionHeader(stringResource(R.string.situation_carried))
+        SectionHeader(stringResource(R.string.situation_carried), Modifier.padding(horizontal = LIST_ITEM_INSET))
         Column {
             world.pending.forEach { record ->
                 ListRow(headline = { Text(record.label) }, supporting = {
@@ -154,7 +156,7 @@ private fun WorldDetails(
         }
     }
     if (world.rules.isNotEmpty()) {
-        SectionHeader(stringResource(R.string.situation_rules))
+        SectionHeader(stringResource(R.string.situation_rules), Modifier.padding(horizontal = LIST_ITEM_INSET))
         Column {
             world.rules.forEach { rule ->
                 val sentence =
@@ -173,7 +175,7 @@ private fun WorldDetails(
         }
     }
     if (world.decisions.isNotEmpty()) {
-        SectionHeader(stringResource(R.string.situation_decisions))
+        SectionHeader(stringResource(R.string.situation_decisions), Modifier.padding(horizontal = LIST_ITEM_INSET))
         Column {
             world.decisions.forEach { decision ->
                 ListRow(headline = {

@@ -268,12 +268,10 @@ internal fun GuessHookView(
     actions: StepActions,
     part: StepPart,
     marking: LessonMarking?,
-    decided: Boolean,
+    lastMoveId: String?,
 ) {
     val guess = content.content
     val selected = (answer as? LessonAnswer.Hook)?.optionId
-    val move = guess.options.find { it.id == selected }
-    val consequence = move?.consequence?.takeIf { step.decision != null && decided }
 
     HookScene(
         // Only a drawn picture gives up height: the placeholder and a picture's description need theirs.
@@ -298,16 +296,7 @@ internal fun GuessHookView(
             }
         },
         options = {
-            if (part.showsTurn && consequence != null) {
-                Column(verticalArrangement = Arrangement.spacedBy(QUESTION_PART_SPACING)) {
-                    ContextText(move.text)
-                    RichText(consequence.text)
-                    consequence.quote?.let { quote ->
-                        RichText(quote.text)
-                        ContextText(listOfNotNull(quote.source, quote.limit).joinToString(" · ").ifBlank { null })
-                    }
-                }
-            } else if (part.showsTurn) {
+            if (part.showsTurn) {
                 ChoiceOptions(
                     options = guess.options.map { ChoiceOption(it.id, it.text, it.isCorrect) },
                     selectedId = selected,
@@ -316,6 +305,23 @@ internal fun GuessHookView(
                     isGuess = true,
                     locked = locked,
                     onSelect = { id -> actions.select(id?.let(LessonAnswer::Hook)) },
+                    optionContent =
+                        if (lastMoveId == null) {
+                            null
+                        } else {
+                            { option ->
+                                Column {
+                                    RichText(option.text)
+                                    if (option.id == lastMoveId) {
+                                        Text(
+                                            stringResource(R.string.situation_last_time),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
+                        },
                 )
             }
         },

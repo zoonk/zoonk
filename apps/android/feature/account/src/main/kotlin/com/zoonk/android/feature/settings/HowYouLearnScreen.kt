@@ -2,6 +2,7 @@ package com.zoonk.android.feature.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowPlus
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -63,7 +65,7 @@ internal fun HowYouLearnScreen(
     }
     val title = stringResource(R.string.settings_how_you_learn)
     ProfilePage(navigator, title) {
-        PageHeader(title, null as String?)
+        PageHeader(title, null as String?, Modifier.padding(horizontal = LIST_ITEM_INSET))
         when (val shown = state) {
             is LoadState.Loaded -> {
                 Column {
@@ -95,9 +97,9 @@ internal fun HowYouLearnScreen(
                     )
                 }
                 shown.value.order?.let { order ->
-                    SectionHeader(order.goalTitle)
+                    SectionHeader(order.goalTitle, Modifier.padding(horizontal = LIST_ITEM_INSET))
                     val label = stringResource(R.string.settings_study_order)
-                    SelectionChips(Modifier.semantics { contentDescription = label }) {
+                    SelectionChips(Modifier.padding(horizontal = LIST_ITEM_INSET).semantics { contentDescription = label }) {
                         listOf(
                             LessonOrder.TRY_FIRST to R.string.settings_situations_first,
                             LessonOrder.EXPLAIN_FIRST to R.string.settings_explanations_first,
@@ -113,6 +115,7 @@ internal fun HowYouLearnScreen(
                     if (order.followsStudy) {
                         Text(
                             stringResource(R.string.settings_follows_study),
+                            modifier = Modifier.padding(horizontal = LIST_ITEM_INSET),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
