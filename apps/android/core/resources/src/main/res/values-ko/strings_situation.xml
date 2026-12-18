@@ -11,6 +11,7 @@
   "situation_now": "c31dc439ab9f9d39251411975121089a215de5136a0affee0f6c813199e54fac",
   "situation_replay": "015e292ea195992e1f5afd67824f61aa51f7556d62bf368c390d87610724c1b3",
   "situation_restart": "896524b1dc9e822742c81cd9716c74e4dffaf747bc6752f9f8dbc8835d324211",
+  "situation_restart_failed": "ed6081d297bd47278516f6935b378177c1add39951a0f8b03c49105afe760b11",
   "situation_rules": "f43218b734a22fcb2d3bf99f6e7cd23966e1a2b2b26300fff8909d14e96e3988",
   "situation_skip": "b6f2884368eda4ccf2d14be0215e7a3fd455ae3bd2f0b0320035c652d34bdf03",
   "situation_world": "588fa7324284f18d7b6266575de3810c212f35b96083c4e2ea639b8722d0159c"
@@ -26,6 +27,7 @@
     <string name="situation_rules">내 규칙</string>
     <string name="situation_decisions">선택</string>
     <string name="situation_restart">처음부터 다시 시작하기</string>
+    <string name="situation_restart_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <string name="situation_continue">계속하기</string>
     <string name="situation_done">%1$d/%2$d</string>
     <string name="situation_decision">%1$s · %2$s</string>

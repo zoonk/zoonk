@@ -11,6 +11,7 @@
   "situation_now": "e59fbaba55aba613cfe0e3e233fbf2f4988b550209cc3f7da0fb3412e3b0bc2a",
   "situation_replay": "ceba799a2a64632539b1afd39e97befa32e7582fab31123c869fce9770acbce2",
   "situation_restart": "bea85c04ec2d481dc357198112c1387424befa1c0ea14d72b6de79f25f017b43",
+  "situation_restart_failed": "49bdc8d2ac8886a7547361a2c83f3ae02457e8f70abbc5616495c2c93f282680",
   "situation_rules": "9ac14425d73a616c8b35d72ad40b160fde0bda6a42db8a0789bcfac84186f14e",
   "situation_skip": "67723b5ae580af202d375f65438cdb225ba4fdf58490ad3155f5dc719219b210",
   "situation_world": "d673eb158e6ab42e542683cca3deffdb41b5a476d4c7e4fcf00d1b58b03378ad"
@@ -26,6 +27,7 @@
     <string name="situation_rules">Le mie regole</string>
     <string name="situation_decisions">Decisioni</string>
     <string name="situation_restart">Ricomincia</string>
+    <string name="situation_restart_failed">Il salvataggio non è riuscito. Riprova.</string>
     <string name="situation_continue">Continua</string>
     <string name="situation_done">%1$d su %2$d</string>
     <string name="situation_decision">%1$s · %2$s</string>

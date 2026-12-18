@@ -11,6 +11,7 @@
   "situation_now": "2a240e7e6603ffd299533fb71d33d64c679daac3eb6adc874a10b43b67a96a05",
   "situation_replay": "e2cd96fac1783d3c0b0e2ff93a55b06f25463800c403e82a9121f53c9d7e3246",
   "situation_restart": "6972692ad478a90620ead6b0ad843951d1d24546694c88feda59b4df79d3eef8",
+  "situation_restart_failed": "d7fa1db05ab62a4ee4b0ac4284a8e106b201fc891a244f655b2945b755d61a8b",
   "situation_rules": "bb83e2f9282752c5b05a11c973f1aca000a64b01e1493b74fb902b5a7a00e474",
   "situation_skip": "f890cb2736398945a73975bac1693ff5638c1f5906951ae09bc33fcdd361a6e2",
   "situation_world": "f81fe29a959be2165ce76730056d4baa47555b1af14f8683da5561bd4ab72c5f"
@@ -26,6 +27,7 @@
     <string name="situation_rules">Kurallarım</string>
     <string name="situation_decisions">Kararlar</string>
     <string name="situation_restart">Baştan başla</string>
+    <string name="situation_restart_failed">Kaydedilemedi. Tekrar dene.</string>
     <string name="situation_continue">Devam et</string>
     <string name="situation_done">%1$d / %2$d</string>
     <string name="situation_decision">%1$s · %2$s</string>
