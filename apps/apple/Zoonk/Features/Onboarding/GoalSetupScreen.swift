@@ -203,6 +203,8 @@ private struct GoalSteps: View {
   @State private var personalizes = false
   /// The overview's press on its way: Personalize, or lesson 1 first.
   @State private var overviewPress: OverviewPress?
+  /// The learner chose to answer About you on its intro this visit.
+  @State private var answersAboutYou = false
 
   init(
     view: GoalOnboarding,
@@ -356,6 +358,12 @@ private struct GoalSteps: View {
       && flow.answers.history.allSatisfy { $0 == .buddy || view.required.contains($0) }
   }
 
+  /// Main's: the About you questions open behind their intro, the first time they come up.
+  private var showsAboutYouIntro: Bool {
+    step.profileQuestion != nil && !answersAboutYou && view.guide.aboutYouQuestions > 0
+      && !flow.answers.history.contains { $0.profileQuestion != nil }
+  }
+
   /// The four dashes over a Personalize question: how far its questions are.
   private var personalizeShare: Double? {
     guard step != .buddy, step != .plan, !view.required.contains(step), let progress else {
@@ -390,6 +398,14 @@ private struct GoalSteps: View {
     return Group {
       if flow.answers.waitsForAnswers {
         GateWait(note: note)
+      } else if showsAboutYouIntro {
+        AboutYouIntro(
+          count: view.guide.aboutYouQuestions, steps: stepsAhead,
+          isBusy: flow.answers.isWaiting,
+          onLater: { answer(["forever": false, "question": "skipProfile"], for: shown) },
+          onAnswer: { answersAboutYou = true }
+        )
+        .onboardingColumn()
       } else if showsOverview {
         GoalOverview(
           name: view.goal.displayName, kind: GoalOverview.Kind(view.goal.kind.rawValue),

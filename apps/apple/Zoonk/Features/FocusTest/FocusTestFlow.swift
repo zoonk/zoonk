@@ -155,27 +155,20 @@ struct FocusTestFlow: View {
     let onboarding = host == .onboarding
 
     return TestOffer(
-      cards: onboarding
-        ? [test, TestCopy.firstLessonCard(title: self.onboarding?.firstLesson?.value1.title)]
-        : [test],
-      title: onboarding
-        ? Text(TestCopy.whereToStart) : Text(FocusTestCopy.title(findsFocus: findsFocus)),
-      description: Text(FocusTestCopy.offerLine(findsFocus: findsFocus)),
+      cards: [test],
+      title: Text(FocusTestCopy.title(findsFocus: findsFocus)),
+      description: onboarding ? nil : Text(FocusTestCopy.offerLine(findsFocus: findsFocus)),
+      says: onboarding ? Text(FocusTestCopy.offerLine(findsFocus: findsFocus)) : nil,
       preselected: .quick, context: context(questions: focusTest.offer?.questions),
       isSaving: pressed != nil, failed: failed,
-      onNotNow: onboarding
-        ? nil
-        : {
-          UsageAnalytics.track(.testSkipped(context(questions: focusTest.offer?.questions)))
-          save(.other) { try await leave(closing: false) }
-        }
-    ) { row in
-      if row == .firstLesson {
+      onNotNow: {
+        UsageAnalytics.track(.testSkipped(context(questions: focusTest.offer?.questions)))
         // Onboarding saves its step's skip; the plan starts from the level the learner gave.
-        save(.main) { try await leave(closing: true) }
-      } else {
-        save(.main, start)
-      }
+        save(.other) { try await leave(closing: onboarding) }
+      },
+      isOnboarding: onboarding
+    ) { _ in
+      save(.main, start)
     }
   }
 

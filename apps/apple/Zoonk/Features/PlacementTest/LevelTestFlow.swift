@@ -217,32 +217,39 @@ struct LevelTestFlow: View {
           comment:
             "What a language level's test-out does, such as \"Skip B2 if you already know it\""))
     }
-    let cards =
-      isOnboarding
-      ? [levelTest, TestCopy.firstLessonCard(title: firstLesson)]
-      : [levelTest] + (testOutCard.map { [$0] } ?? [])
+    let cards = isOnboarding ? [levelTest] : [levelTest] + (testOutCard.map { [$0] } ?? [])
 
     return TestOffer(
       cards: cards,
-      title: Text(isOnboarding ? TestCopy.whereToStart : TestCopy.skipWhatYouKnow),
-      description: Text(TestCopy.findsSkips),
+      title: isOnboarding
+        ? Text(
+          "Already know some \(Locale.current.languageName(targetLanguage))?",
+          tableName: "Onboarding",
+          comment: "Title of onboarding's level test offer; the argument is a language, like Hebrew"
+        )
+        : Text(TestCopy.skipWhatYouKnow),
+      description: isOnboarding ? nil : Text(TestCopy.findsSkips),
+      says: isOnboarding
+        ? Text(
+          "A short test finds the lessons you can skip.", tableName: "Onboarding",
+          comment: "The buddy, on onboarding's level test offer")
+        : nil,
       preselected: testOutFirst && testOutCard != nil ? .testOut : .quick,
       context: AnalyticsEvent.TestContext(
         goalID: goalID, test: .language, surface: isOnboarding ? .onboarding : .plan,
         questions: test.total),
       isSaving: pressed != nil, failed: failed,
-      onNotNow: isOnboarding
-        ? nil
-        : {
-          UsageAnalytics.track(.testSkipped(context))
+      onNotNow: {
+        UsageAnalytics.track(.testSkipped(context))
+        if isOnboarding, let onFirstLesson {
+          save(.other) { try await goOnUnlessLeft(onFirstLesson) }
+        } else {
           save(.other) { try await goOnUnlessLeft(onDone) }
         }
+      },
+      isOnboarding: isOnboarding
     ) { row in
       switch row {
-      case .firstLesson:
-        if let onFirstLesson {
-          save(.main) { try await goOnUnlessLeft(onFirstLesson) }
-        }
       case .testOut:
         testOut()
       default:

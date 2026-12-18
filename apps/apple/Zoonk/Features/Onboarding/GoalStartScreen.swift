@@ -235,18 +235,29 @@ private struct GoalStartFlow: View {
             StepHeader(title: gate.title, description: gate.line)
               .announcesAlert(gate.said)
           } else {
-            StepHeader(title: Text("What’s your goal?", tableName: "Onboarding"))
+            StepHeader(
+              title: Text(
+                "What do you want to learn?", tableName: "Onboarding",
+                comment: "Title of the start page, over the goal box"))
 
             GoalEntrySections(
               words: $words, sendsFromBar: true, error: error, composer: composer,
               onSubmit: submit)
+
+            if composer.items.isEmpty {
+              GoalExamples(isDisabled: composer.isSending) { example in
+                words = example
+                submit(example)
+              }
+            }
           }
         }
         .bottomBar {
           if limitGate != nil {
             GoalLimitActions(limit: .activeGoals)
           } else {
-            GoalEntrySubmit(words: words, composer: composer, onSubmit: submit)
+            GoalEntrySubmit(
+              words: words, composer: composer, continues: true, onSubmit: submit)
           }
         }
         .onboardingColumn()
@@ -265,14 +276,11 @@ private struct GoalStartFlow: View {
             }
           }
           .onboardingColumn()
-          .environment(
-            \.onboardingAside, page == .draft && !offersExplanation ? .howItWorks(done: 1) : nil
-          )
           // As on main, a page over the box has one way out: Back.
           .barName(title)
         }
       }
-      .environment(\.onboardingAside, composer.items.isEmpty ? .howItWorks(done: 0) : nil)
+      .environment(\.barStacksSecondary, true)
       // Today's box sent the words with the tap that opened this screen.
       .task {
         if onboarding.takeSentGoal() != nil, case .sending(let goal) = draft {

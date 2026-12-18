@@ -1277,10 +1277,6 @@ private struct UnclearOutcome: View {
 
   @State private var answer: String?
 
-  private var editing: Bool {
-    goal.utf16.count + 1 + onboardingAnswerLimit > SentGoal.promptLimit
-  }
-
   private var clarification: (title: Text, description: Text) {
     switch reason {
     case .exam:
@@ -1313,34 +1309,22 @@ private struct UnclearOutcome: View {
     }
   }
 
+  /// The learner's own words stay in the field, to finish instead of retype.
   var body: some View {
-    let field = Binding(get: { answer ?? (editing ? goal : "") }, set: { answer = $0 })
-    let trimmed = field.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
-    let words = editing ? trimmed : "\(goal)\n\(trimmed)"
-    let canContinue = !trimmed.isEmpty && words != goal && words.utf16.count <= SentGoal.promptLimit
+    let field = Binding(get: { answer ?? goal }, set: { answer = $0 })
+    let words = field.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
+    let canContinue = !words.isEmpty && words != goal && words.utf16.count <= SentGoal.promptLimit
 
     QuestionForm {
-      if !editing {
-        LearnerBubble(words: goal)
-          .listRowSeparator(.hidden)
-      }
-
-      OutcomeHeader(
-        systemImage: "questionmark.bubble",
-        title: clarification.title, description: clarification.description)
+      StepHeader(title: clarification.title, description: clarification.description)
 
       Section {
         LabeledField(
           label: clarification.title,
           prompt: Text(
             "Your answer", tableName: "Onboarding", comment: "Box answering a follow-up question"),
-          text: field,
-          limit: editing ? SentGoal.promptLimit : onboardingAnswerLimit,
-          multiline: editing, hideLabel: true
+          text: field, limit: SentGoal.promptLimit, multiline: true, hideLabel: true
         )
-        .onSubmit {
-          if canContinue && !editing { onAnswer(words) }
-        }
       }
     } buttons: {
       StepButtons(canContinue: canContinue) {
