@@ -51,10 +51,10 @@ export const STEP_ICON: Readonly<Record<OnboardingStepKey, LucideIcon>> = {
   mindMap: NetworkIcon,
   mistakes: RotateCcwIcon,
   mock: ClipboardCheckIcon,
+  pathPractice: DumbbellIcon,
   personalize: SlidersHorizontalIcon,
   placement: GaugeIcon,
   plan: MapIcon,
-  practice: DumbbellIcon,
   pronunciation: MicIcon,
   review: RotateCcwIcon,
   saveLesson: BookmarkIcon,
@@ -111,6 +111,7 @@ export function useStepName(buddy: LearnBuddy | null): (step: OnboardingStepKey)
     mindMap: t("Make a mind map"),
     mistakes: t("Revisit your mistakes"),
     mock: t("Take a mock exam"),
+    pathPractice: t("Practice what you learned"),
     personalize: t({
       description:
         "[mission-step] The step of the first mission that asks the optional questions shaping the plan.",
@@ -119,7 +120,6 @@ export function useStepName(buddy: LearnBuddy | null): (step: OnboardingStepKey)
     }),
     placement: t("Check your level"),
     plan: t("See your plan"),
-    practice: t("Practice what you learned"),
     pronunciation: t("Practice pronunciation"),
     review: t("Review"),
     saveLesson: t("Save a lesson"),

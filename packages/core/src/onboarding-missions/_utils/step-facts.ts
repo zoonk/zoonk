@@ -70,7 +70,7 @@ export async function loadEarnedSteps(
         WHERE goal_sources.origin = 'upload') AS "upload",
       EXISTS (SELECT 1 FROM edits WHERE kind = 'edited'
         AND coalesce(payload->>'source', 'system') NOT IN ('system', ${NOTICE_SOURCE})) AS "editPlan",
-      EXISTS (SELECT 1 FROM finished_blocks WHERE kind = 'practice') AS "practice",
+      EXISTS (SELECT 1 FROM finished_blocks WHERE kind = 'practice') AS "pathPractice",
       (
         EXISTS (SELECT 1 FROM finished_blocks WHERE kind = 'review')
         OR EXISTS (SELECT 1 FROM events WHERE kind = 'review'

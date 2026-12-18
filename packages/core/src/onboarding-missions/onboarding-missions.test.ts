@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { createPathGoals } from "../goals/create-goals";
 import { markPlanRevealed } from "../goals/mark-plan-revealed";
-import { type OnboardingStepKey } from "./catalog";
+import { ONBOARDING_STEP_KEYS, type OnboardingStepKey, isOnboardingMissionKey } from "./catalog";
 import { getOnboardingMissions } from "./get-onboarding-missions";
 import {
   settleLearnerOnboardingMissions,
@@ -241,6 +241,30 @@ describe("onboarding missions", () => {
 
     await expect(restoreOnboardingMissionSkip({ key: "exams" })).resolves.toStrictEqual({
       status: "ended",
+    });
+  });
+
+  it("skips one Practice step without skipping the Practice mission", async () => {
+    expect(ONBOARDING_STEP_KEYS.filter((step) => isOnboardingMissionKey(step))).toStrictEqual([]);
+
+    await enrolledLearner();
+    const result = await skipOnboardingMissions({ keys: ["pathPractice"] });
+
+    expect(result).toMatchObject({
+      onboardingMissions: {
+        missions: expect.arrayContaining([
+          expect.objectContaining({
+            key: "practice",
+            state: "open",
+            steps: [
+              expect.objectContaining({ key: "pathPractice", state: "skipped" }),
+              expect.objectContaining({ key: "review", state: "open" }),
+              expect.objectContaining({ key: "mistakes", state: "open" }),
+              expect.objectContaining({ key: "challenge", state: "open" }),
+            ],
+          }),
+        ]),
+      },
     });
   });
 

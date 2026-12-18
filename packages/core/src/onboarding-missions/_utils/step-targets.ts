@@ -27,7 +27,7 @@ const STEP_STOPS: Partial<Record<OnboardingStepKey, readonly StopKind[]>> = {
   essay: ["essay"],
   lesson: ["lesson"],
   mock: ["mock"],
-  practice: ["practice", "test"],
+  pathPractice: ["practice", "test"],
   review: ["review"],
   saveLesson: ["lesson"],
 };
@@ -145,10 +145,10 @@ const STEP_TARGETS: Record<OnboardingStepKey, (facts: TargetFacts) => Target> = 
   mistakes: (facts) =>
     facts.hasMistakes ? { opens: { kind: "mistakes" } } : { blockedBy: "notYet" },
   mock: (facts) => toMockTarget(facts),
+  pathPractice: (facts) => onPath(facts, "pathPractice"),
   personalize: (facts) => toPersonalizeTarget(facts),
   placement: (facts) => onGoal(facts, "learn", (goalId) => ({ goalId, kind: "placement" })),
   plan: (facts) => toPlanTarget(facts, false),
-  practice: (facts) => onPath(facts, "practice"),
   pronunciation: (facts) =>
     onGoal(facts, "language", (goalId) => ({ goalId, kind: "pronunciation" })),
   review: (facts) => onPath(facts, "review"),

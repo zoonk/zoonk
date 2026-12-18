@@ -119,7 +119,7 @@ fun onboardingStepName(
                     "saveLesson" -> R.string.missions_step_save_lesson
                     "upload" -> R.string.missions_step_upload
                     "editPlan" -> R.string.missions_step_edit_plan
-                    "practice" -> R.string.missions_step_practice
+                    "pathPractice" -> R.string.missions_step_practice
                     "review" -> R.string.missions_step_review
                     "mistakes" -> R.string.missions_step_mistakes
                     "challenge" -> R.string.missions_step_challenge
@@ -152,7 +152,7 @@ private fun stepIcon(key: String): Int =
         "saveLesson" -> R.drawable.ic_bookmark
         "upload" -> R.drawable.ic_attach_file
         "editPlan" -> R.drawable.ic_edit
-        "practice" -> R.drawable.ic_fitness_center
+        "pathPractice" -> R.drawable.ic_fitness_center
         "review" -> R.drawable.ic_replay
         "mistakes" -> R.drawable.ic_undo
         "challenge" -> R.drawable.ic_swords
