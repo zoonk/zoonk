@@ -171,9 +171,3 @@ struct PlanBasesAdvice: Decodable, Equatable, Sendable {
   let ready: Bool
   let recommended: BaseChoice?
 }
-
-enum ToolChoice: String, Sendable {
-  case have
-  case none
-  case setup
-}

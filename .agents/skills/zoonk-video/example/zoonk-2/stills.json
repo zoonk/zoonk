@@ -21,7 +21,6 @@
   "call-feedback-improve": "view=call-feedback&state=improve",
   "pattern": "view=pattern",
   "plan-career-modules": "view=plan-career&at=modules",
-  "tools-setup": "view=tools&pick=setup&system=windows",
   "plan-learn": "view=plan-learn",
   "plan-learn-adjust": "view=plan-learn&state=adjust",
   "energy-napping-sheet": "view=energy&energy=12&studied=0&sheet=1&bp=7500",

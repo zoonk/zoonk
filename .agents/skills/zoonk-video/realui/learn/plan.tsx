@@ -1,4 +1,4 @@
-// Plan tab views (plan-career, plan-learn, tools): the real JourneyScreen / SubjectScreen with view models built from story.ts.
+// Plan tab views (plan-career, plan-learn): the real JourneyScreen / SubjectScreen with view models built from story.ts.
 import { countSkillStates } from "@repo/packages/core/src/learner/mastery-state.ts";
 import { type PlanPathView } from "@repo/packages/core/src/plans/plan-path-view-contract.ts";
 import { getPreparationStage } from "@repo/packages/core/src/preparation/preparation-math.ts";
@@ -97,11 +97,7 @@ export function pathStage(input: Partial<PathStage> & { number: number }): PathS
   };
 }
 
-export function pathPlan(input: {
-  goalId: string;
-  stages: PathStage[];
-  tools?: PlanPathView["tools"];
-}): PlanPathView {
+export function pathPlan(input: { goalId: string; stages: PathStage[] }): PlanPathView {
   const total = input.stages.reduce((sum, item) => sum + item.lessonsTotal, 0);
   const studied = input.stages.reduce((sum, item) => sum + item.lessonsDone, 0);
 
@@ -136,7 +132,6 @@ export function pathPlan(input: {
       review: { off: false, until: null },
       skippedActivities: [],
     },
-    tools: input.tools ?? [],
     writtenPractice: null,
   };
 }
@@ -149,7 +144,7 @@ const CAREER_LESSONS = [3, 14, 18, 12, 12, 10, 9, 7];
 /** Every lesson of the career plan. */
 export const careerLessonTotal = () => CAREER_LESSONS.reduce((sum, lessons) => sum + lessons, 0);
 
-export function careerPlan(lang: "en" | "pt", tools?: PlanPathView["tools"]): PlanPathView {
+export function careerPlan(lang: "en" | "pt"): PlanPathView {
   const career = S(lang).career;
 
   const stages = career.modules.map((module, position) => {
@@ -171,7 +166,7 @@ export function careerPlan(lang: "en" | "pt", tools?: PlanPathView["tools"]): Pl
     });
   });
 
-  return pathPlan({ goalId: CAREER_GOAL_ID, stages, tools });
+  return pathPlan({ goalId: CAREER_GOAL_ID, stages });
 }
 
 export function careerSyllabus(lang: "en" | "pt"): SyllabusView {
@@ -265,7 +260,6 @@ export const ACTIONS: ComponentProps<typeof JourneyScreen>["actions"] = {
   adviseOnBases: async () => null,
   change: async () => null,
   chooseExamOption: async () => null,
-  chooseTools: async () => true,
   decide: async () => null,
   preview: async () => null,
 };
@@ -431,12 +425,7 @@ function CareerModulePage({ lang }: { lang: "en" | "pt" }) {
   );
 }
 
-function CareerPlan({
-  lang,
-  q,
-  openAdjust = false,
-  tools,
-}: ViewProps & { openAdjust?: boolean; tools?: PlanPathView["tools"] }) {
+function CareerPlan({ lang, q }: ViewProps) {
   const career = S(lang).career;
   const syllabus = careerSyllabus(lang);
   useScrollParam(q);
@@ -452,9 +441,8 @@ function CareerPlan({
         goal={{ displayName: career.title, kind: "learn", timeZone: "America/Sao_Paulo" }}
         goalStatus={{ onSetStatus: async () => "saved", status: "active" }}
         links={LINKS}
-        openAdjust={openAdjust}
         outliningNext={false}
-        plan={careerPlan(lang, tools)}
+        plan={careerPlan(lang)}
         refresh={() => {}}
         shareHref="/plan-link/plan"
         standing={standingFor(CAREER_GOAL_ID, syllabus.lessons, getPlanTopics(syllabus))}
@@ -535,79 +523,7 @@ function useScript(script: () => Promise<void>) {
   }, []);
 }
 
-const PICKS = { have: 0, none: 2, setup: 1 } as const;
-const SYSTEMS = { chromebook: 3, linux: 2, macos: 1, phone: 4, windows: 0 } as const;
-
-/**
- * The tool choice the plan offers for each tool it uses (Adjust plan → "You'll use"):
- * `state=list` shows the tools, `state=chosen` the tools once answered, `state=sheet` (default) opens the first tool's "How will you use it?",
- * `pick=have|setup|none` picks an answer, `system=windows|macos|linux|chromebook|phone` the device for setup,
- * `tool=<n>` which tool (0-based).
- */
-function ToolsView(props: ViewProps) {
-  const career = S(props.lang).career;
-  const { q, state } = props;
-
-  // `state=chosen`: after the learner answered: the spreadsheet they have, SQL set up on Windows.
-  const chosen = state === "chosen";
-  const tools: PlanPathView["tools"] = career.tools.map((name, index) => ({
-    choice: chosen && index === 0 ? "have" : chosen && index === 1 ? "setup" : null,
-    essential: index < 2,
-    later: index === career.tools.length - 1,
-    name,
-    system: chosen && index === 1 ? "windows" : null,
-  }));
-
-  useScript(async () => {
-    const title = await waitFor(() => document.getElementById("plan-tools-title"));
-    await pause(300);
-    const content = title.closest<HTMLElement>("[data-slot=drawer-content]");
-    if (content) {
-      content.scrollTop +=
-        title.getBoundingClientRect().top - content.getBoundingClientRect().top - 8;
-    }
-    dropFocusRing();
-
-    if (state === "list" || state === "chosen") return;
-
-    const section = title.closest("section")!;
-    const index = Number(q.get("tool") ?? 0);
-    const buttons = [...section.querySelectorAll<HTMLButtonElement>("li button")];
-
-    if (index >= 2) section.querySelector<HTMLElement>("summary")?.click();
-    await pause(100);
-    const rows = [...section.querySelectorAll<HTMLButtonElement>("li button")];
-    (rows[index] ?? buttons[0])?.click();
-
-    const sheet = await waitFor(() => {
-      const popups = document.querySelectorAll("[data-slot=drawer-popup]");
-      return popups.length > 1 ? popups[popups.length - 1] : null;
-    });
-    await pause(300);
-    dropFocusRing();
-
-    const pick = q.get("pick") as keyof typeof PICKS | null;
-    if (!pick) return;
-
-    const options = [...sheet.querySelectorAll<HTMLElement>("[role=radio]")];
-    options[PICKS[pick]]?.click();
-    await pause(150);
-
-    const system = q.get("system") as keyof typeof SYSTEMS | null;
-    if (pick === "setup" && system) {
-      const toggles = [...sheet.querySelectorAll<HTMLButtonElement>("fieldset button")];
-      toggles[SYSTEMS[system]]?.click();
-      await pause(150);
-    }
-
-    dropFocusRing();
-  });
-
-  return <CareerPlan {...props} openAdjust tools={tools} />;
-}
-
 export const views: Record<string, (p: ViewProps) => React.ReactNode> = {
   "plan-career": PlanCareerView,
   "plan-learn": PlanLearnView,
-  tools: ToolsView,
 };

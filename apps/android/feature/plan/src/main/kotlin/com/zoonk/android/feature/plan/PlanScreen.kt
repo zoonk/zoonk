@@ -302,7 +302,7 @@ private fun planViewModel(
     goalId: UUID,
 ): PlanViewModel {
     val navigation = viewModel { PlanNavigationModel(app.goalSwitch) }
-    return viewModel(key = "plan-$goalId") { PlanViewModel(app.plans, goalId, app.writingWaits, navigation, app.readingScripts) }
+    return viewModel(key = "plan-$goalId") { PlanViewModel(app.plans, goalId, navigation, app.readingScripts) }
 }
 
 /**

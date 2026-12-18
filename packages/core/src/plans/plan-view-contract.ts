@@ -20,7 +20,6 @@ import { type DeepenCard } from "./deepen-card-contract";
 import { type DifficultyBias, type MockCadence, type PracticeAmount } from "./path/plan-state";
 import { type PlanCourseView } from "./plan-course-contract";
 import { type PathChangeView } from "./plan-path-view-contract";
-import { type ToolChoice, type ToolSystem } from "./plan-tools-contract";
 import { type WrittenPractice } from "./written-practice-contract";
 
 export type PlanChangeView = PathChangeView & { deepen?: DeepenCard; examDocument: ExamDocument };
@@ -36,14 +35,6 @@ export type PlanUnitCallView = {
   planItemId: string | null;
   scenarioTitle?: string;
   state: "todo" | "done" | "skipped";
-};
-
-export type PlanToolView = {
-  choice: ToolChoice | null;
-  essential: boolean;
-  later: boolean;
-  name: string;
-  system: ToolSystem | null;
 };
 
 const placementRowShape = {
@@ -115,6 +106,5 @@ export type PlanView = {
     review: { off: boolean; until: string | null };
     skippedActivities: LanguageActivityType[];
   };
-  tools: PlanToolView[];
   writtenPractice: WrittenPractice | null;
 };

@@ -236,7 +236,6 @@ export async function getPlanPathStory(): Promise<DemoPlanPathStory> {
       review: { off: false, until: null },
       skippedActivities: [],
     },
-    tools: [],
     writtenPractice: null,
   };
 

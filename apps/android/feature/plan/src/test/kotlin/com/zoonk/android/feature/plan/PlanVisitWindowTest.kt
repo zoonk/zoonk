@@ -129,7 +129,7 @@ class PlanVisitWindowTest {
         PlanVisitTest.app = AppContainer.preview(application)
         PlanVisitTest.page = page
         PlanVisitTest.viewModel =
-            PlanViewModel(store, page.goal.id, PlanVisitTest.app.writingWaits, PlanNavigationModel(GoalSwitch { true }))
+            PlanViewModel(store, page.goal.id, PlanNavigationModel(GoalSwitch { true }))
         PlanVisitTest.farTopics = FarTopicViewModel(store, page.goal.id)
         PlanVisitTest.visible.value = true
         scenario = ActivityScenario.launch(PlanVisitTestActivity::class.java)

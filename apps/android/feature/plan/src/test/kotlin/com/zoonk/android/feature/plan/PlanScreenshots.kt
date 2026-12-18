@@ -856,7 +856,7 @@ class PlanScreenshots {
         write(name, compose.onRoot().captureRender().asAndroidBitmap())
     }
 
-    /** The prerequisites' and a tool's sheets, drawn here as they show in their sheets. */
+    /** The prerequisites' sheet, drawn here as it shows in its sheet. */
     @Test
     @Config(qualifiers = "w411dp-h1500dp-xxhdpi")
     fun editorSheets() = captureEditorSheets("plan-editor-sheet")
@@ -898,30 +898,20 @@ class PlanScreenshots {
             )
         val revision = planAdviceRevision(page.plan)
         var advice by mutableStateOf(BasesAdviceAsk(revision, BasesAdviceAsk.Status.Pending))
-        var sheet by mutableStateOf("bases")
         var bases by mutableStateOf(BasesDraft())
-        var tool by mutableStateOf(ToolDraft("Spreadsheet (Google Sheets or Excel)", choice = null, system = null))
         compose.setContent {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
                 Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Column(Modifier.padding(top = 24.dp)) {
                         val edits = PlanEdits(preview = { preview }, basesAdvice = advice)
-                        when (sheet) {
-                            "bases" -> {
-                                BasesChoices(
-                                    page.editorState(),
-                                    page.plan.bases!!,
-                                    edits,
-                                    bases,
-                                    onDraft = { bases = it },
-                                    onDone = {},
-                                )
-                            }
-
-                            else -> {
-                                ToolChoiceForm(page.plan.tools.first(), tool, edits, onDraft = { tool = it }, onDone = {})
-                            }
-                        }
+                        BasesChoices(
+                            page.editorState(),
+                            page.plan.bases!!,
+                            edits,
+                            bases,
+                            onDraft = { bases = it },
+                            onDone = {},
+                        )
                     }
                 }
             }
@@ -938,12 +928,6 @@ class PlanScreenshots {
         compose.mainClock.advanceTimeBy(1_000)
         compose.waitForIdle()
         write("$prefix-bases-changed", compose.onRoot().captureRender().asAndroidBitmap())
-
-        sheet = "tool"
-        compose.waitForIdle()
-        compose.onNodeWithText(appString(R.string.plan_tool_setup)).tapForRender()
-        compose.waitForIdle()
-        write("$prefix-tool", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
     /** Where to focus: a save the plan refused because its subjects were renamed while the sheet was open, then the plan as it is now. */
@@ -1218,10 +1202,7 @@ class PlanScreenshots {
               "skillId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b02","studied":false},
              {"area":"Linguagens","choice":"essential","choices":["deep"],
               "minutes":{"deep":60,"essential":20,"quick":10},"lessons":{"deep":6,"essential":2,"quick":1},"name":"Classes de palavras","neededFor":[],
-              "skillId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b03","studied":true}]},
-            "tools":[{"choice":null,"essential":true,"later":false,"name":"Spreadsheet (Google Sheets or Excel)","system":null},
-             {"choice":"have","essential":false,"later":false,"name":"Scientific calculator","system":null},
-             {"choice":null,"essential":false,"later":true,"name":"Python","system":null}]
+              "skillId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b03","studied":true}]}
             """.trimIndent()
     }
 }

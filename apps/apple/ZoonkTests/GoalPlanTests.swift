@@ -148,7 +148,7 @@ func goalPlanFixture(
         "practice": { "amount": "usual", "until": null }, "review": { "off": false, "until": null },
         "skippedActivities": []
       },
-      "tools": [], "writtenPractice": null
+      "writtenPractice": null
     }
     """
   return try JSONDecoder().decode(GoalPlan.self, from: Data(json.utf8))

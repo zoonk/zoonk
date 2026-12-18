@@ -68,7 +68,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
-import com.zoonk.android.data.ContentWritingWait
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.ButtonEdge
@@ -103,7 +102,6 @@ import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PathPlanChangePreview
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanChange
-import com.zoonk.api.models.PlanTool
 import com.zoonk.api.models.ReadingScript
 import java.io.Serializable
 import java.util.UUID
@@ -131,8 +129,6 @@ internal data class PlanEdits(
     val retryCountryRebuild: () -> Unit = {},
     val chooseFocus: () -> Unit = {},
     val chooseExamOption: (group: String, subjects: List<String>, PlanAsker?) -> Unit = { _, _, _ -> },
-    val chooseTools: (ToolAnswer, PlanAsker?) -> Unit = { _, _ -> },
-    val setupLessons: ContentWritingWait? = null,
     val preview: suspend (List<PlanOp>) -> PathPlanChangePreview? = { null },
     val basesAdvice: BasesAdviceAsk? = null,
     val askBasesAdvice: (Plan) -> Unit = {},
@@ -183,7 +179,6 @@ internal data class PlanEdits(
 internal class EditorDrafts(
     datePicking: Boolean = false,
     bases: BasesDraft? = null,
-    tool: ToolDraft? = null,
     picking: PlanPicker? = null,
     countryAsked: CountryAsked? = null,
     audienceAsked: AudienceAsked? = null,
@@ -201,21 +196,17 @@ internal class EditorDrafts(
     /** The prerequisites' sheet while it's open. */
     var bases by mutableStateOf(bases)
 
-    /** A tool's sheet while it's open. */
-    var tool by mutableStateOf(tool)
-
     companion object {
         val Saver =
             listSaver<EditorDrafts, Any?>(
-                save = { listOf(it.datePicking, it.bases, it.tool, it.picking, it.countryAsked, it.audienceAsked) },
+                save = { listOf(it.datePicking, it.bases, it.picking, it.countryAsked, it.audienceAsked) },
                 restore = {
                     EditorDrafts(
                         it[0] as Boolean,
                         it[1] as BasesDraft?,
-                        it[2] as ToolDraft?,
-                        it[3] as PlanPicker?,
-                        it[4] as CountryAsked?,
-                        it[5] as AudienceAsked?,
+                        it[2] as PlanPicker?,
+                        it[3] as CountryAsked?,
+                        it[4] as AudienceAsked?,
                     )
                 },
             )
@@ -239,14 +230,6 @@ internal data class AudienceAsked(
 /** The choices not saved yet, by skill; [opening] tells this opening's save from an earlier one's. */
 internal data class BasesDraft(
     val choices: Map<UUID, PathBase.Choice> = emptyMap(),
-    val opening: UUID = UUID.randomUUID(),
-) : Serializable
-
-/** [choice] and [system] start as the tool's current answer; [opening] tells this opening's save from an earlier one's. */
-internal data class ToolDraft(
-    val name: String,
-    val choice: PlanTool.Choice?,
-    val system: PlanTool.System?,
     val opening: UUID = UUID.randomUUID(),
 ) : Serializable
 
@@ -396,7 +379,6 @@ internal fun ColumnScope.PlanEditorBody(
         CountryFacts(page, Modifier.bleed(LIST_ITEM_INSET))
         page.audience?.let { audience -> PlanAudienceChoice(audience, edits, drafts, Modifier.section(PlanSection.Audience)) }
         PlanActivities(page, edits, Modifier.section(PlanSection.Practice))
-        PlanTools(page, edits, drafts)
     }
 }
 
@@ -406,7 +388,7 @@ private fun ColumnScope.EditorSettings(
     edits: PlanEdits,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    // Let the learner unfold more tools without a save or its note moving the settings.
+    // Hold the settings' height so a save or its note doesn't move them.
     val density = LocalDensity.current
     var held by remember(density, LocalWindowInfo.current.containerSize) { mutableStateOf(0.dp) }
     val height =

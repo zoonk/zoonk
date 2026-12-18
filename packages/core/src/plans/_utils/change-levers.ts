@@ -74,8 +74,6 @@ function toLevers(
       return [`deepen:${operation.skillId}`];
     case "addSkills":
       return operation.skills.map((skill) => `skill:${skill.skillId}`);
-    case "setTools":
-      return operation.tools.map((tool) => `tool:${tool.name}`);
     case "setExamChoice":
       return [`examChoice:${operation.group}`];
     default:
