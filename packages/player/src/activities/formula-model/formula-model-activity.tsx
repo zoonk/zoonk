@@ -66,6 +66,21 @@ function expectedPoint({
   return { label: formatOutput(expected.value), x: input?.value ?? axis.initial, y: check.answer };
 }
 
+/** The slider the chart draws along, whose range the chart's axis shows; none when shapes draw the model. */
+function chartedSlider({
+  axis,
+  axisLabels,
+  fields,
+}: {
+  axis: Fields["variables"][number];
+  axisLabels: { left: number; right: number };
+  fields: Fields;
+}) {
+  return fields.shapes
+    ? undefined
+    : { left: axisLabels.left, name: axis.name, right: axisLabels.right };
+}
+
 export function FormulaModelActivity(props: FormulaModelProps) {
   const charted = chartedOutput(props.content);
   const axis = chartAxis(props.content.fields);
@@ -192,7 +207,7 @@ function FormulaModelBoard({
 
       <ActivityModelSliders
         baseline={view.readoutBaseline?.values}
-        plot={{ left: axisLabels.left, name: axis.name, right: axisLabels.right }}
+        plot={chartedSlider({ axis, axisLabels, fields })}
         disabled={isChecked}
         onChange={(name, value) => update({ ...sliders, [name]: value }, events)}
         output={{ label: charted.label, value: formatOutput(charted, view.chartedNow) }}
