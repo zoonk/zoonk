@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="activities_code_runtime_failed">%1$s didn’t load. Check your connection and try again.</string>
     <string name="activities_code_run">Run</string>
     <string name="activities_code_run_again">Run again</string>
     <string name="activities_code_start_over">Start over</string>
+    <string name="activities_code_hint">Hint</string>
+    <string name="activities_code_solution">Solution</string>
+    <string name="activities_code_hint_failed">We couldn’t get a hint. Try again in a moment.</string>
     <!-- In a code exercise's output box while the program is being started. -->
     <string name="activities_code_phase_starting">Starting…</string>
     <!-- In a code exercise's output box while the program is being compiled. -->
@@ -23,12 +26,16 @@
     <string name="activities_code_line_yours">Line %1$d, yours to edit</string>
     <string name="activities_code_output">Output</string>
     <string name="activities_code_expected">Expected</string>
+    <string name="activities_code_row_matches">Matches</string>
+    <string name="activities_code_row_differs">Doesn’t match</string>
     <string name="activities_code_run_to_see">Run the code to see it</string>
     <string name="activities_code_nothing_printed">Nothing printed</string>
     <string name="activities_code_changed_code">You changed the code. Run it again to see the new output.</string>
     <!-- The label of the box that holds the lines a program reads, as if someone typed them. -->
     <string name="activities_code_input">Input</string>
     <string name="activities_code_reset_input">Reset input</string>
+    <!-- Beside a line of a code exercise's input once a run read it; the number is the line's, not a count. -->
+    <string name="activities_code_input_line_read" tools:ignore="PluralsCandidate">Line %1$d read</string>
     <string name="activities_code_changed_input">You changed the input. Run it again to see the new output.</string>
     <string name="activities_code_own_input">This output is for your input. Reset the input to check your answer.</string>
     <!-- A program's error and the line it happened on, like "Line 2: NameError: name 'x' is not defined". -->

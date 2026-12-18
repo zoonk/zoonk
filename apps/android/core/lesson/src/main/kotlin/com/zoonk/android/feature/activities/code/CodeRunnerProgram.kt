@@ -25,68 +25,73 @@ internal fun String.withoutLastLineEnding(): String =
         else -> this
     }
 
+/** Where a row's text differs from the other's, in UTF-16 units; null when it all matches the shared start and end. */
 internal data class OutputDifference(
-    val actual: IntRange?,
     val expected: IntRange?,
+    val output: IntRange?,
 )
 
-private data class OutputRow(
-    val text: String,
-    val offset: Int,
-) {
-    fun range(
-        start: Int,
-        end: Int,
-    ): IntRange? = if (end > start) offset + start until offset + end else null
-}
+/**
+ * Main's `outputRows`' row: [expected] and [output] are the row's text on each side (null past either's end); [number]
+ * counts from 1. [difference] is set only for a run's row that doesn't match.
+ */
+internal data class OutputRow(
+    val number: Int,
+    val expected: String?,
+    val output: String?,
+    val matches: Boolean,
+    val difference: OutputDifference?,
+)
 
-private val OUTPUT_LINE_END = Regex("\r\n|[\r\n]")
+private fun rowsOf(text: String): List<String> = normalizeProgramOutput(text).takeIf { it.isNotEmpty() }?.split("\n").orEmpty()
 
-private fun comparableOutputRows(output: String): List<OutputRow> {
-    val text = output.jsTrim()
-    if (text.isEmpty()) return emptyList()
-    val offset = output.indexOf(text)
+private fun differingRange(
+    line: String,
+    start: Int,
+    end: Int,
+): IntRange? = if (line.length == start + end) null else start until line.length - end
 
-    return buildList {
-        var start = 0
-        for (end in OUTPUT_LINE_END.findAll(text)) {
-            add(OutputRow(text.substring(start, end.range.first).trimEnd(' ', '\t'), offset + start))
-            start = end.range.last + 1
-        }
-        add(OutputRow(text.substring(start), offset + start))
-    }
-}
-
-internal fun firstOutputDifference(
-    output: String,
+private fun outputDifference(
     expected: String,
-): OutputDifference? {
-    val actualRows = comparableOutputRows(output)
-    if (actualRows.isEmpty()) return null
-    val expectedRows = comparableOutputRows(expected)
-    val row =
-        (0 until maxOf(actualRows.size, expectedRows.size)).firstOrNull {
-            actualRows.getOrNull(it)?.text != expectedRows.getOrNull(it)?.text
-        } ?: return null
-    val actual = actualRows.getOrNull(row) ?: OutputRow("", 0)
-    val target = expectedRows.getOrNull(row) ?: OutputRow("", 0)
+    output: String,
+): OutputDifference {
     var start = 0
-    while (start < minOf(actual.text.length, target.text.length)) {
-        val point = actual.text.codePointAt(start)
-        if (point != target.text.codePointAt(start)) break
+    while (start < minOf(output.length, expected.length)) {
+        val point = output.codePointAt(start)
+        if (point != expected.codePointAt(start)) break
         start += Character.charCount(point)
     }
-    var actualEnd = actual.text.length
-    var targetEnd = target.text.length
-    while (actualEnd > start && targetEnd > start) {
-        val point = actual.text.codePointBefore(actualEnd)
-        if (point != target.text.codePointBefore(targetEnd)) break
-        val size = Character.charCount(point)
-        actualEnd -= size
-        targetEnd -= size
+    var end = 0
+    while (end < minOf(output.length, expected.length) - start) {
+        val point = output.codePointBefore(output.length - end)
+        if (point != expected.codePointBefore(expected.length - end)) break
+        end += Character.charCount(point)
     }
+    return OutputDifference(differingRange(expected, start, end), differingRange(output, start, end))
+}
 
-    return OutputDifference(actual.range(start, actualEnd), target.range(start, targetEnd))
+/**
+ * Main's `outputRows`: the expected output and what a run printed ([output], null before a run), row by row as the grader
+ * normalizes them, so a check or an X can sit on each.
+ */
+internal fun outputRows(
+    expected: String,
+    output: String?,
+): List<OutputRow> {
+    val target = rowsOf(expected)
+    val printed = output?.let(::rowsOf).orEmpty()
+    return (0 until maxOf(target.size, printed.size)).map { index ->
+        val wanted = target.getOrNull(index)
+        val actual = printed.getOrNull(index)
+        val matches = output != null && wanted == actual
+        OutputRow(
+            number = index + 1,
+            expected = wanted,
+            output = actual,
+            matches = matches,
+            difference = if (output != null && !matches) outputDifference(wanted.orEmpty(), actual.orEmpty()) else null,
+        )
+    }
 }
 
 internal fun hasPythonPunctuationHint(message: String): Boolean = PYTHON_PUNCTUATION_ERRORS.any(message::startsWith)

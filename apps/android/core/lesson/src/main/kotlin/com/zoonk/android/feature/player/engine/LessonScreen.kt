@@ -46,6 +46,12 @@ val LessonStep.isMatchBoard: Boolean
 
 private const val MATCH_PAIRS = "matchPairs"
 
+/** Main's self-checking screens: a match board checks each pair as it's made, and a code runner the run that prints its output. */
+private val LessonStep.checksItself: Boolean
+    get() = isMatchBoard || (content as? StepContent.Activity)?.frame?.template == CODE_RUNNER
+
+private const val CODE_RUNNER = "codeRunner"
+
 private fun LessonAnswer?.isReady(): Boolean =
     when (this) {
         null -> false
@@ -89,8 +95,8 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
         }
     }
 
-    // A match board checks each pair as it's made and sends its last one by itself: there's nothing to check by hand.
-    if (step.isMatchBoard) {
+    // A match board sends its last pair by itself, and a code runner its matching run: there's nothing to check by hand.
+    if (step.checksItself) {
         return PrimaryAction(isCheck = true, label = PrimaryLabel.Continue, enabled = answers[step.id].isReady())
     }
 

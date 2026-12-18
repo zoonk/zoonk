@@ -43,24 +43,30 @@ class CodeRunnerProgramTest {
     }
 
     @Test
-    fun marksOnlyTheTypoInTheVisibleTextAfterAnIgnoredBlankPrefix() {
-        val output = "\r\n  A  \r\n😀comlpete"
-        val expected = "A\n😀complete"
-        val difference = checkNotNull(firstOutputDifference(output, expected))
-        assertEquals("lp", output.substring(checkNotNull(difference.actual)))
-        assertEquals("pl", expected.substring(checkNotNull(difference.expected)))
+    fun alignsNormalizedRowsIncludingABlankLineAndMarksEachDifferingSpanInUtf16() {
+        val rows = outputRows(expected = " 3  \n\n🍎5x\n8\n9", output = "3\n\n🍎12x\n18\n")
+
+        assertEquals(listOf(true, true, false, false, false), rows.map(OutputRow::matches))
+        assertEquals(OutputDifference(expected = 2 until 3, output = 2 until 4), rows[2].difference)
+        assertEquals(OutputDifference(expected = null, output = 0 until 1), rows[3].difference)
+        assertEquals("9", rows[4].expected)
+        assertNull(rows[4].output)
     }
 
     @Test
-    fun marksTheMissingLineInExpectedAndSkipsBlankActualOutput() {
-        assertEquals(OutputDifference(null, 2..7), firstOutputDifference("a", "a\nsecond"))
-        assertNull(firstOutputDifference("a  \n", "a"))
-        assertNull(firstOutputDifference("\n  ", "a"))
+    fun tellsNoRunFromNothingPrintedAndKeepsExtraOutput() {
+        assertNull(outputRows(expected = "a", output = null)[0].difference)
+        assertEquals(0 until 1, outputRows(expected = "a", output = "")[0].difference?.expected)
+
+        val extra = outputRows(expected = "a", output = "a\nb")[1]
+        assertNull(extra.expected)
+        assertFalse(extra.matches)
+        assertEquals("b", extra.output)
     }
 
     @Test
     fun marksSupplementaryCharactersWithoutSplittingASurrogatePair() {
-        assertEquals(OutputDifference(1..2, 1..2), firstOutputDifference("a😀b", "a😁b"))
+        assertEquals(OutputDifference(expected = 1..2, output = 1..2), outputRows(expected = "a😁b", output = "a😀b")[0].difference)
     }
 
     @Test

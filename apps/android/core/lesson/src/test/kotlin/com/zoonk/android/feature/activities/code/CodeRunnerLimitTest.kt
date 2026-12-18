@@ -21,6 +21,7 @@ import com.zoonk.android.R
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.feature.activities.ActivityPhase
+import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.testing.appString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -85,9 +86,11 @@ class CodeRunnerLimitTest {
         assertEquals(2, runs.requests.size)
     }
 
+    /** Main's: once the learner asks for the Solution, its toggle covers the refused bar in the bar's room. */
     @Test
-    fun theDaysLimitAndTheOutputUnderItStayOnceTheAnswerIsChecked() {
+    fun theSolutionTakesTheRefusedBarsPlaceWithoutMovingTheOutput() {
         var phase by mutableStateOf(ActivityPhase.Answering)
+        var answer by mutableStateOf<ActivityAnswer?>(null)
         runs =
             ScriptedCodeRuns(
                 listOf(
@@ -101,17 +104,18 @@ class CodeRunnerLimitTest {
                     ),
                 ),
             )
-        rule.showCode(runs, JavaCodeRunner.content, phase = { phase })
+        rule.showCode(runs, JavaCodeRunner.content, phase = { phase }, answer = { answer })
         rule.onNodeWithText(appString(R.string.activities_code_run)).performClick()
         rule.waitForIdle()
-        val output = rule.onNodeWithText(appString(R.string.activities_code_output))
+        rule.onNodeWithText(appString(R.string.limit_label_runs), useUnmergedTree = true).assertExists()
+        val output = rule.onNodeWithText(appString(R.string.activities_code_expected))
         val before = output.fetchSemanticsNode().positionInRoot.y
 
+        answer = revealedAnswer()
         phase = ActivityPhase.Checked
         rule.waitForIdle()
 
-        rule.onNodeWithText(appString(R.string.limit_label_runs)).assertExists()
-        rule.onNodeWithText(appString(R.string.subscription_subscribe)).assertIsEnabled()
+        rule.onNodeWithText(appString(R.string.activities_code_show_yours)).assertIsEnabled()
         assertEquals(before, output.fetchSemanticsNode().positionInRoot.y)
     }
 

@@ -40,9 +40,11 @@ import com.zoonk.android.data.shownLocale
 import com.zoonk.android.feature.account.AccountStore
 import com.zoonk.android.feature.account.LiveAccountApi
 import com.zoonk.android.feature.account.PlayIntegrity
+import com.zoonk.android.feature.activities.code.ActivityHints
 import com.zoonk.android.feature.activities.code.CodeLanguageStore
 import com.zoonk.android.feature.activities.code.CodeRuns
 import com.zoonk.android.feature.activities.code.CodeSandbox
+import com.zoonk.android.feature.activities.code.LiveActivityHints
 import com.zoonk.android.feature.activities.code.LiveCodeLanguageApi
 import com.zoonk.android.feature.activities.code.LiveCodeRuns
 import com.zoonk.android.feature.audio.ExoAudioOutput
@@ -324,6 +326,7 @@ class AppContainer private constructor(
     // Activities (L5).
     val codeSandbox = CodeSandbox(context, scope)
     val codeRuns: CodeRuns = LiveCodeRuns(api, cache)
+    val activityHints: ActivityHints = LiveActivityHints(api, cache)
 
     // Today and the session (lane L3).
     val today = TodayStore(LiveTodayApi(api), cache, scope, timeZone)
