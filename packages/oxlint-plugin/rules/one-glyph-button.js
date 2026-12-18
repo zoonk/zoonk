@@ -64,7 +64,16 @@ export default defineRule({
           return GLYPH.test(glyph) && !PICKER.test(glyph);
         });
 
-        if (glyphs > 1) {
+        const keycaps = countChildren(node.children, (child) =>
+          elementName(child.openingElement).endsWith("Kbd"),
+        );
+
+        // A toggle's mark is its state (a bookmark that fills), so it keeps it beside its keycap.
+        const toggle = openingElement.attributes.some(
+          (attr) => attr.type === "JSXAttribute" && attr.name.name === "aria-pressed",
+        );
+
+        if (glyphs > (toggle && keycaps === 1 ? 2 : 1)) {
           context.report({ messageId: "oneGlyph", node: openingElement });
         }
       },

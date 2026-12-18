@@ -2,6 +2,7 @@
 
 import { type MockQuestion } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { Button } from "@zoonk/ui/components/button";
+import { ShortcutKbd } from "@zoonk/ui/components/kbd";
 import {
   Popover,
   PopoverArrow,
@@ -169,6 +170,7 @@ function UnsureButton() {
       >
         <BookmarkIcon aria-hidden="true" className={cn(unsure && "fill-current")} />
         {label}
+        <ShortcutKbd shortcut="unsure" />
       </Button>
 
       <Popover onOpenChange={(open) => !open && tip.close()} open={tip.open}>
