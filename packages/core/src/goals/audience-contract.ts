@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { goalRebuildSchema } from "./country-contract";
 
 const lessonAudienceSchema = z.enum(["general", "practitioner"]);
 
@@ -14,12 +15,7 @@ export const goalAudienceSchema = z
         description:
           "The learner's own choice (POST /goals/{goalId}/plan/own-level with `audience`), which no later reading of their background overrides; null until they make one",
       }),
-    rebuild: z
-      .enum(["none", "preparing", "failed"])
-      .meta({
-        description:
-          "The goal's curriculum rebuild, shared with a country change: `preparing` while new lessons are written (the current ones stay playable), `failed` when it stopped and can be retried",
-      }),
+    rebuild: goalRebuildSchema,
     switching: lessonAudienceSchema
       .nullable()
       .meta({

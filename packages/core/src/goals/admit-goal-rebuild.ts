@@ -1,21 +1,88 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { type GoalAudienceChoice } from "@zoonk/db/enums";
+import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
-import { getEntitlementViewerFor } from "../entitlements/_utils/entitlement-viewer";
+import {
+  type EntitlementViewer,
+  getEntitlementViewerFor,
+} from "../entitlements/_utils/entitlement-viewer";
+import { claimGuestSpend } from "../entitlements/_utils/guest-spend-budget";
+import { lockUsageForViewer } from "../entitlements/_utils/usage-lock";
 import { claimUsageInWrite } from "../entitlements/claim-usage";
+import { type UsageDecision, isRefusedUsage } from "../entitlements/contract";
 import { getEstimatedCostMicros } from "../entitlements/limits";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import {
   type GoalRebuildFollowUp,
   getAudienceRebuildTarget,
   goalRebuildGraphWasSaved,
+  toRebuildRefusal,
 } from "./goal-rebuild-follow-up";
 
 type RebuildWork = { audience?: GoalAudienceChoice; graphSaved: boolean } | "missing";
+
+/**
+ * A rebuild owed before the plan is revealed answers a question onboarding asked while the first
+ * build ran ahead, so the goal's own admission covers the first one: it takes nothing from the
+ * learner's day, and a guest's still comes out of the day all guests share. Any later rebuild of
+ * the goal, such as an answer changed back and forth, is paid for like one asked from the plan.
+ */
+async function claimRebuild({
+  covered,
+  goalId,
+  transaction,
+  viewer,
+}: {
+  covered: boolean;
+  goalId: string;
+  transaction: TransactionClient;
+  viewer: EntitlementViewer;
+}): Promise<UsageDecision> {
+  const costMicros = getEstimatedCostMicros({ generated: true, kind: "goal" });
+  const coveredTarget = getHashedUuid(`rebuildGoalCurriculum:${goalId}`);
+  const { userId } = viewer;
+
+  await lockUsageForViewer({ transaction, userId });
+
+  const coveredUsed =
+    (await transaction.usageRecord.count({
+      where: { kind: "assist", targetId: coveredTarget, userId },
+    })) > 0;
+
+  if (!covered || coveredUsed) {
+    const { decision } = await claimUsageInWrite({
+      costMicros,
+      kind: "assist",
+      targetId: randomUUID(),
+      transaction,
+      viewer,
+    });
+
+    return decision;
+  }
+
+  const now = new Date();
+
+  if (viewer.isGuest && !(await claimGuestSpend({ costMicros, now, transaction }))) {
+    return { status: "signUpRequired" };
+  }
+
+  await transaction.usageRecord.create({
+    data: {
+      createdAt: now,
+      guestSpendMicros: viewer.isGuest ? costMicros : 0,
+      kind: "assist",
+      targetId: coveredTarget,
+      userId,
+    },
+  });
+
+  return { status: "allowed" };
+}
 
 /** The rebuild run holds the goal's rebuild token. Its exact owed revision owns the admission. */
 export async function admitGoalRebuild({
@@ -63,7 +130,7 @@ export async function admitGoalRebuild({
 
       const [goal, viewer] = await Promise.all([
         tx.goal.findUnique({
-          select: { id: true },
+          select: { planRevealedAt: true },
           where: { id: goalId, kind: { not: "explain" }, userId },
         }),
         getEntitlementViewerFor(userId, tx),
@@ -73,18 +140,24 @@ export async function admitGoalRebuild({
         return unchanged({ changed: false, work: "missing" });
       }
 
-      const usage = viewer
-        ? await claimUsageInWrite({
-            costMicros: getEstimatedCostMicros({ generated: true, kind: "goal" }),
-            kind: "assist",
-            targetId: randomUUID(),
+      const decision = viewer
+        ? await claimRebuild({
+            covered: goal.planRevealedAt === null,
+            goalId,
             transaction: tx,
             viewer,
           })
         : null;
 
-      if (usage?.decision.status !== "allowed") {
-        await tx.followUp.update({ data: { failedAt: new Date() }, where });
+      if (decision?.status !== "allowed") {
+        const refused =
+          viewer && decision && isRefusedUsage(decision) ? toRebuildRefusal(viewer) : null;
+
+        await tx.followUp.update({
+          data: { failedAt: new Date(), input: { ...input, ...(refused && { refused }) } },
+          where,
+        });
+
         return { changed: true, work: null };
       }
 

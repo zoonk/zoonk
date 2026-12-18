@@ -1,9 +1,9 @@
 "use client";
 
+import { type GoalRebuild } from "@zoonk/core/goals/country-contract";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
-import { TriangleAlertIcon } from "lucide-react";
 import { useState, useTransition } from "react";
 import {
   ListRow,
@@ -14,10 +14,15 @@ import {
   ListRowTitle,
 } from "../_components/list-group";
 import { useChangeSaveFailed } from "../_components/save-error";
-import { RebuildRetryButton, useRebuildWords } from "../plan/plan-rebuild-notice";
+import {
+  type StoppedRebuild,
+  StoppedRebuildAction,
+  StoppedRebuildMark,
+  useRebuildWords,
+} from "../plan/plan-rebuild-notice";
 import { useTodayScreen } from "./today-context";
 
-type RebuildState = "failed" | "preparing";
+type RebuildState = Exclude<GoalRebuild, "none">;
 
 /**
  * Follows the goal's rebuild as Today reads it. `asked` is a switch the learner just made here,
@@ -39,7 +44,7 @@ function useRebuildState(asked: boolean): RebuildState | null {
   return saved;
 }
 
-function RetryButton() {
+function StoppedAction({ rebuild }: { rebuild: StoppedRebuild }) {
   const { actions } = useTodayScreen();
   const [retrying, startRetry] = useTransition();
   const saveFailed = useChangeSaveFailed();
@@ -62,12 +67,13 @@ function RetryButton() {
     });
   };
 
-  return <RebuildRetryButton onRetry={retry} retrying={retrying} />;
+  return <StoppedRebuildAction onRetry={retry} rebuild={rebuild} retrying={retrying} />;
 }
 
 /**
  * New lessons the learner asked for, as one row in the offer's slot until they're in: being written,
- * or stopped with Try again. Plan says the same in the same words.
+ * or stopped with its way on (Try again, or an account for a guest). Plan says the same in the same
+ * words.
  */
 export function TodayRebuild({ asked = false }: { asked?: boolean }) {
   const words = useRebuildWords();
@@ -87,8 +93,8 @@ export function TodayRebuild({ asked = false }: { asked?: boolean }) {
             <Spinner className="size-4" />
           </ListRowIcon>
         ) : (
-          <ListRowIcon className="text-warning">
-            <TriangleAlertIcon />
+          <ListRowIcon>
+            <StoppedRebuildMark rebuild={shown} />
           </ListRowIcon>
         )}
       </ListRowLeading>
@@ -96,9 +102,9 @@ export function TodayRebuild({ asked = false }: { asked?: boolean }) {
         <ListRowTitle>{title}</ListRowTitle>
         <ListRowDescription>{body}</ListRowDescription>
         {/* Under the words, as Plan's notice has it, so a narrow column never squeezes them. */}
-        {shown === "failed" && (
+        {shown !== "preparing" && (
           <span className="mt-2 flex">
-            <RetryButton />
+            <StoppedAction rebuild={shown} />
           </span>
         )}
       </ListRowContent>

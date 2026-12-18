@@ -6,7 +6,7 @@ import {
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
-import { BriefcaseIcon, TriangleAlertIcon } from "lucide-react";
+import { BriefcaseIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { type LessonAudience, useAudienceNames } from "../_components/audience-mark";
@@ -25,7 +25,12 @@ import { useAudienceText } from "../plan-diff/use-audience-text";
 import { useAudienceSwitchWords } from "./audience-words";
 import { PlanChangeDialog } from "./plan-change-dialog";
 import { type PlanAudience, usePlanScreen } from "./plan-context";
-import { RebuildRetryButton, useRebuildWords } from "./plan-rebuild-notice";
+import {
+  StoppedRebuildAction,
+  StoppedRebuildMark,
+  isStoppedRebuild,
+  useRebuildWords,
+} from "./plan-rebuild-notice";
 
 /** The section's title, which Plan's row also opens it by. */
 function useAudienceSectionTitle(): string {
@@ -88,11 +93,11 @@ function usePickedLine(audience: PlanAudience | null | undefined) {
     );
   }
 
-  if (audience?.switching && audience.rebuild === "failed") {
+  if (audience?.switching && isStoppedRebuild(audience.rebuild)) {
     return (
       <span className="flex items-center gap-1.5">
-        <TriangleAlertIcon aria-hidden="true" className="text-warning size-3 shrink-0" />
-        {words.failed.title}
+        <StoppedRebuildMark className="size-3 shrink-0" rebuild={audience.rebuild} />
+        {words[audience.rebuild].title}
       </span>
     );
   }
@@ -198,8 +203,8 @@ export function PlanAudienceChoice({
     value === shown && pickedLine ? pickedLine : promise;
 
   const retryButton =
-    audience.switching && audience.rebuild === "failed" ? (
-      <RebuildRetryButton onRetry={retry} retrying={retrying} />
+    audience.switching && isStoppedRebuild(audience.rebuild) ? (
+      <StoppedRebuildAction onRetry={retry} rebuild={audience.rebuild} retrying={retrying} />
     ) : undefined;
 
   return (

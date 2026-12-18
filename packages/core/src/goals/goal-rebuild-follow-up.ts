@@ -28,6 +28,19 @@ export function goalRebuildGraphWasSaved(input: unknown): boolean {
   return isJsonObject(input) && input.graphSaved === true;
 }
 
+type RebuildRefusal = "limitReached" | "signUpRequired";
+
+/** What admission's refusal asks of the learner: a guest makes an account, an account waits for a new day. */
+export function toRebuildRefusal(viewer: { isGuest: boolean }): RebuildRefusal {
+  return viewer.isGuest ? "signUpRequired" : "limitReached";
+}
+
+/** Null for a rebuild admission didn't refuse, such as one whose run broke. */
+export function getGoalRebuildRefusal(input: unknown): RebuildRefusal | null {
+  const refused = isJsonObject(input) ? input.refused : null;
+  return refused === "limitReached" || refused === "signUpRequired" ? refused : null;
+}
+
 export async function readGoalRebuildRequest({
   db,
   goal,

@@ -33057,8 +33057,10 @@
               "none",
               "preparing",
               "failed",
+              "limitReached",
               "__unknown_api_value__"
-            ]
+            ],
+            "description": "The goal's curriculum rebuild, shared by a country and an audience change: `preparing` while new lessons are written (the current ones stay playable), `failed` when writing them stopped and can be retried, `limitReached` when the learner's AI allowance refused it: a guest gets it by making an account, which starts it again, and an account can try again once the day's allowance is back"
           },
           "source": {
             "type": "string",
@@ -36364,9 +36366,10 @@
               "none",
               "preparing",
               "failed",
+              "limitReached",
               "__unknown_api_value__"
             ],
-            "description": "The goal's curriculum rebuild, shared with a country change: `preparing` while new lessons are written (the current ones stay playable), `failed` when it stopped and can be retried"
+            "description": "The goal's curriculum rebuild, shared by a country and an audience change: `preparing` while new lessons are written (the current ones stay playable), `failed` when writing them stopped and can be retried, `limitReached` when the learner's AI allowance refused it: a guest gets it by making an account, which starts it again, and an account can try again once the day's allowance is back"
           },
           "switching": {
             "nullable": true,
@@ -62789,11 +62792,12 @@
           },
           "rebuild": {
             "nullable": true,
-            "description": "New lessons the learner asked for (another content country or audience) while they're written, or `failed` when writing them stopped. Null when none are owed",
+            "description": "New lessons for the goal (another content country or audience, or an onboarding answer) while they're written, `failed` when writing them stopped, or `limitReached` when the learner's AI allowance refused them. Null when none are owed",
             "type": "string",
             "enum": [
               "preparing",
               "failed",
+              "limitReached",
               "__unknown_api_value__"
             ]
           },

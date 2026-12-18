@@ -5,7 +5,11 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { getAnsweredQuestions } from "../../view-models/onboarding/onboarding-steps";
 import { type GoalAudience } from "../audience-contract";
 import { type GoalContentCountry, type GoalCountryFields } from "../country-contract";
-import { getAudienceRebuildTarget } from "../goal-rebuild-follow-up";
+import {
+  getAudienceRebuildTarget,
+  getGoalRebuildRefusal,
+  goalRebuildGraphWasSaved,
+} from "../goal-rebuild-follow-up";
 import { toContentCountryView, toCountryChoice } from "./content-country-view";
 import {
   type RecentCountries,
@@ -108,19 +112,21 @@ type OwedRebuild = { failedAt: Date | null; input: unknown };
 
 /** A rebuild whose new graph saved is done for the learner, whatever work it still finishes. */
 function toRebuildState(owed: OwedRebuild | undefined): GoalContentCountry["rebuild"] {
-  const saved = owed && isJsonObject(owed.input) && owed.input.graphSaved === true;
-
-  if (!owed || saved) {
+  if (!owed || goalRebuildGraphWasSaved(owed.input)) {
     return "none";
   }
 
-  return owed.failedAt ? "failed" : "preparing";
+  if (!owed.failedAt) {
+    return "preparing";
+  }
+
+  return getGoalRebuildRefusal(owed.input) ?? "failed";
 }
 
 /** The goal's one rebuild, for a new country or a new audience alike; null when none is owed. */
 export async function loadGoalRebuild(
   goal: Pick<Goal, "id" | "userId">,
-): Promise<"failed" | "preparing" | null> {
+): Promise<Exclude<GoalContentCountry["rebuild"], "none"> | null> {
   const owed = await prisma.followUp.findFirst({
     select: { failedAt: true, input: true },
     where: { key: goal.id, kind: "rebuildGoalCurriculum", userId: goal.userId },
