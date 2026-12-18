@@ -181,7 +181,7 @@ describe(lessonPlayerReducer, () => {
 
     expect(disputed.firstVerdicts).toStrictEqual({ quiz: false });
     expect(disputed.misses.map((miss) => miss.stepId)).toStrictEqual(["quiz"]);
-    expect(getLessonScreen(disputed).segments.slice(0, 2)).toStrictEqual(["wrong", "read"]);
+    expect(getLessonScreen(disputed).segments.slice(0, 2)).toStrictEqual(["wrong", "done"]);
     expect(disputed.results.say?.dispute?.audio).toBe(audio);
 
     const left = lessonPlayerReducer(disputed, { type: "continue" });
@@ -276,7 +276,7 @@ describe(lessonPlayerReducer, () => {
     expect(resumed.firstVerdicts).toStrictEqual({ quiz: true });
     expect(getCurrentStep(resumed)?.id).toBe("tip");
     expect(resumed.results.say).toMatchObject({ disputed: true, isCorrect: false });
-    expect(getLessonScreen(resumed).segments.slice(0, 2)).toStrictEqual(["right", "read"]);
+    expect(getLessonScreen(resumed).segments.slice(0, 2)).toStrictEqual(["right", "done"]);
   });
 
   it("keeps a spoken verdict the server already counted, saying so until it's dismissed", () => {
@@ -927,7 +927,7 @@ describe(lessonPlayerReducer, () => {
 
     expect(getLessonScreen(back)).toMatchObject({
       secondTry: true,
-      segments: ["wrong", "read", "current"],
+      segments: ["wrong", "done", "current"],
       step: { id: "quiz" },
     });
   });
@@ -1384,14 +1384,14 @@ describe(lessonPlayerReducer, () => {
 
     expect(getLessonScreen(recovered)).toMatchObject({
       progress: { current: 6, total: 8 },
-      segments: ["read", "right", "read", "current", "read", "wrong", "read", "returns"],
+      segments: ["done", "right", "done", "current", "done", "wrong", "done", "returns"],
     });
 
     const retry = playOn(recovered, [...answerCheck("q2", true), { type: "continue" }]);
 
     expect(getLessonScreen(retry)).toMatchObject({
       progress: { current: 7, total: 8 },
-      segments: ["read", "right", "read", "right", "read", "wrong", "read", "current"],
+      segments: ["done", "right", "done", "right", "done", "wrong", "done", "current"],
     });
   });
 

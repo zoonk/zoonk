@@ -101,7 +101,7 @@ class LessonPlayerReducerTest {
         assertEquals(emptyMap<String, Boolean>(), shown.firstVerdicts)
         assertEquals(emptyList<Miss>(), shown.misses)
         assertEquals(emptyList<String>(), shown.skippedWritingStepIds)
-        assertEquals(TaskSegment.Read, shown.screen().segments.first())
+        assertEquals(TaskSegment.Done, shown.screen().segments.first())
         assertEquals("e1", shown.then(LessonAction.Continue).currentId)
     }
 

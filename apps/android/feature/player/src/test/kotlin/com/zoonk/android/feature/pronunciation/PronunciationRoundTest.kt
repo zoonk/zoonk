@@ -86,7 +86,7 @@ class PronunciationRoundTest {
 
             assertEquals(Unit, round.ended.value)
             assertEquals(RoundStep.Sentence(1), round.step)
-            assertEquals(mapOf(0 to TaskSegment.Read, 1 to TaskSegment.Read), round.outcomes)
+            assertEquals(mapOf(0 to TaskSegment.Done, 1 to TaskSegment.Done), round.outcomes)
             assertTrue(finished.isEmpty())
         }
 

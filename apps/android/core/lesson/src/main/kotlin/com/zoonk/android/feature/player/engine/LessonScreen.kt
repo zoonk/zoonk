@@ -114,7 +114,7 @@ private fun LessonPlayerState.passedSegment(index: Int): TaskSegment {
     val shown = if (isFirstCopy) firstAttempts[stepId]?.result ?: results[stepId] else results[stepId]
 
     return when (verdict) {
-        null -> TaskSegment.Read
+        null -> TaskSegment.Done
         true -> TaskSegment.Right
         false -> if ((shown?.score ?: 0.0) > 0.0) TaskSegment.Almost else TaskSegment.Wrong
     }

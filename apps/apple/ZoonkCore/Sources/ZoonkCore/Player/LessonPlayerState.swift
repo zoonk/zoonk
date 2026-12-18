@@ -267,7 +267,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       return switch verdict {
       case true?: .right
       case false?: (shown?.score ?? 0) > 0 ? .almost : .wrong
-      case nil: .read
+      case nil: .done
       }
     }
 
@@ -297,7 +297,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   private var mapSegment: TaskSegment {
     switch phase {
     case .map: .current
-    case .completed: .read
+    case .completed: .done
     default: .ahead
     }
   }

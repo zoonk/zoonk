@@ -187,7 +187,7 @@ function getDoneSegment(state: LessonPlayerState, index: number): TaskSegment {
   const verdict = isFirstCopy ? state.firstVerdicts[stepId] : result?.isCorrect;
 
   if (verdict === undefined) {
-    return "read";
+    return "done";
   }
 
   if (verdict) {
@@ -206,7 +206,7 @@ function getMapSegment(state: LessonPlayerState): TaskSegment {
     return "current";
   }
 
-  return state.phase === "completed" ? "read" : "ahead";
+  return state.phase === "completed" ? "done" : "ahead";
 }
 
 function getSegments(state: LessonPlayerState): TaskSegment[] {

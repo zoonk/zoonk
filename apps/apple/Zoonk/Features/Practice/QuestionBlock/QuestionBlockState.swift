@@ -173,7 +173,7 @@ struct QuestionBlockState: Equatable {
       }
 
       if mark.blank {
-        return .read
+        return .done
       }
 
       return mark.isCorrect ? .right : .wrong

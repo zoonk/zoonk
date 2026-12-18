@@ -1167,7 +1167,7 @@
           .done, .done, .current, .ahead, .ahead, .ahead,
         ])
         TaskSegments(
-          segments: [.right, .wrong, .read, .current, .ahead, .ahead],
+          segments: [.right, .wrong, .done, .current, .ahead, .ahead],
           label: Text(verbatim: "Lesson progress"))
 
         BigQuantity("38 min left")
