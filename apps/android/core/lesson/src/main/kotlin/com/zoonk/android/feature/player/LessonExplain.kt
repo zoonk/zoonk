@@ -29,7 +29,6 @@ import com.zoonk.android.feature.player.steps.ActivityExplainParts
 import com.zoonk.android.feature.player.steps.LessonCitation
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.player.steps.splitQuestionData
-import com.zoonk.android.ui.components.AnswerDiffKind
 import com.zoonk.android.ui.components.AnswerDiffText
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DiffKind
@@ -40,6 +39,7 @@ import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.answerDiffDescription
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.RichInlineText
@@ -87,19 +87,7 @@ fun LessonExplain(
         val right = result.correctAnswer.takeIf { result.checked && !result.isCorrect }
         val answerStyle = MaterialTheme.typography.titleLarge
         if (answer is BarAnswer.Diff) {
-            val said = answer.parts.filter { it.kind != AnswerDiffKind.Wrong }.joinToString("") { it.text }
-            val yours = stringResource(R.string.player_correction_yours)
-            val correct = stringResource(R.string.player_correction_right)
-            val changes =
-                answer.parts.mapNotNull { part ->
-                    when (part.kind) {
-                        AnswerDiffKind.Same -> null
-                        AnswerDiffKind.Wrong -> stringResource(R.string.diff_line_spoken, yours, part.text)
-                        AnswerDiffKind.Right -> stringResource(R.string.diff_line_spoken, correct, part.text)
-                    }
-                }
-            // What the sentence strikes and puts in its place, which its spoken right answer leaves out.
-            val description = (listOf(stringResource(R.string.questions_right_answer, said)) + changes).joinToString(". ")
+            val description = answerDiffDescription(answer.parts)
             AnswerDiffText(answer.parts, Modifier.clearAndSetSemantics { contentDescription = description }, style = answerStyle)
         } else if (right != null) {
             val line = richLine(right)

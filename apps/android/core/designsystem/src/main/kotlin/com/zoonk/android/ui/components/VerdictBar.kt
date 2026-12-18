@@ -309,7 +309,7 @@ fun VerdictAnswer(
     /** What a screen reader says in place of "Right answer" and the right sentence, such as what a take was heard as. */
     spoken: String? = null,
 ) {
-    val description = spoken ?: stringResource(R.string.questions_right_answer, parts.spoken())
+    val description = spoken ?: answerDiffDescription(parts)
     AnswerDiffText(
         parts,
         modifier.padding(top = 12.dp).clearAndSetSemantics {
@@ -413,7 +413,23 @@ private fun List<AnswerDiffPart>.fixes(): List<Pair<Int, Int>> {
     }
 }
 
-/** What a screen reader says for a diff: the right sentence, which is what the learner needs to hear. */
+/** What a screen reader says for a diff: the right sentence, then each part the learner wrote that it strikes and what replaces it. */
+@Composable
+fun answerDiffDescription(parts: List<AnswerDiffPart>): String {
+    val yours = stringResource(R.string.player_correction_yours)
+    val correct = stringResource(R.string.player_correction_right)
+    val changes =
+        parts.mapNotNull { part ->
+            val words = part.text.trim().takeIf(String::isNotEmpty) ?: return@mapNotNull null
+            when (part.kind) {
+                AnswerDiffKind.Same -> null
+                AnswerDiffKind.Wrong -> stringResource(R.string.diff_line_spoken, yours, words)
+                AnswerDiffKind.Right -> stringResource(R.string.diff_line_spoken, correct, words)
+            }
+        }
+    return (listOf(stringResource(R.string.questions_right_answer, parts.spoken())) + changes).joinToString(". ")
+}
+
 private fun List<AnswerDiffPart>.spoken(): String =
     filter {
         it.kind != AnswerDiffKind.Wrong
