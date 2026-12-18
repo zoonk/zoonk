@@ -88,8 +88,12 @@ struct TodayView: Decodable, Equatable, Sendable {
   let insight: MemoryInsight?
   /// Whether each lesson of the set is written, by the lesson's id.
   let lessonStatus: [String: LessonStatus]
-  /// The day's missions in this goal.
+  /// The day's missions in this goal; none while the learner's onboarding missions last.
   let missions: [StudyMission]
+  /// Every onboarding mission ended today, so the daily ones start tomorrow.
+  var dailyMissionsTomorrow: Bool
+  /// The learner's onboarding missions while they last.
+  var onboardingMissions: OnboardingMissions?
   var next: GoalNext
   let notice: Notice?
   /// The goal's new lessons (another country or audience, or an onboarding answer) while they're

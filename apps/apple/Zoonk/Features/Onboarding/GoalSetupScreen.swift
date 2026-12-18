@@ -2,10 +2,11 @@ import SwiftUI
 
 struct GoalSetupScreen: View {
   let goalId: String
+  var tailor = false
 
   var body: some View {
     NavigationStack {
-      GoalSetupContent(goalID: goalId)
+      GoalSetupContent(goalID: goalId, tailor: tailor)
     }
   }
 }
@@ -15,36 +16,54 @@ struct GoalSetupContent: View {
   /// Inside the start flow, starting over goes back to its box; opened on its own, the start flow opens.
   var onStartOver: (() -> Void)?
   let backToCard: ((GoalOnboarding) -> (() -> Void)?)?
-
+  /// Opened right after the goal was made, its overview still to show.
+  let overview: Bool
+  @State private var tailor: Bool
   @State private var goalID: String
 
   @Environment(OnboardingStore.self) private var onboarding
+  @Environment(AppRouter.self) private var router
+  /// Whether the first read was checked for a plan already revealed.
+  @State private var checkedReveal = false
+  /// The read as this opening found it: what a past opening left says nothing of lesson 1 or the
+  /// plan now, and the screen decides from its first read what was ready as it opened.
+  @State private var opened: (key: String, revision: Int)?
 
   init(
-    goalID: String, backToCard: ((GoalOnboarding) -> (() -> Void)?)? = nil,
+    goalID: String, tailor: Bool = false, overview: Bool = false,
+    backToCard: ((GoalOnboarding) -> (() -> Void)?)? = nil,
     onStartOver: (() -> Void)? = nil
   ) {
     self.backToCard = backToCard
+    self.overview = overview
     self.onStartOver = onStartOver
+    _tailor = State(initialValue: tailor)
     _goalID = State(initialValue: goalID)
   }
 
   var body: some View {
-    let resource = onboarding.onboarding(goalID: goalID)
+    let resource = onboarding.onboarding(goalID: goalID, tailor: tailor)
+    let opening = "\(goalID)|\(tailor)"
+    let isRead =
+      opened.map {
+        $0.key == opening && ($0.revision != resource.revision || resource.lastReadFailed)
+      }
+      ?? false
 
     Group {
       switch resource.state {
-      case .loaded(let view):
+      case .loaded(let view) where isRead:
         GoalSteps(
-          view: view, store: onboarding, onStartOver: onStartOver, onBackToCard: backToCard?(view)
+          view: view, store: onboarding, tailor: tailor, overview: overview,
+          onStartOver: onStartOver, onBackToCard: backToCard?(view)
         ) { goalID = $0 }
-        .id(view.goal.id)
+        .id("\(view.goal.id)|\(tailor)")
       case .failed:
         GoalLoadFailure {
           await resource.refresh()
         }
         .closesTask()
-      case .idle, .loading, .empty:
+      case .idle, .loading, .empty, .loaded:
         StepLoading()
           .closesTask()
           .toolbar(removing: .title)
@@ -52,6 +71,19 @@ struct GoalSetupContent: View {
     }
     .navigationTitle(Text("Your plan", tableName: "Onboarding", comment: "Title of a new plan"))
     .toolbarTitleDisplayMode(.inline)
+    // Only the first read decides, so the reveal's own Start, which marks it revealed, stays put.
+    .onChange(of: isRead ? resource.value?.goal.id : nil, initial: true) {
+      guard !checkedReveal, isRead, let view = resource.value else { return }
+      checkedReveal = true
+
+      if view.livesOnToday(tailor: tailor) {
+        router.dismissTask()
+        router.showRoot(of: .today)
+      }
+    }
+    .onChange(of: opening, initial: true) {
+      opened = (opening, resource.revision)
+    }
     .loads(resource, refreshable: false)
   }
 }
@@ -85,18 +117,6 @@ private let stepScreens: Set<Components.Schemas.PathOnboardingStep> = [
   .read, .activities, .conditions, .learningSupport,
 ]
 
-extension [Components.Schemas.PathOnboardingStep] {
-  /// Core's `hasOnboardingQuestions`: About you screens are never setup still owed.
-  var hasSetupQuestions: Bool {
-    setupQuestionsLeft > 0
-  }
-
-  /// The setup questions still owed, About you screens left out.
-  var setupQuestionsLeft: Int {
-    count { $0 != .plan && $0.profileQuestion == nil }
-  }
-}
-
 /// Where the learner is among the goal's setup questions.
 struct SetupProgress: Equatable {
   let step: Int
@@ -116,24 +136,15 @@ extension SetupProgress {
   /// plan the questions lead to is the last dash.
   private static let questions = stepScreens.subtracting([.placement]).union([.plan])
 
-  /// Core's `QUESTIONS_THAT_ADD_QUESTIONS`: until they're answered, the count could still grow.
-  private static let questionsThatAddQuestions: Set<Components.Schemas.PathOnboardingStep> = [
-    .purpose, .reason,
-  ]
-
   /// Nil on a screen that isn't one of the questions, placement included. The About you screens
-  /// count as one, so the count keeps its scale, and show it too: one count for the whole setup.
+  /// count as one, so the count keeps its scale, and show it too: one count for the whole setup. A
+  /// question an answer adds gets its dash once it's ahead.
   init?(
     current: Components.Schemas.PathOnboardingStep,
     history: [Components.Schemas.PathOnboardingStep],
     steps: [Components.Schemas.PathOnboardingStep],
     followUpCount: Int, followUpIndex: Int
   ) {
-    guard !([current] + steps).contains(where: Self.questionsThatAddQuestions.contains)
-    else {
-      return nil
-    }
-
     func counting(_ step: Components.Schemas.PathOnboardingStep) -> Components.Schemas
       .PathOnboardingStep?
     {
@@ -166,6 +177,9 @@ extension SetupProgress {
 private struct GoalSteps: View {
   /// The server's latest view: each answer's reply and every read of it.
   let view: GoalOnboarding
+  /// The learner chose to tailor the plan: every question, with its dashes.
+  let tailor: Bool
+  let overview: Bool
   let onStartOver: (() -> Void)?
   let onBackToCard: (() -> Void)?
   /// "Pass an exam" moved a language goal to an exam goal: the steps go on at the new goal.
@@ -175,7 +189,6 @@ private struct GoalSteps: View {
   private let planFacts: [PlanFact]
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(WarmUpStore.self) private var warmUps
   @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
   @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
   @State private var flow: GoalSetupFlow
@@ -191,15 +204,27 @@ private struct GoalSteps: View {
   @State private var reportsSaveProblem = false
   /// An open test's bar: its answers are final, so the bar keeps only ✕, as main's test task does.
   @State private var testTop: TestTop?
+  /// What this visit asked before the goal could be planned.
+  @State private var askedRequired: Set<Components.Schemas.PathOnboardingStep> = []
+  /// The learner chose Personalize on the overview this visit, so its questions follow.
+  @State private var personalizes = false
+  /// The overview's press on its way: Personalize, or lesson 1 first.
+  @State private var overviewPress: OverviewPress?
+  /// The learner chose to answer About you on its intro this visit.
+  @State private var answersAboutYou = false
 
   init(
     view: GoalOnboarding,
     store: OnboardingStore,
+    tailor: Bool,
+    overview: Bool,
     onStartOver: (() -> Void)?,
     onBackToCard: (() -> Void)?,
     onGoalMoved: @escaping (String) -> Void
   ) {
     self.view = view
+    self.tailor = tailor
+    self.overview = overview
     self.onStartOver = onStartOver
     self.onBackToCard = onBackToCard
     self.onGoalMoved = onGoalMoved
@@ -208,7 +233,7 @@ private struct GoalSteps: View {
         answers: SetupAnswers(
           goalID: view.goal.id, steps: view.steps, history: Self.answeredSteps(view))
       ) { answer, goalID in
-        SetupReply(try await store.answer(answer, goalID: goalID))
+        SetupReply(try await store.answer(answer, goalID: goalID, tailor: tailor))
       })
     planFacts = PlanFact.all(
       of: view.goal, today: GoalDate.today(now: .now, timeZone: view.goal.timezone))
@@ -223,12 +248,26 @@ private struct GoalSteps: View {
     step != .followUps || !view.followUps.isEmpty
   }
 
+  /// The wait for lesson 1 and the plan closes with ✕: the questions are behind the learner.
   private var canGoBack: Bool {
-    hasPreviousQuestion || onBackToCard != nil
+    step != .plan && (hasPreviousQuestion || onBackToCard != nil)
+  }
+
+  /// The buddy and what the goal can't be planned without: Back only, no menu, no Skip.
+  private var isRequiredScreen: Bool {
+    !showsOverview && (step == .buddy || isRequired(step))
   }
 
   private var hasPreviousQuestion: Bool {
     (step == .followUps && flow.followUpIndex > 0) || flow.answers.canGoBack(returns: returns)
+  }
+
+  private func confirmStartOver() {
+    startingOver.run { await startOver() }
+  }
+
+  private var moreLabel: Text {
+    Text("More", tableName: "Onboarding", comment: "[other-options] Opens onboarding's menu")
   }
 
   @ViewBuilder private var moreActions: some View {
@@ -291,17 +330,103 @@ private struct GoalSteps: View {
   }
 
   var body: some View {
+    GenerationFollower(
+      generationID: view.generationId, kind: .curriculum, announces: false,
+      readGenerationID: { [onboarding, goalID = view.goal.id, tailor] in
+        let read = onboarding.onboarding(goalID: goalID, tailor: tailor)
+        await read.refresh()
+        return read.value?.generationId
+      },
+      restart: { [onboarding, goalID = view.goal.id] in
+        try await onboarding.writeGoal(goalID: goalID)
+      },
+      readResult: { [onboarding, goalID = view.goal.id, tailor] in
+        let read = onboarding.onboarding(goalID: goalID, tailor: tailor)
+        await read.refresh()
+        return !read.lastReadFailed
+      },
+      onRunEnd: { [onboarding, goalID = view.goal.id, tailor] in
+        Task { await onboarding.onboarding(goalID: goalID, tailor: tailor).refresh() }
+      },
+      content: { run in
+        FirstLessonPoll(run: run, read: view, tailor: tailor) { steps($0, firstLesson: $1) }
+      }
+    )
+  }
+
+  /// Main's: a goal made before its overview shows it after what's required and before the questions
+  /// it offers, until the learner chooses Personalize or lesson 1. What the goal's own words already
+  /// answered, such as its date, changes nothing.
+  private var showsOverview: Bool {
+    overview && !tailor && !personalizes && step != .buddy && step != .plan && !isRequired(step)
+      && view.guide.state(.personalize) == .current
+  }
+
+  /// Main's: the About you questions open behind their intro, the first time they come up.
+  private var showsAboutYouIntro: Bool {
+    step.profileQuestion != nil && !answersAboutYou && view.guide.aboutYouQuestions > 0
+      && !flow.answers.history.contains { $0.profileQuestion != nil }
+  }
+
+  /// Answered, a step leaves `required`, and Back still opens it as it was asked: an exam's country
+  /// never has a Skip.
+  private func isRequired(_ step: Components.Schemas.PathOnboardingStep) -> Bool {
+    view.required.contains(step) || askedRequired.contains(step)
+      || (step == .contentCountry && view.goal.kind == .exam)
+  }
+
+  /// The four dashes over a Personalize question: how far its questions are.
+  private var personalizeShare: Double? {
+    guard step != .buddy, step != .plan, !isRequired(step), let progress else {
+      return nil
+    }
+
+    return Double(progress.step - 1) / Double(max(progress.total - 1, 1))
+  }
+
+  /// Lesson 1 first: the questions wait, and setup goes on to lesson 1, or plays it when it's
+  /// written.
+  private func pressOverview(_ press: OverviewPress) {
+    overviewPress = press
+
+    switch press {
+    case .personalize:
+      personalizes = true
+    case .lesson:
+      // It decides what follows: the questions leave the steps, so setup waits for the reply.
+      flow.answer(["question": "questionsLater"], for: step, steps: view.steps, waits: true)
+
+      if view.guide.lesson.state == .ready, let lesson = view.firstLesson?.value1 {
+        router.open(.lesson(lessonId: lesson.id, goalId: view.goal.id))
+      }
+    }
+  }
+
+  private func steps(_ run: FollowedRun, firstLesson: GenerationWait.FirstLesson?) -> some View {
     // The screen's own step: a press that lands after it was replaced answers nothing.
     let shown = step
 
-    Group {
+    return Group {
       if flow.answers.waitsForAnswers {
         GateWait(note: note)
+      } else if showsAboutYouIntro {
+        AboutYouIntro(
+          count: view.guide.aboutYouQuestions, steps: stepsAhead,
+          isBusy: flow.answers.isWaiting,
+          onLater: { answer(["forever": false, "question": "skipProfile"], for: shown) },
+          onAnswer: { answersAboutYou = true }
+        )
+        .onboardingColumn()
+      } else if showsOverview {
+        GoalOverview(
+          name: view.goal.displayName, kind: GoalOverview.Kind(view.goal.kind.rawValue),
+          guide: view.guide, busy: flow.answers.isWaiting ? overviewPress : nil,
+          isDisabled: flow.answers.isWaiting, onPress: pressOverview)
       } else {
         StepScreen(
-          step: step, view: view, note: note, given: flow.answers.givenHere,
-          isWaiting: flow.answers.isWaiting,
-          profile: profile,
+          step: step, view: view, run: run, firstLesson: firstLesson,
+          isRequired: isRequired(step), note: note,
+          given: flow.answers.givenHere, isWaiting: flow.answers.isWaiting, profile: profile,
           onAnswer: { answer($0, for: shown) },
           onPlacementDone: { try await finishPlacement($0, for: shown) },
           onPickConditions: { conditionPicks = $0 },
@@ -315,6 +440,8 @@ private struct GoalSteps: View {
     }
     .disabled(flow.leavingFrom != nil || startingOver.isRunning)
     .environment(flow)
+    .environment(\.barStacksSecondary, true)
+    .environment(\.stepHeaderShowsSubject, false)
     .environment(\.onboardingAside, .planSoFar(planFacts))
     .environment(
       \.previousSetupAnswer,
@@ -323,12 +450,21 @@ private struct GoalSteps: View {
     // VoiceOver and Switch Control press for the learner: their presses always count.
     .environment(
       \.setupBarTouches,
-      SetupBarTouches { [flow] now in
-        !voiceOver && !switchControl && flow.ignoresBarPress(at: now)
-      }
+      SetupBarTouches(
+        ignoresPress: { [flow] now in
+          !voiceOver && !switchControl && flow.ignoresBarPress(at: now)
+        },
+        pressed: { [flow] in flow.pressedBar() })
     )
     .background(TouchDownRecorder { [flow] beganAt in flow.touched(at: beganAt, receivedAt: .now) })
-    .id(step)
+    .id(showsOverview ? nil : step)
+    // Once lesson 1 was started, setup is only the plan: "See plan" never shows the question the
+    // learner left for the lesson.
+    .onChange(of: !tailor && view.steps == [.plan], initial: true) { _, onlyPlan in
+      if onlyPlan, step != .plan, flow.answers.queue.answers.isEmpty {
+        flow.open(.plan)
+      }
+    }
     .navigationBarBackButtonHidden()
     // The dashes or a test's progress take the title's place; without either, no title shows.
     .onPreferenceChange(TestTopKey.self) { testTop = $0 }
@@ -341,13 +477,13 @@ private struct GoalSteps: View {
     // The dashes or a test question's title take the title's place; without either, none shows.
     .toolbar(
       removing: testTop == nil
-        ? (progress == nil ? .title : nil)
+        ? (personalizeShare == nil || showsOverview ? .title : nil)
         : testTop?.question == nil ? .title : nil
     )
+    // A required question has Back only; the ⋯ menu sits over the questions that are optional.
     .taskOptions(
-      isShown: testTop == nil && flow.leavingFrom != .finishLater,
-      label: Text(
-        "More", tableName: "Onboarding", comment: "[other-options] Opens onboarding's menu")
+      isShown: testTop == nil && flow.leavingFrom != .finishLater && !isRequiredScreen,
+      label: moreLabel
     ) {
       moreActions
     }
@@ -371,9 +507,9 @@ private struct GoalSteps: View {
         }
       }
 
-      if testTop == nil, let progress {
+      if testTop == nil, !showsOverview, let personalizeShare {
         ToolbarItem(placement: .principal) {
-          StepDots(current: progress.step - 1, total: progress.total)
+          MissionDashes(share: personalizeShare)
         }
       }
 
@@ -385,37 +521,27 @@ private struct GoalSteps: View {
         }
       }
     }
-    .confirmationDialog(
-      Text(
-        "Start over?", tableName: "Onboarding", comment: "Asks before clearing a goal's answers"),
-      isPresented: $confirmingStartOver, titleVisibility: .visible
-    ) {
-      Button(role: .destructive) {
-        startingOver.run { await startOver() }
-      } label: {
-        Text(
-          "Start over", tableName: "Onboarding",
-          comment: "Clears this goal's answers and starts again")
-      }
-    } message: {
-      Text(
-        "Your answers for this goal are cleared, and you type a goal again.",
-        tableName: "Onboarding",
-        comment: "What starting over does")
-    }
+    // Asked from the page on screen: the lessons page covers this one while it's open.
+    .modifier(StartOverConfirmation(isPresented: $confirmingStartOver, confirm: confirmStartOver))
     .onDisappear {
       startingOver.leave()
       flow.cancelLeaving()
     }
+    .onChange(of: view.required, initial: true) { _, required in
+      askedRequired.formUnion(required)
+      flow.askRequired(required)
+    }
     .onChange(of: flow.answers.goalID) { _, goalID in
       onGoalMoved(goalID)
+    }
+    .onChange(of: flow.finishedMissions) { _, missions in
+      router.celebrate(missions)
     }
     .feedbackSheet(
       isPresented: $reportsSaveProblem,
       context: FeedbackContext(screen: "answers-save-error", reportType: .saveFailure),
       isReport: true
     )
-    .taskThroughPush(id: view.generationId) { await preloadDeck() }
   }
 
   private func leave(from control: GoalSetupFlow.LeaveControl) {
@@ -440,21 +566,6 @@ private struct GoalSteps: View {
     return .unsent(
       failures: flow.answers.queue.failures, retry: flow.retry,
       report: { reportsSaveProblem = true })
-  }
-
-  /// While the learner answers, so the quiz is there as soon as a wait opens.
-  private func preloadDeck() async {
-    guard let generationID = view.generationId,
-      let deckID = await onboarding.followDeck(generationID: generationID)
-    else {
-      return
-    }
-
-    UsageAnalytics.track(
-      .onboardingProgressed(
-        .deckReceived(goalID: view.goal.id, onboardingID: view.onboardingID, deckID: deckID),
-        at: .now))
-    await warmUps.deck(id: deckID).load()
   }
 
   /// The next screen shows on the same press while the answer saves, unless the answer decides what
@@ -642,6 +753,10 @@ private struct ProfileStepModel {
 private struct StepScreen: View {
   let step: Components.Schemas.PathOnboardingStep
   let view: GoalOnboarding
+  let run: FollowedRun
+  let firstLesson: GenerationWait.FirstLesson?
+  /// The goal can't be planned without it: no Skip, and the buddy says why.
+  let isRequired: Bool
   let note: SetupNote?
   let given: OnboardingAnswer?
   /// An answer that decides what follows is saving: its button spins until it's saved.
@@ -674,7 +789,7 @@ private struct StepScreen: View {
           LevelTestFlow(
             goalID: view.goal.id, targetLanguage: targetLanguage, testOutLevel: nil,
             opening: view.testStep?.mode == .direct ? .start : .read,
-            appLanguage: view.goal.language, firstLesson: view.firstLesson?.title,
+            appLanguage: view.goal.language, firstLesson: view.firstLesson?.value1.title,
             onFirstLesson: { try await onPlacementDone(nil) },
             onOnboardingDone: onPlacementDone
           ) {
@@ -691,27 +806,19 @@ private struct StepScreen: View {
       }
       .questionShown(step, of: view)
     case .plan:
-      PlanStep(view: view)
+      PlanStep(view: view, run: run, firstLesson: firstLesson)
     default:
-      QuestionStep(given: given, step: step, view: view, subject: subject, onAnswer: onAnswer)
-        .onboardingColumn()
-        .questionShown(step, of: view)
-        .sendsAnswer(isSaving: isWaiting, note: note)
+      QuestionStep(
+        given: given, step: step, view: view, subject: subject, isRequired: isRequired,
+        onAnswer: onAnswer
+      )
+      .onboardingColumn()
+      .questionShown(step, of: view)
+      .sendsAnswer(isSaving: isWaiting, note: note)
     }
   }
 
-  private var subject: String {
-    struct Details: Decodable {
-      let subject: String?
-    }
-
-    // Written to sit mid-sentence ("inglês"); the chip starts a line, so it starts with a capital.
-    guard
-      let subject = (try? PracticeJSON.recode(view.goal.details, as: Details.self))?.subject,
-      !subject.trimmingCharacters(in: .whitespaces).isEmpty
-    else { return view.goal.displayName }
-    return subject.prefix(1).uppercased(with: .current) + subject.dropFirst()
-  }
+  private var subject: String { view.goal.displayName }
 }
 
 extension View {
@@ -725,6 +832,31 @@ extension View {
           .questionShown(
             goalID: view.goal.id, onboardingID: view.onboardingID, question: step.rawValue),
           at: .now))
+    }
+  }
+}
+
+/// Asks before Start over clears the goal's answers.
+private struct StartOverConfirmation: ViewModifier {
+  @Binding var isPresented: Bool
+  let confirm: () -> Void
+
+  func body(content: Content) -> some View {
+    content.confirmationDialog(
+      Text(
+        "Start over?", tableName: "Onboarding", comment: "Asks before clearing a goal's answers"),
+      isPresented: $isPresented, titleVisibility: .visible
+    ) {
+      Button(role: .destructive, action: confirm) {
+        Text(
+          "Start over", tableName: "Onboarding",
+          comment: "Clears this goal's answers and starts again")
+      }
+    } message: {
+      Text(
+        "Your answers for this goal are cleared, and you type a goal again.",
+        tableName: "Onboarding",
+        comment: "What starting over does")
     }
   }
 }

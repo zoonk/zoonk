@@ -9,7 +9,7 @@ import { getEntitlementViewer } from "../entitlements/_utils/entitlement-viewer"
 import { claimAssistInWrite } from "../entitlements/claim-usage";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { hasNonSensitiveBackground } from "../goals/_utils/goal-audience-evidence";
-import { oweAudienceBackgroundReview } from "../goals/_utils/release-goal-audience-waits";
+import { oweAudienceBackgroundReview } from "../goals/_utils/owe-audience-judgments";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getSession } from "../users/get-session";
 import { forgetExampleLines } from "./_utils/forget-example-lines";

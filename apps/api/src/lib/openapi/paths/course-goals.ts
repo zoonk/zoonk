@@ -1,5 +1,5 @@
 import { coursePathStartInputSchema } from "@zoonk/core/goals/course-start-contract";
-import { goalResponseSchema } from "../schemas/goals";
+import { goalStartResponseSchema } from "../schemas/goals";
 import { coursePathParamsSchema } from "../schemas/paths";
 import { targetDateOutOfRangeResponse } from "../schemas/plan-errors";
 import {
@@ -28,11 +28,11 @@ export const courseGoalPaths = {
       requestParams: { path: coursePathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: goalResponseSchema } },
+          content: { "application/json": { schema: goalStartResponseSchema } },
           description: "The learner's goal already on this course",
         },
         "201": {
-          content: { "application/json": { schema: goalResponseSchema } },
+          content: { "application/json": { schema: goalStartResponseSchema } },
           description: "The new goal",
         },
         "400": validationErrorResponse,

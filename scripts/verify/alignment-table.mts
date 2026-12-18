@@ -52,7 +52,7 @@ type Piece = { name: string; relations: Relation[]; web?: WebPiece };
 const SELECT_ROW_CHEVRON = "svg.lucide-chevrons-up-down";
 
 const LIST_PARTS = {
-  end: `svg.lucide-chevron-right, svg.lucide-bookmark, ${SELECT_ROW_CHEVRON}, [data-slot=fold-chevron], [data-slot=radio-group-item], [data-slot=checkbox], [role=switch]`,
+  end: `svg.lucide-chevron-right, [data-slot=row-play] svg.lucide-play, svg.lucide-bookmark, ${SELECT_ROW_CHEVRON}, [data-slot=fold-chevron], [data-slot=radio-group-item], [data-slot=checkbox], [role=switch]`,
   label: "[data-slot=list-row-title]",
   lead: "[data-slot=list-row-lead]",
   mark: "[data-slot=list-row-leading], [data-slot=list-row-icon]",

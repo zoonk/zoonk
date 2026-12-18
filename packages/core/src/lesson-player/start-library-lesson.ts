@@ -36,7 +36,8 @@ export type LibraryLessonStartOutcome =
   | Exclude<UsageDecision, { status: "allowed" }>
   | { run: LibraryLessonRun; status: "started" }
   | { status: "notFound" }
-  | { status: "retryable" };
+  | { status: "retryable" }
+  | { status: "setupRequired" };
 
 async function loadRunProgress({
   lessonId,
@@ -197,6 +198,7 @@ export async function startLibraryLesson({
 
   const opened = await openLessonRun({
     askedRedoBlockId: askedRedo ? askedRedo.id : null,
+    goalId: input.goalId,
     lesson,
     now,
     studySessionId,

@@ -28,9 +28,9 @@ data class GenerationEvent(
     val skillName: String? = null,
     val status: String,
     val step: String,
-    val warmUpId: String? = null,
     val lessonId: String? = null,
     val lessonTitle: String? = null,
+    val lessonMinutes: Int? = null,
     /** Transport metadata from this connection, never an event timestamp. */
     @Transient val clockOffsetMillis: Long? = null,
 )

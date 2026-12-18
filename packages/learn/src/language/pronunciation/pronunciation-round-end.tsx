@@ -58,6 +58,7 @@ export function PronunciationRoundEnd({
         certificates: result.certificates,
         id: "pronunciation",
         missions: result.missionMoment,
+        onboardingMissions: result.onboardingMissions,
         reached: result.reached,
       })
     : [];

@@ -140,6 +140,8 @@ function findSavedCloser({
 
 type StageInput<Item> = {
   items: readonly Item[];
+  /** The goal's lesson 1, which the learner may already be playing: its chapter opens the path. */
+  openingKey?: string | null;
   saved: readonly SavedStop[];
   prerequisites: ReadonlyMap<string, readonly string[]>;
   order: ChapterOrder;
@@ -149,6 +151,7 @@ type StageInput<Item> = {
 
 function buildStages<Item extends ChapterLesson>({
   items,
+  openingKey,
   order,
   prerequisites,
   saved,
@@ -162,7 +165,13 @@ function buildStages<Item extends ChapterLesson>({
     ),
   );
 
-  const opening = listOpeningChapters({ items, kept: fixed, saved });
+  const first = items.find((item) => item.key === openingKey);
+
+  const opening = [
+    ...(first ? [{ key: chapterKey(first), round: first.round }] : []),
+    ...listOpeningChapters({ items, kept: fixed, saved }),
+  ];
+
   const ordered = orderStageChapters({ items, opening, order, prerequisites, studiedSkillIds });
   const levels = (rows: readonly Item[]) => runsOf(rows, (item) => item.courseLevel);
 
@@ -180,6 +189,7 @@ function buildStages<Item extends ChapterLesson>({
 
 export function cutPathStages<Item extends ChapterLesson>({
   items,
+  openingKey,
   saved,
   prerequisites,
   order,
@@ -195,7 +205,7 @@ export function cutPathStages<Item extends ChapterLesson>({
     return { blocks, maxStage: highest };
   }
 
-  const stages = buildStages({ items, order, prerequisites, saved, studiedSkillIds });
+  const stages = buildStages({ items, openingKey, order, prerequisites, saved, studiedSkillIds });
   const previous = new Map(saved.map((stop) => [stop.key, stop.stage]));
   const fights = listSavedFights(saved);
   const taken = new Set(stages.map((stage) => stage.id));

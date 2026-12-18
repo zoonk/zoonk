@@ -6,7 +6,10 @@ import {
   micStartupMsSchema,
 } from "../../library/language/spoken-answer-contract";
 import { activityWeekBeatSchema } from "../../progress/studied-day-contract";
-import { activityBrainPowerSchema, missionMomentSchema } from "../../sessions/completion-contract";
+import {
+  activityBrainPowerSchema,
+  activityMissionsShape,
+} from "../../sessions/completion-contract";
 import { progressCelebrationShape } from "../../sessions/progress-celebration";
 import { disputeIdSchema } from "../../spoken-takes/spoken-grade-contract";
 
@@ -132,7 +135,7 @@ export const pronunciationRoundResultSchema = z
     ...progressCelebrationShape,
     brainPower: activityBrainPowerSchema,
     correct: z.int().min(0),
-    missionMoment: missionMomentSchema.nullable(),
+    ...activityMissionsShape,
     total: z.int().min(0),
     week: activityWeekBeatSchema.nullable(),
   })

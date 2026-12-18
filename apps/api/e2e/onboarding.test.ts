@@ -3,6 +3,7 @@ import { request } from "@playwright/test";
 import { pathOnboardingDraftViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -113,8 +114,9 @@ test.describe("Onboarding API", () => {
       schema: onboardingResponseSchema,
     });
 
-    expect(onboarding.steps[0]).toBe("purpose");
+    expect(onboarding.steps.slice(0, 2)).toStrictEqual(["buddy", "level"]);
     expect(onboarding.steps.at(-1)).toBe("plan");
+    expect(onboarding.guide).toMatchObject({ firstGoal: true, questionsLater: false });
     expect(onboarding.steps).not.toContain("schedule");
     expect(onboarding.goal.examDate).toBeNull();
 
@@ -189,12 +191,21 @@ test.describe("Onboarding API", () => {
     const replays = [await confirm(), ...(await Promise.all([confirm(), confirm()]))];
 
     expect(goalId).toBeDefined();
-    expect(first.generations.map((item) => item.goalId)).toStrictEqual([goalId]);
 
     replays.forEach((replay) => {
       expect(replay.goals.map((item) => item.id)).toStrictEqual([goalId]);
-      expect(replay.generations).toStrictEqual(first.generations);
     });
+
+    const readGenerationId = async () => {
+      const { generationId } = await readBody({
+        response: await guestApi.get(`/v1/goals/${goalId}/onboarding`),
+        schema: onboardingResponseSchema,
+      });
+
+      return generationId;
+    };
+
+    await expect.poll(readGenerationId).not.toBeNull();
 
     await expect(prisma.goal.count({ where: { userId } })).resolves.toBe(1);
 
@@ -208,6 +219,7 @@ test.describe("Onboarding API", () => {
     ]);
 
     const goal = await goalFixture({ planRevealedAt: null, userId: user.id });
+    await builtPlanFixture({ goalId: goal.id });
     const onboarding = `/v1/goals/${goal.id}/onboarding`;
     const views = `/v1/goals/${goal.id}/plan-reveal/views`;
 
@@ -219,7 +231,8 @@ test.describe("Onboarding API", () => {
     const first = await apiContext.post(views);
     const again = await apiContext.post(views);
 
-    expect([theirs.status(), first.status(), again.status()]).toStrictEqual([404, 204, 204]);
+    expect([theirs.status(), first.status(), again.status()]).toStrictEqual([404, 200, 200]);
+    await expect(first.json()).resolves.toStrictEqual({ onboardingMissions: null });
 
     await expect(
       readBody({ response: await apiContext.get(onboarding), schema: onboardingResponseSchema }),

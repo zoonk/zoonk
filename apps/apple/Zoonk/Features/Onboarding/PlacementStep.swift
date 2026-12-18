@@ -69,21 +69,18 @@ struct PlacementStep: View {
         flow(.start)
       } else if step?.mode == .offer, let offer = step?.courseOffer {
         TestOffer(
-          cards: [
-            TestCopy.courseCard(offer), TestCopy.firstLessonCard(title: view.firstLesson?.title),
-          ],
-          title: Text(TestCopy.whereToStart), description: Text(TestCopy.findsSkips),
+          cards: [TestCopy.courseCard(offer)],
+          title: Text(TestCopy.skipWhatYouKnow),
+          says: Text(
+            "A short test finds the lessons you can skip.", tableName: "Onboarding",
+            comment: "The buddy, on onboarding's level test offer"),
           preselected: .quick,
           context: AnalyticsEvent.TestContext(
             goalID: view.goal.id, test: .course, surface: .onboarding,
             questions: offer.questions),
-          isSaving: isSaving, failed: failed
-        ) { row in
-          if row == .firstLesson {
-            firstLesson()
-          } else {
-            started = true
-          }
+          isSaving: isSaving, failed: failed, onNotNow: skip, isOnboarding: true
+        ) { _ in
+          started = true
         }
       } else {
         flow(.read)
@@ -101,8 +98,8 @@ struct PlacementStep: View {
     }
   }
 
-  /// "First lesson": the plan starts at the level the learner gave, and setup goes on.
-  private func firstLesson() {
+  /// Skip: the plan starts at the level the learner gave, and setup goes on.
+  private func skip() {
     guard !isSaving else { return }
 
     isSaving = true

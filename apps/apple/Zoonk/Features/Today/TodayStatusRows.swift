@@ -11,12 +11,16 @@ struct TodayDisclosures {
 
 enum TodayAfterSheet {
   case mission(StudyMission)
+  case onboardingStep(OnboardingMissions.Opens)
   case open(AppRoute)
   case subscribe
 }
 
 struct TodayStatusSection<Lead: View>: View {
   @Environment(AppRouter.self) private var router
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(GoalSwitch.self) private var goalSwitch
+  @Environment(OnboardingMissionsStore.self) private var onboardingMissions
 
   let view: TodayView
   @Binding var disclosures: TodayDisclosures
@@ -26,6 +30,8 @@ struct TodayStatusSection<Lead: View>: View {
   /// Beside the block on a wide screen, the missions and the week are drawn in full.
   var isBeside = false
   let openMission: (StudyMission) -> Void
+  /// An onboarding mission's step on the path, started as Today starts its stops.
+  let openStop: (StopPlace) -> Void
   @ViewBuilder let lead: Lead
 
   private enum Row { case allowance, missions, week }
@@ -62,7 +68,20 @@ struct TodayStatusSection<Lead: View>: View {
         .accessibilityFocused($voiceOver, equals: .allowance)
       }
 
-      if !view.missions.isEmpty, !isBeside {
+      if let missions = view.onboardingMissions, !missions.areOver {
+        OnboardingMissionsRow(
+          missions: missions, isOpen: $disclosures.missions, onDismiss: finishSheet,
+          open: { step in
+            if let opens = step.opens { close(\.missions, then: .onboardingStep(opens)) }
+          },
+          skip: { await onboardingMissions.skip($0) },
+          restore: { await onboardingMissions.restore($0) }
+        )
+        .focused($keyboard, equals: .missions)
+        .accessibilityFocused($voiceOver, equals: .missions)
+      } else if view.dailyMissionsTomorrow {
+        DailyMissionsTomorrow()
+      } else if !isBeside, !view.missions.isEmpty {
         MissionsRow(
           missions: view.missions, isOpen: $disclosures.missions, busy: mission(busy),
           startsEnabled: busy == nil,
@@ -86,7 +105,7 @@ struct TodayStatusSection<Lead: View>: View {
     }
 
     if isBeside {
-      if !view.missions.isEmpty {
+      if view.onboardingMissions == nil, !view.missions.isEmpty {
         TodayMissionsSection(
           missions: view.missions, busy: mission(busy), startsEnabled: busy == nil,
           failed: mission(failed), open: openMission
@@ -128,6 +147,12 @@ struct TodayStatusSection<Lead: View>: View {
     switch after {
     case .mission(let mission):
       openMission(mission)
+    case .onboardingStep(let opens):
+      if let stop = opens.stop {
+        openStop(stop)
+      } else {
+        router.open(opens, learner: learner, goalSwitch: goalSwitch)
+      }
     case .open(let route):
       router.open(route)
     case .subscribe:

@@ -227,7 +227,7 @@ internal fun LanguageLevelTest.savedResult(attemptId: UUID): LanguageLevelTestRe
         } ?: return null
     if (result.attemptId != attemptId) return null
     val levels = (this as? LanguageLevelTest.LanguageLevelTestReadyValue)?.value?.levels.orEmpty()
-    return LanguageLevelTestResult(levels = levels, result = result.recode())
+    return LanguageLevelTestResult(levels = levels, onboardingMissions = null, result = result.recode())
 }
 
 /** Main switches the app to the learner's own language when it isn't showing in it; Android keeps an app's language from API 33. */
@@ -253,7 +253,7 @@ private fun ColumnScope.LevelTestWaiting(
     onSkip: () -> Unit,
     onboarding: Boolean,
 ) {
-    TrackVisibleWait(AnalyticsEvent.WarmUpSurface.PlacementWait.value, "curriculum", LocalSetupWait.current.goalId)
+    TrackVisibleWait("placementWait", "curriculum", LocalSetupWait.current.goalId)
     SetupContent {
         GenerationWait(GenerationKind.LevelTestBank, run, onRetry) {
             OnboardingHeading(stringResource(R.string.generation_placement))

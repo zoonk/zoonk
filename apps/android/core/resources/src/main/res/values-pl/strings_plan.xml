@@ -144,6 +144,7 @@
   "plan_choose": "e65c0c6222d79b2acd514ca38a76f52e827e68a681bc01d5a7a187747fb89c49",
   "plan_choose_by_subject": "506206c8ebf4574b1ebca124f5f17e415b8fb3b08572f176cecdfeb1b55d5167",
   "plan_continue": "ccfa9ad866aba0c5f6ba32b5962a33fd8dbc982a0c5230f5ca5674fed3d2cffb",
+  "plan_continue_setup": "d3fc4f65f92d7cb17ac4c11b09034d04feec145a04e9398a97ed0a4b5552b260",
   "plan_couldnt_check_changes": "dffcf2aee5e89988b058bb72559e2a1aefc44c4471231dd1d74f87ade1ce0692",
   "plan_course_complete": "6921b9a6397afcee27149bfc2e00d92dd14a68a950ad4ac10234ac161b8c0076",
   "plan_date_estimate": "0f06363f21a4b7a2359c339eb8578801ecdb9d846f92568e6d6f8772352296c0",
@@ -234,7 +235,6 @@
   "plan_no_goal_description": "fc579e9753a5647b8e892a97e5d170d32afb1fddedf42b8d3e24d383fd7a7eda",
   "plan_not_in_your_plan": "d09b8c80e4caee48ec2e1d83f10d4bc507545a995cffb958e865c5cb884657e1",
   "plan_not_now": "a80b32856f7edf2fe869c84912b5eacca63aa03ecbe5e584c210f44212b7cfe3",
-  "plan_nothing_planned_until_resume": "2988f75d8e8eb6464e912f0ca9b5835e43be8cbb1e2507d71ff14c3d7acc3079",
   "plan_off": "7f850d1719cdba26879d64c6ce67152683c6a52789e65ddd55018329abfcf249",
   "plan_on": "e82ccebd19a3b3d868959a668be0dc52adb808b34011c94584eefa23ff08ea9d",
   "plan_options": "3081bf9f165dda733291b7b65b67327040f2170a20e2f7bfa8e9a4e1a89841b1",
@@ -251,6 +251,7 @@
   "plan_prerequisites_description": "8673f686ef5bd3205d5768317e06da254ea0c44505aaa5dc66136097a298dc9c",
   "plan_readout_done": "600242e698aea7589e182d4b81f02195e609558d4e0912c8505b38787d3ae4dc",
   "plan_readout_study": "0940462448dbeff07466df0dc7ba6ae82a042028a39fd51bf79542a59775f9f5",
+  "plan_ready_to_start": "ee11660b635a56b13f5a4518ef3ea5f123ed3f5ec1bf4818339f465588f3d9d5",
   "plan_recommended": "552662706560725d162abb16a21b5a032eff637e13a7b1dc0214f7e5ee8b9782",
   "plan_remembered": "6786ee38304e9a747fd3a7a5b551f8f120c8f86ad8b3aa4cc1751ec7bf9ecb56",
   "plan_remove_focus": "496ceb7f252211ede1028b29435bfc9845d9909e39074f9dc487f2f75e1f9951",
@@ -270,8 +271,7 @@
   "plan_score_percent": "2e4761734a5f53cd4b777ddeb9c89ac2f6fb37e934d1e876baf8eb11f852677d",
   "plan_score_percent_range": "512d356b83e9418644f2b98450910e2a3fbc5a661bf658d31111e9fff620ca20",
   "plan_score_range": "126b7c647cbf7423f008b0a04386d9a3fc9c15e1a15175ce53552395da3eb413",
-  "plan_setup_left_description": "9e144f7e8a0ac462d9d91a4100cf33013db41477baf9d5a41c23327589b6bb2c",
-  "plan_setup_left_title": "8bd0f5d46984aca607050c8d7e2483b123a881f3d438dcfa2054c27597a678f0",
+  "plan_setup_lessons_later": "a3404eb1d2a1de4d05a24d40dfee05bcc359b98abab7bf7268b3c7a7679d2e06",
   "plan_share": "c72e535b371ebfe0e1a16910aee686abd92663e5748b7b7891d6c3f1f0926330",
   "plan_sheet_done": "972b4c5f85b3fa07a7196bb161ca22fd11152523d6c5bb24de39d7a3b05ca653",
   "plan_short_mocks": "0cbb1a33762d69d12f874adade7c6992aaefa2e8e32c4c85b3c83c96115d6be1",
@@ -293,7 +293,6 @@
   "plan_suggestion_more": "656d2e9ce690a948c7b6d265aa0610a0e675737f64a4fc7dd2222517779513a8",
   "plan_test_result": "5dcd47507ae1e3494190f4c4a5529ba2529f47ef7ee99679c23f4707d590aa4f",
   "plan_tests_taken": "4f153db7d18c9f1b325a584aa91b47a48d482124431d47efb8bab60bfdba0437",
-  "plan_this_goal_paused": "20f3b74702e2c27b07172268094f9a103628acab44d83eab369befa5f847f01a",
   "plan_title": "75ffbef9857a2dff90ca3362df30f283248589bac40110579ce38482e6794d0b",
   "plan_today": "f296ba0713c3a910c652f4b8cde419a21381548514d30d59c738fcd06ee8b251",
   "plan_topic_quoted": "c0ee93de34815de9136994a55460a1bf5c03598be93c5510ee903de18f6a0bbc",
@@ -352,9 +351,11 @@
     <!-- [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027. -->
     <string name="plan_month_estimate_spoken">Orientacyjnie: %1$s</string>
     <string name="plan_no_goal_description">Powiedz nam, czego chcesz się nauczyć, a zaplanujemy lekcje, które pomogą ci osiągnąć cel.</string>
-    <string name="plan_setup_left_title">Najpierw kilka pytań, potem twój plan</string>
-    <string name="plan_setup_left_description">Odpowiedz na pytania, a my zaplanujemy lekcje, które pomogą ci osiągnąć cel.</string>
     <string name="plan_continue">Kontynuuj</string>
+    <!-- The Plan tab's main button for a goal still in setup: it opens the setup's questions again. -->
+    <string name="plan_continue_setup">Dokończ ustawianie celu</string>
+    <!-- On the Plan tab for a goal still in setup, under the goal's name and the plan's line still to come. -->
+    <string name="plan_setup_lessons_later">Lekcje pojawią się tutaj, gdy plan będzie gotowy.</string>
     <string name="plan_building_eyebrow">%1$s · Przygotowujemy twój plan</string>
     <string name="plan_options">Opcje planu</string>
     <string name="plan_adjust_plan">Dostosuj plan</string>
@@ -472,10 +473,6 @@
     <string name="plan_activity_listening">Słuchanie</string>
     <string name="plan_activity_writing">Pisanie</string>
     <string name="plan_activity_speaking">Mówienie</string>
-    <!-- Title of the Plan for a paused goal whose plan the learner hasn't seen yet. -->
-    <string name="plan_this_goal_paused">Ten cel jest wstrzymany</string>
-    <!-- "It" is the learner's paused goal. -->
-    <string name="plan_nothing_planned_until_resume">Dopóki nie wznowisz celu, nic nie planujemy.</string>
     <string name="plan_your_preparation">Twoje przygotowanie</string>
     <string name="plan_your_progress">Twoje postępy</string>
     <string name="plan_estimate_waits">Rozwiąż więcej pytań z egzaminu próbnego z różnych przedmiotów, aby poznać szacowany wynik.</string>
@@ -886,6 +883,8 @@
     <string name="plan_end_of_unit">Na końcu tej jednostki</string>
     <string name="plan_end_of_plan">Na końcu planu</string>
     <string name="plan_lessons_added">Dodano do planu</string>
+    <!-- Over a far topic's chapters once they're written and can be opened. -->
+    <string name="plan_ready_to_start">Możesz już zacząć</string>
     <!-- Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons. -->
     <plurals name="plan_stage_spoken">
         <item quantity="one">Etap %1$s, %2$s z %3$s lekcji</item>

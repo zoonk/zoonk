@@ -2,6 +2,7 @@ package com.zoonk.android.feature.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -12,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -24,21 +26,28 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.GenerationFailure
+import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.TrackVisibleWait
+import com.zoonk.android.data.progress
 import com.zoonk.android.data.stepLabel
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.model.LessonOutline
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.session.StudyBlockSkipAction
-import com.zoonk.android.feature.warmup.WaitContent
-import com.zoonk.android.feature.warmup.WaitQuizAction
-import com.zoonk.android.feature.warmup.WarmUpStore
-import com.zoonk.android.feature.warmup.rememberReadyHold
-import com.zoonk.android.feature.warmup.rememberWaitQuiz
-import com.zoonk.android.feature.warmup.watchTouches
+import com.zoonk.android.feature.wait.LessonOneReadyStatus
+import com.zoonk.android.feature.wait.PlayLessonNow
+import com.zoonk.android.feature.wait.ReadyStrip
+import com.zoonk.android.feature.wait.StoppedStrip
+import com.zoonk.android.feature.wait.TryLessons
+import com.zoonk.android.feature.wait.WaitStrip
+import com.zoonk.android.feature.wait.pressGuard
+import com.zoonk.android.feature.wait.rememberMinutesLeft
+import com.zoonk.android.feature.wait.rememberPressGuard
+import com.zoonk.android.feature.wait.startedAt
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
@@ -46,6 +55,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.ReadyAlternative
 import kotlinx.coroutines.delay
@@ -66,26 +76,28 @@ private enum class WaitMoment { NotReady, GettingReady, Ready, Stopped }
 fun LessonWaitingScreen(
     outline: LessonOutline,
     viewModel: LessonWritingViewModel,
-    warmUps: WarmUpStore,
     exits: LessonPlayerExits,
     readLesson: suspend () -> Unit,
     goalId: String? = null,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
     buddy: LearnerSummaryBuddy? = null,
     freeLessons: FreeLessons? = null,
+    /** Lessons to try while a goal's own lesson 1 is written; none for any other lesson. */
+    lessons: TryLessons? = null,
 ) {
     val writing by viewModel.writing.collectAsStateWithLifecycle()
     val run by viewModel.run.collectAsStateWithLifecycle()
     val alternative by viewModel.alternative.collectAsStateWithLifecycle()
-    val warmUpId by viewModel.warmUpId.collectAsStateWithLifecycle()
     val kind by viewModel.kind.collectAsStateWithLifecycle()
     val current = writing
     val waits = current == LessonWriting.Writing || current == LessonWriting.Ready
+    val tries = lessons
+    val offersLessons = tries != null
+    // Lesson 1 beside lessons to try waits for Start, so nothing opens over the one the learner is about to pick.
+    var started by rememberSaveable { mutableStateOf(false) }
+    if (waits && current != LessonWriting.Ready) TrackVisibleWait("lessonWait", "lesson", goalId)
     // A run's own "done" is a claim (an old run replays to its end): only readiness opens the lesson.
-    val hold = rememberReadyHold(current == LessonWriting.Ready)
-    val quiz = rememberWaitQuiz(warmUpId, warmUps)
-    if (waits) TrackVisibleWait("lessonWait", "lesson", goalId)
-    val opens = hold.over
+    val opens = current == LessonWriting.Ready && (!offersLessons || started)
     var openRound by remember { mutableIntStateOf(0) }
     var stuck by remember { mutableStateOf(false) }
     LaunchedEffect(opens, openRound) {
@@ -98,7 +110,9 @@ fun LessonWaitingScreen(
         // Written, but the lesson read hasn't shown it yet: Start asks once more.
         stuck = true
     }
-    val holding = hold.holding || stuck
+    val holding = stuck
+    val firstLessonWait = offersLessons && waits
+    val readyGuard = rememberPressGuard(current == LessonWriting.Ready, arrives = true)
 
     val shown = if (current == LessonWriting.Ready) GenerationRun(status = GenerationRun.Status.Ready) else run
     val showsStart = current == LessonWriting.NotStarted || current == LessonWriting.Starting
@@ -122,10 +136,18 @@ fun LessonWaitingScreen(
         // A lesson that isn't there has no name or description to show, only its notice and the way out, as the player does.
         title = outline.title.takeUnless { refused == LessonRefusal.NotFound },
         blockSkip = blockSkip,
-        onClose = { if (quiz.showingProgress && quiz.hasQuiz) quiz.back() else exits.close() },
-        modifier = if (waits) Modifier.watchTouches(hold) else Modifier,
+        onClose = exits::close,
         bottomBar =
             when {
+                firstLessonWait && current == LessonWriting.Ready && !holding -> {
+                    {
+                        Button(
+                            onClick = readyGuard.guarded { started = true },
+                            modifier = Modifier.fillMaxWidth().pressGuard(readyGuard),
+                        ) { Text(stringResource(words.start)) }
+                    }
+                }
+
                 showsStart -> {
                     {
                         Button(
@@ -143,17 +165,11 @@ fun LessonWaitingScreen(
 
                 holding -> {
                     {
-                        val start: () -> Unit = { if (stuck) openRound++ else hold.moveOn() }
-                        hold.MainAction(start)
                         Button(
-                            onClick = start,
+                            onClick = { openRound++ },
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text(stringResource(words.start)) }
                     }
-                }
-
-                waits && quiz.hasQuiz && (quiz.showingProgress || quiz.hasNext) -> {
-                    { WaitQuizAction(quiz, hold) }
                 }
 
                 refused != null -> {
@@ -166,6 +182,10 @@ fun LessonWaitingScreen(
             },
     ) {
         LessonColumnBeforeFold {
+            if (firstLessonWait) {
+                FirstLessonWait(outline, kind, shown, current == LessonWriting.Ready, viewModel::retry, tries)
+                return@LessonColumnBeforeFold
+            }
             if (moment != null) {
                 WaitNote(moment, words)
             } else if (refused != LessonRefusal.NotFound) {
@@ -178,27 +198,7 @@ fun LessonWaitingScreen(
                 }
 
                 LessonWriting.Writing, LessonWriting.Ready -> {
-                    if (moment != WaitMoment.Stopped) {
-                        quiz.open()
-                        val share =
-                            com.zoonk.android.ui.components
-                                .rememberGenerationProgress(kind, shown)
-                        val sentence = if (holding) words.ready else words.gettingReady
-                        val step = kind.stepLabel(if (holding) GenerationRun(status = GenerationRun.Status.Ready) else shown)
-                        WaitContent(
-                            quiz,
-                            hold,
-                            AnalyticsEvent.WarmUpSurface.LessonWait,
-                            kind,
-                            shown,
-                            stringResource(step ?: sentence),
-                            goalId = goalId,
-                            progressShare = share,
-                            onRetry = viewModel::retry,
-                        ) {
-                            LessonWritingProgress(kind, shown, viewModel::retry, note = null, progressShare = share)
-                        }
-                    }
+                    if (moment != WaitMoment.Stopped) LessonWritingProgress(kind, shown, viewModel::retry, note = null)
                 }
 
                 LessonWriting.SetAside, is LessonWriting.Refused -> {
@@ -278,4 +278,42 @@ private fun ReadyNow(
             leading = { KindMark(kind) },
         )
     }
+}
+
+/** Main's `FirstLessonWait`: lesson 1's strip, with "Play a lesson now" under it while it's written; Start in the bar once it's ready. */
+@Composable
+private fun ColumnScope.FirstLessonWait(
+    outline: LessonOutline,
+    kind: GenerationKind,
+    run: GenerationRun,
+    ready: Boolean,
+    onRetry: () -> Unit,
+    lessons: TryLessons,
+) {
+    val readyOnOpen = rememberSaveable { ready }
+    val share = rememberGenerationProgress(kind, run)
+    val strip: @Composable () -> Unit = {
+        LessonOneReadyStatus(ready) {
+            when {
+                ready -> {
+                    ReadyStrip(outline.title, arrives = !readyOnOpen)
+                }
+
+                run.status == GenerationRun.Status.Failed -> {
+                    StoppedStrip(run.failure ?: GenerationFailure.Generation, onRetry)
+                }
+
+                else -> {
+                    WaitStrip(
+                        stringResource(R.string.wait_writing_lesson_one),
+                        rememberMinutesLeft(kind.progress(run).phases.sumOf { it.phase.seconds }, share, run.startedAt()),
+                        share,
+                        { GenerationWait(kind, run, onRetry = null, share = share) },
+                    )
+                }
+            }
+        }
+    }
+    strip()
+    if (!ready) PlayLessonNow(lessons, Modifier.fillMaxWidth())
 }

@@ -193,7 +193,7 @@ describe("a plan change owes its lessons in the transaction that saves it", () =
           timeZone: "UTC",
         },
       }),
-    ).resolves.toStrictEqual({ status: "unchanged" });
+    ).resolves.toStrictEqual({ onboardingMissions: null, status: "unchanged" });
 
     await expect(listOwed(user.id)).resolves.toStrictEqual([]);
   });

@@ -61,6 +61,7 @@
   "player_key_points": "f99351c756ac5c793185cca40e962a5ab7537d09b48b924cec79a00aff69c7d6",
   "player_know_this": "d9566de302d802b07973af05b0a68f779107274e2938a5a567a66a1f807dd6ff",
   "player_latin_letters": "a8e1da1ac50271f62b06db4fbcc53dff11a98a029b3f2e6984d4e20b8d614b41",
+  "player_learn_something_else": "a1cc77a36b3304185ec8e5185111362991befffea7e8533599b4ac1c42df260c",
   "player_leave_description": "f0d947f833c4c9b194d1a85b2f0a93c9e410875518bf477bc328fd937d22c1cd",
   "player_leave_title": "3b9a872ce04b4827ef2a84a8aa25fb64128d7e3fe5a670dc2baf37c80664a8f2",
   "player_lesson_complete": "30f885b32b29f2b426ea530b7b88dc596fe1890a0f8c3cf103b60aa656c0f5f2",
@@ -337,6 +338,8 @@ Marks the learner's answer as wrong. -->
     </plurals>
     <string name="player_build_my_plan">Montar meu plano</string>
     <string name="player_create_account_to_save">Criar uma conta grátis</string>
+    <!-- At the end of a lesson tried without a goal: opens the goal box to name something else to learn. -->
+    <string name="player_learn_something_else">Aprender outra coisa</string>
     <string name="player_nothing_left_title">Nada mais para responder</string>
     <string name="player_nothing_left_description">Conclua para ver como foi.</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->

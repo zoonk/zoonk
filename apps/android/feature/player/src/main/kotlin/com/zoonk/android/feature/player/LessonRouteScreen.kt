@@ -94,6 +94,8 @@ import com.zoonk.android.feature.tutor.lessonTutorResources
 import com.zoonk.android.feature.tutor.lessonTutorSuggestions
 import com.zoonk.android.feature.tutor.rememberTutorAccess
 import com.zoonk.android.feature.tutor.tutorIdentity
+import com.zoonk.android.feature.wait.rememberFirstLessonTries
+import com.zoonk.android.feature.wait.rememberWaitingGoal
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -214,6 +216,8 @@ internal fun PlayingLesson(
                 lessonId = route.lessonId,
                 studySessionId = route.sessionId,
                 firstAnswer = route.firstAnswer,
+                startsForGoalId = route.goalId ?: route.tried?.goalId,
+                tried = route.tried != null,
                 tapped = navigator.takeLessonTap(route),
                 openStop =
                     route.stop?.let {
@@ -225,8 +229,9 @@ internal fun PlayingLesson(
                 sessions = app.sessions,
                 choices = app.todayChoices,
                 drafts = app.drafts,
+                // A lesson to try ends saying where it fits, for anyone.
                 endsAsGuest = {
-                    route.fromCatalog && (app.sessions.state.value as? SessionState.SignedIn)?.isGuest == true
+                    route.tried != null || (route.fromCatalog && (app.sessions.state.value as? SessionState.SignedIn)?.isGuest == true)
                 },
                 activeGoalId = {
                     app.learnerSummary.summary.state.value.value
@@ -242,6 +247,7 @@ internal fun PlayingLesson(
                 profile = app.learningProfile,
                 readingScripts = app.readingScripts,
                 takes = app.spokenTakes,
+                markPlanRevealed = app.onboarding::markPlanRevealed,
             )
         }
     VisitOf(viewModel.visit)
@@ -343,6 +349,7 @@ internal fun PlayingLesson(
             navigator,
             tutor,
             endSlot,
+            waitingGoal = route.tried?.goalId?.let { rememberWaitingGoal(app, it) },
             buddy = summary.value?.buddy,
             freeLessons = { freeLessons(app) },
             onReportSaveFailure = saveReport::open,
@@ -536,16 +543,17 @@ private fun WaitingLesson(
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.followReadiness() }
     }
 
+    val goalId = summary.value?.activeGoalId?.toString()
     LessonWaitingScreen(
         outline,
         viewModel,
-        app.warmUps,
         exits,
         readLesson = resource::refresh,
-        goalId = summary.value?.activeGoalId?.toString(),
+        goalId = goalId,
         blockSkip = blockSkip,
         buddy = summary.value?.buddy,
         freeLessons = { freeLessons(app) },
+        lessons = rememberFirstLessonTries(app, goalId, route.lessonId, exits::open),
     )
 }
 

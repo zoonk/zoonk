@@ -41,7 +41,6 @@ export function PlacementStepScreen({
         initial={initialTest?.kind === "placement" ? initialTest.view : null}
         firstLessonTitle={firstLessonTitle}
         onDone={onDone}
-        readWarmUp={actions.readWarmUp}
         run={run}
         subject={subject}
       />
@@ -54,7 +53,7 @@ export function PlacementStepScreen({
         actions={actions.languagePlanTest(goal.id)}
         goal={goal}
         goalId={goal.id}
-        host={{ firstLessonTitle, mode, surface: "onboarding" }}
+        host={{ mode, surface: "onboarding" }}
         initial={initialTest?.kind === "language" ? initialTest.view : null}
         onLeave={() => onDone()}
         ownLanguage={{
@@ -80,7 +79,6 @@ export function PlacementStepScreen({
       initial={initialTest?.kind === "placement" ? initialTest.view : null}
       offer={test?.kind === "course" ? test.offer : null}
       onLeave={onDone}
-      readWarmUp={actions.readWarmUp}
       run={run}
       subject={subject}
     />

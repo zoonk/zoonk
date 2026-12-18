@@ -8,6 +8,9 @@ import { type RefusedUsage } from "../../entitlements/contract";
 import { claimUploadRead, releaseUpload } from "../../entitlements/upload-usage";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { type OnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-contract";
+import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
+import { trackFinishedMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { getSession } from "../../users/get-session";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { documentStructure } from "./_utils/page-readings";
@@ -27,7 +30,7 @@ export type SourceUploadInput = {
   title?: string | null;
 } & UploadRead;
 
-export type SourceUploadResult =
+type StoredUpload =
   | { status: "unauthorized" }
   | { status: "invalidPathname" }
   | { status: "notFound" }
@@ -35,6 +38,12 @@ export type SourceUploadResult =
   | { bound: GuestMaterialBound; status: "guestBounds" }
   | RefusedUsage
   | { checkVisibility: boolean; source: UploadedSource; status: "ready" };
+
+export type SourceUploadResult =
+  | Exclude<StoredUpload, { status: "ready" }>
+  | (Extract<StoredUpload, { status: "ready" }> & {
+      onboardingMissions: OnboardingMissionsView | null;
+    });
 
 function findStoredCopy({
   content,
@@ -177,7 +186,7 @@ async function storeUpload({
   recordId: string | null;
   uploadId: string;
   userId: string;
-}): Promise<SourceUploadResult> {
+}): Promise<StoredUpload> {
   const [goalId, storedCopy] = await Promise.all([
     getOwnGoalId({ goalId: input.goalId, userId }),
     findStoredCopy({ content, userId }),
@@ -240,7 +249,7 @@ async function answerSentUpload({
   input: SourceUploadInput;
   uploadId: string;
   userId: string;
-}): Promise<SourceUploadResult | null> {
+}): Promise<StoredUpload | null> {
   const upload = await prisma.sourceUpload.findFirst({
     include: { source: { omit: { extractedText: true } } },
     where: { id: uploadId, userId },
@@ -256,20 +265,20 @@ async function answerSentUpload({
   return { checkVisibility: false, source: withSourceReadStatus(upload.source), status: "ready" };
 }
 
-export async function registerSourceUpload(input: SourceUploadInput): Promise<SourceUploadResult> {
-  const session = await getSession();
-
-  if (!session) {
-    return { status: "unauthorized" };
-  }
-
-  const userId = session.user.id;
-
+async function registerOwnUpload({
+  guest,
+  input,
+  userId,
+}: {
+  guest: boolean;
+  input: SourceUploadInput;
+  userId: string;
+}): Promise<StoredUpload> {
   if (input.kind === "file" && !isOwnUploadPathname({ pathname: input.pathname, userId })) {
     return { status: "invalidPathname" };
   }
 
-  const prepared = prepareUpload({ guest: session.user.isAnonymous === true, input, userId });
+  const prepared = prepareUpload({ guest, input, userId });
 
   if (prepared.status !== "ready") {
     return prepared;
@@ -283,7 +292,7 @@ export async function registerSourceUpload(input: SourceUploadInput): Promise<So
   }
 
   const claim =
-    input.kind === "text" && !session.user.isAnonymous
+    input.kind === "text" && !guest
       ? null
       : await claimUploadRead({ targetId: input.kind === "file" ? uploadId : randomUUID() });
 
@@ -293,7 +302,7 @@ export async function registerSourceUpload(input: SourceUploadInput): Promise<So
 
   const recordId = claim?.recordId ?? null;
 
-  const { data, error } = await safeAsync(async (): Promise<SourceUploadResult> => {
+  const { data, error } = await safeAsync(async (): Promise<StoredUpload> => {
     const read = await prepared.read();
 
     if (read.status !== "ready") {
@@ -301,9 +310,7 @@ export async function registerSourceUpload(input: SourceUploadInput): Promise<So
     }
 
     const bound =
-      input.kind !== "text" && session.user.isAnonymous
-        ? findGuestMaterialBound(read.content.parsed)
-        : null;
+      input.kind !== "text" && guest ? findGuestMaterialBound(read.content.parsed) : null;
 
     if (bound) {
       await removeUnusedBlob({ blobUrl: read.content.blobUrl, keptUrl: null });
@@ -326,4 +333,25 @@ export async function registerSourceUpload(input: SourceUploadInput): Promise<So
   }
 
   return data;
+}
+
+export async function registerSourceUpload(input: SourceUploadInput): Promise<SourceUploadResult> {
+  const session = await getSession();
+
+  if (!session) {
+    return { status: "unauthorized" };
+  }
+
+  const userId = session.user.id;
+  const guest = session.user.isAnonymous === true;
+
+  const { finished, result } = await trackFinishedMissions(() =>
+    registerOwnUpload({ guest, input, userId }),
+  );
+
+  if (result.status !== "ready") {
+    return result;
+  }
+
+  return { ...result, onboardingMissions: await loadOnboardingMissionsView({ finished, userId }) };
 }

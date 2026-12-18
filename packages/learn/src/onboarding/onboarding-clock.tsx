@@ -2,14 +2,13 @@
 
 import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
 import { type ReactNode, createContext, use, useEffect, useMemo, useRef } from "react";
-import { type GenerationRun } from "../generation/generation-run";
 import { useVisibleWait } from "../generation/use-visible-wait";
 import { useLearnAnalytics } from "../learn-context";
 
 type GoalClock = { goalId: string; onboardingId?: string };
 const ClockContext = createContext<GoalClock | null>(null);
 
-export function useOnboardingClock() {
+function useOnboardingClock() {
   return use(ClockContext);
 }
 
@@ -23,30 +22,9 @@ export function OnboardingClock({
   children,
   goalId,
   onboardingId,
-  run,
   step,
-}: GoalClock & { children: ReactNode; run: GenerationRun | null; step: PathOnboardingStep }) {
-  const { track } = useLearnAnalytics();
-  const received = useRef<string | null>(null);
+}: GoalClock & { children: ReactNode; step: PathOnboardingStep }) {
   const value = useMemo(() => ({ goalId, onboardingId }), [goalId, onboardingId]);
-  const deckId = run?.warmUpId;
-
-  useEffect(() => {
-    if (deckId && received.current !== deckId) {
-      received.current = deckId;
-
-      track({
-        name: "Onboarding Progressed",
-        properties: {
-          at: Date.now(),
-          deck_id: deckId,
-          goal_id: goalId,
-          onboarding_id: onboardingId,
-          stage: "deck_received",
-        },
-      });
-    }
-  }, [deckId, goalId, onboardingId, track]);
 
   return (
     <ClockContext value={value}>

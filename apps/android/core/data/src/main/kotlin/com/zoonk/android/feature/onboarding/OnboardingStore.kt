@@ -15,6 +15,7 @@ import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.SignInResult
+import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.android.feature.onboarding.setup.LevelChoice
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.ui.components.Limit
@@ -33,6 +34,8 @@ import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestAnswerInput
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.MaterialQuestionInput
+import com.zoonk.api.models.OnboardingFirstLesson
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.OnboardingPlacement
 import com.zoonk.api.models.PathGoalCreateInput
 import com.zoonk.api.models.PathOnboarding
@@ -165,24 +168,13 @@ private const val MAX_UPLOAD_BYTES = 20L * 1024 * 1024
 
 private val UPLOAD_EXTENSION = Regex("\\.[0-9A-Za-z]{1,10}$")
 
-/** Questions are left before the plan (`plan` alone: it's being built), so no plan is coming yet. */
-val PathOnboarding.questionsLeft: Boolean get() = questionsLeftCount > 0
+/** What a goal still owes before Today shows its day (main's `readOnboardingLeft`); its questions never hold it. */
+enum class OnboardingLeft { Reveal, Test, Result }
 
-/** How many questions are left before the plan, the learner's profile questions aside. */
-val PathOnboarding.questionsLeftCount: Int get() = steps.count { it != PathOnboardingStep.PLAN && it.profileQuestion == null }
-
-/** What a goal still owes before Today shows its day (main's `readOnboardingLeft`). */
-enum class OnboardingLeft { Questions, Reveal, Test, Result }
-
-/** Its questions first: a test half done can leave a plan already made, which isn't shown until they're answered. */
 fun PathOnboarding.left(): OnboardingLeft? =
     when {
         steps.firstOrNull() == PathOnboardingStep.PLACEMENT && placement?.mode == OnboardingPlacement.Mode.RESUME -> {
             if (placement?.resultReady == true) OnboardingLeft.Result else OnboardingLeft.Test
-        }
-
-        questionsLeft -> {
-            OnboardingLeft.Questions
         }
 
         planReadiness.ready && !planRevealed -> {
@@ -193,6 +185,14 @@ fun PathOnboarding.left(): OnboardingLeft? =
             null
         }
     }
+
+/** The goals a create made, main goal first, and its lesson 1 as just saved: open it at once when it's ready. */
+data class CreatedGoals(
+    val ids: List<String>,
+    val firstLesson: OnboardingFirstLesson? = null,
+    /** The onboarding missions making them finished, played over where the learner goes next. */
+    val missions: OnboardingMissions? = null,
+)
 
 /** A visitor's first write starts a guest session, as an anonymous sign-in does. */
 class OnboardingStore(
@@ -205,6 +205,8 @@ class OnboardingStore(
     val heldTexts: HeldTexts = HeldTexts.Unkept,
     val allowance: Resource<AllowanceResponse>? = null,
     private val deviceDrafts: DraftStore? = null,
+    /** Where a test's screen hands the missions its finish earned as it goes. */
+    val missionMoments: MissionMoments = MissionMoments(),
     private val startGuest: suspend () -> SignInResult,
 ) {
     fun <T> openDraft(
@@ -254,6 +256,23 @@ class OnboardingStore(
             ->
             session?.let { api.onboarding(it, goalId) }
         }
+
+    /** A goal's setup while the learner tailors the plan: every step still ahead, also once lesson 1 was started. */
+    val tailorings =
+        cache.keyed<String, PathOnboarding>(
+            Audience.SignedIn,
+            setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel),
+        ) {
+            session,
+            goalId,
+            ->
+            session?.let { api.onboarding(it, goalId, tailor = true) }
+        }
+
+    fun onboarding(
+        goalId: String,
+        tailor: Boolean,
+    ) = if (tailor) tailorings[goalId] else onboardings[goalId]
 
     /** Drafts this process sent from a tap: a draft opened later waits for the learner's own tap. */
     private val sent = mutableSetOf<String>()
@@ -340,7 +359,7 @@ class OnboardingStore(
         input: PathGoalCreateInput,
         planId: String? = null,
         draftId: String? = null,
-    ): WriteOutcome<List<String>> {
+    ): WriteOutcome<CreatedGoals> {
         val outcome =
             try {
                 createGoalsWrite(input, planId)
@@ -355,12 +374,12 @@ class OnboardingStore(
     private suspend fun createGoalsWrite(
         input: PathGoalCreateInput,
         planId: String?,
-    ): WriteOutcome<List<String>> =
+    ): WriteOutcome<CreatedGoals> =
         request(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) { session ->
             if (planId == null) {
-                val goals = api.createGoals(session, input).goals
-                check(goals.isNotEmpty())
-                goals.map { it.id.toString() }
+                val created = api.createGoals(session, input)
+                check(created.goals.isNotEmpty())
+                CreatedGoals(created.goals.map { it.id.toString() }, created.firstLesson, created.onboardingMissions)
             } else {
                 val main = input.goals.first()
                 val start =
@@ -369,7 +388,8 @@ class OnboardingStore(
                         targetDate = main.targetDate,
                         title = main.title,
                     )
-                listOf(api.createFromPlanLink(session, planId, start).id.toString())
+                val started = api.createFromPlanLink(session, planId, start)
+                CreatedGoals(listOf(started.goal.id.toString()), missions = started.onboardingMissions)
             }
         }
 
@@ -387,13 +407,29 @@ class OnboardingStore(
         val body = courseStartBody(chapterId, level, language, TimeZone.getDefault().id)
         val started =
             request(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) {
-                api.startCourse(it, courseId, body).id.toString()
+                api.startCourse(it, courseId, body)
             }
         return when (started) {
-            is WriteOutcome.Done -> WriteOutcome.Done(CourseStarted(started.value, inSetup(started.value)))
-            is WriteOutcome.Refused -> started
-            WriteOutcome.Failed -> WriteOutcome.Failed
-            WriteOutcome.Obsolete -> WriteOutcome.Obsolete
+            is WriteOutcome.Done -> {
+                val goalId =
+                    started.value.goal.id
+                        .toString()
+                val setup = setupOf(goalId)
+                val ready = setup?.firstLesson?.takeIf { it.status == OnboardingFirstLesson.Status.READY }
+                WriteOutcome.Done(CourseStarted(goalId, setup.inSetup(), ready?.id?.toString(), started.value.onboardingMissions))
+            }
+
+            is WriteOutcome.Refused -> {
+                started
+            }
+
+            WriteOutcome.Failed -> {
+                WriteOutcome.Failed
+            }
+
+            WriteOutcome.Obsolete -> {
+                WriteOutcome.Obsolete
+            }
         }
     }
 
@@ -415,7 +451,7 @@ class OnboardingStore(
         }
     }
 
-    /** Whether a goal's setup still asks something; an unread setup counts as asking. */
+    /** Whether a goal's setup isn't over (its plan not shown yet); an unread setup counts as not over. */
     suspend fun inSetup(goalId: String) = setupOf(goalId).inSetup()
 
     private suspend fun setupOf(goalId: String): PathOnboarding? {
@@ -424,7 +460,7 @@ class OnboardingStore(
         return (setup.state.value as? LoadState.Loaded)?.value
     }
 
-    private fun PathOnboarding?.inSetup() = this?.questionsLeft != false
+    private fun PathOnboarding?.inSetup() = this?.planRevealed != true
 
     /** A shared plan as its link shows it: its subject and phases, never its owner or their progress. */
     val planLinks =
@@ -435,7 +471,7 @@ class OnboardingStore(
         request(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) { session ->
             api
                 .createFromPlanLink(session, planId, PlanLinkStartInput(timeZone = TimeZone.getDefault().id))
-                .id
+                .goal.id
                 .toString()
         }
 
@@ -447,15 +483,16 @@ class OnboardingStore(
     suspend fun answer(
         goalId: String,
         input: PathOnboardingAnswerInput,
+        tailor: Boolean = false,
     ): WriteOutcome<PathOnboarding> =
         cache.save {
             withTimeoutOrNull(ANSWER_DEADLINE) {
                 request(
                     invalidating = setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.LearnerModel, DataDomain.Memory),
-                    replacing = { listOf(onboardings[it.goal.id.toString()].replacing(it)) },
+                    replacing = { listOf(onboarding(it.goal.id.toString(), tailor).replacing(it)) },
                     refuse = { it.answerRefusal(clock.instant()) },
                     shows = ShownFailure.AnswersNotSent,
-                ) { api.answer(it, goalId, input) }
+                ) { api.answer(it, goalId, input, tailor) }
             } ?: WriteOutcome.Failed
         }
 
@@ -908,6 +945,10 @@ private inline fun <reified T> JsonElement.decode(): T? =
 data class CourseStarted(
     val goalId: String,
     val inSetup: Boolean,
+    /** The new goal's lesson 1 when it's written: it opens at once. */
+    val readyLessonId: String? = null,
+    /** The onboarding missions starting it finished, played over where it opens. */
+    val missions: OnboardingMissions? = null,
 )
 
 /** A quick test sends `level: null`, which differs from leaving the level for the setup to ask. */

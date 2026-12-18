@@ -31,7 +31,9 @@ struct AppDependencies {
   let todayStore: TodayStore
   let tutorStore: TutorStore
   let voice: VoiceServices
-  let warmUpStore: WarmUpStore
+  let readyLessonsStore: ReadyLessonsStore
+  let onboardingMissionsStore: OnboardingMissionsStore
+  let missionMoments: MissionMomentInbox
 
   static func live(configuration: AppConfiguration = .current) -> AppDependencies {
     let clients = APIClientFactory.live(baseURL: configuration.apiBaseURL)
@@ -63,6 +65,8 @@ struct AppDependencies {
   ) {
     let cache = AppCache(session: session)
     self.cache = cache
+    let moments = MissionMomentInbox()
+    missionMoments = moments
     let baseMapStore = BaseMapStore(cache: cache, api: BaseMapAPI(clients: clients))
     self.baseMapStore = baseMapStore
     clients.baseMaps.connect { await baseMapStore.load($0) }
@@ -81,17 +85,21 @@ struct AppDependencies {
     examStore = ExamStore(api: ExamAPI(clients: clients), cache: cache)
     explainStore = ExplainStore(clients: clients, cache: cache)
     let learnerSummaryStore = LearnerSummaryStore(
-      api: learnerSummaryAPI ?? LearnerSummaryAPI(clients: clients),
+      api: learnerSummaryAPI ?? LearnerSummaryAPI(clients: clients, moments: moments),
       cache: cache)
     self.learnerSummaryStore = learnerSummaryStore
-    let settingsStore = SettingsStore(api: SettingsAPI(clients: clients), cache: cache)
+    let settingsStore = SettingsStore(
+      api: SettingsAPI(clients: clients, moments: moments), cache: cache)
     self.settingsStore = settingsStore
-    let studyAPI = StudyAPI(clients: clients)
+    let studyAPI = StudyAPI(clients: clients, moments: moments)
     let todayStore = TodayStore(api: studyAPI, cache: cache)
     self.todayStore = todayStore
+    onboardingMissionsStore = OnboardingMissionsStore(
+      api: OnboardingMissionsAPI(clients: clients), cache: cache, today: todayStore)
     let studySessionStore = StudySessionStore(api: studyAPI, cache: cache, today: todayStore)
     self.studySessionStore = studySessionStore
-    let savedLessonsStore = SavedLessonsStore(api: SavedLessonsAPI(clients: clients), cache: cache)
+    let savedLessonsStore = SavedLessonsStore(
+      api: SavedLessonsAPI(clients: clients, moments: moments), cache: cache)
     self.savedLessonsStore = savedLessonsStore
     savedLessonsStore.showElsewhere = { completedLessonsStore.show(saved: $1, lessonId: $0) }
     lessonPlayer = LessonPlayerDependencies(
@@ -105,9 +113,11 @@ struct AppDependencies {
     goalContentStore = GoalContentStore(api: GoalContentAPI(clients: clients), cache: cache)
     self.imageLoader = imageLoader
     mindMapsStore = MindMapsStore(api: MindMapsAPI(clients: clients), cache: cache)
-    ownMindMapsStore = OwnMindMapsStore(api: OwnMindMapsAPI(clients: clients), cache: cache)
-    onboardingStore = OnboardingStore(clients: clients, cache: cache, session: session)
-    planStore = PlanStore(api: PlanAPI(clients: clients), cache: cache)
+    ownMindMapsStore = OwnMindMapsStore(
+      api: OwnMindMapsAPI(clients: clients, moments: moments), cache: cache)
+    onboardingStore = OnboardingStore(
+      clients: clients, cache: cache, session: session, moments: moments)
+    planStore = PlanStore(api: PlanAPI(clients: clients, moments: moments), cache: cache)
     practiceStore = PracticeStore(api: PracticeAPI(clients: clients), cache: cache)
     progressStore = ProgressStore(
       api: progressAPI ?? ProgressAPI(clients: clients),
@@ -116,9 +126,10 @@ struct AppDependencies {
     studyRemindersStore = StudyRemindersStore(
       api: StudyRemindersAPI(clients: clients), cache: cache, push: PushNotifications.shared)
     self.subscriptionStore = subscriptionStore
-    tutorStore = TutorStore(api: tutorAPI ?? TutorAPI(clients: clients), cache: cache)
+    tutorStore = TutorStore(
+      api: tutorAPI ?? TutorAPI(clients: clients), cache: cache, moments: moments)
     voice = VoiceServices(clients: clients, cache: cache)
-    warmUpStore = WarmUpStore(api: WarmUpAPI(clients: clients), cache: cache)
+    readyLessonsStore = ReadyLessonsStore(api: ReadyLessonsAPI(clients: clients), cache: cache)
   }
 }
 
@@ -157,7 +168,9 @@ extension View {
       .environment(dependencies.todayStore)
       .environment(dependencies.tutorStore)
       .environment(dependencies.voice)
-      .environment(dependencies.warmUpStore)
+      .environment(dependencies.readyLessonsStore)
+      .environment(dependencies.onboardingMissionsStore)
+      .environment(dependencies.missionMoments)
       .environment(\.imageLoader, dependencies.imageLoader)
       .environment(\.lessonTutor, .buddy)
       .environment(

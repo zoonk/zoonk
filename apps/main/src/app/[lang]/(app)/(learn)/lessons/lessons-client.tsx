@@ -9,7 +9,6 @@ import {
   readLessonsTab,
 } from "@zoonk/learn/lessons/lessons-screen";
 import { useSearchParams } from "next/navigation";
-import { useMemo } from "react";
 import { type LessonPage, useCompletedLessons } from "./use-completed-lessons";
 
 const PAGE = "/lessons";
@@ -36,7 +35,7 @@ export function LessonsClient({
 }) {
   const query = useSearchParams();
   const completed = useCompletedLessons({ first, goalId, group: query.get("group") });
-  const save = useMemo(() => (goalId ? saveLessonIn(goalId) : null), [goalId]);
+  const save = goalId ? saveLessonIn(goalId) : null;
 
   return (
     <LessonsScreen

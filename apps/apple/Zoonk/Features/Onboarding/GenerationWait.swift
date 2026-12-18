@@ -15,6 +15,8 @@ struct GenerationWait: Equatable, Sendable {
     case levelTestBank
     case lesson
     case challenge
+    case challengeQuestions
+    case writingPrompt
     /// The run writing the paper of a mock the learner waits to start.
     case mockPaper
   }
@@ -45,6 +47,8 @@ struct GenerationWait: Equatable, Sendable {
   struct FirstLesson: Equatable, Sendable {
     let id: String
     let title: String
+    /// How long it takes; nil from a run that started before runs said.
+    var minutes: Int?
     var isReady: Bool
     /// The learner finished it, which only the onboarding read knows: it's not offered again.
     var isDone = false
@@ -102,7 +106,8 @@ struct GenerationWait: Equatable, Sendable {
   }
 
   /// What the onboarding read says of lesson 1 outranks the stream, which replays its old steps after
-  /// a reconnect: a lesson either side calls ready is ready, and one the read calls done is done.
+  /// a reconnect: for the lesson the read names, either side calling it ready makes it ready, and
+  /// the read calling it done makes it done. `FirstLessonPoll` reads again when they differ.
   func firstLesson(read: FirstLesson?, readGenerationID: String? = nil, generationID: String? = nil)
     -> FirstLesson?
   {
@@ -114,15 +119,25 @@ struct GenerationWait: Equatable, Sendable {
       return read
     }
 
+    // The goal's saved opening is lesson 1: an answer can clear or replace what the run picked, so
+    // a lesson the read doesn't name is never offered.
     guard let read, read.id == live.id else {
-      return live
+      return read
     }
 
     var merged = live
+    // The stream says the minutes planned for lesson 1; the read says the written lesson's own.
+    merged.minutes = read.minutes ?? live.minutes
     merged.isReady = live.isReady || read.isReady || live.isDone || read.isDone
     merged.isDone = live.isDone || read.isDone
     merged.isStopped = !merged.isReady && read.isStopped
     return merged
+  }
+
+  /// Main's `getRunStartedAt`: when the run began, on this device's clock; nil until it reports a
+  /// step.
+  var runStartedAt: Date? {
+    phases.compactMap(\.startedAt).min().map { $0 + (clockOffset ?? 0) }
   }
 
   var workingLabel: String? {
@@ -210,8 +225,8 @@ struct GenerationWait: Equatable, Sendable {
   }
 
   mutating func apply(_ event: GenerationEvent, receivedAt: Date = .now) {
-    if let offset = event.clockOffset {
-      clockOffset = offset
+    if clockOffset == nil {
+      clockOffset = event.clockOffset
     }
 
     recordFirstLesson(event)
@@ -233,8 +248,9 @@ struct GenerationWait: Equatable, Sendable {
 
       let known = firstLesson?.id == id ? firstLesson : nil
       firstLesson = FirstLesson(
-        id: id, title: title, isReady: known?.isReady ?? false,
-        startedAt: known?.startedAt ?? event.at, endedAt: known?.endedAt)
+        id: id, title: title, minutes: event.lessonMinutes ?? known?.minutes,
+        isReady: known?.isReady ?? false, startedAt: known?.startedAt ?? event.at,
+        endedAt: known?.endedAt)
     case "firstLessonReady":
       guard var lesson = firstLesson, lesson.id == event.lessonID else {
         return
@@ -287,6 +303,7 @@ struct GenerationWait: Equatable, Sendable {
       if event.status == "completed",
         ([.curriculum, .firstLesson].contains(kind) && event.step == "createPlan")
           || (kind == .explanation && event.step == "writeExplanation")
+          || (kind == .writingPrompt && event.step == "writeWritingPrompt")
       {
         finish(at: at)
       }
@@ -396,6 +413,10 @@ struct GenerationWait: Equatable, Sendable {
         "recheckChallenge": .phase("fix"), "redraftChallenge": .phase("fix"),
         "lessonReady": .done,
       ]
+    case .challengeQuestions:
+      ["writeChallengeQuestions": .phase("questions"), "challengeQuestionsReady": .done]
+    case .writingPrompt:
+      ["writeWritingPrompt": .phase("question"), "ready": .done, "signUpRequired": .done]
     case .mockPaper:
       [
         "writeMockTexts": .phase("texts"), "writeMockQuestions": .phase("questions"),
@@ -572,8 +593,23 @@ struct GenerationWait: Equatable, Sendable {
           ),
           isOptional: true, seconds: 25),
       ]
+    case .challengeQuestions:
+      [
+        Phase(
+          id: "questions",
+          label: LocalizedStringResource(
+            "Writing questions on what you studied", table: "Session",
+            comment: "The step of the wait while a challenge's questions are written"),
+          isOptional: false, seconds: 32)
+      ]
+    case .writingPrompt:
+      [Phase(id: "question", label: writingQuestion, isOptional: false, seconds: 45)]
     }
   }
+
+  fileprivate static let writingQuestion = LocalizedStringResource(
+    "Writing your question", table: "Session",
+    comment: "The wait while an essay's question is written")
 }
 
 enum GenerationFailure: Equatable, Sendable {
@@ -593,8 +629,6 @@ struct FollowedRun {
   var ended = false
   let wait: GenerationWait
   let failure: GenerationFailure?
-  /// The goal's warm-up deck, once the run reported it.
-  let warmUpID: String?
   let isRestarting: Bool
   /// Nil when nothing can be done about the failure.
   let retry: (() -> Void)?
@@ -611,6 +645,9 @@ struct GenerationFollower<Content: View>: View {
   let generationID: String?
   let kind: GenerationWait.Kind
   var namespace: String?
+  /// Says the run's phase as it changes. A screen whose own content the learner reads, such as a
+  /// question over the wait, doesn't.
+  var announces = true
   /// Asks for the run's id while the caller doesn't have it: a run saves it a few seconds after it starts.
   var readGenerationID: (() async -> String?)?
   /// A POST the learner's tap makes; nil when there's nothing left to write. Without it, a stopped
@@ -625,8 +662,6 @@ struct GenerationFollower<Content: View>: View {
 
   @Environment(OnboardingStore.self) private var onboarding
   @State private var wait: GenerationWait?
-  /// Kept through reconnections, which read the run's events from the start again.
-  @State private var warmUpID: String?
   @State private var failure: GenerationFailure?
   @State private var followedID: String?
   /// Counts reconnections, so following the same run again opens its stream again.
@@ -645,14 +680,13 @@ struct GenerationFollower<Content: View>: View {
     let run = FollowedRun(
       id: runID, ended: hasEnded, wait: wait ?? GenerationWait(kind: kind).started,
       failure: failure,
-      warmUpID: warmUpID,
       isRestarting: isRestarting,
       retry: failure.flatMap { failure -> (() -> Void)? in
         failure == .connection || restart != nil ? { retry(failure) } : nil
       })
 
     content(run)
-      .announcesStatus(run.failure == nil ? run.wait.workingLabel : nil)
+      .announcesStatus(announces && run.failure == nil ? run.wait.workingLabel : nil)
       .taskThroughPush(id: Following(id: runID, connection: connection)) {
         hasEnded = false
         failure = nil
@@ -686,12 +720,8 @@ struct GenerationFollower<Content: View>: View {
     wait = current
 
     do {
-      for try await event in onboarding.events(generationID: id, namespace: namespace) {
-        if let deckID = event.warmUpID {
-          warmUpID = deckID
-          onboarding.found(deckID: deckID, generationID: id)
-        }
-
+      for try await var event in onboarding.events(generationID: id, namespace: namespace) {
+        event.clockOffset = onboarding.clockOffset(run: id, measured: event.clockOffset)
         let wasDone = current.isDone
         current.apply(event)
         wait = current
@@ -706,11 +736,15 @@ struct GenerationFollower<Content: View>: View {
       }
 
       return current.isDone ? .ended : .ready
-    } catch is GenerationStopped {
-      return .stopped
     } catch {
-      return .lost
+      return Self.endsRun(error) ? .stopped : .lost
     }
+  }
+
+  /// A run that stopped, or one the API can't find, won't come back by reconnecting: its way on is
+  /// starting it again.
+  static func endsRun(_ error: any Error) -> Bool {
+    error is GenerationStopped || error as? APIError == .notFound
   }
 
   private func finish(_ ending: Ending) async {
@@ -793,7 +827,7 @@ struct GenerationFollower<Content: View>: View {
   }
 }
 
-/// A wait on its own: its heading and the run's timeline, for the waits that deal no quiz.
+/// A wait on its own: its heading and the run's timeline, for the waits with no lesson to try.
 struct GenerationWaitView<Leading: View>: View {
   let title: LocalizedStringResource
   let generationID: String?
@@ -871,7 +905,7 @@ struct GenerationFailureNotice: View {
   }
 
   private var icon: Image {
-    Image(systemName: failure == .connection ? "wifi.exclamationmark" : "exclamationmark.circle")
+    Image(systemName: failure == .connection ? "wifi.slash" : "exclamationmark.circle")
   }
 
   private var content: some View {
@@ -1066,9 +1100,11 @@ extension GenerationWait.Kind {
     case .lesson:
       LocalizedStringResource(
         "Writing your lesson", table: "Player")
-    case .challenge:
+    case .challenge, .challengeQuestions:
       LocalizedStringResource(
         "Writing your challenge", table: "Player")
+    case .writingPrompt:
+      GenerationWait.writingQuestion
     case .mockPaper:
       LocalizedStringResource("Getting your mock exam ready", table: "Mock")
     }
@@ -1130,5 +1166,83 @@ enum GenerationClock {
   /// Main's `formatClock`: whole seconds rounded up, as "0:18" or "1:02:05".
   static func text(_ seconds: TimeInterval) -> String {
     PlanDate.clock(seconds: Int(max(0, seconds.rounded(.up))))
+  }
+}
+
+/// Main's `useFirstLesson`: lesson 1 is the goal's read, and the run says what changed since for that
+/// lesson. A lesson the run names that the read doesn't is read again, once for each thing the run
+/// says of it; once the run is over, the goal is read until lesson 1 is ready. Reads that keep
+/// failing show the wait as a lost connection, whose Reconnect reads again without starting the run
+/// over.
+struct FirstLessonPoll<Content: View>: View {
+  let run: FollowedRun
+  let read: GoalOnboarding
+  var tailor = false
+  @ViewBuilder let content: (FollowedRun, GenerationWait.FirstLesson?) -> Content
+
+  @Environment(OnboardingStore.self) private var onboarding
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var round = 0
+  @State private var stoppedRound: Int?
+  @State private var readFor: String?
+
+  private struct Poll: Equatable {
+    let round: Int
+    let unread: String?
+    let waits: Bool
+  }
+
+  var body: some View {
+    let unread = run.wait.firstLesson.flatMap { lesson -> String? in
+      let saved = read.firstLesson?.value1
+      let newlyReady = lesson.isReady && saved?.status != .ready && saved?.status != .done
+      return lesson.id != saved?.id || newlyReady ? "\(lesson.id):\(lesson.isReady)" : nil
+    }
+    let waits = (run.ended || run.isStopped) && Self.isWriting(firstLesson(read))
+    let poll =
+      scenePhase == .active && stoppedRound != round
+        && ((unread != nil && unread != readFor) || waits)
+      ? Poll(round: round, unread: unread, waits: waits) : nil
+
+    content(
+      stoppedRound == round ? lost : run,
+      firstLesson(read, pending: unread != nil && unread != readFor)
+    )
+    .task(id: poll) {
+      guard let poll else { return }
+
+      let followed = await onboarding.followFirstLesson(goalID: read.goal.id, tailor: tailor) {
+        !poll.waits || !Self.isWriting(firstLesson($0))
+      }
+
+      guard !Task.isCancelled else { return }
+
+      if followed {
+        readFor = poll.unread
+      } else {
+        stoppedRound = poll.round
+      }
+    }
+  }
+
+  private var lost: FollowedRun {
+    FollowedRun(
+      id: run.id, ended: run.ended, wait: run.wait, failure: .connection, isRestarting: false,
+      retry: { round += 1 })
+  }
+
+  private func firstLesson(_ read: GoalOnboarding?, pending: Bool = false) -> GenerationWait
+    .FirstLesson?
+  {
+    let saved = read?.firstLesson.map { GenerationWait.FirstLesson($0.value1) }
+    if pending { return saved }
+    return run.wait.firstLesson(
+      read: saved,
+      readGenerationID: read?.generationId, generationID: run.id)
+  }
+
+  /// Missing or still being written.
+  private static func isWriting(_ lesson: GenerationWait.FirstLesson?) -> Bool {
+    lesson.map { FirstLessonStatus($0) == .writing } ?? true
   }
 }

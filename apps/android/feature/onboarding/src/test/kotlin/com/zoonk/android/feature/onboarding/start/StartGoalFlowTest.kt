@@ -16,7 +16,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -200,7 +202,7 @@ class StartGoalFlowTest {
 
     private fun sendGoal(words: String) {
         rule.onNode(hasSetTextAction()).performTextInput(words)
-        rule.onNodeWithText(appString(R.string.goal_box_submit)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
     }
 
     @Test
@@ -217,6 +219,8 @@ class StartGoalFlowTest {
     fun anExamsTargetScoreSavesFromTheCard() {
         api.draft = understoodDraft(understanding = goalsUnderstanding(details = """{"onboardingId":"$DRAFT_ID","targetScore":"160"}"""))
         show(AppRoute.StartGoal(draftId = DRAFT_ID))
+        // The choice keeps what was read behind Edit.
+        rule.onNodeWithText(appString(R.string.onboarding_edit)).performClick()
 
         val label = appString(R.string.onboarding_row_target_score)
         rule.onNodeWithContentDescription(appString(R.string.onboarding_edit_fact, label)).performClick()
@@ -238,6 +242,7 @@ class StartGoalFlowTest {
                 sources = listOf(source),
             )
         show(AppRoute.StartGoal(draftId = DRAFT_ID))
+        rule.onNodeWithText(appString(R.string.onboarding_edit)).performClick()
 
         rule.onNodeWithText(appString(R.string.onboarding_row_material)).assertExists()
         rule.onNodeWithText(source.title).assertExists()
@@ -395,7 +400,7 @@ class StartGoalFlowTest {
         api.materialWriteGate = CompletableDeferred()
         rule.onNode(hasSetTextAction()).performTextInput("test on Friday")
         rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_understood_title)).assertIsDisplayed()
+        personalize().assertIsDisplayed()
         rule.runOnUiThread { backDispatcher.onBackPressed() }
         rule.waitForIdle()
         api.materialWriteGate?.complete(Unit)
@@ -585,7 +590,6 @@ class StartGoalFlowTest {
         rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
 
-        rule.onNodeWithText(appString(R.string.goal_box_example_topic)).assertDoesNotExist()
         rule.onNodeWithText("BIO 110 — Introductory Biology").performClick()
         rule.onNodeWithText(appString(R.string.onboarding_remove_text)).assertExists()
         rule.onNodeWithText(appString(R.string.onboarding_put_back_text)).assertDoesNotExist()
@@ -964,11 +968,11 @@ class StartGoalFlowTest {
     fun anotherLearnerSeesNoneOfThePreviousOnesWork() {
         show()
         sendGoal("pass the bar exam")
-        rule.onNodeWithText(appString(R.string.onboarding_understood_title)).assertIsDisplayed()
+        personalize().assertIsDisplayed()
 
         sessionKey = "local-b"
 
-        rule.onNodeWithText(appString(R.string.onboarding_start_title)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_learn_title)).assertIsDisplayed()
         rule.onNodeWithText("pass the bar exam").assertDoesNotExist()
     }
 
@@ -1032,14 +1036,14 @@ class StartGoalFlowTest {
         rule.onNodeWithText(appString(R.string.onboarding_understanding_title)).assertIsDisplayed()
         rule.runOnUiThread { backDispatcher.onBackPressed() }
         rule.onNode(hasSetTextAction()).performTextReplacement("learn Brazilian Portuguese")
-        rule.onNodeWithText(appString(R.string.goal_box_submit)).performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.waitForIdle()
 
         first.complete(Unit)
         rule.waitForIdle()
         rule.onNodeWithText(appString(R.string.onboarding_understanding_title)).assertIsDisplayed()
         second.complete(Unit)
-        rule.onNodeWithText(appString(R.string.onboarding_understood_title)).assertIsDisplayed()
+        personalize().assertIsDisplayed()
         assertEquals(listOf("learn Portuguese", "learn Brazilian Portuguese"), api.understandCalls.map { it.goal })
     }
 
@@ -1052,7 +1056,7 @@ class StartGoalFlowTest {
 
         rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
 
-        rule.onNodeWithText(appString(R.string.onboarding_start_title)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_learn_title)).assertIsDisplayed()
         assertFalse(store.wasSentHere(DRAFT_ID))
     }
 
@@ -1062,16 +1066,16 @@ class StartGoalFlowTest {
         val create = CompletableDeferred<Unit>()
         api.createGate = create
         show(AppRoute.StartGoal(draftId = DRAFT_ID))
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        personalize().performClick()
 
         rule.onNodeWithContentDescription(appString(R.string.navigation_back)).assertIsNotEnabled()
         rule.runOnUiThread { backDispatcher.onBackPressed() }
-        rule.onNodeWithText(appString(R.string.onboarding_start_title)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.onboarding_learn_title)).assertDoesNotExist()
         create.complete(Unit)
         rule.waitForIdle()
 
         assertEquals(1, api.created.size)
-        assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute)
+        assertEquals(AppRoute.GoalSetup(GOAL_ID, personalize = true), navigator.currentRoute)
     }
 
     private fun returnToConfirmedCard() {
@@ -1081,14 +1085,34 @@ class StartGoalFlowTest {
         confirmAndReturn(route)
     }
 
+    /** One goal starts from the choice, several from the card. */
+    private fun confirmLabel() =
+        appString(
+            if (api.draft.understanding.toString().contains(
+                    "Learn statistics",
+                )
+            ) {
+                R.string.onboarding_looks_right
+            } else {
+                R.string.onboarding_guide_personalize
+            },
+        )
+
+    /** The overview's Personalize button, not its step of the same name. */
+    private fun personalize() = rule.onNode(hasText(appString(R.string.onboarding_guide_personalize)) and hasClickAction())
+
     private fun confirmAndReturn(route: AppRoute.StartGoal) {
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        val confirm = confirmLabel()
+        rule.onNode(hasText(confirm) and hasClickAction()).performClick()
         rule.runOnIdle {
-            assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute)
+            assertEquals(
+                AppRoute.GoalSetup(GOAL_ID, personalize = confirm == appString(R.string.onboarding_guide_personalize)),
+                navigator.currentRoute,
+            )
             navigator.back()
             assertEquals(route, navigator.currentRoute)
         }
-        rule.onNodeWithText(appString(R.string.onboarding_understood_title)).assertIsDisplayed()
+        rule.onNode(hasText(confirm) and hasClickAction()).assertIsDisplayed()
         assertTrue(api.releases.isEmpty())
         assertTrue(api.archived.isEmpty())
     }
@@ -1100,8 +1124,8 @@ class StartGoalFlowTest {
         api.draft = understoodDraft(activeGoalsLeft = 0).copy(goalId = UUID.fromString(GOAL_ID))
         rule.runOnIdle { store.drafts[DRAFT_ID].invalidate() }
 
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
-        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
+        personalize().performClick()
+        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID, personalize = true), navigator.currentRoute) }
         assertEquals(1, api.created.size)
         assertTrue(api.releases.isEmpty())
         assertTrue(api.archived.isEmpty())
@@ -1118,14 +1142,14 @@ class StartGoalFlowTest {
         returnToConfirmedCard()
         rule.runOnUiThread { backDispatcher.onBackPressed() }
         rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_understood_title)).assertIsDisplayed()
+        personalize().assertIsDisplayed()
         rule.runOnUiThread { backDispatcher.onBackPressed() }
         rule.onNode(hasSetTextAction()).performTextReplacement("")
         rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.onNodeWithText(appString(R.string.onboarding_intent_exam)).performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        personalize().performClick()
 
-        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
+        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID, personalize = true), navigator.currentRoute) }
         assertEquals(1, api.created.size)
         assertTrue(api.releases.isEmpty())
         assertTrue(api.understandCalls.isEmpty())
@@ -1148,7 +1172,7 @@ class StartGoalFlowTest {
         assertEquals(listOf(notes.id), api.material.sources.map { it.id })
 
         rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_understood_title)).assertIsDisplayed()
+        personalize().assertIsDisplayed()
         assertEquals(1, api.understandCalls.size)
         assertTrue(api.releases.isEmpty())
         assertTrue(api.material.sources.isEmpty())
@@ -1159,6 +1183,7 @@ class StartGoalFlowTest {
         api.draft = understoodDraft(understanding = goalsUnderstanding(details = """{"onboardingId":"$DRAFT_ID","targetScore":"160"}"""))
         returnToConfirmedCard()
 
+        rule.onNodeWithText(appString(R.string.onboarding_edit)).performClick()
         val label = appString(R.string.onboarding_row_target_score)
         rule.onNodeWithContentDescription(appString(R.string.onboarding_edit_fact, label)).performClick()
         rule.onNodeWithContentDescription(label).performTextReplacement("170")
@@ -1186,14 +1211,16 @@ class StartGoalFlowTest {
                 put("tier", "guest")
             }
         api.refusal = ApiException(ApiError.Unavailable, "USAGE_LIMIT_REACHED", 403, buildJsonObject { put("limit", limit) })
+        rule.onNodeWithText(appString(R.string.onboarding_edit)).performClick()
         val label = appString(R.string.onboarding_row_target_score)
         rule.onNodeWithContentDescription(appString(R.string.onboarding_edit_fact, label)).performClick()
         rule.onNodeWithContentDescription(label).performTextReplacement("170")
         rule.onNodeWithText(appString(R.string.onboarding_save)).performClick()
 
         rule.onNodeWithText(appString(R.string.onboarding_create_account)).assertExists()
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
-        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
+        rule.onNodeWithText(appString(R.string.onboarding_done)).performClick()
+        personalize().performClick()
+        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID, personalize = true), navigator.currentRoute) }
         assertEquals(1, api.created.size)
         assertTrue(api.revisions.isEmpty())
         assertEquals(1, api.releases.size)
@@ -1236,8 +1263,8 @@ class StartGoalFlowTest {
                 .single()
                 .copy(id = UUID.fromString(EXAM_GOAL_ID))
         api.createResult = api.createResult.copy(goals = listOf(fresh))
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
-        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(EXAM_GOAL_ID), navigator.currentRoute) }
+        personalize().performClick()
+        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(EXAM_GOAL_ID, personalize = true), navigator.currentRoute) }
         assertEquals(2, api.created.size)
     }
 
@@ -1248,8 +1275,8 @@ class StartGoalFlowTest {
         api.draft = api.draft.copy(goalId = UUID.fromString(GOAL_ID))
         api.refusal = ApiException(ApiError.Unavailable, status = 409)
         rule.runOnIdle { vm().rewrite(api.draft, "study statistics", "en") }
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
-        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
+        personalize().performClick()
+        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID, personalize = true), navigator.currentRoute) }
 
         assertTrue(api.releases.isEmpty())
         assertEquals(1, api.created.size)
@@ -1268,12 +1295,12 @@ class StartGoalFlowTest {
         api.draft = understoodDraft()
         api.createGate = CompletableDeferred()
         show(AppRoute.StartGoal(draftId = DRAFT_ID))
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        personalize().performClick()
         rule.waitForIdle()
 
         api.draftGate = CompletableDeferred()
         leaveAndOpenAgain()
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        personalize().performClick()
         rule.waitForIdle()
 
         assertEquals(1, api.created.size)
@@ -1284,17 +1311,18 @@ class StartGoalFlowTest {
         api.draft = understoodDraft()
         api.createGate = CompletableDeferred()
         show(AppRoute.StartGoal(draftId = DRAFT_ID))
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        personalize().performClick()
         rule.waitForIdle()
 
         val read = CompletableDeferred<Unit>()
         api.draftGate = read
         leaveAndOpenAgain()
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        personalize().performClick()
         api.draft = understoodDraft().copy(goalId = java.util.UUID.fromString(GOAL_ID))
         read.complete(Unit)
         rule.waitForIdle()
 
+        // The draft read again names the goal, so its setup opens as any made goal's does.
         assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute)
         assertEquals(1, api.created.size)
     }
@@ -1308,18 +1336,18 @@ class StartGoalFlowTest {
         val readsBefore = api.drafts.size
         val read = CompletableDeferred<Unit>()
         api.draftGate = read
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        personalize().performClick()
         rule.waitForIdle()
 
         api.refusal = null
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        personalize().performClick()
         rule.waitForIdle()
 
         assertEquals(readsBefore + 1, api.drafts.size)
         assertEquals(1, api.created.size)
         read.complete(Unit)
         rule.waitForIdle()
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        personalize().performClick()
         rule.waitForIdle()
         assertEquals(2, api.created.size)
     }
@@ -1329,18 +1357,18 @@ class StartGoalFlowTest {
         api.draft = understoodDraft()
         api.createGate = CompletableDeferred()
         show(AppRoute.StartGoal(draftId = DRAFT_ID))
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        personalize().performClick()
         rule.waitForIdle()
 
         api.draftFailure = ApiException(ApiError.Network)
         leaveAndOpenAgain()
         rule.waitForIdle()
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).assertDoesNotExist()
+        personalize().assertDoesNotExist()
 
         api.draftFailure = null
         rule.onNodeWithText(appString(R.string.generation_try_again)).performClick()
         rule.waitForIdle()
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        personalize().performClick()
         rule.waitForIdle()
         assertEquals(2, api.created.size)
     }
@@ -1350,12 +1378,12 @@ class StartGoalFlowTest {
         api.draft = understoodDraft()
         api.refusal = ApiException(ApiError.Network)
         show(AppRoute.StartGoal(draftId = DRAFT_ID))
-        rule.onNodeWithText(appString(R.string.onboarding_looks_right)).performClick()
+        personalize().performClick()
         rule.waitForIdle()
 
         rule.onNodeWithContentDescription(appString(R.string.navigation_back)).assertIsEnabled()
         rule.runOnUiThread { backDispatcher.onBackPressed() }
-        rule.onNodeWithText(appString(R.string.onboarding_start_title)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_learn_title)).assertIsDisplayed()
     }
 
     @Test

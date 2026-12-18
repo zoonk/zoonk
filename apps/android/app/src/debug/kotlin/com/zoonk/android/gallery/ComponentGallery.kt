@@ -83,8 +83,6 @@ import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.FilledIconButton
 import com.zoonk.android.ui.components.GoalBox
-import com.zoonk.android.ui.components.GoalExample
-import com.zoonk.android.ui.components.GoalExamples
 import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.GoalRingTrack
 import com.zoonk.android.ui.components.KindDot
@@ -386,10 +384,6 @@ private fun Fields() {
         )
         GoalBox(state = rememberTextFieldState(""), onSubmit = {})
         GoalBox(state = rememberTextFieldState("Speak Spanish for a job interview"), onSubmit = {})
-        GoalExamples(
-            listOf(GoalExample("Pass the ENEM"), GoalExample("How does inflation work?", explains = true)),
-            onPick = {},
-        )
     }
 }
 

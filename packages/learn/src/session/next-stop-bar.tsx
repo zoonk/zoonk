@@ -4,14 +4,12 @@ import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef } from "react";
 import { EnterButton } from "../_components/enter-button";
 import { type LessonLimit, LimitMainLink } from "../_components/help-limit-notice";
-import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
 import { OpeningWaitLine } from "../_components/opening-wait-line";
 import { QuestionActions, QuestionBack, QuestionMainAction } from "../_components/question-actions";
 import { ChangeSaveError } from "../_components/save-error";
 import { TaskActionBar } from "../_components/task-layout";
 import { isFocusLost } from "../_utils/is-focus-lost";
 import { useSlowWait } from "../_utils/use-slow-wait";
-import { WaitSlot, useWaitScreen } from "../wait/wait-screen";
 import { type NextStopAlternative, type NextStopView } from "./next-stop-screen";
 import { PracticeInstead } from "./practice-instead";
 import { type StoryEnd } from "./story/story";
@@ -137,7 +135,6 @@ function MainPlace({
   alternative,
   focus,
   limit,
-  quiz,
   start,
   started,
   state,
@@ -145,7 +142,6 @@ function MainPlace({
   alternative: NextStopAlternative | null;
   focus: boolean;
   limit: LessonLimit | null;
-  quiz: React.ReactNode;
   start: ReturnType<typeof useNextStopStart>;
   started: boolean;
   state: "failed" | "ready" | "waiting";
@@ -163,16 +159,14 @@ function MainPlace({
   }
 
   return (
-    quiz || (
-      <StartButton
-        busy={start.busy}
-        disabled={start.moving || state === "waiting" || Boolean(start.practice?.isPending)}
-        failed={state === "failed"}
-        focus={focus}
-        onStart={start.run}
-        started={started}
-      />
-    )
+    <StartButton
+      busy={start.busy}
+      disabled={start.moving || state === "waiting" || Boolean(start.practice?.isPending)}
+      failed={state === "failed"}
+      focus={focus}
+      onStart={start.run}
+      started={started}
+    />
   );
 }
 
@@ -180,7 +174,6 @@ function MainPlace({
 export function NextStopActionBar({
   alternative,
   limit,
-  notWritten,
   skip,
   start,
   started,
@@ -190,7 +183,6 @@ export function NextStopActionBar({
 }: {
   alternative: NextStopAlternative | null;
   limit: LessonLimit | null;
-  notWritten: LessonNotWritten | null;
   skip?: () => Promise<void>;
   start: ReturnType<typeof useNextStopStart>;
   started: boolean;
@@ -198,12 +190,6 @@ export function NextStopActionBar({
   story: StoryEnd | null;
   written: boolean;
 }) {
-  const { slotShown } = useWaitScreen();
-
-  const quiz = state === "waiting" && !limit && !notWritten && slotShown && (
-    <WaitSlot enterKey={!alternative} />
-  );
-
   const skips = state === "failed" && skip && !limit;
 
   const second = start.practice ? (
@@ -218,14 +204,12 @@ export function NextStopActionBar({
     <TaskActionBar note={hasNote && <BarNote startFailed={start.failed} wait={start.wait} />}>
       <QuestionActions
         back={story?.back && <QuestionBack onClick={story.back} />}
-        secondary={second || (alternative && quiz)}
-        stackSecondary={!second}
+        secondary={second}
       >
         <MainPlace
           alternative={alternative}
           focus={written}
           limit={limit}
-          quiz={quiz}
           start={start}
           started={started}
           state={state}

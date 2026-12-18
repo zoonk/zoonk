@@ -175,7 +175,6 @@ class TodayStoreTest {
             kind = LessonReadiness.Kind.LESSON,
             setAside = false,
             status = status,
-            warmUpId = null,
         )
 
     private companion object {

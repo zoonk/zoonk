@@ -38,7 +38,6 @@ export type LearnerSummaryGoal = GoalCountryFields &
     daysLeft: number | null;
     id: string;
     isActive: boolean;
-    /** Questions are left before its plan is set, so continuing it opens its setup instead of Today. */
     isSettingUp: boolean;
     kind: GoalKind;
     /** The language the goal is studied in: its country pickers name countries in it. */
@@ -128,6 +127,7 @@ export type LearnerSummary = {
   places: LearnerSummaryPlaces;
   /** Epoch milliseconds; later values identify newer snapshots. */
   readAt: number;
+  soundsEnabled: boolean;
   tier: LearnerTier;
   /** The active goal's saved time zone, or null when it has none yet. */
   timeZone: string | null;

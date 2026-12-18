@@ -67,7 +67,6 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   StepVariant: ["key"],
   StepVariantGeneration: ["key"],
   TargetCutoff: ["targetKey"],
-  WarmUp: ["identityKey"],
   Word: ["readingKey"],
   WorkClaim: ["key"],
 };

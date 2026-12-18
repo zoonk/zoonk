@@ -3041,6 +3041,7 @@ msgctxt "tFFMkF"
 msgid "Pause"
 msgstr "일시 정지"
 
+#. [play-audio] Button that plays a recording.
 #: src/components/prompt-audio-button.tsx
 msgctxt "J3ca41"
 msgid "Play"
@@ -3211,24 +3212,46 @@ msgid "Back to chapter"
 msgstr "챕터로 돌아가기"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "WjqxOk"
-msgid "What’s next"
-msgstr "다음 할 일"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "Tezxsy"
-msgid "Your plan is ready"
-msgstr "계획이 준비됐어요"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "PBFmO0"
-msgid "Building your plan"
-msgstr "계획을 만들고 있어요"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "계획 보기"
+
+#. [personalize] The button that asks the optional questions shaping the plan. Verb.
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "lnDCLk"
+msgid "Personalize"
+msgstr "맞춤 설정"
+
+#. [mission-step] The step of the first mission that asks the optional questions shaping the plan.
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "personalizeStep"
+msgid "Personalize"
+msgstr "맞춤 설정"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "yp1cB1"
+msgid "What to study next"
+msgstr "다음에 공부할 내용"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "SedhMm"
+msgid "See your plan"
+msgstr "계획 보기"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "m-4u6y"
+msgid "Lesson 1 done"
+msgstr "레슨 1 완료"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "rEyXO-"
+msgid "Tell me what you know so I can adjust the lessons ahead."
+msgstr "앞으로의 레슨을 조정할 수 있도록 이미 알고 있는 내용을 알려 주세요."
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "BuN4JR"
+msgid "Let’s see what comes after your first lesson."
+msgstr "첫 레슨 다음에 무엇이 있는지 볼게요."
 
 #. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/lesson/completion/lesson-completion-ready.tsx

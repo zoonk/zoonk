@@ -7,10 +7,10 @@ import { findPublishedCourseEditions } from "../courses/list-published-course-ed
 import { getExamCalendarDay, getPlanExamDays } from "../exams/_utils/plan-exam-days";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-missions";
 import { fromIsoDate, toIsoDate } from "../plans/path/plan-date";
 import { getTargetDateBounds } from "../plans/target-date-bounds";
 import { getSession } from "../users/get-session";
-import { hasOnboardingQuestions } from "../view-models/onboarding/onboarding-steps";
 import { loadCourseExam } from "./_utils/course-exam";
 import { getCourseGoalKind } from "./_utils/course-goal-kind";
 import { loadCourseOutline } from "./_utils/course-outline";
@@ -82,8 +82,8 @@ async function toExistingResult(goalId: string): Promise<CoursePathStartResult> 
     return result;
   }
 
-  const { goal, steps } = result.onboarding;
-  return { goal, inOnboarding: hasOnboardingQuestions(steps), status: "existing" };
+  const { goal, planRevealed } = result.onboarding;
+  return { goal, inOnboarding: !planRevealed, status: "existing" };
 }
 
 async function findCourseStart(
@@ -289,10 +289,14 @@ export function startCoursePath({
 }: {
   courseId: string;
   input: CoursePathStartInput;
-}): Promise<CoursePathStartResult> {
+}) {
   const parsed = coursePathStartInputSchema.safeParse(input);
 
-  return parsed.success
-    ? startCourse({ courseId, input: parsed.data })
-    : Promise.resolve({ status: "notFound" });
+  return withOnboardingMissions({
+    done: ["created", "existing"],
+    write: (): Promise<CoursePathStartResult> =>
+      parsed.success
+        ? startCourse({ courseId, input: parsed.data })
+        : Promise.resolve({ status: "notFound" }),
+  });
 }

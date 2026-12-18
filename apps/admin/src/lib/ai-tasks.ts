@@ -119,8 +119,6 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "translate-exam-words": "Writes an exam's text in a learner's language",
   "understand-goal": "Reads a goal typed in the learner's own words",
   "upload-visibility": "Decides whether an upload is public or private",
-  "warm-up-cards": "Writes the guess cards shown while a plan is built",
-  "warm-up-check": "Checks the warm-up guess cards",
   "word-ipa": "Writes how a word sounds",
   "work-field": "Sorts a learner's job into a field",
   "write-item-set": "Writes a question set around one passage",

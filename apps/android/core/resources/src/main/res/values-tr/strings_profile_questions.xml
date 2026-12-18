@@ -68,8 +68,8 @@
   "profile_questions_watch_placeholder": "ff796cc230c2c6c9fe663cf433128164751636a9a3175d13c3a810b1195cdecc",
   "profile_questions_watch_title": "3230e0d6113f843a5b72eea77cd4bb07d8fa09b7b770312b408b456974185584",
   "profile_questions_which_field": "db95afab247fb0637c378803b28107f537ada99bd115c2d17559b9ae976be21c",
-  "profile_questions_work_description": "4eb339d9d9bee322237afc94aa8c00acdaefb194aea3017a8a574b744b73d981",
-  "profile_questions_work_title": "19884b999e1803d5e6e1f1948750acf107b1aec031e105c9d5fb8327d201421c",
+  "profile_questions_work_description": "19cf481d6602930d91accceb2d298a98ed063d4affdff9df1530b6df536788f3",
+  "profile_questions_work_title": "49ecd3a64f70f30863f0ddea287a7f898b0ab1a6d44395ada6940ec7af017c54",
   "profile_questions_you_told_us": "7b294bc695b2aa284e59e8f7341b4f5995055606f47da739c08cc0c67039241f",
   "profile_questions_your_day": "92c161787acc4a5c26c16eaad3118a20e8bed742d5675c91fc4773d419eaca47"
 }
@@ -81,8 +81,8 @@
     <string name="profile_questions_skip_all_label">Seninle ilgili kalan soruları atla</string>
     <string name="profile_questions_never_ask">Bunları bir daha sorma</string>
     <string name="profile_questions_never_ask_help">Bu soruları istediğin zaman Ayarlar › Senin hakkında bölümünden cevaplayabilirsin.</string>
-    <string name="profile_questions_work_title">Şu sıralar ne yapıyorsun?</string>
-    <string name="profile_questions_work_description">Örneklerinde günlük hayatından durumlara yer vereceğiz.</string>
+    <string name="profile_questions_work_title">Çalışıyor musun, okuyor musun?</string>
+    <string name="profile_questions_work_description">Buna göre ilgini çekecek örnekler seçiyoruz.</string>
     <string name="profile_questions_job">Mesleğin (isteğe bağlı)</string>
     <string name="profile_questions_job_placeholder">Örn. yazılım mühendisi, hemşire</string>
     <string name="profile_questions_earlier_answer">Önceki cevabından</string>

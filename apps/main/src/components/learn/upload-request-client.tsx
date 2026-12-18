@@ -18,6 +18,7 @@ import {
   SuggestionResult,
   SuggestionSummary,
 } from "@zoonk/learn/_components/suggestion";
+import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
 import { type AttachedSource } from "@zoonk/learn/onboarding/onboarding-actions";
 import {
   UploadRequestCard,
@@ -48,6 +49,7 @@ export function UploadRequestClient({
 }) {
   const t = useExtracted();
   const router = useRouter();
+  const playMissionDone = usePlayMissionDone();
   const copy = useRequestCopy(request);
   const [attempt, setAttempt] = useState(0);
   const { goalId } = request;
@@ -95,12 +97,16 @@ export function UploadRequestClient({
           }}
           actions={{
             answer: async (source) => {
-              const outcome = await answerUploadRequest({ goalId, sourceIds: [source.id] });
+              const { onboardingMissions, outcome } = await answerUploadRequest({
+                goalId,
+                sourceIds: [source.id],
+              });
 
               // The API leaves the page alone, so the page reads itself again to keep the ask answered.
               if (outcome === "answered") {
                 onAnswered(source);
                 router.refresh();
+                playMissionDone(onboardingMissions);
               }
 
               return outcome;

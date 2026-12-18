@@ -45,6 +45,7 @@ describe("Saved lessons", () => {
     const replay = () => startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
 
     await expect(saveLesson({ ...input, saved: true })).resolves.toStrictEqual({
+      onboardingMissions: null,
       saved: true,
       status: "ready",
     });
@@ -89,6 +90,7 @@ describe("Saved lessons", () => {
     const where = { userLesson: { lessonId: lesson.id, userId: user.id } };
 
     await expect(saveLesson({ ...input, saved: true })).resolves.toStrictEqual({
+      onboardingMissions: null,
       saved: true,
       status: "ready",
     });
@@ -98,15 +100,16 @@ describe("Saved lessons", () => {
 
     await expect(
       saveLesson({ ...input, goalId: otherGoal.id, saved: true }),
-    ).resolves.toStrictEqual({ saved: true, status: "ready" });
+    ).resolves.toStrictEqual({ onboardingMissions: null, saved: true, status: "ready" });
 
     await expect(prisma.savedLesson.findUnique({ where })).resolves.toStrictEqual(original);
 
     await expect(
       saveLesson({ ...input, goalId: otherGoal.id, saved: false }),
-    ).resolves.toStrictEqual({ saved: false, status: "ready" });
+    ).resolves.toStrictEqual({ onboardingMissions: null, saved: false, status: "ready" });
 
     await expect(saveLesson({ ...input, saved: false })).resolves.toStrictEqual({
+      onboardingMissions: null,
       saved: false,
       status: "ready",
     });
@@ -212,6 +215,7 @@ describe("Saved lessons", () => {
     });
 
     await expect(saveLesson({ ...input, saved: false })).resolves.toStrictEqual({
+      onboardingMissions: null,
       saved: false,
       status: "ready",
     });

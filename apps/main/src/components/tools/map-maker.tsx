@@ -11,6 +11,7 @@ import {
 } from "@/lib/mind-maps/make-mind-map-action";
 import { TOOL_ATTACH_ACTIONS } from "@/lib/tools/tool-attach-actions";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
 import { ToolBox } from "@zoonk/learn/tools/tool-box";
 import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
 import { Button } from "@zoonk/ui/components/button";
@@ -29,6 +30,7 @@ type Ask = { clientKey: string; sourceIds: string[]; words: string };
 /** An ask with no answer keeps its key, so sending it again makes one map. */
 function useMapAnswer<T>() {
   const router = useRouter();
+  const playMissionDone = usePlayMissionDone();
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   const unansweredRef = useRef<T | null>(null);
 
@@ -42,7 +44,7 @@ function useMapAnswer<T>() {
     }
 
     if (outcome.status === "made") {
-      router.push(`/mind-maps/${outcome.id}`);
+      playMissionDone(outcome.onboardingMissions, () => router.push(`/mind-maps/${outcome.id}`));
     } else if (outcome.status === "materialUnavailable") {
       missing(outcome.sourceIds);
     } else {

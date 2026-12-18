@@ -382,6 +382,31 @@ describe(createGoalPath, () => {
     expect(read?.numbers).toMatchObject({ known: 0, studied: 1 });
   });
 
+  it("asks for the next lessons when lesson 1 was finished before the plan existed", async () => {
+    const { goal, library, plan, user } = await setup();
+    const [finished] = library.lessons;
+
+    await learningEventFixture({
+      contentIds: { lessonId: finished?.id ?? "" },
+      endedAt: new Date("2020-09-28T09:00:00Z"),
+      userId: user.id,
+    });
+
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
+
+    const [asked, owed] = await Promise.all([
+      prisma.plan.findUniqueOrThrow({ select: { lessonsAskedAt: true }, where: { id: plan.id } }),
+      prisma.followUp.findMany({
+        select: { input: true },
+        where: { kind: "prepareGoalLessons", userId: user.id },
+      }),
+    ]);
+
+    expect(owed).toStrictEqual([
+      { input: { goalId: goal.id, lessonsAskedAt: asked.lessonsAskedAt?.getTime() } },
+    ]);
+  });
+
   it("goes on with the chapter of a lesson the learner finished before the plan existed", async () => {
     const user = await userFixture();
 

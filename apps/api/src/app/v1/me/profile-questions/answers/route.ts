@@ -21,7 +21,10 @@ async function answerQuestion(request: Request) {
   });
 
   return result.status === "saved"
-    ? NextResponse.json({ question: result.question })
+    ? NextResponse.json({
+        onboardingMissions: result.onboardingMissions,
+        question: result.question,
+      })
     : profileQuestionError(result.status);
 }
 export const POST = withApiErrorBoundary("/v1/me/profile-questions/answers", answerQuestion);

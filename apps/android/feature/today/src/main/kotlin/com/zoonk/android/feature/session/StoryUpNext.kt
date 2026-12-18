@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.story.UpNextStory
+import com.zoonk.android.feature.wait.rememberFirstLessonTries
 import com.zoonk.android.navigation.AppNavigator
 
 /** Up next as a story's last screen, drawn at once from what the finished task's result says comes next, with the cap that holds it. */
@@ -27,7 +28,7 @@ fun StoryUpNext(
         skips,
         navigator,
         app.snackbars,
-        app.warmUps,
+        lessonsFor = { goal, lesson -> rememberFirstLessonTries(app, goal, lesson, navigator::open) },
         onClose = input.end.onClose,
         story = input.end,
         extra = input.extra.takeIf { came == null },

@@ -1,4 +1,5 @@
 import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate-contract";
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import {
   type CompletionStory,
   type StoryBeat as SavedBeat,
@@ -7,11 +8,40 @@ import { type Mission } from "@zoonk/core/sessions/missions";
 import { type Reached } from "@zoonk/core/sessions/reached";
 import { type SoundName } from "@zoonk/ui/lib/sounds";
 import { getEndingBeat } from "../../checkpoints/duel-ending";
+import { getOnboardingMissionBeats } from "./onboarding-mission-beats";
+import { type OnboardingMissionFacts } from "./story-onboarding-mission";
 
 /** The chapter a result finished, where the result carries no story of its block. */
 type ChapterBeat = { id: string; kind: "chapter"; title: string };
 
-export type StoryBeat = ChapterBeat | SavedBeat;
+/** A whole onboarding mission the result's write finished: its moment, in the day's missions' place. */
+type OnboardingMissionBeat = OnboardingMissionFacts & { id: string; kind: "onboardingMission" };
+
+export type StoryBeat = ChapterBeat | OnboardingMissionBeat | SavedBeat;
+
+/** The beats that come before the day's missions: the task's own, the week, a level, Energy. */
+const BEFORE_MISSIONS: ReadonlySet<StoryBeat["kind"]> = new Set([
+  "done",
+  "duelOutcome",
+  "energy",
+  "level",
+  "missions",
+  "week",
+]);
+
+/** A finished mission's screen, after what the task earned and before its milestones. */
+export function withOnboardingMissions(
+  beats: StoryBeat[],
+  onboardingMissions: OnboardingMissionsView | null | undefined,
+): StoryBeat[] {
+  const moments = getOnboardingMissionBeats(onboardingMissions);
+  const at = beats.findIndex((beat) => !BEFORE_MISSIONS.has(beat.kind));
+  const index = at === -1 ? beats.length : at;
+
+  return moments.length === 0
+    ? beats
+    : [...beats.slice(0, index), ...moments, ...beats.slice(index)];
+}
 
 type DoneBeat = Extract<StoryBeat, { kind: "done" }>;
 
@@ -25,6 +55,8 @@ type EarnedResult = {
   /** Keeps its screens apart from another result's. */
   id: string;
   missions: { completed: Mission["kind"][]; missions: Mission[] } | null;
+  /** The onboarding missions after the result's write: one it finished gets its screen. */
+  onboardingMissions?: OnboardingMissionsView | null;
   reached: Reached;
   stageWon?: Extract<StoryBeat, { kind: "stageWon" }> | null;
   /** The week's rings, when the result made its day studied. */
@@ -151,7 +183,7 @@ export function getShownBeats(beats: readonly StoryBeat[]): StoryBeat[] {
  * test's score), which says what Done would.
  */
 export function getEarnedBeats(result: EarnedResult): StoryBeat[] {
-  return getShownBeats(getAwardBeats(result));
+  return withOnboardingMissions(getShownBeats(getAwardBeats(result)), result.onboardingMissions);
 }
 
 /**
@@ -183,6 +215,7 @@ export function getBeatSound(beat: StoryBeat): SoundName {
       return "level";
     case "energy":
     case "missions":
+    case "onboardingMission":
     case "week":
       return "mission";
     case "milestone":
@@ -203,6 +236,8 @@ type BlockResult = {
   finishedChapter: LegacyResult["finishedChapter"];
   missions: Mission[];
   netScore: number | null;
+  /** What the block's completion settled: a mission it finished plays its moment. */
+  onboardingMissions?: OnboardingMissionsView | null;
   reached: Reached;
   story?: CompletionStory;
   total: number;
@@ -216,7 +251,7 @@ export function getBlockStoryBeats({
   result: BlockResult;
   taskKind: DoneBeat["taskKind"];
 }): StoryBeat[] {
-  return getStoryBeats({
+  const beats = getStoryBeats({
     legacy: {
       ...result,
       id: result.blockId,
@@ -225,6 +260,8 @@ export function getBlockStoryBeats({
     },
     story: result.story,
   });
+
+  return withOnboardingMissions(beats, result.onboardingMissions);
 }
 
 type LessonResult = {
@@ -232,6 +269,7 @@ type LessonResult = {
   ceremony: LegacyResult["ceremony"];
   certificates: readonly OwnedCertificateFacts[];
   finishedChapter: LegacyResult["finishedChapter"];
+  onboardingMissions?: OnboardingMissionsView | null;
   reached: Reached;
   story?: CompletionStory;
   studyBlock: BlockResult | null;
@@ -255,6 +293,7 @@ export function getLessonStoryBeats({
         ...block,
         correct: answers.correct,
         finishedChapter: block.finishedChapter ?? result.finishedChapter,
+        onboardingMissions: block.onboardingMissions ?? result.onboardingMissions,
         story: block.story ?? result.story,
         total: answers.total,
       },
@@ -262,7 +301,7 @@ export function getLessonStoryBeats({
     });
   }
 
-  return getStoryBeats({
+  const beats = getStoryBeats({
     legacy: {
       brainPower: result.brainPower,
       ceremony: result.ceremony,
@@ -278,4 +317,6 @@ export function getLessonStoryBeats({
     },
     story: result.story,
   });
+
+  return withOnboardingMissions(beats, result.onboardingMissions);
 }

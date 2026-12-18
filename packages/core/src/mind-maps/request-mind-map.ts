@@ -12,6 +12,12 @@ import {
   getMindMapIdentityKey,
 } from "../library/identity/kinds/mind-map-identity";
 import { findOwnSources } from "../library/sources/own-sources";
+import { type OnboardingMissionsView } from "../onboarding-missions/onboarding-missions-contract";
+import { loadOnboardingMissionsView } from "../onboarding-missions/onboarding-missions-view";
+import {
+  settleLearnerOnboardingMissions,
+  trackFinishedMissions,
+} from "../onboarding-missions/settle-onboarding-missions";
 import { type SentRequest, admitRequest, linkExactMap } from "./_utils/admit-mind-map-request";
 import { updateMindMapListing } from "./_utils/map-listing";
 import { ownMapInclude, toOwnMindMapView } from "./_utils/own-map-view";
@@ -22,12 +28,16 @@ import {
   type OwnMindMapView,
 } from "./own-map-contract";
 
-export type MindMapRequestResult =
+type SubmitResult =
   | { status: "unauthorized" }
   | { status: "conflict" }
   | { sourceIds: string[]; status: "materialUnavailable" }
   | { decision: RefusedUsage; status: "refused" }
   | { mindMap: OwnMindMapView; status: "ready" };
+
+export type MindMapRequestResult =
+  | Exclude<SubmitResult, { status: "ready" }>
+  | { mindMap: OwnMindMapView; onboardingMissions: OnboardingMissionsView | null; status: "ready" };
 
 function hashInput({
   language,
@@ -39,7 +49,7 @@ function hashInput({
     .digest("hex");
 }
 
-async function answerWith(id: string): Promise<MindMapRequestResult> {
+async function answerWith(id: string): Promise<SubmitResult> {
   const row = await prisma.learnerMindMap.findUniqueOrThrow({
     include: ownMapInclude,
     where: { id },
@@ -55,7 +65,7 @@ async function replaySent({
 }: {
   sent: SentRequest;
   userId: string;
-}): Promise<MindMapRequestResult | null> {
+}): Promise<SubmitResult | null> {
   const row = await prisma.learnerMindMap.findUnique({
     select: { id: true, inputHash: true },
     where: { userClientKey: { clientKey: sent.clientKey, userId } },
@@ -88,11 +98,12 @@ async function startRequest({
 }: {
   sent: SentRequest;
   viewer: EntitlementViewer;
-}): Promise<MindMapRequestResult> {
+}): Promise<SubmitResult> {
   const exactId = await findExactPublicMap(sent);
 
   if (exactId) {
     const id = await linkExactMap({ mindMapId: exactId, sent, userId: viewer.userId });
+    await settleLearnerOnboardingMissions({ userId: viewer.userId });
     await updateMindMapListing(exactId);
     return answerWith(id);
   }
@@ -105,13 +116,13 @@ async function startRequest({
 }
 
 /** The same submit sent twice, even at once, makes one request. */
-async function submitRequest({
+async function submitOnce({
   sent,
   viewer,
 }: {
   sent: SentRequest;
   viewer: EntitlementViewer;
-}): Promise<MindMapRequestResult> {
+}): Promise<SubmitResult> {
   const replay = await replaySent({ sent, userId: viewer.userId });
 
   if (replay) {
@@ -129,6 +140,21 @@ async function submitRequest({
   }
 
   return data;
+}
+
+/** A map linked in this request (of material, or a public one by its title) answers with the missions it finished. */
+async function submitRequest(input: {
+  sent: SentRequest;
+  viewer: EntitlementViewer;
+}): Promise<MindMapRequestResult> {
+  const { userId } = input.viewer;
+  const { finished, result } = await trackFinishedMissions(() => submitOnce(input));
+
+  if (result.status !== "ready") {
+    return result;
+  }
+
+  return { ...result, onboardingMissions: await loadOnboardingMissionsView({ finished, userId }) };
 }
 
 /**
@@ -202,7 +228,8 @@ export async function retryMindMap({
   const mindMap = await toOwnMindMapView({ row });
 
   if (mindMap.status !== "failed") {
-    return { mindMap, status: "ready" };
+    const onboardingMissions = await loadOnboardingMissionsView({ userId: viewer.userId });
+    return { mindMap, onboardingMissions, status: "ready" };
   }
 
   const own = await findOwnSources({

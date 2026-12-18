@@ -90,7 +90,7 @@ export function startBlueprint({ examBlueprintId, language }: Goal): ReadBluepri
 }
 
 /** An essay is a long task only for an exam whose paper asks a written answer the learner can practise. */
-async function hasWritingTasks({
+export async function hasWritingTasks({
   client,
   goal,
   knownBlueprint,

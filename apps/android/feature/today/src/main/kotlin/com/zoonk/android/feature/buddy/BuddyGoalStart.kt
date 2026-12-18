@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,12 +32,14 @@ import com.zoonk.android.feature.tutor.TutorGreeting
 import com.zoonk.android.feature.tutor.TutorSuggestion
 import com.zoonk.android.feature.tutor.TutorSuggestions
 import com.zoonk.android.feature.tutor.composerLines
+import com.zoonk.android.feature.wait.LocalTryLessons
+import com.zoonk.android.feature.wait.TryLessonEntry
+import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.lineHeight
-import com.zoonk.android.ui.components.rememberGoalExamples
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.pageMargin
@@ -61,7 +64,7 @@ internal fun BuddyGoalStart(
     val language = currentLocale().language
     val look = status.look()
     val name = buddyName(look.kind, status.buddy.name)
-    val examples = rememberGoalExamples().take(EXAMPLES).map { TutorSuggestion(it.label) }
+    val lessons = rememberEntryTries(app, navigator::open)
 
     BeforeFold { beforeFold ->
         BoxWithConstraints(Modifier.fillMaxSize().then(beforeFold), contentAlignment = Alignment.TopCenter) {
@@ -78,16 +81,7 @@ internal fun BuddyGoalStart(
                 Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     BuddyHeader(look, talked = false) { BuddyName(name) }
                     TutorGreeting(stringResource(R.string.buddy_page_goal_greeting, name))
-                    val examplesLabel = stringResource(R.string.goal_box_examples)
-                    TutorSuggestions(
-                        suggestions = examples,
-                        enabled = !sender.isSending,
-                        onSend = {
-                            goal.setTextAndPlaceCursorAtEnd(it.label)
-                            focus.requestFocus()
-                        },
-                        modifier = Modifier.semantics { contentDescription = examplesLabel },
-                    )
+                    TryLessonEntry(lessons, Modifier.padding(top = 4.dp), enabled = !sender.isSending)
                 }
                 GoalBox(
                     state = goal,
@@ -97,8 +91,6 @@ internal fun BuddyGoalStart(
                     onSubmit = { sender.send(it, language) },
                     onPasteMaterial = { sender.pasteToStart(it, goal.text.toString()) },
                     isSubmitting = sender.isSending,
-                    placeholder = stringResource(R.string.buddy_page_goal_placeholder),
-                    hiddenLabel = stringResource(R.string.buddy_page_goal_label),
                 )
                 GoalErrorAlert(
                     sender.error,
@@ -110,5 +102,3 @@ internal fun BuddyGoalStart(
         }
     }
 }
-
-private const val EXAMPLES = 3

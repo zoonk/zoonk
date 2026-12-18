@@ -11,6 +11,7 @@ import { issueEarnedCertificates } from "../certificate-issuance";
 import { startOwedWork } from "../owed-work";
 import { type GuestLinkContext, moveKeyedRows } from "./_utils/merge-keyed-rows";
 import { mergeLanguageLevels } from "./_utils/merge-language-levels";
+import { mergeOnboardingMissions } from "./_utils/merge-onboarding-missions";
 import { mergeProfileAnswers } from "./_utils/merge-profile-answers";
 import {
   mergeDailyProgress,
@@ -22,6 +23,7 @@ import { moveFollowUps } from "./_utils/move-follow-ups";
 import { movePrivateCourses } from "./_utils/move-private-courses";
 import { movePrivateKeys } from "./_utils/move-private-keys";
 import { moveTutorThreads } from "./_utils/move-tutor-threads";
+import { handleGuestLink } from "./guest-link-sink";
 
 const TRANSFER_ATTEMPTS = 3;
 
@@ -152,6 +154,7 @@ async function moveGuestData({
         throw new LinkRollbackError("alreadyLinked");
       }
 
+      await mergeOnboardingMissions(context);
       await moveTutorThreads(context);
       await movePrivateCourses(context);
       const guestAnswers = await mergeProfileAnswers(context);
@@ -167,6 +170,7 @@ async function moveGuestData({
       await mergeLearningProfile({ ...context, ...guestAnswers, sessionId });
       await mergeStudyReminder({ ...context, guestSessionId, sessionId });
       const owesWork = await moveFollowUps(context);
+      await handleGuestLink(transaction, userId);
 
       // Removed here, not in Better Auth's post-link cleanup, so no course is created for the guest in between.
       await transaction.user.delete({ where: { id: guestUserId } });

@@ -60,8 +60,10 @@ model Goal {
   audienceJudgedPractitioner Boolean?                @map("audience_judged_practitioner")
   audienceEvidenceHash       String?                 @map("audience_evidence_hash")
   audienceClaimId            String?                 @map("audience_claim_id")
-  audienceWaitUntil          DateTime?               @map("audience_wait_until")
-  audienceWaitReleasedAt     DateTime?               @map("audience_wait_released_at")
+  /// Unused. Kept until a release containing this mark is published.
+  audienceWaitUntil          DateTime?               @map("audience_wait_until") @ignore
+  /// Unused. Kept until a release containing this mark is published.
+  audienceWaitReleasedAt     DateTime?               @map("audience_wait_released_at") @ignore
   /// Once opening generation starts, an inferred change needs a replacement curriculum.
   audienceBuildStartedAt     DateTime?               @map("audience_build_started_at")
   subjectIsDiscipline        Boolean                 @map("subject_is_discipline")
@@ -93,13 +95,19 @@ model Goal {
   sourceCourse               Course?                 @relation("CourseStartSource", fields: [sourceCourseId], references: [id], onDelete: SetNull)
   primaryCourseId            String?                 @map("primary_course_id") @db.Uuid
   primaryCourse              Course?                 @relation("PrimaryCourse", fields: [primaryCourseId], references: [id], onDelete: SetNull)
-  warmUpId                   String?                 @map("warm_up_id") @db.Uuid
-  warmUp                     WarmUp?                 @relation(fields: [warmUpId], references: [id], onDelete: SetNull)
+  /// Unused. Kept until a release containing this mark is published.
+  warmUpId                   String?                 @map("warm_up_id") @ignore @db.Uuid
   /// The goal's run saves its exact opening and lesson once. Retries keep the same skill and
   /// course even when the lesson's chapter teaches other skills.
   openingSkill               Json?                   @map("opening_skill")
   openingLessonId            String?                 @map("opening_lesson_id") @db.Uuid
   openingLesson              Lesson?                 @relation(fields: [openingLessonId], references: [id], onDelete: SetNull)
+  /// When the learner first opened the goal's lesson 1 for this goal, written by that start. Once
+  /// set, no later plan or answer replaces the goal's lesson 1.
+  openingStartedAt           DateTime?               @map("opening_started_at")
+  /// When the learner chose lesson 1 over the questions that shape the plan, at creation or from
+  /// the overview; cleared by the next one they answer. While set, the build waits for none of them.
+  questionsLaterAt           DateTime?               @map("questions_later_at")
   /// The running curriculum's gate records which answers it reads, so later edits owe a rebuild.
   curriculumQuestions        String[]                @default([]) @map("curriculum_questions")
   /// When the learner first pressed the plan reveal's action. Until then, resume brings the reveal
@@ -149,13 +157,12 @@ model Goal {
   certificates               Certificate[]
   skillOutlineAsks           SkillOutlineAsk[]
   testOuts                   TestOut[]
-  privateWarmUps             WarmUp[]                @relation("PrivateWarmUps")
+  privateWarmUps             WarmUp[]                @ignore
 
   @@index([userId, status])
   @@index([examBlueprintId])
   @@index([sourceCourseId])
   @@index([primaryCourseId])
-  @@index([warmUpId])
   @@index([openingLessonId])
   @@index([productId])
   @@index([productReleaseId])

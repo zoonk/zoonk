@@ -4,7 +4,8 @@ enum WarmUpStatus {
   failed
 }
 
-/// Only a deck without a private goal can be shared.
+/// Unused. Kept until a release containing this mark is published. A private deck holds its
+/// learner's words, so it still goes with their goal.
 model WarmUp {
   id            String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
   language      String       @db.VarChar(10)
@@ -18,11 +19,11 @@ model WarmUp {
   claimedAt     DateTime     @default(now()) @map("claimed_at")
   createdAt     DateTime     @default(now()) @map("created_at")
   updatedAt     DateTime     @default(now()) @updatedAt @map("updated_at")
-  goals         Goal[]
   privateGoalId String?      @map("private_goal_id") @db.Uuid
-  privateGoal   Goal?        @relation("PrivateWarmUps", fields: [privateGoalId], references: [id], onDelete: Cascade)
+  privateGoal   Goal?        @relation(fields: [privateGoalId], references: [id], onDelete: Cascade)
 
   @@unique([language, identityKey], name: "languageIdentity")
   @@index([privateGoalId])
   @@map("warm_ups")
+  @@ignore
 }

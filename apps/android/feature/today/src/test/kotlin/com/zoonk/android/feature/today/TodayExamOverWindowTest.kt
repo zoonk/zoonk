@@ -125,6 +125,7 @@ class ExamOverTestActivity : ComponentActivity() {
                             snackbars = ExamOverTest.app.snackbars,
                             refreshIfChanged = { false },
                             refreshIfLessonsMoved = {},
+                            openStep = {},
                             examOver = true,
                         )
                         SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter))

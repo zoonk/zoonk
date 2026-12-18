@@ -109,6 +109,16 @@ final class SetupAnswersTests: XCTestCase {
     XCTAssertEqual(answered(saved, try level, steps: replied).current, .role)
   }
 
+  func testARequiredChoiceFoundDuringTheWaitComesBeforeTheLesson() {
+    var answers = start([.plan])
+    answers.askRequired([.examChoice])
+
+    XCTAssertEqual(answers.current, .examChoice)
+    XCTAssertTrue(answers.history.isEmpty)
+    answers.askRequired([.contentCountry])
+    XCTAssertEqual(answers.current, .examChoice)
+  }
+
   func testKeepsAGateWaitingWhileAnswersBeforeItAreOnTheirWayThenOpensWhereTheStepsSay() throws {
     let steps: [Step] = [.level, .placement, .followUps]
     let onPlacement = answered(

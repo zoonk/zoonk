@@ -6,6 +6,8 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { type OnboardingMissionKey } from "../../onboarding-missions/catalog";
+import { trackFinishedMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { type ProgressChange } from "../../stats/credit-activity";
 import { getExamTaskEvidence } from "../exam-speaking/speaking-evidence";
 import { loadLanguageSkillEvidence } from "../levels/record-language-evidence";
@@ -45,6 +47,8 @@ export type ConversationReviewInput = {
 export type ConversationReviewOutcome =
   | Exclude<ReviewClaim, { status: "owner" | "settled" }>
   | {
+      /** Onboarding missions the call's settlement finished, for the request that ends the call. */
+      onboardingFinished: OnboardingMissionKey[];
       progress: { brainPower: ProgressChange; energy: ProgressChange } | null;
       status: "completed";
       won: boolean;
@@ -284,19 +288,21 @@ export async function settleConversationReview({
       userId,
     }));
 
-  const progress = await settleConversation({
-    checkpointKind: owned.checkpointKind,
-    feedback,
-    objectives: scenario.objectives.length,
-    objectivesMet,
-    reviewRunId: runId,
-    row: owned.row,
-    speakingEvidence,
-    spokenSeconds,
-    timeZone,
-    usedHelp,
-    userId,
-  });
+  const { finished: onboardingFinished, result: progress } = await trackFinishedMissions(() =>
+    settleConversation({
+      checkpointKind: owned.checkpointKind,
+      feedback,
+      objectives: scenario.objectives.length,
+      objectivesMet,
+      reviewRunId: runId,
+      row: owned.row,
+      speakingEvidence,
+      spokenSeconds,
+      timeZone,
+      usedHelp,
+      userId,
+    }),
+  );
 
   const won = hasPassedConversation({
     objectives: scenario.objectives.length,
@@ -304,7 +310,7 @@ export async function settleConversationReview({
   });
 
   if (!progress) {
-    return { progress: null, status: "completed", won };
+    return { onboardingFinished, progress: null, status: "completed", won };
   }
 
   await trackCall({
@@ -318,5 +324,5 @@ export async function settleConversationReview({
 
   revalidateCacheTags([getUserProgressCacheTag(userId)]);
 
-  return { progress, status: "completed", won };
+  return { onboardingFinished, progress, status: "completed", won };
 }

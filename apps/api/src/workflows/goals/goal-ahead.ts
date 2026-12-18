@@ -3,7 +3,7 @@ import { startListeningSets } from "@/lib/listening-sets";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { settle } from "../_shared/workflow-report";
 import { writeAlphabetLesson } from "../language/alphabet-lesson";
-import { startLikelyLessons } from "./goal-lookahead";
+import { type LikelyLessons, startLikelyLessons } from "./goal-lookahead";
 import { type GoalRunContext } from "./goal-run-context";
 import {
   pickExamFormatSkillsStep,
@@ -161,19 +161,23 @@ async function prepareListeningSets({
   ]);
 }
 
+const NO_LESSONS: LikelyLessons = { firstLesson: Promise.resolve(), started: [] };
+
 export function prepareAhead({
   context,
   inputs,
   rebuild,
+  reportedLessonId,
 }: {
   context: GoalRunContext;
   inputs: GoalCurriculumInputs;
   rebuild: boolean;
+  reportedLessonId: string | null;
 }) {
   const goalId = inputs.goal.id;
 
   return Promise.all([
-    rebuild ? [] : startLikelyLessons({ context, inputs }),
+    rebuild ? NO_LESSONS : startLikelyLessons({ context, inputs, reportedLessonId }),
     rebuild ? null : prepareFieldItems({ context, inputs }),
     prepareExamFormatItems({ context, inputs }),
     prepareItemSets({ context, inputs }),

@@ -10,8 +10,8 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "../../cache/tags";
 import {
   changesAudienceAnswers,
-  releaseGoalAudienceWaits,
-} from "../../goals/_utils/release-goal-audience-waits";
+  oweAudienceJudgments,
+} from "../../goals/_utils/owe-audience-judgments";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getSession } from "../../users/get-session";
 import { findOnboardingGoalIds } from "../../view-models/onboarding/_utils/onboarding-goals";
@@ -20,7 +20,7 @@ import { toProfileQuestionSavedEvent } from "./_utils/profile-question-event";
 import {
   PROFILE_QUESTIONS,
   PROFILE_QUESTION_VERSIONS,
-  getProfileSteps,
+  getUnansweredProfileQuestions,
 } from "./profile-question-rules";
 
 export async function skipProfileQuestions({
@@ -64,7 +64,7 @@ export async function skipProfileQuestions({
 
     const memoryEnabled = profile?.memoryEnabled ?? true;
 
-    const skipped = getProfileSteps({
+    const skipped = getUnansweredProfileQuestions({
       answered: Object.fromEntries(answers.map((answer) => [answer.question, answer.version])),
       goal,
       memoryEnabled,
@@ -90,7 +90,7 @@ export async function skipProfileQuestions({
       });
 
       if (changesAudienceAnswers(missing)) {
-        await releaseGoalAudienceWaits({ tx, userId });
+        await oweAudienceJudgments({ tx, userId });
       }
 
       await oweProfileTools({ changedQuestions: missing, locale, memoryEnabled, tx, userId });
@@ -128,7 +128,7 @@ export async function skipProfileQuestions({
     }
 
     if (changesAudienceAnswers(questions)) {
-      await releaseGoalAudienceWaits({ tx, userId });
+      await oweAudienceJudgments({ tx, userId });
     }
 
     await oweProfileTools({ changedQuestions: skipped, locale, memoryEnabled, tx, userId });

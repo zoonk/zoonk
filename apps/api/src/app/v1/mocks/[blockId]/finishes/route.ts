@@ -29,7 +29,11 @@ async function postFinish(
     return examError({ status: "notFound" });
   }
 
-  return NextResponse.json({ mock: withApiImageUrls(result.mock), status: result.status });
+  return NextResponse.json({
+    mock: withApiImageUrls(result.mock),
+    onboardingMissions: result.onboardingMissions,
+    status: result.status,
+  });
 }
 
 export const POST = withApiErrorBoundary("/v1/mocks/[blockId]/finishes", postFinish);

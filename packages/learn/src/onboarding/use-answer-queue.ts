@@ -35,11 +35,13 @@ export function useAnswerQueue({
   navigation,
   onboarding,
   onBackToCard,
+  tailor,
 }: {
   actions: Pick<OnboardingActions, "answer" | "startOver">;
   navigation: Pick<OnboardingNavigation, "replaceSteps" | "toToday">;
   onboarding: PathOnboardingView;
   onBackToCard?: () => void;
+  tailor: boolean;
 }) {
   const [state, setState] = useState<FlowState>(() => ({
     current: onboarding.steps[0] ?? "plan",
@@ -71,7 +73,7 @@ export function useAnswerQueue({
       const sentIn = visit.current;
 
       const { data: outcome } = await safeAsync(() =>
-        actions.answer({ goalId, input: answer.input }),
+        actions.answer({ goalId, input: answer.input, tailor }),
       );
 
       out.current = null;

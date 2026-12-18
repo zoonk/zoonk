@@ -1,16 +1,22 @@
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
-import { QUESTIONS_THAT_ADD_QUESTIONS } from "@zoonk/core/view-models/onboarding/questions-that-add-questions";
 
 type ProgressInput = {
   current: PathOnboardingStep;
   history: readonly PathOnboardingStep[];
-  view: { steps: readonly PathOnboardingStep[]; followUps?: readonly string[] };
+  view: {
+    followUps?: readonly string[];
+    goal?: { kind: string };
+    steps: readonly PathOnboardingStep[];
+  };
 };
 
-/** A test is a task of its own, so it has no dash; the plan the questions lead to is the last one. */
-function hasDash(step: PathOnboardingStep): boolean {
-  return step !== "placement";
+/**
+ * A test is a task of its own, so it has no dash, except a language's, which opens on its offer, a
+ * question like the others. The plan the questions lead to is the last one.
+ */
+function dashes(view: ProgressInput["view"]): (step: PathOnboardingStep) => boolean {
+  return (step) => step !== "placement" || view.goal?.kind === "language";
 }
 
 /** Every profile screen shares one dot, so the bar keeps its scale. */
@@ -36,21 +42,16 @@ function getPlace<Step extends string>({
   return { current: order.indexOf(current), order };
 }
 
-/**
- * No dashes until the count of questions left is known: an answer still to come could add one, and
- * dashes would promise an end that moves. None for a plan that no question led to either.
- */
+/** An answer can add a question, whose dash then joins those ahead. None for a plan no question led to. */
 export function getSetupProgress({
   current,
   followUpIndex = 0,
   history,
   view,
 }: ProgressInput & { followUpIndex?: number }): { current: number; total: number } | null {
-  const countKnown = ![current, ...view.steps].some((step) =>
-    QUESTIONS_THAT_ADD_QUESTIONS.includes(step),
-  );
+  const hasDash = dashes(view);
 
-  if (!hasDash(current) || !countKnown) {
+  if (!hasDash(current)) {
     return null;
   }
 

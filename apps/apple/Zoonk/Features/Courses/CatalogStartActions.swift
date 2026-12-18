@@ -112,7 +112,10 @@ final class GoalSwitch {
   var failed = false
   @ObservationIgnored private var task: Task<Void, Never>?
 
-  func start(_ goalID: LearnerGoal.ID, learner: LearnerSummaryStore, router: AppRouter) {
+  func start(
+    _ goalID: LearnerGoal.ID, learner: LearnerSummaryStore, router: AppRouter,
+    then destination: AppLink = .tab(.today)
+  ) {
     guard switchingTo == nil else {
       return
     }
@@ -130,8 +133,9 @@ final class GoalSwitch {
       switchingTo = nil
 
       switch result {
-      case .done: router.showRoot(of: .today)
-      case .failed: failed = true
+      case .done where learner.summary.value?.activeGoalID == goalID:
+        router.open(link: destination)
+      case .done, .failed: failed = true
       case .obsolete: break
       }
     }
@@ -147,12 +151,12 @@ final class GoalSwitch {
 
 extension View {
   /// The page's goal switch for its start actions, kept above its panes.
-  func catalogGoalSwitch() -> some View {
-    modifier(CatalogGoalSwitchOwner())
+  func pageGoalSwitch() -> some View {
+    modifier(PageGoalSwitchOwner())
   }
 }
 
-private struct CatalogGoalSwitchOwner: ViewModifier {
+private struct PageGoalSwitchOwner: ViewModifier {
   @State private var goalSwitch = GoalSwitch()
 
   func body(content: Content) -> some View {

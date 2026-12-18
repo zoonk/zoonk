@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockAccountSession, mockSession } from "../../_test-utils/mock-session";
 import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
+import { markPlanRevealed } from "../../goals/mark-plan-revealed";
 import { updatePathGoal } from "../../goals/update-goal";
 import { learnerGoalFixture } from "../../learner/_test-utils/learner-goal";
 import { getLearnerSummary } from "../../learner/summary/get-learner-summary";
@@ -80,18 +81,12 @@ describe(getPlanTabPathView, () => {
     ).resolves.toMatchObject({ goal: { isActive: true, status: "active" }, status: "updated" });
   });
 
-  it("opens the plan and marks the goal ready once its path questions are answered", async () => {
+  it("opens the plan whatever setup questions are left, and sends the goal to setup until it was shown", async () => {
     const user = await userFixture();
     const { goal } = await learnerGoalFixture({ rounds: [1], userId: user.id });
 
     await prisma.goal.update({
-      data: {
-        details: {
-          answered: ["contentCountry", "level", "purpose", "reason", "role"],
-          placementDeclined: true,
-        },
-        planRevealedAt: null,
-      },
+      data: { details: { answered: ["level", "purpose"] }, planRevealedAt: null },
       where: { id: goal.id },
     });
 
@@ -101,9 +96,16 @@ describe(getPlanTabPathView, () => {
       status: "ready",
     });
 
-    await expect(getLearnerSummary()).resolves.toMatchObject({
-      goals: expect.arrayContaining([expect.objectContaining({ id: goal.id, isSettingUp: false })]),
-    });
+    const readSettingUp = async () => {
+      const summary = await getLearnerSummary();
+      return summary?.goals.find(({ id }) => id === goal.id)?.isSettingUp;
+    };
+
+    await expect(readSettingUp()).resolves.toBe(true);
+
+    await markPlanRevealed(goal.id);
+
+    await expect(readSettingUp()).resolves.toBe(false);
   });
 
   it("keeps tested-out stand-ins apart from those still being written, never current", async () => {

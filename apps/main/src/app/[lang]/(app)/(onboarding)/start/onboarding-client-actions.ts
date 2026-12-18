@@ -1,22 +1,23 @@
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
-import { getCourseHref } from "@/data/courses/course-href";
 import { switchLanguage } from "@/i18n/switch-language";
 import { getGoalFocusTestHref } from "@/lib/focus-test/focus-test-href";
 import { answerOnboarding } from "@/lib/goals/answer-onboarding";
 import { askMaterialQuestion } from "@/lib/goals/goal-material-questions";
+import { REVEAL_PARAM } from "@/lib/goals/goal-opens-href";
 import {
   attachGoalFile,
   attachGoalLink,
   attachGoalText,
   readUploadStatus,
 } from "@/lib/goals/goal-uploads";
-import { readWarmUp } from "@/lib/goals/read-warm-up";
+import { saveOnboardingBuddy } from "@/lib/goals/save-onboarding-buddy";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { readLearnerSummaryAgain } from "@/lib/learner/learner-store";
+import { getGoalLessonHref } from "@/lib/public/public-hrefs";
 import {
+  type ConfirmedCard,
   type CreateGoalsOutcome,
   type OnboardingActions,
-  type OnboardingNavigation,
   type OnboardingRoutes,
 } from "@zoonk/learn/onboarding/onboarding-actions";
 import { isValidLocale } from "@zoonk/utils/locale";
@@ -51,12 +52,26 @@ async function createAsGuest(
 }
 
 /**
+ * See plan counts the plan seen as the reveal opens in place. The address says so first, so the
+ * goal's page read again after the save keeps the reveal instead of sending a seen plan to Today.
+ */
+function keepRevealOpen(goalId: string) {
+  const url = new URL(globalThis.location.href);
+
+  if (url.pathname.endsWith(`/start/${goalId}`)) {
+    url.searchParams.set(REVEAL_PARAM, "true");
+    // Without a state of Next.js's own, its router takes the new address for what it reads next.
+    globalThis.history.replaceState(null, "", url);
+  }
+}
+
+/**
  * A visitor becomes a guest before their goal is read, so what follows is theirs and moves to their
  * account. Material goes through the uploads API from the browser: files go straight to storage.
  */
 export const WEB_ONBOARDING_ACTIONS: OnboardingActions = {
-  answer: async ({ goalId, input }) => {
-    const outcome = await answerOnboarding({ goalId, input });
+  answer: async ({ goalId, input, tailor }) => {
+    const outcome = await answerOnboarding({ goalId, input, tailor });
 
     // The frame and the plan's reveal draw the buddy just picked, not the one read before.
     if (input.question === "buddy" && outcome.status === "saved") {
@@ -79,10 +94,22 @@ export const WEB_ONBOARDING_ACTIONS: OnboardingActions = {
   getPlan: getPlanAction,
   joinWaitlist: joinWaitlistAction,
   languagePlanTest: getLanguagePlanTestActions,
-  markPlanRevealed: markPlanRevealedAction,
+  markPlanRevealed: (goalId) => {
+    keepRevealOpen(goalId);
+    return markPlanRevealedAction(goalId);
+  },
   placementTest: getPlacementTestActions,
   readFirstLesson: readFirstLessonAction,
-  readWarmUp,
+  saveBuddy: async (buddy) => {
+    const saved = await saveOnboardingBuddy(buddy);
+
+    // The frame and the next screens draw the buddy just picked, not the one read before.
+    if (saved) {
+      readLearnerSummaryAgain();
+    }
+
+    return saved;
+  },
   startOver: startOverAction,
   switchAppLanguage: ({ goalId, language }) => {
     if (isValidLocale(language)) {
@@ -93,9 +120,8 @@ export const WEB_ONBOARDING_ACTIONS: OnboardingActions = {
 };
 
 const WEB_ONBOARDING_ROUTES = {
-  course: getCourseHref,
   focusTest: getGoalFocusTestHref,
-  lesson: (lessonId) => `/learn/${lessonId}`,
+  lesson: ({ goalId, lessonId }) => getGoalLessonHref({ lessonId, place: { goalId } }),
   today: "/today",
 } satisfies Omit<OnboardingRoutes, "signUp">;
 
@@ -115,7 +141,7 @@ export function useStartActions({
   confirmation,
   planId,
 }: {
-  confirmation: NonNullable<Parameters<OnboardingNavigation["toSteps"]>[1]> | null;
+  confirmation: ConfirmedCard | null;
   planId: string | null;
 }) {
   const [confirmed, setConfirmed] = useState(confirmation);
@@ -147,7 +173,12 @@ export function useStartActions({
       uncertain.current === confirmed
         ? actions.createGoals(input)
         : Promise.resolve({
-            generationId: null,
+            firstLesson: confirmed.draft.opening && {
+              id: confirmed.draft.opening.lessonId,
+              minutes: confirmed.draft.opening.minutes,
+              status: "ready",
+              title: confirmed.draft.opening.title,
+            },
             goalId,
             goalIds: confirmed.goalIds,
             status: "created",

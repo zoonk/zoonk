@@ -4,7 +4,7 @@ import { readCurrentGoal } from "../../../learner/facts/learning-profile";
 import { readSavedPlan } from "../../../learner/facts/saved-plan";
 import { getOwnedGoal } from "../../../learner/get-owned-goal";
 import { getSession } from "../../../users/get-session";
-import { isGoalPathSetupLeft, isPlanRevealOwed } from "../../onboarding/onboarding-steps";
+import { isPlanRevealOwed } from "../../onboarding/onboarding-steps";
 
 /** Do not persist an empty day before the background plan has items. */
 async function isPlanBuilt({ goalId, userId }: { goalId: string; userId: string }) {
@@ -28,8 +28,8 @@ export type TodayAdmission =
   | { owned: Extract<OwnedGoal, { status: "ready" }>; status: "admitted" };
 
 /**
- * Read-only; admits only an owned active goal with a built plan, completed setup and a seen
- * reveal. The reveal reads the day it introduces before it's seen (`revealing`).
+ * Read-only; admits only an owned active goal with a built plan and a seen reveal. The reveal reads
+ * the day it introduces before it's seen (`revealing`).
  */
 export async function admitToday(
   requestedGoalId?: string,
@@ -72,8 +72,7 @@ export async function admitToday(
 
   const { id, kind, title } = owned.goal;
 
-  // A plan is built while the questions are still answered, and is shown once before its first day.
-  if (!built || isGoalPathSetupLeft(owned.goal) || (!revealing && isPlanRevealOwed(owned.goal))) {
+  if (!built || (!revealing && isPlanRevealOwed(owned.goal))) {
     return {
       goal: { displayName: owned.goal.displayName, id, kind, title },
       status: "preparing",

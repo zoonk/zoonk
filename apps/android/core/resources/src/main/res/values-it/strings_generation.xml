@@ -5,7 +5,6 @@
   "generation_connection_lost_description": "96e04e7522b6c17eb00b623cbb09020f916575420b51ae8e81d1b8cbd84b5a03",
   "generation_curriculum": "52a2f2cfa1933aaf6d74a851682dbb08e6560cc1017bd80ec81532bcaa06e914",
   "generation_curriculum_plan": "95f15fd079c27f63d8d9c55025a9cbff3bbb0fb5e44c1f0c42a5912cd3dc0cf8",
-  "generation_failed_description": "69e41428882a91a403b193986503084d07b7402af5df7b491c4ea0ee32a723a8",
   "generation_failed_ours": "a92769aa4c534830dce8c1d139d3af168c0f3184a9c6441b02122641bd2834b8",
   "generation_first_lesson": "9d71f3b1b750f530abd8e2922123ac97b89de1a7d77363699f8a34240191e25f",
   "generation_first_lesson_day": "9ffba6a029e68cf691fe7e8c5a46ba36db252378ba89985185d6aa9a84a2444e",
@@ -30,8 +29,6 @@
     <string name="generation_reconnect">Riconnettiti</string>
     <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">Abbiamo avuto un problema</string>
-    <!-- A stopped lesson's line in a list. -->
-    <string name="generation_failed_description">Abbiamo avuto un problema.</string>
     <!-- Starts something that failed or never started again. -->
     <string name="generation_try_again">Riprova</string>
     <string name="generation_goal">Stiamo leggendo il tuo obiettivo</string>

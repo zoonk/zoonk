@@ -61,6 +61,7 @@
   "player_key_points": "91be72a62502d6c5a5054f9c705a60e0b1e8df432f8b75ab5491225feb2ec56a",
   "player_know_this": "7539dcb818f200e32b5df2af11ddad1c78f398744cd702d2123f92f1fc8a2518",
   "player_latin_letters": "d4037b94389333bb0f38b9823902ed40f986fdbd5406e9bf45a829d6a41e257a",
+  "player_learn_something_else": "566c5a2c12edd7ec73174a62b7b24aff2d1738acb1a9a1ce30fa7eee0e7870f7",
   "player_leave_description": "48e18e0ec7950f2add7b02618890abbd8ed0755381699c9249ee218da7b336cb",
   "player_leave_title": "3cea3abed641caa899906b5a3b219ef70fac47afc61ffcf5e074df9443594cc8",
   "player_lesson_complete": "cbb709d22a4255706059af72c5ad8fa03d07603f0e93a9f6cdc17581702894cd",
@@ -331,6 +332,8 @@ Marks the learner's answer as wrong. -->
     </plurals>
     <string name="player_build_my_plan">Planımı oluştur</string>
     <string name="player_create_account_to_save">Ücretsiz hesap oluştur</string>
+    <!-- At the end of a lesson tried without a goal: opens the goal box to name something else to learn. -->
+    <string name="player_learn_something_else">Başka bir şey öğren</string>
     <string name="player_nothing_left_title">Cevaplanacak soru kalmadı</string>
     <string name="player_nothing_left_description">Sonucunu görmek için bitir.</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->

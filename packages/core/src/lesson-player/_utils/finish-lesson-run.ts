@@ -12,6 +12,7 @@ import { finishExplanations } from "../../goals/_utils/finish-explanations";
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getSecondTakeSkillId } from "../../library/second-takes/second-take-identity";
+import { settleOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import {
   type CompletedLessonItems,
   completeLessonPlanItems,
@@ -22,9 +23,9 @@ import { type BlockPayload, readBlockPayload } from "../../sessions/block-payloa
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { creditActivity } from "../../stats/credit-activity";
 import { type FinishFacts, settleFinishedStop } from "../../stops/_utils/finish-facts";
-import { lessonPlacementOfferSchema } from "../contract";
 import { type LessonRunTally } from "../lesson-run";
 import { scoreLibraryLesson } from "../lesson-score";
+import { lessonPlacementOfferSchema } from "../placement-offer-contract";
 import { recordSkippedWritingSteps } from "./completion-steps";
 import { trackLessonCompleted } from "./lesson-events";
 import { hasFinishedLessonBefore } from "./lesson-runs";
@@ -254,6 +255,9 @@ export async function finishLessonRun({
 
     const explanationsFinished = await finishExplanations(tx, { lessonId, userId });
 
+    // A finished block settles its onboarding steps with the block; a lesson outside one, here.
+    const onboarding = blockDone ? null : await settleOnboardingMissions(tx, { userId });
+
     return {
       completedBlock: blockDone ? block : null,
       completion: {
@@ -267,6 +271,7 @@ export async function finishLessonRun({
       explanationsFinished,
       languageGoals,
       modelChanged: changed,
+      onboardingFinished: onboarding?.finished ?? [],
       placementOffer: isJsonObject(currentRun.contentIds)
         ? lessonPlacementOfferSchema.safeParse(currentRun.contentIds.placementOffer).data
         : undefined,

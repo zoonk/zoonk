@@ -1,5 +1,6 @@
 import { AuthGateScreen } from "@/components/auth-gate";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
+import { ReadyLessons } from "@/components/learn/ready-lessons";
 import { StoryHostView } from "@/components/session/story-host-view";
 import { redirect } from "@/i18n/navigation";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
@@ -7,6 +8,10 @@ import { getQuestionTutorViewer } from "@/lib/learn/tutor-viewer";
 import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { readLessonWritingRequest } from "@/lib/lessons/lesson-writing-href";
+import {
+  NO_READY_LESSONS,
+  readFirstLessonReadyLessons,
+} from "@/lib/ready-lessons/read-ready-lessons";
 import { LESSON_LIMIT_PARAM, readLessonLimitParam } from "@/lib/session/lesson-limit-param";
 import { SESSION_BLOCK_PARAM, readSessionBlockParam } from "@/lib/session/session-block-param";
 import { SESSION_GOAL_PARAM, readSessionGoalParam } from "@/lib/session/session-goal-param";
@@ -18,7 +23,6 @@ import {
   readStopWaitParam,
 } from "@/lib/session/session-stop-param";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
-import { getFirstLessonWarmUp } from "@zoonk/core/lookahead/get-first-lesson-warm-up";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { getStudyBlock } from "@zoonk/core/sessions/get-study-block";
 import { getStudyBlockStory } from "@zoonk/core/sessions/get-study-block-story";
@@ -29,7 +33,6 @@ import { readMindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
 import { canStartStop, findSetStop, getNextStops, getUpNext } from "@zoonk/learn/session/set-stops";
-import { safeAsync } from "@zoonk/utils/error";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
@@ -73,12 +76,20 @@ function findNamedBlock({ next, search }: { next: GoalNext | null; search: Searc
   return blockId && sessionId ? { blockId, sessionId } : null;
 }
 
-async function loadLessonFacts({ search, stop }: { search: Search; stop: GoalStop }) {
+async function loadLessonFacts({
+  goalId,
+  search,
+  stop,
+}: {
+  goalId: string;
+  search: Search;
+  stop: GoalStop;
+}) {
   const { lessonId } = stop;
 
   // Another stop's wait is its own writing, which Up next follows from the address.
   if (stop.kind !== "lesson" || !lessonId) {
-    return { availability: null };
+    return { facts: { availability: null }, readyLessons: NO_READY_LESSONS };
   }
 
   const waiting = await getLessonWaitingState({ lessonId });
@@ -96,18 +107,17 @@ async function loadLessonFacts({ search, stop }: { search: Search; stop: GoalSto
   const availability = stop.hold;
   const waits = lesson !== "ready" && !notWritten && !availability;
 
-  // The card is optional: a deck that can't be read leaves the wait without it.
-  const { data: warmUp } = waits
-    ? await safeAsync(() => getFirstLessonWarmUp({ lessonId }))
-    : { data: null };
-
   return {
-    availability,
-    generationId: getAskedRunId(asked),
-    lesson,
-    lessonKind: state?.kind,
-    notWritten,
-    warmUp,
+    facts: {
+      availability,
+      generationId: getAskedRunId(asked),
+      lesson,
+      lessonKind: state?.kind,
+      notWritten,
+    },
+    readyLessons: waits
+      ? await readFirstLessonReadyLessons({ goalId, lessonId })
+      : NO_READY_LESSONS,
   };
 }
 
@@ -133,8 +143,8 @@ async function NextView({
     return leaveToToday();
   }
 
-  const [facts, told, buddy] = await Promise.all([
-    loadLessonFacts({ search, stop }),
+  const [{ facts, readyLessons }, told, buddy] = await Promise.all([
+    loadLessonFacts({ goalId, search, stop }),
     finished
       ? getStudyTimeZone().then((timeZone) => getStudyBlockStory({ ...finished, timeZone }))
       : null,
@@ -146,18 +156,20 @@ async function NextView({
 
   return (
     <SessionMain>
-      <SessionNextClient
-        {...facts}
-        {...(wait && { generationId: typeof generation === "string" ? generation : null })}
-        buddy={buddy}
-        goalId={goalId}
-        key={`${goalId}:${stop.key}`}
-        next={next}
-        readback={told?.status === "ready" ? told.story : null}
-        stop={stop}
-        storyId={readSessionStopParam(search[SESSION_STORY_PARAM])}
-        wait={wait}
-      />
+      <ReadyLessons firstPage={readyLessons} origin={{ goalId }}>
+        <SessionNextClient
+          {...facts}
+          {...(wait && { generationId: typeof generation === "string" ? generation : null })}
+          buddy={buddy}
+          goalId={goalId}
+          key={`${goalId}:${stop.key}`}
+          next={next}
+          readback={told?.status === "ready" ? told.story : null}
+          stop={stop}
+          storyId={readSessionStopParam(search[SESSION_STORY_PARAM])}
+          wait={wait}
+        />
+      </ReadyLessons>
     </SessionMain>
   );
 }

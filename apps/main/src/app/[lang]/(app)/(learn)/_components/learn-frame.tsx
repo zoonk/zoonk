@@ -1,6 +1,7 @@
 import { CommandPaletteScope } from "@/app/[lang]/app-command-palette";
 import { UsageDataNotice } from "@/app/[lang]/usage-data-notice";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
+import { MainMissionDone } from "@/components/learn/main-mission-done";
 import { LearnerSeedChannel } from "@/components/learner/learner-seed-provider";
 import { VisitorBarLinks } from "@/components/login-bar-link";
 import { TabMissionsProvider } from "@/lib/learn/tab-missions-provider";
@@ -51,31 +52,39 @@ const FRAME_BAR_VAR_CLASS = cn(
   "[&:has(>div>[data-slot=learn-frame-bar]):not(:has([data-slot=learn-shell-main]_[data-slot=page-top-bar]))]:[--frame-bar:calc(0.75rem+1px)]",
 );
 
+function LearnFrameProviders({ children }: { children: React.ReactNode }) {
+  return (
+    <LearnerSeedChannel>
+      <MainLearnProvider>
+        <MainMissionDone>
+          <TabMissionsProvider>{children}</TabMissionsProvider>
+        </MainMissionDone>
+      </MainLearnProvider>
+    </LearnerSeedChannel>
+  );
+}
+
 /**
  * The learner comes from the learner summary: a private section reads it with the page, so a hard
  * load paints it with the page. The static shell and every prefetch draw the neutral look until then.
  */
 export function LearnFrame({ children }: { children: React.ReactNode }) {
   return (
-    <LearnerSeedChannel>
-      <MainLearnProvider>
-        <TabMissionsProvider>
-          <LearnShell className="overflow-x-clip">
-            <SkipToContent />
-            <LearnAppSidebar tabs={<LearnSideTabs />} />
+    <LearnFrameProviders>
+      <LearnShell className="overflow-x-clip">
+        <SkipToContent />
+        <LearnAppSidebar tabs={<LearnSideTabs />} />
 
-            <LearnShellContent className={FRAME_BAR_VAR_CLASS}>
-              <UsageDataNotice className={FRAME_COLUMN_CLASS} />
-              <LearnTopBar />
-              <LearnFrameMain>{children}</LearnFrameMain>
-              <LearnBottomTabs />
-            </LearnShellContent>
+        <LearnShellContent className={FRAME_BAR_VAR_CLASS}>
+          <UsageDataNotice className={FRAME_COLUMN_CLASS} />
+          <LearnTopBar />
+          <LearnFrameMain>{children}</LearnFrameMain>
+          <LearnBottomTabs />
+        </LearnShellContent>
 
-            <AppPageHistory />
-            <CommandPaletteScope />
-          </LearnShell>
-        </TabMissionsProvider>
-      </MainLearnProvider>
-    </LearnerSeedChannel>
+        <AppPageHistory />
+        <CommandPaletteScope />
+      </LearnShell>
+    </LearnFrameProviders>
   );
 }

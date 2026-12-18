@@ -202,7 +202,7 @@ async function describePersona({
   const writing = opening?.kind === "lesson-writing" && [
     "Its writing starts as the learner's own start does. With paid AI on, it writes the lesson and opens it when done. With the API on ZOONK_NO_AI_SPEND=hold it stays in progress until you finish it:",
     `  pnpm dev:persona --finish-writing ${opening.id}`,
-    "The wait shows its warm-up quiz only on a learner's first lesson: add --day 1.",
+    "The wait shows the lessons to try only on a learner's first lesson: add --day 1.",
   ];
 
   return [

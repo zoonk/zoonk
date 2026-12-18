@@ -74,6 +74,8 @@ val routeSamples: List<AppRoute> =
         AppRoute.Explain("goal-1"),
         AppRoute.PlanLink("plan-1"),
         AppRoute.Login,
+        AppRoute.MissionDone("firstSteps", total = 4, next = "studyTools", nextSteps = 6),
+        AppRoute.GoalSetup("goal-1", personalize = true),
         AppRoute.Privacy,
         AppRoute.Terms,
         AppRoute.Blog,

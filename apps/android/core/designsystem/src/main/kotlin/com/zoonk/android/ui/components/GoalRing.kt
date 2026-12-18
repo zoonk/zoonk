@@ -1,11 +1,17 @@
 package com.zoonk.android.ui.components
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
@@ -23,7 +29,8 @@ fun studyTrackColor() = MaterialTheme.colorScheme.onSurface.copy(alpha = if (Loc
 /**
  * A day's share of its goal as a ring (main's `GoalRing`), filled in the progress color from the
  * top. Decorative: the row it sits in says the day's status. A [key] ring is a mark in a row: a heavier line.
- * A [quiet] ring stands beside a stronger one, as a chart's bars beside its best.
+ * A [quiet] ring stands beside a stronger one, as a chart's bars beside its best. A [moving] ring turns a quarter arc instead
+ * of filling, for a wait past its usual time (main's `ProgressRing moving`): a full ring means done.
  */
 @Composable
 fun GoalRing(
@@ -33,8 +40,10 @@ fun GoalRing(
     size: Dp = 30.dp,
     key: Boolean = false,
     quiet: Boolean = false,
+    moving: Boolean = false,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
+    val turn = if (moving) rememberTurn() else null
     val onSurface = MaterialTheme.colorScheme.onSurface
     val progress = MaterialTheme.colorScheme.tertiary.let { if (quiet) it.copy(alpha = QUIET_ALPHA) else it }
     val trackColor =
@@ -65,11 +74,12 @@ fun GoalRing(
                 size = arcSize,
                 style = Stroke(width = stroke),
             )
-            if (share > 0f) {
+            val shown = if (moving) MOVING_SHARE else share.coerceIn(0f, 1f)
+            if (shown > 0f) {
                 drawArc(
                     color = progress,
-                    startAngle = -90f,
-                    sweepAngle = 360f * share.coerceAtMost(1f),
+                    startAngle = -90f + (turn?.value ?: 0f),
+                    sweepAngle = 360f * shown,
                     useCenter = false,
                     topLeft = topLeft,
                     size = arcSize,
@@ -88,3 +98,16 @@ private const val KEY_STROKE_SHARE = 36f / 5.5f
 
 /** Main's `stroke-success/45`. */
 private const val QUIET_ALPHA = 0.45f
+
+/** One turn every two seconds, as main's `animate-spin` at `2s`; Android's animator scale stops it where motion is off. */
+@Composable
+private fun rememberTurn(): State<Float> =
+    rememberInfiniteTransition(label = "ring turn").animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(TURN_MILLIS, easing = LinearEasing)),
+        label = "ring angle",
+    )
+
+private const val MOVING_SHARE = 0.25f
+private const val TURN_MILLIS = 2_000

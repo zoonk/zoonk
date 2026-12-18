@@ -202,6 +202,7 @@ export function duelCompletion({
     milestones: [],
     missions: [],
     netScore: null,
+    onboardingMissions: null,
     reached: { energy: null, level: null },
     sessionId: checkpoint.sessionId,
     topHyperdrive: 0,

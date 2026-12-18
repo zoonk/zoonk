@@ -44,7 +44,6 @@ export type WorkflowRunState = {
   skillName: string | null;
   steps: Partial<Record<string, GenerationStepState>>;
   stepTimes: Partial<Record<string, GenerationStepTimes>>;
-  warmUpId: string | null;
 };
 
 export type WorkflowRunAction =
@@ -74,7 +73,6 @@ export const INITIAL_WORKFLOW_RUN_STATE: WorkflowRunState = {
   skillName: null,
   stepTimes: {},
   steps: {},
-  warmUpId: null,
 };
 
 function isSettled(state: WorkflowRunState): boolean {
@@ -108,12 +106,18 @@ function recordFirstLesson(
   state: WorkflowRunState,
   message: StepStreamMessage,
 ): GenerationFirstLesson | null {
-  if (message.step === "writeFirstLesson" && message.lessonId && message.lessonTitle) {
+  if (
+    message.step === "writeFirstLesson" &&
+    message.lessonId &&
+    message.lessonTitle &&
+    message.lessonMinutes
+  ) {
     const ready =
       state.firstLesson?.id === message.lessonId && state.firstLesson.status === "ready";
 
     return {
       id: message.lessonId,
+      minutes: message.lessonMinutes,
       status: ready ? "ready" : "writing",
       title: message.lessonTitle,
     };
@@ -141,7 +145,6 @@ function recordStep(
     skillName: message.skillName ?? state.skillName,
     stepTimes: recordStepTime(state, message),
     steps: { ...state.steps, [message.step]: status },
-    warmUpId: message.warmUpId ?? state.warmUpId,
   };
 }
 
@@ -255,13 +258,10 @@ export function workflowRunReducer(
         reconnectIn: null,
       };
     case "restart":
-      // The deck is the goal's, so its card, or the word it won't come, stays through Try again.
       return {
         ...INITIAL_WORKFLOW_RUN_STATE,
         connection: state.connection + 1,
         replaced: [...state.replaced, ...action.runIds],
-        steps: state.steps.warmUpFailed ? { warmUpFailed: state.steps.warmUpFailed } : {},
-        warmUpId: state.warmUpId,
       };
     default:
       return state;

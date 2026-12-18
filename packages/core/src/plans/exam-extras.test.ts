@@ -76,7 +76,10 @@ describe("exam strategy", () => {
     const accepted = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
     const changes = await prisma.planChange.count({ where: { planId: plan.id } });
 
-    await expect(edit(operations)).resolves.toStrictEqual({ status: "unchanged" });
+    await expect(edit(operations)).resolves.toStrictEqual({
+      onboardingMissions: null,
+      status: "unchanged",
+    });
 
     await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(changes);
 

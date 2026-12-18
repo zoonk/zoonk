@@ -22,7 +22,7 @@ import {
   replayKeptAnswers,
 } from "./section-moves";
 import { useMockDrafts } from "./use-mock-drafts";
-import { useEssayGrading, useSettlement } from "./use-mock-result-reads";
+import { useEssayGrading, useHandedIn, useSettlement } from "./use-mock-result-reads";
 import { useSpeakingStart } from "./use-speaking-start";
 
 /** A retry after the timeout is safe: a handed-in section stays handed in. */
@@ -137,6 +137,7 @@ export function useMockRunner({
   initial: MockView;
 }): MockRunner {
   const [view, setView] = useState(initial);
+  const { onboardingMissions, readHandedIn } = useHandedIn();
   const [position, setPosition] = useState(initial.current?.resume ?? 0);
   const [reached, setReached] = useState(initial.current?.resume ?? 0);
   const [changed, setChanged] = useState<readonly number[]>(() => getChargedPositions(initial));
@@ -147,7 +148,7 @@ export function useMockRunner({
   const [busy, setBusy] = useState<MockStep | null>(null);
   const [error, setError] = useState(false);
   const { essayGrading, gradeEssays } = useEssayGrading({ actions, setView, view });
-  useSettlement({ actions, setView, view });
+  useSettlement({ actions, onHandedIn: readHandedIn, setView, view });
   const speaking = useSpeakingStart({ start: actions.startSpeaking, step });
   const slow = useTakingLong({ active: busy !== null, afterMs: STEP_BOUNDS.slowMs });
 
@@ -264,11 +265,12 @@ export function useMockRunner({
     error,
     essayGrading,
     failedDrafts: drafts.failedDrafts,
-    finish: () => step("finish", actions.finish),
+    finish: () => step("finish", () => readHandedIn(actions.finish())),
     go: (target) => move(target, false),
     gradeEssays,
     lastQuestion: position >= questions.length - 1,
     moves,
+    onboardingMissions,
     pending,
     play: (setId) => countPlay({ play: actions.play, setId, setView }),
     position,
@@ -280,7 +282,8 @@ export function useMockRunner({
     slow,
     speakingWriting: speaking.speakingWriting,
     startSpeaking: speaking.startSpeaking,
-    submitSection: () => step("submit", () => actions.submit(view.current?.section ?? 0)),
+    submitSection: () =>
+      step("submit", () => readHandedIn(actions.submit(view.current?.section ?? 0))),
     timeOutQuestion: () => move(position + 1, true),
     timeUp,
     toggleUnsure: () => question && !pending && !timeUp && drafts.toggleUnsure(question.itemId),

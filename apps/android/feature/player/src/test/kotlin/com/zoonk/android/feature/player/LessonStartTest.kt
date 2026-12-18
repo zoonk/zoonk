@@ -62,6 +62,7 @@ class LessonStartTest {
 
     private suspend fun TestScope.player(
         tapped: Boolean,
+        startsForGoalId: String? = null,
         firstAnswer: String? = null,
         saved: SavedStateHandle = SavedStateHandle(),
         draftStore: DraftStore? = null,
@@ -75,6 +76,7 @@ class LessonStartTest {
             lessonId = LESSON_ID,
             studySessionId = null,
             firstAnswer = firstAnswer,
+            startsForGoalId = startsForGoalId,
             tapped = tapped,
             openStop = openStop,
             store = LessonPlayerStore(api, cache),
@@ -410,6 +412,18 @@ class LessonStartTest {
             api.startGate?.complete(Unit)
             advanceUntilIdle()
             assertTrue(vm.state.value?.run is LessonRun.Started)
+        }
+
+    @Test fun aRequiredQuestionFoundAtStartReopensTheGoalTheLessonWasFor() =
+        runTest(dispatcher) {
+            api.startGate =
+                CompletableDeferred<Unit>().apply {
+                    completeExceptionally(ApiException(ApiError.Unavailable, "SETUP_REQUIRED", 409))
+                }
+            val vm = player(tapped = true, startsForGoalId = "goal")
+            vm.open(lesson)
+            advanceUntilIdle()
+            assertEquals(AppRoute.GoalSetup("goal"), vm.openElsewhere.value)
         }
 
     @Test fun aStopRedirectsOnlyItsOwnVisitAndNeverStartsTheLesson() =

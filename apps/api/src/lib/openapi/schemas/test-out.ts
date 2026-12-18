@@ -1,5 +1,6 @@
 import { levelTestOutLevelSchema } from "@zoonk/core/language/level-test/level-test-contract";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
+import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { activityWeekBeatSchema } from "@zoonk/core/progress/studied-day-contract";
 import { finishedChapterSchema } from "@zoonk/core/sessions/completion-contract";
 import { progressCelebrationShape } from "@zoonk/core/sessions/progress-celebration";
@@ -91,6 +92,13 @@ export const testOutSchema = z
     level: levelTestOutLevelSchema
       .nullable()
       .meta({ description: "The language level it covers, if it does" }),
+    onboardingMissions: onboardingMissionsSchema
+      .nullable()
+      .optional()
+      .meta({
+        description:
+          "Only on the finish's response (POST …/completions): the learner's onboarding missions after it, `finished` naming those a chapter test finished. Absent on the other answers",
+      }),
     questions: z
       .array(testOutQuestionSchema)
       .meta({

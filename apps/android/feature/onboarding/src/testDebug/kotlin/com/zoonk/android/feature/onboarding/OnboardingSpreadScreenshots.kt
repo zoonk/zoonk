@@ -159,7 +159,6 @@ class OnboardingSpreadScreenshots {
                 plans.shownPlan = plans.shownPlan.copy(placementTest = placement)
                 PlanStore(plans, cache)
             },
-            isGuest = false,
             rememberAppNavigator(),
         )
     }

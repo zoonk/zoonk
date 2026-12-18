@@ -20,7 +20,7 @@ async function runReview(
   const claim = await claimConversationReview({ ...input, runId });
 
   if (claim.status === "settled") {
-    return { progress: null, status: "completed", won: false };
+    return { onboardingFinished: [], progress: null, status: "completed", won: false };
   }
 
   if (claim.status !== "owner") {

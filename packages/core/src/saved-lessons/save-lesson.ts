@@ -5,10 +5,13 @@ import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getSavedLessonsCacheTag } from "../cache/tags";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { findStartableLesson } from "../lesson-player/_utils/lesson-rows";
+import { settleActivityOnboardingMissions } from "../onboarding-missions/activity-onboarding-missions";
+import { type OnboardingMissionsView } from "../onboarding-missions/onboarding-missions-contract";
+import { loadOnboardingMissionsView } from "../onboarding-missions/onboarding-missions-view";
 import { type SaveLessonInput } from "./contract";
 
 export type SaveLessonResult =
-  | { saved: boolean; status: "ready" }
+  | { onboardingMissions: OnboardingMissionsView | null; saved: boolean; status: "ready" }
   | { status: "notFound" | "unauthorized" };
 
 export async function saveLesson({
@@ -31,7 +34,12 @@ export async function saveLesson({
   if (!saved) {
     await prisma.savedLesson.deleteMany({ where: { lessonId, userId } });
     revalidateCacheTags([getSavedLessonsCacheTag(userId)]);
-    return { saved: false, status: "ready" };
+
+    return {
+      onboardingMissions: await loadOnboardingMissionsView({ goalId, userId }),
+      saved: false,
+      status: "ready",
+    };
   }
 
   const lesson = await findStartableLesson({ lessonId, userId });
@@ -46,5 +54,10 @@ export async function saveLesson({
   });
 
   revalidateCacheTags([getSavedLessonsCacheTag(userId)]);
-  return { saved: true, status: "ready" };
+
+  return {
+    onboardingMissions: await settleActivityOnboardingMissions({ goalId, userId }),
+    saved: true,
+    status: "ready",
+  };
 }

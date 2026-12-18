@@ -77,8 +77,10 @@ import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.doneBeats
 import com.zoonk.android.feature.story.earnedBeats
 import com.zoonk.android.feature.story.storyMissions
+import com.zoonk.android.feature.story.withMissionsDone
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -469,15 +471,18 @@ private fun PatternResult(
 ) {
     val beats =
         remember(result) {
-            earnedBeats(
-                Earned(
-                    id = patternId,
-                    ceremony = result.ceremony,
-                    certificates = result.certificates,
-                    level = result.reached.level,
-                    energy = result.reached.energy,
-                    missions = result.missionMoment?.storyMissions(patternId),
+            withMissionsDone(
+                earnedBeats(
+                    Earned(
+                        id = patternId,
+                        ceremony = result.ceremony,
+                        certificates = result.certificates,
+                        level = result.reached.level,
+                        energy = result.reached.energy,
+                        missions = result.missionMoment?.storyMissions(patternId),
+                    ),
                 ),
+                result.onboardingMissions.doneBeats(patternId),
             )
         }
     val wayOn = onNext ?: onClose

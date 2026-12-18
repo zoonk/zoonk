@@ -142,8 +142,6 @@ export const boundaries = {
   "@zoonk/ai/tasks/quality/lesson-quality-check": { checkLessonQuality: vi.fn() },
   "@zoonk/ai/tasks/research/exam-identity-decision": { decideExamIdentity: vi.fn() },
   "@zoonk/ai/tasks/variants/example-lines": { generateExampleLines: vi.fn() },
-  "@zoonk/ai/tasks/warm-up/check-warm-up-cards": { checkWarmUpCards: vi.fn() },
-  "@zoonk/ai/tasks/warm-up/write-warm-up-cards": { generateWarmUpCards: vi.fn() },
   "@zoonk/mailer": { sendEmail: vi.fn() },
   "@zoonk/utils/logger": { logInfo: vi.fn(), logWarning: vi.fn() },
   "posthog-node": { PostHog: vi.fn() },

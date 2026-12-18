@@ -78,6 +78,7 @@ class TodayWaitTest {
                     AppSnackbars(),
                     store::refreshIfChanged,
                     store::refreshIfLessonsMoved,
+                    openStep = {},
                 )
             }
         }
@@ -95,7 +96,6 @@ class TodayWaitTest {
                 kind = LessonReadiness.Kind.LESSON,
                 setAside = false,
                 status = status,
-                warmUpId = null,
             )
         }
         api.readiness[lesson] = mutableListOf({ answer(LessonReadiness.Status.GENERATING) }, { answer(LessonReadiness.Status.FAILED) })

@@ -109,9 +109,13 @@ private struct GoalStartFlow: View {
   let accountGate: Bool?
   @State private var needsAccount: Bool?
 
+  @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
   @State private var path: [StartPage] = []
+  /// The goal's setup opens on every question: the learner chose to tailor the plan first.
+  @State private var tailors = false
+  @State private var overviews = false
   @State private var words: String
   @State private var error: GoalError?
   @State private var draft: DraftState?
@@ -192,7 +196,9 @@ private struct GoalStartFlow: View {
   @ViewBuilder private var content: some View {
     if let goalID {
       NavigationStack {
-        GoalSetupContent(goalID: goalID, backToCard: backToCard) {
+        GoalSetupContent(
+          goalID: goalID, tailor: tailors, overview: overviews, backToCard: backToCard
+        ) {
           visit.confirmation = nil
           self.goalID = nil
           needsAccount = false
@@ -232,18 +238,29 @@ private struct GoalStartFlow: View {
             StepHeader(title: gate.title, description: gate.line)
               .announcesAlert(gate.said)
           } else {
-            StepHeader(title: Text("What’s your goal?", tableName: "Onboarding"))
+            StepHeader(
+              title: Text(
+                "What do you want to learn?", tableName: "Onboarding",
+                comment: "Title of the start page, over the goal box"))
 
             GoalEntrySections(
               words: $words, sendsFromBar: true, error: error, composer: composer,
               onSubmit: submit)
+
+            if composer.items.isEmpty {
+              GoalExamples(isDisabled: composer.isSending) { example in
+                words = example
+                submit(example)
+              }
+            }
           }
         }
         .bottomBar {
           if limitGate != nil {
             GoalLimitActions(limit: .activeGoals)
           } else {
-            GoalEntrySubmit(words: words, composer: composer, onSubmit: submit)
+            GoalEntrySubmit(
+              words: words, composer: composer, continues: true, onSubmit: submit)
           }
         }
         .onboardingColumn()
@@ -262,13 +279,11 @@ private struct GoalStartFlow: View {
             }
           }
           .onboardingColumn()
-          .environment(\.onboardingAside, page == .draft && !offersExplanation ? .howItWorks : nil)
-          // Main's choice of what to do with the material has one way back: Back.
-          .closesTask(page != .intent)
+          // As on main, a page over the box has one way out: Back.
           .barName(title)
         }
       }
-      .environment(\.onboardingAside, composer.items.isEmpty ? .howItWorks : nil)
+      .environment(\.barStacksSecondary, true)
       // Today's box sent the words with the tap that opened this screen.
       .task {
         if onboarding.takeSentGoal() != nil, case .sending(let goal) = draft {
@@ -390,9 +405,21 @@ private struct GoalStartFlow: View {
         sentHere: sentHere && onboarding.draft(id: id).value?.materialQuestion == nil,
         onRewrite: rewrite,
         onBack: { path = [] },
-        onGoal: { goalID = $0 }, visit: visit)
+        onGoal: open, visit: visit)
     case nil:
       EmptyView()
+    }
+  }
+
+  /// The goal made from the overview opens its setup, and over it lesson 1 when the press asked
+  /// for it written.
+  private func open(_ goalID: String, _ opens: GoalOpens) {
+    tailors = opens == .setup(tailor: true)
+    overviews = opens == .overview
+    self.goalID = goalID
+
+    if case .lesson(let lessonID) = opens {
+      router.open(.lesson(lessonId: lessonID, goalId: goalID))
     }
   }
 
@@ -521,7 +548,7 @@ struct DraftView: View {
   let sentHere: Bool
   let onRewrite: (DraftRevision) -> Void
   let onBack: () -> Void
-  let onGoal: (String) -> Void
+  let onGoal: (String, GoalOpens) -> Void
   var visit = DraftVisit()
 
   @Environment(OnboardingStore.self) private var onboarding
@@ -572,7 +599,7 @@ struct DraftView: View {
     ) {
       _, goalID in
       if let goalID {
-        onGoal(goalID)
+        onGoal(goalID, .setup(tailor: false))
       }
     }
     .onDisappear { creation.leave(card) }
@@ -681,8 +708,8 @@ private struct UnderstandingWaitView: View {
 
 extension View {
   /// The ✕ that leaves a task screen; what was answered so far is kept.
-  func closesTask(_ closes: Bool = true) -> some View {
-    modifier(CloseTaskButton(closes: closes))
+  func closesTask() -> some View {
+    modifier(CloseTaskButton())
   }
 }
 
@@ -690,17 +717,7 @@ extension View {
 private struct CloseTaskButton: ViewModifier {
   @Environment(AppRouter.self) private var router
 
-  let closes: Bool
-
   func body(content: Content) -> some View {
-    if closes {
-      closing(content)
-    } else {
-      content
-    }
-  }
-
-  private func closing(_ content: Content) -> some View {
     content.taskClose {
       Button(role: .close) {
         router.dismissTask()

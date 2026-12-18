@@ -20,6 +20,7 @@ import com.zoonk.android.ui.characters.BuddyGlassesPicker
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.BuddyPicker
+import com.zoonk.android.ui.characters.customBuddyName
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.InlineFailure
@@ -46,6 +47,7 @@ fun BuddyEditor(
     var selectedKind by rememberSaveable { mutableStateOf(knownKind) }
     var selectedGlasses by rememberSaveable { mutableStateOf(knownGlasses) }
     val typed = rememberTextFieldState(name)
+    val custom = customBuddyName(kind, typed.text)
 
     TitledSheet(
         title = stringResource(R.string.settings_preferences_buddy),
@@ -54,7 +56,7 @@ fun BuddyEditor(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (saveFailed) InlineFailure(stringResource(R.string.settings_preferences_save_failed))
                 Button(
-                    onClick = { onSave(kind, glasses, typed.text.toString()) },
+                    onClick = { onSave(kind, glasses, custom.orEmpty()) },
                     modifier = Modifier.fillMaxWidth(),
                     busy = isSaving,
                     enabled = selectedKind && selectedGlasses,

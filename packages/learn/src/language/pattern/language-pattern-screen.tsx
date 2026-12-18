@@ -164,6 +164,7 @@ export function LanguagePatternScreen({
       certificates: result.certificates,
       id: pattern.id,
       missions: result.missionMoment ?? null,
+      onboardingMissions: result.onboardingMissions,
       reached: result.reached,
     });
 

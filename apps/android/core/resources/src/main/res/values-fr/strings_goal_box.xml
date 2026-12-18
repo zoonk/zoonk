@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "goal_box_example_exam": "63e3dbe8bdd101accf666e91065a56e87a0786abed1ade549603f72b9b38d575",
-  "goal_box_example_explanation": "ca88d5276b938859d57c44d889f7036c4d1b57d42b873feb22774641cc4c031d",
-  "goal_box_example_language": "04cca04e9712a689a2ae8b1140da266c43de168addaadec22175cb1dd8d96005",
-  "goal_box_example_music": "792dbcdd6852cdb4a15631b25cc5b9ed2ca9c58b231aa7dd6c6ffc14d7f8e90e",
-  "goal_box_example_pick": "81eb31653c36cd9193161b58fa7833e46c4fef0265f8ed367e32e0ac2567e3c4",
-  "goal_box_example_topic": "31476036117cfa704e3d7326abe08e7edb1fa9ace94d828b36dabfd1e3860023",
-  "goal_box_examples": "3e7d03ff2ddcbb589ce02550e555dac808783de5a7eb84168a148436ba2011b4",
   "goal_box_label": "dbaec0f372f90ad4f52d3c288ba23f5d89e152ab54cec28f3aea0a087f47737c",
   "goal_box_placeholder": "b9cebca52c41105a2f5640c2dd1a2d9adb0c0fca413f57f14b2440209f9f3e2a",
   "goal_box_submit": "7bd3a986f5651f000ce3d7b0bb0ef70b2b1e622c13238819d488be6e07216e0f"
@@ -18,14 +11,4 @@
     <!-- Example in the empty goal box. Name the main national exam where the language is spoken, with its own article: the SAT in English, the ENEM in Portuguese, the EXANI-II in Spanish, the bac in French, the Abitur in German, the maturità in Italian, the 共通テスト in Japanese, the 수능 in Korean, the YKS in Turkish, the matura in Polish. For an exam without a pass mark (共通テスト, 수능, YKS), say doing well on it. %1$s is a language name. -->
     <string name="goal_box_placeholder">réussir le bac, parler %1$s…</string>
     <string name="goal_box_submit">Créer mon plan</string>
-    <string name="goal_box_examples">Exemples</string>
-    <!-- What TalkBack says a tap on an example does: it sends that example as the learner's goal. -->
-    <string name="goal_box_example_pick">commencer cet objectif</string>
-    <!-- [local-exam-goal] Name the main national exam where the language is spoken, with its own article: the SAT in English, the ENEM in Portuguese, the EXANI-II in Spanish, the bac in French, the Abitur in German, the maturità in Italian, the 共通テスト in Japanese, the 수능 in Korean, the YKS in Turkish, the matura in Polish. For an exam without a pass mark (共通テスト, 수능, YKS), say doing well on it. -->
-    <string name="goal_box_example_exam">Réussir le bac</string>
-    <!-- %1$s is a language name. -->
-    <string name="goal_box_example_language">Parler %1$s pour un entretien d’embauche</string>
-    <string name="goal_box_example_topic">Comprendre la physique quantique</string>
-    <string name="goal_box_example_music">Apprendre la musique en partant de zéro</string>
-    <string name="goal_box_example_explanation">Comment fonctionne l’inflation ?</string>
 </resources>

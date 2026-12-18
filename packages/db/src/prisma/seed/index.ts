@@ -16,6 +16,7 @@ import { physicsCourse } from "./library/physics/physics-course";
 import { serbianCourse } from "./library/serbian/serbian-course";
 import { stockMarketCourse } from "./library/stock-market/stock-market-course";
 import { writeLibraryCourse } from "./library/write-course";
+import { writeCourseFollowers } from "./library/write-course-followers";
 
 export { type PastCheckpoint, type SeededPast } from "./learners/write-past-sessions";
 export { type SeededToday } from "./learners/write-session";
@@ -51,6 +52,7 @@ export async function writeSeedLibrary(prisma: PrismaClient): Promise<Date> {
     ),
   );
 
+  await writeCourseFollowers({ courses: LIBRARY_COURSES, now, prisma });
   await writeEnemCourseGraph(prisma);
   await writeEnemDataTables({ now, prisma });
 

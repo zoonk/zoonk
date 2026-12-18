@@ -1,6 +1,7 @@
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
+import { ReadyLessons } from "@/components/learn/ready-lessons";
 import { type LessonRequest } from "@/lib/lessons/use-lesson-writing";
-import { type WarmUpDeck } from "@zoonk/core/library/warm-ups/warm-up-contract";
+import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { LazyLessonWaiting } from "./lazy-lesson-states";
 
@@ -12,16 +13,16 @@ export function LessonWaitingView({
   inSession,
   lesson,
   origin,
+  readyLessons,
   waiting,
-  warmUp,
 }: {
   goalId: string | null;
   initialRequest: LessonRequest;
   inSession: boolean;
   lesson: LessonOutline;
   origin: string | null;
+  readyLessons: ReadyLessonsPage;
   waiting: Awaited<ReturnType<typeof getLessonWaitingState>> | null;
-  warmUp: WarmUpDeck | null;
 }) {
   const state = waiting?.status === "ready" ? waiting.state : null;
 
@@ -30,17 +31,18 @@ export function LessonWaitingView({
 
   return (
     <MainLearnProvider>
-      <LazyLessonWaiting
-        goalId={goalId}
-        alternative={state?.alternative ?? null}
-        exitHref={inSession ? "/today" : (origin ?? "/")}
-        initialRequest={request}
-        key={request.status === "writing" ? request.generationId : request.status}
-        kind={state?.kind ?? "lesson"}
-        lesson={lesson}
-        saved={state?.status ?? null}
-        warmUp={warmUp}
-      />
+      <ReadyLessons firstPage={readyLessons} origin={goalId ? { goalId } : "/start"}>
+        <LazyLessonWaiting
+          goalId={goalId}
+          alternative={state?.alternative ?? null}
+          exitHref={inSession ? "/today" : (origin ?? "/")}
+          initialRequest={request}
+          key={request.status === "writing" ? request.generationId : request.status}
+          kind={state?.kind ?? "lesson"}
+          lesson={lesson}
+          saved={state?.status ?? null}
+        />
+      </ReadyLessons>
     </MainLearnProvider>
   );
 }

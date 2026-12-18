@@ -18,6 +18,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.settle
 import com.zoonk.android.data.waitFor
 import com.zoonk.android.feature.maps.UnreachableBaseMaps
+import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.android.feature.onboarding.LiveOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.subscription.LiveSubscriptionApi
@@ -65,7 +66,8 @@ class AllowanceReadsTest {
             )
         runBlocking { sessions.restore() }
         val cache = AppCache(sessions, scope)
-        val onboarding = OnboardingStore(LiveOnboardingApi(api.clients, UnreachableBaseMaps), cache, sessions) { error("Not used") }
+        val onboarding =
+            OnboardingStore(LiveOnboardingApi(api.clients, UnreachableBaseMaps, MissionMoments()), cache, sessions) { error("Not used") }
         val subscriptions = SubscriptionStore(LiveSubscriptionApi(api.clients), NoPlayBilling, sessions, cache, scope, flowOf(false))
         var subscriptionPage by mutableStateOf(false)
 

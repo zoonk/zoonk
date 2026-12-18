@@ -34,7 +34,7 @@ async function decideChange(
     return accessError(result.status);
   }
 
-  return NextResponse.json(result.change);
+  return NextResponse.json({ ...result.change, onboardingMissions: result.onboardingMissions });
 }
 
 export const POST = withApiErrorBoundary(

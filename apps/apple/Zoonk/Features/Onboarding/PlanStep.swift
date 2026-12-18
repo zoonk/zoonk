@@ -1,470 +1,310 @@
 import SwiftUI
 
-/// The reveal waits for the plan it reads, as main's does. An exam's plan first waits for research to
-/// read its official documents, so the learner sees the plan they follow.
 struct PlanStep: View {
   let view: GoalOnboarding
+  /// The goal's run, which setup follows; nil where the plan is only revealed, as on Today.
+  var run: FollowedRun?
+  var firstLesson: GenerationWait.FirstLesson?
 
-  @Environment(OnboardingStore.self) private var onboarding
+  @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var plans
-  /// Once the wait shows, reading the plan again never swaps it for a spinner.
-  @State private var isWaiting = false
+  @Environment(GoalSetupFlow.self) private var flow: GoalSetupFlow?
+  @Environment(OnboardingStore.self) private var onboarding
+  @Environment(TodayStore.self) private var today
+  @State private var shows: Shown?
+  /// "See plan": "See your plan" is done on the press, so a first mission it finished plays its
+  /// moment before the plan.
+  @State private var seeing = VisitRequest<Bool>()
 
-  private static var noticeCheck: Duration { .seconds(3) }
+  private enum Shown {
+    case plan
+    case wait
+  }
+
+  private struct Poll: Equatable {
+    let active: Bool
+  }
 
   var body: some View {
     let plan = plans.plan(goalId: view.goal.id)
     let read = plan.value?.plan
-    let wait = Self.wait(read)
+    let setup = read.map(wait)
 
-    PlanWaits(wait: wait) { holding in
-      switch (plan.state, isWaiting) {
-      case (.idle, false), (.loading, false):
-        StepLoading()
-      default:
-        PlanBuilding(view: view, holding: holding, readResult: { await readUntilReady(plan) })
-          .onAppear { isWaiting = true }
-      }
-    } notice: { holding in
-      if let read {
-        NoticeReadingView(
-          document: read.examDocument, lastEdition: read.examDate?.earlierNotice ?? false,
-          deck: onboarding.waitDeck(for: view), goalID: view.goal.id, next: .reveal,
-          holding: holding)
-      }
-    } ready: {
-      if let read {
+    Group {
+      if let read, shows == .plan {
         PlanReveal(view: view, plan: read)
+      } else if read == nil, case .failed = plan.state {
+        GoalLoadFailure { await plan.refresh() }
+      } else if read == nil || shows == nil {
+        StepLoading()
+      } else if let read, let setup {
+        PlanWaitView(
+          view: view, run: shownRun, wait: setup, notice: read,
+          onSeePlan: seePlan, startLesson: startLesson)
       }
     }
-    .taskThroughPush(id: wait) {
-      guard wait == .readingNotice else {
-        return
+    .onChange(of: setup, initial: true) { _, next in
+      if shows == nil, let next {
+        shows = next == .planReady ? .plan : .wait
       }
+    }
+    .task(id: Poll(active: polls(read))) {
+      guard polls(read) else { return }
 
-      while true {
-        do {
-          try await Task.sleep(for: Self.noticeCheck)
-        } catch {
-          return
-        }
-
+      while !Task.isCancelled {
+        do { try await Task.sleep(for: .seconds(3)) } catch { return }
         await plan.refresh()
       }
     }
     .loads(plan, refreshable: false)
   }
 
-  /// Main's plan wait on the reveal: the build, then an exam's notice being read.
-  private static func wait(_ plan: GoalPlan?) -> PlanWait? {
-    guard let plan, plan.ready else {
-      return .building
-    }
-
-    return plan.notice == .reading ? .readingNotice : nil
+  private var shownRun: FollowedRun {
+    run
+      ?? FollowedRun(
+        wait: GenerationWait(kind: .curriculum).started, failure: nil, isRestarting: false,
+        retry: nil)
   }
 
-  private func readUntilReady(_ plan: Resource<PlanRead>) async -> Bool {
-    for attempt in 0..<5 {
-      await plan.refresh()
-
-      if plan.value?.plan.ready == true {
-        return true
-      }
-
-      do {
-        try await Task.sleep(for: .seconds(attempt + 1))
-      } catch {
-        return true
-      }
-    }
-
-    return false
-  }
-}
-
-/// What the reveal waits for: the plan's build, then an exam's notice being read.
-enum PlanWait: Equatable {
-  case building
-  case readingNotice
-}
-
-/// The plan's two waits: its build, then, for an exam, its notice being read. Each holds on its own:
-/// playing on the build's doesn't hold the notice's after it.
-struct PlanWaits<Building: View, Notice: View, Ready: View>: View {
-  let wait: PlanWait?
-  @ViewBuilder let building: (WaitHolding?) -> Building
-  @ViewBuilder let notice: (WaitHolding?) -> Notice
-  @ViewBuilder let ready: () -> Ready
-
-  /// The notice's wait stays once the reading ends, for a learner still playing on it.
-  @State private var readsNotice = false
-
-  var body: some View {
-    // A Group would give each wait its own `onChange`.
-    ZStack {
-      if wait == .readingNotice || (wait == nil && readsNotice) {
-        hold(notice)
-      } else {
-        hold(building)
-      }
-    }
-    .onChange(of: wait, initial: true) { _, wait in
-      if let wait {
-        readsNotice = wait == .readingNotice
-      }
-    }
+  /// Main's `useRevealedPlan` poll: while the plan is built, its notice read, and the run hasn't
+  /// stopped.
+  private func polls(_ read: GoalPlan?) -> Bool {
+    guard let read else { return false }
+    return (!read.ready && run?.isStopped != true) || read.notice == .reading
   }
 
-  private func hold<Wait: View>(_ wait: @escaping (WaitHolding?) -> Wait) -> some View {
-    WaitHold(surface: .planWait, isReady: self.wait == nil, announcement: .planReady) { stage in
-      switch stage {
-      case .waiting(let holding): wait(holding)
-      case .ready: ready()
-      }
+  private func wait(_ read: GoalPlan) -> SetupWait {
+    SetupWait(
+      firstLesson: firstLesson,
+      plan: SetupWait.PlanReadiness(readingNotice: read.notice == .reading, ready: read.ready),
+      stop: shownRun.failure,
+      planRevealed: view.planRevealed)
+  }
+
+  private func startLesson(_ lesson: GenerationWait.FirstLesson) {
+    router.open(.lesson(lessonId: lesson.id, goalId: view.goal.id))
+  }
+
+  private func seePlan() {
+    guard !seeing.isRunning else { return }
+
+    seeing.run {
+      let missions = try? await onboarding.markPlanRevealed(goalID: view.goal.id)
+      today.show(missions)
+      router.celebrate(missions)
+      return true
+    } then: { _ in
+      shows = .plan
     }
   }
 }
 
-/// Where the plan's waits lead: the reveal.
-enum PlanNext {
-  case reveal
-
-  /// The wait's title once the plan is ready, while a learner who played stays.
-  var readyTitle: LocalizedStringResource { .planReady }
-
-  /// Under the ready title while a learner who played stays.
-  var readyDescription: LocalizedStringResource {
-    LocalizedStringResource(
-      "See it whenever you’re ready.", table: "Onboarding",
-      comment: "Under \"Your plan is ready\" when the plan shows next")
-  }
-
-  /// The bar's action once the plan is ready, for a learner who stayed.
-  func ready(_ holding: WaitHolding) -> WaitReady {
-    WaitReady(
-      label: Text(
-        "See plan", tableName: "Onboarding",
-        comment: "Leaves the plan's wait, once the plan is ready, for the plan"),
-      action: holding.moveOn)
-  }
-}
-
-/// Main's plan wait while the plan is built, which both the reveal and the time question wait for:
-/// the build as a strip over the quiz, lesson 1 written alongside it.
-struct PlanBuilding: View {
+/// Main's `PlanWait`: the goal's name, the buddy's line and the way to the plan, the step being
+/// written filling its ring. While lesson 1 is written, "Play a lesson now" opens the lessons ready
+/// to play; once it's ready, "Start lesson 1"; once the plan is, "See plan". Nothing moves on by
+/// itself.
+private struct PlanWaitView: View {
   let view: GoalOnboarding
-  var next = PlanNext.reveal
-  var holding: WaitHolding?
-  let readResult: () async -> Bool
-  var onRunEnd: (() -> Void)?
-  /// Set once asking the plan failed: shows that, with the way to ask again.
-  var reconnect: (() -> Void)?
+  let run: FollowedRun
+  let wait: SetupWait
+  let notice: GoalPlan
+  let onSeePlan: () -> Void
+  let startLesson: (GenerationWait.FirstLesson) -> Void
 
-  @Environment(AppRouter.self) private var router
-  @Environment(OnboardingStore.self) private var onboarding
-
-  @Environment(\.scenePhase) private var scenePhase
-
-  private struct LessonFollow: Equatable {
-    let id: String?
-    let active: Bool
-  }
-
-  private func followFirstLesson() async {
-    let resource = onboarding.onboarding(goalID: view.goal.id)
-    let deadline = ContinuousClock.now + .seconds(600)
-    var failures = 0
-    while ContinuousClock.now < deadline && failures < 3 && !Task.isCancelled {
-      do { try await Task.sleep(for: .seconds(3)) } catch { return }
-      let before = resource.revision
-      await resource.refresh()
-      failures = resource.revision == before ? failures + 1 : 0
-      if resource.revision != before && resource.value?.firstLesson?.status != .writing {
-        return
-      }
-    }
-  }
+  @Environment(GoalSetupFlow.self) private var flow: GoalSetupFlow?
+  @State private var opened: SetupWait?
+  @State private var arrivedAt: ContinuousClock.Instant?
+  @State private var since = Date.now
 
   var body: some View {
-    GenerationFollower(
-      generationID: view.generationId,
-      kind: .curriculum,
-      readGenerationID: {
-        let goal = onboarding.onboarding(goalID: view.goal.id)
-        await goal.refresh()
-        return goal.value?.generationId
-      },
-      restart: { try await onboarding.writeGoal(goalID: view.goal.id) },
-      readResult: readResult,
-      onRunEnd: onRunEnd
-    ) { run in
-      let firstLesson = run.wait.firstLesson(
-        read: view.firstLesson.map(GenerationWait.FirstLesson.init),
-        readGenerationID: view.generationId, generationID: run.id)
-      let wait = holding == nil ? run.wait : run.wait.finished
-      let failure = holding == nil ? run.failure : nil
-      let stopped = holding == nil && run.isStopped
-      let action = PlanBuildBarAction(stopped: stopped, firstLesson: firstLesson)
-      let ready = barReady(action, run: run)
+    TimelineView(.periodic(from: .now, by: 1)) { context in
+      ZoonkList {
+        StepHeader(title: Text(verbatim: view.goal.displayName), says: says)
 
-      WaitScreen(
-        deck: deck(run),
-        goalID: view.goal.id,
-        progressTitle: Text(stopped ? stoppedTitle : title),
-        ready: ready,
-        library: ready == nil
-          ? view.libraryCourse.map {
-            WaitLibraryCourse(courseID: $0.courseId, title: $0.title)
-          } : nil,
-        ended: failure?.endsWait == true
-      ) {
-        if let failure {
-          GenerationFailureNotice(failure: failure, isActing: run.isRestarting, act: run.retry)
-        } else if let reconnect {
-          GenerationFailureNotice(failure: .connection, act: reconnect)
-        } else {
-          WaitStatusStrip(
-            label: Text(title), isDone: holding != nil, share: { wait.shownShare(at: $0) },
-            firstLesson: firstLesson?.isDone == true ? nil : firstLesson)
+        Section {
+          GuideSteps(steps: steps(at: context.date))
         }
-      } progress: {
-        if failure != .connection && reconnect == nil {
-          WaitHeading(
-            title: Text(stopped ? stoppedTitle : title),
-            description: stopped
-              ? Text(
-                "Your answers are saved.", tableName: "Onboarding",
-                comment: "Shown when a goal's plan stopped building, over the way to try again")
-              : nil,
-            buddy: stopped ? .think : nil)
-        }
+        .listRowSeparator(.hidden)
 
-        if let reconnect {
-          GenerationFailureSection(failure: .connection, act: reconnect)
-        } else if stopped {
-          if action != .retry, let retry = run.retry {
-            Section {
-              Button(action: retry) {
-                Text("Try again", tableName: "Onboarding", comment: "Starts a failed run again")
-              }
-              .buttonStyle(.outline)
-              .buttonSizing(.flexible)
-              .disabled(run.isRestarting)
-            }
-          }
-        } else {
+        if case .stopped(let failure) = wait {
           Section {
-            GenerationTimeline(
-              wait: wait, failure: failure, isActing: run.isRestarting, act: run.retry)
+            WaitPanel {
+              StoppedStrip(failure: failure, isActing: run.isRestarting, retry: run.retry)
+            }
           }
           .listRowSeparator(.hidden)
         }
-
-        if let firstLesson {
-          FirstLessonSection(lesson: firstLesson, clockOffset: run.wait.clockOffset)
-            .task(
-              id: LessonFollow(
-                id: run.id,
-                active: (run.ended || run.isStopped) && !firstLesson.isReady
-                  && !firstLesson.isStopped
-                  && scenePhase == .active)
-            ) {
-              guard
-                (run.ended || run.isStopped) && !firstLesson.isReady && !firstLesson.isStopped
-                  && scenePhase == .active
-              else { return }
-              await followFirstLesson()
-            }
-        }
       }
     }
+    .bottomBar {
+      switch wait {
+      case .lessonReady(let lesson):
+        Button {
+          press(startLesson)(lesson)
+        } label: {
+          Text("Start lesson 1", tableName: "Onboarding")
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+      case .planReady:
+        Button {
+          press { (_: Void) in onSeePlan() }(())
+        } label: {
+          Text(
+            "See plan", tableName: "Onboarding",
+            comment: "Leaves the plan's wait, once the plan is ready, for the plan")
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+      case .lesson, .plan, .stopped:
+        PlayLessonNowButton(goalID: view.goal.id)
+      }
+    }
+    .onAppear {
+      if self.opened == nil { self.opened = wait }
+    }
+    .onChange(of: wait.readyNews(opened: opened ?? wait)) { _, news in
+      guard let news else { return }
+      arrivedAt = .now
+      announcePolitely(String(localized: news == .lessonOne ? .lessonOneReady : .planReady))
+    }
     .measuresWait(
-      surface: "planWait", contentKind: "curriculum", goalID: view.goal.id,
-      onboardingID: view.onboardingID)
+      surface: wait.isReadingNotice ? "examNotice" : "planWait", contentKind: "curriculum",
+      isActive: !Self.isReady(wait), goalID: view.goal.id, onboardingID: view.onboardingID)
   }
 
-  private var stoppedTitle: LocalizedStringResource {
-    LocalizedStringResource(
-      "Building your plan stopped", table: "Onboarding",
-      comment: "Title when a goal's plan stopped building, over the steps and Try again")
-  }
-
-  private func tryAgain(_ run: FollowedRun) -> WaitReady? {
-    run.retry.map { retry in
-      WaitReady(
-        label: Text("Try again", tableName: "Onboarding", comment: "Starts a failed run again"),
-        action: retry)
+  private var says: Text? {
+    switch wait {
+    case .stopped: nil
+    case .lesson:
+      Text(
+        "While I write your first lesson, you can play one that’s ready.",
+        tableName: "Onboarding", comment: "The buddy while the learner's first lesson is written")
+    case .lessonReady:
+      Text(
+        "Try your first lesson to see how it works.", tableName: "Onboarding",
+        comment: "The buddy once the learner's first lesson is ready")
+    case .plan:
+      Text(
+        "I’m building the rest of your plan.", tableName: "Onboarding",
+        comment: "The buddy while the learner's plan is built after lesson 1")
+    case .planReady:
+      Text(
+        "Your plan is ready. Let’s see what comes next.", tableName: "Onboarding",
+        comment: "The buddy once the learner's plan is ready")
     }
   }
 
-  private var title: LocalizedStringResource {
-    holding == nil
-      ? LocalizedStringResource(
-        "Building your plan", table: "Onboarding", comment: "Title while a goal's plan is built")
-      : next.readyTitle
+  private func steps(at date: Date) -> [GuideStep] {
+    let guide = view.guide
+    let personalize: GuideStep =
+      guide.state(.personalize) == .later
+      ? .questionsLater : .personalize(guide, state: .done)
+    let writtenTitle = view.firstLesson?.value1.title
+
+    let lesson: GuideStep
+    let plan: GuideStep
+
+    switch wait {
+    case .lesson(let phase):
+      let seconds = SetupWait.lessonOneSeconds(view.goal.kind)
+      let started = run.wait.runStartedAt ?? since
+      let share = WaitEstimate.share(since: started, seconds: seconds, at: date)
+      lesson = GuideStep(
+        id: "lesson", state: .working, symbol: "book", title: lessonTitle(phase),
+        detail: minutesLeft(seconds: seconds, share: share, since: started, at: date),
+        share: share)
+      plan = .plan()
+    case .lessonReady(let ready):
+      lesson = GuideStep(
+        id: "lesson", state: .current, symbol: "play", title: Text(verbatim: ready.title),
+        detail: Text(OnboardingCopy.lessonOne))
+      plan = .plan()
+    case .plan(let phase):
+      let seconds = GenerationWait.usualSeconds(.curriculum)
+      let started = run.wait.runStartedAt ?? since
+      let share = run.wait.shownShare(at: date)
+      lesson = lessonRow(writtenTitle)
+      plan = GuideStep(
+        id: "plan", state: .working, symbol: "map",
+        title: phase == .notice ? noticeTitle : Text(SetupStrip<EmptyView>.building),
+        detail: minutesLeft(seconds: seconds, share: share, since: started, at: date),
+        share: share)
+    case .planReady:
+      lesson = lessonRow(writtenTitle)
+      plan = .plan(state: .current)
+    case .stopped:
+      lesson = lessonRow(writtenTitle)
+      plan = .plan()
+    }
+
+    guard guide.firstGoal else {
+      return [lesson, plan]
+    }
+
+    return [.goal(guide), personalize, lesson, plan]
   }
 
-  /// Plan first when both are ready; lesson 1 first offers itself while the plan is still built.
-  /// The run this wait follows has the last word on its deck: ready, or none coming once it stopped.
-  private func deck(_ run: FollowedRun) -> WaitDeck {
-    if let id = run.warmUpID {
-      return WaitDeck(id: id)
-    }
-
-    var deck = onboarding.waitDeck(for: view)
-    deck.isComing = deck.isComing && !run.isStopped
-    return deck
+  private func lessonRow(_ title: String?) -> GuideStep {
+    GuideStep(
+      id: "lesson", state: view.guide.state(.lesson) == .done ? .done : .todo, symbol: "book",
+      title: title.map { Text(verbatim: $0) } ?? Text(OnboardingCopy.lessonOne))
   }
 
-  private func barReady(_ action: PlanBuildBarAction, run: FollowedRun) -> WaitReady? {
-    if let holding {
-      return next.ready(holding)
-    }
-
-    if action == .retry {
-      return tryAgain(run)
-    }
-
-    guard case .start(let lessonID) = action else {
-      return nil
-    }
-
-    return WaitReady(
-      note: run.failure != nil || reconnect != nil
-        ? nil
-        : LocalizedStringResource(
-          "Your plan will be waiting when you finish.", table: "Onboarding",
-          comment: "Over Start, while the plan is still built"),
-      label: Text("Start lesson 1", tableName: "Onboarding")
-    ) {
-      router.open(.lesson(lessonId: lessonID))
+  private func lessonTitle(_ phase: SetupWait.LessonPhase) -> Text {
+    switch phase {
+    case .notice: noticeTitle
+    case .preparing:
+      Text(
+        "Getting lesson 1 ready", tableName: "Onboarding",
+        comment: "The strip over a wait while the learner's first lesson is prepared")
+    case .writing:
+      Text(
+        "Writing lesson 1", tableName: "Onboarding",
+        comment: "The strip over a wait while the learner's first lesson is written")
     }
   }
-}
 
-enum PlanBuildBarAction: Equatable, Sendable {
-  case start(String)
-  case retry
-  case none
-
-  init(stopped: Bool, firstLesson: GenerationWait.FirstLesson?) {
-    if let firstLesson, firstLesson.isReady, !firstLesson.isDone {
-      self = .start(firstLesson.id)
-    } else {
-      self = stopped ? .retry : .none
+  private func minutesLeft(seconds: Double, share: Double, since: Date, at date: Date) -> Text? {
+    WaitEstimate.minutesLeft(seconds: seconds, share: share, since: since, at: date).map {
+      Text(
+        "About \(studyDuration(minutes: $0)) left", tableName: "Onboarding",
+        comment: "How long the step being written has left, such as About 1 min left")
     }
   }
-}
 
-extension GenerationWait.FirstLesson {
-  init(_ read: Components.Schemas.PathOnboarding.FirstLessonPayload) {
-    self.init(
-      id: read.id, title: read.title, isReady: read.status == .ready || read.status == .done,
-      isDone: read.status == .done, isStopped: read.status == .stopped
-    )
+  /// A press made before what came up could be seen was for what was there.
+  private func press<Value>(_ action: @escaping (Value) -> Void) -> (Value) -> Void {
+    { value in
+      if let arrivedAt, flow?.ignoresArrivedPress(arrivedAt: arrivedAt) ?? false {
+        return
+      }
+      action(value)
+    }
   }
+
+  private var noticeTitle: Text {
+    notice.examDate?.earlierNotice == true
+      ? Text(
+        "Reading the last edition’s official documents", tableName: "Onboarding",
+        comment: "Title while the last edition of an exam's official documents is read")
+      : Text(SetupStrip<EmptyView>.notice)
+  }
+
+  private static func isReady(_ wait: SetupWait) -> Bool {
+    switch wait {
+    case .lessonReady, .planReady: true
+    default: false
+    }
+  }
+
 }
 
 extension LocalizedStringResource {
   static var planReady: LocalizedStringResource {
     LocalizedStringResource(
       "Your plan is ready", table: "Onboarding",
-      comment: "Title of the plan's wait once the plan is ready, for a learner still playing")
-  }
-}
-
-/// Main's `NoticeReading`; `lastEdition` while the next edition's documents aren't out, so the plan
-/// follows the last one's.
-struct NoticeReadingView: View {
-  let document: ExamDocument
-  let lastEdition: Bool
-  /// The goal's run, which reports its warm-up deck.
-  let deck: WaitDeck
-  let goalID: String
-  let next: PlanNext
-  let holding: WaitHolding?
-  /// Set once asking the plan failed: shows that, with the way to ask again.
-  var reconnect: (() -> Void)?
-
-  @State private var since = Date.now
-
-  /// Reading a notice and fitting it into the plan usually takes about four minutes, after the plan
-  /// built from the learner's answers.
-  private static let readingSeconds = 240.0
-  private static let planBuilt = 0.4
-
-  var body: some View {
-    WaitScreen(
-      deck: deck, goalID: goalID,
-      progressTitle: title, ready: holding.map(next.ready)
-    ) {
-      if let reconnect {
-        GenerationFailureNotice(failure: .connection, act: reconnect)
-      } else {
-        WaitStatusStrip(label: title, isDone: holding != nil, share: share(at:))
-      }
-    } progress: {
-      if let reconnect {
-        GenerationFailureSection(failure: .connection, act: reconnect)
-      } else {
-        WaitHeading(title: title, description: holding == nil ? description : nil)
-        Section {
-          TimelineView(.periodic(from: .now, by: 1)) { context in
-            GenerationMeter(
-              label: title, share: holding == nil ? share(at: context.date) : 1,
-              weights: [Self.readingSeconds / (1 - Self.planBuilt)],
-              states: [holding == nil ? .working : .done])
-          }
-        }
-        .listRowSeparator(.hidden)
-      }
-    }
-    .measuresWait(surface: "examNotice", contentKind: "curriculum", goalID: goalID)
-  }
-
-  /// Main's `useNoticeProgress`: from the plan built toward the end over the reading's usual time.
-  private func share(at date: Date) -> Double {
-    let elapsed = max(0, date.timeIntervalSince(since))
-    return Self.planBuilt + (0.97 - Self.planBuilt)
-      * (1 - exp(-elapsed / (Self.readingSeconds / 2)))
-  }
-
-  private var title: Text {
-    guard holding == nil else {
-      return Text(next.readyTitle)
-    }
-
-    return lastEdition
-      ? Text(
-        "Reading the last edition’s official documents", tableName: "Onboarding",
-        comment: "Title while the last edition of an exam's official documents is read")
-      : Text(
-        "Reading the exam’s official documents", tableName: "Onboarding",
-        comment: "Title while an exam's official documents are read")
-  }
-
-  private var description: Text {
-    if holding != nil {
-      return Text(next.readyDescription)
-    }
-
-    if lastEdition {
-      return Text(
-        "The next edition’s documents aren’t out yet, so your plan follows the last one’s subjects and topics. We’ll tell you when the new ones are out.",
-        tableName: "Onboarding", comment: "While the last edition of an exam's documents is read")
-    }
-
-    switch document {
-    case .notice:
-      return Text(
-        "Your plan will follow the exam’s subjects, topics and dates.",
-        tableName: "Onboarding", comment: "While an exam's public notice is read")
-    case .guide:
-      return Text(
-        "Your plan will follow the official guide’s parts, topics and dates.",
-        tableName: "Onboarding", comment: "While a language certificate's official guide is read")
-    }
+      comment: "Title of the plan's wait once the plan is ready")
   }
 }
 
@@ -482,14 +322,17 @@ private struct PlanReveal: View {
   @Environment(\.revealStart) private var hostedStart
   @State private var starting = VisitRequest<RevealStartFailure>()
   @State private var showsPath = false
+  /// The first block this reveal showed, kept as its rows' states change.
+  @State private var shownNext: GoalNext?
 
   var body: some View {
     let summaryGoal = learner.summary.value?.goals.first { $0.id == view.goal.id }
     let goal = view.revealGoal(summaryGoal: summaryGoal)
     let next = onboarding.revealNext(goalID: goal.id)
-    let first = RevealFirstSet(next.value)
+    let shown = GoalNext.keepingShown(shownNext, read: next.value)
+    let first = RevealFirstSet(shown)
     let isReading = next.state == .idle || next.state == .loading
-    let preparing = if case .preparing = next.value { true } else { isReading }
+    let preparing = if case .preparing = shown { true } else { isReading }
 
     OnboardingPaneColumn {
       ZoonkList {
@@ -499,8 +342,10 @@ private struct PlanReveal: View {
       ZoonkList {
         Section {
           VStack(alignment: .leading, spacing: 24) {
+            // The plan is ready, so its next stop shows its own mark; a lesson still being written
+            // says so on its row.
             if let first {
-              UpNextLine(next: first.next, state: first.stop.wait == .writing ? .waiting : .ready)
+              UpNextLine(next: first.next, state: .ready)
             } else if preparing {
               StopsLine(
                 stops: [.init(.later), .init(.later), .init(.later)], next: 0, state: .waiting,
@@ -535,7 +380,12 @@ private struct PlanReveal: View {
           }
         }
       }
-      .bottomBar(note: barNote) { action(isReading: isReading, first: first) }
+      .bottomBar(note: barNote) {
+        action(isReading: isReading, first: first)
+      }
+    }
+    .onChange(of: next.value, initial: true) { _, read in
+      shownNext = GoalNext.keepingShown(shownNext, read: read)
     }
     .loads(next, refreshable: false)
     .task(id: summaryGoal?.rebuild) {
@@ -577,7 +427,7 @@ private struct PlanReveal: View {
     .keyboardShortcut(.defaultAction)
   }
 
-  /// What a tap couldn't do, or, for a guest, that the plan isn't saved yet.
+  /// What a tap couldn't do.
   private var barNote: BarNote? {
     switch start.outcome {
     case .save:
@@ -591,18 +441,7 @@ private struct PlanReveal: View {
           "We couldn’t open this step. Try again.", table: "Today",
           comment: "Under a step of the day, or a mission, that didn't open"))
     case nil:
-      guard learner.summary.value?.identity.isAnonymous == true else { return nil }
-
-      return BarNote(
-        LocalizedStringResource(
-          "Save your plan so it’s here next time.", table: "Onboarding",
-          comment: "A guest's plan isn't saved to an account yet"),
-        tone: .status,
-        action: BarNote.Action(
-          label: Text(
-            "Create a free account", tableName: "Onboarding",
-            comment: "Opens sign-up from the plan"),
-          perform: { router.present(.signIn) }))
+      return nil
     }
   }
 

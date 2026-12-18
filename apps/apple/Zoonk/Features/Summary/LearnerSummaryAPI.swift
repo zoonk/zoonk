@@ -168,6 +168,8 @@ enum ContentCountryChange: Equatable, Sendable {
 
 struct LearnerSummaryAPI: LearnerSummaryAPIClient {
   let clients: APIClientFactory
+  /// Choosing whom a plan is for changes it, which can finish a mission.
+  var moments: MissionMomentInbox?
 
   func getSummary(token: String) async throws -> LearnerSummary {
     try await clients.perform(token: token) { client in
@@ -244,7 +246,9 @@ struct LearnerSummaryAPI: LearnerSummaryAPIClient {
             audience: .init(rawValue: audience),
             timeZone: TimeZone.current.identifier)))
       {
-      case .ok: return
+      case .ok(let response):
+        let missions = try response.body.json.onboardingMissions
+        await moments?.hear(missions.flatMap { OnboardingMissions($0.value1) })
       case .unauthorized: throw APIError.unauthorized
       case .notFound: throw APIError.notFound
       default: throw APIError.unavailable

@@ -4,8 +4,11 @@ import { type CourseContentWrite } from "@zoonk/core/cache/revalidate-course-con
 import {
   type OpeningStart,
   type SavedGoalOpening,
+  findGoalOpening,
   findOpeningStart,
+  readOpeningLesson,
   readSavedGoalOpening,
+  readStartedGoalOpening,
   saveGoalOpening,
 } from "@zoonk/core/goals/goal-opening";
 import { getCourseBandContext } from "@zoonk/core/library/curriculum/course-outline-state";
@@ -41,6 +44,24 @@ export async function readSavedGoalOpeningStep(
   "use step";
 
   return readSavedGoalOpening(goalId, country, audience);
+}
+
+export async function findGoalOpeningStep(goalId: string): Promise<OpeningStart | null> {
+  "use step";
+
+  return findGoalOpening(goalId);
+}
+
+export async function readStartedGoalOpeningStep(goalId: string): Promise<OpeningStart | null> {
+  "use step";
+
+  return readStartedGoalOpening(goalId);
+}
+
+export async function readOpeningLessonStep(goalId: string): Promise<OpeningLesson | null> {
+  "use step";
+
+  return readOpeningLesson(goalId);
 }
 
 export async function writeGoalOpeningStep({

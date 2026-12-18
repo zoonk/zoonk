@@ -66,7 +66,7 @@ describe("lesson render reads", () => {
     expect(counts.result).toStrictEqual(expected[name]);
   });
 
-  it("reads alternatives and the goal's warm-up deck without writing while a lesson has not been generated", async () => {
+  it("reads alternatives without writing while a lesson has not been generated", async () => {
     await signedInCourseGoal();
     const lesson = await libraryLessonFixture();
 

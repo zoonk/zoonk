@@ -73,21 +73,29 @@ class GenerationEventsTest {
         }
 
     @Test
-    fun eventsCarryTheGoalsWarmUpDeck() =
+    fun eventsCarryLessonOnesTitleAndMinutes() =
         runTest {
             streams =
                 mapOf(
                     "0" to
                         events(
-                            """data: {"status":"completed","step":"warmUpReady","warmUpId":"019a482c-6a00-7000-8000-000000000001"}""" +
-                                "\n\n",
+                            """data: {"status":"started","step":"writeFirstLesson","lessonId":"lesson-1",""" +
+                                """"lessonTitle":"Hello","lessonMinutes":3}""" + "\n\n",
                         ),
                 )
 
             val received = api.generationEvents("gen-1", ana).toList()
 
             assertEquals(
-                listOf(GenerationEvent(status = "completed", step = "warmUpReady", warmUpId = "019a482c-6a00-7000-8000-000000000001")),
+                listOf(
+                    GenerationEvent(
+                        status = "started",
+                        step = "writeFirstLesson",
+                        lessonId = "lesson-1",
+                        lessonTitle = "Hello",
+                        lessonMinutes = 3,
+                    ),
+                ),
                 received,
             )
         }
@@ -104,7 +112,7 @@ class GenerationEventsTest {
                         events(
                             "data: {\"at\":${started - 8_000},\"status\":\"completed\",\"step\":\"understandGoal\"}\n\n",
                             "data: {\"at\":$started,\"status\":\"started\",\"step\":\"buildSkillGraph\"}\n\n",
-                            "data: {\"at\":${started + 31_000},\"status\":\"completed\",\"step\":\"warmUpReady\"}\n\n",
+                            "data: {\"at\":${started + 31_000},\"status\":\"completed\",\"step\":\"firstLessonReady\"}\n\n",
                             date = DateTimeFormatter.RFC_1123_DATE_TIME.format(Instant.ofEpochMilli(serverTime).atZone(ZoneOffset.UTC)),
                         ),
                 )

@@ -5,36 +5,33 @@ import { resolveGoalAudience } from "./goal-audience";
 import { waitForGraphInputs } from "./goal-content-inputs";
 import { type GoalContentInput } from "./goal-content-workflow";
 import { type BuiltCurriculum, buildCurriculum } from "./goal-curriculum";
-import { hasOpening, openGoal, stageAudienceOpening } from "./goal-opening";
+import { hasOpening, openGoal, readOwnOpening, stageAudienceOpening } from "./goal-opening";
 import { type GoalRunContext } from "./goal-run-context";
-import { prepareWarmUp } from "./goal-warm-up";
 import {
   classifyGoalScopeStep,
   decideGoalScopeStep,
   keepMaterialPrivate,
 } from "./steps/goal-curriculum-steps";
-import { readSavedGoalOpeningStep } from "./steps/goal-opening-steps";
 
 type BuiltPlan = {
   curriculum: BuiltCurriculum;
-  /** Settles once the learner's first lesson is ready, or once nothing more will report it. */
   firstLesson: Promise<unknown>;
+  firstLessonId: string | null;
   inputs: GoalCurriculumInputs;
   researchId: string | null;
   scope: CurriculumScope;
 };
 
-async function buildScopedPlan({
+export async function buildPlan({
   context,
-  decided,
   initial,
   input,
 }: {
   context: GoalRunContext;
-  decided: Promise<CurriculumScope>;
   initial: GoalCurriculumInputs;
   input: GoalContentInput;
 }): Promise<BuiltPlan | null> {
+  const decided = decideBuildScope({ context, initial, input });
   const rebuild = Boolean(input.rebuild);
 
   const [inputs] = await Promise.all([
@@ -68,17 +65,22 @@ async function buildScopedPlan({
       ? openGoal({ context, inputs: scopedInputs, scope })
       : null;
 
+  const { goalId } = input;
+
+  const toPlan =
+    inputs.goal.kind === "language"
+      ? { readOwnOpening: () => readOwnOpening({ goalId, opening, scope }) }
+      : {
+          opening:
+            replacement?.skill ??
+            (rebuild ? readOwnOpening({ goalId, opening: null, scope }) : opening?.skill),
+        };
+
   const curriculum = await buildCurriculum({
     context,
     followUp: input.followUp,
     inputs: scopedInputs,
-    opening:
-      replacement?.skill ??
-      (rebuild
-        ? readSavedGoalOpeningStep(input.goalId, scope.country ?? null, scope.audience).then(
-            (saved) => saved?.skill ?? null,
-          )
-        : opening?.skill),
+    ...toPlan,
     rebuild,
     replacementOpening: replacement?.playable,
     researchId,
@@ -93,6 +95,7 @@ async function buildScopedPlan({
   return {
     curriculum,
     firstLesson: opening?.settled ?? Promise.resolve(),
+    firstLessonId: (await opening?.lessonId) ?? null,
     inputs,
     researchId,
     scope,
@@ -142,35 +145,4 @@ async function decideBuildScope({
     classified,
     inputs: { ...initial, goal: { ...initial.goal, audience } },
   });
-}
-
-export function buildPlan({
-  context,
-  initial,
-  input,
-}: {
-  context: GoalRunContext;
-  initial: GoalCurriculumInputs;
-  input: GoalContentInput;
-}) {
-  const decided = decideBuildScope({ context, initial, input });
-
-  const warmUp =
-    input.rebuild || input.audience
-      ? Promise.resolve(null)
-      : decided
-          // oxlint-disable-next-line zoonk/no-silent-catch -- A scope that can't be decided fails the plan build, which reports it.
-          .catch(() => null)
-          .then(
-            (scope) =>
-              scope &&
-              prepareWarmUp({
-                context,
-                goalId: input.goalId,
-                scope: keepMaterialPrivate({ inputs: initial, scope }),
-              }),
-          );
-
-  const plan = buildScopedPlan({ context, decided, initial, input });
-  return { plan, warmUp };
 }

@@ -19,18 +19,12 @@ enum AnalyticsEvent: Equatable {
     case today, task, nextStop
   }
 
-  enum WarmUpSurface: String {
-    case planWait, placementWait, lessonWait
-  }
-
   /// Main's `Onboarding Progressed` stages a client sees; the server sends the rest.
   enum OnboardingStage: Equatable {
     /// The goal's text was sent and the reply named its draft.
     case attemptLinked(attemptID: String, onboardingID: String)
     /// `question` is the core step, visible on screen.
     case questionShown(goalID: String, onboardingID: String?, question: String)
-    /// The first time this visit heard the goal's run report its deck.
-    case deckReceived(goalID: String, onboardingID: String?, deckID: String)
     case firstSceneVisible(goalID: String, lessonID: String)
     case firstAnswer(goalID: String, lessonID: String)
   }
@@ -133,12 +127,8 @@ enum AnalyticsEvent: Equatable {
   /// "Not now" outside onboarding; onboarding's skips are the server's.
   case testSkipped(TestContext)
   case todayViewed
-  /// `position` counts from 1, the deck's first card.
-  case warmUpAnswered(surface: WarmUpSurface, cardID: String, position: Int, correct: Bool)
   /// A written question's wait came on screen: `surface` is `practice` or `mock`.
   case writingPromptWaitViewed(generationID: String, surface: String)
-  case warmUpShown(
-    surface: WarmUpSurface, cardCount: Int, deckID: String, goalID: String?, at: Date)
 
   var name: String {
     switch self {
@@ -170,8 +160,6 @@ enum AnalyticsEvent: Equatable {
     case .testOffered: "Test Offered"
     case .testSkipped: "Test Skipped"
     case .todayViewed: "Today Viewed"
-    case .warmUpAnswered: "Warm-Up Answered"
-    case .warmUpShown: "Warm-Up Shown"
     case .writingPromptWaitViewed: "Writing Prompt Wait Viewed"
     }
   }
@@ -248,13 +236,6 @@ enum AnalyticsEvent: Equatable {
       test.properties.merging(["row": TestRow.notNow.rawValue]) { first, _ in first }
     case .writingPromptWaitViewed(let generationID, let surface):
       ["generation_id": generationID, "surface": surface]
-    case .warmUpAnswered(let surface, let cardID, let position, let correct):
-      ["card_id": cardID, "correct": correct, "position": position, "surface": surface.rawValue]
-    case .warmUpShown(let surface, let cardCount, let deckID, let goalID, let at):
-      [
-        "at": epochMilliseconds(at), "card_count": cardCount, "deck_id": deckID,
-        "goal_id": orNull(goalID), "surface": surface.rawValue,
-      ]
     case .homeViewed, .logbookViewed, .subscriptionGateShown, .todayViewed:
       [:]
     }
@@ -303,11 +284,6 @@ extension AnalyticsEvent.OnboardingStage {
       [
         "goal_id": goalID, "onboarding_id": orNull(onboardingID), "question": question,
         "stage": "question_shown",
-      ]
-    case .deckReceived(let goalID, let onboardingID, let deckID):
-      [
-        "deck_id": deckID, "goal_id": goalID, "onboarding_id": orNull(onboardingID),
-        "stage": "deck_received",
       ]
     case .firstSceneVisible(let goalID, let lessonID):
       ["goal_id": goalID, "lesson_id": lessonID, "stage": "first_scene_visible"]

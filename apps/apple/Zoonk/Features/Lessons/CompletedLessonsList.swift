@@ -319,36 +319,6 @@ extension EnvironmentValues {
   @Entry fileprivate var groupTones: [String: Color] = [:]
 }
 
-private struct NextPageTrigger: Equatable {
-  let cursor: String
-  let isRefreshing: Bool
-}
-
-/// Shown while there's more, so reaching it loads the next page.
-private struct NextPageRow: View {
-  let failure: APIError?
-  let retry: @MainActor () async -> Void
-
-  var body: some View {
-    if let failure {
-      Button {
-        Task { await retry() }
-      } label: {
-        Label {
-          Text(
-            "Try again", tableName: "CompletedLessons",
-            comment: "Loads the next completed lessons again after it failed")
-        } icon: {
-          Image(systemName: failure == .network ? "wifi.exclamationmark" : "arrow.clockwise")
-        }
-      }
-    } else {
-      ProgressView()
-        .frame(maxWidth: .infinity)
-    }
-  }
-}
-
 /// A month's section title: "November", with its year once it isn't this one, capitalized as a
 /// title is in every language.
 func completedLessonsMonthTitle(_ month: String, today: String) -> String {

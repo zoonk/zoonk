@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { onNavigationStart } from "@zoonk/utils/page-visit";
+import { type RefObject, useEffect, useEffectEvent, useState } from "react";
 
 const DEFAULT_TIMEOUT_MS = 10 * 60 * 1000;
 
@@ -12,6 +13,7 @@ type Stop = { round: number; status: "failed" | "timedOut" };
 
 export function usePoll({
   active,
+  here,
   intervalMs,
   key,
   onPoll,
@@ -20,6 +22,7 @@ export function usePoll({
   timeoutMs = DEFAULT_TIMEOUT_MS,
 }: {
   active: boolean;
+  here?: RefObject<() => boolean>;
   intervalMs: number;
   key?: string;
   /** Polls at `intervalMs` instead once `afterMs` have passed, for a wait that's usually short. */
@@ -47,7 +50,7 @@ export function usePoll({
   const stopped = stop?.round === round ? stop.status : null;
 
   useEffect(() => {
-    if (!active || stopped) {
+    if (!active || stopped || (here && !here.current())) {
       return;
     }
 
@@ -79,11 +82,18 @@ export function usePoll({
 
     timer = setTimeout(() => void tick(), startNow ? 0 : intervalMs);
 
-    return () => {
+    const cancel = () => {
       run.abort();
       clearTimeout(timer);
     };
-  }, [active, intervalMs, round, slowAfter, startNow, stopped, timeoutMs]);
+
+    const unsubscribe = here && onNavigationStart(cancel);
+
+    return () => {
+      unsubscribe?.();
+      cancel();
+    };
+  }, [active, here, intervalMs, round, slowAfter, startNow, stopped, timeoutMs]);
 
   return {
     restart: () => setRound((current) => current + 1),

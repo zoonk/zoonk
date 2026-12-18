@@ -1,7 +1,6 @@
 "use client";
 
 import { type LessonQuestionResource } from "@zoonk/core/lesson-questions/contract";
-import { type MissionMomentView } from "@zoonk/core/sessions/completion-contract";
 import { TUTOR_COMPOSER_FRAME_CLASS } from "@zoonk/learn/conversation/tutor-composer";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -19,7 +18,7 @@ import {
 } from "./lesson-question-provider";
 import { isLessonQuestionAnswerInProgress } from "./lesson-question-status";
 import { ConversationLog, type ConversationLogProps } from "./tutor-conversation-log";
-import { useConversationMissionMoment } from "./tutor-mission-moment";
+import { type ChatMissions, useConversationMissionMoment } from "./tutor-mission-moment";
 import { TutorSuggestions, useOffersSuggestions } from "./tutor-suggestions";
 import { type LessonQuestionThreadPage } from "./use-lesson-question-sessions";
 import { type LessonQuestionHost } from "./use-lesson-questions";
@@ -101,7 +100,7 @@ function ConversationBody({
   renderPlanChange,
   renderToolOffer,
   suggestions,
-}: TutorConversationProps & { conversationId: string; missionMoment: MissionMomentView | null }) {
+}: TutorConversationProps & { conversationId: string; missionMoment: ChatMissions | null }) {
   const t = useExtracted();
   const controller = useLessonQuestionController();
   const { canAskQuestions, load, state } = controller;
@@ -198,7 +197,7 @@ export function TutorConversation({
 }: TutorConversationProps & {
   conversationId: string;
   goalId: string;
-  onMissionMoment?: (moment: MissionMomentView) => void;
+  onMissionMoment?: (missions: ChatMissions) => void;
   onQuestionRejected?: (rejected: { conversationId: string }) => void;
   onQuestionSaved?: (saved: { conversationId: string; question: LessonQuestionResource }) => void;
   thread: LessonQuestionThreadPage | null;

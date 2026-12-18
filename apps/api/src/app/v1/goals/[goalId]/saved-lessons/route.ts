@@ -32,7 +32,11 @@ async function setSavedLesson(request: Request, context: SavedLessonsContext) {
     return learnerAccessError(result.status);
   }
 
-  return NextResponse.json({ lessonId: body.lessonId, saved: result.saved });
+  return NextResponse.json({
+    lessonId: body.lessonId,
+    onboardingMissions: result.onboardingMissions,
+    saved: result.saved,
+  });
 }
 
 export const GET = withApiErrorBoundary("/v1/goals/[goalId]/saved-lessons", listSavedLessons);
