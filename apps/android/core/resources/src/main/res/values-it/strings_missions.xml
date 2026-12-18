@@ -3,14 +3,14 @@
 {
   "missions_ask_buddy": "00fb162bd616725801cc01c351444d5816715252abe44bffcfd7a7ce8a69f4c1",
   "missions_blocked_account": "64cc4307dec0668b1a962a19c19c0bd229b97ec022d9787b480194b7efd9615f",
-  "missions_blocked_course": "3c102507827317d6ad15098ac7779dd278879cc0d7581420e23d33f9482b2123",
-  "missions_blocked_exam": "14ed55d443468fd9b0288e13c2ec588880c6eb565003a188a3fd05341bc40760",
-  "missions_blocked_goal": "e80260f7ed382d441cac76d6998a6c9ac126c39ee57e1eb880349aadaf496607",
-  "missions_blocked_language": "8c37fe0db39562b8a4ad31ab76546d43abed7eb67b62e7163d1da620dbd849da",
+  "missions_blocked_course": "001fdae034126a0081e53cb0e45a85582ac2d1512db012548db884894331ce5e",
+  "missions_blocked_exam": "f21099dd915f23c5d0f3edae4cb65d277564773c75dcf08e63c8eb0a33ddba55",
+  "missions_blocked_language": "b8585b5ce374e4757364344f5e8d5e174ad86951017b403828abade64ac38e54",
   "missions_blocked_not_yet": "6bda69fce8a5f3ae9356dff9c2b85b55400998548812401ade96e7f7b1428b0c",
   "missions_brain_power": "853cad5c7d2338220469f05582646cb68c5ed56dfc69fb0d63ea49a16b7bff7d",
   "missions_brain_power_short": "32c29c9040c70d2e8deca3dc5d9d69c7955e9ce0f609205f969f7d5e9883e9ce",
   "missions_bring_back": "dd19c71eb5bf6f7d86c9f4ad70cd99c7eabb6398232bb06babd4f979db941ed7",
+  "missions_bring_mission_back": "61791feb037fa9e06c7af4eb406c6712866b245a502a812adc130a6b66cae346",
   "missions_call": "71fa26cb7147f4245907f67c63ad3a0e0edee0bd7ea2df5cf82dff80a554b395",
   "missions_challenge": "5a96b1780f666f63e06ec7a004d0c09956517e5da6ca49c4164dd4770a5de4fb",
   "missions_daily_tomorrow": "4b23857ec9b3f6294d2df4642122f47fd32c88287d9b4a9a1c142e6764eb09ff",
@@ -155,10 +155,9 @@
     <string name="missions_step_essay">Scrivi un tema</string>
     <!-- Why a step can't be done yet, beside it: it needs an account, a goal of its kind, or more lessons first. -->
     <string name="missions_blocked_account">Con un account</string>
-    <string name="missions_blocked_course">Dopo aver iniziato un corso</string>
-    <string name="missions_blocked_language">Dopo aver iniziato a studiare una lingua</string>
-    <string name="missions_blocked_exam">Dopo aver iniziato a prepararti per un esame</string>
-    <string name="missions_blocked_goal">Dopo aver impostato un obiettivo</string>
+    <string name="missions_blocked_course">Inizia prima un corso</string>
+    <string name="missions_blocked_language">Inizia prima una lingua</string>
+    <string name="missions_blocked_exam">Inizia prima un esame</string>
     <string name="missions_blocked_not_yet">Dopo qualche lezione</string>
     <!-- Today's Missions row: the next step to do, as in "Next: Personalize". -->
     <string name="missions_next">A seguire: %1$s</string>
@@ -167,8 +166,9 @@
     <string name="missions_skip_mission">Salta questa missione</string>
     <string name="missions_skip_step">Salta un passaggio</string>
     <string name="missions_skip_all">Salta tutto</string>
-    <!-- Brings back a skipped mission or step. -->
+    <!-- Brings back a skipped mission step. -->
     <string name="missions_bring_back">Ripristina</string>
+    <string name="missions_bring_mission_back">Ripristina questa missione</string>
     <!-- [mission-status] An onboarding mission the learner skipped. -->
     <string name="missions_skipped">Saltata</string>
     <!-- [other-options] TalkBack name of the missions sheet's menu. -->

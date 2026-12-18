@@ -327,7 +327,7 @@
   "onboarding_waitlist_joined": "ea46f3c4267e9b8492432d6095702708732c7c491ce9297257941b6077250c6d",
   "onboarding_waitlist_sign_in": "347aa36e6aec5cbca01bb72f6978a6d73832740bb58ecb2a88fd9186b2b420be",
   "onboarding_what_you_wrote": "c38a36c02377d52157060032c12868cac50a90aa8ae1188770be189b52f83d21",
-  "onboarding_why_country_exam": "31d09c3c2b0f333f0c647f26e98523d5fc7ea84ee03d3f6400b0305ac612bbf5",
+  "onboarding_why_country_exam": "4c20cf8b8c81d7638c71c43f7f0ae61d07e7a411d478ff3a3f2c1200df7fbd16",
   "onboarding_why_exam_choice": "1012cb84bdf1e25aaa5570d313a5e7c919d3db058d2b9d17596e487dd6d039ea",
   "onboarding_why_level": "f70661e505a798d7628f6a109eac697c486faac268a4d7ee601c39a3493be49c",
   "onboarding_why_purpose": "d573d5f761d518405830723608a3173f9e25c888aa74b91887a157fe045559a8",
@@ -799,7 +799,7 @@
     <string name="onboarding_guide_why_ready">Faça sua primeira aula para ver como funciona.</string>
     <string name="onboarding_guide_why_plan">Estou montando seu plano com base no que você me contou.</string>
     <!-- The buddy on a question the plan can't be made without: an exam's country, and an option that is a whole exam. -->
-    <string name="onboarding_why_country_exam">Cada país tem sua própria versão, então preciso saber qual é o seu para montar seu plano.</string>
+    <string name="onboarding_why_country_exam">A mesma prova muda de um país para outro, então preciso saber qual é a sua para montar seu plano.</string>
     <string name="onboarding_why_exam_choice">Cada uma é uma prova diferente, então preciso saber qual é a sua para montar seu plano.</string>
     <!-- The buddy on an optional question: what its answer changes. -->
     <string name="onboarding_why_level">Isso me ajuda a entender por onde suas aulas devem começar.</string>

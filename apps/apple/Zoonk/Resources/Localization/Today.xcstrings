@@ -6544,6 +6544,65 @@
         }
       }
     },
+    "Start a course first" : {
+      "comment" : "Why a Courses mission step can't be done yet: the learner has no course goal",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starte zuerst einen Kurs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero, empieza un curso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commence par un cours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia prima un corso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まずコースを始めましょう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먼저 코스 시작하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw rozpocznij kurs"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comece um curso primeiro"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önce bir kursa başla"
+          }
+        }
+      }
+    },
     "Start a language" : {
       "comment" : "Onboarding mission step",
       "localizations" : {
@@ -6603,61 +6662,120 @@
         }
       }
     },
-    "Start one first" : {
-      "comment" : "Why a step of a mission can't be done yet: it needs a course, a language or an exam of the mission's kind",
+    "Start a language first" : {
+      "comment" : "Why a Languages mission step can't be done yet: the learner has no language goal",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starte zuerst eine passende Sprache, einen passenden Kurs oder eine passende Prüfung."
+            "value" : "Starte zuerst eine Sprache"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empieza uno primero"
+            "value" : "Primero, empieza a aprender un idioma"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En commencer une d’abord"
+            "value" : "Commence par une langue"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inizia prima un corso, una lingua o un esame"
+            "value" : "Inizia prima una lingua"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先に学習を始める"
+            "value" : "まず言語を始めましょう"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "먼저 시작하기"
+            "value" : "먼저 언어 시작하기"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Najpierw zacznij jeden kurs"
+            "value" : "Najpierw rozpocznij naukę języka"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comece um primeiro"
+            "value" : "Comece a aprender um idioma primeiro"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Önce bir tane başlat"
+            "value" : "Önce bir dil öğrenmeye başla"
+          }
+        }
+      }
+    },
+    "Start an exam first" : {
+      "comment" : "Why an Exams mission step can't be done yet: the learner has no exam goal",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starte zuerst eine Prüfung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero, empieza un examen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commence par un examen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia prima un esame"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まず試験を始めましょう"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먼저 시험 시작하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw rozpocznij egzamin"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comece uma prova primeiro"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önce bir deneme sınavına başla"
           }
         }
       }

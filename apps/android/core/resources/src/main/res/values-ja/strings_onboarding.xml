@@ -327,7 +327,7 @@
   "onboarding_waitlist_joined": "fc50e36ee7b18bb569041c3aa9ff2faa24126084ed1c357a947fca554e0a01b1",
   "onboarding_waitlist_sign_in": "6dcacf3124ae10d2ef121b7514e24e827f0390ad8b88a17a6dc75ccf87562de9",
   "onboarding_what_you_wrote": "127c9898fabd74953f59e504d37489d0d5675013410f01582e1281fc76018edd",
-  "onboarding_why_country_exam": "c422b0805ce628ab68f57deb5f8a362c0382b2e7434c4eff64ccfd6935f2f970",
+  "onboarding_why_country_exam": "13d2a55ccf056bafa3613bb34c0d06a6f7f5e4eb7fc9d6dd7ca61485263d6e20",
   "onboarding_why_exam_choice": "a265b98d4fe9a30fc068638c7d037853fa9c03832d3d46f2e763197932ed5f38",
   "onboarding_why_level": "6a343395d8da3400cf1bcfc7773daef2e779ecf474521972535723c86fbfad96",
   "onboarding_why_purpose": "35ee57efc7e5ca0eeb9ddbea371566337fc46f185919ec18fcfeae7a9a0602bc",
@@ -779,7 +779,7 @@
     <string name="onboarding_guide_why_ready">最初のレッスンを試して、どんな感じか見てみましょう。</string>
     <string name="onboarding_guide_why_plan">教えてくれたことをもとに、学習計画を作成しています。</string>
     <!-- The buddy on a question the plan can't be made without: an exam's country, and an option that is a whole exam. -->
-    <string name="onboarding_why_country_exam">国によって試験の内容が違うため、学習計画を作成するには受験する国を知る必要があります。</string>
+    <string name="onboarding_why_country_exam">同じ試験でも国によって内容が違うので、学習計画を作るために受ける国を教えてください。</string>
     <string name="onboarding_why_exam_choice">試験ごとに内容が異なるため、学習計画を作成するには受験する試験を知る必要があります。</string>
     <!-- The buddy on an optional question: what its answer changes. -->
     <string name="onboarding_why_level">これをもとに、レッスンを始めるレベルを決めます。</string>

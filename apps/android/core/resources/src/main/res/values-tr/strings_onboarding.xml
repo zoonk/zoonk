@@ -327,7 +327,7 @@
   "onboarding_waitlist_joined": "621b01ffe0b4db083bab822cc17fd5cd2799bbf3d0d2ea7590cf1084428fe03a",
   "onboarding_waitlist_sign_in": "e6452ea4146bde31bc0c801ad09ab4db1ead60d228c75a1b95178b54f083dfaf",
   "onboarding_what_you_wrote": "3cfe32255e34a7f3b3814e9b7fa90b73e5a0f96ffee62859f0e7345f33f52b2e",
-  "onboarding_why_country_exam": "455625bbdd59fc0ad447b4cd9603c91021f72d999e218b1d902c2d446cbbc5c4",
+  "onboarding_why_country_exam": "ebc6c2fd0d13f78d3503c589e860e7d477ab7d2797948a038b7e42bc4c115686",
   "onboarding_why_exam_choice": "82dfc22648f601b81f6bba98d3439ea362f4695196d1aa9f140aeb3d05752f96",
   "onboarding_why_level": "2ce7043dd8fadeeff3a6fa22d1dd76ab839d2c55fe77aa47b9654ea3dfb9f945",
   "onboarding_why_purpose": "92519cf91660efebb5b9613bc90e1e67165c130970043666ee6d2336b2615178",
@@ -789,7 +789,7 @@
     <string name="onboarding_guide_why_ready">Nasıl işlediğini görmek için ilk dersini dene.</string>
     <string name="onboarding_guide_why_plan">Anlattıklarından yola çıkarak planını hazırlıyorum.</string>
     <!-- The buddy on a question the plan can't be made without: an exam's country, and an option that is a whole exam. -->
-    <string name="onboarding_why_country_exam">Her ülkenin sınavı farklı. Planını hazırlayabilmem için seninkini bilmem gerekiyor.</string>
+    <string name="onboarding_why_country_exam">Aynı sınav ülkeden ülkeye değişir. Planını hazırlamak için senin hangi sınava gireceğini bilmem gerekiyor.</string>
     <string name="onboarding_why_exam_choice">Her biri farklı bir sınav. Planını hazırlayabilmem için seninkini bilmem gerekiyor.</string>
     <!-- The buddy on an optional question: what its answer changes. -->
     <string name="onboarding_why_level">Bu, derslerine nereden başlamam gerektiğini gösterir.</string>

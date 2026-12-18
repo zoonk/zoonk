@@ -327,7 +327,7 @@
   "onboarding_waitlist_joined": "791af225846f7ecece3334230178b4df045e6911cc9959ca179ae8aca36ad35a",
   "onboarding_waitlist_sign_in": "c75cc8fd64955bd94be1ae5110e7a031728e50c0c8709b07be8d1cf8b427f21c",
   "onboarding_what_you_wrote": "0af93cd40af17d4c908032d9bd2a10edd9f65830557a482af0e38f62b6e82ca3",
-  "onboarding_why_country_exam": "cd37cace9b92d971cf6375e12003b14d84dd1595f22d18e8c5f18783d11d9ee2",
+  "onboarding_why_country_exam": "a34d4b69d01df80e674619dbdf03a5c8d95d4a26e9a9abe2b61a24526f218bcc",
   "onboarding_why_exam_choice": "7161000a3962b2a3eaeeb13ec1c309513804b1d79316fd6e89fd92743d9bd057",
   "onboarding_why_level": "930063199e53d057d0d549a3d2191edec049533aa339083e5c8bed4b1bd24ba3",
   "onboarding_why_purpose": "d6e9a92c9ef4e6a07406a31bab2d61d70372e0033035516240b4c4b82f50485b",
@@ -809,7 +809,7 @@
     <string name="onboarding_guide_why_ready">Wypróbuj pierwszą lekcję i zobacz, jak to działa.</string>
     <string name="onboarding_guide_why_plan">Układam twój plan na podstawie podanych przez ciebie informacji.</string>
     <!-- The buddy on a question the plan can't be made without: an exam's country, and an option that is a whole exam. -->
-    <string name="onboarding_why_country_exam">Każdy kraj ma własną wersję egzaminu, więc potrzebuję informacji o twoim kraju, żeby przygotować twój plan.</string>
+    <string name="onboarding_why_country_exam">Ten sam egzamin wygląda inaczej w każdym kraju, więc potrzebuję informacji o twoim, żeby przygotować twój plan.</string>
     <string name="onboarding_why_exam_choice">Każdy z nich to inny egzamin, więc muszę wiedzieć, który wybierasz, żeby przygotować twój plan.</string>
     <!-- The buddy on an optional question: what its answer changes. -->
     <string name="onboarding_why_level">Dzięki temu wiem, od czego zacząć lekcje.</string>

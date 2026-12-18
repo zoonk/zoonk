@@ -327,7 +327,7 @@
   "onboarding_waitlist_joined": "24ec80a048454ab485c6ca94d78a36d89c6b516441af807afa29d273eceb17c6",
   "onboarding_waitlist_sign_in": "d1d789347a22996af41e37c333692abb72840d4c5abfb83fd7a1bac956bb1e3a",
   "onboarding_what_you_wrote": "92c4a7a89ff356d21d1a80a860d843190201b8199568cf94a750e9a0b10011d4",
-  "onboarding_why_country_exam": "61abb3cae632188199377b08e086608272fc343317e96fb257bca4ac10b227f8",
+  "onboarding_why_country_exam": "959e071a0d8ed026f76ef159ce9a2de0407f76edd84f3785b2f9c975243d7714",
   "onboarding_why_exam_choice": "6c481c8797dab8fdf0d7aa586809b7ffd0b906445b6e56ead1d42ae67726061d",
   "onboarding_why_level": "80ce6cff9427822616f380be17e9885077b4e18174a790f9d2e8e96fd7a99747",
   "onboarding_why_purpose": "596a5df2993a3fa09e61df901b0036786ef7220638b119091dc57dd3761cb8fb",
@@ -779,7 +779,7 @@
     <string name="onboarding_guide_why_ready">첫 레슨을 해 보고 어떻게 진행되는지 알아보세요.</string>
     <string name="onboarding_guide_why_plan">말씀해 주신 내용을 바탕으로 계획을 세우고 있어요.</string>
     <!-- The buddy on a question the plan can't be made without: an exam's country, and an option that is a whole exam. -->
-    <string name="onboarding_why_country_exam">나라마다 시험이 다르기 때문에 계획을 세우려면 어느 나라 시험인지 알아야 해요.</string>
+    <string name="onboarding_why_country_exam">같은 시험도 나라마다 달라요. 계획을 세우려면 어느 나라 시험인지 알아야 해요.</string>
     <string name="onboarding_why_exam_choice">시험마다 내용이 달라서 계획을 세우려면 어떤 시험인지 알아야 해요.</string>
     <!-- The buddy on an optional question: what its answer changes. -->
     <string name="onboarding_why_level">이 답변을 바탕으로 레슨을 어디서부터 시작할지 정할게요.</string>
