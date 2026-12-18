@@ -495,9 +495,12 @@ struct LessonExplainView: View {
 
     let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas)
 
-    if case .diff = answer, let line = answer?.line {
+    if case .diff(let parts) = answer, let line = answer?.line {
       Text(line.text)
-        .typeStyle(Self.answerStyle(length: line.spoken.count, titled: false))
+        .typeStyle(
+          Self.answerStyle(
+            length: parts.reduce(0) { $0 + $1.text.utf16.count }, titled: false)
+        )
         .accessibilityLabel(Text(verbatim: VerdictBarAnswer.spoken(line.spoken)))
     } else if let result = shown.result, result.checked, !result.isCorrect,
       !result.isSampleAnswer, let right = shown.correctAnswer

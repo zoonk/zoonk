@@ -139,11 +139,13 @@ struct ItemSupportView: View {
   let visual: LessonVisual?
   /// The mistakes notebook sets a missed question's situation back in the muted color.
   var isMuted = false
+  /// A lesson's check reads its context at `.lessonContext`, main's `LessonContext`.
+  var style = TypeStyle.passage
 
   var body: some View {
     if let context {
       LessonTextBlocks(context)
-        .typeStyle(isMuted ? .smallPassage : .passage)
+        .typeStyle(isMuted ? .smallPassage : style)
         .foregroundStyle(isMuted ? .mutedForeground : Color(.foreground))
     }
 

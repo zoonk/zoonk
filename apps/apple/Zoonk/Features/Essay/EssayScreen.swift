@@ -667,7 +667,7 @@ struct WritingQuestionBody: View {
   var body: some View {
     if let context = essay.context, !context.isEmpty {
       Section {
-        QuotedPassage(context, isItalic: false)
+        QuotedPassage(context, isItalic: false, style: .smallPassage)
           .layoutBlock(.readout)
       } header: {
         SectionTitle(
