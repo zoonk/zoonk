@@ -1,4 +1,5 @@
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
+import { REPLAY_STEP_PARAM } from "@/lib/situations/replay-place";
 import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { listSituationWorlds } from "@zoonk/core/situations/list-situation-worlds";
 import { WorldScreen } from "@zoonk/learn/worlds/world-screen";
@@ -13,7 +14,8 @@ type Props = PageProps<"/[lang]/worlds/[worldId]">;
 const HREFS = {
   back: "/plan",
   continue: "/today",
-  lesson: (lessonId: string) => `/learn/${lessonId}`,
+  replay: ({ lessonId, stepId }: { lessonId: string; stepId: string }) =>
+    `/learn/${lessonId}?${REPLAY_STEP_PARAM}=${stepId}`,
 };
 
 export async function generateMetadata(): Promise<Metadata> {

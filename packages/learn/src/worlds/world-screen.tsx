@@ -19,7 +19,11 @@ import { useAppLocale } from "../_utils/locale";
 import { LearnPageBar } from "../shell/learn-bar";
 import { WorldRecordDots } from "./world-row";
 
-export type WorldHrefs = { back: string; continue: string; lesson: (lessonId: string) => string };
+export type WorldHrefs = {
+  back: string;
+  continue: string;
+  replay: (decision: { lessonId: string; stepId: string }) => string;
+};
 
 /** Each row says what it is, so a section's title is for screen readers. */
 function Section({
@@ -143,7 +147,7 @@ export function WorldScreen({
                     {t("Replay")}
                   </span>
                 }
-                href={hrefs.lesson(lesson.lessonId)}
+                href={hrefs.replay(lesson)}
               >
                 <ListRowContent>
                   <ListRowTitle className="text-muted-foreground">
@@ -163,7 +167,7 @@ export function WorldScreen({
                     className="text-muted-foreground size-5 shrink-0 self-center"
                   />
                 }
-                href={hrefs.lesson(decision.lessonId)}
+                href={hrefs.replay(decision)}
               >
                 <ListRowContent>
                   <ListRowTitle>{`${decision.label} · ${decision.turn}`}</ListRowTitle>

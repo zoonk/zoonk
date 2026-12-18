@@ -15,6 +15,7 @@ import {
 import { readLessonOpening } from "@/lib/session/lesson-opening";
 import { readStopSkip } from "@/lib/session/read-stop-skip";
 import { loadLessonSituations } from "@/lib/situations/load-lesson-situations";
+import { REPLAY_STEP_PARAM, getReplayPlace } from "@/lib/situations/replay-place";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getFinishedLessonStudyBlock } from "@zoonk/core/lesson-player/get-finished-study-block";
 import { getLessonVisit } from "@zoonk/core/lesson-player/get-lesson-progress";
@@ -272,6 +273,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
   const soundsEnabled = profile?.soundsEnabled ?? true;
 
   const played = result?.status === "ready" ? { lesson: result.lesson } : null;
+  const replayPlace = played && getReplayPlace(played.lesson, query[REPLAY_STEP_PARAM]);
 
   if (!result) {
     return <TaskNotFound />;
@@ -305,7 +307,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
             learnerId={session?.user.id ?? null}
             lesson={played.lesson}
             order={order}
-            place={place}
+            place={replayPlace ?? place}
             resume={resume}
             saved={saved}
             routing={routing}
