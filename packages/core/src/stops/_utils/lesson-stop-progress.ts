@@ -8,27 +8,36 @@ import { isAnswerableStep, isRetryStep } from "../../lesson-player/lesson-run";
 import { countChallengeDecisions } from "../../library/challenges/challenge-graph";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { safeParseStepContent } from "../../library/steps/contract/step-contract";
+import { withLearnerVersionRows } from "../../library/variants/learner-versions";
 import { type NextContext } from "./goal-agenda";
 import { type StopProgress } from "./stop-view";
 
 type Screen = Pick<Step, "id" | "kind">;
 
 async function challengeShare({
-  client,
-  place,
   answered,
-}: Pick<NextContext, "client"> & { place?: LessonPlace; answered: Set<string> }) {
+  client,
+  lessonId,
+  place,
+  userId,
+}: Pick<NextContext, "client"> & {
+  answered: Set<string>;
+  lessonId: string;
+  place?: LessonPlace;
+  userId: string;
+}) {
   const path = place?.challenges.find((mark) => mark.stepId === place.stepId);
 
   if (!path?.choiceIds.length || answered.has(path.stepId)) {
     return 0;
   }
 
-  const row = await client.step.findUnique({
-    select: { content: true },
+  const rows = await client.step.findMany({
+    select: { content: true, id: true, itemId: true, kind: true },
     where: { id: path.stepId },
   });
 
+  const [row] = await withLearnerVersionRows({ client, lessonId, rows, userId });
   const challenge = safeParseStepContent("challenge", row?.content).data;
 
   if (!challenge) {
@@ -108,7 +117,7 @@ export async function lessonStopProgress({
   );
 
   const passed = passedScreens({ answered, place, steps });
-  const partial = await challengeShare({ answered, client, place });
+  const partial = await challengeShare({ answered, client, lessonId, place, userId });
 
   const retries = steps.filter((step) => {
     if (!isRetryStep(step)) {

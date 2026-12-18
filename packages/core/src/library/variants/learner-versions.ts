@@ -1,17 +1,19 @@
 import "server-only";
-import { type StepKind, type StepVariant, prisma } from "@zoonk/db";
+import { type StepKind, type StepVariant, type TransactionClient, prisma } from "@zoonk/db";
 import { findLearnerLessonPlan } from "../_utils/learner-lesson-plan";
 import { getGoalField } from "../items/item-field";
 
 /** The learner's field, whose version of a lesson's challenge they see; null sees the shared one. */
 export async function loadLearnerField({
+  client,
   lessonId,
   userId,
 }: {
+  client?: TransactionClient;
   lessonId: string;
   userId: string;
 }): Promise<string | null> {
-  const plan = await findLearnerLessonPlan({ lessonId, userId });
+  const plan = await findLearnerLessonPlan({ client, lessonId, userId });
   return plan ? getGoalField(plan.goal.details) : null;
 }
 
@@ -33,9 +35,11 @@ export function findLearnerVersion({
 }
 
 export async function loadLearnerVersions({
+  client = prisma,
   field,
   stepIds,
 }: {
+  client?: TransactionClient;
   field: string | null;
   stepIds: readonly string[];
 }): Promise<StepVariant[]> {
@@ -43,7 +47,7 @@ export async function loadLearnerVersions({
     return [];
   }
 
-  return prisma.stepVariant.findMany({
+  return client.stepVariant.findMany({
     where: { key: field, kind: "field", stepId: { in: [...stepIds] } },
   });
 }
@@ -55,15 +59,25 @@ export async function withLearnerVersionRows<
     itemId: string | null;
     kind: StepKind;
   },
->({ lessonId, rows, userId }: { lessonId: string; rows: TRow[]; userId: string }): Promise<TRow[]> {
+>({
+  client,
+  lessonId,
+  rows,
+  userId,
+}: {
+  client?: TransactionClient;
+  lessonId: string;
+  rows: TRow[];
+  userId: string;
+}): Promise<TRow[]> {
   const challengeIds = rows.flatMap((row) => (row.kind === "challenge" ? [row.id] : []));
 
   if (challengeIds.length === 0) {
     return rows;
   }
 
-  const field = await loadLearnerField({ lessonId, userId });
-  const versions = await loadLearnerVersions({ field, stepIds: challengeIds });
+  const field = await loadLearnerField({ client, lessonId, userId });
+  const versions = await loadLearnerVersions({ client, field, stepIds: challengeIds });
 
   if (versions.length === 0) {
     return rows;
