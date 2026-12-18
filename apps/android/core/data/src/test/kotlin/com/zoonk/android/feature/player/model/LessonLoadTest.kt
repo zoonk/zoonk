@@ -35,28 +35,16 @@ class LessonLoadTest {
 
     @Test
     fun aKnownKindWithANewValueInItsContentOpensWithAPlaceholderNamingItsScreen() {
-        val challenge =
-            """
-            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"challenge",
-             "content":{"setting":"Plant floor","title":"Fill line","mission":"Keep it in spec.","team":[],
-              "panels":[],"startNodeId":"n1",
-              "nodes":[{"id":"n1","prompt":"Stop the line?","messages":[],
-                "choices":[{"id":"stop","text":"Stop it","next":"end","quality":"strong","note":{"text":"A stop catches the fault."},"replies":[]}]}],
-              "endings":[{"id":"end","outcome":"Caught early."}]}}
-            """.trimIndent()
-        assertEquals(StepKind.Challenge, ApiJson.decodeFromString<PlayableLibraryStep>(challenge).toLessonStep().kind)
-
-        val step = challenge.replace("strong", "futureQuality")
-        val placeholder = assertOpensWithPlaceholder(step)
-        assertEquals(StepContent.Unsupported(UNSUPPORTED_ID), placeholder.content)
-        assertEquals(1, placeholder.position)
-
         val hook =
             """
             {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"hook",
-             "content":{"variant":"futureHook","text":"Did you know?"}}
+             "content":{"variant":"text","text":"Did you know?"}}
             """.trimIndent()
-        assertEquals(StepContent.Unsupported(UNSUPPORTED_ID), assertOpensWithPlaceholder(hook).content)
+        assertEquals(StepKind.Hook, ApiJson.decodeFromString<PlayableLibraryStep>(hook).toLessonStep().kind)
+
+        val placeholder = assertOpensWithPlaceholder(hook.replace(""""variant":"text"""", """"variant":"futureHook""""))
+        assertEquals(StepContent.Unsupported(UNSUPPORTED_ID), placeholder.content)
+        assertEquals(1, placeholder.position)
     }
 
     @Test

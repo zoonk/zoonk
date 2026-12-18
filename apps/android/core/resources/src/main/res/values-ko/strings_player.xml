@@ -5,7 +5,6 @@
   "player_action_continue": "9b35fd102ff57bbb259335f1404fbfd3ccae6fab991d4d66a057ec7dfd7ce58d",
   "player_action_next_step": "41c79f883b2dad359fbca6229ad4deec9147222979f1a710cb045cf4385e6f5e",
   "player_action_see_answer": "661274ab1fdacf3af0434aea195c32329bd9c9d03955a125431292c822b48bc1",
-  "player_action_start": "5f79258519e5064e6876a64d9d2c03369d153dcae347a7bb1a4478818d413379",
   "player_action_try_again": "9e6a07cbe79b3c52a4508770809d7cfc872819a9312e03ee9b3f01e72979b1cb",
   "player_again": "708f56f3c14994bcbe661832cfa13d2370e71a35323e631745103ee10ed4d502",
   "player_ai_note": "02add5203b9a91dbcdc2f4efe4acf9c2f5664fc369e9f84dddaf368a4b95227b",
@@ -22,12 +21,6 @@
   "player_cant_talk_now": "d52305a9923dd5b743510982d16cbcfdf4a0d8309cb91f758db38fd596109fef",
   "player_cant_write_now": "905f8bdad337fbbaf8d8f45c9d1f286c317f45c1b973f0e9fa780f290d347a15",
   "player_challenge_complete": "c1bede4765b500a7d1708c0afbfc6d693b682b34ab281a3f033e30cf908c2353",
-  "player_challenge_not_written_title": "44d189980b9d8bf632d5e55aa9ff54f4945ac37d4bf178ddeaab08d48ba32d50",
-  "player_challenge_phase_fix": "75175ab2bea12f4b5ac552154701dd54ba43a13ccb2f67b6c6f9ca95d4ad403b",
-  "player_challenge_phase_plan": "cca102731ac022b35ce55f8208c62f82ac12e39502e815083900b68fdf98e56f",
-  "player_challenge_phase_write": "72f4a2e0538f7893c7eeb30991b613cfc43c826b0e1c991a8af9e5c5dad10126",
-  "player_challenge_ready": "5956f72222bce7f7405b11dbf55b24c9f98fa3ee3c80d97830592181ea623a1f",
-  "player_challenge_wait_stopped": "088a93867775edc73cfc36ff7598b17675862e4cb36025373a9c8a915df672ee",
   "player_citation_from_material": "d96ebc28cb1a9302c7cac48a5768120fe01a499cee08e7ce33e651b9c3b39e34",
   "player_citation_not_in_material": "fab9784325bca754b4f352062babb82149b465b4b5f69053dd15770933062cf8",
   "player_comes_back_at_end": "fe1143921ac73e6fb2773d05cd9efefac819858de98b28756cc8cfa707cebd3e",
@@ -50,7 +43,6 @@
   "player_from_the_lesson": "f7ebfc3a79c53236843b8d7692359028aa89df52fd702c5d8f6e5aa6dd9f94bb",
   "player_generation_done": "6af3e1761446e9b4fd74fa96b51084709facedb5c70b43339825c2bca32a1613",
   "player_get_it_ready": "c290bf4d4eb633a4f04fbc45178bd411e07c9ccfd31caa330a1bd7182463966d",
-  "player_getting_challenge_ready": "d044e2dba5101b8dd3f8ffd2dffe6b03f5909a35d7c7a54ab2bd290d4935222b",
   "player_getting_lesson_ready": "71fe263efbd0e5a51507c2b92abf67a667f23c41787cf3951abc0a8d8cf6530f",
   "player_guess_chip": "b4afb469dc9cbc1f09083a4f9fd3d67db77411b6e796527abee616ca6e6c6d2b",
   "player_guest_limit_description": "b38a18bb21ace7c8095ee20b6ad51af1d8a632bd6bb0c6e55e60cab52bff6b77",
@@ -110,7 +102,6 @@
   "player_start_failed_title": "abb4a4cfef833a7019fbd9c2a54d27fded2af4ed92261439ad5ee01dd40cabac",
   "player_start_note": "00105564d5a0990363d333ba205a92dca04a9197324adec91debf9722b7cc684",
   "player_start_the_lesson": "f226908120ea879d9ff6fca765711742102e4233e83c8bcbdf46d613c263e07d",
-  "player_start_this_challenge": "39d8e24dc3d5c439c4becf6395f5a09859fa6e7fabf3438766cfdd76f6705bda",
   "player_start_this_lesson": "ceccbf03c1df126837f0265c55cc6777270387692d26d261339c729bffdeddd8",
   "player_stated": "80aea624dec3a9b02128e75165021061da25bc3e292d2099b0dc91787678a165",
   "player_summary": "b1e7534e6d1b7cd9a4a00a7fd258d05d7d2ba318491faee45ec20ee2333c2ce9",
@@ -170,8 +161,6 @@
     <string name="player_action_continue">계속하기</string>
     <string name="player_action_next_step">다음 단계</string>
     <string name="player_action_see_answer">정답 보기</string>
-    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="player_action_start">시작</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">다시 시도</string>
     <string name="player_listen_again">다시 들어 보세요</string>
@@ -240,16 +229,10 @@ Marks the learner's answer as wrong. -->
     <string name="player_not_written_title">이 레슨은 아직 준비되지 않았어요</string>
     <string name="player_get_it_ready">준비하기</string>
     <string name="player_getting_lesson_ready">레슨을 준비하고 있어요</string>
-    <string name="player_getting_challenge_ready">챌린지를 준비하고 있어요</string>
     <string name="player_lesson_ready">레슨이 준비됐어요</string>
     <string name="player_wait_stopped">이 레슨을 준비하지 못했어요</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_this_lesson">시작</string>
-    <string name="player_challenge_not_written_title">챌린지가 아직 준비되지 않았어요</string>
-    <string name="player_challenge_ready">챌린지가 준비됐어요</string>
-    <string name="player_challenge_wait_stopped">챌린지를 준비하지 못했어요</string>
-    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="player_start_this_challenge">시작</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_the_lesson">시작</string>
     <string name="player_writing_lesson">레슨을 만들고 있어요</string>
@@ -259,10 +242,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_phase_mark">핵심 개념을 강조하고 있어요</string>
     <!-- A step Zoonk shows while it prepares a lesson, saying what it is doing, like "Planning the lesson" and "Writing the lesson" before it. -->
     <string name="player_phase_draw">그림을 그리고 있어요</string>
-    <string name="player_challenge_phase_plan">챌린지를 구상하고 있어요</string>
-    <string name="player_challenge_phase_write">챌린지를 만들고 있어요</string>
-    <!-- A step Zoonk shows while it prepares a challenge, after "Writing the challenge": its check found a problem, so Zoonk fixes it and checks the challenge again. -->
-    <string name="player_challenge_phase_fix">검토 중 발견한 문제를 고치고 있어요</string>
     <string name="player_writing_note">화면을 나가도 계속 진행돼요.</string>
     <string name="player_start_note">준비하는 데 몇 분 정도 걸려요.</string>
     <!-- Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready. -->

@@ -45,7 +45,6 @@ class LessonWritingViewModel(
 ) : ViewModel() {
     private val mutableWriting = MutableStateFlow<LessonWriting?>(null)
     private val mutableAlternative = MutableStateFlow<ReadyAlternative?>(null)
-    private val mutableKind = MutableStateFlow(GenerationKind.Lesson)
     private var owner: AuthenticatedSession? = null
     private var work = openScope()
 
@@ -74,9 +73,6 @@ class LessonWritingViewModel(
 
     /** A lesson or a review ready now, to do while waiting or instead. */
     val alternative: StateFlow<ReadyAlternative?> = mutableAlternative.asStateFlow()
-
-    /** Which steps the run reports, as the lesson's readiness says. */
-    val kind: StateFlow<GenerationKind> = mutableKind.asStateFlow()
 
     /** Starts over for the signed-in session; [followReadiness] reads whether a run already writes it. */
     fun open() {
@@ -119,7 +115,6 @@ class LessonWritingViewModel(
 
     private fun show(readiness: LessonReadiness) {
         mutableAlternative.value = readiness.alternative
-        mutableKind.value = if (readiness.kind == LessonReadiness.Kind.CHALLENGE) GenerationKind.Challenge else GenerationKind.Lesson
         mutableWriting.value =
             when {
                 readiness.status == LessonReadiness.Status.READY -> LessonWriting.Ready

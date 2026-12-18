@@ -26,8 +26,6 @@
     <string name="player_action_continue">Continue</string>
     <string name="player_action_next_step">Next step</string>
     <string name="player_action_see_answer">See answer</string>
-    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="player_action_start">Start</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">Try again</string>
     <string name="player_listen_again">Listen again</string>
@@ -102,16 +100,10 @@ Marks the learner's answer as wrong. -->
     <string name="player_not_written_title">This lesson isn’t ready yet</string>
     <string name="player_get_it_ready">Prepare</string>
     <string name="player_getting_lesson_ready">Getting your lesson ready</string>
-    <string name="player_getting_challenge_ready">Getting your challenge ready</string>
     <string name="player_lesson_ready">Your lesson is ready</string>
     <string name="player_wait_stopped">We couldn’t get this lesson ready</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_this_lesson">Start</string>
-    <string name="player_challenge_not_written_title">This challenge isn’t ready yet</string>
-    <string name="player_challenge_ready">Your challenge is ready</string>
-    <string name="player_challenge_wait_stopped">We couldn’t get this challenge ready</string>
-    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="player_start_this_challenge">Start</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_the_lesson">Start</string>
     <string name="player_writing_lesson">Writing your lesson</string>
@@ -121,10 +113,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_phase_mark">Highlighting the key ideas</string>
     <!-- A step Zoonk shows while it prepares a lesson, saying what it is doing, like "Planning the lesson" and "Writing the lesson" before it. -->
     <string name="player_phase_draw">Drawing the pictures</string>
-    <string name="player_challenge_phase_plan">Planning the challenge</string>
-    <string name="player_challenge_phase_write">Writing the challenge</string>
-    <!-- A step Zoonk shows while it prepares a challenge, after "Writing the challenge": its check found a problem, so Zoonk fixes it and checks the challenge again. -->
-    <string name="player_challenge_phase_fix">Fixing what the check found</string>
     <string name="player_writing_note">It keeps going if you leave.</string>
     <string name="player_start_note">Getting it ready takes a few minutes.</string>
     <!-- Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready. -->

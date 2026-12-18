@@ -88,7 +88,6 @@ fun LessonWaitingScreen(
     val writing by viewModel.writing.collectAsStateWithLifecycle()
     val run by viewModel.run.collectAsStateWithLifecycle()
     val alternative by viewModel.alternative.collectAsStateWithLifecycle()
-    val kind by viewModel.kind.collectAsStateWithLifecycle()
     val current = writing
     val waits = current == LessonWriting.Writing || current == LessonWriting.Ready
     val tries = lessons
@@ -125,7 +124,6 @@ fun LessonWaitingScreen(
             waits -> WaitMoment.GettingReady
             else -> null
         }
-    val words = lessonWaitWords(kind)
     val retry = if (current == LessonWriting.Failed) viewModel::start else viewModel::retry
     val refused =
         (current as? LessonWriting.Refused)?.refusal?.takeIf {
@@ -144,7 +142,7 @@ fun LessonWaitingScreen(
                         Button(
                             onClick = readyGuard.guarded { started = true },
                             modifier = Modifier.fillMaxWidth().pressGuard(readyGuard),
-                        ) { Text(stringResource(words.start)) }
+                        ) { Text(stringResource(R.string.player_start_this_lesson)) }
                     }
                 }
 
@@ -168,7 +166,7 @@ fun LessonWaitingScreen(
                         Button(
                             onClick = { openRound++ },
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text(stringResource(words.start)) }
+                        ) { Text(stringResource(R.string.player_start_this_lesson)) }
                     }
                 }
 
@@ -183,11 +181,11 @@ fun LessonWaitingScreen(
     ) {
         LessonColumnBeforeFold {
             if (firstLessonWait) {
-                FirstLessonWait(outline, kind, shown, current == LessonWriting.Ready, viewModel::retry, tries)
+                FirstLessonWait(outline, shown, current == LessonWriting.Ready, viewModel::retry, tries)
                 return@LessonColumnBeforeFold
             }
             if (moment != null) {
-                WaitNote(moment, words)
+                WaitNote(moment)
             } else if (refused != LessonRefusal.NotFound) {
                 Text(outline.description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
             }
@@ -198,7 +196,7 @@ fun LessonWaitingScreen(
                 }
 
                 LessonWriting.Writing, LessonWriting.Ready -> {
-                    if (moment != WaitMoment.Stopped) LessonWritingProgress(kind, shown, viewModel::retry, note = null)
+                    if (moment != WaitMoment.Stopped) LessonWritingProgress(shown, viewModel::retry, note = null)
                 }
 
                 LessonWriting.SetAside, is LessonWriting.Refused -> {
@@ -218,16 +216,13 @@ fun LessonWaitingScreen(
 }
 
 @Composable
-private fun WaitNote(
-    moment: WaitMoment,
-    words: LessonWaitWords,
-) {
+private fun WaitNote(moment: WaitMoment) {
     val title =
         when (moment) {
-            WaitMoment.NotReady -> words.notReady
-            WaitMoment.GettingReady -> words.gettingReady
-            WaitMoment.Ready -> words.ready
-            WaitMoment.Stopped -> words.stopped
+            WaitMoment.NotReady -> R.string.player_not_written_title
+            WaitMoment.GettingReady -> R.string.player_getting_lesson_ready
+            WaitMoment.Ready -> R.string.player_lesson_ready
+            WaitMoment.Stopped -> R.string.player_wait_stopped
         }
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         StepTitle(stringResource(title))
@@ -284,13 +279,13 @@ private fun ReadyNow(
 @Composable
 private fun ColumnScope.FirstLessonWait(
     outline: LessonOutline,
-    kind: GenerationKind,
     run: GenerationRun,
     ready: Boolean,
     onRetry: () -> Unit,
     lessons: TryLessons,
 ) {
     val readyOnOpen = rememberSaveable { ready }
+    val kind = GenerationKind.Lesson
     val share = rememberGenerationProgress(kind, run)
     val strip: @Composable () -> Unit = {
         LessonOneReadyStatus(ready) {

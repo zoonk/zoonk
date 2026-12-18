@@ -51,7 +51,6 @@ data class LessonState(
     val id: UUID,
     val status: LessonReadiness.Status,
     val setAside: Boolean,
-    val kind: GenerationKind,
 )
 
 /** Up next's taps and the runs it waits on, across a rotation. */
@@ -246,5 +245,4 @@ private fun LessonReadiness.toState(lessonId: UUID) =
         lessonId,
         status,
         setAside,
-        if (kind == LessonReadiness.Kind.CHALLENGE) GenerationKind.Challenge else GenerationKind.Lesson,
     )

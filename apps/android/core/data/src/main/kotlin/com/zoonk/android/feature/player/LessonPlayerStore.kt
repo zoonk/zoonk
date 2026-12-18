@@ -46,11 +46,6 @@ interface LessonPlayerApi {
         lessonId: String,
     ): LessonLoad
 
-    suspend fun challengeTeam(
-        session: AuthenticatedSession,
-        lessonId: String,
-    ): List<String>
-
     /** [goalId] is the learner's goal whose wait this lesson was tried from: it counts for that goal. */
     suspend fun start(
         session: AuthenticatedSession,
@@ -147,11 +142,6 @@ class LiveLessonPlayerApi(
         session: AuthenticatedSession?,
         lessonId: String,
     ) = maps.prepareFor(perform { api.clients(session).libraryLessons.getLibraryLesson(UUID.fromString(lessonId)) }).toLessonLoad()
-
-    override suspend fun challengeTeam(
-        session: AuthenticatedSession,
-        lessonId: String,
-    ) = perform { api.clients(session).libraryLessons.getChallengeTeam(UUID.fromString(lessonId)) }.members.map { it.name }
 
     override suspend fun start(
         session: AuthenticatedSession,
@@ -296,12 +286,6 @@ class LessonPlayerStore(
             api.lesson(session, id)
         }
 
-    // A case's team follows the plan its lesson is in, like the lesson's field versions.
-    private val teams =
-        cache.keyed<String, List<String>>(Audience.SignedIn, setOf(DataDomain.Goals, DataDomain.LearningProfile)) { session, id ->
-            session?.let { api.challengeTeam(it, id) }
-        }
-
     // A line is built from the facts the learner shared and their goal, so it follows them.
     private val exampleLines =
         cache.keyed<String, String>(
@@ -315,9 +299,6 @@ class LessonPlayerStore(
 
     /** The learner's own example on an explanation screen; empty when none fits or none is written yet. */
     fun exampleLine(stepId: String) = exampleLines[stepId]
-
-    /** The colleagues' names a challenge's `{{slot}}`s stand for, in slot order. */
-    fun challengeTeam(lessonId: String) = teams[lessonId]
 }
 
 fun timeZone(): String = ZoneId.systemDefault().id
