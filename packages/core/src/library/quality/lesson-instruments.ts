@@ -130,11 +130,9 @@ async function prove({
   const spec = toWrittenSpec({ lesson: candidate, spec: planned });
 
   const checked = await runLessonQualityGate({
-    ...gate,
     allowActivityFallback: rewrite,
     context: withLessonSpec(gate.context, spec),
     lesson: candidate,
-    review: false,
   });
 
   const problems = (index: number) => [

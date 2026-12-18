@@ -26,6 +26,7 @@ import {
   listPlannerTemplates,
 } from "@zoonk/core/library/activities/writer-templates";
 import { toWrittenSpec } from "@zoonk/core/library/lessons/_utils/instrument-screens";
+import { readLessonScreen } from "@zoonk/core/library/quality/lesson-cold-read-check";
 import {
   type FailedInstrument,
   writeLessonInstruments,
@@ -33,6 +34,9 @@ import {
 import {
   type LessonGateProblem,
   type LessonWritingContext,
+  finishLessonReview,
+  prepareLessonReview,
+  reviewLesson,
   runLessonQualityGate,
 } from "@zoonk/core/library/quality/lesson-quality-gate";
 import { repairWrittenLesson } from "@zoonk/core/library/quality/lesson-repairs";
@@ -376,7 +380,7 @@ async function passCodeChecks(
   { context, lesson, writerModel }: Written,
   { result, stages }: CaseRun,
 ): Promise<WrittenLesson | null> {
-  const first = await runLessonQualityGate({ context, lesson, review: false, writerModel });
+  const first = await runLessonQualityGate({ context, lesson });
   result.firstCode = summarizeGate(first);
 
   if (first.blocking.length === 0) {
@@ -398,8 +402,6 @@ async function passCodeChecks(
     allowActivityFallback: true,
     context,
     lesson: fixed,
-    review: false,
-    writerModel,
   });
 
   result.fixedCode = summarizeGate(rechecked);
@@ -451,6 +453,22 @@ async function addInstruments(
   return final.failed.length === indexes.length ? null : final.lesson;
 }
 
+async function reviewVersion(input: Parameters<typeof prepareLessonReview>[0]) {
+  const { code, reads, reviewer } = await prepareLessonReview(input);
+
+  const [review, results] = await Promise.all([
+    reviewLesson(reviewer),
+    Promise.all(reads.map((read) => readLessonScreen(read))),
+  ]);
+
+  return finishLessonReview({
+    code,
+    fixed: input.allowActivityFallback,
+    reads: results,
+    reviewer: review,
+  });
+}
+
 /** The background review after publishing: the reviewer, the cold read, one fix and a recheck. */
 async function passReview(
   { context, lesson, writerModel }: Written,
@@ -458,7 +476,7 @@ async function passReview(
   { codeChecked = false }: { codeChecked?: boolean } = {},
 ): Promise<boolean> {
   const reviewed = await inStage(stages, "review", () =>
-    runLessonQualityGate({ context, lesson, review: true, writerModel }),
+    reviewVersion({ context, lesson, writerModel }),
   );
 
   const problems = reviewed.blocking.filter(
@@ -484,13 +502,7 @@ async function passReview(
   result.lesson = fixed;
 
   const recheck = await inStage(stages, "review", () =>
-    runLessonQualityGate({
-      allowActivityFallback: true,
-      context,
-      lesson: fixed,
-      review: true,
-      writerModel,
-    }),
+    reviewVersion({ allowActivityFallback: true, context, lesson: fixed, writerModel }),
   );
 
   result.fixedReview = summarizeGate(recheck);

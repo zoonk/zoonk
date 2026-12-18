@@ -19,10 +19,13 @@ import {
   citePublishedLessonStep,
   draftPublishedInstrumentsStep,
   fixPublishedDraftStep,
+  preparePublishedReviewStep,
   publishFixedVersionStep,
   readLessonImageScopeStep,
+  readLessonScreenStep,
   recheckPublishedDraftStep,
   redraftPublishedLessonStep,
+  reviewLessonStep,
   rewritePublishedInstrumentsStep,
   setAsidePublishedLessonStep,
   stagePublishedDraftStep,
@@ -44,11 +47,33 @@ type CheckContext = Omit<LessonCheckInput, "plan"> & { workflowRunId: string };
 
 type Redraft = { drafts: HeldBackDraft[]; outcome: PublishedLessonOutcome };
 
+async function reviewDraft(input: Parameters<typeof preparePublishedReviewStep>[0]) {
+  const plan = await preparePublishedReviewStep(input);
+
+  if (!plan) {
+    return null;
+  }
+
+  const [reviewer, reads] = await Promise.all([
+    reviewLessonStep(plan.reviewer),
+    Promise.all(plan.reads.map((read) => readLessonScreenStep(read))),
+  ]);
+
+  return { code: plan.code, reads, reviewer };
+}
+
+async function checkDraft(outcome: PublishedDraftOutcome) {
+  if (outcome.status !== "drafted") {
+    return outcome;
+  }
+
+  const { state } = outcome;
+  const review = await reviewDraft({ fixed: false, state });
+  return review ? checkPublishedDraftStep({ review, state }) : { status: "replaced" as const };
+}
+
 async function finishDraft(outcome: PublishedDraftOutcome): Promise<PublishedLessonOutcome> {
-  const checked =
-    outcome.status === "drafted"
-      ? await checkPublishedDraftStep({ state: outcome.state })
-      : outcome;
+  const checked = await checkDraft(outcome);
 
   if (checked.status === "checked") {
     return stagePublishedDraftStep(checked);
@@ -64,9 +89,12 @@ async function finishDraft(outcome: PublishedDraftOutcome): Promise<PublishedLes
     return fixed;
   }
 
+  const review = fixed.before ? await reviewDraft({ fixed: true, state: fixed.state }) : null;
+
   const rechecked = await recheckPublishedDraftStep({
     before: fixed.before,
     flaggedScreens: fixed.flaggedScreens,
+    review,
     state: fixed.state,
   });
 

@@ -618,6 +618,7 @@
     "./library/quality/cite-published-lesson": "./src/library/quality/cite-published-lesson.ts",
     "./library/quality/drawn-screens": "./src/library/quality/drawn-screens.ts",
     "./library/quality/lesson-code-checks": "./src/library/quality/lesson-code-checks.ts",
+    "./library/quality/lesson-cold-read-check": "./src/library/quality/lesson-cold-read-check.ts",
     "./library/quality/lesson-instruments": "./src/library/quality/lesson-instruments.ts",
     "./library/quality/lesson-program-checks": "./src/library/quality/lesson-program-checks.ts",
     "./library/quality/lesson-quality-gate": "./src/library/quality/lesson-quality-gate.ts",

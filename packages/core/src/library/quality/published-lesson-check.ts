@@ -5,7 +5,6 @@ import { type HeldBackDraft } from "../generation/held-back-drafts";
 import {
   type CheckedVersion,
   type GateResult,
-  checkFixedLesson,
   fixVersionDraft,
   readLessonSources,
 } from "../lessons/_utils/checked-version";
@@ -22,15 +21,18 @@ import {
   type PublishedDraftState,
   type PublishedFix,
   loadCheck,
-  loadVersionSteps,
-  readVersionWriterRunId,
+  reviewedVersion,
   toHeldBackDraft,
-  toProvenance,
 } from "./_utils/published-versions";
 import { stageFixedVersion } from "./_utils/stage-fixed-version";
 import { toReviewedLesson } from "./lesson-code-checks";
 import { recordLessonQualityDecision } from "./lesson-quality-decision";
-import { runLessonQualityGate } from "./lesson-quality-gate";
+import {
+  type LessonReview,
+  finishLessonReview,
+  prepareLessonReview,
+  runLessonQualityGate,
+} from "./lesson-quality-gate";
 import { repairWrittenLesson } from "./lesson-repairs";
 import { wasFlagged } from "./lesson-review-problems";
 
@@ -66,47 +68,38 @@ export async function checkPublishedLesson({
   const spec = toWrittenSpec({ lesson: plan.lesson, spec: inputs.spec });
   const gate = { ...loaded.gate, context: withLessonSpec(loaded.gate.context, spec) };
 
-  const checked = await runLessonQualityGate({ ...gate, lesson: plan.lesson, review: true });
-
-  const first = {
-    ...checked,
-    blocking: checked.blocking.filter((problem) => problem.source === "review"),
-  };
-
-  const versionKey = { lessonId: context.lessonId, version: plan.version };
-  const previous = first.blocking.length > 0 ? await loadVersionSteps(versionKey) : [];
-
-  const writerRunId =
-    plan.writerRunId ?? previous[0]?.runId ?? (await readVersionWriterRunId(versionKey));
-
-  await recordLessonQualityDecision({
-    blocking: first.blocking,
-    lessonId: context.lessonId,
-    phase: "firstReview",
-    reviewerRunId: checked.reviewerRunId,
-    writerRunId,
-  });
-
-  if (first.blocking.length === 0) {
-    return { status: "passed" };
-  }
-
   return {
-    first,
     state: {
+      codeChecked: true,
       context,
       gate,
       inputs,
       live: true,
       repairBase: loaded.repairBase,
       replaces: plan.version,
-      version: {
-        lesson: plan.lesson,
-        provenanceByScreen: previous.map((step) => toProvenance(step)),
-      },
+      version: { lesson: plan.lesson, provenanceByScreen: [] },
+      writerRunId: plan.writerRunId,
     },
-    status: "needsFix",
+    status: "drafted",
   };
+}
+
+export async function preparePublishedReview({
+  state,
+  fixed,
+}: {
+  state: PublishedDraftState;
+  fixed: boolean;
+}) {
+  if ((await readCurrentLessonVersion(state.context.lessonId)) !== state.replaces) {
+    return null;
+  }
+
+  return prepareLessonReview({
+    ...state.gate,
+    allowActivityFallback: fixed,
+    lesson: state.version.lesson,
+  });
 }
 
 export type PublishedDraftOutcome =
@@ -148,36 +141,40 @@ export async function fixPublishedDraft({
 
 export async function checkPublishedDraft({
   state,
+  review,
 }: {
   state: PublishedDraftState;
+  review: LessonReview;
 }): Promise<
-  Extract<PublishedDraftOutcome, { status: "checked" | "needsFix" }> | { status: "replaced" }
+  | Extract<PublishedDraftOutcome, { status: "checked" | "needsFix" }>
+  | { status: "passed" | "replaced" }
 > {
   if ((await readCurrentLessonVersion(state.context.lessonId)) !== state.replaces) {
     return { status: "replaced" };
   }
 
-  const gated = await runLessonQualityGate({
-    ...state.gate,
-    lesson: state.version.lesson,
-    review: true,
-  });
+  const gated = finishLessonReview(review);
 
   const checked = state.codeChecked
     ? { ...gated, blocking: gated.blocking.filter((problem) => problem.source === "review") }
     : gated;
 
-  const writerRunId = state.writerRunId ?? state.version.provenanceByScreen[0]?.runId;
   const { lessonId } = state.context;
 
+  const { version, writerRunId } = await reviewedVersion({
+    needsFix: checked.blocking.length > 0,
+    state,
+  });
+
   await Promise.all([
-    recordLessonQualityDecision({
-      blocking: checked.blocking.filter((problem) => problem.source === "code"),
-      lessonId,
-      minor: checked.minor,
-      phase: "codeCheck",
-      writerRunId,
-    }),
+    !state.live &&
+      recordLessonQualityDecision({
+        blocking: checked.blocking.filter((problem) => problem.source === "code"),
+        lessonId,
+        minor: checked.minor,
+        phase: "codeCheck",
+        writerRunId,
+      }),
     recordLessonQualityDecision({
       blocking: checked.blocking.filter((problem) => problem.source === "review"),
       lessonId,
@@ -187,8 +184,12 @@ export async function checkPublishedDraft({
     }),
   ]);
 
-  return checked.blocking.length > 0
-    ? { first: checked, state, status: "needsFix" }
+  if (checked.blocking.length > 0) {
+    return { first: checked, state: { ...state, version }, status: "needsFix" };
+  }
+
+  return state.live
+    ? { status: "passed" }
     : {
         checked: { screens: checked.screens, status: "passed", version: state.version },
         state,
@@ -200,18 +201,26 @@ export async function recheckPublishedDraft({
   before,
   flaggedScreens,
   state,
-}: Omit<Extract<PublishedFix, { status: "fixed" }>, "status">): Promise<
+  review,
+}: Omit<Extract<PublishedFix, { status: "fixed" }>, "status"> & {
+  review: LessonReview | null;
+}): Promise<
   Extract<PublishedDraftOutcome, { status: "checked" | "heldBack" }> | { status: "replaced" }
 > {
-  if ((await readCurrentLessonVersion(state.context.lessonId)) !== state.replaces) {
+  if (
+    (before && !review) ||
+    (await readCurrentLessonVersion(state.context.lessonId)) !== state.replaces
+  ) {
     return { status: "replaced" };
   }
 
-  const checked = await checkFixedLesson({
-    fixed: state.version.lesson,
-    gate: state.gate,
-    review: before !== null,
-  });
+  const checked = review
+    ? finishLessonReview({ ...review, fixed: true })
+    : await runLessonQualityGate({
+        allowActivityFallback: true,
+        context: state.gate.context,
+        lesson: state.version.lesson,
+      });
 
   const after = toReviewedLesson({
     lesson: state.version.lesson,

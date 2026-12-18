@@ -6,7 +6,10 @@ import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson
 import { type CitedDocuments, citeMaterial } from "@zoonk/ai/tasks/material/cite-material";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { type LessonWritingContext, runLessonQualityGate } from "../../quality/lesson-quality-gate";
+import {
+  type LessonWritingContext,
+  type runLessonQualityGate,
+} from "../../quality/lesson-quality-gate";
 import { repairWrittenLesson } from "../../quality/lesson-repairs";
 import { type SourceVersion, toSourceVersions } from "../../sources/content-review-flags";
 import { formatMaterialPages } from "../../sources/material-pages";
@@ -160,18 +163,6 @@ export async function citeScreensIfPossible(
   }
 
   return data ?? [];
-}
-
-export async function checkFixedLesson({
-  fixed,
-  gate,
-  review,
-}: {
-  fixed: WrittenLesson;
-  gate: LessonGate;
-  review: boolean;
-}): Promise<GateResult> {
-  return runLessonQualityGate({ ...gate, allowActivityFallback: true, lesson: fixed, review });
 }
 
 export async function fixVersionDraft({

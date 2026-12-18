@@ -159,7 +159,7 @@ export async function draftPublishedInstruments(
     return { state, status: "drafted" };
   }
 
-  const checked = await runLessonQualityGate({ ...gate, lesson, review: false });
+  const checked = await runLessonQualityGate({ context: gate.context, lesson });
 
   return {
     checked: { screens: checked.screens, status: "passed", version: state.version },

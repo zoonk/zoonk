@@ -179,13 +179,17 @@ function listReads(screens: readonly ConvertedScreen[]): ReadPositions[] {
   });
 }
 
-type ColdReadInput = Read & {
-  key: string | null;
-  screen: ColdReadScreen;
-  readSoFar: ColdReadScreen[];
-};
-
-function listColdReads(screens: readonly ConvertedScreen[]): ColdReadInput[] {
+export function listColdReads({
+  analytics,
+  language,
+  screens,
+  serviceTier,
+}: {
+  analytics?: Parameters<typeof readCold>[0]["analytics"];
+  language: string;
+  screens: readonly ConvertedScreen[];
+  serviceTier?: ServiceTier;
+}) {
   const shown = (position: number) => {
     const screen = screens[position];
     return screen?.ok ? [toColdScreen(screen)] : [];
@@ -197,10 +201,16 @@ function listColdReads(screens: readonly ConvertedScreen[]): ColdReadInput[] {
     return screen?.ok
       ? [
           {
-            ...read,
+            index: read.index,
+            input: {
+              analytics,
+              language,
+              readSoFar: read.readSoFar.flatMap((position) => shown(position)),
+              screen: toColdScreen(screen),
+              serviceTier,
+            },
             key: findKey(screen),
-            readSoFar: read.readSoFar.flatMap((position) => shown(position)),
-            screen: toColdScreen(screen),
+            order: read.order,
           },
         ]
       : [];
@@ -214,47 +224,27 @@ export type ColdReadStats = {
   mismatched: number;
 };
 
+export async function readLessonScreen({
+  input,
+  ...read
+}: ReturnType<typeof listColdReads>[number]) {
+  const { data } = await readCold(input);
+  return { data, ...read };
+}
+
 /**
  * The cold read and the blind solve: a reader with only the screens before each acting screen must
  * know what the object is and what to do, and must reach a graded screen's key without seeing it.
  * `problems` go to the fix round; `giveaways` are recorded only, since a reader flags a fact the
  * question needs about as often as a real leak.
  */
-export async function checkColdReads({
-  analytics,
-  language,
-  screens,
-  serviceTier,
-}: {
-  analytics?: Parameters<typeof readCold>[0]["analytics"];
-  language: string;
-  screens: readonly ConvertedScreen[];
-  serviceTier?: ServiceTier;
-}): Promise<{
-  giveaways: LessonGateProblem[];
-  problems: LessonGateProblem[];
-  stats: ColdReadStats;
-}> {
-  const results = await Promise.all(
-    listColdReads(screens).map(async (read) => {
-      const { data } = await readCold({
-        analytics,
-        language,
-        readSoFar: read.readSoFar,
-        screen: read.screen,
-        serviceTier,
-      });
-
-      return { data, key: read.key, read };
-    }),
-  );
-
+export function checkColdReads(results: readonly Awaited<ReturnType<typeof readLessonScreen>>[]) {
   const problems: LessonGateProblem[] = [];
   const giveaways: LessonGateProblem[] = [];
   const stats: ColdReadStats = { coldFailed: 0, mismatched: 0, reads: 0, solves: 0 };
 
   for (const result of results) {
-    const { data, key, read } = result;
+    const { data, key, ...read } = result;
     const where = read.order === "explainFirst" ? " (read after its explanations)" : "";
     stats.reads += 1;
 

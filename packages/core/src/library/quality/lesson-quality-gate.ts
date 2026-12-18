@@ -12,7 +12,7 @@ import {
   checkWrittenLesson,
   toReviewedLesson,
 } from "./lesson-code-checks";
-import { type ColdReadStats, checkColdReads } from "./lesson-cold-read-check";
+import { type ColdReadStats, checkColdReads, listColdReads } from "./lesson-cold-read-check";
 import { checkLessonPrograms } from "./lesson-program-checks";
 import { toReviewProblems } from "./lesson-review-problems";
 
@@ -72,38 +72,11 @@ type LessonGateResult = {
   screens: ConvertedScreen[];
 };
 
-async function reviewLesson({
-  analytics,
-  context,
-  lesson,
-  screens,
-  serviceTier,
-  writerModel,
-}: {
-  analytics?: AiAnalytics;
-  context: LessonWritingContext;
-  lesson: WrittenLesson;
-  screens: readonly ConvertedScreen[];
-  serviceTier?: ServiceTier;
-  writerModel: string;
-}) {
-  const { data, provenance } = await checkLessonQuality({
-    ...context,
-    analytics,
-    lesson: toReviewedLesson({ lesson, screens }),
-    serviceTier,
-    writerModel,
-  });
-
-  return { problems: toReviewProblems(data.issues), runId: provenance.runId };
-}
-
-export async function runLessonQualityGate({
+export async function prepareLessonReview({
   allowActivityFallback = false,
   analytics,
   context,
   lesson,
-  review,
   serviceTier,
   writerModel,
 }: {
@@ -111,9 +84,65 @@ export async function runLessonQualityGate({
   analytics?: AiAnalytics;
   context: LessonWritingContext;
   lesson: WrittenLesson;
-  review: boolean;
   serviceTier?: ServiceTier;
   writerModel: string;
+}) {
+  const code = await runLessonQualityGate({ allowActivityFallback, context, lesson });
+
+  return {
+    code,
+    reads: listColdReads({
+      analytics,
+      language: context.language,
+      screens: code.screens,
+      serviceTier,
+    }),
+    reviewer: {
+      ...context,
+      analytics,
+      lesson: toReviewedLesson({ lesson, screens: code.screens }),
+      serviceTier,
+      writerModel,
+    },
+  };
+}
+
+export async function reviewLesson(input: CheckLessonQualityParams) {
+  const { data, provenance } = await checkLessonQuality(input);
+  return { problems: toReviewProblems(data.issues), runId: provenance.runId };
+}
+
+export type LessonReview = {
+  code: LessonGateResult;
+  reads: Parameters<typeof checkColdReads>[0];
+  reviewer: Awaited<ReturnType<typeof reviewLesson>>;
+};
+
+export function finishLessonReview({
+  code,
+  reads,
+  reviewer,
+  fixed = false,
+}: LessonReview & { fixed?: boolean }): LessonGateResult {
+  const cold = checkColdReads(reads);
+
+  return {
+    ...code,
+    blocking: [...code.blocking, ...reviewer.problems, ...(fixed ? [] : cold.problems)],
+    coldRead: cold.stats,
+    minor: [...code.minor, ...(fixed ? cold.problems : []), ...cold.giveaways],
+    reviewerRunId: reviewer.runId,
+  };
+}
+
+export async function runLessonQualityGate({
+  allowActivityFallback = false,
+  context,
+  lesson,
+}: {
+  allowActivityFallback?: boolean;
+  context: LessonWritingContext;
+  lesson: WrittenLesson;
 }): Promise<LessonGateResult> {
   const checked = checkWrittenLesson({
     allowActivityFallback,
@@ -130,25 +159,6 @@ export async function runLessonQualityGate({
 
   const programProblems = await checkLessonPrograms(checked.screens);
 
-  const [reviewer, coldRead] = review
-    ? await Promise.all([
-        reviewLesson({
-          analytics,
-          context,
-          lesson,
-          screens: checked.screens,
-          serviceTier,
-          writerModel,
-        }),
-        checkColdReads({
-          analytics,
-          language: context.language,
-          screens: checked.screens,
-          serviceTier,
-        }),
-      ])
-    : [null, null];
-
   const codeProblems = [...checked.problems, ...programProblems].map((problem) => ({
     isMinor:
       ADVISORY_CODES.has(problem.code) ||
@@ -161,22 +171,11 @@ export async function runLessonQualityGate({
     },
   }));
 
-  // A cold read sends a screen to the fix round once; a fixed draft it still trips publishes.
-  const coldProblems = coldRead?.problems ?? [];
-
   return {
-    blocking: [
-      ...codeProblems.filter((entry) => !entry.isMinor).map((entry) => entry.problem),
-      ...(reviewer?.problems ?? []),
-      ...(allowActivityFallback ? [] : coldProblems),
-    ],
-    coldRead: coldRead?.stats ?? null,
-    minor: [
-      ...codeProblems.filter((entry) => entry.isMinor).map((entry) => entry.problem),
-      ...(allowActivityFallback ? coldProblems : []),
-      ...(coldRead?.giveaways ?? []),
-    ],
-    reviewerRunId: reviewer?.runId ?? null,
+    blocking: codeProblems.filter((entry) => !entry.isMinor).map((entry) => entry.problem),
+    coldRead: null,
+    minor: codeProblems.filter((entry) => entry.isMinor).map((entry) => entry.problem),
+    reviewerRunId: null,
     screens: checked.screens,
   };
 }

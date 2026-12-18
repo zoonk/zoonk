@@ -16,7 +16,7 @@ export async function lessonBlockingProblems({
     spec: context.spec,
   });
 
-  const gate = await runLessonQualityGate({ context, lesson, review: false, writerModel: "" });
+  const gate = await runLessonQualityGate({ context, lesson });
 
   return [
     ...new Set(

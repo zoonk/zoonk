@@ -16,7 +16,11 @@ import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sou
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { holdPlanLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
-import { settlePublishedDraft } from "../../_test-utils/settle-published-draft";
+import {
+  checkDraft,
+  reviewDraft,
+  settlePublishedDraft,
+} from "../../_test-utils/settle-published-draft";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
 import * as refresh from "../../plans/refresh-goal-path";
 import {
@@ -317,11 +321,9 @@ describe(checkPublishedLesson, () => {
     const { lesson, plan, draft } = await publishLesson({ lesson: writtenWrong() });
     mockReview([wrongRise]);
 
-    const reviewed = await reviewPublished({
-      lessonId: lesson.id,
-      plan,
-      workflowRunId: randomUUID(),
-    });
+    const reviewed = await checkDraft(
+      await reviewPublished({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
+    );
 
     expect(reviewed.status).toBe("needsFix");
     expect(checkLessonQuality).toHaveBeenCalledOnce();
@@ -355,6 +357,7 @@ describe(checkPublishedLesson, () => {
       recheckPublishedDraft({
         before: fixed.before,
         flaggedScreens: fixed.flaggedScreens,
+        review: await reviewDraft({ fixed: true, state: fixed.state }),
         state: fixed.state,
       }),
     ).resolves.toMatchObject({ status: "heldBack" });

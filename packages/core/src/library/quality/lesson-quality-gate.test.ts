@@ -21,8 +21,6 @@ function gate(text: string) {
         index === 4 && screen.kind === "explanation" ? { ...screen, text } : screen,
       ),
     },
-    review: false,
-    writerModel: "anthropic/claude-opus-5.5",
   });
 }
 

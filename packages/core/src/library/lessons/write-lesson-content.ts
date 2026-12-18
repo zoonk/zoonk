@@ -13,7 +13,6 @@ import {
   type LessonAnalytics,
   type LessonGate,
   type WrittenVersion,
-  checkFixedLesson,
   fixVersionDraft,
   getLessonDocuments,
   readLessonSources,
@@ -159,9 +158,11 @@ export async function checkLessonContent({
 }): Promise<LessonContentOutcome | LessonDraftToFix> {
   const { cite, gate, inputs, previous, review, version: written } = draft;
 
-  const checked = previous
-    ? await checkFixedLesson({ fixed: written.lesson, gate, review: false })
-    : await runLessonQualityGate({ ...gate, lesson: written.lesson, review: false });
+  const checked = await runLessonQualityGate({
+    allowActivityFallback: Boolean(previous),
+    context: gate.context,
+    lesson: written.lesson,
+  });
 
   const writerRunId = draft.writerRunId ?? written.provenanceByScreen[0]?.runId;
 

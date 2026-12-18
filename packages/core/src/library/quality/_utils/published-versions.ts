@@ -109,7 +109,7 @@ export async function loadCheck({
   };
 }
 
-export async function readVersionWriterRunId({
+async function readVersionWriterRunId({
   lessonId,
   version,
 }: {
@@ -123,6 +123,31 @@ export async function readVersionWriterRunId({
   });
 
   return step?.runId;
+}
+
+export async function reviewedVersion({
+  state,
+  needsFix,
+}: {
+  state: PublishedDraftState;
+  needsFix: boolean;
+}) {
+  const key = { lessonId: state.context.lessonId, version: state.replaces };
+  const previous = state.live && needsFix ? await loadVersionSteps(key) : null;
+
+  const version = previous
+    ? {
+        lesson: state.version.lesson,
+        provenanceByScreen: previous.map((step) => toProvenance(step)),
+      }
+    : state.version;
+
+  const writerRunId =
+    state.writerRunId ??
+    version.provenanceByScreen[0]?.runId ??
+    (state.live ? await readVersionWriterRunId(key) : undefined);
+
+  return { version, writerRunId };
 }
 
 export async function loadVersionSteps({

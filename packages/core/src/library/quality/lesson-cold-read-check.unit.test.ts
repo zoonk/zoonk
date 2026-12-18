@@ -1,7 +1,7 @@
 import { readCold } from "@zoonk/ai/tasks/quality/lesson-cold-read";
 import { describe, expect, it, vi } from "vitest";
 import { goldenSituations } from "../simulations/situation-fixtures";
-import { checkColdReads } from "./lesson-cold-read-check";
+import { checkColdReads, listColdReads, readLessonScreen } from "./lesson-cold-read-check";
 
 vi.mock("@zoonk/ai/tasks/quality/lesson-cold-read", () => ({
   readCold: vi.fn(async () => ({
@@ -32,7 +32,11 @@ describe(checkColdReads, () => {
       ok: true as const,
     }));
 
-    const { stats } = await checkColdReads({ language: "pt", screens });
+    const reads = listColdReads({ language: "pt", screens });
+
+    const { stats } = checkColdReads(
+      await Promise.all(reads.map((read) => readLessonScreen(read))),
+    );
 
     expect(stats.reads).toBe(3);
 

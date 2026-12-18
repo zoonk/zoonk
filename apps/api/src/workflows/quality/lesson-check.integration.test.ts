@@ -2,12 +2,14 @@ import { randomUUID } from "node:crypto";
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import { readCold } from "@zoonk/ai/tasks/quality/lesson-cold-read";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { completeLessonContent } from "@zoonk/core/library/generation/lesson-generation-state";
 import { prisma } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { describe, expect, it, vi } from "vitest";
+import { getStepMetadata } from "workflow";
 import { start } from "workflow/api";
 import { writeLessonContent } from "../../../../../packages/core/src/_test-utils/write-lesson-content";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
@@ -41,18 +43,18 @@ vi.mock("@zoonk/ai/tasks/quality/lesson-quality-check", async (importOriginal) =
 
 vi.mock("@zoonk/ai/tasks/quality/lesson-cold-read", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  readCold: vi.fn(async () => ({
-    data: {
-      answer: null,
-      enoughToAct: true,
-      firstMove: null,
-      giveaway: null,
-      missing: null,
-      object: "",
-      task: "",
-    },
-  })),
+  readCold: vi.fn(),
 }));
+
+const readable = taskResult({
+  answer: null,
+  enoughToAct: true,
+  firstMove: null,
+  giveaway: null,
+  missing: null,
+  object: "",
+  task: "",
+});
 
 type Draft = Awaited<ReturnType<typeof writeLessonDraft>>["data"];
 const recorded = recordedOutput<Draft>("lesson-draft");
@@ -92,8 +94,39 @@ async function publishedLesson() {
 }
 
 describe("a fixed lesson version", () => {
+  it("retries a failed review without paying again for any acting screen", async () => {
+    vi.mocked(writeLessonDraft).mockReset().mockResolvedValue(taskResult(recorded));
+    const { lesson, plan } = await publishedLesson();
+    const reviews: string[] = [];
+    const reads: string[] = [];
+
+    vi.mocked(checkLessonQuality).mockImplementation(async () => {
+      reviews.push(getStepMetadata().stepId);
+
+      if (reviews.length === 1) {
+        throw new Error("Reviewer unavailable");
+      }
+
+      return taskResult({ issues: [] });
+    });
+
+    vi.mocked(readCold).mockImplementation(async () => {
+      reads.push(getStepMetadata().stepId);
+      return readable;
+    });
+
+    const run = await start(lessonCheckWorkflow, [{ lessonId: lesson.id, plan }]);
+
+    await expect(run.returnValue).resolves.toMatchObject({ status: "passed" });
+    expect(reviews).toHaveLength(2);
+    expect(new Set(reviews).size).toBe(1);
+    expect(reads).toHaveLength(3);
+    expect(new Set([...reviews, ...reads]).size).toBe(4);
+  }, 60_000);
+
   it("replaces the version learners get once its marks are saved and its pictures have failed", async () => {
     vi.mocked(writeLessonDraft).mockReset().mockResolvedValue(taskResult(recorded));
+    vi.mocked(readCold).mockResolvedValue(readable);
     vi.mocked(fixLessonDraft).mockResolvedValue(taskResult({ changedScreens: [2], lesson: fixed }));
 
     vi.mocked(tagLesson).mockImplementation(

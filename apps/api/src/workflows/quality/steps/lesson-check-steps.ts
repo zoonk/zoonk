@@ -3,6 +3,8 @@ import { type ImageScope } from "@zoonk/core/library/lessons/image-scope";
 import { getLessonImageScope } from "@zoonk/core/library/lessons/lesson-write-target";
 import { type LessonCheckPlan } from "@zoonk/core/library/lessons/write-lesson-content";
 import { citePublishedLesson } from "@zoonk/core/library/quality/cite-published-lesson";
+import { readLessonScreen } from "@zoonk/core/library/quality/lesson-cold-read-check";
+import { reviewLesson } from "@zoonk/core/library/quality/lesson-quality-gate";
 import {
   type InstrumentsOutcome,
   type InstrumentsStage,
@@ -15,6 +17,7 @@ import {
   checkPublishedDraft,
   checkPublishedLesson,
   fixPublishedDraft,
+  preparePublishedReview,
   publishFixedVersion,
   recheckPublishedDraft,
   redraftPublishedLesson,
@@ -116,4 +119,21 @@ export async function draftPublishedInstrumentsStep(
 ): Promise<PublishedDraftOutcome> {
   "use step";
   return draftPublishedInstruments(stage);
+}
+
+export async function preparePublishedReviewStep(
+  input: Parameters<typeof preparePublishedReview>[0],
+) {
+  "use step";
+  return preparePublishedReview(input);
+}
+
+export async function reviewLessonStep(input: Parameters<typeof reviewLesson>[0]) {
+  "use step";
+  return reviewLesson(input);
+}
+
+export async function readLessonScreenStep(input: Parameters<typeof readLessonScreen>[0]) {
+  "use step";
+  return readLessonScreen(input);
 }
