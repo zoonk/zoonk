@@ -699,7 +699,11 @@
               spoken: "J'ai faim")
           }
 
-          VerdictBarReason { Text(verbatim: "Hunger is something you have in French.") }
+          VerdictBarReason {
+            Text(
+              verbatim:
+                "Hunger is something you have in French: you say j'ai faim, never je suis faim.")
+          }
           VerdictExplainRow {}
         }
         .padding(16)

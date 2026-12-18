@@ -122,7 +122,7 @@ struct WritingQuestionText: View {
 
       SectionTitle(Text("What to write", tableName: "Essay"))
       LessonTextBlocks(question.text)
-        .typeStyle(.reading)
+        .typeStyle(.passage)
     }
   }
 }

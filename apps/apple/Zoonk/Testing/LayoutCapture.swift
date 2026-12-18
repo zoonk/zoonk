@@ -1938,14 +1938,17 @@
   extension TypeStyle {
     /// The room a role's own line height adds between lines, as `typeStyle(_:)` sets it.
     func layoutLineSpacing(_ font: UIFont) -> CGFloat {
-      lineHeight.map { max(0, $0 * font.pointSize - font.lineHeight) } ?? 0
+      lineHeight.map { $0 * font.pointSize - font.lineHeight } ?? 0
     }
 
     private static let names: [TypeStyle: String] = Dictionary(
       [
         (heroTitle, "heroTitle"), (pageTitle, "pageTitle"), (section, "section"),
         (question, "question"), (screenTitle, "screenTitle"), (lessonText, "lessonText"),
-        (lead, "lead"), (reading, "reading"), (message, "message"), (writing, "writing"),
+        (lead, "lead"), (reading, "reading"), (passage, "passage"),
+        (shortReading, "shortReading"), (snugReading, "snugReading"),
+        (smallPassage, "smallPassage"), (wideAnswer, "wideAnswer"), (message, "message"),
+        (writing, "writing"),
         (button, "button"), (body, "body"), (rowTitle, "rowTitle"),
         (sectionTitle, "sectionTitle"),
         (smallButton, "smallButton"), (note, "note"), (meta, "meta"), (data, "data"),

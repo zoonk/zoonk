@@ -177,7 +177,7 @@ struct MindMapOutlineView: View {
           strong: .semibold, legibility: legibility)
       }
     }
-    .typeStyle(.reading)
+    .typeStyle(.shortReading)
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 }

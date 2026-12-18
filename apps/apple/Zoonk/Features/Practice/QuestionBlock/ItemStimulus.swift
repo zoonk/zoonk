@@ -91,7 +91,7 @@ private struct SetTextView: View {
 
       if let text = set.text {
         LessonTextBlocks(text)
-          .typeStyle(.reading)
+          .typeStyle(.passage)
           .lineLimit(expanded ? nil : 4)
       }
 
@@ -143,7 +143,7 @@ struct ItemSupportView: View {
   var body: some View {
     if let context {
       LessonTextBlocks(context)
-        .typeStyle(.reading)
+        .typeStyle(isMuted ? .smallPassage : .passage)
         .foregroundStyle(isMuted ? .mutedForeground : Color(.foreground))
     }
 
@@ -308,7 +308,7 @@ private struct ListeningPlayerView: View {
       }
 
       if let task = listening.task {
-        LessonTextBlocks(task).typeStyle(.reading)
+        LessonTextBlocks(task).typeStyle(.body).foregroundStyle(.mutedForeground)
       }
 
       Text(rule(answered: answered, playsLeft: playsLeft, isPlaying: isPlaying))

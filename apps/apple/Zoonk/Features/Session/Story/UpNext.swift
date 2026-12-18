@@ -101,7 +101,7 @@ struct UpNextWords: View {
 
         if let held {
           if let line = held.line {
-            lineText(line)
+            lineText(line, style: .body)
           }
         } else {
           if let line = line ?? ownLine {
@@ -122,9 +122,9 @@ struct UpNextWords: View {
     .fixedSize(horizontal: false, vertical: true)
   }
 
-  private func lineText(_ line: String) -> some View {
+  private func lineText(_ line: String, style: TypeStyle = .reading) -> some View {
     Text(verbatim: line)
-      .typeStyle(.reading)
+      .typeStyle(style)
       .foregroundStyle(.mutedForeground)
   }
 

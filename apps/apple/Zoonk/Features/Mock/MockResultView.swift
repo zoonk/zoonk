@@ -729,7 +729,7 @@ struct MockScoreSections: View {
 
         if let verdict {
           Text(verdict)
-            .typeStyle(.reading.weight(.medium))
+            .typeStyle(.shortReading.weight(.medium))
             .foregroundStyle(Color(.foreground))
             .padding(.top, 18)
         }
@@ -1759,7 +1759,7 @@ private struct MockReviewSection: View {
               ItemSetStimulusView(set: set)
             }
             if let context = item.context {
-              LessonTextBlocks(context).typeStyle(.reading).foregroundStyle(.mutedForeground)
+              LessonTextBlocks(context).typeStyle(.shortReading).foregroundStyle(.mutedForeground)
             }
             if item.outcome != .blank, item.outcome != .right,
               let answer = TrueFalseWords.savedAnswer(
@@ -1777,7 +1777,7 @@ private struct MockReviewSection: View {
               MistakeAnswerRow(text: correct, isRight: true, isLiteral: item.format == "typed")
             }
             if let explanation = item.explanation {
-              LessonTextBlocks(explanation).typeStyle(.reading)
+              LessonTextBlocks(explanation).typeStyle(.shortReading)
             }
             if let citation = item.citation {
               CitationNote(citation: citation)

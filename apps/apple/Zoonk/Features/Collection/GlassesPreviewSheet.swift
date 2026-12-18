@@ -25,7 +25,7 @@ struct GlassesPreviewSheet: View {
       Section {
         VStack(spacing: 24) {
           pair.howToEarn(buddy: buddy)
-            .typeStyle(.reading)
+            .typeStyle(.body)
             .foregroundStyle(.mutedForeground)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)

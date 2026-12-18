@@ -677,7 +677,7 @@ struct WritingQuestionBody: View {
 
     Section {
       LessonTextBlocks(essay.question)
-        .typeStyle(.reading)
+        .typeStyle(.passage)
         .layoutBlock(.readout)
     } header: {
       SectionTitle(Text("What to write", tableName: "Essay"))
