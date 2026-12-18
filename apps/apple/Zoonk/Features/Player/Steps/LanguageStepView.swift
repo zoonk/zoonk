@@ -765,7 +765,7 @@ struct ArrangeWordsView: View {
         if marks != nil || isReply {
           let mark = marks?[position]
           let tile = CheckedWord(
-            word: word, romanization: option?.romanization, isRight: mark, isReply: isReply)
+            word: word, romanization: option?.romanization, isRight: mark)
           if context.isLocked {
             tile
           } else {
@@ -785,7 +785,7 @@ struct ArrangeWordsView: View {
           } label: {
             LessonWordLabel(word: word, romanization: option?.romanization)
           }
-          .buttonStyle(.outline)
+          .wordChip()
           .tint(.primary)
           .disabled(context.isLocked)
           .accessibilityLabel(placedWord(word, at: position), isEnabled: !context.isLocked)
@@ -1012,7 +1012,6 @@ private struct CheckedWord: View {
   let word: String
   let romanization: String?
   let isRight: Bool?
-  let isReply: Bool
 
   private var tone: AnswerTone {
     guard let isRight else { return .idle }
@@ -1021,9 +1020,9 @@ private struct CheckedWord: View {
 
   var body: some View {
     LessonWordLabel(word: word, romanization: romanization)
-      .padding(.horizontal, 12)
+      .padding(.horizontal, LessonWordLabel.padding)
       .padding(.vertical, 6)
-      .frame(minHeight: isReply ? 44 : nil)
+      .frame(minHeight: 44)
       .answerSurface(tone, cornerRadius: Radius.lg)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(Text(verbatim: word))

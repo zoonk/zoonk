@@ -366,7 +366,7 @@ struct LessonWordTile: View {
     Button(action: action) {
       LessonWordLabel(word: word, romanization: romanization)
     }
-    .buttonStyle(.outline)
+    .wordChip()
     .disabled(isUsed || isLocked)
     .opacity(isUsed ? 0 : 1)
     .background(isUsed ? Color.muted : .clear, in: .rect(cornerRadius: Radius.lg))
@@ -374,7 +374,10 @@ struct LessonWordTile: View {
   }
 }
 
+/// A word to place or placed, as main's `WORD_CHIP_CLASS` draws it: at least 44 points each way.
 struct LessonWordLabel: View {
+  static let padding: CGFloat = 12
+
   let word: String
   let romanization: String?
 
@@ -387,5 +390,13 @@ struct LessonWordLabel: View {
           .foregroundStyle(.mutedForeground)
       }
     }
+    .frame(minWidth: 44 - 2 * Self.padding)
+  }
+}
+
+extension View {
+  /// A word tile's button: main's chip is a large button's height with a tighter side padding.
+  func wordChip() -> some View {
+    buttonStyle(.outline.tight).controlSize(.large)
   }
 }

@@ -199,6 +199,8 @@ struct ReplyBubble<Tiles: View>: View {
           .accessibilityHidden(true)
         tiles
           .frame(maxWidth: .infinity, minHeight: hasReadings ? 124 : 96, alignment: .topLeading)
+          // A page that fills the screen would squeeze the box to its least height, under its words.
+          .fixedSize(horizontal: false, vertical: true)
           .padding(8)
           .background(isRight ? Color.success.opacity(0.09) : .clear, in: shape)
           .overlay(
