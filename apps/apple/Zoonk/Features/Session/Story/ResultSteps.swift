@@ -366,6 +366,7 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
         leaving(wide: wide) { $0.back(shapes, wide: wide) }
       }
       .disabled(!current.hasBack(shapes, wide: wide))
+      .background { forwardKey(step: step, shown: shown, isLast: isLast, wide: wide) }
 
       if let inner = step.inner, current.opens(shapes, wide: wide) {
         if isLast {
@@ -425,6 +426,30 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
           finalAction()
         }
       }
+    }
+  }
+
+  /// Main's Right Arrow on a keyboard: into a step's own steps, or on to the next screen. What ends
+  /// the steps, skips, sends or rewrites stays a press.
+  @ViewBuilder
+  private func forwardKey(step: ResultStep, shown: ResultStep, isLast: Bool, wide: Bool)
+    -> some View
+  {
+    let opens = step.inner != nil && current.opens(shapes, wide: wide)
+
+    if (opens || !isLast) && shown.skipLabel == nil {
+      Button {
+        if opens {
+          leaving(wide: wide) { $0.open() }
+        } else {
+          moveOn(wide: wide)
+        }
+      } label: {
+        EmptyView()
+      }
+      .keyboardShortcut(.rightArrow, modifiers: [])
+      .opacity(0)
+      .accessibilityHidden(true)
     }
   }
 
