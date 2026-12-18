@@ -19,6 +19,16 @@ describe(getSetupProgress, () => {
     expect(after).toStrictEqual({ current: 2, total: 4 });
   });
 
+  it("gives a language's level test offer a dash, as a question", () => {
+    expect(
+      getSetupProgress({
+        current: "placement",
+        history: [],
+        view: { goal: { kind: "language" }, steps: ["placement", "plan"] },
+      }),
+    ).toStrictEqual({ current: 0, total: 2 });
+  });
+
   it("ends on the plan, with no dashes for a plan no question led to", () => {
     expect(
       getSetupProgress({
