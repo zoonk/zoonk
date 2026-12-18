@@ -209,6 +209,7 @@ internal fun PlayingLesson(
                 lessonId = route.lessonId,
                 studySessionId = route.sessionId,
                 firstAnswer = route.firstAnswer,
+                replayStep = route.replay,
                 tapped = navigator.takeLessonTap(route),
                 openStop =
                     route.stop?.let {

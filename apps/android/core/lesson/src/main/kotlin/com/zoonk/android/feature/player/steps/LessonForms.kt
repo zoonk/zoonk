@@ -33,6 +33,7 @@ import com.zoonk.android.ui.richtext.RichTable
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.richLine
 import com.zoonk.api.models.ChangeLessonPresentationRequest.Form
+import com.zoonk.api.models.LessonFigureActivity
 import com.zoonk.api.models.LessonFormContent
 import com.zoonk.api.models.LessonPresentation
 import com.zoonk.api.models.LessonPresentationAppliedInner
@@ -62,6 +63,55 @@ private fun Form.label() =
         Form.WORKED_STEPS -> R.string.player_worked_example_steps
     }
 
+private const val ORIGINAL = "original"
+
+private val EXPLORABLE = Form.EXPLORABLE.value
+
+/** One view a screen can flip to: [shown] names what it draws, [key] tells the lesson's own drawing from a redrawn one. */
+internal class FormEntry(
+    val key: String,
+    val form: String,
+    val shown: String,
+    val ready: LessonFormContent? = null,
+    val applied: LessonPresentationAppliedInner? = null,
+) {
+    val hasContent get() = ready != null || applied != null
+}
+
+/** A drawing the learner changes with sliders is named Explore, whatever form asked for it. */
+private fun shownForm(
+    form: String,
+    explore: LessonFigureActivity?,
+) = if (explore is LessonFigureActivity.LessonFigureActivityFormulaModelValue) EXPLORABLE else form
+
+/**
+ * Main's `listForms`: the lesson's own drawing stays among the flips even when a drawing of the same form replaced it, and two
+ * views that would carry the same name keep one, the one on screen ([selected]) or else the first.
+ */
+internal fun listForms(
+    view: LessonPresentation?,
+    applied: LessonPresentationAppliedInner?,
+    selected: String?,
+): List<FormEntry> {
+    val entries =
+        buildList {
+            view?.original?.let { add(FormEntry(ORIGINAL, it.value, it.value)) }
+            applied?.let { add(FormEntry(it.form.value, it.form.value, shownForm(it.form.value, it.explore), applied = it)) }
+            view?.ready.orEmpty().forEach { item ->
+                val name = item.name ?: return@forEach
+                if (name == applied?.form?.value) return@forEach
+                val explore = (item as? LessonFormContent.LessonFormContentExploreFormValue)?.value?.explore
+                add(FormEntry(name, name, shownForm(name, explore), ready = item))
+            }
+            view?.available.orEmpty().forEach { add(FormEntry(it.value, it.value, it.value)) }
+        }
+    val kept = mutableListOf<FormEntry>()
+    for (entry in entries.sortedByDescending { it.key == selected }) {
+        if (kept.none { it.key == entry.key || it.shown == entry.shown }) kept += entry
+    }
+    return entries.filter { it in kept }
+}
+
 @Composable
 internal fun LessonFormView(
     forms: LessonForms?,
@@ -74,30 +124,30 @@ internal fun LessonFormView(
     val view = forms.view.takeIf { it.stepId.toString() == step }
     val applied = forms.applied(step)
     val stepId = view?.stepId ?: applied?.stepId ?: return original()
-    val ready = view?.ready.orEmpty().associateBy { it.name }
-    val names = listOfNotNull(view?.original?.value, applied?.form?.value) + ready.keys + view?.available.orEmpty().map { it.value }
     val scope = rememberCoroutineScope()
     var pick by rememberSaveable(step, applied?.changeId) { mutableStateOf<String?>(null) }
-    var pending by remember(step, applied?.changeId) { mutableStateOf<Form?>(null) }
+    var pending by remember(step, applied?.changeId) { mutableStateOf<String?>(null) }
     var failed by remember(step, applied?.changeId) { mutableStateOf(false) }
-    val selected = pick ?: applied?.form?.value ?: view?.lead?.value ?: view?.original?.value
-    val options = names.distinct().filterNotNull().filter { it != selected }
+    val lead = view?.lead?.value?.let { if (it == view.original?.value) ORIGINAL else it }
+    val selected = pick ?: applied?.form?.value ?: lead
+    val entries = listForms(view, applied, selected)
+    val options = entries.filter { it.key != selected }
     if (options.isNotEmpty()) {
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, androidx.compose.ui.Alignment.End)) {
-            for (name in options) {
-                val form = Form.entries.firstOrNull { it.value == name } ?: continue
-                val label = form.label()
+            for (entry in options) {
+                val form = Form.entries.firstOrNull { it.value == entry.form } ?: continue
+                val label = (Form.entries.firstOrNull { it.value == entry.shown } ?: form).label()
                 TextButton(
                     enabled = pending == null,
-                    busy = pending == form,
+                    busy = pending == entry.key,
                     leadingIcon = { ButtonIcon(R.drawable.ic_swap_horiz) },
                     size = ButtonSize.Small,
                     onClick = {
                         if (pending == null) {
                             scope.launch {
                                 failed = false
-                                if (name != applied?.form?.value && name !in ready && name != view?.original?.value) {
-                                    pending = form
+                                if (!entry.hasContent && entry.key != ORIGINAL) {
+                                    pending = entry.key
                                     val prepared = forms.store.prepare(forms.key, stepId, form)
                                     pending = null
                                     if (!prepared) {
@@ -105,7 +155,7 @@ internal fun LessonFormView(
                                         return@launch
                                     }
                                 }
-                                pick = name
+                                pick = entry.key
                                 forms.store.picked(forms.key, stepId, form)
                             }
                         }
@@ -114,13 +164,14 @@ internal fun LessonFormView(
             }
         }
     }
+    val shown = entries.find { it.key == selected }
     val holder = rememberSaveableStateHolder()
-    val appliedHere = applied?.takeIf { it.form.value == selected }
-    holder.SaveableStateProvider(appliedHere?.changeId?.toString() ?: selected ?: step) {
+    holder.SaveableStateProvider(shown?.applied?.changeId?.toString() ?: selected ?: step) {
+        val appliedHere = shown?.applied
         if (appliedHere != null) {
             AppliedDrawing(appliedHere, step, cantListen, navigator)
         } else {
-            when (val content = ready[selected]) {
+            when (val content = shown?.ready) {
                 is LessonFormContent.LessonFormContentExploreFormValue -> {
                     val drawing = remember(content) { lessonDrawing(content.value.explore) }
                     if (drawing != null) ExploredActivityCanvas(drawing, cantListen, step, navigator) else original()

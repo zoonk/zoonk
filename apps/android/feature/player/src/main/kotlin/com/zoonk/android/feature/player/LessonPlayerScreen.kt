@@ -303,6 +303,8 @@ fun LessonPlayer(
 
                 override fun dontKnow(stepId: String) = viewModel.dispatch(LessonAction.DontKnow(stepId))
 
+                override fun moveOn() = viewModel.dispatch(LessonAction.Continue)
+
                 override val cantTalk get() = viewModel.cantTalk
 
                 override fun setCantTalk(chosen: Boolean) {

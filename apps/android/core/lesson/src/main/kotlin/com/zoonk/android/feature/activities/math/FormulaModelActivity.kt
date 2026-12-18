@@ -44,6 +44,7 @@ import com.zoonk.android.feature.activities.PLOT_RIGHT
 import com.zoonk.android.feature.activities.SnapRange
 import com.zoonk.android.feature.activities.assignmentAnswer
 import com.zoonk.android.feature.activities.assignmentPairs
+import com.zoonk.android.feature.activities.choiceId
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.activities.plotStart
@@ -120,7 +121,16 @@ private fun FormulaModelBoard(
     var events by rememberSaveable {
         mutableStateOf(eventsOff(fields).mapValues { (name, off) -> replay?.get(name)?.toDoubleOrNull() ?: answered[name] ?: off })
     }
-    val view = remember(sliders, events) { modelView(fields, axis, charted, sliders, events) }
+    // A decision made through the model draws the picked option's value, and its options are the only control.
+    val decided = remember(content) { decidedSlider(content) }
+    val pickedValue =
+        (content.check as? ChoiceCheckValue)
+            ?.value
+            ?.options
+            ?.find { it.id == props.answer.choiceId }
+            ?.value
+    val drawn = if (decided != null && pickedValue != null) sliders + (decided to pickedValue) else sliders
+    val view = remember(drawn, events) { modelView(fields, axis, charted, drawn, events) }
     val askedOutput = numeric?.let { askedOutputId(fields, it.output) }
     val places = props.roundedAnswer?.places?.toInt()
     val formatOutput = { output: ModelOutput, value: Double? ->
@@ -142,12 +152,12 @@ private fun FormulaModelBoard(
 
     ActivityCanvas(description = fields.shapes?.alt ?: description(fields, axis, charted, view, readouts, compared)) {
         fields.title?.let { ActivityCanvasLabel(it) }
-        if (!fields.events.isNullOrEmpty()) {
+        if (decided == null && !fields.events.isNullOrEmpty()) {
             ModelEvents(fields, events, disabled = props.isLocked) { name ->
                 update(sliders, events + (name to if (events[name] == 1.0) 0.0 else 1.0))
             }
         }
-        if (fields.shapes == null || fields.outputs.singleOrNull()?.formula != axis.name) OutputReadouts(readouts)
+        if (decided == null && (fields.shapes == null || fields.outputs.singleOrNull()?.formula != axis.name)) OutputReadouts(readouts)
         // At the compared input this line would repeat the readout, so it keeps its room and says nothing.
         compared?.let { (x, y) ->
             Text(
@@ -163,7 +173,7 @@ private fun FormulaModelBoard(
         val left = plotStart(ticks.map(formatY))
         val shapes = fields.shapes
         if (shapes != null) {
-            ModelShapes(shapes, sliders + events)
+            ModelShapes(shapes, drawn + events)
         } else {
             FormulaChart(
                 ticks = ticks,
@@ -185,37 +195,39 @@ private fun FormulaModelBoard(
             )
         }
         if (shapes == null) view.baseline?.let { ModelLegend(it.kind, view.activeLabels) }
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            val drives = formatOutput(charted, view.chartedNow)
-            fields.variables.forEach { variable ->
-                val value = sliders[variable.name] ?: variable.initial
-                val formatInput = { input: Double -> formatAmount(input, locale, variable.unit) }
-                val start = formatInput(view.readoutBaseline?.values?.get(variable.name) ?: value)
-                val current = formatInput(value)
-                val reading = if (start == current) current else "$start → $current"
-                ActivitySlider(
-                    trackModifier =
-                        if (shapes == null && variable.name == axis.name) {
-                            Modifier.absolutePadding(
-                                left = left - 2.dp,
-                                right = PLOT_RIGHT - 2.dp,
-                            )
-                        } else {
-                            Modifier
-                        },
-                    label = variable.label,
-                    range = SnapRange(variable.min, variable.max, variable.step),
-                    value = value,
-                    valueLabel = reading,
-                    valueText = stringResource(R.string.activities_math_formula_slider_value, reading, charted.label, drives),
-                    onValueChange = { update(sliders + (variable.name to it), events) },
-                    disabled = props.isLocked,
-                ) {
-                    if (shapes != null || variable.name != axis.name) {
-                        Row(Modifier.fillMaxWidth()) {
-                            SliderEnd(formatInput(variable.min))
-                            Spacer(Modifier.weight(1f))
-                            SliderEnd(formatInput(variable.max))
+        if (decided == null) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                val drives = formatOutput(charted, view.chartedNow)
+                fields.variables.forEach { variable ->
+                    val value = sliders[variable.name] ?: variable.initial
+                    val formatInput = { input: Double -> formatAmount(input, locale, variable.unit) }
+                    val start = formatInput(view.readoutBaseline?.values?.get(variable.name) ?: value)
+                    val current = formatInput(value)
+                    val reading = if (start == current) current else "$start → $current"
+                    ActivitySlider(
+                        trackModifier =
+                            if (shapes == null && variable.name == axis.name) {
+                                Modifier.absolutePadding(
+                                    left = left - 2.dp,
+                                    right = PLOT_RIGHT - 2.dp,
+                                )
+                            } else {
+                                Modifier
+                            },
+                        label = variable.label,
+                        range = SnapRange(variable.min, variable.max, variable.step),
+                        value = value,
+                        valueLabel = reading,
+                        valueText = stringResource(R.string.activities_math_formula_slider_value, reading, charted.label, drives),
+                        onValueChange = { update(sliders + (variable.name to it), events) },
+                        disabled = props.isLocked,
+                    ) {
+                        if (shapes != null || variable.name != axis.name) {
+                            Row(Modifier.fillMaxWidth()) {
+                                SliderEnd(formatInput(variable.min))
+                                Spacer(Modifier.weight(1f))
+                                SliderEnd(formatInput(variable.max))
+                            }
                         }
                     }
                 }

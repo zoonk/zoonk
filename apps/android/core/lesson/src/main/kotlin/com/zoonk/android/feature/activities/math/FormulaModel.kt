@@ -4,6 +4,8 @@ import com.zoonk.android.feature.activities.ActivityExpression
 import com.zoonk.android.ui.components.niceDomain
 import com.zoonk.android.ui.format.displayDigits
 import com.zoonk.android.ui.format.roundForDisplay
+import com.zoonk.api.models.ActivityCheck
+import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModel
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFields
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsOutputsInner
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsVariablesInner
@@ -110,6 +112,22 @@ internal fun chartedOutput(
 ): ModelOutput? {
     val id = asked ?: fields.plot?.y
     return fields.outputs.find { it.id == id } ?: fields.outputs.firstOrNull()
+}
+
+/**
+ * A situation's decision made through the model (main's `decidedSlider`): each choice option is a value of one slider, so the
+ * options are the screen's one control and set that slider. Null when the options don't name one slider's values.
+ */
+internal fun decidedSlider(content: PlayableLibraryStepActivityContentFormulaModel): String? {
+    if (content.situation == null) return null
+    val check = (content.check as? ActivityCheck.ActivityCheckChoiceValue)?.value ?: return null
+    val output = content.fields.outputs.find { it.id == check.output }
+    val variable =
+        content.fields.variables.singleOrNull()
+            ?: content.fields.variables.find { it.name == output?.formula?.trim() }
+            ?: return null
+    val fits = check.options.all { option -> option.value?.let { it >= variable.min && it <= variable.max } == true }
+    return variable.name.takeIf { fits }
 }
 
 internal fun chartAxis(fields: FormulaFields): ModelVariable? =

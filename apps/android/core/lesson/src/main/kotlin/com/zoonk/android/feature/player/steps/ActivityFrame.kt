@@ -47,6 +47,7 @@ import com.zoonk.android.feature.activities.reasoning.mapExplorerRenderer
 import com.zoonk.android.feature.activities.reasoning.ruleBoardRenderer
 import com.zoonk.android.feature.activities.reasoning.slotsRenderer
 import com.zoonk.android.feature.activities.reasoning.sourceComparisonRenderer
+import com.zoonk.android.feature.activities.selectionIds
 import com.zoonk.android.feature.activities.sorting.categorizeRenderer
 import com.zoonk.android.feature.activities.sorting.causeEffectChainRenderer
 import com.zoonk.android.feature.activities.sorting.labeledDiagramRenderer
@@ -54,6 +55,8 @@ import com.zoonk.android.feature.activities.sorting.matchPairsRenderer
 import com.zoonk.android.feature.activities.sorting.processOrderRenderer
 import com.zoonk.android.feature.activities.sorting.timelineRenderer
 import com.zoonk.android.feature.activities.stepSolverRenderer
+import com.zoonk.android.feature.player.engine.isSituationRule
+import com.zoonk.android.feature.player.engine.prefilledRule
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.ActivityFrame
 import com.zoonk.android.feature.player.model.ActivityTolerance
@@ -88,6 +91,7 @@ import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as Inter
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 import com.zoonk.api.models.ActivityData.ActivityDataIsExampleTrueValue as ExampleDataValue
 import com.zoonk.api.models.ActivityData.ActivityDataSourceValue as SourcedDataValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSlotsValue as SlotsContent
 
 /** The one place a template gets its renderer. */
 val activityRenderers: Map<String, ActivityRenderer> =
@@ -147,6 +151,7 @@ internal fun ActivityView(
     actions: StepActions,
     navigator: AppNavigator,
     part: StepPart,
+    lastMoveId: String? = null,
 ) {
     val frame = content.frame
     val renderer = frame.renderer
@@ -173,6 +178,7 @@ internal fun ActivityView(
                 result?.isCorrect,
                 actions::runPrimary,
                 numericQuestion != null,
+                lastMoveId,
             )
         }
     }
@@ -227,8 +233,33 @@ internal fun ActivityView(
             // The question keeps one place as the book folds, so a number half typed stays as typed.
             if (!canvasOnScreen) canvas()
             check()
+            if (step.isSituationRule) {
+                SituationRuleResult(
+                    content,
+                    (answer ?: step.prefilledRule) as? LessonAnswer.Activity,
+                    actions::moveOn,
+                )
+            }
         }
     }
+}
+
+/** What the learner's rule in a situation gives, one line per chosen part as the sentence is built; "Not now" moves on without one. */
+@Composable
+private fun SituationRuleResult(
+    content: StepContent.Activity,
+    answer: LessonAnswer.Activity?,
+    onSkip: () -> Unit,
+) {
+    val ids = answer?.answer.selectionIds.orEmpty()
+    val slots =
+        (content.content as? SlotsContent)
+            ?.value
+            ?.fields
+            ?.slots
+            .orEmpty()
+    slots.mapNotNull { slot -> slot.cards.find { it.id in ids } }.forEach { RuleReadout(it.why) }
+    RuleNotNow(enabled = true, onClick = onSkip)
 }
 
 @Composable
@@ -243,6 +274,7 @@ private fun ActivityCheckArea(
     isCorrect: Boolean?,
     onSubmit: () -> Unit,
     questionAlreadyShown: Boolean = false,
+    lastMoveId: String? = null,
 ) {
     if (check is ChoiceCheckValue) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -255,6 +287,7 @@ private fun ActivityCheckArea(
                 locked = locked,
                 onSelect = { id -> onAnswerChange(id?.let { choiceAnswer(it) }) },
                 label = check.value.question,
+                optionContent = lastMoveContent(lastMoveId),
             )
         }
     } else if (check is NumericCheckValue) {

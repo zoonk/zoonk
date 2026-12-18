@@ -168,18 +168,12 @@ internal fun SimulationView(
                     val practice = scene.runSituation(slot.practice.choices, RunContext(facts = slot.practice.facts, rule = rule))
                     if (practice is SituationRun.Ended) {
                         val reading = scene.readings.first { it.id == slot.readout.reading }
-                        Text(
-                            slot.readout.text.replace("{value}", scene.reading(reading, practice, locale)),
-                            Modifier.semantics {
-                                liveRegion =
-                                    LiveRegionMode.Polite
-                            },
-                        )
+                        RuleReadout(slot.readout.text.replace("{value}", scene.reading(reading, practice, locale)))
                     }
-                    TextButton(onClick = {
+                    RuleNotNow(enabled = !locked) {
                         actions.select(Simulation(rule = rule, skip = true))
                         actions.runPrimary()
-                    }, enabled = !locked) { Text(stringResource(R.string.situation_skip)) }
+                    }
                 }
             }
 
@@ -188,7 +182,7 @@ internal fun SimulationView(
                 val context = RunContext(facts = twist.facts)
                 if (part.showsScreen) {
                     QuestionText(twist.prompt)
-                    if (twist.kind == "predict" && scene.view.kind == "ledger") Ledger(scene, null, twist = twist)
+                    if (scene.view.kind == "ledger") Ledger(scene, null, twist = twist)
                 }
                 if (!part.showsTurn) return@QuestionScene
                 if (twist.kind == "plan") {

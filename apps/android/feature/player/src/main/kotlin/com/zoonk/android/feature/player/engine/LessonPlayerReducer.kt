@@ -229,6 +229,7 @@ private fun LessonPlayerState.continueFrom(now: Long): LessonPlayerState {
     val step = currentStep ?: return this
 
     if (phase != LessonPhase.Playing) return this
+    if (step.isSituationRule) return continueReading(now)
     if (step.decision != null) {
         if (step.id !in revealed) {
             if (step.id !in answers) return this

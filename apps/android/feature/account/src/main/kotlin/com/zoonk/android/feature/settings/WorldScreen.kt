@@ -186,7 +186,7 @@ private fun WorldDetails(
                 val muted = MaterialTheme.colorScheme.onSurfaceVariant
                 ListRow(
                     headline = { Text(lesson.lessonTitle, color = muted) },
-                    onClick = { navigator.open(AppRoute.Lesson(lesson.lessonId.toString())) },
+                    onClick = { navigator.open(AppRoute.Lesson(lesson.lessonId.toString(), replay = lesson.stepId.toString())) },
                     chevron = false,
                     meta = {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -199,7 +199,7 @@ private fun WorldDetails(
             world.decisions.forEach { decision ->
                 ListRow(headline = {
                     Text(stringResource(R.string.situation_decision, decision.label, decision.turn))
-                }, onClick = { navigator.open(AppRoute.Lesson(decision.lessonId.toString())) })
+                }, onClick = { navigator.open(AppRoute.Lesson(decision.lessonId.toString(), replay = decision.stepId.toString())) })
             }
         }
     }

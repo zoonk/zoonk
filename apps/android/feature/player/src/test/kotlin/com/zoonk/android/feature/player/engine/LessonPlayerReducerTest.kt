@@ -137,6 +137,26 @@ class LessonPlayerReducerTest {
     }
 
     @Test
+    fun theLearnersOwnRuleInASituationIsNeverGradedAndCanBeLeftForNow() {
+        val slots = ActivityFixtures.step("slots")
+        val content = slots.content as StepContent.Activity
+        val rule = slots.copy(content = content.copy(frame = content.frame.copy(situation = Decision())))
+        val steps = listOf(rule, explanationStep("why"))
+        val empty = play(steps)
+        val primary = requireNotNull(empty.screen().primary)
+        assertEquals(PrimaryLabel.Continue, primary.label)
+        assertFalse(primary.enabled || primary.isCheck)
+        val skipped = empty.then(LessonAction.Continue)
+        assertEquals("why", skipped.currentId)
+        val answer = LessonAnswer.Activity(requireNotNull(ActivityFixtures.rightAnswer("slots")))
+        val kept = play(steps, LessonAction.SelectAnswer(rule.id, answer))
+        assertTrue(requireNotNull(kept.screen().primary).enabled)
+        val next = kept.then(LessonAction.Continue)
+        assertEquals("why", next.currentId)
+        assertTrue(next.results.isEmpty() && next.firstVerdicts.isEmpty() && next.retried.isEmpty() && next.revealed.isEmpty())
+    }
+
+    @Test
     fun onlyAnEarlySwitchKeptForTheLessonChangesTheReportedOrder() {
         val steps =
             listOf(

@@ -238,7 +238,8 @@ sealed interface AppRoute : NavKey {
     /**
      * `firstAnswer` is the option a visitor picked on the lesson's public page, checked as the first step.
      * `fromCatalog`: opened from a public catalog page, so a guest's lesson ends with "Build my plan"; opened
-     * anywhere else in the app, it ends as a learner's.
+     * anywhere else in the app, it ends as a learner's. `replay` is a world's kept decision (a step id): the lesson opens on
+     * the screen where it's made.
      */
     @Serializable
     data class Lesson(
@@ -248,6 +249,7 @@ sealed interface AppRoute : NavKey {
         val fromCatalog: Boolean = false,
         val blockId: String? = null,
         val stop: Stop? = null,
+        val replay: String? = null,
     ) : AppRoute {
         @Serializable
         data class Stop(

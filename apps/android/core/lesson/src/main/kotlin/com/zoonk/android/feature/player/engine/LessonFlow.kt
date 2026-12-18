@@ -1,9 +1,11 @@
 package com.zoonk.android.feature.player.engine
 
+import com.zoonk.android.feature.activities.choiceId
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.api.models.ActivityCheck
 
 /**
  * A checked attempt comes back: the screen's answer, result and revealed steps start over, and its canvas with them. The
@@ -41,21 +43,38 @@ fun LessonPlayerState.showAttemptInView(): LessonPlayerState {
     )
 }
 
+private val LessonStep.choiceOptions: List<Pair<String, String>>
+    get() =
+        when (val part = content) {
+            is StepContent.Guess -> {
+                part.content.options.map { it.id to it.text }
+            }
+
+            is StepContent.Activity -> {
+                (part.frame.check as? ActivityCheck.ActivityCheckChoiceValue)
+                    ?.value
+                    ?.options
+                    ?.map { it.id to it.text }
+                    .orEmpty()
+            }
+
+            else -> {
+                emptyList()
+            }
+        }
+
+/** On a way back, the option the learner picked at the decision it reopens, matched by its words (main's `useLastMoveId`). */
 fun LessonPlayerState.lastMoveId(step: LessonStep): String? {
     val position = step.decision?.replays ?: return null
     val original = steps.values.find { it.position == position } ?: return null
-    val picked = (answers[original.id] as? LessonAnswer.Hook)?.optionId ?: return null
-    val text =
-        (original.content as? StepContent.Guess)
-            ?.content
-            ?.options
-            ?.find { it.id == picked }
-            ?.text ?: return null
-    return (step.content as? StepContent.Guess)
-        ?.content
-        ?.options
-        ?.find { it.text == text }
-        ?.id
+    val picked =
+        when (val answer = answers[original.id]) {
+            is LessonAnswer.Hook -> answer.optionId
+            is LessonAnswer.Activity -> answer.answer.choiceId
+            else -> null
+        } ?: return null
+    val text = original.choiceOptions.find { it.first == picked }?.second ?: return null
+    return step.choiceOptions.find { it.second == text }?.first
 }
 
 fun LessonPlayerState.round(stepId: String): Int = rounds[stepId] ?: 0
