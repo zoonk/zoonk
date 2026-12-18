@@ -11,6 +11,7 @@ import {
 import { type LessonSpecParams, generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import {
   type LessonSpec,
+  SIMULATION_TEMPLATE,
   getInstrumentScreens,
   toReadingSpec,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
@@ -103,6 +104,7 @@ const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
     case: { multiple: true, type: "string" },
+    "force-simulation": { default: false, type: "boolean" },
     label: { multiple: true, type: "string" },
     "limit-usd": { default: "3", type: "string" },
     "plan-only": { default: false, type: "boolean" },
@@ -269,18 +271,53 @@ function newRun(testCase: PipelineCase, run: number): CaseRun {
   };
 }
 
+/**
+ * Measures the simulation writer where the planner chose another decision: the first decision runs
+ * as a simulation, its way backs reopen it, and the first check after them is its twist.
+ */
+function forceSimulation(spec: LessonSpec): LessonSpec {
+  const decision = spec.screens.findIndex((screen) => screen.kind === "decision");
+
+  if (decision === -1) {
+    return spec;
+  }
+
+  const reopens = (index: number) =>
+    spec.screens[index]?.kind === "wayBack" && spec.screens[index]?.decision === decision;
+
+  const lastWayBack = spec.screens.findLastIndex((_, index) => reopens(index));
+
+  const twist = spec.screens.findIndex(
+    (screen, index) => screen.kind === "check" && index > Math.max(decision, lastWayBack),
+  );
+
+  return {
+    ...spec,
+    screens: spec.screens.map((screen, index) => {
+      if (index === decision || reopens(index)) {
+        return { ...screen, activityTemplate: SIMULATION_TEMPLATE, visualKind: "template" };
+      }
+
+      return index === twist
+        ? { ...screen, activityTemplate: SIMULATION_TEMPLATE, decision, visualKind: "template" }
+        : screen;
+    }),
+  };
+}
+
 async function plan(testCase: PipelineCase, { result, stages }: CaseRun): Promise<LessonSpec> {
   const planned = await inStage(stages, "spec", () =>
     generateLessonSpec({ ...testCase.input, activityTemplates: listPlannerTemplates() }),
   );
 
-  const [spec] = planned.data.lessons;
+  const [first] = planned.data.lessons;
   result.splitInto = planned.data.lessons.length;
 
-  if (!spec) {
+  if (!first) {
     throw new Error("The planner returned no lesson.");
   }
 
+  const spec = values["force-simulation"] ? forceSimulation(first) : first;
   result.spec = spec;
   return spec;
 }
