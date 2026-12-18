@@ -98,13 +98,13 @@ export async function startCourseAction({
   const { goal, onboardingMissions } = started;
 
   if (response.status === CREATED) {
-    const firstLesson = await readFirstLessonAction(goal.id);
+    const { firstLesson, required } = await readFirstLessonAction(goal.id);
 
     return {
       goalId: goal.id,
       onboardingMissions,
       opens:
-        firstLesson?.status === "ready"
+        firstLesson?.status === "ready" && required.length === 0
           ? { kind: "lesson", lessonId: firstLesson.id }
           : { kind: "setup" },
       status: "started",

@@ -29,7 +29,7 @@ export async function createGoalsFromPlanLinkAction(
   }
 
   return {
-    firstLesson: await readFirstLessonAction(result.goalId),
+    firstLesson: (await readFirstLessonAction(result.goalId)).firstLesson,
     goalId: result.goalId,
     status: "created",
   };

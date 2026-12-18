@@ -1,6 +1,9 @@
 "use client";
 
-import { type OnboardingFirstLesson } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import {
+  type OnboardingFirstLesson,
+  type OnboardingStep,
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useEffect, useState } from "react";
 import { usePoll } from "../_utils/use-poll";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
@@ -22,11 +25,14 @@ export type FirstLessonRead = {
 export function useFirstLesson({
   generation,
   onRead,
+  onRequired,
   read,
   readFirstLesson,
 }: Pick<OnboardingActions, "readFirstLesson"> & {
   generation: GenerationRun | null;
   onRead: (read: FirstLessonRead) => void;
+  /** A question the goal can't be planned without came up while waiting: it comes before lesson 1. */
+  onRequired: (steps: OnboardingStep[]) => void;
   read: FirstLessonRead;
 }): { firstLesson: GenerationFirstLesson | null; run: GenerationRun | null } {
   const { generationId, goalId } = read;
@@ -64,7 +70,11 @@ export function useFirstLesson({
 
       if (!signal.aborted) {
         setReadFor(unread);
-        onRead({ firstLesson: next, generationId: followed, goalId });
+        onRead({ firstLesson: next.firstLesson, generationId: followed, goalId });
+
+        if (next.required.length > 0) {
+          onRequired(next.required);
+        }
       }
     },
   });

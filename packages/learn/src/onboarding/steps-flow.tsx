@@ -10,6 +10,7 @@ import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
 import {
   type FlowState,
+  askRequired,
   getShownCountry,
   getStepsAhead,
   goBack,
@@ -172,6 +173,7 @@ export function StepsFlow({
           ? { ...current, view: { ...view, firstLesson: read, generationId } }
           : current,
       ),
+    onRequired: (required) => setState((current) => askRequired({ required, state: current })),
     read: { firstLesson: view.firstLesson, generationId: view.generationId, goalId: view.goal.id },
     readFirstLesson: actions.readFirstLesson,
   });
