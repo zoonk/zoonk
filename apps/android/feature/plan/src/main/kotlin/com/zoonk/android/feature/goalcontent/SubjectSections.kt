@@ -69,6 +69,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatProgressShare
+import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.PathSyllabusChapter
 import com.zoonk.api.models.PathSyllabusSubject
@@ -428,7 +429,7 @@ internal fun SubjectMore(
         }
     if (openMindMaps == null && subject.topics.isEmpty() && practice == null) return
 
-    Column(Modifier.padding(top = SECTION_GAP)) {
+    Column(Modifier.padding(top = PAGE_GAP)) {
         openMindMaps?.let { open ->
             ListRow(
                 headline = { Text(stringResource(R.string.navigation_mind_maps)) },

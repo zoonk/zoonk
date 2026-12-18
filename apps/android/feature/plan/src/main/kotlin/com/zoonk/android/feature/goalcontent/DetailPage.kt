@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.scaffold.BottomBar
+import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.pageListMargin
@@ -98,7 +99,7 @@ private fun DetailPageContent(
             start = startInset + side,
             top = padding.calculateTopPadding() + 8.dp,
             end = padding.calculateEndPadding(direction) + side,
-            bottom = padding.calculateBottomPadding() + SECTION_GAP,
+            bottom = padding.calculateBottomPadding() + PAGE_GAP,
         )
     val mainPadding = listPadding(padding.calculateStartPadding(direction))
     val items: LazyListScope.(Boolean) -> Unit = { asideBeside ->
@@ -129,7 +130,7 @@ private fun DetailPageContent(
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
                             .padding(listPadding(0.dp)),
-                    verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
+                    verticalArrangement = Arrangement.spacedBy(PAGE_GAP),
                     content = aside,
                 )
             }

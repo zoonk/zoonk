@@ -98,6 +98,7 @@ import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.scaffold.BottomBar
+import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.pageListMargin
@@ -261,7 +262,7 @@ internal fun UnitPage(
                         .verticalScroll(rememberScrollState())
                         .padding(padding)
                         .semantics { paneTitle = aboutLabel },
-                    verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
+                    verticalArrangement = Arrangement.spacedBy(PAGE_GAP),
                 ) {
                     UnitPractice(unit, actions, expanded)
                     UnitReference(unit, expanded)
@@ -275,7 +276,7 @@ internal fun UnitPage(
                 state = listState,
                 modifier = Modifier.then(if (asideBeside) Modifier else Modifier.widthIn(max = PAGE_WIDTH)).weight(1f).fillMaxWidth(),
                 contentPadding = padding,
-                verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
+                verticalArrangement = Arrangement.spacedBy(PAGE_GAP),
             ) {
                 item(key = "hero") { UnitHero(unit, lessons) }
                 if (lessons.isNotEmpty()) {
@@ -610,4 +611,3 @@ private val EXPANDED_SAVER = listSaver<SnapshotStateList<String>, String>(save =
 
 private const val SHOWN_OBJECTIVES = 3
 private val PAGE_WIDTH = 720.dp
-private val SECTION_GAP = 40.dp

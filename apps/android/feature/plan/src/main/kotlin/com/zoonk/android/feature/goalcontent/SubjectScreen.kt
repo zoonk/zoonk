@@ -63,6 +63,7 @@ import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.pageTitle
@@ -499,7 +500,7 @@ internal fun LazyListScope.sectionTitle(
     detail: @Composable () -> String? = { null },
 ) {
     item(key = key, contentType = "section-title") {
-        SectionHeader(title(), Modifier.padding(horizontal = PAGE_PADDING).padding(top = SECTION_GAP, bottom = 4.dp), detail = detail())
+        SectionHeader(title(), Modifier.padding(horizontal = PAGE_PADDING).padding(top = PAGE_GAP, bottom = 4.dp), detail = detail())
     }
 }
 
