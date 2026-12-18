@@ -1,7 +1,7 @@
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
-import { listGoalSampleLessons } from "@/lib/goals/sample-lessons";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getGoalSetupHref } from "@/lib/public/public-hrefs";
+import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
 import { getSession } from "@zoonk/core/users/get-session";
 import {
@@ -37,22 +37,23 @@ async function loadSetup(goalId: string) {
 
   const { onboarding } = result;
 
-  const { canTailor, firstLesson, goal, placement, planReadiness, planRevealed, steps } =
+  const { canTailor, firstLesson, goal, guide, placement, planReadiness, planRevealed, steps } =
     onboarding;
 
   const ready = planReadiness.ready && !planRevealed;
 
-  const [plan, sampleLessons] = await Promise.all([
+  const [plan, readyLessons] = await Promise.all([
     ready ? readRevealedPlan(goalId) : null,
-    listGoalSampleLessons(goal.id),
+    readReadyLessons(goal.id),
   ]);
 
   return {
     firstLesson,
     goal,
+    guide,
     plan,
     questionsLeft: canTailor,
-    sampleLessons,
+    readyLessons,
     test: steps[0] === "placement" && placement?.mode === "resume" ? placement : null,
     userId: session.user.id,
   };
@@ -95,7 +96,7 @@ export async function TodaySetup({ banner, goalId }: { banner: React.ReactNode; 
     return null;
   }
 
-  const { firstLesson, goal, plan, questionsLeft, sampleLessons, test, userId } = setup;
+  const { firstLesson, goal, guide, plan, questionsLeft, readyLessons, test, userId } = setup;
 
   if (test) {
     return <TodayTest banner={banner} goalId={goalId} test={test} />;
@@ -106,9 +107,10 @@ export async function TodaySetup({ banner, goalId }: { banner: React.ReactNode; 
       <LazyTodayReveal
         banner={banner}
         goal={{ displayName: goal.displayName, id: goal.id, kind: goal.kind }}
+        guide={guide}
         initialPlan={plan}
         questionsLeft={questionsLeft}
-        sampleLessons={sampleLessons}
+        readyLessons={readyLessons}
         userId={userId}
       />
     );
@@ -120,7 +122,7 @@ export async function TodaySetup({ banner, goalId }: { banner: React.ReactNode; 
       firstLesson={firstLesson}
       goalId={goal.id}
       goalKind={goal.kind}
-      sampleLessons={sampleLessons}
+      readyLessons={readyLessons}
     />
   );
 }

@@ -1,6 +1,9 @@
 import "server-only";
-import { listFirstLessonSampleLessons } from "@/lib/goals/sample-lessons";
 import { type LessonOrigin } from "@/lib/public/public-hrefs";
+import {
+  NO_READY_LESSONS,
+  readFirstLessonReadyLessons,
+} from "@/lib/ready-lessons/read-ready-lessons";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { type PlayableLibraryLessonResult } from "@zoonk/core/lesson-player/get-playable-library-lesson";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
@@ -25,17 +28,17 @@ export async function getLessonChallengeTeam(played: { lesson: PlayableLibraryLe
 
 export async function loadWaiting(result: PlayableLibraryLessonResult | null) {
   if (result?.status !== "notGenerated") {
-    return { sampleLessons: [], waiting: null };
+    return { readyLessons: NO_READY_LESSONS, waiting: null };
   }
 
   const lessonId = result.lesson.id;
 
-  const [waiting, sampleLessons] = await Promise.all([
+  const [waiting, readyLessons] = await Promise.all([
     getLessonWaitingState({ lessonId }),
-    getActiveGoalId().then((goalId) => listFirstLessonSampleLessons({ goalId, lessonId })),
+    getActiveGoalId().then((goalId) => readFirstLessonReadyLessons({ goalId, lessonId })),
   ]);
 
-  return { sampleLessons, waiting };
+  return { readyLessons, waiting };
 }
 
 /**

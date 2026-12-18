@@ -113,7 +113,7 @@ function LessonWithoutScreens({
       initialRequest={initialRequest}
       lesson={result.lesson}
       origin={origin?.path ?? null}
-      sampleLessons={waiting.sampleLessons}
+      readyLessons={waiting.readyLessons}
       waiting={waiting.waiting}
     />
   );

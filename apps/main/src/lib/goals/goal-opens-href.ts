@@ -1,8 +1,4 @@
-import {
-  getGoalLessonHref,
-  getGoalSetupHref,
-  getSampleLessonHref,
-} from "@/lib/public/public-hrefs";
+import { getGoalLessonHref, getGoalSetupHref } from "@/lib/public/public-hrefs";
 import { type GoalOpens } from "@zoonk/learn/onboarding/onboarding-actions";
 
 /** Every setup question still left, in the address so a refresh keeps it. */
@@ -16,11 +12,9 @@ export function getGoalOpensHref({ goalId, opens }: { goalId: string; opens: Goa
   switch (opens.kind) {
     case "lesson":
       return getGoalLessonHref({ lessonId: opens.lessonId, place: { goalId } });
-    case "sample":
-      return getSampleLessonHref({ lessonId: opens.lessonId, origin: { goalId } });
     case "tailor":
       return getTailorHref(goalId);
-    case "wait":
+    case "setup":
       return getGoalSetupHref(goalId);
     default:
       return opens satisfies never;

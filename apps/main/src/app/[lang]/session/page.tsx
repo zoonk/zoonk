@@ -1,15 +1,18 @@
 import { AuthGateScreen } from "@/components/auth-gate";
 import { MainFinishedChapterMaps } from "@/components/learn/main-finished-chapter-map";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { TryLessons } from "@/components/learn/try-lessons";
+import { ReadyLessons } from "@/components/learn/ready-lessons";
 import { StoryHostView } from "@/components/session/story-host-view";
 import { redirect } from "@/i18n/navigation";
-import { listFirstLessonSampleLessons } from "@/lib/goals/sample-lessons";
 import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getQuestionTutorViewer } from "@/lib/learn/tutor-viewer";
 import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { readLessonWritingRequest } from "@/lib/lessons/lesson-writing-href";
+import {
+  NO_READY_LESSONS,
+  readFirstLessonReadyLessons,
+} from "@/lib/ready-lessons/read-ready-lessons";
 import { LESSON_LIMIT_PARAM, readLessonLimitParam } from "@/lib/session/lesson-limit-param";
 import { SESSION_BLOCK_PARAM, readSessionBlockParam } from "@/lib/session/session-block-param";
 import { SESSION_GOAL_PARAM, readSessionGoalParam } from "@/lib/session/session-goal-param";
@@ -87,7 +90,7 @@ async function loadLessonFacts({
 
   // Another stop's wait is its own writing, which Up next follows from the address.
   if (stop.kind !== "lesson" || !lessonId) {
-    return { facts: { availability: null }, sampleLessons: [] };
+    return { facts: { availability: null }, readyLessons: NO_READY_LESSONS };
   }
 
   const waiting = await getLessonWaitingState({ lessonId });
@@ -113,7 +116,9 @@ async function loadLessonFacts({
       lessonKind: state?.kind,
       notWritten,
     },
-    sampleLessons: waits ? await listFirstLessonSampleLessons({ goalId, lessonId }) : [],
+    readyLessons: waits
+      ? await readFirstLessonReadyLessons({ goalId, lessonId })
+      : NO_READY_LESSONS,
   };
 }
 
@@ -139,7 +144,7 @@ async function NextView({
     return leaveToToday();
   }
 
-  const [{ facts, sampleLessons }, told, buddy] = await Promise.all([
+  const [{ facts, readyLessons }, told, buddy] = await Promise.all([
     loadLessonFacts({ goalId, search, stop }),
     finished
       ? getStudyTimeZone().then((timeZone) => getStudyBlockStory({ ...finished, timeZone }))
@@ -152,7 +157,7 @@ async function NextView({
 
   return (
     <SessionMain>
-      <TryLessons lessons={sampleLessons} origin={{ goalId }}>
+      <ReadyLessons firstPage={readyLessons} origin={{ goalId }}>
         <SessionNextClient
           {...facts}
           {...(wait && { generationId: typeof generation === "string" ? generation : null })}
@@ -165,7 +170,7 @@ async function NextView({
           storyId={readSessionStopParam(search[SESSION_STORY_PARAM])}
           wait={wait}
         />
-      </TryLessons>
+      </ReadyLessons>
     </SessionMain>
   );
 }

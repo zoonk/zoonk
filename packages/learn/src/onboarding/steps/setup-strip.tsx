@@ -35,18 +35,15 @@ import { WAITING_RUN } from "./wait-run";
 
 type StripProps = { children?: ReactNode; run: GenerationRun | null };
 
-function LessonStrip({
-  children,
+/** Lesson 1's ring and minutes left, timed from the run's first step or this screen's opening. */
+export function useLessonOneWait({
   goalKind,
-  phase,
   run,
-}: StripProps & {
+}: {
   goalKind: GoalPathView["kind"];
-  phase: Extract<SetupWait, { kind: "lesson" }>["phase"];
+  run: GenerationRun | null;
 }) {
-  const t = useExtracted();
   const opened = useMountTime().getTime();
-  const noticeTitle = useNoticeTitle(false);
   const seconds = getLessonOneSeconds(goalKind);
   const since = getRunStartedAt(run) ?? opened;
 
@@ -59,6 +56,22 @@ function LessonStrip({
   });
 
   const minutes = useMinutesLeft({ endsAt: since + seconds * MS_PER_SECOND, seconds, value });
+
+  return { minutes, value };
+}
+
+function LessonStrip({
+  children,
+  goalKind,
+  phase,
+  run,
+}: StripProps & {
+  goalKind: GoalPathView["kind"];
+  phase: Extract<SetupWait, { kind: "lesson" }>["phase"];
+}) {
+  const t = useExtracted();
+  const noticeTitle = useNoticeTitle(false);
+  const { minutes, value } = useLessonOneWait({ goalKind, run });
 
   const label = {
     notice: noticeTitle,

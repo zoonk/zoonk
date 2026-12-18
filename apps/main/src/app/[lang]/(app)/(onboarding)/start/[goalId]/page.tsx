@@ -3,8 +3,8 @@ import { LoginBarLink } from "@/components/login-bar-link";
 import { redirect } from "@/i18n/navigation";
 import { TAILOR_PARAM, getTailorHref } from "@/lib/goals/goal-opens-href";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
-import { listGoalSampleLessons } from "@/lib/goals/sample-lessons";
 import { getGoalSetupHref } from "@/lib/public/public-hrefs";
+import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import {
   getGoalsCacheTag,
   getLearnerModelCacheTag,
@@ -141,9 +141,9 @@ async function StepsContent({ params, searchParams }: Props) {
     redirect({ href: "/today", locale: lang });
   }
 
-  const [initialPlan, sampleLessons] = await Promise.all([
+  const [initialPlan, readyLessons] = await Promise.all([
     opensOnPlan ? readRevealedPlan(goalId) : null,
-    listGoalSampleLessons(goalId),
+    readReadyLessons(goalId),
   ]);
 
   return (
@@ -156,7 +156,7 @@ async function StepsContent({ params, searchParams }: Props) {
         key={`${goalId}:${tailor}:${opensOnPlan}`}
         onboarding={onboarding}
         questionsLeft={opensOnPlan && onboarding.canTailor}
-        sampleLessons={sampleLessons}
+        readyLessons={readyLessons}
         tailor={tailor}
         userId={session?.user.id ?? ""}
       />

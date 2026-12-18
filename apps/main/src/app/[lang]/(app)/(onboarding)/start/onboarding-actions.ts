@@ -23,6 +23,8 @@ import {
 } from "@zoonk/core/learner/placement/placement-contract";
 import { startPlacementSitting } from "@zoonk/core/learner/placement/start-placement-sitting";
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
+import { learningProfileUpdateSchema } from "@zoonk/core/profile/learning-profile-contract";
+import { updateLearningProfile } from "@zoonk/core/profile/update-learning-profile";
 import { onboardingFirstLessonSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";
 import { releaseConfirmedSetupInputSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
 import { releaseConfirmedSetup } from "@zoonk/core/view-models/onboarding/revise-onboarding-draft";
@@ -253,6 +255,19 @@ export async function releaseSetupAction(input: unknown) {
   return result.status === "conflict" || result.status === "unauthorized"
     ? ({ status: "failed" } as const)
     : result;
+}
+
+/** A first goal's buddy, saved as Preferences saves it, before the goal is made. */
+export async function saveOnboardingBuddyAction(buddy: unknown): Promise<boolean> {
+  const parsed = learningProfileUpdateSchema.safeParse({ buddy });
+
+  if (!parsed.success) {
+    await logRefusedInput("saveOnboardingBuddy", parsed.error);
+    return false;
+  }
+
+  const result = await updateLearningProfile(parsed.data);
+  return result.status === "updated";
 }
 
 export async function startOverAction(goalIds: unknown): Promise<void> {

@@ -14,7 +14,7 @@ import { useReportStopped } from "../generation/use-report-stopped";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { MockWritingProgress } from "../mock/mock-preparing";
-import { SampleLessons } from "../sample-lessons/sample-lessons";
+import { PlayLessonNowButton } from "../ready-lessons/ready-lessons-sheet";
 import { type NextStopLesson } from "./next-stop-screen";
 import { type StopWritingKind, WritingSteps } from "./next-stop-steps";
 
@@ -80,7 +80,7 @@ export function Waiting({
       <>
         <ReportStopped onStopped={onRunStopped} run={run} />
         {line}
-        <SampleLessons />
+        <PlayLessonNowButton className="mt-6 lg:self-start" />
       </>
     );
   };

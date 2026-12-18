@@ -972,6 +972,7 @@
     "./view-models/onboarding/goal-understanding-run": "./src/view-models/onboarding/goal-understanding-run.ts",
     "./view-models/onboarding/onboarding-contract": "./src/view-models/onboarding/onboarding-contract.ts",
     "./view-models/onboarding/onboarding-draft-edit-contract": "./src/view-models/onboarding/onboarding-draft-edit-contract.ts",
+    "./view-models/onboarding/onboarding-guide-contract": "./src/view-models/onboarding/onboarding-guide-contract.ts",
     "./view-models/onboarding/onboarding-limits": "./src/view-models/onboarding/onboarding-limits.ts",
     "./view-models/onboarding/onboarding-steps": "./src/view-models/onboarding/onboarding-steps.ts",
     "./view-models/onboarding/onboarding-view-schema": "./src/view-models/onboarding/onboarding-view-schema.ts",

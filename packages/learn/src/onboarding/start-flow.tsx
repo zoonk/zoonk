@@ -6,9 +6,11 @@ import {
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useState } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
+import { OnboardingBuddyProvider } from "./buddy-says";
+import { useBuddyKept } from "./entry/buddy-kept";
 import { DraftScreen } from "./entry/draft-screen";
+import { type GoalStart } from "./entry/draft-start";
 import { GoalStartEntry } from "./entry/goal-attachments";
-import { type GoalStart } from "./entry/goal-choice";
 import { GuestGoalGate } from "./entry/guest-goal-gate";
 import { useStartMaterial, useSubmitGoal } from "./entry/material-goal";
 import { SendingGoal } from "./entry/understanding-wait";
@@ -18,7 +20,6 @@ import { useFollowSubmission } from "./entry/use-follow-submission";
 import { useGoalCreation } from "./entry/use-goal-creation";
 import { useSubmitUnderstanding } from "./entry/use-submit-understanding";
 import { type GoalError } from "./goal-errors";
-import { OnboardingHowItWorks } from "./how-it-works";
 import {
   type GoalLimit,
   type GoalOpens,
@@ -27,10 +28,9 @@ import {
   type OnboardingRoutes,
 } from "./onboarding-actions";
 import { OnboardingFrame } from "./onboarding-frame";
-import { OnboardingRailProvider } from "./onboarding-rail";
 import { useStartBar } from "./start-bar";
 import { MaterialScreen, useExplanationStart, useStartScreens } from "./start-screens";
-import { type StartState, getBack, getInitialState, showsRail } from "./start-state";
+import { type StartState, getBack, getInitialState } from "./start-state";
 import { useStartDraft } from "./use-start-draft";
 
 export function StartFlow({
@@ -55,17 +55,13 @@ function toOpens({
   firstLesson?: OnboardingFirstLesson | null;
   start?: GoalStart;
 }): GoalOpens {
-  if (start?.kind === "sample") {
-    return start;
-  }
-
-  if (start?.kind === "tailor") {
+  if (start === "personalize") {
     return { kind: "tailor" };
   }
 
-  return start?.kind === "play" && firstLesson?.status === "ready"
+  return start === "lesson" && firstLesson?.status === "ready"
     ? { kind: "lesson", lessonId: firstLesson.id }
-    : { kind: "wait" };
+    : { kind: "setup" };
 }
 
 function openGoal({
@@ -110,10 +106,6 @@ type GoalStartFlowProps = {
   takesHandedOffGoal?: boolean;
   unsent?: MaterialStorage;
 };
-
-function StartRail({ hasAccount, state }: { hasAccount: boolean; state: StartState }) {
-  return <OnboardingHowItWorks done={state.kind === "draft" ? 1 : 0} hasAccount={hasAccount} />;
-}
 
 function GoalStartFlow({
   actions,
@@ -213,73 +205,80 @@ function GoalStartFlow({
 
   const atGoalLimit = goalLimit?.reason === "activeGoals";
 
+  // The buddy is picked once per draft, before its first goal's overview.
+  const buddyPick = useBuddyKept(state.kind === "draft" ? state.draft.id : null);
+
+  const choosingBuddy =
+    state.kind === "draft" &&
+    state.draft.status === "understood" &&
+    Boolean(state.draft.guide?.firstGoal) &&
+    !buddyPick.kept;
+
   const { bar, closeCard, editing } = useStartBar({
+    choosingBuddy,
     isCreating: creation.isCreating,
     onBack: getBack({ editDraft, question: material.question, showEntry, state }),
     setState,
     state,
   });
 
-  const hasRail = showsRail({ atGoalLimit, hasMaterial: material.attached.length > 0, state });
-
   return (
-    <OnboardingRailProvider rail={hasRail && <StartRail hasAccount={canAttach} state={state} />}>
-      <OnboardingFrame bar={bar} notice={state.kind === "entry" && entryNotice}>
-        {state.kind === "entry" && (
-          <GoalStartEntry
-            atGoalLimit={atGoalLimit}
-            attach={actions.attach}
-            canAttach={canAttach}
-            defaultGoal={state.words}
-            error={state.error}
-            fromSharedPlan={fromSharedPlan}
-            material={material}
-            onSubmit={goalSend.submit}
-            routes={routes}
-          />
-        )}
-
-        <MaterialScreen
-          ask={actions.askMaterial}
-          buddy={buddy}
-          items={material.attached}
-          question={material.question}
-          onChoose={(intent) => goalSend.submit({ attached: material.attached, intent, typed: "" })}
-          state={state}
+    <OnboardingFrame bar={bar} notice={state.kind === "entry" && entryNotice}>
+      {state.kind === "entry" && (
+        <GoalStartEntry
+          atGoalLimit={atGoalLimit}
+          attach={actions.attach}
+          canAttach={canAttach}
+          defaultGoal={state.words}
+          error={state.error}
+          fromSharedPlan={fromSharedPlan}
+          material={material}
+          onSubmit={goalSend.submit}
+          routes={routes}
         />
+      )}
 
-        {state.kind === "sending" && (
-          <SendingGoal attemptId={state.attemptId} goal={state.goal} since={state.sentAt} />
-        )}
+      <MaterialScreen
+        ask={actions.askMaterial}
+        buddy={buddy}
+        items={material.attached}
+        question={material.question}
+        onChoose={(intent) => goalSend.submit({ attached: material.attached, intent, typed: "" })}
+        state={state}
+      />
 
-        {state.kind === "draft" && (
-          <DraftScreen
-            actions={actions}
-            creation={{
-              error: creation.error,
-              isCreating: creation.isCreating || submission.isSubmitting,
-              run: (run, start) =>
-                creation.create({
-                  onCreated: openGoal({ draft: state.draft, navigation, start }),
-                  onLimit: () => void draftActions.loadRead(),
-                  run,
-                }),
-              startExplanation,
-            }}
-            draft={state.draft}
-            draftActions={draftActions}
-            editing={editing}
-            goalLimit={goalLimit}
-            hasAccount={canAttach}
-            onBack={() => editDraft(state.draft)}
-            onCloseCard={closeCard}
-            onReplace={(sources) => goalSend.replace(state.draft, sources)}
-            onRewrite={(goal) => goalSend.rewrite({ draft: state.draft, goal })}
-            routes={routes}
-            sentAt={state.sentAt}
-          />
-        )}
-      </OnboardingFrame>
-    </OnboardingRailProvider>
+      {state.kind === "sending" && (
+        <SendingGoal attemptId={state.attemptId} goal={state.goal} since={state.sentAt} />
+      )}
+
+      {state.kind === "draft" && (
+        <DraftScreen
+          actions={actions}
+          creation={{
+            error: creation.error,
+            isCreating: creation.isCreating || submission.isSubmitting,
+            run: (run, start) =>
+              creation.create({
+                onCreated: openGoal({ draft: state.draft, navigation, start }),
+                onLimit: () => void draftActions.loadRead(),
+                run,
+              }),
+            startExplanation,
+          }}
+          buddy={buddyPick}
+          draft={state.draft}
+          draftActions={draftActions}
+          editing={editing}
+          goalLimit={goalLimit}
+          hasAccount={canAttach}
+          onBack={() => editDraft(state.draft)}
+          onCloseCard={closeCard}
+          onReplace={(sources) => goalSend.replace(state.draft, sources)}
+          onRewrite={(goal) => goalSend.rewrite({ draft: state.draft, goal })}
+          routes={routes}
+          sentAt={state.sentAt}
+        />
+      )}
+    </OnboardingFrame>
   );
 }

@@ -100,7 +100,7 @@ function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
       return false;
     }
 
-    navigation.toGoal(outcome.goalId, { kind: "wait" });
+    navigation.toGoal(outcome.goalId, { kind: "setup" });
     return true;
   };
 

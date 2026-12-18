@@ -18,6 +18,7 @@ import {
   type OnboardingFirstLesson,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
+import { type BuddyKind } from "@zoonk/utils/buddy";
 import { type FocusTestActions } from "../focus-test/focus-test-actions";
 import { type LanguagePlanTestActions } from "../language/level-test/use-language-plan-test";
 import { type PlacementTestActions } from "../placement-test/placement-test-actions";
@@ -229,6 +230,8 @@ export type OnboardingActions = {
   markPlanRevealed: (
     goalId: string,
   ) => Promise<{ onboardingMissions: OnboardingMissionsView | null } | null>;
+  /** The buddy a first goal's guide speaks with, saved before the goal is; false when it wasn't. */
+  saveBuddy: (buddy: { kind: BuddyKind; name: string | null }) => Promise<boolean>;
   startOver: (goalIds: string[]) => Promise<void>;
   /** Shows the goal's setup in another language of the app, where the learner left it. */
   switchAppLanguage: (input: { goalId: string; language: string }) => void;
@@ -248,9 +251,8 @@ export type OpenStop = (input: { goalId: string; stopKey: string }) => Promise<b
 
 export type ConfirmedCard = { draft: OnboardingDraftView; goalIds: string[] };
 
-export type GoalOpens =
-  | { kind: "lesson" | "sample"; lessonId: string }
-  | { kind: "tailor" | "wait" };
+/** Where a goal opens once made: lesson 1, its questions, or its setup, where it goes on. */
+export type GoalOpens = { kind: "lesson"; lessonId: string } | { kind: "setup" | "tailor" };
 
 export type OnboardingNavigation = {
   /**

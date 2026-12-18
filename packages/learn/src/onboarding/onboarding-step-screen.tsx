@@ -256,8 +256,9 @@ function StepScreen({
     case "buddy":
       return (
         <BuddyStep
-          {...props}
           initialBuddy={findGivenAnswer(given, "buddy")?.buddy ?? plan.buddy ?? null}
+          onContinue={(buddy) => void onAnswer({ buddy, question: "buddy" })}
+          pending={pending}
         />
       );
     case "placement":
@@ -280,6 +281,7 @@ function StepScreen({
           builtAudience={audience?.built}
           firstLesson={firstLesson}
           goal={view.goal}
+          guide={view.guide}
           initialPlan={plan.initialPlan}
           lessonHref={(lessonId) => routes.lesson({ goalId: view.goal.id, lessonId })}
           lessonStop={lessonStop}

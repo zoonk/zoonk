@@ -4,37 +4,39 @@ import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
 import { type BuddyKind } from "@zoonk/utils/buddy";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type BuddyChoice, BuddyPicker } from "../../buddies/buddy-picker";
-import { type OnboardingAnswer } from "../onboarding-actions";
+import { type BuddyChoice, BuddyPicker, useSavedBuddyName } from "../../buddies/buddy-picker";
+import { useDefaultBuddyName } from "../../buddies/use-buddy-name";
 import { StepForm } from "./step-form";
 
 const NEW_BUDDY_LOOK = { beltColor: "white" as const, energy: 50 };
 
+export type PickedBuddy = { kind: BuddyKind; name: string | null };
+
+/** A first goal's buddy, Zu chosen: one Continue keeps it or saves the one tapped, named or not. */
 export function BuddyStep({
   initialBuddy,
-  onAnswer,
+  onContinue,
   pending,
 }: {
   initialBuddy: { kind: BuddyKind; name?: string | null } | null;
-  onAnswer: (input: OnboardingAnswer) => void;
+  onContinue: (buddy: PickedBuddy) => void;
   pending: boolean;
 }) {
   const t = useExtracted();
+  const ownName = useDefaultBuddyName();
+  const savedName = useSavedBuddyName();
+  const kind = initialBuddy?.kind ?? DEFAULT_BUDDY.kind;
 
-  const [choice, setChoice] = useState<BuddyChoice>({
+  const [choice, setChoice] = useState<BuddyChoice>(() => ({
     ...DEFAULT_BUDDY,
-    kind: initialBuddy?.kind ?? DEFAULT_BUDDY.kind,
-    name: initialBuddy?.name ?? "",
-  });
-
-  const name = choice.name.trim();
+    kind,
+    name: initialBuddy?.name || ownName(kind),
+  }));
 
   return (
     <StepForm
-      description={t("Your buddy grows as you learn.")}
-      onContinue={() => {
-        onAnswer({ buddy: { kind: choice.kind, name: name || null }, question: "buddy" });
-      }}
+      description={t("Your AI study buddy will guide you through your first lesson and plan.")}
+      onContinue={() => onContinue({ kind: choice.kind, name: savedName(choice) })}
       pending={pending}
       title={t("Choose your buddy")}
     >

@@ -106,7 +106,7 @@ export async function startCourseAction({
       opens:
         firstLesson?.status === "ready"
           ? { kind: "lesson", lessonId: firstLesson.id }
-          : { kind: "wait" },
+          : { kind: "setup" },
       status: "started",
     };
   }
@@ -116,7 +116,7 @@ export async function startCourseAction({
   return {
     goalId: goal.id,
     onboardingMissions,
-    opens: existing && (existing.inOnboarding || !existing.isActive) ? { kind: "wait" } : null,
+    opens: existing && (existing.inOnboarding || !existing.isActive) ? { kind: "setup" } : null,
     status: "started",
   };
 }

@@ -5,7 +5,7 @@ import { TutorMessage, useTutorIdentity } from "../conversation/tutor-identity";
 import { getCarryingPaste } from "../onboarding/entry/carried-material";
 import { GoalBox } from "../onboarding/entry/goal-box";
 import { GoalFieldSubmit, useGoalFieldAction } from "../onboarding/entry/goal-field";
-import { SampleLessons } from "../sample-lessons/sample-lessons";
+import { TryLessonRow } from "../ready-lessons/ready-lessons-sheet";
 import { BUDDY_COLUMN_CLASS, BuddyHeader, BuddyHeaderName } from "./buddy-header";
 import { type BuddyStatusView, toLearnBuddy } from "./buddy-status-view";
 
@@ -45,7 +45,7 @@ export function BuddyGoalStart({
         <p>{greeting}</p>
       </TutorMessage>
 
-      <SampleLessons className="mt-6" />
+      <TryLessonRow className="mt-6" />
 
       <div className="mt-auto pb-3 lg:pb-6">
         <GoalBox

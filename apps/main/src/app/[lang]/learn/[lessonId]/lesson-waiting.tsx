@@ -8,6 +8,7 @@ import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonWaitingResult } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { LessonNotWrittenNotice } from "@zoonk/learn/_components/lesson-not-written-notice";
+import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { usePressGuard } from "@zoonk/learn/_utils/use-press-guard";
 import { type LessonKind } from "@zoonk/learn/generation/generation-kinds";
 import {
@@ -20,10 +21,10 @@ import { GenerationSteps } from "@zoonk/learn/generation/generation-steps";
 import { GenerationWait } from "@zoonk/learn/generation/generation-wait";
 import { useReportStopped } from "@zoonk/learn/generation/use-report-stopped";
 import { useVisibleWait } from "@zoonk/learn/generation/use-visible-wait";
-import { useSampleLessons } from "@zoonk/learn/sample-lessons/sample-lessons-context";
+import { useReadyLessons } from "@zoonk/learn/ready-lessons/ready-lessons-context";
+import { PlayLessonNowButton } from "@zoonk/learn/ready-lessons/ready-lessons-sheet";
 import { type NextStopLesson } from "@zoonk/learn/session/next-stop-screen";
 import { useLessonReadiness } from "@zoonk/learn/session/use-lesson-readiness";
-import { WaitLessons } from "@zoonk/learn/wait/wait-lessons";
 import {
   LessonOneReadyStatus,
   ReadyStrip,
@@ -79,18 +80,22 @@ function FirstLessonWait({
     <LessonRouteFrame
       {...frame}
       footer={
-        ready && (
-          <div className="contents" {...pressGuard}>
+        <div className="contents" {...pressGuard}>
+          {ready ? (
             <StartLessonBar busy={false} kind={kind} onStart={onStart} ready />
-          </div>
-        )
+          ) : (
+            <TaskActionBar>
+              <TaskActions>
+                <PlayLessonNowButton />
+              </TaskActions>
+            </TaskActionBar>
+          )}
+        </div>
       }
       lead={
         <>
           <LessonOneReadyStatus ready={ready} />
-          <WaitLessons strip={ready ? <ReadyStrip arrives title={frame.lesson.title} /> : strip}>
-            {null}
-          </WaitLessons>
+          {ready ? <ReadyStrip arrives title={frame.lesson.title} /> : strip}
         </>
       }
     >
@@ -135,7 +140,7 @@ function WritingWait({
       ? { failure: "generation", retry: writing.retry, status: "failed", steps: {} }
       : toAwaitedRun(readiness.generationId || readiness.written ? followed : UNNAMED_RUN);
 
-  const offersLessons = useSampleLessons().length > 0;
+  const offersLessons = useReadyLessons() !== null;
   const [started, setStarted] = useState(false);
   // A run's own "done" is a claim (an old run replays to its end): only the lesson's read opens it.
   const opening = useOpenWhenReady(readiness.written && (!offersLessons || started));

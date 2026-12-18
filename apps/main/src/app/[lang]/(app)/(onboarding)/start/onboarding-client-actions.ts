@@ -30,6 +30,7 @@ import {
   getPlanAction,
   joinWaitlistAction,
   releaseSetupAction,
+  saveOnboardingBuddyAction,
   startOverAction,
 } from "./onboarding-actions";
 import { getPlacementTestActions } from "./placement-test-client-actions";
@@ -81,6 +82,16 @@ export const WEB_ONBOARDING_ACTIONS: OnboardingActions = {
   markPlanRevealed: markPlanRevealedAction,
   placementTest: getPlacementTestActions,
   readFirstLesson: readFirstLessonAction,
+  saveBuddy: async (buddy) => {
+    const saved = await saveOnboardingBuddyAction({ ...buddy, glasses: "round" });
+
+    // The frame and the next screens draw the buddy just picked, not the one read before.
+    if (saved) {
+      readLearnerSummaryAgain();
+    }
+
+    return saved;
+  },
   startOver: startOverAction,
   switchAppLanguage: ({ goalId, language }) => {
     if (isValidLocale(language)) {

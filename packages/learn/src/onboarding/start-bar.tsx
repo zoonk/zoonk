@@ -6,11 +6,14 @@ import { type OnboardingBar } from "./onboarding-host";
 import { type StartState, offersChoice } from "./start-state";
 
 export function useStartBar({
+  choosingBuddy,
   isCreating,
   onBack,
   setState,
   state,
 }: {
+  /** A first goal's buddy is being picked: nothing of the goal to edit on that screen. */
+  choosingBuddy: boolean;
   isCreating: boolean;
   onBack: (() => void) | undefined;
   setState: React.Dispatch<React.SetStateAction<StartState>>;
@@ -28,8 +31,8 @@ export function useStartBar({
 
   const bar: OnboardingBar = {
     backDisabled: isCreating,
-    backLabel: closesCard ? undefined : t("What’s your goal?"),
-    end: draft && !editing && (
+    backLabel: closesCard ? undefined : t("What do you want to learn?"),
+    end: draft && !editing && !choosingBuddy && (
       <Button
         disabled={isCreating}
         edge="end"

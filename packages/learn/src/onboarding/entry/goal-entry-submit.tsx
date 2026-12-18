@@ -35,7 +35,7 @@ export function GoalEntrySubmit({
     <OnboardingActions>
       {/* Enter in the goal's field submits its form, so the key is the field's. */}
       <EnterButton busy={busy} disabled={disabled} enter="host" form={form} ref={ref} type="submit">
-        {hasMaterial ? t("Continue") : t("Build my plan")}
+        {t("Continue")}
       </EnterButton>
     </OnboardingActions>
   );

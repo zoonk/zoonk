@@ -1,6 +1,7 @@
 "use client";
 
 import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
+import { type OnboardingGuide } from "@zoonk/core/view-models/onboarding/onboarding-guide-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useState } from "react";
 import { usePoll } from "../../_utils/use-poll";
@@ -93,6 +94,7 @@ export function PlanReveal({
   builtAudience,
   firstLesson,
   goal,
+  guide,
   initialPlan,
   lessonHref,
   lessonStop = null,
@@ -108,6 +110,7 @@ export function PlanReveal({
   builtAudience?: string;
   firstLesson: GenerationFirstLesson | null;
   goal: PlanRevealGoal;
+  guide: OnboardingGuide;
   initialPlan: RevealedPlan | null;
   lessonHref: (lessonId: string) => string;
   /** Lesson 1's reads stopped, so a lesson 1 still being written may be ready already. */
@@ -169,6 +172,7 @@ export function PlanReveal({
   return (
     <PlanWait
       goalKind={goal.kind}
+      guide={guide}
       lessonHref={lessonHref}
       notice={
         plan && { document: plan.examDocument, lastNotice: plan.examDate?.earlierNotice ?? false }

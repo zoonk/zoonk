@@ -54,6 +54,7 @@ export function PurposeStep({
       onContinue={() => purpose && onAnswer({ purpose, question: "purpose" })}
       onSkip={() => onAnswer({ purpose: "other", question: "purpose" })}
       pending={pending}
+      reason={t("This tells me how deep your lessons should go.")}
       title={t({
         description: "Asks what the learner hopes to get out of learning this subject.",
         message: "What do you want from it?",
@@ -90,6 +91,7 @@ export function LevelStep({
       onContinue={() => level && onAnswer({ ...toLevelAnswer(level), question: "level" })}
       onSkip={() => onAnswer({ level: null, question: "level" })}
       pending={pending}
+      reason={t("This tells me where your lessons should start.")}
       title={t("How much do you already know?")}
     >
       <LevelChoiceList

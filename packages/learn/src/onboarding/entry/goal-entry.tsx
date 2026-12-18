@@ -4,7 +4,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { PageSectionTitle } from "../../_components/page";
-import { SampleLessons } from "../../sample-lessons/sample-lessons";
+import { TryLessonRow } from "../../ready-lessons/ready-lessons-sheet";
 import { FreeStartNote } from "../free-start-note";
 import { type GoalError } from "../goal-errors";
 import {
@@ -17,6 +17,7 @@ import { useOnboardingHost } from "../onboarding-host";
 import { GoalBox, type GoalPasteHandler } from "./goal-box";
 import { GoalEntrySubmit } from "./goal-entry-submit";
 import { GoalErrorAlert } from "./goal-error";
+import { GoalExamples } from "./goal-examples";
 import { type useGoalFieldAction } from "./goal-field";
 
 /** The box's material: chips in it, the paperclip among its controls, and what to say under it. */
@@ -67,7 +68,7 @@ export function GoalEntry({
         <PageSectionTitle className={host.titleClassName}>{t("Start a goal")}</PageSectionTitle>
       ) : (
         <OnboardingHeading>
-          <OnboardingTitle>{t("What’s your goal?")}</OnboardingTitle>
+          <OnboardingTitle>{t("What do you want to learn?")}</OnboardingTitle>
           {fromSharedPlan && (
             <OnboardingDescription>
               {t("Your plan starts from the plan someone shared with you.")}
@@ -99,7 +100,17 @@ export function GoalEntry({
 
       <GoalErrorAlert error={error} signUpHref={signUpHref} />
 
-      {!hasMaterial && <SampleLessons />}
+      {!hasMaterial && <TryLessonRow />}
+
+      {!hasMaterial && !section && (
+        <GoalExamples
+          disabled={sending}
+          onPick={(words) => {
+            goal.replace(words);
+            goal.send(words);
+          }}
+        />
+      )}
     </OnboardingColumn>
   );
 }
