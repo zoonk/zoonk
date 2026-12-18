@@ -27,6 +27,7 @@ import { DoneScreen, STORY_BUDDY_CLASS } from "./story-done";
 import { useStoryHost } from "./story-host";
 import { MissionsBeat } from "./story-missions";
 import { NextLevelScreen } from "./story-next-level";
+import { OnboardingMissionScreen } from "./story-onboarding-mission";
 import { SetDoneScreen } from "./story-set-done";
 import { StageWonScreen } from "./story-stage-won";
 import { WeekScreen } from "./story-week";
@@ -267,6 +268,8 @@ export function BeatScreen({
       return <EnergyScreen arrives={arrives} beat={beat} />;
     case "missions":
       return <MissionsBeat arrives={arrives} beat={beat} buddy={facts.buddy} />;
+    case "onboardingMission":
+      return <OnboardingMissionScreen arrives={arrives} beat={beat} buddy={facts.buddy} />;
     case "milestone":
       return <MilestoneScreen arrives={arrives} beat={beat} buddy={facts.buddy} worn={answer} />;
     case "certificate":

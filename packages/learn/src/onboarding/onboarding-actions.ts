@@ -97,7 +97,12 @@ export type OnboardingAnswer = Exclude<OnboardingAnswerInput, { question: "sched
 
 /** `refused`: the server won't take that answer as sent; `failed`: it didn't get it, so sending again can work. */
 export type AnswerOutcome =
-  | { onboarding: PathOnboardingView; status: "saved" }
+  | {
+      onboarding: PathOnboardingView;
+      /** The onboarding missions after the answer, naming those it finished. */
+      onboardingMissions: OnboardingMissionsView | null;
+      status: "saved";
+    }
   | { status: "failed" | "refused" };
 
 export type WaitlistOutcome = "failed" | "joined" | "signInRequired";

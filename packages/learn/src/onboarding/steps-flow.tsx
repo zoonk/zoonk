@@ -9,6 +9,7 @@ import { ChangeSaveError } from "../_components/save-error";
 import { usePressGuard } from "../_utils/use-press-guard";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
+import { MissionDoneProvider, usePlayMissionDone } from "../missions/mission-done-layer";
 import {
   type FlowState,
   getShownCountry,
@@ -134,8 +135,35 @@ function showsOverview({ state, tailor }: { state: FlowState; tailor: boolean })
   return !tailor && personalize?.state === "current" && isOptionalStep(state);
 }
 
-export function StepsFlow({
-  actions,
+/** A setup whose answer finishes a mission plays its moment over the next screen. */
+export function StepsFlow(props: StepsFlowProps) {
+  return (
+    <MissionDoneProvider buddy={props.buddy ?? null} exitHref={props.routes.today}>
+      <SetupSteps {...props} />
+    </MissionDoneProvider>
+  );
+}
+
+/** The answers as the flow sends them: one that finished a mission plays its moment. */
+function useAnswersWithMoments(actions: OnboardingActions): OnboardingActions {
+  const playMissionDone = usePlayMissionDone();
+
+  return {
+    ...actions,
+    answer: async (input) => {
+      const outcome = await actions.answer(input);
+
+      if (outcome.status === "saved") {
+        playMissionDone(outcome.onboardingMissions, () => undefined);
+      }
+
+      return outcome;
+    },
+  };
+}
+
+function SetupSteps({
+  actions: sentActions,
   buddy,
   generation = null,
   initialPlan,
@@ -149,6 +177,7 @@ export function StepsFlow({
   summaryAudience,
   tailor = false,
 }: StepsFlowProps) {
+  const actions = useAnswersWithMoments(sentActions);
   const queue = useAnswerQueue({ actions, navigation, onBackToCard, onboarding, tailor });
   const { setState, state } = queue;
   const { view } = state;

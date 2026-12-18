@@ -6,6 +6,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useState } from "react";
 import { usePoll } from "../../_utils/use-poll";
 import { type GenerationFirstLesson, type GenerationRun } from "../../generation/generation-run";
+import { usePlayMissionDone } from "../../missions/mission-done-layer";
 import { type OnboardingActions, type OpenStop, type RevealedPlan } from "../onboarding-actions";
 import { PlanWait } from "./plan-wait";
 import { RevealBody, getFirstSet } from "./reveal-body";
@@ -131,6 +132,7 @@ export function PlanReveal({
   });
 
   const [shows, setShows] = useState<"plan" | "wait" | null>(null);
+  const playMissionDone = usePlayMissionDone();
 
   if (shows === null && plan) {
     setShows(isPlanDone(plan) ? "plan" : "wait");
@@ -177,7 +179,11 @@ export function PlanReveal({
       notice={
         plan && { document: plan.examDocument, lastNotice: plan.examDate?.earlierNotice ?? false }
       }
-      onSeePlan={() => setShows("plan")}
+      onSeePlan={async () => {
+        // See plan is the press that counts "See your plan": its mission plays before the plan.
+        const { data: saved } = await safeAsync(() => actions.markPlanRevealed(goal.id));
+        playMissionDone(saved?.onboardingMissions, () => setShows("plan"));
+      }}
       run={followed}
       subject={subject}
       wait={wait}

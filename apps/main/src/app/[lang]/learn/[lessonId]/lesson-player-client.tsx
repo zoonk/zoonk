@@ -9,6 +9,7 @@ import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { useLessonStorySlots } from "@/components/session/use-lesson-session-slots";
 import { redirect, useRouter } from "@/i18n/navigation";
 import { requestCodeRun } from "@/lib/code-runs/code-run-request";
+import { getTailorHref } from "@/lib/goals/goal-opens-href";
 import { postToApp } from "@/lib/http/post-to-app";
 import { setReadingScriptAction } from "@/lib/language/reading-script-action";
 import { useTutorConfig } from "@/lib/learn/tutor-config";
@@ -48,6 +49,7 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
 import { completeLibraryLessonAction, getLessonPicturesAction } from "./lesson-player-actions";
+import { SeePlanPress } from "./see-plan-press";
 import { startLibraryLesson } from "./start-library-lesson";
 
 export type LessonRouting = Pick<LessonPlayerRoutes, "exit" | "exitTo" | "nextLesson">;
@@ -238,8 +240,15 @@ function LessonPlayerVisit({
   });
 
   const slots = useMemo(
-    () => ({ ...LESSON_FEEDBACK_SLOTS, ...storySlots, ...endingSlots }),
-    [endingSlots, storySlots],
+    () => ({
+      ...LESSON_FEEDBACK_SLOTS,
+      ...storySlots,
+      ...endingSlots,
+      seePlan: (reveal: Parameters<typeof SeePlanPress>[0]["reveal"]) => (
+        <SeePlanPress buddy={buddy} reveal={reveal} />
+      ),
+    }),
+    [buddy, endingSlots, storySlots],
   );
 
   const signUp = useSignUpHref();
@@ -249,6 +258,7 @@ function LessonPlayerVisit({
       ...routing,
       checkLevel: getLevelCheckHref,
       mistakes: "/mistakes",
+      personalize: getTailorHref,
       seePlan: (planGoalId: string) => `/start/${planGoalId}`,
       signUp,
       upgrade: "/subscription",
