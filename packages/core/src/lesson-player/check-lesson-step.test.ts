@@ -46,16 +46,14 @@ function check({
   attemptId,
   runId,
   stepId,
-  usedHelp,
 }: {
   answer: LessonStepAnswer;
   attemptId?: string;
   runId: string;
   stepId: string;
-  usedHelp?: boolean;
 }) {
   return checkLessonStep({
-    input: { answer, attemptId, durationMs: 8000, runId, timeZone: "UTC", usedHelp },
+    input: { answer, attemptId, durationMs: 8000, runId, timeZone: "UTC" },
     stepId,
   });
 }

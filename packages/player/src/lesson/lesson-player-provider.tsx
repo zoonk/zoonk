@@ -3,6 +3,7 @@
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
+import { type PlayerLessonOrder } from "@zoonk/core/profile/lens/lens-contract";
 import { usePreloadBaseMaps } from "@zoonk/learn/maps/base-map-store";
 import { usePreloadMath } from "@zoonk/learn/rich-text/use-preload-math";
 import { type ScriptChoice } from "@zoonk/utils/reading-script";
@@ -19,7 +20,11 @@ import {
 } from "./lesson-player-context";
 import { lessonPlayerReducer } from "./lesson-player-reducer";
 import { getLessonScreen } from "./lesson-player-screen";
-import { type LessonPlayerState, createInitialState } from "./lesson-player-state";
+import {
+  type LessonPlayerAction,
+  type LessonPlayerState,
+  createInitialState,
+} from "./lesson-player-state";
 import {
   type LessonPlayerAdapters,
   type LessonPlayerAnswer,
@@ -75,11 +80,13 @@ function toFirstAnswer({
 function createStartingState({
   firstAnswer,
   lesson,
+  order,
   place,
   resume,
 }: {
   firstAnswer: LessonPlayerAnswer | string | null;
   lesson: PlayableLibraryLesson;
+  order?: LessonPlayerOrder;
   place?: LessonPlace;
   resume: LessonRunAnswers;
 }): LessonPlayerState {
@@ -89,10 +96,10 @@ function createStartingState({
   const initial = { ...lesson, hasMap: lesson.summary !== null };
 
   if (!first || !answer || place) {
-    return resumeLesson(createInitialState(initial), resume, place);
+    return resumeLesson(createInitialState(initial, order), resume, place);
   }
 
-  const state = createInitialState(initial);
+  const state = createInitialState(initial, order);
 
   if (resume.some(({ stepId }) => stepId in state.steps)) {
     return resumeLesson(state, resume);
@@ -122,6 +129,8 @@ export type LessonPlayerProviderProps = {
   goalId?: string | null;
   lesson: LessonPlayerLessonInput;
   linkComponent: PlayerLinkComponent;
+  /** The order the learner's goal plays lessons in; without it, Try it myself. */
+  order?: LessonPlayerOrder;
   outline?: boolean;
   place?: LessonPlace;
   resume?: LessonRunAnswers;
@@ -139,6 +148,30 @@ function noTracking() {
   return null;
 }
 
+export type LessonPlayerOrder = Pick<PlayerLessonOrder, "noticeOwed" | "value">;
+
+/**
+ * The host passes the lesson again in the script the learner switched to; the screens follow it in
+ * place, so the learner stays where they are.
+ */
+function useRewrittenScript({
+  dispatch,
+  lesson,
+}: {
+  dispatch: React.Dispatch<LessonPlayerAction>;
+  lesson: LessonPlayerLessonInput;
+}) {
+  const readingScript = lesson.readingScript ?? null;
+  const [shownScript, setShownScript] = useState(readingScript);
+
+  if (shownScript !== readingScript) {
+    setShownScript(readingScript);
+    dispatch({ steps: lesson.steps, type: "stepsRewritten" });
+  }
+
+  return readingScript;
+}
+
 const NO_SLOTS: LessonPlayerSlots = {};
 const NO_ANSWERS: LessonRunAnswers = [];
 const NO_SCRIPT_CHOICES: ScriptChoice[] = [];
@@ -151,6 +184,7 @@ export function LessonPlayerProvider({
   goalId = null,
   lesson,
   linkComponent,
+  order,
   outline = false,
   place,
   resume = NO_ANSWERS,
@@ -165,19 +199,11 @@ export function LessonPlayerProvider({
 }: LessonPlayerProviderProps) {
   const [state, dispatch] = useReducer(
     lessonPlayerReducer,
-    { firstAnswer, lesson, place, resume },
+    { firstAnswer, lesson, order, place, resume },
     createStartingState,
   );
 
-  const readingScript = lesson.readingScript ?? null;
-  const [shownScript, setShownScript] = useState(readingScript);
-
-  // The host passes the lesson again in the script the learner switched to; the screens follow it
-  // in place, so the learner stays where they are.
-  if (shownScript !== readingScript) {
-    setShownScript(readingScript);
-    dispatch({ steps: lesson.steps, type: "stepsRewritten" });
-  }
+  const readingScript = useRewrittenScript({ dispatch, lesson });
 
   const exampleLines = useExampleLines({ adapters, steps: lesson.steps });
   useFirstSceneClock({ goalId, lessonId: lesson.id, state, track });

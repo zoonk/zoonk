@@ -4,12 +4,7 @@ import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-playe
 import { getChallengeProgress } from "./challenge-progress";
 import { hasAttemptAt } from "./lesson-attempts";
 import { finishScreens, isAtEnd } from "./lesson-end";
-import {
-  canSelfCorrect,
-  getExplanationsAfter,
-  getQuickCheckQueue,
-  isQuestionStep,
-} from "./lesson-steps";
+import { canSelfCorrect, getQuickCheckQueue } from "./lesson-steps";
 import { omitKeys } from "./records";
 
 function startOver(state: LessonPlayerState, ids: readonly string[]): LessonPlayerState {
@@ -310,30 +305,6 @@ export function resolveCheck(
   return resolved;
 }
 
-export function explainFirst(state: LessonPlayerState): LessonPlayerState {
-  const step = getCurrentStep(state);
-
-  if (state.phase !== "playing" || !step || !isQuestionStep(step)) {
-    return state;
-  }
-
-  const ids = getExplanationsAfter(state);
-
-  if (ids.length === 0) {
-    return state;
-  }
-
-  const before = state.queue.slice(0, state.position);
-  const rest = state.queue.slice(state.position).filter((id) => !ids.includes(id));
-
-  return {
-    ...state,
-    helped: [...state.helped, step.id],
-    queue: [...before, ...ids, ...rest],
-    stepStartedAt: Date.now(),
-  };
-}
-
 export function startQuickCheck(state: LessonPlayerState): LessonPlayerState {
   const queue = getQuickCheckQueue(state);
 
@@ -344,6 +315,7 @@ export function startQuickCheck(state: LessonPlayerState): LessonPlayerState {
   return enterPosition(
     {
       ...state,
+      order: { ...state.order, forced: true, noticeOwed: false },
       queue,
       quickCheck: { missed: false, returnPosition: state.position, returnQueue: state.queue },
     },

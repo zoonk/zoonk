@@ -15,6 +15,7 @@ enum FollowUpKind {
   classifyMistakeCause       @map("classify_mistake_cause")
   findMistakePattern         @map("find_mistake_pattern")
   suggestProfileTools        @map("suggest_profile_tools")
+  compileGoalLens            @map("compile_goal_lens")
   rememberOnboarding         @map("remember_onboarding")
   checkDailyInsight          @map("check_daily_insight")
   checkFactSensitivity       @map("check_fact_sensitivity")

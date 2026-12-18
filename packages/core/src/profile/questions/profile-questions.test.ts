@@ -46,16 +46,27 @@ const activeFacts = (userId: string) =>
   prisma.memoryFact.findMany({ where: { status: "active", userId } });
 
 describe("profile question capabilities", () => {
-  it("leaves a previously saved daily-time preference off the learning support options", async () => {
+  it("saves the supports answer as one saying for every goal, replaced when answered again", async () => {
     const user = await learner();
 
-    await learningProfileFixture({ learningNeeds: ["plainWords", "shorterDays"], userId: user.id });
+    const sayings = () =>
+      prisma.learnerSaying.findMany({ where: { removedAt: null, userId: user.id } });
 
-    const view = await getProfileQuestions({ locale: "en" });
-    const support = view?.questions.find(({ id }) => id === "learningSupport");
+    await save({ answer: { text: "  I like to try it first " }, question: "learningSupport" });
+    await save({ answer: { text: "Explain it to me first" }, question: "learningSupport" });
 
-    expect(support?.saved.picks).toStrictEqual(["plainWords"]);
-    expect(support?.options.every(({ id }) => id !== "shorterDays")).toBe(true);
+    await expect(sayings()).resolves.toStrictEqual([
+      expect.objectContaining({
+        goalId: null,
+        source: "onboarding",
+        text: "Explain it to me first",
+      }),
+    ]);
+
+    await save({ answer: { declined: true }, question: "learningSupport" });
+
+    await expect(sayings()).resolves.toHaveLength(1);
+    await expect(activeFacts(user.id)).resolves.toStrictEqual([]);
   });
 
   it("requires a session for reads, saves and skips", async () => {
@@ -198,25 +209,14 @@ describe("profile question capabilities", () => {
     expect(blocked.writes).toBe(0);
 
     await expect(
-      save({
-        answer: {
-          needs: ["stepByStep", "stepByStep"],
-          note: "Do not save this",
-          soundEffects: false,
-        },
-        question: "learningSupport",
-      }),
+      save({ answer: { text: "Show me an example first" }, question: "learningSupport" }),
     ).resolves.toMatchObject({ status: "saved" });
 
     await expect(activeFacts(user.id)).resolves.toStrictEqual([]);
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } }),
-    ).resolves.toMatchObject({
-      learningNeeds: ["stepByStep"],
-      memoryEnabled: false,
-      soundsEnabled: false,
-    });
+      prisma.learnerSaying.findMany({ where: { userId: user.id } }),
+    ).resolves.toStrictEqual([expect.objectContaining({ text: "Show me an example first" })]);
   });
 
   it("keeps the address form on the profile with memory off, never in memory, and a decline clears it", async () => {
@@ -256,44 +256,19 @@ describe("profile question capabilities", () => {
     ).resolves.toMatchObject({ outcome: "declined", version: 1 });
   });
 
-  it("treats sound-only as an answer, preserves omitted sounds, and clears declined needs", async () => {
-    const user = await learner();
-
-    await expect(
-      save({ answer: { soundEffects: false }, question: "learningSupport" }),
-    ).resolves.toMatchObject({ status: "saved" });
-
-    await save({ answer: { needs: ["plainWords"] }, question: "learningSupport" });
-
-    await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } }),
-    ).resolves.toMatchObject({ learningNeeds: ["plainWords"], soundsEnabled: false });
-
-    await save({ answer: { declined: true, soundEffects: true }, question: "learningSupport" });
-
-    await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } }),
-    ).resolves.toMatchObject({ learningNeeds: [], soundsEnabled: true });
-  });
-
   it.each(["en", "ja"] as const)(
-    "saves a 300-character support note as one statement in %s",
+    "saves a 300-character supports answer as one saying in %s",
     async (locale) => {
       const user = await learner();
-      const note = (locale === "ja" ? "文" : "a").repeat(300);
+      const text = (locale === "ja" ? "文" : "a").repeat(300);
 
       await expect(
-        save({ answer: { note }, question: "learningSupport" }, locale),
+        save({ answer: { text }, question: "learningSupport" }, locale),
       ).resolves.toMatchObject({ status: "saved" });
 
-      await expect(activeFacts(user.id)).resolves.toStrictEqual([
-        expect.objectContaining({
-          category: "learning",
-          profileAnswer: { note },
-          sensitive: true,
-          statement: note,
-        }),
-      ]);
+      await expect(
+        prisma.learnerSaying.findMany({ select: { text: true }, where: { userId: user.id } }),
+      ).resolves.toStrictEqual([{ text }]);
     },
   );
 
@@ -423,39 +398,6 @@ describe("profile question capabilities", () => {
     ]);
   });
 
-  it("keeps an unchanged cleared support note when needs or sounds change", async () => {
-    const user = await learner();
-    const note = "Diagrams help me";
-
-    await save({
-      answer: { needs: ["stepByStep"], note, soundEffects: true },
-      question: "learningSupport",
-    });
-
-    const [original] = await activeFacts(user.id);
-    await prisma.memoryFact.update({ data: { sensitive: false }, where: { id: original!.id } });
-
-    await save({
-      answer: { needs: ["shortAnswers"], note, soundEffects: true },
-      question: "learningSupport",
-    });
-
-    await save({
-      answer: { needs: ["shortAnswers"], note, soundEffects: false },
-      question: "learningSupport",
-    });
-
-    await expect(activeFacts(user.id)).resolves.toMatchObject([
-      { id: original!.id, sensitive: false, statement: note },
-    ]);
-
-    await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
-    ).resolves.toBe(1);
-
-    await expect(listFollowUps(user.id)).resolves.toHaveLength(1);
-  });
-
   it("keeps cleared studies and spends no assists for them when another study is added at the cap", async () => {
     const user = await learner();
 
@@ -504,19 +446,6 @@ describe("profile question capabilities", () => {
     expect(followUps.filter(({ kind }) => kind === "checkFactSensitivity")).toHaveLength(2);
   });
 
-  it("refuses a note-only support answer with memory off before recording it as answered", async () => {
-    const user = await learner();
-    await learningProfileFixture({ memoryEnabled: false, userId: user.id });
-
-    const result = await countDatabaseStatements(() =>
-      save({ answer: { note: "Diagrams help" }, question: "learningSupport" }),
-    );
-
-    expect(result.result).toStrictEqual({ status: "invalid" });
-    expect(result.writes).toBe(0);
-    await expect(prisma.profileAnswer.count({ where: { userId: user.id } })).resolves.toBe(0);
-  });
-
   it("refuses an old deletion's undo after a newer answer, including a decline", async () => {
     const user = await learner();
     await save({ answer: { picks: ["anime"] }, question: "watch" });
@@ -557,10 +486,10 @@ describe("profile question capabilities", () => {
     },
   );
 
-  it("exports structured facts, status records, needs and consented conditions", async () => {
+  it("exports structured facts, status records, sayings and consented conditions", async () => {
     await learner();
     await save(watch);
-    await save({ answer: { needs: ["plainWords"] }, question: "learningSupport" });
+    await save({ answer: { text: "Use football examples" }, question: "learningSupport" });
 
     await save({
       answer: { conditions: [{ condition: "adhd" }], consented: true },
@@ -573,7 +502,6 @@ describe("profile question capabilities", () => {
     expect(exported).toMatchObject({
       addressForm: "masculine",
       conditions: [expect.objectContaining({ condition: "adhd" })],
-      learningNeeds: ["plainWords"],
       memory: {
         facts: [
           expect.objectContaining({
@@ -581,6 +509,7 @@ describe("profile question capabilities", () => {
           }),
         ],
       },
+      sayings: [expect.objectContaining({ text: "Use football examples" })],
     });
 
     expect(exported?.profileAnswers).toHaveLength(4);

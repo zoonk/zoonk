@@ -22,16 +22,29 @@ vi.mock("@zoonk/ai/tasks/tutor/goal-tutor", async (original) => ({
   streamGoalTutorAnswer: vi.fn(),
 }));
 
-const NEEDS = ["stepByStep", "plainWords", "shorterDays"] as const;
-
 async function questionWithNeeds(task: "goal" | "lesson") {
   const fixture = await createLessonQuestionFixture();
 
-  await learningProfileFixture({
-    addressForm: "masculine",
-    learningNeeds: [...NEEDS],
-    memoryEnabled: false,
-    userId: fixture.user.id,
+  const [, other] = await Promise.all([
+    learningProfileFixture({
+      addressForm: "masculine",
+      memoryEnabled: false,
+      userId: fixture.user.id,
+    }),
+    goalFixture({ userId: fixture.user.id }),
+  ]);
+
+  await prisma.learnerSaying.createMany({
+    data: [
+      { source: "onboarding", text: "Explain things step by step.", userId: fixture.user.id },
+      { goalId: other.id, source: "buddy", text: "Use chess examples.", userId: fixture.user.id },
+      {
+        removedAt: new Date(),
+        source: "settings",
+        text: "Keep answers short.",
+        userId: fixture.user.id,
+      },
+    ],
   });
 
   await prisma.learnerCondition.createMany({
@@ -63,7 +76,7 @@ async function questionWithNeeds(task: "goal" | "lesson") {
 
 describe("personal tutor inputs", () => {
   it.each(["goal", "lesson"] as const)(
-    "passes needs, consented conditions and the address form to the %s task with memory off",
+    "passes sayings, consented conditions and the address form to the %s task with memory off",
     async (task) => {
       const { question } = await questionWithNeeds(task);
       const claimed = await claimLessonQuestionAnswer({ questionId: question.id });
@@ -75,13 +88,15 @@ describe("personal tutor inputs", () => {
       startTutorAnswer(claimed.claim);
       const generate = task === "goal" ? streamGoalTutorAnswer : streamLessonQuestionAnswer;
 
-      const variants = ["stepByStep", "plainWords", "dyscalculia", "other"];
-
       expect(generate).toHaveBeenCalledWith(
         expect.objectContaining({
           addressForm: "masculine",
           learnerMemory: [],
-          learnerNeeds: { note: "I need time to read", variants },
+          learnerNeeds: {
+            note: "I need time to read",
+            sayings: ["Explain things step by step."],
+            variants: ["dyscalculia", "other"],
+          },
         }),
       );
     },

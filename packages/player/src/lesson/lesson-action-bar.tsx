@@ -92,7 +92,7 @@ function PromptAudio() {
   return <PromptAudioButton audio={audio} variant="icon" />;
 }
 
-/** A written answer can be given up; one that has its explanation ahead offers that first instead. */
+/** A written answer can be given up. */
 function DontKnow() {
   const { actions, screen, state } = useLessonPlayer();
   const { showWritingAlternatives = true } = useLessonPlayerConfig();
@@ -102,7 +102,6 @@ function DontKnow() {
     step?.kind === "typedAnswer" &&
     state.phase === "playing" &&
     showWritingAlternatives &&
-    !screen.canExplainFirst &&
     !isNumberAnswer(step.content.acceptedAnswers);
 
   if (!offered) {

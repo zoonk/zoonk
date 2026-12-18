@@ -80,7 +80,7 @@ export async function loadExampleLineContext({
     facts,
     goal: profile?.activeGoal?.status === "active" ? profile.activeGoal.title : null,
     learnerHomeCountry: profile?.homeCountry ?? null,
-    plainWords: profile?.learningNeeds.includes("plainWords") ?? false,
+    plainWords: false,
   };
 
   return { ...context, key: hashContext(context) };

@@ -15,9 +15,11 @@ import {
 } from "@zoonk/ui/components/dropdown-menu";
 import { safeAsync } from "@zoonk/utils/error";
 import {
+  BookOpenIcon,
   CaseSensitiveIcon,
   NetworkIcon,
   PenOffIcon,
+  PointerIcon,
   SparklesIcon,
   Volume2Icon,
   ZapIcon,
@@ -175,6 +177,32 @@ export function LessonScreenMenu() {
         <DropdownMenuSeparator />
         <SoundsItem />
         <LatinLettersItem />
+
+        {screen.otherOrder && (
+          <DropdownMenuItem
+            onClick={() => {
+              actions.switchOrder();
+              focusLessonAfterTurn();
+            }}
+          >
+            {screen.otherOrder === "explainFirst" ? (
+              <BookOpenIcon aria-hidden="true" />
+            ) : (
+              <PointerIcon aria-hidden="true" />
+            )}
+            {screen.otherOrder === "explainFirst"
+              ? t({
+                  description:
+                    "Lesson menu item: plays the rest of this lesson with each explanation before the question or task it explains",
+                  message: "Explain this lesson first",
+                })
+              : t({
+                  description:
+                    "Lesson menu item: plays the rest of this lesson with each question or task before the explanation of it",
+                  message: "Try this lesson myself",
+                })}
+          </DropdownMenuItem>
+        )}
 
         {canSkipWriting && (
           <DropdownMenuItem

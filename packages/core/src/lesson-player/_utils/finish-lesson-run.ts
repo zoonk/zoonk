@@ -1,5 +1,6 @@
 import "server-only";
 import { type LearningEvent, type TransactionClient } from "@zoonk/db";
+import { type LessonOrder } from "@zoonk/db/enums";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import {
@@ -12,6 +13,7 @@ import { finishExplanations } from "../../goals/_utils/finish-explanations";
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getSecondTakeSkillId } from "../../library/second-takes/second-take-identity";
+import { recordFinishedLessonOrder } from "../../profile/lens/_utils/record-order-evidence";
 import {
   type CompletedLessonItems,
   completeLessonPlanItems,
@@ -134,6 +136,8 @@ type FinishLessonRunInput = {
   answers: Awaited<ReturnType<typeof loadLessonAttempts>>;
   identityKey: string;
   lessonId: string;
+  /** Sent only for a lesson the order could move; see the completion input's `orderOverride`. */
+  orderOverride?: LessonOrder | null;
   planSkillIds: readonly string[];
   run: LearningEvent;
   skippedWritingStepIds: string[];
@@ -149,6 +153,7 @@ export async function finishLessonRun({
   answers,
   identityKey,
   lessonId,
+  orderOverride,
   planSkillIds,
   run,
   skippedWritingStepIds,
@@ -254,6 +259,15 @@ export async function finishLessonRun({
 
     const explanationsFinished = await finishExplanations(tx, { lessonId, userId });
 
+    const orderChanged = await recordFinishedLessonOrder(tx, {
+      isFirstCompletion,
+      now: completedAt,
+      override: orderOverride,
+      runId: run.id,
+      sessionGoalId: block?.session.goalId,
+      userId,
+    });
+
     return {
       completedBlock: blockDone ? block : null,
       completion: {
@@ -267,6 +281,7 @@ export async function finishLessonRun({
       explanationsFinished,
       languageGoals,
       modelChanged: changed,
+      orderChanged,
       placementOffer: isJsonObject(currentRun.contentIds)
         ? lessonPlacementOfferSchema.safeParse(currentRun.contentIds.placementOffer).data
         : undefined,
@@ -292,6 +307,7 @@ export function announceFinishedRun({
   revalidateCacheTags([
     getUserProgressCacheTag(userId),
     ...(finished?.modelChanged ? [getLearnerModelCacheTag(userId)] : []),
+    ...(finished?.orderChanged ? [getLearningProfileCacheTag(userId)] : []),
     ...(finished?.explanationsFinished || (finished?.completedBlock && isAskedRedoRun(run))
       ? [getGoalsCacheTag(userId), getLearningProfileCacheTag(userId)]
       : []),

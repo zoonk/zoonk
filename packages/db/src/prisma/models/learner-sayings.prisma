@@ -1,0 +1,71 @@
+enum SayingSource {
+  onboarding
+  settings
+  buddy
+  call
+}
+
+/// A sentence the learner wrote about how they learn, kept word for word: never merged or reworded
+/// by us. Only the learner edits or removes one.
+model LearnerSaying {
+  id        String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String       @map("user_id") @db.Uuid
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Null reaches every goal; set, only that goal.
+  goalId    String?      @map("goal_id") @db.Uuid
+  goal      Goal?        @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  text      String
+  source    SayingSource
+  /// Where in its source it was said, such as the lesson the buddy was asked in or the call; null
+  /// for onboarding and settings.
+  sourceRef String?      @map("source_ref")
+  removedAt DateTime?    @map("removed_at")
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @default(now()) @updatedAt @map("updated_at")
+
+  @@index([userId, removedAt])
+  @@index([goalId])
+  @@map("learner_sayings")
+}
+
+enum LessonOrder {
+  tryFirst     @map("try_first")
+  explainFirst @map("explain_first")
+}
+
+enum PreferenceSetBy {
+  app
+  learner
+}
+
+/// What one goal's lessons change for its learner: entries compiled from their sayings, and the
+/// order its lessons play in.
+model GoalLens {
+  id                String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  goalId            String           @unique @map("goal_id") @db.Uuid
+  goal              Goal             @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  userId            String           @map("user_id") @db.Uuid
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Compiled from the sayings that reach this goal (core's `lensEntriesSchema`), each entry naming
+  /// its saying.
+  entries           Json             @default("[]")
+  /// The catalog version the entries were compiled against; null before the first compile.
+  catalogVersion    Int?             @map("catalog_version") @db.SmallInt
+  compiledAt        DateTime?        @map("compiled_at")
+  /// Null plays the default order, Try it myself.
+  order             LessonOrder?
+  orderSetBy        PreferenceSetBy? @map("order_set_by")
+  /// The saying the order came from; null when the learner picked it or the app set it.
+  orderSayingId     String?          @map("order_saying_id") @db.Uuid
+  orderSetAt        DateTime?        @map("order_set_at")
+  /// Lessons the learner switched early since the order last changed, newest last, at most four
+  /// (core's `orderEvidenceSchema`).
+  orderEvidence     Json             @default("[]") @map("order_evidence")
+  /// Set when the app changes the order and cleared once the learner finished a lesson that said so.
+  orderNoticeOwedAt DateTime?        @map("order_notice_owed_at")
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @default(now()) @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@map("goal_lenses")
+}

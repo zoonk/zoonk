@@ -350,7 +350,7 @@ test("Finish later waits for the last save and stays on failure so it can be ret
   const setupURL = new RegExp(`/start/${goal.id}$`, "u");
 
   try {
-    await expect(page.getByRole("heading", { name: "What helps you learn?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "How do you learn best?" })).toBeVisible();
 
     await page.getByRole("button", { exact: true, name: "Skip" }).click();
 

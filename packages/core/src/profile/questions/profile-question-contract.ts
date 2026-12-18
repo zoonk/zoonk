@@ -1,11 +1,6 @@
-import {
-  AddressForm,
-  LearnerConditionKind,
-  LearningNeed,
-  type ProfileQuestion,
-} from "@zoonk/db/enums";
+import { AddressForm, LearnerConditionKind, type ProfileQuestion } from "@zoonk/db/enums";
 import { z } from "zod";
-import { MAX_MEMORY_STATEMENT_LENGTH } from "../../memory/memory-limits";
+import { MAX_SAYING_LENGTH } from "../sayings/saying-contract";
 import { normalizeProfileFavorites } from "./profile-favorites";
 import { PROFILE_OPTION_IDS } from "./profile-option-ids";
 import {
@@ -160,21 +155,10 @@ export const profileAnswerInputSchema = z
         answer: z
           .object({
             declined,
-            needs: z
-              .array(z.enum(LearningNeed))
-              .default([])
-              .meta({ description: "Learning supports, replacing the saved set" }),
-            note: optionalText(
-              MAX_MEMORY_STATEMENT_LENGTH,
-              "Own words for the tutor, up to 300 characters; stored only with memory enabled",
+            text: optionalText(
+              MAX_SAYING_LENGTH,
+              "The learner's own sentence about how they learn best, saved word for word as a saying for every goal; answering again replaces the one this question saved",
             ),
-            soundEffects: z
-              .boolean()
-              .optional()
-              .meta({
-                description:
-                  "Whether reward sound effects are enabled; omission leaves the setting unchanged",
-              }),
           })
           .strict(),
         question: z.literal("learningSupport"),

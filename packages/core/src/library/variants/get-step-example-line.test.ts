@@ -259,7 +259,7 @@ describe(getStepExampleLine, () => {
     );
   });
 
-  it.each(["delete", "memoryOff", "reword", "plainWords"] as const)(
+  it.each(["delete", "memoryOff", "reword"] as const)(
     "discards generated lines and usage marks after %s during generation",
     async (change) => {
       const learner = await createLearner();
@@ -289,8 +289,6 @@ describe(getStepExampleLine, () => {
             data: { statement: "Works as a teacher" },
             where: { id: fact.id },
           });
-        } else if (change === "plainWords") {
-          await learningProfileFixture({ learningNeeds: ["plainWords"], userId: learner.id });
         } else {
           await learningProfileFixture({ memoryEnabled: false, userId: learner.id });
         }
@@ -299,7 +297,7 @@ describe(getStepExampleLine, () => {
       }
 
       await expect(pending).resolves.toStrictEqual({
-        canRequest: change === "reword" || change === "plainWords",
+        canRequest: change === "reword",
         line: null,
         status: "ready",
       });

@@ -57,12 +57,27 @@ const exampleLineSlotSchema = z
   .refine((slot) => Boolean(slot.idea ?? slot.line), { error: "Needs a line or an idea" });
 
 /**
+ * Links a teaching screen to the decision it explains: the players put it right after that screen
+ * under Try it myself and right before it under Explain first.
+ */
+const explainsSchema = z
+  .number()
+  .int()
+  .min(0)
+  .optional()
+  .meta({
+    description:
+      "Position of the acting screen this screen explains, so the lesson can play it after the decision (Try it myself) or before it (Explain first)",
+  });
+
+/**
  * A language lesson's tip carries its steps in `tip`, which the players draw; `text` then lists the
  * same steps for readers that take text alone.
  */
 export const explanationContentSchema = z
   .object({
     exampleLineSlot: exampleLineSlotSchema.optional(),
+    explains: explainsSchema,
     explore: exploreActivitySchema.optional(),
     image: stepImageRequestSchema.optional(),
     text: richTextSchema,
@@ -74,6 +89,7 @@ export const explanationContentSchema = z
 
 export const workedExampleContentSchema = z
   .object({
+    explains: explainsSchema,
     image: stepImageRequestSchema.optional(),
     problem: richTextSchema,
     result: explanationSchema,

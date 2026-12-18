@@ -37,11 +37,10 @@ function resumeFrom(
   answers: LessonRunAnswers,
   place?: LessonPlace,
 ): LessonPlayerState {
-  const fresh = createInitialState({
-    hasMap: state.hasMap,
-    id: state.lessonId,
-    steps: Object.values(state.steps),
-  });
+  const fresh = createInitialState(
+    { hasMap: state.hasMap, id: state.lessonId, steps: Object.values(state.steps) },
+    { noticeOwed: state.order.noticeOwed, value: state.order.current },
+  );
 
   const undo = undoSkip(state);
 
@@ -68,6 +67,7 @@ function resumeFrom(
     actedOn: state.actedOn,
     engaged: state.engaged,
     localPlace: state.localPlace,
+    order: state.order,
     rounds: state.rounds,
     run: state.run,
     skippedWritingStepIds: [...skipped, ...resumedLesson.skippedWritingStepIds],

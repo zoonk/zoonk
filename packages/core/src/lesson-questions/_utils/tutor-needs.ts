@@ -2,11 +2,11 @@ import "server-only";
 import { type LearnerNeeds } from "@zoonk/ai/tasks/tutor/learner-needs";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { type AddressForm } from "@zoonk/db/enums";
-import { currentFactsWhere } from "../../memory/_utils/memory-fact-view";
 
 /**
- * `personal` also counts the support note, which reaches the tutor through memory rather than
- * `needs`. It leaves out the address form: a shared answer is written neutral instead.
+ * The sayings that reach the learner's active goal, oldest first, word for word. `personal` is set
+ * whenever anything here would shape the answer. It leaves out the address form: a shared answer is
+ * written neutral instead.
  */
 export async function getTutorNeeds({
   client = prisma,
@@ -15,37 +15,32 @@ export async function getTutorNeeds({
   client?: TransactionClient;
   userId: string;
 }): Promise<{ addressForm: AddressForm | null; needs: LearnerNeeds; personal: boolean }> {
-  const [profile, conditions, supportNote] = await Promise.all([
+  const [profile, conditions] = await Promise.all([
     client.userLearningProfile.findUnique({ where: { userId } }),
     client.learnerCondition.findMany({ orderBy: { condition: "asc" }, where: { userId } }),
-    client.memoryFact.findFirst({
-      select: { id: true },
-      where: {
-        ...currentFactsWhere({ now: new Date(), userId }),
-        AND: [
-          { sourceRef: { equals: "profile", path: ["kind"] } },
-          { sourceRef: { equals: "learningSupport", path: ["id"] } },
-        ],
-      },
-    }),
   ]);
+
+  const sayings = await client.learnerSaying.findMany({
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { text: true },
+    where: {
+      OR: [{ goalId: null }, ...(profile?.activeGoalId ? [{ goalId: profile.activeGoalId }] : [])],
+      removedAt: null,
+      userId,
+    },
+  });
 
   const needs = {
     note: conditions.find(({ condition }) => condition === "other")?.note ?? null,
-    variants: [
-      ...(profile?.learningNeeds ?? []).filter((need) => need !== "shorterDays"),
-      ...conditions
-        .filter(({ condition }) => condition !== "motor")
-        .map(({ condition }) => condition),
-    ],
+    sayings: sayings.map(({ text }) => text),
+    variants: conditions
+      .filter(({ condition }) => condition !== "motor")
+      .map(({ condition }) => condition),
   };
-
-  const memoryEnabled = profile?.memoryEnabled ?? true;
 
   return {
     addressForm: profile?.addressForm ?? null,
     needs,
-    personal:
-      needs.variants.length > 0 || needs.note !== null || (memoryEnabled && supportNote !== null),
+    personal: needs.variants.length > 0 || needs.note !== null || needs.sayings.length > 0,
   };
 }

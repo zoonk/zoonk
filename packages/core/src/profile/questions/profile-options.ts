@@ -48,33 +48,7 @@ const en: ProfileContent = {
       other: { description: null, fragment: "", label: "Something else" },
       speech: { description: null, fragment: "", label: "Stutter or other speech difference" },
     },
-    learningSupport: {
-      examplesFirst: {
-        description: "We show a worked example before the rule.",
-        fragment: "",
-        label: "Examples first",
-      },
-      noSoundEffects: {
-        description: "Turns off sounds for right answers and finishing.",
-        fragment: "",
-        label: "No sound effects",
-      },
-      plainWords: {
-        description: "No idioms or figures of speech.",
-        fragment: "",
-        label: "Plain, literal words",
-      },
-      shortAnswers: {
-        description: "We keep answers short, one idea at a time.",
-        fragment: "",
-        label: "Short answers",
-      },
-      stepByStep: {
-        description: "We break explanations into small steps.",
-        fragment: "",
-        label: "Step by step",
-      },
-    },
+    learningSupport: {},
     listen: {
       audiobooks: { description: null, fragment: "audiobooks", label: "Audiobooks" },
       classicalJazz: {
@@ -268,33 +242,7 @@ const es: ProfileContent = {
       },
       speech: { description: null, fragment: "", label: "Tartamudez u otra diferencia del habla" },
     },
-    learningSupport: {
-      examplesFirst: {
-        description: "Te mostramos un ejemplo resuelto antes de la regla.",
-        fragment: "",
-        label: "Primero ejemplos",
-      },
-      noSoundEffects: {
-        description: "Apaga los sonidos de las respuestas correctas y al terminar.",
-        fragment: "",
-        label: "Sin efectos de sonido",
-      },
-      plainWords: {
-        description: "Sin modismos ni sentido figurado.",
-        fragment: "",
-        label: "Palabras sencillas y literales",
-      },
-      shortAnswers: {
-        description: "Te respondemos breve, una idea a la vez.",
-        fragment: "",
-        label: "Respuestas cortas",
-      },
-      stepByStep: {
-        description: "Dividimos las explicaciones en pasos pequeños.",
-        fragment: "",
-        label: "Paso a paso",
-      },
-    },
+    learningSupport: {},
     listen: {
       audiobooks: { description: null, fragment: "audiolibros", label: "Audiolibros" },
       classicalJazz: {
@@ -516,33 +464,7 @@ const pt: ProfileContent = {
       other: { description: "Conte com suas palavras.", fragment: "", label: "Outra coisa" },
       speech: { description: null, fragment: "", label: "Gagueira ou outra diferença na fala" },
     },
-    learningSupport: {
-      examplesFirst: {
-        description: "Mostramos um exemplo resolvido antes da regra.",
-        fragment: "",
-        label: "Exemplos primeiro",
-      },
-      noSoundEffects: {
-        description: "Desliga os sons de acerto e de conclusão.",
-        fragment: "",
-        label: "Sem efeitos sonoros",
-      },
-      plainWords: {
-        description: "Sem expressões idiomáticas ou figuras de linguagem.",
-        fragment: "",
-        label: "Palavras simples e literais",
-      },
-      shortAnswers: {
-        description: "Respondemos de forma curta, uma ideia por vez.",
-        fragment: "",
-        label: "Respostas curtas",
-      },
-      stepByStep: {
-        description: "Dividimos as explicações em pequenos passos.",
-        fragment: "",
-        label: "Passo a passo",
-      },
-    },
+    learningSupport: {},
     listen: {
       audiobooks: { description: null, fragment: "audiolivros", label: "Audiolivros" },
       classicalJazz: {
@@ -772,33 +694,7 @@ const fr: ProfileContent = {
         label: "Bégaiement ou autre particularité de la parole",
       },
     },
-    learningSupport: {
-      examplesFirst: {
-        description: "On te montre un exemple résolu avant la règle.",
-        fragment: "",
-        label: "Les exemples d’abord",
-      },
-      noSoundEffects: {
-        description: "Coupe les sons des bonnes réponses et de fin.",
-        fragment: "",
-        label: "Pas d’effets sonores",
-      },
-      plainWords: {
-        description: "Pas d’expressions idiomatiques ni de figures de style.",
-        fragment: "",
-        label: "Des mots simples et littéraux",
-      },
-      shortAnswers: {
-        description: "On te répond brièvement, une idée à la fois.",
-        fragment: "",
-        label: "Réponses courtes",
-      },
-      stepByStep: {
-        description: "On découpe les explications en petites étapes.",
-        fragment: "",
-        label: "Étape par étape",
-      },
-    },
+    learningSupport: {},
     listen: {
       audiobooks: { description: null, fragment: "des livres audio", label: "Livres audio" },
       classicalJazz: {
@@ -1040,33 +936,7 @@ const de: ProfileContent = {
       },
       speech: { description: null, fragment: "", label: "Stottern oder andere Sprechbesonderheit" },
     },
-    learningSupport: {
-      examplesFirst: {
-        description: "Wir zeigen ein durchgerechnetes Beispiel vor der Regel.",
-        fragment: "",
-        label: "Beispiele zuerst",
-      },
-      noSoundEffects: {
-        description: "Schaltet die Töne für richtige Antworten und das Abschließen aus.",
-        fragment: "",
-        label: "Keine Soundeffekte",
-      },
-      plainWords: {
-        description: "Keine Redewendungen oder bildliche Sprache.",
-        fragment: "",
-        label: "Einfache, wörtliche Sprache",
-      },
-      shortAnswers: {
-        description: "Wir antworten kurz, ein Gedanke nach dem anderen.",
-        fragment: "",
-        label: "Kurze Antworten",
-      },
-      stepByStep: {
-        description: "Wir teilen Erklärungen in kleine Schritte auf.",
-        fragment: "",
-        label: "Schritt für Schritt",
-      },
-    },
+    learningSupport: {},
     listen: {
       audiobooks: { description: null, fragment: "Hörbücher", label: "Hörbücher" },
       classicalJazz: { description: null, fragment: "Klassik und Jazz", label: "Klassik & Jazz" },
@@ -1304,33 +1174,7 @@ const it: ProfileContent = {
       other: { description: "Raccontacelo con parole tue.", fragment: "", label: "Altro" },
       speech: { description: null, fragment: "", label: "Balbuzie o altre differenze nel parlare" },
     },
-    learningSupport: {
-      examplesFirst: {
-        description: "Ti mostriamo un esempio svolto prima della regola.",
-        fragment: "",
-        label: "Prima gli esempi",
-      },
-      noSoundEffects: {
-        description: "Disattiva i suoni delle risposte giuste e di fine.",
-        fragment: "",
-        label: "Niente effetti sonori",
-      },
-      plainWords: {
-        description: "Niente modi di dire o linguaggio figurato.",
-        fragment: "",
-        label: "Parole semplici e letterali",
-      },
-      shortAnswers: {
-        description: "Ti rispondiamo in breve, un’idea alla volta.",
-        fragment: "",
-        label: "Risposte brevi",
-      },
-      stepByStep: {
-        description: "Dividiamo le spiegazioni in piccoli passi.",
-        fragment: "",
-        label: "Passo dopo passo",
-      },
-    },
+    learningSupport: {},
     listen: {
       audiobooks: { description: null, fragment: "audiolibri", label: "Audiolibri" },
       classicalJazz: {
@@ -1532,33 +1376,7 @@ const ja: ProfileContent = {
       other: { description: "あなたの言葉で教えてください。", fragment: "", label: "その他" },
       speech: { description: null, fragment: "", label: "吃音など話し方の違い" },
     },
-    learningSupport: {
-      examplesFirst: {
-        description: "ルールの前に解き方の例を見せます。",
-        fragment: "",
-        label: "例から先に",
-      },
-      noSoundEffects: {
-        description: "正解や完了時の効果音をオフにします。",
-        fragment: "",
-        label: "効果音なし",
-      },
-      plainWords: {
-        description: "慣用句や比喩を使いません。",
-        fragment: "",
-        label: "シンプルで文字どおりの言葉",
-      },
-      shortAnswers: {
-        description: "一度にひとつずつ、短く答えます。",
-        fragment: "",
-        label: "短い回答",
-      },
-      stepByStep: {
-        description: "説明を小さなステップに分けます。",
-        fragment: "",
-        label: "一歩ずつ",
-      },
-    },
+    learningSupport: {},
     listen: {
       audiobooks: { description: null, fragment: "オーディオブック", label: "オーディオブック" },
       classicalJazz: {
@@ -1748,29 +1566,7 @@ const ko: ProfileContent = {
       other: { description: "직접 적어 주세요.", fragment: "", label: "기타" },
       speech: { description: null, fragment: "", label: "말더듬 또는 다른 말하기 차이" },
     },
-    learningSupport: {
-      examplesFirst: {
-        description: "규칙보다 풀이 예시를 먼저 보여 줘요.",
-        fragment: "",
-        label: "예시 먼저",
-      },
-      noSoundEffects: {
-        description: "정답과 완료 효과음을 꺼요.",
-        fragment: "",
-        label: "효과음 끄기",
-      },
-      plainWords: {
-        description: "관용구나 비유를 쓰지 않아요.",
-        fragment: "",
-        label: "쉽고 직설적인 말",
-      },
-      shortAnswers: {
-        description: "한 번에 하나씩 짧게 답해요.",
-        fragment: "",
-        label: "짧은 답변",
-      },
-      stepByStep: { description: "설명을 작은 단계로 나눠요.", fragment: "", label: "단계별로" },
-    },
+    learningSupport: {},
     listen: {
       audiobooks: { description: null, fragment: "오디오북", label: "오디오북" },
       classicalJazz: { description: null, fragment: "클래식·재즈", label: "클래식·재즈" },
@@ -1960,33 +1756,7 @@ const tr: ProfileContent = {
         label: "Kekemelik veya başka bir konuşma farklılığı",
       },
     },
-    learningSupport: {
-      examplesFirst: {
-        description: "Kuraldan önce çözülmüş bir örnek gösteririz.",
-        fragment: "",
-        label: "Önce örnekler",
-      },
-      noSoundEffects: {
-        description: "Doğru cevap ve bitiriş seslerini kapatır.",
-        fragment: "",
-        label: "Ses efektleri kapalı",
-      },
-      plainWords: {
-        description: "Deyim ya da mecaz kullanmayız.",
-        fragment: "",
-        label: "Sade ve düz anlatım",
-      },
-      shortAnswers: {
-        description: "Kısa cevap veririz, her seferinde tek bir fikir.",
-        fragment: "",
-        label: "Kısa cevaplar",
-      },
-      stepByStep: {
-        description: "Açıklamaları küçük adımlara böleriz.",
-        fragment: "",
-        label: "Adım adım",
-      },
-    },
+    learningSupport: {},
     listen: {
       audiobooks: { description: null, fragment: "sesli kitap", label: "Sesli kitap" },
       classicalJazz: { description: null, fragment: "klasik müzik ve caz", label: "Klasik ve caz" },
@@ -2192,33 +1962,7 @@ const pl: ProfileContent = {
       other: { description: "Opisz to własnymi słowami.", fragment: "", label: "Coś innego" },
       speech: { description: null, fragment: "", label: "Jąkanie lub inna różnica w mówieniu" },
     },
-    learningSupport: {
-      examplesFirst: {
-        description: "Pokazujemy rozwiązany przykład przed regułą.",
-        fragment: "",
-        label: "Najpierw przykłady",
-      },
-      noSoundEffects: {
-        description: "Wyłącza dźwięki dobrych odpowiedzi i ukończenia.",
-        fragment: "",
-        label: "Bez efektów dźwiękowych",
-      },
-      plainWords: {
-        description: "Bez idiomów i przenośni.",
-        fragment: "",
-        label: "Proste, dosłowne słowa",
-      },
-      shortAnswers: {
-        description: "Odpowiadamy krótko, jedna myśl naraz.",
-        fragment: "",
-        label: "Krótkie odpowiedzi",
-      },
-      stepByStep: {
-        description: "Dzielimy wyjaśnienia na małe kroki.",
-        fragment: "",
-        label: "Krok po kroku",
-      },
-    },
+    learningSupport: {},
     listen: {
       audiobooks: { description: null, fragment: "audiobooków", label: "Audiobooki" },
       classicalJazz: {

@@ -97,7 +97,6 @@ function keepOnDevice({
     isCorrect,
     runId: crypto.randomUUID(),
     stepId,
-    usedHelp: false,
   };
 
   keepUnsentAnswer({ answer: kept, learnerId: LEARNER_ID, lessonId: lesson.id });
@@ -137,7 +136,6 @@ describe("saving answers", () => {
         isCorrect: true,
         runId: run.runId,
         stepId: timeline.id,
-        usedHelp: false,
       },
       learnerId: LEARNER_ID,
       lessonId: lesson.id,

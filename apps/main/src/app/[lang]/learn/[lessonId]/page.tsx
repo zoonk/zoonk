@@ -28,6 +28,7 @@ import { getWarmUp } from "@zoonk/core/library/warm-ups/get-warm-up";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { getLessonGoalConnection } from "@zoonk/core/plans/get-lesson-goal-connection";
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
+import { getLessonOrder } from "@zoonk/core/profile/lens/get-lesson-order";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getLessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit";
 import { LessonSkeleton } from "@zoonk/learn/_components/lesson-skeleton";
@@ -235,6 +236,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     [challengeTeam, tutorWords, waiting, goalConnection],
     routing,
     skip,
+    order,
   ] = await Promise.all([
     lessonRead,
     sessionRead,
@@ -247,6 +249,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     lessonDetailsRead,
     routingRead,
     skipRead,
+    getLessonOrder(),
   ]);
 
   const isGuest = isGuestLesson({ origin, session, studySessionId });
@@ -285,6 +288,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
             firstAnswer={firstAnswer}
             learnerId={session?.user.id ?? null}
             lesson={played.lesson}
+            order={order}
             place={place}
             resume={resume}
             saved={saved}

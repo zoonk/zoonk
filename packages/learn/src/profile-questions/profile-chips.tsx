@@ -3,7 +3,7 @@
 import { Button } from "@zoonk/ui/components/button";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { cn } from "@zoonk/ui/lib/utils";
-import { XIcon } from "lucide-react";
+import { PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 type ChipOption = { id: string; label: string; pressed: boolean };
@@ -48,6 +48,38 @@ export function ProfileChips({
             onToggle={() => onToggle(option.id)}
             pressed={option.pressed}
           />
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Words the learner can add to a field with one press, in the chips' look. */
+export function SuggestionChips({
+  label,
+  onPick,
+  suggestions,
+}: {
+  label: string;
+  onPick: (suggestion: string) => void;
+  suggestions: readonly string[];
+}) {
+  return (
+    <fieldset className="flex flex-col">
+      <legend className="sr-only">{label}</legend>
+
+      <div className="flex flex-wrap gap-2">
+        {suggestions.map((suggestion) => (
+          <Button
+            className={cn(CHIP_CLASS, "whitespace-normal")}
+            icon={<PlusIcon aria-hidden="true" />}
+            key={suggestion}
+            onClick={() => onPick(suggestion)}
+            type="button"
+            variant="outline"
+          >
+            {suggestion}
+          </Button>
         ))}
       </div>
     </fieldset>

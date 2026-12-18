@@ -5,11 +5,11 @@ import {
   advance,
   continueChallenge,
   continueReading,
-  explainFirst,
   resolveCheck,
   skipSteps,
   startQuickCheck,
 } from "./_utils/lesson-flow";
+import { switchOrder } from "./_utils/lesson-order";
 import { rememberPlace } from "./_utils/lesson-place";
 import { isReadStep } from "./_utils/lesson-steps";
 import { rewriteSteps } from "./_utils/rewritten-steps";
@@ -209,12 +209,12 @@ function reduceServerAction(state: LessonPlayerState, action: ServerAction): Les
 const LEARNER_WORK = new Set<LessonPlayerAction["type"]>([
   "checkResolved",
   "checkStarted",
-  "explainFirst",
   "knowThis",
   "selectAnswer",
   "skipRestored",
   "skipSpeaking",
   "skipWriting",
+  "switchOrder",
 ]);
 
 function isLearnerWork(action: LessonPlayerAction): boolean {
@@ -260,8 +260,8 @@ function reduceLearnerAction(
       return skipSteps(state, action.stepIds);
     case "navigate":
       return dropLeftTake(state, navigate(state, action));
-    case "explainFirst":
-      return explainFirst(state);
+    case "switchOrder":
+      return switchOrder(state);
     case "knowThis":
       return startQuickCheck(state);
     case "checkStarted":

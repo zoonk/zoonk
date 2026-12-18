@@ -21,6 +21,7 @@ import {
   BellIcon,
   BrainIcon,
   LifeBuoyIcon,
+  LightbulbIcon,
   LogOutIcon,
   ShieldIcon,
   SlidersHorizontalIcon,
@@ -59,6 +60,14 @@ function useSettingsPages({
     ),
     toPage("reminders", t("Reminders")),
     toPage("aboutYou", t("About you")),
+    toPage(
+      "howYouLearn",
+      t({
+        description:
+          "A page inside Settings with the learner's own sentences about how they learn and how lessons start.",
+        message: "How you learn",
+      }),
+    ),
     toPage("memory", t("Memory")),
     toPage(
       "privacy",
@@ -101,6 +110,7 @@ export function SettingsNavLinks(shown: SettingsPagesShown) {
 const ICONS: Partial<Record<string, React.ReactNode>> = {
   [getMenu("aboutYou").url]: <UserRoundIcon />,
   [getMenu("appearance").url]: <SlidersHorizontalIcon />,
+  [getMenu("howYouLearn").url]: <LightbulbIcon />,
   [getMenu("memory").url]: <BrainIcon />,
   [getMenu("privacy").url]: <ShieldIcon />,
   [getMenu("reminders").url]: <BellIcon />,
