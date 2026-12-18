@@ -15,6 +15,8 @@ export type TargetFacts = {
   hasMistakes: boolean;
   isGuest: boolean;
   profileQuestionsLeft: boolean;
+  /** The current goal still has optional questions its setup asks when tailored. */
+  setupQuestionsLeft: boolean;
   /** The current goal's stops left today, when its plan has them. */
   stops: GoalAgenda | null;
 };
@@ -95,7 +97,7 @@ function toPlanTarget(facts: TargetFacts, needsRevealed: boolean): Target {
 function toPersonalizeTarget(facts: TargetFacts): Target {
   const goal = facts.current;
 
-  if (goal && !goal.planRevealed && goal.kind !== "explain") {
+  if (goal && facts.setupQuestionsLeft) {
     return { opens: { goalId: goal.id, kind: "setup" } };
   }
 

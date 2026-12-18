@@ -8,7 +8,7 @@ import { findActiveGoalId, loadGoalViews } from "../../goals/_utils/goal-view";
 import { type GoalView } from "../../goals/goal-contract";
 import { readGoalOpening } from "../../goals/read-goal-opening";
 import { LANGUAGE_REASON_VIEWS, toLanguageAimView } from "../../language/aims/language-aims";
-import { findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { type OwnedGoal, findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readLearningProfile } from "../../learner/facts/learning-profile";
 import { readProfileQuestionState } from "../../learner/facts/profile-questions";
 import { readReadingScripts } from "../../learner/facts/reading-scripts";
@@ -154,25 +154,30 @@ function readPickedCountry({
     : null;
 }
 
-/** Requires ownership; uncached so every answer immediately changes the remaining screens. */
-export async function getPathOnboarding({
-  goalId,
-  includeCurrentTest = false,
-  locale = "en",
-  tailor,
-}: {
-  goalId: string;
+type OnboardingOptions = {
   includeCurrentTest?: boolean;
   locale?: SupportedLocale;
   tailor?: boolean;
-}): Promise<OnboardingResult> {
+};
+
+/** Requires ownership; uncached so every answer immediately changes the remaining screens. */
+export async function getPathOnboarding({
+  goalId,
+  ...options
+}: OnboardingOptions & { goalId: string }): Promise<OnboardingResult> {
   const owned = await findOwnedGoal(goalId);
+  return owned.status === "ready" ? readPathOnboarding({ ...options, owned }) : owned;
+}
 
-  if (owned.status !== "ready") {
-    return owned;
-  }
-
-  const { goal, userId } = owned;
+/** Internal: `owned` comes from the learner's session. */
+export async function readPathOnboarding({
+  includeCurrentTest = false,
+  locale = "en",
+  owned: { goal, userId },
+  tailor,
+}: OnboardingOptions & {
+  owned: Extract<OwnedGoal, { status: "ready" }>;
+}): Promise<OnboardingResult> {
   const details = isJsonObject(goal.details) ? goal.details : {};
   const goalDate = goal.targetDate ? toIsoDate(goal.targetDate) : null;
 

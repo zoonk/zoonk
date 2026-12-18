@@ -12,6 +12,7 @@ import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-o
 import { type OnboardingAnswerInput } from "../view-models/onboarding/onboarding-contract";
 import { ONBOARDING_STEP_KEYS, type OnboardingStepKey, isOnboardingMissionKey } from "./catalog";
 import { getOnboardingMissions } from "./get-onboarding-missions";
+import { loadOnboardingMissionsView } from "./onboarding-missions-view";
 import {
   settleLearnerOnboardingMissions,
   settleOnboardingMissions,
@@ -364,6 +365,23 @@ describe("onboarding missions", () => {
       opens: { kind: "mindMaps" },
       state: "open",
     });
+  });
+
+  it("leads Personalize to a language's questions left for later, after its plan is revealed", async () => {
+    const user = await enrolledLearner({ done: ["goal", "languageGoal", "plan", "lesson"] });
+
+    const goal = await goalFixture({
+      details: { answered: ["buddy"] },
+      kind: "language",
+      questionsLaterAt: new Date(),
+      targetLanguage: "es",
+      userId: user.id,
+    });
+
+    const view = await loadOnboardingMissionsView({ goalId: goal.id, userId: user.id });
+    const personalize = view?.missions[0]?.steps.find((step) => step.key === "personalize");
+
+    expect(personalize).toMatchObject({ opens: { goalId: goal.id, kind: "setup" } });
   });
 
   it("does nothing for a learner without missions", async () => {
