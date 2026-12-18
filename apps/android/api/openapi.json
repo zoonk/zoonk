@@ -48519,7 +48519,7 @@
             "description": "Where Hyperdrive stood when the run started, so it can be followed live with the server's rule (a resumed run replays its `answers` on top)"
           },
           "optionalStepIds": {
-            "description": "Questions with late numbered pictures",
+            "description": "Screens to skip: late numbered pictures and answers no model checked",
             "type": "array",
             "items": {
               "type": "string",

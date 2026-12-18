@@ -227,7 +227,7 @@ export const libraryLessonRunSchema = z
     optionalStepIds: z
       .array(uuidSchema())
       .optional()
-      .describe("Questions with late numbered pictures"),
+      .describe("Screens to skip: late numbered pictures and answers no model checked"),
     place: lessonPlaceSchema.optional(),
     replay: z
       .boolean()
