@@ -81,8 +81,8 @@ function KeptWorlds() {
 
   return (
     <ListGroup>
-      {kept.map((world) => (
-        <WorldRow href={world.href} key={world.worldId} title={world.title} />
+      {kept.map(({ href, world }) => (
+        <WorldRow href={href} key={world.worldId} running={world.pending[0]} title={world.title} />
       ))}
     </ListGroup>
   );

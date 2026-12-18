@@ -23,6 +23,7 @@ import {
 } from "@zoonk/core/library/activities/programs/sandbox-contract";
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
 import { type SituationChoice } from "@zoonk/core/library/steps/contract/simulation-content";
+import { type SituationWorld } from "@zoonk/core/situations/contract";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { type SaveLesson } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 import { type SpokenDispute, type SpokenTakeRequests } from "@zoonk/learn/speech/spoken-dispute";
@@ -158,7 +159,11 @@ export type ExampleLine = { line: string | null };
 
 /** Hosts own auth and transport; omitting an optional adapter disables its controls. */
 export type SituationAdapters = {
-  keepRun: (input: { choices: SituationChoice[]; stepId: string }) => Promise<boolean>;
+  /** Each resolves to the learner's world after the write, or null when nothing was kept. */
+  keepRun: (input: {
+    choices: SituationChoice[];
+    stepId: string;
+  }) => Promise<SituationWorld | null>;
   saveExploration: (input: {
     stepId: string;
     values: { choices: SituationChoice[] };
@@ -169,7 +174,7 @@ export type SituationAdapters = {
     stepId: string;
     trigger: string;
     value: number;
-  }) => Promise<boolean>;
+  }) => Promise<SituationWorld | null>;
 };
 
 export type LessonPlayerAdapters = {

@@ -17,9 +17,9 @@ function situationScreen(screen: SimulationContent["screen"]) {
 
 function openSituation() {
   const adapters = {
-    keepRun: vi.fn(async () => true),
+    keepRun: vi.fn(async () => null),
     saveExploration: vi.fn(async () => true),
-    saveRule: vi.fn(async () => true),
+    saveRule: vi.fn(async () => null),
   };
 
   const wayBack = situationScreen({ kind: "wayBack" });

@@ -2,17 +2,16 @@
 
 import { runSituation } from "@zoonk/core/library/simulations/situation-run";
 import { type SituationChoice } from "@zoonk/core/library/steps/contract/simulation-content";
+import { type SituationWorld } from "@zoonk/core/situations/contract";
 import { type LessonPlayerState, getCurrentStep } from "../../lesson-player-state";
 import { type SimulationStep, answerChoices, isSimulationStep } from "./simulation-progress";
 import { type RuleDraft, useSituationHost } from "./situation-host";
 
 type Host = ReturnType<typeof useSituationHost>;
 
-function keptIn(host: Host, step: SimulationStep) {
-  return (saved: boolean) => {
-    const { world } = step.content.situation;
-
-    if (saved && world) {
+function keptIn(host: Host) {
+  return (world: SituationWorld | null) => {
+    if (world) {
       host.keptIn(world);
     }
   };
@@ -26,7 +25,7 @@ function keep(host: Host, step: SimulationStep, choices: SituationChoice[]) {
   }
 
   void adapters.saveExploration({ stepId: step.id, values: { choices } });
-  void adapters.keepRun({ choices, stepId: step.id }).then(keptIn(host, step));
+  void adapters.keepRun({ choices, stepId: step.id }).then(keptIn(host));
 }
 
 function saveRule(host: Host, step: SimulationStep, draft: RuleDraft | null) {
@@ -51,7 +50,7 @@ function saveRule(host: Host, step: SimulationStep, draft: RuleDraft | null) {
       trigger,
       value: draft?.value ?? action.input.start,
     })
-    .then(keptIn(host, step));
+    .then(keptIn(host));
 }
 
 /**

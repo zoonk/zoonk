@@ -134,7 +134,7 @@
       "kind": "sound",
       "check": "end",
       "title": "Abril fecha, com pizza.",
-      "text": "A pizza coube no que sobrou de abril.",
+      "text": "Tudo o que saiu em abril coube no mês.",
       "basis": { "position": 3, "quote": "Cabe o gasto que não passa do que sobra no mês." }
     }
   ],
@@ -169,7 +169,7 @@
     {
       "id": "promo",
       "kind": "predict",
-      "prompt": "Na semana seguinte, a pizza grande sai por R$ 15. Indo, como fica abril?",
+      "prompt": "Com a parcela de R$ 80 saindo em abril, a pizza grande passa a custar R$ 15. Indo, como fica abril?",
       "facts": { "pizza": 1500 },
       "choices": [{ "beat": "abr", "move": "large", "inputs": {} }],
       "reading": "aprLeft",

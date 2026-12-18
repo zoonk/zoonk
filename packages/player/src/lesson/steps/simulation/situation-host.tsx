@@ -12,13 +12,13 @@ import { type SituationAdapters } from "../../lesson-player-types";
 
 export type RuleDraft = { action: string; skip: boolean; trigger: string; value: number };
 
-type KeptWorld = { href: string; title: string; worldId: string };
+type KeptWorld = { href: string; world: SituationWorld };
 
 type SituationHost = {
   adapters: SituationAdapters | null;
   /** The worlds this lesson kept a run or a rule in, so its end can open them. */
   kept: readonly KeptWorld[];
-  keptIn: (world: NonNullable<Situation["world"]>) => void;
+  keptIn: (world: SituationWorld) => void;
   /** Read when the learner leaves the rule screen, by step id. */
   ruleDraft: (stepId: string) => RuleDraft | null;
   saved: Readonly<Record<string, SituationChoice[] | undefined>>;
@@ -55,12 +55,11 @@ export function SituationHostProvider({
   const rules = useRef<Record<string, RuleDraft | undefined>>({});
   const [kept, setKept] = useState<KeptWorld[]>([]);
 
-  const keptIn = (world: NonNullable<Situation["world"]>) =>
-    setKept((current) =>
-      current.some((item) => item.worldId === world.id)
-        ? current
-        : [...current, { href: worldHref(world.id), title: world.title, worldId: world.id }],
-    );
+  const keptIn = (world: SituationWorld) =>
+    setKept((current) => [
+      ...current.filter((item) => item.world.worldId !== world.worldId),
+      { href: worldHref(world.worldId), world },
+    ]);
 
   return (
     <SituationHostContext
