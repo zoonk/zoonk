@@ -195,7 +195,7 @@ function useKeyText(labels: TrueFalseLabels) {
   return keyText;
 }
 
-/** Under the question: its number, then the right answer. */
+/** Under the question: its number, then the right answer, until the row opens to both answers. */
 function RightAnswerLine({ entry, labels }: { entry: MockReviewEntry; labels: TrueFalseLabels }) {
   const t = useExtracted();
   const line = useAnswerLine(labels);
@@ -205,7 +205,7 @@ function RightAnswerLine({ entry, labels }: { entry: MockReviewEntry; labels: Tr
   const right = line(entry, key);
 
   return (
-    <ListRowDescription className="flex min-w-0 items-center gap-1.5">
+    <ListRowDescription className="flex min-w-0 items-center gap-1.5 in-aria-expanded:hidden">
       <span className="font-mono tabular-nums">{entry.number}</span>
       {worded && <span className="ms-1 min-w-0 truncate">{worded}</span>}
       {!worded && right !== null && (
