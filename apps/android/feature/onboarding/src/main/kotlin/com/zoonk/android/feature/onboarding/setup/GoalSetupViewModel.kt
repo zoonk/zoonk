@@ -125,8 +125,10 @@ internal class GoalSetupViewModel(
     }
 
     /** A required question was answered on this visit: the overview follows it, and no other visit brings it back. */
-    var requiredAnswered by mutableStateOf(handle.get<Boolean>(REQUIRED_ANSWERED) ?: false)
-        private set
+    private var requiredAnswered by mutableStateOf(handle.get<Boolean>(REQUIRED_ANSWERED) ?: false)
+
+    /** The overview shows next: a required answer on this visit led here, and Personalize isn't pressed yet. */
+    val overviewOwed get() = requiredAnswered && !overviewPassed
 
     /** The overview's Personalize was pressed on this visit: the questions follow. */
     var overviewPassed by mutableStateOf(handle.get<Boolean>(OVERVIEW_PASSED) ?: false)

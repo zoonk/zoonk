@@ -203,9 +203,8 @@ fun GoalSetupScreen(
     view?.takeIf { fresh is LoadState.Loaded }?.let { opened ->
         SideEffect {
             if (openedRevealed == null) {
-                openedRevealed =
-                    opened.planRevealed && (opened.steps.firstOrNull() ?: PathOnboardingStep.PLAN) == PathOnboardingStep.PLAN && !vm.tailor &&
-                    !route.reveal
+                val onPlan = (opened.steps.firstOrNull() ?: PathOnboardingStep.PLAN) == PathOnboardingStep.PLAN
+                openedRevealed = opened.planRevealed && onPlan && !vm.tailor && !route.reveal
             }
         }
     }
@@ -482,9 +481,7 @@ private fun setupFrame(
     return when {
         step == null || step == PathOnboardingStep.BUDDY || step in view.required -> SetupFrame.Required
         step == PathOnboardingStep.PLAN -> SetupFrame.Optional
-        personalizing && vm.requiredAnswered && !view.guide.questionsLater && !vm.tailor && !personalize && !vm.overviewPassed -> {
-            SetupFrame.Overview
-        }
+        personalizing && vm.overviewOwed && !view.guide.questionsLater && !vm.tailor && !personalize -> SetupFrame.Overview
         step.profileQuestion != null && !vm.aboutYouPassed && view.guide.aboutYouQuestions > 0 -> SetupFrame.AboutYou
         else -> SetupFrame.Optional
     }
