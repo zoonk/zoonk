@@ -385,7 +385,8 @@ private struct LessonPlayerContent: View {
             nextLessonID: next?.lessonId,
             isChapterLoading: chapter?.state == .idle || chapter?.state == .loading,
             lesson: store.lesson,
-            ending: ending, dismissPlacementOffer: store.dismissPlacementOffer
+            ending: ending, dismissPlacementOffer: store.dismissPlacementOffer,
+            keptWorlds: store.keptWorlds
           ) {
             Task { await store.finish() }
           } close: {

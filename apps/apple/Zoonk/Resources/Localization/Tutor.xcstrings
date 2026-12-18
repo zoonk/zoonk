@@ -1775,6 +1775,7 @@
       }
     },
     "Apply" : {
+      "comment" : "Applies a change the buddy proposed",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9697,7 +9698,29 @@
           }
         }
       }
-    }
+    },
+    "Charts" : {},
+    "Code" : {
+      "comment" : "Title of a change that has lessons lead with code"
+    },
+    "Diagrams" : {
+      "comment" : "Title of a change that has lessons lead with diagrams"
+    },
+    "Drawing" : {},
+    "Drawing it…" : {},
+    "Give me a comparison" : {},
+    "Next lessons" : {},
+    "Pictures" : {
+      "comment" : "Title of a change that has lessons lead with scenes"
+    },
+    "Plan" : {
+      "comment" : "A change card's mark: it changes the plan"
+    },
+    "Tables" : {},
+    "This screen" : {},
+    "Timelines" : {},
+    "Undone. Your lessons stay as they were." : {},
+    "Worked steps" : {}
   },
   "version" : "1.0"
 }

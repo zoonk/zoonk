@@ -159,6 +159,7 @@ extension View {
       .environment(dependencies.subscriptionStore)
       .environment(dependencies.todayStore)
       .environment(dependencies.tutorStore)
+      .environment(dependencies.tutorStore.appliedFigures)
       .environment(dependencies.voice)
       .environment(dependencies.warmUpStore)
       .environment(\.imageLoader, dependencies.imageLoader)

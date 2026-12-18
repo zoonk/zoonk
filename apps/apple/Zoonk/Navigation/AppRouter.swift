@@ -133,6 +133,11 @@ final class AppRouter {
         return
       }
 
+      // A world's way back is the Plan, wherever it was opened from.
+      if case .world = route {
+        showRoot(of: .plan)
+      }
+
       tasks = []
 
       var stack = stacks[selectedTab] ?? TabStack()

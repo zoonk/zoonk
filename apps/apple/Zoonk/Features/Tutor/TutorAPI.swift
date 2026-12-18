@@ -15,6 +15,19 @@ protocol TutorAPIClient: Sendable {
   ) async throws -> Components.Schemas.PathPlanChange
   /// False when one of the changes was undone or changed since.
   func undoMemoryChanges(_ changes: [TutorMemoryChange], token: String) async throws -> Bool
+  /// Applies a teaching change (its plan change too) or undoes it; refused while its drawing is
+  /// still being made.
+  func decideTeachingChange(
+    changeId: String, decision: TeachingChangeDecision, quote: PlanChangeQuote?, token: String
+  ) async throws -> Components.Schemas.TeachingChangeDecision
+  /// The question this learner keeps asking on screens like this one, worded for it; nil keeps the
+  /// comparison.
+  func learnedSuggestion(stepId: String, token: String) async throws -> String?
+}
+
+enum TeachingChangeDecision: String, Sendable {
+  case applied
+  case undone
 }
 
 enum PlanChangeDecision: String, Sendable {
@@ -43,6 +56,17 @@ struct PlanChangeDecisionBody: Encodable {
   }
 
   var input: Components.Schemas.PathPlanChangeDecisionInput {
+    get throws { try StudyJSON.recode(self) }
+  }
+}
+
+/// `TeachingChangeDecisionInput`. Apply carries its plan change's quote as the learner saw it.
+private struct TeachingChangeDecisionBody: Encodable {
+  let status: String
+  let quote: PlanChangeQuote?
+  var timeZone = TimeZone.current.identifier
+
+  var input: Components.Schemas.TeachingChangeDecisionInput {
     get throws { try StudyJSON.recode(self) }
   }
 }
@@ -156,6 +180,39 @@ struct TutorAPI: TutorAPIClient {
       case .notFound:
         throw APIError.notFound
       case .badRequest, .conflict, .unprocessableContent, .internalServerError, .undocumented:
+        throw APIError.unavailable
+      }
+    }
+  }
+
+  func decideTeachingChange(
+    changeId: String, decision: TeachingChangeDecision, quote: PlanChangeQuote?, token: String
+  ) async throws -> Components.Schemas.TeachingChangeDecision {
+    let body = try TeachingChangeDecisionBody(status: decision.rawValue, quote: quote).input
+
+    return try await clients.perform(token: token) { client in
+      let output = try await client.decideTeachingChange(
+        path: .init(changeId: changeId), body: .json(body))
+
+      switch output {
+      case .ok(let response):
+        return try response.body.json
+      case .unauthorized:
+        throw APIError.unauthorized
+      case .notFound:
+        throw APIError.notFound
+      case .badRequest, .conflict, .internalServerError, .undocumented:
+        throw APIError.unavailable
+      }
+    }
+  }
+
+  func learnedSuggestion(stepId: String, token: String) async throws -> String? {
+    try await clients.perform(token: token) { client -> String? in
+      switch try await client.getLearnedTutorSuggestion(path: .init(stepId: stepId)) {
+      case .ok(let response):
+        return try response.body.json?.value1.question
+      case .badRequest, .internalServerError, .undocumented:
         throw APIError.unavailable
       }
     }
@@ -520,7 +577,9 @@ extension TutorTurn {
       about: About(question.context),
       step: Step(question.context),
       planChange: question.planChange?.value1,
-      toolOffer: question.toolOffer?.value1)
+      toolOffer: question.toolOffer?.value1,
+      figure: question.figure?.value1,
+      teachingChange: question.teachingChange?.value1)
   }
 
   fileprivate init(_ question: Components.Schemas.CreatedLessonQuestion) {
@@ -533,7 +592,9 @@ extension TutorTurn {
       about: About(question.context),
       step: Step(question.context),
       planChange: question.planChange?.value1,
-      toolOffer: question.toolOffer?.value1)
+      toolOffer: question.toolOffer?.value1,
+      figure: question.figure?.value1,
+      teachingChange: question.teachingChange?.value1)
   }
 }
 
@@ -641,6 +702,10 @@ struct TutorAnswerChunk: Decodable, Hashable, Sendable {
       return decode(ReplacedChanges.self).map { .planChangesReplaced($0.ids) }
     case "data-tool-offer":
       return decode(Components.Schemas.TutorToolOffer.self).map(TutorAnswerEvent.toolOffer)
+    case "data-figure":
+      return decode(TutorFigure.self).map(TutorAnswerEvent.figure)
+    case "data-teaching-change":
+      return decode(Components.Schemas.TeachingChange.self).map(TutorAnswerEvent.teachingChange)
     case "data-memory":
       return decode([TutorMemoryChange].self).map(TutorAnswerEvent.memory)
     default:

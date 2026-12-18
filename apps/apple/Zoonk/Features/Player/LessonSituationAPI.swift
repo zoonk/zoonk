@@ -40,23 +40,69 @@ struct SituationWorld: Decodable, Hashable, Sendable {
     let value: Double
   }
 
+  /// What a kept lesson started from: the values and records running before its run.
+  struct Start: Decodable, Hashable, Sendable {
+    struct Pending: Decodable, Hashable, Sendable {
+      let amount: Double
+      let count: Int
+      let record: String
+      let remaining: Int
+    }
+
+    let pending: [Pending]
+    let values: [String: Double]
+  }
+
   struct Decision: Decodable, Hashable, Sendable {
     let label: String
     let lessonId: String
+    /// Null for the situation's seed.
+    let start: Start?
     let stepId: String
     let turn: String
   }
 
+  /// A lesson whose kept choice stopped applying when an earlier lesson was replayed.
+  struct Dropped: Decodable, Hashable, Sendable {
+    let lessonId: String
+    let lessonTitle: String
+    let stepId: String
+  }
+
+  /// Newest first.
   let decisions: [Decision]
+  let dropped: [Dropped]
   let pending: [Record]
   let rules: [Rule]
   let title: String
   let values: [Value]
   let worldId: String
 
-  /// The carried values by quantity, as a situation's run reads them.
-  var valueMap: [String: Double] {
-    Dictionary(values.map { ($0.quantity, $0.value) }, uniquingKeysWith: { _, last in last })
+  /// Core's `lessonStart`: a lesson always starts from the world as it was before its own first
+  /// kept run, so keeping it again never builds on itself. A world with no kept run gives the seed.
+  func lessonStart(_ lessonId: String) -> SituationEngine.CarriedWorld? {
+    if let own = decisions.first(where: { $0.lessonId == lessonId }) {
+      return own.start.map { start in
+        SituationEngine.CarriedWorld(
+          pending: start.pending.map {
+            SituationEngine.Pending(
+              amount: $0.amount, count: Double($0.count), record: $0.record,
+              remaining: Double($0.remaining))
+          },
+          values: start.values)
+      }
+    }
+
+    guard !decisions.isEmpty else { return nil }
+
+    return SituationEngine.CarriedWorld(
+      pending: pending.map {
+        SituationEngine.Pending(
+          amount: $0.amount, count: Double($0.count), record: $0.record,
+          remaining: Double($0.remaining))
+      },
+      values: Dictionary(
+        values.map { ($0.quantity, $0.value) }, uniquingKeysWith: { _, last in last }))
   }
 }
 
@@ -65,6 +111,13 @@ struct LessonSituations: Hashable, Sendable {
   let goalId: String
   var saved: [String: [SituationChoice]] = [:]
   var worlds: [SituationWorld] = []
+
+  /// What the situation starts from in this lesson: the learner's world before the lesson's own
+  /// first keep, or the seed.
+  func context(_ situation: Situation, lessonId: String) -> SituationEngine.Context {
+    let world = worlds.first { $0.worldId == situation.world?.id }
+    return SituationEngine.carriedContext(situation, world: world?.lessonStart(lessonId))
+  }
 }
 
 private struct SavedValues: Codable {
@@ -160,9 +213,9 @@ extension LessonPlayerAPI {
     }
   }
 
-  /// The run the learner ended on, kept in their world.
+  /// The run the learner ended on, kept in their world; the world it changed, if it has one.
   func keepRun(goalId: String, stepId: String, choices: [SituationChoice], token: String)
-    async throws -> Bool
+    async throws -> SituationWorld?
   {
     let output = try await clients.perform(token: token) {
       try await $0.keepSituationRun(
@@ -171,9 +224,10 @@ extension LessonPlayerAPI {
     }
 
     switch output {
-    case .ok, .noContent: return true
+    case .ok(let response): return try? StudyJSON.recode(try response.body.json)
+    case .noContent: return nil
     case .unauthorized: throw APIError.unauthorized
-    default: return false
+    default: return nil
     }
   }
 
@@ -195,8 +249,9 @@ extension LessonPlayerAPI {
     }
   }
 
+  /// The rule kept in the learner's world, and the world it's in.
   func saveRule(goalId: String, stepId: String, rule: SituationEngine.Rule, token: String)
-    async throws -> Bool
+    async throws -> SituationWorld?
   {
     let output = try await clients.perform(token: token) {
       try await $0.saveSituationRule(
@@ -208,9 +263,9 @@ extension LessonPlayerAPI {
     }
 
     switch output {
-    case .ok, .noContent: return true
+    case .ok(let response): return try? StudyJSON.recode(try response.body.json)
     case .unauthorized: throw APIError.unauthorized
-    default: return false
+    default: return nil
     }
   }
 }

@@ -9,6 +9,8 @@ final class TutorStore {
   @ObservationIgnored private let saves: LearnerSaves
   @ObservationIgnored private var conversations: [String: TutorConversation] = [:]
   @ObservationIgnored private var owner: AuthenticatedSession?
+  /// The buddy drawings the learner applied to lesson screens, which the player shows on them.
+  let appliedFigures = AppliedFigures()
 
   init(api: any TutorAPIClient, cache: AppCache) {
     self.api = api
@@ -34,6 +36,7 @@ final class TutorStore {
     if owner != cache.session.authenticatedSession {
       owner = cache.session.authenticatedSession
       conversations = [:]
+      appliedFigures.reset()
     }
 
     if let conversation = conversations[scope.conversationKey] {
@@ -41,7 +44,8 @@ final class TutorStore {
       return conversation
     }
 
-    let conversation = TutorConversation(scope: scope, isNew: isNew, api: api, cache: cache)
+    let conversation = TutorConversation(
+      scope: scope, isNew: isNew, api: api, cache: cache, appliedFigures: appliedFigures)
     conversations[scope.conversationKey] = conversation
     return conversation
   }
@@ -51,6 +55,9 @@ final class TutorStore {
 @Observable
 final class TutorConversation {
   let thread: Resource<TutorThreadPage>
+  /// On a lesson screen not yet answered: the question this learner keeps asking on screens like
+  /// it, which takes the comparison's place among the suggestions.
+  let learned: Resource<String?>?
 
   var draft = ""
   /// The question on its way to the server, shown as sent until its saved turn takes its place.
@@ -69,6 +76,8 @@ final class TutorConversation {
   @ObservationIgnored private let api: any TutorAPIClient
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private let saves: LearnerSaves
+  @ObservationIgnored private let appliedFigures: AppliedFigures?
+  @ObservationIgnored private var followingDrawings: Task<Void, Never>?
   /// Main's chosen suggestion: sent by its id while the draft still says it.
   @ObservationIgnored private var draftSuggestion: TutorSuggestion?
   @ObservationIgnored private var preparedOffers: Set<UUID> = []
@@ -77,11 +86,24 @@ final class TutorConversation {
   var now: () -> Date = { .now }
   private var unresolved: (question: String, suggestion: String?, id: String)?
 
-  init(scope: TutorScope, isNew: Bool = false, api: any TutorAPIClient, cache: AppCache) {
+  init(
+    scope: TutorScope, isNew: Bool = false, api: any TutorAPIClient, cache: AppCache,
+    appliedFigures: AppliedFigures? = nil
+  ) {
     self.scope = scope
     self.api = api
     self.cache = cache
+    self.appliedFigures = appliedFigures
     saves = LearnerSaves(cache: cache)
+
+    if case .step(_, let stepId, _, nil, _, _) = scope {
+      learned = cache.resource(audience: .signedIn, domains: [.userSubscription]) { session in
+        guard let session else { return nil }
+        return try await api.learnedSuggestion(stepId: stepId, token: session.bearerToken)
+      }
+    } else {
+      learned = nil
+    }
     let key = scope
     let opening = ConversationOpening(isNew: isNew)
     self.opening = opening
@@ -282,6 +304,81 @@ final class TutorConversation {
     }
   }
 
+  /// Apply takes the teaching change and its plan change together; Undo takes both back. The
+  /// drawing goes onto the lesson screen the question was asked from, and off it again.
+  func decide(
+    _ change: Components.Schemas.TeachingChange, in turnID: String,
+    as decision: TeachingChangeDecision
+  )
+    async -> MutationResult<Void>
+  {
+    let turn = thread.value?.turns.first { $0.id == turnID }
+    let quote = change.reach.contains(.plan) ? turn?.planChange?.quote?.value1 : nil
+    let domains: Set<DataDomain> =
+      change.reach.contains(.plan) ? [.learningProfile, .goals, .userSession] : [.learningProfile]
+
+    return await saves.save { [self] in
+      let result = await cache.mutate(invalidating: domains) { identity in
+        try await api.decideTeachingChange(
+          changeId: change.id, decision: decision, quote: quote, token: identity.bearerToken)
+      }
+
+      switch result {
+      case .done(let answer):
+        update(turnID) { turn in
+          turn.teachingChange = answer.change
+          turn.figure = answer.figure?.value1
+          if let plan = answer.planChange?.value1, let previous = turn.planChange {
+            turn.planChange = previous.answered(by: plan)
+          }
+        }
+
+        if case .id(let stepId) = turn?.step {
+          appliedFigures?.record(answer, stepId: stepId)
+        }
+
+        return .done(())
+      case .failed(let error): return .failed(error)
+      case .obsolete: return .obsolete
+      }
+    }
+  }
+
+  /// A drawing is made and checked after the answer; its question is read again every few seconds
+  /// until it lands, for at most two minutes.
+  private func followDrawings(_ session: AuthenticatedSession) {
+    guard followingDrawings == nil, isDrawing else { return }
+
+    followingDrawings = Task { [weak self] in
+      let started = Date.now
+
+      while let self, !Task.isCancelled, self.isDrawing,
+        Date.now.timeIntervalSince(started) < 120
+      {
+        try? await Task.sleep(for: .seconds(2))
+
+        for turn in self.turns where turn.figure?.status == .drawing {
+          guard self.cache.session.authenticatedSession == session,
+            let read = try? await self.api.question(id: turn.id, token: session.bearerToken)
+          else {
+            continue
+          }
+
+          self.update(turn.id) {
+            $0.figure = read.figure
+            $0.teachingChange = read.teachingChange
+          }
+        }
+      }
+
+      self?.followingDrawings = nil
+    }
+  }
+
+  private var isDrawing: Bool {
+    turns.contains { $0.figure?.status == .drawing }
+  }
+
   func undoMemory(of turnID: String) async {
     guard let changes = memoryChanges[turnID], memoryUndos[turnID]?.canUndo ?? true else {
       return
@@ -448,6 +545,10 @@ final class TutorConversation {
           markReplaced(ids)
         case .toolOffer(let offer):
           update(id) { $0.toolOffer = offer }
+        case .figure(let figure):
+          update(id) { $0.figure = figure }
+        case .teachingChange(let change):
+          update(id) { $0.teachingChange = change }
         case .memory(let changes):
           memoryChanges[id] = changes
           cache.invalidate([.memory])
@@ -461,6 +562,8 @@ final class TutorConversation {
       if !saved {
         await finishUnsaved(id, text: text, session: session)
       }
+
+      followDrawings(session)
     } catch {
       if !saved {
         update(id) { $0.status = .failed }
@@ -589,6 +692,19 @@ struct TutorSuggestion: Identifiable, Hashable, Sendable {
   var lessonSuggestionID: String?
 }
 
+extension Components.Schemas.PlanChange {
+  /// The plan change as a decision left it.
+  fileprivate func answered(by decided: Components.Schemas.PathPlanChange) -> Self {
+    var updated = self
+    updated.canApply = decided.canApply
+    updated.canUndo = decided.canUndo
+    updated.status = .init(rawValue: decided.status.rawValue) ?? .unrecognized
+    updated.quote = decided.quote.map { .init(value1: $0.value1) } ?? quote
+    updated.effect = decided.effect.map { .init(value1: $0.value1) }
+    return updated
+  }
+}
+
 @MainActor
 private func saveBuddyProposal(
   _ change: Components.Schemas.PlanChange, goalId: String, decision: PlanChangeDecision,
@@ -604,13 +720,7 @@ private func saveBuddyProposal(
 
   switch result {
   case .done(let decided):
-    var updated = change
-    updated.canApply = decided.canApply
-    updated.canUndo = decided.canUndo
-    updated.status = .init(rawValue: decided.status.rawValue) ?? .unrecognized
-    updated.quote = decided.quote.map { .init(value1: $0.value1) } ?? change.quote
-    updated.effect = decided.effect.map { .init(value1: $0.value1) }
-    return .done(updated)
+    return .done(change.answered(by: decided))
   case .failed(let error):
     return .failed(error)
   case .obsolete:

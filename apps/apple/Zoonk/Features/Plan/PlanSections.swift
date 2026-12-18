@@ -12,6 +12,8 @@ struct PlanMoreSection: View {
 
   let goal: LearnerGoal
   var testRow: PlanTestRow?
+  /// Worlds with something still running, such as installments.
+  var worlds: [SituationWorld] = []
 
   var body: some View {
     let places = learner.summary.value?.places
@@ -20,8 +22,12 @@ struct PlanMoreSection: View {
     // A sidebar that lists the study places leaves only the test here.
     let listsPlaces = tabBarPlacement?.listsStudyPlaces != true && hasPlaces
 
-    if listsPlaces || testRow != nil {
+    if listsPlaces || testRow != nil || !worlds.isEmpty {
       PageSection {
+        ForEach(worlds, id: \.worldId) { world in
+          WorldRow(world: world)
+        }
+
         testRow
 
         if listsPlaces, goal.kind == .exam {
@@ -44,7 +50,7 @@ struct PlanMoreSection: View {
           }
         }
       } header: {
-        if listsPlaces {
+        if listsPlaces || !worlds.isEmpty {
           SectionTitle(
             Text(
               "More", tableName: "Plan",

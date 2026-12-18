@@ -246,15 +246,27 @@ extension SituationEngine {
 
   // MARK: Carry
 
-  /// The carried values a situation starts from: each quantity it carries takes the world's value
-  /// when that value is one of its declared steps; anything else falls back to the seed.
-  public static func carriedStarts(_ situation: Situation, carried: [String: Double])
-    -> [String: Double]
-  {
+  /// What a lesson starts from in the learner's world: the values and running records it carries.
+  public struct CarriedWorld: Hashable, Sendable {
+    public let pending: [Pending]
+    public let values: [String: Double]
+
+    public init(pending: [Pending], values: [String: Double]) {
+      self.pending = pending
+      self.values = values
+    }
+  }
+
+  /// What a situation starts from in the learner's world. Only declared, stepped values and records
+  /// cross over, so every start is one the validator proved; anything else takes the seed, and a
+  /// record the world no longer runs stays off.
+  public static func carriedContext(_ situation: Situation, world: CarriedWorld?) -> Context {
+    guard let world else { return Context() }
+
     var starts: [String: Double] = [:]
 
     for quantity in situation.quantities {
-      guard let carry = quantity.carry, let value = carried[quantity.id], value >= carry.min,
+      guard let carry = quantity.carry, let value = world.values[quantity.id], value >= carry.min,
         value <= carry.max, isOnSteps(value, min: carry.min, step: carry.step)
       else {
         continue
@@ -263,6 +275,27 @@ extension SituationEngine {
       starts[quantity.id] = value
     }
 
-    return starts
+    let seeds = seededPending(situation.records)
+
+    let pending = situation.records.flatMap { record -> [Pending] in
+      guard let carry = record.carry else {
+        return seeds.filter { $0.record == record.id }
+      }
+
+      let entries = world.pending.filter { $0.record == record.id }
+
+      guard entries.count == 1, let entry = entries.first, entry.amount >= carry.amount.min,
+        entry.amount <= carry.amount.max,
+        isOnSteps(entry.amount, min: carry.amount.min, step: carry.amount.step),
+        entry.remaining >= 1, entry.remaining <= Double(carry.maxRemaining),
+        entry.remaining <= entry.count, entry.count <= Double(record.maxCount)
+      else {
+        return []
+      }
+
+      return [entry]
+    }
+
+    return Context(pending: pending, starts: starts)
   }
 }

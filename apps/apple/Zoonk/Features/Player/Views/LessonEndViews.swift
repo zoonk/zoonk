@@ -26,6 +26,8 @@ struct LessonCompletionView: View {
   var ending: LessonEndSlot?
   /// "Not now" on the offer to check the level; false when it didn't save.
   var dismissPlacementOffer: () async -> Bool = { false }
+  /// The worlds the lesson kept a run or a rule in, each one quiet row at its end.
+  var keptWorlds: [SituationWorld] = []
   let finish: () -> Void
   let close: () -> Void
 
@@ -101,7 +103,15 @@ struct LessonCompletionView: View {
     SessionStory(
       story: ToldStory(moment, beats: beats(summary), soundsEnabled: soundsEnabled),
       testedOut: completion.testedOut,
-      offer: summary.placementOffer.map { _ in { AnyView(levelCheckOffer) } },
+      offer: summary.placementOffer != nil || !keptWorlds.isEmpty
+        ? {
+          AnyView(
+            VStack(alignment: .leading, spacing: 24) {
+              levelCheckOffer
+              worldRows
+            })
+        }
+        : nil,
       onLeave: router.dismissTask)
   }
 
@@ -144,6 +154,7 @@ struct LessonCompletionView: View {
   private var hasLeads: Bool {
     (completion.summary?.placementOffer != nil && offerDismissal.outcome != true)
       || planReveal != nil || guestEnding?.fit != nil
+      || (completion.status == .saved && !keptWorlds.isEmpty)
   }
 
   /// The page after the story when the lesson leads somewhere: its offers over the way on.
@@ -152,6 +163,7 @@ struct LessonCompletionView: View {
       levelCheckOffer
       planRevealRow
       guestEndingView
+      worldRows
     }
     .taskProgressBar(end.dots)
     .bottomBar {
@@ -213,6 +225,7 @@ struct LessonCompletionView: View {
         levelCheckOffer
         planRevealRow
         guestEndingView
+        worldRows
       }
       .bottomBar { actionBar }
     } single: {
@@ -221,6 +234,7 @@ struct LessonCompletionView: View {
         levelCheckOffer
         planRevealRow
         guestEndingView
+        worldRows
       }
       .bottomBar { actionBar }
     }
@@ -370,6 +384,17 @@ struct LessonCompletionView: View {
       break
     default:
       router.open(.goalSetup(goalId: lead.goalID))
+    }
+  }
+
+  @ViewBuilder
+  private var worldRows: some View {
+    if completion.status == .saved, !keptWorlds.isEmpty {
+      VStack(spacing: 0) {
+        ForEach(keptWorlds, id: \.worldId) { world in
+          WorldRow(world: world)
+        }
+      }
     }
   }
 

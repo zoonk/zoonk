@@ -259,7 +259,7 @@ struct MistakeLessonQuestionView: View {
           action: goOn
         )
         .practiceFocus(.next)
-      } else if let primary = LessonActionBar.PrimaryAction.challenge(replay.step, state: state) {
+      } else if let primary = LessonActionBar.PrimaryAction.chapterCase(replay.step, state: state) {
         PracticeMainButton(
           title: primary.title,
           isBusy: state.phase == .checking && !sentDontKnow,

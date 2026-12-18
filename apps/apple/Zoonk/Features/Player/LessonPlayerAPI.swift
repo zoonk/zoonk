@@ -24,6 +24,8 @@ struct PlayableLesson: Hashable, Sendable {
   var order = PlayerLessonOrder()
   /// The learner's last runs and world, when the lesson has situation screens and a goal.
   var situations: LessonSituations?
+  /// How its first explanation shows for the goal, with the buddy drawings applied to its screens.
+  var presentation: LessonPresentation?
 }
 
 private func lessonRunAnswer(_ answer: Components.Schemas.LibraryLessonRunAnswer) -> LessonRunAnswer
@@ -175,9 +177,15 @@ struct LessonPlayerAPI: Sendable {
     lesson.order = order
     let stepIds = lesson.steps.filter { $0.kind == .simulation }.map(\.id)
 
-    if let goalId = order.goalId, !stepIds.isEmpty {
+    guard let goalId = order.goalId else { return }
+    async let presentation = try? self.presentation(
+      goalId: goalId, lessonId: lesson.id, token: token)
+
+    if !stepIds.isEmpty {
       lesson.situations = try? await situations(goalId: goalId, stepIds: stepIds, token: token)
     }
+
+    lesson.presentation = await presentation ?? nil
   }
 
   /// Resumes the open run (within half an hour) with its answers.

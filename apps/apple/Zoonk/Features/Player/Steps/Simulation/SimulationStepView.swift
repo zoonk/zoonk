@@ -27,14 +27,17 @@ enum SituationLeave {
   /// The learner's own run of this situation in the lesson, else their last kept one, else the
   /// tempting path it opens on.
   static func learnerRun(
-    _ situation: Situation, state: LessonPlayerState, saved: [String: [SituationChoice]]
+    _ situation: Situation, state: LessonPlayerState, saved: [String: [SituationChoice]],
+    context: SituationEngine.Context
   ) -> [SituationChoice] {
     let runStep = state.lessonOrder.compactMap { state.steps[$0] }.first { step in
       guard case .simulation(let content) = step.content else { return false }
       return content.screen == .run && content.situation.id == situation.id
     }
 
-    let ended = { (choices: [SituationChoice]) in SituationEngine.run(situation, choices).isEnded }
+    let ended = { (choices: [SituationChoice]) in
+      SituationEngine.run(situation, choices, context: context).isEnded
+    }
 
     if let runStep {
       let played = Array(
@@ -60,10 +63,8 @@ enum SituationLeave {
   /// The causal beat of the learner's run, the run as it was, and as it is now.
   static func wayBack(
     _ situation: Situation, before: [SituationChoice], changed: SituationChoice?,
-    starts: [String: Double]
+    context: SituationEngine.Context
   ) -> WayBack? {
-    let context = SituationEngine.Context(starts: starts)
-
     guard let first = SituationEngine.ended(situation, before, context: context),
       let cause = SituationEngine.findCause(situation, before, context: context),
       let beat = situation.beats.first(where: { $0.id == cause.beat })
@@ -104,10 +105,9 @@ struct SimulationStepView: View {
 
   private var saved: [String: [SituationChoice]] { store.lesson?.situations?.saved ?? [:] }
 
-  /// Each run starts from the learner's carried world, or its seed when they have none.
-  private var starts: [String: Double] {
-    let world = store.lesson?.situations?.worlds.first { $0.worldId == situation.world?.id }
-    return SituationEngine.carriedStarts(situation, carried: world?.valueMap ?? [:])
+  /// Each run starts from the learner's world before this lesson's own first keep, or its seed.
+  private var context: SituationEngine.Context {
+    state.situationContexts[situation.id] ?? SituationEngine.Context()
   }
 
   private var isLocked: Bool { state.phase != .playing }
@@ -129,7 +129,7 @@ struct SimulationStepView: View {
     let choices = state.simulationChoices(step.id)
     let confirmed = state.revealed[step.id] ?? 0
     let played = Array(choices.prefix(confirmed))
-    let result = SituationEngine.run(situation, played, context: .init(starts: starts))
+    let result = SituationEngine.run(situation, played, context: context)
 
     switch result {
     case .ended(let outcome, let turn, let run):
@@ -194,14 +194,15 @@ struct SimulationStepView: View {
 
   @ViewBuilder
   private var wayBack: some View {
-    let before = SituationLeave.learnerRun(situation, state: state, saved: saved)
+    let before = SituationLeave.learnerRun(
+      situation, state: state, saved: saved, context: context)
     let edited = state.simulationChoices(step.id)
     let kept = edited.isEmpty ? (saved[step.id] ?? []) : edited
-    let first = SituationLeave.wayBack(situation, before: before, changed: nil, starts: starts)
+    let first = SituationLeave.wayBack(situation, before: before, changed: nil, context: context)
     let changed = kept.first { $0.beat == first?.beat.id }
 
     if let back = SituationLeave.wayBack(
-      situation, before: before, changed: changed, starts: starts)
+      situation, before: before, changed: changed, context: context)
     {
       switch part {
       case .screen:
@@ -221,7 +222,7 @@ struct SimulationStepView: View {
     let change = { (choice: SituationChoice?) in
       guard let choice,
         let next = SituationLeave.wayBack(
-          situation, before: before, changed: choice, starts: starts)
+          situation, before: before, changed: choice, context: context)
       else {
         return
       }
