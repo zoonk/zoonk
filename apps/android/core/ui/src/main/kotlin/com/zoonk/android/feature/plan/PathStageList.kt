@@ -247,8 +247,14 @@ fun PathStageRowContent(
 @Composable
 private fun StageOverMark(over: StageOver?) {
     when (over) {
-        StageOver.Done -> DoneMark()
-        StageOver.Known -> StatusMark(MarkStatus.Skipped)
+        StageOver.Done -> {
+            DoneMark()
+        }
+
+        StageOver.Known -> {
+            StatusMark(MarkStatus.Skipped)
+        }
+
         null -> {}
     }
 }

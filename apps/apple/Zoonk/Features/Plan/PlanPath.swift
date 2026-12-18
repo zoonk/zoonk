@@ -479,7 +479,7 @@ struct PathCloserRow: View {
     case .done:
       String(localized: ", done", table: "Today", comment: "Said after a finished block's title")
     case .skipped:
-      String(localized: ", skipped", table: "Today", comment: "Said after a skipped block's title")
+      String(localized: ", skipped", table: "Today", comment: "[block-status] Said after a skipped block's title")
     case .todo: ""
     }
   }

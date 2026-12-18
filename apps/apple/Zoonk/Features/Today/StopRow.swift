@@ -205,7 +205,7 @@ extension GoalStop {
           comment: "Said after the title of a lesson a test found the learner already knows")
       case .skipped:
         String(
-          localized: ", skipped", table: "Today", comment: "Said after a skipped block's title")
+          localized: ", skipped", table: "Today", comment: "[block-status] Said after a skipped block's title")
       case .active, .later, .todo:
         if wait == .writing {
           String(

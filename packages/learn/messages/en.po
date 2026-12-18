@@ -156,6 +156,7 @@ msgctxt "9G_42V"
 msgid ", done"
 msgstr ", done"
 
+#. [block-status] Read aloud after a study block's title: the learner passed it over.
 #: src/_components/closer-row.tsx
 #: src/_components/stop-row.tsx
 #: src/journey/unit-call-row.tsx

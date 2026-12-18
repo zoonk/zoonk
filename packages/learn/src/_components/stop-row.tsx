@@ -96,7 +96,11 @@ function useStatusText() {
           message: ", already known",
         });
       case "skipped":
-        return t(", skipped");
+        return t({
+          description:
+            "[block-status] Read aloud after a study block's title: the learner passed it over.",
+          message: ", skipped",
+        });
       case "active":
       case "later":
       case "todo":

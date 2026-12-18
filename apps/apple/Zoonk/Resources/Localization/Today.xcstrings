@@ -61,7 +61,7 @@
       }
     },
     ", skipped" : {
-      "comment" : "Said after a skipped block's title",
+      "comment" : "[block-status] Said after a skipped block's title",
       "localizations" : {
         "de" : {
           "stringUnit" : {
