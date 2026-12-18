@@ -9,20 +9,18 @@ public struct HeldAnswer: Codable, Hashable, Sendable {
   public let attemptId: String
   public let runId: String
   public let durationMs: Int
-  public let usedHelp: Bool
   public let grade: LocalGrade
   public let answeredAt: Date
 
   public init(
     stepId: String, answer: LessonAnswer, attemptId: String, runId: String, durationMs: Int,
-    usedHelp: Bool, grade: LocalGrade, answeredAt: Date
+    grade: LocalGrade, answeredAt: Date
   ) {
     self.stepId = stepId
     self.answer = answer
     self.attemptId = attemptId
     self.runId = runId
     self.durationMs = durationMs
-    self.usedHelp = usedHelp
     self.grade = grade
     self.answeredAt = answeredAt
   }

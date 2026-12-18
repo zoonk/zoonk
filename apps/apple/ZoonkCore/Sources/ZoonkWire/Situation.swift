@@ -10,6 +10,14 @@ public struct SimulationContent: Codable, Hashable, Sendable {
     case rule(slot: String)
     case twist(id: String)
 
+    public var isRule: Bool {
+      if case .rule = self { true } else { false }
+    }
+
+    public var isTwist: Bool {
+      if case .twist = self { true } else { false }
+    }
+
     private enum CodingKeys: String, CodingKey {
       case kind, slot, twist
     }
@@ -46,6 +54,16 @@ public struct SimulationContent: Codable, Hashable, Sendable {
 
   public let screen: Screen
   public let situation: Situation
+
+  public var ruleSlot: Situation.RuleSlot? {
+    guard case .rule(let slot) = screen else { return nil }
+    return situation.ruleSlots.first { $0.id == slot }
+  }
+
+  public var twist: Situation.Twist? {
+    guard case .twist(let id) = screen else { return nil }
+    return situation.twists.first { $0.id == id }
+  }
 
   public init(screen: Screen, situation: Situation) {
     self.screen = screen

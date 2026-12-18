@@ -115,8 +115,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     lessonOrder.filter { steps[$0]?.kind == .unsupported }
   }
   public private(set) var skipRestore: SkipRestore?
-  /// Questions answered after "Explain first", so memory rates them as helped.
-  public private(set) var helped: Set<String> = []
+  /// The order the lesson plays in, which the menu switches for the rest of it.
+  public private(set) var order: LessonOrderState
   public private(set) var misses: [Miss] = []
   public private(set) var quickCheck: QuickCheck?
   /// Hyperdrive never carries over from another day.
@@ -140,14 +140,22 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   public private(set) var wordsVersion = 0
   public private(set) var stepStartedAt: Date
 
+  /// `order` is the goal's lesson order; `orderNoticeOwed` says the app changed it, so the first
+  /// screen it moves says so.
   public init(
-    lessonId: String, steps lessonSteps: [LessonStep], hasMap: Bool = false, now: Date = .now
+    lessonId: String, steps lessonSteps: [LessonStep], hasMap: Bool = false,
+    order goalOrder: LessonOrderValue = .tryFirst, orderNoticeOwed: Bool = false, now: Date = .now
   ) {
     self.lessonId = lessonId
-    steps = Dictionary(lessonSteps.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    let steps = Dictionary(
+      lessonSteps.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    self.steps = steps
     lessonOrder = lessonSteps.map(\.id)
     self.hasMap = hasMap
-    queue = lessonOrder
+    let linked = !LessonQueueOrder.linkedGroups(lessonOrder, steps: steps).isEmpty
+    order = LessonOrderState(
+      current: goalOrder, goal: goalOrder, linked: linked, noticeOwed: linked && orderNoticeOwed)
+    queue = LessonQueueOrder.arrange(lessonOrder, order: goalOrder, steps: steps)
     phase = lessonOrder.isEmpty ? .completed : .playing
     completion = lessonOrder.isEmpty ? Completion(status: .ready) : nil
     stepStartedAt = now
@@ -324,15 +332,37 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     return answers[step.id] == nil
   }
 
-  /// "Explain first" on a question that comes before its explanation.
-  public var canExplainFirst: Bool {
-    guard phase == .playing, quickCheck == nil, !isRefused, let step = currentStep,
-      step.isQuestion, answers[step.id] == nil
-    else {
-      return false
+  /// Where switching the order starts: the screen in play, or the one after a screen showing its
+  /// result.
+  private var switchStart: Int {
+    position + (phase == .playing ? 0 : 1)
+  }
+
+  private var reorderedAhead: (remaining: [String], switched: [String]) {
+    let remaining = Array(queue[min(switchStart, queue.count)...])
+    return (
+      remaining, LessonQueueOrder.arrange(remaining, order: order.current.other, steps: steps)
+    )
+  }
+
+  /// The order the menu offers for the rest of this lesson; nil when switching would move nothing.
+  public var otherOrder: LessonOrderValue? {
+    guard order.linked, quickCheck == nil, phase == .playing || phase == .feedback else {
+      return nil
     }
 
-    return !explanationsAfterCurrent.isEmpty
+    let ahead = reorderedAhead
+    return ahead.switched != ahead.remaining ? order.current.other : nil
+  }
+
+  /// The app changed the goal's order: the first screen the order moves says so, while it's played.
+  public var orderNotice: LessonOrderValue? {
+    guard order.noticeOwed, phase == .playing, let step = currentStep else {
+      return nil
+    }
+
+    let linked = LessonQueueOrder.linkedStepIds(queue, steps: steps)
+    return queue.first(where: linked.contains) == step.id ? order.current : nil
   }
 
   /// By the rule the server scores with. Nil for a wrong answer, a repeat, a second try or a streak
@@ -471,6 +501,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
     if case .challenge(let content) = step.content {
       continueChallenge(step.id, content: content)
+    } else if case .simulation(let content) = step.content, content.screen == .run {
+      continueSimulationRun(step.id, content: content, now: now)
     } else if step.isRead {
       continueReading(step, now: now)
     }
@@ -492,18 +524,25 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     stepStartedAt = now
   }
 
-  /// "Explain first": the explanation screens move in front of the question, and its answer
-  /// counts as helped.
-  public mutating func explainFirst(now: Date = .now) {
-    guard canExplainFirst, let step = currentStep else {
+  /// Reorders the screens from the current one in the other order, without marking anything as
+  /// helped: reading an explanation first never changes how an answer counts.
+  public mutating func switchOrder(now: Date = .now) {
+    guard let next = otherOrder else {
       return
     }
 
-    let ids = explanationsAfterCurrent
-    let rest = queue[position...].filter { !ids.contains($0) }
-    queue = Array(queue[..<position]) + ids + rest
-    helped.insert(step.id)
-    stepStartedAt = now
+    let start = switchStart
+    let switched = reorderedAhead.switched
+    let answered = !results.isEmpty
+    order.current = next
+    order.early = answered ? order.early : next
+    order.late = order.late || answered
+    order.noticeOwed = false
+    queue = Array(queue[..<start]) + switched
+
+    if start == position {
+      enter(position, now: now)
+    }
   }
 
   /// "I already know this": ask every check not yet answered right; passing them all ends the
@@ -514,6 +553,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
 
     let checks = quickCheckQueue
+    order.forced = true
+    order.noticeOwed = false
     quickCheck = QuickCheck(returnPosition: position, returnQueue: queue)
     notice = nil
     queue = checks
@@ -1221,6 +1262,34 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
   }
 
+  /// The run confirms its picked move, and once the run has ended, goes on from its consequence.
+  private mutating func continueSimulationRun(
+    _ stepId: String, content: SimulationContent, now: Date
+  ) {
+    let confirmed = revealed[stepId] ?? 0
+
+    if simulationChoices(stepId).count > confirmed {
+      revealed[stepId] = confirmed + 1
+    } else if !isRunDeciding(stepId, content: content) {
+      advance(now: now)
+    }
+  }
+
+  /// The moves picked on a situation screen, confirmed or not.
+  public func simulationChoices(_ stepId: String) -> [SituationChoice] {
+    if case .simulation(let choices, _) = answers[stepId] {
+      return choices ?? []
+    }
+
+    return []
+  }
+
+  /// Whether the run screen still decides: its confirmed moves haven't ended the run yet.
+  public func isRunDeciding(_ stepId: String, content: SimulationContent) -> Bool {
+    let played = Array(simulationChoices(stepId).prefix(revealed[stepId] ?? 0))
+    return !SituationEngine.run(content.situation, played).isEnded
+  }
+
   public func challengePicks(_ stepId: String) -> [String] {
     if case .challenge(let choiceIds) = answers[stepId] {
       return choiceIds
@@ -1237,30 +1306,6 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
   }
 
-  /// The explanation screens right after the question in view, up to the next question or the
-  /// first one about another skill: what "Explain first" moves in front of it.
-  public var explanationsAfterCurrent: [String] {
-    guard let question = currentStep, position + 1 < queue.count else {
-      return []
-    }
-
-    let following = queue[(position + 1)...]
-    let firstOther = following.firstIndex { id in
-      guard let step = steps[id] else {
-        return true
-      }
-
-      return !step.isExplaining || Self.isOtherSkill(question, step)
-    }
-
-    return Array(following[..<(firstOther ?? following.endIndex)])
-  }
-
-  /// Screens of two different skills: when either doesn't say, they may be about the same idea.
-  private static func isOtherSkill(_ a: LessonStep, _ b: LessonStep) -> Bool {
-    a.skillId != nil && b.skillId != nil && a.skillId != b.skillId
-  }
-
   private static func isSameSkill(_ a: String?, _ b: String?) -> Bool {
     a == nil || b == nil || a == b
   }
@@ -1268,7 +1313,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   private mutating func resetForResume() {
     skippedWritingStepIds.removeAll { results[$0]?.isSampleAnswer == true }
     let leftOut = unavailableStepIds + skippedWritingStepIds
-    queue = lessonOrder.filter { !leftOut.contains($0) }
+    queue = LessonQueueOrder.arrange(lessonOrder, order: order.current, steps: steps)
+      .filter { !leftOut.contains($0) }
     position = 0
     phase = queue.isEmpty ? .completed : .playing
     answers = [:]
@@ -1542,14 +1588,20 @@ extension LessonStep {
   public var isRead: Bool {
     switch content {
     case .hook(let hook): hook.variant == .text
+    case .simulation(let content): content.screen == .wayBack || content.screen.isRule
     case .explanation, .workedExample, .summary, .unsupported: true
     case .language(let exercise, _): exercise.kind == .alphabet || exercise.kind == .vocabulary
     default: false
     }
   }
 
+  /// A situation's decisions, way back and rule never count, so only its twist is answerable.
   public var isAnswerable: Bool {
-    !isRead && kind != .hook
+    if case .simulation(let content) = content {
+      return content.screen.isTwist
+    }
+
+    return !isRead && kind != .hook
   }
 
   /// Missed checks and activities come back once at the end of the lesson.

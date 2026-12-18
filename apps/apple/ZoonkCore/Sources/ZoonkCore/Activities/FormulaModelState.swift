@@ -34,6 +34,8 @@ public struct FormulaModelFields: Decodable, Hashable, Sendable {
   public let plot: Plot?
   public let compareAt: Double?
   public let title: String?
+  /// Drawn instead of the chart: a cut, a spectrum or a poster that moves with the controls.
+  public let shapes: ModelShapes?
 
   public var startingValues: [String: Double] {
     Dictionary(uniqueKeysWithValues: variables.map { ($0.name, $0.initial) })
