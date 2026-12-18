@@ -131,7 +131,8 @@ export function SpokenAnswerResult({
  * A number is the row's key, so a touch screen gives up its room (craft E1, B2). On a row without a
  * pick mark, the picked row's key turns ink, as a radio's dot does. Once checked the key does
  * nothing, so its room shows the verdict's mark and the answer stays put; a locked row without one
- * hides its key. A verdict's mark stands bare, so it never reads as a ticked checkbox.
+ * hides its key. A verdict's mark stands bare, so it never reads as a ticked checkbox. A row with
+ * no key (`null`), as in a screen with several groups, takes no room for one.
  */
 export function OptionMarker({
   isLocked = false,
@@ -150,6 +151,10 @@ export function OptionMarker({
 }) {
   const isKey = typeof marker === "number";
   const verdict = isKey ? result && RESULT_MARK[result] : marker;
+
+  if (marker === null) {
+    return null;
+  }
 
   return (
     <LineMarker
