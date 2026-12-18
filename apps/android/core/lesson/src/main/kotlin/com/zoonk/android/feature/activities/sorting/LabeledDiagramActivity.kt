@@ -277,7 +277,7 @@ private fun LeftOverName(name: String) {
                 min = 48.dp,
             ).background(
                 MaterialTheme.colorScheme.surfaceContainer,
-                RoundedCornerShape(ZoonkRadius.option),
+                RoundedCornerShape(ZoonkRadius.xl),
             ).padding(horizontal = LEFT_OVER_PADDING),
         contentAlignment = Alignment.Center,
     ) {
@@ -300,7 +300,7 @@ private fun SlotButton(
 ) {
     val colors = MaterialTheme.colorScheme
     val accent = MaterialTheme.zoonk.vizAccent
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     val isOver = dragDrop.overId == slot.key
     val label =
         if (name == null) {
@@ -369,7 +369,7 @@ private fun CheckedSlot(
 ) {
     val colors = MaterialTheme.colorScheme
     val right = name == slot.label
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     val description =
         if (right) {
             stringResource(R.string.activities_sorting_spot_named, slot.number, slot.label)

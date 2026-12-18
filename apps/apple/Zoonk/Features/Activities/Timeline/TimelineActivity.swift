@@ -193,7 +193,7 @@ private struct TimelineCanvas: View {
       }
     }
     .padding(12)
-    .background(background(mark), in: .rect(cornerRadius: Radius.option))
+    .background(background(mark), in: .rect(cornerRadius: Radius.xl))
     .accessibilityElement(children: showsTruth ? .combine : .contain)
   }
 

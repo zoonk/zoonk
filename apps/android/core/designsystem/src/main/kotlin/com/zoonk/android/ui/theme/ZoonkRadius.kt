@@ -8,7 +8,6 @@ object ZoonkRadius {
     val sm = 6.dp
     val md = 8.dp
     val lg = 10.dp
-    val option = 12.dp
     val xl = 14.dp
     val xxl = 18.dp
 }

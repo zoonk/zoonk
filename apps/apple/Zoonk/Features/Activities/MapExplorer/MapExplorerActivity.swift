@@ -132,7 +132,7 @@ private struct MapExplorerCanvas: View {
         .accessibilityElement(children: .combine)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .activityBox(cornerRadius: Radius.option)
+        .activityBox(cornerRadius: Radius.xl)
       }
     }
   }
@@ -182,7 +182,7 @@ private struct MapExplorerCanvas: View {
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     .frame(width: width, height: height)
     .background(map.sphere == nil ? BaseMapGeometry.Tone.water : .clear)
-    .clipShape(.rect(cornerRadius: Radius.option))
+    .clipShape(.rect(cornerRadius: Radius.xl))
   }
 
   private var textAlternative: Text {

@@ -15,9 +15,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -141,7 +139,7 @@ private val LessonVisual.Chart.unitLabel: String
 @Composable
 private fun Legend(visual: LessonVisual.Chart) {
     val marks = seriesMarks(visual.series.size)
-    val surface = CardDefaults.outlinedCardColors().containerColor
+    val surface = cardColor
     val line = visual.chart == LessonVisual.Chart.Kind.Line
 
     FlowRow(
@@ -175,7 +173,7 @@ private fun Plot(visual: LessonVisual.Chart) {
     val valueStyle = labelStyle.copy(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
     val grid = MaterialTheme.zoonk.vizGrid
     val marks = seriesMarks(visual.series.size)
-    val surface = CardDefaults.outlinedCardColors().containerColor
+    val surface = cardColor
     val summary = chartSummary(visual, locale)
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {

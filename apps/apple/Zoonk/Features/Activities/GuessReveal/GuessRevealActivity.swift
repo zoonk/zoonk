@@ -106,7 +106,7 @@ private struct GuessRevealExplain: View {
         .typeStyle(.note)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .activityBox(cornerRadius: Radius.option)
+        .activityBox(cornerRadius: Radius.xl)
       }
 
       if let comparison = fields.comparison {

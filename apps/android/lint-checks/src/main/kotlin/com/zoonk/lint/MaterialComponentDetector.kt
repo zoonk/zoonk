@@ -11,11 +11,11 @@ import com.android.tools.lint.detector.api.SourceCodeScanner
 import com.intellij.psi.PsiMethod
 import org.jetbrains.uast.UCallExpression
 
-/** Material's buttons, text fields and list items, which the design system draws in Zoonk's look. */
+/** Material's buttons, text fields, list items and cards, which the design system draws in Zoonk's look. */
 class MaterialComponentDetector :
     Detector(),
     SourceCodeScanner {
-    override fun getApplicableMethodNames(): List<String> = BUTTONS + SECONDARY_BUTTONS + FIELDS + LIST_ITEMS
+    override fun getApplicableMethodNames(): List<String> = BUTTONS + SECONDARY_BUTTONS + FIELDS + LIST_ITEMS + CARDS
 
     override fun visitMethodCall(
         context: JavaContext,
@@ -31,6 +31,12 @@ class MaterialComponentDetector :
         }
         if (method.name in LIST_ITEMS) {
             context.report(LIST_ITEM, node, context.getNameLocation(node), "Use `com.zoonk.android.ui.components.ListRow`")
+            return
+        }
+        if (method.name in CARDS) {
+            if (context.file.name != CARDS_FILE) {
+                context.report(CARD, node, context.getNameLocation(node), "Use `com.zoonk.android.ui.components.OutlinedCard`")
+            }
             return
         }
         val field = method.name in FIELDS
@@ -53,10 +59,12 @@ class MaterialComponentDetector :
     companion object {
         private const val BUTTONS_FILE = "Buttons.kt"
         private const val FIELDS_FILE = "TextFields.kt"
+        private const val CARDS_FILE = "Cards.kt"
         private val BUTTONS = listOf("Button", "TextButton", "OutlinedButton", "OutlinedIconButton")
         private val SECONDARY_BUTTONS = listOf("FilledTonalButton", "ElevatedButton")
         private val FIELDS = listOf("OutlinedTextField", "TextField")
         private val LIST_ITEMS = listOf("ListItem")
+        private val CARDS = listOf("Card", "OutlinedCard", "ElevatedCard")
 
         val BUTTON: Issue =
             Issue.create(
@@ -95,6 +103,20 @@ class MaterialComponentDetector :
                     "Zoonk's `ListRow` in `ui/components/ListRow.kt` is main's row: as dense as main's and iOS's, " +
                         "its mark, title, description and mono data, the learner's place on `muted`, and the chevron " +
                         "of a row that opens a page. Material's `ListItem` is 56dp and up, with its own type and colors.",
+                category = Category.CORRECTNESS,
+                priority = 6,
+                severity = Severity.ERROR,
+                implementation = Implementation(MaterialComponentDetector::class.java, Scope.JAVA_FILE_SCOPE),
+            )
+
+        val CARD: Issue =
+            Issue.create(
+                id = "MaterialCard",
+                briefDescription = "Material's card instead of Zoonk's",
+                explanation =
+                    "Zoonk's `OutlinedCard` in `ui/components/Cards.kt` is main's `Surface`: on `card` with a `border` " +
+                        "hairline and `rounded-xl`, no shadow. Material's cards fill with the page's `surface`, and its " +
+                        "filled and elevated cards add a tint or a shadow main never draws.",
                 category = Category.CORRECTNESS,
                 priority = 6,
                 severity = Severity.ERROR,

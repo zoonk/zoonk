@@ -536,7 +536,7 @@ private fun SampleRow(
     shouldMatch: Boolean,
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     val failing = result?.passes == false
     val words = if (shouldMatch) colors.onTertiaryContainer else colors.error
     val tint = if (shouldMatch) colors.tertiary else MaterialTheme.zoonk.destructive
@@ -618,7 +618,7 @@ private fun FormulaExamples(
 ) {
     val colors = MaterialTheme.colorScheme
     val locale = currentLocale()
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     val caption = stringResource(R.string.activities_code_formula_examples)
     val header = MaterialTheme.typography.labelMedium
     val inputHeader = header.copy(fontFamily = GeistMono)

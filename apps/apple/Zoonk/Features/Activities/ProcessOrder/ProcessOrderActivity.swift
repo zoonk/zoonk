@@ -94,7 +94,7 @@ private struct ProcessOrderCanvas: View {
         }
         .typeStyle(.body)
         .padding(12)
-        .background(Color.boxBackground, in: .rect(cornerRadius: Radius.option))
+        .background(Color.boxBackground, in: .rect(cornerRadius: Radius.xl))
         .accessibilityElement(children: .combine)
       }
     }

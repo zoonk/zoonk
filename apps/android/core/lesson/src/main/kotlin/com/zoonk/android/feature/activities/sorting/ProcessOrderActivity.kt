@@ -185,7 +185,7 @@ private fun ExploredStep(
     step: ProcessStep,
     index: Int,
 ) {
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
 
     Row(
         Modifier

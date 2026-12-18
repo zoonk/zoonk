@@ -345,7 +345,7 @@ private fun CardInHand(
     dragDrop: ActivityDragDropState,
     enabled: Boolean,
 ) {
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     Row(
         Modifier
             .fillMaxWidth()
@@ -454,7 +454,7 @@ private fun SortedGroup(
     modifier: Modifier,
     row: @Composable (Item) -> Unit,
 ) {
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     val tone = answerTone(picked = over, result = null)
     Column(
         modifier

@@ -100,7 +100,7 @@ extension View {
   func gridChoicePick(_ isPicked: Bool) -> some View {
     overlay {
       if isPicked {
-        RoundedRectangle(cornerRadius: Radius.option, style: .continuous)
+        RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
           .strokeBorder(Color(.foreground), lineWidth: 1)
       }
     }

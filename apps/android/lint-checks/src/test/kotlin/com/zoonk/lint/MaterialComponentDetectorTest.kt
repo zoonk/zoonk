@@ -9,7 +9,12 @@ class MaterialComponentDetectorTest : LintDetectorTest() {
     override fun getDetector(): Detector = MaterialComponentDetector()
 
     override fun getIssues(): List<Issue> =
-        listOf(MaterialComponentDetector.BUTTON, MaterialComponentDetector.TEXT_FIELD, MaterialComponentDetector.LIST_ITEM)
+        listOf(
+            MaterialComponentDetector.BUTTON,
+            MaterialComponentDetector.TEXT_FIELD,
+            MaterialComponentDetector.LIST_ITEM,
+            MaterialComponentDetector.CARD,
+        )
 
     override fun lint(): TestLintTask = super.lint().allowMissingSdk()
 
@@ -26,6 +31,9 @@ class MaterialComponentDetectorTest : LintDetectorTest() {
         fun OutlinedTextField(value: String) {}
         fun TextField(value: String) {}
         fun ListItem(headlineContent: () -> Unit) {}
+        fun Card(content: () -> Unit) {}
+        fun OutlinedCard(content: () -> Unit) {}
+        fun ElevatedCard(content: () -> Unit) {}
         """,
         ).indented()
 
@@ -50,12 +58,22 @@ class MaterialComponentDetectorTest : LintDetectorTest() {
         """,
         ).indented()
 
-    fun testMaterialsButtonsAndFieldsAreReportedOutsideTheSharedOnes() {
+    private val cards =
+        kotlin(
+            "src/com/zoonk/android/ui/components/Cards.kt",
+            """
+        package com.zoonk.android.ui.components
+        fun OutlinedCard(content: () -> Unit) = androidx.compose.material3.OutlinedCard(content)
+        """,
+        ).indented()
+
+    fun testMaterialsButtonsFieldsAndCardsAreReportedOutsideTheSharedOnes() {
         lint()
             .files(
                 material,
                 shared,
                 fields,
+                cards,
                 kotlin(
                     """
                 package test.pkg
@@ -68,7 +86,14 @@ class MaterialComponentDetectorTest : LintDetectorTest() {
                 import androidx.compose.material3.OutlinedTextField
                 import androidx.compose.material3.TextField
                 import androidx.compose.material3.ListItem
+                import androidx.compose.material3.Card
+                import androidx.compose.material3.OutlinedCard
+                import androidx.compose.material3.ElevatedCard
                 fun Screen() {
+                    Card {}
+                    OutlinedCard {}
+                    ElevatedCard {}
+                    com.zoonk.android.ui.components.OutlinedCard {}
                     ListItem(headlineContent = {})
                     OutlinedTextField("")
                     TextField("")
@@ -86,6 +111,6 @@ class MaterialComponentDetectorTest : LintDetectorTest() {
                 """,
                 ).indented(),
             ).run()
-            .expectErrorCount(9)
+            .expectErrorCount(12)
     }
 }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,7 +67,7 @@ internal fun PlotVisual(
             .copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val nameStyle = labelStyle.copy(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
     val marks = seriesMarks(visual.series.size)
-    val surface = CardDefaults.outlinedCardColors().containerColor
+    val surface = cardColor
     val grid = MaterialTheme.zoonk.vizGrid
     val rule = MaterialTheme.colorScheme.onSurfaceVariant
     val reading = plotReading(visual, locale)

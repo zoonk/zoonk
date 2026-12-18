@@ -141,7 +141,7 @@ private fun StepRow(
     onClick: () -> Unit,
 ) {
     val tone = answerTone(picked, result)
-    val shape = RoundedCornerShape(ZoonkRadius.option)
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
     val verdict =
         when (result) {
             AnswerResult.Right -> stringResource(R.string.activities_find_error_the_wrong_step)

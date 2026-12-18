@@ -109,7 +109,7 @@ struct OrderSteps<ID: Hashable & LosslessStringConvertible>: View {
     .buttonStyle(ActivityTileStyle(mark: isSelected ? .selected : .plain))
     .background {
       if targetedId == id {
-        RoundedRectangle(cornerRadius: Radius.option, style: .continuous).fill(.selectedTint)
+        RoundedRectangle(cornerRadius: Radius.xl, style: .continuous).fill(.selectedTint)
       }
     }
     .draggable(ActivityDragItem(id: id.description))

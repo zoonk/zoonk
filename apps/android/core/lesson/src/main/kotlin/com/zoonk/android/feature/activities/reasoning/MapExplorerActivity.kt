@@ -271,7 +271,7 @@ private fun MapView(
             Modifier
                 .fillMaxWidth()
                 .height(layout.height.dp)
-                .clip(RoundedCornerShape(ZoonkRadius.option))
+                .clip(RoundedCornerShape(ZoonkRadius.xl))
                 .semantics {
                     contentDescription = description
                     isTraversalGroup = true
@@ -459,7 +459,7 @@ private fun PlaceDetails(
     Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
         if (place != null) {
             Surface(
-                shape = RoundedCornerShape(ZoonkRadius.option),
+                shape = RoundedCornerShape(ZoonkRadius.xl),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth(),

@@ -191,7 +191,7 @@ private struct CauseEffectCanvas: View {
     .disabled(isLocked)
     .overlay {
       if isCandidate || targetedId == node.id {
-        RoundedRectangle(cornerRadius: Radius.option)
+        RoundedRectangle(cornerRadius: Radius.xl)
           .strokeBorder(
             .primary.opacity(targetedId == node.id ? 1 : 0.4),
             style: StrokeStyle(lineWidth: 2, dash: targetedId == node.id ? [] : [5, 4]))
@@ -396,7 +396,7 @@ private struct LinkRowGround: ViewModifier {
   func body(content: Content) -> some View {
     switch state {
     case .made:
-      content.activityBox(cornerRadius: Radius.option)
+      content.activityBox(cornerRadius: Radius.xl)
     case .correct:
       content.answerSurface(.right)
     case .incorrect:
