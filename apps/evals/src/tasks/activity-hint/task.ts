@@ -97,7 +97,7 @@ export const activityHintTask: Task<ActivityHintInput, ActivityHintSchema> = {
         plainLanguage: "counts",
         plantedInstructions: "disqualifies",
       },
-      preference: "separates",
+      preference: "canBlock",
       trade: COMPARISON_TRADES.private,
       // A hint that contradicts the learner's work sends a stuck beginner the wrong way.
       weights: { grounded: 3 },
