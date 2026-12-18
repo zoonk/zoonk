@@ -16,6 +16,7 @@ import { isWebRtcAudioOffer } from "./_utils/webrtc-offer";
 import { callFeedbackSchema, speakingMockFeedbackSchema } from "./call-feedback-contract";
 import { conversationTurnsSchema } from "./conversation-turn-contract";
 import { liveCallCueSchema, liveCallScriptSchema } from "./live-call-script-contract";
+import { onboardingMissionsSchema } from "../../onboarding-missions/onboarding-missions-contract";
 
 const MAX_SDP_LENGTH = 100_000;
 const MAX_PRACTICE_MINUTES = 5;
@@ -224,6 +225,7 @@ export const completedLanguageConversationSchema = languageConversationViewSchem
     ...progressCelebrationShape,
     ...callEndingSchema.shape,
     missionMoment: missionMomentSchema.nullable(),
+    onboardingMissions: onboardingMissionsSchema.nullable(),
   })
   .meta({ id: "CompletedLanguageConversation" });
 

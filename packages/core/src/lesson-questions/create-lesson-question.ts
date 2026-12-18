@@ -44,6 +44,8 @@ import {
   type LessonScreenSuggestion,
   type TutorTarget,
 } from "./contract";
+import { settleActivityOnboardingMissions } from "../onboarding-missions/activity-onboarding-missions";
+import { type OnboardingMissionsView } from "../onboarding-missions/onboarding-missions-contract";
 
 type WordSuggestion = (input: {
   language: string;
@@ -58,12 +60,21 @@ async function settleAskedQuestion({
 }: {
   questionId: string;
   userId: string;
-}): Promise<MissionMomentView | null> {
+}): Promise<{
+  missionMoment: MissionMomentView | null;
+  onboardingMissions: OnboardingMissionsView | null;
+}> {
   const timeZone = await getLearnerTimeZone({ userId });
   const source = { id: questionId, kind: "buddyQuestion" };
 
   await settleLearnerMissions({ source, timeZone, userId });
-  return loadMissionMoment({ source, timeZone, userId });
+
+  const [missionMoment, onboardingMissions] = await Promise.all([
+    loadMissionMoment({ source, timeZone, userId }),
+    settleActivityOnboardingMissions({ userId }),
+  ]);
+
+  return { missionMoment, onboardingMissions };
 }
 
 type PersistedQuestionOutcome =
@@ -89,12 +100,12 @@ async function finishCreatedQuestion({
     revalidateCacheTags([getBuddyConversationsCacheTag(userId, subject.goal.id)]);
   }
 
-  const [question, missionMoment] = await Promise.all([
+  const [question, settled] = await Promise.all([
     markItemTurnAnswered({ question: outcome.question }),
     settleAskedQuestion({ questionId: outcome.question.id, userId }),
   ]);
 
-  return { missionMoment, question, status: outcome.status };
+  return { ...settled, question, status: outcome.status };
 }
 
 async function getCreateLessonQuestionOutcome({

@@ -32,6 +32,8 @@ import { getPracticeStoryOpening, settleLockedPracticeRun } from "./_utils/settl
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakePracticeFinishInput } from "./contract";
 import { getPracticeTimeZone } from "./mistake-availability";
+import { settleActivityOnboardingMissions } from "../onboarding-missions/activity-onboarding-missions";
+import { type OnboardingMissionsView } from "../onboarding-missions/onboarding-missions-contract";
 
 type MistakePracticeSummary = ProgressCelebration & {
   brainPower: number;
@@ -41,6 +43,7 @@ type MistakePracticeSummary = ProgressCelebration & {
   hasMorePractice: boolean;
   /** The missions the run completed, for the end of its screen; null when it completed none. */
   missionMoment: MissionMomentView | null;
+  onboardingMissions: OnboardingMissionsView | null;
   seconds: number;
   story: CompletionStory;
   total: number;
@@ -329,8 +332,11 @@ export async function settleMistakePractice(
     return { status: "invalid" };
   }
 
+  const onboardingMissions = await settleActivityOnboardingMissions({ goalId: goal?.id, userId });
+  const missions = { missionMoment, onboardingMissions };
+
   return {
-    result: { ...result, ...celebration, ...upNext, hasMorePractice, missionMoment, story },
+    result: { ...result, ...celebration, ...upNext, ...missions, hasMorePractice, story },
     status: "ready",
   };
 }

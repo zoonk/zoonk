@@ -9,6 +9,7 @@ import { activityWeekBeatSchema } from "../../progress/studied-day-contract";
 import { activityBrainPowerSchema, missionMomentSchema } from "../../sessions/completion-contract";
 import { progressCelebrationShape } from "../../sessions/progress-celebration";
 import { disputeIdSchema } from "../../spoken-takes/spoken-grade-contract";
+import { onboardingMissionsSchema } from "../../onboarding-missions/onboarding-missions-contract";
 
 const sentencePieceSchema = z
   .object({
@@ -133,6 +134,7 @@ export const pronunciationRoundResultSchema = z
     brainPower: activityBrainPowerSchema,
     correct: z.int().min(0),
     missionMoment: missionMomentSchema.nullable(),
+    onboardingMissions: onboardingMissionsSchema.nullable(),
     total: z.int().min(0),
     week: activityWeekBeatSchema.nullable(),
   })

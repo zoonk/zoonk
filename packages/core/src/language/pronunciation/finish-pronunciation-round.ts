@@ -97,7 +97,7 @@ function toRoundResult(
   event: Pick<LearningEvent, "brainPower" | "correctAnswers" | "incorrectAnswers">,
 ): Omit<
   PronunciationRoundResult,
-  "ceremony" | "certificates" | "missionMoment" | "reached" | "week"
+  "ceremony" | "certificates" | "missionMoment" | "onboardingMissions" | "reached" | "week"
 > {
   return {
     brainPower: event.brainPower,

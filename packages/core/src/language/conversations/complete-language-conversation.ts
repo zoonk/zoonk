@@ -21,6 +21,7 @@ import {
   type ConversationReviewOutcome,
 } from "./conversation-review";
 import { type OwnedConversation, findOwnedConversation } from "./get-language-conversation";
+import { type OnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-contract";
 
 const OVERTIME_SECONDS = 60;
 const SECONDS_PER_MINUTE = 60;
@@ -30,6 +31,7 @@ export type CompleteLanguageConversationResult =
       CallEnding & {
         conversation: LanguageConversationView;
         missionMoment: MissionMomentView | null;
+        onboardingMissions: OnboardingMissionsView | null;
         status: "completed";
         week: WeekBeat | null;
       })

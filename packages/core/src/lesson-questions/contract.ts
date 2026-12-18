@@ -12,6 +12,7 @@ export type {
   GoalTutorPage,
   TutorLink,
 } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
+import { onboardingMissionsSchema } from "../onboarding-missions/onboarding-missions-contract";
 
 export const MAX_LESSON_QUESTION_THREAD_TURNS = 50;
 
@@ -193,6 +194,7 @@ export type BuddyConversations = z.infer<typeof buddyConversationsSchema>;
 
 export const createdLessonQuestionSchema = lessonQuestionResourceSchema.extend({
   missionMoment: missionMomentSchema.nullable(),
+  onboardingMissions: onboardingMissionsSchema.nullable(),
 });
 
 export type LessonQuestionResource = z.infer<typeof lessonQuestionResourceSchema>;

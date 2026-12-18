@@ -3,6 +3,7 @@ import { z } from "zod";
 import { answerTimeZoneSchema } from "../../learner/contract";
 import { activityBrainPowerSchema, missionMomentSchema } from "../../sessions/completion-contract";
 import { progressCelebrationShape } from "../../sessions/progress-celebration";
+import { onboardingMissionsSchema } from "../../onboarding-missions/onboarding-missions-contract";
 
 /** Code keeps a drill to this many questions, so all its answers can be sent back. */
 export const PATTERN_DRILL_SECONDS = 180;
@@ -71,6 +72,7 @@ export const mistakePatternPracticeResultSchema = z
     brainPower: activityBrainPowerSchema,
     correct: z.int().min(0),
     missionMoment: missionMomentSchema.nullable(),
+    onboardingMissions: onboardingMissionsSchema.nullable(),
     total: z.int().min(0),
   })
   .meta({ id: "MistakePatternPracticeResult" });
