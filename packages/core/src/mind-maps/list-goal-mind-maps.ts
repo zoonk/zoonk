@@ -1,4 +1,5 @@
 import "server-only";
+import { type Goal } from "@zoonk/db";
 import { readEntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
 import { readGuestSpentMicros } from "../entitlements/_utils/guest-spend-budget";
 import { readUsageLedger } from "../entitlements/bundle-claims";
@@ -6,6 +7,7 @@ import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../language/reading-script/_utils/learner-script";
+import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { getRequestInstant } from "../learner/facts/request-instant";
 import { readSavedMindMaps } from "../learner/facts/saved-mind-maps";
 import { resolveViewGoal } from "../view-models/_utils/resolve-view-goal";
@@ -77,13 +79,19 @@ export async function listGoalMindMaps(
   "use cache: private";
 
   const resolved = await resolveViewGoal(input.goalId);
+  return resolved.status === "ready" ? readGoalMindMaps(resolved.goal) : resolved;
+}
 
-  if (resolved.status !== "ready") {
-    return resolved;
-  }
+/**
+ * Uncached, for the apps that read it again as soon as a run's status changes: development keeps a
+ * private read and answers the next request with it.
+ */
+export async function findGoalMindMaps(goalId: string): Promise<GoalMindMapsResult> {
+  const owned = await findOwnedGoal(goalId);
+  return owned.status === "ready" ? readGoalMindMaps(owned.goal) : owned;
+}
 
-  const { goal } = resolved;
-
+async function readGoalMindMaps(goal: Goal): Promise<GoalMindMapsResult> {
   const [facts, numbering, now, savedRows, viewer] = await Promise.all([
     loadMindMapChapters({ goal, runs: "read" }),
     loadChapterNumbering(goal),

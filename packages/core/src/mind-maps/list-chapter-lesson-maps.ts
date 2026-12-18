@@ -1,9 +1,11 @@
 import "server-only";
+import { type Goal } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../language/reading-script/_utils/learner-script";
+import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { readSavedMindMaps } from "../learner/facts/saved-mind-maps";
 import { resolveViewGoal } from "../view-models/_utils/resolve-view-goal";
 import { loadChapterNumbering } from "../view-models/syllabus/_utils/chapter-numbers";
@@ -31,15 +33,36 @@ export async function listChapterLessonMaps({
 
   const resolved = await resolveViewGoal(goalId);
 
-  if (resolved.status !== "ready") {
-    return resolved;
-  }
+  return resolved.status === "ready"
+    ? readChapterLessonMaps({ chapterId, goal: resolved.goal })
+    : resolved;
+}
 
+/**
+ * Uncached, for the apps that read it again as soon as a map's run writes the chapter's lessons:
+ * development keeps a private read and answers the next request with it.
+ */
+export async function findChapterLessonMaps({
+  chapterId,
+  goalId,
+}: {
+  chapterId: string;
+  goalId: string;
+}): Promise<ChapterLessonMapsResult> {
+  const owned = await findOwnedGoal(goalId);
+  return owned.status === "ready" ? readChapterLessonMaps({ chapterId, goal: owned.goal }) : owned;
+}
+
+async function readChapterLessonMaps({
+  chapterId,
+  goal,
+}: {
+  chapterId: string;
+  goal: Goal;
+}): Promise<ChapterLessonMapsResult> {
   if (!isUuid(chapterId)) {
     return { status: "notFound" };
   }
-
-  const { goal } = resolved;
 
   const [[facts], numbering, savedRows] = await Promise.all([
     loadMindMapChapters({ chapterIds: [chapterId], goal }),
