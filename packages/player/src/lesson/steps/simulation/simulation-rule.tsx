@@ -12,7 +12,7 @@ import { RuleNotNow, RuleReadout } from "../../_components/rule-parts";
 import { useLessonPlayer } from "../../lesson-player-context";
 import { type LessonStepViewProps } from "../lesson-step-view-props";
 import { type SimulationStep } from "./simulation-progress";
-import { type RuleDraft, ruleDraftFor, useSituationHost } from "./situation-host";
+import { type RuleDraft, canKeep, ruleDraftFor, useSituationHost } from "./situation-host";
 import { SituationStepper } from "./situation-stepper";
 import { useSituationWords } from "./use-situation-words";
 
@@ -50,7 +50,7 @@ function Chip({
   );
 }
 
-/** Never graded; "Not now" leaves the rule unsaved. */
+/** Never graded; "Not now" leaves the rule unsaved, and shows only where a rule would save. */
 export function SimulationRuleView({ isLocked, step }: LessonStepViewProps<SimulationStep>) {
   const { actions } = useLessonPlayer();
   const host = useSituationHost();
@@ -137,7 +137,7 @@ export function SimulationRuleView({ isLocked, step }: LessonStepViewProps<Simul
 
       {readout && <RuleReadout>{slot.readout.text.replace("{value}", readout.text)}</RuleReadout>}
 
-      <RuleNotNow onClick={skip} />
+      {canKeep(host, situation) && <RuleNotNow onClick={skip} />}
     </PlayerChoiceScene>
   );
 }

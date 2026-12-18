@@ -191,5 +191,6 @@ describe("situation screens", () => {
 
     await expect.element(page.getByRole("button", { name: "Continue" })).toBeEnabled();
     await expect.element(page.getByRole("button", { name: "Save rule" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Not now" })).not.toBeInTheDocument();
   });
 });
