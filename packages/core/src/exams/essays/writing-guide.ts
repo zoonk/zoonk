@@ -1,18 +1,7 @@
 import { selectNextStep, withSavedNextStep } from "./_utils/writing-next-step";
 import { type SavedWritingResult, type WritingGuide, type WritingResult } from "./writing-contract";
 
-type Criterion = SavedWritingResult["criteria"][number];
 type NextStep = WritingResult["nextStep"];
-
-/** With points, the row's sure part reaches its maximum; with levels, the criterion is complete. */
-function hasFullMarks(grade: SavedWritingResult, criterion: Criterion): boolean {
-  if (grade.kind === "levels") {
-    return criterion.level === "complete";
-  }
-
-  const row = grade.rows.find(({ id }) => id === criterion.id);
-  return row !== undefined && (row.range?.low ?? row.earned) >= row.max;
-}
 
 /**
  * The step a grade's reader works on: the grader's own, or for answers graded before it always
@@ -45,16 +34,20 @@ function settleNextStep(grade: SavedWritingResult, text: string): NextStep {
 }
 
 /**
- * The comment that goes with the score: what a criterion with full marks earned (the first in the
- * rubric's order), else the comment on the criterion the next step works on, unless the step says
- * the same words.
+ * The comment that goes with the score: what a criterion with its top award earned (the first in
+ * the rubric's order), else the comment on the criterion the next step works on; never one that says
+ * the step's own words. The top award is the grader's own test for nothing left to fix, which a
+ * banded top (21–25 of 25) passes as an exact one does.
  */
 function getOpening(
   grade: SavedWritingResult,
   nextStep: NextStep,
 ): Extract<WritingGuide["steps"][number], { kind: "score" }>["comment"] {
+  const says = ({ comment }: SavedWritingResult["criteria"][number]) =>
+    comment.trim() !== "" && comment.trim() !== nextStep?.text.trim();
+
   const earned = grade.criteria.find(
-    (criterion) => criterion.comment.trim() && hasFullMarks(grade, criterion),
+    (criterion) => criterion.level === "complete" && says(criterion),
   );
 
   if (earned) {
@@ -66,11 +59,7 @@ function getOpening(
       ? grade.criteria.find(({ id }) => id === nextStep.criterionId)
       : undefined;
 
-  const comment = focus?.comment.trim();
-
-  return focus && comment && comment !== nextStep?.text.trim()
-    ? { criterionId: focus.id, earned: false }
-    : null;
+  return focus && says(focus) ? { criterionId: focus.id, earned: false } : null;
 }
 
 function getGuide(grade: SavedWritingResult, nextStep: NextStep): WritingGuide {

@@ -20,30 +20,14 @@ describe(deliverWritingGrade, () => {
     },
   );
 
-  it("walks each kind of answer through only the screens it has something for", () => {
-    const walks = Object.fromEntries(
-      cases.map(([name, { saved, text }]) => [
-        name,
-        deliverWritingGrade({ grade: savedWritingResultSchema.parse(saved), text }).guide.steps.map(
-          (step) => step.kind,
-        ),
-      ]),
-    );
+  it("reads a top award as nothing left to fix, though its band sits below the maximum", () => {
+    const topBand = deliver("topBand");
 
-    expect(walks).toStrictEqual({
-      errorsOnly: ["score", "corrections"],
-      fallbackStep: ["score", "fix", "corrections"],
-      fullMarks: ["score"],
-      levelsComplete: ["score", "fix"],
-      levelsOnly: ["fix"],
-      lineLimit: ["score", "limit"],
-      olderStep: ["score", "fix"],
-      oneCriterion: ["score", "fix", "corrections"],
-      ordinary: ["score", "fix", "corrections"],
-      rewriteProgress: ["score", "fix"],
-      tooShort: ["short"],
-      zero: ["score", "zero"],
-    });
+    expect(topBand).toMatchObject({ nextStep: null, total: { high: 25, low: 21 } });
+
+    expect(topBand.guide.steps).toStrictEqual([
+      { comment: { criterionId: "essay", earned: true }, kind: "score" },
+    ]);
   });
 
   it("opens on what a criterion with full marks earned, else on the comment the step works on", () => {
@@ -70,6 +54,15 @@ describe(deliverWritingGrade, () => {
     );
 
     expect(fallback.guide.steps[0]).toStrictEqual({ comment: null, kind: "score" });
+
+    const repeated = deliver("repeatedEarned");
+
+    expect(repeated.nextStep?.text).toBe(fixtures.repeatedEarned.saved.criteria[0]?.comment);
+
+    expect(repeated.guide.steps[0]).toStrictEqual({
+      comment: { criterionId: "c3", earned: true },
+      kind: "score",
+    });
   });
 
   it("reads an older step: its kind set, no title, and no quote the text doesn't hold", () => {

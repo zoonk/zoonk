@@ -36,13 +36,7 @@ export function withSavedNextStep<Grade extends SavedWritingResult>(grade: Grade
 
   const target = nextStep && grade.criteria.find(({ id }) => id === nextStep.criterionId);
 
-  const row =
-    nextStep && grade.kind === "points" && grade.rows.find(({ id }) => id === nextStep.criterionId);
-
-  if (
-    nextStep &&
-    (row ? (row.range?.low ?? row.earned) < row.max : target && target.level !== "complete")
-  ) {
+  if (nextStep && target && target.level !== "complete") {
     return { ...grade, nextStep: { ...nextStep, kind: "criterion" } };
   }
 
