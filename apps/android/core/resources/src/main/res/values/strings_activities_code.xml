@@ -11,6 +11,8 @@
     <string name="activities_code_hint_input_partly_read">Your program read %1$d of the %2$d Input lines.</string>
     <string name="activities_code_hint_missing">Output line %1$d is missing. `%2$s` is expected there.</string>
     <string name="activities_code_hint_extra">Output line %1$d, `%2$s`, is one line more than expected.</string>
+    <string name="activities_code_hint_missing_blank">Output line %1$d is missing. A blank line is expected there.</string>
+    <string name="activities_code_hint_extra_blank">Output line %1$d is a blank line more than expected.</string>
     <string name="activities_code_hint_blank">Output line %1$d is blank, but `%2$s` is expected.</string>
     <string name="activities_code_hint_should_be_blank">Output line %1$d should be blank, but it’s `%2$s`.</string>
     <string name="activities_code_hint_decimal">Output line %1$d is `%2$s`, but `%3$s` is expected. Same number with a decimal point: print it as a whole number.</string>

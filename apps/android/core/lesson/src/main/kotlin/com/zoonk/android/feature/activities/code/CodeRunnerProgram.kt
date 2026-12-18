@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import com.zoonk.android.R
 import com.zoonk.android.ui.code.SPACE_CHARS
 import kotlinx.serialization.Serializable
+import java.util.Locale
 import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeRunnerFieldsMistakesInner as CodeRunnerMistake
 
 private val TRAILING_LINE_SPACE = Regex("""[\t ]+(?=[\n\r  ]|\z)""")
@@ -157,7 +158,9 @@ internal fun runHint(
     val wanted = target.getOrNull(index)
     val actual = printed.getOrNull(index)
     return when {
+        actual == null && wanted == "" -> RunHint.Message(R.string.activities_code_hint_missing_blank, listOf(line))
         actual == null -> RunHint.Message(R.string.activities_code_hint_missing, listOf(line, hintValue(checkNotNull(wanted))))
+        wanted == null && actual == "" -> RunHint.Message(R.string.activities_code_hint_extra_blank, listOf(line))
         wanted == null -> RunHint.Message(R.string.activities_code_hint_extra, listOf(line, hintValue(actual)))
         actual.isEmpty() -> RunHint.Message(R.string.activities_code_hint_blank, listOf(line, hintValue(wanted)))
         wanted.isEmpty() -> RunHint.Message(R.string.activities_code_hint_should_be_blank, listOf(line, hintValue(actual)))
@@ -182,7 +185,7 @@ private fun differenceHint(
             R.string.activities_code_hint_spacing
         }
 
-        actual.equals(expected, ignoreCase = true) -> {
+        actual.lowercase(Locale.ROOT) == expected.lowercase(Locale.ROOT) -> {
             R.string.activities_code_hint_letter_case
         }
 

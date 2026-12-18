@@ -104,6 +104,14 @@ class CodeRunnerProgramTest {
         assertEquals(RunHint.Message(R.string.activities_code_hint_extra, listOf(2, "b")), runHint("a", "a\nb"))
         assertEquals(RunHint.Message(R.string.activities_code_hint_blank, listOf(2, "b")), runHint("a\nb\nc", "a\n\nc"))
         assertEquals(RunHint.Message(R.string.activities_code_hint_should_be_blank, listOf(2, "b")), runHint("a\n\nc", "a\nb\nc"))
+        assertEquals(RunHint.Message(R.string.activities_code_hint_missing_blank, listOf(2)), runHint("a\n\nc", "a"))
+        assertEquals(RunHint.Message(R.string.activities_code_hint_extra_blank, listOf(2)), runHint("a", "a\n\nc"))
+    }
+
+    @Test
+    fun comparesLetterCaseLineByLineAsJavaScriptLowercasesIt() {
+        assertEquals(RunHint.Message(R.string.activities_code_hint_differs, listOf(1, "i", "İ")), runHint("İ", "i"))
+        assertEquals(RunHint.Message(R.string.activities_code_hint_letter_case, listOf(1, "ος", "ΟΣ")), runHint("ΟΣ", "ος"))
     }
 
     @Test
