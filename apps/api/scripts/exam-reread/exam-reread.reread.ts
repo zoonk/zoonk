@@ -20,6 +20,28 @@ vi.mock("@zoonk/ai/provenance/ai-generation-sink", async (importOriginal) => ({
   },
 }));
 
+/**
+ * The API's environment can name a shared Blob store, and a re-read copies public files there under
+ * production's source ids, so writes stay in this process. Reads still reach the stored copies.
+ */
+vi.mock("@vercel/blob", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  del: async () => null,
+  put: async (pathname: string) => {
+    const url = `https://exam-reread.invalid/${pathname}`;
+
+    return {
+      contentDisposition: "inline",
+      contentType: "",
+      downloadUrl: url,
+      etag: "",
+      pathname,
+      url,
+    };
+  },
+  setTtl: async () => null,
+}));
+
 const REPO_ROOT = new URL("../../../../", import.meta.url).pathname;
 const STAFF_OUTPUT_MIB = 256;
 const STAFF_OUTPUT_BYTES = STAFF_OUTPUT_MIB * 1024 * 1024;
@@ -91,7 +113,11 @@ function readProduction() {
 
 type Production = ReturnType<typeof readProduction>;
 
+/** A re-read can refresh its sources, so each one starts from production's copies too. */
 async function copySources(production: Production) {
+  await prisma.examBlueprint.deleteMany({ where: { id: production.blueprint.id } });
+  await prisma.source.deleteMany({ where: { id: { in: production.sources.map(({ id }) => id) } } });
+
   await prisma.source.createMany({
     // The database computes whether a source has readable text.
     data: production.sources.map(({ hasReadableText: _computed, ...source }) => ({
@@ -105,8 +131,9 @@ async function copySources(production: Production) {
 }
 
 /** Each re-read starts from what production stores, as one there would. */
-async function resetBlueprint({ blueprint, words }: Production) {
-  await prisma.examBlueprint.deleteMany({ where: { id: blueprint.id } });
+async function resetBlueprint(production: Production) {
+  const { blueprint, words } = production;
+  await copySources(production);
 
   await prisma.examBlueprint.create({
     data: {
@@ -156,7 +183,6 @@ test(
   "reads the exam's notice again with this checkout and lists what it would change",
   async () => {
     const production = readProduction();
-    await copySources(production);
     console.log(`Reading ${production.blueprint.name} again ${runs} times.`);
 
     const results: Awaited<ReturnType<typeof readAgain>>[] = [];

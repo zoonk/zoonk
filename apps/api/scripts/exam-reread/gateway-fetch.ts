@@ -1,3 +1,9 @@
+// By path: the package exports only the gateway fetches built on it.
+import {
+  NO_AI_SPEND_MESSAGE,
+  isAiSpendDisabled,
+} from "../../../../packages/ai/src/_utils/no-ai-spend";
+
 /** The gateway's key, or the Vercel login `vercel env pull` writes to `apps/api/.env`. */
 function readCredential(): [string, string][] {
   const key = process.env.AI_GATEWAY_API_KEY;
@@ -27,6 +33,10 @@ function readCredential(): [string, string][] {
  * call with this machine's own credential instead.
  */
 export const blockTestGatewayFetch: typeof fetch = async (input, init) => {
+  if (isAiSpendDisabled()) {
+    throw new Error(NO_AI_SPEND_MESSAGE);
+  }
+
   const headers = new Headers(init?.headers);
   readCredential().forEach(([name, value]) => headers.set(name, value));
 

@@ -2,52 +2,118 @@ import { type BlueprintContent } from "@zoonk/core/library/exams/blueprint-contr
 import { coversConvention } from "@zoonk/core/library/exams/stored-tasks";
 
 type Mock = NonNullable<BlueprintContent["structure"]["mock"]>;
-type Section = Mock["sections"][number];
-type Task = NonNullable<Section["tasks"]>[number];
+type Task = NonNullable<Mock["sections"][number]["tasks"]>[number];
+type Path = (number | string)[];
 
 export type ReadingChanges = { changed: string[]; gained: string[] };
 
-/** A convention is named by its opening words. */
-const RULE_OPENING = 80;
+/** Where a reading quotes or words what it read, which differs every time it reads the same rule. */
+const WORDING = new Set([
+  "basis",
+  "checkedAt",
+  "citation",
+  "citations",
+  "description",
+  "passage",
+  "text",
+]);
 
-function nameRule(text: string): string {
-  return `"${text.slice(0, RULE_OPENING)}…"`;
+/** Compared on their own: a re-read only adds levels, and words a convention its own way. */
+const OWN_RULES = new Set(["awards", "conventions"]);
+
+const VALUE_LENGTH = 80;
+
+function show(value: unknown): string {
+  const text = JSON.stringify(value) ?? "nothing";
+  return text.length > VALUE_LENGTH ? `${text.slice(0, VALUE_LENGTH)}…` : text;
 }
 
-function subjectNames(content: BlueprintContent): string[] {
-  return content.structure.subjects.map(({ name }) => name).toSorted();
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function describeList(values: readonly string[]): string {
-  return values.length > 0 ? values.join(", ") : "none";
+function isNameList(value: unknown[]): value is string[] {
+  return value.every((item) => typeof item === "string");
 }
 
-function compareValue({
-  label,
+function diffNames({ path, saved, stored }: { path: Path; saved: unknown; stored: string[] }) {
+  const kept = new Set(Array.isArray(saved) ? saved : []);
+  const lost = stored.filter((name) => !kept.has(name));
+
+  return lost.length > 0
+    ? [`${path.join(".")}: ${lost.length} of ${stored.length} missing, such as ${show(lost[0])}`]
+    : [];
+}
+
+/** Every stored value the saved content holds differently or not at all, wording aside. */
+function diffStored({
+  path,
   saved,
   stored,
 }: {
-  label: string;
+  path: Path;
   saved: unknown;
   stored: unknown;
 }): string[] {
+  if (Array.isArray(stored) && isNameList(stored)) {
+    return diffNames({ path, saved, stored });
+  }
+
+  if (Array.isArray(stored)) {
+    const items = Array.isArray(saved) ? saved : [];
+
+    return stored.flatMap((item, index) =>
+      diffStored({ path: [...path, index], saved: items[index], stored: item }),
+    );
+  }
+
+  if (isRecord(stored)) {
+    const fields = isRecord(saved) ? saved : {};
+
+    return Object.entries(stored)
+      .filter(([key]) => !WORDING.has(key) && !OWN_RULES.has(key))
+      .flatMap(([key, value]) =>
+        diffStored({ path: [...path, key], saved: fields[key], stored: value }),
+      );
+  }
+
   return JSON.stringify(stored) === JSON.stringify(saved)
     ? []
-    : [`${label}: ${JSON.stringify(stored)} → ${JSON.stringify(saved)}`];
+    : [`${path.join(".")}: ${show(stored)} → ${show(saved)}`];
 }
 
-function compareSubjects({ label, saved, stored }: { label: string; saved: Task; stored: Task }) {
-  const [before, after] = [stored.subjects ?? [], saved.subjects ?? []];
-
-  return before.toSorted().join("|") === after.toSorted().join("|")
-    ? []
-    : [`${label} subjects: ${describeList(before)} → ${describeList(after)}`];
+function nameRule(text: string): string {
+  return `"${text.slice(0, VALUE_LENGTH)}…"`;
 }
 
-function compareLevels({ label, saved, stored }: { label: string; saved: Task; stored: Task }) {
-  const savedCriteria = saved.grading?.criteria ?? [];
+/** A task's key, which learners' written answers point to, or its number, or its place. */
+function nameTask(task: Task, index: number): string {
+  return task.key ?? task.officialIdentifier ?? `#${index + 1}`;
+}
 
-  return (stored.grading?.criteria ?? []).flatMap((criterion, index) => {
+function pairTasks({ saved, stored }: { saved?: Mock; stored?: Mock }) {
+  return (stored?.sections ?? []).flatMap((section, sectionIndex) =>
+    (section.tasks ?? []).map((task, index) => {
+      const others = saved?.sections[sectionIndex]?.tasks ?? [];
+
+      const match = others.find(
+        (other, otherIndex) => nameTask(other, otherIndex) === nameTask(task, index),
+      );
+
+      return {
+        label: `part ${sectionIndex + 1} task ${task.officialIdentifier ?? `#${index + 1}`}`,
+        saved: match,
+        stored: task,
+      };
+    }),
+  );
+}
+
+function compareGrading({ label, saved, stored }: { label: string; saved?: Task; stored: Task }) {
+  const savedCriteria = saved?.grading?.criteria ?? [];
+  const conventions = (saved?.grading?.conventions ?? []).map(({ text }) => text);
+
+  const levels = (stored.grading?.criteria ?? []).flatMap((criterion, index) => {
     const [before, after] = [
       criterion.awards?.length ?? 0,
       savedCriteria[index]?.awards?.length ?? 0,
@@ -55,134 +121,44 @@ function compareLevels({ label, saved, stored }: { label: string; saved: Task; s
 
     return after < before ? [`${label} criterion ${index + 1} levels: ${before} → ${after}`] : [];
   });
-}
 
-function compareConventions({
-  label,
-  saved,
-  stored,
-}: {
-  label: string;
-  saved: Task;
-  stored: Task;
-}) {
-  const kept = (saved.grading?.conventions ?? []).map(({ text }) => text);
-
-  return (stored.grading?.conventions ?? []).flatMap(({ text }) =>
-    kept.some((fuller) => coversConvention({ fuller, rule: text }))
+  const lostRules = (stored.grading?.conventions ?? []).flatMap(({ text }) =>
+    conventions.some((fuller) => coversConvention({ fuller, rule: text }))
       ? []
-      : [`${label} convention: ${nameRule(text)}`],
+      : [`${label} convention ${nameRule(text)}`],
   );
+
+  return [...levels, ...lostRules];
 }
 
-function compareTask({ label, saved, stored }: { label: string; saved?: Task; stored: Task }) {
-  if (!saved) {
-    return [`${label}: missing`];
-  }
+function listGained({ label, saved, stored }: { label: string; saved?: Task; stored: Task }) {
+  const storedCriteria = stored.grading?.criteria ?? [];
+  const had = (stored.grading?.conventions ?? []).map(({ text }) => text);
 
-  return [
-    ...compareValue({ label: `${label} points`, saved: saved.points, stored: stored.points }),
-    ...compareValue({ label: `${label} count`, saved: saved.count, stored: stored.count }),
-    ...compareValue({ label: `${label} key`, saved: saved.key, stored: stored.key }),
-    ...compareSubjects({ label, saved, stored }),
-    ...compareLevels({ label, saved, stored }),
-    ...compareConventions({ label, saved, stored }),
-  ];
-}
-
-function nameTask(task: Task, index: number): string {
-  return `task ${task.officialIdentifier ?? `#${index + 1}`}`;
-}
-
-function compareSection({
-  index,
-  saved,
-  stored,
-}: {
-  index: number;
-  saved?: Section;
-  stored: Section;
-}): string[] {
-  const label = `part ${index + 1}`;
-
-  if (!saved) {
-    return [`${label}: missing`];
-  }
-
-  const savedTasks = saved.tasks ?? [];
-
-  return [
-    ...(["kind", "minutes", "questions"] as const).flatMap((field) =>
-      compareValue({ label: `${label} ${field}`, saved: saved[field], stored: stored[field] }),
-    ),
-    ...(stored.tasks ?? []).flatMap((task, taskIndex) =>
-      compareTask({
-        label: `${label} ${nameTask(task, taskIndex)}`,
-        saved: savedTasks.find(
-          (other, otherIndex) => nameTask(other, otherIndex) === nameTask(task, taskIndex),
-        ),
-        stored: task,
-      }),
-    ),
-  ];
-}
-
-function compareScoring({ saved, stored }: { saved?: Mock; stored?: Mock }): string[] {
-  const [before, after] = [stored?.scoring, saved?.scoring];
-
-  return [
-    ...compareValue({ label: "scale", saved: after?.scale?.name, stored: before?.scale?.name }),
-    ...compareValue({ label: "method", saved: after?.method, stored: before?.method }),
-    ...compareValue({
-      label: "marking rows",
-      saved: after?.marking?.length,
-      stored: before?.marking?.length,
-    }),
-  ];
-}
-
-function findStoredTask({ stored, task }: { stored?: Section; task: Task }): Task | undefined {
-  return stored?.tasks?.find((other) => other.officialIdentifier === task.officialIdentifier);
-}
-
-function gainedLevels({ before, label, task }: { before?: Task; label: string; task: Task }) {
-  return (task.grading?.criteria ?? []).flatMap((criterion, index) => {
-    const [had, has] = [
-      before?.grading?.criteria[index]?.awards?.length ?? 0,
+  const levels = (saved?.grading?.criteria ?? []).flatMap((criterion, index) => {
+    const [before, after] = [
+      storedCriteria[index]?.awards?.length ?? 0,
       criterion.awards?.length ?? 0,
     ];
 
-    return has > had ? [`${label} criterion ${index + 1} levels: ${had} → ${has}`] : [];
+    return after > before ? [`${label} criterion ${index + 1} levels: ${before} → ${after}`] : [];
   });
-}
 
-function gainedConventions({ before, label, task }: { before?: Task; label: string; task: Task }) {
-  const had = (before?.grading?.conventions ?? []).map(({ text }) => text);
-
-  return (task.grading?.conventions ?? []).flatMap(({ text }) =>
-    had.some((rule) => coversConvention({ fuller: rule, rule: text }))
+  const rules = (saved?.grading?.conventions ?? []).flatMap(({ text }) =>
+    had.some(
+      (rule) =>
+        coversConvention({ fuller: text, rule }) || coversConvention({ fuller: rule, rule: text }),
+    )
       ? []
-      : [`${label} convention: ${nameRule(text)}`],
+      : [`${label} convention ${nameRule(text)}`],
   );
-}
 
-function listGained({ saved, stored }: { saved: Mock; stored?: Mock }): string[] {
-  return saved.sections.flatMap((section, index) =>
-    (section.tasks ?? []).flatMap((task, taskIndex) => {
-      const label = `part ${index + 1} ${nameTask(task, taskIndex)}`;
-      const before = findStoredTask({ stored: stored?.sections[index], task });
-
-      return [
-        ...gainedLevels({ before, label, task }),
-        ...gainedConventions({ before, label, task }),
-      ];
-    }),
-  );
+  return [...levels, ...rules];
 }
 
 /**
- * What a re-read would change in what a learner's mock exam and planner read: anything stored that it
- * drops or changes, and the levels and conventions it adds.
+ * What a re-read would change in what a learner's mock exam and planner read: every stored fact it
+ * drops or holds differently, and the levels and conventions it adds.
  */
 export function compareReading({
   saved,
@@ -191,30 +167,22 @@ export function compareReading({
   saved: BlueprintContent;
   stored: BlueprintContent;
 }): ReadingChanges {
-  const [before, after] = [stored.structure.mock ?? undefined, saved.structure.mock ?? undefined];
+  const tasks = pairTasks({
+    saved: saved.structure.mock ?? undefined,
+    stored: stored.structure.mock ?? undefined,
+  });
+
+  const setAside =
+    saved.edition.setAside && !stored.edition.setAside
+      ? [`reading set aside: ${show(saved.edition.setAside)}`]
+      : [];
 
   return {
     changed: [
-      ...compareValue({
-        label: "subjects",
-        saved: subjectNames(saved),
-        stored: subjectNames(stored),
-      }),
-      ...compareValue({
-        label: "question count",
-        saved: saved.edition.questionCount,
-        stored: stored.edition.questionCount,
-      }),
-      ...(before?.sections ?? []).flatMap((section, index) =>
-        compareSection({ index, saved: after?.sections[index], stored: section }),
-      ),
-      ...compareScoring({ saved: after, stored: before }),
-      ...compareValue({
-        label: "check problems",
-        saved: saved.edition.check?.problems ?? [],
-        stored: stored.edition.check?.problems ?? [],
-      }),
+      ...setAside,
+      ...diffStored({ path: [], saved, stored }),
+      ...tasks.flatMap((task) => compareGrading(task)),
     ],
-    gained: after ? listGained({ saved: after, stored: before }) : [],
+    gained: tasks.flatMap((task) => listGained(task)),
   };
 }
