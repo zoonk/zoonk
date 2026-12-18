@@ -86,6 +86,9 @@ export async function exportCurrentUserData() {
     learningProfile,
     sayings,
     lenses,
+    explorationInputs,
+    situationWorlds,
+    teachingChanges,
   ] = await Promise.all([
     prisma.user.findUniqueOrThrow({
       select: { createdAt: true, email: true, image: true, name: true, username: true },
@@ -112,6 +115,12 @@ export async function exportCurrentUserData() {
     readLearningProfile(userId),
     prisma.learnerSaying.findMany({ orderBy: byCreation, where: { userId } }),
     prisma.goalLens.findMany({ orderBy: byCreation, where: { userId } }),
+    prisma.explorationInput.findMany({
+      orderBy: [{ updatedAt: "asc" }, { id: "asc" }],
+      where: { userId },
+    }),
+    prisma.situationWorld.findMany({ orderBy: byCreation, where: { userId } }),
+    prisma.teachingChange.findMany({ orderBy: byCreation, where: { userId } }),
   ]);
 
   return {
@@ -124,6 +133,7 @@ export async function exportCurrentUserData() {
       createdAt,
       note,
     })),
+    explorationInputs,
     exportedAt: await getRequestInstant(),
     feedback: { messages: feedbackMessages },
     goals,
@@ -140,8 +150,10 @@ export async function exportCurrentUserData() {
     })),
     progress: { daily: dailyProgress, learningEvents, totals: progress },
     sayings,
+    situationWorlds,
     start,
     study,
+    teachingChanges,
     usage,
   };
 }
