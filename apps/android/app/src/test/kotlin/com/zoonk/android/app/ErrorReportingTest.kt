@@ -71,7 +71,7 @@ class ErrorReportingTest {
                 "start",
                 operation = "GET /v1/me/summary",
                 cause = "MissingFieldException",
-                reason = "Field 'rebuild' is required",
+                reason = "missing rebuild",
             ),
         )
 
@@ -92,7 +92,7 @@ class ErrorReportingTest {
             mapOf("failure.route" to "/start", "failure.operation" to "GET /v1/me/summary", "failure.cause" to "MissingFieldException"),
             unreadable.tags,
         )
-        assertEquals("Field 'rebuild' is required", unreadable.getExtra("failure.reason"))
+        assertEquals("missing rebuild", unreadable.getExtra("failure.reason"))
     }
 
     @Test

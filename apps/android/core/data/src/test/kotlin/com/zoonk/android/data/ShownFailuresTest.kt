@@ -66,7 +66,6 @@ class ShownFailuresTest {
                         "answers that didn't go through",
                         "plan",
                         cause = "SerializationException",
-                        reason = "at path: $.score",
                     ),
                 ),
                 sent,
@@ -92,7 +91,7 @@ class ShownFailuresTest {
                 val report = sent.single()
                 assertEquals("GET /v1/me/summary", report.operation)
                 assertEquals("MissingFieldException", report.cause)
-                assertTrue(report.reason, report.reason.orEmpty().contains("are required for type"))
+                assertTrue(report.reason, report.reason.orEmpty().startsWith("missing "))
                 assertTrue(report.reason, "Ana" !in report.reason.orEmpty())
             }
         }

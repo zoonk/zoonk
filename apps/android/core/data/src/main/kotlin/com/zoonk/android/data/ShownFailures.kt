@@ -2,7 +2,6 @@ package com.zoonk.android.data
 
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.MissingFieldException
-import kotlinx.serialization.SerializationException
 
 /** What a learner was shown when something failed, in main's words where main shows the same (`reportShownFailure`). */
 enum class ShownFailure(
@@ -18,8 +17,8 @@ enum class ShownFailure(
 
 /**
  * One issue per [kind] and [screen], as main groups them; [status] and [code] are the API's answer, when there was one.
- * [operation] is the request that failed, and [cause] and [reason] say why when it wasn't the API's refusal, such as an
- * answer that doesn't match the contract.
+ * [operation] is the request that failed, and [cause] says why when it wasn't the API's refusal, such as an answer that
+ * doesn't match the contract, with the fields it lacked as [reason].
  */
 data class ShownFailureReport(
     val kind: String,
@@ -69,7 +68,7 @@ object ShownFailures {
                 api?.code,
                 api?.operation,
                 unexpected?.javaClass?.simpleName,
-                (unexpected as? SerializationException)?.reason(),
+                unexpected?.reason(),
             ),
         )
     }
@@ -82,15 +81,9 @@ object ShownFailures {
     }
 }
 
-/**
- * A missing field's message is made of the contract's names and where in the answer. Other decoding messages can quote
- * the answer, which can carry what a learner wrote, so only where in the answer is kept.
- */
+/** The contract's names for what the answer lacked; a decoder's message or path can quote the answer, which can carry what a learner wrote. */
 @OptIn(ExperimentalSerializationApi::class)
-private fun SerializationException.reason(): String? =
-    if (this is MissingFieldException) message else message?.let(ANSWER_PATH::find)?.value
-
-private val ANSWER_PATH = Regex("at path: \\S+")
+private fun Throwable.reason(): String? = (this as? MissingFieldException)?.missingFields?.joinToString(prefix = "missing ")
 
 /**
  * Being offline, a session that ended and something that's gone are expected, and so are the API's admission refusals

@@ -115,7 +115,7 @@ class ApiServices(
 /** The answer to [operation] doesn't match this app's contract, such as a field it requires that wasn't sent. */
 class UnreadableAnswer(
     val operation: String?,
-    cause: SerializationException,
+    cause: Throwable,
 ) : SerializationException(cause.message, cause)
 
 /**
@@ -148,6 +148,9 @@ private object Operations : Converter.Factory() {
             try {
                 next.convert(body)
             } catch (e: SerializationException) {
+                throw UnreadableAnswer(operation, e)
+            } catch (e: IllegalArgumentException) {
+                // A field's own serializer, such as a UUID's, rejects a malformed value with this.
                 throw UnreadableAnswer(operation, e)
             }
         }
