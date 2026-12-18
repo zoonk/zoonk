@@ -81,7 +81,15 @@ if (values.help || positionals.length === 0) {
       throw new Error(`No captures in ${positionals.join(", ")}`);
     }
 
-    const evaluated = inputs.map((input) => ({ ...input, ...evaluateFile(input.file) }));
+    const captures = inputs.flatMap(({ file }) => file.captures);
+
+    // Each file's own native captures, judged against every web capture this run read.
+    const evaluated = inputs.map((input) => {
+      const own = evaluateFile(input.file);
+      const findings = [...own.findings, ...webGapLeads(input.file.captures, captures)];
+
+      return { ...input, findings, summary: summarize(findings, own.summary.scenariosMissing) };
+    });
 
     if (values.write) {
       await Promise.all(
@@ -108,14 +116,11 @@ if (values.help || positionals.length === 0) {
 
     const sourceOf = (path: string) => relative(shared.join(sep) || sep, path);
 
-    const findings = [
-      ...evaluated.flatMap((input) =>
-        evaluated.length > 1
-          ? input.findings.map((item) => ({ ...item, source: sourceOf(input.path) }))
-          : input.findings,
-      ),
-      ...webGapLeads(evaluated.flatMap(({ file }) => file.captures)),
-    ];
+    const findings = evaluated.flatMap((input) =>
+      evaluated.length > 1
+        ? input.findings.map((item) => ({ ...item, source: sourceOf(input.path) }))
+        : input.findings,
+    );
 
     // Each file's own list of required scenarios: "not listed" only when no file lists any.
     const listed = evaluated.flatMap(({ summary: { scenariosMissing } }) =>

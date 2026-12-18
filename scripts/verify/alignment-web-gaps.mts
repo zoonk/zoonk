@@ -234,21 +234,57 @@ function gapLeads(web: Capture, native: Capture): AlignmentFinding[] {
   });
 }
 
-/**
- * Every native capture judged against the web's capture of its screen: the same page, or the one
- * page the web's captures hold at its size, language and text size (an Android render, named after
- * its test, beside the web's capture of the page it draws).
- */
-export function webGapLeads(captures: Capture[]): AlignmentFinding[] {
-  const webs = captures.filter((capture) => capture.platform === "web");
+function reached(capture: Capture) {
+  return capture.reached !== false;
+}
 
-  return captures
-    .filter((capture) => capture.platform !== "web")
+/** The web captures a native capture is judged against: of its page, else the run's only page. */
+function pairsOf(native: Capture, room: Capture[]) {
+  const page = room.filter((web) => pageOf(web.screen) === pageOf(native.screen));
+
+  if (page.length > 0) {
+    return page;
+  }
+
+  return new Set(room.map((web) => pageOf(web.screen))).size === 1 ? room : [];
+}
+
+/** The lead for a native capture no web capture pairs with: its spacing went unmeasured. */
+function unpaired(native: Capture, pages: string[]): AlignmentFinding {
+  return {
+    configuration: configurationName(native.configuration),
+    detail:
+      pages.length === 0
+        ? "no web capture at its size, language and text size"
+        : `the web's captures hold ${pages.join(", ")}, none of them this screen`,
+    level: "discovery",
+    message: "no web capture of this screen to measure its spacing against (web-gaps)",
+    piece: "page",
+    rule: "web-gaps",
+    scenario: native.scenario,
+    screen: native.screen,
+  };
+}
+
+/**
+ * Each native capture in `natives` judged against the web's capture of its screen in `captures`:
+ * the same page, or the one page the web's captures hold at its size, language and text size (an
+ * Android render, named after its test, beside the web's capture of the page it draws). One that no
+ * web capture pairs with is a lead, never silently skipped. A capture whose run never reached its
+ * screen isn't judged.
+ */
+export function webGapLeads(natives: Capture[], captures = natives): AlignmentFinding[] {
+  const webs = captures.filter((capture) => capture.platform === "web" && reached(capture));
+
+  return natives
+    .filter((capture) => capture.platform !== "web" && reached(capture))
     .flatMap((native) => {
       const room = webs.filter((web) => sameRoom(web, native));
-      const page = room.filter((web) => pageOf(web.screen) === pageOf(native.screen));
-      const only = new Set(room.map((web) => pageOf(web.screen))).size === 1 ? room : [];
+      const pages = [...new Set(room.map((web) => pageOf(web.screen)))];
+      const paired = pairsOf(native, room);
 
-      return (page.length > 0 ? page : only).flatMap((web) => gapLeads(web, native));
+      return paired.length > 0
+        ? paired.flatMap((web) => gapLeads(web, native))
+        : [unpaired(native, pages)];
     });
 }

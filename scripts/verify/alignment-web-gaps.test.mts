@@ -53,7 +53,24 @@ describe("a native screen's room between its texts, against main's", () => {
     );
   });
 
-  it("compares nothing without the web's capture of the screen", () => {
-    assert.deepEqual(webGapLeads([real("apple /plan before, phone")]), []);
+  it("leads with a native screen no web capture pairs with, never passing it silently", () => {
+    const render = real("android stats overview before, phone");
+
+    assert.deepEqual(
+      webGapLeads([render, ...web]).map(({ level, rule }) => ({ level, rule })),
+      [{ level: "discovery", rule: "web-gaps" }],
+    );
+
+    assert.deepEqual(
+      webGapLeads([real("apple /plan before, phone")]).map(({ level }) => level),
+      ["discovery"],
+    );
+  });
+
+  it("judges no capture whose run never reached its screen", () => {
+    assert.deepEqual(
+      webGapLeads([...web, { ...real("apple /stats before, phone"), reached: false }]),
+      [],
+    );
   });
 });
