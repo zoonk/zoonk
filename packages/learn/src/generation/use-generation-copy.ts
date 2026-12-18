@@ -148,15 +148,6 @@ function useWritingPromptCopy(): KindCopy<"writingPrompt"> {
   };
 }
 
-function useSetupLessonCopy(): KindCopy<"setupLesson"> {
-  const t = useExtracted();
-
-  return {
-    name: t("Adding a setup lesson"),
-    phases: { write: { label: t("Writing the setup for your device") } },
-  };
-}
-
 /** Hooks can't be skipped, so every kind's copy is built and the wait reads its own. */
 export function useGenerationCopy(kind: GenerationKind): {
   name: string;
@@ -178,7 +169,6 @@ export function useGenerationCopy(kind: GenerationKind): {
     mockPaper: useMockPaperCopy(),
     placement,
     placementQuestions: placement,
-    setupLesson: useSetupLessonCopy(),
     speakingMock: useSpeakingMockCopy(),
     speakingPaper: useSpeakingPaperCopy(),
     testOutQuestions: useTestOutQuestionsCopy(),

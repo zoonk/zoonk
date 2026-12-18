@@ -1,7 +1,6 @@
 import "server-only";
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { prisma } from "@zoonk/db";
-import { isSetupSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { listPlannerTemplates } from "../activities/writer-templates";
 import { getLessonAudience, getLessonCountry } from "../content-country";
@@ -253,7 +252,6 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       practitioner: audience === "practitioner",
       product: chapter?.homeCourse ? toPromptProduct(chapter.homeCourse) : null,
       quick: isQuickLessonIdentityKey(lesson.identityKey),
-      setup: lesson.skills.some(({ skill }) => isSetupSkillIdentityKey(skill.identityKey)),
       shortAnswers,
       sources: sources.length > 0 ? formatMaterialPages(sources) : undefined,
       targetLanguage: lesson.targetLanguage,

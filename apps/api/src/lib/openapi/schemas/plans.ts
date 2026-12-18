@@ -11,7 +11,6 @@ import {
   pathChangeViewSchema,
   planPathFieldsSchema,
 } from "@zoonk/core/plans/plan-path-view-contract";
-import { TOOL_CHOICES, TOOL_SYSTEMS } from "@zoonk/core/plans/plan-tools-contract";
 import { planPlacementTestSchema } from "@zoonk/core/plans/plan-view-contract";
 import { writtenPracticeSchema } from "@zoonk/core/plans/written-practice-contract";
 import { GoalKind } from "@zoonk/db";
@@ -19,34 +18,6 @@ import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { planAreaSchema } from "./plan-areas";
-
-const planToolSchema = z
-  .object({
-    choice: z
-      .enum(TOOL_CHOICES)
-      .nullable()
-      .meta({
-        description:
-          "null until the learner answers: have (they have it), setup (a setup lesson comes first), none (no install, examples only)",
-      }),
-    essential: z
-      .boolean()
-      .meta({ description: "True when a chapter needs it to practice; false when it only helps" }),
-    later: z
-      .boolean()
-      .meta({
-        description:
-          "Only later stages use it; clients list it under More later instead of asking now",
-      }),
-    name: z
-      .string()
-      .meta({ description: "Generic name, such as Spreadsheet (Google Sheets or Excel)" }),
-    system: z
-      .enum(TOOL_SYSTEMS)
-      .nullable()
-      .meta({ description: "The device the setup lesson is for; phone means no computer" }),
-  })
-  .meta({ id: "PlanTool" });
 
 const untilSchema = z.iso
   .date()
@@ -171,12 +142,6 @@ export const planResponseSchema = z
         .array(z.enum(LANGUAGE_ACTIVITY_TYPES))
         .meta({ description: "Language practice left out of lessons; empty for other goals" }),
     }),
-    tools: z
-      .array(planToolSchema)
-      .meta({
-        description:
-          "You'll use: the tools the plan's chapters use, essential first, with the learner's answer; empty when none do",
-      }),
     writtenPractice: writtenPracticeSchema
       .nullable()
       .meta({

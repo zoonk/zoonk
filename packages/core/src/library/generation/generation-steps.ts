@@ -123,9 +123,3 @@ const MOCK_PAPER_STEPS = [
 export type MockPaperStepName = (typeof MOCK_PAPER_STEPS)[number];
 
 export const MOCK_PAPER_READY_STEP: MockPaperStepName = "mockPaperReady";
-
-const SETUP_LESSON_STEPS = ["joinSetupLessons", "writeSetupLessons", "setupLessonsReady"] as const;
-
-export type SetupLessonStepName = (typeof SETUP_LESSON_STEPS)[number];
-
-export const SETUP_LESSONS_READY_STEP: SetupLessonStepName = "setupLessonsReady";

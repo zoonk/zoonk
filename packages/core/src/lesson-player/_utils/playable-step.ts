@@ -108,9 +108,7 @@ function buildActivityStep(row: PlayableStepRow): PlayableActivityStep | null {
 }
 
 /** The explore's solved end state follows the explanation's content, a learner's own version included. */
-export function withExploreExpected(
-  step: PlayableTeachingStepOf<"explanation">,
-): PlayableExplanationStep {
+function withExploreExpected(step: PlayableTeachingStepOf<"explanation">): PlayableExplanationStep {
   const { explore } = step.content;
   const exploreExpected = explore ? getExploreExpected(explore) : null;
 

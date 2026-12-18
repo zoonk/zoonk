@@ -1,142 +1,51 @@
 import "server-only";
-import { NO_INSTALL_TOOL_KEY } from "@zoonk/ai/tasks/variants/step-variant-key";
 import { type StepKind, type StepVariant, prisma } from "@zoonk/db";
-import { type PlanToolChoice, parsePlanSettings } from "../../plans/path/plan-state";
 import { findLearnerLessonPlan } from "../_utils/learner-lesson-plan";
-import { getToolKey, parseChapterTools } from "../chapters/chapter-tools";
 import { getGoalField } from "../items/item-field";
-import { toVariantKey } from "./variant-keys";
 
-export const TOOL_VERSION_SCREENS: ReadonlySet<StepKind> = new Set([
-  "check",
-  "explanation",
-  "workedExample",
-]);
-
-export type ToolVersion = { key: string; label: string };
-
-export type LearnerVersionKeys = { field: string | null; tool: ToolVersion | null };
-
-const NO_VERSIONS: LearnerVersionKeys = { field: null, tool: null };
-
-type ChapterTool = ReturnType<typeof parseChapterTools>[number];
-
-export function pickToolVersion({
-  choices,
-  tools,
-}: {
-  choices: readonly PlanToolChoice[];
-  tools: readonly ChapterTool[];
-}): ToolVersion | null {
-  const answered = tools
-    .toSorted((a, b) => Number(b.essential) - Number(a.essential))
-    .flatMap((tool) => {
-      const choice = choices.find((item) => getToolKey(item.name) === getToolKey(tool.name));
-      return choice ? [{ choice: choice.choice, tool }] : [];
-    });
-
-  const [first] = answered;
-
-  if (!first) {
-    return null;
-  }
-
-  return first.choice === "none"
-    ? { key: NO_INSTALL_TOOL_KEY, label: NO_INSTALL_TOOL_KEY }
-    : { key: toVariantKey(getToolKey(first.tool.name)), label: first.tool.name };
-}
-
-export async function loadChapterToolsById(
-  chapterIds: readonly string[],
-): Promise<Map<string, ChapterTool[]>> {
-  const chapters =
-    chapterIds.length > 0
-      ? await prisma.chapter.findMany({
-          select: { id: true, tools: true },
-          where: { id: { in: [...new Set(chapterIds)] } },
-        })
-      : [];
-
-  return new Map(chapters.map((chapter) => [chapter.id, parseChapterTools(chapter.tools)]));
-}
-
-export async function loadLearnerVersionKeys({
+/** The learner's field, whose version of a lesson's challenge they see; null sees the shared one. */
+export async function loadLearnerField({
   lessonId,
   userId,
 }: {
   lessonId: string;
   userId: string;
-}): Promise<LearnerVersionKeys> {
+}): Promise<string | null> {
   const plan = await findLearnerLessonPlan({ lessonId, userId });
-
-  if (!plan) {
-    return NO_VERSIONS;
-  }
-
-  const chapterIds = plan.items.flatMap((item) => item.chapterId ?? []);
-  const toolsByChapter = await loadChapterToolsById(chapterIds);
-
-  return {
-    field: getGoalField(plan.goal.details),
-    tool: pickToolVersion({
-      choices: parsePlanSettings(plan.settings).tools,
-      tools: chapterIds.flatMap((chapterId) => toolsByChapter.get(chapterId) ?? []),
-    }),
-  };
-}
-
-function getWantedVersion({
-  keys,
-  stepKind,
-}: {
-  keys: LearnerVersionKeys;
-  stepKind: StepKind;
-}): { key: string; kind: "field" | "tool" } | null {
-  if (stepKind === "challenge") {
-    return keys.field ? { key: keys.field, kind: "field" } : null;
-  }
-
-  return keys.tool && TOOL_VERSION_SCREENS.has(stepKind)
-    ? { key: keys.tool.key, kind: "tool" }
-    : null;
+  return plan ? getGoalField(plan.goal.details) : null;
 }
 
 export function findLearnerVersion({
-  keys,
+  field,
   step,
   versions,
 }: {
-  keys: LearnerVersionKeys;
+  field: string | null;
   step: { id: string; kind: StepKind };
   versions: readonly StepVariant[];
 }): StepVariant | undefined {
-  const wanted = getWantedVersion({ keys, stepKind: step.kind });
-
-  return wanted
+  return field && step.kind === "challenge"
     ? versions.find(
         (version) =>
-          version.stepId === step.id && version.kind === wanted.kind && version.key === wanted.key,
+          version.stepId === step.id && version.kind === "field" && version.key === field,
       )
     : undefined;
 }
 
 export async function loadLearnerVersions({
-  keys,
+  field,
   stepIds,
 }: {
-  keys: LearnerVersionKeys;
+  field: string | null;
   stepIds: readonly string[];
 }): Promise<StepVariant[]> {
-  const wanted = [
-    ...(keys.field ? [{ key: keys.field, kind: "field" as const }] : []),
-    ...(keys.tool ? [{ key: keys.tool.key, kind: "tool" as const }] : []),
-  ];
-
-  if (wanted.length === 0 || stepIds.length === 0) {
+  if (!field || stepIds.length === 0) {
     return [];
   }
 
-  return prisma.stepVariant.findMany({ where: { OR: wanted, stepId: { in: [...stepIds] } } });
+  return prisma.stepVariant.findMany({
+    where: { key: field, kind: "field", stepId: { in: [...stepIds] } },
+  });
 }
 
 export async function withLearnerVersionRows<
@@ -147,15 +56,15 @@ export async function withLearnerVersionRows<
     kind: StepKind;
   },
 >({ lessonId, rows, userId }: { lessonId: string; rows: TRow[]; userId: string }): Promise<TRow[]> {
-  const keys = await loadLearnerVersionKeys({ lessonId, userId });
-  const versions = await loadLearnerVersions({ keys, stepIds: rows.map((row) => row.id) });
+  const field = await loadLearnerField({ lessonId, userId });
+  const versions = await loadLearnerVersions({ field, stepIds: rows.map((row) => row.id) });
 
   if (versions.length === 0) {
     return rows;
   }
 
   return rows.map((row) => {
-    const version = findLearnerVersion({ keys, step: row, versions });
+    const version = findLearnerVersion({ field, step: row, versions });
     return version ? { ...row, content: version.content, itemId: null } : row;
   });
 }
