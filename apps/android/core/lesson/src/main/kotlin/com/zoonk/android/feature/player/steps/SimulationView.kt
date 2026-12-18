@@ -3,12 +3,15 @@ package com.zoonk.android.feature.player.steps
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -32,6 +35,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityAnnouncement
@@ -56,10 +60,10 @@ import com.zoonk.android.feature.player.model.format
 import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
-import com.zoonk.android.ui.components.SelectionChip
-import com.zoonk.android.ui.components.SelectionChips
+import com.zoonk.android.ui.components.MenuSelect
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import java.text.NumberFormat
@@ -195,30 +199,40 @@ internal fun SimulationView(
                 val slot = scene.ruleSlots.first { it.id == screen.slot }
                 val rule = state.ruleDraft(id, step)
                 val action = slot.actions.first { it.id == rule.action }
-                if (part.showsScreen) QuestionText(slot.prompt)
+                val context = RunContext(facts = slot.practice.facts, rule = rule)
+                val practice = scene.runSituation(slot.practice.choices, context)
+                if (part.showsScreen) {
+                    QuestionText(slot.prompt)
+                    if (scene.view.kind == "drawing") Drawing(scene.view, scene.drawingValues(practice, context))
+                }
                 if (part.showsTurn) {
-                    Text(slot.words.beforeTrigger)
-                    SelectionChips {
-                        slot.triggers.forEach {
-                            SelectionChip(
-                                it.label,
-                                it.id == rule.trigger,
-                                { actions.select(Simulation(rule = rule.copy(trigger = it.id))) },
-                                enabled = !locked,
-                            )
-                        }
-                    }
-                    Text(slot.words.beforeAction)
-                    SelectionChips {
-                        slot.actions.forEach {
-                            SelectionChip(it.label, it.id == rule.action, {
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val labelWidth = if (maxWidth >= 600.dp && !isLargeText()) maxWidth / 3 else null
+                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            RuleChoice(
+                                slot.words.beforeTrigger,
+                                labelWidth,
+                                slot.triggers,
+                                slot.triggers.first { it.id == rule.trigger },
+                                { it.label },
+                                locked,
+                            ) { actions.select(Simulation(rule = rule.copy(trigger = it.id))) }
+                            RuleChoice(slot.words.beforeAction, labelWidth, slot.actions, action, { it.label }, locked) {
                                 actions.select(Simulation(rule = rule.copy(action = it.id, value = it.input.start)))
-                            }, enabled = !locked)
+                            }
+                            FlowRow(
+                                Modifier.padding(start = labelWidth?.plus(24.dp) ?: 0.dp),
+                                itemVerticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Amount(action.input, rule.value, locked) { actions.select(Simulation(rule = rule.copy(value = it))) }
+                                slot.words.afterAmount?.let {
+                                    Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
                         }
                     }
-                    Amount(action.input, rule.value, locked) { actions.select(Simulation(rule = rule.copy(value = it))) }
-                    slot.words.afterAmount?.let { Text(it) }
-                    val practice = scene.runSituation(slot.practice.choices, RunContext(facts = slot.practice.facts, rule = rule))
                     if (practice is SituationRun.Ended) {
                         val reading = scene.readings.first { it.id == slot.readout.reading }
                         RuleReadout(slot.readout.text.replace("{value}", scene.reading(reading, practice, locale)))
@@ -275,6 +289,44 @@ internal fun SimulationView(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun <T> RuleChoice(
+    phrase: String,
+    labelWidth: Dp?,
+    options: List<T>,
+    value: T,
+    label: (T) -> String,
+    locked: Boolean,
+    onPick: (T) -> Unit,
+) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val control = @Composable {
+        if (options.size == 1) {
+            Text(
+                label(value),
+                Modifier
+                    .fillMaxWidth()
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        } else {
+            MenuSelect(phrase, options, value, { label(it) }, onPick, enabled = !locked)
+        }
+    }
+    if (labelWidth == null) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(phrase, color = muted)
+            control()
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(phrase, Modifier.width(labelWidth), color = muted)
+            control()
         }
     }
 }
