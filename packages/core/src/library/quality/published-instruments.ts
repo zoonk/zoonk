@@ -1,6 +1,11 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { getInstrumentScreens } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import {
+  type LessonScreen,
+  type LessonSpec,
+  SIMULATION_TEMPLATE,
+  getInstrumentScreens,
+} from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { writeLessonActivities } from "@zoonk/ai/tasks/lesson-writer/lesson-activities";
 import {
   type WrittenLesson,
@@ -15,6 +20,7 @@ import {
 } from "../lessons/_utils/lesson-writing-inputs";
 import { type ScreenProvenance } from "../lessons/_utils/save-lesson-content";
 import { type LessonCheckPlan } from "../lessons/write-lesson-content";
+import { readFirstTwist, reopenSimulation } from "../simulations/written-simulation";
 import {
   BACKGROUND_TIER,
   type CheckContext,
@@ -68,18 +74,51 @@ async function loadInstruments({
     : loaded;
 }
 
+/** A screen that reopens a decision: its way back, or the twist check of a situation over turns. */
+function reopensDecision(screen: LessonScreen | undefined): boolean {
+  return (
+    screen?.kind === "wayBack" ||
+    (screen?.kind === "check" && screen.activityTemplate === SIMULATION_TEMPLATE)
+  );
+}
+
+/** A situation's way back and twist are its decision's own situation on another screen. */
+function reopensSimulation({ index, spec }: { index: number; spec: LessonSpec }): boolean {
+  const screen = spec.screens[index];
+  const decision = screen?.decision ?? null;
+
+  return (
+    reopensDecision(screen) &&
+    decision !== null &&
+    spec.screens[decision]?.activityTemplate === SIMULATION_TEMPLATE
+  );
+}
+
+function toTwist(decision: WrittenScreen | undefined): WrittenScreen | null {
+  if (decision?.kind !== "activity" || decision.template !== SIMULATION_TEMPLATE) {
+    return null;
+  }
+
+  const twist = readFirstTwist(decision.content);
+  const content = twist && reopenSimulation(decision.content, { kind: "twist", twist });
+
+  return content ? { ...decision, content } : null;
+}
+
 function swapIn({
   lesson,
+  spec,
   written,
 }: {
   lesson: WrittenLesson;
+  spec: LessonSpec;
   written: WrittenInstruments;
 }): WrittenLesson {
   const activities = new Map(written.data.map(({ index, screen }) => [index, screen]));
   const explores = new Map(written.explores.map(({ explore, index }) => [index, explore]));
   const wayBacks = new Map(written.wayBacks.map(({ index, instruction }) => [index, instruction]));
 
-  const screens = lesson.screens.map((screen, index): WrittenScreen => {
+  const swapped = lesson.screens.map((screen, index): WrittenScreen => {
     const activity = activities.get(index);
     const explore = explores.get(index);
     const instruction = wayBacks.get(index);
@@ -95,16 +134,26 @@ function swapIn({
     return instruction === undefined ? screen : { instruction, kind: "wayBack" };
   });
 
+  const screens = swapped.map((screen, index) => {
+    const planned = spec.screens[index];
+    const decision = planned?.decision ?? null;
+
+    return planned?.kind === "check" && reopensSimulation({ index, spec }) && decision !== null
+      ? (toTwist(swapped[decision]) ?? screen)
+      : screen;
+  });
+
   return { ...lesson, screens };
 }
 
-/** A decision and the way backs that reopen it stand or fall together. */
+/** A decision and the screens that reopen it stand or fall together. */
 function linkedScreens({ index, inputs }: { index: number; inputs: LessonWritingInputs }) {
   const { screens } = inputs.spec;
-  const decision = screens[index]?.kind === "wayBack" ? (screens[index]?.decision ?? null) : index;
+  const planned = screens[index];
+  const decision = reopensDecision(planned) ? (planned?.decision ?? null) : index;
 
   return screens.flatMap((screen, position) =>
-    position === decision || (screen.kind === "wayBack" && screen.decision === decision)
+    position === decision || (reopensDecision(screen) && screen.decision === decision)
       ? [position]
       : [],
   );
@@ -177,24 +226,27 @@ async function writeAndProve({
 }) {
   const { gate, inputs } = loaded;
 
-  const indexes =
-    failed.length > 0 ? failed.map(({ index }) => index) : getInstrumentScreens(inputs.spec);
+  const indexes = (
+    failed.length > 0 ? failed.map(({ index }) => index) : getInstrumentScreens(inputs.spec)
+  ).filter((index) => !reopensSimulation({ index, spec: inputs.spec }));
 
   const written = await writeLessonActivities({
     ...toWritingContext(inputs),
     analytics: gate.analytics,
     indexes,
     model,
-    problems: failed.flatMap(({ index, problems }) =>
-      problems.map((problem) => ({ problem, screen: index, source: "check" as const })),
-    ),
+    problems: failed
+      .filter(({ index }) => indexes.includes(index))
+      .flatMap(({ index, problems }) =>
+        problems.map((problem) => ({ problem, screen: index, source: "check" as const })),
+      ),
     screens: lesson.screens.map((screen) => ({ content: screen, kind: screen.kind })),
     serviceTier: BACKGROUND_TIER,
   });
 
   const proved = await prove({
     base: plan.lesson,
-    candidate: swapIn({ lesson, written }),
+    candidate: swapIn({ lesson, spec: inputs.spec, written }),
     loaded,
     rewrite: failed.length > 0,
   });

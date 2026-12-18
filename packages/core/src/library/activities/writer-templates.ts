@@ -1,4 +1,6 @@
+import { SIMULATION_TEMPLATE } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { z } from "zod";
+import { describeSimulationTemplate } from "../simulations/written-simulation";
 import { activityTemplates, getActivityTemplate, isExploreTemplate } from "./activity-templates";
 import { type ActivityFamily, type ActivityTemplate } from "./define-activity-template";
 
@@ -21,6 +23,10 @@ export type WriterActivityTemplate = { description: string; id: string; schema: 
 
 export function describeActivityTemplates(ids: readonly string[]): WriterActivityTemplate[] {
   return [...new Set(ids)].flatMap((id) => {
+    if (id === SIMULATION_TEMPLATE) {
+      return [describeSimulationTemplate()];
+    }
+
     const template = getActivityTemplate(id);
 
     if (!template) {
@@ -38,10 +44,19 @@ export function listPlannerTemplates(): {
   family: ActivityFamily;
   id: string;
 }[] {
-  return activityTemplates.map((template) => ({
-    description: template.description,
-    explore: isExploreTemplate(template.id),
-    family: template.family,
-    id: template.id,
-  }));
+  return [
+    ...activityTemplates.map((template) => ({
+      description: template.description,
+      explore: isExploreTemplate(template.id),
+      family: template.family,
+      id: template.id,
+    })),
+    {
+      description:
+        "Decisions over turns: the learner moves turn by turn (pay now or in parts, when to set money aside, which step comes first) and code runs what each move does to quantities such as money, time or energy, until the run ends well or in the loss the lesson teaches. Only for a decision whose consequence builds across several turns.",
+      explore: false,
+      family: "decide" as const,
+      id: SIMULATION_TEMPLATE,
+    },
+  ];
 }

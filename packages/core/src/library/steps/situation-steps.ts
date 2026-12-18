@@ -1,6 +1,10 @@
-import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import {
+  type LessonSpec,
+  SIMULATION_TEMPLATE,
+} from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { isJsonObject, parseJsonOrNull } from "@zoonk/utils/json";
 import { type DrawnLesson, type DrawnScreen } from "../quality/drawn-screens";
+import { reopenSimulation } from "../simulations/written-simulation";
 import { getQuotableTexts, holdsQuote } from "./question-bases";
 import { type ConvertedScreen } from "./written-screens";
 
@@ -31,6 +35,11 @@ export function resolveWayBacks({
 
     if (decision.kind !== "activity") {
       return screen;
+    }
+
+    if (decision.template === SIMULATION_TEMPLATE) {
+      const reopened = reopenSimulation(decision.content, { kind: "wayBack" });
+      return reopened === null ? screen : { ...decision, content: reopened };
     }
 
     const content = parseJsonOrNull(decision.content);
@@ -145,6 +154,11 @@ export function linkSituationSteps({
     const planned = spec.screens[index];
     const decision = planned?.decision ?? null;
     const decided = decision !== null && screens[decision]?.ok === true;
+
+    // A situation's screens share its run, which leaves no verdict and reopens itself.
+    if (converted.ok && converted.kind === "simulation") {
+      return converted;
+    }
 
     if (planned?.kind === "decision") {
       return withField(converted, { situation: {} });

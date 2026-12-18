@@ -7,6 +7,7 @@ import {
   type LessonSpec,
   type LessonSpecSkill,
   MAX_ALTERNATE_FORMS,
+  SIMULATION_TEMPLATE,
   estimateLessonMinutes,
   isPlannedActivity,
 } from "./lesson-spec-rules";
@@ -168,10 +169,20 @@ function toDecisionIndex(number: number | null | undefined): number | null {
   return typeof number === "number" && Number.isInteger(number) && number >= 1 ? number - 1 : null;
 }
 
-/** A way back reopens its decision, so it is made the same way: with its template, or as picks. */
+/**
+ * A way back reopens its decision, so it is made the same way: with its template, or as picks. A
+ * check replays a decision as its twist only when that decision is a simulation; otherwise it's a
+ * regular check.
+ */
 function withDecisionTemplates(screens: LessonScreen[]): LessonScreen[] {
   return screens.map((screen) => {
     const decision = screen.decision === null ? null : screens[screen.decision ?? -1];
+
+    if (screen.kind === "check" && screen.activityTemplate === SIMULATION_TEMPLATE) {
+      return decision?.kind === "decision" && decision.activityTemplate === SIMULATION_TEMPLATE
+        ? { ...screen, visualKind: "template" }
+        : { ...screen, activityTemplate: null, decision: null, visualKind: "none" };
+    }
 
     if (screen.kind !== "wayBack" || decision?.kind !== "decision") {
       return screen;

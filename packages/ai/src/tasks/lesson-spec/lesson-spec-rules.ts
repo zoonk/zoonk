@@ -62,19 +62,24 @@ export function hasSituation(spec: Pick<LessonSpec, "screens" | "situation">): b
   return Boolean(spec.situation) && spec.screens.some((screen) => screen.kind === "decision");
 }
 
+/** A decision over turns, which code runs move by move; not an activity template. */
+export const SIMULATION_TEMPLATE = "simulation";
+
 export function isPlannedActivity({
   activityTemplate,
   kind,
 }: Pick<LessonScreen, "activityTemplate" | "kind">): boolean {
   return (
     kind === "activity" ||
-    ((kind === "application" || kind === "decision") && Boolean(activityTemplate))
+    ((kind === "application" || kind === "decision") && Boolean(activityTemplate)) ||
+    (kind === "check" && activityTemplate === SIMULATION_TEMPLATE)
   );
 }
 
 const INSTRUMENT_KINDS: ReadonlySet<LessonScreenKind> = new Set([
   "activity",
   "application",
+  "check",
   "decision",
   "explanation",
   "wayBack",
@@ -228,7 +233,12 @@ function getDecisionIssues(spec: LessonSpec) {
       return target !== null && target < index && decisions.includes(target);
     }
 
-    return target === null || (EXPLAINING_KINDS.has(screen.kind) && decisions.includes(target));
+    const twist = screen.kind === "check" && screen.activityTemplate === SIMULATION_TEMPLATE;
+
+    return (
+      target === null ||
+      ((EXPLAINING_KINDS.has(screen.kind) || twist) && decisions.includes(target))
+    );
   });
 
   return [

@@ -634,6 +634,7 @@
     "./library/simulations/situation-shape-parts": "./src/library/simulations/situation-shape-parts.ts",
     "./library/simulations/situation-twist-grade": "./src/library/simulations/situation-twist-grade.ts",
     "./library/simulations/situation-validate": "./src/library/simulations/situation-validate.ts",
+    "./library/simulations/written-simulation": "./src/library/simulations/written-simulation.ts",
     "./library/skills/create-skill": "./src/library/skills/create-skill.ts",
     "./library/skills/merge-skill": "./src/library/skills/merge-skill.ts",
     "./library/skills/tag-skill-levels": "./src/library/skills/tag-skill-levels.ts",
