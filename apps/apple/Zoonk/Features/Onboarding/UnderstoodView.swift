@@ -142,12 +142,16 @@ struct ReadDraftView: View {
         if draft.offersChoice, !(editing ?? draft.hasUnreadMaterial),
           let goal = understood.goals.first?.draft, let guide = draft.guide?.value1
         {
-          if guide.firstGoal, buddies.status.value?.buddy.picked == false, !pickedBuddy {
+          if guide.firstGoal, !pickedBuddy, buddies.status.value == nil,
+            !buddies.status.lastReadFailed
+          {
+            StepLoading()
+              .loads(buddies.status, refreshable: false)
+          } else if guide.firstGoal, !pickedBuddy, buddies.status.value?.buddy.picked == false {
             BuddyQuestion { answer in
               pickBuddy(answer, understood: understood, goalKind: goal.kind)
             }
             .environment(\.isSavingAnswer, creation.isCreating)
-            .loads(buddies.status, refreshable: false)
           } else {
             GoalOverview(
               name: goal.displayName ?? goal.title, kind: GoalOverview.Kind(goal.kind.rawValue),

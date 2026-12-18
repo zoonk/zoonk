@@ -49,7 +49,7 @@ struct LessonOneEnd: View {
         } label: {
           Text(Self.seePlan)
         }
-        .buttonStyle(.ghost)
+        .quietAction()
 
         Button(action: personalize) {
           Text(OnboardingCopy.personalize)

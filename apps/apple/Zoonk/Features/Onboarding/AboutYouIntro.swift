@@ -23,10 +23,17 @@ struct AboutYouIntro: View {
         VStack(alignment: .leading, spacing: 4) {
           BigQuantity(count.formatted(), style: .letterReadout)
 
-          Text(
-            "optional questions", tableName: "Onboarding",
-            comment: "Under the number of About you questions, such as 10"
-          )
+          Group {
+            if count == 1 {
+              Text(
+                "optional question", tableName: "Onboarding",
+                comment: "Under the number of About you questions when there's one")
+            } else {
+              Text(
+                "optional questions", tableName: "Onboarding",
+                comment: "Under the number of About you questions, such as 10")
+            }
+          }
           .typeStyle(.body)
           .foregroundStyle(.mutedForeground)
         }
@@ -35,9 +42,9 @@ struct AboutYouIntro: View {
       .listRowSeparator(.hidden)
 
       Section {
-        ForEach(Group.all.filter { $0.covers(steps) }, id: \.self) { group in
-          ListRow(group.title) {
-            RowSymbol(group.symbol)
+        ForEach(Topic.allCases.filter { $0.covers(steps) }, id: \.self) { topic in
+          ListRow(topic.title) {
+            RowSymbol(topic.symbol)
           }
         }
       }
@@ -54,10 +61,8 @@ struct AboutYouIntro: View {
     }
   }
 
-  private enum Group: CaseIterable {
+  private enum Topic: CaseIterable {
     case work, enjoy, learning
-
-    static var all: [Group] { allCases }
 
     var title: Text {
       switch self {

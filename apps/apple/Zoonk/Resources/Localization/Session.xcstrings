@@ -3767,7 +3767,7 @@
       }
     },
     "Continue" : {
-      "comment" : "Moves to the story's next screen\nOpens the session's next block",
+      "comment" : "Leaves a finished mission's screen for where the learner was going\nMoves to the story's next screen\nOpens the session's next block",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9909,6 +9909,32 @@
           }
         }
       }
+    },
+    "%lld steps" : {
+      "comment" : "How many steps the next mission has",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld step"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld steps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Next: %@" : {
+      "comment" : "The mission after the one just finished, such as Next: Study tools"
     }
   },
   "version" : "1.0"

@@ -83,7 +83,7 @@ struct GoalOverview: View {
         } label: {
           Text(isLessonReady ? OnboardingCopy.playLessonOne : OnboardingCopy.waitForLessonOne)
         }
-        .buttonStyle(.ghost)
+        .quietAction()
         .disabled(isDisabled)
       }
 

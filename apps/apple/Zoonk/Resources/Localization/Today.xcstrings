@@ -6593,6 +6593,144 @@
           }
         }
       }
+    },
+    "Add your own material" : {
+      "comment" : "Onboarding mission step: upload notes or a document to a goal"
+    },
+    "After a few lessons" : {
+      "comment" : "Why an onboarding mission step can't be done yet: the plan hasn't reached it"
+    },
+    "Ask %@ a question" : {
+      "comment" : "Onboarding mission step; the argument is the buddy's name"
+    },
+    "Bring back" : {
+      "comment" : "Brings back a skipped mission step"
+    },
+    "Bring this mission back" : {
+      "comment" : "Brings back a skipped onboarding mission"
+    },
+    "Change your plan" : {
+      "comment" : "Onboarding mission step"
+    },
+    "Check your language level" : {
+      "comment" : "Onboarding mission step: a language's level test"
+    },
+    "Check your level" : {
+      "comment" : "Onboarding mission step: a course's placement test"
+    },
+    "Choose a focus" : {
+      "comment" : "Onboarding mission step: pick what an exam plan focuses on"
+    },
+    "Courses" : {
+      "comment" : "Onboarding mission: courses"
+    },
+    "Daily missions start tomorrow." : {
+      "comment" : "Today's missions row the day the learner finished or skipped every first mission"
+    },
+    "Exams" : {
+      "comment" : "Onboarding mission: exams"
+    },
+    "Face the Trickster" : {
+      "comment" : "Onboarding mission step: a challenge, won or lost"
+    },
+    "Finish a lesson" : {
+      "comment" : "Onboarding mission step"
+    },
+    "First steps" : {
+      "comment" : "Onboarding mission: set a goal and start it"
+    },
+    "Get a quick explanation" : {
+      "comment" : "Onboarding mission step: ask a question explained in a few minutes"
+    },
+    "Have a conversation" : {
+      "comment" : "Onboarding mission step: a practice call in the language"
+    },
+    "Languages" : {
+      "comment" : "Onboarding mission: learning a language"
+    },
+    "Make a mind map" : {
+      "comment" : "Onboarding mission step"
+    },
+    "More" : {
+      "comment" : "[other-options] Opens the missions' menu"
+    },
+    "Next: %@" : {
+      "comment" : "Under Today's Missions row: the next onboarding mission step to do"
+    },
+    "practiceMission" : {
+      "comment" : "[mission] Onboarding mission: practice, review and the Trickster",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Practice"
+          }
+        }
+      }
+    },
+    "practiceStep" : {
+      "comment" : "[action] Onboarding mission step: a practice",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Practice"
+          }
+        }
+      }
+    },
+    "Prepare for an exam" : {
+      "comment" : "Onboarding mission step"
+    },
+    "Revisit your mistakes" : {
+      "comment" : "Onboarding mission step"
+    },
+    "Save a lesson" : {
+      "comment" : "Onboarding mission step"
+    },
+    "Set a goal first" : {
+      "comment" : "Why an onboarding mission step can't be done yet"
+    },
+    "Skip a step" : {
+      "comment" : "Opens the steps of a mission to skip one"
+    },
+    "Skip all" : {
+      "comment" : "Skips every onboarding mission left; daily missions start tomorrow"
+    },
+    "Skip this mission" : {
+      "comment" : "Skips one onboarding mission"
+    },
+    "Skipped" : {
+      "comment" : "An onboarding mission the learner skipped"
+    },
+    "Start a course" : {
+      "comment" : "Onboarding mission step"
+    },
+    "Start a course first" : {
+      "comment" : "Why a step of the Courses mission can't be done yet"
+    },
+    "Start a language" : {
+      "comment" : "Onboarding mission step"
+    },
+    "Start a language first" : {
+      "comment" : "Why a step of the Languages mission can't be done yet"
+    },
+    "Start an exam first" : {
+      "comment" : "Why a step of the Exams mission can't be done yet"
+    },
+    "Study tools" : {
+      "comment" : "Onboarding mission: the buddy, explanations, mind maps and more"
+    },
+    "Take a chapter test" : {
+      "comment" : "Onboarding mission step: test out of a chapter"
+    },
+    "With an account" : {
+      "comment" : "Why an onboarding mission step can't be done by a guest"
+    },
+    "Write an essay" : {
+      "comment" : "Onboarding mission step: an exam's writing"
     }
   },
   "version" : "1.0"

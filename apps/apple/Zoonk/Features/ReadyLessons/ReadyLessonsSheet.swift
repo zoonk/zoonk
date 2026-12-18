@@ -218,7 +218,7 @@ struct TryLessonCard: View {
 }
 
 /// A wait's one way out: "Play a lesson now" opens the ready lessons, the goal's own course left
-/// out. Hidden when there are none.
+/// out. Hidden once the read finds none.
 struct PlayLessonNowButton: View {
   let goalID: String
 
@@ -229,7 +229,7 @@ struct PlayLessonNowButton: View {
     let lessons = store.lessons(ReadyLessonsQuery(goalID: goalID))
 
     Group {
-      if lessons.value?.lessons.isEmpty == false {
+      if lessons.value?.lessons.isEmpty != true {
         Button {
           isOpen = true
         } label: {

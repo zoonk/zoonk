@@ -1026,65 +1026,6 @@
         }
       }
     },
-    "Brain with legs" : {
-      "comment" : "What the Noodle buddy is",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gehirn mit Beinen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cerebro con patas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cerveau sur pattes"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cervello con le gambe"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "足の生えた脳"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다리 달린 뇌"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mózg na nóżkach"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cérebro com pernas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bacaklı beyin"
-          }
-        }
-      }
-    },
     "Can I skip what I already know?" : {
       "comment" : "A question to the buddy, sent with one tap",
       "localizations" : {
@@ -1905,65 +1846,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Daha fazla galibiyet yüklenemedi. Yeniden dene."
-          }
-        }
-      }
-    },
-    "Curious alien" : {
-      "comment" : "What the Zu buddy is",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neugieriges Alien"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extraterrestre curioso"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extraterrestre curieux"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alieno che ama curiosare"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "好奇心いっぱいの宇宙人"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "호기심 많은 외계인"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ciekawa świata istota z kosmosu"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alienígena curioso"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meraklı uzaylı"
           }
         }
       }
@@ -3495,65 +3377,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Merhaba! Ben %@, yapay zekâ ders arkadaşın. Ne öğrenmek istediğini söyle, planını hazırlayayım."
-          }
-        }
-      }
-    },
-    "Know-it-all octopus" : {
-      "comment" : "What the Otto buddy is",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Besserwisserischer Oktopus"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulpo sabelotodo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poulpe je-sais-tout"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polpo che sa tutto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "物知りなタコ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "척척박사 문어"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ośmiornica mądrala"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polvo sabe-tudo"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çokbilmiş ahtapot"
           }
         }
       }
@@ -5263,65 +5086,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu işlem mesajları kalıcı olarak siler; ilerlemen, planın ve ders arkadaşının belleği korunur."
-          }
-        }
-      }
-    },
-    "Tidy robot" : {
-      "comment" : "What the Beep buddy is",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ordentlicher Roboter"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Robot ordenado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Robot ordonné"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Robot che ama l’ordine"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "きれい好きなロボット"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "깔끔한 로봇"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Robot lubiący porządek"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Robô organizado"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Düzenli robot"
           }
         }
       }

@@ -412,7 +412,7 @@ struct StepButtons: View {
           ?? Text(
             "Skip", tableName: "Onboarding", comment: "Skips an optional onboarding question")
       }
-      .buttonStyle(.ghost)
+      .quietAction()
       .disabled((!canSkip || isSaving) && !skips)
     }
 

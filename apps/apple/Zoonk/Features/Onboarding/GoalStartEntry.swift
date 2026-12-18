@@ -341,6 +341,13 @@ struct GoalEntrySections: View {
         .listRowSeparator(.hidden)
         .rowInsets(.top, 4)
       }
+
+      if showsLessons, composer?.items.isEmpty != false {
+        // A goal waiting on its material goes as the box shows it.
+        TryLessonCard(isDisabled: composer?.isSending ?? false)
+          .listRowSeparator(.hidden)
+          .rowInsets(.top, 12)
+      }
     } header: {
       if isSection {
         SectionTitle(
@@ -354,13 +361,6 @@ struct GoalEntrySections: View {
       GoalErrorSection(error: error)
     }
 
-    if showsLessons, composer?.items.isEmpty != false {
-      Section {
-        // A goal waiting on its material goes as the box shows it.
-        TryLessonCard(isDisabled: composer?.isSending ?? false)
-      }
-      .listRowSeparator(.hidden)
-    }
   }
 
   private func submit() {

@@ -239,8 +239,9 @@ private struct GoalSteps: View {
     step != .followUps || !view.followUps.isEmpty
   }
 
+  /// The wait for lesson 1 and the plan closes with ✕: the questions are behind the learner.
   private var canGoBack: Bool {
-    hasPreviousQuestion || onBackToCard != nil
+    step != .plan && (hasPreviousQuestion || onBackToCard != nil)
   }
 
   /// The buddy and what the goal can't be planned without: Back only, no menu, no Skip.
