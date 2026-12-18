@@ -52,6 +52,35 @@ describe(checkWrittenChallenge, () => {
     );
   });
 
+  it("refuses a prediction whose answer is already on the panel above it", () => {
+    const written = writtenChallengeCaseFixture();
+
+    const { problems } = checkWrittenChallenge({
+      language: "en",
+      tables: [],
+      variant: "whatIf",
+      written: {
+        ...written,
+        nodes: written.nodes.map((node) => ({
+          ...node,
+          choices: node.choices.map((choice) =>
+            node.id === written.startNodeId && choice.quality === "strong"
+              ? { ...choice, text: "3.4%" }
+              : choice,
+          ),
+        })),
+      },
+    });
+
+    expect(problems).toContainEqual(
+      expect.stringContaining('Prediction "start": its answer "3.4%" is on screen before the pick'),
+    );
+
+    expect(
+      checkWrittenChallenge({ language: "en", tables: [], variant: "whatIf", written }).problems,
+    ).not.toContainEqual(expect.stringContaining("is on screen before the pick"));
+  });
+
   it("refuses a source credit on a challenge without a visual", () => {
     const written = { ...writtenChallengeCaseFixture(), summary: ["Quelle: IBGE"] };
 

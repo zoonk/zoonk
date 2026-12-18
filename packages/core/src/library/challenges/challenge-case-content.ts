@@ -214,6 +214,53 @@ function getPredictionProblems(written: WrittenChallengeCase): string[] {
   });
 }
 
+function normalizeShownText(text: string): string {
+  return text.toLowerCase().replaceAll(/\s+/gu, " ").trim();
+}
+
+function getPanelsAbove({ id, written }: { id: string; written: WrittenChallengeCase }) {
+  if (id === written.startNodeId) {
+    return written.panels;
+  }
+
+  return written.nodes.flatMap(({ choices }) =>
+    choices.flatMap(({ next, timeJump }) =>
+      next === id && timeJump?.panel ? [timeJump.panel] : [],
+    ),
+  );
+}
+
+/**
+ * A prediction is worth guessing only while its answer is off screen: not a value on the panel
+ * above it (the opening one, or the one the last wait revealed) and, for a number, not in its
+ * messages.
+ */
+function getShownAnswerProblems(written: WrittenChallengeCase): string[] {
+  return written.nodes.flatMap(({ choices, id, messages }) => {
+    const values = new Set(
+      getPanelsAbove({ id, written }).flatMap(({ metrics }) =>
+        metrics.map(({ value }) => normalizeShownText(value)),
+      ),
+    );
+
+    const said = messages.map(({ text }) => normalizeShownText(text));
+
+    return choices
+      .filter(({ quality, text }) => {
+        const answer = normalizeShownText(text);
+
+        return (
+          quality === "strong" &&
+          (values.has(answer) || (/\d/u.test(answer) && said.some((line) => line.includes(answer))))
+        );
+      })
+      .map(
+        ({ text }) =>
+          `Prediction "${id}": its answer "${text}" is on screen before the pick, on the panel above it or in its messages: ask what happens in a changed or later situation, and show the answer only in this prediction's own reveal`,
+      );
+  });
+}
+
 function getPredictionCountProblems(content: ChallengeContent): string[] {
   return listChallengePaths(content).every(({ steps }) => steps.length === WHAT_IF_PREDICTIONS)
     ? []
@@ -257,7 +304,9 @@ export function checkWrittenChallenge({
   const problems = [
     ...getMultilineMetricProblems(normalized),
     ...getWrittenVisualProblems({ language, tables, written: normalized }),
-    ...(isWhatIf ? getPredictionProblems(normalized) : []),
+    ...(isWhatIf
+      ? [...getPredictionProblems(normalized), ...getShownAnswerProblems(normalized)]
+      : []),
   ];
 
   if (!parsed.success) {

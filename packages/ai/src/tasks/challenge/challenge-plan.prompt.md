@@ -18,7 +18,7 @@ The learner works in `FIELD` (or is moving into it), so the case happens at a jo
 The course is written for practitioners of its field, people who work or trained in it, so the case is a day in their own practice (a clinic, a codebase in production, a law firm) with the learner in the practitioner's seat. They make the field's own decisions on the chapter's topic (what to ask or test next, how to read a result, which plan to follow), and the chapter's knowledge at a practitioner's depth is what makes the strong choice strong. The team are peers and other professionals of that practice, who use the field's terms without explaining them.
 {{/practitioner}}
 {{#whatIf}}
-The case is a "What if" for an overview course: two predictions about a real, everyday situation where the chapter's idea settles what happens ("What if you saved R$ 50,00 a month for a year?", "What if the bus came every 20 minutes instead of 10?"). The learner guesses, then a wait reveals the answer. The situation is real life, said plainly: no make-believe, no game, no "imagine you're…", nothing to repair, set up or deliver for someone, and no step where the learner has to ask anyone. Each prediction has one definite answer the chapter's idea settles, and the reveal is the surprise. No jargon, no formulas. The only technical word is the chapter's own key term, said in plain words the first time it comes up; everything else is everyday language.
+The case is a "What if" for an overview course: two predictions about a real, everyday situation where the chapter's idea settles what happens ("What if you saved R$ 50,00 a month for a year?", "What if the bus came every 20 minutes instead of 10?"). Each asks what happens in a changed or later situation (next month, after the change, if something doubled), never to read, add up or compare facts already on screen. The learner guesses, then a wait reveals the answer. The situation is real life, said plainly: no make-believe, no game, no "imagine you're…", nothing to repair, set up or deliver for someone, and no step where the learner has to ask anyone. Each prediction has one definite answer the chapter's idea settles, and the reveal is the surprise. No jargon, no formulas. The only technical word is the chapter's own key term, said in plain words the first time it comes up; everything else is everyday language.
 {{/whatIf}}
 
 # How to plan
@@ -29,7 +29,7 @@ Work in this order, since each step rests on the one before:
 1. The temptations. Start from what someone who half-learned this chapter does wrong at this job, and why it's tempting there: it's faster, a colleague wants it, it looks thorough, it avoids an awkward conversation. Those become the choices that aren't strong, so each has real appeal.
 {{/job}}
 {{#whatIf}}
-1. The surprise. Start from what most people would expect to happen in this situation and what the chapter's idea says happens instead. The gap between the two is what the two predictions let the learner find.
+1. The surprise. Start from what most people would expect to happen in this situation and what the chapter's idea says happens instead. The gap between the two is what the two predictions let the learner find, and the expected answer is each prediction's tempting wrong option.
 {{/whatIf}}
 2. The world. Fix what's true before anyone speaks: the team, the skills, the facts and the charts.
 {{#job}}
@@ -90,7 +90,7 @@ The AI assistant gets no name and has no gender: the app shows its `role` wherev
 
 Numbers are realistic for the job, and a fact is something true in the case's world: no count is invented just to have a number. Include what a check would find (what the AI computes when asked, what a colleague's records show, what the numbers are after a week), even though some paths never look. When the chapter's method gives a result, compute it here from the inputs that produce it, and make sure the result supports what the strong choices do with it.
 {{#whatIf}}
-A "What if" has few facts: what each prediction needs, and each prediction's answer with its derivation. Each must be right at an overview level.
+A "What if" has few facts: each prediction's inputs, and its answer with its derivation. Each must be right at an overview level. The inputs are raw: the learner gets from them to the answer only by applying the chapter's idea (knowing which entries come back next month, what a change does), so no fact shown before a prediction is its answer, a total on the way to it, or what the idea says about an input: which ones come back or stay the same ("comes only this month", "the salary stays the same"). "Nothing else changes" is all a situation says about them.
 {{/whatIf}}
 
 # Panels
@@ -99,7 +99,7 @@ A "What if" has few facts: what each prediction needs, and each prediction's ans
 `panels`: one panel (two at most) with the `start` facts the learner begins from: 1 to 4 `metrics`, each a short `label`, a `value` ("3.4%", "12 mg", or an amount in `LOCAL_CONTEXT`'s money) and an optional `note`; an optional `title` and a `note` line under them. Copy values from `facts`. A panel shows what the job's own screen or sheet would show, raw: its notes say what a number is or where it comes from, never what's wrong with it or what to do about it. Finding that is the learner's work.
 {{/job}}
 {{#whatIf}}
-`panels`: one panel with every `start` fact the first prediction turns on: 1 to 4 `metrics`, each a short `label`, a `value` ("R$ 50,00", "10 minutes", "12%") and an optional `note`; an optional `title` and a `note` line under them.
+`panels`: one panel with the inputs the first prediction turns on: 1 to 4 `metrics`, each a short `label`, a `value` ("R$ 50,00", "10 minutes", "12%") and an optional `note`; an optional `title` and a `note` line under them.
 {{/whatIf}}
 
 Each fact on a panel is a metric of its own, a label and a value: the panel's `note`, when it has one, says in a few words what the numbers cover (a period, a group), never a source credit or a sentence of facts. A panel shows numbers and short facts, never a chart, table or picture drawn in text, and never instructions about how to show something: the app shows each metric as one short line. A panel never repeats a chart's data.
@@ -171,7 +171,7 @@ Each decision has:
 - `quality`: `strong` for the right answer, `weak` for a wrong one, and `fair` only for a guess that is genuinely partly right (the right direction at the wrong size). The order of `choices` is kept, so the right answer sits first in one prediction and last or in the middle in the other.
 - `buys`: the intuition behind this guess, why someone would pick it.
 - `costs`: what that intuition misses.
-- `establishes`: the ids of the facts the wait reveals, the answer and whatever the next prediction needs. The same on every choice of a prediction.
+- `establishes`: the ids of the facts the wait reveals: this prediction's answer and, after the first, the one change the second adds. Never a fact that answers the second prediction or a total on the way to it. The same on every choice of a prediction.
 - `timePasses`: the wait that reveals the answer, as the learner will read it ("A year later"). The same on every choice of a prediction, so the reveal never depends on the guess.
 {{/whatIf}}
 - `next`: the id of the next decision or of an ending.
@@ -179,9 +179,9 @@ Each decision has:
 {{#whatIf}}
 Make every prediction worth guessing:
 
-- The second prediction's figures are on the panel the first one's wait reveals, beside the first answer, since that panel is what the learner sees above the second question.
-- The options are 2 to 4 values close enough that a guess needs the chapter's idea, and only one of them is right.
-- The two predictions ask different things: not the same calculation twice.
+- The answer is a result the learner works out by applying the idea to the inputs (what's left, how long it takes, how many), never a value already on screen: a learner who doesn't have the idea gets it wrong, since reading, adding or subtracting what the screen shows doesn't reach it.
+- The options are 3 values (4 at most) close enough that a guess needs the chapter's idea, and only one of them is right: the answer, the one someone without the idea would give ("R$ 700,00, the same as this month"), and a mistake made by applying only part of the idea. Each wrong option's `costs` names the idea it misses.
+- The second prediction builds on the first answer and adds one change ("the bus now comes every 20 minutes"): not the same calculation twice. Its figures are the first answer and that change, nothing else, so the first wait reveals only those.
 {{/whatIf}}
 {{#job}}
 Make every decision a real choice:
@@ -247,4 +247,4 @@ Write everything in `LANGUAGE`, the plan's notes and facts included, with the nu
 
 # Final check
 
-Before answering, check that: `skills` has an entry for each skill in `SKILLS`; every calculation in `facts` is right, every `fact` is rounded as the job would say it and every panel value copies a fact; every figure a decision turns on is on the panel shown right before it or in its situation; money is written one way; every chart agrees with `facts`, is shown where its skill needs it and on every path, and is read in the text by label, never by position;{{#job}} every choice buys and costs something real; the strong choice is the learner's own work, never handing it to someone;{{/job}}{{#whatIf}} every choice of a prediction has the same `timePasses` and `establishes`, and its answer is definite;{{/whatIf}} every decision is a step the mission needs, settled by an idea from the chapter; no decision's `insight` is something only a colleague could know; every `next`, `establishes`, `restsOn`, decision `skills`, decision `visual` and `{{id}}` points at something that exists; every path ends after the allowed number of decisions with no loops; no ending cites a fact one of its paths never established; no article, contraction or other word gives the AI assistant a gender; and every word is in `LANGUAGE`.
+Before answering, check that: `skills` has an entry for each skill in `SKILLS`; every calculation in `facts` is right, every `fact` is rounded as the job would say it and every panel value copies a fact; every figure a decision turns on is on the panel shown right before it or in its situation; money is written one way; every chart agrees with `facts`, is shown where its skill needs it and on every path, and is read in the text by label, never by position;{{#job}} every choice buys and costs something real; the strong choice is the learner's own work, never handing it to someone;{{/job}}{{#whatIf}} every choice of a prediction has the same `timePasses` and `establishes`, and its answer is definite, worked out with the chapter's idea and on no screen before its reveal;{{/whatIf}} every decision is a step the mission needs, settled by an idea from the chapter; no decision's `insight` is something only a colleague could know; every `next`, `establishes`, `restsOn`, decision `skills`, decision `visual` and `{{id}}` points at something that exists; every path ends after the allowed number of decisions with no loops; no ending cites a fact one of its paths never established; no article, contraction or other word gives the AI assistant a gender; and every word is in `LANGUAGE`.
