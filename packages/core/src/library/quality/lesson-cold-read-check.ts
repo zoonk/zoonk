@@ -2,6 +2,10 @@ import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type ColdReadScreen, readCold } from "@zoonk/ai/tasks/quality/lesson-cold-read";
 import { isJsonObject } from "@zoonk/utils/json";
+import {
+  type SimulationContent,
+  simulationContentSchema,
+} from "../steps/contract/simulation-content";
 import { type ConvertedScreen } from "../steps/written-screens";
 import { type LessonGateProblem } from "./lesson-quality-gate";
 
@@ -42,14 +46,59 @@ function withoutKeys(value: unknown): unknown {
   );
 }
 
+function readSimulation(screen: ShownScreen): SimulationContent | null {
+  if (screen.kind !== "simulation") {
+    return null;
+  }
+
+  const parsed = simulationContentSchema.safeParse(screen.content);
+  return parsed.success ? parsed.data : null;
+}
+
 /** A guess and a situation's moves are never scored, so the reader isn't asked to be right. */
 function isScored(screen: ShownScreen): boolean {
+  const simulation = readSimulation(screen);
+
+  if (simulation) {
+    return simulation.screen.kind === "twist";
+  }
+
   const { content } = screen;
   return !isJsonObject(content) || (content.variant !== "guess" && content.situation === undefined);
 }
 
+/** What a situation's screen shows before a move: its case and moves, never its paths or outcomes. */
+function toSimulationView({ screen, situation }: SimulationContent): object {
+  const twist =
+    screen.kind === "twist" ? situation.twists.find((entry) => entry.id === screen.twist) : null;
+
+  return {
+    beats: situation.beats.map(({ lines, moves, prompt }) => ({
+      lines,
+      moves: moves.map(({ inputs, label }) => ({
+        inputs: inputs.map((input) => ({ ...input, id: undefined })),
+        label,
+      })),
+      prompt,
+    })),
+    facts: situation.facts.map(({ label, unit, value }) => ({ label, unit, value })),
+    quantities: situation.quantities.map(({ label, start, unit }) => ({ label, start, unit })),
+    turns: situation.turns.map(({ name }) => name),
+    ...(twist
+      ? {
+          twist: {
+            facts: twist.facts,
+            options: twist.kind === "predict" ? twist.options.map(({ text }) => text) : undefined,
+            prompt: twist.prompt,
+          },
+        }
+      : {}),
+  };
+}
+
 function toColdScreen(screen: ShownScreen): ColdReadScreen {
-  const content = withoutKeys(screen.content);
+  const simulation = readSimulation(screen);
+  const content = simulation ? toSimulationView(simulation) : withoutKeys(screen.content);
   const scored = isActing(screen) ? { scored: isScored(screen) } : {};
 
   return {
@@ -61,6 +110,10 @@ function toColdScreen(screen: ShownScreen): ColdReadScreen {
 function isActing(screen: ShownScreen): boolean {
   if (screen.kind === "hook") {
     return isJsonObject(screen.content) && screen.content.variant === "guess";
+  }
+
+  if (screen.kind === "simulation") {
+    return readSimulation(screen)?.screen.kind !== "rule";
   }
 
   return screen.kind === "check" || screen.kind === "activity" || screen.kind === "typedAnswer";
