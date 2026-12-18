@@ -25,6 +25,7 @@ import {
 } from "@zoonk/core/lesson-player/get-playable-library-lesson";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { getChallengeTeam } from "@zoonk/core/library/challenges/get-challenge-team";
+import { getLessonPresentation } from "@zoonk/core/library/presentations/lesson-presentation";
 import { getWarmUp } from "@zoonk/core/library/warm-ups/get-warm-up";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { getLessonGoalConnection } from "@zoonk/core/plans/get-lesson-goal-connection";
@@ -239,6 +240,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
     skip,
     order,
     situations,
+    presentation,
   ] = await Promise.all([
     lessonRead,
     sessionRead,
@@ -257,6 +259,11 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
         goalId: activeGoalId,
         lesson: lessonResult?.status === "ready" ? lessonResult.lesson : null,
       }),
+    ),
+    Promise.all([lessonRead, getActiveGoalId()]).then(([lessonResult, active]) =>
+      active && lessonResult?.status === "ready"
+        ? getLessonPresentation({ goalId: active, lessonId })
+        : null,
     ),
   ]);
 
@@ -301,6 +308,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
             resume={resume}
             saved={saved}
             routing={routing}
+            presentation={presentation}
             situations={situations}
             finishedBlockId={finishedBlockId}
             opening={opening}

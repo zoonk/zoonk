@@ -1,6 +1,6 @@
-import { type LensForm } from "@zoonk/ai/tasks/profile/lens-catalog";
+import { DRAWN_FORMS, type LensForm } from "@zoonk/ai/tasks/profile/lens-catalog";
 import { type DrawFigureTemplate } from "@zoonk/ai/tasks/tutor/draw-figure";
-import { DRAWN_FORMS, type DrawnForm } from "@zoonk/ai/tasks/tutor/goal-tutor-cards";
+import { type DrawnForm } from "@zoonk/ai/tasks/tutor/goal-tutor-cards";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import {

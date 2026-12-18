@@ -2,7 +2,8 @@
 
 import { type TeachingChangeView } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useCallback, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
+import { UpdateFigure } from "../lesson/steps/applied-figures";
 import {
   type LessonQuestionConnection,
   decideTeachingChangeRequest,
@@ -87,8 +88,12 @@ export function useDecideTeachingChange({
   dispatch: (action: LessonQuestionAction) => void;
   getState: () => LessonQuestionState;
 }): DecideTeachingChange {
+  const update = use(UpdateFigure);
+
   return useCallback(
     async ({ change, questionId, quote, status }) => {
+      const question = getState().questions.find((item) => item.id === questionId);
+
       const result = await decideTeachingChangeRequest({
         changeId: change.id,
         connection,
@@ -107,9 +112,12 @@ export function useDecideTeachingChange({
         type: "cardChanged",
       });
 
-      const previous = getState().questions.find(
-        (question) => question.id === questionId,
-      )?.planChange;
+      const previous = question?.planChange;
+      const context = question?.context;
+
+      if (context && (context.kind === "step" || context.kind === "answer") && context.stepId) {
+        update?.(context.stepId, result.data);
+      }
 
       if (planChange && previous) {
         dispatch({ change: { ...previous, ...planChange }, type: "planChangeAnswered" });
@@ -117,7 +125,7 @@ export function useDecideTeachingChange({
 
       return true;
     },
-    [connection, dispatch, getState],
+    [connection, dispatch, getState, update],
   );
 }
 

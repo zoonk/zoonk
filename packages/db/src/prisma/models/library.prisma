@@ -271,6 +271,7 @@ model Step {
   variantGenerations StepVariantGeneration[]
   variants           StepVariant[]
   exampleLines       StepExampleLine[]
+  presentations      StepPresentation[]
   optionPictures     StepOptionPicture[]
   answerExplanations AnswerExplanation[]
   attempts           Attempt[]
@@ -500,4 +501,19 @@ model CodeLanguageDemand {
   lessons  Int
 
   @@map("code_language_demand")
+}
+
+/// A form or public-world take of this revision. A null result after completion means it failed proof.
+model StepPresentation {
+  id          String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  stepId      String    @map("step_id") @db.Uuid
+  step        Step      @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  key         String
+  runId       String    @map("run_id")
+  content     Json?
+  completedAt DateTime? @map("completed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@unique([stepId, key])
+  @@map("step_presentations")
 }
