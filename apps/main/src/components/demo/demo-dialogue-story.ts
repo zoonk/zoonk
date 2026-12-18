@@ -10,7 +10,7 @@ const TAXI = {
   en: {
     arrive: { distractors: ["sorry", "bad"], sentence: "That's fine, thank you." },
     destination: {
-      distractors: ["From", "thanks"],
+      distractors: ["from", "thanks"],
       sentence: "To the Natural History Museum, please.",
     },
     them: {
@@ -21,7 +21,7 @@ const TAXI = {
   es: {
     arrive: { distractors: ["perdón", "mal"], sentence: "Está bien, gracias." },
     destination: {
-      distractors: ["Del", "gracias"],
+      distractors: ["del", "gracias"],
       sentence: "Al Museo de Antropología, por favor.",
     },
     them: {
