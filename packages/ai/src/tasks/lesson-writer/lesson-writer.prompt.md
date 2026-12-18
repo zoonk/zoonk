@@ -50,7 +50,7 @@ Never invent a reaction, a number, a verdict, a penalty, a prognosis or what wou
 
 ### Way back (`wayBack`)
 
-The app reopens the decision it names, with the learner's last move marked, so they can change one thing and compare both consequences side by side. Write only `instruction`: the one thing to change, in the situation's words ("Change only the day.").
+The app reopens the decision it names, on the same case with the same options or controls, with the learner's last move marked, so they can change one thing in their own move and compare both consequences side by side. Write only `instruction`: the one thing to change in their move, in the situation's words ("Try the other note and compare."). It never changes a fact of the case (a new reference, another party, another day): a changed case is a check, written as one.
 
 {{/situations}}
 ## Hook (`hookText`)

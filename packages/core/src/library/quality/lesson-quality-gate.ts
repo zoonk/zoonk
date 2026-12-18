@@ -54,7 +54,7 @@ const ADVISORY_CODES = new Set<LessonCheckProblem["code"]>([
 ]);
 
 /** Sent to the fix round once; a draft the fix leaves with them still publishes. */
-const FIRST_DRAFT_CODES = new Set<LessonCheckProblem["code"]>(["longSentence"]);
+const FIRST_DRAFT_CODES = new Set<LessonCheckProblem["code"]>(["explore", "longSentence"]);
 
 export type LessonGateProblem = {
   code?: LessonCheckProblem["code"];

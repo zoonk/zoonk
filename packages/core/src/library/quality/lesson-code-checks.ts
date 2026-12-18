@@ -17,6 +17,7 @@ import { linkSituationSteps, resolveWayBacks } from "../steps/situation-steps";
 import { type ConvertedScreen, toStepContent } from "../steps/written-screens";
 import { findArithmeticErrors } from "./_utils/arithmetic";
 import { checkDecisions } from "./_utils/decision-checks";
+import { findExploreProblems } from "./_utils/explore-problems";
 import { getLessonMapProblems } from "./_utils/lesson-map-checks";
 import {
   getRepeatProblems,
@@ -43,6 +44,7 @@ type LessonCheckCode =
   | "arithmetic"
   | "consequence"
   | "duplicateOptions"
+  | "explore"
   | "filler"
   | "invalidContent"
   | "lessonFraming"
@@ -177,9 +179,15 @@ function checkScreen(input: ScreenCheckInput): {
     ? []
     : converted.problems.map((problem) => ({ code: "invalidContent", problem }));
 
+  const exploreProblems: Problem[] = findExploreProblems(input.screen).map((problem) => ({
+    code: "explore",
+    problem,
+  }));
+
   const problems = [
     ...getKindProblems(input),
     ...contentProblems,
+    ...exploreProblems,
     ...getTextProblems(input),
     ...getScreenVisualProblems({ ...input, allowImage, explores: exploresTemplate(converted) }).map(
       (problem) => ({ code: "visual" as const, problem }),
