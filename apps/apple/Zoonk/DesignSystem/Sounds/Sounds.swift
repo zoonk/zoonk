@@ -10,9 +10,10 @@ struct SoundHapticStep: Sendable {
   let kind: SoundHaptic
 }
 
-/// Main's `playSound`: the same files, each once with its haptic. It plays in the ambient category,
-/// so the silent switch mutes it and other apps' audio keeps playing under it; while the app plays
-/// its own audio or listens, the sound is dropped. A sound never overlaps itself.
+/// Main's `playSound`: the same files, each once with its haptic. It plays in the playback category,
+/// so the silent switch doesn't mute it and the learner's Sounds setting is its off switch; it mixes
+/// with other apps' audio, which keeps playing under it. While the app plays its own audio or
+/// listens, the sound is dropped. A sound never overlaps itself.
 @MainActor
 final class Sounds {
   static let shared = Sounds()
@@ -56,7 +57,7 @@ final class Sounds {
     }
 
     do {
-      try AVAudioSession.sharedInstance().setCategory(.ambient, options: .mixWithOthers)
+      try AVAudioSession.sharedInstance().setCategory(.playback, options: .mixWithOthers)
 
       if !engine.isRunning {
         try engine.start()
@@ -69,10 +70,19 @@ final class Sounds {
     pitches[cue]?.rate = Float(1 + Double.random(in: -1...1) * cue.variation)
     player.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { [weak self] _ in
       Task { @MainActor in
-        self?.playing.remove(cue)
+        self?.finished(cue)
       }
     }
     player.play()
+  }
+
+  /// A running engine counts as playing audio, which the background audio mode would keep alive.
+  private func finished(_ cue: SoundCue) {
+    playing.remove(cue)
+
+    if playing.isEmpty {
+      engine.pause()
+    }
   }
 
   private func buffer(for cue: SoundCue) -> AVAudioPCMBuffer? {

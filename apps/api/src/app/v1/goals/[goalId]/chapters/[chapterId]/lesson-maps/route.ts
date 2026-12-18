@@ -2,7 +2,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { learnerAccessError } from "@/lib/learner-errors";
 import { goalChapterPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { listChapterLessonMaps } from "@zoonk/core/mind-maps/list-chapter-lesson-maps";
+import { findChapterLessonMaps } from "@zoonk/core/mind-maps/list-chapter-lesson-maps";
 import { NextResponse } from "next/server";
 
 async function getLessonMaps(
@@ -11,7 +11,7 @@ async function getLessonMaps(
 ) {
   const path = await readPathParams(context, goalChapterPathParamsSchema);
 
-  const result = await listChapterLessonMaps(path);
+  const result = await findChapterLessonMaps(path);
 
   if (result.status !== "ready") {
     return learnerAccessError(result.status === "unauthorized" ? "unauthorized" : "notFound");
