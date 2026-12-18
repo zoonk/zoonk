@@ -16,7 +16,7 @@ export type EmulatorLock = { release: () => void };
 
 const NOOP_LOCK: EmulatorLock = { release: () => false };
 
-export function getMaxRunningEmulators(): number {
+function getMaxRunningEmulators(): number {
   return MAX_EMULATORS;
 }
 

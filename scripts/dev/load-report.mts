@@ -280,7 +280,7 @@ export function formatLoadReport({
         `  ${hourLabel(hour)}  ${bar(busy)} ${percent(busy)}, kernel ${percent(system).trim()}${top ? `; ${labelOf(top[0]).split(" (")[0]} ${percent(top[1]).trim()}` : ""}`,
     ),
     ...section(
-      "Build overlap (active build kinds per minute)",
+      "Build activity per minute (active checkout builds)",
       formatConcurrencyLines({ buckets: summary.concurrency, minutes: summary.minutes, percent }),
     ),
     ...section("Build queue", formatQueueLines(summary.queue)),
@@ -320,7 +320,7 @@ export function readMinuteRecords({
   const firstDay = since.toISOString().slice(0, 10);
 
   return readdirSync(directory)
-    .filter((name) => name.endsWith(".jsonl") && name.slice(0, 10) >= firstDay)
+    .filter((name) => /^\d{4}-\d{2}-\d{2}\.jsonl$/u.test(name) && name.slice(0, 10) >= firstDay)
     .toSorted()
     .flatMap((name) => readFileSync(path.join(directory, name), "utf8").split("\n"))
     .filter(Boolean)

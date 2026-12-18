@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { androidDeviceClaims } from "./android-device-claims.mts";
 import { tuneAvdConfigContent, tuneInstalledAvdConfigs } from "./avd-config.mts";
 import { startConsolePortListener } from "./console-port-listener.mts";
-import { claimEmulatorBootSlot, getMaxRunningEmulators } from "./emulator-locks.mts";
+import { claimEmulatorBootSlot } from "./emulator-locks.mts";
 import { isAtdAvd, selectInteractiveEmulator, selectTestAvd } from "./emulator-selection.mts";
 import {
   buildGradleCommand,
@@ -153,7 +153,6 @@ describe(claimEmulatorBootSlot, () => {
     try {
       const first = await claimEmulatorBootSlot({
         countRunning: () => 1,
-        getLimit: () => 2,
         lockDirectory,
         maxWaitMs: 200,
         pollIntervalMs: 20,
@@ -162,7 +161,6 @@ describe(claimEmulatorBootSlot, () => {
       await expect(
         claimEmulatorBootSlot({
           countRunning: () => 1,
-          getLimit: () => 2,
           lockDirectory,
           maxWaitMs: 80,
           pollIntervalMs: 20,
@@ -173,7 +171,6 @@ describe(claimEmulatorBootSlot, () => {
 
       const second = await claimEmulatorBootSlot({
         countRunning: () => 1,
-        getLimit: () => 2,
         lockDirectory,
         maxWaitMs: 200,
         pollIntervalMs: 20,
@@ -183,12 +180,6 @@ describe(claimEmulatorBootSlot, () => {
     } finally {
       rmSync(lockDirectory, { force: true, recursive: true });
     }
-  });
-});
-
-describe(getMaxRunningEmulators, () => {
-  it("caps running emulators at 2", () => {
-    expect(getMaxRunningEmulators()).toBe(2);
   });
 });
 

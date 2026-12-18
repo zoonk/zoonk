@@ -234,10 +234,12 @@ export function prepareEmulatorForLaunch({ adb, serial }: { adb: string; serial:
  */
 export function reclaimOrphanedTestEmulators({
   adb = getAdbPath(),
+  claimedSerials,
   dryRun,
   report,
 }: {
   adb?: string;
+  claimedSerials?: ReadonlySet<string>;
   dryRun: boolean;
   report: (line: string) => void;
 }): void {
@@ -248,7 +250,8 @@ export function reclaimOrphanedTestEmulators({
   const serials = (run(adb, ["devices"]) ?? "")
     .split(/\r?\n/u)
     .flatMap((line) => parseConnectedEmulator(line))
-    .map(({ serial }) => serial);
+    .map(({ serial }) => serial)
+    .filter((serial) => !claimedSerials?.has(serial.toLowerCase()));
 
   for (const serial of serials) {
     const ownerPid = parseTestEmulatorOwnerPid(getEmulatorId({ adb, serial }));
@@ -298,7 +301,7 @@ export function shutDownIdleEmulators({
     }
   }
 
-  reclaimOrphanedTestEmulators({ adb, dryRun, report });
+  reclaimOrphanedTestEmulators({ adb, claimedSerials: claims, dryRun, report });
 
   const serials = (run(adb, ["devices"]) ?? "")
     .split(/\r?\n/u)

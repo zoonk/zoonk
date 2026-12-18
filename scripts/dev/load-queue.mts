@@ -1,20 +1,20 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 export type QueueRecord = {
   at: string;
   command: string;
   cores: number;
+  deferred?: string;
   exit?: number | null;
-  offloaded?: string;
   ranSec?: number;
   slots: number;
   waitedSec: number;
 };
 
 export type QueueSummary = {
+  deferred: number;
   medianWaitSec: number;
-  offloaded: number;
   p95WaitSec: number;
   ranMinutes: number;
   turns: number;
@@ -29,24 +29,51 @@ export type ConcurrencyBucket = {
 
 const BUILD_KINDS = ["web-build", "android-build", "apple-build"] as const;
 const ACTIVE_BUILD_CPU_SECONDS = 30;
-const MEDIAN = 0.5;
+const MAX_BUCKET_COUNT = 3;
 const P95 = 0.95;
 const SECONDS_PER_MINUTE = 60;
+const QUEUE_FILE_PATTERN = /^queue-(?<day>\d{4}-\d{2}-\d{2})\.jsonl$/u;
+
+function activeBuildsInMinute(record: {
+  kinds: Record<string, number>;
+  worktrees?: Record<string, Record<string, number>>;
+}): number {
+  let active = 0;
+
+  for (const kind of BUILD_KINDS) {
+    let attributed = 0;
+
+    for (const perKind of Object.values(record.worktrees ?? {})) {
+      const seconds = perKind[kind] ?? 0;
+      attributed += seconds;
+
+      if (seconds >= ACTIVE_BUILD_CPU_SECONDS) {
+        active += 1;
+      }
+    }
+
+    const unattributed = Math.max(0, (record.kinds[kind] ?? 0) - attributed);
+
+    if (unattributed >= ACTIVE_BUILD_CPU_SECONDS) {
+      active += 1;
+    }
+  }
+
+  return Math.min(MAX_BUCKET_COUNT, active);
+}
 
 export function summarizeConcurrency(
   records: {
     kinds: Record<string, number>;
     load: number;
     memory: { compressedMbPerSecond?: number };
+    worktrees?: Record<string, Record<string, number>>;
   }[],
 ): ConcurrencyBucket[] {
   const buckets = new Map<number, typeof records>();
 
   for (const record of records) {
-    const active = BUILD_KINDS.filter(
-      (kind) => (record.kinds[kind] ?? 0) >= ACTIVE_BUILD_CPU_SECONDS,
-    ).length;
-
+    const active = activeBuildsInMinute(record);
     const list = buckets.get(active) ?? [];
     list.push(record);
     buckets.set(active, list);
@@ -71,12 +98,25 @@ export function summarizeConcurrency(
     });
 }
 
+function median(sorted: number[]): number {
+  if (sorted.length === 0) {
+    return 0;
+  }
+
+  const middle = Math.floor(sorted.length / 2);
+
+  return sorted.length % 2 === 1
+    ? (sorted[middle] ?? 0)
+    : ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
+}
+
 function percentile(sorted: number[], fraction: number): number {
   if (sorted.length === 0) {
     return 0;
   }
 
-  return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * fraction))] ?? 0;
+  const index = Math.max(0, Math.min(sorted.length - 1, Math.ceil(sorted.length * fraction) - 1));
+  return sorted[index] ?? 0;
 }
 
 export function summarizeQueue(records: QueueRecord[]): QueueSummary | undefined {
@@ -84,16 +124,17 @@ export function summarizeQueue(records: QueueRecord[]): QueueSummary | undefined
     return undefined;
   }
 
-  const waited = records.map(({ waitedSec }) => waitedSec).toSorted((a, b) => a - b);
-  const offloaded = records.filter(({ offloaded: target }) => Boolean(target)).length;
-  const ranSec = records.reduce((total, { ranSec: ran }) => total + (ran ?? 0), 0);
+  const granted = records.filter(({ deferred }) => !deferred);
+  const deferred = records.length - granted.length;
+  const waited = granted.map(({ waitedSec }) => waitedSec).toSorted((a, b) => a - b);
+  const ranSec = granted.reduce((total, { ranSec: ran }) => total + (ran ?? 0), 0);
 
   return {
-    medianWaitSec: percentile(waited, MEDIAN),
-    offloaded,
+    deferred,
+    medianWaitSec: median(waited),
     p95WaitSec: percentile(waited, P95),
     ranMinutes: ranSec / SECONDS_PER_MINUTE,
-    turns: records.length,
+    turns: granted.length,
   };
 }
 
@@ -119,7 +160,14 @@ export function formatConcurrencyLines({
 }): string[] {
   return buckets.map(({ compressedMbPerSecond, count, load, minutes: countMinutes }) => {
     const share = percent(countMinutes / minutes);
-    const label = count === 1 ? "1 build " : `${count} builds`;
+
+    let label = `${count} builds `;
+
+    if (count === 1) {
+      label = "1 build  ";
+    } else if (count >= MAX_BUCKET_COUNT) {
+      label = `${MAX_BUCKET_COUNT}+ builds`;
+    }
 
     const compression =
       compressedMbPerSecond === undefined
@@ -131,11 +179,13 @@ export function formatConcurrencyLines({
 }
 
 export function formatQueueLines(queue: QueueSummary | undefined): string[] {
-  return queue
-    ? [
-        `  ${queue.turns} turns (${queue.offloaded} sent to GitHub), median wait ${queue.medianWaitSec.toFixed(1)}s, p95 ${queue.p95WaitSec.toFixed(1)}s, ${queue.ranMinutes.toFixed(1)} min run time`,
-      ]
-    : [];
+  if (!queue) {
+    return [];
+  }
+
+  return [
+    `  ${queue.turns} turns (${queue.deferred} busy/deferred), median wait ${queue.medianWaitSec.toFixed(1)}s, p95 ${queue.p95WaitSec.toFixed(1)}s, ${queue.ranMinutes.toFixed(1)} min run time`,
+  ];
 }
 
 export function readQueueRecords({
@@ -145,16 +195,20 @@ export function readQueueRecords({
   directory: string;
   since: Date;
 }): QueueRecord[] {
-  const file = path.join(directory, "queue.jsonl");
-
-  if (!existsSync(file)) {
+  if (!existsSync(directory)) {
     return [];
   }
 
+  const firstDay = since.toISOString().slice(0, 10);
   const cutoff = since.toISOString();
 
-  return readFileSync(file, "utf8")
-    .split("\n")
+  return readdirSync(directory)
+    .filter((name) => {
+      const day = QUEUE_FILE_PATTERN.exec(name)?.groups?.day;
+      return Boolean(day && day >= firstDay);
+    })
+    .toSorted()
+    .flatMap((name) => readFileSync(path.join(directory, name), "utf8").split("\n"))
     .filter(Boolean)
     .flatMap((line) => {
       try {

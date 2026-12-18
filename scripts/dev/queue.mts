@@ -80,8 +80,8 @@ type QueueEvent = {
   at: string;
   command: string;
   cores: number;
+  deferred?: string;
   exit?: number | null;
-  offloaded?: string;
   ranSec?: number;
   slots: number;
   waitedSec: number;
@@ -94,7 +94,8 @@ function recordQueueEvent(event: QueueEvent): void {
 
   try {
     mkdirSync(logDirectory, { recursive: true });
-    appendFileSync(join(logDirectory, "queue.jsonl"), `${JSON.stringify(event)}\n`);
+    const day = event.at.slice(0, 10);
+    appendFileSync(join(logDirectory, `queue-${day}.jsonl`), `${JSON.stringify(event)}\n`);
   } catch {
     // Telemetry never blocks or fails a queued job.
   }
@@ -228,8 +229,8 @@ export async function waitForTurn({
       at: new Date().toISOString(),
       command,
       cores: queueJobCores,
+      deferred: github,
       exit: BUSY_EXIT_CODE,
-      offloaded: github,
       slots: queueSlots,
       waitedSec: 0,
     });

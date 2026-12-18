@@ -98,7 +98,18 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Prepare database and Prisma client
+      - name: Prepare base checkout and database
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_args=()
+          if [ -n "$PROVE_BASE" ]; then
+            base_args=(--base "$PROVE_BASE")
+          fi
+          # Prepare the base before HEAD's database exists so base never copies HEAD's newer schema.
+          env -u CI pnpm pr:prove base "${base_args[@]}"
+
+      - name: Prepare HEAD database and Prisma client
         run: env -u CI pnpm db:setup
 
       - name: Run pnpm pr:prove
@@ -116,7 +127,7 @@ jobs:
             args+=(--email "$PROVE_EMAIL")
           fi
           if [ -n "$PROVE_PERSONA" ]; then
-            args+=(--persona "$PROVE_PERSONA")
+            args+=("--persona=$PROVE_PERSONA")
           fi
           if [ -n "$PROVE_STEPS" ]; then
             args+=(--steps "$PROVE_STEPS")

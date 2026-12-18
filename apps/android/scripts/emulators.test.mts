@@ -282,7 +282,11 @@ describe(shutDownIdleEmulators, () => {
       }
 
       if (args[4] === "id") {
-        return { status: 0, stdout: "Medium_Phone\nOK\n" };
+        // Claimed emulator has an orphaned test-wrapper ID and must still stay untouched.
+        return {
+          status: 0,
+          stdout: args[1] === "emulator-5554" ? "zoonk-test-999999\nOK\n" : "Medium_Phone\nOK\n",
+        };
       }
 
       if (args[4] === "discoverypath") {

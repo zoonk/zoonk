@@ -257,7 +257,16 @@ describe("pnpm dev:queue", { timeout: SPAWNING_TEST_TIMEOUT_MS }, () => {
     expect(result.status).toBe(0);
     expect(Number(result.stdout.trim())).toBeGreaterThan(0);
 
-    const lines = readFileSync(join(logDir, "queue.jsonl"), "utf8").trim().split("\n");
+    const files = readdirSync(logDir).filter((name) =>
+      /^queue-\d{4}-\d{2}-\d{2}\.jsonl$/u.test(name),
+    );
+
+    expect(files).toHaveLength(1);
+
+    const lines = readFileSync(join(logDir, files[0] ?? ""), "utf8")
+      .trim()
+      .split("\n");
+
     const event = JSON.parse(lines[0] ?? "{}") as { command: string; exit: number; slots: number };
 
     expect(lines).toHaveLength(1);
