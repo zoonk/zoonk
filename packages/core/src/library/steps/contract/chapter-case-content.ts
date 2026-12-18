@@ -11,10 +11,13 @@ import {
   promptSchema,
   uniqueIdsSchema,
 } from "./content-schemas";
-import { MAX_OPS, operationSchema, situationNameSchema } from "./situation-parts";
-
-const MIN_MOVES = 2;
-const MAX_MOVES = 4;
+import {
+  MAX_MOVES,
+  MAX_OPS,
+  MIN_MOVES,
+  operationSchema,
+  situationNameSchema,
+} from "./situation-parts";
 
 export const CHAPTER_CASE_VARIANTS = ["work", "whatIf"] as const;
 

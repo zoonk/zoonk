@@ -72,7 +72,6 @@ export function chapterCaseFixture() {
   };
 }
 
-/** A case whose decisions read a chart. */
 export function chapterCaseChartFixture() {
   return {
     beats: [startScanBeat(), fineScanBeat()],

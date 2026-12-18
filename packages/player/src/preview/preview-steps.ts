@@ -135,7 +135,6 @@ export function caseStep(options: StepOptions = {}): PlayableTeachingStepOf<"sim
   return contentStep("simulation", { content: playableStepContent.simulation, ...options });
 }
 
-/** A case whose decisions read a chart. */
 export function chartCaseStep(options: StepOptions = {}): PlayableTeachingStepOf<"simulation"> {
   const content = { case: chapterCaseChartFixture(), screen: { kind: "case" } };
   return contentStep("simulation", { content, ...options });

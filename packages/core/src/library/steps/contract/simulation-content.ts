@@ -10,8 +10,10 @@ import {
   uniqueIdsSchema,
 } from "./content-schemas";
 import {
+  MAX_MOVES,
   MAX_OPS,
   MAX_TURNS,
+  MIN_MOVES,
   factSchema,
   inputSchema,
   moveSchema,
@@ -31,8 +33,6 @@ export {
 } from "./situation-parts";
 
 const MAX_BEATS = 12;
-const MIN_MOVES = 2;
-const MAX_MOVES = 4;
 const MAX_LINES = 3;
 const MAX_RULE_PARTS = 3;
 const MAX_OPTIONS = 4;
