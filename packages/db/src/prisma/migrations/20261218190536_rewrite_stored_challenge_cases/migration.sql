@@ -1,6 +1,10 @@
 -- Challenge cases stored before cases played one screen at a time still carry a variant, a deadline,
 -- meters and skills, and choices with meter effects and a list of notes. Each choice keeps the note
 -- that says what to improve, else its first. v2.11.2 reads both shapes, so it serves throughout.
+-- One transaction that rewrites the fixes first: a fix approved meanwhile waits for the commit, or
+-- commits first and its new screens are rewritten below.
+BEGIN;
+
 CREATE FUNCTION pg_temp.current_choice(choice JSONB) RETURNS JSONB LANGUAGE sql IMMUTABLE AS $$
   SELECT CASE
     WHEN jsonb_typeof(choice) = 'object' AND choice ? 'notes' THEN
@@ -55,6 +59,9 @@ BEGIN
 END
 $$;
 
+UPDATE "content_fixes" SET "changes" = pg_temp.current_cases("changes")
+WHERE "changes"::text LIKE '%"startNodeId"%';
+
 UPDATE "library_steps" SET "content" = pg_temp.current_case("content")
 WHERE "kind" = 'challenge' AND jsonb_typeof("content" -> 'nodes') = 'array';
 
@@ -62,13 +69,7 @@ UPDATE "step_variants" SET "content" = pg_temp.current_case("content")
 WHERE jsonb_typeof("content" -> 'nodes') = 'array'
   AND "step_id" IN (SELECT "id" FROM "library_steps" WHERE "kind" = 'challenge');
 
-UPDATE "content_fixes" SET "changes" = pg_temp.current_cases("changes")
-WHERE "changes"::text LIKE '%"startNodeId"%';
-
--- The variant comes from the lesson's level.
-UPDATE "library_lessons" SET "spec" = "spec" - 'variant'
-WHERE "spec" ->> 'kind' = 'challenge' AND "spec" ? 'variant';
-
 DROP FUNCTION pg_temp.current_cases(JSONB);
 DROP FUNCTION pg_temp.current_case(JSONB);
 DROP FUNCTION pg_temp.current_choice(JSONB);
+COMMIT;

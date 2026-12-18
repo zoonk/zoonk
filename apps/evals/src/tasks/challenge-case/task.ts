@@ -17,6 +17,7 @@ import {
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { challengeAnswerKeys } from "./answer-keys";
 import { CHALLENGE_CASE_CRITERIA } from "./criteria";
+import { readStoredChallengeOutput } from "./stored-output";
 import { TEST_CASES } from "./test-cases";
 
 async function generateFirstChallengeDraft(params: ChallengeCaseParams) {
@@ -57,7 +58,7 @@ async function generateFirstChallengeDraft(params: ChallengeCaseParams) {
 
 function checkOutput({ input, output }: { input: Record<string, unknown>; output: string }) {
   const { data = [], language, variant } = input as ChallengeCaseParams;
-  const written = JSON.parse(output) as WrittenChallengeCase;
+  const written = readStoredChallengeOutput(JSON.parse(output)) as WrittenChallengeCase;
   const { content, problems } = checkWrittenChallenge({ language, tables: data, variant, written });
   const delivered = content && { ...content, summary: written.summary };
 
