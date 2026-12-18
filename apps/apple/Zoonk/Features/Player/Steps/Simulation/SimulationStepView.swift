@@ -486,7 +486,7 @@ private struct SimulationRuleView: View {
         RuleReadout(text: slot.readout.text.replacingOccurrences(of: "{value}", with: readout.text))
       }
 
-      RuleNotNow { store.skipRule() }
+      RuleNotNow { store.skipRule(draft) }
     }
   }
 

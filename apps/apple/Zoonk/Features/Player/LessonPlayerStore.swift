@@ -1153,9 +1153,13 @@ final class LessonPlayerStore {
 
   func setRuleDraft(_ draft: SituationRuleDraft, for stepId: String) { ruleDrafts[stepId] = draft }
 
-  /// "Not now" on a rule screen: it goes on without saving the rule.
-  func skipRule() {
-    if let stepId = state?.currentStep?.id { ruleDrafts[stepId]?.skip = true }
+  /// "Not now" on a rule screen: it goes on without saving the rule the screen shows, touched or not.
+  func skipRule(_ shown: SituationRuleDraft) {
+    if let stepId = state?.currentStep?.id {
+      var draft = shown
+      draft.skip = true
+      ruleDrafts[stepId] = draft
+    }
     continueLesson()
   }
 
