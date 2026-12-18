@@ -27,7 +27,10 @@ import {
 
 type GoalTutorCase = TestCase<
   unknown,
-  Omit<GenerateGoalTutorAnswerParams, "links" | "lookUp" | "offerAppTool" | "proposePlanChange"> & {
+  Omit<
+    GenerateGoalTutorAnswerParams,
+    "countUnmetRequest" | "draw" | "links" | "lookUp" | "offerAppTool" | "proposeChange"
+  > & {
     appTools?: GoalTutorAppToolStandIn;
     lookUps?: GoalTutorLookUpStandIn;
     planChange?: GoalTutorPlanChangeStandIn;

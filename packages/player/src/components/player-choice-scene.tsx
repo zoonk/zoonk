@@ -12,7 +12,12 @@ import { PlayerRichText } from "./player-rich-text";
 import { ContextText, QuestionText } from "./question-text";
 import { InteractiveStepLayout } from "./step-layouts";
 
-type PlayerChoiceSceneOption = { content: React.ReactNode; isCorrect: boolean; key: string };
+type PlayerChoiceSceneOption = {
+  content: React.ReactNode;
+  isCorrect: boolean;
+  key: string;
+  tag?: React.ReactNode;
+};
 
 function getOptionResult({
   isChecked,
@@ -157,6 +162,7 @@ export function PlayerChoiceSceneOptions({
             onClick={() => pick(option.key)}
             picked={isPicked}
             result={result}
+            tag={option.tag}
           >
             {option.content}
           </AnswerOption>

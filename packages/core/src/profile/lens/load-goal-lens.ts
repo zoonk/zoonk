@@ -30,14 +30,21 @@ export async function loadGoalLens({
   goalId: string;
   userId: string;
 }): Promise<GoalLensView> {
-  const [row, profile, sayings] = await Promise.all([
+  const [row, profile] = await Promise.all([
     client.goalLens.findFirst({ where: { goalId, userId } }),
     client.userLearningProfile.findUnique({ select: { memoryEnabled: true }, where: { userId } }),
-    client.learnerSaying.findMany({
-      select: { id: true, text: true },
-      where: sayingsReaching({ goalId, userId }),
-    }),
   ]);
+
+  const stored = readLensEntries(row?.entries);
+  const sayingIds = [...stored.map((entry) => entry.sayingId), row?.orderSayingId ?? []].flat();
+
+  const sayings =
+    sayingIds.length === 0
+      ? []
+      : await client.learnerSaying.findMany({
+          select: { id: true, text: true },
+          where: { ...sayingsReaching({ goalId, userId }), id: { in: sayingIds } },
+        });
 
   const texts = new Map(sayings.map(({ id, text }) => [id, text]));
 
@@ -46,7 +53,7 @@ export async function loadGoalLens({
     return text === undefined ? null : { kind: "saying", sayingId, text };
   };
 
-  const entries = readLensEntries(row?.entries).flatMap((entry) => {
+  const entries = stored.flatMap((entry) => {
     const basis = fromSaying(entry.sayingId);
     return basis ? [{ basis, entry }] : [];
   });

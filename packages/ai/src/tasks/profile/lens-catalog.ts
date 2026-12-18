@@ -1,4 +1,3 @@
-/** What can lead a lesson's screens, or be kept out of them. */
 export const LENS_FORMS = [
   "diagram",
   "explorable",

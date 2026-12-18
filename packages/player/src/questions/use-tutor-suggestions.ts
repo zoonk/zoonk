@@ -6,16 +6,24 @@ import { type LessonTutorConfig } from "../lesson/tutor/lesson-tutor-context";
 import { type LessonQuestionContext } from "./lesson-question-context";
 import { type OfferedSuggestion } from "./lesson-question-state";
 
-function toOffered(suggestions: readonly LessonTutorSuggestion[]): OfferedSuggestion[] {
-  return suggestions.map(({ id, label }) => ({ question: label, suggestion: id }));
+function toOffered(
+  suggestions: readonly LessonTutorSuggestion[],
+  learned: string | null = null,
+): OfferedSuggestion[] {
+  return suggestions.map(({ id, label }) =>
+    id === "comparison" && learned ? { question: learned } : { question: label, suggestion: id },
+  );
 }
 
 export function useTutorSuggestions({
   prompts,
   context,
+  learned = null,
   lessonSuggestions,
   suggestionsOnly = false,
 }: {
+  /** The learner's own kind of question, in the comparison's place. */
+  learned?: string | null;
   /** Sent as the learner's own question, so it's answered for their goal and never shared. */
   prompts?: LessonTutorConfig["prompts"];
   context: LessonQuestionContext;
@@ -41,7 +49,7 @@ export function useTutorSuggestions({
     case "lesson":
     case "step":
       return [
-        ...toOffered(lessonSuggestions),
+        ...toOffered(lessonSuggestions, learned),
         ...(prompts?.why ? [{ question: prompts.why }] : []),
       ];
     case "mock":

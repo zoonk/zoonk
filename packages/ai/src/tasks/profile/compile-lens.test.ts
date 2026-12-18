@@ -11,7 +11,7 @@ const SAYINGS = [
 ];
 
 describe(cleanLensEntries, () => {
-  it("keeps catalog values from real sentences, and the later sentence's order", () => {
+  it("keeps catalog values and short worlds from real sentences, and the later sentence's order", () => {
     const entries = cleanLensEntries({
       entries: [
         { facet: "order", sentenceId: "s1", stance: null, value: "tryFirst" },
@@ -20,6 +20,8 @@ describe(cleanLensEntries, () => {
         { facet: "form", sentenceId: "s2", stance: "lead", value: "hologram" },
         { facet: "form", sentenceId: "s2", stance: null, value: "table" },
         { facet: "world", sentenceId: "s9", stance: null, value: "football" },
+        { facet: "world", sentenceId: "s1", stance: null, value: "football" },
+        { facet: "world", sentenceId: "s2", stance: null, value: "x".repeat(61) },
         { facet: "order", sentenceId: "s3", stance: null, value: "explainFirst" },
         { facet: "order", sentenceId: "s2", stance: null, value: "slowly" },
       ],
@@ -29,19 +31,8 @@ describe(cleanLensEntries, () => {
     expect(entries).toStrictEqual([
       { facet: "form", sayingId: "b", stance: "lead", value: "diagram" },
       { facet: "form", sayingId: "b", stance: "lead", value: "explorable" },
+      { facet: "world", sayingId: "a", value: "football" },
       { facet: "order", sayingId: "c", value: "explainFirst" },
     ]);
-  });
-
-  it("keeps a short world and drops one that reads like a paragraph", () => {
-    const entries = cleanLensEntries({
-      entries: [
-        { facet: "world", sentenceId: "s1", stance: null, value: "football" },
-        { facet: "world", sentenceId: "s2", stance: null, value: "x".repeat(61) },
-      ],
-      sayings: SAYINGS,
-    });
-
-    expect(entries).toStrictEqual([{ facet: "world", sayingId: "a", value: "football" }]);
   });
 });

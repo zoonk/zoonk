@@ -1,3 +1,4 @@
+import { isSituationStep } from "@zoonk/core/lesson-player/lesson-run";
 import { checksEachPair } from "@zoonk/learn/_components/match-board-state";
 import { type QuestionAction } from "@zoonk/learn/_components/question-actions";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
@@ -31,9 +32,7 @@ export type LessonScreen = {
   canGoForward: boolean;
   canKnowThis: boolean;
   hyperdriveStreak: number | null;
-  /** The app changed the goal's order: this screen says so, naming the order lessons now start in. */
   orderNotice: LessonOrderValue | null;
-  /** The order the menu offers for the rest of this lesson; null when switching would move nothing. */
   otherOrder: LessonOrderValue | null;
   primary: LessonPrimaryAction | null;
   progress: { current: number; total: number };
@@ -116,6 +115,10 @@ function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): L
 
   if (step.kind === "challenge") {
     return getChallengeAction(state, step);
+  }
+
+  if (step.kind === "hook" && isSituationStep(step)) {
+    return { action: "check", busy: false, disabled: !state.answers[step.id], label: "seeResult" };
   }
 
   if (step.kind === "hook") {

@@ -54,7 +54,6 @@ export function ProfileChips({
   );
 }
 
-/** Words the learner can add to a field with one press, in the chips' look. */
 export function SuggestionChips({
   label,
   onPick,

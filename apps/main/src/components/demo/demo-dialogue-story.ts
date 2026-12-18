@@ -121,6 +121,12 @@ export async function getDialogueLesson(): Promise<DemoLessonStory> {
       message: "Taking a taxi",
     }),
     tutor: {
+      comparison: t({
+        description:
+          "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+        message:
+          "A comparison: speaking to a driver you’ve just met is like writing a short note to a neighbor. You greet them, say what you need and add *please*. Where it stops matching: when you speak, the greeting changes with the time of day.",
+      }),
       deeper: t({
         description:
           "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",

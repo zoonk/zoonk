@@ -1,5 +1,6 @@
 "use client";
 
+import { isSituationStep } from "@zoonk/core/lesson-player/lesson-run";
 import { ActivityStep } from "../../activities/activity-step";
 import { LessonStepPicture, useIsRequiredPictureDrawing } from "../_components/lesson-pictures";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
@@ -17,7 +18,7 @@ export function ActivityStepView({
     <ActivityStep
       answer={answer?.kind === "activity" ? answer.answer : null}
       content={step.content}
-      isCorrect={result ? result.isCorrect : null}
+      isCorrect={result && !isSituationStep(step) ? result.isCorrect : null}
       isLocked={isRequiredPictureDrawing}
       onAnswerChange={(value) => {
         if (!isLocked) {

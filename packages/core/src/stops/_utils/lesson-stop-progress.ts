@@ -11,7 +11,7 @@ import { safeParseStepContent } from "../../library/steps/contract/step-contract
 import { type NextContext } from "./goal-agenda";
 import { type StopProgress } from "./stop-view";
 
-type Screen = Pick<Step, "id" | "kind">;
+type Screen = Pick<Step, "content" | "id" | "kind">;
 
 async function challengeShare({
   client,
@@ -83,7 +83,7 @@ export async function lessonStopProgress({
   const [rows, runs] = await Promise.all([
     client.step.findMany({
       orderBy: { position: "asc" },
-      select: { id: true, kind: true },
+      select: { content: true, id: true, kind: true },
       where: { lessonId, ...CURRENT_STEPS },
     }),
     loadProgressRuns({ client, lessonId, until: now, userId }),

@@ -3,7 +3,6 @@ import { type LearnerSaying, type TransactionClient } from "@zoonk/db";
 import { type SayingSource } from "@zoonk/db/enums";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 
-/** A saying for every goal reaches each goal the learner still studies. */
 export async function oweLensCompiles(
   tx: TransactionClient,
   { goalId, userId }: { goalId: string | null; userId: string },
@@ -22,10 +21,7 @@ export async function oweLensCompiles(
   });
 }
 
-/**
- * Saves the learner's sentence as they wrote it and owes the lens of every goal it reaches. Call
- * inside the write that decided it, with a `userId` and `goalId` that write already authorized.
- */
+/** Call inside the write that decided it, with a `userId` and `goalId` that write already authorized. */
 export async function writeSaying(
   tx: TransactionClient,
   {

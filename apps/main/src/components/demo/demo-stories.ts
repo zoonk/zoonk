@@ -16,12 +16,8 @@ import { getCertificateStory } from "./demo-certificate-story";
 import { getDialogueLesson } from "./demo-dialogue-story";
 import { type DemoDuelStory, getDuelStory } from "./demo-duel-story";
 import { type DemoLessonStory, getExamLesson } from "./demo-exam-lesson";
-import {
-  getCustomersLesson,
-  getLightLesson,
-  getMatrixReviewLesson,
-  getSqlLesson,
-} from "./demo-lesson-stories";
+import { getCustomersLesson, getLightLesson, getSqlLesson } from "./demo-lesson-stories";
+import { getMatrixReviewLesson } from "./demo-matrix-lesson";
 import { getMindMapsStory } from "./demo-mind-maps-story";
 import { type DemoMockStory, getMockStory } from "./demo-mock";
 import { getPercentScreens, getReviewLesson } from "./demo-percent-story";

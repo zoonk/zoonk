@@ -1,31 +1,21 @@
 import "server-only";
 import { suggestProfileTools } from "@zoonk/ai/tasks/profile/suggest-profile-tools";
 import { prisma } from "@zoonk/db";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { getLearningProfileCacheTag } from "../../cache/tags";
-import { toUsageClaimTarget } from "../../entitlements/_utils/usage-claim-target";
-import { claimUsageFor } from "../../entitlements/claim-usage";
 import { type OwedFollowUp } from "../../follow-ups/follow-up-contract";
-import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { claimAskUsage, isAskCurrent, settleAsk } from "../_utils/profile-follow-up";
 import { loadProfileQuestionState, savedProfileAnswer } from "./_utils/profile-question-state";
 import { PROFILE_CONTENT } from "./profile-options";
 import { MAX_PROFILE_FAVORITES_LENGTH } from "./profile-question-rules";
 
 type ToolsTask = Extract<OwedFollowUp, { kind: "suggestProfileTools" }>;
 
-function currentAsk({ id, revision, userId }: ToolsTask) {
-  return { failedAt: null, id, kind: "suggestProfileTools" as const, revision, userId };
-}
-
 export async function writeProfileToolSuggestions(task: ToolsTask): Promise<string[] | null> {
   const {
-    id,
     input: { language },
-    revision,
     userId,
   } = task;
 
-  if (!(await prisma.followUp.findUnique({ where: currentAsk(task) }))) {
+  if (!(await isAskCurrent(task))) {
     return null;
   }
 
@@ -49,10 +39,7 @@ export async function writeProfileToolSuggestions(task: ToolsTask): Promise<stri
     throw new Error("Could not read the saved work and studies answers");
   }
 
-  const targetId = toUsageClaimTarget(`profile-tools:${id}:${revision}`);
-  const claim = await claimUsageFor({ kind: "assist", targetId, userId });
-
-  if (claim.status !== "allowed") {
+  if (!(await claimAskUsage(task))) {
     return null;
   }
 
@@ -81,27 +68,22 @@ export async function finishProfileToolSuggestions({
   result: { status: "failed" } | { status: "generated"; tools: string[] | null };
 }): Promise<void> {
   const { userId } = task;
-  const where = currentAsk(task);
 
   if (result.status === "failed") {
-    await prisma.followUp.updateMany({ data: { failedAt: new Date() }, where });
+    await settleAsk(task, null);
     return;
   }
 
-  const changed = await writeLearnerChange({ userId }, async (tx) => {
-    const { count } = await tx.followUp.deleteMany({ where });
+  const { tools } = result;
 
-    if (count === 0) {
-      return unchanged(false);
-    }
-
+  await settleAsk(task, async (tx) => {
     const profile = await tx.userLearningProfile.findUnique({ where: { userId } });
 
-    if (!result.tools || profile?.memoryEnabled === false) {
+    if (!tools || profile?.memoryEnabled === false) {
       return false;
     }
 
-    const data = { suggestedTools: result.tools };
+    const data = { suggestedTools: tools };
 
     await tx.userLearningProfile.upsert({
       create: { ...data, userId },
@@ -111,8 +93,4 @@ export async function finishProfileToolSuggestions({
 
     return true;
   });
-
-  if (changed) {
-    revalidateCacheTags([getLearningProfileCacheTag(userId)]);
-  }
 }

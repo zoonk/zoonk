@@ -14,7 +14,6 @@ const DEFAULT_PLAYER_ORDER: PlayerLessonOrder = {
   value: DEFAULT_LESSON_ORDER,
 };
 
-/** The order the learner's active goal plays its lessons in. */
 export async function getLessonOrder(): Promise<PlayerLessonOrder> {
   "use cache: private";
 

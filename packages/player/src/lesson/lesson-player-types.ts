@@ -188,7 +188,6 @@ export type LessonPlayerAdapters = {
   /** `dismissPlacementOffer`: the learner's "Not now" on a finished lesson's offer to check their level. */
   completeLesson: (input: {
     dismissPlacementOffer?: boolean;
-    /** Omitted for a lesson its order can't move; see the completion input's `orderOverride`. */
     orderOverride?: "explainFirst" | "tryFirst" | null;
     runId: string;
     skippedWritingStepIds?: string[];

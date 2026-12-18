@@ -236,6 +236,8 @@ export async function claimAnswerInTransaction({
       questionId: question.id,
       revision: question.generationRevision + 1,
       shareAnswer,
+      /** The learner wrote it, rather than tapping a suggestion. */
+      typed: question.suggestion === null,
     },
     status: "ready" as const,
   };

@@ -9,7 +9,7 @@ import { httpStatus } from "@zoonk/utils/http-status";
 import { onTestFinished, vi } from "vitest";
 import { getContextSummary, getThreadPage } from "../questions/example-tutor";
 
-const UNANSWERED = { planChange: null, toolOffer: null } as const;
+const UNANSWERED = { planChange: null, teachingChange: null, toolOffer: null } as const;
 
 export const TUTOR_API_URL = "https://api.zoonk.test";
 export const TUTOR_AUTHORIZATION = "Bearer tutor-test-token";
@@ -111,6 +111,7 @@ function toPendingQuestion({
     answer: null,
     context: getContextSummary(input.context),
     createdAt,
+    figure: null,
     id: crypto.randomUUID(),
     question: input.question,
     status: "pending",
@@ -207,6 +208,7 @@ export function stubTutorApi({
         answer,
         context: { ...context, stepNumber: step + 1 },
         createdAt,
+        figure: null,
         id: crypto.randomUUID(),
         question,
         status,

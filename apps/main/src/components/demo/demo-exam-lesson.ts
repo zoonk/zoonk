@@ -56,6 +56,13 @@ export async function getPercentTutor(): Promise<DemoTutorAnswers> {
   const change = TICKET.after - TICKET.before;
 
   return {
+    comparison: t({
+      description:
+        "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",
+      message:
+        "A comparison: a percent change is like a price tag that says **{step} off**: it’s measured against the price you started with. Where it stops matching: a tag only takes off, while a percent change can also add on, measured the same way.",
+      values: { step: percent.format(SHARES.step) },
+    }),
     deeper: t({
       description:
         "An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.",

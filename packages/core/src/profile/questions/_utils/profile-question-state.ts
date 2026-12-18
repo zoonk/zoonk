@@ -54,7 +54,6 @@ export async function loadProfileQuestionState({
     conditions,
     facts,
     profile: learningProfile,
-    /** The saying the supports question saved, which the learner may have edited since. */
     supportSaying: supportSaying?.text ?? null,
   };
 }

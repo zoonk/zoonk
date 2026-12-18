@@ -14,7 +14,6 @@ import { replaceProfileFacts } from "./save-profile-facts";
 
 const SUPPORT_SAYING = { source: "onboarding", sourceRef: "learningSupport" } as const;
 
-/** Answering again, such as after going back in onboarding, replaces the saying it saved before. */
 async function saveSupportSaying(
   tx: TransactionClient,
   { text, userId }: { text: string; userId: string },

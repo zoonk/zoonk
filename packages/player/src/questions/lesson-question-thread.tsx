@@ -153,9 +153,11 @@ function EmptyThread({
   suggestionsOnly: boolean;
 }) {
   const { call } = useLessonQuestionNavigation();
+  const { learnedSuggestion } = useLessonQuestionController();
 
   const offered = useTutorSuggestions({
     context,
+    learned: learnedSuggestion,
     lessonSuggestions: lessonSuggestions ?? [],
     prompts,
     suggestionsOnly,
