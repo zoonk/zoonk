@@ -93,6 +93,10 @@ extension TypeStyle {
   static let meta = TypeStyle(size: 12, relativeTo: .caption, weight: .regular)
   /// Minutes, counts, dates and a row's trailing value.
   static let data = meta.monospaced()
+  /// Main's `DiffLines`: a change, line by line.
+  static let diff = TypeStyle(
+    size: 12, relativeTo: .caption, weight: .regular, face: .mono, isTabular: true,
+    lineHeight: 1.7)
   /// Main's code: a program's lines, read at a table's size on rows a step apart.
   static let code = TypeStyle(
     size: 14, relativeTo: .subheadline, weight: .regular, tracking: 0, face: .mono,

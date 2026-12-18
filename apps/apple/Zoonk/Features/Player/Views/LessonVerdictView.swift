@@ -407,7 +407,6 @@ extension LessonPlayerStore {
 
 struct LessonExplainView: View {
   @Environment(\.activityRenderers) private var activityRenderers
-  @Environment(\.legibilityWeight) private var legibility
   @Environment(ActivityWork.self) private var work: ActivityWork?
 
   let shown: ShownVerdict
@@ -438,14 +437,12 @@ struct LessonExplainView: View {
       }
 
       if let corrections = shown.result?.corrections, !corrections.isEmpty {
-        VStack(alignment: .leading, spacing: 6) {
-          ForEach(corrections, id: \.self) { correction in
-            Text(
-              "\(Text(correction.wrong).strikethrough().foregroundStyle(Color.destructiveText)) → \(Text(correction.right).typeWeight(.semibold, legibility: legibility).foregroundStyle(Color.successText))"
-            )
-          }
-        }
-        .typeStyle(.reading)
+        DiffLines(
+          lines: corrections.flatMap {
+            [DiffLines.Line(.removed, $0.wrong), DiffLines.Line(.added, $0.right)]
+          },
+          added: Text("Correct answer", tableName: "Player"),
+          removed: Text("Your answer", tableName: "Player"))
       }
 
       if let keyPoints = shown.keyPoints {
