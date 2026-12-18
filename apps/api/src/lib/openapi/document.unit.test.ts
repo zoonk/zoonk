@@ -45,8 +45,7 @@ const CANONICAL_OPERATIONS = [
   { method: "get", operationId: "searchCatalog", path: "/catalog/search" },
   { method: "get", operationId: "listCourseCategoryCounts", path: "/catalog/categories" },
   { method: "get", operationId: "listCourses", path: "/courses" },
-  { method: "get", operationId: "listSampleLessons", path: "/sample-lessons" },
-  { method: "get", operationId: "listGoalSampleLessons", path: "/goals/{goalId}/sample-lessons" },
+  { method: "get", operationId: "listReadyLessons", path: "/ready-lessons" },
   { method: "get", operationId: "getCourse", path: "/courses/{courseId}" },
   { method: "get", operationId: "listCourseChapters", path: "/courses/{courseId}/chapters" },
   { method: "get", operationId: "getChapter", path: "/chapters/{chapterId}" },
@@ -794,7 +793,6 @@ describe("OpenAPI response schemas", () => {
     const mission = {
       detail: { areaTitle: "Reading", chapterTitle: "The chapter", count: 2, rematch: true },
       done: 0,
-      firstStep: true,
       kind: "challenge",
       opens,
       status: "todo",

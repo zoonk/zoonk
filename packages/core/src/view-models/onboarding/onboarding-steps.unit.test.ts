@@ -31,7 +31,7 @@ describe(getPathOnboardingSteps, () => {
       profile: NEW_PROFILE,
     });
 
-    expect(steps).toStrictEqual(["level", "purpose", "buddy", "placement", "plan"]);
+    expect(steps).toStrictEqual(["buddy", "level", "purpose", "placement", "plan"]);
   });
 
   it("asks nothing of the next level of a finished plan: only its plan is ahead", () => {
@@ -301,7 +301,7 @@ describe(getPathOnboardingSteps, () => {
       profile: NEW_PROFILE,
     });
 
-    expect(steps).toStrictEqual(["level", "buddy", "placement", "plan"]);
+    expect(steps).toStrictEqual(["buddy", "level", "placement", "plan"]);
   });
 
   it("gives a language course its level test, without asking why they learn it", () => {

@@ -1,4 +1,7 @@
-import { sampleLessonsResponseSchema } from "@zoonk/core/catalog/sample-lesson-contract";
+import {
+  readyLessonsQuerySchema,
+  readyLessonsResponseSchema,
+} from "@zoonk/core/catalog/ready-lesson-contract";
 import { z } from "zod";
 import { paginationSchema } from "../schemas/common";
 import {
@@ -6,16 +9,14 @@ import {
   courseCategoryCountsSchema,
   courseListQuerySchema,
   courseResultSchema,
-  sampleLessonsQuerySchema,
 } from "../schemas/courses";
-import { goalPathParamsSchema } from "../schemas/paths";
 import {
   badRequestResponse,
   notFoundResponse,
   unauthorizedResponse,
   validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY, PUBLIC_SECURITY } from "../security";
+import { OPTIONAL_AUTHENTICATION_SECURITY, PUBLIC_SECURITY } from "../security";
 
 const courseSearchResponseSchema = z.object({
   data: z.array(courseResultSchema),
@@ -57,41 +58,23 @@ export const catalogPaths = {
       tags: ["Courses"],
     },
   },
-  "/goals/{goalId}/sample-lessons": {
+  "/ready-lessons": {
     get: {
       description:
-        "The lessons to try while one of the learner's goals waits (its first lesson, its plan, an exam's notice, a test): `listSampleLessons` without the goal's own course, which is being written for it. That is the course its plan follows, the course its first lesson opens before the plan names one, and for a language goal any course in that language. When it was one of three, two are left.",
-      operationId: "listGoalSampleLessons",
-      requestParams: { path: goalPathParamsSchema, query: sampleLessonsQuerySchema },
+        "First lessons anyone can play at once, guests and visitors included, in the learner's language: written lessons that open a public course, a page at a time. Without `query` the first page opens with the courses most goals followed lately, then every course in title order. With `goalId` (the signed-in learner's own goal) its own course is left out, since its lesson 1 is being written for it. Reading starts nothing; playing one is an ordinary lesson start.",
+      operationId: "listReadyLessons",
+      requestParams: { query: readyLessonsQuerySchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: sampleLessonsResponseSchema } },
-          description: "The lessons, in `listSampleLessons`'s order",
+          content: { "application/json": { schema: readyLessonsResponseSchema } },
+          description: "A page of ready lessons",
         },
         "400": validationErrorResponse,
         "401": unauthorizedResponse,
         "404": notFoundResponse,
       },
-      security: AUTHENTICATED_SECURITY,
-      summary: "List lessons to try while a goal waits",
-      tags: ["Learner"],
-    },
-  },
-  "/sample-lessons": {
-    get: {
-      description:
-        "Up to three written lessons to play without a goal: the first lesson of the course most goals of each kind followed lately, in the app language. A kind with none gives its place to another. Playing one is an ordinary lesson start. The same for everyone.",
-      operationId: "listSampleLessons",
-      requestParams: { query: sampleLessonsQuerySchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: sampleLessonsResponseSchema } },
-          description: "The lessons, a language's first, then an exam's, then a course's",
-        },
-        "400": validationErrorResponse,
-      },
-      security: PUBLIC_SECURITY,
-      summary: "List lessons to try",
+      security: OPTIONAL_AUTHENTICATION_SECURITY,
+      summary: "List lessons ready to play",
       tags: ["Courses"],
     },
   },

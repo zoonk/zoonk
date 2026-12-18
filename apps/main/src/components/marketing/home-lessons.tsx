@@ -1,8 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import { listPageSampleLessons } from "@/lib/goals/sample-lessons";
 import { getSampleLessonHref } from "@/lib/public/public-hrefs";
-import { getTotalDurationLabel } from "@/lib/public/public-labels";
-import { type SampleLesson } from "@zoonk/core/catalog/sample-lesson-contract";
+import { type ReadyLesson as SampleLesson } from "@zoonk/core/catalog/ready-lesson-contract";
 import { BookOpenIcon, GraduationCapIcon, LanguagesIcon, PlayIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
@@ -14,8 +13,7 @@ const KIND_ICON = {
   learn: BookOpenIcon,
 } as const;
 
-async function LessonLink({ course, kind, lesson }: SampleLesson) {
-  const duration = await getTotalDurationLabel(lesson.minutes);
+function LessonLink({ course, kind, lesson }: SampleLesson) {
   const Icon = KIND_ICON[kind];
 
   return (
@@ -31,7 +29,6 @@ async function LessonLink({ course, kind, lesson }: SampleLesson) {
           <b>{course.title}</b>
           <span>{lesson.title}</span>
         </span>
-        <span className="st-try-time">{duration}</span>
         <PlayIcon aria-hidden="true" className="st-try-play" />
       </Link>
     </li>

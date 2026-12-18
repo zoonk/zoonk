@@ -24,6 +24,7 @@ import {
 import { findExamNotice } from "./_utils/onboarding-exam-notice";
 import { toOnboardingGoalView } from "./_utils/onboarding-goal-view";
 import { findOnboardingGoalIds } from "./_utils/onboarding-goals";
+import { readGuide } from "./_utils/onboarding-guide";
 import { readOnboardingPlacement, readQuickTestMinutes } from "./_utils/onboarding-placement";
 import {
   type OnboardingDateProblem,
@@ -36,6 +37,7 @@ import {
   getStepsThatDecideWhatFollows,
   isBookedExam,
   isPlanRevealOwed,
+  isRequiredStep,
 } from "./onboarding-steps";
 
 export type PathOnboardingView = OnboardingView;
@@ -114,18 +116,23 @@ function chooseOnboardingSteps({
 function readSetup({
   goal,
   plannedSteps,
+  required,
   started,
   tailor,
   test,
 }: {
-  goal: Pick<Goal, "kind" | "planRevealedAt">;
+  goal: Pick<Goal, "kind" | "planRevealedAt" | "questionsLaterAt">;
   plannedSteps: OnboardingStep[];
+  required: readonly OnboardingStep[];
   started: boolean;
   tailor?: boolean;
   test: Awaited<ReturnType<typeof readOnboardingPlacement>>;
 }): Pick<OnboardingView, "canTailor" | "placement" | "planRevealed" | "steps"> {
   const whole = plannedSteps.filter((step) => step !== "placement" || test !== null);
-  const steps: OnboardingStep[] = started && !tailor ? ["plan"] : whole;
+  const leftForLater = (started || goal.questionsLaterAt !== null) && !tailor;
+  const steps = leftForLater
+    ? whole.filter((step) => required.includes(step) || step === "plan")
+    : whole;
   const planRevealed = !isPlanRevealOwed(goal);
 
   return {
@@ -185,7 +192,7 @@ export async function getPathOnboarding({
   ]);
 
   const [earlierGoals, [view]] = await Promise.all([
-    prisma.goal.count({ where: { id: { notIn: goalIds }, userId } }),
+    prisma.goal.count({ where: { id: { notIn: goalIds }, kind: { not: "explain" }, userId } }),
     loadGoalViews({
       activeGoalId,
       goals: [goal],
@@ -220,8 +227,18 @@ export async function getPathOnboarding({
     steps: plannedSteps,
   });
 
-  const setup = readSetup({ goal, plannedSteps, started, tailor, test });
+  const stepGoal = {
+    dateProblem: dateProblem?.kind ?? null,
+    details,
+    hasUnpickedRequiredChoice: notice.hasUnpickedRequiredChoice,
+    kind: goal.kind,
+    targetDate: view.examDate,
+  };
+
+  const required = plannedSteps.filter((step) => isRequiredStep({ goal: stepGoal, step }));
+  const setup = readSetup({ goal, plannedSteps, required, started, tailor, test });
   const { placement, steps } = setup;
+  const quickTestMinutes = readQuickTestMinutes({ kind: goal.kind, placement });
 
   return {
     initialTest: includeCurrentTest && steps[0] === "placement" ? test : null,
@@ -255,7 +272,17 @@ export async function getPathOnboarding({
           : null,
       planReadiness: planReadiness ?? { readingNotice: false, ready: false },
       profile: toProfileQuestionsView({ locale, state: profileState }),
-      quickTestMinutes: readQuickTestMinutes({ kind: goal.kind, placement }),
+      guide: readGuide({
+        choices: notice.choices,
+        earlierGoals,
+        firstLesson,
+        goal,
+        plannedSteps,
+        quickTestMinutes,
+        required,
+      }),
+      quickTestMinutes,
+      required: required.filter((step) => steps.includes(step)),
     },
     status: "ready",
   };

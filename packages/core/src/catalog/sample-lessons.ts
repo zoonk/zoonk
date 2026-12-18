@@ -11,13 +11,11 @@ import {
 } from "../cache/tags";
 import { findBandOpening, findChapterStart } from "../goals/_utils/chapter-start";
 import { startableLessonWhere } from "../lesson-player/_utils/lesson-rows";
-import {
-  MAX_SAMPLE_LESSONS,
-  SAMPLE_LESSON_KINDS,
-  type SampleLesson,
-} from "./sample-lesson-contract";
+import { READY_LESSON_KINDS, type ReadyLesson } from "./ready-lesson-contract";
 
-type SampleKind = SampleLesson["kind"];
+type SampleKind = ReadyLesson["kind"];
+
+const MAX_POPULAR_OPENINGS = 3;
 
 const FOLLOWED_DAYS = 90;
 
@@ -54,7 +52,7 @@ async function listFollowedCourses({
   );
 }
 
-function findSampleStart({ courseId, kind }: { courseId: string; kind: SampleKind }) {
+export function findSampleStart({ courseId, kind }: { courseId: string; kind: SampleKind }) {
   // An exam's goals follow its subjects' courses, which start in whatever band the exam asks for.
   return kind === "exam"
     ? findChapterStart({ userId: null, where: { courseId } })
@@ -88,8 +86,8 @@ async function listKindCandidates({
 
 type SampleCourse = Awaited<ReturnType<typeof listKindCandidates>>[number];
 
-type SampleOpening = Omit<SampleLesson, "course"> & {
-  course: Omit<SampleLesson["course"], "languageFlag">;
+type SampleOpening = Omit<ReadyLesson, "course"> & {
+  course: Omit<ReadyLesson["course"], "languageFlag">;
   goals: number;
   /** False while the lesson isn't written yet, so a learner can't start it. */
   written: boolean;
@@ -107,7 +105,7 @@ function pickSamples(openings: readonly SampleOpening[]): SampleOpening[] {
   const language = unique.find((item) => item.course.targetLanguage !== null);
   const varied = unique.filter((item) => item.course.targetLanguage === null || item === language);
 
-  const first = SAMPLE_LESSON_KINDS.flatMap(
+  const first = READY_LESSON_KINDS.flatMap(
     (kind) => varied.find((item) => item.kind === kind) ?? [],
   );
 
@@ -115,9 +113,9 @@ function pickSamples(openings: readonly SampleOpening[]): SampleOpening[] {
     .filter((item) => !first.includes(item))
     .toSorted((one, other) => other.goals - one.goals);
 
-  const picked = new Set([...first, ...rest].slice(0, MAX_SAMPLE_LESSONS));
+  const picked = new Set([...first, ...rest].slice(0, MAX_POPULAR_OPENINGS));
 
-  return SAMPLE_LESSON_KINDS.flatMap((kind) =>
+  return READY_LESSON_KINDS.flatMap((kind) =>
     varied.filter((item) => item.kind === kind && picked.has(item)),
   );
 }
@@ -126,7 +124,7 @@ async function findSampleCourses(language: string): Promise<SampleCourse[]> {
   const since = new Date(Date.now() - FOLLOWED_DAYS * MS_PER_DAY);
 
   const listed = await Promise.all(
-    SAMPLE_LESSON_KINDS.map((kind) => listKindCandidates({ kind, language, since })),
+    READY_LESSON_KINDS.map((kind) => listKindCandidates({ kind, language, since })),
   );
 
   return listed.flat();
@@ -156,12 +154,20 @@ async function toSampleOpenings(found: readonly SampleCourse[]): Promise<SampleO
     const course = courseById.get(courseId);
 
     return course && start
-      ? [{ course, goals, kind, lesson: start.lesson, written: startableIds.has(start.lesson.id) }]
+      ? [
+          {
+            course,
+            goals,
+            kind,
+            lesson: { id: start.lesson.id, title: start.lesson.title },
+            written: startableIds.has(start.lesson.id),
+          },
+        ]
       : [];
   });
 }
 
-async function loadSampleLessons(language: string): Promise<SampleLesson[]> {
+async function loadPopularOpenings(language: string): Promise<ReadyLesson[]> {
   "use cache";
   cacheLife("catalog");
   cacheTag(COURSE_LIST_CACHE_TAG);
@@ -190,11 +196,12 @@ async function loadSampleLessons(language: string): Promise<SampleLesson[]> {
   }));
 }
 
-export function listSampleLessons({ language }: { language: string }): Promise<SampleLesson[]> {
-  return loadSampleLessons(getContentLocale(language) ?? language);
+/** Internal: the written first lessons of the courses most goals followed lately, one per kind first. */
+export function listPopularOpenings(language: string): Promise<ReadyLesson[]> {
+  return loadPopularOpenings(getContentLocale(language) ?? language);
 }
 
-/** The openings the lessons to try would show if every outlined one were written, read fresh. */
+/** The popular openings there would be if every outlined one were written, read fresh. */
 export async function listSampleOpenings(language: string): Promise<SampleOpening[]> {
   return pickSamples(await toSampleOpenings(await findSampleCourses(language)));
 }

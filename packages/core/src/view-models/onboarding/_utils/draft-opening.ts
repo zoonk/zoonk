@@ -1,6 +1,5 @@
 import "server-only";
-import { type GoalKind, type OnboardingDraft, prisma } from "@zoonk/db";
-import { MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
+import { type OnboardingDraft, prisma } from "@zoonk/db";
 import { getCountryDetails } from "../../../goals/_utils/goal-content-country";
 import { findOpening } from "../../../goals/find-opening";
 import { findBankRow, readBank } from "../../../language/level-test/_utils/level-test-bank";
@@ -11,38 +10,11 @@ import { findLearningProfileView } from "../../../profile/_utils/learning-profil
 import { getStateProfileSteps } from "../../../profile/questions/_utils/profile-question-state";
 import { type DraftOpening } from "../draft-opening-contract";
 import { type GoalUnderstandingView, type UnderstoodGoalView } from "../onboarding-contract";
-import { getPathOnboardingSteps } from "../onboarding-steps";
+import { type OnboardingGuide, toOnboardingGuide } from "../onboarding-guide-contract";
+import { getPathOnboardingSteps, isRequiredStep } from "../onboarding-steps";
+import { countGuideQuestions, getPreparationMinutes } from "./onboarding-guide";
 
-const NO_OPENING: DraftOpening = { opening: null, preparationMinutes: null, tailor: null };
-
-/** Production medians from confirming a goal to starting its first lesson (December 2026). */
-const PREPARATION_MINUTES = { language: 1, learn: 2 } as const;
-const EXAM_PREPARATION_MINUTES = { noticeRead: 3, noticeUnread: 4 } as const;
-
-/** Production's median answer takes 6 to 12 seconds, by question. */
-const SECONDS_PER_QUESTION = 10;
-
-function getPreparationMinutes({
-  examBlueprintId,
-  kind,
-}: {
-  examBlueprintId?: string;
-  kind: GoalKind;
-}): number | null {
-  switch (kind) {
-    case "exam":
-      return examBlueprintId
-        ? EXAM_PREPARATION_MINUTES.noticeRead
-        : EXAM_PREPARATION_MINUTES.noticeUnread;
-    case "language":
-    case "learn":
-      return PREPARATION_MINUTES[kind];
-    case "explain":
-      return null;
-    default:
-      return kind satisfies never;
-  }
-}
+const NO_OPENING: DraftOpening = { guide: null, opening: null };
 
 function toCreatedDetails({
   breadth,
@@ -74,26 +46,29 @@ async function readTestMinutes({
   return bank && LANGUAGE_LEVEL_TEST_OFFER.estimatedMinutes;
 }
 
-async function readTailor({
+async function readDraftGuide({
   details,
   draft,
+  found,
   userId,
 }: {
   details: Record<string, unknown>;
   draft: UnderstoodGoalView["draft"];
+  found: Awaited<ReturnType<typeof findOpening>>;
   userId: string;
-}): Promise<DraftOpening["tailor"]> {
+}): Promise<OnboardingGuide> {
   const [profile, profileState, earlierGoals, testMinutes] = await Promise.all([
     findLearningProfileView({ knownProfile: readLearningProfile(userId), userId }),
     readProfileQuestionState(userId),
-    prisma.goal.count({ where: { userId } }),
+    prisma.goal.count({ where: { kind: { not: "explain" }, userId } }),
     draft.kind === "language" ? readTestMinutes(draft) : null,
   ]);
 
   const created = { details, kind: draft.kind, planRevealedAt: null, replacesGoalId: null };
+  const goal = { ...created, targetDate: draft.targetDate ?? null };
 
   const steps = getPathOnboardingSteps({
-    goal: { ...created, targetDate: draft.targetDate ?? null },
+    goal,
     profile: { hasBuddy: profile.buddy.picked, hasEarlierGoals: earlierGoals > 0 },
     profileSteps: getStateProfileSteps({
       goal: { ...created, details: draft.details ?? {}, language: draft.language },
@@ -101,12 +76,25 @@ async function readTailor({
     }),
   });
 
-  const offeredMinutes = steps.includes("placement") ? testMinutes : null;
-  const questions = steps.filter((step) => step !== "placement" && step !== "plan").length;
+  const required = steps.filter((step) => isRequiredStep({ goal, step }));
+  const counts = countGuideQuestions({ required, steps });
+  const ready = found?.ready === true;
 
-  const answering = Math.ceil((questions * SECONDS_PER_QUESTION * MS_PER_SECOND) / MS_PER_MINUTE);
-
-  return { minutes: answering + (offeredMinutes ?? 0), questions, testMinutes: offeredMinutes };
+  return toOnboardingGuide({
+    ...counts,
+    firstGoal: earlierGoals === 0,
+    goalAnswers: [],
+    lesson: {
+      preparationMinutes: ready ? null : getPreparationMinutes(draft),
+      state: ready ? "ready" : "writing",
+      title: found?.lesson.title ?? null,
+    },
+    personalized: counts.planQuestions + counts.aboutYouQuestions === 0,
+    planRevealed: false,
+    questionsLater: false,
+    requiredLeft: required.length > 0,
+    testMinutes: steps.includes("placement") ? testMinutes : null,
+  });
 }
 
 /** Null for a card with several goals, and once the goal exists, whose own setup says it. */
@@ -146,17 +134,13 @@ export async function readDraftOpening({
     userId,
   });
 
-  const preparationMinutes = getPreparationMinutes(draft);
+  const guide = await readDraftGuide({ details, draft, found, userId });
 
   if (!found?.ready) {
-    return { ...NO_OPENING, preparationMinutes };
+    return { guide, opening: null };
   }
 
   const { id, minutes, title } = found.lesson;
 
-  return {
-    opening: { lessonId: id, minutes, title },
-    preparationMinutes,
-    tailor: await readTailor({ details, draft, userId }),
-  };
+  return { guide, opening: { lessonId: id, minutes, title } };
 }

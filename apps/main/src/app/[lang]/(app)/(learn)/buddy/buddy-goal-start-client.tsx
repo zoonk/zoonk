@@ -3,7 +3,7 @@
 import { TryLessons } from "@/components/learn/try-lessons";
 import { useRouter } from "@/i18n/navigation";
 import { useSendGoal } from "@/lib/goals/use-send-goal";
-import { type SampleLesson } from "@zoonk/core/catalog/sample-lesson-contract";
+import { type ReadyLesson as SampleLesson } from "@zoonk/core/catalog/ready-lesson-contract";
 import { BuddyGoalStart, type BuddyStatusView } from "@zoonk/learn/buddies/buddy-screen";
 import { useSearchParams } from "next/navigation";
 

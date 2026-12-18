@@ -1,7 +1,7 @@
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TryLessons } from "@/components/learn/try-lessons";
 import { type LessonRequest } from "@/lib/lessons/use-lesson-writing";
-import { type SampleLesson } from "@zoonk/core/catalog/sample-lesson-contract";
+import { type ReadyLesson as SampleLesson } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { LazyLessonWaiting } from "./lazy-lesson-states";
 

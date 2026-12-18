@@ -4,7 +4,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { openingCourseFixture } from "../goals/_test-utils/opening-course";
-import { listSampleLessons } from "./sample-lessons";
+import { listPopularOpenings } from "./sample-lessons";
 
 type OpeningCourse = Awaited<ReturnType<typeof openingCourseFixture>>;
 
@@ -12,7 +12,7 @@ function firstLessonId({ chapters }: OpeningCourse) {
   return chapters[0]?.lessons[0]?.id;
 }
 
-describe(listSampleLessons, () => {
+describe(listPopularOpenings, () => {
   it("offers one written first lesson per kind, from the courses most goals followed lately", async () => {
     const language = "zu";
     const user = await userFixture();
@@ -66,7 +66,7 @@ describe(listSampleLessons, () => {
       follow({ course: biology, goals: 1, kind: "learn" }),
     ]);
 
-    await expect(listSampleLessons({ language })).resolves.toMatchObject([
+    await expect(listPopularOpenings(language)).resolves.toMatchObject([
       {
         course: { id: spanish.course.id, targetLanguage: "es" },
         kind: "language",
@@ -86,7 +86,7 @@ describe(listSampleLessons, () => {
       where: { id: spanish.chapters[0]?.lessons[1]?.id },
     });
 
-    const refilled = await listSampleLessons({ language });
+    const refilled = await listPopularOpenings(language);
 
     expect(refilled.map(({ course: { title } }) => title)).toStrictEqual([
       "Mathematics",
@@ -127,13 +127,13 @@ describe(listSampleLessons, () => {
       follow(spanish, "exam", 2),
     ]);
 
-    const languagesOnly = await listSampleLessons({ language });
+    const languagesOnly = await listPopularOpenings(language);
 
     expect(languagesOnly.map(({ course: { title } }) => title)).toStrictEqual(["Italian"]);
 
     await follow(portuguese, "exam");
 
-    const varied = await listSampleLessons({ language });
+    const varied = await listPopularOpenings(language);
 
     expect(varied.map(({ course: { title }, kind }) => [kind, title])).toStrictEqual([
       ["language", "Italian"],

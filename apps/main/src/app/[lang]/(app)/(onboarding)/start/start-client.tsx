@@ -5,7 +5,7 @@ import { sendFromBrowser } from "@/lib/api/browser-api";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
-import { type SampleLesson } from "@zoonk/core/catalog/sample-lesson-contract";
+import { type ReadyLesson as SampleLesson } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type Allowance } from "@zoonk/core/entitlements/contract";
 import {
   type OnboardingDraftView,

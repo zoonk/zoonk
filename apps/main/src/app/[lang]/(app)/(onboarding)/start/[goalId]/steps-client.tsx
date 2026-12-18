@@ -9,7 +9,7 @@ import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { useOpenStop } from "@/lib/session/use-stop-taps";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
-import { type SampleLesson } from "@zoonk/core/catalog/sample-lesson-contract";
+import { type ReadyLesson as SampleLesson } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
 import { type InitialTest, type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";

@@ -1,4 +1,4 @@
-import { type SampleLesson } from "@zoonk/core/catalog/sample-lesson-contract";
+import { type ReadyLesson as SampleLesson } from "@zoonk/core/catalog/ready-lesson-contract";
 import {
   type FollowedRunProps,
   GenerationFollowerProvider,
@@ -32,7 +32,7 @@ const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
 const SAMPLE: SampleLesson = {
   course: { id: crypto.randomUUID(), languageFlag: null, targetLanguage: null, title: "Python" },
   kind: "learn",
-  lesson: { id: crypto.randomUUID(), minutes: 3, title: "What a program is" },
+  lesson: { id: crypto.randomUUID(), title: "What a program is" },
 };
 
 const RUNNING: GenerationRun = {

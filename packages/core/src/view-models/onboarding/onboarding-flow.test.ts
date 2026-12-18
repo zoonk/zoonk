@@ -249,7 +249,7 @@ describe("onboarding a new goal", () => {
         generationId: null,
         goal: { id: goal?.id },
         goalIds: [goal?.id],
-        steps: ["level", "purpose", ...ENGLISH_PROFILE_STEPS, "buddy", "plan"],
+        steps: ["buddy", "level", "purpose", ...ENGLISH_PROFILE_STEPS, "plan"],
       },
       status: "ready",
     });
@@ -472,15 +472,15 @@ describe("onboarding a new goal", () => {
     await answerPathOnboardingQuestion({ goalId, input: { purpose: "work", question: "purpose" } });
     const afterPurpose = await getSteps(goalId);
 
-    expect(afterPurpose.slice(0, 2)).toStrictEqual(["level", "role"]);
+    expect(afterPurpose.slice(0, 3)).toStrictEqual(["buddy", "level", "role"]);
 
     await answerPathOnboardingQuestion({ goalId, input: { question: "role", role: null } });
 
     await answerPathOnboardingQuestion({ goalId, input: { level: "basic", question: "level" } });
 
     await expect(getSteps(goalId)).resolves.toStrictEqual([
-      ...ENGLISH_PROFILE_STEPS,
       "buddy",
+      ...ENGLISH_PROFILE_STEPS,
       "plan",
     ]);
 

@@ -187,7 +187,7 @@
       "datedMock": null
     },
     "notice": null,
-    "profileQuestion": null,
+    "onboardingMissions": null,
     "progress": { "lessons": { "done": 12, "total": 48 }, "measure": "lessons", "value": 0.25 },
     "rebuild": null,
     "sourceChange": null,
@@ -346,7 +346,7 @@
       "datedMock": null
     },
     "notice": null,
-    "profileQuestion": null,
+    "onboardingMissions": null,
     "progress": { "lessons": { "done": 0, "total": 48 }, "measure": "lessons", "value": 0.0 },
     "rebuild": null,
     "sourceChange": null,
@@ -444,7 +444,7 @@
       "datedMock": null
     },
     "notice": null,
-    "profileQuestion": null,
+    "onboardingMissions": null,
     "progress": { "measure": "preparation", "value": 0.18, "weekGain": 0.02 },
     "rebuild": null,
     "sourceChange": null,
@@ -497,7 +497,7 @@
       "datedMock": null
     },
     "notice": null,
-    "profileQuestion": null,
+    "onboardingMissions": null,
     "progress": { "lessons": { "done": 12, "total": 48 }, "measure": "lessons", "value": 0.25 },
     "rebuild": null,
     "sourceChange": null,
@@ -553,7 +553,7 @@
       "datedMock": null
     },
     "notice": null,
-    "profileQuestion": null,
+    "onboardingMissions": null,
     "progress": { "lessons": { "done": 48, "total": 48 }, "measure": "lessons", "value": 1.0 },
     "rebuild": null,
     "sourceChange": null,

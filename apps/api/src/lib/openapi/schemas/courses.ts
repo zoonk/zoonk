@@ -82,16 +82,6 @@ export const courseCategoryCountsQuerySchema = z
   .strict()
   .meta({ id: "CourseCategoryCountsQuery" });
 
-export const sampleLessonsQuerySchema = z
-  .object({
-    language: z
-      .string()
-      .min(2, "Language code must be at least 2 characters")
-      .meta({ description: "The app language", examples: ["en"] }),
-  })
-  .strict()
-  .meta({ id: "SampleLessonsQuery" });
-
 export const courseCategoryCountsSchema = z
   .object({
     categories: z

@@ -1,6 +1,6 @@
 "use client";
 
-import { type SampleLesson } from "@zoonk/core/catalog/sample-lesson-contract";
+import { type ReadyLesson as SampleLesson } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type ReactNode, createContext, use } from "react";
 
 type SampleLessonsValue = {

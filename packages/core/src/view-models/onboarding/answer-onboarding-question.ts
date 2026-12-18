@@ -1,4 +1,4 @@
-import { type Goal } from "@zoonk/db";
+import { type Goal, prisma } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import "server-only";
 import { after } from "next/server";
@@ -137,6 +137,18 @@ function isPathAnswer({ goal, input }: { goal: Goal; input: OnboardingAnswerInpu
   return input.question !== "targetDate" || goal.kind === "exam";
 }
 
+/** Keeps the first time; ends the build's wait for the plan's questions. */
+async function putQuestionsOff(goal: Goal): Promise<void> {
+  const { count } = await prisma.goal.updateMany({
+    data: { questionsLaterAt: new Date() },
+    where: { id: goal.id, questionsLaterAt: null, userId: goal.userId },
+  });
+
+  if (count > 0) {
+    revalidateCacheTags([getGoalsCacheTag(goal.userId)]);
+  }
+}
+
 /** Requires an owned goal; remembers skipped answers too. A language goal whose reason is a certificate it knows moves to an exam goal for it. */
 async function saveOnboardingQuestion({
   goalId,
@@ -157,6 +169,11 @@ async function saveOnboardingQuestion({
 
   if (!isPathAnswer({ goal, input })) {
     return { status: "invalid" };
+  }
+
+  if (input.question === "questionsLater") {
+    await putQuestionsOff(goal);
+    return { movedTo: null, status: "saved" };
   }
 
   if (input.question === "skipProfile" || "answer" in input) {

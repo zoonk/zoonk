@@ -16,6 +16,7 @@ import {
   type OnboardingView,
   onboardingPlacementSchema,
 } from "./onboarding-contract";
+import { onboardingGuideSchema } from "./onboarding-guide-contract";
 
 const planReadinessSchema = z.object({ readingNotice: z.boolean(), ready: z.boolean() });
 
@@ -157,6 +158,7 @@ export const onboardingViewSchema = z
       }),
     goal: pathGoalSchema,
     goalIds: z.array(uuidSchema()).meta({ description: "Goals created in the same onboarding" }),
+    guide: onboardingGuideSchema,
     languageAim: languageAimViewSchema
       .extend({
         reasons: z
@@ -186,11 +188,17 @@ export const onboardingViewSchema = z
         description:
           "About how long the level question's quick test (\"Not sure\") takes: a language goal's level test, or another goal's placement",
       }),
+    required: z
+      .array(onboardingStepSchema)
+      .meta({
+        description:
+          "The steps ahead the goal can't be planned without, such as an exam's country or a choice that makes up the whole exam: they have no skip, and lesson 1 and the plan wait for them",
+      }),
     steps: z
       .array(onboardingStepSchema)
       .meta({
         description:
-          "The screens still ahead, in order, always ending with the plan. Only the plan once the learner started `firstLesson`, unless `tailor=true` asked for every one. `dateProblem` says why `targetDate` is back after an answer",
+          "The screens still ahead, in order, always ending with the plan: the buddy on a first goal, then the required steps, then the optional ones. Once the learner started `firstLesson` or put the questions off, only the required steps and the plan, unless `tailor=true` asked for every one. `dateProblem` says why `targetDate` is back after an answer",
       }),
   })
   .meta({ id: "PathOnboarding" }) satisfies z.ZodType<OnboardingView>;

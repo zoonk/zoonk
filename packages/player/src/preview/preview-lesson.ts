@@ -77,6 +77,7 @@ export function localAdapters(lesson: PlayableLibraryLesson): LessonPlayerAdapte
           finishedChapter: null,
           incorrectCount: 0,
           isFirstCompletion: true,
+          onboardingMissions: null,
           planReveal: null,
           reached: NOTHING_REACHED,
           seconds: 60,

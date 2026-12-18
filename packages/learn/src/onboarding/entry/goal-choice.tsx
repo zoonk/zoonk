@@ -86,7 +86,7 @@ function useTailorFacts() {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
 
-  return ({ minutes, questions, testMinutes }: NonNullable<OnboardingDraftView["tailor"]>) => {
+  return ({ minutes, questions, testMinutes }: Tailor) => {
     const values = { questions, time: formatDuration(Math.max(1, minutes)) };
 
     return testMinutes === null
@@ -106,7 +106,7 @@ function TailorCard({
   pressed,
   tailor,
   waits,
-}: Press & { tailor: NonNullable<OnboardingDraftView["tailor"]> }) {
+}: Press & { tailor: Tailor }) {
   const t = useExtracted();
   const facts = useTailorFacts();
 
@@ -175,9 +175,23 @@ function Meanwhile({
   );
 }
 
-function isTailorable(
-  tailor: OnboardingDraftView["tailor"],
-): tailor is NonNullable<OnboardingDraftView["tailor"]> {
+/** A median answer takes about 10 seconds. */
+const QUESTIONS_A_MINUTE = 6;
+
+type Tailor = { minutes: number; questions: number; testMinutes: number | null };
+
+function readTailor(guide: OnboardingDraftView["guide"]): Tailor | null {
+  if (!guide) {
+    return null;
+  }
+
+  const questions = guide.planQuestions + guide.aboutYouQuestions;
+  const answering = Math.ceil(questions / QUESTIONS_A_MINUTE);
+
+  return { minutes: answering + (guide.testMinutes ?? 0), questions, testMinutes: guide.testMinutes };
+}
+
+function isTailorable(tailor: Tailor | null): tailor is Tailor {
   return tailor !== null && (tailor.questions > 0 || tailor.testMinutes !== null);
 }
 
@@ -197,7 +211,7 @@ export function GoalChoice({
   signUpHref,
 }: {
   card: UnderstandingDraft;
-  draft: Pick<OnboardingDraftView, "opening" | "preparationMinutes" | "tailor">;
+  draft: Pick<OnboardingDraftView, "guide" | "opening">;
   error: GoalError | null;
   goalLimit: GoalLimit | null;
   hasAccount: boolean;
@@ -209,7 +223,9 @@ export function GoalChoice({
   const [started, setStarted] = useState<GoalStart | null>(null);
   const { cardError, plusLimit } = useCardLimit({ draft: card, error, goalLimit, hasAccount });
   const goal = card.goals[0]?.draft;
-  const { opening, preparationMinutes, tailor } = draft;
+  const { opening } = draft;
+  const tailor = readTailor(draft.guide);
+  const preparationMinutes = draft.guide?.lesson.preparationMinutes ?? null;
   const blocked = Boolean(plusLimit) || Boolean(cardError?.needsAccount);
   const waits = isCreating || blocked;
   const main = opening ? "play" : "wait";

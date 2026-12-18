@@ -128,7 +128,7 @@ describe(getOnboardingDraft, () => {
     expect(understanding?.status).toBe("goals");
   });
 
-  it("says how a goal can start: on a written lesson, beside its whole setup, or after a wait", async () => {
+  it("guides a first goal: a written lesson 1 or its wait, the questions to personalize, or nothing for several goals", async () => {
     const user = await userFixture();
     mockSession(user.id);
 
@@ -146,22 +146,34 @@ describe(getOnboardingDraft, () => {
     const written = await read({ understanding: subjectCard(course.title) });
 
     expect(written).toMatchObject({
+      guide: {
+        firstGoal: true,
+        lesson: { preparationMinutes: null, state: "ready" },
+        steps: [
+          { key: "goal", state: "done" },
+          { key: "personalize", state: "current" },
+          { key: "lesson", state: "todo" },
+          { key: "plan", state: "todo" },
+        ],
+        testMinutes: null,
+      },
       opening: { lessonId: chapters[0]?.lessons[0]?.id, minutes: 4 },
-      preparationMinutes: 2,
-      tailor: { testMinutes: null },
     });
 
-    expect(written?.tailor?.questions).toBeGreaterThan(2);
+    expect(written?.guide?.planQuestions).toBeGreaterThan(1);
 
     await expect(
       read({ understanding: subjectCard(`Unknown ${randomUUID()}`) }),
-    ).resolves.toMatchObject({ opening: null, preparationMinutes: 2, tailor: null });
+    ).resolves.toMatchObject({
+      guide: { lesson: { preparationMinutes: 2, state: "writing", title: null } },
+      opening: null,
+    });
 
     const { goals } = subjectCard(course.title);
 
     await expect(
       read({ understanding: { goals: [...goals, ...goals], status: "goals" } }),
-    ).resolves.toMatchObject({ opening: null, preparationMinutes: null, tailor: null });
+    ).resolves.toMatchObject({ guide: null, opening: null });
   });
 
   it("shows a card date a new goal can't have as no date", async () => {

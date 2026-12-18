@@ -12,7 +12,7 @@ import { getReasonDetails } from "./reason-answer";
 /** Profile answers are saved on the learner before an answer reaches the goal. */
 export type GoalAnswerInput = Exclude<
   OnboardingAnswerInput,
-  { answer: unknown } | { question: "skipProfile" }
+  { answer: unknown } | { question: "questionsLater" | "skipProfile" }
 >;
 
 type Details = Record<string, unknown>;
@@ -153,9 +153,12 @@ export function isInvalidGoalAnswer({
     return true;
   }
 
+  // An exam's country is required: another country's exam of the same name is another exam.
   return (
     input.question === "contentCountry" &&
-    (!takesCountryAnswer(current) || (input.country !== null && !isCountryCode(input.country)))
+    (!takesCountryAnswer(current) ||
+      (input.country === null && current.kind === "exam") ||
+      (input.country !== null && !isCountryCode(input.country)))
   );
 }
 

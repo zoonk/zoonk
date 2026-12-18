@@ -1,17 +1,23 @@
 import "server-only";
 import { getAppLocale } from "@/i18n/locale";
-import { listGoalSampleLessons as listOwnGoalSampleLessons } from "@zoonk/core/catalog/goal-sample-lessons";
-import { type SampleLesson } from "@zoonk/core/catalog/sample-lesson-contract";
-import { listSampleLessons } from "@zoonk/core/catalog/sample-lessons";
+import { type ReadyLesson } from "@zoonk/core/catalog/ready-lesson-contract";
+import { listReadyLessons } from "@zoonk/core/catalog/ready-lessons";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 
-export async function listPageSampleLessons(): Promise<SampleLesson[]> {
-  return listSampleLessons({ language: await getAppLocale() });
+/** The screens still show a short list; the ready-lessons sheet with search replaces it. */
+const SHOWN = 3;
+
+async function listShown(goalId?: string): Promise<ReadyLesson[]> {
+  const result = await listReadyLessons({ goalId, language: await getAppLocale() });
+  return result.status === "ready" ? result.lessons.slice(0, SHOWN) : [];
 }
 
-export async function listGoalSampleLessons(goalId: string): Promise<SampleLesson[]> {
-  const result = await listOwnGoalSampleLessons({ goalId, language: await getAppLocale() });
-  return result.status === "ready" ? result.lessons : [];
+export function listPageSampleLessons(): Promise<ReadyLesson[]> {
+  return listShown();
+}
+
+export function listGoalSampleLessons(goalId: string): Promise<ReadyLesson[]> {
+  return listShown(goalId);
 }
 
 export async function listFirstLessonSampleLessons({
@@ -20,7 +26,7 @@ export async function listFirstLessonSampleLessons({
 }: {
   goalId: string | null;
   lessonId: string;
-}): Promise<SampleLesson[]> {
+}): Promise<ReadyLesson[]> {
   const result = goalId ? await getPathOnboarding({ goalId }) : null;
 
   return result?.status === "ready" && result.onboarding.firstLesson?.id === lessonId

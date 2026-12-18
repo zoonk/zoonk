@@ -112,7 +112,10 @@ describe(getOnboardingResume, () => {
 
     mockGuestSession(user.id);
 
-    await expect(markPlanRevealed(goal.id)).resolves.toStrictEqual({ status: "ready" });
+    await expect(markPlanRevealed(goal.id)).resolves.toStrictEqual({
+      onboardingMissions: null,
+      status: "ready",
+    });
 
     const seen = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
 
@@ -121,7 +124,10 @@ describe(getOnboardingResume, () => {
       status: "ready",
     });
 
-    await expect(markPlanRevealed(goal.id)).resolves.toStrictEqual({ status: "ready" });
+    await expect(markPlanRevealed(goal.id)).resolves.toStrictEqual({
+      onboardingMissions: null,
+      status: "ready",
+    });
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
       planRevealedAt: seen.planRevealedAt,

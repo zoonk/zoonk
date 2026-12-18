@@ -1419,13 +1419,6 @@
   }
 }
 
-.st-try-time {
-  flex: none;
-  font-size: 15px;
-  line-height: 20px;
-  font-variant-numeric: tabular-nums;
-  color: var(--st-muted);
-}
 
 .st-try-play {
   flex: none;

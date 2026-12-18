@@ -18,6 +18,7 @@ import { profileOnboardingAnswerSchemas } from "../../profile/questions/profile-
 import { type ProfileQuestionsView } from "../../profile/questions/profile-question-contract";
 import { type DraftOpening } from "./draft-opening-contract";
 import { learnerLanguageSchema } from "./learner-language-schema";
+import { type OnboardingGuide } from "./onboarding-guide-contract";
 import { MAX_ONBOARDING_ANSWER_LENGTH } from "./onboarding-limits";
 import { type OnboardingPlacement } from "./onboarding-placement-contract";
 import { type GoalUnderstandingView } from "./understood-goal-contract";
@@ -209,6 +210,7 @@ export type OnboardingView = {
   generationId: string | null;
   goal: GoalView;
   goalIds: string[];
+  guide: OnboardingGuide;
   languageAim: OnboardingLanguageAim | null;
   /** As the time answers say it, so the time question opens on its wait while the plan can't answer. */
   planReadiness: { ready: boolean; readingNotice: boolean };
@@ -217,6 +219,8 @@ export type OnboardingView = {
   placement: OnboardingPlacement | null;
   /** How long the level question's quick test takes: a language goal's is its level test. */
   quickTestMinutes: number;
+  /** Steps in `steps` the goal can't be planned without: no Skip, and lesson 1 and the plan wait for them. */
+  required: OnboardingStep[];
   steps: OnboardingStep[];
 };
 
@@ -323,6 +327,13 @@ export const onboardingAnswerInputSchema = z
         question: z.literal("skipProfile"),
       })
       .strict(),
+    z
+      .object({ question: z.literal("questionsLater") })
+      .strict()
+      .meta({
+        description:
+          "The learner goes to lesson 1 before the questions that shape the plan: the plan is built from what the goal already says, and answering one of them later takes this back. Required questions stay",
+      }),
   ])
   .meta({ id: "OnboardingAnswerInput" });
 

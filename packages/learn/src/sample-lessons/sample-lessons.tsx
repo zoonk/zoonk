@@ -1,6 +1,6 @@
 "use client";
 
-import { type SampleLesson } from "@zoonk/core/catalog/sample-lesson-contract";
+import { type ReadyLesson as SampleLesson } from "@zoonk/core/catalog/ready-lesson-contract";
 import { RowPlay } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookOpenIcon, GraduationCapIcon, LanguagesIcon, type LucideIcon } from "lucide-react";
@@ -14,10 +14,8 @@ import {
   ListRowIcon,
   ListRowLink,
   ListRowTitle,
-  ListRowTrailing,
 } from "../_components/list-group";
 import { PageSectionTitle } from "../_components/page";
-import { useFormatDuration } from "../_utils/time-format";
 import { useSampleLessonHref, useSampleLessons } from "./sample-lessons-context";
 
 const GOAL_ICON: Readonly<Record<SampleLesson["kind"], LucideIcon>> = {
@@ -38,7 +36,6 @@ export function useTryLessonWords(): string {
 }
 
 function RowFace({ course, kind, lesson }: SampleLesson) {
-  const formatDuration = useFormatDuration();
   const Icon = GOAL_ICON[kind];
 
   return (
@@ -50,7 +47,6 @@ function RowFace({ course, kind, lesson }: SampleLesson) {
         <ListRowTitle>{course.title}</ListRowTitle>
         <ListRowDescription>{lesson.title}</ListRowDescription>
       </ListRowContent>
-      <ListRowTrailing>{formatDuration(lesson.minutes)}</ListRowTrailing>
     </>
   );
 }

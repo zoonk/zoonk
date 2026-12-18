@@ -6,7 +6,6 @@ import { type UsageDecision } from "../../entitlements/contract";
 import { getCertificateLanguage } from "../../exams/language-exam";
 import { saveDraftReadingScript } from "../../language/reading-script/set-reading-script";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { enrollOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { findCountryExamId } from "../../library/exams/exam-country";
 import { linkGoalSources } from "../../library/sources/link-goal-sources";
 import { findOwnSources } from "../../library/sources/own-sources";
@@ -23,6 +22,7 @@ import { saveMetadataInTransaction } from "./goal-metadata";
 import { findActiveGoalId } from "./goal-view";
 import { newPathSettings } from "./new-plan-settings";
 import { resolveReadyOpening } from "./ready-opening";
+import { startStudyGoal } from "./start-study-goal";
 
 export type CourseGoalOrigin = {
   audience?: Goal["audience"];
@@ -334,7 +334,11 @@ export async function createGoal(
       await linkMaterial(transaction, { goalId: id, sourceIds, userId });
 
       if (!isExplanation) {
-        await enrollOnboardingMissions(transaction, { goalIds: [id], userId });
+        await startStudyGoal(transaction, {
+          goalId: id,
+          questionsLater: input.questionsLater,
+          userId,
+        });
       }
 
       if (record.select) {

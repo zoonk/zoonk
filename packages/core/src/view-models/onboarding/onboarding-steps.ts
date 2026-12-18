@@ -265,10 +265,14 @@ export function getPathOnboardingSteps({
   const offersPlacement =
     !goal.planRevealed && goal.details.placementPassed !== true && isPlacementAhead(goal.details);
 
+  const required = questions.filter((step) => isRequiredStep({ goal, step }));
+
+  // The buddy speaks from the first required question on, and the required ones lead the rest.
   return [
-    ...questions,
-    ...profileSteps,
     ...(picksBuddy({ answered, profile }) ? (["buddy"] as const) : []),
+    ...required,
+    ...questions.filter((step) => !required.includes(step)),
+    ...profileSteps,
     ...(offersPlacement ? (["placement"] as const) : []),
     "plan",
   ];

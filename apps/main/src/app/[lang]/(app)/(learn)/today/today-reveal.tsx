@@ -6,7 +6,7 @@ import { useRouter } from "@/i18n/navigation";
 import { getTailorHref } from "@/lib/goals/goal-opens-href";
 import { getGoalLessonHref } from "@/lib/public/public-hrefs";
 import { useOpenStop } from "@/lib/session/use-stop-taps";
-import { type SampleLesson } from "@zoonk/core/catalog/sample-lesson-contract";
+import { type ReadyLesson as SampleLesson } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
 import { OnboardingEmbedded, OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { PlanReveal } from "@zoonk/learn/onboarding/steps/plan-reveal";

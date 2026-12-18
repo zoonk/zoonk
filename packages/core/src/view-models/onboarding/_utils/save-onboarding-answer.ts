@@ -9,13 +9,13 @@ import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-lea
 import { refreshTestSummary } from "../../../learner/placement/_utils/test-sitting";
 import { ensureGoalExamWords } from "../../../library/exams/words/ensure-exam-words";
 import { loadSubmittedName } from "../../../library/exams/words/submitted-names";
+import { type OnboardingMissionKey } from "../../../onboarding-missions/catalog";
+import { settleOnboardingMissions } from "../../../onboarding-missions/settle-onboarding-missions";
 import { getPlanState } from "../../../plans/_utils/plan-context";
 import { fromIsoDate, toIsoDate } from "../../../plans/path/plan-date";
 import { applyPlanOperations } from "../../../plans/path/plan-operations";
 import { assertTargetDates } from "../../../plans/target-date-range";
 import { getAnsweredQuestions, isPlanQuestion } from "../onboarding-steps";
-import { type OnboardingMissionKey } from "../../../onboarding-missions/catalog";
-import { settleOnboardingMissions } from "../../../onboarding-missions/settle-onboarding-missions";
 import { getExamChoiceOperations } from "./exam-choice-answer";
 import {
   type GoalAnswerInput,

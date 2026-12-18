@@ -88,6 +88,7 @@ describe("a lesson's end", () => {
         goalId: "goal-1",
         goalTitle: "Identify birds by their songs",
         planReady,
+        questionsLater: false,
       };
 
       renderLessonPlayer({

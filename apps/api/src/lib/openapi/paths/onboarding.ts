@@ -31,6 +31,7 @@ import {
   validationErrorResponse,
 } from "../schemas/responses";
 import { AUTHENTICATED_SECURITY } from "../security";
+import { onboardingMissionsResponseSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 
 const location = z.object({
   Location: z
@@ -193,7 +194,7 @@ export const onboardingPaths = {
   "/goals/{goalId}/onboarding": {
     get: {
       description:
-        "The rest of a new goal's setup: the questions the typed goal didn't answer, one per screen, then the buddy when needed, the level test and the plan. Every question can be skipped, and none holds back the first lesson or the plan. Once the learner starts the goal's first lesson, only the plan is left unless `tailor=true`.",
+        "The rest of a new goal's setup: on a first goal the buddy, then the questions the goal can't be planned without (`required`, no skip), then the optional ones the typed goal didn't answer, one per screen, About you, the level test and the plan. `guide` describes the way to the plan for the overview. Once the learner starts the goal's first lesson or puts the questions off (the answer `questionsLater`), only the required steps and the plan are left unless `tailor=true`.",
       operationId: "getOnboarding",
       requestParams: { path: goalPathParamsSchema, query: onboardingQuerySchema },
       responses: {
@@ -231,10 +232,16 @@ export const onboardingPaths = {
   "/goals/{goalId}/plan-reveal/views": {
     post: {
       description:
-        "Records that the learner pressed the plan reveal's action (Start, or Continue after their first lesson), which ends the goal's onboarding: its `planRevealed` turns true, `GET /me/onboarding-resume` stops bringing it back and Today stops answering `preparing`. It also makes the goal the learner's active goal, so Today and a step opened from the reveal are this goal's. Send it before opening Today or a step. Pressing it again keeps the first time.",
+        "Records that the learner pressed the plan reveal's action (Start, or Continue after their first lesson), which ends the goal's onboarding: its `planRevealed` turns true, `GET /me/onboarding-resume` stops bringing it back and Today stops answering `preparing`. It also makes the goal the learner's active goal, so Today and a step opened from the reveal are this goal's. Send it before opening Today or a step. Pressing it again keeps the first time. It checks the onboarding step \"See your plan\".",
       operationId: "markPlanRevealed",
       requestParams: { path: goalPathParamsSchema },
-      responses: { ...goalErrors, "204": { description: "Recorded" } },
+      responses: {
+        ...goalErrors,
+        "200": jsonResponse(
+          onboardingMissionsResponseSchema,
+          "Recorded; the onboarding missions after it, `finished` naming those the first press finished",
+        ),
+      },
       security: AUTHENTICATED_SECURITY,
       summary: "Mark the plan reveal as seen",
       tags: ["Onboarding"],
