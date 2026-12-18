@@ -1,5 +1,6 @@
 "use client";
 
+import { shownBeforeEnd } from "@zoonk/core/library/simulations/situation-drawing";
 import { gradeSituationTwist } from "@zoonk/core/library/simulations/situation-replay";
 import { runSituation } from "@zoonk/core/library/simulations/situation-run";
 import {
@@ -17,6 +18,7 @@ import { LessonChoiceOptions } from "../../_components/lesson-choice-options";
 import { LessonQuestion } from "../../_components/lesson-step-text";
 import { type LessonStepViewProps } from "../lesson-step-view-props";
 import { type SimulationStep, answerChoices } from "./simulation-progress";
+import { SituationDrawing } from "./situation-drawing";
 import { SituationLedger } from "./situation-ledger";
 import { SituationMoves } from "./situation-moves";
 import { useSituationWords } from "./use-situation-words";
@@ -51,13 +53,34 @@ function reachedBeats(situation: Situation, twist: PlanTwist, picks: readonly Si
   };
 }
 
-/** A twist's own figures, drawn as the decision draws its case, so nothing is remembered from earlier. */
-function TwistLedger({ situation, twist }: { situation: Situation; twist: SituationTwist }) {
+/**
+ * A twist's own figures, drawn as the decision draws its case, so nothing is remembered from
+ * earlier. A drawing shows the moves picked so far, never the end a check grades.
+ */
+function TwistFigure({
+  played,
+  situation,
+  twist,
+}: {
+  played: readonly SituationChoice[];
+  situation: Situation;
+  twist: SituationTwist;
+}) {
   const words = useSituationWords(situation);
   const { view } = situation;
 
-  return view.kind === "ledger" ? (
-    <SituationLedger bars={words.factBars(view.fact, twist.facts)} caption={view.factLabel} />
+  if (view.kind === "ledger") {
+    return (
+      <SituationLedger bars={words.factBars(view.fact, twist.facts)} caption={view.factLabel} />
+    );
+  }
+
+  return view.kind === "drawing" ? (
+    <SituationDrawing
+      facts={twist.facts}
+      shown={shownBeforeEnd(situation, played, { facts: twist.facts })}
+      situation={situation}
+    />
   ) : null;
 }
 
@@ -71,7 +94,7 @@ function PlanTwistView({
   const { situation } = step.content;
   const words = useSituationWords(situation);
   const [picks, setPicks] = useState<SituationChoice[]>(() => answerChoices(answer));
-  const { beats } = reachedBeats(situation, twist, picks);
+  const { beats, played } = reachedBeats(situation, twist, picks);
 
   function pick(beat: SituationBeat, choice: SituationChoice | null) {
     const next = [...picks.filter((item) => item.beat !== beat.id), ...(choice ? [choice] : [])];
@@ -85,7 +108,7 @@ function PlanTwistView({
     <PlayerChoiceScene>
       <PlayerChoiceScenePrompt>
         <LessonQuestion>{twist.prompt}</LessonQuestion>
-        <TwistLedger situation={situation} twist={twist} />
+        <TwistFigure played={played} situation={situation} twist={twist} />
       </PlayerChoiceScenePrompt>
 
       {beats.map((beat, index) => (
@@ -132,7 +155,7 @@ export function SimulationTwistView(props: LessonStepViewProps<SimulationStep>) 
     <PlayerChoiceScene>
       <PlayerChoiceScenePrompt>
         <LessonQuestion>{twist.prompt}</LessonQuestion>
-        <TwistLedger situation={situation} twist={twist} />
+        <TwistFigure played={twist.choices} situation={situation} twist={twist} />
       </PlayerChoiceScenePrompt>
 
       <LessonChoiceOptions

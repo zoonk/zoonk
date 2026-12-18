@@ -20,7 +20,13 @@ const common = {
 };
 
 const primitive = z.discriminatedUnion("kind", [
-  z.strictObject({ ...common, kind: z.literal("line"), x2: coordinate, y2: coordinate }),
+  z.strictObject({
+    ...common,
+    arrow: z.boolean().optional().describe("Draws a head at (x2, y2): a vector, a force, a flow"),
+    kind: z.literal("line"),
+    x2: coordinate,
+    y2: coordinate,
+  }),
   z.strictObject({
     ...common,
     height: coordinate,
@@ -60,7 +66,9 @@ function draw(item: Shape, values: Values) {
       const x2 = number(item.x2);
       const y2 = number(item.y2);
 
-      return inside(x2, y2) ? { ...base, kind: item.kind, x2, y2 } : null;
+      return inside(x2, y2)
+        ? { ...base, arrow: Boolean(item.arrow), kind: item.kind, x2, y2 }
+        : null;
     }
     case "rectangle": {
       const width = number(item.width);

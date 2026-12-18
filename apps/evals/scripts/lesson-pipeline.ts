@@ -99,6 +99,8 @@ type PipelineRun = {
   coldRead: ColdReadSummary | null;
   fixedReview: GateSummary | null;
   instruments?: InstrumentsSummary | null;
+  /** The lesson with every instrument that passed in place, so a run's screens can be read. */
+  instrumented?: WrittenLesson | null;
   /** When the version with its instruments was settled, from the run's start. */
   instrumentsMs?: number | null;
   lesson: WrittenLesson | null;
@@ -329,9 +331,10 @@ async function plan(
   { result, saved, stages }: CaseRun,
 ): Promise<LessonSpec> {
   if (saved?.spec) {
-    result.spec = saved.spec;
+    const spec = values["force-simulation"] ? forceSimulation(saved.spec) : saved.spec;
+    result.spec = spec;
     result.splitInto = saved.splitInto;
-    return saved.spec;
+    return spec;
   }
 
   const planned = await inStage(stages, "spec", () =>
@@ -453,6 +456,8 @@ async function addInstruments(
     })),
     rewritten: first.failed.length > 0,
   };
+
+  result.instrumented = final.lesson;
 
   return final.failed.length === indexes.length ? null : final.lesson;
 }

@@ -137,32 +137,55 @@ function outcomeIssues(situation: Situation): SituationShapeIssue[] {
   ];
 }
 
+function shownIssues(situation: Situation): SituationShapeIssue[] {
+  const { view } = situation;
+  const readingIds = new Set(situation.readings.map((item) => item.id));
+
+  switch (view.kind) {
+    case "ledger":
+      return [
+        ...need(
+          situation.facts.some((fact) => fact.id === view.fact),
+          `View reads unknown fact "${view.fact}"`,
+          ["view"],
+        ),
+        ...need(
+          situation.quantities.some((quantity) => quantity.id === view.quantity),
+          `View reads unknown quantity "${view.quantity}"`,
+          ["view"],
+        ),
+      ];
+    case "conversation":
+      return view.readings.flatMap((id) =>
+        need(readingIds.has(id), `view reads unknown reading "${id}"`, ["view"]),
+      );
+    case "drawing": {
+      const names = new Set([...baseNames(situation), TURN_VARIABLE]);
+
+      return view.items.flatMap((item, index) =>
+        item.when
+          ? need(names.has(item.when.name), `Drawing reads unknown "${item.when.name}"`, [
+              "view",
+              "items",
+              index,
+            ])
+          : [],
+      );
+    }
+    default:
+      return view satisfies never;
+  }
+}
+
 function viewIssues(situation: Situation): SituationShapeIssue[] {
   const readingIds = new Set(situation.readings.map((item) => item.id));
-  const { view } = situation;
 
-  const reads = (ids: readonly string[], where: string) =>
-    ids.flatMap((id) =>
-      need(readingIds.has(id), `${where} reads unknown reading "${id}"`, [where]),
-    );
-
-  const shown =
-    view.kind === "ledger"
-      ? [
-          ...need(
-            situation.facts.some((fact) => fact.id === view.fact),
-            `View reads unknown fact "${view.fact}"`,
-            ["view"],
-          ),
-          ...need(
-            situation.quantities.some((quantity) => quantity.id === view.quantity),
-            `View reads unknown quantity "${view.quantity}"`,
-            ["view"],
-          ),
-        ]
-      : reads(view.readings, "view");
-
-  return [...shown, ...reads(situation.wayBack.readings, "wayBack")];
+  return [
+    ...shownIssues(situation),
+    ...situation.wayBack.readings.flatMap((id) =>
+      need(readingIds.has(id), `wayBack reads unknown reading "${id}"`, ["wayBack"]),
+    ),
+  ];
 }
 
 function pathIssues(situation: Situation): SituationShapeIssue[] {

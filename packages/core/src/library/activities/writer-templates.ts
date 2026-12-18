@@ -53,7 +53,7 @@ export function listPlannerTemplates(): {
     })),
     {
       description:
-        "Decisions over turns: the learner moves turn by turn (buy now or wait, pay at once or in instalments that keep running, when to set money aside, which step comes first) and code runs what each move does to quantities such as money, time or energy, month by month, until the run ends well or in the loss the lesson teaches. For every decision whose consequence builds across several turns or months, the way a budget meets an instalment months later; a `formulaModel` shows one total and can't show the month it bites.",
+        "Decisions over turns: the learner moves turn by turn (buy now or wait, pay at once or in instalments that keep running, when to set money aside, which step comes first) and code runs what each move does to quantities such as money, time or energy, month by month, until the run ends well or in the loss the lesson teaches. For every decision whose consequence builds across several turns or months, the way a budget meets an instalment months later; a `formulaModel` shows one total and can't show the month it bites. Also for a pick among moves in something to see (a lamp on a gas, a force on a cart, a circuit's switch): it draws the case from its state, so the learner watches what the move does.",
       explore: false,
       family: "decide" as const,
       id: SIMULATION_TEMPLATE,
