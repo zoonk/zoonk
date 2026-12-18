@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-export const GUIDE_STEPS = ["goal", "personalize", "lesson", "plan"] as const;
-export const GUIDE_STEP_STATES = ["done", "current", "later", "todo"] as const;
-export const GUIDE_LESSON_STATES = ["done", "ready", "stopped", "writing"] as const;
+const GUIDE_STEPS = ["goal", "personalize", "lesson", "plan"] as const;
+const GUIDE_STEP_STATES = ["done", "current", "later", "todo"] as const;
+const GUIDE_LESSON_STATES = ["done", "ready", "stopped", "writing"] as const;
 
 const countSchema = z.int().nonnegative();
 

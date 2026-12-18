@@ -4,7 +4,7 @@ import { learnerLanguageSchema } from "../view-models/onboarding/learner-languag
 
 export const READY_LESSON_KINDS = ["language", "exam", "learn"] as const;
 
-export const MAX_READY_QUERY_LENGTH = 100;
+const MAX_READY_QUERY_LENGTH = 100;
 
 const readyLessonSchema = z
   .object({

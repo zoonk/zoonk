@@ -228,7 +228,8 @@ test.describe("Onboarding API", () => {
     const first = await apiContext.post(views);
     const again = await apiContext.post(views);
 
-    expect([theirs.status(), first.status(), again.status()]).toStrictEqual([404, 204, 204]);
+    expect([theirs.status(), first.status(), again.status()]).toStrictEqual([404, 200, 200]);
+    await expect(first.json()).resolves.toStrictEqual({ onboardingMissions: null });
 
     await expect(
       readBody({ response: await apiContext.get(onboarding), schema: onboardingResponseSchema }),

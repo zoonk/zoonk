@@ -8,7 +8,7 @@ import { type OnboardingState } from "../onboarding-missions-contract";
 
 export type MissionRecord = { done: readonly string[]; skipped: readonly string[] };
 
-export type StepState = { key: OnboardingStepKey; state: OnboardingState };
+type StepState = { key: OnboardingStepKey; state: OnboardingState };
 
 export type MissionState = {
   done: number;

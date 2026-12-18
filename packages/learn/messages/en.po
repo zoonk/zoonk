@@ -13221,18 +13221,6 @@ msgctxt "Gobi9-"
 msgid "Getting your next lessons ready…"
 msgstr "Getting your next lessons ready…"
 
-#. Under a question about the learner: what the answer is used for, how lessons are written.
-#: src/today/today-profile-question.tsx
-msgctxt "bjFd30"
-msgid "For your lessons"
-msgstr "For your lessons"
-
-#. Under a question about the learner: what the answer is used for, picking the examples in lessons.
-#: src/today/today-profile-question.tsx
-msgctxt "VMukAZ"
-msgid "For your examples"
-msgstr "For your examples"
-
 #. On Today's row of free lessons, beside their cells: how many are left, as in “2 left”.
 #: src/today/today-status-rows.tsx
 msgctxt "4JBtJN"

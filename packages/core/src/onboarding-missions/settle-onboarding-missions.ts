@@ -15,7 +15,7 @@ type LockedRecord = MissionRecord & { resolvedAt: Date | null };
 
 export type OnboardingSettlement = { finished: OnboardingMissionKey[] };
 
-export const NOTHING_FINISHED: OnboardingSettlement = { finished: [] };
+const NOTHING_FINISHED: OnboardingSettlement = { finished: [] };
 
 /** Internal. Locks the learner's row; callers hold the learner lock first. */
 export async function lockOnboardingMissions(

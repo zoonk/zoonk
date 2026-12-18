@@ -5,9 +5,9 @@ import { ONBOARDING_MISSION_KEYS, ONBOARDING_SKIP_KEYS, ONBOARDING_STEP_KEYS } f
 const idSchema = uuidSchema();
 const countSchema = z.int().nonnegative();
 
-export const ONBOARDING_STATES = ["open", "done", "skipped"] as const;
-export const STEP_BLOCKERS = ["account", "goal", "notYet"] as const;
-export const NEW_GOAL_KINDS = ["explain", "learn", "language", "exam"] as const;
+const ONBOARDING_STATES = ["open", "done", "skipped"] as const;
+const STEP_BLOCKERS = ["account", "goal", "notYet"] as const;
+const NEW_GOAL_KINDS = ["explain", "learn", "language", "exam"] as const;
 
 export type OnboardingState = (typeof ONBOARDING_STATES)[number];
 export type StepBlocker = (typeof STEP_BLOCKERS)[number];
@@ -20,7 +20,7 @@ const goalTarget = <Kind extends string>(kind: Kind) =>
 
 const plainTarget = <Kind extends string>(kind: Kind) => z.object({ kind: z.literal(kind) });
 
-export const stepOpensSchema = z
+const stepOpensSchema = z
   .discriminatedUnion("kind", [
     goalTarget("stop").extend({
       stopKey: z
