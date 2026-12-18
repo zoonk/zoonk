@@ -159,7 +159,56 @@ function keepConventions({ read, stored }: { read: Task[]; stored: Sheet["conven
   }).structure.mock?.sections[1]?.tasks?.[0]?.grading?.conventions;
 }
 
+function subject(name: string) {
+  return { citation: CITATION, name, questions: null, topics: [], weight: null };
+}
+
+function withSubjects({ names, tasks }: { names: string[]; tasks: Task[] }) {
+  const base = content({ conditions: mock([PAPER[0]!, { ...PAPER[1]!, tasks }]) });
+
+  return {
+    ...base,
+    structure: { ...base.structure, subjects: names.map((name) => subject(name)) },
+  };
+}
+
+function keepNames({ read, stored }: { read: string[]; stored: string[] }) {
+  const kept = keepStoredFacts({
+    isCited: () => true,
+    read: withSubjects({ names: read, tasks: [writtenTask("23", { subjects: [read.at(-1)!] })] }),
+    stored: withSubjects({
+      names: stored,
+      tasks: [writtenTask("23", { subjects: [stored.at(-1)!] })],
+    }),
+  }).structure;
+
+  return {
+    subjects: kept.subjects.map(({ name }) => name),
+    task: kept.mock?.sections[1]?.tasks?.[0]?.subjects,
+  };
+}
+
 describe(keepStoredFacts, () => {
+  describe("subject names", () => {
+    it("keeps a stored subject's name when a re-read of the same notice words it longer, and its tasks follow", () => {
+      expect(
+        keepNames({
+          read: ["Механика", "Молекулярная физика и термодинамика"],
+          stored: ["Механика", "Молекулярная физика"],
+        }),
+      ).toStrictEqual({
+        subjects: ["Механика", "Молекулярная физика"],
+        task: ["Молекулярная физика"],
+      });
+    });
+
+    it("takes the re-read's names when a new name could stand for more than one stored subject", () => {
+      expect(
+        keepNames({ read: ["Физика", "Химия"], stored: ["Физика 1", "Физика 2"] }),
+      ).toStrictEqual({ subjects: ["Физика", "Химия"], task: ["Химия"] });
+    });
+  });
+
   it("fills what a re-read of the same notice missed part by part and task by task, keeping what it confirmed", () => {
     const scale = {
       fromPercent: null,
