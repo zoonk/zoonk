@@ -52,8 +52,8 @@ function distinct(own: string | null | undefined, shown: string | null | undefin
 
 /**
  * What the grader said of a criterion and, short of full marks, the passage it's about and how it
- * could read. The criterion the next step works on also holds that step, under its title; what
- * the two say alike is drawn once.
+ * could read. The criterion the next step works on also holds that step, under its title, or first
+ * where the row is named by it; what the two say alike is drawn once.
  */
 function CriterionFeedback({
   criterion,
@@ -62,13 +62,13 @@ function CriterionFeedback({
 }: {
   criterion: Criterion;
   grade: WritingResult;
-  /** The row is already named by the step's title. */
+  /** The row is named by the step's title, so the step leads it. */
   titled?: boolean;
 }) {
   const step = getFocusCriterion(grade)?.id === criterion.id ? grade.nextStep : null;
   const worked = criterion.level !== "complete";
 
-  return (
+  const said = (
     <>
       <WritingFixBody
         example={worked ? distinct(criterion.example, step?.example) : null}
@@ -79,14 +79,25 @@ function CriterionFeedback({
       {criterion.limit && (
         <p className="text-muted-foreground text-sm text-pretty">{criterion.limit}</p>
       )}
-      {step && (
-        <div className="flex flex-col gap-3">
-          {step.title && !titled && (
-            <h3 className="text-sm font-medium text-pretty">{step.title}</h3>
-          )}
-          <WritingFixBody example={step.example} quote={step.quote} size="row" text={step.text} />
-        </div>
-      )}
+    </>
+  );
+
+  const fix = step && (
+    <div className="flex flex-col gap-3">
+      {step.title && !titled && <h3 className="text-sm font-medium text-pretty">{step.title}</h3>}
+      <WritingFixBody example={step.example} quote={step.quote} size="row" text={step.text} />
+    </div>
+  );
+
+  return titled ? (
+    <>
+      {fix}
+      {said}
+    </>
+  ) : (
+    <>
+      {said}
+      {fix}
     </>
   );
 }
