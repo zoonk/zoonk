@@ -388,9 +388,11 @@ describe("lesson by keyboard", () => {
       await press("Backspace");
 
       const field = answer.element();
+
       field.dispatchEvent(
         new KeyboardEvent("keydown", { bubbles: true, isComposing: true, key: "Enter" }),
       );
+
       field.dispatchEvent(
         new InputEvent("beforeinput", {
           bubbles: true,
