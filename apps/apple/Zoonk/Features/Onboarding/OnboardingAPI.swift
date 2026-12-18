@@ -303,6 +303,8 @@ enum WaitlistOutcome: Equatable {
 
 struct OnboardingAPI: Sendable {
   let clients: APIClientFactory
+  /// Starting a goal from a course or a shared plan is a step, which can finish its mission.
+  var moments: MissionMomentInbox?
 
   func startMaterial(token: String) async throws -> StartMaterial {
     let response = try await clients.perform(token: token) { client in
@@ -690,7 +692,7 @@ struct OnboardingAPI: Sendable {
   func completePlacement(
     goalID: String, fromScratch: Bool, sitting: FocusTest.Sitting?, token: String
   ) async throws
-    -> FocusTest?
+    -> (focusTest: FocusTest?, missions: OnboardingMissions?)
   {
     let output = try await clients.perform(token: token) { client in
       try await client.completeGoalPlacement(
@@ -703,7 +705,11 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .ok(let response):
-      return try response.body.json.focusTest.map { try PracticeJSON.recode($0) }
+      let completion = try response.body.json
+      return (
+        try completion.focusTest.map { try PracticeJSON.recode($0) },
+        completion.onboardingMissions.flatMap { OnboardingMissions($0.value1) }
+      )
     case .unauthorized:
       throw APIError.unauthorized
     default:
@@ -897,7 +903,9 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .created(let response):
-      return try response.body.json.goal.id
+      let started = try response.body.json
+      await moments?.hear(started.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
+      return started.goal.id
     case .ok(let response):
       return try response.body.json.goal.id
     case .forbidden(let response):
@@ -940,7 +948,9 @@ struct OnboardingAPI: Sendable {
 
     switch output {
     case .created(let response):
-      return (try response.body.json.goal.id, true)
+      let started = try response.body.json
+      await moments?.hear(started.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
+      return (started.goal.id, true)
     case .ok(let response):
       return (try response.body.json.goal.id, false)
     case .forbidden(let response):

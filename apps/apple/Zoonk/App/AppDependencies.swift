@@ -85,13 +85,13 @@ struct AppDependencies {
     examStore = ExamStore(api: ExamAPI(clients: clients), cache: cache)
     explainStore = ExplainStore(clients: clients, cache: cache)
     let learnerSummaryStore = LearnerSummaryStore(
-      api: learnerSummaryAPI ?? LearnerSummaryAPI(clients: clients),
+      api: learnerSummaryAPI ?? LearnerSummaryAPI(clients: clients, moments: moments),
       cache: cache)
     self.learnerSummaryStore = learnerSummaryStore
     let settingsStore = SettingsStore(
       api: SettingsAPI(clients: clients, moments: moments), cache: cache)
     self.settingsStore = settingsStore
-    let studyAPI = StudyAPI(clients: clients)
+    let studyAPI = StudyAPI(clients: clients, moments: moments)
     let todayStore = TodayStore(api: studyAPI, cache: cache)
     self.todayStore = todayStore
     onboardingMissionsStore = OnboardingMissionsStore(
@@ -115,8 +115,9 @@ struct AppDependencies {
     mindMapsStore = MindMapsStore(api: MindMapsAPI(clients: clients), cache: cache)
     ownMindMapsStore = OwnMindMapsStore(
       api: OwnMindMapsAPI(clients: clients, moments: moments), cache: cache)
-    onboardingStore = OnboardingStore(clients: clients, cache: cache, session: session)
-    planStore = PlanStore(api: PlanAPI(clients: clients), cache: cache)
+    onboardingStore = OnboardingStore(
+      clients: clients, cache: cache, session: session, moments: moments)
+    planStore = PlanStore(api: PlanAPI(clients: clients, moments: moments), cache: cache)
     practiceStore = PracticeStore(api: PracticeAPI(clients: clients), cache: cache)
     progressStore = ProgressStore(
       api: progressAPI ?? ProgressAPI(clients: clients),
@@ -125,7 +126,8 @@ struct AppDependencies {
     studyRemindersStore = StudyRemindersStore(
       api: StudyRemindersAPI(clients: clients), cache: cache, push: PushNotifications.shared)
     self.subscriptionStore = subscriptionStore
-    tutorStore = TutorStore(api: tutorAPI ?? TutorAPI(clients: clients), cache: cache)
+    tutorStore = TutorStore(
+      api: tutorAPI ?? TutorAPI(clients: clients), cache: cache, moments: moments)
     voice = VoiceServices(clients: clients, cache: cache)
     readyLessonsStore = ReadyLessonsStore(api: ReadyLessonsAPI(clients: clients), cache: cache)
   }

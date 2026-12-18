@@ -397,7 +397,8 @@ extension StoryBeat {
 
   /// What a result with a page of its own (a mock's report, a call's stars, a test's score) earned,
   /// read from the fields it carries, in the story's order: the week's rings, level, Energy,
-  /// missions, milestone, certificates, chapter, then the block or stage a call finished.
+  /// missions, an onboarding mission it finished, milestone, certificates, chapter, then the block or
+  /// stage a call finished.
   static func earned(
     from day: DayResult?, week: Week? = nil, chapter: (id: String, title: String)? = nil,
     id: String
@@ -451,13 +452,13 @@ extension StoryBeat {
       beats.append(.block(block))
     }
 
-    return shown(beats)
+    return shown(beats).telling(day?.onboardingMissions)
   }
 }
 
 extension [StoryBeat] {
   /// The onboarding missions a task finished, one screen each where the day's missions would be:
-  /// after Done, the week, a level and Energy.
+  /// after Done or the duel, the week, a level and Energy.
   func telling(_ missions: OnboardingMissions?) -> [StoryBeat] {
     let moments = missions?.moments ?? []
     guard !moments.isEmpty else { return self }
@@ -465,7 +466,7 @@ extension [StoryBeat] {
     let after =
       lastIndex { beat in
         switch beat {
-        case .done, .week, .level, .energy, .missions: true
+        case .done, .duelOutcome, .week, .level, .energy, .missions: true
         default: false
         }
       } ?? -1

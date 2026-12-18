@@ -25,8 +25,11 @@ struct PlacementTestFlow: View {
   /// Leaves the test for the plan.
   let onDone: () async throws -> Void
 
+  @Environment(MissionMomentInbox.self) private var moments
   @Environment(OnboardingStore.self) private var store
   @Environment(PlanStore.self) private var plans
+  /// What this visit's finish ended: its moment plays once the result closes, whichever way.
+  @State private var finishedMissions: OnboardingMissions?
   @State private var undoRequest = VisitRequest<Bool>()
   @State private var read: Resource<GoalPlacement>?
   /// Where the learner's saves and the wait took the test; until then it shows the opening read.
@@ -70,6 +73,8 @@ struct PlacementTestFlow: View {
     .onDisappear {
       tasks.cancel()
       undoRequest.leave()
+      moments.hear(finishedMissions)
+      finishedMissions = nil
     }
     .feedbackSheet(
       isPresented: $showsSaveReport,
@@ -327,6 +332,7 @@ struct PlacementTestFlow: View {
       goalID: goalID, attempt: attempt, stoppedAt: stoppedAt)
     {
     case .finished(let end):
+      finishedMissions = end.onboardingMissions
       undoRequest.leave()
       reached = .result(PlacementTestEnd(finished: end, attemptId: attempt.id))
     case .stale:

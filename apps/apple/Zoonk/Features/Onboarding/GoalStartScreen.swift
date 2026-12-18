@@ -115,6 +115,7 @@ private struct GoalStartFlow: View {
   @State private var path: [StartPage] = []
   /// The goal's setup opens on every question: the learner chose to tailor the plan first.
   @State private var tailors = false
+  @State private var overviews = false
   @State private var words: String
   @State private var error: GoalError?
   @State private var draft: DraftState?
@@ -195,7 +196,9 @@ private struct GoalStartFlow: View {
   @ViewBuilder private var content: some View {
     if let goalID {
       NavigationStack {
-        GoalSetupContent(goalID: goalID, tailor: tailors, backToCard: backToCard) {
+        GoalSetupContent(
+          goalID: goalID, tailor: tailors, overview: overviews, backToCard: backToCard
+        ) {
           visit.confirmation = nil
           self.goalID = nil
           needsAccount = false
@@ -412,6 +415,7 @@ private struct GoalStartFlow: View {
   /// for it written.
   private func open(_ goalID: String, _ opens: GoalOpens) {
     tailors = opens == .setup(tailor: true)
+    overviews = opens == .overview
     self.goalID = goalID
 
     if case .lesson(let lessonID) = opens {

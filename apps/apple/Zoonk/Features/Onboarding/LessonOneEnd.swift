@@ -6,6 +6,8 @@ import SwiftUI
 /// with "See plan" above it.
 struct LessonOneEnd: View {
   let lead: PlanRevealLead
+  /// Nil while the lesson's content isn't at hand.
+  let lessonTitle: String?
   let end: StoryEnd
   /// Leaves the lesson for the plan's setup, or for its questions.
   let seePlan: () -> Void
@@ -17,16 +19,12 @@ struct LessonOneEnd: View {
   @State private var seeing = VisitRequest<Bool>()
 
   var body: some View {
-    let setup = onboarding.onboarding(goalID: lead.goalID)
-    let guide = setup.value?.guide
-    let offersPersonalize = lead.questionsLater && guide?.asksAnything != false
-
     ZoonkList {
       StepHeader(
         title: Text(
           "Lesson 1 done", tableName: "Onboarding",
           comment: "Title at the end of the learner's first lesson"),
-        says: offersPersonalize
+        says: lead.questionsLater
           ? Text(
             "Tell me what you know so I can adjust the lessons ahead.", tableName: "Onboarding",
             comment: "The buddy at lesson 1's end, offering the questions the learner put off")
@@ -34,16 +32,14 @@ struct LessonOneEnd: View {
             "Let’s see what comes after your first lesson.", tableName: "Onboarding",
             comment: "The buddy at lesson 1's end, before the plan"))
 
-      if let view = setup.value {
-        Section {
-          GuideSteps(steps: steps(view, offersPersonalize: offersPersonalize))
-        }
-        .listRowSeparator(.hidden)
+      Section {
+        GuideSteps(steps: steps)
       }
+      .listRowSeparator(.hidden)
     }
     .taskProgressBar(end.dots)
     .bottomBar(note: seeing.outcome == false ? BarNote(SetupNote.notSaved) : nil) {
-      if offersPersonalize {
+      if lead.questionsLater {
         BusyButton(isBusy: seeing.isRunning) {
           see()
         } label: {
@@ -68,29 +64,20 @@ struct LessonOneEnd: View {
       }
     }
     .environment(\.barStacksSecondary, true)
-    .loads(setup, refreshable: false)
     .onDisappear { seeing.leave() }
   }
 
-  private func steps(_ view: GoalOnboarding, offersPersonalize: Bool) -> [GuideStep] {
-    let lesson = GuideStep(
-      id: "lesson", state: .done, symbol: "book",
-      title: Text(
-        verbatim: view.firstLesson?.value1.title ?? String(localized: OnboardingCopy.lessonOne)))
-    let personalize =
-      offersPersonalize
-      ? GuideStep.personalize(view.guide, state: .current)
-      : GuideStep.personalize(view.guide, state: .done)
-    let plan = GuideStep.plan(state: offersPersonalize ? .todo : .current)
-
-    guard view.guide.firstGoal else {
-      return offersPersonalize ? [personalize, lesson, plan] : [lesson, plan]
-    }
-
-    return [
+  /// Main's `useLessonOneSteps`: the plan next, or Personalize while its questions wait.
+  private var steps: [GuideStep] {
+    [
+      GuideStep(id: "goal", state: .done, symbol: "flag", title: Text(verbatim: lead.goalTitle)),
+      .personalize(
+        questions: lead.planQuestions, testMinutes: lead.testMinutes,
+        state: lead.questionsLater ? .current : .done),
       GuideStep(
-        id: "goal", state: .done, symbol: "flag", title: Text(verbatim: view.goal.displayName)),
-      personalize, lesson, plan,
+        id: "lesson", state: .done, symbol: "book",
+        title: Text(verbatim: lessonTitle ?? String(localized: OnboardingCopy.lessonOne))),
+      .plan(state: lead.questionsLater ? .todo : .current),
     ]
   }
 

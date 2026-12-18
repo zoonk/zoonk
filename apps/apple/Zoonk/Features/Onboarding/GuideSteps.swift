@@ -188,7 +188,7 @@ extension GuideStep {
         Text("Set a goal", tableName: "Onboarding", comment: "The first step of the first mission")
       } else {
         Text(
-          "Set a goal · \(guide.goalAnswers.formatted(.list(type: .and)))", tableName: "Onboarding",
+          "Set a goal · \(guide.goalAnswers.joined(separator: ", "))", tableName: "Onboarding",
           comment: "The first step of the first mission, with what the learner picked for it")
       }
 
@@ -197,10 +197,16 @@ extension GuideStep {
 
   /// Personalize, with what it asks: "2 questions · Optional".
   static func personalize(_ guide: OnboardingGuide, state: State) -> GuideStep {
+    personalize(
+      questions: guide.planQuestions, testMinutes: guide.testMinutes, state: state)
+  }
+
+  static func personalize(questions: Int, testMinutes: Int?, state: State) -> GuideStep {
     GuideStep(
       id: "personalize", state: state, symbol: "slider.horizontal.3",
       title: Text(OnboardingCopy.personalize),
-      detail: state == .done || state == .later ? nil : Text(personalizeFacts(guide)))
+      detail: state == .done || state == .later
+        ? nil : Text(personalizeFacts(questions: questions, testMinutes: testMinutes)))
   }
 
   static var questionsLater: GuideStep {
@@ -211,14 +217,13 @@ extension GuideStep {
         comment: "A step of the first mission the learner put off: the plan's questions"))
   }
 
-  static func personalizeFacts(_ guide: OnboardingGuide) -> String {
+  private static func personalizeFacts(questions: Int, testMinutes: Int?) -> String {
     let optional = String(
       localized: "Optional", table: "Onboarding",
       comment: "After what personalizing asks: it can be skipped")
-    let questions = guide.planQuestions
 
     let asks: String =
-      switch (questions, guide.testMinutes) {
+      switch (questions, testMinutes) {
       case (0, .some):
         String(
           localized: "A short test", table: "Onboarding",
@@ -227,6 +232,11 @@ extension GuideStep {
         String(
           localized: "\(questions) questions and a short test", table: "Onboarding",
           comment: "What personalizing asks: the plan's questions and a language's level test")
+      // Only About you's questions are left, which have their own intro.
+      case (0, nil):
+        String(
+          localized: "About you", table: "Onboarding",
+          comment: "What personalizing asks when only questions about the learner are left")
       case (_, nil):
         String(
           localized: "\(questions) questions", table: "Onboarding",

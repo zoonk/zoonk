@@ -22,8 +22,11 @@ final class OnboardingStore {
   /// What the learner answered or finished, which saves even when they leave while it's on its way.
   @ObservationIgnored private let saves: LearnerSaves
 
-  init(clients: APIClientFactory, cache: AppCache, session: SessionStore) {
-    let api = OnboardingAPI(clients: clients)
+  init(
+    clients: APIClientFactory, cache: AppCache, session: SessionStore,
+    moments: MissionMomentInbox? = nil
+  ) {
+    let api = OnboardingAPI(clients: clients, moments: moments)
     self.api = api
     self.cache = cache
     self.clients = clients
@@ -167,7 +170,7 @@ final class OnboardingStore {
       id: generationID, token: session.authenticatedSession?.bearerToken, namespace: namespace)
   }
 
-  struct CreatedGoals: Sendable {
+  struct CreatedGoals: Equatable, Sendable {
     let first: String
     let ids: [String]
     /// The main goal's lesson 1 as just saved: `ready` when the Library had it written.
@@ -193,16 +196,15 @@ final class OnboardingStore {
 
   /// `pausing` pauses that goal in the same write; a start the server refuses pauses nothing.
   func startWaitingGoal(_ goal: LearnerWaitingGoal, pausing pausedGoalID: String? = nil)
-    async throws -> String
+    async throws -> CreatedGoals
   {
     var input: Components.Schemas.PathGoalCreateInput = try PracticeJSON.recode(goal.input)
     input.timeZone = TimeZone.current.identifier
     input.pauseGoalId = pausedGoalID
     return try await create(input, alsoInvalidating: pausedGoalID == nil ? [] : [.learnerModel])
-      .first
   }
 
-  func createExplanation(draft: OnboardingDraft, question: String) async throws -> String {
+  func createExplanation(draft: OnboardingDraft, question: String) async throws -> CreatedGoals {
     try await create(
       from: draft.id,
       .init(
@@ -216,10 +218,10 @@ final class OnboardingStore {
           ])
         ],
         timeZone: TimeZone.current.identifier)
-    ).first
+    )
   }
 
-  func createMusicianship(draft: OnboardingDraft, instrument: String) async throws -> String {
+  func createMusicianship(draft: OnboardingDraft, instrument: String) async throws -> CreatedGoals {
     try await create(
       from: draft.id,
       .init(
@@ -242,7 +244,7 @@ final class OnboardingStore {
           ])
         ],
         timeZone: TimeZone.current.identifier)
-    ).first
+    )
   }
 
   func joinInstrumentWaitlist(instrument: String) async throws -> WaitlistOutcome {
@@ -426,7 +428,7 @@ final class OnboardingStore {
   /// An exam goal's answer is its Focus test as it stands after it.
   @discardableResult
   func finishPlacement(goalID: String, fromScratch: Bool = false, sitting: FocusTest.Sitting? = nil)
-    async throws -> FocusTest?
+    async throws -> (focusTest: FocusTest?, missions: OnboardingMissions?)
   {
     try await cache.learnerWrite(
       through: saves, invalidating: [.goals, .learnerModel, .learningProfile, .userProgress]
@@ -612,8 +614,8 @@ final class OnboardingStore {
     }
   }
 
-  func finishLanguageTest(goalID: String, attemptID: String?) async throws -> PlacementTestResult? {
-    let result = try await cache.learnerWrite(
+  func finishLanguageTest(goalID: String, attemptID: String?) async throws -> LevelTestFinish {
+    let finish = try await cache.learnerWrite(
       through: saves, invalidating: [.goals, .learnerModel, .learningProfile, .userProgress]
     ) { [api] identity in
       try await api.finishLanguageTest(
@@ -621,7 +623,7 @@ final class OnboardingStore {
     }
 
     onboarding(goalID: goalID).invalidate()
-    return result
+    return finish
   }
 
   /// A goal made from a draft's card. A create the server answered changes the draft only if it made

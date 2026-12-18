@@ -260,7 +260,7 @@ final class OnboardingStoreTests: XCTestCase {
     await DraftCreation().create(from: card) {
       try await store.createExplanation(draft: shown, question: "Why?")
     } then: {
-      made = $0
+      made = $0.first
     }?.value
 
     // A new visit to the draft before its read says the goal is made.

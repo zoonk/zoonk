@@ -79,6 +79,7 @@ private struct OnboardingMissionsSheet: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @State private var expanded: OnboardingMissions.MissionKey?
   @State private var request = VisitRequest<Bool>()
+  @State private var asksSkipAll = false
 
   private var shown: OnboardingMissions.MissionKey? {
     expanded ?? missions.current?.key
@@ -118,6 +119,28 @@ private struct OnboardingMissionsSheet: View {
           menu
         }
       }
+      .alert(
+        Text(
+          "Skip every mission?", tableName: "Today",
+          comment: "Asks before every onboarding mission left is skipped"),
+        isPresented: $asksSkipAll
+      ) {
+        Button(role: .cancel) {
+        } label: {
+          Text("Cancel", tableName: "Today", comment: "Keeps the onboarding missions")
+        }
+        Button(role: .confirm) {
+          run { await skip(missions.missions.filter { $0.state == .open }.map(\.key.rawValue)) }
+        } label: {
+          Text(
+            "Skip all", tableName: "Today",
+            comment: "Skips every onboarding mission left; daily missions start tomorrow")
+        }
+      } message: {
+        Text(
+          "Daily missions start tomorrow instead.", tableName: "Today",
+          comment: "What follows skipping every onboarding mission left")
+      }
       .saveFailedAlert(
         isPresented: Binding(
           get: { request.outcome == false }, set: { if !$0 { request.outcome = nil } }))
@@ -150,7 +173,7 @@ private struct OnboardingMissionsSheet: View {
       }
 
       Button {
-        run { await skip(missions.missions.filter { $0.state == .open }.map(\.key.rawValue)) }
+        asksSkipAll = true
       } label: {
         Label {
           Text(
@@ -275,7 +298,7 @@ private struct OnboardingMissionsSheet: View {
       ListRow(name.foregroundStyle(.mutedForeground)) {
         RowSymbol(step.key.symbol)
       } trailing: {
-        if let reason = step.blockedReason(in: mission) {
+        if let reason = step.blockedReason {
           HStack(spacing: 6) {
             reason
               .typeStyle(.meta)

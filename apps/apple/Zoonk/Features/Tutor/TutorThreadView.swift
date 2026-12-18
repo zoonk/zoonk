@@ -142,6 +142,10 @@ private struct TutorConversationView<Header: View>: View {
           TutorMissionMoment(moment: moment)
         }
 
+        ForEach(conversation.finishedMissions, id: \.self) { mission in
+          TutorMissionMoment(finished: mission)
+        }
+
         if canTalk, let limit = conversation.limit {
           TutorLimitNotice(failure: limit)
             .id("send-notice")
@@ -195,6 +199,7 @@ private struct TutorConversationView<Header: View>: View {
       }
     }
     .announcesStatus(conversation.missionMoment.map(TutorMissionMoment.said))
+    .announcesStatus(TutorMissionMoment.said(conversation.finishedMissions))
   }
 
   private var signUpPrompt: some View {

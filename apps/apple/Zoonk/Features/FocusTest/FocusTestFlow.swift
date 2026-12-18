@@ -33,7 +33,10 @@ struct FocusTestFlow: View {
   /// Leaves the test: onboarding saves its step, a plan goes back to itself.
   let onDone: () async throws -> Void
 
+  @Environment(MissionMomentInbox.self) private var moments
   @Environment(OnboardingStore.self) private var store
+  /// What this visit's finish ended: its moment plays once the checkpoint closes, whichever way.
+  @State private var finishedMissions: OnboardingMissions?
   @State private var opening: Resource<GoalPlacement>?
   /// Where the learner's saves and the wait took the test; until then it shows the opening read.
   @State private var reached: FocusTestPhase?
@@ -75,7 +78,11 @@ struct FocusTestFlow: View {
         opening = store.openingPlacement(goalID: goalID)
       }
     }
-    .onDisappear { tasks.cancel() }
+    .onDisappear {
+      tasks.cancel()
+      moments.hear(finishedMissions)
+      finishedMissions = nil
+    }
     .onChange(of: isChoosingFocus) {
       if !isChoosingFocus, case .checkpoint = phase {
         reached = nil
@@ -313,7 +320,9 @@ struct FocusTestFlow: View {
   private func close(_ sitting: FocusTest.Sitting?) async throws {
     let focusTest: FocusTest?
     do {
-      focusTest = try await store.finishPlacement(goalID: goalID, sitting: sitting)
+      let finish = try await store.finishPlacement(goalID: goalID, sitting: sitting)
+      focusTest = finish.focusTest
+      finishedMissions = finish.missions
     } catch is CancellationError {
       throw CancellationError()
     } catch {

@@ -21391,9 +21391,6 @@
     "Do well on the YKS" : {
       "comment" : "Example goal: an exam"
     },
-    "Each country has its own exam, so I need yours to build your plan." : {
-      "comment" : "The buddy, under the required question of which country's exam it is"
-    },
     "Each option is a different exam, so I need yours to build your plan." : {
       "comment" : "The buddy, under an exam's required choice, such as which subject test"
     },
@@ -21561,6 +21558,12 @@
     },
     "optional question" : {
       "comment" : "Under the number of About you questions when there's one"
+    },
+    "About you" : {
+      "comment" : "What personalizing asks when only questions about the learner are left"
+    },
+    "The same exam differs from country to country, so I need yours to build your plan." : {
+      "comment" : "The buddy, under the required question of which country's exam it is"
     }
   },
   "version" : "1.0"

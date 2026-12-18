@@ -77,9 +77,9 @@ struct TodayStatusSection<Lead: View>: View {
         )
         .focused($keyboard, equals: .missions)
         .accessibilityFocused($voiceOver, equals: .missions)
-      } else if view.missions.isEmpty {
+      } else if view.dailyMissionsTomorrow {
         DailyMissionsTomorrow()
-      } else if !isBeside {
+      } else if !isBeside, !view.missions.isEmpty {
         MissionsRow(
           missions: view.missions, isOpen: $disclosures.missions, busy: mission(busy),
           startsEnabled: busy == nil,

@@ -77,8 +77,8 @@ enum AppRoute: Hashable, Identifiable {
   case courseStart(courseId: String, chapterId: String? = nil)
   case explain(goalId: String)
   case planLink(planId: String)
-  /// A whole onboarding mission just finished, played once over where the press went.
-  case missionDone(MissionMoment)
+  /// The whole onboarding missions one write just finished, played once over where the press went.
+  case missionDone([MissionMoment])
 
   enum Presentation {
     case push

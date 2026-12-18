@@ -43,10 +43,16 @@ final class TodayStore {
     }
   }
 
-  /// The onboarding missions a write answered with, on Today at once.
+  /// The onboarding missions a write answered with, on Today at once. The write that ended the last
+  /// of them says nothing more of them, so Today says the daily ones come tomorrow.
   func show(_ missions: OnboardingMissions?) {
     today.update { content in
       guard case .goal(var view) = content else { return content }
+
+      if view.onboardingMissions != nil, missions?.areOver != false {
+        view.dailyMissionsTomorrow = true
+      }
+
       view.onboardingMissions = missions
       return .goal(view)
     }

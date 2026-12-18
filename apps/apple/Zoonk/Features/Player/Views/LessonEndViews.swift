@@ -128,7 +128,8 @@ struct LessonCompletionView: View {
           if let planReveal, completion.summary?.placementOffer == nil {
             AnyView(
               LessonOneEnd(
-                lead: planReveal, end: end, seePlan: { seePlan(planReveal) },
+                lead: planReveal, lessonTitle: lesson?.title, end: end,
+                seePlan: { seePlan(planReveal) },
                 personalize: {
                   router.dismissTask()
                   router.open(.goalSetup(goalId: planReveal.goalID, tailor: true))
@@ -141,12 +142,8 @@ struct LessonCompletionView: View {
   }
 
   private func beats(_ summary: LessonCompletionSummary) -> [StoryBeat] {
-    storyBeats(summary).telling(summary.onboardingMissions)
-  }
-
-  private func storyBeats(_ summary: LessonCompletionSummary) -> [StoryBeat] {
     if let story = summary.story {
-      return story.shownBeats
+      return story.shownBeats.telling(summary.day?.onboardingMissions)
     }
 
     let id = summary.block?.blockId ?? lesson?.id ?? "lesson"

@@ -300,6 +300,11 @@ struct LessonPlayerAPI: Sendable {
         try? StudyJSON.recode($0, as: BlockMoment.self)
       }
 
+      var day = block?.day ?? DayResult(completion)
+      day?.onboardingMissions = completion.onboardingMissions.flatMap {
+        OnboardingMissions($0.value1)
+      }
+
       return .completed(
         LessonCompletionSummary(
           brainPower: block?.brainPower ?? completion.brainPower,
@@ -307,10 +312,12 @@ struct LessonPlayerAPI: Sendable {
           correctCount: completion.correctCount, incorrectCount: completion.incorrectCount,
           energyDelta: completion.energyDelta,
           isFirstCompletion: completion.isFirstCompletion,
-          day: block?.day ?? DayResult(completion), block: block,
+          day: day, block: block,
           finishedChapter: completion.finishedChapter?.value1,
           planReveal: completion.planReveal.map {
-            PlanRevealLead(goalID: $0.goalId, questionsLater: $0.questionsLater)
+            PlanRevealLead(
+              goalID: $0.goalId, goalTitle: $0.goalTitle, questionsLater: $0.questionsLater,
+              planQuestions: $0.planQuestions, testMinutes: $0.testMinutes)
           },
           placementOffer: completion.placementOffer.flatMap {
             switch $0 {
@@ -326,10 +333,7 @@ struct LessonPlayerAPI: Sendable {
             }
           },
           // A set's lesson tells its block's story, which brings the week and the reminder ask.
-          story: completion.story.flatMap { CompletionStory($0) } ?? block?.story,
-          onboardingMissions: completion.onboardingMissions.flatMap {
-            OnboardingMissions($0.value1)
-          }))
+          story: completion.story.flatMap { CompletionStory($0) } ?? block?.story))
     case .unprocessableContent:
       return .incomplete
     case .unauthorized:

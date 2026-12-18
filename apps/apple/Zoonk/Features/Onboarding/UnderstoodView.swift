@@ -192,8 +192,9 @@ struct ReadDraftView: View {
       ) {
         create {
           try await onboarding.createMusicianship(draft: draft, instrument: instrument.instrument)
-        } then: {
-          onCreated($0, .setup(tailor: false))
+        } then: { goals in
+          onCreated(goals.first, .setup(tailor: false))
+          router.celebrate(goals.missions)
         }
       }
     case .PathGoalUnderstandingStatus(let declined) where declined.status == .unsafe:
@@ -243,15 +244,16 @@ struct ReadDraftView: View {
   private func startExplanation(question: String) {
     creation.create(from: card) {
       try await onboarding.createExplanation(draft: draft, question: question)
-    } then: { goalID in
+    } then: { goals in
       router.dismissTask()
-      router.open(.explain(goalId: goalID))
+      router.open(.explain(goalId: goals.first))
+      router.celebrate(goals.missions)
     }
   }
 
   private func create(
-    _ write: @escaping @MainActor () async throws -> String,
-    then: @escaping @MainActor (String) -> Void
+    _ write: @escaping @MainActor () async throws -> OnboardingStore.CreatedGoals,
+    then: @escaping @MainActor (OnboardingStore.CreatedGoals) -> Void
   ) {
     creation.create(from: card, write, then: then)
   }
@@ -1308,14 +1310,18 @@ private struct UnclearOutcome: View {
     QuestionForm {
       StepHeader(title: clarification.title, description: clarification.description)
 
-      Section {
-        LabeledField(
-          label: clarification.title,
-          prompt: Text(
-            "Your answer", tableName: "Onboarding", comment: "Box answering a follow-up question"),
-          text: field, limit: SentGoal.promptLimit, multiline: true, hideLabel: true
-        )
+      // The start page's own box, as on main.
+      let label = Text(
+        "I want to", tableName: "Onboarding",
+        comment: "The goal box's label, before the learner's words")
+      MaterialBox(
+        words: field, composer: nil, lead: label, label: label,
+        onSubmit: { if canContinue { onAnswer(words) } }
+      ) {
+        Color.clear.frame(width: 1, height: 40)
       }
+      .layoutBlock(.card)
+      .listRowSeparator(.hidden)
     } buttons: {
       StepButtons(canContinue: canContinue) {
         onAnswer(words)

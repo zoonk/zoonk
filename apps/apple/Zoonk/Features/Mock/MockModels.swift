@@ -672,9 +672,12 @@ struct MockView: Hashable, Decodable, Sendable {
     status == .handedIn || settling
   }
 
-  /// What it earned, one screen each, once it's recorded.
-  var earned: [StoryBeat] {
-    settling ? [] : StoryBeat.earned(from: day, week: week, id: "mock:\(blockId)")
+  /// What it earned, one screen each, once it's recorded, with the onboarding missions this
+  /// device's hand-in finished.
+  func earned(finishing missions: OnboardingMissions?) -> [StoryBeat] {
+    settling
+      ? []
+      : StoryBeat.earned(from: day, week: week, id: "mock:\(blockId)").telling(missions)
   }
 }
 
