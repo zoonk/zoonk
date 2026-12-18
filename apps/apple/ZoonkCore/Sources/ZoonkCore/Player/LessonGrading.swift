@@ -316,6 +316,24 @@ public enum LessonGrading {
     }
   }
 
+  /// The accepted reply an answer built, as the lesson writes it: its sentence, or the other
+  /// accepted order the tiles matched. Nil when the answer matches none of them.
+  public static func acceptedReply(_ exercise: LanguageExercise, answer: LessonAnswer) -> String? {
+    guard exercise.kind == .reply, case .reply(let words) = answer,
+      let sentence = exercise.sentence, let expected = arrangedWords(exercise)
+    else { return nil }
+
+    let joiner = normalizePunctuation(sentence.sentence).contains(" ") ? "\u{0}" : ""
+    let key = arrangementKey(words, joiner: joiner)
+
+    if key == arrangementKey(expected, joiner: joiner) {
+      return sentence.sentence
+    }
+
+    return sentence.otherSentenceOrders.first { arrangementKey($0, joiner: joiner) == key }?
+      .joined(separator: joiner.isEmpty ? "" : " ")
+  }
+
   public static func fillBlankSentence(_ template: String, answers: [String]) -> String {
     template.components(separatedBy: "[BLANK]").enumerated().map { index, segment in
       segment + (index < answers.count ? answers[index] : "")

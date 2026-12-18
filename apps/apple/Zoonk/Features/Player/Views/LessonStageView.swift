@@ -366,6 +366,7 @@ struct LessonStageView: View {
         )
         .environment(\.lessonPageHeight, proxy.size.height)
         .environment(\.replyLine, reply)
+        .environment(\.sentReplies, state.sentReplies(in: step))
         .environment(store.promptAudio)
         .environment(work)
         .onChange(of: pages != nil, initial: true) { _, isSpread in

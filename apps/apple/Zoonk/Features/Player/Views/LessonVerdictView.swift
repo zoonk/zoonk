@@ -5,6 +5,8 @@ struct ShownVerdict: Equatable {
   let answer: LessonAnswer?
   let result: LessonStepResult?
   let fixing: Bool
+  /// What the learner sent on this conversation's turns, by the lesson's sentence for each.
+  var sentReplies: [String: String] = [:]
 
   /// A challenge ends on its own debrief, so it has no verdict in the bar.
   init?(_ state: LessonPlayerState) {
@@ -17,6 +19,7 @@ struct ShownVerdict: Equatable {
     } else {
       return nil
     }
+    sentReplies = state.sentReplies(in: step)
   }
 
   init(step: LessonStep, answer: LessonAnswer?, result: LessonStepResult?, fixing: Bool = false) {
@@ -459,7 +462,7 @@ struct LessonExplainView: View {
       }
 
       if case .language(let exercise, _) = shown.step.content, exercise.kind == .reply {
-        ReplyExplanation(exercise: exercise)
+        ReplyExplanation(exercise: exercise, sent: shown.sentReplies)
       }
 
       boardMisses

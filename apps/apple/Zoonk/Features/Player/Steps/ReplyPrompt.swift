@@ -24,6 +24,8 @@ struct ReplyLine: Equatable, Sendable {
 
 extension EnvironmentValues {
   @Entry var replyLine: ReplyLine?
+  /// What the learner sent on the conversation's earlier turns, by the lesson's sentence for each.
+  @Entry var sentReplies: [String: String] = [:]
 }
 
 struct ReplyPrompt: View {
@@ -32,6 +34,7 @@ struct ReplyPrompt: View {
   @Environment(\.answerArrives) private var arrives
   @ScaledMetric(relativeTo: .body) private var turnReserve: CGFloat = 590
   @Environment(\.replyLine) private var reply
+  @Environment(\.sentReplies) private var sent
   @Environment(\.lessonAudio) private var audio
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var shown = false
@@ -128,9 +131,10 @@ struct ReplyPrompt: View {
       ForEach(lines.indices, id: \.self) { index in
         let line = lines[index]
         if line.speaker == .you {
-          LearnerBubble(words: line.text)
+          let text = sent[line.text] ?? line.text
+          LearnerBubble(words: text)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(line.spoken)
+            .accessibilityLabel(line.speaker.label(text))
         } else {
           ShareRow(share: 0.85) {
             Text(line.text)
@@ -221,6 +225,7 @@ struct ReplyBubble<Tiles: View>: View {
 
 struct ReplyExplanation: View {
   let exercise: LanguageExercise
+  let sent: [String: String]
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -231,16 +236,27 @@ struct ReplyExplanation: View {
       if let lines = exercise.content.thread {
         ForEach(lines.indices, id: \.self) { index in
           let line = lines[index]
-          row(
-            line.text, speaker: line.speaker, reading: line.romanization, meaning: line.translation)
+          if line.speaker == .you {
+            sentRow(line.text, reading: line.romanization, meaning: line.translation)
+          } else {
+            row(line.text, speaker: .them, reading: line.romanization, meaning: line.translation)
+          }
         }
       }
       if let sentence = exercise.sentence {
-        row(
-          sentence.sentence, speaker: .you, reading: sentence.romanization,
-          meaning: sentence.translation)
+        sentRow(sentence.sentence, reading: sentence.romanization, meaning: sentence.translation)
       }
     }
+  }
+
+  /// The learner's own accepted reply when this device knows it. The lesson's reading and meaning
+  /// are the lesson sentence's, which can say more than the learner did, so another reply shows
+  /// neither.
+  private func sentRow(_ sentence: String, reading: String?, meaning: String?) -> some View {
+    let text = sent[sentence] ?? sentence
+    let isLessons = text == sentence
+    return row(
+      text, speaker: .you, reading: isLessons ? reading : nil, meaning: isLessons ? meaning : nil)
   }
 
   private func row(

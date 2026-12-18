@@ -1219,6 +1219,25 @@ final class LessonGradingTests: XCTestCase {
     XCTAssertEqual(grade?.answerText, "私は学生です。")
   }
 
+  func testTheChatShowsTheAcceptedReplyTheLearnerSent() throws {
+    let first = try step(spanishReply("first", sentence: "Está bien, gracias."))
+    let second = try step(spanishReply("second", sentence: "Al museo, por favor."))
+    func answered(_ step: LessonStep, _ words: [String]) throws -> LessonRunAnswer {
+      let answer = LessonAnswer.reply(arrangedWords: words)
+      let grade = try XCTUnwrap(LessonGrading.grade(answer, step: step))
+      return LessonRunAnswer(
+        stepId: step.id, answeredAt: .now, answer: answer, result: LessonStepResult(grade))
+    }
+
+    var state = LessonPlayerState(lessonId: "lesson", steps: [first, second])
+    state.resume(from: [try answered(first, ["bien", "gracias"])])
+    XCTAssertEqual(state.sentReplies(in: second), ["Está bien, gracias.": "Bien, gracias."])
+
+    var missed = LessonPlayerState(lessonId: "lesson", steps: [first, second])
+    missed.resume(from: [try answered(first, ["gracias"])])
+    XCTAssertEqual(missed.sentReplies(in: second), [:], "a miss keeps the lesson's sentence")
+  }
+
   func testRepeatedMatchLabelsEachTakeOneTile() {
     let board = MatchColumnsBoard(
       pairs: [
@@ -1567,6 +1586,18 @@ private let reading = language(
      "ordersPending": false, "otherSentenceOrders": [["Marie,", "je", "suis."]], "otherTranslationOrders": [],
      "readsItself": false}
     """#, sentenceWords: ["Je", "suis", "Marie."])
+
+private func spanishReply(_ id: String, sentence: String) -> String {
+  let words = sentence.split(separator: " ").map(String.init)
+  return language(
+    id, kind: "reply", content: #"{"partner": "Taxi driver", "thread": [], "cue": "Answer."}"#,
+    sentence: """
+      {"id": "\(id)", "sentence": "\(sentence)", "translation": "-", "explanation": null,
+       "audioUrl": null, "romanization": null, "distractors": [], "translationDistractors": [],
+       "ordersPending": false, "otherSentenceOrders": [["Bien,", "gracias."]],
+       "otherTranslationOrders": [], "readsItself": false}
+      """, sentenceWords: words)
+}
 
 private func japaneseExercise(kind: String) -> String {
   language(
