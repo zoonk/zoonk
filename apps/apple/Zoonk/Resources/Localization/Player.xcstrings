@@ -5287,65 +5287,6 @@
         }
       }
     },
-    "Explain first" : {
-      "comment" : "Button the learner taps to see the lesson's explanation before answering this question.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erst erklären lassen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver primero la explicación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voir d’abord l’explication"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostra prima la spiegazione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "先に解説を見る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "설명 먼저 보기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Najpierw pokaż wyjaśnienie"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver explicação primeiro"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Önce açıklamayı göster"
-          }
-        }
-      }
-    },
     "Explain my answer" : {
       "localizations" : {
         "de" : {
@@ -15818,6 +15759,80 @@
           }
         }
       }
+    },
+    "%lld of %lld, %@" : {
+      "comment" : "How many turns of a running record are done, and its amount",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld, %3$@"
+          }
+        }
+      }
+    },
+    "Before" : {
+      "comment" : "Column over the values of the learner's first run"
+    },
+    "Before %@, now %@" : {
+      "comment" : "VoiceOver value of one row comparing the learner's first run with the new one",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Before %1$@, now %2$@"
+          }
+        }
+      }
+    },
+    "Carried over" : {
+      "comment" : "What the learner's earlier decisions left in their world"
+    },
+    "Change" : {
+      "comment" : "Button beside the line saying lessons now start differently: plays this lesson the other way and keeps that choice for the course."
+    },
+    "Decisions" : {
+      "comment" : "Decisions the learner kept"
+    },
+    "Explain this lesson first" : {
+      "comment" : "Lesson menu item: plays the rest of this lesson with each explanation before the question or task it explains"
+    },
+    "Keep this one" : {
+      "comment" : "[situation-keep] After changing one move and comparing, keeps the new run as the learner's."
+    },
+    "Less %@" : {
+      "comment" : "VoiceOver label of the minus button beside a value in a lesson situation"
+    },
+    "Lessons now start with explanations, since you often read them first." : {
+      "comment" : "Shown once, on the first screen of a lesson, after the app changed the course's lessons to put the explanation before the situation, because the learner kept choosing that."
+    },
+    "Lessons now start with situations, since you often try them first." : {
+      "comment" : "Shown once, on the first screen of a lesson, after the app changed the course's lessons to put the situation (something to decide or try) before its explanation, because the learner kept choosing that."
+    },
+    "More %@" : {
+      "comment" : "VoiceOver label of the plus button beside a value in a lesson situation"
+    },
+    "My rules" : {
+      "comment" : "Rules the learner saved"
+    },
+    "Not now" : {
+      "comment" : "Leaves a lesson's rule screen without saving the rule"
+    },
+    "Now" : {
+      "comment" : "Column over the values after the change"
+    },
+    "Save rule" : {},
+    "Start over" : {
+      "comment" : "Returns the world to its start"
+    },
+    "Try this lesson myself" : {
+      "comment" : "Lesson menu item: plays the rest of this lesson with each question or task before the explanation of it"
+    },
+    "Your last move" : {
+      "comment" : "Under the option the learner picked the first time, when the lesson brings a decision back to change one thing"
+    },
+    "Your world" : {
+      "comment" : "Title of a learner's world page"
     }
   },
   "version" : "1.0"

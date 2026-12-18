@@ -39,6 +39,15 @@ extension LessonStep {
     case .spokenAnswer(let spoken, _): text = spoken.prompt
     case .explanation(let explanation): text = explanation.title
     case .workedExample(let example): text = example.title
+    case .simulation(let simulation):
+      let situation = simulation.situation
+      text =
+        switch simulation.screen {
+        case .run: situation.beats.first?.prompt
+        case .wayBack: situation.wayBack.afterBite
+        case .rule: simulation.ruleSlot?.prompt
+        case .twist: simulation.twist?.prompt
+        }
     case .challenge, .summary, .language, .unsupported: return nil
     }
 

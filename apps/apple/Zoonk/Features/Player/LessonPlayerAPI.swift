@@ -20,6 +20,10 @@ struct PlayableLesson: Hashable, Sendable {
   /// The learner's goal asks one narrow question and this lesson settles part of it, so its tutor
   /// also offers to say why they're studying it.
   var tutorAsksWhy = false
+  /// The order the learner's goal plays lessons in.
+  var order = PlayerLessonOrder()
+  /// The learner's last runs and world, when the lesson has situation screens and a goal.
+  var situations: LessonSituations?
 }
 
 private func lessonRunAnswer(_ answer: Components.Schemas.LibraryLessonRunAnswer) -> LessonRunAnswer
@@ -115,7 +119,7 @@ enum AnswerExplanationOutcome: Hashable, Sendable {
 }
 
 struct LessonPlayerAPI: Sendable {
-  private let clients: APIClientFactory
+  let clients: APIClientFactory
 
   init(clients: APIClientFactory) {
     self.clients = clients
@@ -132,8 +136,7 @@ struct LessonPlayerAPI: Sendable {
       case .PlayableLibraryLessonResponseUnknown: throw APIError.unavailable
       case .PlayableLibraryLessonResponseReady(let ready):
         let lesson = ready.lesson
-        return .ready(
-          PlayableLesson(
+        var playable = PlayableLesson(
             id: lesson.id, title: lesson.title, language: lesson.language,
             targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapter?.title,
             chapterID: lesson.chapter?.id, steps: lesson.steps,
@@ -147,7 +150,9 @@ struct LessonPlayerAPI: Sendable {
             scripts: ReadingScripts(
               language: lesson.targetLanguage, current: lesson.readingScript?.value1,
               choices: lesson.scriptChoices),
-            tutorAsksWhy: ready.goalConnection != nil))
+            tutorAsksWhy: ready.goalConnection != nil)
+        if let token { await addLearnerParts(to: &playable, token: token) }
+        return .ready(playable)
       case .PlayableLibraryLessonResponseNotGenerated(let outline):
         let lesson = outline.lesson
         return .notGenerated(
@@ -161,6 +166,21 @@ struct LessonPlayerAPI: Sendable {
       throw APIError.notFound
     case .internalServerError, .undocumented:
       throw APIError.network
+    }
+  }
+
+  /// The goal's lesson order, and for a lesson with situation screens the learner's last runs and
+  /// world. Either missing plays the lesson as it was written, keeping nothing.
+  private func addLearnerParts(to lesson: inout PlayableLesson, token: String) async {
+    guard let order = try? await lessonOrder(token: token) else {
+      return
+    }
+
+    lesson.order = order
+    let stepIds = lesson.steps.filter { $0.kind == .simulation }.map(\.id)
+
+    if let goalId = order.goalId, !stepIds.isEmpty {
+      lesson.situations = try? await situations(goalId: goalId, stepIds: stepIds, token: token)
     }
   }
 
@@ -241,12 +261,11 @@ struct LessonPlayerAPI: Sendable {
     attemptId: String,
     durationMs: Int,
     runId: String,
-    usedHelp: Bool,
     token: String
   ) async throws -> LessonCheckOutcome {
     let body = Components.Schemas.LessonStepCheckInput(
       answer: answer, attemptId: attemptId, durationMs: min(durationMs, 3_600_000), runId: runId,
-      timeZone: TimeZone.current.identifier, usedHelp: usedHelp)
+      timeZone: TimeZone.current.identifier)
 
     let output = try await clients.perform(
       token: token,
@@ -271,18 +290,20 @@ struct LessonPlayerAPI: Sendable {
     }
   }
 
+  /// `orderOverride`: left out (nil) for a lesson its order can't move; `.some(nil)` goes as null.
   func completeLesson(
     id: String, runId: String, skippedWritingStepIds: [String], unplayableStepIds: [String] = [],
-    token: String
+    orderOverride: LessonOrderValue?? = nil, token: String
   ) async throws -> LessonCompletionOutcome {
     let body = Components.Schemas.LibraryLessonCompletionInput(
+      orderOverride: (orderOverride ?? nil).map { .init(value1: .init($0)) },
       runId: runId,
       skippedWritingStepIds: skippedWritingStepIds.isEmpty ? nil : skippedWritingStepIds,
       timeZone: TimeZone.current.identifier,
       unplayableStepIds: unplayableStepIds.isEmpty ? nil : unplayableStepIds)
 
     let output = try await clients.perform(
-      token: token,
+      token: token, sendingNull: orderOverride == .some(nil) ? ["orderOverride"] : [],
       operation: {
         try await $0.createLibraryLessonCompletion(
           path: .init(lessonId: id), body: .json(body))

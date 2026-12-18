@@ -128,6 +128,8 @@ extension AppRoute {
       LogbookScreen()
     case .collection:
       CollectionScreen()
+    case .world(let worldId):
+      WorldScreen(worldId: worldId)
     case .lesson(
       let lessonId, let sessionId, let fromCatalog, let activated, let blockId, let stop,
       let firstAnswer):
