@@ -232,11 +232,17 @@ struct LimitWayOn: View {
   @Environment(AppRouter.self) private var router
 
   let limit: HelpLimit
+  /// Replaces opening sign-up here, where the screen must close first.
+  var createAccount: (() -> Void)?
 
   var body: some View {
     if limit.needsAccount {
       Button {
-        router.present(.signIn)
+        if let createAccount {
+          createAccount()
+        } else {
+          router.present(.signIn)
+        }
       } label: {
         Label {
           Text(

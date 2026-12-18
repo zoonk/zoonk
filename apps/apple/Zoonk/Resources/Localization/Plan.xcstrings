@@ -25554,7 +25554,7 @@
       }
     },
     "That didn’t save. Try again." : {
-      "comment" : "A change couldn't be saved\nA plan suggestion's change or its Undo didn't save; trying again may work\nResuming the paused goal didn't save\nStarting the new plan again failed",
+      "comment" : "A change couldn't be saved\nA plan suggestion's change or its Undo didn't save; trying again may work\nResuming the paused goal didn't save",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -31883,7 +31883,9 @@
           }
         }
       }
-    }
+    },
+    "Your new plan couldn’t be made today" : {},
+    "Your new plan needs a free account" : {}
   },
   "version" : "1.0"
 }
