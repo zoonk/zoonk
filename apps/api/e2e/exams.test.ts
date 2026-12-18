@@ -50,6 +50,7 @@ test.describe("Exams API", () => {
       api.get(`/v1/goals/${id}/exam`),
       api.put(`/v1/goals/${id}/exam-result`, { data: REPORT }),
       api.get(`/v1/mocks/${id}`),
+      api.get(`/v1/mocks/${id}/export`),
       api.post(`/v1/mocks/${id}/finishes`, { data: {} }),
       api.post(`/v1/mocks/${id}/break-ends`),
       api.post(`/v1/mocks/${id}/plan-changes`, { data: { offer: "skip", timeZone: "UTC" } }),
@@ -188,12 +189,29 @@ test.describe("Exams API", () => {
         net: { blank: 1, net: questions.length - 1, right: questions.length - 1, wrong: 0 },
         scoring: "net",
       },
-      review: [
-        { itemId: questions[0]?.itemId, outcome: "blank", unsure: true },
-        { itemId: questions[1]?.itemId, outcome: "right", unsure: true },
-      ],
+      review: questions.map((question, index) => ({
+        itemId: question.itemId,
+        outcome: index === 0 ? "blank" : "right",
+        unsure: index < 2,
+      })),
       status: "finished",
     });
+
+    const exported = await api.get(`${path}/export`);
+
+    expect(exported.headers()["content-disposition"]).toMatch(/^attachment; filename=".+\.json"$/u);
+
+    expect(await exported.json()).toMatchObject({
+      questions: questions.map((_question, index) => ({
+        notSure: index < 2,
+        outcome: index === 0 ? "blank" : "right",
+      })),
+      scoring: { method: "net" },
+    });
+
+    const hiddenExport = await other.api.get(`${path}/export`);
+
+    expect(hiddenExport.status()).toBe(404);
 
     const resultPath = `/v1/goals/${goal.id}/exam-result?timeZone=UTC`;
     const early = await api.put(resultPath, { data: REPORT });
