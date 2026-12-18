@@ -5,7 +5,7 @@ import {
 import { writtenTemperatureLesson } from "./written-lessons";
 
 /** The number-line activity's screen as the first write leaves it: a check, until its activity is written. */
-export function temperatureActivityStandIn(): Extract<WrittenScreen, { kind: "check" }> {
+function temperatureActivityStandIn(): Extract<WrittenScreen, { kind: "check" }> {
   return {
     basis: { quote: "Count the degrees to zero, then the degrees after it.", screen: 5 },
     context: null,

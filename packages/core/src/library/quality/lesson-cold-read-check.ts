@@ -175,7 +175,7 @@ function listReads(screens: readonly ConvertedScreen[]): ReadPositions[] {
   });
 }
 
-export type ColdReadInput = Read & {
+type ColdReadInput = Read & {
   /** The option a graded screen accepts, or null when there's none to solve against. */
   key: string | null;
   screen: ColdReadScreen;
@@ -183,7 +183,7 @@ export type ColdReadInput = Read & {
 };
 
 /** What each cold read is given: the acting screen and the screens before it, keys removed. */
-export function listColdReads(screens: readonly ConvertedScreen[]): ColdReadInput[] {
+function listColdReads(screens: readonly ConvertedScreen[]): ColdReadInput[] {
   const shown = (position: number) => {
     const screen = screens[position];
     return screen?.ok ? [toColdScreen(screen)] : [];
