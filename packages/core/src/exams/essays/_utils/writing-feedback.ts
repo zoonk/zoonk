@@ -19,15 +19,12 @@ export function buildWritingFeedback({
   eligible,
   evidence,
   ignoredFrom,
-  previousNextSteps,
 }: {
   basis: Pick<Basis, "aspects" | "criteria" | "grading">;
   eligible: string;
   evidence: WritingEvidence;
   ignoredFrom: number | null;
-  previousNextSteps: readonly string[];
 }): Feedback {
-  const assessed = new Set(evidence.criteria.map(({ id }) => id));
   const lookup = createWritingQuoteLookup(eligible);
   const marks = markWritingRows({ basis, eligible, evidence });
   const limits = verifiedLimits({ eligible, evidence, sheet: basis.grading });
@@ -51,24 +48,12 @@ export function buildWritingFeedback({
         }
       : null;
 
-  const prior = new Set(previousNextSteps);
-  const addressed = criteria.filter(({ id }) => prior.has(id) && assessed.has(id));
-
-  const resolved = ({ level, quote }: Feedback["criteria"][number]) =>
-    quote !== null && (level === "strong" || level === "complete");
-
   return {
     criteria,
     errors: verifyWritingErrors(eligible, evidence.errors),
     ignoredFrom,
     nextStep,
-    progress:
-      addressed.length > 0
-        ? {
-            fixed: addressed.filter((criterion) => resolved(criterion)).map(({ id }) => id),
-            persists: addressed.filter((criterion) => !resolved(criterion)).map(({ id }) => id),
-          }
-        : null,
+    progress: null,
   };
 }
 

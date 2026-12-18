@@ -59,7 +59,6 @@ function mark({
     eligible: text,
     evidence: reported,
     ignoredFrom: null,
-    previousNextSteps: [],
   });
 
   return applyWritingArithmetic({

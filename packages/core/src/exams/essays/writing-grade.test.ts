@@ -159,7 +159,6 @@ function assess(
     eligible: text,
     evidence: assessment,
     ignoredFrom,
-    previousNextSteps: ["claim"],
   });
 
   return applyWritingArithmetic({
@@ -341,7 +340,7 @@ describe("writing grades", () => {
       errors: [{ quote: "eror", start: original.indexOf("eror") }],
       kind: "points",
       max: 0.75,
-      progress: { fixed: [], persists: ["claim"] },
+      progress: null,
       rows: [{ earned: 0.3, id: "claim", max: 0.75 }],
       total: { high: 0.18, low: 0.05 },
     });
@@ -434,7 +433,7 @@ describe("writing grades", () => {
       gradeWriting({
         content: { ...content, writing },
         language: "en",
-        previousNextSteps: [],
+        previous: null,
         text: "Claim",
       }),
     ).resolves.toMatchObject({
@@ -463,7 +462,7 @@ describe("writing grades", () => {
         gradeWriting({
           content: { ...content, writing },
           language: "en",
-          previousNextSteps: [],
+          previous: null,
           text: "Claim",
         }),
       ).resolves.toMatchObject({
@@ -548,7 +547,7 @@ describe("writing grades", () => {
     const input = {
       content: { ...content, writing },
       language: "en",
-      previousNextSteps: [],
+      previous: null,
       text: original,
     };
 
@@ -671,7 +670,17 @@ describe("writing grades", () => {
     const grade = await gradeWriting({
       content,
       language: "en",
-      previousNextSteps: ["claim"],
+      previous: {
+        ...assess(evidence, { gate: false }),
+        nextStep: {
+          criterionId: "claim",
+          example: null,
+          kind: "criterion",
+          quote: null,
+          text: "Explain the claim.",
+          title: null,
+        },
+      },
       text: original,
     });
 
@@ -695,7 +704,7 @@ describe("writing grades", () => {
     });
 
     expect(request?.rows[0]).not.toHaveProperty("kind");
-    expect(request).not.toHaveProperty("previousNextSteps");
+    expect(request).not.toHaveProperty("previous");
 
     expect(grade.errors).toMatchObject([{ kind: "spelling" }]);
   });
@@ -718,7 +727,7 @@ describe("writing grades", () => {
     };
 
     const grade = (text: string) =>
-      gradeWriting({ content: signed, language: "pt", previousNextSteps: [], text });
+      gradeWriting({ content: signed, language: "pt", previous: null, text });
 
     await expect(grade("Uma resposta.\nAssinatura: Maria Silva")).resolves.toMatchObject({
       nextStep: { kind: "zero" },
@@ -866,7 +875,7 @@ describe(countWritingLines, () => {
     const grade = await gradeWriting({
       content: { ...content, writing },
       language: "pt",
-      previousNextSteps: [],
+      previous: null,
       text: cacd2025HistoryQ4,
     });
 

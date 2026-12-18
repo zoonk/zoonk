@@ -60,13 +60,7 @@ async function generate({
 
   const evidence = graded.data;
 
-  const feedback = buildWritingFeedback({
-    basis,
-    eligible,
-    evidence,
-    ignoredFrom,
-    previousNextSteps: [],
-  });
+  const feedback = buildWritingFeedback({ basis, eligible, evidence, ignoredFrom });
 
   const result = applyWritingArithmetic({
     basis,
