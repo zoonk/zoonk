@@ -43,6 +43,15 @@ function scoreLine({ result, words }: { result: Result; words: ExportWords }): s
     : words.of(result.right, result.total);
 }
 
+/**
+ * The last mock's measure only where it's in the headline's unit, as the result screen shows it:
+ * net answers beside a net score, or an estimate beside an estimate. Elsewhere it's a share.
+ */
+function comparablePrevious(result: Result): number | null {
+  const sameUnit = !result.points && (result.net !== null || result.estimate !== null);
+  return sameUnit ? result.previous : null;
+}
+
 function ruleLines({ file, words }: { file: MockExport; words: ExportWords }): string[] {
   const { result, scoring } = file;
   const penalty = sharedPenalty(file.questions);
@@ -92,6 +101,7 @@ export function writeSummary({ file, words }: { file: MockExport; words: ExportW
   }
 
   const score = scoreLine({ result, words });
+  const previous = comparablePrevious(result);
 
   const objective =
     result.combined && result.points && result.points.asked > 0 ? result.points : null;
@@ -117,7 +127,7 @@ export function writeSummary({ file, words }: { file: MockExport; words: ExportW
     "",
     words.unsureSplit(countBy(questions)),
     ...ruleLines({ file, words }).flatMap((line) => ["", line]),
-    ...(result.previous === null ? [] : ["", words.lastMock(result.previous)]),
+    ...(previous === null ? [] : ["", words.lastMock(previous)]),
     ...(result.unansweredAtTimeout > 0
       ? ["", words.leftAtTimeout(result.unansweredAtTimeout)]
       : []),
