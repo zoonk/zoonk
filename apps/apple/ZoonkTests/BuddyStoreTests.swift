@@ -34,7 +34,7 @@ final class BuddyStoreTests: XCTestCase {
     XCTAssertEqual(store.status.value?.buddy.kind, .otto)
     XCTAssertEqual(store.status.value?.buddy.name, "Octo")
     XCTAssertEqual(store.status.value?.buddy.picked, true)
-    XCTAssertTrue(saved)
+    guard case .done = saved else { return XCTFail("Expected a saved buddy") }
   }
 
   func testFailedSavePutsThePreviousBuddyBack() async {
@@ -47,7 +47,7 @@ final class BuddyStoreTests: XCTestCase {
 
     XCTAssertEqual(store.status.value?.buddy.kind, .zu)
     XCTAssertNil(store.status.value?.buddy.name)
-    XCTAssertFalse(saved)
+    guard case .failed = saved else { return XCTFail("Expected a failed save") }
   }
 
   func testTwoFailedWearsPutBackThePairTheServerTook() async {
@@ -75,7 +75,7 @@ final class BuddyStoreTests: XCTestCase {
     let saved = await store.save(BuddyChoice(kind: .otto, name: "Octo", glasses: .round))
 
     XCTAssertNil(session.authenticatedSession)
-    XCTAssertTrue(saved, "a signed-out learner is told nothing")
+    guard case .obsolete = saved else { return XCTFail("An expired session can't advance setup") }
   }
 
   func testShowMoreAddsTheNextConversationsOnce() async {

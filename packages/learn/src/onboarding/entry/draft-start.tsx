@@ -1,6 +1,7 @@
 "use client";
 
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useState } from "react";
 import { SignUpMainLink } from "../../_components/subscribe-gate";
 import { type GoalError } from "../goal-errors";
@@ -69,6 +70,7 @@ export function DraftStart({
   signUpHref: string;
 }) {
   const [savingBuddy, setSavingBuddy] = useState(false);
+  const [buddyFailures, setBuddyFailures] = useState(0);
   const [pressed, setPressed] = useState<GoalStart | null>(null);
   const { cardError, plusLimit } = useCardLimit({ draft: card, error, goalLimit, hasAccount });
   const goal = card.goals[0]?.draft;
@@ -87,11 +89,23 @@ export function DraftStart({
   if (guide.firstGoal && !buddy.kept) {
     return (
       <BuddyStep
+        failures={buddyFailures}
         initialBuddy={null}
         onContinue={async (picked) => {
           setSavingBuddy(true);
-          await actions.saveBuddy(picked);
+          const saved = await untilNavigation(actions.saveBuddy(picked));
           setSavingBuddy(false);
+
+          if (saved === LEFT) {
+            return;
+          }
+
+          if (!saved) {
+            setBuddyFailures((count) => count + 1);
+            return;
+          }
+
+          setBuddyFailures(0);
 
           if (isGoalLeft(guide)) {
             start("overview");

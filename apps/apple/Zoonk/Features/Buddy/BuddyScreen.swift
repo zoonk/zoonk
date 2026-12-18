@@ -83,7 +83,7 @@ private struct BuddyContent: View {
   @State private var faceCue: ActCue<BuddyAct>?
   @ScaledMetric(relativeTo: .caption) private var batteryWidth = 28.0
   /// Says the editor's save failed, while the learner is on the page.
-  @State private var saving = VisitRequest<Bool>()
+  @State private var saving = VisitRequest<MutationResult<Void>>()
 
   private var name: String {
     buddyName(kind: status.buddy.kind, name: status.buddy.name)
@@ -443,7 +443,7 @@ private struct BuddyContent: View {
       )
       .typeStyle(.message)
 
-      if saving.outcome == false {
+      if case .failed = saving.outcome {
         FailureLine(
           message: LocalizedStringResource(
             "We couldn’t save your buddy. Try again.", table: "Buddy",

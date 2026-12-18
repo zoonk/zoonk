@@ -1353,26 +1353,36 @@ private struct BuddyPick<Overview: View>: View {
   @ViewBuilder let overview: () -> Overview
 
   @Environment(BuddyStore.self) private var buddies
+  @State private var saving = VisitRequest<Int>()
 
   var body: some View {
-    if buddies.status.value == nil, !buddies.status.lastReadFailed {
+    if saving.isRunning || buddies.status.value?.buddy.picked == false {
+      BuddyQuestion(onAnswer: pick, failures: saving.outcome ?? 0)
+        .environment(\.isSavingAnswer, isSaving || saving.isRunning)
+        .onVisitEnd { saving.leave() }
+    } else if buddies.status.value == nil, !buddies.status.lastReadFailed {
       StepLoading()
         .loads(buddies.status, refreshable: false)
-    } else if buddies.status.value?.buddy.picked == false {
-      BuddyQuestion(onAnswer: pick)
-        .environment(\.isSavingAnswer, isSaving)
     } else {
       overview()
     }
   }
 
   private func pick(_ answer: [String: Any]) {
-    guard let buddy = answer["buddy"] as? [String: Any],
+    guard !saving.isRunning, !isSaving, let buddy = answer["buddy"] as? [String: Any],
       let kind = (buddy["kind"] as? String).flatMap(BuddyKind.init(rawValue:))
     else { return }
 
     let choice = BuddyChoice(kind: kind, name: buddy["name"] as? String, glasses: .round)
-    Task { await buddies.save(choice) }
-    onPicked()
+    let failures = saving.outcome ?? 0
+    saving.run {
+      switch await buddies.save(choice) {
+      case .done: 0
+      case .failed: failures + 1
+      case .obsolete: nil
+      }
+    } then: { count in
+      if count == 0 { onPicked() }
+    }
   }
 }

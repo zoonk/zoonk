@@ -435,7 +435,26 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-    await personalizeGoal(page);
+    const noodle = page.getByRole("radio", { name: /^Noodle/u });
+    const name = page.getByRole("textbox", { exact: true, name: "Name" });
+
+    await noodle.click();
+    await name.fill("Pip");
+
+    await page.route("**/v1/me/learning-profile", (route) => route.fulfill({ status: 503 }), {
+      times: 1,
+    });
+
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+    const retry = page.getByRole("button", { name: "Try again" });
+
+    await expect(retry).toBeVisible();
+    await expect(noodle).toBeChecked();
+    await expect(name).toHaveValue("Pip");
+
+    await retry.click();
+    await page.getByRole("button", { exact: true, name: "Personalize" }).click();
 
     await expect(page).toHaveURL(GOAL_URL);
 
@@ -550,7 +569,8 @@ test.describe("Onboarding from a typed goal", () => {
 
     expect(profile).toMatchObject({
       activeGoalId: created.id,
-      buddyKind: "zu",
+      buddyKind: "noodle",
+      buddyName: "Pip",
       memoryEnabled: true,
     });
 
