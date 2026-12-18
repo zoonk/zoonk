@@ -79,11 +79,11 @@ async function vectors() {
 
 describe("preparing one view per revision", () => {
   it("charges one winner across learners and reuses a proved world take without exposing the saying", async () => {
-    const [a, b, lesson] = await Promise.all([learner(), learner(), vectors()]);
+    const [a, b, lesson] = await Promise.all([learner("culinária"), learner("cuisine"), vectors()]);
 
     const claims = await Promise.all(
       [a, b].map((person) =>
-        claimPresentation({ ...lesson, ...person, key: "world:football", runId: randomUUID() }),
+        claimPresentation({ ...lesson, ...person, key: "world:cooking", runId: randomUUID() }),
       ),
     );
 
@@ -95,10 +95,10 @@ describe("preparing one view per revision", () => {
     expect(claim.source).toStrictEqual({
       personal: false,
       text: "Move 2 m east and 5 m north.",
-      world: "football",
+      world: "cooking",
     });
 
-    const line = "A football player runs 2 m east and 5 m north.";
+    const line = "A cook walks 2 m east and 5 m north.";
 
     await finishPresentation({
       content: { line },
@@ -183,7 +183,7 @@ describe("preparing one view per revision", () => {
   it("refuses the next take without withholding the lesson or accepting a private world", async () => {
     const [person, other, lesson] = await Promise.all([
       learner(),
-      learner("My private club"),
+      learner("Football at my private club"),
       vectors(),
     ]);
 
