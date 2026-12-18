@@ -24,9 +24,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
@@ -47,8 +47,11 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.ProgressMark
 import com.zoonk.android.ui.components.StatusMark
+import com.zoonk.android.ui.components.dividedRows
+import com.zoonk.android.ui.components.layoutHolds
 import com.zoonk.android.ui.components.listRowWordsStart
 import com.zoonk.android.ui.components.rowMarkSize
+import com.zoonk.android.ui.components.studyTrackColor
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -87,7 +90,7 @@ fun PathStageList(
     modifier: Modifier = Modifier,
     finish: String? = null,
 ) {
-    Column(modifier) {
+    Column(modifier.dividedRows()) {
         listPathStageRows(stages, PlanPathStage::isDone).forEachIndexed { index, row ->
             if (index > 0) ListDivider()
             StageRowItem(row, links)
@@ -140,7 +143,7 @@ private fun StageItem(
     var open by rememberSaveable(stage.number, current) { mutableStateOf(current) }
     val opens = stage.chapters.isNotEmpty()
 
-    Column {
+    Column(Modifier.layoutHolds()) {
         PathStageRowContent(
             stage.number,
             stage.state,
@@ -148,6 +151,7 @@ private fun StageItem(
             lessonsDone = stage.lessonsDone,
             onClick = if (opens) ({ open = !open }) else null,
             expanded = open.takeIf { opens },
+            chevronSpace = !opens,
         )
         if (opens && open) {
             ListDivider()
@@ -168,7 +172,8 @@ private fun stageValue(stage: PlanPathStage): String =
  * Main's `PathStageRowContent`: where a stage stands as the mark a lesson's row has (done, where the learner is, ahead),
  * its name, and its lessons as [value] ("5 of 12" where the learner is). With no [state] of its own to show (a shared
  * plan nobody has walked, or over the lesson a test starts the learner on, whose row shows it), it has no mark and its name
- * starts on the column's edge, its rows one level under it ([nestedRowsIndent]). The reveal, the placement result and a
+ * starts on the column's edge, its rows one level under it ([nestedRowsIndent]). One that opens nothing among stages that do
+ * keeps their arrow's slot ([chevronSpace]), so its count ends where theirs do. The reveal, the placement result and a
  * shared plan draw the same row.
  */
 @Composable
@@ -180,6 +185,7 @@ fun PathStageRowContent(
     lessonsDone: Long = 0,
     onClick: (() -> Unit)? = null,
     expanded: Boolean? = null,
+    chevronSpace: Boolean = false,
 ) {
     val name = stageName(number)
     val spoken =
@@ -194,7 +200,7 @@ fun PathStageRowContent(
         headline = {
             Text(
                 name,
-                Modifier.clearAndSetSemantics { contentDescription = name + spoken },
+                Modifier.semantics { contentDescription = name + spoken },
                 color =
                     if (state ==
                         PlanPathStage.State.DONE
@@ -203,11 +209,11 @@ fun PathStageRowContent(
                     } else {
                         MaterialTheme.colorScheme.onSurface
                     },
-                fontWeight = FontWeight.Normal,
             )
         },
         onClick = onClick,
         expanded = expanded,
+        chevronSpace = chevronSpace,
         leadingIsGlyph = false,
         leading =
             state?.let {
@@ -244,9 +250,9 @@ fun PathStagesFold(
     content: @Composable () -> Unit,
 ) {
     var open by rememberSaveable(label) { mutableStateOf(false) }
-    Column {
+    Column(Modifier.layoutHolds()) {
         ListRow(
-            headline = { Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Normal) },
+            headline = { Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant) },
             onClick = { open = !open },
             expanded = open,
             leadingIsGlyph = false,
@@ -254,7 +260,7 @@ fun PathStagesFold(
         )
         if (open) {
             ListDivider()
-            content()
+            Column(Modifier.dividedRows()) { content() }
         }
     }
 }
@@ -280,9 +286,11 @@ private fun StageChapters(
             }
             if (end != null && !endsOnUnit) add(false to { StageEndRow(end, links) })
         }
-    rows.forEachIndexed { index, (highlighted, row) ->
-        if (index > 0) ListDivider(Modifier.padding(start = ROWS_INDENT), besideHighlight = highlighted || rows[index - 1].first)
-        row()
+    Column(Modifier.dividedRows()) {
+        rows.forEachIndexed { index, (highlighted, row) ->
+            if (index > 0) ListDivider(Modifier.padding(start = ROWS_INDENT), besideHighlight = highlighted || rows[index - 1].first)
+            row()
+        }
     }
 }
 
@@ -298,13 +306,12 @@ private fun PathChapterRow(
     var open by rememberSaveable(chapter.key) { mutableStateOf(false) }
     val pending = chapter.writing && !chapter.far && chapter.chapterId == null
 
-    Column {
+    Column(Modifier.layoutHolds()) {
         ListRow(
             headline = {
                 Text(
                     chapterTitle(chapter),
                     color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Normal,
                 )
             },
             onClick = if (known) ({ open = !open }) else links?.chapter(chapter),
@@ -351,13 +358,13 @@ private fun PathChapterMark(
     }
 }
 
-/** Main's `ChapterCells`: the current chapter's lessons in this stage, done in blue, the next one outlined. */
+/** Main's `ChapterCells`: the current chapter's lessons in this stage, done in blue, the next one outlined, the rest ahead. */
 @Composable
 fun ChapterCells(cells: List<PathChapter.Cells>) {
     val done = cells.count { it == PathChapter.Cells.DONE || it == PathChapter.Cells.KNOWN }
     val spoken = lessonsDoneSpoken(done.toLong(), cells.size.toLong())
     val success = MaterialTheme.colorScheme.tertiary
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val track = studyTrackColor()
     val shape = RoundedCornerShape(2.dp)
     Row(Modifier.clearAndSetSemantics { contentDescription = spoken }, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         cells.forEach { cell ->
@@ -471,7 +478,6 @@ fun CloserRow(
             Text(
                 name,
                 color = if (shown == CloserState.Done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Normal,
             )
         },
         onClick = onClick,
@@ -557,7 +563,6 @@ fun UnitCallRow(
                     }
                 },
                 color = ink,
-                fontWeight = FontWeight.Normal,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
