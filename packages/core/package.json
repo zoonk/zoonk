@@ -286,6 +286,7 @@
     "./learner/test-out/start-test-out": "./src/learner/test-out/start-test-out.ts",
     "./learner/test-out/test-out-contract": "./src/learner/test-out/test-out-contract.ts",
     "./learner/test-out/write-test-out-questions": "./src/learner/test-out/write-test-out-questions.ts",
+    "./lesson-player/answer-explanation-contract": "./src/lesson-player/answer-explanation-contract.ts",
     "./lesson-player/check-lesson-step": "./src/lesson-player/check-lesson-step.ts",
     "./lesson-player/complete-library-lesson": "./src/lesson-player/complete-library-lesson.ts",
     "./lesson-player/completion-input-contract": "./src/lesson-player/completion-input-contract.ts",

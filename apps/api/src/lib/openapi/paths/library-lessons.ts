@@ -1,7 +1,9 @@
-import { libraryLessonCompletionInputSchema } from "@zoonk/core/lesson-player/completion-input-contract";
 import {
   answerExplanationInputSchema,
   answerExplanationSchema,
+} from "@zoonk/core/lesson-player/answer-explanation-contract";
+import { libraryLessonCompletionInputSchema } from "@zoonk/core/lesson-player/completion-input-contract";
+import {
   lessonStepCheckInputSchema,
   lessonStepCheckResultSchema,
   libraryLessonCompletionSchema,
