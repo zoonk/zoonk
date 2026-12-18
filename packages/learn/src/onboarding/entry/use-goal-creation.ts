@@ -7,6 +7,7 @@ import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { type LimitText } from "../../_components/comes-back-words";
 import { received } from "../../_components/help-limit-notice";
+import { usePlayMissionDone } from "../../missions/mission-done-context";
 import { type GoalError, useGoalLimitWords } from "../goal-errors";
 import { type CreateGoalsOutcome, needsAccountFor } from "../onboarding-actions";
 
@@ -25,6 +26,7 @@ function useCreateError() {
 /** A goal made while its screen was hidden (the learner went to another page) opens when they're back on it. */
 export function useGoalCreation() {
   const createError = useCreateError();
+  const playMissionDone = usePlayMissionDone();
   const [error, setError] = useState<GoalError | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const shown = useRef<(() => boolean) | null>(null);
@@ -60,7 +62,7 @@ export function useGoalCreation() {
       const outcome: CreateGoalsOutcome = data ?? { status: "failed" };
 
       if (outcome.status === "created") {
-        const open = () => onCreated(outcome);
+        const open = () => playMissionDone(outcome.onboardingMissions, () => onCreated(outcome));
 
         if (shown.current?.()) {
           open();

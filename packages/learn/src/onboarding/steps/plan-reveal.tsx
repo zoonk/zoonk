@@ -6,7 +6,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useState } from "react";
 import { usePoll } from "../../_utils/use-poll";
 import { type GenerationFirstLesson, type GenerationRun } from "../../generation/generation-run";
-import { usePlayMissionDone } from "../../missions/mission-done-layer";
+import { usePlayMissionDone } from "../../missions/mission-done-context";
 import { type OnboardingActions, type OpenStop, type RevealedPlan } from "../onboarding-actions";
 import { PlanWait } from "./plan-wait";
 import { RevealBody, getFirstSet } from "./reveal-body";

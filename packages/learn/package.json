@@ -219,6 +219,7 @@
     "./mind-maps/own-mind-map-screen": "./src/mind-maps/own-mind-map-screen.tsx",
     "./mind-maps/own-mind-maps-list": "./src/mind-maps/own-mind-maps-list.tsx",
     "./mind-maps/use-mind-map-saves": "./src/mind-maps/use-mind-map-saves.ts",
+    "./missions/mission-done-context": "./src/missions/mission-done-context.ts",
     "./missions/mission-done-layer": "./src/missions/mission-done-layer.tsx",
     "./missions/mission-links": "./src/missions/mission-links.ts",
     "./missions/mission-moment": "./src/missions/mission-moment.tsx",

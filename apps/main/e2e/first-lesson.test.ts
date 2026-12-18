@@ -277,11 +277,22 @@ test("finishing lesson 1 ends on the goal's steps, See plan opens the plan, and 
 
   await prisma.goal.update({ data: { openingLessonId: lesson.id }, where: { id: goal.id } });
 
+  // See plan is the last step of "First steps", so its moment plays before the plan.
+  await prisma.onboardingMissions.upsert({
+    create: { done: ["goal", "personalize"], userId: user.id },
+    update: { done: ["goal", "personalize"] },
+    where: { userId: user.id },
+  });
+
   const page = await openAs(browser, user);
 
   await page.goto(`/learn/${lesson.id}?from=${encodeURIComponent(`/start/${goal.id}`)}`);
   await finishTo(page, page.getByRole("heading", { name: "Lesson 1 done" }));
   await page.getByRole("button", { exact: true, name: "See plan" }).click();
+
+  await expect(page.getByRole("heading", { name: "First steps" })).toBeVisible();
+
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Your plan is ready" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeHidden();

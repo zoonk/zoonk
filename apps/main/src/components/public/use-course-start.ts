@@ -13,6 +13,7 @@ import { answerHere, openingAsGuest } from "@/lib/session/tap-answer";
 import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { received, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useState, useTransition } from "react";
@@ -35,6 +36,7 @@ export function useCourseStart({
   const locale = useAppLocale();
   const router = useRouter();
   const navigation = useOnboardingNavigation();
+  const playMissionDone = usePlayMissionDone();
   const keepVisitor = useKeepVisitorFrame();
   const [failure, setFailure] = useState<CourseStartFailure | null>(initialFailure);
   const [pending, startTransition] = useTransition();
@@ -81,11 +83,11 @@ export function useCourseStart({
         return;
       }
 
-      if (outcome.opens) {
-        navigation.toGoal(outcome.goalId, outcome.opens);
-      } else {
-        router.push("/today");
-      }
+      const { goalId, onboardingMissions, opens } = outcome;
+
+      playMissionDone(onboardingMissions, () =>
+        opens ? navigation.toGoal(goalId, opens) : router.push("/today"),
+      );
     });
 
   return {

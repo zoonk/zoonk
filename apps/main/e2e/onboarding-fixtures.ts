@@ -250,7 +250,7 @@ export async function personalizeGoal(page: Page): Promise<void> {
  * About you's intro, before its first question: the learner answers now. By key, since a click
  * where the last screen's Continue was would be that click's second, which the bar drops.
  */
-export async function answerAboutYouNow(page: Page): Promise<void> {
+async function answerAboutYouNow(page: Page): Promise<void> {
   await page.getByRole("button", { exact: true, name: "Answer now" }).press("Enter");
 }
 

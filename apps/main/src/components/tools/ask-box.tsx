@@ -6,6 +6,7 @@ import { useRouter } from "@/i18n/navigation";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { TOOL_ATTACH_ACTIONS } from "@/lib/tools/tool-attach-actions";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
 import { getPastedTitle } from "@zoonk/learn/onboarding/entry/pasted-material";
 import {
   type CreateGoalsOutcome,
@@ -86,6 +87,7 @@ export function AskBox({
   const t = useExtracted("askBox");
   const locale = useAppLocale();
   const router = useRouter();
+  const playMissionDone = usePlayMissionDone();
   const [refusal, setRefusal] = useState<Refusal | null>(null);
 
   const thisPage = t({
@@ -126,7 +128,7 @@ export function AskBox({
     }
 
     if (outcome.status === "created") {
-      router.push(`/explain/${outcome.goalId}`);
+      playMissionDone(outcome.onboardingMissions, () => router.push(`/explain/${outcome.goalId}`));
       return;
     }
 

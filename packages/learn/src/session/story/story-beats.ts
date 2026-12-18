@@ -82,6 +82,8 @@ type EarnedResult = {
   /** Keeps its screens apart from another result's. */
   id: string;
   missions: { completed: Mission["kind"][]; missions: Mission[] } | null;
+  /** The onboarding missions after the result's write: one it finished gets its screen. */
+  onboardingMissions?: OnboardingMissionsView | null;
   reached: Reached;
   stageWon?: Extract<StoryBeat, { kind: "stageWon" }> | null;
   /** The week's rings, when the result made its day studied. */
@@ -209,7 +211,7 @@ export function getShownBeats(beats: readonly StoryBeat[]): StoryBeat[] {
  * test's score), which says what Done would.
  */
 export function getEarnedBeats(result: EarnedResult): StoryBeat[] {
-  return getShownBeats(getAwardBeats(result));
+  return withOnboardingMissions(getShownBeats(getAwardBeats(result)), result.onboardingMissions);
 }
 
 /**

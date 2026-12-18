@@ -34,6 +34,7 @@ import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { type StopOpen } from "@zoonk/learn/_components/stop-row";
 import { SpeakingPracticeRow } from "@zoonk/learn/language/exam-speaking/speaking-practice-row";
 import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-section";
+import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
 import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
 import {
   type StartStop,
@@ -217,6 +218,7 @@ export function TodayClient({
     userId,
   });
 
+  const hear = useHearMissions();
   const refreshOnPlanChange = useRefreshOnPlanChange({ goalId, readAt, watch: "today" });
 
   return (
@@ -237,15 +239,15 @@ export function TodayClient({
 
             return outcome === "saved";
           },
-          chooseExamOption: (input) => chooseExamOptionAction(goalId, input),
+          chooseExamOption: (input) => hear(chooseExamOptionAction(goalId, input)),
           courseHref: getCourseHref,
           examHref: "/exam",
           keepStudying: async () => {
             const here = currentVisit();
 
-            const reply = await changePlanAction(goalId, [
-              { fullCourse: true, kind: "setFullCourse" },
-            ]);
+            const reply = await hear(
+              changePlanAction(goalId, [{ fullCourse: true, kind: "setFullCourse" }]),
+            );
 
             if (reply?.status === "applied" && here()) {
               refresh();

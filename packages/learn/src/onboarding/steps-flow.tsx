@@ -8,7 +8,6 @@ import { ChangeSaveError } from "../_components/save-error";
 import { usePressGuard } from "../_utils/use-press-guard";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationRun } from "../generation/generation-run";
-import { MissionDoneProvider } from "../missions/mission-done-layer";
 import {
   type FlowState,
   getShownCountry,
@@ -144,16 +143,7 @@ function FlowScreen({
   );
 }
 
-/** A setup whose answer finishes a mission plays its moment over the next screen. */
-export function StepsFlow(props: StepsFlowProps) {
-  return (
-    <MissionDoneProvider buddy={props.buddy ?? null} exitHref={props.routes.today}>
-      <SetupSteps {...props} />
-    </MissionDoneProvider>
-  );
-}
-
-function SetupSteps({
+export function StepsFlow({
   actions: sentActions,
   buddy,
   generation = null,

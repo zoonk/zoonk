@@ -5,6 +5,7 @@ import { usePathname } from "@/i18n/navigation";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { getActiveGoalLimit } from "@zoonk/core/entitlements/limits";
+import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
 import { getGoalRoom } from "@zoonk/learn/shell/goal-room";
 import { GoalSwitcher } from "@zoonk/learn/shell/goal-switcher";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -42,6 +43,7 @@ type MenuProps = GoalMenuProps & { activeOnly?: boolean };
 function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
   const learner = useFrameLearner();
   const navigation = useOnboardingNavigation();
+  const playMissionDone = usePlayMissionDone();
   const pathname = usePathname();
   const startsGoal = useMenuStartsGoal();
 
@@ -100,7 +102,10 @@ function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
       return false;
     }
 
-    navigation.toGoal(outcome.goalId, { kind: "setup" });
+    playMissionDone(outcome.onboardingMissions, () =>
+      navigation.toGoal(outcome.goalId, { kind: "setup" }),
+    );
+
     return true;
   };
 
