@@ -4,6 +4,7 @@ import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { type Page, expect, test } from "./fixtures";
 import { stopRuns } from "./generation-run";
+import { personalizeGoal, reachGoalOverview } from "./onboarding-fixtures";
 
 type Understanding = Parameters<typeof goalUnderstandingFixture>[0]["result"];
 
@@ -18,7 +19,7 @@ function uniqueWords(words: string) {
 async function sendGoal(page: Page, goal: string) {
   await page.goto("/start");
   await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-  await page.getByRole("button", { name: "Build my plan" }).click();
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
 }
 
 async function findDraft(prompt: string) {
@@ -49,7 +50,7 @@ test.describe("Sending a goal", () => {
       "learn to cook for my family",
     );
 
-    await expect(page.getByRole("heading", { name: "What’s your goal?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What do you want to learn?" })).toBeVisible();
 
     await expect
       .poll(() =>
@@ -81,7 +82,10 @@ test.describe("Sending a goal", () => {
     await sendGoal(page, goal);
     await posted.promise;
     const input = page.getByRole("textbox", { name: "I want to" });
-    await page.getByRole("button", { exact: true, name: "Back to What’s your goal?" }).click();
+
+    await page
+      .getByRole("button", { exact: true, name: "Back to What do you want to learn?" })
+      .click();
 
     await expect(input).toHaveValue(goal);
 
@@ -97,7 +101,7 @@ test.describe("Sending a goal", () => {
     await postedResponse.finished();
 
     await expect(input).toHaveValue("My next goal");
-    await expect(page.getByRole("button", { name: "Build my plan" })).toBeEnabled();
+    await expect(page.getByRole("button", { exact: true, name: "Continue" })).toBeEnabled();
   });
 
   test("Back waits while the goal is being made, so its setup never opens over the box", async ({
@@ -106,6 +110,7 @@ test.describe("Sending a goal", () => {
     const goal = uniqueWords("understand quantum physics, made once");
     await goalUnderstandingFixture({ goal, result: QUANTUM, userId: await ensureGuest(page) });
     await sendGoal(page, goal);
+    await reachGoalOverview(page);
 
     await expect(page.getByRole("heading", { level: 1, name: "Quantum physics" })).toBeVisible();
 
@@ -122,17 +127,17 @@ test.describe("Sending a goal", () => {
       },
     );
 
-    await page.getByRole("button", { name: "Get lesson 1" }).click();
+    await personalizeGoal(page);
 
     await expect(page.getByRole("button", { name: /^Back\b/u })).toBeDisabled();
 
     release.resolve(null);
 
-    await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
+    await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}(?:\?tailor=true)?$/u);
 
     const first = page.url();
     await page.getByRole("button", { name: "Back to Quantum physics" }).click();
-    await page.getByRole("button", { name: "Get lesson 1" }).click();
+    await personalizeGoal(page);
 
     await expect(page).toHaveURL(first);
     await expect(prisma.goal.count({ where: { prompt: goal } })).resolves.toBe(1);
@@ -185,6 +190,9 @@ test.describe("Coming back", () => {
     await page.getByRole("button", { name: "Build my plan" }).click();
 
     await expect(page).toHaveURL(/\/today\?draft=[0-9a-f-]{36}$/u);
+
+    await reachGoalOverview(page);
+
     await expect(page.getByText("Quantum physics", { exact: true })).toBeVisible();
 
     const draft = await findDraft(goal);
@@ -193,7 +201,9 @@ test.describe("Coming back", () => {
 
     await expect(page.getByRole("heading", { name: "Quantum physics" })).toBeVisible();
 
-    await page.getByRole("button", { exact: true, name: "Back to What’s your goal?" }).click();
+    await page
+      .getByRole("button", { exact: true, name: "Back to What do you want to learn?" })
+      .click();
 
     await expect(box).toHaveValue(goal);
     await expect(offer).toHaveCount(0);
@@ -310,6 +320,7 @@ test.describe("Coming back", () => {
     });
 
     await page.getByRole("button", { name: "Try again" }).click();
+    await reachGoalOverview(page);
 
     await expect(page.getByText("Juggling", { exact: true })).toBeVisible();
 

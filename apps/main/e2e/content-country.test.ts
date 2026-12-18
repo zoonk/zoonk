@@ -14,7 +14,7 @@ test.describe("Content country", () => {
     userWithoutProgress: page,
   }) => {
     const goal = await goalFixture({
-      details: { answered: [], countryDependent: true, subject: "personal finance" },
+      details: { answered: ["buddy"], countryDependent: true, subject: "personal finance" },
       prompt: `organize my finances ${randomUUID()}`,
       title: "Organize my finances",
       userId: noProgressUser.id,
@@ -85,12 +85,13 @@ test.describe("Content country", () => {
     userWithoutProgress: page,
   }) => {
     const goal = await goalFixture({
-      details: { answered: [], countryDependent: true },
+      details: { answered: ["buddy"], countryDependent: true },
       planRevealedAt: null,
       userId: noProgressUser.id,
     });
 
-    await page.setViewportSize({ height: 600, width: 1280 });
+    // Short enough that the question scrolls.
+    await page.setViewportSize({ height: 420, width: 1280 });
     const release = await holdScripts(page);
     await page.goto(`/start/${goal.id}`, { waitUntil: "domcontentloaded" });
 
@@ -116,7 +117,7 @@ test.describe("Content country", () => {
       userWithoutProgress: page,
     }) => {
       const goal = await goalFixture({
-        details: { answered: [], countryDependent: true },
+        details: { answered: ["buddy"], countryDependent: true },
         kind,
         planRevealedAt: null,
         userId: noProgressUser.id,

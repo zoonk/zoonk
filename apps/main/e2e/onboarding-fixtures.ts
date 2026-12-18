@@ -222,3 +222,54 @@ export async function mapGoalSkills({ goalId }: { goalId: string }) {
     ),
   ]);
 }
+
+/**
+ * A read goal's start: a first goal picks its buddy (kept as Zu), then its overview; a later goal
+ * opens on the overview. Resolves on the overview, its main action in view.
+ */
+export async function reachGoalOverview(page: Page): Promise<void> {
+  const buddy = page.getByRole("heading", { name: "Choose your buddy" });
+  const personalize = page.getByRole("button", { exact: true, name: "Personalize" });
+
+  await expect(buddy.or(personalize)).toBeVisible();
+
+  if (await buddy.isVisible()) {
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+  }
+
+  await expect(personalize).toBeVisible();
+}
+
+/** Makes the read goal and opens its questions, as Personalize does. */
+export async function personalizeGoal(page: Page): Promise<void> {
+  await reachGoalOverview(page);
+  await page.getByRole("button", { exact: true, name: "Personalize" }).click();
+}
+
+/**
+ * About you's intro, before its first question: the learner answers now. By key, since a click
+ * where the last screen's Continue was would be that click's second, which the bar drops.
+ */
+export async function answerAboutYouNow(page: Page): Promise<void> {
+  await page.getByRole("button", { exact: true, name: "Answer now" }).press("Enter");
+}
+
+/** A profile question, past a buddy still to pick and About you's intro when they come first. */
+export async function reachProfileQuestion(page: Page, title: string): Promise<void> {
+  const buddy = page.getByRole("heading", { name: "Choose your buddy" });
+  const intro = page.getByRole("heading", { name: "About you" });
+  const question = page.getByRole("heading", { name: title });
+
+  await expect(buddy.or(intro).or(question)).toBeVisible();
+
+  if (await buddy.isVisible()) {
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await expect(intro.or(question)).toBeVisible();
+  }
+
+  if (await intro.isVisible()) {
+    await answerAboutYouNow(page);
+  }
+
+  await expect(question).toBeVisible();
+}
