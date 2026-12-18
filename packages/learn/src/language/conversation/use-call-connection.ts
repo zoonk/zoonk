@@ -58,15 +58,25 @@ export function useCallConnection(actions: CallConnectionActions) {
     actionsRef.current = actions;
   }, [actions]);
 
-  const end = useCallback((): Promise<boolean> => {
+  const end = useCallback((background = false): Promise<boolean> => {
     const id = connectionId.current;
 
     if (!id || confirmed.current) {
       return Promise.resolve(true);
     }
 
-    ending.current ??= actionsRef.current
-      .end(id)
+    // A hidden page can freeze before a Server Action runs. The save joins this same hangup.
+    const url = sessionUrl.current;
+
+    const close = () =>
+      background && url
+        ? fetch(url, { keepalive: true, method: "DELETE" }).then((response) => ({
+            endedAtDeadline: false,
+            status: response.ok ? "closed" : "failed",
+          }))
+        : actionsRef.current.end(id);
+
+    ending.current ??= close()
       .then(
         (result) => {
           confirmed.current = result.status === "closed";
@@ -134,19 +144,6 @@ export function useCallConnection(actions: CallConnectionActions) {
     },
     [reserveOnce],
   );
-
-  // A closing tab can't wait for a Server Action: a keepalive request to the call's own route ends
-  // it, so the learner is charged only what it ran and the session stops at once.
-  useEffect(() => {
-    const endOnPageHide = () => {
-      if (sessionUrl.current && !confirmed.current) {
-        void fetch(sessionUrl.current, { keepalive: true, method: "DELETE" }).catch(() => null);
-      }
-    };
-
-    window.addEventListener("pagehide", endOnPageHide);
-    return () => window.removeEventListener("pagehide", endOnPageHide);
-  }, []);
 
   const getConnectionId = useCallback(() => connectionId.current, []);
 

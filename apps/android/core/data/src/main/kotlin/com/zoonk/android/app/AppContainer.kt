@@ -94,7 +94,6 @@ import com.zoonk.android.feature.language.LiveLanguageUnitApi
 import com.zoonk.android.feature.language.LiveReadingScriptApi
 import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.livecall.LiveCallTransports
-import com.zoonk.android.feature.livecall.OngoingCalls
 import com.zoonk.android.feature.livecall.WebRtcLiveCallTransport
 import com.zoonk.android.feature.maps.BaseMapStore
 import com.zoonk.android.feature.maps.LiveBaseMapApi
@@ -359,7 +358,6 @@ class AppContainer private constructor(
     val languageProgress = LanguageProgressStore(LiveLanguageProgressApi(api), cache)
     val alphabet = AlphabetStore(LiveAlphabetApi(api), cache)
     val readingScripts = ReadingScriptStore(LiveReadingScriptApi(api), cache, learnerSummary.summary)
-    val calls = OngoingCalls(context.applicationContext, scope)
     val callTransports =
         LiveCallTransports { microphone, signals -> WebRtcLiveCallTransport(context, microphone, signals) }
 

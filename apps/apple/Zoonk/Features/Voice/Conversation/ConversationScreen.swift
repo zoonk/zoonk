@@ -364,17 +364,27 @@ private struct LiveCallRun: View {
     .onDisappear {
       connecting?.cancel()
       restarting?.cancel()
+      if call?.phase == .live { UIApplication.shared.isIdleTimerDisabled = false }
       call?.leave()
       isInCall = false
+    }
+    .onChange(of: call?.phase == .live) { _, live in
+      UIApplication.shared.isIdleTimerDisabled = live
     }
     .onChange(of: call?.phase) { _, phase in
       isInCall = phase == .connecting || phase == .live || call?.dropped != nil
       if phase == .ended, saving == nil {
-        Task { await save() }
+        save()
       }
     }
     .onChange(of: scenePhase) { _, phase in
-      if phase == .background { dropPendingStart() }
+      if phase == .background {
+        if let call, call.phase == .live || call.phase == .connecting {
+          end(call)
+        } else {
+          dropPendingStart()
+        }
+      }
       if phase == .active, let call {
         Task { await call.recheckMicrophone() }
       }
@@ -508,14 +518,17 @@ private struct LiveCallRun: View {
   private func liveView(_ call: LiveCall) -> some View {
     ConversationLiveView(
       call: call, conversation: conversation, saving: saving,
-      onEnd: {
-        if call.endFromControl() {
-          restart(callNow: false)
-        }
-      },
-      onRetrySave: {
-        Task { await save() }
-      })
+      onEnd: { end(call) },
+      onRetrySave: save)
+  }
+
+  private func end(_ call: LiveCall) {
+    restarting?.cancel()
+    if call.endFromControl() {
+      restart(callNow: false)
+    } else if saving == nil {
+      save()
+    }
   }
 
   private var callee: String? {
@@ -531,21 +544,27 @@ private struct LiveCallRun: View {
     case .type:
       connect(call, typing: true)
     case .end:
-      Task { await save() }
+      save()
     case .back:
       dismiss()
     }
   }
 
   /// Nothing is saved, reviewed or rewarded until the server confirmed the call closed.
-  private func save() async {
-    guard let call else {
-      return
-    }
+  private func save() {
+    guard let call else { return }
 
     saving = .saving
+    let task = UIApplication.shared.beginBackgroundTask(withName: "End call")
+    Task {
+      let input = await call.finish()
+      UIApplication.shared.endBackgroundTask(task)
+      await complete(input)
+    }
+  }
 
-    guard let completionInput = await call.finish() else {
+  private func complete(_ input: Components.Schemas.LanguageConversationCompletionInput?) async {
+    guard let completionInput = input else {
       saving = .closing
       return
     }

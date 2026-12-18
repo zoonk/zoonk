@@ -1,5 +1,5 @@
 "use client";
-import { type RefObject, useCallback, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { type CallLimit } from "../../_components/help-limit-notice";
 import { type LiveCallSession } from "./live-call-session";
 import { loadLiveCallSession } from "./load-live-call-session";
@@ -7,6 +7,7 @@ import { type ConversationConnection } from "./use-call-connection";
 import { type LiveCallPhase } from "./use-call-controls";
 import { useCallLeave } from "./use-call-leave";
 import { type CallAudio, openCallAudio } from "./use-call-microphone";
+import { type CallEndReason, type CallReport } from "./use-call-report";
 
 export type LiveCallError =
   | "callInProgress"
@@ -100,11 +101,13 @@ export function useCallProblem({
  */
 export function useCallRelease({
   endConnection,
+  report,
   sessionRef,
   setPhase,
   stopAudio,
 }: {
   endConnection: () => Promise<boolean>;
+  report: CallReport;
   sessionRef: RefObject<LiveCallSession | null>;
   setPhase: (phase: LiveCallPhase) => void;
   stopAudio: () => void;
@@ -125,39 +128,75 @@ export function useCallRelease({
     return closed;
   }, [endConnection, sessionRef, silence]);
 
-  const hangUp = useCallback(() => {
-    silence();
-    setPhase("ended");
-  }, [setPhase, silence]);
+  const endAs = useCallback(
+    (reason: CallEndReason) => {
+      report.send(reason);
+      silence();
+      setPhase("ended");
+    },
+    [report, setPhase, silence],
+  );
 
-  return { hangUp, release };
+  return { endAs, release };
 }
 
-/** Leaving ends the call; a screen kept hidden in an Activity shows it dropped when it's back. */
-export function useEndCallOnLeave({
+function useCallWakeLock(live: boolean) {
+  useEffect(() => {
+    if (!live || !navigator.wakeLock) {
+      return;
+    }
+
+    const lock = navigator.wakeLock.request("screen").catch(() => null);
+
+    return () => {
+      void lock.then((held) => held?.release()).catch(() => null);
+    };
+  }, [live]);
+}
+
+export function useCallLifecycle({
   cancelStart,
+  continuing,
+  endFromOutside,
+  endOnHide,
   fail,
+  phase,
   phaseRef,
   release,
 }: {
   cancelStart: () => void;
+  continuing: boolean;
+  endFromOutside: (reason: CallEndReason) => void;
+  endOnHide: () => void;
   fail: (error: LiveCallError) => void;
+  phase: LiveCallPhase;
   phaseRef: RefObject<LiveCallPhase>;
   release: () => Promise<boolean>;
 }) {
+  const hangUp = () => endFromOutside("learnerEnded");
+  useCallWakeLock(phase === "live");
+
   useCallLeave((background) => {
-    if (background && phaseRef.current === "live") {
-      return;
+    cancelStart();
+    const current = phaseRef.current;
+
+    if (background) {
+      endOnHide();
+
+      if (current === "live" || (current === "connecting" && continuing)) {
+        hangUp();
+        return;
+      }
     }
 
-    cancelStart();
-
-    if (phaseRef.current === "connecting" || phaseRef.current === "live") {
-      fail(phaseRef.current === "live" ? "dropped" : "connect");
+    if (current === "connecting" || current === "live") {
+      fail(current === "live" ? "dropped" : "connect");
     } else {
       void release();
     }
   });
+
+  return hangUp;
 }
 
 export function useCallSession() {

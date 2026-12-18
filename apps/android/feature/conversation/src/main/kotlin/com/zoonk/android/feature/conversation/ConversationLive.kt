@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -185,6 +186,7 @@ internal fun ConversationLive(
         snapshotFlow { listState.layoutInfo.viewportSize }.drop(1).collect { if (following) listState.scrollToEnd(animate = false) }
     }
 
+    val transcript = Modifier.nestedScroll(scrolled)
     CallFrame(
         title = { CallTitle(conversation.title) },
         onClose = ended?.onClose ?: actions.onEnd,
@@ -204,7 +206,7 @@ internal fun ConversationLive(
                 }
             }
         },
-        listModifier = Modifier.nestedScroll(scrolled),
+        listModifier = if (call.phase == LiveCallPhase.Live) transcript.keepScreenOn() else transcript,
         bottomBar = { LiveBar(conversation, call, actions, ended, speech) },
         aside = {
             if (examTask == null) {

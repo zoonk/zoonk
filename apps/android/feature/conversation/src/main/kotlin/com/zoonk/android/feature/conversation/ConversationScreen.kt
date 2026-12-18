@@ -124,7 +124,6 @@ internal fun ConversationEntry(
                         soFar = soFar,
                     )
                 },
-                ongoing = app.calls,
                 timeZone = { TimeZone.getDefault().id },
                 prep = DraftPrepTimes(app.drafts, app.sessions),
                 scope = app.scope,
