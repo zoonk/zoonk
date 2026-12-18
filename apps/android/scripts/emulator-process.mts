@@ -13,6 +13,7 @@ import { androidDirectory } from "./gradle-command.mts";
 export type RunningEmulator = { avdId: string | undefined; avdName: string; serial: string };
 
 const BOOT_TIMEOUT_MS = 180_000;
+const UNLOCK_GRACE_MS = 30_000;
 const COMMAND_TIMEOUT_MS = 10_000;
 const POLL_INTERVAL_MS = 2000;
 const MAX_STDERR_BYTES = 4096;
@@ -208,6 +209,7 @@ export async function waitForBoot({
   signal?: AbortSignal;
 }): Promise<void> {
   const deadline = Date.now() + BOOT_TIMEOUT_MS;
+  let bootCompletedAt: number | undefined;
 
   while (Date.now() < deadline) {
     if (signal?.aborted) {
@@ -232,12 +234,31 @@ export async function waitForBoot({
       workingDirectory: androidDirectory,
     });
 
+    const userUnlocked =
+      tryReadCommand({
+        arguments: ["-s", serial, "shell", "getprop", "sys.user.0.ce_available"],
+        command: adbPath,
+        environment,
+        timeoutMs: COMMAND_TIMEOUT_MS,
+        workingDirectory: androidDirectory,
+      }) === "true";
+
     if (deviceState === "device" && bootCompleted === "1") {
       if (expectedId) {
         assertEmulatorMatchesId({ adbPath, emulatorProcess, expectedId, serial });
       }
 
-      return;
+      if (userUnlocked) {
+        return;
+      }
+
+      bootCompletedAt ??= Date.now();
+
+      if (Date.now() - bootCompletedAt > UNLOCK_GRACE_MS) {
+        throw new Error(
+          `AVD "${avdName}" (${serial}) has a screen lock, so Android won't start the app until someone unlocks it. Boot another AVD by name, or remove the lock in a writable boot: adb -s ${serial} shell locksettings clear --old <PIN>.`,
+        );
+      }
     }
 
     try {
