@@ -120,6 +120,8 @@ const OWNERS: Record<string, string> = {
     "Up next owns its actions and a skip's Undo above the split NextStopWait draws.",
   "Features/Settings/AboutYouView.swift: saving":
     "An About you question, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
+  "Features/Settings/HowYouLearnView.swift: orderSave, removal":
+    "How you learn, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/MemoryView.swift: changes":
     "Memory, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/PreferencesView.swift: buddySave, homeSave, soundsSave":
@@ -149,6 +151,8 @@ const OWNERS: Record<string, string> = {
     "Above the split ConversationIntro draws.",
   "Features/Voice/Conversation/ConversationScreen.swift: call, connecting, restarting":
     "The live call, above the split ConversationLiveView draws.",
+  "Features/Worlds/WorldScreen.swift: restart":
+    "The world page, pushed whole onto its stack, so it disappears only when it closes or a page covers it.",
   "Features/Voice/Pronunciation/PronunciationScreen.swift: recorder":
     "A pronunciation round's recording; the round view has no split.",
   "Features/Voice/Speaking/SpeakingScreen.swift: more":

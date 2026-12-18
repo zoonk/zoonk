@@ -350,25 +350,6 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertNil(store.state?.results["one"])
   }
 
-  func testExplainFirstKeepsItsQuestionBlankWhenTheRunArrives() async throws {
-    let transport = OpeningStartTransport(holds: true, runAnswers: runAnswers(["one"]))
-    let store = try openingPlayer(
-      checkLesson(["one", "intro", "two"], explanations: ["intro"]), transport: transport)
-    let loading = Task { await store.load() }
-    await startRequested(transport)
-
-    store.act()
-    store.explainFirst()
-    XCTAssertEqual(store.state?.currentStep?.id, "intro")
-    await transport.release()
-    await loading.value
-    store.continueLesson()
-
-    XCTAssertEqual(store.state?.currentStep?.id, "one")
-    XCTAssertNil(store.state?.results["one"])
-    XCTAssertNil(store.state?.answers["one"])
-  }
-
   func testNavigationDoesNotKeepAnAnsweredQuestionBlank() async throws {
     let transport = OpeningStartTransport(holds: true, runAnswers: runAnswers(["one"]))
     let store = try openingPlayer(
@@ -1678,7 +1659,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   private func heldAnswer(_ stepId: String, attemptId: String, isCorrect: Bool) -> HeldAnswer {
     HeldAnswer(
       stepId: stepId, answer: .check(optionId: isCorrect ? "right" : "wrong"),
-      attemptId: attemptId, runId: "run", durationMs: 1000, usedHelp: false,
+      attemptId: attemptId, runId: "run", durationMs: 1000,
       grade: LocalGrade(
         isCorrect: isCorrect, answerText: nil, correctAnswer: nil, feedback: nil),
       answeredAt: Date(timeIntervalSince1970: 1_800_000_000))

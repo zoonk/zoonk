@@ -3,7 +3,6 @@ import Foundation
 extension ActivityRendererRegistry {
   static let app = ActivityRendererRegistry(
     [
-      .argumentBuilder,
       .beforeAfter,
       .categorize,
       .causeEffectChain,
@@ -20,6 +19,8 @@ extension ActivityRendererRegistry {
       .notationPlayer,
       .processOrder,
       .rhythmTapper,
+      .ruleBoard,
+      .slots,
       .sourceComparison,
       .sqlPlayground,
       .stepSolver,

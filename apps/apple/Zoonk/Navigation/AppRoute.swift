@@ -26,6 +26,8 @@ enum AppRoute: Hashable, Identifiable {
   case logbook
   /// The buddy's glasses and Challenge wins, pushed over the buddy.
   case collection
+  /// A learner's world in their active goal: what their situations' decisions carried.
+  case world(worldId: String)
   /// `fromCatalog`: started from a public catalog page (its Library page, or "Try a lesson" on a
   /// course or chapter), where main asks its first question. `stop`: a set's stop the lesson opens,
   /// started with its run, so the lesson opens before its block exists.
@@ -100,7 +102,7 @@ enum AppRoute: Hashable, Identifiable {
     switch self {
     case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
       .lessons, .speaking, .statistics, .certificates, .certificate,
-      .catalog, .course, .search, .collection:
+      .catalog, .course, .search, .collection, .world:
       .push
     default:
       .task
@@ -119,7 +121,7 @@ enum AppRoute: Hashable, Identifiable {
       .followedGoal
     // Every learner makes maps of their own, whatever their goal.
     case .chapter, .languageUnit, .mindMaps, .statistics, .certificates, .certificate,
-      .collection, .ownMindMap:
+      .collection, .ownMindMap, .world:
       .account
     default:
       .none

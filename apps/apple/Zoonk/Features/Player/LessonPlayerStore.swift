@@ -185,6 +185,10 @@ final class LessonPlayerStore {
   private(set) var openedAt = Date.now
   /// The lesson's example lines are written once, after the learner's first action.
   private var exampleLinesWriting: Task<Void, Never>?
+  /// Saves the learner made in this lesson that don't wait on a screen: their order pick, their
+  /// runs and rules. Leaving the lesson never cancels them.
+  private var learnerWrites: [Task<Void, Never>] = []
+  private var ruleDrafts: [String: SituationRuleDraft] = [:]
   private var exampleLinesWritten = false
   /// Device-graded answers the server hasn't taken yet, oldest first: the lesson can't finish
   /// without them.
@@ -403,7 +407,8 @@ final class LessonPlayerStore {
     self.lesson = lesson
     heldForRun = []
     var state = LessonPlayerState(
-      lessonId: lesson.id, steps: lesson.steps.map(playable), hasMap: lesson.summary != nil)
+      lessonId: lesson.id, steps: lesson.steps.map(playable), hasMap: lesson.summary != nil,
+      order: lesson.order.value, orderNoticeOwed: lesson.order.noticeOwed)
     leaveOutDictation(&state)
     localPlace = nil
     let known = lesson.resume.filter { state.steps[$0.stepId] != nil }
@@ -702,7 +707,9 @@ final class LessonPlayerStore {
 
     let api = api
     exampleLinesWriting = Task {
-      _ = await write { token in try await api.requestExampleLines(stepId: first.id, token: token) }
+      _ = await self.write { token in
+        try await api.requestExampleLines(stepId: first.id, token: token)
+      }
       await loadExampleLines(afterWrite: true)
     }
   }
@@ -912,6 +919,12 @@ final class LessonPlayerStore {
     state?.select(answer, for: stepId)
   }
 
+  /// A screen reopened on what the learner last left there, without counting as their work.
+  func restore(_ answer: LessonAnswer, for stepId: String) {
+    guard state?.currentStep?.id == stepId, state?.answers[stepId] == nil else { return }
+    state?.select(answer, for: stepId)
+  }
+
   func tryAgain() {
     act()
     state?.tryAgain()
@@ -1047,6 +1060,7 @@ final class LessonPlayerStore {
     if let step = state?.currentStep, step.kind == .challenge || step.kind == .workedExample {
       workedHere.insert(step.id)
     }
+    leaveSituation()
     state?.continueLesson()
     if !quick { savePlace() }
     finishIfCompleted()
@@ -1066,12 +1080,88 @@ final class LessonPlayerStore {
     }
   }
 
-  func explainFirst() {
-    if let stepId = state?.currentStep?.id { workedHere.insert(stepId) }
+  /// Plays the rest of the lesson in the other order. From the line saying the app changed the
+  /// order (`keep`), the other order also becomes the learner's pick for the goal.
+  func switchOrder(keep: Bool = false) {
+    guard let state, let next = state.otherOrder else { return }
     act()
     writeExampleLinesOnce()
-    state?.explainFirst()
+    self.state?.switchOrder()
     savePlace()
+
+    guard keep, let goalId = lesson?.order.goalId else { return }
+    let api = api
+
+    learnerWrites.append(
+      Task {
+        _ = await self.write(invalidating: [.learningProfile]) { token in
+          try await api.setLessonOrder(goalId: goalId, order: next, token: token)
+        }
+      })
+  }
+
+  /// The rule being built on a rule screen, read when the learner leaves it forward.
+  func ruleDraft(_ stepId: String) -> SituationRuleDraft? { ruleDrafts[stepId] }
+
+  func setRuleDraft(_ draft: SituationRuleDraft, for stepId: String) { ruleDrafts[stepId] = draft }
+
+  /// "Not now" on a rule screen: it goes on without saving the rule.
+  func skipRule() {
+    if let stepId = state?.currentStep?.id { ruleDrafts[stepId]?.skip = true }
+    continueLesson()
+  }
+
+  /// What leaving a situation screen forward keeps, from the learner's own press: the run they
+  /// ended on, the way back's new run ("Keep this one"), or their rule unless "Not now".
+  private func leaveSituation() {
+    guard let state, state.phase == .playing, let step = state.currentStep,
+      case .simulation(let content) = step.content, let goalId = lesson?.situations?.goalId
+    else {
+      return
+    }
+
+    let choices = state.simulationChoices(step.id)
+    let confirmed = state.revealed[step.id] ?? 0
+    let kept: [SituationChoice]? =
+      switch content.screen {
+      case .run where choices.count > confirmed: Array(choices.prefix(confirmed + 1))
+      case .wayBack: choices
+      default: nil
+      }
+
+    if let kept {
+      keep(kept, of: content.situation, stepId: step.id, goalId: goalId)
+    } else if case .rule = content.screen,
+      let rule = SituationLeave.rule(content, draft: ruleDrafts[step.id])
+    {
+      let api = api
+      let stepId = step.id
+      learnerWrites.append(
+        Task {
+          _ = await self.write { token in
+            try await api.saveRule(goalId: goalId, stepId: stepId, rule: rule, token: token)
+          }
+        })
+    }
+  }
+
+  /// A run that ended is kept in the learner's world and as the screen's last inputs.
+  private func keep(
+    _ choices: [SituationChoice], of situation: Situation, stepId: String, goalId: String
+  ) {
+    guard SituationEngine.run(situation, choices).isEnded else { return }
+    let api = api
+
+    learnerWrites.append(
+      Task {
+        _ = await self.write { token in
+          try await api.saveExploration(
+            goalId: goalId, stepId: stepId, choices: choices, token: token)
+        }
+        _ = await self.write { token in
+          try await api.keepRun(goalId: goalId, stepId: stepId, choices: choices, token: token)
+        }
+      })
   }
 
   func knowThis() {
@@ -1160,12 +1250,11 @@ final class LessonPlayerStore {
 
       // Held before anything moves on, so finishing waits for it.
       if answer.isRecorded {
-        let usedHelp = state.helped.contains(step.id)
         let answeredAt = Date.now
         let held = { runId in
           HeldAnswer(
             stepId: step.id, answer: answer, attemptId: attemptId, runId: runId,
-            durationMs: durationMs, usedHelp: usedHelp, grade: grade, answeredAt: answeredAt)
+            durationMs: durationMs, grade: grade, answeredAt: answeredAt)
         }
 
         if let runId = self.state?.runId {
@@ -1198,11 +1287,10 @@ final class LessonPlayerStore {
     guard self.state?.phase == .checking, self.state?.currentStep?.id == step.id else { return }
 
     let api = api
-    let usedHelp = state.helped.contains(step.id)
     let checked = await write(invalidating: [.lessonProgress(lessonId)]) { token in
       try await api.checkStep(
         stepId: step.id, answer: answer, attemptId: attemptId, durationMs: durationMs, runId: runId,
-        usedHelp: usedHelp, token: token)
+        token: token)
     }
 
     switch checked {
@@ -1297,8 +1385,7 @@ final class LessonPlayerStore {
     let recorded = await write(invalidating: [.lessonProgress(lessonId)]) { token in
       try await api.checkStep(
         stepId: answer.stepId, answer: answer.answer, attemptId: answer.attemptId,
-        durationMs: answer.durationMs, runId: answer.runId, usedHelp: answer.usedHelp,
-        token: token)
+        durationMs: answer.durationMs, runId: answer.runId, token: token)
     }
 
     guard isCurrent(identity) else { return false }
@@ -1421,13 +1508,15 @@ final class LessonPlayerStore {
     let studySessionId = studySessionId
     let skippedWritingStepIds = state?.skippedWritingStepIds ?? []
     let unplayableStepIds = state?.unplayableStepIds ?? []
+    let orderOverride = state?.order.override
 
+    // A switch the learner kept can change the goal's order, which How you learn shows.
     let completed = await write(invalidating: [
-      .userProgress, .learnerModel, .lessonProgress(lessonId),
+      .userProgress, .learnerModel, .lessonProgress(lessonId), .learningProfile,
     ]) { token in
       try await api.completeLesson(
         id: lessonId, runId: runId, skippedWritingStepIds: skippedWritingStepIds,
-        unplayableStepIds: unplayableStepIds, token: token)
+        unplayableStepIds: unplayableStepIds, orderOverride: orderOverride, token: token)
     }
 
     switch completed {

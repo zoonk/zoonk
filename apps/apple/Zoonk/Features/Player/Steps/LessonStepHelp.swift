@@ -1,30 +1,5 @@
 import SwiftUI
 
-struct ExplainFirstButton: View {
-  let state: LessonPlayerState
-  let store: LessonPlayerStore
-
-  var body: some View {
-    if state.canExplainFirst {
-      Button {
-        store.explainFirst()
-      } label: {
-        Label {
-          Text(
-            "Explain first", tableName: "Player",
-            comment:
-              "Button the learner taps to see the lesson's explanation before answering this question."
-          )
-        } icon: {
-          Image(systemName: "book")
-        }
-      }
-      .buttonStyle(.borderless)
-      .typeStyle(.body)
-    }
-  }
-}
-
 /// The learner's own example when it's ready as the screen shows, otherwise the everyday one every
 /// learner reads, which then stays: a sentence never changes under someone reading it.
 struct LessonExampleLine: View {

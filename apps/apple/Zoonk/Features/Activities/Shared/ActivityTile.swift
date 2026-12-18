@@ -35,6 +35,9 @@ struct ActivityTileStyle: ButtonStyle {
   var isCompact = false
   /// A tile in main's select grid, whose pick takes a line as its mark.
   var isGridChoice = false
+  /// Main's `reserveMarker`: the check's mark keeps its room before the check, so the words don't
+  /// wrap differently once it shows.
+  var reservesMark = false
 
   func makeBody(configuration: Configuration) -> some View {
     content(configuration)
@@ -65,9 +68,10 @@ struct ActivityTileStyle: ButtonStyle {
         configuration.label
           .frame(maxWidth: .infinity, alignment: .leading)
 
-        if let symbol = mark.symbol {
+        if let symbol = mark.symbol ?? (reservesMark ? "checkmark" : nil) {
           Image(systemName: symbol)
             .fontWeight(.semibold)
+            .opacity(mark.symbol == nil ? 0 : 1)
             .accessibilityHidden(true)
         }
       }

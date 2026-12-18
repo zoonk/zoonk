@@ -74,24 +74,16 @@ struct FormulaModelCanvas: View {
         )
       }
 
-      readoutGrid(readouts)
-
-      if let compared = view.compared {
-        Text(
-          "\(view.charted.label) at \(ActivityNumberFormat.format(compared.x, unit: view.axis.unit)): \(ActivityNumberFormat.format(compared.y, unit: view.charted.unit))",
-          tableName: "ActivitiesCharts"
-        )
-        .typeStyle(.meta.monospacedDigit())
-        .foregroundStyle(.vizHighlight)
-        // At the compared input it would repeat the readout, so it keeps its room and says nothing.
-        .opacity(compared.x == view.x ? 0 : 1)
-        .accessibilityHidden(true)
+      // A drawing of the one slider's own value says nothing a readout would add.
+      if fields.shapes == nil || fields.outputs.count > 1 || view.charted.formula != view.axis.name
+      {
+        readoutGrid(readouts)
       }
 
-      chart(view)
-
-      if let baseline = view.baseline {
-        legend(baseline.kind, activeLabels: view.activeLabels)
+      if let shapes = fields.shapes {
+        FormulaModelDrawing(shapes: shapes, values: sliders.merging(events) { $1 })
+      } else {
+        chartArea(view)
       }
 
       ForEach(fields.variables, id: \.name) { variable in
@@ -100,6 +92,27 @@ struct FormulaModelCanvas: View {
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(verbatim: description(view, readouts: readouts)))
+  }
+
+  @ViewBuilder
+  private func chartArea(_ view: FormulaModelView) -> some View {
+    if let compared = view.compared {
+      Text(
+        "\(view.charted.label) at \(ActivityNumberFormat.format(compared.x, unit: view.axis.unit)): \(ActivityNumberFormat.format(compared.y, unit: view.charted.unit))",
+        tableName: "ActivitiesCharts"
+      )
+      .typeStyle(.meta.monospacedDigit())
+      .foregroundStyle(.vizHighlight)
+      // At the compared input it would repeat the readout, so it keeps its room and says nothing.
+      .opacity(compared.x == view.x ? 0 : 1)
+      .accessibilityHidden(true)
+    }
+
+    chart(view)
+
+    if let baseline = view.baseline {
+      legend(baseline.kind, activeLabels: view.activeLabels)
+    }
   }
 
   private func readoutGrid(_ readouts: [FormulaModelView.Readout]) -> some View {
@@ -352,9 +365,10 @@ struct FormulaModelCanvas: View {
   private func description(_ view: FormulaModelView, readouts: [FormulaModelView.Readout]) -> String
   {
     var parts = [
-      String(
-        localized: "Sliders and a chart of \(view.charted.label) across \(view.axis.label).",
-        table: "ActivitiesCharts")
+      fields.shapes?.alt
+        ?? String(
+          localized: "Sliders and a chart of \(view.charted.label) across \(view.axis.label).",
+          table: "ActivitiesCharts")
     ]
 
     if let events = fields.events, !events.isEmpty {
@@ -387,5 +401,71 @@ struct FormulaModelCanvas: View {
     }
 
     return parts.joinedSentences()
+  }
+}
+
+/// A model's drawing: what each control's value draws, in a 320 × 200 frame scaled to the width.
+/// Its alt is the board's description, said once; what changes is said as it changes.
+private struct FormulaModelDrawing: View {
+  let shapes: ModelShapes
+  let values: [String: Double]
+
+  var body: some View {
+    let drawn = shapes.draw(values) ?? []
+    let changing = drawn.compactMap(\.description).joined(separator: " ")
+
+    Canvas { context, size in
+      let scale = min(size.width / ModelShapes.width, size.height / ModelShapes.height)
+      context.translateBy(
+        x: (size.width - ModelShapes.width * scale) / 2,
+        y: (size.height - ModelShapes.height * scale) / 2)
+      context.scaleBy(x: scale, y: scale)
+
+      for item in drawn {
+        draw(item, in: &context)
+      }
+    }
+    .aspectRatio(ModelShapes.width / ModelShapes.height, contentMode: .fit)
+    .frame(maxWidth: 384)
+    .frame(maxWidth: .infinity)
+    .accessibilityHidden(true)
+    .announcesStatus(changing.isEmpty ? nil : changing)
+  }
+
+  private func color(_ tone: ModelShapes.Tone) -> Color {
+    switch tone {
+    case .accent: .vizAccent
+    case .background: Color(.systemBackground)
+    case .ink: Color(.foreground)
+    case .secondary: .vizSecondary
+    }
+  }
+
+  private func draw(_ item: ModelShapes.Drawn, in context: inout GraphicsContext) {
+    let tone = color(item.tone)
+    var layer = context
+    layer.opacity = item.opacity
+    let fillOpacity = item.tone == .background ? 1 : 0.45
+
+    switch item.shape {
+    case .line(let x2, let y2):
+      var path = Path()
+      path.move(to: CGPoint(x: item.x, y: item.y))
+      path.addLine(to: CGPoint(x: x2, y: y2))
+      layer.stroke(path, with: .color(tone), lineWidth: 2)
+    case .rectangle(let width, let height):
+      let path = Path(CGRect(x: item.x, y: item.y, width: width, height: height))
+      layer.fill(path, with: .color(tone.opacity(fillOpacity)))
+      layer.stroke(path, with: .color(tone), lineWidth: 2)
+    case .ellipse(let rx, let ry):
+      let path = Path(
+        ellipseIn: CGRect(x: item.x - rx, y: item.y - ry, width: rx * 2, height: ry * 2))
+      layer.fill(path, with: .color(tone.opacity(fillOpacity)))
+      layer.stroke(path, with: .color(tone), lineWidth: 2)
+    case .text(let size, let text):
+      layer.draw(
+        Text(verbatim: text).font(.system(size: size)).foregroundStyle(tone),
+        at: CGPoint(x: item.x, y: item.y), anchor: .bottomLeading)
+    }
   }
 }

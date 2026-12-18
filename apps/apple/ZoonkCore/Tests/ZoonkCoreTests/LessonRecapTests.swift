@@ -12,7 +12,7 @@ final class LessonRecapTests: XCTestCase {
       ])
 
     state.continueLesson()
-    XCTAssertNil(state.recap, "\"Explain first\" brings the explanation after it instead")
+    XCTAssertEqual(state.recap?.step.id, "first")
 
     try answer(&state, right: false)
     state.continueLesson()
@@ -38,21 +38,9 @@ final class LessonRecapTests: XCTestCase {
     state.continueLesson()
     state.continueLesson()
     XCTAssertEqual(state.currentStep?.id, "quiz")
-    XCTAssertNil(state.recap, "the explanation after it may answer it")
 
     try answer(&state, right: true)
     XCTAssertEqual(state.recap?.step.id, "first")
-
-    var explainedFirst = LessonPlayerState(lessonId: "lesson", steps: steps)
-    explainedFirst.continueLesson()
-    explainedFirst.explainFirst()
-    explainedFirst.continueLesson()
-    explainedFirst.continueLesson()
-    XCTAssertEqual(explainedFirst.currentStep?.id, "quiz")
-    XCTAssertNil(explainedFirst.recap)
-
-    try answer(&explainedFirst, right: false)
-    XCTAssertEqual(explainedFirst.recap?.step.id, "first")
   }
 
   private func answer(_ state: inout LessonPlayerState, right: Bool) throws {

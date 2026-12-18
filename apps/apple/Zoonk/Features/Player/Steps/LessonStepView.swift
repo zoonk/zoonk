@@ -38,7 +38,7 @@ struct LessonStepView: View {
     case .hook(let content):
       HookStepView(
         step: step, content: content, context: context, part: part,
-        openingMap: store.lesson?.openingMap)
+        openingMap: store.lesson?.openingMap, replayedPick: replayedPick(content))
     case .explanation(let content):
       ExplanationStepView(step: step, content: content, part: part)
     case .workedExample(let content):
@@ -51,14 +51,25 @@ struct LessonStepView: View {
         cantListen: Binding(get: { store.cantListenToday }, set: { store.cantListenToday = $0 }),
         team: store.challengeTeam, waitForRun: { await store.ensureRunForAnswer() },
         studySessionId: { store.studySessionId })
-      if part == .turn, step.kind == .check || step.kind == .typedAnswer {
-        ExplainFirstButton(state: state, store: store)
-      }
+    case .simulation(let content):
+      SimulationStepView(step: step, content: content, state: state, store: store, part: part)
     case .summary(let content):
       if part == .screen { SummaryStepView(content: content) }
     case .unsupported:
       if part == .screen { UnsupportedStepMessage() }
     }
+  }
+
+  /// A way back reopens its decision with the move the learner made there marked.
+  private func replayedPick(_ content: HookContent) -> String? {
+    guard let position = content.situation?.replays,
+      let decision = state.steps.values.first(where: { $0.position == position }),
+      case .hookGuess(let optionId) = state.answers[decision.id]
+    else {
+      return nil
+    }
+
+    return optionId
   }
 
   private var context: LessonStepContext {
@@ -152,18 +163,20 @@ private struct HookStepView: View {
   let context: LessonStepContext
   let part: LessonStepPart
   let openingMap: LessonSummary?
+  let replayedPick: String?
   /// A map that comes while the scene is read shows from the next visit, so the scene doesn't move.
   @State private var showsOpeningMap: Bool
 
   init(
     step: LessonStep, content: HookContent, context: LessonStepContext, part: LessonStepPart,
-    openingMap: LessonSummary?
+    openingMap: LessonSummary?, replayedPick: String?
   ) {
     self.step = step
     self.content = content
     self.context = context
     self.part = part
     self.openingMap = openingMap
+    self.replayedPick = replayedPick
     _showsOpeningMap = State(initialValue: openingMap != nil)
   }
 
@@ -185,6 +198,9 @@ private struct HookStepView: View {
         ),
         systemImage: "dice")
       StepMedia(step: step, visual: content.visual, asks: true, opens: true)
+      if let situation = content.context {
+        LessonContextText(situation)
+      }
       LessonQuestionText(text: question)
     } else {
       if !isPaneSplit {
@@ -208,7 +224,18 @@ private struct HookStepView: View {
   private var turn: some View {
     if content.asksGuess, let options = content.options {
       LessonOptionList(
-        options: options.map { LessonOption(id: $0.id, text: $0.text, isCorrect: $0.isCorrect) },
+        options: options.map {
+          LessonOption(
+            id: $0.id, text: $0.text,
+            detail: $0.id == replayedPick
+              ? LessonRichText.typeset(
+                String(
+                  localized: "Your last move", table: "Player",
+                  comment:
+                    "Under the option the learner picked the first time, when the lesson brings a decision back to change one thing"
+                )) : nil,
+            isCorrect: $0.isCorrect)
+        },
         selectedId: context.answer.flatMap { if case .hookGuess(let id) = $0 { id } else { nil } },
         isChecked: context.result?.checked == true,
         pickedCorrect: context.result?.isCorrect,

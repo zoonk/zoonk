@@ -39,6 +39,8 @@ public enum LessonGrading {
         content, answer: activityAnswer, locale: locale, gradeInteraction: gradeActivity)
     case (.challenge(let content), .challenge(let choiceIds)):
       return ChallengeWalk.grade(content, choiceIds: choiceIds)
+    case (.simulation(let content), .simulation(let choices, let optionId)):
+      return gradeTwist(content, choices: choices, optionId: optionId, locale: locale)
     case (.spokenAnswer(_, let listening?), .listening):
       return gradeExercise(listening, answer: answer)
     case (.language(let exercise, _), _):
@@ -48,7 +50,59 @@ public enum LessonGrading {
     }
   }
 
-  /// A hook's guess reveals the answer whatever the pick; the reveal is the why.
+  /// Core's `gradeSimulationTwist`: only a twist screen has an answer, replayed on the situation's
+  /// seeded state with the twist's facts.
+  static func gradeTwist(
+    _ content: SimulationContent, choices: [SituationChoice]?, optionId: String?, locale: Locale
+  ) -> LocalGrade? {
+    let situation = content.situation
+
+    guard let twist = content.twist,
+      let grade = SituationEngine.gradeTwist(
+        situation, twistId: twist.id, choices: choices, optionId: optionId)
+    else {
+      return nil
+    }
+
+    let context = SituationEngine.Context(facts: twist.facts)
+
+    switch twist {
+    case .predict(let predict):
+      let run = SituationEngine.ended(situation, predict.choices, context: context)
+      let reading = situation.readings.first { $0.id == predict.reading }
+      let value = run.flatMap {
+        SituationEngine.readValue(situation, $0.state, readingId: predict.reading)
+      }
+      let text = { (id: String?) in predict.options.first { $0.id == id }?.text }
+
+      return LocalGrade(
+        isCorrect: grade.isCorrect, answerText: text(optionId),
+        correctAnswer: grade.isCorrect ? nil : text(grade.correctOptionId),
+        feedback: reading.flatMap { reading in
+          value.map {
+            "\(reading.label): \(SituationEngine.format(situation, reading: reading, value: $0, locale: locale))"
+          }
+        })
+    case .plan:
+      let run = SituationEngine.ended(situation, choices ?? [], context: context)
+      let labels = (choices ?? []).map { choice in
+        situation.beats.first { $0.id == choice.beat }?.moves.first { $0.id == choice.move }?
+          .label ?? choice.move
+      }
+
+      return LocalGrade(
+        isCorrect: grade.isCorrect,
+        answerText: labels.isEmpty ? nil : labels.joined(separator: " → "), correctAnswer: nil,
+        feedback: run.map {
+          SituationEngine.fill(
+            "\($0.outcome.title) \($0.outcome.text)", situation: situation, state: $0.state,
+            turn: $0.outcomeTurn, facts: twist.facts, locale: locale)
+        })
+    }
+  }
+
+  /// A hook's guess reveals the answer whatever the pick; the reveal is the why, or the picked
+  /// move's own consequence on a decision.
   static func gradeHook(_ content: HookContent, optionId: String) -> LocalGrade? {
     guard let options = content.options, let picked = options.first(where: { $0.id == optionId })
     else {
@@ -58,8 +112,10 @@ public enum LessonGrading {
     return LocalGrade(
       isCorrect: picked.isCorrect,
       answerText: picked.text,
-      correctAnswer: picked.isCorrect ? nil : options.first(where: \.isCorrect)?.text,
-      feedback: content.reveal)
+      // A situation's decision is never a verdict: what the move caused is the reply.
+      correctAnswer: picked.isCorrect || content.situation != nil
+        ? nil : options.first(where: \.isCorrect)?.text,
+      feedback: picked.consequence?.feedback ?? content.reveal)
   }
 
   /// "I don't know yet" on the opening guess: the answer without a pick.
@@ -448,5 +504,18 @@ public enum LessonGrading {
 
       return [String(time), String(phrase.dropFirst(time.count))]
     }
+  }
+}
+
+extension HookContent.Consequence {
+  /// What the move caused, then the sentence of the lesson it rests on, with its source and what it
+  /// decides.
+  var feedback: String {
+    guard let quote else {
+      return text
+    }
+
+    let note = [quote.source, quote.limit].compactMap { $0 }.joined(separator: " · ")
+    return [text, "“\(quote.text)”", note].filter { !$0.isEmpty }.joined(separator: "\n\n")
   }
 }

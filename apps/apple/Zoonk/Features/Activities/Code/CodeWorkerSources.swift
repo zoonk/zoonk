@@ -18,10 +18,84 @@ enum CodeWorkerSources {
   /// The page that hosts the language's worker. `warmUp()` loads the runtime; `run({ code, input })`
   /// resolves with how the run ended and what it printed, `input` being the lines it reads.
   static func page(_ interpreter: DeviceInterpreter, timeLimit: TimeInterval) -> String {
-    interpreter == .python
-      ? page(kind: "python", worker: python, runtime: pyodideIndexURL, timeLimit: timeLimit)
-      : page(kind: "javascript", worker: javascript, runtime: "", timeLimit: timeLimit)
+    switch interpreter {
+    case .python:
+      page(kind: "python", worker: python, runtime: pyodideIndexURL, timeLimit: timeLimit)
+    case .javascript:
+      page(kind: "javascript", worker: javascript, runtime: "", timeLimit: timeLimit)
+    case .html:
+      htmlTreePage
+    }
   }
+
+  /// Core's `htmlTree`: WebKit parses the fragment as a template's content, the context parse5's
+  /// `parseFragment` uses, so the tree matches the one core grades by. Template content is inert:
+  /// its scripts never run and nothing in it loads. Prints one opening tag (attributes in double
+  /// quotes) or double-quoted trimmed text per line, two spaces per depth.
+  private static let htmlTreePage = #"""
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';">
+    <script>
+    "use strict";
+    const MAX_CODE_BYTES = 65536;
+    const MAX_OUTPUT_LENGTH = 10000;
+
+    async function warmUp() { return true; }
+
+    function lineFor(node) {
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const attributes = [...node.attributes]
+          .map((attribute) => ` ${attribute.localName}=${JSON.stringify(attribute.value)}`)
+          .join("");
+        return `<${node.localName}${attributes}>`;
+      }
+
+      if (node.nodeType === Node.TEXT_NODE && node.data.trim()) {
+        return JSON.stringify(node.data.trim());
+      }
+
+      return null;
+    }
+
+    async function run({ code }) {
+      if (new TextEncoder().encode(code).length > MAX_CODE_BYTES) {
+        return { stop: "tooMuchOutput", output: "", errorOutput: "" };
+      }
+
+      const template = document.createElement("template");
+      template.innerHTML = code;
+      const lines = [];
+      const pending = [...template.content.childNodes].reverse().map((node) => ({ depth: 0, node }));
+      let length = 0;
+
+      while (pending.length > 0) {
+        const { node, depth } = pending.pop();
+        const line = lineFor(node);
+
+        if (line !== null) {
+          const text = "  ".repeat(depth) + line;
+          length += text.length + Number(lines.length > 0);
+          lines.push(text);
+
+          if (length > MAX_OUTPUT_LENGTH) {
+            return {
+              stop: "tooMuchOutput",
+              output: lines.join("\n").slice(0, MAX_OUTPUT_LENGTH),
+              errorOutput: "",
+            };
+          }
+        }
+
+        const children = node.localName === "template" ? node.content.childNodes : node.childNodes;
+
+        for (const child of [...children].reverse()) {
+          pending.push({ depth: depth + 1, node: child });
+        }
+      }
+
+      return { stop: "done", output: lines.join("\n"), errorOutput: "" };
+    }
+    </script>
+    """#
 
   /// The page that tests a regex in a worker: `run({ flags, samples, source })` resolves with
   /// where it matches each sample, or with how the run ended.

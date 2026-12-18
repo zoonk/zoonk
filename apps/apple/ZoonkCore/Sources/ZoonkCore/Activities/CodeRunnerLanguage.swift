@@ -21,7 +21,8 @@ public struct CodeRunnerLanguage: Equatable, Sendable {
 /// The languages this build runs on the device (`CodeWorkerSources`); every other one runs on our
 /// servers (`CodeRunAPI`).
 public enum DeviceInterpreter: String, Sendable {
-  case javascript, python
+  /// HTML prints its parsed tree, as core's `htmlTree` does: scripts never run.
+  case html, javascript, python
 
   public static func hasPythonSyntaxHint(_ diagnostic: String) -> Bool {
     [

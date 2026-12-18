@@ -864,7 +864,7 @@ final class LessonPlayerStateTests: XCTestCase {
       LessonGrading.grade(.check(optionId: "wrong"), step: try XCTUnwrap(state.steps["check"])))
     let held = HeldAnswer(
       stepId: "check", answer: .check(optionId: "wrong"), attemptId: "held", runId: "run",
-      durationMs: 1000, usedHelp: false, grade: grade, answeredAt: .now)
+      durationMs: 1000, grade: grade, answeredAt: .now)
 
     state.startRun(runId: "run", answers: [], held: [held.runAnswer])
     state.goBack()
@@ -1633,25 +1633,6 @@ final class LessonPlayerHelpTests: XCTestCase {
     XCTAssertEqual(state.currentStep?.id, "second")
     XCTAssertEqual(state.phase, .playing, "to answer again")
     XCTAssertNil(state.currentAnswer)
-  }
-
-  func testExplainFirstBringsTheExplanationsBeforeTheQuestion() throws {
-    var state = LessonPlayerState(
-      lessonId: "lesson",
-      steps: [
-        try step(check(id: "check")), try step(explanation),
-        try step(
-          explanation.replacingOccurrences(
-            of: "\"id\": \"explanation\"", with: "\"id\": \"explanation-2\"")),
-        try step(summary),
-      ])
-
-    XCTAssertTrue(state.canExplainFirst)
-    state.explainFirst()
-
-    XCTAssertEqual(state.queue, ["explanation", "explanation-2", "check", "summary"])
-    XCTAssertEqual(state.helped, ["check"])
-    XCTAssertFalse(state.canExplainFirst)
   }
 
   func testTwoMissesInARowOnAnIdeaOfferTheExplanation() throws {

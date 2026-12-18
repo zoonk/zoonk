@@ -54,7 +54,7 @@ enum FailureScreen: String, Sendable {
   case score, search,
     session, settings, speaking, start, stats, subscription, support
   case testOut = "test-out"
-  case today
+  case today, worlds
 }
 
 struct ShownFailureReport: Equatable, Sendable {
@@ -164,6 +164,7 @@ extension AppRoute {
     case .startGoal, .goalSetup, .courseStart: .start
     case .explain: .explain
     case .planLink: .planLink
+    case .world: .worlds
     }
   }
 }

@@ -549,6 +549,30 @@ private struct LessonPlayerContent: View {
       .disabled(state.phase == .checking)
     }
 
+    if let other = state.otherOrder {
+      Button {
+        store.switchOrder()
+      } label: {
+        Label {
+          if other == .explainFirst {
+            Text(
+              "Explain this lesson first", tableName: "Player",
+              comment:
+                "Lesson menu item: plays the rest of this lesson with each explanation before the question or task it explains"
+            )
+          } else {
+            Text(
+              "Try this lesson myself", tableName: "Player",
+              comment:
+                "Lesson menu item: plays the rest of this lesson with each question or task before the explanation of it"
+            )
+          }
+        } icon: {
+          Image(systemName: other == .explainFirst ? "book" : "hand.point.up.left")
+        }
+      }
+    }
+
     if state.canSkipWriting {
       Button {
         store.skipWriting()

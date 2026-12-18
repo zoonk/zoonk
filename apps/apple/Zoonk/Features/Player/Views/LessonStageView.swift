@@ -600,9 +600,9 @@ struct LessonActionBar: View {
     }
   }
 
-  /// A written answer's way to see a good answer, left of Check, when "Explain first" isn't offered.
+  /// A written answer's way to see a good answer, left of Check.
   private var showsDontKnow: Bool {
-    guard let step, step.isWriting, state.phase == .playing, !state.canExplainFirst else {
+    guard let step, step.isWriting, state.phase == .playing else {
       return false
     }
 
@@ -623,6 +623,35 @@ struct LessonActionBar: View {
     let title: LocalizedStringResource
     var isBusy = false
     var isDisabled = false
+
+    /// The run confirms each move, then goes on from its consequence; the way back keeps the new
+    /// run; a rule saves; only the twist is checked, as any question.
+    static func situation(_ step: LessonStep, state: LessonPlayerState) -> PrimaryAction? {
+      guard case .simulation(let content) = step.content else { return nil }
+
+      switch content.screen {
+      case .run where state.isRunDeciding(step.id, content: content):
+        return PrimaryAction(
+          action: .continueLesson,
+          title: LocalizedStringResource("Confirm", table: "Player"),
+          isDisabled: state.simulationChoices(step.id).count <= (state.revealed[step.id] ?? 0))
+      case .run:
+        return PrimaryAction(action: .continueLesson, title: LessonActionBar.continueTitle)
+      case .wayBack:
+        return PrimaryAction(
+          action: .continueLesson,
+          title: LocalizedStringResource(
+            "Keep this one", table: "Player",
+            comment:
+              "[situation-keep] After changing one move and comparing, keeps the new run as the learner's."
+          ))
+      case .rule:
+        return PrimaryAction(
+          action: .continueLesson, title: LocalizedStringResource("Save rule", table: "Player"))
+      case .twist:
+        return nil
+      }
+    }
 
     static func challenge(_ step: LessonStep, state: LessonPlayerState) -> PrimaryAction? {
       guard case .challenge(let content) = step.content else { return nil }
@@ -682,6 +711,8 @@ struct LessonActionBar: View {
     if step.kind == .unsupported {
       return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
     }
+
+    if let situation = PrimaryAction.situation(step, state: state) { return situation }
 
     if step.isRead {
       if case .workedExample(let content) = step.content,
@@ -802,6 +833,8 @@ private struct LessonNotice: View {
             "Chip over a lesson question the learner missed earlier, now asked again at the lesson's end."
         ),
         systemImage: "arrow.counterclockwise")
+    } else if let order = state.orderNotice, state.notice == nil {
+      orderNotice(order)
     } else {
       switch state.notice {
       case .answerNotSaved:
@@ -830,6 +863,47 @@ private struct LessonNotice: View {
         EmptyView()
       }
     }
+  }
+
+  /// The app changed the goal's order; "Change" plays this lesson the other way and keeps that
+  /// pick for the goal.
+  private func orderNotice(_ order: LessonOrderValue) -> some View {
+    HStack {
+      Label {
+        if order == .tryFirst {
+          Text(
+            "Lessons now start with situations, since you often try them first.",
+            tableName: "Player",
+            comment:
+              "Shown once, on the first screen of a lesson, after the app changed the course's lessons to put the situation (something to decide or try) before its explanation, because the learner kept choosing that."
+          )
+        } else {
+          Text(
+            "Lessons now start with explanations, since you often read them first.",
+            tableName: "Player",
+            comment:
+              "Shown once, on the first screen of a lesson, after the app changed the course's lessons to put the explanation before the situation, because the learner kept choosing that."
+          )
+        }
+      } icon: {
+        Image(systemName: "arrow.up.arrow.down")
+      }
+      .foregroundStyle(.mutedForeground)
+
+      Spacer(minLength: 8)
+
+      Button {
+        store.switchOrder(keep: true)
+      } label: {
+        Text(
+          "Change", tableName: "Player",
+          comment:
+            "Button beside the line saying lessons now start differently: plays this lesson the other way and keeps that choice for the course."
+        )
+      }
+      .buttonStyle(.ghost.onEdge(.trailing))
+    }
+    .typeStyle(.note)
   }
 
   private func skipped(_ notice: LessonPlayerState.Notice, systemImage: String) -> some View {

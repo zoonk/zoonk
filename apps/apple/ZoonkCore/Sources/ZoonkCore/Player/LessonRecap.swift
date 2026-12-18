@@ -9,11 +9,9 @@ public struct LessonRecap: Equatable {
 }
 
 extension LessonPlayerEngine {
-  /// None where "Explain first" can bring the explanation instead.
   public var recap: LessonRecap? {
     guard let question = currentStep, !question.isRead,
-      [.activity, .check, .hook, .typedAnswer].contains(question.kind),
-      explanationsAfterCurrent.isEmpty
+      [.activity, .check, .hook, .typedAnswer].contains(question.kind)
     else {
       return nil
     }

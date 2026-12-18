@@ -182,12 +182,9 @@ private struct GoalSteps: View {
   @State private var confirmingStartOver = false
   /// Start over's request, cancelled if the screen goes away first, so it never acts after.
   @State private var startingOver = VisitRequest<Bool>()
-  @State private var conditionPicks: [String] = []
   /// What the learner sent from each About you question this visit, saved or not, so Back reopens
   /// it as they left it while the server still shows the older answer.
   @State private var sentDrafts: [ProfileQuestion: ProfileDraft] = [:]
-  /// The screen shown was reached by Back, so it opens on the learner's own answer.
-  @State private var cameBack = false
   @State private var reportsSaveProblem = false
   /// An open test's bar: its answers are final, so the bar keeps only ✕, as main's test task does.
   @State private var testTop: TestTop?
@@ -304,7 +301,6 @@ private struct GoalSteps: View {
           profile: profile,
           onAnswer: { answer($0, for: shown) },
           onPlacementDone: { try await finishPlacement($0, for: shown) },
-          onPickConditions: { conditionPicks = $0 },
           onSent: { [shown] draft in
             if let question = shown.profileQuestion {
               sentDrafts[question] = draft
@@ -461,7 +457,6 @@ private struct GoalSteps: View {
   /// follows.
   private func answer(_ input: [String: Any], for step: Components.Schemas.PathOnboardingStep) {
     startingOver.outcome = nil
-    cameBack = false
     flow.answer(
       input, for: step, steps: view.steps, waits: view.decidesWhatFollows.contains(step))
   }
@@ -483,7 +478,7 @@ private struct GoalSteps: View {
       return ProfileStepModel(question: saved, draft: sent, context: context)
     }
 
-    var draft = ProfileDraft(saved, memoryEnabled: memoryEnabled)
+    var draft = ProfileDraft(saved)
 
     // Only a question met for the first time takes these: one the learner answered keeps their answer.
     switch question {
@@ -492,8 +487,6 @@ private struct GoalSteps: View {
         draft.text = role
         context.jobFromEarlierAnswer = true
       }
-    case .learningSupport where !cameBack && flow.answers.history.last == .conditions:
-      context.prechecked = draft.precheck(for: conditionPicks)
     default:
       break
     }
@@ -528,7 +521,6 @@ private struct GoalSteps: View {
     if !hasPreviousQuestion, let onBackToCard {
       flow.leave(from: .finishLater, onSaved: onBackToCard)
     } else {
-      cameBack = true
       flow.back(followUpCount: view.followUps.count, returns: returns)
     }
   }
@@ -649,14 +641,13 @@ private struct StepScreen: View {
   let profile: ProfileStepModel?
   let onAnswer: ([String: Any]) -> Void
   let onPlacementDone: (String?) async throws -> Void
-  let onPickConditions: ([String]) -> Void
   let onSent: (ProfileDraft?) -> Void
 
   var body: some View {
     if let profile {
       ProfileStep(
         question: profile.question, context: profile.context, draft: profile.draft,
-        onAnswer: onAnswer, onPickConditions: onPickConditions, onSent: onSent
+        onAnswer: onAnswer, onSent: onSent
       )
       .onboardingColumn()
       .questionShown(step, of: view)
