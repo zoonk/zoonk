@@ -518,68 +518,6 @@ internal fun SaveFailedText(modifier: Modifier = Modifier) {
     InlineFailure(stringResource(R.string.plan_save_failed), modifier, politeness = LiveRegionMode.Assertive)
 }
 
-/**
- * One choice's rows, as every choice list draws them (main's `ChoiceRows`): they reach the sheet's edges, a picked
- * row takes the selected fill, and a divider between rows hides beside it.
- */
-@Composable
-internal fun <T> ChoiceRows(
-    items: List<T>,
-    selected: (T) -> Boolean,
-    row: @Composable (T) -> Unit,
-) {
-    Column(Modifier.bleed(LIST_ITEM_INSET).selectableGroup()) {
-        items.forEachIndexed { index, item ->
-            if (index > 0) ListDivider(besideHighlight = selected(item) || selected(items[index - 1]))
-            row(item)
-        }
-    }
-}
-
-@Composable
-internal fun ChoiceRow(
-    label: String,
-    description: String?,
-    selected: Boolean,
-    onSelect: () -> Unit,
-    enabled: Boolean = true,
-    markRoom: String? = null,
-    marked: Boolean = false,
-    trailing: String? = null,
-    supporting: (@Composable () -> Unit)? = listRowDescription(description),
-) {
-    val interaction = remember { MutableInteractionSource() }
-    ListRow(
-        headline = {
-            // A mark that can come after the first frame, such as a recommendation: every row lays out room for
-            // it, beside the label where it fits and under it where it doesn't, so it moves nothing when it comes.
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(label)
-                markRoom?.let { room -> Eyebrow(room, if (marked) Modifier else Modifier.reservesRoom()) }
-            }
-        },
-        modifier =
-            Modifier.selectable(
-                selected = selected,
-                interactionSource = interaction,
-                indication = null,
-                enabled = enabled,
-                role = Role.RadioButton,
-                onClick = onSelect,
-            ),
-        highlighted = selected,
-        highlightColor = MaterialTheme.zoonk.selectedTint,
-        interactionSource = interaction,
-        supporting = supporting,
-        meta = trailing?.let { { Text(it) } },
-        trailing = { RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk(), enabled = enabled) },
-    )
-}
-
 /** The rows for what comes between lessons, which say a failed save once under their list. */
 private val studyParts = listOf(PlanPart.Practice, PlanPart.Review, PlanPart.Mocks, PlanPart.Writing)
 

@@ -24,6 +24,8 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.ui.components.ChoiceRow
+import com.zoonk.android.ui.components.ChoiceRows
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -33,8 +35,6 @@ import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.SelectionChip
-import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TextItemRow
 import com.zoonk.api.models.LessonOrder
@@ -97,15 +97,13 @@ internal fun HowYouLearnScreen(
                 shown.value.order?.let { order ->
                     SectionHeader(order.goalTitle, Modifier.padding(horizontal = LIST_ITEM_INSET))
                     val label = stringResource(R.string.settings_study_order)
-                    SelectionChips(Modifier.padding(horizontal = LIST_ITEM_INSET).semantics { contentDescription = label }) {
-                        listOf(
-                            LessonOrder.TRY_FIRST to R.string.settings_situations_first,
-                            LessonOrder.EXPLAIN_FIRST to R.string.settings_explanations_first,
-                        ).forEach { (choice, name) ->
-                            SelectionChip(
-                                stringResource(name),
-                                order.value == choice,
-                                { submit { store.order(order.goalId, choice) } },
+                    Column(Modifier.padding(horizontal = LIST_ITEM_INSET).semantics { contentDescription = label }) {
+                        ChoiceRows(ORDER_CHOICES, selected = { (choice) -> order.value == choice }) { (choice, name) ->
+                            ChoiceRow(
+                                label = stringResource(name),
+                                description = null,
+                                selected = order.value == choice,
+                                onSelect = { submit { store.order(order.goalId, choice) } },
                                 enabled = !saving,
                             )
                         }
@@ -166,3 +164,9 @@ internal fun HowYouLearnScreen(
         )
     }
 }
+
+private val ORDER_CHOICES =
+    listOf(
+        LessonOrder.TRY_FIRST to R.string.settings_situations_first,
+        LessonOrder.EXPLAIN_FIRST to R.string.settings_explanations_first,
+    )
