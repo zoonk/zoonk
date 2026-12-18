@@ -144,14 +144,16 @@ function explainsOf(screen: ConvertedScreen | undefined): number | null {
     : null;
 }
 
-type Read = { index: number; order: "explainFirst" | "tryFirst"; readSoFar: number[] };
+type Read = { index: number; order: "explainFirst" | "tryFirst" };
+
+type ReadPositions = Read & { readSoFar: number[] };
 
 /**
  * Each acting screen read cold after the screens before it; a decision is also read the way a
  * learner who reads first meets it, after the explanations that name it.
  */
-function listReads(screens: readonly ConvertedScreen[]): Read[] {
-  return screens.flatMap((screen, index): Read[] => {
+function listReads(screens: readonly ConvertedScreen[]): ReadPositions[] {
+  return screens.flatMap((screen, index): ReadPositions[] => {
     if (!screen.ok || !isActing(screen)) {
       return [];
     }
@@ -170,6 +172,36 @@ function listReads(screens: readonly ConvertedScreen[]): Read[] {
         ? [{ index, order: "explainFirst" as const, readSoFar: [...before, ...explanations] }]
         : []),
     ];
+  });
+}
+
+export type ColdReadInput = Read & {
+  /** The option a graded screen accepts, or null when there's none to solve against. */
+  key: string | null;
+  screen: ColdReadScreen;
+  readSoFar: ColdReadScreen[];
+};
+
+/** What each cold read is given: the acting screen and the screens before it, keys removed. */
+export function listColdReads(screens: readonly ConvertedScreen[]): ColdReadInput[] {
+  const shown = (position: number) => {
+    const screen = screens[position];
+    return screen?.ok ? [toColdScreen(screen)] : [];
+  };
+
+  return listReads(screens).flatMap((read) => {
+    const screen = screens[read.index];
+
+    return screen?.ok
+      ? [
+          {
+            ...read,
+            key: findKey(screen),
+            readSoFar: read.readSoFar.flatMap((position) => shown(position)),
+            screen: toColdScreen(screen),
+          },
+        ]
+      : [];
   });
 }
 
@@ -211,30 +243,17 @@ export async function checkColdReads({
   problems: LessonGateProblem[];
   stats: ColdReadStats;
 }> {
-  const shown = (position: number) => {
-    const screen = screens[position];
-    return screen?.ok ? [toColdScreen(screen)] : [];
-  };
-
-  const reads = listReads(screens);
-
   const results = await Promise.all(
-    reads.map(async (read) => {
-      const screen = screens[read.index];
-
-      if (!screen?.ok) {
-        return null;
-      }
-
+    listColdReads(screens).map(async (read) => {
       const { data } = await readCold({
         analytics,
         language,
-        readSoFar: read.readSoFar.flatMap((position) => shown(position)),
-        screen: toColdScreen(screen),
+        readSoFar: read.readSoFar,
+        screen: read.screen,
         serviceTier,
       });
 
-      return { data, key: findKey(screen), read };
+      return { data, key: read.key, read };
     }),
   );
 
@@ -242,7 +261,7 @@ export async function checkColdReads({
   const giveaways: LessonGateProblem[] = [];
   const stats: ColdReadStats = { coldFailed: 0, mismatched: 0, reads: 0, solves: 0 };
 
-  for (const result of results.filter((entry) => entry !== null)) {
+  for (const result of results) {
     const { data, key, read } = result;
     const where = read.order === "explainFirst" ? " (read after its explanations)" : "";
     stats.reads += 1;

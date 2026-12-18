@@ -47,10 +47,13 @@ function formatScreens(screens: readonly ColdReadScreen[]): string {
 }
 
 /**
- * A newcomer's read is a comprehension task a smaller model does well, and it runs once per acting
- * screen, so it takes the cheaper tier: on the pipeline eval's first situation lesson (18 Dec 2026)
- * GPT-6 Astra's reads cost $0.27 a lesson against $0.11 for the whole review. The chain crosses
- * providers; no model comparison has chosen it yet.
+ * A newcomer's read runs once per acting screen, so it takes a cheaper tier than the review: on the
+ * pipeline eval's first situation lesson (18 Dec 2026) GPT-6 Astra's reads cost $0.27 a lesson
+ * against $0.11 for the whole review. On the `lesson-cold-read` eval (30 acting screens of real
+ * situation lessons with planted unexplained terms and cases moved off their screen, 18 Dec 2026),
+ * Terra labeled 59 of 60 runs right at $3.78/1k, Gemini 3.8 Flash 54 at $4.72/1k and GPT-6 Luna 53
+ * at $0.43/1k, both missing a quarter of the planted defects; Sonnet 5.5 (26/30, $9.65/1k), Flash
+ * Lite (24/30) and Haiku 5.5 (21/30) did worse on one run.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["google/gemini-3.8-flash", "anthropic/claude-sonnet-5.5"] as const;
