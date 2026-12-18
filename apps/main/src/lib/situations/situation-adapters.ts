@@ -1,20 +1,31 @@
-"use client";
-
 import { sendFromBrowser } from "@/lib/api/browser-api";
+import { type SituationWorld, situationWorldSchema } from "@zoonk/core/situations/contract";
 import { type SituationAdapters } from "@zoonk/player/lesson/lesson-player-types";
+import { type LessonSituations } from "./load-lesson-situations";
 
 async function sent(request: Promise<Response | null>): Promise<boolean> {
   const response = await request;
   return response?.ok ?? false;
 }
 
-/** Where the lesson's situations keep the learner's runs, rules and inputs: their goal, through the API. */
-export function situationAdaptersFor(goalId: string): SituationAdapters {
-  const goal = `/v1/goals/${encodeURIComponent(goalId)}` as const;
+async function keptWorld(request: Promise<Response | null>): Promise<SituationWorld | null> {
+  const response = await request;
+  const text = response?.ok ? await response.text() : "";
+  return text ? (situationWorldSchema.safeParse(JSON.parse(text)).data ?? null) : null;
+}
+
+export function situationAdaptersFor(
+  situations: LessonSituations | null,
+): SituationAdapters | null {
+  if (!situations) {
+    return null;
+  }
+
+  const goal = `/v1/goals/${encodeURIComponent(situations.goalId)}` as const;
 
   return {
     keepRun: (body) =>
-      sent(
+      keptWorld(
         sendFromBrowser({
           body,
           keepalive: true,
@@ -25,6 +36,6 @@ export function situationAdaptersFor(goalId: string): SituationAdapters {
     saveExploration: (body) =>
       sent(sendFromBrowser({ body, method: "PUT", path: `${goal}/explorations` })),
     saveRule: (body) =>
-      sent(sendFromBrowser({ body, method: "POST", path: `${goal}/worlds/rules` })),
+      keptWorld(sendFromBrowser({ body, method: "POST", path: `${goal}/worlds/rules` })),
   };
 }

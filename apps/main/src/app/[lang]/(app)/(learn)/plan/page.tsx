@@ -6,6 +6,7 @@ import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getActiveGoalSettings } from "@zoonk/core/goals/get-active-goal-settings";
 import { getOwnedGoal } from "@zoonk/core/learner/get-owned-goal";
+import { listSituationWorlds } from "@zoonk/core/situations/list-situation-worlds";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getLanguageProgressView } from "@zoonk/core/view-models/language/get-language-progress-view";
 import { getLanguageAlphabet } from "@zoonk/core/view-models/language/get-language-units-view";
@@ -16,6 +17,7 @@ import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
 import { getPathStanding } from "@zoonk/core/view-models/progress/get-progress-view";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
+import { type JourneyWorld } from "@zoonk/learn/journey/journey-screen";
 import { getPlanTopics } from "@zoonk/learn/journey/preparation/study-counts";
 import { toSyllabusSection } from "@zoonk/learn/syllabus/syllabus-section-view";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -252,8 +254,21 @@ async function OtherGoalFocus({ searchParams }: Props) {
   return <JourneyFocusClient goal={goal} key={goal.id} plan={{ ...plan, stages: [] }} />;
 }
 
+async function loadRunningWorlds(): Promise<JourneyWorld[]> {
+  const goalId = await getActiveGoalId();
+  const result = goalId ? await listSituationWorlds({ goalId }) : null;
+
+  return (result?.status === "ready" ? result.worlds : []).flatMap((world) => {
+    const [running] = world.pending;
+
+    return running
+      ? [{ href: `/worlds/${encodeURIComponent(world.worldId)}`, running, title: world.title }]
+      : [];
+  });
+}
+
 async function JourneyContent() {
-  const [readAt, result, { language, standing, syllabus }, alphabet, buddy, activeGoal] =
+  const [readAt, result, { language, standing, syllabus }, alphabet, buddy, activeGoal, worlds] =
     await Promise.all([
       getReadAt(),
       getPlanTabPathView(),
@@ -261,6 +276,7 @@ async function JourneyContent() {
       getLanguageAlphabet(),
       getLearnerBuddy(),
       getActiveGoalSettings(),
+      loadRunningWorlds(),
     ]);
 
   // A quick explanation has no plan, so the Plan offers to start a goal.
@@ -319,6 +335,7 @@ async function JourneyContent() {
       shareHref={`/plan-link/${plan.planId}`}
       startNextLevel={continueNextLevelAction.bind(null, goal.id)}
       syllabus={subjects}
+      worlds={worlds}
     />
   );
 }

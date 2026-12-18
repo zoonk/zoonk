@@ -1,5 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type CarriedWorld } from "../library/simulations/situation-carry";
 import { situationChoicesSchema } from "../library/simulations/situation-replay";
 import { idSchema } from "../library/steps/contract/content-schemas";
 
@@ -110,6 +111,15 @@ const worldRuleSchema = z
     id: "SituationWorldRule",
   });
 
+const carriedWorldSchema = z
+  .object({
+    pending: z.array(
+      z.object({ amount: z.number(), count: z.int(), record: idSchema, remaining: z.int() }),
+    ),
+    values: z.record(z.string(), z.number()),
+  })
+  .meta({ id: "SituationCarriedWorld" });
+
 const worldDecisionSchema = z
   .object({
     choices: situationChoicesSchema,
@@ -117,6 +127,9 @@ const worldDecisionSchema = z
     label: z.string().meta({ description: "The kept choice, as the situation names it" }),
     lessonId: uuidSchema(),
     lessonTitle: z.string().meta({ description: "The lesson's title when the choice was kept" }),
+    start: carriedWorldSchema
+      .nullable()
+      .meta({ description: "What the lesson started from; null for the situation's seed" }),
     stepId: uuidSchema(),
     turn: z
       .string()
@@ -145,9 +158,33 @@ export type SituationWorld = z.infer<typeof situationWorldSchema>;
 export type SituationWorldDecision = z.infer<typeof worldDecisionSchema>;
 export type SituationWorldRule = z.infer<typeof worldRuleSchema>;
 
-/** The carried values by quantity, as a situation's run reads them. */
-export function worldValueMap(world: Pick<SituationWorld, "values"> | undefined) {
-  return Object.fromEntries((world?.values ?? []).map((item) => [item.quantity, item.value]));
+function worldCarry(world: Pick<SituationWorld, "pending" | "values">): CarriedWorld {
+  return {
+    pending: world.pending.map(({ amount, count, record, remaining }) => ({
+      amount,
+      count,
+      record,
+      remaining,
+    })),
+    values: Object.fromEntries(world.values.map((item) => [item.quantity, item.value])),
+  };
+}
+
+/**
+ * A lesson always starts from the world as it was before its own first kept run, so keeping it
+ * again (the way back, a replay) never builds on itself. A world with no kept run gives the seed.
+ */
+export function lessonStart(
+  world: Pick<SituationWorld, "decisions" | "pending" | "values"> | null | undefined,
+  lessonId: string,
+): CarriedWorld | undefined {
+  const own = world?.decisions.find((item) => item.lessonId === lessonId);
+
+  if (own) {
+    return own.start ?? undefined;
+  }
+
+  return world && world.decisions.length > 0 ? worldCarry(world) : undefined;
 }
 
 export const situationWorldListSchema = z

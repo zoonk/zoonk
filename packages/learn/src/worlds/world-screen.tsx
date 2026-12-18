@@ -1,14 +1,9 @@
-"use client";
-
 import { formatSituationValue } from "@zoonk/core/library/simulations/situation-readings";
 import { type SituationWorld } from "@zoonk/core/situations/contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Button } from "@zoonk/ui/components/button";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
-import { cn } from "@zoonk/ui/lib/utils";
 import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId } from "react";
 import { DetailLayout } from "../_components/detail-page";
 import { EnterLink } from "../_components/enter-button";
 import {
@@ -22,29 +17,23 @@ import {
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { useAppLocale } from "../_utils/locale";
 import { LearnPageBar } from "../shell/learn-bar";
+import { WorldRecordDots } from "./world-row";
 
 export type WorldHrefs = { back: string; continue: string; lesson: (lessonId: string) => string };
 
-/** A record's turns as dots: filled for each one done, empty for each still to run. */
-function RecordDots({ done, total }: { done: number; total: number }) {
-  return (
-    <span aria-hidden="true" className="flex gap-1.5">
-      {Array.from({ length: total }, (_, index) => (
-        <span
-          className={cn("size-2.5 rounded-full", index < done ? "bg-foreground" : "bg-muted")}
-          key={index}
-        />
-      ))}
-    </span>
-  );
-}
-
-function Section({ children, title }: { children: React.ReactNode; title: string }) {
-  const id = useId();
-
+/** Each row says what it is, so a section's title is for screen readers. */
+function Section({
+  children,
+  id,
+  title,
+}: {
+  children: React.ReactNode;
+  id: string;
+  title: string;
+}) {
   return (
     <PageSection aria-labelledby={id}>
-      <PageSectionHeader>
+      <PageSectionHeader className="sr-only">
         <PageSectionTitle id={id}>{title}</PageSectionTitle>
       </PageSectionHeader>
       <ListGroup as="ul">{children}</ListGroup>
@@ -52,21 +41,14 @@ function Section({ children, title }: { children: React.ReactNode; title: string
   );
 }
 
-/**
- * A learner's world in a goal: what their decisions carried (values and records still running),
- * the rules they saved and each decision they kept, which opens its lesson again. Starting over
- * returns the world to its seed and keeps their rules.
- */
 export function WorldScreen({
   hrefs,
-  onRestart,
-  restarting,
+  restart,
   subtitle,
   world,
 }: {
   hrefs: WorldHrefs;
-  onRestart: () => void;
-  restarting: boolean;
+  restart: React.ReactNode;
   subtitle: string | null;
   world: SituationWorld;
 }) {
@@ -94,7 +76,7 @@ export function WorldScreen({
       </DetailHero>
 
       {carried && (
-        <Section title={t("Carried over")}>
+        <Section id="world-carried" title={t("Carried over")}>
           {world.pending.map((record) => (
             <li key={`${record.record}:${record.amount}:${record.remaining}`}>
               <ListRow>
@@ -102,13 +84,7 @@ export function WorldScreen({
                   <ListRowTitle>{record.label}</ListRowTitle>
                 </ListRowContent>
                 <ListRowTrailing className="gap-4 font-sans text-base">
-                  <RecordDots done={record.count - record.remaining} total={record.count} />
-                  <span className="sr-only">
-                    {t("{done} of {total}", {
-                      done: String(record.count - record.remaining),
-                      total: String(record.count),
-                    })}
-                  </span>
+                  <WorldRecordDots count={record.count} remaining={record.remaining} />
                   <span className="tabular-nums">
                     {formatSituationValue(record.unit, Math.abs(record.amount), locale)}
                   </span>
@@ -133,7 +109,7 @@ export function WorldScreen({
       )}
 
       {world.rules.length > 0 && (
-        <Section title={t("My rules")}>
+        <Section id="world-rules" title={t("My rules")}>
           {world.rules.map((rule) => (
             <li key={rule.slot}>
               <ListRow>
@@ -157,7 +133,7 @@ export function WorldScreen({
       )}
 
       {world.decisions.length > 0 && (
-        <Section title={t("Decisions")}>
+        <Section id="world-decisions" title={t("Decisions")}>
           {world.decisions.map((decision) => (
             <li key={decision.stepId}>
               <ListRowLink
@@ -173,10 +149,7 @@ export function WorldScreen({
         </Section>
       )}
 
-      <Button className="self-center" disabled={restarting} onClick={onRestart} variant="ghost">
-        <RotateCcwIcon aria-hidden="true" />
-        {t("Start over")}
-      </Button>
+      {restart}
     </DetailLayout>
   );
 }

@@ -62,3 +62,12 @@ export function SituationStepper({
     </div>
   );
 }
+
+export function SituationInputRow(props: React.ComponentProps<typeof SituationStepper>) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <span className="text-lg">{props.input.label}</span>
+      <SituationStepper {...props} />
+    </div>
+  );
+}

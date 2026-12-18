@@ -52,10 +52,7 @@ function Chip({
   );
 }
 
-/**
- * The learner's rule as a sentence over the situation's chips, run on a separate practice case so
- * they see what it does. Nothing here is graded, and "Not now" leaves it unsaved.
- */
+/** Never graded; "Not now" leaves the rule unsaved. */
 export function SimulationRuleView({ isLocked, step }: LessonStepViewProps<SimulationStep>) {
   const t = useExtracted();
   const { actions } = useLessonPlayer();

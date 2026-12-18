@@ -1,3 +1,4 @@
+import { type CarriedWorld } from "../../library/simulations/situation-carry";
 import { type SituationRunResult } from "../../library/simulations/situation-run";
 import {
   type Situation,
@@ -33,10 +34,10 @@ function pendingRecords(situation: Situation, run: Ended): SituationWorld["pendi
   });
 }
 
-/** The first move the situation names as a decision, else the first move played. */
 function decisionFor(
   step: SituationStep,
   choices: readonly SituationChoice[],
+  start: CarriedWorld | undefined,
 ): SituationWorldDecision {
   const { situation } = step;
 
@@ -53,29 +54,45 @@ function decisionFor(
     label: named?.move?.decision ?? named?.move?.label ?? "",
     lessonId: step.lessonId,
     lessonTitle: step.lessonTitle,
+    start: start ? { pending: [...start.pending], values: { ...start.values } } : null,
     stepId: step.stepId,
     turn: situation.turns[named?.beat?.turn ?? 0]?.label ?? "",
   };
 }
 
-/** The world after keeping a run: its carried values and pending records, the decision first. */
+/**
+ * What the situation carries replaces the world's; what it doesn't touch stays, so a later lesson
+ * about something else keeps the installments an earlier one left running.
+ */
 export function worldAfterRun({
   choices,
   run,
+  start,
   step,
   world,
 }: {
   choices: readonly SituationChoice[];
   run: Ended;
+  start: CarriedWorld | undefined;
   step: SituationStep;
   world: SituationWorld;
 }): SituationWorld {
+  const { situation } = step;
   const others = world.decisions.filter((item) => item.lessonId !== step.lessonId);
+  const carried = new Set(situation.quantities.flatMap((item) => (item.carry ? [item.id] : [])));
+  const records = new Set(situation.records.map((item) => item.id));
 
   return {
     ...world,
-    decisions: [decisionFor(step, choices), ...others].slice(0, MAX_WORLD_DECISIONS),
-    pending: pendingRecords(step.situation, run),
-    values: carriedValues(step.situation, run),
+    decisions: [decisionFor(step, choices, start), ...others].slice(0, MAX_WORLD_DECISIONS),
+    pending: [
+      ...pendingRecords(situation, run),
+      ...world.pending.filter((item) => !records.has(item.record)),
+    ],
+    title: situation.world?.title ?? world.title,
+    values: [
+      ...carriedValues(situation, run),
+      ...world.values.filter((item) => !carried.has(item.quantity)),
+    ],
   };
 }

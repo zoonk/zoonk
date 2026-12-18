@@ -9,14 +9,15 @@ export const SITUATION_MARGIN = 1e-6;
 
 export type SituationRule = { action: string; slot: string; trigger: string; value: number };
 
+export type PendingRecord = { amount: number; count: number; record: string; remaining: number };
+
+/** `starts` and `pending` come from the learner's world and replace the seed's `start`s. */
 export type SituationRunContext = {
   facts?: SituationFactValues;
+  pending?: readonly PendingRecord[];
   rule?: SituationRule | null;
-  /** Carried values from the learner's world, read instead of each quantity's `start`. */
   starts?: Readonly<Record<string, number>>;
 };
-
-type PendingRecord = { amount: number; count: number; record: string; remaining: number };
 
 type TurnTrace = { pending: PendingRecord[]; turn: number; values: Record<string, number> };
 
@@ -55,7 +56,6 @@ export type SituationRunResult =
     }
   | { error: string; status: "invalid" };
 
-/** A run the situation can't play: a move or value it doesn't have, a formula that fails. */
 export class SituationRunError extends Error {
   override name = "SituationRunError";
 }

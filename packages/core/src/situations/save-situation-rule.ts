@@ -1,13 +1,7 @@
 import "server-only";
-import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { isOnSteps } from "../library/simulations/situation-shape-parts";
 import { type Situation } from "../library/steps/contract/simulation-content";
-import {
-  emptyWorld,
-  findSituationStep,
-  findWorld,
-  storeWorld,
-} from "./_utils/situation-world-rows";
+import { findStepWorld, storeWorld } from "./_utils/situation-world-rows";
 import {
   type SaveSituationRuleInput,
   type SituationWorld,
@@ -51,7 +45,6 @@ function toRule(situation: Situation, input: SaveSituationRuleInput): SituationW
     : null;
 }
 
-/** Saves a rule the learner built from a situation's slot to their world, at most three, newest first. */
 export async function saveSituationRule({
   goalId,
   input,
@@ -59,23 +52,14 @@ export async function saveSituationRule({
   goalId: string;
   input: SaveSituationRuleInput;
 }): Promise<SaveSituationRuleResult> {
-  const owned = await findOwnedGoal(goalId);
-  const parsed = saveSituationRuleSchema.safeParse(input);
+  const found = await findStepWorld({ goalId, input, schema: saveSituationRuleSchema });
 
-  if (owned.status !== "ready") {
-    return owned;
+  if (found.status !== "ready") {
+    return found;
   }
 
-  const step = parsed.success
-    ? await findSituationStep({ stepId: parsed.data.stepId, userId: owned.userId })
-    : null;
-
-  if (!parsed.success || !step) {
-    return { status: "notFound" };
-  }
-
-  const rule = toRule(step.situation, parsed.data);
-  const { world } = step.situation;
+  const rule = toRule(found.step.situation, found.input);
+  const { world } = found;
 
   if (!rule) {
     return { status: "invalid" };
@@ -85,18 +69,14 @@ export async function saveSituationRule({
     return { status: "ignored" };
   }
 
-  const stored =
-    (await findWorld({ goalId: owned.goal.id, worldId: world.id })) ??
-    emptyWorld({ ...step.situation, world });
-
   const next = {
-    ...stored,
-    rules: [rule, ...stored.rules.filter((item) => item.slot !== rule.slot)].slice(
+    ...world,
+    rules: [rule, ...world.rules.filter((item) => item.slot !== rule.slot)].slice(
       0,
       MAX_WORLD_RULES,
     ),
   };
 
-  await storeWorld({ goalId: owned.goal.id, userId: owned.userId, world: next });
+  await storeWorld({ goalId: found.goalId, userId: found.userId, world: next });
   return { status: "saved", world: next };
 }

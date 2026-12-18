@@ -358,6 +358,7 @@
     "./wait/wait-deck": "./src/wait/wait-deck.tsx",
     "./wait/wait-screen": "./src/wait/wait-screen.tsx",
     "./week/logbook-screen": "./src/week/logbook-screen.tsx",
+    "./worlds/world-row": "./src/worlds/world-row.tsx",
     "./worlds/world-screen": "./src/worlds/world-screen.tsx",
     "./writing/writing-answer": "./src/writing/writing-answer.tsx",
     "./writing/writing-next-step": "./src/writing/writing-next-step.tsx",

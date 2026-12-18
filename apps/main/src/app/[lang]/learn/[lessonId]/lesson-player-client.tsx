@@ -147,6 +147,7 @@ function createAdapters({
 }
 
 const NO_SAVED_RUNS = {};
+const worldHref = (worldId: string) => `/worlds/${encodeURIComponent(worldId)}`;
 const NO_WORLDS: LessonSituations["worlds"] = [];
 
 type LessonPlayerClientProps = {
@@ -170,7 +171,6 @@ type LessonPlayerClientProps = {
   resume?: LessonRunAnswers;
   saved?: boolean;
   routing?: LessonRouting;
-  /** The learner's last runs and world, when the lesson has situation screens and a goal. */
   situations?: LessonSituations | null;
   finishedBlockId?: string | null;
   opening?: LessonOpening;
@@ -283,15 +283,11 @@ function LessonPlayerVisit({
     });
   }
 
-  const situationAdapters = useMemo(
-    () => (situations ? situationAdaptersFor(situations.goalId) : null),
-    [situations],
-  );
-
   return (
     <SituationHostProvider
-      adapters={situationAdapters}
+      adapters={situationAdaptersFor(situations)}
       saved={situations?.saved ?? NO_SAVED_RUNS}
+      worldHref={worldHref}
       worlds={situations?.worlds ?? NO_WORLDS}
     >
       <LessonPlayerProvider

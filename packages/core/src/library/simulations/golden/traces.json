@@ -56,47 +56,18 @@
             "quantity": "month",
             "to": -3000,
             "turn": 2
-          },
-          {
-            "from": -3000,
-            "quantity": "month",
-            "to": 10000,
-            "turn": 3
-          },
-          {
-            "from": 10000,
-            "quantity": "month",
-            "to": 2000,
-            "turn": 3
-          },
-          {
-            "from": 2000,
-            "quantity": "month",
-            "to": 9000,
-            "turn": 4
-          },
-          {
-            "from": 9000,
-            "quantity": "month",
-            "to": 1000,
-            "turn": 4
-          },
-          {
-            "from": 1000,
-            "quantity": "month",
-            "to": 8000,
-            "turn": 5
-          },
-          {
-            "from": 8000,
-            "quantity": "month",
-            "to": 0,
-            "turn": 5
           }
         ],
         "outcome": "short",
         "outcomeTurn": 2,
-        "pending": [],
+        "pending": [
+          {
+            "amount": -8000,
+            "count": 6,
+            "record": "parcela",
+            "remaining": 3
+          }
+        ],
         "status": "ended",
         "trace": [
           {
@@ -146,51 +117,10 @@
               "reserve": 0,
               "bought": 1
             }
-          },
-          {
-            "pending": [
-              {
-                "amount": -8000,
-                "count": 6,
-                "record": "parcela",
-                "remaining": 2
-              }
-            ],
-            "turn": 3,
-            "values": {
-              "month": 2000,
-              "reserve": 0,
-              "bought": 1
-            }
-          },
-          {
-            "pending": [
-              {
-                "amount": -8000,
-                "count": 6,
-                "record": "parcela",
-                "remaining": 1
-              }
-            ],
-            "turn": 4,
-            "values": {
-              "month": 1000,
-              "reserve": 0,
-              "bought": 1
-            }
-          },
-          {
-            "pending": [],
-            "turn": 5,
-            "values": {
-              "month": 0,
-              "reserve": 0,
-              "bought": 1
-            }
           }
         ],
         "values": {
-          "month": 0,
+          "month": -3000,
           "reserve": 0,
           "bought": 1
         }
@@ -276,47 +206,18 @@
             "quantity": "month",
             "to": 0,
             "turn": 2
-          },
-          {
-            "from": 0,
-            "quantity": "month",
-            "to": 10000,
-            "turn": 3
-          },
-          {
-            "from": 10000,
-            "quantity": "month",
-            "to": 2000,
-            "turn": 3
-          },
-          {
-            "from": 2000,
-            "quantity": "month",
-            "to": 9000,
-            "turn": 4
-          },
-          {
-            "from": 9000,
-            "quantity": "month",
-            "to": 1000,
-            "turn": 4
-          },
-          {
-            "from": 1000,
-            "quantity": "month",
-            "to": 8000,
-            "turn": 5
-          },
-          {
-            "from": 8000,
-            "quantity": "month",
-            "to": 0,
-            "turn": 5
           }
         ],
         "outcome": "closes",
         "outcomeTurn": null,
-        "pending": [],
+        "pending": [
+          {
+            "amount": -8000,
+            "count": 6,
+            "record": "parcela",
+            "remaining": 3
+          }
+        ],
         "status": "ended",
         "trace": [
           {
@@ -361,47 +262,6 @@
               }
             ],
             "turn": 2,
-            "values": {
-              "month": 0,
-              "reserve": 0,
-              "bought": 1
-            }
-          },
-          {
-            "pending": [
-              {
-                "amount": -8000,
-                "count": 6,
-                "record": "parcela",
-                "remaining": 2
-              }
-            ],
-            "turn": 3,
-            "values": {
-              "month": 2000,
-              "reserve": 0,
-              "bought": 1
-            }
-          },
-          {
-            "pending": [
-              {
-                "amount": -8000,
-                "count": 6,
-                "record": "parcela",
-                "remaining": 1
-              }
-            ],
-            "turn": 4,
-            "values": {
-              "month": 1000,
-              "reserve": 0,
-              "bought": 1
-            }
-          },
-          {
-            "pending": [],
-            "turn": 5,
             "values": {
               "month": 0,
               "reserve": 0,
@@ -496,47 +356,18 @@
             "quantity": "month",
             "to": -2000,
             "turn": 2
-          },
-          {
-            "from": -2000,
-            "quantity": "month",
-            "to": 10000,
-            "turn": 3
-          },
-          {
-            "from": 10000,
-            "quantity": "month",
-            "to": 2000,
-            "turn": 3
-          },
-          {
-            "from": 2000,
-            "quantity": "month",
-            "to": 9000,
-            "turn": 4
-          },
-          {
-            "from": 9000,
-            "quantity": "month",
-            "to": 1000,
-            "turn": 4
-          },
-          {
-            "from": 1000,
-            "quantity": "month",
-            "to": 8000,
-            "turn": 5
-          },
-          {
-            "from": 8000,
-            "quantity": "month",
-            "to": 0,
-            "turn": 5
           }
         ],
         "outcome": "short",
         "outcomeTurn": 2,
-        "pending": [],
+        "pending": [
+          {
+            "amount": -8000,
+            "count": 6,
+            "record": "parcela",
+            "remaining": 3
+          }
+        ],
         "status": "ended",
         "trace": [
           {
@@ -586,51 +417,10 @@
               "reserve": 0,
               "bought": 1
             }
-          },
-          {
-            "pending": [
-              {
-                "amount": -8000,
-                "count": 6,
-                "record": "parcela",
-                "remaining": 2
-              }
-            ],
-            "turn": 3,
-            "values": {
-              "month": 2000,
-              "reserve": 0,
-              "bought": 1
-            }
-          },
-          {
-            "pending": [
-              {
-                "amount": -8000,
-                "count": 6,
-                "record": "parcela",
-                "remaining": 1
-              }
-            ],
-            "turn": 4,
-            "values": {
-              "month": 1000,
-              "reserve": 0,
-              "bought": 1
-            }
-          },
-          {
-            "pending": [],
-            "turn": 5,
-            "values": {
-              "month": 0,
-              "reserve": 0,
-              "bought": 1
-            }
           }
         ],
         "values": {
-          "month": 0,
+          "month": -2000,
           "reserve": 0,
           "bought": 1
         }
@@ -666,24 +456,6 @@
             "quantity": "month",
             "to": 5000,
             "turn": 2
-          },
-          {
-            "from": 5000,
-            "quantity": "month",
-            "to": 10000,
-            "turn": 3
-          },
-          {
-            "from": 10000,
-            "quantity": "month",
-            "to": 9000,
-            "turn": 4
-          },
-          {
-            "from": 9000,
-            "quantity": "month",
-            "to": 8000,
-            "turn": 5
           }
         ],
         "outcome": "skipped",
@@ -717,37 +489,10 @@
               "reserve": 0,
               "bought": 0
             }
-          },
-          {
-            "pending": [],
-            "turn": 3,
-            "values": {
-              "month": 10000,
-              "reserve": 0,
-              "bought": 0
-            }
-          },
-          {
-            "pending": [],
-            "turn": 4,
-            "values": {
-              "month": 9000,
-              "reserve": 0,
-              "bought": 0
-            }
-          },
-          {
-            "pending": [],
-            "turn": 5,
-            "values": {
-              "month": 8000,
-              "reserve": 0,
-              "bought": 0
-            }
           }
         ],
         "values": {
-          "month": 8000,
+          "month": 5000,
           "reserve": 0,
           "bought": 0
         }
@@ -835,47 +580,18 @@
             "quantity": "month",
             "to": 0,
             "turn": 2
-          },
-          {
-            "from": 0,
-            "quantity": "month",
-            "to": 10000,
-            "turn": 3
-          },
-          {
-            "from": 10000,
-            "quantity": "month",
-            "to": 2000,
-            "turn": 3
-          },
-          {
-            "from": 2000,
-            "quantity": "month",
-            "to": 9000,
-            "turn": 4
-          },
-          {
-            "from": 9000,
-            "quantity": "month",
-            "to": 1000,
-            "turn": 4
-          },
-          {
-            "from": 1000,
-            "quantity": "month",
-            "to": 8000,
-            "turn": 5
-          },
-          {
-            "from": 8000,
-            "quantity": "month",
-            "to": 0,
-            "turn": 5
           }
         ],
         "outcome": "closes",
         "outcomeTurn": null,
-        "pending": [],
+        "pending": [
+          {
+            "amount": -8000,
+            "count": 6,
+            "record": "parcela",
+            "remaining": 3
+          }
+        ],
         "status": "ended",
         "trace": [
           {
@@ -920,47 +636,6 @@
               }
             ],
             "turn": 2,
-            "values": {
-              "month": 0,
-              "reserve": 0,
-              "bought": 1
-            }
-          },
-          {
-            "pending": [
-              {
-                "amount": -8000,
-                "count": 6,
-                "record": "parcela",
-                "remaining": 2
-              }
-            ],
-            "turn": 3,
-            "values": {
-              "month": 2000,
-              "reserve": 0,
-              "bought": 1
-            }
-          },
-          {
-            "pending": [
-              {
-                "amount": -8000,
-                "count": 6,
-                "record": "parcela",
-                "remaining": 1
-              }
-            ],
-            "turn": 4,
-            "values": {
-              "month": 1000,
-              "reserve": 0,
-              "bought": 1
-            }
-          },
-          {
-            "pending": [],
-            "turn": 5,
             "values": {
               "month": 0,
               "reserve": 0,
@@ -1062,47 +737,18 @@
             "quantity": "month",
             "to": 0,
             "turn": 2
-          },
-          {
-            "from": 0,
-            "quantity": "month",
-            "to": 10000,
-            "turn": 3
-          },
-          {
-            "from": 10000,
-            "quantity": "month",
-            "to": 2000,
-            "turn": 3
-          },
-          {
-            "from": 2000,
-            "quantity": "month",
-            "to": 9000,
-            "turn": 4
-          },
-          {
-            "from": 9000,
-            "quantity": "month",
-            "to": 1000,
-            "turn": 4
-          },
-          {
-            "from": 1000,
-            "quantity": "month",
-            "to": 8000,
-            "turn": 5
-          },
-          {
-            "from": 8000,
-            "quantity": "month",
-            "to": 0,
-            "turn": 5
           }
         ],
         "outcome": "closes",
         "outcomeTurn": null,
-        "pending": [],
+        "pending": [
+          {
+            "amount": -8000,
+            "count": 6,
+            "record": "parcela",
+            "remaining": 3
+          }
+        ],
         "status": "ended",
         "trace": [
           {
@@ -1152,47 +798,6 @@
               "reserve": 0,
               "bought": 1
             }
-          },
-          {
-            "pending": [
-              {
-                "amount": -8000,
-                "count": 6,
-                "record": "parcela",
-                "remaining": 2
-              }
-            ],
-            "turn": 3,
-            "values": {
-              "month": 2000,
-              "reserve": 0,
-              "bought": 1
-            }
-          },
-          {
-            "pending": [
-              {
-                "amount": -8000,
-                "count": 6,
-                "record": "parcela",
-                "remaining": 1
-              }
-            ],
-            "turn": 4,
-            "values": {
-              "month": 1000,
-              "reserve": 0,
-              "bought": 1
-            }
-          },
-          {
-            "pending": [],
-            "turn": 5,
-            "values": {
-              "month": 0,
-              "reserve": 0,
-              "bought": 1
-            }
           }
         ],
         "values": {
@@ -1218,7 +823,7 @@
           "installments": 12
         }
       },
-      "name": "the twist: 12x de R$ 40 leaves R$ 10 in março and six still pending",
+      "name": "the twist: 12x de R$ 40 leaves R$ 10 in março and nine still pending",
       "situation": "parcelamento",
       "expected": {
         "changes": [
@@ -1263,42 +868,6 @@
             "quantity": "month",
             "to": 1000,
             "turn": 2
-          },
-          {
-            "from": 1000,
-            "quantity": "month",
-            "to": 10000,
-            "turn": 3
-          },
-          {
-            "from": 10000,
-            "quantity": "month",
-            "to": 6000,
-            "turn": 3
-          },
-          {
-            "from": 6000,
-            "quantity": "month",
-            "to": 9000,
-            "turn": 4
-          },
-          {
-            "from": 9000,
-            "quantity": "month",
-            "to": 5000,
-            "turn": 4
-          },
-          {
-            "from": 5000,
-            "quantity": "month",
-            "to": 8000,
-            "turn": 5
-          },
-          {
-            "from": 8000,
-            "quantity": "month",
-            "to": 4000,
-            "turn": 5
           }
         ],
         "outcome": "closes",
@@ -1308,7 +877,7 @@
             "amount": -4000,
             "count": 12,
             "record": "parcela",
-            "remaining": 6
+            "remaining": 9
           }
         ],
         "status": "ended",
@@ -1360,58 +929,10 @@
               "reserve": 0,
               "bought": 1
             }
-          },
-          {
-            "pending": [
-              {
-                "amount": -4000,
-                "count": 12,
-                "record": "parcela",
-                "remaining": 8
-              }
-            ],
-            "turn": 3,
-            "values": {
-              "month": 6000,
-              "reserve": 0,
-              "bought": 1
-            }
-          },
-          {
-            "pending": [
-              {
-                "amount": -4000,
-                "count": 12,
-                "record": "parcela",
-                "remaining": 7
-              }
-            ],
-            "turn": 4,
-            "values": {
-              "month": 5000,
-              "reserve": 0,
-              "bought": 1
-            }
-          },
-          {
-            "pending": [
-              {
-                "amount": -4000,
-                "count": 12,
-                "record": "parcela",
-                "remaining": 6
-              }
-            ],
-            "turn": 5,
-            "values": {
-              "month": 4000,
-              "reserve": 0,
-              "bought": 1
-            }
           }
         ],
         "values": {
-          "month": 4000,
+          "month": 1000,
           "reserve": 0,
           "bought": 1
         }
@@ -1805,6 +1326,449 @@
       "expected": {
         "beat": "look",
         "status": "awaiting"
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "abr",
+          "inputs": {},
+          "move": "large"
+        }
+      ],
+      "name": "arriving without a world: the seeded installments make the large pizza bite",
+      "situation": "casaAbril",
+      "context": {},
+      "expected": {
+        "changes": [
+          {
+            "from": 0,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "ate",
+            "to": 1,
+            "turn": 0
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 7000,
+            "turn": 0
+          },
+          {
+            "from": 7000,
+            "quantity": "month",
+            "to": -1000,
+            "turn": 0
+          },
+          {
+            "from": -1000,
+            "quantity": "month",
+            "to": 9000,
+            "turn": 1
+          },
+          {
+            "from": 9000,
+            "quantity": "month",
+            "to": 1000,
+            "turn": 1
+          },
+          {
+            "from": 1000,
+            "quantity": "month",
+            "to": 8000,
+            "turn": 2
+          },
+          {
+            "from": 8000,
+            "quantity": "month",
+            "to": 0,
+            "turn": 2
+          }
+        ],
+        "outcome": "short",
+        "outcomeTurn": 0,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "remaining": 2,
+                "record": "parcela"
+              }
+            ],
+            "turn": 0,
+            "values": {
+              "month": -1000,
+              "reserve": 0,
+              "ate": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "remaining": 1,
+                "record": "parcela"
+              }
+            ],
+            "turn": 1,
+            "values": {
+              "month": 1000,
+              "reserve": 0,
+              "ate": 1
+            }
+          },
+          {
+            "pending": [],
+            "turn": 2,
+            "values": {
+              "month": 0,
+              "reserve": 0,
+              "ate": 1
+            }
+          }
+        ],
+        "values": {
+          "month": 0,
+          "reserve": 0,
+          "ate": 1
+        }
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "abr",
+          "inputs": {},
+          "move": "large"
+        }
+      ],
+      "context": {
+        "pending": [],
+        "starts": {}
+      },
+      "name": "a world that never bought the machine has room for the large pizza",
+      "situation": "casaAbril",
+      "expected": {
+        "changes": [
+          {
+            "from": 0,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "ate",
+            "to": 1,
+            "turn": 0
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 7000,
+            "turn": 0
+          },
+          {
+            "from": 7000,
+            "quantity": "month",
+            "to": 9000,
+            "turn": 1
+          },
+          {
+            "from": 9000,
+            "quantity": "month",
+            "to": 8000,
+            "turn": 2
+          }
+        ],
+        "outcome": "closes",
+        "outcomeTurn": null,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [],
+            "turn": 0,
+            "values": {
+              "month": 7000,
+              "reserve": 0,
+              "ate": 1
+            }
+          },
+          {
+            "pending": [],
+            "turn": 1,
+            "values": {
+              "month": 9000,
+              "reserve": 0,
+              "ate": 1
+            }
+          },
+          {
+            "pending": [],
+            "turn": 2,
+            "values": {
+              "month": 8000,
+              "reserve": 0,
+              "ate": 1
+            }
+          }
+        ],
+        "values": {
+          "month": 8000,
+          "reserve": 0,
+          "ate": 1
+        }
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "abr",
+          "inputs": {},
+          "move": "large"
+        }
+      ],
+      "context": {
+        "pending": [
+          {
+            "amount": -8000,
+            "count": 6,
+            "record": "parcela",
+            "remaining": 3
+          }
+        ],
+        "starts": {
+          "reserve": 1000
+        }
+      },
+      "name": "a carried R$ 10 covers the large pizza next to the carried installments",
+      "situation": "casaAbril",
+      "expected": {
+        "changes": [
+          {
+            "from": 0,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "ate",
+            "to": 1,
+            "turn": 0
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 7000,
+            "turn": 0
+          },
+          {
+            "from": 7000,
+            "quantity": "month",
+            "to": -1000,
+            "turn": 0
+          },
+          {
+            "from": 1000,
+            "quantity": "reserve",
+            "to": 0,
+            "turn": 0
+          },
+          {
+            "from": -1000,
+            "quantity": "month",
+            "to": 0,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "month",
+            "to": 9000,
+            "turn": 1
+          },
+          {
+            "from": 9000,
+            "quantity": "month",
+            "to": 1000,
+            "turn": 1
+          },
+          {
+            "from": 1000,
+            "quantity": "month",
+            "to": 8000,
+            "turn": 2
+          },
+          {
+            "from": 8000,
+            "quantity": "month",
+            "to": 0,
+            "turn": 2
+          }
+        ],
+        "outcome": "closes",
+        "outcomeTurn": null,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 2
+              }
+            ],
+            "turn": 0,
+            "values": {
+              "month": 0,
+              "reserve": 0,
+              "ate": 1
+            }
+          },
+          {
+            "pending": [
+              {
+                "amount": -8000,
+                "count": 6,
+                "record": "parcela",
+                "remaining": 1
+              }
+            ],
+            "turn": 1,
+            "values": {
+              "month": 1000,
+              "reserve": 0,
+              "ate": 1
+            }
+          },
+          {
+            "pending": [],
+            "turn": 2,
+            "values": {
+              "month": 0,
+              "reserve": 0,
+              "ate": 1
+            }
+          }
+        ],
+        "values": {
+          "month": 0,
+          "reserve": 0,
+          "ate": 1
+        }
+      }
+    },
+    {
+      "choices": [
+        {
+          "beat": "abr",
+          "inputs": {},
+          "move": "medium"
+        }
+      ],
+      "context": {
+        "pending": [
+          {
+            "amount": -8000,
+            "count": 6,
+            "record": "parcela",
+            "remaining": 1
+          }
+        ],
+        "starts": {}
+      },
+      "name": "the last carried installment ends in abril",
+      "situation": "casaAbril",
+      "expected": {
+        "changes": [
+          {
+            "from": 0,
+            "quantity": "month",
+            "to": 10000,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "ate",
+            "to": 1,
+            "turn": 0
+          },
+          {
+            "from": 10000,
+            "quantity": "month",
+            "to": 8000,
+            "turn": 0
+          },
+          {
+            "from": 8000,
+            "quantity": "month",
+            "to": 0,
+            "turn": 0
+          },
+          {
+            "from": 0,
+            "quantity": "month",
+            "to": 9000,
+            "turn": 1
+          },
+          {
+            "from": 9000,
+            "quantity": "month",
+            "to": 8000,
+            "turn": 2
+          }
+        ],
+        "outcome": "closes",
+        "outcomeTurn": null,
+        "pending": [],
+        "status": "ended",
+        "trace": [
+          {
+            "pending": [],
+            "turn": 0,
+            "values": {
+              "month": 0,
+              "reserve": 0,
+              "ate": 1
+            }
+          },
+          {
+            "pending": [],
+            "turn": 1,
+            "values": {
+              "month": 9000,
+              "reserve": 0,
+              "ate": 1
+            }
+          },
+          {
+            "pending": [],
+            "turn": 2,
+            "values": {
+              "month": 8000,
+              "reserve": 0,
+              "ate": 1
+            }
+          }
+        ],
+        "values": {
+          "month": 8000,
+          "reserve": 0,
+          "ate": 1
+        }
       }
     }
   ]

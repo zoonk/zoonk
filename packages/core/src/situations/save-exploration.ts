@@ -7,10 +7,7 @@ import { type SaveExplorationInput, saveExplorationInputSchema } from "./contrac
 
 export type SaveExplorationResult = { status: "notFound" | "saved" | "unauthorized" };
 
-/**
- * Keeps what the learner last left on an explorable screen in this goal, so it reopens there. It
- * replaces the earlier values and never touches answers: grading never reads it.
- */
+/** Never an answer: grading doesn't read it. */
 export async function saveExploration({
   goalId,
   input,

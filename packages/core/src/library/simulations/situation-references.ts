@@ -1,4 +1,8 @@
-import { type Situation, type SituationChoice } from "../steps/contract/simulation-content";
+import {
+  type Situation,
+  type SituationChoice,
+  type SituationRecord,
+} from "../steps/contract/simulation-content";
 import {
   type Scope,
   type SituationShapeIssue,
@@ -50,6 +54,33 @@ function turnIssues(situation: Situation): SituationShapeIssue[] {
   );
 }
 
+function recordIssues(
+  record: SituationRecord,
+  quantityIds: ReadonlySet<string>,
+  index: number,
+): SituationShapeIssue[] {
+  const path = ["records", index];
+  const { carry, start } = record;
+
+  return [
+    ...need(
+      quantityIds.has(record.target),
+      `Record "${record.id}" adds to unknown "${record.target}"`,
+      path,
+    ),
+    ...need(
+      !start || (start.remaining <= start.count && start.count <= record.maxCount),
+      `Record "${record.id}" starts with more turns left than it runs`,
+      path,
+    ),
+    ...need(
+      !carry || (carry.amount.min <= carry.amount.max && carry.maxRemaining <= record.maxCount),
+      `Record "${record.id}" carries an empty range or more turns than it runs`,
+      path,
+    ),
+  ];
+}
+
 function quantityIssues(situation: Situation): SituationShapeIssue[] {
   const quantityIds = new Set(situation.quantities.map((item) => item.id));
 
@@ -61,13 +92,7 @@ function quantityIssues(situation: Situation): SituationShapeIssue[] {
         ["quantities", index],
       ),
     ),
-    ...situation.records.flatMap((record, index) =>
-      need(
-        quantityIds.has(record.target),
-        `Record "${record.id}" adds to unknown "${record.target}"`,
-        ["records", index],
-      ),
-    ),
+    ...situation.records.flatMap((record, index) => recordIssues(record, quantityIds, index)),
     ...situation.readings.flatMap((reading, index) => [
       ...need(
         quantityIds.has(reading.quantity),
@@ -214,7 +239,6 @@ function twistIssues(situation: Situation): SituationShapeIssue[] {
   });
 }
 
-/** Every name a situation's parts point at exists, and each formula reads only known names. */
 export function situationReferenceIssues(situation: Situation): SituationShapeIssue[] {
   return [
     ...turnIssues(situation),

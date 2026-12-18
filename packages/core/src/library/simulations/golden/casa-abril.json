@@ -1,0 +1,184 @@
+{
+  "id": "casaAbril",
+  "turns": [
+    { "label": "abr", "name": "abril" },
+    { "label": "mai", "name": "maio" },
+    { "label": "jun", "name": "junho" }
+  ],
+  "facts": [
+    {
+      "id": "free",
+      "label": "Livre por mês",
+      "unit": { "kind": "money", "currency": "BRL", "minorDigits": 2 },
+      "value": [10000, 9000, 8000]
+    },
+    {
+      "id": "pizza",
+      "label": "Pizza grande",
+      "unit": { "kind": "money", "currency": "BRL", "minorDigits": 2 },
+      "value": 3000
+    },
+    {
+      "id": "smallPizza",
+      "label": "Pizza média",
+      "unit": { "kind": "money", "currency": "BRL", "minorDigits": 2 },
+      "value": 2000
+    }
+  ],
+  "quantities": [
+    {
+      "id": "month",
+      "label": "Sobra do mês",
+      "unit": { "kind": "money", "currency": "BRL", "minorDigits": 2 },
+      "start": 0,
+      "min": -20000,
+      "max": 20000
+    },
+    {
+      "id": "reserve",
+      "label": "Guardado",
+      "unit": { "kind": "money", "currency": "BRL", "minorDigits": 2 },
+      "start": 0,
+      "min": 0,
+      "max": 20000,
+      "carry": { "min": 0, "max": 3000, "step": 1000 }
+    },
+    { "id": "ate", "label": "Pizza", "unit": { "kind": "count" }, "start": 0, "min": 0, "max": 1 }
+  ],
+  "records": [
+    {
+      "id": "parcela",
+      "label": "Máquina de lavar",
+      "target": "month",
+      "maxPending": 2,
+      "maxCount": 12,
+      "start": { "amount": -8000, "count": 6, "remaining": 3 },
+      "carry": { "amount": { "min": -8000, "max": -8000, "step": 1000 }, "maxRemaining": 3 }
+    }
+  ],
+  "eachTurn": {
+    "start": [{ "op": "set", "quantity": "month", "value": "free" }],
+    "end": [
+      {
+        "op": "transfer",
+        "from": "reserve",
+        "to": "month",
+        "amount": "min(reserve, -month)",
+        "when": { "op": "lt", "left": "month", "right": "0" }
+      }
+    ]
+  },
+  "beats": [
+    {
+      "id": "abr",
+      "turn": 0,
+      "prompt": "A Carla chamou para uma pizza no sábado. Vá só se abril fechar.",
+      "moves": [
+        {
+          "id": "large",
+          "label": "Ir e pedir a grande, R$ 30",
+          "decision": "Pizza grande com a Carla",
+          "inputs": [],
+          "ops": [
+            { "op": "set", "quantity": "ate", "value": "1" },
+            { "op": "add", "quantity": "month", "amount": "-pizza" }
+          ]
+        },
+        {
+          "id": "medium",
+          "label": "Ir e pedir a média, R$ 20",
+          "decision": "Pizza média com a Carla",
+          "inputs": [],
+          "ops": [
+            { "op": "set", "quantity": "ate", "value": "1" },
+            { "op": "add", "quantity": "month", "amount": "-smallPizza" }
+          ]
+        },
+        {
+          "id": "home",
+          "label": "Ficar em casa",
+          "decision": "Sábado em casa",
+          "inputs": [],
+          "ops": []
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "short",
+      "kind": "bite",
+      "check": "eachTurn",
+      "when": { "op": "lt", "left": "month", "right": "0" },
+      "title": "{turn} não fecha.",
+      "text": "Em {turn} você tem {free} livres, e a parcela e a pizza somam mais que isso.",
+      "basis": {
+        "position": 1,
+        "quote": "A parcela continua saindo todo mês, junto com qualquer outro gasto."
+      }
+    },
+    {
+      "id": "skipped",
+      "kind": "neutral",
+      "check": "end",
+      "when": { "op": "eq", "left": "ate", "right": "0" },
+      "title": "Sem pizza, abril fecha.",
+      "text": "Você fica em casa no sábado, e nenhum mês fica com falta.",
+      "basis": {
+        "position": 1,
+        "quote": "A parcela continua saindo todo mês, junto com qualquer outro gasto."
+      }
+    },
+    {
+      "id": "closes",
+      "kind": "sound",
+      "check": "end",
+      "title": "Abril fecha, com pizza.",
+      "text": "Tudo o que saiu em abril coube no mês.",
+      "basis": { "position": 3, "quote": "Cabe o gasto que não passa do que sobra no mês." }
+    }
+  ],
+  "readings": [
+    {
+      "id": "aprLeft",
+      "label": "Sobra em abril",
+      "quantity": "month",
+      "turn": 0,
+      "negative": "falta {value}"
+    },
+    { "id": "saved", "label": "Guardado", "quantity": "reserve" }
+  ],
+  "view": {
+    "kind": "ledger",
+    "fact": "free",
+    "factLabel": "Livre por mês",
+    "quantity": "month",
+    "quantityLabel": "Sobra depois da parcela"
+  },
+  "paths": {
+    "tempting": [{ "beat": "abr", "move": "large", "inputs": {}, "tagged": true }],
+    "sound": [{ "beat": "abr", "move": "medium", "inputs": {} }]
+  },
+  "wayBack": {
+    "afterBite": "De volta ao sábado. Faça abril fechar.",
+    "afterSound": "De volta ao sábado. Veja como abril fica com outra escolha.",
+    "readings": ["aprLeft", "saved"]
+  },
+  "ruleSlots": [],
+  "twists": [
+    {
+      "id": "promo",
+      "kind": "predict",
+      "prompt": "Com a parcela de R$ 80 saindo em abril, a pizza grande passa a custar R$ 15. Indo, como fica abril?",
+      "facts": { "pizza": 1500 },
+      "choices": [{ "beat": "abr", "move": "large", "inputs": {} }],
+      "reading": "aprLeft",
+      "options": [
+        { "id": "short", "text": "Faltam R$ 10", "value": -1000 },
+        { "id": "five", "text": "Sobram R$ 5", "value": 500 },
+        { "id": "twenty", "text": "Sobram R$ 20", "value": 2000 }
+      ]
+    }
+  ],
+  "world": { "id": "minhaCasa", "title": "Minha casa" }
+}

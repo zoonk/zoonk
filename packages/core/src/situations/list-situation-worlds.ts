@@ -8,7 +8,6 @@ export type ListSituationWorldsResult =
   | { status: "ready"; worlds: SituationWorld[] }
   | { status: "notFound" | "unauthorized" };
 
-/** The learner's worlds in this goal, the most recently played first. */
 export async function listSituationWorlds({
   goalId,
 }: {

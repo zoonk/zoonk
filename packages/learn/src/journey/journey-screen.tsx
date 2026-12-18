@@ -2,7 +2,7 @@
 
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { useExtracted } from "next-intl";
-import { useLayoutEffect, useState } from "react";
+import { type ComponentProps, useLayoutEffect, useState } from "react";
 import { useOpeningDay } from "../_components/comes-back-words";
 import { Page } from "../_components/page";
 import { PageHasMainAction } from "../_components/suggestion";
@@ -30,6 +30,7 @@ import { PlanTestedOutChange } from "../plan/tested-out-change-card";
 import { PageWithAside } from "../shell/learn-shell";
 import { SyllabusSection } from "../syllabus/syllabus-section";
 import { type SyllabusSectionView } from "../syllabus/syllabus-section-view";
+import { WorldRow } from "../worlds/world-row";
 import { GoalMenuDialogs, type GoalStatusControl, useGoalMenu } from "./goal-actions";
 import { type JourneyPathLinks, getPlanLibraryCourse } from "./journey-links";
 import { AdjustPlanButton, JourneyMenu } from "./journey-menu";
@@ -50,6 +51,9 @@ export type {
   PlanTutor,
 } from "../plan/plan-context";
 export type { JourneyStanding } from "./standing-sheet";
+export type JourneyWorld = ComponentProps<typeof WorldRow>;
+
+const NO_WORLDS: readonly JourneyWorld[] = [];
 export type { GoalStatusControl, GoalStatusOutcome } from "./goal-actions";
 
 const OUTLINE_REFRESH_MS = 10_000;
@@ -92,6 +96,7 @@ function JourneyBody({
   openAdjust,
   standing,
   syllabus,
+  worlds,
 }: {
   alphabet: JourneyAlphabet | null;
   end: PlanEnd;
@@ -100,6 +105,7 @@ function JourneyBody({
   openAdjust: boolean | PlanEditorSection;
   standing: JourneyStanding | null;
   syllabus: SyllabusSectionView | null;
+  worlds: readonly JourneyWorld[];
 }) {
   const t = useExtracted();
   const { goal, plan } = usePlanScreen();
@@ -155,7 +161,10 @@ function JourneyBody({
             <PageHasMainAction value={hasMainAction}>
               <PlanSuggestionSlot className="hidden min-[72rem]:block" />
             </PageHasMainAction>
-            <MoreSection hasChildren={hasTestRow} links={links}>
+            <MoreSection hasChildren={hasTestRow || worlds.length > 0} links={links}>
+              {worlds.map((world) => (
+                <WorldRow key={world.href} {...world} />
+              ))}
               {tests}
             </MoreSection>
           </>
@@ -241,6 +250,7 @@ export function JourneyScreen({
   standing,
   syllabus = null,
   tutor,
+  worlds = NO_WORLDS,
 }: {
   actions: PlanActions;
   alphabet?: JourneyAlphabet | null;
@@ -257,6 +267,8 @@ export function JourneyScreen({
   standing: JourneyStanding | null;
   syllabus?: SyllabusSectionView | null;
   tutor?: PlanTutor;
+  /** Worlds with a commitment still running, such as installments. */
+  worlds?: readonly JourneyWorld[];
 }) {
   usePoll({
     active: outliningNext,
@@ -285,6 +297,7 @@ export function JourneyScreen({
         openAdjust={openAdjust}
         standing={standing}
         syllabus={syllabus}
+        worlds={worlds}
       />
       {openFocus && <ArrivalFocusSheet />}
     </PlanScreenProvider>

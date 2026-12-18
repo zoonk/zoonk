@@ -15,7 +15,6 @@ import {
 import { useLessonPlayerConfig } from "../../lesson-player-context";
 import { type LedgerBar } from "./situation-ledger";
 
-/** Numbers and words of a situation in the lesson's language, every number filled by code. */
 export function useSituationWords(situation: Situation) {
   const locale = useLessonPlayerConfig().lesson.language;
 

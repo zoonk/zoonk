@@ -5,7 +5,6 @@ import { useExtracted } from "next-intl";
 
 export type CompareRow = { after: string; before: string; label: string };
 
-/** The way back's two short columns: rows that differ stay in ink, the rest step back. */
 export function SituationCompare({ rows }: { rows: readonly CompareRow[] }) {
   const t = useExtracted();
 

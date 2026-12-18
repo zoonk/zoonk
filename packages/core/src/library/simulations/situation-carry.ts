@@ -1,18 +1,51 @@
-import { type Situation } from "../steps/contract/simulation-content";
+import { type Situation, type SituationRecord } from "../steps/contract/simulation-content";
+import { type PendingRecord, type SituationRunContext, seededPending } from "./situation-run";
 import { isOnSteps } from "./situation-shape-parts";
 
+export type CarriedWorld = {
+  pending: readonly PendingRecord[];
+  values: Readonly<Record<string, number>>;
+};
+
+function carriedRecord(
+  record: SituationRecord,
+  pending: readonly PendingRecord[],
+): PendingRecord[] {
+  const { carry } = record;
+  const entries = pending.filter((item) => item.record === record.id);
+  const [entry] = entries;
+
+  const fits =
+    carry !== undefined &&
+    entry !== undefined &&
+    entries.length === 1 &&
+    entry.amount >= carry.amount.min &&
+    entry.amount <= carry.amount.max &&
+    isOnSteps(entry.amount, carry.amount) &&
+    entry.remaining >= 1 &&
+    entry.remaining <= carry.maxRemaining &&
+    entry.remaining <= entry.count &&
+    entry.count <= record.maxCount;
+
+  return fits ? [{ ...entry }] : [];
+}
+
 /**
- * The carried values a situation starts from: each quantity it carries takes the world's value when
- * that value is one of its declared steps; anything else falls back to the seed, so a direct arrival
- * or an old world always starts from a state the validator proved.
+ * What a situation starts from in the learner's world. Only declared, stepped values and records
+ * cross over, so every start is one the validator proved; anything else takes the seed, and a
+ * record the world no longer runs stays off.
  */
-export function carriedStarts(
+export function carriedContext(
   situation: Situation,
-  carried: Readonly<Record<string, number>>,
-): Record<string, number> {
-  return Object.fromEntries(
+  world: CarriedWorld | undefined,
+): Pick<SituationRunContext, "pending" | "starts"> {
+  if (!world) {
+    return {};
+  }
+
+  const starts = Object.fromEntries(
     situation.quantities.flatMap((quantity) => {
-      const value = carried[quantity.id];
+      const value = world.values[quantity.id];
       const { carry } = quantity;
 
       const fits =
@@ -25,4 +58,14 @@ export function carriedStarts(
       return fits ? [[quantity.id, value]] : [];
     }),
   );
+
+  const seeds = seededPending(situation);
+
+  const pending = situation.records.flatMap((record) =>
+    record.carry
+      ? carriedRecord(record, world.pending)
+      : seeds.filter((item) => item.record === record.id),
+  );
+
+  return { pending, starts };
 }

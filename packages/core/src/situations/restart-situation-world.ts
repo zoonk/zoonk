@@ -7,10 +7,7 @@ export type RestartSituationWorldResult =
   | { status: "restarted"; world: SituationWorld }
   | { status: "notFound" | "unauthorized" };
 
-/**
- * Starts the world over from its seeded state: carried values, pending records and kept decisions
- * go; the learner's rules stay, since they are theirs. Nothing is ever ruined for good.
- */
+/** The learner's rules stay: they are theirs, not the world's. */
 export async function restartSituationWorld({
   goalId,
   worldId,

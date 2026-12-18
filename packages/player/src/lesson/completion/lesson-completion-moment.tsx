@@ -1,6 +1,7 @@
 "use client";
 
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { QuestionActions, QuestionBack } from "@zoonk/learn/_components/question-actions";
 import {
   TASK_WRAPPING_ACTION_CLASS,
@@ -14,6 +15,7 @@ import { PendingMoment } from "@zoonk/learn/session/pending-moment";
 import { Story, type StoryEnd } from "@zoonk/learn/session/story/story";
 import { getLessonStoryBeats } from "@zoonk/learn/session/story/story-beats";
 import { StoryFrame } from "@zoonk/learn/session/story/story-frame";
+import { WorldRow } from "@zoonk/learn/worlds/world-row";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -24,6 +26,7 @@ import {
   useLessonPlayer,
   useLessonPlayerConfig,
 } from "../lesson-player-context";
+import { useSituationHost } from "../steps/simulation/situation-host";
 import { LessonCompletionPlan, SeePlanAction } from "./lesson-completion-plan";
 
 function useNextLessonHref(): string | null {
@@ -70,6 +73,18 @@ function NextLessonLink() {
     <EnterLink href={nextLessonHref ?? routes.exit} link={linkComponent}>
       <TaskActionLabel>{next}</TaskActionLabel>
     </EnterLink>
+  );
+}
+
+function KeptWorlds() {
+  const { kept } = useSituationHost();
+
+  return (
+    <ListGroup>
+      {kept.map(({ href, world }) => (
+        <WorldRow href={href} key={world.worldId} running={world.pending[0]} title={world.title} />
+      ))}
+    </ListGroup>
   );
 }
 
@@ -148,6 +163,7 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
 
   const next = useNextLabel();
   const [offerDismissed, setOfferDismissed] = useState(false);
+  const keptWorld = useSituationHost().kept.length > 0;
   const { result } = completion;
 
   if (completion.status === "failed") {
@@ -179,7 +195,7 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
     />
   );
 
-  const hasEnd = Boolean(planReveal || offer || details || slots.completionActions);
+  const hasEnd = Boolean(planReveal || offer || details || keptWorld || slots.completionActions);
 
   return (
     <Story
@@ -195,6 +211,7 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
                 {planReveal && <LessonCompletionPlan reveal={planReveal} />}
                 {offer}
                 {details}
+                {keptWorld && <KeptWorlds />}
               </LessonEnd>
             )
           : undefined

@@ -1,5 +1,7 @@
 import "server-only";
 import { type SituationWorld as SituationWorldRow, prisma } from "@zoonk/db";
+import { type z } from "zod";
+import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import {
@@ -10,7 +12,7 @@ import { type SituationWorld, situationWorldSchema } from "../contract";
 
 const { decisions, pending, rules, values } = situationWorldSchema.shape;
 
-/** A stored world; parts that no longer parse read as empty rather than failing the screen. */
+/** Parts that no longer parse read as empty, so an old world never fails the screen. */
 export function toSituationWorld(row: SituationWorldRow): SituationWorld {
   return {
     decisions: decisions.safeParse(row.decisions).data ?? [],
@@ -29,8 +31,7 @@ export type SituationStep = {
   stepId: string;
 };
 
-/** A published `simulation` screen of a lesson this learner may start; null for any other step. */
-export async function findSituationStep({
+async function findSituationStep({
   stepId,
   userId,
 }: {
@@ -66,7 +67,7 @@ export async function findWorld({ goalId, worldId }: { goalId: string; worldId: 
   return row ? toSituationWorld(row) : null;
 }
 
-/** Writes the whole world; the caller built it from a server replay, never from client values. */
+/** The caller built the world from a server replay, never from client values. */
 export async function storeWorld({
   goalId,
   userId,
@@ -91,13 +92,57 @@ export async function storeWorld({
   });
 }
 
-export function emptyWorld(situation: Situation & { world: NonNullable<Situation["world"]> }) {
+type StepWorld<Input> =
+  | {
+      goalId: string;
+      input: Input;
+      status: "ready";
+      step: SituationStep;
+      stored: SituationWorld | null;
+      userId: string;
+      world: SituationWorld | null;
+    }
+  | { status: "notFound" | "unauthorized" };
+
+/** Only a screen of a lesson the learner may start. */
+export async function findStepWorld<Input extends { stepId: string }>({
+  goalId,
+  input,
+  schema,
+}: {
+  goalId: string;
+  input: unknown;
+  schema: z.ZodType<Input>;
+}): Promise<StepWorld<Input>> {
+  const owned = await findOwnedGoal(goalId);
+  const parsed = schema.safeParse(input);
+
+  if (owned.status !== "ready") {
+    return owned;
+  }
+
+  const step = parsed.success
+    ? await findSituationStep({ stepId: parsed.data.stepId, userId: owned.userId })
+    : null;
+
+  if (!parsed.success || !step) {
+    return { status: "notFound" };
+  }
+
+  const { world } = step.situation;
+  const stored = world ? await findWorld({ goalId: owned.goal.id, worldId: world.id }) : null;
+
+  const empty = world
+    ? { decisions: [], pending: [], rules: [], title: world.title, values: [], worldId: world.id }
+    : null;
+
   return {
-    decisions: [],
-    pending: [],
-    rules: [],
-    title: situation.world.title,
-    values: [],
-    worldId: situation.world.id,
-  } satisfies SituationWorld;
+    goalId: owned.goal.id,
+    input: parsed.data,
+    status: "ready",
+    step,
+    stored,
+    userId: owned.userId,
+    world: stored ?? empty,
+  };
 }

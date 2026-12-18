@@ -59436,6 +59436,15 @@
             "type": "string",
             "description": "The lesson's title when the choice was kept"
           },
+          "start": {
+            "nullable": true,
+            "description": "What the lesson started from; null for the situation's seed",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationCarriedWorld"
+              }
+            ]
+          },
           "stepId": {
             "type": "string",
             "format": "uuid",
@@ -59452,8 +59461,56 @@
           "label",
           "lessonId",
           "lessonTitle",
+          "start",
           "stepId",
           "turn"
+        ]
+      },
+      "SituationCarriedWorld": {
+        "type": "object",
+        "properties": {
+          "pending": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "number"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "record": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "remaining": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "amount",
+                "count",
+                "record",
+                "remaining"
+              ]
+            }
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "pending",
+          "values"
         ]
       },
       "SituationWorldRecord": {
@@ -89797,6 +89854,42 @@
                     "items": {
                       "type": "object",
                       "properties": {
+                        "carry": {
+                          "description": "Set when a running record crosses lessons in the learner's world: the stepped amounts and the most turns still to run it may arrive with",
+                          "type": "object",
+                          "properties": {
+                            "amount": {
+                              "type": "object",
+                              "properties": {
+                                "max": {
+                                  "type": "number"
+                                },
+                                "min": {
+                                  "type": "number"
+                                },
+                                "step": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "exclusiveMinimum": true
+                                }
+                              },
+                              "required": [
+                                "max",
+                                "min",
+                                "step"
+                              ]
+                            },
+                            "maxRemaining": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 60
+                            }
+                          },
+                          "required": [
+                            "amount",
+                            "maxRemaining"
+                          ]
+                        },
                         "id": {
                           "type": "string",
                           "minLength": 1,
@@ -89816,6 +89909,30 @@
                           "type": "integer",
                           "minimum": 1,
                           "maximum": 6
+                        },
+                        "start": {
+                          "description": "One record already running when the situation starts without a world",
+                          "type": "object",
+                          "properties": {
+                            "amount": {
+                              "type": "number"
+                            },
+                            "count": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 60
+                            },
+                            "remaining": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 60
+                            }
+                          },
+                          "required": [
+                            "amount",
+                            "count",
+                            "remaining"
+                          ]
                         },
                         "target": {
                           "type": "string",

@@ -4,10 +4,12 @@ import {
   type SituationInput,
 } from "../steps/contract/simulation-content";
 import {
+  type PendingRecord,
   type SituationRule,
   type SituationRunContext,
   type SituationRunResult,
   runSituation,
+  seededPending,
 } from "./situation-run";
 
 export type Ended = Extract<SituationRunResult, { status: "ended" }>;
@@ -34,12 +36,51 @@ function beatOptions(situation: Situation, beatId: string): SituationChoice[] {
   );
 }
 
-export function carriedStarts(situation: Situation): Record<string, number>[] {
-  return product(
+function carriedRecordOptions(situation: Situation): PendingRecord[][] {
+  const seeds = seededPending(situation);
+
+  return situation.records.reduce<PendingRecord[][]>(
+    (combos, record) => {
+      const { carry } = record;
+
+      const options: PendingRecord[][] = carry
+        ? [
+            [],
+            ...grid(carry.amount).flatMap((amount) =>
+              Array.from({ length: carry.maxRemaining }, (_, index) => [
+                { amount, count: index + 1, record: record.id, remaining: index + 1 },
+              ]),
+            ),
+          ]
+        : [seeds.filter((item) => item.record === record.id)];
+
+      return combos.flatMap((combo) => options.map((option) => [...combo, ...option]));
+    },
+    [[]],
+  );
+}
+
+export function startContexts(situation: Situation): SituationRunContext[] {
+  const carries =
+    situation.quantities.some((quantity) => quantity.carry) ||
+    situation.records.some((record) => record.carry);
+
+  if (!carries) {
+    return [{}];
+  }
+
+  const starts = product(
     situation.quantities.map((quantity) =>
       quantity.carry ? grid(quantity.carry).map((value) => ({ [quantity.id]: value })) : [{}],
     ),
   );
+
+  const pendings = carriedRecordOptions(situation);
+
+  return [
+    {},
+    ...starts.flatMap((start) => pendings.map((pending) => ({ pending, starts: start }))),
+  ];
 }
 
 export function ruleOptions(situation: Situation): (SituationRule | null)[] {
@@ -66,7 +107,6 @@ export type Enumeration = {
   onEnd: (run: Ended, choices: SituationChoice[]) => void;
 };
 
-/** Depth-first over every choice at every beat reached; false once the budget is spent. */
 export function enumerate(
   situation: Situation,
   prefix: SituationChoice[],
@@ -107,7 +147,12 @@ export function describe(choices: readonly SituationChoice[]): string {
 
 export function describeContext(context: SituationRunContext): string {
   const starts = Object.entries(context.starts ?? {}).map(([key, value]) => `${key}=${value}`);
+
+  const pending = (context.pending ?? []).map(
+    (item) => `${item.record} ${item.amount}×${item.remaining}`,
+  );
+
   const rule = context.rule ? [`rule ${context.rule.action}=${context.rule.value}`] : [];
-  const parts = [...starts, ...rule];
+  const parts = [...starts, ...pending, ...rule];
   return parts.length > 0 ? ` [${parts.join(", ")}]` : "";
 }
