@@ -7,7 +7,7 @@ import {
   toExamSkillAreas,
 } from "../library/curriculum/curriculum-scope";
 import { type LearnerExamBlueprint, toLearnerExamGoal } from "../library/exams/words/learner-exam";
-import { goalUsesTools } from "../plans/_utils/plan-tools";
+import { goalUsesTools } from "../plans/_utils/goal-uses-tools";
 import { joinOptionSkills } from "../plans/path/option-skills";
 import { isStandIn } from "../plans/path/plan-item-rules";
 import { type ExistingPlanItem } from "../plans/path/plan-items";

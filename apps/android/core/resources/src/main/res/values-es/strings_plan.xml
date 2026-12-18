@@ -130,9 +130,6 @@
   "plan_change_skipped_and_back": "b3fdb3e346392e9e572833595b795ec77e5ec8ce8f2044922b8e703a6d143b50",
   "plan_change_start_past_basics": "8dd0b10f6157533140115bc55f2bacc0fdc16b71504dfe1313f4e274fc6b2df9",
   "plan_change_tested_out": "b3999f7da4feece1fd17a528256b2aa3e6309a6c693f0317bc7d20b655e10a3e",
-  "plan_change_tool_have": "daab13a319b370173cdf11b797a12bfc8768e1ac664629828fcbff434579f93a",
-  "plan_change_tool_none": "2f4589bb2911ee6f121203ab8674cdd28a8864ab5e8e73c46dec34b3fb523363",
-  "plan_change_tool_setup": "7a57bc46eac2842e41837b24787629b1148afd8aac49347dc71ad4a894061dd9",
   "plan_change_topic_added": "147224e9f5dea199054db7e4fdf8545ceba719cd37f9955f0147eeaf70834208",
   "plan_change_topics_added": "ac4e73a45cf30488409e66de4e97709b0af488a79365bba854e5e941ef0a1fca",
   "plan_change_undone": "ad0525aa607908356326dad2a1f52ea5664aa0a6ad4bce690dadc1269e079a8a",
@@ -226,7 +223,6 @@
   "plan_more_chapters": "0dcdfc73a7100cb96c66d5552f0bf8aa838541bc1a86a048689c16754d58d9b1",
   "plan_more_lessons": "221275034e30a71a0feef172cbf455e7c967768342044437a86beb840ff8347b",
   "plan_more_stages": "89732c724e81738b1543f7f20453e67dec929af821ad16ccedc79406a6d8f5eb",
-  "plan_more_tools_later": "d1b13cac7fd4fc9e7a8f3e2eb3b3f894ff0c3e420dc56cdab1cc0112f184575e",
   "plan_named_month_note": "d1af8fbd01d3c19d89d472c41accb6c5abf717965f15010e8fe1de4ae25014b5",
   "plan_next": "d2b5e34d3a6b251bcb2668020ca3a31857eacfab05a1066ad28bec6108fb5c68",
   "plan_next_keep_going": "bab73bcce3950b2c48b197602a6fa9e8966e368337f963be4ae76c9b1bfed667",
@@ -294,30 +290,11 @@
   "plan_still_first_mock": "206432c56a767b8a125257ec4ac0dab2be42702176f817a9ce5303a5f6f6aaec",
   "plan_study_progress": "74538530f7b82a5d0adc4d879665e9284de1e5fa0dfedd91c17ac2d6aaa8a12f",
   "plan_suggestion_more": "a3c36fe2eff58c7f6c88304cf06d543632fd5a7c8cb1e854452dbac19832db53",
-  "plan_system_phone": "64996f07be84c345378463afcf41cd697a187bdf46225c986f05b61221dbaa61",
   "plan_test_result": "0af0962f4622113491676a97273fd676a1bb4166ab8c441ca12bbfc5a88aadd4",
   "plan_tests_taken": "f51966187371229629b0a7c6af2157af2fd6c8d4451893e78f8b2b5f2f3cec1c",
   "plan_this_goal_paused": "da547f8a2b25c1023d840475d5a30b37bb7c1195bf385cd178b3a42cdfe19e0e",
   "plan_title": "90d347473b45435ec4e1dede3999d3db4a434e7371b93042daef73954513cf70",
   "plan_today": "21bbb1395f58869438b198cf0be5521b6d4bca37072f283e1c5074a79eff4771",
-  "plan_tool_device": "bc4655172adce575d4939e967316c4d1366981ceb90349c4f482ffbbff538744",
-  "plan_tool_examples_only": "9ff909739fa843adbedee47a46fc61b233aca33a9b3361b69d4824f6e3e7de49",
-  "plan_tool_have": "3d19fcb00ff4d22c0cd6d1da8eb0c21ce8acc87b4d72284815359a09f01e8772",
-  "plan_tool_have_description": "831d95acbda5da3b6b35f8f03b659015899b6d63c217ba5c9161f7fb2ef5b763",
-  "plan_tool_have_it": "b7d4810b7df8739a9c767a13a9d7a444072fb4af7677cec27c61b117e55e784a",
-  "plan_tool_have_question": "09af2a39c347229e65f50dddb7b6db32d8494f8e4764ad7b51460c72adc1e765",
-  "plan_tool_needed": "80b5e13fc672c348d60de399471000b82367bd5a4ba80b3bd5271d7483e3a31c",
-  "plan_tool_none_description": "4a5f318d0e10d675ce27f511dc01156f77127f393884bab42952e0a9d415c960",
-  "plan_tool_optional": "189d41e6e4744eecd529bebfc64c2a62027265f7fcade38369b2b9927c41c67f",
-  "plan_tool_setup": "d563688dfac2925b4032e1572aac760a31215c3982ed48bf0409c1630f1f5f22",
-  "plan_tool_setup_description": "73f7e439297b7b73502f4e998132b10a4e5e6cf171dc76bd1f8cc8cd21db83dc",
-  "plan_tool_setup_first": "8872014d24587cf074861cd9cef271c38e799e97f75e6cd9eb75385050e0fb47",
-  "plan_tool_setup_for": "e9b1eac17a7d6a852342c8fe8dfc284ca49072c46fd04ab9a2c0ba219df9cde2",
-  "plan_tool_updates_when_ready": "a06ee9721b63be810f2a4bb7ea57892f26d20f93b432e36a9f03c46338417402",
-  "plan_tool_wont_use": "d4babbddf7dd7244189b290f238e7511eb3dd572d863ae69116c056d112012ec",
-  "plan_tool_writing_setup": "6d5748eb4a50741bed9843b40860152ee2f3b25a3900c7cbb0920fa5e0c98a7e",
-  "plan_tool_writing_setup_phase": "b7aa98c73d4127af88fdbb9d1040f512beeae357eadbfcc686b97d7507fde9c9",
-  "plan_tools_none": "b1afae11a23b4a6d8e8a249538fee7131a56d87b9a958b6cfb2a8bd4e1ce5112",
   "plan_topic_quoted": "6cbd305d33d0e9bbdadd8672e95358765691703a6faa827f08359599898516ec",
   "plan_topics_studied": "45bf9fb34a9ebb4d2352efd142989f5fc90337dfa008460bae38e20530fe3576",
   "plan_try_again": "12b6f86f3f8819ae563ad4c374a7ba9da44991ec262de7754cc8f0f63b7c4218",
@@ -629,10 +606,6 @@
         <item quantity="other">%1$s aparecen más adelante en tu plan.</item>
     </plurals>
     <string name="plan_change_start_past_basics">Tu plan se salta lo básico de %1$s.</string>
-    <string name="plan_change_tool_setup">El plan incluye una lección para configurar %1$s en %2$s antes de que haga falta.</string>
-    <string name="plan_change_tool_have">Ya tienes %1$s, así que no hay nada que configurar.</string>
-    <string name="plan_change_tool_none">No usarás %1$s: aprenderás con ejemplos.</string>
-    <string name="plan_system_phone">Solo celular</string>
     <plurals name="plan_change_tested_out">
         <item quantity="one">Se saltó %d lección que ya conoces.</item>
         <item quantity="many">Se saltaron %d lecciones que ya conoces.</item>
@@ -689,31 +662,6 @@
     <string name="plan_checking_changes">Revisando qué cambia…</string>
     <string name="plan_check_failed">No pudimos ver qué cambia.</string>
     <string name="plan_stays_as_it_is">Tu plan sigue igual.</string>
-    <string name="plan_tool_have_it">Ya lo tienes</string>
-    <string name="plan_tool_setup_for">Lección de configuración para %1$s</string>
-    <string name="plan_tool_setup_first">Primero, una lección de configuración</string>
-    <string name="plan_tool_examples_only">Solo ejemplos</string>
-    <string name="plan_tool_needed">Se necesita para practicar</string>
-    <!-- [plan-label] Marks a tool or study material as optional in the learning plan. -->
-    <string name="plan_tool_optional">Opcional</string>
-    <string name="plan_tools_none">¿No tienes herramientas? Hacerlo todo con ejemplos.</string>
-    <!-- Opens the tools a plan uses later: %1$d is how many, %2$s lists their names, such as "Python, Docker". -->
-    <plurals name="plan_more_tools_later">
-        <item quantity="one">Más adelante, %1$d herramienta adicional: %2$s</item>
-        <item quantity="many">Más adelante, %1$d herramientas adicionales: %2$s</item>
-        <item quantity="other">Más adelante, %1$d herramientas adicionales: %2$s</item>
-    </plurals>
-    <string name="plan_tool_have_question">¿Lo tienes?</string>
-    <string name="plan_tool_have">Ya lo tengo</string>
-    <string name="plan_tool_have_description">Practicarás en tu propio dispositivo.</string>
-    <string name="plan_tool_setup">Lo configuraré</string>
-    <string name="plan_tool_setup_description">Una lección breve te muestra cómo hacerlo justo antes de que lo necesites.</string>
-    <string name="plan_tool_wont_use">No lo usaré</string>
-    <string name="plan_tool_none_description">En su lugar, practicarás con ejemplos.</string>
-    <string name="plan_tool_updates_when_ready">Tu plan se actualiza en cuanto la lección esté lista.</string>
-    <string name="plan_tool_writing_setup">Agregando una lección de configuración</string>
-    <string name="plan_tool_writing_setup_phase">Preparando la guía de instalación para tu dispositivo</string>
-    <string name="plan_tool_device">Tu dispositivo</string>
     <!-- [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams. -->
     <string name="plan_off">Desactivado</string>
     <!-- [setting] The choice that keeps the daily review in the plan. -->

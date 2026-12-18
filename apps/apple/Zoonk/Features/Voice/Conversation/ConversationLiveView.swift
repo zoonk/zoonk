@@ -127,7 +127,9 @@ struct ConversationLiveView: View {
             controls(besideAside: besideAside)
           }
         }
-        .scenePadding()
+        .scenePadding(.horizontal)
+        .padding(.top, pageMargin)
+        .barFootRoom()
         .keepsOffFold()
       }
   }
@@ -262,6 +264,8 @@ private struct CallReply: View {
         Text(replyPlaceholder)
       }
       .textFieldStyle(.plain)
+      // The learner's keyboard may speak another language, whose corrections rewrite right words.
+      .autocorrectionDisabled()
       .fieldBorder(isFocused: isFocused)
       .focused($isFocused)
       // The learner chose to type: the field takes the place of "Type instead", focus included.

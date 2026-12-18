@@ -57,6 +57,9 @@ export function showPosition(state: LessonPlayerState, position: number): Lesson
     failedTake: undefined,
     missedTry: null,
     notice: reviewing ? null : getEntryNotice(state, id),
+    passed: state.quickCheck
+      ? state.passed
+      : [...new Set([...state.passed, ...state.queue.slice(0, position)])],
     phase: reviewing ? "feedback" : "playing",
     position,
     reviewing,

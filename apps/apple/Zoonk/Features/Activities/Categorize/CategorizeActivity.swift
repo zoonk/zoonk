@@ -325,8 +325,8 @@ private struct CategorizeCanvas: View {
             row(item)
           }
         }
-        .activityBox(cornerRadius: Radius.option)
-        .clipShape(.rect(cornerRadius: Radius.option))
+        .activityBox(cornerRadius: Radius.xl)
+        .clipShape(.rect(cornerRadius: Radius.xl))
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)

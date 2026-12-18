@@ -29,7 +29,9 @@ struct LessonStepView: View {
     content
       .environment(store.work(for: step.id, round: state.rounds[step.id] ?? 0))
       .environment(
-        \.highlightsLessonTerms, step.isExplaining && store.lesson?.targetLanguage == nil)
+        \.highlightsLessonTerms, step.isExplaining && store.lesson?.targetLanguage == nil
+      )
+      .environment(\.isLanguageLesson, store.lesson?.targetLanguage != nil)
   }
 
   @ViewBuilder
@@ -448,6 +450,7 @@ struct LessonAnswerField: View {
   var isFocused: FocusState<Bool>.Binding
   let check: (@MainActor () -> Void)?
   let onChange: @MainActor (String) -> Void
+  @Environment(\.isLanguageLesson) private var isLanguageLesson
 
   private static let answerLimit = 1000
 
@@ -459,6 +462,9 @@ struct LessonAnswerField: View {
 
   var body: some View {
     field
+      // The learner's keyboard may speak another language, whose corrections rewrite right words,
+      // and SwiftUI can't pick the keyboard's language.
+      .autocorrectionDisabled(isLanguageLesson)
       .submitLabel(.done)
       .focused(isFocused)
       .modifier(PracticeFieldFocus())

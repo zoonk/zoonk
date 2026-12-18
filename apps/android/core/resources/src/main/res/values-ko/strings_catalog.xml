@@ -20,7 +20,7 @@
   "catalog_continue_lesson": "2c7adfa14185541c9d778b4a16b73874691c82473d1862721c3b444a8d463322",
   "catalog_continue_plan": "6497c4e3274d8900a1f41f743d2cb6bd0389ed67823657320b8c8bfc235efc28",
   "catalog_course_meta": "b32d8725d4f222f46808f3e45d62ab4016f94e350e0d7cbee30d0191154f84d8",
-  "catalog_edition_notice": "34b1a539949f3dc1600ee224161aceaf77d354acdc8274aab61db8b347456de8",
+  "catalog_edition_notice": "4e3863a8ef1b4909fa890561bd175d0b3233edffc6752254d92a4ca0ee7dd9b1",
   "catalog_empty_description": "a8efa6da725357863edb651439e88739993393633aea2346992bbca4151c1191",
   "catalog_empty_title": "c81755b587b28b868800e1e71d337a852eb4f052c48b7d7c33ed1e85a49bafd1",
   "catalog_expand": "5a379811e2914ad5372d8a6f1bd55824059f1f486b1345aa9a4131de258138c9",
@@ -162,7 +162,7 @@
     <string name="catalog_empty_description">위 상자에 배우고 싶은 내용을 적으면 그에 맞는 계획을 만들어 드려요.</string>
     <string name="catalog_loading_more">코스를 더 불러오고 있어요…</string>
     <string name="catalog_load_more_failed">문제가 생겼어요. 다시 시도해 보세요.</string>
-    <string name="catalog_edition_notice">이 코스는 한국어로도 볼 수 있어요.</string>
+    <string name="catalog_edition_notice">이 코스의 %1$s 버전도 있어요.</string>
     <string name="catalog_plan_line">내 수준에 맞춰 시작하는 짧은 레슨 계획</string>
     <plurals name="catalog_at_level">
         <item quantity="other">레슨 %1$d개, 내 수준에 맞춰 시작</item>

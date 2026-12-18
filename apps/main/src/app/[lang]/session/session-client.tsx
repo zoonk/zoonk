@@ -144,7 +144,6 @@ export function SessionNextClient({
       beats={story.beats}
       buddy={buddy}
       exitHref={SESSION_EXIT_HREF}
-      goalId={goalId}
       live={handed !== null}
       onDone={toToday}
       renderEnd={upNext}

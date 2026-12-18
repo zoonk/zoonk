@@ -76,7 +76,7 @@ describe("the lesson map", () => {
       .element(page.getByText("A population is one species living in one place."))
       .toBeVisible();
 
-    expect(segments()).toStrictEqual(["read", "wrong", "right", "current"]);
+    expect(segments()).toStrictEqual(["done", "wrong", "right", "current"]);
     expect(adapters.completeLesson).not.toHaveBeenCalled();
 
     await page.getByRole("button", { name: "Previous screen" }).click();
@@ -193,7 +193,7 @@ describe("the opening guess's action bar", () => {
     await expect.element(page.getByRole("radio", { name: "No" })).toMatchTextContent(/Correct/u);
     await expect.element(page.getByText("Your guess")).not.toBeInTheDocument();
     await expect.element(barButton("See answer")).not.toBeInTheDocument();
-    expect(segments()[0]).toBe("read");
+    expect(segments()[0]).toBe("done");
 
     await next();
 

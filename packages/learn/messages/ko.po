@@ -395,7 +395,6 @@ msgstr "다운로드할 파일을 준비하지 못했어요. 다시 시도해 �
 #: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/understood-words.tsx
 #: src/plan/plan-change-dialog.tsx
-#: src/plan/plan-tool-sheet.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "취소"
@@ -411,7 +410,6 @@ msgstr "취소"
 #: src/plan/plan-bases-sheet.tsx
 #: src/plan/plan-exam-date.tsx
 #: src/plan/plan-focus.tsx
-#: src/plan/plan-tool-sheet.tsx
 #: src/profile-questions/about-you-question-screen.tsx
 #: src/saved-lessons/lesson-save-button.tsx
 msgctxt "jvo0vs"
@@ -695,7 +693,6 @@ msgstr "내 계획에 포함"
 #: src/language/exam-speaking/exam-speaking-result.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/mind-maps/finished-chapter-map.tsx
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
 #: src/mind-maps/not-made-yet.tsx
@@ -4752,16 +4749,6 @@ msgctxt "xwzlmV"
 msgid "Writing your question"
 msgstr "질문을 만들고 있어요"
 
-#: src/generation/use-generation-copy.ts
-msgctxt "_49owu"
-msgid "Adding a setup lesson"
-msgstr "초기 설정 레슨을 추가하고 있어요"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "8Lpa5Z"
-msgid "Writing the setup for your device"
-msgstr "기기에 맞는 초기 설정 안내를 만들고 있어요"
-
 #: src/journey/course-certificate.tsx
 msgctxt "n-Px0T"
 msgid "Get your certificate"
@@ -5736,6 +5723,22 @@ msgctxt "callTakeover"
 msgid "Start here"
 msgstr "여기서 시작하기"
 
+#: src/language/conversation/call-reply.tsx
+msgctxt "pEugDB"
+msgid "Type your reply"
+msgstr "답변 입력"
+
+#: src/language/conversation/call-reply.tsx
+msgctxt "Gh0GOH"
+msgid "Or type your reply"
+msgstr "또는 답변을 입력하세요"
+
+#: src/language/conversation/call-reply.tsx
+#: src/research/request-material-box.tsx
+msgctxt "9WRlF4"
+msgid "Send"
+msgstr "보내기"
+
 #: src/language/conversation/call-result-steps.tsx
 msgctxt "gc2Yof"
 msgid "Next task"
@@ -5871,22 +5874,6 @@ msgstr "문장 따라 말하기"
 msgctxt "hYkLAU"
 msgid "You:"
 msgstr "나:"
-
-#: src/language/conversation/conversation-live.tsx
-msgctxt "pEugDB"
-msgid "Type your reply"
-msgstr "답변 입력"
-
-#: src/language/conversation/conversation-live.tsx
-msgctxt "Gh0GOH"
-msgid "Or type your reply"
-msgstr "또는 답변을 입력하세요"
-
-#: src/language/conversation/conversation-live.tsx
-#: src/research/request-material-box.tsx
-msgctxt "9WRlF4"
-msgid "Send"
-msgstr "보내기"
 
 #. The name of a study step: a live voice call in the language being learned.
 #: src/language/conversation/conversation-live.tsx
@@ -7165,27 +7152,6 @@ msgctxt "to7ZbS"
 msgid "Change undone"
 msgstr "변경 사항을 되돌렸어요"
 
-#: src/mind-maps/finished-chapter-map.tsx
-#: src/mind-maps/mind-map-copy.ts
-#: src/mind-maps/not-made-yet.tsx
-#: src/topic-outline/far-topic-sheet.tsx
-msgctxt "OOPNmG"
-msgid "We couldn’t reach the server. Check your connection."
-msgstr "서버에 연결하지 못했어요. 인터넷 연결을 확인해 보세요."
-
-#: src/mind-maps/finished-chapter-map.tsx
-#: src/mind-maps/mind-map-aside.tsx
-#: src/mind-maps/mind-map-row.tsx
-msgctxt "RIuQL5"
-msgid "Mind map"
-msgstr "마인드맵"
-
-#: src/mind-maps/finished-chapter-map.tsx
-#: src/session/story/story-screens.tsx
-msgctxt "2DLM14"
-msgid "Chapter finished"
-msgstr "챕터 완료"
-
 #: src/mind-maps/maps-left.tsx
 msgctxt "1gz9Ym"
 msgid "{count, plural, one {# map left} other {# maps left}}"
@@ -7202,6 +7168,12 @@ msgstr "전체 화면"
 msgctxt "F7hTXT"
 msgid "Its picture had mistakes, so here’s the mind map as text."
 msgstr "그림에 잘못된 부분이 있어 마인드맵을 글로 보여 드려요."
+
+#: src/mind-maps/mind-map-aside.tsx
+#: src/mind-maps/mind-map-row.tsx
+msgctxt "RIuQL5"
+msgid "Mind map"
+msgstr "마인드맵"
 
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
@@ -7253,6 +7225,13 @@ msgstr "마인드맵을 그리고 있어요…"
 msgctxt "vT6voC"
 msgid "It couldn’t be made this time."
 msgstr "이번에는 만들지 못했어요."
+
+#: src/mind-maps/mind-map-copy.ts
+#: src/mind-maps/not-made-yet.tsx
+#: src/topic-outline/far-topic-sheet.tsx
+msgctxt "OOPNmG"
+msgid "We couldn’t reach the server. Check your connection."
+msgstr "서버에 연결하지 못했어요. 인터넷 연결을 확인해 보세요."
 
 #: src/mind-maps/mind-map-description.tsx
 msgctxt "v3MXM4"
@@ -10575,100 +10554,6 @@ msgctxt "O6zpGA"
 msgid "Plan suggestion"
 msgstr "계획 제안"
 
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "a4Gkfl"
-msgid "You’ll practice on your own device."
-msgstr "사용하는 기기에서 직접 연습해요."
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "M0ZjDf"
-msgid "I have it"
-msgstr "이미 있어요"
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "GFNMMN"
-msgid "A short lesson shows how, right before you need it."
-msgstr "사용할 때가 되면 짧은 레슨으로 설치 방법을 알려 드려요."
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "9D9qTg"
-msgid "I’ll set it up"
-msgstr "설치할게요"
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "_fRG7s"
-msgid "You’ll practice with examples instead."
-msgstr "대신 예시로 연습해요."
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "fWCvGx"
-msgid "I won’t use it"
-msgstr "사용하지 않을게요"
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "o7eSa4"
-msgid "Your device"
-msgstr "내 기기"
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "kjh4vE"
-msgid "Your plan updates as soon as it’s ready."
-msgstr "레슨이 준비되면 계획에 바로 추가돼요."
-
-#: src/plan/plan-tool-sheet.tsx
-msgctxt "g1qapO"
-msgid "Do you have it?"
-msgstr "가지고 있나요?"
-
-#: src/plan/plan-tools.tsx
-msgctxt "CFLl9U"
-msgid "You have it"
-msgstr "보유 중"
-
-#: src/plan/plan-tools.tsx
-msgctxt "kNLTOj"
-msgid "Setup lesson for {device}"
-msgstr "{device}용 설정 레슨"
-
-#: src/plan/plan-tools.tsx
-msgctxt "ih2bSo"
-msgid "Setup lesson first"
-msgstr "설정 레슨이 먼저예요"
-
-#: src/plan/plan-tools.tsx
-msgctxt "cja58y"
-msgid "Examples only"
-msgstr "예시로만 학습"
-
-#: src/plan/plan-tools.tsx
-msgctxt "1F736y"
-msgid "Needed to practice"
-msgstr "실습에 필요"
-
-#. [plan-label] Marks a tool or study material as optional in the learning plan.
-#: src/plan/plan-tools.tsx
-#: src/syllabus/use-extra-label.ts
-msgctxt "InWqys"
-msgid "Optional"
-msgstr "선택 사항"
-
-#. A link that switches the plan to learning from examples, without installing tools.
-#: src/plan/plan-tools.tsx
-msgctxt "xMezs8"
-msgid "No tools? You can do it all with examples."
-msgstr "도구가 없나요? 예시만으로 모두 배우기."
-
-#: src/plan/plan-tools.tsx
-msgctxt "r_GVXm"
-msgid "{count, plural, one {# more tool later: {tools}} other {# more tools later: {tools}}}"
-msgstr "{count, plural, other {나중에 쓸 도구 #개 더: {tools}}}"
-
-#: src/plan/plan-tools.tsx
-#: src/profile-questions/about-you-names.tsx
-msgctxt "yz1Dho"
-msgid "Apps and tools"
-msgstr "앱과 도구"
-
 #. [setting] A setting's value when it's switched off, the word a settings screen shows beside a switch that's off: no practice, no daily review or no mock exams.
 #: src/plan/study-rows.tsx
 msgctxt "OvzONl"
@@ -11205,46 +11090,6 @@ msgctxt "uMtUNQ"
 msgid "{skipped} {back}"
 msgstr "{skipped} {back}"
 
-#: src/plan/use-system-name.ts
-msgctxt "JcZHkZ"
-msgid "Chromebook"
-msgstr "Chromebook"
-
-#: src/plan/use-system-name.ts
-msgctxt "cmHjm-"
-msgid "Linux"
-msgstr "Linux"
-
-#: src/plan/use-system-name.ts
-msgctxt "a9J3Fc"
-msgid "macOS"
-msgstr "macOS"
-
-#: src/plan/use-system-name.ts
-msgctxt "38lkyw"
-msgid "Phone only"
-msgstr "휴대폰만"
-
-#: src/plan/use-system-name.ts
-msgctxt "XnimdQ"
-msgid "Windows"
-msgstr "Windows"
-
-#: src/plan/use-tool-sentence.ts
-msgctxt "MYXHu2"
-msgid "A lesson to set up {tools} on {device} comes before you need it."
-msgstr "필요해지기 전에 {tools}을(를) {device}에 설정하는 레슨이 있어요."
-
-#: src/plan/use-tool-sentence.ts
-msgctxt "Fau451"
-msgid "You have {tools}, so there’s nothing to set up."
-msgstr "이미 {tools}을(를) 갖고 있어서 따로 설정할 필요가 없어요."
-
-#: src/plan/use-tool-sentence.ts
-msgctxt "GBdSYh"
-msgid "You won’t use {tools}: you’ll learn with examples."
-msgstr "{tools} 없이 예시로 배울 거예요."
-
 #: src/plan/written-cadence.tsx
 msgctxt "fa16Cj"
 msgid "Writing practice half as often as recommended from now on."
@@ -11305,6 +11150,11 @@ msgstr "취미와 관심사"
 msgctxt "MtgfzO"
 msgid "How you learn"
 msgstr "학습 방식"
+
+#: src/profile-questions/about-you-names.tsx
+msgctxt "yz1Dho"
+msgid "Apps and tools"
+msgstr "앱과 도구"
 
 #: src/profile-questions/about-you-names.tsx
 msgctxt "bZA4ph"
@@ -12415,6 +12265,11 @@ msgctxt "uYOU-0"
 msgid "Wearing them"
 msgstr "착용 중"
 
+#: src/session/story/story-screens.tsx
+msgctxt "2DLM14"
+msgid "Chapter finished"
+msgstr "챕터 완료"
+
 #. Under a number: how many lessons the learner just finished, such as “3”.
 #: src/session/story/story-set-done.tsx
 msgctxt "uDl5mF"
@@ -13095,6 +12950,12 @@ msgstr "아직 준비되지 않음"
 msgctxt "s2GuyF"
 msgid "{document, select, notice {Not in the official guide} other {Not in the official guide}}"
 msgstr "{document, select, notice {공식 공고에 없는 내용} other {공식 안내서에 없는 내용}}"
+
+#. [plan-label] Marks a tool or study material as optional in the learning plan.
+#: src/syllabus/use-extra-label.ts
+msgctxt "InWqys"
+msgid "Optional"
+msgstr "선택 사항"
 
 #: src/syllabus/use-subject-progress.ts
 msgctxt "B3fpYI"

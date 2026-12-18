@@ -61,7 +61,6 @@
       ],
       "language": "pt",
       "level": "intermediate",
-      "setup": false,
       "shortAnswers": false,
       "spec": {
         "canDo": "Identificar conflitos de interesses e preservar a imparcialidade funcional",
@@ -499,7 +498,6 @@
       ],
       "language": "pt",
       "level": "beginner",
-      "setup": false,
       "shortAnswers": false,
       "spec": {
         "canDo": "Distinguir forma de Estado, forma de governo e sistema de governo",

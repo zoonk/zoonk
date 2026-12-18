@@ -127,7 +127,6 @@ export type LessonSpecParams = {
   product?: PromptProduct | null;
   /** Built for one learner's own goal and never shared, so its pictures aren't reused. */
   isPrivate?: boolean;
-  setup?: boolean;
   /** Otherwise the lesson plans only checks learners answer by picking. */
   shortAnswers?: boolean;
   /** One short lesson summing up a skill's core ideas, which is never split. */
@@ -171,7 +170,6 @@ function selectSystemPrompt(params: LessonSpecParams): string {
       practitioner: Boolean(params.practitioner),
       private: Boolean(params.isPrivate || params.material),
       product: Boolean(params.product),
-      setup: Boolean(params.setup),
       shortAnswers: Boolean(params.shortAnswers),
       sources: Boolean(params.sources),
     },

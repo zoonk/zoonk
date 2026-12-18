@@ -146,6 +146,7 @@ extension AppRoute {
     case .certificates: .certificates
     case .certificate: .certificate
     case .catalog, .course: .catalog
+    case .search: .search
     case .session, .questionBlock: .session
     case .logbook: .logbook
     case .collection: .collection

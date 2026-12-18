@@ -6,7 +6,6 @@ import { z } from "zod";
 import { examChoicePickSchema } from "../../exams/choices/exam-choice-contract";
 import { LANGUAGE_ACTIVITY_TYPES } from "../../language/activities/language-activities";
 import { challengeTeamSchema } from "../../library/challenges/challenge-team";
-import { TOOL_CHOICES, TOOL_SYSTEMS } from "../plan-tools-contract";
 import { planDeepeningSchema } from "./deepening-settings";
 
 /** How much practice closes a block: none, every second block, every block, or every block at ten questions. */
@@ -102,13 +101,6 @@ const focusPartSchema = z.object({
   skillIds: z.array(z.string()).min(1),
 });
 
-export const toolChoiceSchema = z.object({
-  choice: z.enum(TOOL_CHOICES),
-  name: z.string(),
-  setupSkillId: z.string().nullable().default(null),
-  system: z.enum(TOOL_SYSTEMS).nullable().default(null),
-});
-
 /** `until` is the last local day the choice holds; null keeps it until the learner changes it. */
 const practiceSchema = z.object({
   amount: z.enum(PRACTICE_AMOUNTS).default("usual"),
@@ -176,7 +168,6 @@ const planSettingsSchema = z.object({
    */
   stopsAtAim: z.boolean().optional(),
   team: challengeTeamSchema.nullable().default(null),
-  tools: z.array(toolChoiceSchema).default([]),
   writtenCadence: z.enum(WRITTEN_CADENCES).default("weekly"),
   writtenSkillIds: z.array(z.string()).optional(),
 });
@@ -187,7 +178,6 @@ export type PlanOptionSkill = NonNullable<PlanGraph["optionSkills"]>[number];
 export type PlanSettings = z.infer<typeof planSettingsSchema>;
 export type LessonRedo = z.infer<typeof lessonRedoSchema>;
 export type FocusPart = z.infer<typeof focusPartSchema>;
-export type PlanToolChoice = z.infer<typeof toolChoiceSchema>;
 export type StoredBaseChoice = z.infer<typeof baseChoiceSchema>;
 export type MockTurn = z.infer<typeof mockTurnSchema>;
 

@@ -23,12 +23,14 @@ class AnotherLearnerTest {
     @Test
     fun onlyADifferentLearnerStartsFromTheRoots() {
         assertEquals(
-            listOf(false, false, true, true, false, true),
+            listOf(false, false, true, false, false, false, true),
             listOf(
                 startsAnother(next = signedIn(ANA)),
                 startsAnother(signedIn(ANA), next = signedIn(ANA)),
                 startsAnother(signedIn(ANA), next = signedIn(BIA)),
+                // Logging out closed the learner's screens already: what the visitor opened since is theirs.
                 startsAnother(signedIn(ANA), SessionState.SignedOut(), next = signedIn(BIA)),
+                startsAnother(signedIn(ANA), SessionState.SignedOut(), next = signedIn(GUEST, isGuest = true)),
                 startsAnother(signedIn(GUEST, isGuest = true), next = signedIn(ANA)),
                 startsAnother(signedIn(GUEST, isGuest = true), next = signedIn(BIA, isGuest = true)),
             ),

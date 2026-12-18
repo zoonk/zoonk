@@ -176,7 +176,6 @@ class PlanCertificateClaimWindowTest {
             PlanViewModel(
                 PlanStore(FakePlanApi(), cache),
                 page.goal.id,
-                PlanClaimTest.app.writingWaits,
                 PlanNavigationModel(GoalSwitch { true }),
             )
         PlanClaimTest.farTopics = FarTopicViewModel(PlanStore(FakePlanApi(), cache), page.goal.id)

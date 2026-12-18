@@ -19,6 +19,10 @@ sealed interface LearnerAccess {
         val hasFollowedGoal: Boolean,
     ) : LearnerAccess
 
+    /** No session, as main's visitor: the frame has no tabs, since each would only ask them to log in. */
+    val isVisitor: Boolean
+        get() = this == Visitor || this == SessionEnded
+
     fun allows(requirement: Requirement): Boolean {
         if (this == SignedIn) return true
 

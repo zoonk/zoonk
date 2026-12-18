@@ -177,7 +177,7 @@ private fun OfferCardFace(
     val tone = answerTone(picked = picked, result = null)
     val choosable = onPick != null || picked
     Surface(
-        shape = RoundedCornerShape(ZoonkRadius.option),
+        shape = RoundedCornerShape(ZoonkRadius.xl),
         color = if (picked) tone.container else Color.Transparent,
         border = if (picked) tone.border else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier =

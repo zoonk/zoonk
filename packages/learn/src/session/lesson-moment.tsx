@@ -72,11 +72,7 @@ export function LessonMoment({
       <Story
         beats={beats}
         exitHref={exitHref}
-        facts={{
-          buddy,
-          goalId: result.finishedChapter?.goalId ?? null,
-          testedOut: completion.testedOut,
-        }}
+        facts={{ buddy, testedOut: completion.testedOut }}
         hosted
         live
         onDone={() => onContinue()}

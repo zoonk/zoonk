@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +42,7 @@ import com.zoonk.android.feature.audio.speechActionLabel
 import com.zoonk.android.feature.result.ResultStep
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.BrainPowerCount
+import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.WholeWordsText
@@ -308,7 +308,7 @@ private fun ImproveStep(
     StepTitle(stringResource(R.string.conversation_to_improve))
     feedback?.improve?.let { improve ->
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            androidx.compose.material3.OutlinedCard(Modifier.fillMaxWidth()) {
+            OutlinedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.conversation_you_said_label), style = MaterialTheme.typography.labelMedium)
                     Text(inLanguage(improve.said, language), color = MaterialTheme.colorScheme.onSurfaceVariant)

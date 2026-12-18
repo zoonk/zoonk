@@ -146,7 +146,7 @@ private struct LabeledDiagramCanvas: View {
     } label: {
       Text(name)
     }
-    .buttonStyle(ActivityTileStyle(mark: isChecked ? .dimmed : .plain))
+    .buttonStyle(ActivityTileStyle(mark: isChecked ? .dimmed : .plain, cornerRadius: Radius.lg))
     .disabled(isChecked)
     .draggable(ActivityDragItem(id: name))
     .accessibilityLabel(
@@ -231,7 +231,7 @@ private struct LabeledDiagramCanvas: View {
     .disabled(isChecked)
     .overlay {
       if targetedKey == slot.key {
-        RoundedRectangle(cornerRadius: Radius.option).strokeBorder(.primary, lineWidth: 2)
+        RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(.primary, lineWidth: 2)
       }
     }
     .dropDestination(for: ActivityDragItem.self) { dropped, _ in

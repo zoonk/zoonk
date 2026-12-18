@@ -178,7 +178,6 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
   /// The chapter a result finished, where the result carries no story of its block.
   struct Chapter: Hashable, Sendable {
     let id: String
-    let chapterId: String
     let title: String
   }
 
@@ -210,8 +209,6 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
 
     let id: String
     let brainPower: Int
-    /// The chapter the block finished; nil while it has lessons left.
-    let chapterId: String?
     let lessonsDone: Int
     /// The stop that comes next; nil when none is ready.
     let nextKind: GoalStop.Kind?
@@ -438,7 +435,7 @@ extension StoryBeat {
     if let chapter {
       beats.append(
         .chapter(
-          Chapter(id: "chapter:\(id):\(chapter.id)", chapterId: chapter.id, title: chapter.title)))
+          Chapter(id: "chapter:\(id):\(chapter.id)", title: chapter.title)))
     }
 
     if let stage = day?.stageWon {

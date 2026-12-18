@@ -217,7 +217,9 @@ struct MockRunnerView: View {
       }
     } label: {
       if !isLastQuestion {
-        Text("Next", tableName: "Mock", comment: "[navigation-action] The next question")
+        TaskActionLabel(
+          title: LocalizedStringResource(
+            "Next", table: "Mock", comment: "[navigation-action] The next question"))
       } else if view.isLastSectionCurrent {
         Text("Hand in", tableName: "Mock", comment: "Hands in the last section")
       } else {
@@ -445,6 +447,7 @@ private struct MockEssayBox: View {
 /// still change; the result shows how those answers went. The first mark on a device says so once.
 private struct UnsureButton: View {
   @Environment(\.dynamicTypeSize) private var typeSize
+  @Environment(\.hasHardwareKeyboard) private var hasKeyboard
   @AppStorage("mockUnsureTipShown") private var tipShown = false
   @State private var showsTip = false
   let run: MockRun
@@ -465,11 +468,16 @@ private struct UnsureButton: View {
         })
     ) {
       Label {
-        Text(
-          "Not sure", tableName: "Mock",
-          comment:
-            "A toggle button in a mock exam: marks the current answer as one the learner isn't sure of, to check before handing in. Its label stays the same when pressed."
-        )
+        HStack(spacing: 8) {
+          Text(
+            "Not sure", tableName: "Mock",
+            comment:
+              "A toggle button in a mock exam: marks the current answer as one the learner isn't sure of, to check before handing in. Its label stays the same when pressed."
+          )
+          if hasKeyboard && !typesAnswer {
+            KeyMarker(key: "U")
+          }
+        }
       } icon: {
         Image(systemName: unsure ? "bookmark.fill" : "bookmark")
       }
@@ -762,7 +770,8 @@ private struct MockAnswerSheet: View {
             && (run.pending || !run.moves.canAdvance && run.position == run.questions.count - 1)
         )
         .scenePadding(.horizontal)
-        .padding(.vertical, 10)
+        .padding(.top, 10)
+        .barFootRoom(10)
       }
     }
   }

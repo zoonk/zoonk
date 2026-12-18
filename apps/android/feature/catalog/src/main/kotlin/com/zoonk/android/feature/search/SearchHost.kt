@@ -2,6 +2,7 @@ package com.zoonk.android.feature.search
 
 import android.view.KeyEvent
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -34,57 +35,64 @@ import com.zoonk.android.navigation.AppNavigator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/** Search for the whole frame: the tab root's bar while one shows, search over the page elsewhere. */
+/**
+ * The one search for the whole frame: docked under the drawer's field while the drawer shows it,
+ * over the page elsewhere.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Stable
 class AppSearch internal constructor(
     private val scope: CoroutineScope,
-    private val overPage: SearchBarState,
+    internal val state: SearchBarState,
+    internal val text: TextFieldState,
 ) {
-    internal var tabBar: SearchBarState? by mutableStateOf(null)
+    /** Whether the drawer shows its field, which search opens under. */
+    internal var anchored: Boolean by mutableStateOf(false)
 
-    /** Main's ⌘K. */
+    /** Main's ⌘K, and the Search item at the end of the bottom bar and the rail. */
     fun open() {
-        scope.launch { (tabBar ?: overPage).animateToExpanded() }
+        scope.launch { state.animateToExpanded() }
+    }
+
+    internal fun close() {
+        scope.launch { state.animateToCollapsed() }
     }
 }
 
-/** Null while nobody is signed in, as main's palette is a learner's. */
+/** Search for the frame [SearchHost] provides; null outside it. */
 val LocalAppSearch = staticCompositionLocalOf<AppSearch?> { null }
 
 /**
- * Lets a learner search from any page, as main's palette opens everywhere for anyone signed in:
- * Ctrl+K on a hardware keyboard, when no focused field took it, opens [AppSearch]. Pages without
- * the tab roots' bar get search full screen over them.
+ * Lets a learner or a visitor search from any page, as main's palette opens anywhere in the app's
+ * frame: the Search item, the drawer's field, or Ctrl+K on a hardware keyboard when no focused
+ * field took it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchHost(
     app: AppContainer,
     navigator: AppNavigator,
-    signedIn: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val overPage = rememberSearchBarState()
+    val state = rememberSearchBarState()
+    val text = rememberTextFieldState()
     val scope = rememberCoroutineScope()
-    val search = remember(scope, overPage) { AppSearch(scope, overPage) }
+    val search = remember(scope, state, text) { AppSearch(scope, state, text) }
 
-    CompositionLocalProvider(LocalAppSearch provides search.takeIf { signedIn }) { content() }
+    CompositionLocalProvider(LocalAppSearch provides search) { content() }
 
-    if (signedIn) {
-        SearchPanel(app, navigator, overPage, docked = false) { HeightOnlyBar(overPage) }
-        OpenWithCtrlK(search)
-    }
+    SearchPanel(app, navigator, search)
+    OpenWithCtrlK(search)
 }
 
 /**
  * Material sizes the full-screen search's field to its collapsed bar's height, a fixed 56dp without
- * one, which cuts larger text. A page has no bar, so this one, unseen above the window and disabled,
+ * one, which cuts larger text. Search over the page has no bar, so this one, unseen above the window and disabled,
  * gives the field the height its text needs.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HeightOnlyBar(state: SearchBarState) {
+internal fun HeightOnlyBar(state: SearchBarState) {
     SearchBar(
         state = state,
         inputField = {
@@ -121,15 +129,5 @@ private fun OpenWithCtrlK(search: AppSearch) {
             }
         ViewCompat.addOnUnhandledKeyEventListener(view, listener)
         onDispose { ViewCompat.removeOnUnhandledKeyEventListener(view, listener) }
-    }
-}
-
-/** Main's "Search or ask…" in the catalog bar's account menu, as a top app bar action where there's no search bar. */
-@Composable
-fun SearchAction() {
-    val search = LocalAppSearch.current ?: return
-
-    IconButton(onClick = search::open) {
-        Icon(painterResource(R.drawable.ic_search), contentDescription = stringResource(R.string.search_open))
     }
 }

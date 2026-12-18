@@ -327,11 +327,13 @@ internal fun MockMainButton(
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    trailingIcon: (@Composable () -> Unit)? = null,
 ) = Button(
     busy = busy,
     onClick = onClick,
     modifier = modifier,
     enabled = enabled,
+    trailingIcon = trailingIcon,
 ) { Text(text) }
 
 /** "Mock exam", or "Mock exam · Mathematics" for one subject. */

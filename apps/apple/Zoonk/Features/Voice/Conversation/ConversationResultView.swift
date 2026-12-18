@@ -14,7 +14,7 @@ struct ConversationResultView: View {
   var body: some View {
     ResultStory(
       earned: StoryBeat.earned(from: day, id: "call:\(conversation.id)"),
-      goalID: conversation.goalId, openingSound: day != nil
+      openingSound: day != nil
     ) { page in
       ResultSteps(page: page, steps: steps, ask: ask) {
         mainAction

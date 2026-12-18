@@ -84,7 +84,6 @@ export function ResultStory({
   children,
   earned,
   exitHref,
-  goalId = null,
   headless = false,
   moment,
   openingSound = true,
@@ -95,7 +94,6 @@ export function ResultStory({
   children: (page: ResultPage) => ReactNode;
   earned: readonly StoryBeat[];
   exitHref: string;
-  goalId?: string | null;
   /** Under a header the host keeps, the earned screens draw none of their own. */
   headless?: boolean;
   moment?: StudyMomentView;
@@ -139,7 +137,7 @@ export function ResultStory({
     <Story
       beats={earned}
       exitHref={exitHref}
-      facts={{ buddy: buddy ?? null, goalId, testedOut: false }}
+      facts={{ buddy: buddy ?? null, testedOut: false }}
       headless={headless}
       lastActions={wayOn}
       lastSecondAction={wayOnSecondary}

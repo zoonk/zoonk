@@ -2,6 +2,7 @@
 
 import { type MockQuestion } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { Button } from "@zoonk/ui/components/button";
+import { ShortcutKbd } from "@zoonk/ui/components/kbd";
 import {
   Popover,
   PopoverArrow,
@@ -145,13 +146,14 @@ function UnsureButton() {
   const tip = useUnsureTip(question?.itemId);
   const tipId = useId();
   const tipText = useUnsureTipText();
+  const locked = runner.pending || runner.timeUp;
 
   function toggle() {
     tip.toggled(!unsure);
     runner.toggleUnsure();
   }
 
-  useShortcut("unsure", toggle);
+  useShortcut("unsure", toggle, { enabled: !locked });
 
   return (
     <>
@@ -159,6 +161,7 @@ function UnsureButton() {
         aria-describedby={tip.open ? tipId : undefined}
         aria-keyshortcuts={shortcutKeys("unsure")}
         aria-pressed={unsure}
+        disabled={locked}
         className={cn(
           "shrink-0",
           unsure && "border-warning text-warning-text hover:text-warning-text",
@@ -170,6 +173,7 @@ function UnsureButton() {
       >
         <BookmarkIcon aria-hidden="true" className={cn(unsure && "fill-current")} />
         {label}
+        <ShortcutKbd shortcut="unsure" />
       </Button>
 
       <Popover onOpenChange={(open) => !open && tip.close()} open={tip.open}>

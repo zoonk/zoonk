@@ -261,7 +261,8 @@ struct MockActionBar<Actions: View>: View {
     }
     .environment(\.mainActionFillsRow, true)
     .scenePadding(.horizontal)
-    .padding(.vertical, 10)
+    .padding(.top, 10)
+    .barFootRoom(10)
   }
 }
 

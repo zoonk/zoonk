@@ -121,7 +121,7 @@ struct CourseCatalogGrid: View {
       }
       .buttonStyle(.plain)
     } else {
-      NavigationLink(value: destination) { cell }
+      RowLink(value: destination) { cell }
     }
   }
 }

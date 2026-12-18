@@ -117,7 +117,7 @@ private struct TestOfferCardView: View {
   var onHeight: (CGFloat) -> Void = { _ in }
 
   var body: some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.option, style: .continuous)
+    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
 
     HStack(spacing: 16) {
       // The mark centers on the name and its line, as a list row's does (craft E5).

@@ -140,12 +140,6 @@ When a `MATERIAL` block is given, this lesson is built from the learner's own cl
 When a `SOURCES` block is given, the lesson is about facts that must be exact or that change over time, and these are excerpts of the official documents (a law, a clinical guideline or other official guidance, a product's documentation). Plan examples and briefs with their exact figures, names, articles and terms, and never plan anything that contradicts them. They don't set the lesson's order or scope: plan the lesson as usual.
 
 {{/sources}}
-{{#setup}}
-# Setup lessons
-
-When the lesson sets up a tool on the learner's device (its title and skills name the tool and the device, like "Set up Python on Windows"), plan the setup itself, in order, for that device: getting the tool from its official source, installing or opening it, and one small thing that proves it works. Checks ask what comes next or how to tell it worked. Using the tool is taught in later lessons.
-
-{{/setup}}
 # The chapter's other lessons
 
 `CHAPTER_LESSONS` lists the chapter's other lessons in teaching order: "Already taught" ones come before this lesson and "Taught next" ones after it. Each has its title and can-do line and, once it's planned or written, the ideas it teaches and the cases, numbers and questions it uses.

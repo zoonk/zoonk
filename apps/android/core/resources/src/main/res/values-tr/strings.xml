@@ -55,12 +55,14 @@
   "load_failed_try_again": "ee4752d7b95fc1845d1b95fac736eaa8b60ffaea0b3c8ef80665d627a45c9323",
   "navigation_back": "e38116a47026b664007414dac152ba7f61de9cfe97035f6a5d374e57d910fc3c",
   "navigation_buddy": "48aa10c09f3ddc7f0747d2d2a02651f38e344cc267b1621eae29fa92ad5b9d17",
+  "navigation_courses": "7f9efac0ad9dd79bf1c0d93b3bc4213bb6a31e15dc234acdd08e841a44e97a37",
   "navigation_exam": "4905dcc49fde767dac484ad3c7bde5e9d1c0f7eac9e32c05888729f7949299c8",
   "navigation_lessons": "ed63d0497aa02a08a36d4e02d20091002f9e6b2de52589d696dc2c92762c757a",
   "navigation_mind_maps": "e4844f2b2b3bade305fd95c3cdd2638d3d66964f39aa199f215bbb30d393429d",
   "navigation_mistakes": "5a73fbd5fb16fd8e67067e20d8ab90721659a22811b07bfe5427ff6635af91ee",
   "navigation_mock_exam": "74214a4486786faaa8df94b1b79746946f0c332e77b7b50b0bb5041bbcf3afde",
   "navigation_plan": "e760a9bfe3a2ddad53377116cb3c6c9737c7a8393d9e8a381d93f0a094b8006c",
+  "navigation_search": "ef0744653c37976d96b4e23083419f84d4469ade75e436ad4f78a4b10d1fba83",
   "navigation_speaking": "c23422fcd72be37fb75d08ef7bc9b6db5d5270ef58645d7ea4f19649bc16d902",
   "navigation_statistics": "3e72169c11f2deec20ea2e5e3582f3d72edc76276bfcaf6d7c9fa2226f5c1cbc",
   "navigation_study": "5d5c6df7a01a61721cac9b26f17fb4a65bda5399ec491e3ea2acee618ed65b98",
@@ -93,6 +95,10 @@
     <string name="navigation_today">Bugün</string>
     <string name="navigation_plan">Plan</string>
     <string name="navigation_buddy">Arkadaş</string>
+    <!-- The item at the end of the bottom bar, after the tabs, that opens search. -->
+    <string name="navigation_search">Ara</string>
+    <!-- For someone not logged in, beside "Pricing" and "Log in": opens the list of every course. -->
+    <string name="navigation_courses">Kurslar</string>
     <string name="navigation_study">Çalışma</string>
     <string name="navigation_mistakes">Yanlış defteri</string>
     <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->

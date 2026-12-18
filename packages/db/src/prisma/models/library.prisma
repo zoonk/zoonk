@@ -36,6 +36,7 @@ enum StepKind {
 
 enum StepVariantKind {
   field
+  /// Unused: per-tool lesson versions were removed.
   tool
 }
 
@@ -352,7 +353,7 @@ model StepVariantGeneration {
   @@map("step_variant_generations")
 }
 
-/// `key` names the field or tool ("nursing", "excel").
+/// `key` names the field ("nursing").
 model StepVariant {
   id              String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
   stepId          String          @map("step_id") @db.Uuid

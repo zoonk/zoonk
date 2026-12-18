@@ -40,7 +40,9 @@ func searchGroups(
   summary: LearnerSummary?, isSignedIn: Bool, syllabus: GoalSyllabus? = nil,
   mocks: [ExamMockSummary] = [], searching: Bool
 ) -> [SearchGroup] {
-  guard isSignedIn else { return [visitorPages, helpGroup(showsAccount: true)] }
+  guard isSignedIn else {
+    return [visitorPages(searching: searching), helpGroup(showsAccount: true)]
+  }
   guard let summary else { return [helpGroup(showsAccount: searching)] }
 
   return [
@@ -302,28 +304,52 @@ private func plan(_ syllabus: GoalSyllabus?) -> SearchGroup {
     isShownWithoutQuery: false)
 }
 
-private func settingsGroup(isGuest: Bool) -> SearchGroup {
-  func setting(
-    _ id: String, _ title: String, _ systemImage: String, page: AccountPage? = nil
-  ) -> SearchItem {
-    SearchItem(id: id, title: title, systemImage: systemImage, action: .present(.account(page)))
-  }
+/// Every settings page is also found by the word "Settings", as on main.
+private func setting(
+  _ id: String, _ title: String, _ systemImage: String, page: AccountPage? = nil,
+  keywords: String? = nil
+) -> SearchItem {
+  let settings = String(
+    localized: "Settings", table: "Search", comment: "Search row for the settings")
 
+  return SearchItem(
+    id: id, title: title, systemImage: systemImage,
+    keywords: page == nil
+      ? keywords : [settings, keywords].compactMap { $0 }.joined(separator: " "),
+    action: .present(.account(page)))
+}
+
+private var settingsRow: SearchItem {
+  setting(
+    "settings",
+    String(localized: "Settings", table: "Search", comment: "Search row for the settings"),
+    "gearshape")
+}
+
+private var preferencesRow: SearchItem {
+  setting(
+    "preferences",
+    String(
+      localized: "Preferences", table: "Search",
+      comment: "[app-settings] Search row for Preferences"),
+    "slider.horizontal.3", page: .preferences,
+    keywords: String(
+      localized: "Appearance", table: "Search",
+      comment: "A word people type to find Preferences in the search, never shown"))
+}
+
+private var remindersRow: SearchItem {
+  setting(
+    "reminders",
+    String(localized: "Reminders", table: "Search", comment: "Search row for study reminders"),
+    "bell", page: .reminders)
+}
+
+private func settingsGroup(isGuest: Bool) -> SearchGroup {
   var items = [
-    setting(
-      "settings",
-      String(localized: "Settings", table: "Search", comment: "Search row for the settings"),
-      "gearshape"),
-    setting(
-      "preferences",
-      String(
-        localized: "Preferences", table: "Search",
-        comment: "[app-settings] Search row for Preferences"),
-      "slider.horizontal.3", page: .preferences),
-    setting(
-      "reminders",
-      String(localized: "Reminders", table: "Search", comment: "Search row for study reminders"),
-      "bell", page: .reminders),
+    settingsRow,
+    preferencesRow,
+    remindersRow,
     setting(
       "memory",
       String(localized: "Memory", table: "Search", comment: "Search row for what Zoonk remembers"),
@@ -385,8 +411,23 @@ private func helpGroup(showsAccount: Bool) -> SearchGroup {
     ])
 }
 
-private var visitorPages: SearchGroup {
-  SearchGroup(
+/// Main's visitor pages: the settings a visitor has are found by name.
+private func visitorPages(searching: Bool) -> SearchGroup {
+  let settings =
+    searching
+    ? [
+      settingsRow,
+      preferencesRow,
+      remindersRow,
+      setting(
+        "language",
+        String(
+          localized: "Language", table: "Search",
+          comment: "[language-label] Search row for the app language, on the Preferences page"),
+        "character.bubble", page: .preferences),
+    ] : []
+
+  return SearchGroup(
     id: "places",
     title: String(localized: "Go to", table: "Search", comment: "Search group of places"),
     items: [
@@ -401,7 +442,15 @@ private var visitorPages: SearchGroup {
         title: String(
           localized: "Start a goal", table: "Search", comment: "Search row to start a goal"),
         systemImage: "target",
-        action: .select(.today)),
+        action: .open(.startGoal())),
+    ] + settings + [
+      SearchItem(
+        id: "pricing",
+        title: String(
+          localized: "Pricing", table: "Search",
+          comment: "Search row for someone not logged in that opens the plans and their prices"),
+        systemImage: "tag",
+        action: .present(.subscription)),
       SearchItem(
         id: "login",
         title: String(localized: "Log in", table: "Search", comment: "Search row to log in"),

@@ -199,6 +199,7 @@ export type ExtractExamBlueprintParams = {
   exam: string;
   documents: ResearchDocument[];
   corrections?: ReadingCorrection[];
+  namedSubjects?: string[];
   /** False leaves the formats and the written tasks' subjects to their own reads, as the API's steps do. */
   readFollowUps?: boolean;
   model?: string;
@@ -288,21 +289,27 @@ function describeCorrection(correction: ReadingCorrection): string {
   return `- The subjects' questions add up to ${correction.sum}, but the exam has ${correction.total}. When candidates of different options sit different subjects outside their own test, each subject not every candidate sits lists its options in \`onlyFor\`.`;
 }
 
-function getInstructions(corrections: readonly ReadingCorrection[]): string {
-  return corrections.length > 0 ? `${systemPrompt}\n${readingAgainPrompt}` : systemPrompt;
-}
+/** Its input goes after the documents, since it changes with every reading. */
+function toEarlierReading({
+  corrections,
+  namedSubjects,
+}: {
+  corrections: readonly ReadingCorrection[];
+  namedSubjects: readonly string[];
+}): { instructions: string; parts: TextPart[] } {
+  const entries: [string, string][] = [
+    ["LEFT_OUT", corrections.map((correction) => describeCorrection(correction)).join("\n")],
+    ["NAMED_BEFORE", namedSubjects.map((name) => `- ${name}`).join("\n")],
+  ];
 
-/** After the documents, since it changes with every reading. */
-function toCorrectionParts(corrections: readonly ReadingCorrection[]): TextPart[] {
-  if (corrections.length === 0) {
-    return [];
-  }
+  const fields = Object.fromEntries(entries.filter(([, text]) => text));
 
-  const text = formatUntrustedInput({
-    LEFT_OUT: corrections.map((correction) => describeCorrection(correction)).join("\n"),
-  });
-
-  return [{ text, type: "text" }];
+  return Object.keys(fields).length === 0
+    ? { instructions: systemPrompt, parts: [] }
+    : {
+        instructions: `${systemPrompt}\n${readingAgainPrompt}`,
+        parts: [{ text: formatUntrustedInput(fields), type: "text" }],
+      };
 }
 
 async function readBlueprint({
@@ -311,13 +318,14 @@ async function readBlueprint({
   documents,
   exam,
   model = defaultModel,
+  namedSubjects = [],
   reasoning,
   serviceTier,
   useFallback = true,
 }: ExtractExamBlueprintParams) {
   const intro = `EXAM: ${exam}\nDOCUMENTS: ${documents.length}`;
   const corrections = allCorrections.filter((correction) => !isTopicsCorrection(correction));
-  const instructions = getInstructions(corrections);
+  const { instructions, parts } = toEarlierReading({ corrections, namedSubjects });
   const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
 
   const streamErrors: unknown[] = [];
@@ -335,11 +343,7 @@ async function readBlueprint({
         output: Output.object({ schema: extractionSchema }),
         prompt: [
           {
-            content: [
-              { text: intro, type: "text" },
-              ...toDocumentParts(documents),
-              ...toCorrectionParts(corrections),
-            ],
+            content: [{ text: intro, type: "text" }, ...toDocumentParts(documents), ...parts],
             role: "user",
           },
         ],

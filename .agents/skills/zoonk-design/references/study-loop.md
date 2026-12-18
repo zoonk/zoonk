@@ -30,7 +30,7 @@ Every task ends with one full screen per reward. `Story` draws each in turn, nev
 
 **The week** (`WeekScreen`) plays after the day's first finished activity in any goal. After the learner's first finished lesson it carries the reminder's ask, once per learner: "Same time tomorrow?" with a bell on tomorrow's ring, one channel (push on the phones, email on the web), "Not now" and "Remind me". The phone's permission dialog shows only after "Remind me".
 
-**A finished block** shows its chapter title, checks running on to the next stop, lessons done and Brain Power. A skipped stop stays an open ring. When the stage ends, show its number, lessons done and Brain Power with the next stage's number, first chapter and length if one follows. The buddy celebrates unless the showdown already shows the win.
+**A finished block** shows its chapter title, checks running on to the next stop, lessons done and Brain Power. A skipped stop stays an open ring. When the stage ends, show its number, lessons done and Brain Power with the next stage's number, first chapter and length if one follows. The buddy celebrates unless the showdown already shows the win. A chapter's end offers no mind map: one takes minutes, so it waits on Mind maps.
 
 **Up next** (`NextStopScreen`) shows one stop's tile, title and a line of facts. Keep Start in place and disabled while the stop is being written. Name what's being written. If writing fails, put Skip beside Try again. Show a [limit](limits.md#a-cap) in the stop's place.
 

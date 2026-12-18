@@ -7,7 +7,6 @@ import {
 } from "../library/generation/lesson-generation-state";
 import { getGoalFieldInput } from "../library/items/item-field";
 import { loadExampleLineContext } from "../library/variants/_utils/example-line-context";
-import { parsePlanSettings } from "../plans/path/plan-state";
 
 export type GoalPreparationAccess =
   | { goalId: string; status: "guest" | "ready"; userId: string }
@@ -82,15 +81,6 @@ export function filterUnwritten({
 
 export async function hasPersonalLayer({ goal, userId }: { goal: Goal; userId: string }) {
   if (getGoalFieldInput(goal.details)) {
-    return true;
-  }
-
-  const plan = await prisma.plan.findUnique({
-    select: { settings: true },
-    where: { goalId: goal.id },
-  });
-
-  if (parsePlanSettings(plan?.settings).tools.length > 0) {
     return true;
   }
 

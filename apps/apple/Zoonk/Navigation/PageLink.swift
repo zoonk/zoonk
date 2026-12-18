@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A grid's blocks share one list row, which a `NavigationLink` inside would turn into a link from
-/// edge to edge. Both kinds of link use the same chevron column as folds and sheet rows.
+/// edge to edge, so there it's a button drawn as `RowLink`.
 struct PageLink<Label: View>: View {
   @Environment(\.isGridBlock) private var isGridBlock
   @Environment(AppRouter.self) private var router
@@ -14,21 +14,16 @@ struct PageLink<Label: View>: View {
       Button {
         router.open(route)
       } label: {
-        row
+        label
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .disclosureChevron()
+          .paddedAsDividedRow()
       }
       .padsItselfAsDividedRow()
     } else {
-      NavigationLink(value: route) {
-        row
+      RowLink(value: route) {
+        label
       }
-      .navigationLinkIndicatorVisibility(.hidden)
     }
-  }
-
-  private var row: some View {
-    label
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .disclosureChevron()
-      .paddedAsDividedRow()
   }
 }

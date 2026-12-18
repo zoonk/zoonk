@@ -469,14 +469,10 @@ internal fun ColumnScope.CertificateScreen(
 internal fun ColumnScope.ChapterScreen(
     beat: StoryBeat.Chapter,
     arrives: Boolean,
-    map: (@Composable () -> Unit)?,
 ) {
     StageObject { ChapterLine(lessons = null, arrives) }
     StageTitle(stringResource(R.string.mindmaps_chapter_finished))
     StageText(beat.title)
-    map?.let {
-        Box(Modifier.padding(top = 16.dp).fillMaxWidth()) { it() }
-    }
 }
 
 @Composable

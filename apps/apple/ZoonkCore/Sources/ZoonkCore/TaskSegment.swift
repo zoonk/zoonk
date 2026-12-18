@@ -4,10 +4,8 @@ public enum TaskSegment: Equatable, Sendable {
   case almost
   case returns
   case current
-  /// Answered, in a test that never says right or wrong.
+  /// Finished with no verdict: a screen read, a placement question, a statement left blank.
   case done
-  /// Read, or not graded right or wrong (a placement question, a statement left blank).
-  case read
   case right
   case wrong
 }

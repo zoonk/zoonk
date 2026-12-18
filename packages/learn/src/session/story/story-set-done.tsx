@@ -7,7 +7,6 @@ import { StageBrainPower } from "../../_components/stage-readouts";
 import { useStopTitle } from "../../_components/stop-copy";
 import { type LineStop, StopsLine } from "../../_components/stops-line";
 import { useSetProgressText } from "../../_components/use-set-progress-text";
-import { FinishedChapterMoment } from "../../mind-maps/finished-chapter-map";
 import { getStopKind } from "../set-stops";
 import { type StoryBeat } from "./story-beats";
 
@@ -62,18 +61,9 @@ export function LessonsDone({ count }: { count: number }) {
 
 /**
  * A finished block: its stops as a line of checks running on to the next block's first stop, its
- * name, what it earned, and the chapter's map when it finished one. A readout with nothing earned
- * isn't drawn.
+ * name and what it earned. A readout with nothing earned isn't drawn.
  */
-export function SetDoneScreen({
-  arrives,
-  beat,
-  goalId,
-}: {
-  arrives: boolean;
-  beat: BlockBeat;
-  goalId: string | null;
-}) {
+export function SetDoneScreen({ arrives, beat }: { arrives: boolean; beat: BlockBeat }) {
   const title = useBlockTitle();
   const progressText = useSetProgressText();
 
@@ -89,19 +79,10 @@ export function SetDoneScreen({
         />
       </StageObject>
       <StageTitle>{title(beat)}</StageTitle>
-      <div className="row-start-5 flex w-full flex-col gap-4 self-start">
-        <StageReadouts>
-          {beat.lessonsDone > 0 && <LessonsDone count={beat.lessonsDone} />}
-          {beat.brainPower > 0 && <StageBrainPower arrives={arrives} points={beat.brainPower} />}
-        </StageReadouts>
-        {beat.chapterId && goalId && (
-          <div className="text-left">
-            <FinishedChapterMoment
-              chapter={{ chapterId: beat.chapterId, goalId, title: title(beat) }}
-            />
-          </div>
-        )}
-      </div>
+      <StageReadouts>
+        {beat.lessonsDone > 0 && <LessonsDone count={beat.lessonsDone} />}
+        {beat.brainPower > 0 && <StageBrainPower arrives={arrives} points={beat.brainPower} />}
+      </StageReadouts>
     </>
   );
 }

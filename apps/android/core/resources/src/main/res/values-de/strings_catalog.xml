@@ -20,7 +20,7 @@
   "catalog_continue_lesson": "b18f374f1e92b69a14d76504fef02e316a66d508f69b6f1f21aff9218b0227cc",
   "catalog_continue_plan": "d3b76baae6e2a039cfb55fd893eef7d0a3717aa6a3179d6358d9933900fb19f3",
   "catalog_course_meta": "1200143045fab6c3ebae1c541a9bf3da8e862197ed87c861be9aea81a2f182fe",
-  "catalog_edition_notice": "7a32c744f796eebe62d9daae91e91129d590b446849f0e42353f769f17e3de61",
+  "catalog_edition_notice": "363b773a043eddc90d184296b41fd0ed99f5188342b0734fd07f9f3f6c7fd900",
   "catalog_empty_description": "1d964e3376a8e3941ab66cefa609d2d930f7624ef2ace29793ddc441441afaef",
   "catalog_empty_title": "a496b8f7fb7dfb555fb30af45a172a7402226b54baea94da4cabf70d5722ec03",
   "catalog_expand": "9fae29107fb60ca2f5a091e344bd7bac2790aba9504645fc5b548eaa0f7cdb8f",
@@ -163,7 +163,7 @@
     <string name="catalog_empty_description">Schreib oben in das Feld, was du lernen möchtest, und wir erstellen einen passenden Plan.</string>
     <string name="catalog_loading_more">Wir laden weitere Kurse…</string>
     <string name="catalog_load_more_failed">Etwas ist schiefgelaufen. Versuch es bitte noch einmal.</string>
-    <string name="catalog_edition_notice">Dieser Kurs ist auch in deiner Sprache verfügbar.</string>
+    <string name="catalog_edition_notice">Diesen Kurs gibt es auch auf %1$s.</string>
     <string name="catalog_plan_line">Ein Plan mit kurzen Lektionen, passend zu deinem Niveau</string>
     <plurals name="catalog_at_level">
         <item quantity="one">%1$d Lektion, passend zu deinem Niveau</item>

@@ -17455,140 +17455,6 @@
         }
       }
     },
-    "/goals/{goalId}/plan/tool-choices": {
-      "post": {
-        "description": "The learner's answer about one or more of the plan's tools: they have it, they'll set it up on their device, or they'll go without (examples only, no practice on their own computer). Setting a tool up adds a short setup lesson for that tool and device right before the first chapter that uses it; a setup lesson nobody has needed yet answers 202 with the run writing it, nothing applied: follow it, then send the same choice again. Any other answer takes back a setup lesson an earlier answer added. The choice can be undone like any plan change. 422 PLAN_CHANGE_INVALID with reason unknownTool when a tool isn't in the plan.",
-        "operationId": "createPlanToolChoice",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Choose how to use a plan's tools",
-        "tags": [
-          "Plans"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "goalId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Goal ID"
-            },
-            "required": true,
-            "description": "Goal ID"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PlanToolChoiceInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The applied change",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PathChangeResult"
-                }
-              }
-            }
-          },
-          "202": {
-            "description": "A run is writing the setup lessons; nothing is applied yet",
-            "headers": {
-              "Location": {
-                "required": true,
-                "description": "The run's status URL: GET /generations/{generationId}",
-                "schema": {
-                  "type": "string",
-                  "description": "The run's status URL: GET /generations/{generationId}"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ContentWriting"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "PLAN_CHANGE_CONFLICT when other writes to the plan won while this was planned, such as a new goal's plan filling in with its lessons: nothing changed, and the same request can apply once they settle",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The operations cannot apply and the plan is unchanged.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PlanChangeInvalidError"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/plan-links/{planId}": {
       "get": {
         "description": "What a shared plan link shows anyone: the subject (a public course or exam) and the plan's shape, never who made it, their dates, pace, answers or progress. The owner is told the link is theirs. Not for indexing.",
@@ -29256,54 +29122,6 @@
         },
         "additionalProperties": false
       },
-      "PlanToolChoiceInput": {
-        "type": "object",
-        "properties": {
-          "choice": {
-            "type": "string",
-            "enum": [
-              "have",
-              "setup",
-              "none"
-            ],
-            "description": "have: the learner has it. setup: a short lesson sets it up on `system`, before the first chapter that needs it. none: no install, the learner learns it with examples",
-            "x-zoonk-closed-enum": true
-          },
-          "system": {
-            "default": null,
-            "description": "The learner's device, needed to set a tool up; phone means no computer",
-            "nullable": true,
-            "type": "string",
-            "enum": [
-              "windows",
-              "macos",
-              "linux",
-              "chromebook",
-              "phone"
-            ],
-            "x-zoonk-closed-enum": true
-          },
-          "timeZone": {
-            "description": "The device's IANA time zone, used to determine the local study day",
-            "type": "string"
-          },
-          "tools": {
-            "minItems": 1,
-            "maxItems": 20,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            },
-            "description": "Tool names exactly as the plan lists them"
-          }
-        },
-        "required": [
-          "choice",
-          "tools"
-        ],
-        "additionalProperties": false
-      },
       "PlanLinkStartInput": {
         "allOf": [
           {
@@ -38992,9 +38810,6 @@
             "$ref": "#/components/schemas/PathPlanOperationOutputDeepenTopic"
           },
           {
-            "$ref": "#/components/schemas/PathPlanOperationOutputSetTools"
-          },
-          {
             "$ref": "#/components/schemas/PathPlanOperationOutputFollowNotice"
           },
           {
@@ -43275,13 +43090,6 @@
                 "maximum": 9007199254740991,
                 "description": "Brain Power the block's stops earned, added up"
               },
-              "chapterId": {
-                "nullable": true,
-                "description": "The chapter the block finished, whose mind map is ready; null while it has lessons left",
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
               "kind": {
                 "type": "string",
                 "enum": [
@@ -43318,7 +43126,6 @@
             "required": [
               "id",
               "brainPower",
-              "chapterId",
               "kind",
               "lessonsDone",
               "nextKind",
@@ -45831,7 +45638,7 @@
           },
           "finishedChapter": {
             "nullable": true,
-            "description": "The chapter this completion finished: it marked the chapter's last plan item done or tested out, outside a language. Its mind map is at GET /goals/{goalId}/chapters/{chapterId}/mind-map. Retries of the same completion return it again; null otherwise",
+            "description": "The chapter this completion finished: it marked the chapter's last plan item done or tested out, outside a language. Retries of the same completion return it again; null otherwise",
             "allOf": [
               {
                 "$ref": "#/components/schemas/FinishedChapter"
@@ -46466,7 +46273,7 @@
           },
           "finishedChapter": {
             "nullable": true,
-            "description": "The chapter this completion finished: it marked the chapter's last plan item done or tested out, outside a language. Its mind map is at GET /goals/{goalId}/chapters/{chapterId}/mind-map. Retries of the same completion return it again; null otherwise",
+            "description": "The chapter this completion finished: it marked the chapter's last plan item done or tested out, outside a language. Retries of the same completion return it again; null otherwise",
             "allOf": [
               {
                 "$ref": "#/components/schemas/FinishedChapter"
@@ -51387,7 +51194,7 @@
               },
               "finishedChapter": {
                 "nullable": true,
-                "description": "The chapter this completion finished: it marked the chapter's last plan item done or tested out, outside a language. Its mind map is at GET /goals/{goalId}/chapters/{chapterId}/mind-map. Retries of the same completion return it again; null otherwise",
+                "description": "The chapter this completion finished: it marked the chapter's last plan item done or tested out, outside a language. Retries of the same completion return it again; null otherwise",
                 "allOf": [
                   {
                     "$ref": "#/components/schemas/FinishedChapter"
@@ -54611,13 +54418,6 @@
             ],
             "additionalProperties": false
           },
-          "tools": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PlanTool"
-            },
-            "description": "You'll use: the tools the plan's chapters use, essential first, with the learner's answer; empty when none do"
-          },
           "writtenPractice": {
             "nullable": true,
             "description": "When the exam's written tests (an essay, a discursive test) are practiced, which the learner chooses; the total practice stays the same. Null for plans without written tests and for a test days away",
@@ -54652,7 +54452,6 @@
           "planId",
           "ready",
           "steering",
-          "tools",
           "writtenPractice"
         ],
         "additionalProperties": false
@@ -55573,53 +55372,6 @@
           }
         ],
         "type": "object"
-      },
-      "PlanTool": {
-        "type": "object",
-        "properties": {
-          "choice": {
-            "nullable": true,
-            "description": "null until the learner answers: have (they have it), setup (a setup lesson comes first), none (no install, examples only)",
-            "type": "string",
-            "enum": [
-              "have",
-              "setup",
-              "none"
-            ]
-          },
-          "essential": {
-            "type": "boolean",
-            "description": "True when a chapter needs it to practice; false when it only helps"
-          },
-          "later": {
-            "type": "boolean",
-            "description": "Only later stages use it; clients list it under More later instead of asking now"
-          },
-          "name": {
-            "type": "string",
-            "description": "Generic name, such as Spreadsheet (Google Sheets or Excel)"
-          },
-          "system": {
-            "nullable": true,
-            "description": "The device the setup lesson is for; phone means no computer",
-            "type": "string",
-            "enum": [
-              "windows",
-              "macos",
-              "linux",
-              "chromebook",
-              "phone"
-            ]
-          }
-        },
-        "required": [
-          "choice",
-          "essential",
-          "later",
-          "name",
-          "system"
-        ],
-        "additionalProperties": false
       },
       "OwnLevelChange": {
         "type": "object",
@@ -71296,67 +71048,6 @@
         ],
         "additionalProperties": false
       },
-      "PathPlanOperationOutputSetTools": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "setTools"
-            ],
-            "x-zoonk-closed-enum": true
-          },
-          "tools": {
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "choice": {
-                  "type": "string",
-                  "enum": [
-                    "have",
-                    "setup",
-                    "none"
-                  ]
-                },
-                "name": {
-                  "type": "string"
-                },
-                "setupSkillId": {
-                  "default": null,
-                  "nullable": true,
-                  "type": "string"
-                },
-                "system": {
-                  "default": null,
-                  "nullable": true,
-                  "type": "string",
-                  "enum": [
-                    "windows",
-                    "macos",
-                    "linux",
-                    "chromebook",
-                    "phone"
-                  ]
-                }
-              },
-              "required": [
-                "choice",
-                "name",
-                "setupSkillId",
-                "system"
-              ],
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": [
-          "kind",
-          "tools"
-        ],
-        "additionalProperties": false
-      },
       "PathPlanOperationOutputFollowNotice": {
         "type": "object",
         "properties": {
@@ -71461,7 +71152,6 @@
               "setAudience",
               "addSkills",
               "deepenTopic",
-              "setTools",
               "followNotice",
               "setNoticeDate",
               "setExamChoice",
@@ -92313,13 +92003,6 @@
             "maximum": 9007199254740991,
             "description": "Brain Power the block's stops earned, added up"
           },
-          "chapterId": {
-            "nullable": true,
-            "description": "The chapter the block finished, whose mind map is ready; null while it has lessons left",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
           "kind": {
             "type": "string",
             "enum": [
@@ -92357,7 +92040,6 @@
         "required": [
           "id",
           "brainPower",
-          "chapterId",
           "kind",
           "lessonsDone",
           "nextKind",

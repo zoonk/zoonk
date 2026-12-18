@@ -469,7 +469,7 @@ private fun ChoicePicture(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(max = 320.dp)
-                    .clip(RoundedCornerShape(ZoonkRadius.option)),
+                    .clip(RoundedCornerShape(ZoonkRadius.xl)),
         )
     }
 }
