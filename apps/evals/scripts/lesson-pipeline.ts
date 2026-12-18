@@ -328,7 +328,13 @@ async function passReview(
   result.lesson = fixed;
 
   const recheck = await inStage(stages, "review", () =>
-    runLessonQualityGate({ context, lesson: fixed, review: true, writerModel }),
+    runLessonQualityGate({
+      allowActivityFallback: true,
+      context,
+      lesson: fixed,
+      review: true,
+      writerModel,
+    }),
   );
 
   result.fixedReview = summarizeGate(recheck);

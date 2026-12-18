@@ -145,7 +145,6 @@ export async function runLessonQualityGate({
           language: context.language,
           screens: checked.screens,
           serviceTier,
-          writerModel,
         }),
       ])
     : [null, null];
@@ -162,14 +161,20 @@ export async function runLessonQualityGate({
     },
   }));
 
+  // A cold read sends a screen to the fix round once; a fixed draft it still trips publishes.
+  const coldProblems = coldRead?.problems ?? [];
+
   return {
     blocking: [
       ...codeProblems.filter((entry) => !entry.isMinor).map((entry) => entry.problem),
       ...(reviewer?.problems ?? []),
-      ...(coldRead?.problems ?? []),
+      ...(allowActivityFallback ? [] : coldProblems),
     ],
     coldRead: coldRead?.stats ?? null,
-    minor: codeProblems.filter((entry) => entry.isMinor).map((entry) => entry.problem),
+    minor: [
+      ...codeProblems.filter((entry) => entry.isMinor).map((entry) => entry.problem),
+      ...(allowActivityFallback ? coldProblems : []),
+    ],
     reviewerRunId: reviewer?.runId ?? null,
     screens: checked.screens,
   };

@@ -42,8 +42,20 @@ function withoutKeys(value: unknown): unknown {
   );
 }
 
+/** A guess and a situation's moves are never scored, so the reader isn't asked to be right. */
+function isScored(screen: ShownScreen): boolean {
+  const { content } = screen;
+  return !isJsonObject(content) || (content.variant !== "guess" && content.situation === undefined);
+}
+
 function toColdScreen(screen: ShownScreen): ColdReadScreen {
-  return { content: withoutKeys(screen.content), kind: screen.kind };
+  const content = withoutKeys(screen.content);
+  const scored = isActing(screen) ? { scored: isScored(screen) } : {};
+
+  return {
+    content: isJsonObject(content) ? { ...content, ...scored } : content,
+    kind: screen.kind,
+  };
 }
 
 function isActing(screen: ShownScreen): boolean {
@@ -65,7 +77,7 @@ function readOptions(content: object): { isCorrect?: unknown; text?: unknown }[]
 
 /** The option a graded screen accepts; a decision or a guess has no key to solve against. */
 function findKey(screen: ShownScreen): string | null {
-  if (screen.kind !== "check" && screen.kind !== "activity") {
+  if (!isScored(screen) || (screen.kind !== "check" && screen.kind !== "activity")) {
     return null;
   }
 
@@ -132,13 +144,11 @@ export async function checkColdReads({
   language,
   screens,
   serviceTier,
-  writerModel,
 }: {
   analytics?: Parameters<typeof readCold>[0]["analytics"];
   language: string;
   screens: readonly ConvertedScreen[];
   serviceTier?: ServiceTier;
-  writerModel: string;
 }): Promise<{ problems: LessonGateProblem[]; stats: ColdReadStats }> {
   const shown = (position: number) => {
     const screen = screens[position];
@@ -161,7 +171,6 @@ export async function checkColdReads({
         readSoFar: read.readSoFar.flatMap((position) => shown(position)),
         screen: toColdScreen(screen),
         serviceTier,
-        writerModel,
       });
 
       return { data, key: findKey(screen), read };

@@ -5,7 +5,6 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
-import { getLessonCheckModels } from "./lesson-check-models";
 import systemPrompt from "./lesson-cold-read.prompt.md";
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: what the reader sees before what they'd do. */
@@ -30,7 +29,6 @@ export type ReadColdParams = {
   /** The screens the learner has read before this one, in the order they read them. */
   readSoFar: readonly ColdReadScreen[];
   screen: ColdReadScreen;
-  writerModel: string;
   model?: string;
   reasoning?: Reasoning;
   serviceTier?: ServiceTier;
@@ -49,20 +47,22 @@ function formatScreens(screens: readonly ColdReadScreen[]): string {
 }
 
 /**
+ * A newcomer's read is a comprehension task a smaller model does well, and it runs once per acting
+ * screen, so it takes the cheaper tier: on the pipeline eval's first situation lesson (18 Dec 2026)
+ * GPT-6 Astra's reads cost $0.27 a lesson against $0.11 for the whole review. The chain crosses
+ * providers; no model comparison has chosen it yet.
+ */
+const defaultModel = "openai/gpt-6.1-terra";
+const fallbackModels = ["google/gemini-3.8-flash", "anthropic/claude-sonnet-5.5"] as const;
+
+/**
  * A newcomer's read of one acting screen, given only what came before it: whether they could act,
  * and the move they'd pick without the key. Never sees the plan, other lessons or later screens.
  */
 export async function readCold(params: ReadColdParams) {
-  const { analytics, reasoning, serviceTier, useFallback = true } = params;
-  const models = getLessonCheckModels({ kind: "written", writerModel: params.writerModel });
-  const model = params.model ?? models.model;
+  const { analytics, model = defaultModel, reasoning, serviceTier, useFallback = true } = params;
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels: models.fallbackModels,
-    model,
-    serviceTier,
-    useFallback,
-  });
+  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
 
   const userPrompt = `LANGUAGE: ${getPromptLanguageName({ language: params.language })}
 READ_SO_FAR:
