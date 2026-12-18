@@ -137,17 +137,21 @@ describe("instrument publication and grading", () => {
     const text = ruleBoard.fields.rules[0]!.basis;
     const reading = { content: { text }, kind: "explanation", mathItem: null, ok: true } as const;
 
-    expect(checkInstrumentBases([screen, reading]).problems).toStrictEqual([]);
+    expect(
+      checkInstrumentBases({ allowFallback: false, converted: [screen, reading] }).problems,
+    ).toStrictEqual([]);
 
     const changed = { ...reading, content: { text: text.replace("Sunday", "Monday") } };
 
-    expect(checkInstrumentBases([screen, changed])).toMatchObject({
+    expect(
+      checkInstrumentBases({ allowFallback: false, converted: [screen, changed] }),
+    ).toMatchObject({
       problems: [{ code: "instrumentBasis", screen: 0 }],
       screens: [{ ok: false }, changed],
     });
   });
 
-  it("keeps the reading when an embedded board quotes text the lesson never taught", () => {
+  it("sends an embedded board that quotes text the lesson never taught to the fix, then keeps the reading without it", () => {
     const { fields, template } = fixtures.ruleBoard;
 
     const reading = {
@@ -157,9 +161,15 @@ describe("instrument publication and grading", () => {
       ok: true,
     } as const;
 
-    expect(checkInstrumentBases([reading]).screens).toStrictEqual([
-      { ...reading, content: { text: reading.content.text } },
-    ]);
+    expect(checkInstrumentBases({ allowFallback: false, converted: [reading] })).toMatchObject({
+      problems: [{ code: "instrumentBasis", screen: 0 }],
+      screens: [reading],
+    });
+
+    expect(checkInstrumentBases({ allowFallback: true, converted: [reading] })).toStrictEqual({
+      problems: [],
+      screens: [{ ...reading, content: { text: reading.content.text } }],
+    });
   });
 
   it("runs an embedded program even when the reading has no graded check", async () => {

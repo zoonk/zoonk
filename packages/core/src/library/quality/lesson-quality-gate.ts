@@ -174,6 +174,7 @@ export async function runLessonQualityGate({
     minor: [
       ...codeProblems.filter((entry) => entry.isMinor).map((entry) => entry.problem),
       ...(allowActivityFallback ? coldProblems : []),
+      ...(coldRead?.giveaways ?? []),
     ],
     reviewerRunId: reviewer?.runId ?? null,
     screens: checked.screens,

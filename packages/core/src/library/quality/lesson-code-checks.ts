@@ -273,11 +273,12 @@ export function checkWrittenLesson({
           },
         ];
 
-  const based = checkInstrumentBases(
-    checked.map((result, index) =>
+  const based = checkInstrumentBases({
+    allowFallback: allowActivityFallback,
+    converted: checked.map((result, index) =>
       withDrawnSources({ converted: result.converted, tables: drawings[index]?.tables ?? [] }),
     ),
-  );
+  });
 
   const screens = linkSituationSteps({ screens: based.screens, spec });
 

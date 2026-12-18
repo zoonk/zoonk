@@ -1,28 +1,28 @@
 import { replaceMath } from "@zoonk/utils/math-spans";
 
 /**
- * Lessons are read by everyone in short sentences. Today's lessons stay under these (Dec 2026, the
- * pipeline eval's 10 lessons: 99% of English sentences under 23 words, Portuguese under 26), so the
- * check sends only the outliers to the fix round. Languages that pack meaning into longer words
- * (German, Polish, Turkish, Russian) get fewer words; scripts without spaces are counted in
- * characters.
+ * Lessons are read by everyone in short sentences. On the pipeline eval's 10 lessons (Dec 2026),
+ * the longest English sentence had 26 words and the longest Portuguese one 31, and a limit at 25
+ * sent normal screens to a $0.13 fix round, so the check catches only what's clearly long.
+ * Languages that pack meaning into longer words (German, Polish, Turkish, Russian) get fewer words;
+ * scripts without spaces are counted in characters.
  */
 const MAX_SENTENCE_WORDS: Readonly<Record<string, number>> = {
-  de: 22,
-  en: 25,
-  es: 28,
-  fr: 28,
-  it: 28,
-  ko: 18,
-  pl: 20,
-  pt: 28,
-  ru: 20,
-  tr: 20,
+  de: 26,
+  en: 30,
+  es: 33,
+  fr: 33,
+  it: 33,
+  ko: 22,
+  pl: 24,
+  pt: 33,
+  ru: 24,
+  tr: 24,
 };
 
-const DEFAULT_MAX_WORDS = 25;
+const DEFAULT_MAX_WORDS = 30;
 
-const MAX_SENTENCE_CHARACTERS: Readonly<Record<string, number>> = { ja: 70, zh: 50 };
+const MAX_SENTENCE_CHARACTERS: Readonly<Record<string, number>> = { ja: 80, zh: 60 };
 
 const SENTENCE_END = /(?<=[.!?…。！？])\s*/u;
 const WORD = /[\p{L}\p{N}]/u;

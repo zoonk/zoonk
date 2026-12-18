@@ -139,6 +139,10 @@ function sameOption(left: string, right: string): boolean {
  * The cold read and the blind solve: a reader with only the screens before each acting screen must
  * know what the object is and what to do, and must reach a graded screen's key without seeing it.
  */
+/**
+ * `problems` go to the fix round; `giveaways` are recorded only, since a reader flags a fact the
+ * question needs about as often as a real leak.
+ */
 export async function checkColdReads({
   analytics,
   language,
@@ -149,7 +153,11 @@ export async function checkColdReads({
   language: string;
   screens: readonly ConvertedScreen[];
   serviceTier?: ServiceTier;
-}): Promise<{ problems: LessonGateProblem[]; stats: ColdReadStats }> {
+}): Promise<{
+  giveaways: LessonGateProblem[];
+  problems: LessonGateProblem[];
+  stats: ColdReadStats;
+}> {
   const shown = (position: number) => {
     const screen = screens[position];
     return screen?.ok ? [toColdScreen(screen)] : [];
@@ -178,6 +186,7 @@ export async function checkColdReads({
   );
 
   const problems: LessonGateProblem[] = [];
+  const giveaways: LessonGateProblem[] = [];
   const stats: ColdReadStats = { coldFailed: 0, mismatched: 0, reads: 0, solves: 0 };
 
   for (const result of results.filter((entry) => entry !== null)) {
@@ -196,7 +205,7 @@ export async function checkColdReads({
     }
 
     if (data.giveaway) {
-      problems.push({
+      giveaways.push({
         problem: `Blind solve: "${data.giveaway}" points at the answer before the learner thinks. Word it so every option reads alike.`,
         screen: read.index,
         source: "review",
@@ -218,5 +227,5 @@ export async function checkColdReads({
     }
   }
 
-  return { problems, stats };
+  return { giveaways, problems, stats };
 }

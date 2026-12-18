@@ -203,6 +203,77 @@
   },
   {
     "control": false,
+    "id": "en-vectors-lens",
+    "input": {
+      "chapterLessons": [
+        {
+          "canDo": "Relate a vector's arrow to its direction and length.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Geometric representation of vectors"
+        },
+        {
+          "canDo": "Combine two displacements by adding vectors.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Vector addition"
+        },
+        {
+          "canDo": "Predict how scaling changes a vector.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Scalar multiplication"
+        },
+        {
+          "canDo": "Combine scaled vectors to describe a displacement.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Linear combinations"
+        },
+        {
+          "canDo": "Describe which displacements a set of vectors can produce.",
+          "examples": [],
+          "ideas": [],
+          "order": "after",
+          "title": "Span of vectors"
+        },
+        {
+          "canDo": "Imagine how this chapter's ideas play out",
+          "examples": [],
+          "ideas": [
+            "Represent quantities as vectors",
+            "Represent vectors as arrows",
+            "Add vectors",
+            "Scale vectors",
+            "Form linear combinations of vectors",
+            "Describe the span of vectors"
+          ],
+          "order": "after",
+          "title": "What if? Representing and combining vectors"
+        }
+      ],
+      "chapterTitle": "Representing and combining vectors",
+      "country": null,
+      "courseTitle": "Linear algebra",
+      "language": "en",
+      "lessonCanDo": "Describe a location change using amounts in a fixed order",
+      "lessonDescription": "Use eastward and northward movement to see why a vector keeps amounts in a fixed order.",
+      "lessonTitle": "Vectors as ordered quantities",
+      "level": "overview",
+      "practitioner": false,
+      "skills": ["Represent displacement as a vector"],
+      "lens": { "lead": "exactDiagram", "excluded": ["scene"] }
+    },
+    "lessonId": "01a27a30-7c9d-7fe7-b4b0-e9cfa4d8147d",
+    "origin": "production",
+    "subject": "vectors, first written for a learner who said \"for visuals, do mathematical visuals\""
+  },
+  {
+    "control": false,
     "id": "en-physics",
     "input": {
       "chapterLessons": [

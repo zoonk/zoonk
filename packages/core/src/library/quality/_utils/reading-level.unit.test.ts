@@ -14,15 +14,15 @@ describe(findLongSentences, () => {
   });
 
   it("holds each language to its own sentence length, quoted language aside", () => {
-    expect(findLongSentences({ language: "en", text: `${words(25)}.` })).toStrictEqual([]);
-    expect(findLongSentences({ language: "en", text: `${words(26)}.` })).toHaveLength(1);
-    expect(findLongSentences({ language: "pt", text: `${words(28)}.` })).toStrictEqual([]);
-    expect(findLongSentences({ language: "de-AT", text: `${words(23)}.` })).toHaveLength(1);
+    expect(findLongSentences({ language: "en", text: `${words(30)}.` })).toStrictEqual([]);
+    expect(findLongSentences({ language: "en", text: `${words(31)}.` })).toHaveLength(1);
+    expect(findLongSentences({ language: "pt", text: `${words(33)}.` })).toStrictEqual([]);
+    expect(findLongSentences({ language: "de-AT", text: `${words(27)}.` })).toHaveLength(1);
 
     expect(
       findLongSentences({ language: "en", text: `${words(10)} “${words(30)}” ${words(5)}.` }),
     ).toStrictEqual([]);
 
-    expect(findLongSentences({ language: "ja", text: `${"あ".repeat(71)}。` })).toHaveLength(1);
+    expect(findLongSentences({ language: "ja", text: `${"あ".repeat(81)}。` })).toHaveLength(1);
   });
 });
