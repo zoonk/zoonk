@@ -156,7 +156,9 @@ const twistSchema = z.discriminatedUnion("kind", [
         { max: MAX_OPTIONS, min: 2 },
       ),
       prompt: promptSchema,
-      reading: idSchema,
+      reading: idSchema.describe(
+        "The reading the learner predicts, which its feedback shows: a real count or amount in the situation's own unit, never a number standing for a category",
+      ),
     })
     .strict(),
   z

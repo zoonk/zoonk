@@ -91557,7 +91557,8 @@
           "reading": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 40
+            "maxLength": 40,
+            "description": "The reading the learner predicts, which its feedback shows: a real count or amount in the situation's own unit, never a number standing for a category"
           }
         },
         "required": [
