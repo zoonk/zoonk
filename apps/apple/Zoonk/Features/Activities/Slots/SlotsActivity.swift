@@ -22,8 +22,10 @@ extension ActivityRenderer {
   )
 }
 
-/// Main's `SlotsActivity`: a sentence built from a lead and one card per slot. Checked, each slot
-/// marks the card of the accepted completion closest to the learner's.
+/// Main's `SlotsActivity`: a sentence built from a lead and one card per slot, each pick in its
+/// blank. A slot's cards are the lesson's answer rows, with no number keys since a screen holds
+/// several groups. Checked, each slot marks the card of the accepted completion closest to the
+/// learner's.
 private struct SlotsCanvas: View {
   let fields: SlotsFields
   let context: ActivityCanvasContext
@@ -58,33 +60,17 @@ private struct SlotsCanvas: View {
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
 
-          ForEach(slot.cards) { card in
-            let isPicked = picks.contains(card.id)
-            let isRight = correction.contains(card.id)
-
-            Button {
-              choose(card.id, at: index)
-            } label: {
-              VStack(alignment: .leading, spacing: 2) {
-                // A missed card's words turn semibold once checked; the room for them is kept
-                // from the start, so a check moves nothing on the board.
-                ZStack(alignment: .topLeading) {
-                  LessonRichText(card.text).fontWeight(.semibold).hidden()
-                  LessonRichText(card.text)
-                }
-                if let citation = card.citation {
-                  Text(verbatim: citation)
-                    .typeStyle(.meta)
-                    .foregroundStyle(.mutedForeground)
-                }
+          VStack(spacing: 8) {
+            ForEach(slot.cards) { card in
+              AnswerOption(
+                isPicked: picks.contains(card.id),
+                result: result(card.id, correction: correction), isLocked: isChecked,
+                text: LessonRichText.typeset(card.text),
+                detail: card.citation.map { RichInline(text: AttributedString($0)) }
+              ) {
+                choose(card.id, at: index)
               }
             }
-            .buttonStyle(
-              ActivityTileStyle(
-                mark: mark(isPicked: isPicked, isRight: isRight), reservesMark: true)
-            )
-            .disabled(isChecked)
-            .accessibilityAddTraits(isPicked ? .isSelected : [])
           }
         }
         .accessibilityElement(children: .contain)
@@ -93,35 +79,53 @@ private struct SlotsCanvas: View {
     }
   }
 
-  /// Main's sentence: the lead, then each slot's card in medium weight over a dashed line, or the dashed line
-  /// alone while it's empty.
+  /// Main's sentence: the lead with each slot's pick in its blank, in medium weight over a dashed
+  /// line, or the dashed line alone while it's empty; after the lead when it marks no blanks.
   private var sentence: some View {
     let picked = fields.slots.map { $0.picked(in: picks)?.text }
-    var sentence = AttributedString(fields.lead)
+    var line = RichInline(text: AttributedString())
 
-    for text in picked {
-      var part = AttributedString(text ?? String(repeating: "\u{2007}", count: 8))
-      part.underlineStyle = Text.LineStyle(pattern: .dash, color: Color(.mutedForeground))
-      if text != nil {
-        part.font = TypeStyle.body.weight(.medium).runFont(legibility: legibility)
+    if let parts = fields.leadParts {
+      for (index, part) in parts.enumerated() {
+        line += LessonRichText.typeset(part)
+        if index < picked.count { line += blank(picked[index]) }
       }
-      sentence += AttributedString(" ") + part
+    } else {
+      line = LessonRichText.typeset(fields.lead)
+      for text in picked { line += RichInline(text: AttributedString(" ")) + blank(text) }
     }
 
-    return Text(sentence)
+    return RichInlineText(line)
       .typeStyle(.body)
       .lineSpacing(6)
       .frame(maxWidth: .infinity, alignment: .leading)
       .announcesStatus(
-        picked.allSatisfy { $0 != nil } ? picked.compactMap { $0 }.joined(separator: " ") : nil)
+        picked.allSatisfy { $0 != nil }
+          ? picked.compactMap { $0.map { LessonRichText.typeset($0).said } }.joined(separator: " ")
+          : nil)
   }
 
-  private func mark(isPicked: Bool, isRight: Bool) -> ActivityTileMark {
-    if isChecked {
-      return isRight ? .right : isPicked ? .wrong : .plain
+  private func blank(_ text: String?) -> RichInline {
+    var part =
+      text.map { LessonRichText.typeset($0) }
+      ?? RichInline(text: AttributedString(String(repeating: "\u{2007}", count: 8)))
+    part.text.underlineStyle = Text.LineStyle(pattern: .dash, color: Color(.mutedForeground))
+
+    if text != nil {
+      let medium = TypeStyle.body.weight(.medium).runFont(legibility: legibility)
+      for run in part.text.runs
+      where !InlineCode.isCode(run.inlinePresentationIntent) && run[LessonMath.Style.self] == nil {
+        part.text[run.range][AttributeScopes.SwiftUIAttributes.FontAttribute.self] = medium
+      }
     }
 
-    return isPicked ? .selected : .plain
+    return part
+  }
+
+  private func result(_ id: String, correction: [String]) -> AnswerOptionResult? {
+    guard isChecked else { return nil }
+    if correction.contains(id) { return .right }
+    return picks.contains(id) ? .wrong : nil
   }
 
   private func choose(_ id: String, at index: Int) {

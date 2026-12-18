@@ -145,3 +145,24 @@ private func rule(_ id: String, position: Int, initial: [String?]) throws -> Les
             {"accepted": false, "id": "first", "text": "the first month", "why": "July is not."}]\#(start[1])}]}}}
       """#.utf8))
 }
+
+/// Core's `splitSlotsLead`: each pick fills its own blank, or follows the lead when the blanks don't
+/// match the slots.
+struct SlotsLeadTests {
+  private func fields(lead: String, slots: Int) throws -> SlotsFields {
+    let slot = #"{"cards":[],"label":"Part"}"#
+    let json =
+      #"{"lead":"\#(lead)","slots":[\#(Array(repeating: slot, count: slots).joined(separator: ","))]}"#
+    return try JSONDecoder().decode(SlotsFields.self, from: Data(json.utf8))
+  }
+
+  @Test func eachBlankTakesItsSlot() throws {
+    let parts = try fields(lead: "When ___, I ____ it.", slots: 2).leadParts
+    #expect(parts == ["When ", ", I ", " it."])
+  }
+
+  @Test func otherBlankCountsLeaveThePicksAfterTheLead() throws {
+    #expect(try fields(lead: "When gas is high", slots: 2).leadParts == nil)
+    #expect(try fields(lead: "When ___ is high", slots: 2).leadParts == nil)
+  }
+}

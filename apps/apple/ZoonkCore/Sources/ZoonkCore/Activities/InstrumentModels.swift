@@ -65,6 +65,13 @@ public struct SlotsFields: Decodable, Hashable, Sendable {
   public let lead: String
   public let slots: [Slot]
 
+  /// Core's `splitSlotsLead`: the lead cut at its `___` blanks, one per slot in slot order. Nil when
+  /// it has another count of them, so the picks follow the lead.
+  public var leadParts: [String]? {
+    let parts = lead.split(separator: /_{3,}/, omittingEmptySubsequences: false).map(String.init)
+    return parts.count == slots.count + 1 ? parts : nil
+  }
+
   public func accepts(_ ids: [String]) -> Bool {
     ids.count == slots.count
       && slots.allSatisfy { slot in
