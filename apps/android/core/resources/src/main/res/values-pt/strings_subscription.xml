@@ -60,7 +60,7 @@
   "subscription_per_year": "13881ab64c147e8dbbd140222013f7e3ffae079fffaae48056c6d16c07a42be2",
   "subscription_period_ends_on": "7768294347329b35b02e4090f39b34d8c2d99d59e8c60ceffb08d33602987599",
   "subscription_plus": "a06c6600021bcee5fa0cc76e8d6cb70526bd5f0e1f859620d1f84a551d2113ee",
-  "subscription_purchase_confirm_failed": "387ed28c6b041a6414a47302ee29186132258c3137b2fccc589c53864dd081ce",
+  "subscription_purchase_confirm_failed": "eab6f2f6dc14d43934d4cd5fd7d848e84a23faf7b76186a93efd4c6b9ae2ef64",
   "subscription_purchase_confirming": "53f2dfff1edf46d08e6a71a9a2cb817deaf6242cbb96d02742b1bbea45340c96",
   "subscription_purchase_other_account": "408a269c1662f752245312c3b9bc899df992b79348f51e92ccf05cd05574a2b9",
   "subscription_purchase_pending": "501b7eacfa37ba627cba3b12c4e1352bd5ee283207b3cfe9ea1f687f27c0641d",
@@ -128,7 +128,8 @@
     <string name="subscription_purchase_confirming">Ativando o Plus…</string>
     <string name="subscription_purchase_other_account">Esta assinatura do Google Play pertence a outra conta do Zoonk. Entre nessa conta para usar a assinatura.</string>
     <string name="subscription_purchase_play_failed">O Google Play não conseguiu concluir a compra. Tente de novo.</string>
-    <string name="subscription_purchase_confirm_failed">Sua compra foi concluída, mas a gente ainda não conseguiu confirmar. Vamos tentar de novo quando você voltar.</string>
+    <!-- Zoonk couldn't record a purchase Google Play completed, whether the connection or Zoonk failed; the app retries when it's opened again. -->
+    <string name="subscription_purchase_confirm_failed">Sua compra foi concluída, mas o Plus ainda não está ativo. Vamos tentar de novo quando você voltar.</string>
     <!-- Shown instead of a second purchase when the learner tries to subscribe but already has Plus. -->
     <string name="subscription_already_plus">Você já tem o Plus.</string>
     <string name="subscription_already_plus_apple">Você já tem o Plus pela App Store.</string>
