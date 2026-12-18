@@ -3,6 +3,7 @@ import { QUESTION_KINDS } from "@zoonk/ai/tasks/tutor/answer-kind";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
+import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { getSession } from "../users/get-session";
 import { type LearnedSuggestionKind } from "./contract";
 
@@ -135,9 +136,9 @@ export async function getLearnedSuggestion({
   const userId = session.user.id;
 
   const [step, profile] = await Promise.all([
-    prisma.step.findUnique({
+    prisma.step.findFirst({
       select: { content: true, kind: true, lesson: { select: { language: true } } },
-      where: { id: stepId },
+      where: { id: stepId, lesson: libraryRowsVisibleTo(userId) },
     }),
     prisma.userLearningProfile.findUnique({ select: { memoryEnabled: true }, where: { userId } }),
   ]);

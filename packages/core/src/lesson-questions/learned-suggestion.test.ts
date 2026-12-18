@@ -83,6 +83,27 @@ describe("the learned fourth suggestion", () => {
   });
 });
 
+describe("another learner's private screen", () => {
+  it("gives nothing away, not even its term", async () => {
+    const [owner, other] = await Promise.all([userFixture(), userFixture()]);
+    const lesson = await libraryLessonFixture({ ownerId: owner.id, visibility: "private" });
+
+    const step = await libraryStepFixture({
+      content: { text: "A **secret term**.", title: "T" },
+      lessonId: lesson.id,
+      position: 0,
+    });
+
+    mockSession(other.id);
+
+    await Promise.all(
+      [0, 1, 2].map(() => typed({ kind: "why", stepId: step.id, userId: other.id })),
+    );
+
+    await expect(getLearnedSuggestion({ stepId: step.id })).resolves.toBeNull();
+  });
+});
+
 describe("a screen kind's suggestion", () => {
   it("needs 10 people and a fifth of the questions", () => {
     const counts = [
