@@ -50,14 +50,14 @@ final class PlanChangeShots: XCTestCase {
       var day = try StudyFixtures.today("mid-block")
       day.next = try StudyFixtures.next(name)
       try await shoot("today-\(name)", in: folder) { _ in
-        NavigationStack { TodayGoalView(view: day) }
+        NavigationStack { TodayGoalView(view: day).pageGoalSwitch() }
       }
     }
 
     var practiceOff = try StudyFixtures.today("mid-block")
     practiceOff.next = .study(try Self.withoutPractice(StudyFixtures.study("first-block")))
     try await shoot("today-practice-off", in: folder) { _ in
-      NavigationStack { TodayGoalView(view: practiceOff) }
+      NavigationStack { TodayGoalView(view: practiceOff).pageGoalSwitch() }
     }
 
     for name in ["dated-mock", "dated-mock-preparing", "dated-mock-finished"] {
