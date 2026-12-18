@@ -128,7 +128,8 @@ struct LessonCompletionView: View {
           if let planReveal, completion.summary?.placementOffer == nil {
             AnyView(
               LessonOneEnd(
-                lead: planReveal, end: end, seePlan: { seePlan(planReveal) },
+                lead: planReveal, lessonTitle: lesson?.title, end: end,
+                seePlan: { seePlan(planReveal) },
                 personalize: {
                   router.dismissTask()
                   router.open(.goalSetup(goalId: planReveal.goalID, tailor: true))
