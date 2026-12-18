@@ -2,6 +2,7 @@ package com.zoonk.android.feature.story
 
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.audio.SoundCue
+import com.zoonk.android.feature.missions.current
 import com.zoonk.android.feature.plan.PathStageView
 import com.zoonk.android.feature.plan.toView
 import com.zoonk.android.feature.session.StopKind
@@ -19,7 +20,6 @@ import com.zoonk.api.models.CompletedLanguageConversationStageWonNext
 import com.zoonk.api.models.FinishedChapter
 import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.MistakePracticeFeedbackReachedLevel
-import com.zoonk.api.models.OnboardingMission
 import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.OwnedCertificateFacts
 import com.zoonk.api.models.StudyBlockCompletion
@@ -507,19 +507,14 @@ fun LibraryLessonCompletion.storyBeats(
 }
 
 /**
- * The onboarding missions a write finished ([OnboardingMissions.finished]), one screen each, with the mission that comes
- * next. Only a write's own answer names them, so a read never plays one.
+ * The onboarding missions a write finished ([OnboardingMissions.finished]), one screen each, with the mission Today's
+ * row goes on to ([current]). Only a write's own answer names them, so a read never plays one.
  */
 fun OnboardingMissions?.doneBeats(id: String): List<StoryBeat.MissionDone> {
     val missions = this ?: return emptyList()
     return missions.finished.mapNotNull { finished ->
         val done = missions.missions.find { it.key.value == finished.value } ?: return@mapNotNull null
-        val next =
-            missions.missions
-                .dropWhile { it.key.value != finished.value }
-                .drop(1)
-                .firstOrNull { it.state == OnboardingMission.State.OPEN }
-                ?: missions.missions.firstOrNull { it.state == OnboardingMission.State.OPEN && it.key.value != finished.value }
+        val next = missions.current
         StoryBeat.MissionDone(
             "missionDone:$id:${finished.value}",
             finished.value,

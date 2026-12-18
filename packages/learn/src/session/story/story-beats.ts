@@ -8,6 +8,7 @@ import { type Mission } from "@zoonk/core/sessions/missions";
 import { type Reached } from "@zoonk/core/sessions/reached";
 import { type SoundName } from "@zoonk/ui/lib/sounds";
 import { getEndingBeat } from "../../checkpoints/duel-ending";
+import { getCurrentMission } from "../../missions/onboarding-mission-links";
 import { type OnboardingMissionFacts } from "./story-onboarding-mission";
 
 /** The chapter a result finished, where the result carries no story of its block. */
@@ -28,7 +29,7 @@ const BEFORE_MISSIONS: ReadonlySet<StoryBeat["kind"]> = new Set([
   "week",
 ]);
 
-/** One screen per mission a write finished, the one after it named, never on a read. */
+/** One screen per mission a write finished, naming the one Today's row goes on to, never on a read. */
 export function getOnboardingMissionBeats(
   onboardingMissions: OnboardingMissionsView | null | undefined,
 ): StoryBeat[] {
@@ -37,7 +38,7 @@ export function getOnboardingMissionBeats(
   }
 
   const { finished, missions } = onboardingMissions;
-  const following = missions.find((mission) => mission.state === "open");
+  const following = getCurrentMission(onboardingMissions);
 
   return finished.flatMap((key) => {
     const mission = missions.find((item) => item.key === key);

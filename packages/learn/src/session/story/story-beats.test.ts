@@ -5,7 +5,12 @@ import {
 import { type Mission } from "@zoonk/core/sessions/missions";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { describe, expect, it } from "vitest";
-import { getBlockStoryBeats, getEarnedBeats, getLessonStoryBeats } from "./story-beats";
+import {
+  getBlockStoryBeats,
+  getEarnedBeats,
+  getLessonStoryBeats,
+  getOnboardingMissionBeats,
+} from "./story-beats";
 
 type BlockResult = Parameters<typeof getBlockStoryBeats>[0]["result"];
 
@@ -296,5 +301,37 @@ describe(getLessonStoryBeats, () => {
 
     expect(kinds(beats)).toStrictEqual(["done", "missions", "chapter"]);
     expect(beats[0]).toMatchObject({ correct: 4, total: 5 });
+  });
+});
+
+describe(getOnboardingMissionBeats, () => {
+  it("names the mission Today goes on to, the current goal's first, not the list's first open", () => {
+    const open = (key: "courses" | "studyTools", total: number) => ({
+      done: 0,
+      key,
+      state: "open" as const,
+      steps: [],
+      total,
+    });
+
+    const beats = getOnboardingMissionBeats({
+      finished: ["firstSteps"],
+      missions: [
+        { done: 4, key: "firstSteps", state: "done", steps: [], total: 4 },
+        open("studyTools", 6),
+        open("courses", 3),
+      ],
+      next: { mission: "courses", step: "placement" },
+    });
+
+    expect(beats).toStrictEqual([
+      {
+        id: "onboardingMission:firstSteps",
+        kind: "onboardingMission",
+        mission: "firstSteps",
+        next: { mission: "courses", steps: 3 },
+        steps: 4,
+      },
+    ]);
   });
 });
