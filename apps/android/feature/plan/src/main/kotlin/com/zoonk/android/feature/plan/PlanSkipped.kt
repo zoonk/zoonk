@@ -10,7 +10,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.ButtonSize
@@ -51,7 +50,7 @@ internal fun PlanSkippedSection(
 
 @Composable
 private fun SkippedTitle(title: String) {
-    Text(title, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Normal)
+    Text(title, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** A row the learner can bring back; one that groups lessons opens to them, each with its own Add back. */

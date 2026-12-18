@@ -48,18 +48,15 @@ struct WeekSection<Content: View>: View {
       Button {
         isOpen = true
       } label: {
-        HStack(spacing: 0) {
-          ForEach(Array(week.days.enumerated()), id: \.element.date) { index, day in
+        WeekDaysRow {
+          ForEach(week.days, id: \.date) { day in
             let isToday = day.date == week.today
-
-            if index > 0 {
-              Spacer(minLength: 6)
-            }
 
             VStack(spacing: 8) {
               StudiedDayRing(studied: day.studied, isToday: isToday, size: ringSize, isKey: true)
               WeekDayLetter(date: day.date, isToday: isToday)
             }
+            .weekDayMark(width: ringSize)
           }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)

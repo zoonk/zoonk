@@ -64,20 +64,15 @@ struct PlanPathRows: View {
     }
   }
 
-  @ViewBuilder private var finishRow: some View {
-    let row = PathRowLayout {
+  /// Main's `FinishItem`: where the path ends, which opens nothing; an exam's page is under More.
+  private var finishRow: some View {
+    PathRowLayout {
       Image(systemName: "flag")
         .foregroundStyle(Color(.foreground))
     } title: {
       Text(context.goal.displayName)
     }
     .accessibilityElement(children: .combine)
-
-    if context.goal.kind == .exam {
-      PlanRouteLink(route: .exam()) { row }
-    } else {
-      row
-    }
   }
 }
 
@@ -198,18 +193,20 @@ struct PathRowLayout<Mark: View, Title: View, Value: View>: View {
       // Held in a stack so a row with no mark, such as the far stages' fold, keeps the column, and
       // kept at the column's size so a large text size never draws it over the title.
       if marksColumn {
-        ZStack(alignment: .leading) { mark }
+        ZStack { mark.layoutPart(.mark) }
           .font(.system(size: 16))
-          .frame(width: PathRowMetrics.mark, alignment: .leading)
+          .frame(width: PathRowMetrics.mark)
       }
 
       // Stacked at accessibility sizes, so a count never breaks "Stage 1" across lines.
       AccessibilityStack(spacing: PathRowMetrics.gap, stackedSpacing: 4) {
         title
-          .typeStyle(.rowTitle.weight(.regular))
+          .layoutPart(.label)
+          .typeStyle(.rowTitle)
           .frame(maxWidth: .infinity, alignment: .leading)
 
         value
+          .layoutPart(.value)
           .typeStyle(.data)
           .foregroundStyle(.mutedForeground)
           .fixedSize()
@@ -217,6 +214,7 @@ struct PathRowLayout<Mark: View, Title: View, Value: View>: View {
     }
     .frame(minHeight: 28)
     .alignmentGuide(.rowSeparatorStart) { _ in 0 }
+    .layoutRow(.listGroup)
   }
 }
 
@@ -266,9 +264,9 @@ private struct PathFoldRow<Mark: View, Title: View, Content: View>: View {
       PathRowLayout {
         // Open, a finished run's stages carry their own checks, so the fold's would count one more;
         // its label stays where it was.
-        mark
-          .opacity(isOpen.wrappedValue ? 0 : 1)
-          .accessibilityHidden(isOpen.wrappedValue)
+        if !isOpen.wrappedValue {
+          mark
+        }
       } title: {
         title
           .foregroundStyle(.mutedForeground)
@@ -555,7 +553,6 @@ struct PlanChapterRow: View {
     let pending = chapter.writing && !chapter.far && chapter.chapterId == nil
     return ListRow(
       title.foregroundStyle(chapter.state == .done ? Color.mutedForeground : Color(.foreground)),
-      titleStyle: .rowTitle.weight(.regular),
       description: pending ? planNotReadyLine(lessons: 0) : nil,
       valuePart: chapter.subject == nil && chapter.cells?.isEmpty == false ? .glyphs : .inferred
     ) {
@@ -1130,6 +1127,7 @@ struct FoldedNames: View {
 
   @ScaledMetric(relativeTo: .subheadline) private var bulletWidth = 8.0
   @ScaledMetric(relativeTo: .subheadline) private var bulletGap = 6.0
+  @State private var nest = UUID()
 
   var body: some View {
     let hang = bulletWidth + bulletGap
@@ -1153,7 +1151,7 @@ struct FoldedNames: View {
       .foregroundStyle(.mutedForeground)
     } value: {
     }
-    .layoutNest()
+    .layoutNest(nest)
     .listRowSeparator(.hidden)
   }
 }
