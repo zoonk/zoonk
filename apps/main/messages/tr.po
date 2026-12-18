@@ -2329,6 +2329,12 @@ msgctxt "iCO2M8"
 msgid "Writing lesson 1"
 msgstr "1. ders hazırlanıyor"
 
+#: src/app/[lang]/learn/[lessonId]/see-plan-press.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "Planı gör"
+
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
 msgid "A mind map shared with you"
@@ -8352,11 +8358,6 @@ msgstr "Abone ol"
 msgctxt "pricing.qQDa8p"
 msgid "Unable to start checkout. Contact us at hello@zoonk.com"
 msgstr "Ödeme işlemi başlatılamadı. hello@zoonk.com adresinden bize ulaş"
-
-#: src/components/public/course-start-failure.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "Planı gör"
 
 #: src/components/public/course-start-failure.tsx
 msgctxt "ndvSzU"

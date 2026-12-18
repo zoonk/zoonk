@@ -2329,6 +2329,12 @@ msgctxt "iCO2M8"
 msgid "Writing lesson 1"
 msgstr "첫 레슨을 만들고 있어요"
 
+#: src/app/[lang]/learn/[lessonId]/see-plan-press.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "계획 보기"
+
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
 msgid "A mind map shared with you"
@@ -8352,11 +8358,6 @@ msgstr "구독하기"
 msgctxt "pricing.qQDa8p"
 msgid "Unable to start checkout. Contact us at hello@zoonk.com"
 msgstr "결제를 시작할 수 없어요. hello@zoonk.com으로 문의해 주세요"
-
-#: src/components/public/course-start-failure.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "계획 보기"
 
 #: src/components/public/course-start-failure.tsx
 msgctxt "ndvSzU"

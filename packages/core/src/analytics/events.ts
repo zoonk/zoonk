@@ -216,6 +216,7 @@ type MechanicsEvents = {
       | "missions"
       | "next"
       | "nextLevel"
+      | "onboardingMission"
       | "stageWon"
       | "week";
   };

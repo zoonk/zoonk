@@ -20,7 +20,7 @@ import { EditMaterial } from "../understood/edit-material";
 import { toGoalCreateInput, toUnderstandingDraft } from "../understood/understanding-draft";
 import { UnderstoodScreen } from "../understood/understood-screen";
 import { useDraftGoals } from "./draft-goals";
-import { GoalChoice, type GoalStart } from "./goal-choice";
+import { DraftStart, type GoalStart } from "./draft-start";
 import { DeclinedGoal, ExplainGoal, InstrumentGoal } from "./goal-outcomes";
 import { UnclearGoal } from "./unclear-goal";
 import { getSentGoal } from "./understanding-start";
@@ -37,6 +37,8 @@ type Creation = {
 
 export type DraftStepProps = {
   actions: OnboardingActions;
+  /** A first goal's buddy, picked once before its overview. */
+  buddy: { keep: () => void; kept: boolean };
   creation: Creation;
   draft: OnboardingDraftView;
   draftActions: DraftActions;
@@ -95,6 +97,7 @@ function InstrumentDraft({
 
 export function ReadDraft({
   actions,
+  buddy,
   creation,
   draft,
   draftActions,
@@ -118,12 +121,22 @@ export function ReadDraft({
 
       const choice = offersChoice(draft);
 
+      // Lesson 1 first: the build waits for none of the plan's questions.
       const create = (start?: GoalStart) =>
-        creation.run(() => actions.createGoals(toGoalCreateInput(card)), start);
+        creation.run(
+          () =>
+            actions.createGoals({
+              ...toGoalCreateInput(card),
+              ...(start === "lesson" && { questionsLater: true }),
+            }),
+          start,
+        );
 
       if (choice && !editing) {
         return (
-          <GoalChoice
+          <DraftStart
+            actions={actions}
+            buddy={buddy}
             card={card}
             draft={draft}
             error={creation.error}

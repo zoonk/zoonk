@@ -43,7 +43,6 @@ export function ReasonStep({
   onAnswer,
   pending,
   reasons,
-  subject,
   targetLanguage,
   targetRegion,
 }: {
@@ -51,7 +50,6 @@ export function ReasonStep({
   onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
   reasons: readonly LanguageReasonView[];
-  subject: string;
   targetLanguage: string | null;
   targetRegion: string | null;
 }) {
@@ -87,7 +85,6 @@ export function ReasonStep({
       }
       onSkip={() => onAnswer({ question: "reason", reason: "other" })}
       pending={pending}
-      subject={subject}
       title={t("Why are you learning it?")}
     >
       <ChoiceList

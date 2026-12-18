@@ -18,6 +18,7 @@ import {
   type OnboardingFirstLesson,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
+import { type BuddyKind } from "@zoonk/utils/buddy";
 import { type FocusTestActions } from "../focus-test/focus-test-actions";
 import { type LanguagePlanTestActions } from "../language/level-test/use-language-plan-test";
 import { type PlacementTestActions } from "../placement-test/placement-test-actions";
@@ -96,7 +97,12 @@ export type OnboardingAnswer = Exclude<OnboardingAnswerInput, { question: "sched
 
 /** `refused`: the server won't take that answer as sent; `failed`: it didn't get it, so sending again can work. */
 export type AnswerOutcome =
-  | { onboarding: PathOnboardingView; status: "saved" }
+  | {
+      onboarding: PathOnboardingView;
+      /** The onboarding missions after the answer, naming those it finished. */
+      onboardingMissions: OnboardingMissionsView | null;
+      status: "saved";
+    }
   | { status: "failed" | "refused" };
 
 export type WaitlistOutcome = "failed" | "joined" | "signInRequired";
@@ -229,6 +235,8 @@ export type OnboardingActions = {
   markPlanRevealed: (
     goalId: string,
   ) => Promise<{ onboardingMissions: OnboardingMissionsView | null } | null>;
+  /** The buddy a first goal's guide speaks with, saved before the goal is; false when it wasn't. */
+  saveBuddy: (buddy: { kind: BuddyKind; name: string | null }) => Promise<boolean>;
   startOver: (goalIds: string[]) => Promise<void>;
   /** Shows the goal's setup in another language of the app, where the learner left it. */
   switchAppLanguage: (input: { goalId: string; language: string }) => void;
@@ -248,9 +256,13 @@ export type OpenStop = (input: { goalId: string; stopKey: string }) => Promise<b
 
 export type ConfirmedCard = { draft: OnboardingDraftView; goalIds: string[] };
 
+/**
+ * Where a goal opens once made: lesson 1, its questions, its setup where it goes on, or its
+ * overview after the questions it can't be planned without.
+ */
 export type GoalOpens =
-  | { kind: "lesson" | "sample"; lessonId: string }
-  | { kind: "tailor" | "wait" };
+  | { kind: "lesson"; lessonId: string }
+  | { kind: "overview" | "setup" | "tailor" };
 
 export type OnboardingNavigation = {
   /**

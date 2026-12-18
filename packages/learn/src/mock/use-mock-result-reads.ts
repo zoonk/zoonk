@@ -4,7 +4,7 @@ import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { useEffect, useEffectEvent, useState } from "react";
 import { usePoll } from "../_utils/use-poll";
-import { type MockActions, type MockEssayGradingStatus } from "./mock-context";
+import { type MockActions, type MockEssayGradingStatus, type MockHandIn } from "./mock-context";
 
 /** Essays grade at once, about 9 to 17 s each and up to 24 s on the fallback model. */
 const ESSAY_GRADING_TIMEOUT_MS = 120_000;
@@ -76,6 +76,25 @@ export function useEssayGrading({
   return { essayGrading: grading ? ("grading" as const) : retry, gradeEssays };
 }
 
+/** The mission this device's hand-in finished is kept for the result's story. */
+export function useHandedIn() {
+  const [onboardingMissions, setOnboardingMissions] =
+    useState<MockHandIn["onboardingMissions"]>(null);
+
+  async function readHandedIn(sent: Promise<MockHandIn | null>): Promise<MockView | null> {
+    const handedIn = await sent;
+
+    // A repeated hand-in names nothing, so it never takes back what the first one finished.
+    if (handedIn?.onboardingMissions?.finished.length) {
+      setOnboardingMissions(handedIn.onboardingMissions);
+    }
+
+    return handedIn?.mock ?? null;
+  }
+
+  return { onboardingMissions, readHandedIn };
+}
+
 /**
  * Reads the mock again until what it earned is recorded, and once asks again for a hand-in still
  * pending a few seconds after the screen saw it pending, which starts its settlement if its first
@@ -83,10 +102,12 @@ export function useEssayGrading({
  */
 export function useSettlement({
   actions,
+  onHandedIn,
   setView,
   view,
 }: {
   actions: MockActions;
+  onHandedIn: (sent: Promise<MockHandIn | null>) => Promise<MockView | null>;
   setView: (view: MockView) => void;
   view: MockView;
 }) {
@@ -110,8 +131,7 @@ export function useSettlement({
 
   const wake = useEffectEvent(async () => {
     setWoken(true);
-    const handedIn = await actions.finish().catch(() => null);
-    const next = handedIn?.mock;
+    const next = await onHandedIn(actions.finish()).catch(() => null);
 
     if (next && next.mockId === view.mockId) {
       setView(next);

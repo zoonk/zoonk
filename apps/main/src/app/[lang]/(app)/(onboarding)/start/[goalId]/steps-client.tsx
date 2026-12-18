@@ -1,6 +1,6 @@
 "use client";
 
-import { TryLessons } from "@/components/learn/try-lessons";
+import { ReadyLessons } from "@/components/learn/ready-lessons";
 import { TAILOR_PARAM } from "@/lib/goals/goal-opens-href";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
 import { RebuildFollower } from "@/lib/goals/rebuild-follower";
@@ -9,7 +9,7 @@ import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { useOpenStop } from "@/lib/session/use-stop-taps";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
-import { type ReadyLesson as SampleLesson } from "@zoonk/core/catalog/ready-lesson-contract";
+import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
 import { type InitialTest, type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
@@ -50,16 +50,18 @@ export function StepsClient({
   initialPlan,
   initialTest,
   onboarding,
+  overview,
   questionsLeft,
-  sampleLessons,
+  readyLessons,
   tailor,
   userId,
 }: {
   initialPlan: RevealedPlan | null;
   initialTest: InitialTest | null;
   onboarding: PathOnboardingView;
+  overview: boolean;
   questionsLeft: boolean;
-  sampleLessons: SampleLesson[];
+  readyLessons: ReadyLessonsPage;
   tailor: boolean;
   userId: string;
 }) {
@@ -84,7 +86,7 @@ export function StepsClient({
   });
 
   return (
-    <TryLessons lessons={sampleLessons} origin={{ goalId }}>
+    <ReadyLessons firstPage={readyLessons} origin={{ goalId }}>
       <GenerationFollowerProvider follower={WorkflowRunFollower}>
         {audience?.rebuild === "preparing" && (
           <RebuildFollower goalId={goalId} onSettled={readLearnerSummaryAgain} />
@@ -103,12 +105,13 @@ export function StepsClient({
               : undefined
           }
           openStop={openStop}
+          overview={overview}
           questionsLeft={questionsLeft}
           routes={routes}
           summaryAudience={audience}
           tailor={tailor}
         />
       </GenerationFollowerProvider>
-    </TryLessons>
+    </ReadyLessons>
   );
 }

@@ -4,7 +4,6 @@ import { type GoalAudience } from "@zoonk/core/goals/audience-contract";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { getString } from "@zoonk/utils/json";
-import { Activity } from "react";
 import { ChangeSaveError } from "../_components/save-error";
 import { usePressGuard } from "../_utils/use-press-guard";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
@@ -14,10 +13,10 @@ import {
   getShownCountry,
   getStepsAhead,
   goBack,
-  isStepScreen,
   isWaitingForAnswers,
 } from "./_utils/answered-step";
 import { AnswersWait, getStepFailure } from "./answers-wait";
+import { OnboardingBuddyProvider } from "./buddy-says";
 import {
   type InitialTest,
   type OnboardingActions,
@@ -34,7 +33,7 @@ import { OnboardingFrame } from "./onboarding-frame";
 import { OnboardingRailProvider } from "./onboarding-rail";
 import { OnboardingStepScreen } from "./onboarding-step-screen";
 import { PlanReceipt } from "./plan-receipt";
-import { QuestionWaitLessons, QuestionWaitProvider } from "./question-wait-lessons";
+import { useAnswersWithMoments, useSetupIntro } from "./setup-intro";
 import { StepsBarEnd } from "./start-over-menu";
 import { useProfileStepState } from "./steps/profile-step";
 import { useFollowUpPage } from "./steps/question-steps";
@@ -42,7 +41,6 @@ import { getRunStop } from "./steps/wait-run";
 import { useAnswerQueue } from "./use-answer-queue";
 import { useFirstLesson } from "./use-first-lesson";
 import { useFocusTitleOnNewScreen } from "./use-focus-title";
-import { useQuestionWait } from "./use-question-wait";
 import { useStartOver } from "./use-start-over";
 import { useStepLabel } from "./use-step-label";
 
@@ -58,6 +56,8 @@ type StepsFlowProps = {
   /** Returns to the screen this opened from: the goal's card, or the plan whose questions are left. */
   onBackToCard?: () => void;
   openStop: OpenStop;
+  /** Opened right after the goal was made, its overview still to show. */
+  overview?: boolean;
   /** Questions were left behind when lesson 1 was started, so the plan offers them. */
   questionsLeft?: boolean;
   routes: OnboardingRoutes;
@@ -83,10 +83,6 @@ function isHeld({ queue }: FlowState, restarting: boolean): boolean {
   return restarting || (queue.waitingOn !== null && !queue.failed);
 }
 
-function isQuestion({ current }: FlowState): boolean {
-  return (isStepScreen(current) && current !== "placement") || isProfileQuestion(current);
-}
-
 function StepsFrame({
   children,
   state: { current, view },
@@ -107,34 +103,48 @@ function StepsFrame({
   );
 }
 
-/** The lessons to try only cover a question: what was picked or typed in it is there when the learner comes back. */
+/** The waits and the plan are where the questions led: leaving, not going back. */
+function getPrevious({
+  backLabel,
+  followUp,
+  state,
+  toCard,
+}: {
+  backLabel: string | undefined;
+  followUp: { back?: (() => void) | null; previousQuestion?: string | null };
+  state: FlowState;
+  toCard: (() => void) | undefined;
+}) {
+  if (state.current === "plan") {
+    return {};
+  }
+
+  return { backLabel: followUp.previousQuestion ?? backLabel, onBack: followUp.back ?? toCard };
+}
+
+/** The dashes count the questions: a required one and the waits have none. */
+function showsDashes({ current, view }: FlowState): boolean {
+  return current !== "plan" && !view.required.includes(current);
+}
+
 function FlowScreen({
   children,
-  lessons,
   onRetry,
   state,
 }: {
   children: React.ReactNode;
-  lessons: React.ReactNode;
   onRetry: () => void;
   state: FlowState;
 }) {
-  return (
-    <>
-      {lessons}
-      <Activity mode={lessons ? "hidden" : "visible"}>
-        {isWaitingForAnswers(state) ? (
-          <AnswersWait failed={state.queue.failed} onRetry={onRetry} />
-        ) : (
-          children
-        )}
-      </Activity>
-    </>
+  return isWaitingForAnswers(state) ? (
+    <AnswersWait failed={state.queue.failed} onRetry={onRetry} />
+  ) : (
+    children
   );
 }
 
 export function StepsFlow({
-  actions,
+  actions: sentActions,
   buddy,
   generation = null,
   initialPlan,
@@ -143,11 +153,13 @@ export function StepsFlow({
   onboarding,
   onBackToCard,
   openStop,
+  overview = false,
   questionsLeft = false,
   routes,
   summaryAudience,
   tailor = false,
 }: StepsFlowProps) {
+  const actions = useAnswersWithMoments(sentActions);
   const queue = useAnswerQueue({ actions, navigation, onBackToCard, onboarding, tailor });
   const { setState, state } = queue;
   const { view } = state;
@@ -164,8 +176,6 @@ export function StepsFlow({
     readFirstLesson: actions.readFirstLesson,
   });
 
-  const behind = useQuestionWait({ firstLesson, generation: followed, routes, state, tailor });
-
   const restart = useStartOver({ actions: queue, goalIds: state.view.goalIds, navigation });
 
   const shown = toShownState(state);
@@ -179,80 +189,94 @@ export function StepsFlow({
   };
 
   const followUp = useFollowUpPage(state, () => setState(goBack));
-  const questionWait = isQuestion(state) ? behind.value : null;
-  const picksLesson = questionWait !== null && behind.picksLesson;
+  const required = state.view.required.includes(state.current);
   // One goal has one name: the one the choice, Today and the Plan show.
   const subject = state.view.goal.displayName;
   const profile = useProfileStepState(shown);
   const pressGuard = usePressGuard(followUp.screen);
   const backLabel = useStepLabel({ step: state.history.at(-1), view: state.view });
-  const stepLabel = useStepLabel({ step: state.current, view: state.view });
-  useFocusTitleOnNewScreen(picksLesson ? "lessons" : followUp.screen);
 
-  const toPrevious = {
-    backLabel: followUp.previousQuestion ?? backLabel,
-    onBack: followUp.back ?? (onBackToCard && queue.leaveControl("card", restart.pending).onPress),
-  };
+  const intro = useSetupIntro({
+    actions,
+    firstLesson,
+    navigation,
+    onLater: () => void answer({ forever: true, question: "skipProfile" }),
+    overview,
+    pending,
+    shown,
+    state,
+  });
+
+  useFocusTitleOnNewScreen(intro ? "intro" : followUp.screen);
+
+  const toPrevious = getPrevious({
+    backLabel,
+    followUp,
+    state,
+    toCard: onBackToCard && queue.leaveControl("card", restart.pending).onPress,
+  });
 
   return (
-    <StepsFrame
-      state={state}
-      bar={{
-        ...(picksLesson ? { backLabel: stepLabel, onBack: behind.hideLessons } : toPrevious),
-        backDisabled: pending,
-        end: (
-          <StepsBarEnd
-            canSkipAll={profile.progress?.canSkipAll ?? false}
-            disabled={pending}
-            finishLater={queue.leaveControl("menu", restart.pending)}
-            onSkipProfile={(forever) => void answer({ forever, question: "skipProfile" })}
-            profile={isProfileQuestion(state.current)}
-            onStartOver={restart.startOver}
-          />
-        ),
-        leave: queue.leaveControl("close", restart.pending),
-        middle: tailor && stepBarProgress({ ...shown, followUpIndex: followUp.page.index }),
-        pressGuard,
-      }}
-      failure={
-        restart.failed ? <ChangeSaveError /> : getStepFailure({ onRetry: queue.retry, state })
-      }
-    >
-      <FlowScreen
-        lessons={picksLesson && <QuestionWaitLessons subject={subject} value={questionWait} />}
-        onRetry={queue.retry}
+    <OnboardingBuddyProvider buddy={buddy ?? null}>
+      <StepsFrame
         state={state}
+        bar={{
+          ...toPrevious,
+          backDisabled: pending,
+          // A required question has Back only: nothing to put off, nothing to skip.
+          end: !required && (
+            <StepsBarEnd
+              canSkipAll={profile.progress?.canSkipAll ?? false}
+              disabled={pending}
+              finishLater={queue.leaveControl("menu", restart.pending)}
+              onSkipProfile={(forever) => void answer({ forever, question: "skipProfile" })}
+              profile={isProfileQuestion(state.current)}
+              onStartOver={restart.startOver}
+            />
+          ),
+          leave: queue.leaveControl("close", restart.pending),
+          middle:
+            tailor &&
+            showsDashes(state) &&
+            stepBarProgress({ ...shown, followUpIndex: followUp.page.index }),
+          pressGuard,
+        }}
+        failure={
+          restart.failed ? <ChangeSaveError /> : getStepFailure({ onRetry: queue.retry, state })
+        }
       >
-        <QuestionWaitProvider value={questionWait}>
-          <OnboardingStepScreen
-            actions={actions}
-            firstLesson={firstLesson}
-            followUp={followUp.page}
-            given={state.queue.given}
-            initialTest={state.view === onboarding ? initialTest : null}
-            lessonStop={getRunStop(followed)}
-            onAnswer={answer}
-            onPlacementDone={(attemptId) => answer({ attemptId, question: "placement" })}
-            onTailor={questionsLeft ? () => navigation.toTailor(state.view.goal.id) : undefined}
-            openStop={openStop}
-            pending={pending}
-            plan={{
-              audience: summaryAudience,
-              buddy,
-              // Current only while the plan is as the page read it; after an answer the reveal reads it fresh.
-              initialPlan: state.view === onboarding ? initialPlan : null,
-            }}
-            profile={profile}
-            routes={routes}
-            run={generation}
-            step={state.current}
-            subject={subject}
-            tailor={tailor}
-            toToday={navigation.toToday}
-            view={shown.view}
-          />
-        </QuestionWaitProvider>
-      </FlowScreen>
-    </StepsFrame>
+        <FlowScreen onRetry={queue.retry} state={state}>
+          {intro ?? (
+            <OnboardingStepScreen
+              actions={actions}
+              firstLesson={firstLesson}
+              followUp={followUp.page}
+              given={state.queue.given}
+              initialTest={state.view === onboarding ? initialTest : null}
+              lessonStop={getRunStop(followed)}
+              onAnswer={answer}
+              onPlacementDone={(attemptId) => answer({ attemptId, question: "placement" })}
+              onTailor={questionsLeft ? () => navigation.toTailor(state.view.goal.id) : undefined}
+              openStop={openStop}
+              pending={pending}
+              plan={{
+                audience: summaryAudience,
+                buddy,
+                // Current only while the plan is as the page read it; after an answer the reveal reads it fresh.
+                initialPlan: state.view === onboarding ? initialPlan : null,
+              }}
+              profile={profile}
+              routes={routes}
+              run={generation}
+              step={state.current}
+              subject={subject}
+              tailor={tailor}
+              toToday={navigation.toToday}
+              view={shown.view}
+            />
+          )}
+        </FlowScreen>
+      </StepsFrame>
+    </OnboardingBuddyProvider>
   );
 }

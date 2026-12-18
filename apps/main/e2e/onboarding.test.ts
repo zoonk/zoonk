@@ -12,12 +12,19 @@ import { getString } from "@zoonk/utils/json";
 import { captureAnalytics } from "./analytics";
 import { pressArrived } from "./arrived-action";
 import { type Page, expect, test } from "./fixtures";
-import { addOrderQuestions, mapGoalSkills, planReveal } from "./onboarding-fixtures";
+import {
+  addOrderQuestions,
+  mapGoalSkills,
+  personalizeGoal,
+  planReveal,
+  reachGoalOverview,
+  reachProfileQuestion,
+} from "./onboarding-fixtures";
 import { openAs } from "./study-flow";
 
 type Understanding = Parameters<typeof goalUnderstandingFixture>[0]["result"];
 
-const GOAL_URL = /\/start\/[0-9a-f-]{36}$/u;
+const GOAL_URL = /\/start\/[0-9a-f-]{36}(?:\?tailor=true)?$/u;
 
 /** The last screen asks the plan every 3 s while it's being built. */
 const NEXT_CHECK_TIMEOUT_MS = 10_000;
@@ -72,7 +79,8 @@ test.describe("Onboarding from a typed goal", () => {
 
     await page.goto("/start");
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await reachGoalOverview(page);
 
     await expect(page.getByRole("heading", { name: "Spanish" })).toBeVisible();
 
@@ -92,7 +100,7 @@ test.describe("Onboarding from a typed goal", () => {
     await expect(language).toBeVisible();
 
     await page.getByRole("button", { exact: true, name: "Done" }).click();
-    await page.getByRole("button", { name: "Get lesson 1" }).click();
+    await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
 
@@ -109,8 +117,8 @@ test.describe("Onboarding from a typed goal", () => {
     await expect(language).toBeVisible();
 
     await page.getByRole("button", { exact: true, name: "Done" }).click();
-    await page.getByRole("button", { name: "Back to What’s your goal?" }).click();
-    await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("button", { name: "Back to What do you want to learn?" }).click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
     await page.getByRole("button", { exact: true, name: "Edit" }).click();
 
     await expect(language).toBeVisible();
@@ -123,7 +131,7 @@ test.describe("Onboarding from a typed goal", () => {
     await expect(language).toBeVisible();
 
     await page.getByRole("button", { exact: true, name: "Done" }).click();
-    await page.getByRole("button", { name: "Get lesson 1" }).click();
+    await personalizeGoal(page);
 
     await expect(page).toHaveURL(first);
 
@@ -142,8 +150,8 @@ test.describe("Onboarding from a typed goal", () => {
     await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId: noProgressUser.id });
     await page.goto("/start");
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { name: "Build my plan" }).click();
-    await page.getByRole("button", { name: "Get lesson 1" }).click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
 
@@ -177,7 +185,7 @@ test.describe("Onboarding from a typed goal", () => {
     ).toBeVisible();
 
     await page.getByRole("button", { exact: true, name: "Done" }).click();
-    await page.getByRole("button", { name: "Get lesson 1" }).click();
+    await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
     await expect(page).not.toHaveURL(original);
@@ -201,9 +209,9 @@ test.describe("Onboarding from a typed goal", () => {
     await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId: noProgressUser.id });
     await page.goto("/start");
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-    await expect(page.getByRole("button", { name: "Get lesson 1" })).toBeVisible();
+    await reachGoalOverview(page);
 
     await page.getByRole("link", { exact: true, name: "Plan" }).click();
 
@@ -229,7 +237,8 @@ test.describe("Onboarding from a typed goal", () => {
     await page.goBack();
 
     await expect(page.getByRole("heading", { name: "Spanish" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Get lesson 1" })).toBeVisible();
+
+    await reachGoalOverview(page);
   });
 
   test("a signed-in learner at the daily goal limit can still resume the confirmed setup", async ({
@@ -241,8 +250,8 @@ test.describe("Onboarding from a typed goal", () => {
     await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId });
     await page.goto("/start");
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { name: "Build my plan" }).click();
-    await page.getByRole("button", { name: "Get lesson 1" }).click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
 
@@ -258,7 +267,7 @@ test.describe("Onboarding from a typed goal", () => {
     await expect(page.getByText(/Without an account/u)).toHaveCount(0);
 
     await page.getByRole("button", { exact: true, name: "Done" }).click();
-    await page.getByRole("button", { name: "Get lesson 1" }).click();
+    await personalizeGoal(page);
 
     await expect(page).toHaveURL(original);
   });
@@ -274,8 +283,8 @@ test.describe("Onboarding from a typed goal", () => {
     await goalUnderstandingFixture({ goal: correction, result: QUANTUM, userId });
     await page.goto("/start");
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { name: "Build my plan" }).click();
-    await page.getByRole("button", { name: "Get lesson 1" }).click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
 
@@ -302,7 +311,7 @@ test.describe("Onboarding from a typed goal", () => {
     await expect(page.getByText(/We couldn’t read your goal/u)).toBeVisible();
 
     await page.getByRole("button", { exact: true, name: "Done" }).click();
-    await page.getByRole("button", { name: "Get lesson 1" }).click();
+    await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
     await expect(page).not.toHaveURL(original);
@@ -323,8 +332,8 @@ test.describe("Onboarding from a typed goal", () => {
     await goalUnderstandingFixture({ goal: correction, result: QUANTUM, userId });
     await page.goto("/start");
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { name: "Build my plan" }).click();
-    await page.getByRole("button", { name: "Get lesson 1" }).click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await personalizeGoal(page);
     await page.getByRole("button", { name: "Back to Spanish" }).click();
 
     await expect(page.getByRole("button", { exact: true, name: "Edit" })).toBeVisible();
@@ -337,7 +346,7 @@ test.describe("Onboarding from a typed goal", () => {
 
     await expect(page.getByRole("heading", { level: 1, name: "Quantum physics" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Get lesson 1" }).click();
+    await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
 
@@ -354,8 +363,8 @@ test.describe("Onboarding from a typed goal", () => {
 
     await page.goto("/start");
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { name: "Build my plan" }).click();
-    await page.getByRole("button", { name: "Get lesson 1" }).click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
 
@@ -372,7 +381,7 @@ test.describe("Onboarding from a typed goal", () => {
     const saving = Promise.withResolvers<null>();
     const release = Promise.withResolvers<null>();
 
-    await page.route(`**/v1/goals/${id}/onboarding/answers`, async (route) => {
+    await page.route(`**/v1/goals/${id}/onboarding/answers*`, async (route) => {
       saving.resolve(null);
       await release.promise;
       await route.continue();
@@ -382,7 +391,7 @@ test.describe("Onboarding from a typed goal", () => {
     await proceed.click();
     await saving.promise;
 
-    await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
+    await reachProfileQuestion(page, "Do you work or study?");
 
     // Queued behind the role's write, which is still on its way.
     await page.getByRole("button", { exact: true, name: "Skip" }).press("Enter");
@@ -400,7 +409,7 @@ test.describe("Onboarding from a typed goal", () => {
 
     release.resolve(null);
 
-    await expect(page.getByRole("button", { name: "Get lesson 1" })).toBeVisible();
+    await reachGoalOverview(page);
 
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id } });
 
@@ -424,9 +433,9 @@ test.describe("Onboarding from a typed goal", () => {
 
     await page.goto("/start");
     await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { name: "Build my plan" }).click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-    await page.getByRole("button", { name: "Get lesson 1" }).click();
+    await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
 
@@ -458,17 +467,13 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByRole("textbox", { name: "What you do now" }).fill("Teacher");
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-    await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
+    await reachProfileQuestion(page, "Do you work or study?");
 
     await page.getByRole("button", { exact: true, name: "More" }).click();
     await page.getByRole("menuitem", { name: "Skip all" }).click();
 
-    await expect(page.getByRole("heading", { name: "Choose your buddy" })).toBeVisible();
-
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
     // No test is offered while its questions can't be asked yet: setup goes on.
-    await expect(page.getByText("Getting lesson 1 ready")).toBeVisible();
+    await expect(page.getByText("Writing lesson 1")).toBeVisible();
 
     await mapGoalSkills({ goalId: created.id });
     // No question writer runs here: these stand in for what it writes, questions a guess rarely passes.
@@ -480,12 +485,13 @@ test.describe("Onboarding from a typed goal", () => {
 
     await expect(planReveal(page)).toBeVisible();
 
-    // The test's questions exist now, so a refresh offers it before the plan; a first lesson goes on.
-    await page.reload();
-    await page.getByRole("radio", { name: /First lesson/u }).click();
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-    await expect(planReveal(page)).toBeVisible();
+    // See plan counts the plan seen: the onboarding's last press.
+    await expect
+      .poll(async () => {
+        const saved = await prisma.goal.findUniqueOrThrow({ where: { id: created.id } });
+        return saved.planRevealedAt;
+      })
+      .not.toBeNull();
 
     const saved = await prisma.goal.findUniqueOrThrow({
       include: { user: true },
@@ -517,7 +523,7 @@ test.describe("Onboarding from a typed goal", () => {
             .map((event) => event.data.question),
         ),
       ])
-      .toEqual(["level", "purpose", "role", "work", "buddy", "placement"]);
+      .toEqual(["level", "purpose", "role", "work"]);
 
     expect(events).toContainEqual(
       expect.objectContaining({
@@ -548,12 +554,8 @@ test.describe("Onboarding from a typed goal", () => {
       memoryEnabled: true,
     });
 
-    // Leaving before its action shows the plan on Today; the action ends onboarding.
+    // Its plan was seen, so Today opens on the plan's day, not on its reveal again.
     await page.goto("/today");
-
-    await expect(planReveal(page)).toBeVisible();
-
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
     await expect(page).toHaveURL(/\/today$/u);
     await expect(planReveal(page)).toBeHidden();
@@ -592,8 +594,8 @@ test("a learner who starts another goal from Today lands on it, never on the goa
   await page.getByRole("menuitem", { name: "New goal" }).click();
 
   await page.getByRole("textbox", { name: "I want to" }).fill(words);
-  await page.getByRole("button", { name: "Build my plan" }).click();
-  await page.getByRole("button", { name: "Get lesson 1" }).click();
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+  await personalizeGoal(page);
 
   await expect(page).toHaveURL(GOAL_URL);
 
@@ -615,12 +617,12 @@ test("a learner who starts another goal from Today lands on it, never on the goa
   await page.getByRole("textbox", { name: "What you do now" }).fill("Teacher");
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-  await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
+  await reachProfileQuestion(page, "Do you work or study?");
 
   await page.getByRole("button", { exact: true, name: "More" }).click();
   await page.getByRole("menuitem", { name: "Skip all" }).click();
 
-  await expect(page.getByText("Getting lesson 1 ready")).toBeVisible();
+  await expect(page.getByText("Writing lesson 1")).toBeVisible();
 
   await mapGoalSkills({ goalId: created.id });
 

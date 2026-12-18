@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planChangeFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -132,6 +132,53 @@ describe("onboarding missions", () => {
 
     await expect(readRecord(user.id)).resolves.toMatchObject({
       done: expect.arrayContaining([step]),
+    });
+  });
+
+  it("counts only an About-you answer the learner gave, not one read from their goals", async () => {
+    const user = await enrolledLearner();
+
+    const noticed = await prisma.profileAnswer.create({
+      data: {
+        answeredAt: new Date(),
+        origin: "noticed",
+        outcome: "answered",
+        question: "work",
+        userId: user.id,
+        version: 1,
+      },
+    });
+
+    await settleLearnerOnboardingMissions({ userId: user.id });
+
+    await expect(readRecord(user.id)).resolves.toMatchObject({ done: [] });
+
+    await prisma.profileAnswer.update({ data: { origin: "said" }, where: { id: noticed.id } });
+    await settleLearnerOnboardingMissions({ userId: user.id });
+
+    await expect(readRecord(user.id)).resolves.toMatchObject({
+      done: expect.arrayContaining(["personalize"]),
+    });
+  });
+
+  it("counts only a plan change the learner made, not one the system made", async () => {
+    const user = await enrolledLearner();
+    const goal = await goalFixture({ userId: user.id });
+    const plan = await planFixture({ goalId: goal.id });
+
+    await planChangeFixture({ kind: "relearn", payload: { source: "system" }, planId: plan.id });
+    await planChangeFixture({ kind: "edited", payload: { source: "notice" }, planId: plan.id });
+    await settleLearnerOnboardingMissions({ userId: user.id });
+
+    await expect(readRecord(user.id)).resolves.toMatchObject({
+      done: expect.not.arrayContaining(["editPlan"]),
+    });
+
+    await planChangeFixture({ kind: "edited", payload: { source: "learner" }, planId: plan.id });
+    await settleLearnerOnboardingMissions({ userId: user.id });
+
+    await expect(readRecord(user.id)).resolves.toMatchObject({
+      done: expect.arrayContaining(["editPlan"]),
     });
   });
 

@@ -1,10 +1,12 @@
 "use client";
 
 import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
+import { type OnboardingGuide } from "@zoonk/core/view-models/onboarding/onboarding-guide-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useState } from "react";
 import { usePoll } from "../../_utils/use-poll";
 import { type GenerationFirstLesson, type GenerationRun } from "../../generation/generation-run";
+import { usePlayMissionDone } from "../../missions/mission-done-context";
 import { type OnboardingActions, type OpenStop, type RevealedPlan } from "../onboarding-actions";
 import { PlanWait } from "./plan-wait";
 import { RevealBody, getFirstSet } from "./reveal-body";
@@ -93,6 +95,7 @@ export function PlanReveal({
   builtAudience,
   firstLesson,
   goal,
+  guide,
   initialPlan,
   lessonHref,
   lessonStop = null,
@@ -108,6 +111,7 @@ export function PlanReveal({
   builtAudience?: string;
   firstLesson: GenerationFirstLesson | null;
   goal: PlanRevealGoal;
+  guide: OnboardingGuide;
   initialPlan: RevealedPlan | null;
   lessonHref: (lessonId: string) => string;
   /** Lesson 1's reads stopped, so a lesson 1 still being written may be ready already. */
@@ -128,6 +132,7 @@ export function PlanReveal({
   });
 
   const [shows, setShows] = useState<"plan" | "wait" | null>(null);
+  const playMissionDone = usePlayMissionDone();
 
   if (shows === null && plan) {
     setShows(isPlanDone(plan) ? "plan" : "wait");
@@ -169,11 +174,16 @@ export function PlanReveal({
   return (
     <PlanWait
       goalKind={goal.kind}
+      guide={guide}
       lessonHref={lessonHref}
       notice={
         plan && { document: plan.examDocument, lastNotice: plan.examDate?.earlierNotice ?? false }
       }
-      onSeePlan={() => setShows("plan")}
+      onSeePlan={async () => {
+        // See plan is the press that counts "See your plan": its mission plays before the plan.
+        const { data: saved } = await safeAsync(() => actions.markPlanRevealed(goal.id));
+        playMissionDone(saved?.onboardingMissions, () => setShows("plan"));
+      }}
       run={followed}
       subject={subject}
       wait={wait}

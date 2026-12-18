@@ -2329,6 +2329,12 @@ msgctxt "iCO2M8"
 msgid "Writing lesson 1"
 msgstr "Criando a aula 1"
 
+#: src/app/[lang]/learn/[lessonId]/see-plan-press.tsx
+#: src/components/public/course-start-failure.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "Ver plano"
+
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
 msgid "A mind map shared with you"
@@ -8352,11 +8358,6 @@ msgstr "Assinar"
 msgctxt "pricing.qQDa8p"
 msgid "Unable to start checkout. Contact us at hello@zoonk.com"
 msgstr "Não foi possível iniciar o pagamento. Entre em contato com a gente pelo e-mail contato@zoonk.com"
-
-#: src/components/public/course-start-failure.tsx
-msgctxt "nF8bKj"
-msgid "See plan"
-msgstr "Ver plano"
 
 #: src/components/public/course-start-failure.tsx
 msgctxt "ndvSzU"

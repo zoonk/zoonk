@@ -2,8 +2,6 @@ import "server-only";
 import { type OnboardingDraft, prisma } from "@zoonk/db";
 import { getCountryDetails } from "../../../goals/_utils/goal-content-country";
 import { findOpening } from "../../../goals/find-opening";
-import { findBankRow, readBank } from "../../../language/level-test/_utils/level-test-bank";
-import { LANGUAGE_LEVEL_TEST_OFFER } from "../../../language/level-test/level-test-contract";
 import { readLearningProfile } from "../../../learner/facts/learning-profile";
 import { readProfileQuestionState } from "../../../learner/facts/profile-questions";
 import { findLearningProfileView } from "../../../profile/_utils/learning-profile-view";
@@ -12,6 +10,7 @@ import { type DraftOpening } from "../draft-opening-contract";
 import { type GoalUnderstandingView, type UnderstoodGoalView } from "../onboarding-contract";
 import { type OnboardingGuide, toOnboardingGuide } from "../onboarding-guide-contract";
 import { getPathOnboardingSteps, isRequiredStep } from "../onboarding-steps";
+import { readLevelTestMinutes } from "./level-test-minutes";
 import { countGuideQuestions, getPreparationMinutes } from "./onboarding-guide";
 
 const NO_OPENING: DraftOpening = { guide: null, opening: null };
@@ -38,14 +37,6 @@ function toCreatedDetails({
   };
 }
 
-async function readTestMinutes({
-  language,
-  targetLanguage,
-}: UnderstoodGoalView["draft"]): Promise<number | null> {
-  const bank = targetLanguage ? readBank(await findBankRow({ language, targetLanguage })) : null;
-  return bank && LANGUAGE_LEVEL_TEST_OFFER.estimatedMinutes;
-}
-
 async function readDraftGuide({
   details,
   draft,
@@ -57,11 +48,10 @@ async function readDraftGuide({
   found: Awaited<ReturnType<typeof findOpening>>;
   userId: string;
 }): Promise<OnboardingGuide> {
-  const [profile, profileState, earlierGoals, testMinutes] = await Promise.all([
+  const [profile, profileState, earlierGoals] = await Promise.all([
     findLearningProfileView({ knownProfile: readLearningProfile(userId), userId }),
     readProfileQuestionState(userId),
     prisma.goal.count({ where: { kind: { not: "explain" }, userId } }),
-    draft.kind === "language" ? readTestMinutes(draft) : null,
   ]);
 
   const created = { details, kind: draft.kind, planRevealedAt: null, replacesGoalId: null };
@@ -93,7 +83,7 @@ async function readDraftGuide({
     planRevealed: false,
     questionsLater: false,
     requiredLeft: required.length > 0,
-    testMinutes: steps.includes("placement") ? testMinutes : null,
+    testMinutes: await readLevelTestMinutes({ goal: draft, steps }),
   });
 }
 

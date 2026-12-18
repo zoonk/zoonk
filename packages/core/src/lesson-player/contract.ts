@@ -10,6 +10,7 @@ import { finishedChapterSchema, studyBlockCompletionSchema } from "../sessions/c
 import { completionStorySchema } from "../sessions/completion-story-contract";
 import { progressCelebrationShape } from "../sessions/progress-celebration";
 import { disputedAnswerSchema } from "../spoken-takes/spoken-grade-contract";
+import { onboardingGuideSchema } from "../view-models/onboarding/onboarding-guide-contract";
 import { lessonRunIdSchema } from "./_utils/lesson-run-id";
 import { lessonPlaceSchema } from "./lesson-place-contract";
 import { lessonPlacementOfferSchema } from "./placement-offer-contract";
@@ -266,14 +267,18 @@ export const libraryLessonCompletionSchema = z
           "The onboarding missions after this lesson; `finished` names those it finished",
       }),
     placementOffer: lessonPlacementOfferSchema.optional(),
-    planReveal: z
-      .object({
+    planReveal: onboardingGuideSchema
+      .pick({ planQuestions: true, testMinutes: true })
+      .extend({
         goalId: uuidSchema(),
         goalTitle: z.string().meta({ description: "The goal's name, as the learner sees it" }),
         planReady: z.boolean().meta({ description: "False while the plan is still being built" }),
         questionsLater: z
           .boolean()
-          .meta({ description: "Lesson 1 came before the plan's questions; none answered since" }),
+          .meta({
+            description:
+              "Lesson 1 came before the plan's questions; none answered since. The counts say what's left, and are 0 and null when false",
+          }),
       })
       .nullable()
       .meta({

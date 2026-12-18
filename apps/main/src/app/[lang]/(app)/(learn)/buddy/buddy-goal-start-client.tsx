@@ -1,18 +1,18 @@
 "use client";
 
-import { TryLessons } from "@/components/learn/try-lessons";
+import { ReadyLessons } from "@/components/learn/ready-lessons";
 import { useRouter } from "@/i18n/navigation";
 import { useSendGoal } from "@/lib/goals/use-send-goal";
-import { type ReadyLesson as SampleLesson } from "@zoonk/core/catalog/ready-lesson-contract";
+import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { BuddyGoalStart, type BuddyStatusView } from "@zoonk/learn/buddies/buddy-screen";
 import { useSearchParams } from "next/navigation";
 
 /** "Build my plan" is the learner's own press, so it starts reading their words at once. */
 export function BuddyGoalStartClient({
-  sampleLessons,
+  readyLessons,
   status,
 }: {
-  sampleLessons: SampleLesson[];
+  readyLessons: ReadyLessonsPage;
   status: BuddyStatusView;
 }) {
   const sendGoal = useSendGoal();
@@ -20,7 +20,7 @@ export function BuddyGoalStartClient({
   const draft = useSearchParams().get("ask") ?? "";
 
   return (
-    <TryLessons lessons={sampleLessons} origin="/buddy">
+    <ReadyLessons firstPage={readyLessons} origin="/buddy">
       <BuddyGoalStart
         draft={draft}
         key={draft}
@@ -28,6 +28,6 @@ export function BuddyGoalStartClient({
         onSend={sendGoal}
         status={status}
       />
-    </TryLessons>
+    </ReadyLessons>
   );
 }

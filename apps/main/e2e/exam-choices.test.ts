@@ -65,7 +65,7 @@ async function createChoiceGoal(userId: string) {
   });
 
   const goal = await goalFixture({
-    details: { answered: ["target"], examName: "ENEM" },
+    details: { answered: ["buddy", "target"], examName: "ENEM" },
     examBlueprintId: blueprint.id,
     kind: "exam",
     title: "Passar no ENEM",

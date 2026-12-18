@@ -8,6 +8,9 @@ import { RING_VIEW_BOX, getArcPath } from "./missions-ring-arc";
 
 export type MissionsCount = { done: number; total: number };
 
+/** Between two arcs of a ring the size of a row. */
+const ROW_GAP_DEGREES = 22;
+
 const SEEN_KEY = "zoonk:missions-seen";
 
 function useMissionMoment({
@@ -54,12 +57,15 @@ function getArcClass({ complete, done }: { complete: boolean; done: boolean }): 
 export function MissionsRing({
   children,
   className,
+  gapDegrees = ROW_GAP_DEGREES,
   missions,
   moment = true,
   strokeWidth = 2,
 }: {
   children?: React.ReactNode;
   className?: string;
+  /** Between two arcs: a ring drawn large needs less. */
+  gapDegrees?: number;
   missions: MissionsCount;
   moment?: boolean;
   /** In the ring's 36-unit box. */
@@ -86,7 +92,7 @@ export function MissionsRing({
         {Array.from({ length: missions.total }, (_, index) => (
           <path
             className={getArcClass({ complete, done: index < missions.done })}
-            d={getArcPath({ index, total: missions.total })}
+            d={getArcPath({ gapDegrees, index, total: missions.total })}
             key={index}
             pathLength={1}
             strokeDasharray="1"

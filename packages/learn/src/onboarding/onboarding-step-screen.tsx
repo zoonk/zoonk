@@ -92,18 +92,16 @@ function QuestionStepScreen({
           {...view.contentCountry}
           exam={view.goal.kind === "exam"}
           language={view.goal.language}
-          subject={subject}
         />
       );
     case "purpose":
-      return <PurposeStep {...props} initialPurpose={startPurpose(start)} subject={subject} />;
+      return <PurposeStep {...props} initialPurpose={startPurpose(start)} />;
     case "role":
       return (
         <RoleStep
           {...props}
           initialRole={startRole(start)}
           purpose={view.goal.details.purpose === "careerChange" ? "careerChange" : "work"}
-          subject={subject}
         />
       );
     case "reason":
@@ -112,7 +110,6 @@ function QuestionStepScreen({
           {...props}
           initialReason={startReason(start)}
           reasons={view.languageAim?.reasons ?? []}
-          subject={subject}
           targetLanguage={view.goal.targetLanguage}
           targetRegion={view.goal.targetRegion}
         />
@@ -124,7 +121,6 @@ function QuestionStepScreen({
           initialValue={startTarget(start)}
           key={step}
           question={getExamTarget(view.goal.details)}
-          subject={subject}
         />
       );
     case "targetDate":
@@ -136,7 +132,6 @@ function QuestionStepScreen({
           exam={view.examDays}
           initialDate={startDate(start)}
           timeZone={view.goal.timezone}
-          subject={subject}
         />
       );
     case "followUps":
@@ -150,20 +145,18 @@ function QuestionStepScreen({
         />
       );
     case "examChoice":
-      return <ExamChoiceStep {...props} choices={view.examChoices} subject={subject} />;
+      return <ExamChoiceStep {...props} choices={view.examChoices} />;
     case "level":
       return view.examSubjects.length > 1 ? (
         <SubjectsLevelStep
           {...props}
           initialKnown={startKnownSubjects(start)}
-          subject={subject}
           subjects={view.examSubjects}
         />
       ) : (
         <LevelStep
           {...props}
           initialLevel={startLevel(start)}
-          subject={subject}
           testMinutes={view.quickTestMinutes}
         />
       );
@@ -256,8 +249,9 @@ function StepScreen({
     case "buddy":
       return (
         <BuddyStep
-          {...props}
           initialBuddy={findGivenAnswer(given, "buddy")?.buddy ?? plan.buddy ?? null}
+          onContinue={(buddy) => void onAnswer({ buddy, question: "buddy" })}
+          pending={pending}
         />
       );
     case "placement":
@@ -280,6 +274,7 @@ function StepScreen({
           builtAudience={audience?.built}
           firstLesson={firstLesson}
           goal={view.goal}
+          guide={view.guide}
           initialPlan={plan.initialPlan}
           lessonHref={(lessonId) => routes.lesson({ goalId: view.goal.id, lessonId })}
           lessonStop={lessonStop}

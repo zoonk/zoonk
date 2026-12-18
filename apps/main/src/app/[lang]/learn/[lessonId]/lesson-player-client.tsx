@@ -9,6 +9,7 @@ import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { useLessonStorySlots } from "@/components/session/use-lesson-session-slots";
 import { redirect, useRouter } from "@/i18n/navigation";
 import { requestCodeRun } from "@/lib/code-runs/code-run-request";
+import { getTailorHref } from "@/lib/goals/goal-opens-href";
 import { postToApp } from "@/lib/http/post-to-app";
 import { setReadingScriptAction } from "@/lib/language/reading-script-action";
 import { useTutorConfig } from "@/lib/learn/tutor-config";
@@ -32,6 +33,8 @@ import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonPlaceOutcome } from "@zoonk/core/lesson-player/update-lesson-place";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
+import { MissionDoneProvider } from "@zoonk/learn/missions/mission-done-layer";
 import {
   LessonPlayerProvider,
   type LessonPlayerProviderProps,
@@ -48,6 +51,7 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useMemo } from "react";
 import { completeLibraryLessonAction, getLessonPicturesAction } from "./lesson-player-actions";
+import { renderSeePlan } from "./see-plan-press";
 import { startLibraryLesson } from "./start-library-lesson";
 
 export type LessonRouting = Pick<LessonPlayerRoutes, "exit" | "exitTo" | "nextLesson">;
@@ -72,6 +76,7 @@ function keepStudySession({
 
 function createAdapters({
   goalId,
+  hear,
   learnerId,
   lessonId,
   startsForGoalId,
@@ -82,6 +87,7 @@ function createAdapters({
 }: {
   /** The active goal: a lesson is saved from one, so without it the player has no bookmark. */
   goalId: string | null;
+  hear: ReturnType<typeof useHearMissions>;
   opening: LessonOpening;
   onOpened: () => void;
   learnerId: string | null;
@@ -107,7 +113,7 @@ function createAdapters({
     gradeSpokenAnswer: (input) => requestSpokenGrade({ ...input, studySessionId: visit.sessionId }),
     requestExampleLine,
     runCode: requestCodeRun,
-    ...(goalId && { saveLesson: saveLessonIn(goalId) }),
+    ...(goalId && { saveLesson: (input) => hear(saveLessonIn(goalId)(input)) }),
     ...(learnerId && { saveSounds: setSoundsEnabledAction }),
     ...(learnerId &&
       targetLanguage && {
@@ -193,6 +199,7 @@ function LessonPlayerVisit({
 }: LessonPlayerClientProps) {
   const router = useRouter();
   const locale = useAppLocale();
+  const hear = useHearMissions();
 
   const reopenedBlockId = useFirstValue(finishedBlockId);
 
@@ -200,6 +207,7 @@ function LessonPlayerVisit({
     () =>
       createAdapters({
         goalId: lessonGoalId,
+        hear,
         learnerId,
         lessonId: lesson.id,
         onOpened: () => router.replace("/today"),
@@ -209,6 +217,7 @@ function LessonPlayerVisit({
         targetLanguage: lesson.targetLanguage,
       }),
     [
+      hear,
       learnerId,
       lesson.id,
       lesson.targetLanguage,
@@ -238,7 +247,7 @@ function LessonPlayerVisit({
   });
 
   const slots = useMemo(
-    () => ({ ...LESSON_FEEDBACK_SLOTS, ...storySlots, ...endingSlots }),
+    () => ({ ...LESSON_FEEDBACK_SLOTS, ...storySlots, ...endingSlots, seePlan: renderSeePlan }),
     [endingSlots, storySlots],
   );
 
@@ -249,6 +258,7 @@ function LessonPlayerVisit({
       ...routing,
       checkLevel: getLevelCheckHref,
       mistakes: "/mistakes",
+      personalize: getTailorHref,
       seePlan: (planGoalId: string) => `/start/${planGoalId}`,
       signUp,
       upgrade: "/subscription",
@@ -303,7 +313,9 @@ export function LessonPlayerClient(props: LessonPlayerClientProps) {
 
   return (
     <MainLearnProvider>
-      <LessonPlayerVisit key={bfcacheId} {...props} />
+      <MissionDoneProvider buddy={props.tutor.buddy}>
+        <LessonPlayerVisit key={bfcacheId} {...props} />
+      </MissionDoneProvider>
     </MainLearnProvider>
   );
 }

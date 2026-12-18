@@ -1,12 +1,12 @@
 "use client";
 
 import { WEB_ONBOARDING_ACTIONS } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-client-actions";
-import { TryLessons } from "@/components/learn/try-lessons";
+import { ReadyLessons } from "@/components/learn/ready-lessons";
 import { useRouter } from "@/i18n/navigation";
 import { getTailorHref } from "@/lib/goals/goal-opens-href";
 import { getGoalLessonHref } from "@/lib/public/public-hrefs";
 import { useOpenStop } from "@/lib/session/use-stop-taps";
-import { type ReadyLesson as SampleLesson } from "@zoonk/core/catalog/ready-lesson-contract";
+import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
 import { OnboardingEmbedded, OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { PlanReveal } from "@zoonk/learn/onboarding/steps/plan-reveal";
@@ -20,16 +20,18 @@ type PlanRevealProps = React.ComponentProps<typeof PlanReveal>;
 export function TodayReveal({
   banner,
   goal,
+  guide,
   initialPlan,
   questionsLeft,
-  sampleLessons,
+  readyLessons,
   userId,
 }: {
   banner: React.ReactNode;
   goal: PlanRevealProps["goal"];
+  guide: PlanRevealProps["guide"];
   initialPlan: RevealedPlan;
   questionsLeft: boolean;
-  sampleLessons: SampleLesson[];
+  readyLessons: ReadyLessonsPage;
   userId: string;
 }) {
   const router = useRouter();
@@ -39,12 +41,13 @@ export function TodayReveal({
   return (
     <OnboardingEmbedded header={banner} leads>
       <OnboardingFrame>
-        <TryLessons lessons={sampleLessons} origin={place}>
+        <ReadyLessons firstPage={readyLessons} origin={place}>
           <PlanReveal
             key={goal.id}
             actions={WEB_ONBOARDING_ACTIONS}
             firstLesson={null}
             goal={goal}
+            guide={guide}
             initialPlan={initialPlan}
             lessonHref={(lessonId) => getGoalLessonHref({ lessonId, place })}
             onTailor={questionsLeft ? () => router.push(getTailorHref(goal.id)) : undefined}
@@ -53,7 +56,7 @@ export function TodayReveal({
             subject={goal.displayName}
             toToday={() => router.refresh()}
           />
-        </TryLessons>
+        </ReadyLessons>
       </OnboardingFrame>
     </OnboardingEmbedded>
   );

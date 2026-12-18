@@ -34,7 +34,7 @@ import { getStartOfWeek, toIsoDate } from "../../plans/path/plan-date";
 import { measurePreparation } from "../../preparation/section-preparation";
 import { readLearnerWeek } from "../../progress/_utils/learner-week";
 import { type TodayStudySessionInput } from "../../sessions/contract";
-import { toGoalMissions } from "../../sessions/missions/goal-missions";
+import { endedOnboardingToday, toGoalMissions } from "../../sessions/missions/goal-missions";
 import { type GoalNext } from "../../stops/goal-next-contract";
 import { type TodayAdmission, admitToday } from "./_utils/admit-today";
 import { loadOpenExamChoice } from "./_utils/open-exam-choice";
@@ -178,9 +178,10 @@ async function readAdmittedToday({
     return { goal: { displayName, id, kind, title }, status: "preparing", userId };
   }
 
-  const [lessonStatus, onboardingMissions] = await Promise.all([
+  const [lessonStatus, onboardingMissions, dailyMissionsTomorrow] = await Promise.all([
     loadLessonStatus(next),
     loadOnboardingMissionsView({ goalId: id, stops: next, userId }),
+    endedOnboardingToday({ goal, now }),
   ]);
 
   const { practice, ...shown } = notices;
@@ -190,6 +191,7 @@ async function readAdmittedToday({
     status: "ready",
     today: {
       ...shown,
+      dailyMissionsTomorrow,
       dayEndsAt: getNextMidnight({ localDate: today, timeZone: zone }).getTime(),
       focusTest,
       goal: { displayName, examDocument: getExamDocument(goal), id, kind, title },

@@ -1,7 +1,14 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
+import { getGoalFocusTestHref } from "@/lib/focus-test/focus-test-href";
+import { getTailorHref } from "@/lib/goals/goal-opens-href";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
+import {
+  restoreOnboardingMissionAction,
+  skipOnboardingMissionsAction,
+} from "@/lib/onboarding-missions/onboarding-mission-skips";
+import { type StepOpens } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type MissionLinks, type MissionStop } from "@zoonk/learn/missions/mission-links";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useMemo } from "react";
@@ -43,6 +50,42 @@ export function useOpenMissionBlock() {
   );
 }
 
+/** Where an onboarding step is done: the goal's own page for it, or the app's. */
+function getStepHref(opens: StepOpens): string {
+  switch (opens.kind) {
+    case "setup":
+      return getTailorHref(opens.goalId);
+    case "aboutYou":
+      return "/settings/about-you";
+    case "buddy":
+      return "/buddy";
+    case "newGoal":
+      return "/start";
+    case "mindMaps":
+      return "/mind-maps";
+    case "mistakes":
+      return "/mistakes";
+    case "placement":
+      return "/placement-test";
+    case "levelTest":
+      return "/level-test";
+    case "pronunciation":
+      return `/pronunciation?goal=${opens.goalId}`;
+    case "examFocus":
+      return getGoalFocusTestHref(opens.goalId);
+    case "mockChooser":
+      return "/mock/new";
+    case "chapterTest":
+    case "goal":
+    case "plan":
+    case "upload":
+    case "stop":
+      return "/plan";
+    default:
+      return opens satisfies never;
+  }
+}
+
 export function useMissionLinks({
   goalId,
   openStop,
@@ -50,6 +93,8 @@ export function useMissionLinks({
   goalId: string;
   openStop: (stop: MissionStop) => Promise<boolean>;
 }): MissionLinks {
+  const router = useRouter();
+
   return useMemo(
     () => ({
       hrefs: {
@@ -59,8 +104,30 @@ export function useMissionLinks({
         mockChooser: "/mock/new",
         pronunciation: `/pronunciation?goal=${goalId}`,
       },
+      onboarding: {
+        hrefOf: getStepHref,
+        openStop,
+        restore: async (key) => {
+          const saved = await restoreOnboardingMissionAction(key);
+
+          if (saved) {
+            router.refresh();
+          }
+
+          return saved;
+        },
+        skip: async (keys) => {
+          const saved = await skipOnboardingMissionsAction(keys);
+
+          if (saved) {
+            router.refresh();
+          }
+
+          return saved;
+        },
+      },
       openStop,
     }),
-    [goalId, openStop],
+    [goalId, openStop, router],
   );
 }

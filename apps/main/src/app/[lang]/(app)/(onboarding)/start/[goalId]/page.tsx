@@ -1,10 +1,15 @@
 import { AuthGate } from "@/components/auth-gate";
 import { LoginBarLink } from "@/components/login-bar-link";
 import { redirect } from "@/i18n/navigation";
-import { TAILOR_PARAM, getTailorHref } from "@/lib/goals/goal-opens-href";
+import {
+  OVERVIEW_PARAM,
+  REVEAL_PARAM,
+  TAILOR_PARAM,
+  getTailorHref,
+} from "@/lib/goals/goal-opens-href";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
-import { listGoalSampleLessons } from "@/lib/goals/sample-lessons";
 import { getGoalSetupHref } from "@/lib/public/public-hrefs";
+import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import {
   getGoalsCacheTag,
   getLearnerModelCacheTag,
@@ -136,14 +141,15 @@ async function StepsContent({ params, searchParams }: Props) {
   // A planner failure must not block the earlier answers.
   const opensOnPlan = (onboarding.steps[0] ?? "plan") === "plan";
 
-  // A plan is revealed once: with nothing left to ask, its goal lives on Today.
-  if (onboarding.planRevealed && opensOnPlan && !tailor) {
+  // A plan is revealed once: with nothing left to ask, its goal lives on Today. See plan counts it
+  // seen as it opens it, so the reveal that press opens still shows.
+  if (onboarding.planRevealed && opensOnPlan && !tailor && query[REVEAL_PARAM] !== "true") {
     redirect({ href: "/today", locale: lang });
   }
 
-  const [initialPlan, sampleLessons] = await Promise.all([
+  const [initialPlan, readyLessons] = await Promise.all([
     opensOnPlan ? readRevealedPlan(goalId) : null,
-    listGoalSampleLessons(goalId),
+    readReadyLessons(goalId),
   ]);
 
   return (
@@ -155,8 +161,9 @@ async function StepsContent({ params, searchParams }: Props) {
         // questions left are asked for, it opens on what's ahead now.
         key={`${goalId}:${tailor}:${opensOnPlan}`}
         onboarding={onboarding}
+        overview={query[OVERVIEW_PARAM] === "true"}
         questionsLeft={opensOnPlan && onboarding.canTailor}
-        sampleLessons={sampleLessons}
+        readyLessons={readyLessons}
         tailor={tailor}
         userId={session?.user.id ?? ""}
       />

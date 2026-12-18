@@ -64,8 +64,14 @@ export async function answerOnboarding({
 
   if (response.ok) {
     const { data: check } = await viewCheck;
-    const view = check?.pathOnboardingViewSchema.safeParse(body);
-    return view?.success ? { onboarding: view.data, status: "saved" } : { status: "failed" };
+    const view = check?.answeredOnboardingSchema.safeParse(body);
+
+    if (!view?.success) {
+      return { status: "failed" };
+    }
+
+    const { onboardingMissions, ...onboarding } = view.data;
+    return { onboarding, onboardingMissions, status: "saved" };
   }
 
   return isRefusal(response.status) ? { status: "refused" } : { status: "failed" };

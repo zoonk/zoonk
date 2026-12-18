@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { expectHydrated } from "@zoonk/e2e/hydration";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { expect, test } from "./fixtures";
 import { followRun, stopRuns } from "./generation-run";
@@ -12,9 +11,6 @@ import {
   planReveal,
   testQuestion,
 } from "./onboarding-fixtures";
-
-/** The page gives a run 45 s to appear. */
-const RUN_START_LIMIT_MS = 46_000;
 
 /** Placement checks every 3 s, and a check in flight as the questions land leaves them to the next. */
 const NEXT_CHECK_TIMEOUT_MS = 10_000;
@@ -59,7 +55,7 @@ test.describe("Refreshing mid-onboarding", () => {
     userWithoutProgress: page,
   }) => {
     const goal = await createGoalBeingMapped({
-      answered: [],
+      answered: ["buddy"],
       runId: null,
       userId: noProgressUser.id,
     });
@@ -93,7 +89,7 @@ test.describe("Refreshing mid-onboarding", () => {
     const confirm = page.getByRole("alertdialog", { name: "Start over?" });
     await confirm.getByRole("button", { name: "Start over" }).click();
 
-    await expect(page.getByRole("heading", { name: "What’s your goal?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What do you want to learn?" })).toBeVisible();
 
     await expect
       .poll(async () => {
@@ -194,56 +190,5 @@ test.describe("When a wait can't go on", () => {
 
     await expect(failed).toBeVisible();
     await expect(planReveal(page)).toBeHidden();
-  });
-
-  test("a run that never starts is offered again while the learner thinks over a question", async ({
-    noProgressUser,
-    userWithoutProgress: page,
-  }) => {
-    const goal = await createGoalBeingMapped({
-      answered: [],
-      runId: null,
-      userId: noProgressUser.id,
-    });
-
-    await page.clock.install();
-    await page.goto(`/start/${goal.id}`);
-
-    const question = page.getByRole("heading", { name: "How much do you already know?" });
-
-    await expect(question).toBeVisible();
-
-    // Picking an answer shows the page is interactive, so its wait for the run has begun. It isn't
-    // sent, since saving one starts the missing run.
-    const basics = page.getByRole("radio", { name: /^The basics/u });
-    await expectHydrated(basics);
-    await basics.click();
-
-    await expect(basics).toBeChecked();
-
-    // The clock jumps past the limit rather than running through it, which would fire the 2 s ask
-    // for the run's id some 20 times at once.
-    await page.clock.fastForward(RUN_START_LIMIT_MS);
-
-    const notice = page.getByRole("alert").filter({ hasText: "Something went wrong on our side" });
-
-    await expect(notice).toBeVisible();
-    await expect(question).toBeVisible();
-
-    await stopRuns({ entityId: goal.id, page });
-
-    await notice.getByRole("button", { name: "Try again" }).click();
-
-    const stopped = page.getByRole("alert").filter({ hasText: "Something went wrong on our side" });
-
-    await expect(stopped).toBeVisible();
-    await expect(question).toBeVisible();
-
-    await expect
-      .poll(async () => {
-        const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-        return saved.generationRunId;
-      })
-      .toEqual(expect.any(String));
   });
 });

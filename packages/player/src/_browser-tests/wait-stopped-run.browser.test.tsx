@@ -1,11 +1,9 @@
-import { type ReadyLesson as SampleLesson } from "@zoonk/core/catalog/ready-lesson-contract";
 import {
   type FollowedRunProps,
   GenerationFollowerProvider,
 } from "@zoonk/learn/generation/generation-follower";
 import { type GenerationRun } from "@zoonk/learn/generation/generation-run";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
-import { SampleLessonsProvider } from "@zoonk/learn/sample-lessons/sample-lessons-context";
 import { type LessonReadiness } from "@zoonk/learn/session/session-types";
 import { UpNext } from "@zoonk/learn/session/up-next";
 import { createContext, use } from "react";
@@ -27,12 +25,6 @@ const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
   ),
   loadCountries: async () => [],
   routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/", upgrade: "/plus" },
-};
-
-const SAMPLE: SampleLesson = {
-  course: { id: crypto.randomUUID(), languageFlag: null, targetLanguage: null, title: "Python" },
-  kind: "learn",
-  lesson: { id: crypto.randomUUID(), title: "What a program is" },
 };
 
 const RUNNING: GenerationRun = {
@@ -116,9 +108,7 @@ function OnboardingPlacementWait({ run }: { run: GenerationRun }) {
 function Placement({ run }: { run: GenerationRun }) {
   return (
     <LearnProvider adapters={ADAPTERS}>
-      <SampleLessonsProvider hrefOf={(id) => `/learn/${id}`} lessons={[SAMPLE]}>
-        <OnboardingPlacementWait run={run} />
-      </SampleLessonsProvider>
+      <OnboardingPlacementWait run={run} />
     </LearnProvider>
   );
 }
@@ -184,8 +174,7 @@ describe("a wait whose run stops offers to try again, and one that only lost its
     await expect.element(tryAgain()).not.toBeInTheDocument();
   });
 
-  it("the placement wait keeps the lessons to try whatever happens to its run", async () => {
-    const lesson = page.getByRole("link", { name: /Python/u });
+  it("the placement wait offers Reconnect, then Try again, as its run stops", async () => {
     const view = render(<Placement run={RUNNING} />);
 
     await expect.element(page.getByText("Getting your test ready")).toBeVisible();
@@ -197,6 +186,5 @@ describe("a wait whose run stops offers to try again, and one that only lost its
     view.rerender(<Placement run={STOPPED} />);
 
     await expect.element(tryAgain()).toBeVisible();
-    await expect.element(lesson).toBeVisible();
   });
 });

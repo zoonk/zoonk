@@ -1,11 +1,11 @@
 "use client";
 
-import { TryLessons } from "@/components/learn/try-lessons";
+import { ReadyLessons } from "@/components/learn/ready-lessons";
 import { sendFromBrowser } from "@/lib/api/browser-api";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
-import { type ReadyLesson as SampleLesson } from "@zoonk/core/catalog/ready-lesson-contract";
+import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type Allowance } from "@zoonk/core/entitlements/contract";
 import {
   type OnboardingDraftView,
@@ -53,7 +53,7 @@ export function StartClient({
   keepsTitle = false,
   needsAccount,
   planId,
-  sampleLessons,
+  readyLessons,
   unsent,
 }: {
   allowance: Allowance | null;
@@ -69,7 +69,7 @@ export function StartClient({
   keepsTitle?: boolean;
   needsAccount: boolean;
   planId: string | null;
-  sampleLessons: SampleLesson[];
+  readyLessons: ReadyLessonsPage;
   unsent?: (StartMaterial & { owner: string }) | null;
 }) {
   const reset = useResetWhenDone();
@@ -91,7 +91,7 @@ export function StartClient({
   const menuStartsGoal = useMenuStartsGoal();
 
   const flow = (
-    <TryLessons lessons={sampleLessons} origin={embedded ? "/today" : "/start"}>
+    <ReadyLessons firstPage={readyLessons} origin={embedded ? "/today" : "/start"}>
       <AllowanceProvider allowance={allowance} refresh={navigation.refreshPages}>
         <GenerationFollowerProvider follower={WorkflowRunFollower}>
           <div className="contents" ref={page}>
@@ -125,7 +125,7 @@ export function StartClient({
           </div>
         </GenerationFollowerProvider>
       </AllowanceProvider>
-    </TryLessons>
+    </ReadyLessons>
   );
 
   return embedded ? (

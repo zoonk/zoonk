@@ -8,7 +8,6 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@zoonk/ui/components/drawer";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -28,7 +27,6 @@ import { useGenerationProgress } from "../generation/generation-wait";
 import { useReportFailure } from "../generation/use-report-failure";
 import { LearnLink } from "../learn-link";
 import { getRunStartedAt } from "../onboarding/steps/setup-wait";
-import { useTryLessonWords } from "../sample-lessons/sample-lessons";
 
 const LINE_CLASS = "flex w-full min-w-0 items-center gap-3 p-3 text-left";
 
@@ -96,7 +94,7 @@ export function useRunWait({ kind, run }: { kind: GenerationKind; run: Generatio
   return { minutes, value };
 }
 
-export function WaitPanel({ children, className }: { children: ReactNode; className?: string }) {
+function WaitPanel({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       className={cn(SURFACE_CLASS, "flex flex-col overflow-clip", className)}
@@ -159,7 +157,7 @@ export function WaitStrip({
 }
 
 /** Never a check, which means done: what's ready is something to play. */
-export function ReadyMark({ arrives = false }: { arrives?: boolean }) {
+function ReadyMark({ arrives = false }: { arrives?: boolean }) {
   return (
     <span
       aria-hidden="true"
@@ -296,27 +294,5 @@ export function StoppedStrip({
       </div>
       {children}
     </WaitPanel>
-  );
-}
-
-export function TryLessonRow({ onOpen }: { onOpen: () => void }) {
-  const words = useTryLessonWords();
-
-  return (
-    <button
-      className={cn(
-        "min-h-control flex w-full items-center gap-3 border-t px-3 text-sm",
-        PRESS_CLASS,
-      )}
-      data-slot="try-lesson"
-      onClick={onOpen}
-      type="button"
-    >
-      <span className="flex w-10 shrink-0 justify-center">
-        <PlayIcon aria-hidden="true" className="size-4" />
-      </span>
-      <span className="min-w-0 flex-1 text-left wrap-break-word">{words}</span>
-      <RowChevron />
-    </button>
   );
 }

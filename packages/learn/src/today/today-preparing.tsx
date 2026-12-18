@@ -13,7 +13,7 @@ import { useRefreshUntilShown } from "../generation/use-refresh-until-shown";
 import { SetupStrip } from "../onboarding/steps/setup-strip";
 import { NO_PLAN, getSetupWait } from "../onboarding/steps/setup-wait";
 import { getRunStop } from "../onboarding/steps/wait-run";
-import { SampleLessons } from "../sample-lessons/sample-lessons";
+import { PlayLessonNowButton } from "../ready-lessons/ready-lessons-sheet";
 import { LessonOneFacts, LessonOneReadyStatus } from "../wait/wait-strip";
 import { TodayPageHeader } from "./today-at-rest";
 import { NEXT_LESSONS } from "./today-next-wait";
@@ -68,28 +68,27 @@ export function TodayPreparing({
         {isReady ? (
           <LessonOne lesson={wait.lesson} />
         ) : (
-          <>
-            <SetupStrip
-              arrives={opened !== wait.kind}
-              goalKind={goalKind}
-              lessonHref={lessonHref}
-              run={run}
-              wait={wait}
-            />
-            <SampleLessons />
-          </>
+          <SetupStrip
+            arrives={opened !== wait.kind}
+            goalKind={goalKind}
+            lessonHref={lessonHref}
+            run={run}
+            wait={wait}
+          />
         )}
       </section>
 
-      {isReady && (
-        <BottomBar {...pressGuard}>
-          <BottomBarActions>
+      <BottomBar {...pressGuard}>
+        <BottomBarActions>
+          {isReady ? (
             <EnterLink href={lessonHref(wait.lesson.id)} lessonWritten>
               {t("Start lesson 1")}
             </EnterLink>
-          </BottomBarActions>
-        </BottomBar>
-      )}
+          ) : (
+            <PlayLessonNowButton />
+          )}
+        </BottomBarActions>
+      </BottomBar>
     </Page>
   );
 }

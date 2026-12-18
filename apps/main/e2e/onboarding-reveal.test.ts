@@ -51,6 +51,43 @@ test.describe("Placement and the plan", () => {
     await expect(editor.getByText("Getting your new plan ready")).toBeHidden();
   });
 
+  test("a plan change that finishes a mission plays it once the editor closes, then goes back to the plan", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const goal = await createMappedGoal(noProgressUser.id);
+    const done = ["askBuddy", "explain", "mindMap", "saveLesson", "upload"];
+
+    await Promise.all([
+      prisma.goal.update({
+        data: { audience: "practitioner", planRevealedAt: new Date(), subjectIsDiscipline: true },
+        where: { id: goal.id },
+      }),
+      prisma.onboardingMissions.upsert({
+        create: { done, userId: noProgressUser.id },
+        update: { done },
+        where: { userId: noProgressUser.id },
+      }),
+    ]);
+
+    await page.goto("/plan");
+    await page.getByRole("button", { name: "Adjust plan" }).click();
+    const editor = page.getByRole("dialog", { name: "Adjust plan" });
+    await editor.getByRole("radio", { name: /^For everyone/u }).click();
+    await page.getByRole("button", { name: "Change my plan" }).click();
+
+    await expect(editor.getByText("Getting your new plan ready")).toBeVisible();
+
+    await page.keyboard.press("Escape");
+
+    await expect(page.getByRole("heading", { name: "Study tools" })).toBeVisible();
+
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+    await expect(page.getByRole("button", { name: "Adjust plan" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Study tools" })).toBeHidden();
+  });
+
   test("placement survives a refresh, welcomes 'I don't know yet' and ends on where the learner starts, then the plan", async ({
     noProgressUser,
     userWithoutProgress: page,
@@ -181,17 +218,25 @@ test.describe("Placement and the plan", () => {
     const release = Promise.withResolvers<null>();
     let marks = 0;
 
-    await page.route(`**/start/${goal.id}`, async (route) => {
-      const request = route.request();
-      const action = request.headers()["next-action"];
+    // The press writes the open reveal into the address, so the save goes to it with its query.
+    await page.route(
+      (url) => url.pathname === `/start/${goal.id}`,
+      async (route) => {
+        const request = route.request();
+        const action = request.headers()["next-action"];
 
-      if (action && action !== refreshAction && request.postData() === JSON.stringify([goal.id])) {
-        marks += 1;
-        await release.promise;
-      }
+        if (
+          action &&
+          action !== refreshAction &&
+          request.postData() === JSON.stringify([goal.id])
+        ) {
+          marks += 1;
+          await release.promise;
+        }
 
-      await route.continue();
-    });
+        await route.continue();
+      },
+    );
 
     try {
       await page.getByRole("button", { name: lesson.title }).dblclick();

@@ -10,7 +10,6 @@ import { TASK_MAIN_ACTION_CLASS } from "../_components/task-layout";
 import { CHOICE_GROUP_CLASS } from "./choice-styles";
 import { GoalEntrySubmit } from "./entry/goal-entry-submit";
 import { SendingGoal } from "./entry/understanding-wait";
-import { OnboardingHowItWorks } from "./how-it-works";
 import { BAR_MIDDLE_CLASS } from "./onboarding-bar";
 import {
   OnboardingActions,
@@ -23,7 +22,7 @@ import { OnboardingRailProvider } from "./onboarding-rail";
 import { StartOverMenuSkeleton } from "./start-over-menu";
 import { StepLoading } from "./steps/step-parts";
 
-const LESSON_ROWS = 3;
+const EXAMPLE_ROWS = 4;
 
 const ROW_WIDTHS = ["w-3/5", "w-4/5", "w-1/2", "w-2/3", "w-3/4"];
 
@@ -65,44 +64,40 @@ export function StartEntrySkeleton() {
   const t = useExtracted();
 
   return (
-    <OnboardingRailProvider rail={<RailSkeleton />}>
-      <OnboardingFrame>
-        <OnboardingColumn aria-busy="true" bar={<GoalEntrySubmit disabled pinned />}>
-          <OnboardingHeading>
-            <OnboardingTitle>{t("What’s your goal?")}</OnboardingTitle>
-          </OnboardingHeading>
+    <OnboardingFrame>
+      <OnboardingColumn aria-busy="true" bar={<GoalEntrySubmit disabled pinned />}>
+        <OnboardingHeading>
+          <OnboardingTitle>{t("What do you want to learn?")}</OnboardingTitle>
+        </OnboardingHeading>
 
-          <Skeleton className="@container w-full px-3 py-2">
-            <div className="h-24 @xl:h-11" />
-          </Skeleton>
+        <Skeleton className="@container w-full px-3 py-2">
+          <div className="h-24 @xl:h-11" />
+        </Skeleton>
 
-          <div className="flex flex-col gap-1">
-            <Skeleton className="h-3 w-20" />
-            <RowsSkeleton rows={LESSON_ROWS} twoLines />
-          </div>
-        </OnboardingColumn>
-      </OnboardingFrame>
-    </OnboardingRailProvider>
+        <Skeleton className="h-15 w-full rounded-xl" />
+
+        <div className="flex flex-col gap-1">
+          <Skeleton className="h-3 w-20" />
+          <RowsSkeleton rows={EXAMPLE_ROWS} />
+        </div>
+      </OnboardingColumn>
+    </OnboardingFrame>
   );
 }
 
 export function StartSentGoal({
   goal,
-  hasAccount,
   sentAt,
   onBack,
 }: {
   goal: string;
-  hasAccount: boolean;
   sentAt: number;
   onBack: () => void;
 }) {
   return (
-    <OnboardingRailProvider rail={<OnboardingHowItWorks hasAccount={hasAccount} />}>
-      <OnboardingFrame bar={{ onBack }}>
-        <SendingGoal goal={goal} since={sentAt} />
-      </OnboardingFrame>
-    </OnboardingRailProvider>
+    <OnboardingFrame bar={{ onBack }}>
+      <SendingGoal goal={goal} since={sentAt} />
+    </OnboardingFrame>
   );
 }
 

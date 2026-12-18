@@ -8,6 +8,7 @@ import {
   LessonsScreen,
   readLessonsTab,
 } from "@zoonk/learn/lessons/lessons-screen";
+import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
 import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { type LessonPage, useCompletedLessons } from "./use-completed-lessons";
@@ -36,7 +37,12 @@ export function LessonsClient({
 }) {
   const query = useSearchParams();
   const completed = useCompletedLessons({ first, goalId, group: query.get("group") });
-  const save = useMemo(() => (goalId ? saveLessonIn(goalId) : null), [goalId]);
+  const hear = useHearMissions();
+
+  const save = useMemo(() => {
+    const saveIn = goalId ? saveLessonIn(goalId) : null;
+    return saveIn && ((input: Parameters<typeof saveIn>[0]) => hear(saveIn(input)));
+  }, [goalId, hear]);
 
   return (
     <LessonsScreen

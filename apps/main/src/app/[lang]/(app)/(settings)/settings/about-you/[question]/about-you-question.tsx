@@ -8,6 +8,7 @@ import {
   type ProfileAnswerInput,
   type ProfileQuestionView,
 } from "@zoonk/core/profile/questions/profile-question-contract";
+import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
 import { AboutYouQuestionScreen } from "@zoonk/learn/profile-questions/about-you-question-screen";
 import { useSearchParams } from "next/navigation";
 import { useFocusQuestionThatReplaced } from "../about-you-split";
@@ -15,6 +16,7 @@ import { answerProfileQuestionAction } from "../actions";
 
 export function AboutYouQuestion(props: { memoryEnabled: boolean; question: ProfileQuestionView }) {
   const router = useRouter();
+  const playMissionDone = usePlayMissionDone();
   const askedByToday = useSearchParams().get(ORIGIN_PARAM) === TODAY_PATH;
   useFocusQuestionThatReplaced(props.question.id);
 
@@ -31,7 +33,9 @@ export function AboutYouQuestion(props: { memoryEnabled: boolean; question: Prof
     const saved = answered.answer !== null;
 
     if (saved) {
-      router.push(askedByToday ? TODAY_PATH : "/settings/about-you");
+      playMissionDone(answered.answer?.onboardingMissions, () =>
+        router.push(askedByToday ? TODAY_PATH : "/settings/about-you"),
+      );
     }
 
     return saved;

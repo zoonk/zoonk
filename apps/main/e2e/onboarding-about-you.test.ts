@@ -4,7 +4,7 @@ import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { expect, test } from "./fixtures";
-import { mapGoalSkills, planReveal } from "./onboarding-fixtures";
+import { mapGoalSkills, planReveal, reachProfileQuestion } from "./onboarding-fixtures";
 
 const BEFORE_ABOUT_YOU = ["purpose", "level", "buddy"];
 
@@ -40,7 +40,7 @@ test("questions about the learner lead to the plan; a skipped one isn't asked ag
   const goal = await createGoalAtAboutYou(noProgressUser.id);
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "Do you work or study?" })).toBeVisible();
+  await reachProfileQuestion(page, "Do you work or study?");
 
   const work = page.getByRole("radio", { exact: true, name: "I work" });
   await work.click();
@@ -103,6 +103,8 @@ test("the tools question comes last with the learner's own list, takes any numbe
   const title = page.getByRole("heading", { name: "Which apps and tools do you use most?" });
   const tasy = page.getByRole("button", { exact: true, name: "Tasy" });
 
+  await reachProfileQuestion(page, "Which apps and tools do you use most?");
+
   await expect(title).toBeVisible();
   await expect(page.getByText("Pick up to 3.")).toBeHidden();
 
@@ -150,7 +152,7 @@ test("the tools question comes last with the learner's own list, takes any numbe
   await field.fill("Epocrates");
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-  await expect(page.getByRole("heading", { name: "Do any of these apply to you?" })).toBeVisible();
+  await reachProfileQuestion(page, "Do any of these apply to you?");
 
   await expect
     .poll(async () => {
@@ -174,7 +176,8 @@ test("picked conditions are saved with Something else's words, and the next scre
   const goal = await createGoalAtConditions(noProgressUser.id);
   await page.goto(`/start/${goal.id}`);
 
-  await expect(page.getByRole("heading", { name: "Do any of these apply to you?" })).toBeVisible();
+  await reachProfileQuestion(page, "Do any of these apply to you?");
+
   await expect(page.getByRole("checkbox", { name: "I’d rather not say" })).toBeHidden();
 
   const adhd = page.getByRole("checkbox", { name: "ADHD" });
@@ -190,7 +193,7 @@ test("picked conditions are saved with Something else's words, and the next scre
   await note.fill("Migraines");
   await next.click();
 
-  await expect(page.getByRole("heading", { name: "What helps you learn?" })).toBeVisible();
+  await reachProfileQuestion(page, "What helps you learn?");
 
   await expect(page.getByRole("checkbox", { name: /^Step by step/u })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: /^Short answers/u })).toBeChecked();

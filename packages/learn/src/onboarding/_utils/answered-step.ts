@@ -335,7 +335,7 @@ const STEP_SCREENS = new Set<string>([
   "placement",
 ]);
 
-export function isStepScreen(step: unknown): step is PathOnboardingStep {
+function isStepScreen(step: unknown): step is PathOnboardingStep {
   return typeof step === "string" && STEP_SCREENS.has(step);
 }
 

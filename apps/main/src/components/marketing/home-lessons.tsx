@@ -1,11 +1,14 @@
 import { Link } from "@/i18n/navigation";
-import { listPageSampleLessons } from "@/lib/goals/sample-lessons";
-import { getSampleLessonHref } from "@/lib/public/public-hrefs";
-import { type ReadyLesson as SampleLesson } from "@zoonk/core/catalog/ready-lesson-contract";
+import { getReadyLessonHref } from "@/lib/public/public-hrefs";
+import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
+import { type ReadyLesson } from "@zoonk/core/catalog/ready-lesson-contract";
 import { BookOpenIcon, GraduationCapIcon, LanguagesIcon, PlayIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 const TITLE_ID = "try-a-lesson";
+
+/** The home page shows a short list; the app's sheet has search and every page. */
+const SHOWN = 3;
 
 const KIND_ICON = {
   exam: GraduationCapIcon,
@@ -13,14 +16,14 @@ const KIND_ICON = {
   learn: BookOpenIcon,
 } as const;
 
-function LessonLink({ course, kind, lesson }: SampleLesson) {
+function LessonLink({ course, kind, lesson }: ReadyLesson) {
   const Icon = KIND_ICON[kind];
 
   return (
     <li>
       <Link
         className="st-try-row"
-        href={getSampleLessonHref({ lessonId: lesson.id, origin: "/" })}
+        href={getReadyLessonHref({ lessonId: lesson.id, origin: "/" })}
         prefetch="auto"
         rel="nofollow"
       >
@@ -36,7 +39,8 @@ function LessonLink({ course, kind, lesson }: SampleLesson) {
 }
 
 export async function HomeLessons() {
-  const [t, lessons] = await Promise.all([getExtracted(), listPageSampleLessons()]);
+  const [t, { lessons: ready }] = await Promise.all([getExtracted(), readReadyLessons()]);
+  const lessons = ready.slice(0, SHOWN);
 
   if (lessons.length === 0) {
     return null;

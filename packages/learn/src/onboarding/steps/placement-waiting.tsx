@@ -11,7 +11,6 @@ import { type GenerationKind } from "../../generation/generation-kinds";
 import { type GenerationRun } from "../../generation/generation-run";
 import { GenerationSteps } from "../../generation/generation-steps";
 import { GenerationWait } from "../../generation/generation-wait";
-import { WaitLessons } from "../../wait/wait-lessons";
 import { ReadyStrip, StoppedStrip, WaitStrip, useRunWait } from "../../wait/wait-strip";
 import { useOnboardingWait } from "../onboarding-clock";
 import {
@@ -167,9 +166,7 @@ export function PlacementWaiting({
       <StatusRegion className="sr-only">
         {questionsReady && !readyOnOpen && t("Your test is ready")}
       </StatusRegion>
-      <WaitLessons strip={<TestStrip {...wait} />}>
-        <TestProgress {...wait} />
-      </WaitLessons>
+      <TestProgress {...wait} />
     </OnboardingColumn>
   );
 }

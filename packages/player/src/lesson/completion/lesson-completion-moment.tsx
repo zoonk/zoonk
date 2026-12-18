@@ -24,7 +24,7 @@ import {
   useLessonPlayer,
   useLessonPlayerConfig,
 } from "../lesson-player-context";
-import { SeePlanAction, SeePlanLink } from "./lesson-completion-plan";
+import { LessonOneEnd, SeePlanAction, SeePlanLink } from "./lesson-completion-plan";
 
 function useNextLessonHref(): string | null {
   const { routes } = useLessonPlayerConfig();
@@ -190,7 +190,7 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
   );
 
   const plan = getPlanEnd(planReveal);
-  const hasEnd = Boolean(offer || details || slots.completionActions);
+  const hasEnd = Boolean(planReveal || offer || details || slots.completionActions);
 
   return (
     <Story
@@ -203,6 +203,7 @@ export function LessonCompletionMoment(props: LessonEndSlotProps) {
         hasEnd
           ? (story) => (
               <LessonEnd {...props} planReveal={planReveal} story={story}>
+                {planReveal && <LessonOneEnd reveal={planReveal} />}
                 {offer}
                 {details}
               </LessonEnd>

@@ -18,7 +18,6 @@ import {
 } from "../_components/list-group";
 import { CHOICE_GROUP_CLASS, CHOICE_PICKED_ROW_CLASS } from "./choice-styles";
 import { useOnboardingAnnounce } from "./onboarding-announcer";
-import { useQuestionTouch } from "./question-touch";
 
 export type Choice<Value extends string> = {
   /** What the choice asks for, such as a field. Shown under the list, so picking moves no row. */
@@ -112,7 +111,6 @@ export function ChoiceList<Value extends string>({
 }) {
   const t = useExtracted();
   const announce = useOnboardingAnnounce();
-  const touch = useQuestionTouch();
 
   // The option a pointer went down on, so its click counts as a pick and a keyboard's doesn't.
   const pointerPick = useRef<Value | null>(null);
@@ -139,8 +137,6 @@ export function ChoiceList<Value extends string>({
         return false;
       }
 
-      touch();
-
       // Like a click on a picked radio, the key leaves the pick as it is.
       if (choice.value !== value) {
         onChange(choice.value);
@@ -161,7 +157,6 @@ export function ChoiceList<Value extends string>({
     const choice = choices.find((item) => item.value === next);
 
     if (choice) {
-      touch();
       onChange(choice.value);
     }
   };
@@ -290,7 +285,6 @@ export function CheckList<Value extends string>({
   toggle?: (value: readonly Value[], choice: Value) => Value[] | null;
   value: readonly Value[];
 }) {
-  const touch = useQuestionTouch();
   const isFull = max !== undefined && value.length >= max;
 
   const next = (choice: Choice<Value>): Value[] | null => {
@@ -325,7 +319,6 @@ export function CheckList<Value extends string>({
         return false;
       }
 
-      touch();
       pick(choice);
     },
   });

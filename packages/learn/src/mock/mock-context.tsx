@@ -71,6 +71,8 @@ export type MockRunner = {
   endBreak: () => Promise<void>;
   go: (position: number) => void;
   moves: SectionMoves;
+  /** What this device's hand-in finished, for the result's story; null on a result read back. */
+  onboardingMissions: MockHandIn["onboardingMissions"];
   pending: boolean;
   /**
    * Resolves false when the mock had no play left, which stops the recording; one the server

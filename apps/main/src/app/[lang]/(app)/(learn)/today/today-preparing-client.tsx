@@ -2,12 +2,12 @@
 
 import { readFirstLessonAction } from "@/app/[lang]/(app)/(onboarding)/start/first-lesson-action";
 import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
-import { TryLessons } from "@/components/learn/try-lessons";
+import { ReadyLessons } from "@/components/learn/ready-lessons";
 import { useRouter } from "@/i18n/navigation";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
 import { getGoalLessonHref } from "@/lib/public/public-hrefs";
 import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
-import { type ReadyLesson as SampleLesson } from "@zoonk/core/catalog/ready-lesson-contract";
+import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type FirstLessonRead, useFirstLesson } from "@zoonk/learn/onboarding/use-first-lesson";
 import { TodayPreparing } from "@zoonk/learn/today/today-preparing";
 import { type ComponentProps, useState } from "react";
@@ -19,12 +19,12 @@ import { type ComponentProps, useState } from "react";
 export function TodayPreparingClient({
   firstLesson,
   goalId,
-  sampleLessons,
+  readyLessons,
   ...preparing
 }: Pick<ComponentProps<typeof TodayPreparing>, "banner" | "goalKind"> & {
   firstLesson: FirstLessonRead["firstLesson"];
   goalId: string;
-  sampleLessons: SampleLesson[];
+  readyLessons: ReadyLessonsPage;
 }) {
   const router = useRouter();
   const refresh = () => router.refresh();
@@ -48,7 +48,7 @@ export function TodayPreparingClient({
   const place = { goalId, today: true };
 
   return (
-    <TryLessons lessons={sampleLessons} origin={place}>
+    <ReadyLessons firstPage={readyLessons} origin={place}>
       <TodayPreparing
         {...preparing}
         firstLesson={lesson.firstLesson}
@@ -56,6 +56,6 @@ export function TodayPreparingClient({
         onRefresh={refresh}
         run={lesson.run ?? generation}
       />
-    </TryLessons>
+    </ReadyLessons>
   );
 }

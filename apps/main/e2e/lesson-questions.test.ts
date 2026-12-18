@@ -122,7 +122,7 @@ async function mockQuestionApi({ lessonId, page }: { lessonId: string; page: Pag
 
     await route.fulfill({
       contentType: "application/json",
-      json: { ...question, missionMoment: null },
+      json: { ...question, missionMoment: null, onboardingMissions: null },
       status: 201,
     });
   });

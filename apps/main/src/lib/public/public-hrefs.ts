@@ -144,7 +144,7 @@ export function getGoalLessonHref({ lessonId, place }: { lessonId: string; place
   return place.today ? `${href}&${LESSON_GOAL_PARAM}=${place.goalId}` : href;
 }
 
-export function getSampleLessonHref({
+export function getReadyLessonHref({
   lessonId,
   origin,
 }: {

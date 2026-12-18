@@ -6,9 +6,11 @@ import {
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useState } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
+import { OnboardingBuddyProvider } from "./buddy-says";
+import { useBuddyKept } from "./entry/buddy-kept";
 import { DraftScreen } from "./entry/draft-screen";
+import { type GoalStart } from "./entry/draft-start";
 import { GoalStartEntry } from "./entry/goal-attachments";
-import { type GoalStart } from "./entry/goal-choice";
 import { GuestGoalGate } from "./entry/guest-goal-gate";
 import { useStartMaterial, useSubmitGoal } from "./entry/material-goal";
 import { SendingGoal } from "./entry/understanding-wait";
@@ -18,7 +20,6 @@ import { useFollowSubmission } from "./entry/use-follow-submission";
 import { useGoalCreation } from "./entry/use-goal-creation";
 import { useSubmitUnderstanding } from "./entry/use-submit-understanding";
 import { type GoalError } from "./goal-errors";
-import { OnboardingHowItWorks } from "./how-it-works";
 import {
   type GoalLimit,
   type GoalOpens,
@@ -27,10 +28,9 @@ import {
   type OnboardingRoutes,
 } from "./onboarding-actions";
 import { OnboardingFrame } from "./onboarding-frame";
-import { OnboardingRailProvider } from "./onboarding-rail";
 import { useStartBar } from "./start-bar";
 import { MaterialScreen, useExplanationStart, useStartScreens } from "./start-screens";
-import { type StartState, getBack, getInitialState, showsRail } from "./start-state";
+import { type StartState, getBack, getInitialState } from "./start-state";
 import { useStartDraft } from "./use-start-draft";
 
 export function StartFlow({
@@ -55,17 +55,17 @@ function toOpens({
   firstLesson?: OnboardingFirstLesson | null;
   start?: GoalStart;
 }): GoalOpens {
-  if (start?.kind === "sample") {
-    return start;
-  }
-
-  if (start?.kind === "tailor") {
+  if (start === "personalize") {
     return { kind: "tailor" };
   }
 
-  return start?.kind === "play" && firstLesson?.status === "ready"
+  if (start === "overview") {
+    return { kind: "overview" };
+  }
+
+  return start === "lesson" && firstLesson?.status === "ready"
     ? { kind: "lesson", lessonId: firstLesson.id }
-    : { kind: "wait" };
+    : { kind: "setup" };
 }
 
 function openGoal({
@@ -93,6 +93,17 @@ function openGoal({
     );
 }
 
+/** The buddy is picked once per draft, before its first goal's overview. */
+function useDraftBuddy(state: StartState) {
+  const draft = state.kind === "draft" ? state.draft : null;
+  const buddyPick = useBuddyKept(draft?.id ?? null);
+
+  const choosingBuddy =
+    draft?.status === "understood" && Boolean(draft.guide?.firstGoal) && !buddyPick.kept;
+
+  return { buddyPick, choosingBuddy };
+}
+
 type GoalStartFlowProps = {
   actions: OnboardingActions;
   /** `null` is the resolved default buddy; `undefined` isn't known yet. */
@@ -110,10 +121,6 @@ type GoalStartFlowProps = {
   takesHandedOffGoal?: boolean;
   unsent?: MaterialStorage;
 };
-
-function StartRail({ hasAccount, state }: { hasAccount: boolean; state: StartState }) {
-  return <OnboardingHowItWorks done={state.kind === "draft" ? 1 : 0} hasAccount={hasAccount} />;
-}
 
 function GoalStartFlow({
   actions,
@@ -211,23 +218,22 @@ function GoalStartFlow({
     showEntry({ words: draft.prompt });
   };
 
-  const atGoalLimit = goalLimit?.reason === "activeGoals";
+  const { buddyPick, choosingBuddy } = useDraftBuddy(state);
 
   const { bar, closeCard, editing } = useStartBar({
+    choosingBuddy,
     isCreating: creation.isCreating,
     onBack: getBack({ editDraft, question: material.question, showEntry, state }),
     setState,
     state,
   });
 
-  const hasRail = showsRail({ atGoalLimit, hasMaterial: material.attached.length > 0, state });
-
   return (
-    <OnboardingRailProvider rail={hasRail && <StartRail hasAccount={canAttach} state={state} />}>
+    <OnboardingBuddyProvider buddy={buddy ?? null}>
       <OnboardingFrame bar={bar} notice={state.kind === "entry" && entryNotice}>
         {state.kind === "entry" && (
           <GoalStartEntry
-            atGoalLimit={atGoalLimit}
+            atGoalLimit={goalLimit?.reason === "activeGoals"}
             attach={actions.attach}
             canAttach={canAttach}
             defaultGoal={state.words}
@@ -266,6 +272,7 @@ function GoalStartFlow({
                 }),
               startExplanation,
             }}
+            buddy={buddyPick}
             draft={state.draft}
             draftActions={draftActions}
             editing={editing}
@@ -280,6 +287,6 @@ function GoalStartFlow({
           />
         )}
       </OnboardingFrame>
-    </OnboardingRailProvider>
+    </OnboardingBuddyProvider>
   );
 }

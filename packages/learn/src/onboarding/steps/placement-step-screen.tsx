@@ -53,7 +53,7 @@ export function PlacementStepScreen({
         actions={actions.languagePlanTest(goal.id)}
         goal={goal}
         goalId={goal.id}
-        host={{ firstLessonTitle, mode, surface: "onboarding" }}
+        host={{ mode, surface: "onboarding" }}
         initial={initialTest?.kind === "language" ? initialTest.view : null}
         onLeave={() => onDone()}
         ownLanguage={{

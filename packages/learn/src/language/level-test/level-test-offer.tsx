@@ -1,6 +1,19 @@
 "use client";
 
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { useExtracted } from "next-intl";
+import { useEffect, useEffectEvent } from "react";
+import { useFormatDuration } from "../../_utils/time-format";
+import { useLanguageNameInSentence } from "../../_utils/use-language-name";
+import { BuddySays } from "../../onboarding/buddy-says";
+import {
+  OnboardingActions,
+  OnboardingColumn,
+  OnboardingHeading,
+  OnboardingPrimaryButton,
+  OnboardingSecondaryButton,
+  OnboardingTitle,
+} from "../../onboarding/onboarding-frame";
 import { useTestOfferTexts } from "../../placement-test/placement-test-offers";
 import { TestOffer, type TestOfferCard } from "../../placement-test/test-offer";
 import { type TestAnalytics, type TestRowId } from "../../placement-test/use-test-analytics";
@@ -10,10 +23,72 @@ import { useLevelTestName } from "./use-level-test-name";
 
 type OfferChoice = "firstLesson" | "levelTest" | "testOut";
 
-/** Onboarding offers the test beside a first lesson; the Plan offers it alone or beside a test-out. */
+/**
+ * Personalize's offer of the level test, a screen of its own: how long it takes and how many
+ * questions, started or skipped. Skipping starts at the beginning.
+ */
+function OnboardingLevelTestOffer({
+  offer,
+  onShown,
+  targetLanguage,
+  test,
+}: {
+  offer: LevelTestOffer;
+  onShown: () => void;
+  targetLanguage: string;
+  test: ReturnType<typeof useLanguagePlanTest>;
+}) {
+  const t = useExtracted();
+  const formatDuration = useFormatDuration();
+  const languageName = useLanguageNameInSentence();
+  const levelTestName = useLevelTestName();
+  const reportShown = useEffectEvent(onShown);
+
+  useEffect(() => {
+    reportShown();
+  }, []);
+
+  return (
+    <OnboardingColumn
+      bar={
+        <OnboardingActions failed={test.failed}>
+          <OnboardingSecondaryButton
+            disabled={test.pressed !== null}
+            onClick={() => test.onLeave("main")}
+          >
+            {t("Skip")}
+          </OnboardingSecondaryButton>
+          <OnboardingPrimaryButton busy={test.pressed !== null} onClick={() => test.onStart()}>
+            {t("Start test")}
+          </OnboardingPrimaryButton>
+        </OnboardingActions>
+      }
+    >
+      <OnboardingHeading>
+        <OnboardingTitle>
+          {t("Already know some {language}?", { language: languageName(targetLanguage) })}
+        </OnboardingTitle>
+        <BuddySays>{t("A short test finds the lessons you can skip.")}</BuddySays>
+      </OnboardingHeading>
+
+      <p className="flex flex-col gap-1">
+        <BigQuantity className="text-7xl leading-none">
+          {formatDuration(offer.estimatedMinutes)}
+        </BigQuantity>
+        <span className="text-muted-foreground text-base">
+          {t("{test} · Up to {count, plural, one {# question} other {# questions}}", {
+            count: offer.total,
+            test: levelTestName(targetLanguage),
+          })}
+        </span>
+      </p>
+    </OnboardingColumn>
+  );
+}
+
+/** The Plan offers the test alone or beside a test-out. */
 export function LevelTestOfferStep({
   analytics,
-  firstLessonTitle,
   offer,
   onStartTestOut,
   onboarding,
@@ -23,7 +98,6 @@ export function LevelTestOfferStep({
   testOutLevel,
 }: {
   analytics: TestAnalytics;
-  firstLessonTitle: string | null;
   offer: LevelTestOffer;
   onStartTestOut: (level: string) => void;
   onboarding: boolean;
@@ -49,23 +123,11 @@ export function LevelTestOfferStep({
 
   if (onboarding) {
     return (
-      <TestOffer<OfferChoice>
-        cards={[levelTest, texts.firstLesson(firstLessonTitle)]}
-        description={texts.lessonsLine}
-        failed={failed}
-        initial="levelTest"
-        mainLabel={(choice) =>
-          choice === "firstLesson"
-            ? t("Continue")
-            : t({
-                description: "[start-button] Button that starts a learning activity.",
-                message: "Start",
-              })
-        }
-        onShown={() => shown(["quick", "first_lesson"])}
-        onStart={(choice) => (choice === "firstLesson" ? test.onLeave("main") : test.onStart())}
-        pressed={pressed}
-        title={texts.startTitle}
+      <OnboardingLevelTestOffer
+        offer={offer}
+        onShown={() => shown(["quick"])}
+        targetLanguage={targetLanguage}
+        test={test}
       />
     );
   }

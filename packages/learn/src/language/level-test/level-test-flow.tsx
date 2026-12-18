@@ -186,7 +186,6 @@ export function LanguagePlanTestFlow({
       return (
         <LevelTestOfferStep
           analytics={analytics}
-          firstLessonTitle={host.surface === "onboarding" ? host.firstLessonTitle : null}
           offer={phase.offer}
           onStartTestOut={(level) => test.onTestOut(level, "main")}
           onboarding={onboarding}

@@ -6,8 +6,8 @@ import { DRAFT_PARAM } from "@/app/[lang]/(app)/(onboarding)/start/start-params"
 import { loadStartView } from "@/app/[lang]/(app)/(onboarding)/start/start-view";
 import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
 import { AuthGatePage } from "@/components/auth-gate";
-import { listPageSampleLessons } from "@/lib/goals/sample-lessons";
 import { getMenu } from "@/lib/menu";
+import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
@@ -113,10 +113,10 @@ async function TodayFirstGoal({
   draftId?: string;
   unfinished?: React.ReactNode;
 }) {
-  const [t, { start, explanation, places }, sampleLessons] = await Promise.all([
+  const [t, { start, explanation, places }, readyLessons] = await Promise.all([
     getExtracted(),
     loadFirstGoalView(draftId ?? null),
-    listPageSampleLessons(),
+    readReadyLessons(),
   ]);
 
   const history = places && (places.lessons || places.readyMistakes > 0);
@@ -150,7 +150,7 @@ async function TodayFirstGoal({
       keepsTitle={explanation !== null || history}
       needsAccount={needsAccount}
       planId={null}
-      sampleLessons={sampleLessons}
+      readyLessons={readyLessons}
     />
   );
 }

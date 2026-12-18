@@ -567,6 +567,28 @@ describe(completeLibraryLesson, () => {
     });
   });
 
+  it("says how many questions lesson 1 came before when they were put off", async () => {
+    const { lesson, user } = await setupPlayableLesson({
+      steps: ["hook", "explanation", "summary"],
+    });
+
+    const goal = await goalFixture({
+      details: { answered: [] },
+      openingLessonId: lesson.id,
+      planRevealedAt: null,
+      questionsLaterAt: new Date(),
+      userId: user.id,
+    });
+
+    await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
+    const runId = await startRun(lesson.id);
+
+    await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
+      completion: { planReveal: { planQuestions: 2, questionsLater: true, testMinutes: null } },
+      status: "completed",
+    });
+  });
+
   it("sends See plan to the goal whose setup resumed the shared lesson 1, not the one that began it", async () => {
     const { lesson, user } = await setupPlayableLesson({
       steps: ["hook", "explanation", "summary"],
