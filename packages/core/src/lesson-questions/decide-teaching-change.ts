@@ -60,7 +60,7 @@ async function applyPlanPart({
     : { applied: false, view: null };
 }
 
-/** Takes the question's applied plan change back and closes it, since this card's Undo answers it. */
+/** Takes the question's applied plan change back, so it waits on this card's Apply again. */
 async function undoPlanPart({
   decision,
   found,
@@ -80,18 +80,7 @@ async function undoPlanPart({
     goalId: found.goalId,
   });
 
-  if (undone.status !== "updated" || undone.change.status !== "proposed") {
-    return undone.status === "updated" ? undone.change : null;
-  }
-
-  const declined = await decidePathChange({
-    changeId: plan.id,
-    decision: { status: "declined", timeZone: decision.timeZone },
-    goalId: found.goalId,
-    trackAnalytics: false,
-  });
-
-  return declined.status === "updated" ? declined.change : undone.change;
+  return undone.status === "updated" ? undone.change : null;
 }
 
 /** Keeps the learner's sentence as a saying for the goal, once, which owes the lens its compile. */
@@ -99,7 +88,7 @@ async function keepSentence({ found, userId }: { found: FoundChange; userId: str
   await writeLearnerChange({ userId }, async (tx) => {
     const claimed = await tx.teachingChange.updateMany({
       data: { decidedAt: new Date(), status: "applied" },
-      where: { id: found.id, status: "proposed" },
+      where: { id: found.id, status: { in: ["proposed", "undone"] } },
     });
 
     if (claimed.count === 0) {
@@ -140,8 +129,8 @@ async function takeBackSentence({ found, userId }: { found: FoundChange; userId:
 
 /**
  * The learner's answer to a teaching change the buddy proposed: Apply keeps their sentence and
- * applies the question's plan change with it, Undo takes both back. Answering twice changes
- * nothing more.
+ * applies the question's plan change with it, Undo takes both back, and Apply after Undo applies
+ * them again. Answering twice changes nothing more.
  */
 export async function decideTeachingChange({
   changeId,
@@ -171,7 +160,7 @@ export async function decideTeachingChange({
   const figureBefore = toTutorFigureView(found.question.figure);
   let planChange: PathChangeView | null = null;
 
-  if (decision.status === "applied" && found.status === "proposed") {
+  if (decision.status === "applied" && found.status !== "applied") {
     if (figureBefore?.status === "drawing") {
       return { status: "drawing" };
     }

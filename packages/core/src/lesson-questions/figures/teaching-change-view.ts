@@ -39,7 +39,7 @@ export function toTeachingChangeView({
   const screen = drawing || figure?.status === "ready";
 
   return {
-    canApply: change.status === "proposed" && !drawing,
+    canApply: change.status !== "applied" && !drawing,
     forms: change.forms.filter((form: string) => isLensForm(form)),
     id: change.id,
     reach: [

@@ -52,7 +52,7 @@ export const teachingChangeSchema = z
       .enum(["proposed", "applied", "undone"])
       .meta({
         description:
-          "`applied` once the learner applied it, which keeps their sentence; `undone` after they took it back, which removes the sentence again",
+          "`applied` once the learner applied it, which keeps their sentence; `undone` after they took it back, which removes the sentence again and offers Apply again",
       }),
     text: z
       .string()
@@ -73,7 +73,7 @@ export const teachingChangeDecisionInputSchema = z
       .enum(["applied", "undone"])
       .meta({
         description:
-          "Apply a proposed change (its plan change too), or undo an applied one (its plan change too, which is then declined)",
+          "Apply a proposed or undone change (its plan change too), or undo an applied one (its plan change too, which then waits on this change's Apply again)",
       }),
     timeZone: answerTimeZoneSchema,
   })
