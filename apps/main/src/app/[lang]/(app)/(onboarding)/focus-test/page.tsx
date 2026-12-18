@@ -1,7 +1,7 @@
 import { LearnNoGoal } from "@/app/[lang]/(app)/(learn)/_components/learn-no-goal";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { redirect } from "@/i18n/navigation";
-import { FOCUS_TEST_GOAL_PARAM, getChooseFocusHref } from "@/lib/focus-test/focus-test-href";
+import { TEST_GOAL_PARAM, getChooseFocusHref } from "@/lib/focus-test/focus-test-href";
 import { getTestGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { FocusTestSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function FocusTestContent({ searchParams }: Props) {
   const [locale, query] = await Promise.all([lang(), searchParams]);
-  const named = query[FOCUS_TEST_GOAL_PARAM];
+  const named = query[TEST_GOAL_PARAM];
   const goal = Array.isArray(named) ? null : await getTestGoal(named);
 
   if (!goal) {
