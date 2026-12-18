@@ -1,9 +1,11 @@
 import { type CompiledLensEntry, compileLens } from "@zoonk/ai/tasks/profile/compile-lens";
 import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { getDailySpendBudgetMicros } from "../../entitlements/limits";
 import { listFollowUps } from "../../follow-ups/follow-up-rows";
 import { addSaying } from "../sayings/add-saying";
 import { removeSaying } from "../sayings/change-saying";
@@ -67,6 +69,10 @@ describe("compiling a goal's lens from sayings", () => {
 
     expect(compileLens).toHaveBeenCalledOnce();
 
+    await expect(
+      prisma.usageRecord.findMany({ where: { kind: "assist", userId } }),
+    ).resolves.toMatchObject([{ costMicros: expect.any(Number), releasedAt: expect.any(Date) }]);
+
     await expect(loadGoalLens({ goalId, userId })).resolves.toMatchObject({
       catalogVersion: 1,
       forms: [
@@ -87,6 +93,45 @@ describe("compiling a goal's lens from sayings", () => {
 
     expect(compileLens).toHaveBeenCalledOnce();
     await expect(loadGoalLens({ goalId, userId })).resolves.toMatchObject({ forms: [] });
+  });
+
+  it("compiles at the Assist limit but still observes the daily spend budget", async () => {
+    const { userId } = await learner();
+    mockEntries(() => []);
+    await usageRecordsFixture({ count: 100, kind: "assist", userId });
+    await addSaying({ text: "Use diagrams" });
+    await compileOwed(userId);
+
+    expect(compileLens).toHaveBeenCalledOnce();
+
+    await usageRecordsFixture({ costMicros: getDailySpendBudgetMicros("free"), count: 1, userId });
+    await addSaying({ text: "Explain first" });
+    await compileOwed(userId);
+
+    expect(compileLens).toHaveBeenCalledOnce();
+  });
+
+  it("returns to the earlier instruction when the newer one is removed", async () => {
+    const person = await learner();
+    const first = await addSaying({ text: "Explain first" });
+    const next = await addSaying({ text: "Let me try first" });
+
+    if (first.status !== "saved" || next.status !== "saved") {
+      throw new Error("Expected saved sayings");
+    }
+
+    mockEntries(() => [{ facet: "order", sayingId: next.saying.id, value: "tryFirst" }]);
+    await compileOwed(person.userId);
+    await removeSaying({ id: next.saying.id });
+
+    await expect(loadGoalLens(person)).resolves.toMatchObject({ order: { setBy: null } });
+
+    mockEntries(() => [{ facet: "order", sayingId: first.saying.id, value: "explainFirst" }]);
+    await compileOwed(person.userId);
+
+    await expect(loadGoalLens(person)).resolves.toMatchObject({
+      order: { basis: { sayingId: first.saying.id }, value: "explainFirst" },
+    });
   });
 
   it("locks an order a saying asks for as the learner's, until they pick another", async () => {

@@ -3,7 +3,7 @@ import {
   generateLessonForm,
   generateWorldTake,
 } from "@zoonk/ai/tasks/variants/lesson-presentations";
-import { prisma } from "@zoonk/db";
+import { DbNull, prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
@@ -57,6 +57,16 @@ export async function claimPresentation(target: Attempt, checkOwner?: CheckOwner
   }
 
   const claim = await writeLearnerChange({ userId }, async (tx) => {
+    await tx.stepPresentation.deleteMany({
+      where: {
+        completedAt: { not: null },
+        content: { equals: DbNull },
+        key,
+        runId: { not: runId },
+        stepId,
+      },
+    });
+
     const [created] = await tx.stepPresentation.createManyAndReturn({
       data: [{ key, runId, stepId }],
       skipDuplicates: true,

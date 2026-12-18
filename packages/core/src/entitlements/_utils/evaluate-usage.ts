@@ -18,6 +18,7 @@ type UsageClaim = {
   generated: boolean;
   preparing?: boolean;
   required?: number;
+  spendOnly?: boolean;
   kind: UsageKind;
   now: Date;
   tier: EntitlementTier;
@@ -226,6 +227,11 @@ function getFairUseWaitSeconds({ counts, kind, now, tier }: UsageClaim): number 
 }
 
 export function evaluateUsage(claim: UsageClaim): UsageDecision {
+  if (claim.spendOnly) {
+    const limit = findDailySpendLimit(claim);
+    return limit ? { limit, status: "limitReached" } : { status: "allowed" };
+  }
+
   const limit = findReachedLimit(claim);
 
   if (limit) {

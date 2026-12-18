@@ -88,9 +88,8 @@ async function readLessons({
           select: {
             content: true,
             id: true,
-            presentations: { select: { completedAt: true, content: true, key: true } },
+            presentations: { select: { content: true, key: true } },
           },
-          take: 1,
           where: { ...CURRENT_STEPS, kind: "explanation" },
         },
       },
@@ -102,6 +101,10 @@ async function readLessons({
       },
     }),
   ]);
+
+  const excludeScenes = lens.forms.some(
+    (entry) => entry.stance === "exclude" && entry.value === "scene",
+  );
 
   return lessons.map((lesson) => {
     const lessonId = lesson.id;
@@ -116,11 +119,18 @@ async function readLessons({
     const preferred = lens.forms.find((entry) => entry.stance === "lead");
     const forms = spec?.forms ?? (preferred ? { alternates: [], lead: preferred.value } : null);
 
-    if (!forms) {
+    const suppressedPictureStepIds = excludeScenes
+      ? lesson.steps.flatMap((explanation) => {
+          const data = explanationContentSchema.safeParse(explanation.content).data;
+          return data?.image && data.explore?.template !== "labeledDiagram" ? [explanation.id] : [];
+        })
+      : [];
+
+    if (!forms && suppressedPictureStepIds.length === 0) {
       return null;
     }
 
-    const world = spec?.situation && !lesson.ownerId ? getWorld(lens) : undefined;
+    const world = forms && spec?.situation && !lesson.ownerId ? getWorld(lens) : undefined;
     const original = originalForm(content);
 
     return present({
@@ -132,6 +142,7 @@ async function readLessons({
       original,
       personal: Boolean(lesson.ownerId),
       step,
+      suppressedPictureStepIds,
       userId,
       world,
       writing,
@@ -148,19 +159,18 @@ function present({
   original,
   personal,
   step,
+  suppressedPictureStepIds,
   userId,
   world,
   writing,
 }: Scope & {
   content: z.infer<typeof explanationContentSchema>;
-  forms: LessonForms;
+  forms: LessonForms | null;
+  suppressedPictureStepIds: string[];
   lens: GoalLensView;
   original: LensForm | null;
   personal: boolean;
-  step: {
-    id: string;
-    presentations: { key: string; content: unknown; completedAt: Date | null }[];
-  };
+  step: { id: string; presentations: { key: string; content: unknown }[] };
   userId: string;
   world: string | undefined;
   writing: boolean;
@@ -177,7 +187,7 @@ function present({
   });
 
   const row = (key: string) => step.presentations.find((entry) => entry.key === key);
-  const available = planned.filter((form) => form !== original && !row(form)?.completedAt);
+  const available = planned.filter((form) => form !== original && !row(form)?.content);
 
   const ready = planned.flatMap((form) => {
     if (form === original) {
@@ -206,14 +216,15 @@ function present({
     original: visibleOriginal,
     ready,
     stepId: step.id,
+    ...(suppressedPictureStepIds.length > 0 && { suppressedPictureStepIds }),
     worldLine,
   };
 
   const prepare = available
-    .filter((form) => leads.includes(form) || form === forms.lead)
+    .filter((form) => leads.includes(form) || form === forms?.lead)
     .map((form) => target(form));
 
-  if (worldKey && !row(worldKey)?.completedAt) {
+  if (worldKey && !row(worldKey)?.content) {
     prepare.push(target(worldKey));
   }
 
@@ -326,20 +337,20 @@ export async function readPresentationSource(target: PresentationTarget) {
     return null;
   }
 
-  const included = target.writing && form === forms.lead;
+  const included = target.writing && form === forms?.lead;
 
   if (isDrawnForm(form)) {
     return { included, screen: { form, goalId, stepId, userId } };
   }
 
   const brief =
-    forms.alternates.find((item) => item.form === form)?.brief ??
+    forms?.alternates.find((item) => item.form === form)?.brief ??
     "Show this case with the given values.";
 
   return { brief, form, included, personal, text };
 }
 
-function planForms({ forms, lens }: { forms: LessonForms; lens: GoalLensView }) {
+function planForms({ forms, lens }: { forms: LessonForms | null; lens: GoalLensView }) {
   const excluded = new Set(
     lens.forms.filter((entry) => entry.stance === "exclude").map((entry) => entry.value),
   );
@@ -348,9 +359,8 @@ function planForms({ forms, lens }: { forms: LessonForms; lens: GoalLensView }) 
     .filter((entry) => entry.stance === "lead" && !excluded.has(entry.value))
     .map((entry) => entry.value);
 
-  const planned = [
-    ...new Set([...leads, forms.lead, ...forms.alternates.map((item) => item.form)]),
-  ].filter((form) => !excluded.has(form));
+  const offered = forms ? [forms.lead, ...forms.alternates.map((item) => item.form)] : [];
+  const planned = [...new Set([...leads, ...offered])].filter((form) => !excluded.has(form));
 
   return { excluded, leads, planned };
 }

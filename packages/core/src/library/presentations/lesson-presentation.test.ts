@@ -78,12 +78,54 @@ async function vectors() {
 }
 
 describe("preparing one view per revision", () => {
+  it("leaves out every excluded scene without a spec, replacement or new generation", async () => {
+    const { id: userId } = await userFixture();
+    const { id: goalId } = await goalFixture({ userId });
+    const { id: lessonId } = await libraryLessonFixture({ contentStatus: "completed" });
+    const image = { alt: "A park", prompt: "Draw a park" };
+
+    const steps = await Promise.all(
+      [0, 1].map((position) =>
+        libraryStepFixture({
+          content: { image, text: "An arrow shows direction." },
+          lessonId,
+          position,
+        }),
+      ),
+    );
+
+    const { id: sayingId } = await prisma.learnerSaying.create({
+      data: { goalId, source: "settings", text: "No cartoons", userId },
+    });
+
+    await prisma.goalLens.create({
+      data: {
+        entries: [{ facet: "form", sayingId, stance: "exclude", value: "scene" }],
+        goalId,
+        userId,
+      },
+    });
+
+    mockSession(userId);
+
+    await expect(getLessonPresentation({ goalId, lessonId })).resolves.toMatchObject({
+      available: [],
+      lead: null,
+      original: null,
+      suppressedPictureStepIds: steps.map((step) => step.id),
+    });
+
+    await expect(listPresentationTargets({ goalId, lessonIds: [lessonId] })).resolves.toStrictEqual(
+      [],
+    );
+  });
+
   it("charges one winner across learners and reuses a proved world take without exposing the saying", async () => {
-    const [a, b, lesson] = await Promise.all([learner(), learner(), vectors()]);
+    const [a, b, lesson] = await Promise.all([learner("culinária"), learner("cuisine"), vectors()]);
 
     const claims = await Promise.all(
       [a, b].map((person) =>
-        claimPresentation({ ...lesson, ...person, key: "world:football", runId: randomUUID() }),
+        claimPresentation({ ...lesson, ...person, key: "world:cooking", runId: randomUUID() }),
       ),
     );
 
@@ -95,10 +137,10 @@ describe("preparing one view per revision", () => {
     expect(claim.source).toStrictEqual({
       personal: false,
       text: "Move 2 m east and 5 m north.",
-      world: "football",
+      world: "cooking",
     });
 
-    const line = "A football player runs 2 m east and 5 m north.";
+    const line = "A cook walks 2 m east and 5 m north.";
 
     await finishPresentation({
       content: { line },
@@ -154,10 +196,36 @@ describe("preparing one view per revision", () => {
     ]);
   });
 
+  it("admits one new paid drawing after a failure, ignoring late completion of the old run", async () => {
+    const [a, b, lesson] = await Promise.all([learner(), learner(), vectors()]);
+    const first = { ...lesson, ...a, key: "diagram", runId: randomUUID() };
+    const claim = await claimPresentation(first);
+    await finishPresentation({ ...first, content: null, id: claim!.id });
+    mockSession(a.userId);
+
+    await expect(
+      getLessonPresentation({ goalId: a.goalId, lessonId: lesson.lessonId }),
+    ).resolves.toMatchObject({ available: ["diagram", "table"] });
+
+    const again = await Promise.all(
+      [a, b].map((person) => claimPresentation({ ...first, ...person, runId: randomUUID() })),
+    );
+
+    expect(again.filter(Boolean)).toHaveLength(1);
+
+    await finishPresentation({ ...first, content: null, id: claim!.id });
+
+    await expect(
+      prisma.usageRecord.findMany({
+        where: { releasedAt: null, targetId: (again[0] ?? again[1])!.id },
+      }),
+    ).resolves.toHaveLength(1);
+  });
+
   it("refuses the next take without withholding the lesson or accepting a private world", async () => {
     const [person, other, lesson] = await Promise.all([
       learner(),
-      learner("My private club"),
+      learner("Football at my private club"),
       vectors(),
     ]);
 

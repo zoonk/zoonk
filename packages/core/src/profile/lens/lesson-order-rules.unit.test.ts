@@ -128,7 +128,7 @@ describe("an order from a saying", () => {
     const set = decideOrderFromSayings({
       now,
       orderEntry: { saying, value: "explainFirst" },
-      row: { order: null, orderSayingId: null, orderSetAt: null },
+      row: { order: null, orderSayingId: null, orderSetAt: null, orderSetBy: null },
     });
 
     expect(set).toMatchObject({
@@ -141,18 +141,31 @@ describe("an order from a saying", () => {
       decideOrderFromSayings({
         now,
         orderEntry: null,
-        row: { order: "explainFirst", orderSayingId: saying.id, orderSetAt: now },
+        row: {
+          order: "explainFirst",
+          orderSayingId: saying.id,
+          orderSetAt: now,
+          orderSetBy: "learner",
+        },
       }),
     ).toMatchObject({ order: null, orderSayingId: null, orderSetBy: null });
   });
 
-  it("leaves a pick the learner made after writing the saying", () => {
+  it("respects a later manual pick but lets the saying replace an inferred order", () => {
+    const orderEntry = { saying, value: "explainFirst" as const };
+
+    const row = {
+      order: "tryFirst" as const,
+      orderSayingId: null,
+      orderSetAt: new Date("2026-12-12"),
+    };
+
     expect(
-      decideOrderFromSayings({
-        now,
-        orderEntry: { saying, value: "explainFirst" },
-        row: { order: "tryFirst", orderSayingId: null, orderSetAt: new Date("2026-12-12") },
-      }),
+      decideOrderFromSayings({ now, orderEntry, row: { ...row, orderSetBy: "learner" } }),
     ).toBeNull();
+
+    expect(
+      decideOrderFromSayings({ now, orderEntry, row: { ...row, orderSetBy: "app" } }),
+    ).toMatchObject({ order: "explainFirst", orderSayingId: saying.id, orderSetBy: "learner" });
   });
 });

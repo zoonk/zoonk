@@ -34,6 +34,7 @@ async function buddyQuestionFixture({ goalId, userId }: { goalId: string; userId
       requestId: randomUUID(),
       runId: "test-tutor-run",
       status: "completed",
+      teachingChange: { create: { forms: ["diagram"], goalId, text: "Use diagrams", userId } },
       threadId: thread.id,
     },
   });
@@ -64,6 +65,19 @@ async function createLearnerWithData() {
   await Promise.all([
     buddyQuestionFixture({ goalId: goal.id, userId: user.id }),
     exampleLineFixture(user.id),
+    prisma.situationWorld.create({
+      data: {
+        decisions: [{ move: "save" }],
+        goalId: goal.id,
+        rules: [{ value: 30 }],
+        title: "Savings",
+        userId: user.id,
+        worldId: "savings",
+      },
+    }),
+    prisma.explorationInput.create({
+      data: { goalId: goal.id, stepId: randomUUID(), userId: user.id, values: { amount: 12 } },
+    }),
     prisma.learnerCallScenario.create({
       data: {
         goalId: goal.id,
@@ -97,6 +111,12 @@ describe(exportCurrentUserData, () => {
     mockSession(user.id);
 
     const data = await exportCurrentUserData();
+
+    expect(data).toMatchObject({
+      explorationInputs: [{ goalId: goal.id, values: { amount: 12 } }],
+      situationWorlds: [{ decisions: [{ move: "save" }], goalId: goal.id, rules: [{ value: 30 }] }],
+      teachingChanges: [{ goalId: goal.id, text: "Use diagrams" }],
+    });
 
     expect(data).toMatchObject({
       account: { email: user.email, name: user.name },
@@ -167,10 +187,13 @@ describe(exportCurrentUserData, () => {
     expect(data).toMatchObject({
       account: { email: reader.email },
       buddy: { conversations: [], exampleLines: [] },
+      explorationInputs: [],
       goals: [],
       language: { callScenarios: [] },
       memory: { facts: [] },
+      situationWorlds: [],
       study: { sessions: [] },
+      teachingChanges: [],
       usage: [],
     });
   });

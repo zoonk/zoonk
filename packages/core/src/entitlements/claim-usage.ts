@@ -29,7 +29,12 @@ async function claimAs({
   targetId,
   viewer,
   preparing = false,
-}: UsageClaim & { preparing?: boolean; viewer: EntitlementViewer | null }): Promise<UsageDecision> {
+  spendOnly,
+}: UsageClaim & {
+  spendOnly?: boolean;
+  preparing?: boolean;
+  viewer: EntitlementViewer | null;
+}): Promise<UsageDecision> {
   if (!viewer) {
     return { status: "unauthorized" };
   }
@@ -39,6 +44,7 @@ async function claimAs({
     kind,
     now: new Date(),
     preparing,
+    spendOnly,
     ...(seconds === undefined ? {} : { seconds }),
     targetId,
     tutorRevision,
@@ -61,7 +67,10 @@ export async function claimUsage(claim: UsageClaim): Promise<UsageDecision> {
 export async function claimUsageFor({
   userId,
   ...claim
-}: UsageClaim & { userId: string }): Promise<UsageDecision> {
+}: UsageClaim & { userId: string } & (
+    | { kind: "assist"; spendOnly?: boolean }
+    | { spendOnly?: never }
+  )): Promise<UsageDecision> {
   return claimAs({
     ...claim,
     preparing: claim.kind === "lessonStart" && claim.generated === true,

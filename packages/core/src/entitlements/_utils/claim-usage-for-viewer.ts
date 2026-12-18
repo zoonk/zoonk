@@ -13,6 +13,7 @@ export async function claimUsageForViewer({
   tutorRevision,
   generated,
   preparing = false,
+  spendOnly,
   kind,
   now,
   seconds,
@@ -22,6 +23,7 @@ export async function claimUsageForViewer({
   tutorRevision?: number;
   generated: boolean;
   preparing?: boolean;
+  spendOnly?: boolean;
   kind: UsageKind;
   now: Date;
   seconds?: number;
@@ -37,6 +39,7 @@ export async function claimUsageForViewer({
       now,
       preparing,
       seconds,
+      spendOnly,
       targetId,
       transaction,
       tutorRevision,

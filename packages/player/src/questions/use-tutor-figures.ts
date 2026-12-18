@@ -75,7 +75,7 @@ export type DecideTeachingChange = (input: {
   questionId: string;
   quote: string | null;
   status: "applied" | "undone";
-}) => Promise<boolean>;
+}) => Promise<"failed" | "refused" | "saved">;
 
 export function useDecideTeachingChange({
   connection,
@@ -99,7 +99,7 @@ export function useDecideTeachingChange({
       });
 
       if (result.status === "error") {
-        return false;
+        return status === "undone" && result.error.kind === "conflict" ? "refused" : "failed";
       }
 
       const { figure, planChange } = result.data;
@@ -121,7 +121,7 @@ export function useDecideTeachingChange({
         dispatch({ change: { ...previous, ...planChange }, type: "planChangeAnswered" });
       }
 
-      return true;
+      return "saved";
     },
     [connection, dispatch, getState, update],
   );

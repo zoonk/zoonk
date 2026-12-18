@@ -107,7 +107,7 @@ export function LessonForms({
   const applied = use(AppliedFigures).find((item) => item.stepId === stepId);
   const view = presentation?.view.stepId === stepId ? presentation.view : null;
 
-  if (!view && !applied) {
+  if (!applied && !view?.available.length && !view?.ready.length && !view?.worldLine) {
     return children;
   }
 

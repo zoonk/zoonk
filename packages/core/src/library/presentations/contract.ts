@@ -42,6 +42,13 @@ export const presentationSchema = z
     original: form.nullable(),
     ready: z.array(formContentSchema),
     stepId: uuidSchema(),
+    suppressedPictureStepIds: z
+      .array(uuidSchema())
+      .optional()
+      .meta({
+        description:
+          "Omit the picture on each listed explanation, including when no other form is ready. Keep its text and activities.",
+      }),
     worldLine: cell.nullable(),
   })
   .meta({ id: "LessonPresentation" });

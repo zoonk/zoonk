@@ -96,6 +96,7 @@ function retriesPaidMessage(existing: UsageRecord | null, revision?: number) {
 
 export async function claimUsageInTransaction({
   continuing = false,
+  spendOnly = false,
   costMicros: reservedCost,
   expiresAt,
   tutorRevision,
@@ -110,6 +111,7 @@ export async function claimUsageInTransaction({
 }: {
   /** Continues a start the limits already admitted, so only its use is recorded. */
   continuing?: boolean;
+  spendOnly?: boolean;
   costMicros?: number;
   expiresAt?: Date;
   tutorRevision?: number;
@@ -144,6 +146,7 @@ export async function claimUsageInTransaction({
         now,
         preparing,
         required: retry ? 0 : 1,
+        spendOnly,
         tier: viewer.tier,
       });
 
@@ -169,7 +172,7 @@ export async function claimUsageInTransaction({
       generated,
       guestSpendMicros,
       kind,
-      releasedAt: retry ? now : null,
+      releasedAt: retry || spendOnly ? now : null,
       seconds: seconds ?? 0,
       signings: expiresAt ? 1 : null,
       targetId: retry ? randomUUID() : targetId,

@@ -6,12 +6,16 @@ import { type LessonTutorConfig } from "../lesson/tutor/lesson-tutor-context";
 import { type LessonQuestionContext } from "./lesson-question-context";
 import { type OfferedSuggestion } from "./lesson-question-state";
 
+function personal(question: string): OfferedSuggestion {
+  return { question, suggestion: "personal" };
+}
+
 function toOffered(
   suggestions: readonly LessonTutorSuggestion[],
   learned: string | null = null,
 ): OfferedSuggestion[] {
   return suggestions.map(({ id, label }) =>
-    id === "comparison" && learned ? { question: learned } : { question: label, suggestion: id },
+    id === "comparison" && learned ? personal(learned) : { question: label, suggestion: id },
   );
 }
 
@@ -39,37 +43,37 @@ export function useTutorSuggestions({
   switch (context.kind) {
     case "answer":
       return [
-        { question: prompts?.walkThrough ?? t("Walk me through this answer") },
+        personal(prompts?.walkThrough ?? t("Walk me through this answer")),
         ...toOffered(lessonSuggestions.filter(({ id }) => id === "simpler")),
       ];
     case "call":
       return [];
     case "chapter":
-      return [{ question: t("What will I be able to do after this chapter?") }];
+      return [personal(t("What will I be able to do after this chapter?"))];
     case "lesson":
     case "step":
       return [
         ...toOffered(lessonSuggestions, learned),
-        ...(prompts?.why ? [{ question: prompts.why }] : []),
+        ...(prompts?.why ? [personal(prompts.why)] : []),
       ];
     case "mock":
       return [
-        { question: t("What should I practice first?") },
-        { question: t("Why did I miss these questions?") },
+        personal(t("What should I practice first?")),
+        personal(t("Why did I miss these questions?")),
       ];
     case "plan":
-      return [{ question: t("Why am I studying this?") }, { question: t("What comes next?") }];
+      return [personal(t("Why am I studying this?")), personal(t("What comes next?"))];
     case "subject":
       return [
-        { question: t("What’s left to study here?") },
-        { question: t("Does my plan cover all of it?") },
+        personal(t("What’s left to study here?")),
+        personal(t("Does my plan cover all of it?")),
       ];
     case "item":
       return [
-        context.answered
-          ? { question: t("Walk me through this answer") }
-          : { question: t("What is this question asking?") },
-        { question: t("What idea is this question about?") },
+        personal(
+          context.answered ? t("Walk me through this answer") : t("What is this question asking?"),
+        ),
+        personal(t("What idea is this question about?")),
       ];
     default:
       return context satisfies never;

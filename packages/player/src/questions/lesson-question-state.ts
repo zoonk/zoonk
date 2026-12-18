@@ -1,7 +1,7 @@
 import {
+  type CreateLessonQuestionInput,
   type LessonQuestionMemoryChange,
   type LessonQuestionResource,
-  type LessonScreenSuggestion,
 } from "@zoonk/core/lesson-questions/contract";
 import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
@@ -33,7 +33,7 @@ export type LessonQuestionState = {
   answerError: { questionId: string; reason: LessonQuestionApiError } | null;
   context: LessonQuestionContext;
   /** The question on its way to the server, shown as sent; `draft` is what it took from the composer. */
-  creating: { draft: string; question: string; suggestion?: LessonScreenSuggestion } | null;
+  creating: (OfferedSuggestion & { draft: string }) | null;
   draft: string;
   earlierLoadFailed: boolean;
   error: LessonQuestionError;
@@ -50,7 +50,7 @@ export type LessonQuestionState = {
   suggestion: OfferedSuggestion | null;
 };
 
-export type OfferedSuggestion = { question: string; suggestion?: LessonScreenSuggestion };
+export type OfferedSuggestion = Pick<CreateLessonQuestionInput, "question" | "suggestion">;
 
 export type LessonQuestionAction =
   | { context: LessonQuestionContext; keepDraft?: boolean; type: "open" }
@@ -75,7 +75,7 @@ export type LessonQuestionAction =
   | { type: "earlierThreadLoadFailed" }
   | { draft: string; type: "draftChanged" }
   | { suggestion: OfferedSuggestion; type: "suggestionChosen" }
-  | { question: string; suggestion?: LessonScreenSuggestion; type: "questionCreateStarted" }
+  | (OfferedSuggestion & { type: "questionCreateStarted" })
   | { question: LessonQuestionResource; type: "questionCreated" }
   | { reason: LessonQuestionApiError; type: "questionCreateFailed" }
   | { type: "questionCreateConflicted" }
@@ -123,7 +123,7 @@ function reduceQuestionCreateStarted({
 }: {
   question: string;
   state: LessonQuestionState;
-  suggestion?: LessonScreenSuggestion;
+  suggestion?: OfferedSuggestion["suggestion"];
 }): LessonQuestionState {
   const draft = state.draft.trim() === question ? state.draft : "";
 

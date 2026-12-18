@@ -50,7 +50,9 @@ export const learnedSuggestionSchema = z
     kind: z.enum(LEARNED_SUGGESTION_KINDS),
     question: z
       .string()
-      .meta({ description: "The question, in the lesson's language, sent as the learner's own" }),
+      .meta({
+        description: "The question in the lesson language, sent with suggestion set to personal",
+      }),
   })
   .strict()
   .meta({ id: "LearnedTutorSuggestion" });
@@ -119,8 +121,13 @@ export const createLessonQuestionInputSchema = z
     context: lessonQuestionContextInputSchema,
     question: z.string().trim().min(1).max(MAX_LESSON_QUESTION_LENGTH),
     requestId: uuidSchema(),
-    /** The server words suggestions and may share their answers; typed learner questions remain personal. */
-    suggestion: lessonScreenSuggestionSchema.optional(),
+    suggestion: z
+      .enum([...lessonScreenSuggestionSchema.options, "personal"])
+      .optional()
+      .meta({
+        description:
+          "A tapped suggestion. The four fixed suggestions use server wording and may share answers. A personal suggestion keeps the supplied text private and does not count as typed. Absent for typed questions.",
+      }),
   })
   .strict();
 

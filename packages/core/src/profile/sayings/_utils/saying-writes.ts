@@ -2,6 +2,7 @@ import "server-only";
 import { type LearnerSaying, type TransactionClient } from "@zoonk/db";
 import { type SayingSource } from "@zoonk/db/enums";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
+import { CLEARED_SAYING_ORDER } from "../../lens/lesson-order-rules";
 
 async function oweLensCompiles(
   tx: TransactionClient,
@@ -65,6 +66,13 @@ export async function changeSaying(
     data: text === null ? { removedAt: new Date() } : { text },
     where: { id },
   });
+
+  if (text === null) {
+    await tx.goalLens.updateMany({
+      data: CLEARED_SAYING_ORDER,
+      where: { orderSayingId: id, userId },
+    });
+  }
 
   await oweLensCompiles(tx, { goalId: saying.goalId, userId });
   return changed;
