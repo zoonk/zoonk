@@ -135,7 +135,7 @@ private struct EditionNotice: View {
           ),
           titleStyle: .body
         ) {
-          RowSymbol("translate")
+          RowSymbol("character.bubble")
             .foregroundStyle(.mutedForeground)
         }
         .disclosureChevron()
