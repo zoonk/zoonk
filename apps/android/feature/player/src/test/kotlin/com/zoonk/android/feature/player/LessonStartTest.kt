@@ -201,7 +201,7 @@ class LessonStartTest {
             api.runAnswers = answered(ONE)
             api.runPlace =
                 ApiJson.decodeFromString(
-                    """{"stepId":"$ONE","atMap":false,"challenges":[],"examples":[],"guesses":[],"samples":[],"missing":[]}""",
+                    """{"stepId":"$ONE","atMap":false,"examples":[],"guesses":[],"samples":[],"missing":[]}""",
                 )
             val vm = player(tapped = true)
             vm.open(lesson)
@@ -235,7 +235,7 @@ class LessonStartTest {
             api.runAnswers = answered(ONE)
             api.runPlace =
                 ApiJson.decodeFromString(
-                    """{"stepId":"$TWO","atMap":true,"challenges":[],"examples":[],"guesses":[],"samples":[],
+                    """{"stepId":"$TWO","atMap":true,"examples":[],"guesses":[],"samples":[],
                    "missing":[{"stepId":"$ONE","pictureReady":false},{"stepId":"$TWO","pictureReady":true}]}""",
                 )
             val vm = player(tapped = true)

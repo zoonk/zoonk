@@ -138,7 +138,7 @@ private data class PendingCheck(
     fun held(step: LessonStep?): RunAnswer? {
         val correct = isCorrect ?: return null
         val at = answeredAt ?: return null
-        val answer = input.answer.toLessonAnswer() ?: return null
+        val answer = input.answer.toLessonAnswer()
         val result = step?.let { gradeOnDevice(it, answer) } ?: return null
         return RunAnswer(stepId, correct, at, answer, result.copy(attemptId = attemptId))
     }

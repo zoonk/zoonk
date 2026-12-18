@@ -258,7 +258,7 @@ class FakeLessonPlayerApi(
     ): LessonReadiness {
         val status = readinessStates.removeFirstOrNull() ?: throw ApiException(ApiError.Network)
         return ApiJson.decodeFromString(
-            """{"alternative":null,"generationId":"$readinessGenerationId","kind":"lesson","setAside":$readinessSetAside,"status":"$status"}""",
+            """{"alternative":null,"generationId":"$readinessGenerationId","setAside":$readinessSetAside,"status":"$status"}""",
         )
     }
 

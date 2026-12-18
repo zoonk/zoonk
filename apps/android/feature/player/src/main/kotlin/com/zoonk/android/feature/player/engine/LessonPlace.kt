@@ -58,7 +58,6 @@ internal fun LessonPlayerState.recordPlace(
                 } else {
                     examples
                 },
-            challenges = emptyList(),
             samples = if (sample && stepId != null) samples + stepId else samples,
             missing =
                 recovery.mapNotNull { (key, reason) ->

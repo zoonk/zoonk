@@ -193,7 +193,7 @@ fun LessonStepAnswerOutput.toLessonAnswer(): LessonAnswer? {
     }
 }
 
-fun LessonStepAnswer.toLessonAnswer(): LessonAnswer? =
+fun LessonStepAnswer.toLessonAnswer(): LessonAnswer =
     when (this) {
         is LessonStepAnswer.LessonStepAnswerCheckValue -> {
             LessonAnswer.Check(value.optionId)
@@ -209,10 +209,6 @@ fun LessonStepAnswer.toLessonAnswer(): LessonAnswer? =
 
         is LessonStepAnswer.LessonStepAnswerActivityValue -> {
             LessonAnswer.Activity(value.answer)
-        }
-
-        is LessonStepAnswer.LessonStepAnswerChallengeValue -> {
-            null
         }
 
         is LessonStepAnswer.LessonStepAnswerFillBlankValue -> {

@@ -197,7 +197,7 @@ private const val UNSUPPORTED_STEP_ID = "unsupported"
 
 private fun PlayableLibraryStep.supportedStep(): LessonStep? =
     when (this) {
-        is PlayableLibraryStep.PlayableLibraryStepUnknownValue, is PlayableLibraryStep.PlayableLibraryStepChallengeValue -> {
+        is PlayableLibraryStep.PlayableLibraryStepUnknownValue -> {
             null
         }
 
