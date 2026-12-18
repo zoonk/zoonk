@@ -11,12 +11,12 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.Essay
+import com.zoonk.api.models.EssayDraft
 import com.zoonk.api.models.EssaySubmissionInput
 import com.zoonk.api.models.SaveWritingDraft
 import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.WritingAttempt
 import com.zoonk.api.models.WritingDraft
-import com.zoonk.api.models.WritingResultOutput
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -107,8 +107,6 @@ internal const val LEVELS_ZEROED_RESULT =
     "nextStep":{"criterionId":"","kind":"zero","title":null,"text":"","quote":null,"example":null},
     "zeroKind":"identification","zeroReason":"An answer with any identification gets zero."}"""
 
-internal fun result(json: String): WritingResultOutput = ApiJson.decodeFromString(WritingResultOutput.serializer(), json)
-
 internal const val WRITING =
     """{"charactersPerLine":87,"keySource":"practiceKey","lines":30,"maxCharactersPerLine":160,"minimumWords":30,"points":30,"taskKey":"short",
     "title":"Internal and external control","partMinimum":{"max":100,"minimum":{"unit":"points","value":50}},
@@ -125,7 +123,7 @@ internal fun essay(
 ): Essay {
     val drafts =
         graded.mapIndexed { index, grade ->
-            """{"attemptId":"00000000-0000-4000-8000-0000000000c${index + 1}","grade":$grade,"submittedAt":"2026-11-20T10:00:00Z",
+            """{"attemptId":"00000000-0000-4000-8000-0000000000c${graded.size - index}","grade":$grade,"submittedAt":"2026-11-20T10:00:00Z",
             "text":${ApiJson.encodeToString(String.serializer(), ANSWER_TEXT)}}"""
         }
     val saved =
@@ -155,7 +153,7 @@ internal class FakeEssayApi(
     var starts = ArrayDeque<WritingStartAnswer>()
     var defaultStart: WritingStartAnswer = WritingStartAnswer.Ready(ADMISSION)
     val started = mutableListOf<UUID?>()
-    var startError: com.zoonk.android.data.ApiException? = null
+    var staleAttempt: UUID? = null
 
     /** Each save's answer in turn; once empty, a save is kept at the next revision. */
     val saveAnswers = ArrayDeque<DraftSave>()
@@ -167,7 +165,7 @@ internal class FakeEssayApi(
     /** While set, a save fails with it, as with no connection. */
     var saveError: com.zoonk.android.data.ApiException? = null
 
-    var grade: suspend (EssaySubmissionInput) -> WritingResultOutput = { awaitCancellation() }
+    var grade: suspend (EssaySubmissionInput) -> EssayDraft = { awaitCancellation() }
     var readError: ApiException? = null
     val submitted = mutableListOf<EssaySubmissionInput>()
 
@@ -186,7 +184,7 @@ internal class FakeEssayApi(
         previousAttemptId: UUID?,
     ): WritingStartAnswer {
         started += previousAttemptId
-        startError?.let { throw it }
+        if (previousAttemptId != null && previousAttemptId == staleAttempt) throw ApiException(ApiError.Unavailable, "CONFLICT", 409)
         return starts.removeFirstOrNull() ?: defaultStart
     }
 
@@ -205,7 +203,7 @@ internal class FakeEssayApi(
         session: AuthenticatedSession,
         blockId: UUID,
         input: EssaySubmissionInput,
-    ): WritingResultOutput {
+    ): EssayDraft {
         submitted += input
         return grade(input)
     }

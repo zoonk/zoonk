@@ -32,6 +32,7 @@ class WritingGuideTest {
                         .jsonPrimitive.content
                 }
             val expected = if (kinds.lastOrNull() in listOf("zero", "short")) kinds else kinds + "everything"
+            assertEquals(name, json.jsonObject.getValue("progress"), ApiJson.encodeToJsonElement(grade.progress))
             assertEquals(name, kinds.any { it != "score" }, grade.canRewrite(unsent = false))
             assertEquals(name, true, grade.canRewrite(unsent = true))
             assertEquals(name, expected, grade.screens.map { it.name.lowercase() })

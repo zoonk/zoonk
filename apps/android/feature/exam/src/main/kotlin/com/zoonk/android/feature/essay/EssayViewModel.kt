@@ -7,16 +7,14 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.DraftHandle
-import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.Essay
-import com.zoonk.api.models.EssayDraftsInner
+import com.zoonk.api.models.EssayDraft
 import com.zoonk.api.models.SaveWritingDraft
 import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.WritingDraft
-import com.zoonk.api.models.WritingResultOutput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
@@ -53,8 +51,8 @@ enum class RewriteIssue { Failed, SignUpRequired }
 
 @Immutable
 data class EssayUi(
-    /** The essay's graded answers, newest first; null until it and the text kept on the device are both in. */
-    val results: List<EssayDraftsInner>? = null,
+    /** The essay's graded answers, shown attempt first; null until it and the text kept on the device are both in. */
+    val results: List<EssayDraft>? = null,
     val mode: WritingMode = WritingMode.Question,
     val field: TextFieldState = TextFieldState(),
     val send: WritingSend = WritingSend.Idle,
@@ -80,7 +78,7 @@ data class EssayUi(
     val switched: Boolean = false,
 ) {
     val text get() = field.text.toString()
-    val latest: EssayDraftsInner? get() = results?.firstOrNull()
+    val latest: EssayDraft? get() = results?.firstOrNull()
 
     /** It shows what it is and takes no answer; a block finished in this visit goes on to the session instead. */
     val closed: Boolean get() = readClosed && !finishing && !finished
@@ -140,7 +138,7 @@ class EssayViewModel(
     private var writingMs = 0L
     private var writingSince: TimeMark? = null
 
-    private val sending = mutableMapOf<Pair<UUID, String>, Deferred<MutationResult<WritingResultOutput>>>()
+    private val sending = mutableMapOf<Pair<UUID, String>, Deferred<MutationResult<EssayDraft>>>()
 
     init {
         viewModelScope.launch {
@@ -163,7 +161,10 @@ class EssayViewModel(
             open()
             return
         }
-        mutableUi.update { it.copy(results = essay.drafts, readClosed = essay.writingClosed) }
+        mutableUi.update {
+            val results = if (it.gradedHere != null || it.send == WritingSend.Pending) it.results else essay.drafts
+            it.copy(results = results, readClosed = essay.writingClosed)
+        }
     }
 
     /** From the question: the field, with what was kept. */
@@ -237,12 +238,7 @@ class EssayViewModel(
             val request = sending.getOrPut(admissionId to text) { submission(admissionId, text, writingDuration()) }
             when (val result = withTimeoutOrNull(GRADING_TIMEOUT) { request.await() }) {
                 is MutationResult.Done -> {
-                    val recorded = recordedEssay(admissionId, result.value)
-                    if (recorded == null) {
-                        mutableUi.update { it.copy(send = WritingSend.Failed) }
-                    } else {
-                        graded(recorded, admissionId, text)
-                    }
+                    graded(result.value, admissionId, text)
                 }
 
                 MutationResult.Obsolete -> {
@@ -276,13 +272,14 @@ class EssayViewModel(
                     mutableUi.update {
                         it.copy(
                             rewriting = false,
+                            results = answer.newer?.firstIn(it.results.orEmpty()) ?: it.results,
                             unsent = null,
                             readClosed = false,
                             mode = WritingMode.Write,
                             switched = true,
                         )
                     }
-                    putBack(ui.unsent ?: latest.text)
+                    putBack(ui.unsent ?: answer.newer?.text ?: latest.text)
                 }
 
                 is WritingStartAnswer.LimitReached -> {
@@ -500,29 +497,18 @@ class EssayViewModel(
     /** Time on screen with the field, never what a device clock change or a day away adds. */
     private fun writingDuration(): Long = (writingMs + (writingSince?.elapsedNow()?.inWholeMilliseconds ?: 0)).coerceIn(0, MAX_DURATION_MS)
 
-    private fun recordedEssay(
-        admissionId: UUID,
-        grade: WritingResultOutput,
-    ): Essay? {
-        if (essay.freshState.value !is LoadState.Loaded) return null
-        val read = (essay.state.value as? LoadState.Loaded)?.value ?: return null
-        if (read.admissionId != admissionId || read.draft != null) return null
-        return read.takeIf { it.drafts.firstOrNull()?.grade == grade }
-    }
-
     private fun submission(
         admissionId: UUID,
         text: String,
         durationMs: Long,
-    ): Deferred<MutationResult<WritingResultOutput>> =
+    ): Deferred<MutationResult<EssayDraft>> =
         viewModelScope.async { store.submit(blockId, admissionId, text, durationMs).also { sending.remove(admissionId to text) } }
 
     private suspend fun graded(
-        recorded: Essay,
+        latest: EssayDraft,
         admissionId: UUID,
         text: String,
     ) {
-        val latest = recorded.drafts.first()
         val unsent = text.takeUnless { it == latest.text }
         val recovery =
             unsent?.let {
@@ -539,8 +525,8 @@ class EssayViewModel(
         if (recovery != null) saved.join()
         mutableUi.update { ui ->
             ui.copy(
-                results = recorded.drafts,
-                readClosed = recorded.writingClosed,
+                results = latest.firstIn(ui.results.orEmpty()),
+                readClosed = ui.readClosed || essayRead?.status == Essay.Status.COMPLETED,
                 gradedHere = latest.attemptId,
                 send = WritingSend.Idle,
                 saveFailed = false,

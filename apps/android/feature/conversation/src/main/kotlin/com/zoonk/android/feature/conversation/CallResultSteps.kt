@@ -20,6 +20,7 @@ import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.StepDots
+import com.zoonk.android.ui.components.screenKeys
 
 @Composable
 internal fun CallResultSteps(
@@ -41,6 +42,7 @@ internal fun CallResultSteps(
     CallFrame(
         title = { StepDots(steps.size + (page?.after ?: 0), pager.index) },
         onClose = onClose,
+        modifier = Modifier.screenKeys(pager::onKey),
         centered = step.centered,
         wideActions = true,
         lonePage = true,

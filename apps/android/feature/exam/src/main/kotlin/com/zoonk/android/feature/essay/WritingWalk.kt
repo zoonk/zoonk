@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -106,7 +107,13 @@ internal class WritingWalk(
     val rewritable: Boolean = false,
     val firstDraft: WritingGrade? = null,
 ) {
-    fun steps() = grade.screens.map { screen -> ResultStep(screen.name) { Screen(screen) } }
+    @Composable
+    fun steps(): List<ResultStep> {
+        val state = rememberSaveableStateHolder()
+        return grade.screens.map { screen ->
+            ResultStep(screen.name) { state.SaveableStateProvider(screen.name) { Screen(screen) } }
+        }
+    }
 
     @Composable
     private fun Screen(screen: WritingScreen) {

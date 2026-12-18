@@ -131,7 +131,7 @@ import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.Essay
-import com.zoonk.api.models.EssayDraftsInner
+import com.zoonk.api.models.EssayDraft
 import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.WritingAttempt
 import com.zoonk.api.models.WritingPromptOutput
@@ -846,7 +846,7 @@ private fun StatusLine(
 internal fun WritingResultScreen(
     essay: Essay,
     ui: EssayUi,
-    latest: EssayDraftsInner,
+    latest: EssayDraft,
     finishing: Boolean,
     finishFailures: Int,
     viewModel: EssayViewModel,
@@ -1078,7 +1078,7 @@ fun WritingAnswerScreen(
     val loaded by app.essays.attempts[attemptId].collectShown()
     when (val read = loaded) {
         is LoadState.Loaded -> {
-            WritingAnswer(read.value, app, navigator)
+            key(read.value.attemptId) { WritingAnswer(read.value, app, navigator) }
         }
 
         is LoadState.Failed -> {

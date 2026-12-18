@@ -3748,7 +3748,7 @@
     },
     "/essays/{blockId}/submissions": {
       "post": {
-        "description": "Grades an admitted draft against its assigned prompt and returns its saved feedback.",
+        "description": "Grades an admitted draft against its assigned prompt and returns the answer it saved. Sending the same admission again returns that same answer, by its attempt: the text sent first and its grade, even when the retry carries later edits.",
         "operationId": "submitEssay",
         "security": [
           {
@@ -3788,11 +3788,11 @@
         },
         "responses": {
           "200": {
-            "description": "The grade",
+            "description": "The saved answer and its grade",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WritingResultOutput"
+                  "$ref": "#/components/schemas/EssayDraft"
                 }
               }
             }
@@ -30717,7 +30717,7 @@
               },
               "earned": {
                 "type": "boolean",
-                "description": "Whether the criterion has full marks: its comment is what the answer earned"
+                "description": "Whether the criterion has its top award, which a banded criterion can have below its maximum: its comment is what the answer earned"
               }
             },
             "required": [
@@ -36902,39 +36902,7 @@
           "drafts": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "attemptId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "grade": {
-                  "$ref": "#/components/schemas/WritingResultOutput"
-                },
-                "submittedAt": {
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                },
-                "text": {
-                  "type": "string"
-                },
-                "writingTask": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/WritingTask"
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "attemptId",
-                "grade",
-                "submittedAt",
-                "text"
-              ],
-              "additionalProperties": false
+              "$ref": "#/components/schemas/EssayDraft"
             }
           },
           "goalId": {
@@ -37023,6 +36991,41 @@
         "required": [
           "admissionId",
           "revision",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "EssayDraft": {
+        "type": "object",
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "grade": {
+            "$ref": "#/components/schemas/WritingResultOutput"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "text": {
+            "type": "string"
+          },
+          "writingTask": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WritingTask"
+              }
+            ]
+          }
+        },
+        "required": [
+          "attemptId",
+          "grade",
+          "submittedAt",
           "text"
         ],
         "additionalProperties": false
@@ -64170,7 +64173,7 @@
               },
               "earned": {
                 "type": "boolean",
-                "description": "Whether the criterion has full marks: its comment is what the answer earned"
+                "description": "Whether the criterion has its top award, which a banded criterion can have below its maximum: its comment is what the answer earned"
               }
             },
             "required": [
@@ -69015,28 +69018,6 @@
               "title"
             ]
           },
-          "progress": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "fixed": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "persists": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            },
-            "required": [
-              "fixed",
-              "persists"
-            ]
-          },
           "zeroKind": {
             "allOf": [
               {
@@ -69062,6 +69043,29 @@
           },
           "guide": {
             "$ref": "#/components/schemas/WritingGuide"
+          },
+          "progress": {
+            "nullable": true,
+            "description": "What this answer changed since the version just before it on the same block: `fixed`, the criteria whose level rose or whose fewest points pass that version's most; `persists`, the criterion that version's step worked on, where it isn't better. Null when there's no earlier version or nothing to say.",
+            "type": "object",
+            "properties": {
+              "fixed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "persists": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "fixed",
+              "persists"
+            ]
           }
         },
         "required": [
@@ -69069,9 +69073,9 @@
           "errors",
           "ignoredFrom",
           "nextStep",
-          "progress",
           "kind",
-          "guide"
+          "guide",
+          "progress"
         ]
       },
       "WritingResultPoints": {
@@ -69220,28 +69224,6 @@
               "title"
             ]
           },
-          "progress": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "fixed": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "persists": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            },
-            "required": [
-              "fixed",
-              "persists"
-            ]
-          },
           "zeroKind": {
             "allOf": [
               {
@@ -69328,6 +69310,29 @@
           },
           "guide": {
             "$ref": "#/components/schemas/WritingGuide"
+          },
+          "progress": {
+            "nullable": true,
+            "description": "What this answer changed since the version just before it on the same block: `fixed`, the criteria whose level rose or whose fewest points pass that version's most; `persists`, the criterion that version's step worked on, where it isn't better. Null when there's no earlier version or nothing to say.",
+            "type": "object",
+            "properties": {
+              "fixed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "persists": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "fixed",
+              "persists"
+            ]
           }
         },
         "required": [
@@ -69335,7 +69340,6 @@
           "errors",
           "ignoredFrom",
           "nextStep",
-          "progress",
           "zeroReason",
           "content",
           "deduction",
@@ -69343,7 +69347,8 @@
           "max",
           "rows",
           "total",
-          "guide"
+          "guide",
+          "progress"
         ]
       },
       "CatalogLessonFirstScreenUnknown": {
@@ -96973,29 +96978,6 @@
             ],
             "additionalProperties": false
           },
-          "progress": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "fixed": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "persists": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            },
-            "required": [
-              "fixed",
-              "persists"
-            ],
-            "additionalProperties": false
-          },
           "zeroKind": {
             "allOf": [
               {
@@ -97021,6 +97003,30 @@
           },
           "guide": {
             "$ref": "#/components/schemas/WritingGuideOutput"
+          },
+          "progress": {
+            "nullable": true,
+            "description": "What this answer changed since the version just before it on the same block: `fixed`, the criteria whose level rose or whose fewest points pass that version's most; `persists`, the criterion that version's step worked on, where it isn't better. Null when there's no earlier version or nothing to say.",
+            "type": "object",
+            "properties": {
+              "fixed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "persists": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "fixed",
+              "persists"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -97028,9 +97034,9 @@
           "errors",
           "ignoredFrom",
           "nextStep",
-          "progress",
           "kind",
-          "guide"
+          "guide",
+          "progress"
         ],
         "additionalProperties": false
       },
@@ -97181,29 +97187,6 @@
             ],
             "additionalProperties": false
           },
-          "progress": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "fixed": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "persists": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            },
-            "required": [
-              "fixed",
-              "persists"
-            ],
-            "additionalProperties": false
-          },
           "zeroKind": {
             "allOf": [
               {
@@ -97291,6 +97274,30 @@
           },
           "guide": {
             "$ref": "#/components/schemas/WritingGuideOutput"
+          },
+          "progress": {
+            "nullable": true,
+            "description": "What this answer changed since the version just before it on the same block: `fixed`, the criteria whose level rose or whose fewest points pass that version's most; `persists`, the criterion that version's step worked on, where it isn't better. Null when there's no earlier version or nothing to say.",
+            "type": "object",
+            "properties": {
+              "fixed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "persists": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "fixed",
+              "persists"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -97298,7 +97305,6 @@
           "errors",
           "ignoredFrom",
           "nextStep",
-          "progress",
           "zeroReason",
           "content",
           "deduction",
@@ -97306,7 +97312,8 @@
           "max",
           "rows",
           "total",
-          "guide"
+          "guide",
+          "progress"
         ],
         "additionalProperties": false
       },

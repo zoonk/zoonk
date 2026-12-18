@@ -18,13 +18,13 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.CreateWritingBlockRequest
 import com.zoonk.api.models.Essay
+import com.zoonk.api.models.EssayDraft
 import com.zoonk.api.models.EssaySubmissionInput
 import com.zoonk.api.models.SaveWritingDraft
 import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudySessionTimeZone
 import com.zoonk.api.models.WritingAttempt
 import com.zoonk.api.models.WritingDraft
-import com.zoonk.api.models.WritingResultOutput
 import com.zoonk.api.models.WritingStart
 import com.zoonk.api.models.WritingStartInput
 import com.zoonk.api.models.WritingStartLimitReachedTask
@@ -38,6 +38,7 @@ import java.util.UUID
 sealed interface WritingStartAnswer {
     data class Ready(
         val admissionId: UUID,
+        val newer: EssayDraft? = null,
     ) : WritingStartAnswer
 
     data class Writing(
@@ -103,7 +104,7 @@ interface EssayApi {
         session: AuthenticatedSession,
         blockId: UUID,
         input: EssaySubmissionInput,
-    ): WritingResultOutput
+    ): EssayDraft
 
     suspend fun finish(
         session: AuthenticatedSession,
@@ -308,7 +309,7 @@ suspend fun EssayApi.startAnswer(
     } catch (e: ApiException) {
         when {
             e.code == SIGN_UP_REQUIRED -> WritingStartAnswer.SignUpRequired
-            e.status == CONFLICT -> WritingStartAnswer.Removed
+            e.status == CONFLICT && previousAttemptId == null -> WritingStartAnswer.Removed
             else -> throw e
         }
     }
@@ -346,6 +347,8 @@ private const val CONFLICT = 409
 
 val Essay.writingClosed get() = status == Essay.Status.SKIPPED || (status == Essay.Status.COMPLETED && draft == null)
 
+fun EssayDraft.firstIn(answers: List<EssayDraft>) = listOf(this) + answers.filterNot { it.attemptId == attemptId }
+
 class EssayStore(
     private val api: EssayApi,
     private val cache: AppCache,
@@ -370,8 +373,24 @@ class EssayStore(
     ): MutationResult<WritingStartAnswer> =
         cache
             .request { session ->
-                api.startAnswer(session, blockId, previousAttemptId)
+                if (previousAttemptId == null) api.startAnswer(session, blockId) else startRewrite(session, blockId, previousAttemptId)
             }.also { if (it is MutationResult.Done) dayChanged(blockId) }
+
+    private suspend fun startRewrite(
+        session: AuthenticatedSession,
+        blockId: UUID,
+        attemptId: UUID,
+    ): WritingStartAnswer {
+        try {
+            return api.startAnswer(session, blockId, attemptId)
+        } catch (e: ApiException) {
+            if (e.status != CONFLICT || e.code != "CONFLICT") throw e
+            val newest = api.essay(session, blockId, timeZone()).drafts.firstOrNull() ?: throw e
+            if (newest.attemptId == attemptId) throw e
+            val start = api.startAnswer(session, blockId, newest.attemptId)
+            return if (start is WritingStartAnswer.Ready) start.copy(newer = newest) else start
+        }
+    }
 
     suspend fun rewrite(
         answer: WritingAttempt,
@@ -382,11 +401,11 @@ class EssayStore(
             invalidating = READ_DOMAINS,
             replacing = { listOfNotNull(opened?.let { essays[blockId].replacing(it) }) },
         ) { session ->
-            val start = api.startAnswer(session, blockId, answer.attemptId)
+            val start = startRewrite(session, blockId, answer.attemptId)
             if (start is WritingStartAnswer.Ready) {
                 val kept = keptText(session, blockId)
                 val pending = kept.value.first()?.takeIf { it.changesTo(answer.admissionId, answer.text) }
-                val draft = SaveWritingDraft(start.admissionId, 0, pending?.text ?: answer.text)
+                val draft = SaveWritingDraft(start.admissionId, 0, pending?.text ?: start.newer?.text ?: answer.text)
                 val saved = api.saveDraft(session, blockId, draft)
                 if (pending != null && saved is DraftSave.Conflict && saved.draft.text != pending.text) {
                     kept.replace(pending, KeptWriting(pending.text, 0, start.admissionId.toString()))
@@ -435,25 +454,23 @@ class EssayStore(
      */
     private fun dayChanged(blockId: UUID) = cache.invalidate(setOf(DataDomain.UserSession), except = setOf(essays[blockId]))
 
-    /**
-     * Sending the same admission again replays its grade. The essay is read again afterwards, so the
-     * graded draft it lists carries the attempt a rewrite starts from.
-     */
     suspend fun submit(
         blockId: UUID,
         admissionId: UUID,
         text: String,
         durationMs: Long,
-    ): MutationResult<WritingResultOutput> =
+    ): MutationResult<EssayDraft> =
         cache.save {
             cache
                 .mutate(invalidating = setOf(DataDomain.Goals), shows = ShownFailure.AnswersNotSent) { session ->
                     api.submit(session, blockId, EssaySubmissionInput(admissionId, durationMs, text, timeZone()))
-                }.also {
-                    if (it is MutationResult.Done) {
+                }.also { result ->
+                    if (result is MutationResult.Done) {
                         val essay = essays[blockId]
+                        essay.update {
+                            if (it.admissionId == admissionId) it.copy(draft = null, drafts = result.value.firstIn(it.drafts)) else it
+                        }
                         essay.invalidate()
-                        essay.refresh()
                     }
                 }
         }

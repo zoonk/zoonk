@@ -69,8 +69,7 @@ class ResultSteps internal constructor(
     fun onKey(event: KeyEvent): Boolean {
         when (event.key) {
             Key.DirectionLeft -> back()
-            Key.DirectionRight if opens -> open()
-            Key.DirectionRight if !atEnd && current.skipLabel == null -> next()
+            Key.DirectionRight if !atEnd && current.skipLabel == null -> if (opens) open() else next()
             else -> return false
         }
         return true
