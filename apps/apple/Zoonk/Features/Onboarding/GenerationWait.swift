@@ -1178,7 +1178,7 @@ struct FirstLessonPoll<Content: View>: View {
   let run: FollowedRun
   let read: GoalOnboarding
   var tailor = false
-  @ViewBuilder let content: (FollowedRun) -> Content
+  @ViewBuilder let content: (FollowedRun, GenerationWait.FirstLesson?) -> Content
 
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(\.scenePhase) private var scenePhase
@@ -1193,8 +1193,10 @@ struct FirstLessonPoll<Content: View>: View {
   }
 
   var body: some View {
-    let unread = run.wait.firstLesson.flatMap { lesson in
-      lesson.id == read.firstLesson?.value1.id ? nil : "\(lesson.id):\(lesson.isReady)"
+    let unread = run.wait.firstLesson.flatMap { lesson -> String? in
+      let saved = read.firstLesson?.value1
+      let newlyReady = lesson.isReady && saved?.status != .ready && saved?.status != .done
+      return lesson.id != saved?.id || newlyReady ? "\(lesson.id):\(lesson.isReady)" : nil
     }
     let waits = (run.ended || run.isStopped) && Self.isWriting(firstLesson(read))
     let poll =
@@ -1202,21 +1204,25 @@ struct FirstLessonPoll<Content: View>: View {
         && ((unread != nil && unread != readFor) || waits)
       ? Poll(round: round, unread: unread, waits: waits) : nil
 
-    content(stoppedRound == round ? lost : run)
-      .task(id: poll) {
-        guard let poll else { return }
+    content(
+      stoppedRound == round ? lost : run,
+      firstLesson(read, pending: unread != nil && unread != readFor)
+    )
+    .task(id: poll) {
+      guard let poll else { return }
 
-        let followed = await onboarding.followFirstLesson(goalID: read.goal.id, tailor: tailor) {
-          !poll.waits || !Self.isWriting(firstLesson($0))
-        }
-
-        guard !Task.isCancelled else { return }
-
-        readFor = poll.unread
-        if !followed {
-          stoppedRound = poll.round
-        }
+      let followed = await onboarding.followFirstLesson(goalID: read.goal.id, tailor: tailor) {
+        !poll.waits || !Self.isWriting(firstLesson($0))
       }
+
+      guard !Task.isCancelled else { return }
+
+      if followed {
+        readFor = poll.unread
+      } else {
+        stoppedRound = poll.round
+      }
+    }
   }
 
   private var lost: FollowedRun {
@@ -1225,9 +1231,13 @@ struct FirstLessonPoll<Content: View>: View {
       retry: { round += 1 })
   }
 
-  private func firstLesson(_ read: GoalOnboarding?) -> GenerationWait.FirstLesson? {
-    run.wait.firstLesson(
-      read: read?.firstLesson.map { GenerationWait.FirstLesson($0.value1) },
+  private func firstLesson(_ read: GoalOnboarding?, pending: Bool = false) -> GenerationWait
+    .FirstLesson?
+  {
+    let saved = read?.firstLesson.map { GenerationWait.FirstLesson($0.value1) }
+    if pending { return saved }
+    return run.wait.firstLesson(
+      read: saved,
       readGenerationID: read?.generationId, generationID: run.id)
   }
 

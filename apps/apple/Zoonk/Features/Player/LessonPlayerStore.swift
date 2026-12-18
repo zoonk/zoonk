@@ -11,6 +11,7 @@ final class LessonPlayerStore {
     case failed
     case notFound
     case sessionRequired(LessonOutline?)
+    case setupRequired(String?)
     /// The screens are being written, or wait for the learner to ask for them.
     case waiting(LessonOutline, LessonWriting)
     case playing
@@ -662,6 +663,9 @@ final class LessonPlayerStore {
         placeSaves?.keep(localPlace, runId: run.runId)
       }
       sendUnsaved()
+    case .setupRequired:
+      screen = .setupRequired(startsForGoalID ?? goalID)
+      return
     case .failure(let refusal): self.state?.refuseRun(refusal)
     }
     guard var state = self.state else { return }

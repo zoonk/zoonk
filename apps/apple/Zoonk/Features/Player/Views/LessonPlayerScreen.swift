@@ -410,6 +410,16 @@ private struct LessonPlayerContent: View {
     case .notFound:
       LessonUnavailableView(refusal: .notFound, retry: {})
         .lonePage()
+    case .setupRequired(let goalID):
+      PageLoading()
+        .onAppear {
+          router.dismissTask()
+          if let goalID {
+            router.open(.goalSetup(goalId: goalID))
+          } else {
+            router.showRoot(of: .today)
+          }
+        }
     case .sessionRequired(let outline):
       LessonGuestGateView(outline: outline)
         .lonePage()

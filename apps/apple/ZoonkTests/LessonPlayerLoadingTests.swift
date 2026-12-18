@@ -1235,6 +1235,18 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(retry.value("pairs") as [String: String]?, ["left": "right"])
   }
 
+  func testARequiredQuestionAtLessonStartReturnsTheLearnerToSetup() async throws {
+    let api = LessonPlayerAPI(
+      clients: APIClientFactory(
+        baseURL: URL(string: "https://api.zoonk.test")!,
+        transport: JSONTransport(
+          body: #"{"error":{"code":"SETUP_REQUIRED","message":"Answer the question first"}}"#,
+          status: .conflict)))
+
+    let result = try await api.startLesson(id: "lesson", studySessionId: nil, token: "token")
+    guard case .setupRequired = result else { return XCTFail("Expected setup, got \(result)") }
+  }
+
   /// Answer help's monthly cap gives the day an explanation comes back, as every monthly cap does.
   func testAnExplanationRefusedForTheMonthSaysWhenItComesBack() async throws {
     // The API reads a refusal as received now, so its day sits where the real clock never gets.

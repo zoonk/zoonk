@@ -534,6 +534,35 @@ class GoalSetupFlowTest {
     }
 
     @Test
+    fun theSameLessonTurningReadyReopensARequiredQuestionBeforeStart() {
+        planApi.shownPlan = planOf(ready = false)
+        val lesson = "7a0c5e1f-4b2d-4e8a-9c3f-1d2e3f4a5b6c"
+        var ready = false
+        api.setup = {
+            val required = if (ready) listOf("contentCountry") else emptyList()
+            val status = if (ready) "ready" else "writing"
+            setupView(
+                required + "plan",
+                kind = "exam",
+                planReady = false,
+                firstLesson = """{"id":"$lesson","minutes":3,"status":"$status","title":"The empire divides"}""",
+                required = required,
+            )
+        }
+        api.generationId = { "run-1" }
+        api.events =
+            flow {
+                ready = true
+                emit(GenerationEvent(lessonId = lesson, status = "completed", step = "firstLessonReady"))
+                awaitCancellation()
+            }
+        show()
+        val question = appString(R.string.onboarding_country_title_exam)
+        rule.waitUntil(5_000) { rule.onAllNodesWithText(question).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText(appString(R.string.onboarding_start_lesson_one)).assertDoesNotExist()
+    }
+
+    @Test
     fun aLessonTheRunNamesBeforeTheReadHasItIsOfferedOnceTheGoalIsReadAgain() {
         planApi.shownPlan = planOf(ready = false)
         val lesson = "7a0c5e1f-4b2d-4e8a-9c3f-1d2e3f4a5b6c"

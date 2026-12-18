@@ -21,6 +21,7 @@ class WaitingGoal(
     val goalId: String,
     val name: String,
     val kind: PathGoal.Kind,
+    val needsSetup: Boolean,
     val wait: SetupWait,
     val run: GenerationRun,
 )
@@ -52,6 +53,7 @@ fun rememberWaitingGoal(
                     goalId,
                     view.goal.displayName,
                     view.goal.kind,
+                    view.required.isNotEmpty(),
                     setupWait(lessonOne.lesson, planReady = false, readingNotice = false, stop = lessonOne.stop, tailor = false),
                     followed.run,
                 ),

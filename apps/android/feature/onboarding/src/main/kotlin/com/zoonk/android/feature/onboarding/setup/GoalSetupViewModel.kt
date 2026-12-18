@@ -249,7 +249,7 @@ internal class GoalSetupViewModel(
 
     /** A fresh read of the setup, such as on coming back from lesson 1: a question it no longer lists isn't kept. */
     fun read(view: PathOnboarding) {
-        if (view.goal.id.toString() == flow.goalId) update(flow.read(view.steps))
+        if (view.goal.id.toString() == flow.goalId) update(flow.read(view.steps, view.required))
     }
 
     /**

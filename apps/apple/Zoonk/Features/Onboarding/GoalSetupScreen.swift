@@ -349,15 +349,9 @@ private struct GoalSteps: View {
         Task { await onboarding.onboarding(goalID: goalID, tailor: tailor).refresh() }
       },
       content: { run in
-        FirstLessonPoll(run: run, read: view, tailor: tailor) { steps($0) }
+        FirstLessonPoll(run: run, read: view, tailor: tailor) { steps($0, firstLesson: $1) }
       }
     )
-  }
-
-  private func firstLesson(_ run: FollowedRun) -> GenerationWait.FirstLesson? {
-    run.wait.firstLesson(
-      read: view.firstLesson.map { GenerationWait.FirstLesson($0.value1) },
-      readGenerationID: view.generationId, generationID: run.id)
   }
 
   /// Main's: a goal made before its overview shows it after what's required and before the questions
@@ -408,10 +402,9 @@ private struct GoalSteps: View {
     }
   }
 
-  private func steps(_ run: FollowedRun) -> some View {
+  private func steps(_ run: FollowedRun, firstLesson: GenerationWait.FirstLesson?) -> some View {
     // The screen's own step: a press that lands after it was replaced answers nothing.
     let shown = step
-    let firstLesson = firstLesson(run)
 
     return Group {
       if flow.answers.waitsForAnswers {
@@ -536,6 +529,7 @@ private struct GoalSteps: View {
     }
     .onChange(of: view.required, initial: true) { _, required in
       askedRequired.formUnion(required)
+      flow.askRequired(required)
     }
     .onChange(of: flow.answers.goalID) { _, goalID in
       onGoalMoved(goalID)

@@ -189,6 +189,8 @@ private sealed interface CheckOutcome {
 }
 
 private sealed interface StartOutcome {
+    data object SetupRequired : StartOutcome
+
     data class Started(
         val run: LibraryLessonRun,
     ) : StartOutcome
@@ -1014,6 +1016,7 @@ class LessonPlayerViewModel(
     private fun startRun() {
         if (!activated) return
         val opened = lesson ?: return
+        val asked = visit.number
         mutableState.update { state -> state?.takeUnless { it.run is LessonRun.Refused } ?: state?.copy(run = LessonRun.Idle) }
         starting =
             work.launch {
@@ -1053,6 +1056,11 @@ class LessonPlayerViewModel(
                         work.launch { followLatePictures() }
                     }
 
+                    StartOutcome.SetupRequired -> {
+                        val goalId = startsForGoalId ?: activeGoalId()
+                        openElsewhere.send(asked, goalId?.let { AppRoute.GoalSetup(it) } ?: AppRoute.Today)
+                    }
+
                     is StartOutcome.Refused -> {
                         val current = mutableState.value ?: LessonPlayerState.initial(opened.id, opened.playedSteps, now = now())
                         mutableState.value = reduce(current, LessonAction.RunRefused(outcome.refusal), now())
@@ -1072,7 +1080,11 @@ class LessonPlayerViewModel(
                         is LessonStart.Started -> StartOutcome.Started(result.run)
                     }
                 } catch (e: ApiException) {
-                    e.toLessonRefusal()?.let(StartOutcome::Refused) ?: throw e
+                    if (e.status == 409 && e.code == "SETUP_REQUIRED") {
+                        StartOutcome.SetupRequired
+                    } else {
+                        e.toLessonRefusal()?.let(StartOutcome::Refused) ?: throw e
+                    }
                 }
             }
 

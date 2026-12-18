@@ -239,7 +239,9 @@ private struct TodayPreparing: View {
       || revealStart?.isRunning == true
 
     Group {
-      if revealLeft, let view = setup.value {
+      if let view = setup.value, !view.required.isEmpty {
+        setupLeft(title: Text(verbatim: displayName), action: Text(TestCopy.continueSetup))
+      } else if revealLeft, let view = setup.value {
         PlanStep(view: view)
       } else if let test = setup.value?.returningTest {
         setupLeft(
@@ -260,7 +262,9 @@ private struct TodayPreparing: View {
           restart: { [onboarding, goalID] in try await onboarding.writeGoal(goalID: goalID) },
           readResult: readUntilShown
         ) { run in
-          FirstLessonPoll(run: run, read: view) { TodaySetupWait(view: view, run: $0) }
+          FirstLessonPoll(run: run, read: view) {
+            TodaySetupWait(view: view, run: $0, firstLesson: $1)
+          }
         }
       } else if case .failed = setup.state {
         GoalLoadFailure { await setup.refresh() }
@@ -269,6 +273,11 @@ private struct TodayPreparing: View {
       }
     }
     .loads(setup, refreshable: false)
+    .onChange(of: setup.value?.required.isEmpty) { previous, empty in
+      if previous == true, empty == false, router.tasks.isEmpty {
+        router.open(.goalSetup(goalId: goalID))
+      }
+    }
   }
 
   /// Main's `TodayTest`: a test left halfway leads back to it.
@@ -336,15 +345,13 @@ private struct TodayPreparing: View {
 private struct TodaySetupWait: View {
   let view: GoalOnboarding
   let run: FollowedRun
+  let firstLesson: GenerationWait.FirstLesson?
 
   @Environment(AppRouter.self) private var router
   @State private var openedReady: Bool?
   @State private var arrivedAt: Date?
 
   var body: some View {
-    let firstLesson = run.wait.firstLesson(
-      read: view.firstLesson.map { GenerationWait.FirstLesson($0.value1) },
-      readGenerationID: view.generationId, generationID: run.id)
     let wait = SetupWait(firstLesson: firstLesson, plan: .none, stop: run.failure, tailor: false)
     let ready: GenerationWait.FirstLesson? =
       if case .lessonReady(let lesson) = wait { lesson } else { nil }

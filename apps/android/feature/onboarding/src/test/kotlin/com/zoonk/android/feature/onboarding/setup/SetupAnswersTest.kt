@@ -29,6 +29,15 @@ import org.junit.Test
 /** Main's `answered-step.test.ts`, case for case: the answer queue's rules are the same on every platform. */
 class SetupAnswersTest {
     @Test
+    fun aRequiredChoiceFoundDuringTheWaitComesBeforeTheLesson() {
+        val steps = listOf(EXAM_CHOICE, PLAN)
+        val asked = start(PLAN).read(steps, listOf(EXAM_CHOICE))
+        assertEquals(EXAM_CHOICE, asked.current)
+        assertTrue(asked.history.isEmpty())
+        assertEquals(LEVEL, start(LEVEL, PLAN).read(steps, listOf(EXAM_CHOICE)).current)
+    }
+
+    @Test
     fun showsTheNextQuestionAtOnceAndKeepsTheAnswerOnItsWay() {
         val answered = start(LEVEL, STUDIES, WATCH, TOOLS).answer(LEVEL_BASIC)
 

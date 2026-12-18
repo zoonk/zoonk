@@ -813,8 +813,10 @@ private struct TriedInWaitAction: View {
   @State private var readyAt: Date?
 
   var body: some View {
-    let lesson = onboarding.onboarding(goalID: goalID).value?.firstLesson?.value1
-    let ready = lesson?.status == .ready ? lesson : nil
+    let view = onboarding.onboarding(goalID: goalID).value
+    let lesson = view?.firstLesson?.value1
+    let needsSetup = view?.required.isEmpty == false
+    let ready = lesson?.status == .ready && !needsSetup ? lesson : nil
 
     Group {
       if let ready {
@@ -830,6 +832,7 @@ private struct TriedInWaitAction: View {
       } else {
         Button {
           router.dismissTask()
+          if needsSetup { router.open(.goalSetup(goalId: goalID)) }
         } label: {
           Text("Continue", tableName: "Player")
         }

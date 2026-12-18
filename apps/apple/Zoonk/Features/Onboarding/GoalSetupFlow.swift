@@ -223,6 +223,10 @@ final class GoalSetupFlow {
     pendingLeave = nil
   }
 
+  func askRequired(_ required: [Components.Schemas.PathOnboardingStep]) {
+    answers.askRequired(required)
+  }
+
   func open(_ step: Components.Schemas.PathOnboardingStep) {
     answers.open(step)
     shownByTouchAt = nil

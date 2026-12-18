@@ -25,6 +25,7 @@ import com.zoonk.android.feature.onboarding.setup.PollStatus
 import com.zoonk.android.feature.onboarding.setup.refreshed
 import com.zoonk.android.feature.onboarding.setup.rememberPoll
 import com.zoonk.android.feature.onboarding.setup.status
+import com.zoonk.api.models.OnboardingFirstLesson
 import com.zoonk.api.models.PathOnboarding
 
 /** Lesson 1 as a goal's wait offers it, and [stop] once the run or the reads after it stopped. */
@@ -46,12 +47,15 @@ fun rememberLessonOne(
     run: GenerationRun,
     onRetry: (() -> Unit)?,
 ): LessonOne {
-    val lesson = run.firstLesson.withRead(view?.firstLesson, view?.generationId, run.id)
-    val unread = run.firstLesson?.takeIf { it.id != view?.firstLesson?.id?.toString() }?.let { "${it.id}:${it.ready}" }
-    var readFor by remember { mutableStateOf<String?>(null) }
+    val saved = view?.firstLesson
+    val playable = saved?.status == OnboardingFirstLesson.Status.READY || saved?.status == OnboardingFirstLesson.Status.DONE
+    val unread = run.firstLesson?.takeIf { it.id != saved?.id?.toString() || (it.ready && !playable) }?.let { "${it.id}:${it.ready}" }
+    var readFor by remember(view?.goal?.id, run.id) { mutableStateOf<String?>(null) }
+    val pending = unread != null && unread != readFor
+    val lesson = run.firstLesson.takeUnless { pending }.withRead(saved, view?.generationId, run.id)
     val over = run.ended || run.status == GenerationRun.Status.Ready || run.isStopped
     val writing = lesson == null || !(lesson.ready || lesson.done || lesson.stopped)
-    val active = view != null && ((unread != null && unread != readFor) || (over && writing))
+    val active = view != null && (pending || (over && writing))
     val poll =
         rememberPoll(active, key = "${run.id ?: view?.generationId}:$unread", readsAtOnce = true) {
             val asked = unread

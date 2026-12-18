@@ -193,12 +193,20 @@ internal fun SetupFlow.saved(
  * A read of the server's steps while the setup is open. Lesson 1 started (or finished) since leaves only the plan, so a
  * question kept from before it isn't shown again once nothing is on its way.
  */
-internal fun SetupFlow.read(steps: List<PathOnboardingStep>): SetupFlow =
-    if (steps == listOf(PathOnboardingStep.PLAN) && queue.answers.isEmpty() && current != null && current != PathOnboardingStep.PLAN) {
-        copy(current = PathOnboardingStep.PLAN, history = emptyList(), steps = steps)
-    } else {
-        this
+internal fun SetupFlow.read(
+    steps: List<PathOnboardingStep>,
+    required: List<PathOnboardingStep>,
+): SetupFlow {
+    if (current == null) return this
+    val next = required.firstOrNull { !queue.answers.covers(it) }
+    if (current.isGate && next != null) {
+        return copy(current = next, history = history.arriving(next), steps = steps)
     }
+    if (current != PathOnboardingStep.PLAN && steps == listOf(PathOnboardingStep.PLAN) && queue.answers.isEmpty()) {
+        return copy(current = PathOnboardingStep.PLAN, history = emptyList(), steps = steps)
+    }
+    return this
+}
 
 /** A save that didn't reach the server: everything stays, and nothing is sent until "Try again" or the next answer. */
 internal fun SetupFlow.failed(): SetupFlow = copy(queue = queue.copy(failed = true, failures = queue.failures + 1, sending = null))

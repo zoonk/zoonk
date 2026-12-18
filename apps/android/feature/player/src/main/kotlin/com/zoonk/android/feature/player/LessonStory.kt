@@ -151,7 +151,7 @@ private fun LessonEnd(
     // Tried in a goal's wait, it ends on that goal's lesson 1, never on the other course it's from.
     val goal = waiting.takeIf { ending.guest && mainAction == null }
     val guestActions = ending.guest && mainAction == null && goal == null
-    val readyLesson = (goal?.wait as? SetupWait.LessonReady)?.lesson
+    val readyLesson = (goal?.takeUnless { it.needsSetup }?.wait as? SetupWait.LessonReady)?.lesson
     val guard = rememberPressGuard(readyLesson?.id, arrives = true)
     val back = story.back
     TaskScaffold(
@@ -167,12 +167,14 @@ private fun LessonEnd(
                         }
 
                         goal != null -> {
-                            // Lesson 1 ready: Start opens it in this lesson's place, so Back returns to its wait.
                             Button(
                                 onClick =
                                     guard.guarded {
-                                        readyLesson?.let { exits.replace(AppRoute.Lesson(it.id, goalId = goal.goalId)) }
-                                            ?: exits.close()
+                                        when {
+                                            goal.needsSetup -> exits.replace(AppRoute.GoalSetup(goal.goalId))
+                                            readyLesson != null -> exits.replace(AppRoute.Lesson(readyLesson.id, goalId = goal.goalId))
+                                            else -> exits.close()
+                                        }
                                     },
                                 modifier = main.pressGuard(guard),
                             ) {

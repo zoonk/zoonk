@@ -196,7 +196,7 @@ fun GoalSetupScreen(
     val fresh by store.onboarding(vm.goalId, vm.tailor).freshState.collectAsStateWithLifecycle()
     val begins = vm.flow.current != null || fresh is LoadState.Loaded || fresh is LoadState.Failed
     view?.takeIf { begins }?.let { LaunchedEffect(it.goal.id) { vm.begin(it) } }
-    view?.let { LaunchedEffect(it.steps) { vm.read(it) } }
+    view?.let { LaunchedEffect(it.steps, it.required) { vm.read(it) } }
     // A plan is revealed once: opened with nothing left to ask, its goal lives on Today, unless lesson 1's "See plan" led
     // here to its reveal. Decided on the read the screen opened with, so Start on this reveal still opens its lesson.
     var openedRevealed by rememberSaveable(vm.goalId) { mutableStateOf<Boolean?>(null) }

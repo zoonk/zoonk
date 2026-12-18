@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -616,6 +617,25 @@ private fun Preparing(
     val left = onboarding?.left()
 
     val goalId = read.goalId.toString()
+    var waited by rememberSaveable(goalId) { mutableStateOf(false) }
+    if (onboarding != null && onboarding.required.isNotEmpty()) {
+        LaunchedEffect(goalId) {
+            if (waited && !navigator.isTaskOpen) navigator.open(AppRoute.GoalSetup(goalId))
+            waited = false
+        }
+        TodayPage(
+            padding,
+            bottomBar = {
+                TaskActions { main ->
+                    Button(onClick = { navigator.open(AppRoute.GoalSetup(goalId)) }, modifier = main) {
+                        Text(stringResource(R.string.today_continue_draft))
+                    }
+                }
+            },
+        ) { TodayPageHeader(read.displayName, buddy = buddy) }
+        return
+    }
+    if (onboarding != null) SideEffect { waited = true }
     val preparing: @Composable () -> Unit = { onboarding?.let { TodayPreparing(app, navigator, it, padding) } }
     if (onboarding != null && left != null) {
         if (left == OnboardingLeft.Reveal) {
@@ -657,10 +677,6 @@ private fun Preparing(
     }
 }
 
-/**
- * Main's `TodayPreparing`: before the plan, lesson 1 by name with "Start lesson 1" once it's ready, or its strip with the
- * lessons to try. Today never sends the learner back to the setup's questions.
- */
 @Composable
 private fun TodayPreparing(
     app: AppContainer,

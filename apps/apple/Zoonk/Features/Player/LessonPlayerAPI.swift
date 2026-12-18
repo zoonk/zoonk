@@ -50,6 +50,7 @@ enum LessonLoad: Hashable, Sendable {
 
 enum LessonStartOutcome: Sendable {
   case success(LessonRunStart)
+  case setupRequired
   case failure(LessonRunRefusal)
 }
 
@@ -202,7 +203,12 @@ struct LessonPlayerAPI: Sendable {
       return .failure(Self.refusal(try? response.body.json, status: 403))
     case .tooManyRequests(let response):
       return .failure(Self.refusal(try? response.body.json, status: 429))
-    case .badRequest, .conflict, .internalServerError, .undocumented:
+    case .conflict(let response):
+      guard (try? response.body.json.error.code) == "SETUP_REQUIRED" else {
+        return .failure(.failed)
+      }
+      return .setupRequired
+    case .badRequest, .internalServerError, .undocumented:
       return .failure(.failed)
     }
   }
