@@ -5,47 +5,15 @@ import {
   isSandboxLanguage,
 } from "@zoonk/core/library/activities/programs/program-languages";
 import { PROGRAM_TIME_LIMIT_MS } from "@zoonk/core/library/activities/programs/program-limits";
-import { type OutputRange, ProgramOutput } from "@zoonk/learn/code/program-output";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
-import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
-import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
 import { RunFailure, RunText } from "../_sandbox/run-failure";
 import { type ProgramRun } from "../_sandbox/run-program";
 import { type RunProblem } from "../_sandbox/sandbox-run-bar";
-import { displayedOutput, hasPythonSyntaxHint, outputDifference } from "./code-runner-program";
-
-/**
- * What a run is doing (`status`) covers the last output, in its room, until the new one comes, and
- * wraps at the cell's width rather than scrolling with the output.
- */
-function OutputCell({
-  children,
-  className,
-  label,
-  status,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  label: string;
-  status?: string | null;
-}) {
-  return (
-    <div className={cn("flex min-w-0 flex-col gap-0.5 px-3 py-3", className)}>
-      <p className="text-muted-foreground text-xs font-medium">{label}</p>
-
-      <div aria-live={status === undefined ? undefined : "polite"} className="grid grid-cols-1">
-        <div className={cn("min-w-0 [grid-area:1/1]", status && "invisible")}>{children}</div>
-
-        {status && (
-          <p className="text-muted-foreground text-sm leading-6 [grid-area:1/1]">{status}</p>
-        )}
-      </div>
-    </div>
-  );
-}
+import { hasPythonSyntaxHint } from "./code-runner-program";
+import { OutputComparison } from "./output-comparison";
 
 /** Our servers stop a program's build and its run at different limits, so a time can't be named. */
 function useTimeoutText(language: ProgramLanguage): string {
@@ -103,36 +71,6 @@ function StopNotice({ language, run }: { language: ProgramLanguage; run: Program
   );
 }
 
-function PrintedOutput({
-  difference,
-  hasTarget,
-  matches,
-  run,
-}: {
-  difference?: OutputRange | null;
-  hasTarget: boolean;
-  matches: boolean;
-  run: ProgramRun | null;
-}) {
-  const t = useExtracted();
-
-  if (run === null) {
-    return <p className="text-muted-foreground text-sm leading-6">{t("Run the code to see it")}</p>;
-  }
-
-  if (run.output.trim() === "") {
-    return <p className="text-muted-foreground text-sm leading-6">{t("Nothing printed")}</p>;
-  }
-
-  return (
-    <ProgramOutput
-      className={cn(hasTarget && (matches ? "text-success-text" : "text-destructive-text"))}
-      difference={difference}
-      text={displayedOutput(run.output)}
-    />
-  );
-}
-
 function ErrorOutput({ run }: { run: ProgramRun }) {
   const t = useExtracted();
 
@@ -146,60 +84,6 @@ function ErrorOutput({ run }: { run: ProgramRun }) {
         {run.errorOutput}
       </pre>
     </SidewaysScroll>
-  );
-}
-
-function OutputComparison({
-  expected,
-  isNeutral,
-  isStale,
-  matches,
-  run,
-  showsDifference,
-  status,
-}: {
-  expected: string | null;
-  isNeutral: boolean;
-  isStale: boolean;
-  matches: boolean;
-  run: ProgramRun | null;
-  showsDifference: boolean;
-  status: string | null;
-}) {
-  const t = useExtracted();
-
-  const difference =
-    showsDifference && run?.stop === "done" && expected !== null
-      ? outputDifference({ expected, output: displayedOutput(run.output) })
-      : null;
-
-  return (
-    <div
-      className={cn(
-        ACTIVITY_BOX_CLASS,
-        "grid grid-cols-1 overflow-hidden",
-        expected !== null && "@md:grid-cols-2",
-      )}
-    >
-      <OutputCell
-        className={cn(isStale && run && "opacity-60")}
-        label={t("Output")}
-        status={status}
-      >
-        <PrintedOutput
-          difference={difference?.output}
-          hasTarget={expected !== null && !isNeutral}
-          matches={matches}
-          run={run}
-        />
-      </OutputCell>
-
-      {expected !== null && (
-        <OutputCell className="border-t @md:border-t-0 @md:border-l" label={t("Expected")}>
-          <ProgramOutput difference={difference?.expected} text={expected} />
-        </OutputCell>
-      )}
-    </div>
   );
 }
 
@@ -236,44 +120,36 @@ function RunNote({
  */
 export function CodeRunnerOutput({
   changed,
-  comparesOutput,
   expectedOutput,
   isForOwnInput,
   isRunning,
   isStale,
   language,
-  matches,
   hint,
   problem,
   run,
   status,
 }: {
   changed: "code" | "input";
-  comparesOutput: boolean;
   expectedOutput: string | null;
   isForOwnInput: boolean;
   isRunning: boolean;
   isStale: boolean;
   language: ProgramLanguage;
-  matches: boolean;
   hint: string | null;
   problem: RunProblem | null;
   run: ProgramRun | null;
   status: string | null;
 }) {
-  const expected = expectedOutput === null ? null : displayedOutput(expectedOutput);
-
   const settled = !isStale && !isRunning;
 
   return (
     <div className="@container flex flex-col gap-3">
       <OutputComparison
-        expected={expected}
-        isNeutral={isStale || isForOwnInput}
+        expected={expectedOutput}
+        isForOwnInput={isForOwnInput}
         isStale={isStale}
-        matches={matches}
         run={run}
-        showsDifference={comparesOutput && !hint && settled}
         status={status}
       />
 

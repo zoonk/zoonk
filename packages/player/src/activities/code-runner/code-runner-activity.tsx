@@ -113,6 +113,10 @@ function SolutionToggle({
   );
 }
 
+function finishedReads(run: ProgramRun | null) {
+  return run?.stop === "done" ? run.readLines : null;
+}
+
 function hasUndo({ edited, run }: { edited: boolean; run: ProgramRun | null }) {
   return edited || run !== null;
 }
@@ -213,6 +217,11 @@ export function CodeRunnerActivity({
       {activityInput.length > 0 && (
         <CodeRunnerInput
           isLocked={isChecked}
+          marks={
+            codeRun.runsOnServer
+              ? null
+              : { count: input.length, readLines: finishedReads(shownRun) }
+          }
           onChange={(text) => codeRun.edit({ code: program, input: programInput.edit(text) })}
           isEdited={programInput.isEdited}
           onReset={() => codeRun.edit({ code: program, input: programInput.reset() })}
@@ -254,7 +263,6 @@ export function CodeRunnerActivity({
       />
 
       <CodeRunnerOutput
-        comparesOutput={graded && phase === "answering"}
         expectedOutput={isExploring ? null : fields.expectedOutput}
         changed={whatChanged({ program, ran: codeRun.ran })}
         hint={hint}
@@ -262,7 +270,6 @@ export function CodeRunnerActivity({
         isRunning={isRunning}
         isStale={isStale}
         language={language}
-        matches={matches}
         problem={problem}
         run={run}
         status={status}

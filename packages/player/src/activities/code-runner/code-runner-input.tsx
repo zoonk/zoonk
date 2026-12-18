@@ -4,7 +4,7 @@ import { CODE_EDITOR_TEXT, EDITABLE_CODE_CLASS } from "@zoonk/learn/code/code-li
 import { Button } from "@zoonk/ui/components/button";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
-import { Undo2 } from "lucide-react";
+import { Check, Circle, Undo2 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
@@ -17,12 +17,14 @@ import { CODE_INPUT_TEXT } from "../_components/activity-code";
 export function CodeRunnerInput({
   isEdited,
   isLocked,
+  marks,
   onChange,
   onReset,
   value,
 }: {
   isEdited: boolean;
   isLocked: boolean;
+  marks: { readLines: number | null; count: number } | null;
   onChange: (value: string) => void;
   onReset: () => void;
   value: string;
@@ -49,33 +51,56 @@ export function CodeRunnerInput({
         )}
       </div>
 
-      <div
-        className={cn(
-          "relative -ms-1.5 grid rounded-lg px-1.5 py-2.5",
-          CODE_EDITOR_TEXT,
-          !isLocked && EDITABLE_CODE_CLASS,
-        )}
-      >
-        {/* The text drawn at code size sets the field's height; the field over it takes the typing. */}
-        <span aria-hidden="true" className="invisible wrap-anywhere whitespace-pre-wrap">
-          {`${value}​`}
-        </span>
-
-        <textarea
-          autoCapitalize="off"
-          autoComplete="off"
-          autoCorrect="off"
+      <div className={cn(marks && "pe-6")}>
+        <div
           className={cn(
-            CODE_INPUT_TEXT,
-            "m-0 resize-none overflow-hidden border-0 bg-transparent px-[calc(0.375rem/0.875)] py-[calc(0.625rem/0.875)] wrap-anywhere whitespace-pre-wrap outline-none",
+            "relative -ms-1.5 grid rounded-lg px-1.5 py-2.5",
+            CODE_EDITOR_TEXT,
+            !isLocked && EDITABLE_CODE_CLASS,
           )}
-          id={id}
-          onChange={(event) => onChange(event.target.value)}
-          readOnly={isLocked}
-          spellCheck={false}
-          value={value}
-          {...kept}
-        />
+        >
+          {/* The text drawn at code size sets the field's height; the field over it takes the typing. */}
+          {value.split("\n").map((line, index) => {
+            const number = index + 1;
+            const read = number <= (marks?.readLines ?? 0);
+
+            return (
+              <span className="relative min-w-0" key={number}>
+                <span aria-hidden="true" className="invisible wrap-anywhere whitespace-pre-wrap">
+                  {line || "\u200B"}
+                </span>
+                {marks && number <= marks.count && (
+                  <span className="absolute -inset-e-7.5 top-1 flex size-4 items-center justify-center">
+                    {read ? (
+                      <Check
+                        role="img"
+                        aria-label={t("Line {number} read", { number: String(number) })}
+                        className="text-success-text size-3.5"
+                      />
+                    ) : (
+                      <Circle aria-hidden="true" className="text-muted-foreground size-3.5" />
+                    )}
+                  </span>
+                )}
+              </span>
+            );
+          })}
+          <textarea
+            autoCapitalize="off"
+            autoComplete="off"
+            autoCorrect="off"
+            className={cn(
+              CODE_INPUT_TEXT,
+              "m-0 resize-none overflow-hidden border-0 bg-transparent px-[calc(0.375rem/0.875)] py-[calc(0.625rem/0.875)] wrap-anywhere whitespace-pre-wrap outline-none",
+            )}
+            id={id}
+            onChange={(event) => onChange(event.target.value)}
+            readOnly={isLocked}
+            spellCheck={false}
+            value={value}
+            {...kept}
+          />
+        </div>
       </div>
     </div>
   );

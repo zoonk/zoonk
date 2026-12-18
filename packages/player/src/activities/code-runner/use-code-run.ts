@@ -36,7 +36,7 @@ function runKey({ code, input }: RunSource): string {
 
 function runFromAnswer(answer: ActivityAnswer | null): ProgramRun | null {
   return answer?.kind === "output"
-    ? { error: null, errorOutput: "", output: answer.output, stop: "done" }
+    ? { error: null, errorOutput: "", output: answer.output, readLines: null, stop: "done" }
     : null;
 }
 
@@ -98,7 +98,10 @@ export function useCodeRun({
 
     const mayHaveRun = outcome.status === "offline" || outcome.status === "serverError";
     retry.current = mayHaveRun ? { key, requestId } : null;
-    return outcome;
+
+    return outcome.status === "finished"
+      ? { result: { ...outcome.result, readLines: null }, status: "finished" }
+      : outcome;
   }
 
   async function start(source: RunSource) {

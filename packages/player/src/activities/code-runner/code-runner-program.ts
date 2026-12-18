@@ -15,29 +15,12 @@ export function displayedOutput(output: string): string {
   return output.replace(/(?:\r\n|[\r\n])$/u, "");
 }
 
-type OutputLine = { offset: number; text: string };
-
-function outputLines(output: string): OutputLine[] {
-  const start = output.length - output.trimStart().length;
-
-  return Array.from(
-    output.trim().matchAll(/(?<break>^|\r\n|[\r\n])(?<line>[^\r\n]*)/gu),
-    (match) => ({
-      offset: start + match.index + (match.groups?.break?.length ?? 0),
-      text: (match.groups?.line ?? "").replace(/[\t ]+$/u, ""),
-    }),
-  );
-}
-
-function differingRange(line: OutputLine | undefined, sharedStart: string, sharedEnd: string) {
-  if (!line || line.text.length === sharedStart.length + sharedEnd.length) {
+function differingRange(line: string, sharedStart: string, sharedEnd: string): OutputRange | null {
+  if (line.length === sharedStart.length + sharedEnd.length) {
     return null;
   }
 
-  return {
-    from: line.offset + sharedStart.length,
-    to: line.offset + line.text.length - sharedEnd.length,
-  };
+  return { from: sharedStart.length, to: line.length - sharedEnd.length };
 }
 
 function sharedCharacters(first: readonly string[], second: readonly string[]) {
@@ -45,31 +28,9 @@ function sharedCharacters(first: readonly string[], second: readonly string[]) {
   return differing === -1 ? first.length : differing;
 }
 
-export function outputDifference({
-  expected,
-  output,
-}: {
-  expected: string;
-  output: string;
-}): { expected: OutputRange | null; output: OutputRange | null } | null {
-  if (!output.trim()) {
-    return null;
-  }
-
-  const actual = outputLines(output);
-  const target = outputLines(expected);
-  const longer = actual.length > target.length ? actual : target;
-
-  const index = longer.findIndex(
-    (_, position) => actual[position]?.text !== target[position]?.text,
-  );
-
-  if (index === -1) {
-    return null;
-  }
-
-  const printed = actual[index]?.text.match(/./gsu) ?? [];
-  const wanted = target[index]?.text.match(/./gsu) ?? [];
+function outputDifference({ expected, output }: { expected: string; output: string }) {
+  const printed = output.match(/./gsu) ?? [];
+  const wanted = expected.match(/./gsu) ?? [];
   const prefix = sharedCharacters(printed, wanted);
 
   const suffix = sharedCharacters(
@@ -81,9 +42,36 @@ export function outputDifference({
   const end = suffix === 0 ? "" : printed.slice(-suffix).join("");
 
   return {
-    expected: differingRange(target[index], start, end),
-    output: differingRange(actual[index], start, end),
+    expected: differingRange(expected, start, end),
+    output: differingRange(output, start, end),
   };
+}
+
+function rowsOf(text: string) {
+  const normalized = normalizeProgramOutput(text);
+  return normalized ? normalized.split("\n") : [];
+}
+
+export function outputRows({ expected, output }: { expected: string; output: string | null }) {
+  const target = rowsOf(expected);
+  const printed = output === null ? [] : rowsOf(output);
+
+  return Array.from({ length: Math.max(target.length, printed.length) }, (_, index) => {
+    const wanted = target.at(index);
+    const actual = printed.at(index);
+    const matches = output !== null && wanted === actual;
+
+    return {
+      difference:
+        output !== null && !matches
+          ? outputDifference({ expected: wanted ?? "", output: actual ?? "" })
+          : null,
+      expected: wanted,
+      matches,
+      number: index + 1,
+      output: actual,
+    };
+  });
 }
 
 const SYNTAX_HINT_PREFIXES = [
