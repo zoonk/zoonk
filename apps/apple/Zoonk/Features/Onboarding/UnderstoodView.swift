@@ -116,7 +116,6 @@ struct ReadDraftView: View {
 
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(BuddyStore.self) private var buddies
   /// The learner opened what was read of the goal, over the overview. Material that couldn't be
   /// read opens it at once.
   @State private var editing: Bool?
@@ -142,17 +141,10 @@ struct ReadDraftView: View {
         if draft.offersChoice, !(editing ?? draft.hasUnreadMaterial),
           let goal = understood.goals.first?.draft, let guide = draft.guide?.value1
         {
-          if guide.firstGoal, !pickedBuddy, buddies.status.value == nil,
-            !buddies.status.lastReadFailed
-          {
-            StepLoading()
-              .loads(buddies.status, refreshable: false)
-          } else if guide.firstGoal, !pickedBuddy, buddies.status.value?.buddy.picked == false {
-            BuddyQuestion { answer in
-              pickBuddy(answer, understood: understood, goalKind: goal.kind)
-            }
-            .environment(\.isSavingAnswer, creation.isCreating)
-          } else {
+          BuddyFirst(
+            asks: guide.firstGoal && !pickedBuddy, isSaving: creation.isCreating,
+            onPicked: { buddyPicked(understood: understood, goalKind: goal.kind) }
+          ) {
             GoalOverview(
               name: goal.displayName ?? goal.title, kind: GoalOverview.Kind(goal.kind.rawValue),
               guide: guide, busy: creation.isCreating ? pressed : nil, isDisabled: isWaiting,
@@ -235,19 +227,12 @@ struct ReadDraftView: View {
     }
   }
 
-  /// The buddy is saved on the learner's profile before the goal exists. An exam asks what it
-  /// can't be planned without next, so its goal is made with this press; any other goal shows its
-  /// overview first.
-  private func pickBuddy(
-    _ answer: [String: Any], understood: Components.Schemas.PathGoalUnderstandingGoals,
+  /// An exam asks what it can't be planned without next, so its goal is made with the buddy's
+  /// press; any other goal shows its overview first.
+  private func buddyPicked(
+    understood: Components.Schemas.PathGoalUnderstandingGoals,
     goalKind: Components.Schemas.PathGoalDraftOutput.KindPayload
   ) {
-    guard let buddy = answer["buddy"] as? [String: Any],
-      let kind = (buddy["kind"] as? String).flatMap(BuddyKind.init(rawValue:))
-    else { return }
-
-    let choice = BuddyChoice(kind: kind, name: buddy["name"] as? String, glasses: .round)
-    Task { await buddies.save(choice) }
     pickedBuddy = true
 
     if goalKind == .exam {
@@ -1336,5 +1321,52 @@ private struct UnclearOutcome: View {
         onAnswer(words)
       }
     }
+  }
+}
+
+/// A first goal's buddy comes before its overview, unless the learner picked one already. The
+/// buddy is saved on the profile before the goal exists, so setup no longer asks for it.
+private struct BuddyFirst<Overview: View>: View {
+  let asks: Bool
+  let isSaving: Bool
+  let onPicked: () -> Void
+  @ViewBuilder let overview: () -> Overview
+
+  var body: some View {
+    if asks {
+      BuddyPick(isSaving: isSaving, onPicked: onPicked, overview: overview)
+    } else {
+      overview()
+    }
+  }
+}
+
+private struct BuddyPick<Overview: View>: View {
+  let isSaving: Bool
+  let onPicked: () -> Void
+  @ViewBuilder let overview: () -> Overview
+
+  @Environment(BuddyStore.self) private var buddies
+
+  var body: some View {
+    if buddies.status.value == nil, !buddies.status.lastReadFailed {
+      StepLoading()
+        .loads(buddies.status, refreshable: false)
+    } else if buddies.status.value?.buddy.picked == false {
+      BuddyQuestion(onAnswer: pick)
+        .environment(\.isSavingAnswer, isSaving)
+    } else {
+      overview()
+    }
+  }
+
+  private func pick(_ answer: [String: Any]) {
+    guard let buddy = answer["buddy"] as? [String: Any],
+      let kind = (buddy["kind"] as? String).flatMap(BuddyKind.init(rawValue:))
+    else { return }
+
+    let choice = BuddyChoice(kind: kind, name: buddy["name"] as? String, glasses: .round)
+    Task { await buddies.save(choice) }
+    onPicked()
   }
 }
