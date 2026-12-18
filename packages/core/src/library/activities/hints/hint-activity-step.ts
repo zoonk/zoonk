@@ -6,6 +6,7 @@ import {
 } from "@zoonk/ai/tasks/hints/activity-hint";
 import { hintLeaksSolution, solutionLines } from "@zoonk/ai/tasks/hints/hint-leaks";
 import { prisma } from "@zoonk/db";
+import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { type RefusedUsage } from "../../../entitlements/contract";
 import { runMetered } from "../../../entitlements/run-metered";
 import { getSession } from "../../../users/get-session";
@@ -272,7 +273,8 @@ export async function hintActivityStep({
   const result = await runMetered({
     hasResult: ({ data }) => !hintLeaksSolution({ hint: data.text, lines: inputs.solution }),
     kind: "assist",
-    requestId: input.requestId,
+    // Scoped to hints, so a client-chosen id can never land on another feature's claim.
+    requestId: getHashedUuid(`activity-hint:${stepId}:${input.requestId}`),
     run: () =>
       activityHint({
         analytics: { contentScope: "personal", distinctId: userId },
