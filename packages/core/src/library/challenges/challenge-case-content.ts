@@ -218,6 +218,11 @@ function normalizeShownText(text: string): string {
   return text.toLowerCase().replaceAll(/\s+/gu, " ").trim();
 }
 
+/** "2" isn't said by "12" or "1.2": a figure matches only whole. */
+function saysFigure(line: string, figure: string): boolean {
+  return new RegExp(`(?<!\\p{N}[.,]?)${RegExp.escape(figure)}(?![.,]?\\p{N})`, "u").test(line);
+}
+
 function getPanelsAbove({ id, written }: { id: string; written: WrittenChallengeCase }) {
   if (id === written.startNodeId) {
     return written.panels;
@@ -251,7 +256,8 @@ function getShownAnswerProblems(written: WrittenChallengeCase): string[] {
 
         return (
           quality === "strong" &&
-          (values.has(answer) || (/\d/u.test(answer) && said.some((line) => line.includes(answer))))
+          (values.has(answer) ||
+            (/\d/u.test(answer) && said.some((line) => saysFigure(line, answer))))
         );
       })
       .map(

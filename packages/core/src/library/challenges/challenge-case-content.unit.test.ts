@@ -79,6 +79,33 @@ describe(checkWrittenChallenge, () => {
     expect(
       checkWrittenChallenge({ language: "en", tables: [], variant: "whatIf", written }).problems,
     ).not.toContainEqual(expect.stringContaining("is on screen before the pick"));
+
+    const twelve = checkWrittenChallenge({
+      language: "en",
+      tables: [],
+      variant: "whatIf",
+      written: {
+        ...written,
+        nodes: written.nodes.map((node) =>
+          node.id === written.startNodeId
+            ? {
+                ...node,
+                choices: node.choices.map((choice) =>
+                  choice.quality === "strong" ? { ...choice, text: "2" } : choice,
+                ),
+                messages: node.messages.map((message) => ({
+                  ...message,
+                  text: "12 came, 1.2 kg each.",
+                })),
+              }
+            : node,
+        ),
+      },
+    });
+
+    expect(twelve.problems).not.toContainEqual(
+      expect.stringContaining("is on screen before the pick"),
+    );
   });
 
   it("refuses a source credit on a challenge without a visual", () => {
