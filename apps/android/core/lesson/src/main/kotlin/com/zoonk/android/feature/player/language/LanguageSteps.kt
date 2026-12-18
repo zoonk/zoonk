@@ -197,6 +197,14 @@ fun LanguageStepView(
             }
         }
 
+        StepKind.Reply -> {
+            val reply = exercise.content as? ExerciseContent.Reply
+            val sentence = exercise.sentence
+            if (reply != null && sentence != null) {
+                ReplyView(reply, exercise, sentence, answer, result, locked, languages.target, speech, select, restore, part)
+            }
+        }
+
         StepKind.Listening -> {
             exercise.sentence?.let { sentence ->
                 val url = listeningAudioUrl(sentence, actions.cantListen)

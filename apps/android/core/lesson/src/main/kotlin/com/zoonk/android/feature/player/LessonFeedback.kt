@@ -148,7 +148,8 @@ sealed interface BarAnswer {
     ) : BarAnswer
 }
 
-private val SENTENCE_KINDS = setOf(StepKind.FillBlank, StepKind.Listening, StepKind.Reading, StepKind.SpokenAnswer, StepKind.TypedAnswer)
+private val SENTENCE_KINDS =
+    setOf(StepKind.FillBlank, StepKind.Listening, StepKind.Reading, StepKind.Reply, StepKind.SpokenAnswer, StepKind.TypedAnswer)
 
 private const val BLANK = "[BLANK]"
 
@@ -318,6 +319,7 @@ fun ShownVerdict.explains(
         result.shownKeyPoints() != null ||
         rightReason() != null ||
         step.content.wordHints != null ||
+        step.kind == StepKind.Reply ||
         canAskWhy() ||
         boardMisses ||
         step.boardExplains(this.answer, result) ||

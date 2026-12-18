@@ -221,6 +221,7 @@ internal fun MistakeLessonQuestion(
             graded?.feedback,
             index = state.run.index,
             language = task.language,
+            targetLanguage = language.languages.target,
             dispute = state.dispute,
             onDispute = viewModel::disputeTake,
             onSendRecording = viewModel::sendTakeRecording,
@@ -351,6 +352,7 @@ internal fun practiceVerdict(
     feedback: AnswerFeedback?,
     index: Int,
     language: String,
+    targetLanguage: String,
     dispute: TakeDispute?,
     onDispute: () -> Unit,
     onSendRecording: () -> Unit,
@@ -394,7 +396,7 @@ internal fun practiceVerdict(
             },
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                LessonExplain(shown, boardMisses, recap = {}, explainAnswer = {})
+                LessonExplain(shown, boardMisses, recap = {}, explainAnswer = {}, targetLanguage = targetLanguage)
                 notes?.invoke()
             }
         }

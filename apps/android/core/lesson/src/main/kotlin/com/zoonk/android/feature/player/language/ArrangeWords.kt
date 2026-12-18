@@ -71,11 +71,12 @@ import com.zoonk.android.ui.components.TooltipBox
 import com.zoonk.android.ui.components.diffWords
 import kotlinx.coroutines.launch
 
-internal enum class ArrangeKind { Reading, Listening }
+internal enum class ArrangeKind { Reading, Listening, Reply }
 
 /**
  * Build the sentence from the word bank (main's `ArrangeWordsInteraction`): a tap places a word and
- * plays it, a tap on a placed word takes it back, and a long press drags it to another place.
+ * plays it, a tap on a placed word takes it back, and a long press drags it to another place. A reply
+ * lays its placed words and the bank out in its own [scene], inside the learner's bubble.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -91,6 +92,7 @@ internal fun ArrangeWordsView(
     onAnswer: (LessonAnswer?) -> Unit,
     onRestore: (LessonAnswer) -> Unit,
     prompt: @Composable () -> Unit,
+    scene: (@Composable (answer: @Composable () -> Unit, bank: @Composable () -> Unit) -> Unit)? = null,
 ) {
     var slots by rememberSaveable(
         stateSaver =
@@ -120,51 +122,62 @@ internal fun ArrangeWordsView(
         }
     }
 
-    WordBankScene(
-        checked = checked && locked,
-        question = {
-            prompt()
-            AnswerArea(
-                bank = bank,
-                placed = placed,
-                marks =
-                    remember(result, placed, correctWords) {
-                        result?.let { tileMarks(it, placed.map(PlacedWord::word), correctWords) }
-                    },
-                editable = editable,
-                language = language,
-                focus = focus,
-                onRemove = { index ->
-                    val next = placed.filterIndexed { i, _ -> i != index }
-                    focus.removed(index.coerceAtMost(next.lastIndex).takeIf { it >= 0 }, usedTiles(bank, placed), usedTiles(bank, next))
-                    update(next)
+    val answerArea = @Composable {
+        AnswerArea(
+            bank = bank,
+            placed = placed,
+            marks =
+                remember(result, placed, correctWords) {
+                    result?.let { tileMarks(it, placed.map(PlacedWord::word), correctWords) }
                 },
-                onMove = { from, to -> update(placed.toMutableList().apply { add(to, removeAt(from)) }) },
-            )
-        },
-        bank = {
-            WordBank(
-                words = bank,
-                used = usedTiles(bank, placed),
-                enabled = editable,
-                language = language,
-                focus = focus,
-                onPlace = { index ->
-                    val option = bank[index]
-                    option.audioUrl?.let { sounds?.speak(listOf(SpokenText(null, recording = it))) }
-                    val next = placed + PlacedWord(option.word, index)
-                    focus.placed(index, usedTiles(bank, next), complete = next.size == correctWords.size)
-                    update(next)
-                },
-            )
-        },
-    )
+            editable = editable,
+            language = language,
+            focus = focus,
+            onRemove = { index ->
+                val next = placed.filterIndexed { i, _ -> i != index }
+                focus.removed(index.coerceAtMost(next.lastIndex).takeIf { it >= 0 }, usedTiles(bank, placed), usedTiles(bank, next))
+                update(next)
+            },
+            onMove = { from, to -> update(placed.toMutableList().apply { add(to, removeAt(from)) }) },
+            inBubble = scene != null,
+        )
+    }
+    val wordBank = @Composable {
+        WordBank(
+            words = bank,
+            used = usedTiles(bank, placed),
+            enabled = editable,
+            language = language,
+            focus = focus,
+            onPlace = { index ->
+                val option = bank[index]
+                option.audioUrl?.let { sounds?.speak(listOf(SpokenText(null, recording = it))) }
+                val next = placed + PlacedWord(option.word, index)
+                focus.placed(index, usedTiles(bank, next), complete = next.size == correctWords.size)
+                update(next)
+            },
+        )
+    }
+
+    if (scene != null) {
+        scene(answerArea, wordBank)
+    } else {
+        WordBankScene(
+            checked = checked && locked,
+            question = {
+                prompt()
+                answerArea()
+            },
+            bank = wordBank,
+        )
+    }
 }
 
 private fun ArrangeKind.answer(words: List<String>): LessonAnswer =
     when (this) {
         ArrangeKind.Reading -> LessonAnswer.Reading(words)
         ArrangeKind.Listening -> LessonAnswer.Listening(words)
+        ArrangeKind.Reply -> LessonAnswer.Reply(words)
     }
 
 internal fun tileMarks(
@@ -190,6 +203,7 @@ private fun initialPlacement(
         when (answer) {
             is LessonAnswer.Reading -> answer.arrangedWords
             is LessonAnswer.Listening -> answer.arrangedWords
+            is LessonAnswer.Reply -> answer.arrangedWords
             else -> emptyList()
         }
     return restoreWords(bank, words)
@@ -206,6 +220,7 @@ private fun AnswerArea(
     focus: WordBankFocus,
     onRemove: (Int) -> Unit,
     onMove: (Int, Int) -> Unit,
+    inBubble: Boolean,
 ) {
     if (!editable && placed.isEmpty()) return
     val answerLabel = stringResource(R.string.player_language_your_answer)
@@ -228,19 +243,19 @@ private fun AnswerArea(
         if (to != from) onMove(from, to)
     }
 
+    // In a reply's bubble the cue names the answer and the bubble draws its edge.
     Column(Modifier.revealAnswer(marks != null)) {
         TargetDirection(language) {
             val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             FlowRow(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 64.dp)
-                    .padding(bottom = 12.dp)
-                    .semantics { contentDescription = answerLabel },
+                    .then(if (inBubble) Modifier else Modifier.heightIn(min = 64.dp).padding(bottom = 12.dp))
+                    .semantics { if (!inBubble) contentDescription = answerLabel },
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (placed.isEmpty()) {
+                if (placed.isEmpty() && !inBubble) {
                     Text(
                         stringResource(R.string.player_language_pick_words),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -311,7 +326,7 @@ private fun AnswerArea(
                 }
             }
         }
-        HorizontalDivider()
+        if (!inBubble) HorizontalDivider()
     }
 }
 
@@ -432,7 +447,7 @@ private fun HintedWord(
  * Under the letters on every line, so a phrase that wraps stays marked as one and the punctuation
  * around it ("por mês?"), which the hint doesn't translate, stays out.
  */
-private fun DrawScope.drawDottedUnderline(
+internal fun DrawScope.drawDottedUnderline(
     text: TextLayoutResult,
     color: Color,
 ) {

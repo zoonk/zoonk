@@ -12,13 +12,6 @@
   "activities_chart_span": "56f2a02e4a2b3a21a8264bc5b4ab673d7b82ebbbe7876e9dcb78c54584622da3",
   "activities_chart_spans": "2e0319e1e30d0ffa69ce186a3314f9a55655fabbe39d69fd71295563ff5349c2",
   "activities_correct_answer": "18fb775ad3446fb1069f11a013d8211b51553b7bef6e924c2035ec89db97e394",
-  "activities_dialogue_best_reply": "93abebbbaf4e902da5acc7e795e3b00f49ecdda4db4e152685b0a4a245723aef",
-  "activities_dialogue_conversation": "ce4adb5972e9b332a62ac208d962aaa6c62e6b8d0d3de56694b83321dad67092",
-  "activities_dialogue_hear_best": "d5648ce89d6f719ca5127bb9f8f9b0089f26d0c55ddbcd42902b3fff99781b33",
-  "activities_dialogue_hear_line": "c36d9f381a81bfb50a065c84c4f8ffc8beb0931cda6de4a4a7080a4c49cc94a6",
-  "activities_dialogue_they_say": "0914d241205232e5023a1ee169f01d553ed3732214f5d5982fc9f29da5dfe513",
-  "activities_dialogue_you_said": "fa4eaced909f8cc48d44d2e70c290fb98bf65cedca5d18c9bcd1458f814bfb34",
-  "activities_dialogue_your_reply": "364dab4c5e0378651d6265d37911f20cb6363c3e22a5ad66d914e57b3124ee35",
   "activities_find_error_ai_answer": "428a69b7d61baafe6b6471ec7057e0eb91f82fae1625e3ebce4778ee990dba3d",
   "activities_find_error_ai_asked": "4da0961e3fc595f4beaf151a3a427430dba00d8102f5d3980f0903a2105b2eb6",
   "activities_find_error_ai_note": "5d094f28b49e590c26247e3f3edf86842e486e828daffd75088e4a9992acfb91",
@@ -106,13 +99,6 @@
     <string name="activities_pattern_blank">%1$s: %2$s, eki seç</string>
     <string name="activities_correct_answer">Doğru cevap: %1$s</string>
     <string name="activities_your_answer">Cevabın: %1$s</string>
-    <string name="activities_dialogue_conversation">Şu ana kadarki konuşma</string>
-    <string name="activities_dialogue_they_say">Karşındaki şöyle diyor:</string>
-    <string name="activities_dialogue_you_said">Şöyle dedin:</string>
-    <string name="activities_dialogue_hear_line">Bu repliği dinle</string>
-    <string name="activities_dialogue_hear_best">En iyi cevabı dinle</string>
-    <string name="activities_dialogue_best_reply">En iyi cevap: %1$s</string>
-    <string name="activities_dialogue_your_reply">Cevabın</string>
     <string name="activities_sortable_picked_up">%1$s, %2$d. sıradan alındı.</string>
     <string name="activities_sortable_over">%1$s, %2$d. sıranın üzerinde.</string>
     <string name="activities_sortable_dropped">%1$s, %2$d. sıraya bırakıldı.</string>

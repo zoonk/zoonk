@@ -20,6 +20,7 @@ import com.zoonk.android.R
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.choiceId
 import com.zoonk.android.feature.player.engine.isLanguageStep
+import com.zoonk.android.feature.player.language.ReplyConversation
 import com.zoonk.android.feature.player.language.WordHintsView
 import com.zoonk.android.feature.player.model.AnswerKeyPoint
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -64,7 +65,7 @@ private const val TITLE_LENGTH = 40
 /**
  * Everything a verdict leaves out of the bar, for Explain (main's `LessonExplain`): the question, the answer in full, the whole
  * reason, the points a written answer made and missed, the pairs first confused ([boardMisses]), the word's hints, why this
- * answer misses ([explainAnswer]), the lesson's own screen ([recap]) and its source. The buddy's ask stays the bar's. [asked] is
+ * answer misses ([explainAnswer]), a conversation's lines in [targetLanguage], the lesson's own screen ([recap]) and its source. The buddy's ask stays the bar's. [asked] is
  * the question in sight right above it, which it then doesn't repeat.
  */
 @Composable
@@ -73,6 +74,7 @@ fun LessonExplain(
     boardMisses: (@Composable () -> Unit)?,
     recap: @Composable () -> Unit,
     explainAnswer: @Composable () -> Unit,
+    targetLanguage: String,
     asked: Boolean = false,
 ) {
     val result = shown.result
@@ -141,6 +143,7 @@ fun LessonExplain(
         boardMisses?.invoke()
         ActivityExplainParts(step, shown.answer, result)
         (step.content as? StepContent.Language)?.wordHints?.let { WordHintsView(it) }
+        (step.content as? StepContent.Language)?.let { ReplyConversation(it, targetLanguage) }
         if (shown.canAskWhy()) explainAnswer()
         recap()
         step.citation?.takeIf { !step.isLanguageStep }?.let { LessonCitation(it) }

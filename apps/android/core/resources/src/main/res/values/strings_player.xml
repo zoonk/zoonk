@@ -28,6 +28,8 @@
     <string name="player_action_next_step">Next step</string>
     <string name="player_action_see_answer">See answer</string>
     <string name="player_action_see_how_it_went">See result</string>
+    <!-- Main action on a conversation's turn: sends the reply the learner built from word tiles. -->
+    <string name="player_action_send">Send</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">Start</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->

@@ -16,6 +16,7 @@ import com.zoonk.api.models.LessonStepAnswerMatchColumnsUserPairsInner
 import com.zoonk.api.models.LessonStepAnswerMultipleChoice
 import com.zoonk.api.models.LessonStepAnswerOutput
 import com.zoonk.api.models.LessonStepAnswerReading
+import com.zoonk.api.models.LessonStepAnswerReply
 import com.zoonk.api.models.LessonStepAnswerSpokenAnswer
 import com.zoonk.api.models.LessonStepAnswerTranslation
 import com.zoonk.api.models.LessonStepAnswerTypedAnswer
@@ -86,6 +87,12 @@ sealed interface LessonAnswer {
 
     @Serializable
     data class Reading(
+        val arrangedWords: List<String>,
+    ) : LessonAnswer
+
+    /** A conversation's reply, built from tiles as a reading's sentence is. */
+    @Serializable
+    data class Reply(
         val arrangedWords: List<String>,
     ) : LessonAnswer
 
@@ -173,6 +180,10 @@ fun LessonAnswer.toApi(): LessonStepAnswer? =
             LessonStepAnswer.LessonStepAnswerReadingValue(LessonStepAnswerReading(arrangedWords, LessonStepAnswerReading.Kind.READING))
         }
 
+        is LessonAnswer.Reply -> {
+            LessonStepAnswer.LessonStepAnswerReplyValue(LessonStepAnswerReply(arrangedWords, LessonStepAnswerReply.Kind.REPLY))
+        }
+
         is LessonAnswer.Translation -> {
             LessonStepAnswer.LessonStepAnswerTranslationValue(
                 LessonStepAnswerTranslation(LessonStepAnswerTranslation.Kind.TRANSLATION, optionId),
@@ -238,6 +249,10 @@ fun LessonStepAnswer.toLessonAnswer(): LessonAnswer =
 
         is LessonStepAnswer.LessonStepAnswerReadingValue -> {
             LessonAnswer.Reading(value.arrangedWords)
+        }
+
+        is LessonStepAnswer.LessonStepAnswerReplyValue -> {
+            LessonAnswer.Reply(value.arrangedWords)
         }
 
         is LessonStepAnswer.LessonStepAnswerTranslationValue -> {

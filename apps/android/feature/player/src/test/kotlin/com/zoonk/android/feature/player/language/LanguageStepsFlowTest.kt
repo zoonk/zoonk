@@ -216,6 +216,18 @@ class LanguageStepsFlowTest {
     }
 
     @Test
+    fun aConversationsReplyIsSentAsAReply() {
+        val turn = ReplyFixtures.steps("italian").first()
+        play(listOf(turn, summaryStep("end")))
+
+        tapCard("un")
+        tapCard("biglietto")
+        tap(appString(R.string.player_action_send))
+
+        assertEquals(Json.parseToJsonElement("""{"arrangedWords":["Un","biglietto"],"kind":"reply"}"""), sent(turn.id))
+    }
+
+    @Test
     fun aSentenceBuiltBeforeTheAppClosedIsAnsweredAgainWhenItComesBack() {
         val restoration = StateRestorationTester(rule)
         var current by mutableStateOf<LessonAnswer?>(null)

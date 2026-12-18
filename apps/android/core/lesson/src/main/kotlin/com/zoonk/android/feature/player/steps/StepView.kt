@@ -51,6 +51,12 @@ internal fun FocusPrimaryOnceChecked(
     LaunchedEffect(checked) { if (checked && sent) moveFocus(primary) }
 }
 
+/**
+ * Whether the screen in view came on the learner's Continue, never a reopened lesson, Back or a screen already answered: a
+ * conversation's line plays as it arrives, and only then.
+ */
+val LocalScreenArrival = compositionLocalOf { false }
+
 /** How tall a screen's one column shows at once; null where the screen isn't in one column. */
 val LocalStepViewHeight = compositionLocalOf<Dp?> { null }
 

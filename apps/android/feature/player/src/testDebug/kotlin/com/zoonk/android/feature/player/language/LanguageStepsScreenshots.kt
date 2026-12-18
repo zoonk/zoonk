@@ -200,6 +200,38 @@ class LanguageStepsScreenshots {
             promptWords = promptWords("Quando" to null, "chovia" to null, "o" to null, "ônibus" to null, "chegou" to null),
         )
 
+    private fun reply(
+        conversation: String,
+        turn: Int,
+    ) = listOf(ReplyFixtures.steps(conversation)[turn])
+
+    private fun replyChecked(
+        conversation: String,
+        turn: Int,
+        words: List<String>,
+        right: Boolean,
+        correctAnswer: String? = null,
+    ): Array<LessonAction> {
+        val id = reply(conversation, turn).single().id
+        val sentence = (reply(conversation, turn).single().content as StepContent.Language).exercise.toExercise()?.sentence
+        return arrayOf(
+            LessonAction.SelectAnswer(id, LessonAnswer.Reply(words)),
+            LessonAction.CheckStarted(id),
+            LessonAction.CheckResolved(
+                id,
+                checkResult(right, sentence?.explanation, correctAnswer = correctAnswer).toStepResult(null),
+                counts = true,
+            ),
+        )
+    }
+
+    /** The conversations' languages, by state; the rest are a Spanish lesson in English. */
+    private val replyLanguages =
+        mapOf(
+            "reply-japanese" to "japanese",
+            "reply-same-language" to "sameLanguage",
+        )
+
     private fun at(
         steps: List<LessonStep>,
         vararg actions: LessonAction,
@@ -266,6 +298,27 @@ class LanguageStepsScreenshots {
                     ),
                 ),
                 Triple("fill-blank-right", listOf(fillBlank("s")), checked(LessonAnswer.FillBlank(listOf("pay")), true, "You pay rent.")),
+                Triple("reply-first", reply("italian", 0), emptyArray()),
+                Triple(
+                    "reply-building",
+                    reply("italian", 1),
+                    arrayOf(LessonAction.SelectAnswer(reply("italian", 1).single().id, LessonAnswer.Reply(listOf("Solo", "andata,")))),
+                ),
+                Triple("reply-right", reply("italian", 1), replyChecked("italian", 1, listOf("Solo", "andata,", "grazie."), right = true)),
+                Triple(
+                    "reply-first-miss",
+                    reply("italian", 2),
+                    replyChecked("italian", 2, listOf("Sì,", "la", "prendo."), right = false, correctAnswer = "Sì, lo prendo."),
+                ),
+                Triple(
+                    "reply-second-miss",
+                    reply("italian", 2),
+                    replyChecked("italian", 2, listOf("Sì,", "la", "prendo."), right = false, correctAnswer = "Sì, lo prendo.") +
+                        LessonAction.TryAgain +
+                        replyChecked("italian", 2, listOf("Sì,", "lo", "prendi"), right = false, correctAnswer = "Sì, lo prendo."),
+                ),
+                Triple("reply-japanese", reply("japanese", 1), emptyArray()),
+                Triple("reply-same-language", reply("sameLanguage", 1), emptyArray()),
                 Triple(
                     "multiple-choice-wrong",
                     listOf(multipleChoice("s")),
@@ -294,7 +347,13 @@ class LanguageStepsScreenshots {
 
         compose.setContent {
             val (shown, steps, actions) = states[index]
-            val lesson = playable(steps).copy(title = "Language practice", targetLanguage = "es")
+            val conversation = replyLanguages[shown] ?: "italian".takeIf { shown.startsWith("reply-") }
+            val lesson =
+                playable(steps).copy(
+                    title = "Language practice",
+                    language = conversation?.let(ReplyFixtures::language) ?: "en",
+                    targetLanguage = conversation?.let(ReplyFixtures::targetLanguage) ?: "es",
+                )
             val viewModel =
                 viewModel(key = "screen-$index") {
                     LessonPlayerViewModel(
