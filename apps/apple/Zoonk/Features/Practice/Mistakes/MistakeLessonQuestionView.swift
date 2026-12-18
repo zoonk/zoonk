@@ -316,7 +316,12 @@ struct MistakeLessonQuestionView: View {
 
   private func show(_ feedback: MistakePracticeGrade) {
     var result = feedback
-    if case .typedAnswer(let text) = sent { result.lessonResult?.answerText = text }
+    switch sent {
+    case .typedAnswer, .reading, .reply, .listening: result.lessonResult?.answerText = sent?.text
+    default: break
+    }
+    let checked = result.lessonResult?.checked
+    result.lessonResult?.isSampleAnswer = sentDontKnow && checked == false
     if sentDontKnow, let sample = replay.step.spokenSampleAnswer(mode: mode) {
       result.lessonResult?.correctAnswer = sample
     }
