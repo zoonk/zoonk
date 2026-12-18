@@ -23,7 +23,6 @@ import {
 import { MockResultBreakdown, hasBreakdown } from "./mock-result-breakdown";
 import { MockResultDetails } from "./mock-result-details";
 import { useEssayItems } from "./mock-result-essays";
-import { MockResultExport } from "./mock-result-export";
 import {
   MockMovedTopics,
   MockPlanAccept,
@@ -306,12 +305,7 @@ function MockResultSteps({ result }: { result: MockResult }) {
             finalSecondAction={
               page.next || view.settling || queued !== null ? null : <MockResultContinue />
             }
-            headerEnd={
-              <div className="flex items-center gap-2">
-                <MockResultExport />
-                <MockResultDetails result={result} />
-              </div>
-            }
+            headerEnd={<MockResultDetails result={result} />}
             items={items}
             kept={cancelOnMove(page.kept, () => setQueued(null))}
             renderQuietFinal={(label) => wayOn(page, label)}

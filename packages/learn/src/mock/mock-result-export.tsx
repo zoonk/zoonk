@@ -9,7 +9,7 @@ import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 import { useMockScreen } from "./mock-context";
 
-/** Saves the finished mock as one file the learner can hand to their own AI tools. */
+/** The Details sheet's action: saves the finished mock as one file to read or hand to an AI tool. */
 export function MockResultExport() {
   const t = useExtracted();
   const { actions } = useMockScreen();
@@ -30,14 +30,13 @@ export function MockResultExport() {
 
   return (
     <Button
-      aria-label={t("Export")}
       busy={isPending}
-      className="shrink-0"
+      icon={<DownloadIcon aria-hidden="true" />}
       onClick={save}
-      size="icon-bar"
+      size="xl"
       variant="outline"
     >
-      <DownloadIcon aria-hidden="true" />
+      {t("Export")}
     </Button>
   );
 }
