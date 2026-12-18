@@ -550,7 +550,7 @@ final class LessonPlayerStateTests: XCTestCase {
     let steps = [try step(challenge), try step(summary)]
     var first = LessonPlayerState(lessonId: "lesson", steps: steps)
     first.continueLesson()
-    first.select(.challenge(choiceIds: ["bad"]), for: "challenge")
+    first.select(.simulation(choices: [pick("bad")], optionId: nil), for: "challenge")
     var resumed = LessonPlayerState(lessonId: "lesson", steps: steps)
     resumed.resume(from: [], place: first.place())
     XCTAssertEqual(resumed.revealed["challenge"], 1)
@@ -559,11 +559,11 @@ final class LessonPlayerStateTests: XCTestCase {
     first.continueLesson()
     let place = try XCTUnwrap(first.place())
     resumed.startRun(runId: "run", answers: [], place: place)
-    XCTAssertEqual(resumed.challengePicks("challenge"), ["bad"])
+    XCTAssertEqual(resumed.simulationChoices("challenge"), [pick("bad")])
     XCTAssertEqual(resumed.revealed["challenge"], 2)
     XCTAssertNil(resumed.currentResult)
     var stale = place
-    stale.challenges[0].choiceIds = ["gone"]
+    stale.cases[0].choices = [pick("gone")]
     resumed.startRun(runId: "run", answers: [], place: stale)
     XCTAssertNil(resumed.revealed["challenge"])
     let ending = LessonStepResult(
@@ -572,11 +572,12 @@ final class LessonPlayerStateTests: XCTestCase {
       runId: "run",
       answers: [
         LessonRunAnswer(
-          stepId: "challenge", answeredAt: .now, answer: .challenge(choiceIds: ["good"]),
+          stepId: "challenge", answeredAt: .now,
+          answer: .simulation(choices: [pick("good")], optionId: nil),
           result: ending)
       ], place: place)
     XCTAssertEqual(resumed.currentResult, ending)
-    XCTAssertEqual(resumed.challengePicks("challenge"), ["good"])
+    XCTAssertEqual(resumed.simulationChoices("challenge"), [pick("good")])
   }
 
   func testASampleReturnsAtTheSummaryAndARealAnswerReplacesIt() throws {
@@ -846,7 +847,8 @@ final class LessonPlayerStateTests: XCTestCase {
       runId: "run",
       answers: [
         LessonRunAnswer(
-          stepId: "challenge", answeredAt: .now, answer: .challenge(choiceIds: ["good"]),
+          stepId: "challenge", answeredAt: .now,
+          answer: .simulation(choices: [pick("good")], optionId: nil),
           result: ending)
       ])
 
@@ -1413,28 +1415,27 @@ final class LessonGradingTests: XCTestCase {
   func testChallengePathEndsAndScoresItsDecisions() throws {
     let step = try step(challenge)
 
-    guard case .challenge(let content) = step.content else {
-      return XCTFail("Expected a challenge")
+    guard case .chapterCase(let content) = step.content else {
+      return XCTFail("Expected a case")
     }
 
-    XCTAssertEqual(
-      LessonGrading.grade(.challenge(choiceIds: ["good"]), step: step)?.isCorrect, true)
-    XCTAssertEqual(
-      LessonGrading.grade(.challenge(choiceIds: ["bad"]), step: step)?.isCorrect, false)
-    XCTAssertNil(
-      LessonGrading.grade(.challenge(choiceIds: []), step: step), "a path still deciding")
+    let path = { (moves: [String]) in
+      LessonGrading.grade(.simulation(choices: moves.map(pick), optionId: nil), step: step)
+    }
+
+    XCTAssertEqual(path(["good"])?.isCorrect, true)
+    XCTAssertEqual(path(["bad"])?.isCorrect, false)
+    XCTAssertNil(path([]), "a path still deciding")
 
     guard
-      case .deciding(_, _, _, let pending) = ChallengeProgress(
-        content: content, picks: ["good"], shown: 1)
+      case .deciding(_, _, _, let pending) = CaseProgress(
+        content: content, picks: [pick("good")], shown: 1)
     else {
       return XCTFail("Expected the first decision")
     }
 
     XCTAssertEqual(pending, "good")
-    XCTAssertEqual(
-      ChallengeWalk.meters(content, decisions: ChallengeWalk(content, choiceIds: ["bad"]).decisions)
-        .first?.value, 30)
+    XCTAssertEqual(CasePath.meters(content, choices: [pick("bad")]).first?.value, 30)
   }
 }
 
@@ -1581,17 +1582,23 @@ private let interactionActivity = teaching(
     """#)
 
 private let challenge = teaching(
-  "challenge", kind: "challenge",
+  "challenge", kind: "simulation",
   content: #"""
-    {"title": "Launch", "variant": "work", "setting": "Office", "mission": "Ship", "team": [],
+    {"screen": {"kind": "case"}, "case": {
+     "title": "Launch", "variant": "work", "setting": "Office", "mission": "Ship", "team": [],
      "meters": [{"id": "trust", "label": "Trust", "start": 50, "goodWhen": "high"}],
-     "panels": [], "skills": [], "startNodeId": "n1",
-     "nodes": [{"id": "n1", "prompt": "What now?", "messages": [], "choices": [
-       {"id": "good", "text": "Ask", "next": "end", "quality": "strong", "effects": [], "replies": [], "notes": []},
-       {"id": "bad", "text": "Guess", "next": "end", "quality": "weak",
-        "effects": [{"meter": "trust", "change": -20}], "replies": [], "notes": []}]}],
-     "endings": [{"id": "end", "outcome": "Shipped."}]}
+     "panels": [], "skills": [],
+     "beats": [{"id": "n1", "prompt": "What now?", "messages": [], "moves": [
+       {"id": "good", "label": "Ask", "quality": "strong", "replies": [], "notes": [],
+        "ops": [{"op": "end", "outcome": "end"}]},
+       {"id": "bad", "label": "Guess", "quality": "weak", "replies": [], "notes": [],
+        "ops": [{"op": "add", "quantity": "trust", "amount": "-20"}, {"op": "end", "outcome": "end"}]}]}],
+     "outcomes": [{"id": "end", "text": "Shipped."}]}}
     """#)
+
+private func pick(_ move: String) -> SituationChoice {
+  SituationChoice(beat: "n1", move: move)
+}
 
 final class LessonPlayerHelpTests: XCTestCase {
   func testIKnowThisPassingEveryCheckEndsTheLessonTestedOutWithoutTheMap() throws {

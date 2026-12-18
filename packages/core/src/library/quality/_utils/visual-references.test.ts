@@ -202,6 +202,10 @@ describe("what a screen's words point at", () => {
   });
 });
 
+function spectrumRow(y: number) {
+  return [410, 486, 656].map((x) => ({ label: null, x, y }));
+}
+
 describe(getChartProblems, () => {
   it("permits repeated x coordinates for scatter, while a line follows increasing x", () => {
     const plot = challengePlotFixture();
@@ -226,6 +230,23 @@ describe(getChartProblems, () => {
         visual: { ...plot, series: [{ ...series, mark: "line" }] },
       }),
     ).toStrictEqual([expect.stringContaining("strictly increasing x")]);
+  });
+
+  it("refuses a spectrum drawn as rows of dots on a made-up axis, which a learner reads as positions", () => {
+    const plot = challengePlotFixture();
+
+    expect(
+      getChartProblems({
+        language: "en",
+        visual: {
+          ...plot,
+          series: [
+            { mark: "points", name: "Unknown tube", points: spectrumRow(2) },
+            { mark: "points", name: "Hydrogen", points: spectrumRow(1) },
+          ],
+        },
+      }),
+    ).toStrictEqual([expect.stringContaining("only stacks rows")]);
   });
 
   it("checks every series, point and reference even before a chart is stored", () => {

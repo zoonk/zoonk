@@ -17,14 +17,14 @@ extension TutorTurn {
   var offerAction: TutorPrimaryAction {
     guard showsCards else { return .neither }
     // Beside a feature's card, the change still to answer keeps the one filled button.
-    if planChange?.status == .proposed { return .change }
+    if planChange?.status == .proposed || teachingChange?.status == .proposed { return .change }
     if let toolOffer {
       switch toolOffer {
       case .TutorToolOfferUnknown: break
       default: return .tool
       }
     }
-    return planChange != nil ? .change : .neither
+    return planChange != nil || teachingChange != nil ? .change : .neither
   }
 }
 
@@ -159,7 +159,9 @@ private struct TutorConversationView<Header: View>: View {
     .onChange(of: conversation.limit, initial: true) { _, limit in
       if limit != nil { reveal("send-notice") }
     }
-    .modifier(LoadsThread(thread: conversation.thread, isActive: canTalk))
+    .modifier(
+      LoadsThread(thread: conversation.thread, learned: conversation.learned, isActive: canTalk)
+    )
     // An offer is its step's: once the learner moves on, the draft goes or changes, and an offer
     // still waiting for the thread is dropped, never sent for the step they're on now.
     .onChange(of: draft, initial: true) { _, draft in
@@ -300,11 +302,12 @@ private struct TutorConversationView<Header: View>: View {
 /// nothing to read.
 private struct LoadsThread: ViewModifier {
   let thread: Resource<TutorThreadPage>
+  var learned: Resource<String?>?
   let isActive: Bool
 
   func body(content: Content) -> some View {
     if isActive {
-      content.loads(thread, refreshable: false)
+      content.loads([thread] + (learned.map { [$0] } ?? []), refreshable: false)
     } else {
       content
     }

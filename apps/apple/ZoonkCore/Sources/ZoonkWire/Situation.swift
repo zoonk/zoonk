@@ -207,13 +207,15 @@ public struct SituationOperation: Codable, Hashable, Sendable {
     case schedule(record: String, amount: String, count: String)
     case reveal(fact: String)
     case goto(beat: String)
+    /// Plays no more beats: the run ends with this outcome once the turn closes.
+    case end(outcome: String)
   }
 
   public let kind: Kind
   public let when: SituationPredicate?
 
   private enum CodingKeys: String, CodingKey {
-    case amount, beat, count, fact, from, op, quantity, record, to, value, when
+    case amount, beat, count, fact, from, op, outcome, quantity, record, to, value, when
   }
 
   public init(from decoder: any Decoder) throws {
@@ -231,6 +233,7 @@ public struct SituationOperation: Codable, Hashable, Sendable {
         record: try text(.record), amount: try text(.amount), count: try text(.count))
     case "reveal": kind = .reveal(fact: try text(.fact))
     case "goto": kind = .goto(beat: try text(.beat))
+    case "end": kind = .end(outcome: try text(.outcome))
     case let op:
       throw DecodingError.dataCorruptedError(
         forKey: .op, in: container, debugDescription: "Unknown op \(op)")
@@ -266,6 +269,9 @@ public struct SituationOperation: Codable, Hashable, Sendable {
     case .goto(let beat):
       try container.encode("goto", forKey: .op)
       try container.encode(beat, forKey: .beat)
+    case .end(let outcome):
+      try container.encode("end", forKey: .op)
+      try container.encode(outcome, forKey: .outcome)
     }
   }
 }
@@ -292,13 +298,14 @@ public struct SituationChoice: Codable, Hashable, Sendable {
 }
 
 public struct Situation: Codable, Hashable, Sendable {
-  public struct Quantity: Codable, Hashable, Sendable {
-    public struct Carry: Codable, Hashable, Sendable {
-      public let max: Double
-      public let min: Double
-      public let step: Double
-    }
+  /// A stepped range a carried value or amount may arrive with.
+  public struct Carry: Codable, Hashable, Sendable {
+    public let max: Double
+    public let min: Double
+    public let step: Double
+  }
 
+  public struct Quantity: Codable, Hashable, Sendable {
     public let carry: Carry?
     public let id: String
     public let label: String
@@ -306,6 +313,19 @@ public struct Situation: Codable, Hashable, Sendable {
     public let min: Double
     public let start: Double
     public let unit: SituationUnit
+
+    public init(
+      id: String, label: String, unit: SituationUnit, start: Double, min: Double, max: Double,
+      carry: Carry? = nil
+    ) {
+      self.carry = carry
+      self.id = id
+      self.label = label
+      self.max = max
+      self.min = min
+      self.start = start
+      self.unit = unit
+    }
   }
 
   public struct Fact: Codable, Hashable, Sendable {
@@ -316,10 +336,25 @@ public struct Situation: Codable, Hashable, Sendable {
   }
 
   public struct Record: Codable, Hashable, Sendable {
+    /// Set when a running record crosses lessons in the learner's world.
+    public struct RecordCarry: Codable, Hashable, Sendable {
+      public let amount: Carry
+      public let maxRemaining: Int
+    }
+
+    /// One record already running when the situation starts without a world.
+    public struct Start: Codable, Hashable, Sendable {
+      public let amount: Double
+      public let count: Int
+      public let remaining: Int
+    }
+
+    public let carry: RecordCarry?
     public let id: String
     public let label: String
     public let maxCount: Int
     public let maxPending: Int
+    public let start: Start?
     public let target: String
   }
 
@@ -340,6 +375,14 @@ public struct Situation: Codable, Hashable, Sendable {
     public let inputs: [Input]
     public let label: String
     public let ops: [SituationOperation]
+
+    public init(id: String, label: String, ops: [SituationOperation]) {
+      self.decision = nil
+      self.id = id
+      self.inputs = []
+      self.label = label
+      self.ops = ops
+    }
   }
 
   public struct Line: Codable, Hashable, Sendable {
@@ -353,6 +396,14 @@ public struct Situation: Codable, Hashable, Sendable {
     public let moves: [Move]
     public let prompt: String
     public let turn: Int
+
+    public init(id: String, prompt: String, moves: [Move], turn: Int) {
+      self.id = id
+      self.lines = nil
+      self.moves = moves
+      self.prompt = prompt
+      self.turn = turn
+    }
   }
 
   public struct Basis: Codable, Hashable, Sendable {
@@ -548,6 +599,11 @@ public struct Situation: Codable, Hashable, Sendable {
   public struct EachTurn: Codable, Hashable, Sendable {
     public let end: [SituationOperation]
     public let start: [SituationOperation]
+
+    public init(end: [SituationOperation] = [], start: [SituationOperation] = []) {
+      self.end = end
+      self.start = start
+    }
   }
 
   public struct Paths: Codable, Hashable, Sendable {
@@ -558,6 +614,11 @@ public struct Situation: Codable, Hashable, Sendable {
   public struct Turn: Codable, Hashable, Sendable {
     public let label: String
     public let name: String
+
+    public init(label: String, name: String) {
+      self.label = label
+      self.name = name
+    }
   }
 
   public struct WayBack: Codable, Hashable, Sendable {

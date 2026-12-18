@@ -15,7 +15,9 @@ import { removeMarkdownTables } from "@zoonk/utils/markdown-table";
 import { findOptionPositionReferences } from "../_utils/answer-options";
 import { linkSituationSteps, resolveWayBacks } from "../steps/situation-steps";
 import { type ConvertedScreen, toStepContent } from "../steps/written-screens";
+import { checkActingScreens } from "./_utils/acting-screens";
 import { findArithmeticErrors } from "./_utils/arithmetic";
+import { checkCodeNotation } from "./_utils/code-notation";
 import { checkDecisions } from "./_utils/decision-checks";
 import { findExploreProblems } from "./_utils/explore-problems";
 import { getLessonMapProblems } from "./_utils/lesson-map-checks";
@@ -37,6 +39,9 @@ import { type LessonFlowCheckCode, checkLessonFlow } from "./lesson-flow-checks"
 
 type LessonCheckCode =
   | LessonFlowCheckCode
+  | "actingScreen"
+  | "codeNotation"
+  | "instruction"
   | "instrumentBasis"
   | "activityProgram"
   | "activityTemplate"
@@ -295,6 +300,8 @@ export function checkWrittenLesson({
       ...based.problems,
       ...countProblem,
       ...decided.problems,
+      ...checkActingScreens({ lesson: drawn, spec }),
+      ...checkCodeNotation({ lesson: drawn, spec }),
       ...dataProblems,
       ...checked.flatMap((result) => result.problems),
       ...checkLessonFlow({ lesson: drawn, screens, spec }),

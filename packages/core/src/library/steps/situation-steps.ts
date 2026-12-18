@@ -125,7 +125,7 @@ export function toFallbackGuess(
   const sound = screen.options.find((option) => option.isSound) ?? screen.options[0];
 
   return {
-    image: screen.image,
+    image: null,
     kind: "hookGuess",
     options: screen.options.map((option) => ({ isCorrect: option === sound, text: option.text })),
     question: screen.instruction,

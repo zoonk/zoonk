@@ -6588,5 +6588,65 @@
         "kind": "check"
       }
     }
+  },
+  {
+    "language": "en",
+    "expected": { "enoughToAct": true, "key": null, "decidedBy": true },
+    "id": "en-pathology-decision-context-decides",
+    "input": {
+      "language": "en",
+      "readSoFar": [
+        {
+          "content": {
+            "text": "You review captions for pictures that train staff to label slides. Outlines A and B are flat views of hollow tubes in the body, such as small blood vessels. No one recorded what they came from or how they were cut. So a caption can claim only what the outlines show.",
+            "title": "Your job: honest captions"
+          },
+          "kind": "explanation"
+        }
+      ],
+      "screen": {
+        "content": {
+          "context": "Outline A is a round ring. Outline B is an oval ring with the same wall shading. No one knows what either came from or how it was cut.",
+          "options": [
+            { "id": "a", "text": "Different kinds of tube" },
+            { "id": "b", "text": "Different cutting directions could explain this" }
+          ],
+          "question": "Caption these tissue outlines for the training set.",
+          "variant": "guess",
+          "scored": false
+        },
+        "kind": "hook"
+      }
+    }
+  },
+  {
+    "language": "en",
+    "expected": { "enoughToAct": true, "key": null, "decidedBy": false },
+    "id": "en-pathology-decision-context-states-job",
+    "input": {
+      "language": "en",
+      "readSoFar": [
+        {
+          "content": {
+            "text": "You review captions for pictures that train staff to label slides. Outlines A and B are flat views of hollow tubes in the body, such as small blood vessels. No one recorded what they came from or how they were cut. The captions go into a training set staff learn from.",
+            "title": "Your job: honest captions"
+          },
+          "kind": "explanation"
+        }
+      ],
+      "screen": {
+        "content": {
+          "context": "Outline A is a round ring. Outline B is an oval ring with the same wall shading. No one knows what either came from or how it was cut.",
+          "options": [
+            { "id": "a", "text": "Different kinds of tube" },
+            { "id": "b", "text": "Different cutting directions could explain this" }
+          ],
+          "question": "Caption these tissue outlines for the training set.",
+          "variant": "guess",
+          "scored": false
+        },
+        "kind": "hook"
+      }
+    }
   }
 ]

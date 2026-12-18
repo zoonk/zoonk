@@ -196,7 +196,10 @@ private struct PlanContent: View {
   @State private var adjusting: AdjustPlanSheet.Section?
   @State private var sheet: PlanSheet?
   @Environment(TutorStore.self) private var tutor
+  @Environment(\.lessonPlayer) private var player
   @State private var decisions = TutorPlanDecisions()
+  /// The goal's worlds: one with something running gets a row in "More".
+  @State private var worlds: Resource<[SituationWorld]>?
   @State private var buddyAnswers: [Components.Schemas.PlanChange] = []
   @State private var slotAnswer: PlanSlotAnswer?
   @State private var slotChecks = PlanSlotChecks()
@@ -213,6 +216,21 @@ private struct PlanContent: View {
   var body: some View {
     OpeningClock(availableAt: plan.examDate?.overAt) { now in
       page(at: now)
+    }
+  }
+
+  private var runningWorlds: [SituationWorld] {
+    worlds?.value?.filter { !$0.pending.isEmpty } ?? []
+  }
+
+  private func readWorlds() {
+    guard let player else { return }
+    let goalId = goal.id
+
+    worlds = player.cache.resource(audience: .signedIn, domains: [.worlds]) {
+      [api = player.api] session in
+      guard let session else { return nil }
+      return try await api.worlds(goalId: goalId, token: session.bearerToken)
     }
   }
 
@@ -263,7 +281,9 @@ private struct PlanContent: View {
               }
               planChanges
               PlanSuggestionSection(context: context, answer: $slotAnswer, isInline: true)
-              PlanMoreSection(goal: goal, testRow: PlanTestRow(goalId: goal.id, plan: plan))
+              PlanMoreSection(
+                goal: goal, testRow: PlanTestRow(goalId: goal.id, plan: plan),
+                worlds: runningWorlds)
             }
           }
         }
@@ -280,10 +300,13 @@ private struct PlanContent: View {
             PlanAudienceRow(context: context)
           }
           structureSections(context: context, structure: structure)
-          PlanMoreSection(goal: goal, testRow: PlanTestRow(goalId: goal.id, plan: plan))
+          PlanMoreSection(
+            goal: goal, testRow: PlanTestRow(goalId: goal.id, plan: plan), worlds: runningWorlds)
         }
       }
     }
+    .onChange(of: goal.id, initial: true) { readWorlds() }
+    .loads(worlds.map { [$0] } ?? [], refreshable: false)
     .resumeGoalBar(isShown: goal.status == .paused)
     .examOverBar(
       goal: goal, isShown: goal.status != .paused && goal.kind == .exam && plan.isExamOver(at: now)

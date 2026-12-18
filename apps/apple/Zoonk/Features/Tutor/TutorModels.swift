@@ -40,6 +40,10 @@ struct TutorTurn: Identifiable, Equatable, Sendable {
   var step: Step?
   var planChange: Components.Schemas.PlanChange?
   var toolOffer: Components.Schemas.TutorToolOffer?
+  /// A drawing under the answer, or the screen drawn in the form `teachingChange` asks for.
+  var figure: TutorFigure?
+  /// A change to how the goal's lessons teach, applied with its plan change when it has one.
+  var teachingChange: Components.Schemas.TeachingChange?
   /// A streamed answer links nothing until the server checked its links.
   var linksVerified = true
 
@@ -102,6 +106,8 @@ enum TutorAnswerEvent: Equatable, Sendable {
   /// Earlier proposals of the conversation the new one replaced.
   case planChangesReplaced([String])
   case toolOffer(Components.Schemas.TutorToolOffer)
+  case figure(TutorFigure)
+  case teachingChange(Components.Schemas.TeachingChange)
   case memory([TutorMemoryChange])
   /// Memory changes may still follow.
   case finish

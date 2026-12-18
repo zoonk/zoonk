@@ -36,7 +36,6 @@ function decision(quote = RULE): Decision {
 
   return {
     context: "| Motivo | Dia |\n| --- | --- |\n| Conta em atraso | Sexta |",
-    image: null,
     instruction: "Revise o aviso de Marília. A sexta precisa mudar?",
     kind: "decision",
     options: [

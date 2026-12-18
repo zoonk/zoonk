@@ -32,6 +32,17 @@ final class TutorPlanDecisions {
     run(turnID) { await save() ? .applied : .failed }
   }
 
+  /// A teaching change's Apply or Undo.
+  func teach(id: String, save: @escaping @MainActor () async -> MutationResult<Void>) {
+    run(id) {
+      switch await save() {
+      case .done: .applied
+      case .failed: .failed
+      case .obsolete: nil
+      }
+    }
+  }
+
   private func run(_ id: String, _ work: @escaping @MainActor () async -> Outcome?) {
     guard requests[id]?.isRunning != true else { return }
     let request = VisitRequest<Outcome>()
@@ -53,6 +64,8 @@ struct TutorPlanChangeCard: View {
   let change: Components.Schemas.PlanChange
   let lessonId: String?
   let decisions: TutorPlanDecisions
+  /// Inside the change card that applies it: that card's surface and buttons stand for it.
+  var isEmbedded = false
   let answer: @MainActor (PlanChangeDecision) async -> MutationResult<Void>
 
   private var isSaving: Bool { decisions[change.id]?.isRunning == true }
@@ -79,77 +92,85 @@ struct TutorPlanChangeCard: View {
     let repriced = outcome == .saved(.applied) && change.status == .proposed
 
     let title = facts?.deepen?.topic ?? words.title
-    GroupBox {
-      VStack(alignment: .leading, spacing: 12) {
-        VStack(alignment: .leading, spacing: 4) {
-          Text(title)
-            .foregroundStyle(
-              change.status == .replaced ? Color.mutedForeground : Color(.foreground)
-            )
-            .typeStyle(.body.weight(.semibold))
-            .accessibilityValue(Text(statusLine ?? ""))
-            .accessibilityFocused($isResultFocused)
-
-          if facts?.deepen == nil {
-            ForEach(words.why, id: \.self) { line in
-              Text(line)
-                .typeStyle(.note)
-                .foregroundStyle(.mutedForeground)
-            }
-          }
-        }
-
-        if change.status == .proposed {
-          TutorMockTurnRows(
-            turns: (facts?.operations ?? []).flatMap { operation in
-              operation.kind == "addMockTurns" ? operation.turns ?? [] : []
-            })
-
-          if let deepen = facts?.deepen {
-            let anchor = facts?.operations.first { $0.kind == "deepenTopic" }?.anchorLessonId
-            TutorDeepenRows(
-              deepen: deepen,
-              sameLesson: anchor?.caseInsensitiveCompare(lessonId ?? "")
-                == .orderedSame)
-          }
-
-          PlanEffectDiff(
-            effect: facts?.effect, repriced: repriced, summary: facts?.deepen == nil, title: title)
-
-          if let date = facts?.officialDate?.date {
-            let target = facts?.operations.last { $0.kind == "setTargetDate" }?.targetDate
-            let day = PlanDate.format(date, .sentence, today: PlanDate.today())
-            Group {
-              if let target, target > date {
-                Text("That’s after the official exam date, \(day).", tableName: "Tutor")
-              } else {
-                Text("The official exam date is \(day).", tableName: "Tutor")
-              }
-            }
-            .typeStyle(.note.weight(.medium))
-          }
-        } else if change.status == .applied {
-          PlanEffectDiff(effect: facts?.effect, title: title)
-        }
-
-        if let status = statusLine {
-          Text(status)
-            .accessibilityHidden(true)
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-        }
-
-        actions(overridesNotice: facts?.officialDate != nil)
-
-        if outcome == .failed {
-          FailureLine(
-            message: LocalizedStringResource(
-              "That didn’t save. Try again.", table: "Tutor")
+    let details = VStack(alignment: .leading, spacing: 12) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text(title)
+          .foregroundStyle(
+            change.status == .replaced ? Color.mutedForeground : Color(.foreground)
           )
-          .typeStyle(.note)
+          .typeStyle(.body.weight(.semibold))
+          .accessibilityValue(Text(statusLine ?? ""))
+          .accessibilityFocused($isResultFocused)
+
+        if facts?.deepen == nil {
+          ForEach(words.why, id: \.self) { line in
+            Text(line)
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
+          }
         }
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
+
+      if change.status == .proposed {
+        TutorMockTurnRows(
+          turns: (facts?.operations ?? []).flatMap { operation in
+            operation.kind == "addMockTurns" ? operation.turns ?? [] : []
+          })
+
+        if let deepen = facts?.deepen {
+          let anchor = facts?.operations.first { $0.kind == "deepenTopic" }?.anchorLessonId
+          TutorDeepenRows(
+            deepen: deepen,
+            sameLesson: anchor?.caseInsensitiveCompare(lessonId ?? "")
+              == .orderedSame)
+        }
+
+        PlanEffectDiff(
+          effect: facts?.effect, repriced: repriced, summary: facts?.deepen == nil, title: title)
+
+        if let date = facts?.officialDate?.date {
+          let target = facts?.operations.last { $0.kind == "setTargetDate" }?.targetDate
+          let day = PlanDate.format(date, .sentence, today: PlanDate.today())
+          Group {
+            if let target, target > date {
+              Text("That’s after the official exam date, \(day).", tableName: "Tutor")
+            } else {
+              Text("The official exam date is \(day).", tableName: "Tutor")
+            }
+          }
+          .typeStyle(.note.weight(.medium))
+        }
+      } else if change.status == .applied {
+        PlanEffectDiff(effect: facts?.effect, title: title)
+      }
+
+      if let status = statusLine {
+        Text(status)
+          .accessibilityHidden(true)
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+      }
+
+      if !isEmbedded {
+        actions(overridesNotice: facts?.officialDate != nil)
+      }
+
+      if outcome == .failed {
+        FailureLine(
+          message: LocalizedStringResource(
+            "That didn’t save. Try again.", table: "Tutor")
+        )
+        .typeStyle(.note)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+
+    Group {
+      if isEmbedded {
+        details
+      } else {
+        GroupBox { details }
+      }
     }
     .accessibilityElement(children: .contain)
     .onChange(of: outcome) { _, result in

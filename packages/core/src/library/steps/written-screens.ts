@@ -141,7 +141,6 @@ function toTeachingContent(
       return {
         content: {
           ...optional("context", screen.context),
-          ...imageField(screen, allowImage),
           options: shuffleAnswerOptions(
             screen.options.map((option) => ({ ...option, isCorrect: option.isSound })),
           ).map((option, index) => ({

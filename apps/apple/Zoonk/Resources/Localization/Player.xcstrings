@@ -15785,14 +15785,8 @@
         }
       }
     },
-    "Carried over" : {
-      "comment" : "What the learner's earlier decisions left in their world"
-    },
     "Change" : {
       "comment" : "Button beside the line saying lessons now start differently: plays this lesson the other way and keeps that choice for the course."
-    },
-    "Decisions" : {
-      "comment" : "Decisions the learner kept"
     },
     "Explain this lesson first" : {
       "comment" : "Lesson menu item: plays the rest of this lesson with each explanation before the question or task it explains"
@@ -15812,9 +15806,6 @@
     "More %@" : {
       "comment" : "VoiceOver label of the plus button beside a value in a lesson situation"
     },
-    "My rules" : {
-      "comment" : "Rules the learner saved"
-    },
     "Not now" : {
       "comment" : "Leaves a lesson's rule screen without saving the rule"
     },
@@ -15828,12 +15819,41 @@
     "Try this lesson first" : {
       "comment" : "Lesson menu item: plays the rest of this lesson with each question or task before the explanation of it"
     },
-    "Your last move" : {
-      "comment" : "Under the option the learner picked the first time, when the lesson brings a decision back to change one thing"
-    },
     "Your world" : {
       "comment" : "Title of a learner's world page"
-    }
+    },
+    "%lld of %lld" : {
+      "comment" : "How many turns of a running record are done",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Chart" : {},
+    "Code" : {},
+    "Diagram" : {},
+    "Explore" : {
+      "comment" : "Flips a lesson screen to a model the learner moves"
+    },
+    "Last time" : {
+      "comment" : "Small mark on one option when the lesson brings the learner back to a decision they already made: the option they picked that time, so they can try another."
+    },
+    "Replay" : {
+      "comment" : "Plays a dropped lesson again"
+    },
+    "Scene" : {
+      "comment" : "Flips a lesson screen to a scene told in words"
+    },
+    "Steps" : {
+      "comment" : "Flips a lesson screen to its idea worked in steps"
+    },
+    "Table" : {},
+    "This view is unavailable." : {},
+    "Timeline" : {}
   },
   "version" : "1.0"
 }

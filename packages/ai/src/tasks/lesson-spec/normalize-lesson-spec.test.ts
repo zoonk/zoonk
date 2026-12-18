@@ -56,6 +56,29 @@ describe(normalizeLessonSpec, () => {
     expect(spec.estimatedMinutes).toBe(2);
   });
 
+  it("never plans a picture on a decision, which the learner would act on blind if it failed to draw", () => {
+    const spec = normalizeLessonSpec({
+      exploreIds,
+      raw: rawSpec([
+        rawScreen({ kind: "explanation", visual: "Two posters", visualKind: "picture" }),
+        rawScreen({ kind: "decision", visual: "Two posters", visualKind: "picture" }),
+        rawScreen({
+          activityTemplate: "slider-graph",
+          kind: "decision",
+          visual: "Two posters",
+          visualKind: "template",
+        }),
+      ]),
+      templateIds,
+    });
+
+    expect(spec.screens.map(({ visual, visualKind }) => ({ visual, visualKind }))).toStrictEqual([
+      { visual: "Two posters", visualKind: "picture" },
+      { visual: null, visualKind: "none" },
+      { visual: null, visualKind: "template" },
+    ]);
+  });
+
   it("turns skill numbers into indexes and drops unknown or repeated ones", () => {
     const spec = normalizeLessonSpec({
       exploreIds,

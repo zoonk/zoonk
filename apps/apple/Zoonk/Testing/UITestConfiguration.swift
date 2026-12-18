@@ -280,6 +280,16 @@
     func undoMemoryChanges(_ changes: [TutorMemoryChange], token: String) async throws -> Bool {
       throw APIError.unavailable
     }
+
+    func decideTeachingChange(
+      changeId: String, decision: TeachingChangeDecision, quote: PlanChangeQuote?, token: String
+    ) async throws -> Components.Schemas.TeachingChangeDecision {
+      throw APIError.unavailable
+    }
+
+    func learnedSuggestion(stepId: String, token: String) async throws -> String? {
+      nil
+    }
   }
 
   private enum UITestProgressFailure: String, Sendable {

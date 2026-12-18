@@ -35,6 +35,9 @@ public enum DataDomain: Hashable, Sendable {
   case userProgress
   case userSession
   case userSubscription
+  /// The learner's situation worlds, which main reads uncached: only this app's keeps, rules and
+  /// restarts change them here.
+  case worlds
 }
 
 public enum ResourceAudience: Sendable {

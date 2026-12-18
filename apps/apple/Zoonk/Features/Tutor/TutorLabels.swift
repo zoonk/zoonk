@@ -18,7 +18,7 @@ extension TutorSuggestion {
   /// words whatever the label says.
   static var lesson: [TutorSuggestion] {
     let ids: [Components.Schemas.CreateLessonQuestionRequest.SuggestionPayload] = [
-      .simpler, .deeper, .example,
+      .simpler, .example, .deeper, .comparison,
     ]
 
     return ids.map { id in
@@ -27,6 +27,7 @@ extension TutorSuggestion {
         case .simpler: String(localized: "Explain it more simply", table: "Tutor")
         case .deeper: String(localized: "Explain in more detail", table: "Tutor")
         case .example: String(localized: "Give me another example", table: "Tutor")
+        case .comparison: String(localized: "Give me a comparison", table: "Tutor")
         }
 
       return TutorSuggestion(id: id.rawValue, label: label, lessonSuggestionID: id.rawValue)

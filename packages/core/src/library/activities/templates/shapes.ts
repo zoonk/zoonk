@@ -1,14 +1,19 @@
 import { z } from "zod";
 import { explanationSchema, labelSchema } from "../../steps/contract/content-schemas";
 import { expressionSchema, identifierSchema } from "../activity-schemas";
+import { spectralColor } from "./_utils/spectral-color";
 import { evaluateOrNull } from "./_utils/template-helpers";
 
 const coordinate = expressionSchema;
+
+/** Light people see, in nanometres: a spectrum's line is drawn in the color of its wavelength. */
+const VISIBLE_NM = { max: 780, min: 380 } as const;
 
 const common = {
   description: explanationSchema.optional(),
   opacity: coordinate.optional(),
   tone: z.enum(["accent", "background", "ink", "secondary"]).optional(),
+  wavelength: z.number().min(VISIBLE_NM.min).max(VISIBLE_NM.max).optional(),
   when: z.strictObject({ name: identifierSchema, values: z.array(z.number()).min(1) }).optional(),
   x: coordinate,
   y: coordinate,
@@ -87,7 +92,10 @@ export function drawShapes(shapes: z.output<typeof shapesSchema>, values: Values
     ({ when }) => !when || when.values.some((value) => values[when.name] === value),
   );
 
-  const drawn = visible.map((item) => draw(item, values));
+  const drawn = visible.map((item) => {
+    const mark = draw(item, values);
+    return mark && { ...mark, color: item.wavelength ? spectralColor(item.wavelength) : null };
+  });
 
   return drawn.some((item) => item === null) || !drawn.some((item) => item && item.opacity > 0)
     ? null

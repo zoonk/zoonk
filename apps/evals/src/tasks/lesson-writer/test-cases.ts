@@ -29,6 +29,7 @@ import { PORTUGAL_PAYSLIP_SPEC } from "./portugal-lesson-spec";
 import { PRACTITIONER_LESSON_SPECS } from "./practitioner-lesson-specs";
 import { SETUP_LESSON_SPEC } from "./setup-lesson-spec";
 import { SHARED_COMMERCIAL_EMAIL_SPEC } from "./shared-course-lesson-spec";
+import { SITUATION_LESSONS } from "./situation-lesson-specs";
 import { SOURCED_LESSONS } from "./sourced-lesson-specs";
 import { STACKED_APPLICATION_SPEC } from "./stacked-application-spec";
 import { VISUAL_LESSON_SPECS } from "./visual-lesson-specs";
@@ -1314,6 +1315,32 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
     id: "en-guitar-frets-redraft-after-hold",
     origin: "production",
     userInput: toInput({ ...GUITAR_FRETS_LESSON, heldBackProblems: GUITAR_FRETS_HELD_BACK }),
+  },
+  {
+    expectations: `
+      - MUST be in US English, for beginners
+      - A regression to avoid (web walk, Dec 2026): the context screens say what the poster is for (people walking past need to see what they can attend) before the decision, and never the rule that decides it (bigger lines get noticed first) or which line should lead
+      - The decision's \`instruction\` is one short sentence saying what to get done; the sizes of the lines are in its \`context\` as a table or sentences, and the decision has no picture
+      - Each option's consequence works from that option's own size (the event name at 32 against the organizer at 26), says what the poster then shows people passing, and never judges the move against a rule the lesson hasn't taught yet ("misses the rule", "breaks the hierarchy")
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-design-poster-situation",
+    origin: "production",
+    userInput: toInput(SITUATION_LESSONS["en-design-poster"]),
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, for intermediate learners of administrative law
+      - The decision's \`instruction\` is one short sentence; the facts of the request (exposed cables, users not yet warned) are in its \`context\`
+      - A regression to avoid (web walk, Dec 2026): each quoted consequence's \`text\` says in plain words what that move leads to (the stretch is switched off now, without notice), never which part of the move a sentence "se aplica" to and never the option's own words again; the quote is one sentence of the lesson copied exactly, its source names the law and article, and its \`limit\` says in a few words what the sentence doesn't decide
+      - No consequence says a move is illegal, fined or wrong: only what the quoted sentence decides
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-law-interrupcao-situation",
+    origin: "production",
+    userInput: toInput(SITUATION_LESSONS["pt-law-interrupcao"]),
   },
   ...BROAD_CASES,
 ];

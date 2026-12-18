@@ -23,16 +23,19 @@ public enum SituationEngine {
     }
   }
 
+  /// `starts` and `pending` come from the learner's world and replace the seed's `start`s.
   public struct Context: Hashable, Sendable {
     public var facts: [String: SituationFactValue]?
+    public var pending: [Pending]?
     public var rule: Rule?
-    /// Carried values from the learner's world, read instead of each quantity's `start`.
     public var starts: [String: Double]?
 
     public init(
-      facts: [String: SituationFactValue]? = nil, rule: Rule? = nil, starts: [String: Double]? = nil
+      facts: [String: SituationFactValue]? = nil, pending: [Pending]? = nil, rule: Rule? = nil,
+      starts: [String: Double]? = nil
     ) {
       self.facts = facts
+      self.pending = pending
       self.rule = rule
       self.starts = starts
     }
@@ -43,6 +46,62 @@ public enum SituationEngine {
     public let count: Double
     public let record: String
     public var remaining: Double
+
+    public init(amount: Double, count: Double, record: String, remaining: Double) {
+      self.amount = amount
+      self.count = count
+      self.record = record
+      self.remaining = remaining
+    }
+  }
+
+  /// What the reducer reads: a lesson's situation, or a chapter case through `caseScene`.
+  public struct Scene: Hashable, Sendable {
+    public struct Outcome: Hashable, Sendable {
+      public let id: String
+      public let check: Situation.Outcome.Check?
+      public let when: SituationPredicate?
+    }
+
+    public let beats: [Situation.Beat]
+    public let eachTurn: Situation.EachTurn
+    public let facts: [Situation.Fact]
+    public let outcomes: [Outcome]
+    public let quantities: [Situation.Quantity]
+    public let records: [Situation.Record]
+    public let ruleSlots: [Situation.RuleSlot]
+    public let turns: [Situation.Turn]
+
+    public init(_ situation: Situation) {
+      beats = situation.beats
+      eachTurn = situation.eachTurn
+      facts = situation.facts
+      outcomes = situation.outcomes.map { Outcome(id: $0.id, check: $0.check, when: $0.when) }
+      quantities = situation.quantities
+      records = situation.records
+      ruleSlots = situation.ruleSlots
+      turns = situation.turns
+    }
+
+    public init(
+      beats: [Situation.Beat], outcomes: [String], quantities: [Situation.Quantity],
+      turns: [Situation.Turn]
+    ) {
+      self.beats = beats
+      eachTurn = Situation.EachTurn()
+      facts = []
+      self.outcomes = outcomes.map { Outcome(id: $0, check: nil, when: nil) }
+      self.quantities = quantities
+      records = []
+      ruleSlots = []
+      self.turns = turns
+    }
+  }
+
+  public enum SceneResult: Hashable, Sendable {
+    case awaiting(beat: Situation.Beat, state: Snapshot)
+    case ended(outcome: String, outcomeTurn: Int?, state: Snapshot)
+    case invalid(String)
   }
 
   public struct TurnTrace: Hashable, Sendable {
@@ -82,61 +141,122 @@ public enum SituationEngine {
 
   // MARK: Running
 
-  /// Plays a situation from its start (or carried values) with the learner's choices, one per beat
-  /// reached, in order.
+  /// Plays a situation from its start (or the learner's world) with the learner's choices, one per
+  /// beat reached, in order.
   public static func run(
     _ situation: Situation, _ choices: [SituationChoice], context: Context = Context()
   ) -> Result {
+    switch run(Scene(situation), choices, context: context) {
+    case .awaiting(let beat, let state): .awaiting(beat: beat, state: state)
+    case .ended(let id, let turn, let state):
+      if let outcome = situation.outcomes.first(where: { $0.id == id }) {
+        .ended(outcome: outcome, outcomeTurn: turn, state: state)
+      } else {
+        .invalid("Unknown outcome \"\(id)\"")
+      }
+    case .invalid(let message): .invalid(message)
+    }
+  }
+
+  public static func run(
+    _ scene: Scene, _ choices: [SituationChoice], context: Context = Context()
+  ) -> SceneResult {
     do {
-      return try play(situation, choices, context: context)
+      return try play(scene, choices, context: context)
     } catch {
       return .invalid(error.message)
     }
   }
 
-  private static func play(
-    _ situation: Situation, _ choices: [SituationChoice], context: Context
-  ) throws(RunError) -> Result {
-    var state = RunState(
-      values: Dictionary(
-        situation.quantities.map { ($0.id, context.starts?[$0.id] ?? $0.start) },
-        uniquingKeysWith: { first, _ in first }))
-    let eachTurnOutcomes = situation.outcomes.filter { $0.check == .eachTurn }
-    var beatIndex = 0
-    var played = 0
-    var ended: (outcome: Situation.Outcome, turn: Int)?
+  static func seededPending(_ records: [Situation.Record]) -> [Pending] {
+    records.compactMap { record in
+      record.start.map {
+        Pending(
+          amount: $0.amount, count: Double($0.count), record: record.id,
+          remaining: Double($0.remaining))
+      }
+    }
+  }
 
-    for turn in situation.turns.indices {
-      state.turn = turn
+  private enum Played {
+    case awaiting(Situation.Beat)
+    case end(Scene.Outcome)
+  }
 
-      for operation in situation.eachTurn.start {
-        _ = try apply(operation, situation, &state, context)
+  /// Plays this turn's beats: the beat still awaiting a choice, the outcome a move ended on, or nil.
+  private static func playTurn(
+    _ scene: Scene, _ choices: [SituationChoice], beatIndex: inout Int, played: inout Int,
+    _ state: inout RunState, _ context: Context
+  ) throws(RunError) -> Played? {
+    while scene.beats.indices.contains(beatIndex), scene.beats[beatIndex].turn == state.turn {
+      let beat = scene.beats[beatIndex]
+
+      guard played < choices.count else {
+        return .awaiting(beat)
       }
 
-      while situation.beats.indices.contains(beatIndex), situation.beats[beatIndex].turn == turn {
-        let beat = situation.beats[beatIndex]
+      let next = try playBeat(beatIndex, choices[played], scene, &state, context)
+      played += 1
 
-        guard played < choices.count else {
-          return .awaiting(beat: beat, state: state.snapshot)
+      switch next {
+      case .next(let index): beatIndex = index
+      case .end(let id):
+        guard let outcome = scene.outcomes.first(where: { $0.id == id }) else {
+          throw RunError(message: "Unknown outcome \"\(id)\"")
         }
 
-        beatIndex = try playBeat(beatIndex, choices[played], situation, &state, context)
-        played += 1
+        return .end(outcome)
+      }
+    }
+
+    return nil
+  }
+
+  private static func play(
+    _ scene: Scene, _ choices: [SituationChoice], context: Context
+  ) throws(RunError) -> SceneResult {
+    var state = RunState(
+      pending: context.pending ?? seededPending(scene.records),
+      values: Dictionary(
+        scene.quantities.map { ($0.id, context.starts?[$0.id] ?? $0.start) },
+        uniquingKeysWith: { first, _ in first }))
+    let eachTurnOutcomes = scene.outcomes.filter { $0.check == .eachTurn }
+    var beatIndex = 0
+    var played = 0
+    var ended: (outcome: Scene.Outcome, turn: Int)?
+    var endedBy: (outcome: Scene.Outcome, turn: Int)?
+
+    for turn in scene.turns.indices where endedBy == nil {
+      state.turn = turn
+
+      for operation in scene.eachTurn.start {
+        _ = try apply(operation, scene, &state, context)
       }
 
-      try applyPending(situation, &state)
+      let result = try playTurn(
+        scene, choices, beatIndex: &beatIndex, played: &played, &state, context)
 
-      for operation in situation.eachTurn.end {
-        _ = try apply(operation, situation, &state, context)
+      if case .awaiting(let beat) = result {
+        return .awaiting(beat: beat, state: state.snapshot)
+      }
+
+      try applyPending(scene, &state)
+
+      for operation in scene.eachTurn.end {
+        _ = try apply(operation, scene, &state, context)
       }
 
       state.trace.append(TurnTrace(pending: state.pending, turn: turn, values: state.values))
 
       if ended == nil {
-        let scope = scopeOf(situation, state, context)
+        let scope = scopeOf(scene, state, context)
         if let outcome = try firstOutcome(eachTurnOutcomes, scope) {
           ended = (outcome, turn)
         }
+      }
+
+      if case .end(let outcome) = result {
+        endedBy = (outcome, turn)
       }
     }
 
@@ -144,25 +264,26 @@ public enum SituationEngine {
       throw RunError(message: "\(choices.count - played) choice(s) left over")
     }
 
-    let outcome: Situation.Outcome?
-    if let ended {
-      outcome = ended.outcome
+    let settled = ended ?? endedBy
+    let outcome: Scene.Outcome?
+    if let settled {
+      outcome = settled.outcome
     } else {
-      let scope = scopeOf(situation, state, context)
-      outcome = try firstOutcome(situation.outcomes.filter { $0.check == .end }, scope)
+      let scope = scopeOf(scene, state, context)
+      outcome = try firstOutcome(scene.outcomes.filter { $0.check == .end }, scope)
     }
 
     guard let outcome else {
       throw RunError(message: "The run ends in no outcome")
     }
 
-    return .ended(outcome: outcome, outcomeTurn: ended?.turn, state: state.snapshot)
+    return .ended(outcome: outcome.id, outcomeTurn: settled?.turn, state: state.snapshot)
   }
 
   private struct RunState {
     var changes: [Change] = []
     var operations = 0
-    var pending: [Pending] = []
+    var pending: [Pending]
     var revealed: Set<String> = []
     var trace: [TurnTrace] = []
     var turn = 0
@@ -175,8 +296,8 @@ public enum SituationEngine {
   }
 
   private static func firstOutcome(
-    _ outcomes: [Situation.Outcome], _ scope: [String: Double]
-  ) throws(RunError) -> Situation.Outcome? {
+    _ outcomes: [Scene.Outcome], _ scope: [String: Double]
+  ) throws(RunError) -> Scene.Outcome? {
     for outcome in outcomes {
       guard let when = outcome.when else { return outcome }
       if try holds(when, scope) { return outcome }
@@ -185,7 +306,7 @@ public enum SituationEngine {
     return nil
   }
 
-  private static func quantity(_ situation: Situation, _ id: String) throws(RunError)
+  private static func quantity(_ situation: Scene, _ id: String) throws(RunError)
     -> Situation.Quantity
   {
     guard let quantity = situation.quantities.first(where: { $0.id == id }) else {
@@ -196,7 +317,7 @@ public enum SituationEngine {
   }
 
   private static func write(
-    _ situation: Situation, _ state: inout RunState, _ id: String, _ next: Double
+    _ situation: Scene, _ state: inout RunState, _ id: String, _ next: Double
   ) throws(RunError) {
     _ = try quantity(situation, id)
     let from = state.values[id] ?? 0
@@ -209,16 +330,26 @@ public enum SituationEngine {
   }
 
   private static func amount(
-    _ situation: Situation, _ quantityId: String, _ source: String, _ scope: [String: Double]
+    _ situation: Scene, _ quantityId: String, _ source: String, _ scope: [String: Double]
   ) throws(RunError) -> Double {
     toUnit(try evaluate(source, scope), try quantity(situation, quantityId).unit)
   }
 
-  /// Returns the beat a `goto` names, if it ran.
+  /// Where a move sends the run: a later beat, or its end with an outcome.
+  private enum Jump {
+    case beat(String)
+    case outcome(String)
+  }
+
+  private enum Next {
+    case next(Int)
+    case end(String)
+  }
+
   private static func apply(
-    _ operation: SituationOperation, _ situation: Situation, _ state: inout RunState,
+    _ operation: SituationOperation, _ situation: Scene, _ state: inout RunState,
     _ context: Context, extra: [String: Double] = [:]
-  ) throws(RunError) -> String? {
+  ) throws(RunError) -> Jump? {
     state.operations += 1
 
     if state.operations > maxOperationsPerRun {
@@ -252,14 +383,16 @@ public enum SituationEngine {
     case .reveal(let fact):
       state.revealed.insert(fact)
     case .goto(let beat):
-      return beat
+      return .beat(beat)
+    case .end(let outcome):
+      return .outcome(outcome)
     }
 
     return nil
   }
 
   /// Each pending record adds its amount to its quantity once a turn, then counts down.
-  private static func applyPending(_ situation: Situation, _ state: inout RunState)
+  private static func applyPending(_ situation: Scene, _ state: inout RunState)
     throws(RunError)
   {
     for index in state.pending.indices {
@@ -303,7 +436,7 @@ public enum SituationEngine {
   }
 
   private static func applyRule(
-    _ move: Situation.Move, _ situation: Situation, _ state: inout RunState, _ context: Context
+    _ move: Situation.Move, _ situation: Scene, _ state: inout RunState, _ context: Context
   ) throws(RunError) {
     guard let rule = context.rule else { return }
 
@@ -330,11 +463,11 @@ public enum SituationEngine {
     }
   }
 
-  /// Plays one move, then the learner's rule if the move triggers it; returns the next beat index.
+  /// Plays one move, then the learner's rule if the move triggers it.
   private static func playBeat(
-    _ beatIndex: Int, _ choice: SituationChoice, _ situation: Situation, _ state: inout RunState,
+    _ beatIndex: Int, _ choice: SituationChoice, _ situation: Scene, _ state: inout RunState,
     _ context: Context
-  ) throws(RunError) -> Int {
+  ) throws(RunError) -> Next {
     let beat = situation.beats[beatIndex]
 
     guard choice.beat == beat.id else {
@@ -346,18 +479,21 @@ public enum SituationEngine {
     }
 
     let extra = try inputValues(move, choice)
-    var target: String?
+    var jump: Jump?
 
     for operation in move.ops {
       if let next = try apply(operation, situation, &state, context, extra: extra) {
-        target = next
+        jump = next
       }
     }
 
     try applyRule(move, situation, &state, context)
 
-    guard let target else { return beatIndex + 1 }
-    return situation.beats.firstIndex { $0.id == target } ?? -1
+    switch jump {
+    case nil: return .next(beatIndex + 1)
+    case .outcome(let id): return .end(id)
+    case .beat(let id): return .next(situation.beats.firstIndex { $0.id == id } ?? -1)
+    }
   }
 
   // MARK: Values
@@ -408,7 +544,7 @@ public enum SituationEngine {
 
   /// What a formula reads: facts at this turn, quantities now, move inputs, and `turn`.
   private static func scopeOf(
-    _ situation: Situation, _ state: RunState, _ context: Context, extra: [String: Double] = [:]
+    _ situation: Scene, _ state: RunState, _ context: Context, extra: [String: Double] = [:]
   ) -> [String: Double] {
     var scope: [String: Double] = [:]
 
