@@ -14,7 +14,7 @@ What a learner is asked to do beyond the next lesson: the onboarding missions a 
 
 - **A step done is a small mark:** its row's check and one more arc on Today's ring. No screen, no sound.
 - **A whole mission done gets the moment:** one screen on a lesson end's stage, the mission's ring closed in violet with the buddy inside it, the mission's name, "Mission done", the next mission as one row, and Continue. It plays the lesson end's `mission` sound and its two light taps, once.
-- **Only right after the press that finished it, never on load.** A response that can finish one names it in `onboardingMissions.finished`; a read, a retry and another device get it empty, so the moment plays once. After a task it's one screen of the task's end story; after "See plan" it comes before the plan. After the sixth mission the row says daily missions start tomorrow.
+- **Only right after the press that finished it, never on load.** Every write that can finish one answers with `onboardingMissions`, naming it in `finished` (core's `withOnboardingMissions` or `trackFinishedMissions` collects every settlement the write ran); a read, a retry and another device get it empty, so the moment plays once. A step done later by a run, such as a typed mind map that its run links, shows done on the next read with no moment. After a task it's one screen of the task's end story; after "See plan" it comes before the plan. After the sixth mission the row says daily missions start tomorrow.
 
 ## Daily missions
 
