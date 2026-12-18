@@ -451,7 +451,8 @@ final class TutorConversation {
         return page
       }
 
-      missionMoment = asked.missionMoment
+      // A moment shows only in the Buddy conversation whose question earned it, as on main.
+      if case .plan = scope { missionMoment = asked.missionMoment }
       // A learner's first question earns the Diamond glasses, which the collection and the buddy
       // count read as progress.
       var changed: Set<DataDomain> = [.userProgress]
