@@ -168,13 +168,28 @@ function ChangeActions({
   return null;
 }
 
+const STANDALONE_CARD = {
+  className: cn(
+    SURFACE_CLASS,
+    TUTOR_CARD_WIDTH_CLASS,
+    "focus-visible:ring-ring/50 p-3 outline-none focus-visible:ring-[3px]",
+  ),
+  heading: "h3",
+  tabIndex: -1,
+} as const;
+
+/** Inside the change card that applies it: that card's surface, title and buttons stand for it. */
+const EMBEDDED_CARD = { className: undefined, heading: "h4", tabIndex: undefined } as const;
+
 export function TutorPlanChange({
   change,
   decide,
+  embedded = false,
   lessonId,
   onAnswered,
 }: {
   change: PlanChangeView;
+  embedded?: boolean;
   lessonId?: string;
   decide: DecideTutorPlanChange;
   onAnswered: (change: PlanChangeView) => void;
@@ -197,24 +212,25 @@ export function TutorPlanChange({
   const deepen = change.deepen;
   const operation = change.operations.find((edit) => edit.kind === "deepenTopic");
   const sameLesson = Boolean(operation && lessonId === operation.anchorLessonId);
+  const card = embedded ? EMBEDDED_CARD : STANDALONE_CARD;
+  const Heading = card.heading;
 
   return (
     <section
       aria-labelledby={titleId}
       className={cn(
-        SURFACE_CLASS,
-        TUTOR_CARD_WIDTH_CLASS,
+        card.className,
         change.status === "replaced" && "text-muted-foreground",
-        "focus-visible:ring-ring/50 flex flex-col gap-3 p-3 outline-none focus-visible:ring-[3px]",
+        "flex flex-col gap-3",
       )}
       data-status={change.status}
       ref={cardRef}
-      tabIndex={-1}
+      tabIndex={card.tabIndex}
     >
       <div className="flex flex-col gap-1">
-        <h3 aria-live="polite" className="text-sm leading-snug font-semibold" id={titleId}>
+        <Heading aria-live="polite" className="text-sm leading-snug font-semibold" id={titleId}>
           {deepen?.topic ?? words.title}
-        </h3>
+        </Heading>
 
         {!deepen &&
           words.why.map((line) => (
@@ -237,14 +253,16 @@ export function TutorPlanChange({
 
       <StatusRegion className="text-muted-foreground text-sm">{statusLine}</StatusRegion>
 
-      <ChangeActions
-        answer={answer}
-        canApply={change.canApply}
-        canUndo={change.canUndo}
-        isPending={isPending}
-        overridesNotice={change.officialDate !== null}
-        status={change.status}
-      />
+      {!embedded && (
+        <ChangeActions
+          answer={answer}
+          canApply={change.canApply}
+          canUndo={change.canUndo}
+          isPending={isPending}
+          overridesNotice={change.officialDate !== null}
+          status={change.status}
+        />
+      )}
 
       {failed && <ChangeSaveError />}
     </section>

@@ -1,10 +1,13 @@
 import { drawShapes } from "@zoonk/core/library/activities/templates/shapes";
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
+import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { keyedByPosition } from "../_utils/position-keys";
 
 type Primitive = NonNullable<ReturnType<typeof drawShapes>>[number];
 
 const FILL_OPACITY = 0.45;
+const DRAWING_WIDTH = 320;
+const MIN_LABEL_PIXELS = 12;
 
 const tones = {
   accent: "text-viz-accent",
@@ -13,7 +16,8 @@ const tones = {
   secondary: "text-viz-secondary",
 };
 
-function PrimitiveMark({ item }: { item: Primitive }) {
+/** `minLabelSize`: the smallest font size, in the drawing's units, that still draws a 12px label. */
+function PrimitiveMark({ item, minLabelSize }: { item: Primitive; minLabelSize: number }) {
   const { x, y, opacity, tone } = item;
   const style = { className: tones[tone], opacity };
 
@@ -44,7 +48,13 @@ function PrimitiveMark({ item }: { item: Primitive }) {
       );
     case "text":
       return (
-        <text {...style} fill="currentColor" fontSize={item.size} x={x} y={y}>
+        <text
+          {...style}
+          fill="currentColor"
+          fontSize={Math.max(item.size, minLabelSize)}
+          x={x}
+          y={y}
+        >
           {item.text}
         </text>
       );
@@ -62,14 +72,18 @@ export function ModelShapes({
 }) {
   const space = useSentenceSpace();
   const items = drawShapes(shapes, values) ?? [];
+  const { measured, ref, width } = useMeasuredWidth<HTMLDivElement>();
+  const minLabelSize = measured ? (MIN_LABEL_PIXELS * DRAWING_WIDTH) / width : 0;
 
   return (
     <>
-      <svg aria-hidden="true" className="mx-auto w-full max-w-sm" viewBox="0 0 320 200">
-        {keyedByPosition(items, (item) => item.kind).map(({ item, key }) => (
-          <PrimitiveMark key={key} item={item} />
-        ))}
-      </svg>
+      <div className="mx-auto w-full max-w-sm" ref={ref}>
+        <svg aria-hidden="true" className="block w-full" viewBox="0 0 320 200">
+          {keyedByPosition(items, (item) => item.kind).map(({ item, key }) => (
+            <PrimitiveMark key={key} item={item} minLabelSize={minLabelSize} />
+          ))}
+        </svg>
+      </div>
       <p aria-live="polite" className="sr-only">
         {items.flatMap((item) => item.description ?? []).join(space)}
       </p>

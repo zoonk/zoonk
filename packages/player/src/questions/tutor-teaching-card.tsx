@@ -164,9 +164,12 @@ function useStatusLine(status: TeachingChangeView["status"]): string | null {
  */
 export function TutorTeachingCard({
   change,
+  plan,
   question,
 }: {
   change: TeachingChangeView;
+  /** The question's plan change, drawn without its own buttons since this card's answer applies and undoes it. */
+  plan: React.ReactNode;
   question: LessonQuestionResource;
 }) {
   const titleId = useId();
@@ -200,6 +203,8 @@ export function TutorTeachingCard({
       )}
 
       <ReachMarks reach={change.reach} />
+
+      {plan}
 
       <StatusRegion className="text-muted-foreground text-sm">{statusLine}</StatusRegion>
 

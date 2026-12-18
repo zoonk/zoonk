@@ -27,7 +27,7 @@ export function ActivityModelSliders({
   baseline: ModelValues | undefined;
   disabled: boolean;
   onChange: (name: string, value: number) => void;
-  plot: { name: string; left: number; right: number };
+  plot?: { name: string; left: number; right: number };
   output: { label: string; value: string };
   values: ModelValues;
   variables: readonly Variable[];
@@ -53,9 +53,9 @@ export function ActivityModelSliders({
             max={variable.max}
             min={variable.min}
             onValueChange={(next) => onChange(variable.name, next)}
-            plot={variable.name === plot.name ? plot : undefined}
+            plot={variable.name === plot?.name ? plot : undefined}
             scale={
-              variable.name !== plot.name && (
+              variable.name !== plot?.name && (
                 <div
                   aria-hidden="true"
                   className="text-muted-foreground flex justify-between text-xs tabular-nums"

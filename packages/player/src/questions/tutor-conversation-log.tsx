@@ -113,8 +113,7 @@ function ConversationTurns({
   renderPlanChange,
   renderToolOffer,
 }: Pick<ConversationLogProps, "identity" | "renderPlanChange" | "renderToolOffer">) {
-  const controller = useLessonQuestionController();
-  const { state } = controller;
+  const { state } = useLessonQuestionController();
   const { now } = useLearnerClock();
   const last = state.questions.at(-1);
   const latestId = state.creating ? SENDING_TURN_ID : (last?.id ?? null);
@@ -138,14 +137,8 @@ function ConversationTurns({
           <QuestionTurn
             identity={identity}
             page
-            planChange={
-              question.planChange &&
-              renderPlanChange({
-                change: question.planChange,
-                onAnswered: controller.answerPlanChange,
-              })
-            }
             question={question}
+            renderPlanChange={renderPlanChange}
             toolOffer={question.toolOffer && renderToolOffer(question.toolOffer)}
           />
           {question.id === latestId && <OpenPageHere />}

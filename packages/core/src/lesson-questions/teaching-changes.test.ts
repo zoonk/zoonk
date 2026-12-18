@@ -4,6 +4,10 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
+import { seenQuote } from "../plans/_test-utils/seen-quote";
+import { createGoalPath } from "../plans/create-goal-plan";
+import { proposePathChange } from "../plans/propose-plan-change";
 import { decideTeachingChange } from "./decide-teaching-change";
 import { proposeTeachingChange } from "./figures/propose-teaching-change";
 
@@ -46,6 +50,63 @@ async function askedBuddy() {
 
 const decision = (status: "applied" | "undone") => ({ quote: null, status }) as const;
 
+async function askedBuddyWithPlanChange() {
+  const [user, library] = await Promise.all([
+    userFixture(),
+    planLibraryFixture({
+      skills: [
+        { area: "Math", lessons: 2 },
+        { area: "Biology", lessons: 0, size: 2 },
+      ],
+    }),
+  ]);
+
+  const { goal, plan } = await unplannedGoalFixture({ userId: user.id });
+  await createGoalPath({ goalId: goal.id, graph: library.graph });
+  mockSession(user.id);
+
+  const proposal = await proposePathChange({
+    goalId: goal.id,
+    operations: [{ areas: ["Biology"], kind: "skipAreas" }],
+    reason: "Focus on math.",
+    source: "memory",
+  });
+
+  if (proposal.status !== "proposed") {
+    throw new Error(`Expected a plan proposal, got ${proposal.status}`);
+  }
+
+  const thread = await prisma.lessonQuestionThread.create({
+    data: { goalId: goal.id, kind: "plan", userId: user.id },
+  });
+
+  const question = await prisma.lessonQuestion.create({
+    data: {
+      contextKind: "plan",
+      contextSnapshot: {},
+      goalId: goal.id,
+      planChangeId: proposal.changeId,
+      question: `Only math. ${SENTENCE}`,
+      requestFingerprint: "example",
+      requestId: randomUUID(),
+      status: "running",
+      threadId: thread.id,
+    },
+  });
+
+  const proposed = await proposeTeachingChange({
+    questionId: question.id,
+    revision: 0,
+    teaching: { forms: ["diagram"], sentence: SENTENCE },
+  });
+
+  if (!proposed.change) {
+    throw new Error(`Expected a proposal, got ${JSON.stringify(proposed.result)}`);
+  }
+
+  return { change: proposed.change, planChangeId: proposal.changeId, planId: plan.id };
+}
+
 describe("a teaching change the buddy proposed", () => {
   it("keeps the learner's sentence once on Apply and owes the goal's lens", async () => {
     const { change, goal, question, userId } = await askedBuddy();
@@ -84,6 +145,32 @@ describe("a teaching change the buddy proposed", () => {
     await expect(prisma.learnerSaying.findMany({ where: { userId } })).resolves.toMatchObject([
       { removedAt: expect.any(Date) },
     ]);
+  });
+
+  it("applies its plan change with it and takes both back on Undo", async () => {
+    const { change, planChangeId, planId } = await askedBuddyWithPlanChange();
+    const lessons = () => prisma.planItem.count({ where: { kind: "lesson", planId } });
+    const before = await lessons();
+
+    expect(change.reach).toContain("plan");
+
+    await expect(
+      decideTeachingChange({
+        changeId: change.id,
+        decision: { quote: await seenQuote(planChangeId), status: "applied" },
+      }),
+    ).resolves.toMatchObject({ change: { status: "applied" }, planChange: { status: "applied" } });
+
+    await expect(lessons()).resolves.toBe(before - 1);
+
+    await expect(
+      decideTeachingChange({ changeId: change.id, decision: decision("undone") }),
+    ).resolves.toMatchObject({
+      change: { status: "undone" },
+      planChange: { canApply: false, status: "declined" },
+    });
+
+    await expect(lessons()).resolves.toBe(before);
   });
 
   it("waits for the screen's drawing before it can be applied", async () => {

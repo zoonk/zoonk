@@ -4,7 +4,7 @@ import {
   type LessonQuestionContextSummary,
   type LessonQuestionMemoryChange,
 } from "@zoonk/core/lesson-questions/contract";
-import { TutorActionVariant } from "@zoonk/learn/conversation/tutor-cards";
+import { TutorActionVariant, type TutorCards } from "@zoonk/learn/conversation/tutor-cards";
 import { type TutorIdentity, TutorMessage } from "@zoonk/learn/conversation/tutor-identity";
 import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
 import { Button } from "@zoonk/ui/components/button";
@@ -174,27 +174,72 @@ export function SendingTurn({
   );
 }
 
+type ThreadQuestion = LessonQuestionController["state"]["questions"][number];
+
+/** A plan change a teaching change applies sits inside that change's card, which owns the one decision. */
+function TurnCards({
+  question,
+  renderPlanChange,
+  toolOffer,
+}: {
+  question: ThreadQuestion;
+  renderPlanChange?: TutorCards["renderPlanChange"];
+  toolOffer?: React.ReactNode;
+}) {
+  const { answerPlanChange, latestOffer } = useLessonQuestionController();
+  const { figure, planChange, teachingChange } = question;
+  const changeOwnsPlan = Boolean(teachingChange?.reach.includes("plan"));
+  const variant = question === latestOffer ? "default" : "outline";
+
+  const planCard =
+    planChange &&
+    renderPlanChange?.({
+      change: planChange,
+      embedded: changeOwnsPlan,
+      onAnswered: answerPlanChange,
+    });
+
+  return (
+    <>
+      {teachingChange ? (
+        <TutorActionVariant value={variant}>
+          <TutorTeachingCard
+            change={teachingChange}
+            plan={changeOwnsPlan ? planCard : null}
+            question={question}
+          />
+        </TutorActionVariant>
+      ) : (
+        figure && <TutorFigure figure={figure} />
+      )}
+      {!changeOwnsPlan && <TutorActionVariant value={variant}>{planCard}</TutorActionVariant>}
+      <TutorActionVariant value={planChange?.status === "proposed" ? "outline" : variant}>
+        {toolOffer}
+      </TutorActionVariant>
+    </>
+  );
+}
+
 /** `previous`: the question before it in the thread, whose topic it may share. */
 export function QuestionTurn({
   identity,
   page = false,
-  planChange,
   previous = null,
   question,
+  renderPlanChange,
   toolOffer,
 }: {
   identity: TutorIdentity;
   page?: boolean;
-  planChange?: React.ReactNode;
-  previous?: LessonQuestionController["state"]["questions"][number] | null;
-  question: LessonQuestionController["state"]["questions"][number];
+  previous?: ThreadQuestion | null;
+  question: ThreadQuestion;
+  renderPlanChange?: TutorCards["renderPlanChange"];
   toolOffer?: React.ReactNode;
 }) {
-  const { checkAnswer, latestOffer, retryAnswer, state } = useLessonQuestionController();
+  const { checkAnswer, retryAnswer, state } = useLessonQuestionController();
   const { activeQuestionId, answerError } = state;
   const answering = state.questions.filter(isLessonQuestionAnswerInProgress).length;
   const busy = activeQuestionId !== null || state.creating !== null;
-  const asksPlanChange = question.planChange?.status === "proposed";
 
   return (
     <Turn
@@ -218,23 +263,7 @@ export function QuestionTurn({
       question={question.question}
     >
       {showsTutorCards(question) && (
-        <>
-          {question.teachingChange ? (
-            <TutorActionVariant value={question === latestOffer ? "default" : "outline"}>
-              <TutorTeachingCard change={question.teachingChange} question={question} />
-            </TutorActionVariant>
-          ) : (
-            question.figure && <TutorFigure figure={question.figure} />
-          )}
-          <TutorActionVariant value={question === latestOffer ? "default" : "outline"}>
-            {planChange}
-          </TutorActionVariant>
-          <TutorActionVariant
-            value={question === latestOffer && !asksPlanChange ? "default" : "outline"}
-          >
-            {toolOffer}
-          </TutorActionVariant>
-        </>
+        <TurnCards question={question} renderPlanChange={renderPlanChange} toolOffer={toolOffer} />
       )}
       <MemoryUpdate changes={state.memoryChanges[question.id]} />
     </Turn>

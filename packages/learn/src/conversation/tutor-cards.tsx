@@ -44,6 +44,8 @@ function ToolOfferCard(props: ComponentProps<typeof TutorToolOfferCard>) {
 export type TutorCards = {
   renderPlanChange: (input: {
     change: PlanChangeView;
+    /** Drawn inside the change card that applies it, which owns the decision: no surface, no buttons. */
+    embedded?: boolean;
     onAnswered: (change: PlanChangeView) => void;
   }) => React.ReactNode;
   renderToolOffer: (offer: TutorToolOffer) => React.ReactNode;
@@ -57,8 +59,14 @@ export function getTutorCards({
   lessonId,
 }: TutorCardActions & { lessonId?: string }): TutorCards {
   return {
-    renderPlanChange: ({ change, onAnswered }) => (
-      <PlanChangeCard change={change} decide={decide} lessonId={lessonId} onAnswered={onAnswered} />
+    renderPlanChange: ({ change, embedded, onAnswered }) => (
+      <PlanChangeCard
+        change={change}
+        decide={decide}
+        embedded={embedded}
+        lessonId={lessonId}
+        onAnswered={onAnswered}
+      />
     ),
     renderToolOffer: (offer) => <ToolOfferCard actions={tools} offer={offer} />,
   };

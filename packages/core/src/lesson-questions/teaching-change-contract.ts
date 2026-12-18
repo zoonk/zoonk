@@ -73,7 +73,7 @@ export const teachingChangeDecisionInputSchema = z
       .enum(["applied", "undone"])
       .meta({
         description:
-          "Apply a proposed change (its plan change too), or undo an applied one; its plan change undoes on its own card",
+          "Apply a proposed change (its plan change too), or undo an applied one (its plan change too, which is then declined)",
       }),
     timeZone: answerTimeZoneSchema,
   })
