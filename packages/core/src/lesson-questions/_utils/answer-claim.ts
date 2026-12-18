@@ -51,7 +51,7 @@ async function readAnswerInputs({
   const contextSnapshot = parseLessonQuestionContextSnapshot(question.contextSnapshot);
 
   const [tutor, audience] = await Promise.all([
-    getTutorNeeds({ client: transaction, userId }),
+    getTutorNeeds({ client: transaction, goalId: question.goalId, userId }),
     decideTutorAudience({ question, transaction }),
   ]);
 

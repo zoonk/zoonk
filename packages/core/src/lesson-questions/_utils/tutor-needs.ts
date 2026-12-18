@@ -5,15 +5,18 @@ import { type AddressForm } from "@zoonk/db/enums";
 import { MAX_SAYINGS_IN_PROMPT } from "../../profile/sayings/saying-contract";
 
 /**
- * The newest sayings that reach the learner's active goal, oldest first, word for word. `personal` is set
+ * The newest sayings that reach the goal the question was asked in (`goalId`), oldest first, word
+ * for word: the conversation the learner set them in, whichever goal is open now. `personal` is set
  * whenever anything here would shape the answer. It leaves out the address form: a shared answer is
  * written neutral instead.
  */
 export async function getTutorNeeds({
   client = prisma,
+  goalId,
   userId,
 }: {
   client?: TransactionClient;
+  goalId: string | null;
   userId: string;
 }): Promise<{ addressForm: AddressForm | null; needs: LearnerNeeds; personal: boolean }> {
   const [profile, conditions] = await Promise.all([
@@ -25,11 +28,7 @@ export async function getTutorNeeds({
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: { text: true },
     take: MAX_SAYINGS_IN_PROMPT,
-    where: {
-      OR: [{ goalId: null }, ...(profile?.activeGoalId ? [{ goalId: profile.activeGoalId }] : [])],
-      removedAt: null,
-      userId,
-    },
+    where: { OR: [{ goalId: null }, ...(goalId ? [{ goalId }] : [])], removedAt: null, userId },
   });
 
   const needs = {

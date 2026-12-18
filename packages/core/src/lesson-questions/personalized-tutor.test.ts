@@ -102,6 +102,32 @@ describe("personal tutor inputs", () => {
     },
   );
 
+  it("follows the sayings of the goal the question was asked in, not the goal open now", async () => {
+    const { question, user } = await questionWithNeeds("goal");
+
+    const { goalId } = await prisma.lessonQuestion.findUniqueOrThrow({
+      where: { id: question.id },
+    });
+
+    const open = await goalFixture({ userId: user.id });
+
+    await Promise.all([
+      learningProfileFixture({ activeGoalId: open.id, userId: user.id }),
+      prisma.learnerSaying.createMany({
+        data: [
+          { goalId, source: "buddy", text: "Use cooking examples.", userId: user.id },
+          { goalId: open.id, source: "buddy", text: "Use football examples.", userId: user.id },
+        ],
+      }),
+    ]);
+
+    await expect(claimLessonQuestionAnswer({ questionId: question.id })).resolves.toMatchObject({
+      claim: {
+        learnerNeeds: { sayings: ["Explain things step by step.", "Use cooking examples."] },
+      },
+    });
+  });
+
   it("reads background, context and sensitive support notes for a private answer", async () => {
     const { question, user } = await createLessonQuestionFixture();
 
