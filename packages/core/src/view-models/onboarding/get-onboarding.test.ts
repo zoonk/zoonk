@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
-import { builtPlanFixture, goalFixture } from "@zoonk/testing/fixtures/goals";
+import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";

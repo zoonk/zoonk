@@ -116,6 +116,7 @@ describe("answers that change the questions ahead", () => {
     expect(asked.view.steps).toStrictEqual(["examChoice", "plan"]);
 
     const onQuestion = start(["level", "plan"]);
+
     expect(askRequired({ required: ["examChoice"], state: onQuestion }).current).toBe("level");
   });
 

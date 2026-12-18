@@ -28,9 +28,7 @@ export async function createGoalsFromPlanLinkAction(
     return result;
   }
 
-  return {
-    firstLesson: (await readFirstLessonAction(result.goalId)).firstLesson,
-    goalId: result.goalId,
-    status: "created",
-  };
+  const { firstLesson } = await readFirstLessonAction(result.goalId);
+
+  return { firstLesson, goalId: result.goalId, status: "created" };
 }

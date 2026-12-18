@@ -299,6 +299,7 @@ export function askRequired({
     ...required.filter((step) => !state.view.steps.includes(step)),
     ...state.view.steps,
   ];
+
   const view = {
     ...state.view,
     required: [...new Set([...state.view.required, ...required])],

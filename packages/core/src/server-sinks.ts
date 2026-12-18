@@ -36,6 +36,7 @@ export function registerServerSinks(): void {
   registerGuestLinkSink(async (tx, userId) => {
     const { settleOnboardingMissions } =
       await import("./onboarding-missions/settle-onboarding-missions");
+
     await settleOnboardingMissions(tx, { userId });
   });
 

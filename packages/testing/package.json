@@ -11,6 +11,7 @@
     "./fixtures/activity-contents": "./src/fixtures/activity-contents.ts",
     "./fixtures/activity-contents/activity-checks": "./src/fixtures/activity-contents/activity-checks.ts",
     "./fixtures/blobs": "./src/fixtures/blobs.ts",
+    "./fixtures/built-plan": "./src/fixtures/built-plan.ts",
     "./fixtures/certificates": "./src/fixtures/certificates.ts",
     "./fixtures/challenge-chart-case": "./src/fixtures/challenge-chart-case.ts",
     "./fixtures/challenge-contents": "./src/fixtures/challenge-contents.ts",

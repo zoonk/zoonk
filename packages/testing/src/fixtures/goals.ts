@@ -103,17 +103,6 @@ export async function planFixture({ items, ...attrs }: PlanAttrs & { items?: Pla
   return { ...laidOut.plan, items: created };
 }
 
-/** The goal's plan, made or kept, built from one skill so the learner can be shown it. */
-export async function builtPlanFixture({ goalId }: { goalId: string }) {
-  const graph = { skills: plannedSkills([await skillFixture()]) };
-
-  return prisma.plan.upsert({
-    create: { goalId, graph, inputsKey: "stages:fixture" },
-    update: { graph },
-    where: { goalId },
-  });
-}
-
 /** Tests that add several items in parallel should pass positions. */
 export async function planItemFixture(
   attrs: FixtureAttrs<PlanItem, "facts"> & Pick<PlanItem, "planId">,
