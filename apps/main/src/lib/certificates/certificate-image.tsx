@@ -1,5 +1,4 @@
 import "server-only";
-import { OPEN_GRAPH_LOGO } from "@/lib/metadata/open-graph-logo";
 import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { type CertificateImageVariant } from "@zoonk/utils/certificate-links";
@@ -12,27 +11,25 @@ import { CertificateSheet } from "./certificate-sheet";
 import { CERTIFICATE_SIZES, SHEET_SCALES, TEXT } from "./certificate-spec";
 import { type CertificateView, getCertificateView } from "./certificate-view";
 
-type Drawing = { locale: string; logo: string; view: CertificateView };
+type Drawing = { locale: string; view: CertificateView };
 
 const DRAWINGS: Record<CertificateImageVariant, (drawing: Drawing) => Promise<React.ReactNode>> = {
-  link: async ({ locale, logo, view }) => (
-    <CertificateLink fitted={await fitLink({ locale, view })} logo={logo} view={view} />
+  link: async ({ locale, view }) => (
+    <CertificateLink fitted={await fitLink({ locale, view })} view={view} />
   ),
-  post: async ({ locale, logo, view }) => (
-    <CertificatePost fitted={await fitPost({ locale, view })} logo={logo} view={view} />
+  post: async ({ locale, view }) => (
+    <CertificatePost fitted={await fitPost({ locale, view })} view={view} />
   ),
-  print: async ({ locale, logo, view }) => (
+  print: async ({ locale, view }) => (
     <CertificateSheet
       fitted={await fitSheet({ locale, scale: SHEET_SCALES.print, view })}
-      logo={logo}
       scale={SHEET_SCALES.print}
       view={view}
     />
   ),
-  screen: async ({ locale, logo, view }) => (
+  screen: async ({ locale, view }) => (
     <CertificateSheet
       fitted={await fitSheet({ locale, scale: SHEET_SCALES.screen, view })}
-      logo={logo}
       scale={SHEET_SCALES.screen}
       view={view}
     />
@@ -54,7 +51,7 @@ export async function renderCertificateImage({
 
   const [view, fonts] = await Promise.all([getCertificateView(facts), getCertificateFonts(locale)]);
 
-  const content = await DRAWINGS[variant]({ locale, logo: OPEN_GRAPH_LOGO, view });
+  const content = await DRAWINGS[variant]({ locale, view });
 
   return new ImageResponse(
     <div

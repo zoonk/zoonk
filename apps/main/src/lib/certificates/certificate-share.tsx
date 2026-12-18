@@ -90,21 +90,13 @@ function ShareBottom({ size, view }: { size: number; view: CertificateView }) {
 }
 
 /** 1200 × 630, every link preview's picture: the page's `og:image`. */
-export function CertificateLink({
-  fitted,
-  logo,
-  view,
-}: {
-  fitted: FittedShare;
-  logo: string;
-  view: CertificateView;
-}) {
+export function CertificateLink({ fitted, view }: { fitted: FittedShare; view: CertificateView }) {
   const { link } = SHARE;
 
   return (
     <ShareCard variant="link">
       <div style={{ alignItems: "center", display: "flex", justifyContent: "space-between" }}>
-        <OpenGraphLogo size={link.logo} src={logo} />
+        <OpenGraphLogo size={link.logo} />
         <span
           style={{
             color: PAPER_COLORS.muted,
@@ -210,20 +202,12 @@ function PostStats({ view }: { view: CertificateView }) {
 }
 
 /** 1080 × 1350, what Share sends as a file on phones; everything sits inside Instagram's 3:4 crop. */
-export function CertificatePost({
-  fitted,
-  logo,
-  view,
-}: {
-  fitted: FittedShare;
-  logo: string;
-  view: CertificateView;
-}) {
+export function CertificatePost({ fitted, view }: { fitted: FittedShare; view: CertificateView }) {
   const { post } = SHARE;
 
   return (
     <ShareCard variant="post">
-      <OpenGraphLogo size={post.logo} src={logo} />
+      <OpenGraphLogo size={post.logo} />
 
       <FreeSpace />
 

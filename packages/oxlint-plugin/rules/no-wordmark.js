@@ -14,13 +14,23 @@ function isLogo(context, node) {
     return true;
   }
 
-  const src = node.openingElement.attributes.find(
-    (attribute) => attribute.type === "JSXAttribute" && attribute.name.name === "src",
-  );
+  if (name === "img") {
+    const src = node.openingElement.attributes.find(
+      (attribute) => attribute.type === "JSXAttribute" && attribute.name.name === "src",
+    );
 
-  return (
-    name === "img" && Boolean(src?.value) && /logo/iu.test(context.sourceCode.getText(src.value))
-  );
+    return Boolean(src?.value) && /logo/iu.test(context.sourceCode.getText(src.value));
+  }
+
+  const inside = node.children
+    .flatMap((child) => rendered(child))
+    .filter(({ node: shown }) => !isBlank(shown));
+
+  return inside.length === 1 && isLogo(context, inside[0].node);
+}
+
+function isBlank(node) {
+  return node.type === "JSXText" && node.value.trim() === "";
 }
 
 /** The words a node shows, or null when part of it isn't plain text. */
@@ -45,41 +55,57 @@ function text(node) {
   return null;
 }
 
-/** What a child list renders, through expressions such as `{open && <Logo />}`. */
-function rendered(node) {
+/**
+ * What a child list renders, through expressions such as `{open && <Logo />}`. Each piece keeps the
+ * branch it sits in, so `{compact ? <Logo /> : name}` isn't read as both side by side.
+ */
+function rendered(node, branches = []) {
   if (node.type === "JSXExpressionContainer") {
-    return rendered(node.expression);
+    return rendered(node.expression, branches);
   }
 
   if (node.type === "LogicalExpression") {
-    return rendered(node.right);
+    return rendered(node.right, branches);
   }
 
   if (node.type === "ConditionalExpression") {
-    return [...rendered(node.consequent), ...rendered(node.alternate)];
+    return [
+      ...rendered(node.consequent, [...branches, { side: 0, test: node }]),
+      ...rendered(node.alternate, [...branches, { side: 1, test: node }]),
+    ];
   }
 
   if (node.type === "JSXFragment") {
-    return node.children.flatMap((child) => rendered(child));
+    return node.children.flatMap((child) => rendered(child, branches));
   }
 
-  return [node];
+  return [{ branches, node }];
+}
+
+function together(first, second) {
+  return !first.branches.some((branch) =>
+    second.branches.some((other) => other.test === branch.test && other.side !== branch.side),
+  );
+}
+
+function namesBrand(node) {
+  return text(node)?.trim().toLowerCase().startsWith(NAME.toLowerCase()) ?? false;
 }
 
 export default defineRule({
   createOnce(context) {
     function check(node) {
       const children = node.children.flatMap((child) => rendered(child));
-      const logo = children.find((child) => isLogo(context, child));
+      const logos = children.filter((child) => isLogo(context, child.node));
 
-      if (!logo) {
-        return;
-      }
-
-      const name = children.find((child) => child !== logo && text(child)?.trim().startsWith(NAME));
-
-      if (name) {
-        context.report({ messageId: "wordmark", node: name });
+      for (const child of children) {
+        if (
+          !logos.includes(child) &&
+          namesBrand(child.node) &&
+          logos.some((logo) => together(logo, child))
+        ) {
+          context.report({ messageId: "wordmark", node: child.node });
+        }
       }
     }
 

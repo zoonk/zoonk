@@ -205,12 +205,10 @@ function SheetFooter({ px, view }: { px: Scale; view: CertificateView }) {
 /** The certificate itself, A4 landscape: what Print and Download give. */
 export function CertificateSheet({
   fitted,
-  logo,
   scale,
   view,
 }: {
   fitted: FittedSheet;
-  logo: string;
   scale: number;
   view: CertificateView;
 }) {
@@ -227,7 +225,7 @@ export function CertificateSheet({
         width: "100%",
       }}
     >
-      <OpenGraphLogo size={px(SHEET.logo)} src={logo} />
+      <OpenGraphLogo size={px(SHEET.logo)} />
 
       <span
         style={{
