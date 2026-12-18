@@ -25,6 +25,7 @@ import {
 import { accountPaths } from "./paths/account";
 import { appAttestPaths } from "./paths/app-attest";
 import { baseMapPaths } from "./paths/base-maps";
+import { buddyTeachingPaths } from "./paths/buddy-teaching";
 import { catalogPaths } from "./paths/catalog";
 import { catalogResourcePaths } from "./paths/catalog-resources";
 import { certificatePaths } from "./paths/certificates";
@@ -160,6 +161,7 @@ const paths = withInternalErrorResponses({
   ...lessonRegenerationPaths,
   ...reviewFlagPaths,
   ...lessonQuestionPaths,
+  ...buddyTeachingPaths,
   ...currentUserProgressPaths,
   ...usernamePaths,
   ...feedbackPaths,

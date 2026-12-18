@@ -60,7 +60,7 @@ export type GoalTutorLookUpStandIn = Partial<Record<GoalTutorLookUp, GoalTutorLo
 
 type GoalTutorInput = Omit<
   GenerateGoalTutorAnswerParams,
-  "links" | "lookUp" | "offerAppTool" | "proposePlanChange"
+  "countUnmetRequest" | "draw" | "links" | "lookUp" | "offerAppTool" | "proposeChange"
 > & {
   /** An app tool omitted by the case is unavailable. */
   appTools?: GoalTutorAppToolStandIn;
@@ -147,6 +147,14 @@ async function generate({
 
   const result = await generateGoalTutorAnswer({
     ...input,
+    countUnmetRequest: (kind) => {
+      requests.push(`cantDo: ${kind}`);
+      return Promise.resolve();
+    },
+    draw: ({ form, what }) => {
+      offers.push(`draw ${form}: ${what}`);
+      return Promise.resolve({ status: "drawing" as const });
+    },
     links,
     lookUp: ({ area, query, what }) => {
       const answer = lookUps?.[what] ?? { status: "notFound" as const, what };
@@ -163,10 +171,26 @@ async function generate({
       results.push(answer);
       return Promise.resolve(answer);
     },
-    proposePlanChange: (changes) => {
-      requests.push(describeChanges(changes));
+    proposeChange: ({ changes, teaching }) => {
+      const plan = changes.length > 0 ? standInPlanChange({ changes, planChange }) : null;
 
-      const answer = standInPlanChange({ changes, planChange });
+      requests.push(
+        [
+          changes.length > 0 && describeChanges(changes),
+          teaching && `teaching: "${teaching.sentence}" (${teaching.forms.join(", ")})`,
+        ]
+          .filter(Boolean)
+          .join("; "),
+      );
+
+      const onScreen = Boolean(input.contextSnapshot.screen);
+      const reach: ("lessons" | "screen")[] = onScreen ? ["screen", "lessons"] : ["lessons"];
+
+      const answer = {
+        plan,
+        teaching: teaching ? { drawing: onScreen, reach, status: "proposed" as const } : null,
+      };
+
       results.push(answer);
       return Promise.resolve(answer);
     },

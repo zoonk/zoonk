@@ -57,5 +57,10 @@ export function showsTutorCards(question: LessonQuestionResource) {
 }
 
 export function hasTutorOffer(question: LessonQuestionResource) {
-  return showsTutorCards(question) && (question.toolOffer !== null || question.planChange !== null);
+  return (
+    showsTutorCards(question) &&
+    (question.toolOffer !== null ||
+      question.planChange !== null ||
+      question.teachingChange !== null)
+  );
 }

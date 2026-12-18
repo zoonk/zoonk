@@ -161,7 +161,6 @@ export default defineConfig({
   optimizeDeps: {
     include: [
       "@streamdown/math",
-      "@streamdown/mermaid",
       "@zoonk/core > d3-geo",
       "@zoonk/learn > katex",
       "@zoonk/ui > @base-ui/react/alert-dialog",

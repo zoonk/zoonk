@@ -4,18 +4,17 @@ import {
   streamLessonQuestionAnswer,
 } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { type PlanScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { joinStepTexts, streamGoalTutorAnswer } from "@zoonk/ai/tasks/tutor/goal-tutor";
+import { type QuestionKind, joinStepTexts } from "@zoonk/ai/tasks/tutor/answer-kind";
+import { streamGoalTutorAnswer } from "@zoonk/ai/tasks/tutor/goal-tutor";
 import {
   type GoalTutorAppToolRequest,
   type GoalTutorAppToolResult,
-  type GoalTutorPlanChangeResult,
 } from "@zoonk/ai/tasks/tutor/goal-tutor-cards";
 import {
   type GoalTutorLookUpRequest,
   type GoalTutorLookUpResult,
 } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { listGoalTutorPages } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
-import { type PlanChangeRequest } from "@zoonk/ai/tasks/tutor/plan-change-requests";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { keepAllowedMarkdownLinks } from "@zoonk/utils/markdown-links";
@@ -23,10 +22,10 @@ import { inReadingScript } from "@zoonk/utils/reading-script";
 import { replaceEmDashes } from "@zoonk/utils/string";
 import { type MemoryChange } from "../memory/memory-contract";
 import { type PlanChangeView } from "../plans/plan-view-contract";
+import { createChangeTools } from "./_utils/change-tools";
 import { getLessonScreen } from "./_utils/lesson-screen";
 import { toAppToolResult } from "./_utils/tutor-app-tool-result";
 import { isGoalTutorAnswer } from "./_utils/tutor-model";
-import { toPlanChangeModelResult } from "./_utils/tutor-plan-change-result";
 import { type TutorReader } from "./_utils/tutor-reader";
 import {
   type claimLessonQuestionAnswer,
@@ -36,7 +35,7 @@ import {
 } from "./answer-lifecycle";
 import { lookUpTutorData } from "./look-up-tutor-data";
 import { offerTutorTool } from "./offer-tutor-tool";
-import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
+import { type TeachingChangeView, type TutorFigureView } from "./teaching-change-contract";
 import { createAnswerLinks } from "./tutor-app-links";
 import { type TutorToolOffer } from "./tutor-tool-offer-contract";
 
@@ -56,6 +55,8 @@ type TutorAnswerTarget = { questionId: string; revision: number; shareAnswer: bo
 export type TutorAnswerRun = {
   answer: AnswerGeneration;
   confirmationLanguage: string | null;
+  /** The drawings the answer started, each sent to the client when its tool returns. */
+  figures: TutorFigureView[];
   /** No answer saves an app link nobody checked. */
   keepLinks: (markdown: string) => string;
   offers: TutorToolOffer[];
@@ -63,6 +64,9 @@ export type TutorAnswerRun = {
   /** Streamed text is written in this reader's script (`createReadingScriptReplacer`). */
   reader: TutorReader | null;
   target: TutorAnswerTarget;
+  teachingChanges: TeachingChangeView[];
+  /** The learner wrote the question, so its answer's kind is kept for their suggestions. */
+  typed: boolean;
 };
 
 function toTarget(claim: ClaimedAnswer): TutorAnswerTarget {
@@ -73,27 +77,10 @@ function startGoalTutorAnswer(
   claim: ClaimedAnswer & { contextSnapshot: PlanScopeContext },
 ): TutorAnswerRun {
   const { contextSnapshot } = claim;
-  const proposals: TutorAnswerRun["proposals"] = [];
   const offers: TutorToolOffer[] = [];
 
-  const proposePlanChange = async (
-    requests: PlanChangeRequest[],
-  ): Promise<GoalTutorPlanChangeResult> => {
-    const { data, error } = await safeAsync(() =>
-      proposeTutorPlanChange({ questionId: claim.questionId, requests, revision: claim.revision }),
-    );
-
-    if (error) {
-      logWarning("[Goal Tutor Plan Change Error]", { error, questionId: claim.questionId });
-      return { reason: "error", status: "notPossible" };
-    }
-
-    if (data.status === "proposed") {
-      proposals.push({ change: data.change, replaced: data.replaced });
-    }
-
-    return toPlanChangeModelResult(data);
-  };
+  const { countUnmet, draw, figures, proposals, proposeChange, teachingChanges } =
+    createChangeTools({ questionId: claim.questionId, revision: claim.revision });
 
   const offerAppTool = async ({
     area,
@@ -153,6 +140,8 @@ function startGoalTutorAnswer(
       addressForm: claim.addressForm,
       analytics: { ...claim.analytics, contentScope: "personal" },
       contextSnapshot,
+      countUnmetRequest: countUnmet,
+      draw,
       learnerMemory: claim.learnerMemory,
       learnerNames: claim.learnerNames,
       learnerNeeds: claim.learnerNeeds,
@@ -161,15 +150,18 @@ function startGoalTutorAnswer(
       offerAppTool,
       practitioner: claim.practitioner,
       priorTurns: claim.priorTurns,
-      proposePlanChange,
+      proposeChange,
       question: claim.question,
     }),
     confirmationLanguage: contextSnapshot.language,
+    figures,
     keepLinks: (markdown) => checkLinks(markdown).markdown,
     offers,
     proposals,
     reader: claim.reader,
     target: toTarget(claim),
+    teachingChanges,
+    typed: claim.typed,
   };
 }
 
@@ -197,11 +189,14 @@ export function startTutorAnswer(claim: ClaimedAnswer): TutorAnswerRun {
       question: claim.question,
     }),
     confirmationLanguage: null,
+    figures: [],
     keepLinks: keepWebLinks,
     offers: [],
     proposals: [],
     reader: claim.reader,
     target: toTarget(claim),
+    teachingChanges: [],
+    typed: false,
   };
 }
 
@@ -211,14 +206,17 @@ async function readCompletion({
 }: {
   confirmation: string | null;
   run: TutorAnswerRun;
-}): Promise<{ completion: LessonQuestionAnswerCompletion; confirmation: string | null }> {
+}): Promise<{
+  completion: LessonQuestionAnswerCompletion & { kind: QuestionKind | null };
+  confirmation: string | null;
+}> {
   const { generation, provenance } = run.answer;
   const [finalStep, steps] = await Promise.all([generation.finalStep, generation.steps]);
 
   // An answer's last step always writes (its tools are off), so one that ends on a tool call was
   // cut off: a provider error after a tool step leaves no error on the step before it.
   const failed = finalStep.finishReason === "error" || finalStep.finishReason === "tool-calls";
-  const words = joinStepTexts(steps);
+  const { kind, text: words } = joinStepTexts(steps);
   const confirmed = failed || words ? null : confirmation;
   const text = words || confirmed;
 
@@ -233,6 +231,7 @@ async function readCompletion({
       answer: run.keepLinks(text),
       finishReason: finalStep.finishReason,
       generatedAt,
+      kind: run.typed ? kind : null,
       model,
       promptVersion,
       provider,

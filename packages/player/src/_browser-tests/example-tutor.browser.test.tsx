@@ -9,6 +9,7 @@ import { getExampleTutorConnection } from "../questions/example-tutor";
 
 const ANSWERS = {
   suggestions: {
+    comparison: "The comparison.",
     deeper: "The deeper answer.",
     example: "A ticket goes from 80 to 100, so it rose 25%.",
     simpler: "The simpler answer.",

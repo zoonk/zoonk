@@ -154,6 +154,7 @@ model Goal {
   lens                       GoalLens?
   explorationInputs          ExplorationInput[]
   situationWorlds            SituationWorld[]
+  teachingChanges            TeachingChange[]
 
   @@index([userId, status])
   @@index([examBlueprintId])

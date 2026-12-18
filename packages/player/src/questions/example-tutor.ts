@@ -104,10 +104,12 @@ export function getExampleTutorConnection(answers: ExampleTutorAnswers): LessonQ
       answer: null,
       context: getContextSummary(input.context),
       createdAt,
+      figure: null,
       id: crypto.randomUUID(),
       planChange: null,
       question: input.question,
       status: "pending",
+      teachingChange: null,
       toolOffer: null,
       updatedAt: createdAt,
     };

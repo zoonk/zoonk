@@ -113,6 +113,8 @@ export type {
   StudyReminder,
   Subscription,
   TestOut,
+  TeachingChange,
+  TutorFigure,
   TutorSharedAnswer,
   User,
   UsageRecord,

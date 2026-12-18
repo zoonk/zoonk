@@ -4,7 +4,8 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { streamOnceAfterOverload } from "../_test-utils/stream-after-overload";
 import { TEST_TUTOR_LINKS } from "../_test-utils/tutor-links";
 import { type PlanScopeContext } from "../lessons/lesson-question-context";
-import { generateGoalTutorAnswer, joinStepTexts, streamGoalTutorAnswer } from "./goal-tutor";
+import { joinStepTexts } from "./answer-kind";
+import { generateGoalTutorAnswer, streamGoalTutorAnswer } from "./goal-tutor";
 import { LOOKUP_DEADLINE_MS } from "./goal-tutor-lookup";
 import { formatGoalTutorPageGuide } from "./goal-tutor-pages";
 import { decideFirstStep } from "./goal-tutor-search";
@@ -85,11 +86,13 @@ async function getInstructions(
 
   const { systemPrompt } = await generateGoalTutorAnswer({
     contextSnapshot: { ...planContext(kind), screen },
+    countUnmetRequest: vi.fn(),
+    draw: vi.fn(),
     links: TEST_TUTOR_LINKS,
     lookUp: vi.fn(),
     offerAppTool: vi.fn(),
     priorTurns: [],
-    proposePlanChange: vi.fn(),
+    proposeChange: vi.fn(),
     question: "Why this today?",
   });
 
@@ -113,11 +116,13 @@ async function firstSteps(decision: { newGoal: boolean; search: boolean }) {
 async function readPagesPrompt(selectedGoal?: true) {
   const { systemPrompt } = await generateGoalTutorAnswer({
     contextSnapshot: { ...planContext("learn"), ...(selectedGoal && { selectedGoal }) },
+    countUnmetRequest: vi.fn(),
+    draw: vi.fn(),
     links: TEST_TUTOR_LINKS,
     lookUp: vi.fn(),
     offerAppTool: vi.fn(),
     priorTurns: [],
-    proposePlanChange: vi.fn(),
+    proposeChange: vi.fn(),
     question: "Where do I see my plan?",
   });
 
@@ -139,11 +144,13 @@ describe(generateGoalTutorAnswer, () => {
 
     const input = {
       contextSnapshot: planContext("learn"),
+      countUnmetRequest: vi.fn(),
+      draw: vi.fn(),
       links: TEST_TUTOR_LINKS,
       lookUp: vi.fn(),
       offerAppTool: vi.fn(),
       priorTurns: [],
-      proposePlanChange: vi.fn(),
+      proposeChange: vi.fn(),
       question: "Why?",
     };
 
@@ -169,17 +176,19 @@ describe(generateGoalTutorAnswer, () => {
 
     const { generation } = streamGoalTutorAnswer({
       contextSnapshot: planContext("language"),
+      countUnmetRequest: vi.fn(),
+      draw: vi.fn(),
       links: TEST_TUTOR_LINKS,
       lookUp: vi.fn(),
       offerAppTool: vi.fn(),
       priorTurns: [],
-      proposePlanChange: vi.fn(),
+      proposeChange: vi.fn(),
       question: "Why?",
     });
 
     await generation.consumeStream();
 
-    expect(joinStepTexts(await generation.steps)).toBe("Because.");
+    expect(joinStepTexts(await generation.steps).text).toBe("Because.");
   });
 
   it("adds the exam's instructions only for an exam goal", async () => {
@@ -264,15 +273,20 @@ describe(generateGoalTutorAnswer, () => {
         steps: [{ toolCalls: [{ toolName }] }],
       } as unknown as Parameters<NonNullable<typeof prepareStep>>[0]);
 
-    const withoutSearch = { activeTools: ["offerAppTool", "proposePlanChange", "lookUp"] };
+    const withoutSearch = {
+      activeTools: ["cantDo", "draw", "offerAppTool", "proposeChange", "lookUp"],
+    };
 
     await expect(after("lookUp")).resolves.toStrictEqual(withoutSearch);
     await expect(after("searchWeb")).resolves.toStrictEqual(withoutSearch);
     await expect(after("offerAppTool")).resolves.toStrictEqual({});
   });
 
-  const CARD_FIRST = { activeTools: ["offerAppTool", "proposePlanChange"], toolChoice: "required" };
-  const WITHOUT_SEARCH = { activeTools: ["offerAppTool", "proposePlanChange", "lookUp"] };
+  const CARD_FIRST = { activeTools: ["offerAppTool", "proposeChange"], toolChoice: "required" };
+
+  const WITHOUT_SEARCH = {
+    activeTools: ["cantDo", "draw", "offerAppTool", "proposeChange", "lookUp"],
+  };
 
   it("shows a new goal's card first and never searches for it", async () => {
     const step = await firstSteps({ newGoal: true, search: false });

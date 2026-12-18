@@ -1,6 +1,7 @@
 import { t } from "../../_utils/localize";
 import { outlineLesson, withPractice } from "../content";
 import { type SeedChapter } from "../types";
+import { arrowsWithSizeLesson } from "./lessons/arrows-with-size";
 import { scientificNotationLesson } from "./lessons/scientific-notation";
 
 export const mathChapters: SeedChapter[] = [
@@ -272,17 +273,7 @@ export const mathChapters: SeedChapter[] = [
     ),
     key: "vectors",
     lessons: [
-      outlineLesson(
-        "arrows-with-size",
-        {
-          description: t(
-            "Why 5 m/s north isn't the same as 5 m/s east.",
-            "Por que 5 m/s para o norte não é o mesmo que 5 m/s para o leste.",
-          ),
-          title: t("Arrows with size and direction", "Setas com tamanho e direção"),
-        },
-        ["vector-concept"],
-      ),
+      arrowsWithSizeLesson,
       outlineLesson(
         "adding-vectors",
         {

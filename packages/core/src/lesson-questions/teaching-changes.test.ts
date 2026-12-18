@@ -1,0 +1,110 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { describe, expect, it } from "vitest";
+import { mockSession } from "../_test-utils/mock-session";
+import { decideTeachingChange } from "./decide-teaching-change";
+import { proposeTeachingChange } from "./figures/propose-teaching-change";
+
+const SENTENCE = "for visuals, do mathematical visuals";
+
+async function askedBuddy() {
+  const { id: userId } = await userFixture();
+  const goal = await goalFixture({ userId });
+  mockSession(userId);
+
+  const thread = await prisma.lessonQuestionThread.create({
+    data: { goalId: goal.id, kind: "plan", userId },
+  });
+
+  const question = await prisma.lessonQuestion.create({
+    data: {
+      contextKind: "plan",
+      contextSnapshot: {},
+      goalId: goal.id,
+      question: `Thanks. ${SENTENCE}`,
+      requestFingerprint: "example",
+      requestId: randomUUID(),
+      status: "running",
+      threadId: thread.id,
+    },
+  });
+
+  const proposed = await proposeTeachingChange({
+    questionId: question.id,
+    revision: 0,
+    teaching: { forms: ["diagram", "explorable"], sentence: SENTENCE },
+  });
+
+  if (!proposed.change) {
+    throw new Error(`Expected a proposal, got ${JSON.stringify(proposed.result)}`);
+  }
+
+  return { change: proposed.change, goal, question, userId };
+}
+
+const decision = (status: "applied" | "undone") => ({ quote: null, status }) as const;
+
+describe("a teaching change the buddy proposed", () => {
+  it("keeps the learner's sentence once on Apply and owes the goal's lens", async () => {
+    const { change, goal, question, userId } = await askedBuddy();
+
+    expect(change).toMatchObject({ canApply: true, reach: ["lessons"], status: "proposed" });
+    await expect(prisma.learnerSaying.count({ where: { userId } })).resolves.toBe(0);
+
+    const [first, second] = await Promise.all([
+      decideTeachingChange({ changeId: change.id, decision: decision("applied") }),
+      decideTeachingChange({ changeId: change.id, decision: decision("applied") }),
+    ]);
+
+    expect([first.status, second.status]).toStrictEqual(["updated", "updated"]);
+
+    await expect(prisma.learnerSaying.findMany({ where: { userId } })).resolves.toMatchObject([
+      { goalId: goal.id, removedAt: null, source: "buddy", sourceRef: question.id, text: SENTENCE },
+    ]);
+
+    await expect(
+      prisma.followUp.findMany({
+        select: { key: true },
+        where: { kind: "compileGoalLens", userId },
+      }),
+    ).resolves.toStrictEqual([{ key: goal.id }]);
+  });
+
+  it("takes the sentence back on Undo", async () => {
+    const { change, userId } = await askedBuddy();
+
+    await decideTeachingChange({ changeId: change.id, decision: decision("applied") });
+
+    await expect(
+      decideTeachingChange({ changeId: change.id, decision: decision("undone") }),
+    ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
+
+    await expect(prisma.learnerSaying.findMany({ where: { userId } })).resolves.toMatchObject([
+      { removedAt: expect.any(Date) },
+    ]);
+  });
+
+  it("waits for the screen's drawing before it can be applied", async () => {
+    const { change, question, userId } = await askedBuddy();
+
+    await prisma.tutorFigure.create({ data: { form: "diagram", questionId: question.id, userId } });
+
+    await expect(
+      decideTeachingChange({ changeId: change.id, decision: decision("applied") }),
+    ).resolves.toStrictEqual({ status: "drawing" });
+
+    await expect(prisma.learnerSaying.count({ where: { userId } })).resolves.toBe(0);
+  });
+
+  it("answers only the learner who was asked", async () => {
+    const { change } = await askedBuddy();
+    const other = await userFixture();
+    mockSession(other.id);
+
+    await expect(
+      decideTeachingChange({ changeId: change.id, decision: decision("applied") }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+  });
+});

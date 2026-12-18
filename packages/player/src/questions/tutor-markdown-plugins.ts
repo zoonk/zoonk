@@ -10,12 +10,6 @@ function needsMath(text: string): boolean {
   return text.includes("$$") || text.includes(String.raw`\(`) || text.includes(String.raw`\[`);
 }
 
-const MERMAID_FENCE = /(?:`{3,}|~{3,})[ \t]*mermaid/iu;
-
-function needsMermaid(text: string): boolean {
-  return MERMAID_FENCE.test(text);
-}
-
 // KaTeX's default HTML needs its stylesheet; MathML, which lessons draw too, needs none.
 const mathPlugin = createOnDemand(() =>
   Promise.all([import("@streamdown/math"), import("rehype-katex")]).then(
@@ -31,17 +25,9 @@ const mathPlugin = createOnDemand(() =>
   ),
 );
 
-const mermaidPlugin = createOnDemand(() =>
-  import("@streamdown/mermaid").then(({ mermaid }) => mermaid),
-);
-
 export function preloadMarkdownPlugins(texts: readonly string[]) {
   if (texts.some((text) => needsMath(text))) {
     void mathPlugin.load();
-  }
-
-  if (texts.some((text) => needsMermaid(text))) {
-    void mermaidPlugin.load();
   }
 }
 
@@ -54,7 +40,6 @@ export function useMarkdownPlugins({
 }): PluginConfig {
   const wait = isStreaming ? false : undefined;
   const math = mathPlugin.useModule({ enabled: needsMath(text), wait });
-  const mermaid = mermaidPlugin.useModule({ enabled: needsMermaid(text), wait });
 
-  return useMemo(() => ({ ...(math && { math }), ...(mermaid && { mermaid }) }), [math, mermaid]);
+  return useMemo(() => (math ? { math } : {}), [math]);
 }

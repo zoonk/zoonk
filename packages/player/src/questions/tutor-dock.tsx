@@ -112,6 +112,7 @@ function useDockSuggestions(buddy: TutorBuddy): OfferedSuggestion[] {
 
   return useTutorSuggestions({
     context: buddy.context,
+    learned: controller.learnedSuggestion,
     lessonSuggestions: controller.suggestions,
     prompts: controller.prompts,
     suggestionsOnly: controller.suggestionsOnly,

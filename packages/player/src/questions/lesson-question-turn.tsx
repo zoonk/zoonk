@@ -22,6 +22,7 @@ import { useLessonQuestionNavigation } from "./lesson-question-navigation";
 import { useLessonQuestionController } from "./lesson-question-provider";
 import { isLessonQuestionAnswerInProgress, showsTutorCards } from "./lesson-question-status";
 import { useModuleSubject } from "./module-subject";
+import { TutorFigure, TutorTeachingCard } from "./tutor-teaching-card";
 import { type LessonQuestionController } from "./use-lesson-questions";
 
 function QuestionContextLabel({
@@ -218,6 +219,13 @@ export function QuestionTurn({
     >
       {showsTutorCards(question) && (
         <>
+          {question.teachingChange ? (
+            <TutorActionVariant value={question === latestOffer ? "default" : "outline"}>
+              <TutorTeachingCard change={question.teachingChange} question={question} />
+            </TutorActionVariant>
+          ) : (
+            question.figure && <TutorFigure figure={question.figure} />
+          )}
           <TutorActionVariant value={question === latestOffer ? "default" : "outline"}>
             {planChange}
           </TutorActionVariant>

@@ -224,9 +224,9 @@ const ENTRIES = [{ kind: "skipAreas", result: "included" }] as const;
 
 const CHANGE_AND_TEST_CALLS: ProviderStreamPart[] = [
   {
-    input: JSON.stringify({ changes: [SKIP_WRITING] }),
+    input: JSON.stringify({ changes: [SKIP_WRITING], teaching: null }),
     toolCallId: "call-1",
-    toolName: "proposePlanChange",
+    toolName: "proposeChange",
     type: "tool-call",
   },
   {
@@ -245,10 +245,12 @@ const CHANGE_AND_TEST_CALLS: ProviderStreamPart[] = [
 
 function createGoalTutorGeneration({
   calls = CHANGE_AND_TEST_CALLS,
+  countUnmetRequest,
+  draw,
   links,
   lookUp,
   offerAppTool,
-  proposePlanChange,
+  proposeChange,
   intro = "Sure.",
   silent = false,
 }: Parameters<typeof streamGoalTutorAnswer>[0] & {
@@ -302,7 +304,7 @@ function createGoalTutorGeneration({
     prompt: "No studying on Saturdays",
     stopWhen: isStepCount(2),
     tools: {
-      ...createCardTools({ offerAppTool, proposePlanChange }),
+      ...createCardTools({ countUnmetRequest, draw, offerAppTool, proposeChange }),
       lookUp: createLookUpTool({ links, lookUp }),
     },
   });
@@ -370,6 +372,7 @@ describe("lesson question answer route", () => {
       answer: ANSWER,
       finishReason: "stop",
       generatedAt: PROVENANCE.generatedAt,
+      kind: null,
       model: PROVENANCE.model,
       promptVersion: PROVENANCE.promptVersion,
       provider: PROVENANCE.provider,
@@ -668,9 +671,9 @@ describe("lesson question answer route", () => {
           modelRead.push(result);
           return result;
         },
-        proposePlanChange: async (request) => {
-          const result = await input.proposePlanChange(request);
-          modelRead.push(result);
+        proposeChange: async (request) => {
+          const result = await input.proposeChange(request);
+          modelRead.push(result.plan);
           return result;
         },
       }),
@@ -804,6 +807,41 @@ describe("lesson question answer route", () => {
     expect(body).toContain(savedPart);
     expect(body.indexOf(savedPart)).toBeGreaterThan(body.indexOf("this site"));
     expect(body.indexOf(savedPart)).toBeLessThan(body.indexOf('"type":"finish"'));
+  });
+
+  it("keeps what a typed question asked for and never shows the line that names it", async () => {
+    vi.mocked(claimLessonQuestionAnswer).mockResolvedValue({
+      claim: {
+        analytics: { distinctId: USER_ID, goalId: GOAL_ID },
+        contextSnapshot: { language: "en", scope: { kind: "plan" } },
+        learnerMemory: [],
+        priorTurns: [],
+        question: "Why is the across part first?",
+        questionId: QUESTION_ID,
+        revision: 3,
+        shareAnswer: false,
+        typed: true,
+      },
+      status: "ready",
+    } as never);
+
+    vi.mocked(streamGoalTutorAnswer).mockImplementation((input) =>
+      createGoalTutorGeneration({
+        ...input,
+        calls: [],
+        intro: "KIND: why\nBecause x comes first.",
+      }),
+    );
+
+    const response = await createAnswerResponse();
+    const body = await response.text();
+    await Promise.all(afterTasks);
+
+    expect(body).not.toContain("KIND");
+
+    expect(completeLessonQuestionAnswer).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ answer: expect.stringMatching(/^Because x/u), kind: "why" }),
+    );
   });
 
   it("saves a lesson tutor's answer with its web links only: it's given no app link to keep", async () => {
