@@ -13,6 +13,7 @@ struct TodayPathStageSection: View {
         SectionTitle(Text(verbatim: stage.name), role: .section) {
           Text("\(stage.lessonsDone) of \(stage.lessonsTotal)", tableName: "DesignSystem")
         }
+        .layoutBlock(.heading, text: Text(verbatim: stage.name))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: stage.spoken))
         .accessibilityAddTraits(.isHeader)

@@ -65,7 +65,7 @@
       /// A row whose layout put its value under its title (`layoutStacks(_:)`).
       var stacked = false
       var current = false
-      /// The fold whose open rows hold this one (`layoutNest()`), a group of their own.
+      /// The fold whose open rows hold this one (`layoutNest(_:)`), a group of their own.
       var nest: UUID?
       /// An action drawn disabled: it still counts toward one filled action, and says it's disabled.
       var disabled = false
@@ -362,14 +362,6 @@
       } else {
         content
       }
-    }
-  }
-
-  struct LayoutNestReporter: ViewModifier {
-    @State private var id = UUID()
-
-    func body(content: Content) -> some View {
-      content.environment(\.layoutNestID, id)
     }
   }
 
