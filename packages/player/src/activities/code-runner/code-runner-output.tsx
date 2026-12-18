@@ -153,10 +153,13 @@ function ErrorOutput({ run }: { run: ProgramRun }) {
   );
 }
 
-/** `hidesOutput` keeps the output's room while the working code, which didn't print it, shows. */
+/**
+ * `output` is `hidden` while the working code, which didn't print it, shows, keeping its room, and
+ * `none` once the solution is revealed with no run of the learner's to show.
+ */
 function OutputComparison({
   expected,
-  hidesOutput,
+  output,
   isNeutral,
   isStale,
   run,
@@ -164,7 +167,7 @@ function OutputComparison({
   status,
 }: {
   expected: string | null;
-  hidesOutput: boolean;
+  output: "hidden" | "none" | "shown";
   isNeutral: boolean;
   isStale: boolean;
   run: ProgramRun | null;
@@ -172,6 +175,7 @@ function OutputComparison({
   status: string | null;
 }) {
   const t = useExtracted();
+  const comparesCells = expected !== null && output !== "none";
 
   const difference =
     showsDifference && run?.stop === "done" && expected !== null
@@ -183,26 +187,33 @@ function OutputComparison({
       className={cn(
         ACTIVITY_BOX_CLASS,
         "grid grid-cols-1 overflow-hidden",
-        expected !== null && "@md:grid-cols-2",
+        comparesCells && "@md:grid-cols-2",
       )}
     >
-      <OutputCell
-        className={cn(isStale && run && "opacity-60")}
-        label={t("Output")}
-        status={status}
-      >
-        <div className={cn(hidesOutput && "invisible")}>
-          <PrintedOutput
-            difference={difference?.output}
-            hasTarget={expected !== null && !isNeutral}
-            matches={run?.stop === "done" && expected !== null && sameOutput(run.output, expected)}
-            run={run}
-          />
-        </div>
-      </OutputCell>
+      {output !== "none" && (
+        <OutputCell
+          className={cn(isStale && run && "opacity-60")}
+          label={t("Output")}
+          status={status}
+        >
+          <div className={cn(output === "hidden" && "invisible")}>
+            <PrintedOutput
+              difference={difference?.output}
+              hasTarget={expected !== null && !isNeutral}
+              matches={
+                run?.stop === "done" && expected !== null && sameOutput(run.output, expected)
+              }
+              run={run}
+            />
+          </div>
+        </OutputCell>
+      )}
 
       {expected !== null && (
-        <OutputCell className="border-t @md:border-t-0 @md:border-l" label={t("Expected")}>
+        <OutputCell
+          className={cn(comparesCells && "border-t @md:border-t-0 @md:border-l")}
+          label={t("Expected")}
+        >
           <ProgramOutput difference={difference?.expected} text={expected} />
         </OutputCell>
       )}
@@ -235,6 +246,22 @@ function RunNote({
   })();
 
   return note && <p className="text-muted-foreground text-xs">{note}</p>;
+}
+
+function outputShown({
+  revealed,
+  run,
+  showsSolution,
+}: {
+  revealed: boolean;
+  run: ProgramRun | null;
+  showsSolution: boolean;
+}) {
+  if (revealed && run === null) {
+    return "none";
+  }
+
+  return showsSolution ? "hidden" : "shown";
 }
 
 /**
@@ -274,7 +301,7 @@ export function CodeRunnerOutput({
     <div className="@container flex flex-col gap-3">
       <OutputComparison
         expected={expected}
-        hidesOutput={showsSolution || (revealed && run === null)}
+        output={outputShown({ revealed, run, showsSolution })}
         isNeutral={isNeutral}
         isStale={isStale}
         run={run}
