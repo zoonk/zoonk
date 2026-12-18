@@ -155,6 +155,14 @@ describe(validateSituation, () => {
     expect(codes(situation)).toContain("ruleProtectsNothing");
   });
 
+  it("refuses a trigger the practice case never plays, since that rule would do nothing", () => {
+    const situation = edited(parcelamento, (draft) => {
+      draft.ruleSlots[0]!.triggers.unshift({ id: "onWait", label: "esperar", move: "wait" });
+    });
+
+    expect(codes(situation)).toStrictEqual(["ruleTriggerIdle"]);
+  });
+
   it("a predict twist needs exactly one option holding the run's value", () => {
     const situation = edited(parcelamento, (draft) => {
       const twist = draft.twists[0]!;

@@ -31,6 +31,7 @@ type SituationIssueCode =
   | "pending"
   | "rounding"
   | "ruleProtectsNothing"
+  | "ruleTriggerIdle"
   | "shape"
   | "soundReachesBite"
   | "taggedFlipKeepsBite"
@@ -197,6 +198,13 @@ function ruleIssues(situation: Situation): SituationIssue[] {
       return [{ code: "invalidPath", message: `Rule "${slot.id}" practice case: ${without}` }];
     }
 
+    const idle = slot.triggers
+      .filter((trigger) => !slot.practice.choices.some((choice) => choice.move === trigger.move))
+      .map((trigger) => ({
+        code: "ruleTriggerIdle" as const,
+        message: `Rule "${slot.id}": the practice case never plays "${trigger.move}", so "${trigger.label}" does nothing there. A trigger is the moment the rule waits for, which the practice case plays, never one of the moves the rule picks between`,
+      }));
+
     const protects = ruleOptions(situation).some((rule) => {
       if (!rule || rule.slot !== slot.id) {
         return false;
@@ -206,14 +214,8 @@ function ruleIssues(situation: Situation): SituationIssue[] {
       return isBite(without) && typeof withRule !== "string" && !isBite(withRule);
     });
 
-    return protects
-      ? []
-      : [
-          {
-            code: "ruleProtectsNothing",
-            message: `Rule "${slot.id}" never turns the practice case's bite into a safe end`,
-          },
-        ];
+    const message = `Rule "${slot.id}" never turns the practice case's bite into a safe end`;
+    return protects ? idle : [...idle, { code: "ruleProtectsNothing", message }];
   });
 }
 
