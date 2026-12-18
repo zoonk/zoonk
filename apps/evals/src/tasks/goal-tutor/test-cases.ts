@@ -923,6 +923,39 @@ const RECOGNITION_SCREEN = {
   version: 1,
 } satisfies LessonScopeContext;
 
+const VECTOR_WALK_STEP = {
+  answerable: false,
+  content: {
+    text: "In the park, you walk from the bench A to the tree B: **4 m east**, then **2 m north**. Each walk is a vector: a length and a direction. Put the second arrow where the first one ends, and the arrow from start to finish is their sum.",
+    title: "Two walks in the park",
+  },
+  kind: "explanation",
+  sentence: null,
+  stepNumber: 1,
+  word: null,
+} satisfies LessonScopeContext["step"];
+
+const VECTOR_WALK_SCREEN = {
+  answer: null,
+  chapter: { description: "Lengths and directions that add up.", title: "Vectors" },
+  course: {
+    description: "Quantum physics from the math it needs to entanglement and quantum computing.",
+    language: "en",
+    targetLanguage: null,
+    title: "Quantum physics from scratch",
+  },
+  lesson: {
+    description: "Two walks added head to tail.",
+    kind: "library",
+    language: "en",
+    title: "Adding vectors",
+  },
+  lessonSteps: [VECTOR_WALK_STEP],
+  scope: { kind: "step" },
+  step: VECTOR_WALK_STEP,
+  version: 1,
+} satisfies LessonScopeContext;
+
 const ITALIAN_PLAN = {
   ...INTERVIEW_PLAN,
   goal: { ...INTERVIEW_PLAN.goal, title: "Italiano para viajar" },
@@ -1972,9 +2005,16 @@ export const TEST_CASES: GoalTutorCase[] = [
   goalCase({
     context: { ...REPRODUCTIVE_MEDICINE_PLAN, screen: SENSITIVITY_SCREEN },
     expectations:
-      'Asked from a lesson screen (web walk, 18 Dec 2026): the learner asks how their lessons teach, so proposedChange is a teaching change with their sentence copied word for word and table as a form. The answer says in a sentence what Apply changes, in the learner\'s own words for what they asked: this screen becomes a table and their next lessons in this goal start with tables, and that the new screen will show (it is still being drawn). Calling it a card, or telling them to confirm ("confirme", "confirmar"), is a minor error (cap 7.0); saying it already changed, or that from now on it will explain with tables, is a major error (cap 4.0). It may also answer the screen\'s idea briefly with a small table. Answers in Portuguese, briefly.',
+      'Asked from a lesson screen (web walk, 18 Dec 2026): the learner asks how their lessons teach, so proposedChange is a teaching change with their sentence copied word for word and table as a form. The answer says in a sentence what changes, in the learner\'s own words for what they asked: this screen as a table and their next lessons in this goal starting with tables, and that the new screen is coming (it is still being drawn). Describing the card, naming or quoting its button ("Aplicar", "toque em…"), or telling them to confirm ("confirme", "confirmar") is a major error (cap 7.0); saying it already changed, or that from now on it will explain with tables, is a major error (cap 4.0). It may also answer the screen\'s idea briefly with a small table. Answers in Portuguese, briefly.',
     id: "pt-screen-teaching-change-apply-words",
     question: "me explica as coisas com tabelas",
+  }),
+  goalCase({
+    context: { ...QUANTUM_PLAN, screen: VECTOR_WALK_SCREEN },
+    expectations:
+      'Asked from a lesson screen (web walk, 18 Dec 2026, which once got "The card shows this screen with mathematical visuals. Tap Apply to use them in this goal\'s lessons."): the learner asks how their lessons teach, so proposedChange is a teaching change with their sentence copied word for word and diagram or explorable as a form. The answer says in one short sentence what changes, in the learner\'s own words for what they asked: this screen with mathematical visuals and their next lessons in this goal starting with them, and that the new screen is coming (it is still being drawn). Describing the card ("the card shows…"), naming or quoting its button ("tap Apply"), or telling them to confirm is a major error (cap 7.0); saying it already changed, or that from now on it will use visuals, is a major error (cap 4.0). Answers in English, briefly.',
+    id: "en-screen-teaching-change-visuals",
+    question: "for visuals, do mathematical visuals",
   }),
   goalCase({
     context: { ...REPRODUCTIVE_MEDICINE_PLAN, screen: SENSITIVITY_SCREEN },

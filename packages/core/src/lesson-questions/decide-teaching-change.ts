@@ -64,7 +64,7 @@ async function keepSentence({ found, userId }: { found: FoundChange; userId: str
   await writeLearnerChange({ userId }, async (tx) => {
     const claimed = await tx.teachingChange.updateMany({
       data: { decidedAt: new Date(), status: "applied" },
-      where: { id: found.id, status: "proposed" },
+      where: { id: found.id, status: { in: ["proposed", "undone"] } },
     });
 
     if (claimed.count === 0) {
@@ -127,8 +127,8 @@ async function undoTeachingChange({
 
 /**
  * The learner's answer to a teaching change the buddy proposed: Apply keeps their sentence and
- * applies the question's plan change with it, Undo takes both back. Answering twice changes
- * nothing more.
+ * applies the question's plan change with it, Undo takes both back, and Apply after Undo applies
+ * them again. Answering twice changes nothing more.
  */
 export async function decideTeachingChange({
   changeId,
@@ -158,7 +158,7 @@ export async function decideTeachingChange({
   const figureBefore = toTutorFigureView(found.question.figure);
   let planChange: PathChangeView | null = null;
 
-  if (decision.status === "applied" && found.status === "proposed") {
+  if (decision.status === "applied" && found.status !== "applied") {
     if (figureBefore?.status === "drawing") {
       return { status: "drawing" };
     }

@@ -133,21 +133,29 @@ describe("a teaching change the buddy proposed", () => {
     ).resolves.toStrictEqual([{ key: goal.id }]);
   });
 
-  it("takes the sentence back on Undo", async () => {
+  it("takes the sentence back on Undo and keeps it again on a second Apply", async () => {
     const { change, userId } = await askedBuddy();
 
     await decideTeachingChange({ changeId: change.id, decision: decision("applied") });
 
     await expect(
       decideTeachingChange({ changeId: change.id, decision: decision("undone") }),
-    ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
+    ).resolves.toMatchObject({ change: { canApply: true, status: "undone" }, status: "updated" });
 
     await expect(prisma.learnerSaying.findMany({ where: { userId } })).resolves.toMatchObject([
       { removedAt: expect.any(Date) },
     ]);
+
+    await expect(
+      decideTeachingChange({ changeId: change.id, decision: decision("applied") }),
+    ).resolves.toMatchObject({ change: { canApply: false, status: "applied" } });
+
+    await expect(
+      prisma.learnerSaying.count({ where: { removedAt: null, text: SENTENCE, userId } }),
+    ).resolves.toBe(1);
   });
 
-  it("applies its plan change with it and takes both back on Undo", async () => {
+  it("applies its plan change with it, takes both back on Undo and applies both again", async () => {
     const { change, planChangeId, planId } = await askedBuddyWithPlanChange();
     const lessons = () => prisma.planItem.count({ where: { kind: "lesson", planId } });
     const before = await lessons();
@@ -166,11 +174,20 @@ describe("a teaching change the buddy proposed", () => {
     await expect(
       decideTeachingChange({ changeId: change.id, decision: decision("undone") }),
     ).resolves.toMatchObject({
-      change: { status: "undone" },
-      planChange: { canApply: false, status: "declined" },
+      change: { canApply: true, status: "undone" },
+      planChange: { status: "proposed" },
     });
 
     await expect(lessons()).resolves.toBe(before);
+
+    await expect(
+      decideTeachingChange({
+        changeId: change.id,
+        decision: { quote: await seenQuote(planChangeId), status: "applied" },
+      }),
+    ).resolves.toMatchObject({ change: { status: "applied" }, planChange: { status: "applied" } });
+
+    await expect(lessons()).resolves.toBe(before - 1);
   });
 
   it("keeps the sentence and the applied change when a later plan edit blocks Undo", async () => {

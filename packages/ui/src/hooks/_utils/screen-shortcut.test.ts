@@ -100,6 +100,21 @@ describe(isScreenShortcut, () => {
     expect(isScreenShortcut(pressOn(inMenu, { key: "Escape" }))).toBe(false);
   });
 
+  it("runs the main action on Enter from an answer that kept the key from picking it", () => {
+    const answers = [
+      '<button data-target role="radio" aria-checked="false">B</button>',
+      `<button data-target role="checkbox" aria-checked="false" ${SCREEN_ENTER_ATTRIBUTE}>Paris</button>`,
+    ];
+
+    const results = answers.map((html) => {
+      const answer = mount(html);
+      answer.addEventListener("keydown", (event) => event.preventDefault());
+      return isScreenShortcut(pressOn(answer, { key: "Enter" }));
+    });
+
+    expect(results).toStrictEqual([true, true]);
+  });
+
   it("ignores a key a control already handled and a held key repeating", () => {
     const slider = mount('<div data-target role="slider" tabindex="0"></div>');
     slider.addEventListener("keydown", (event) => event.preventDefault());

@@ -29760,7 +29760,7 @@
               "applied",
               "undone"
             ],
-            "description": "Apply a proposed change (its plan change too), or undo an applied one (its plan change too, which is then declined)"
+            "description": "Apply a proposed or undone change (its plan change too), or undo an applied one (its plan change too, which then waits on this change's Apply again)"
           },
           "timeZone": {
             "description": "The device's IANA time zone, used to determine the local study day",
@@ -49846,7 +49846,7 @@
               "undone",
               "__unknown_api_value__"
             ],
-            "description": "`applied` once the learner applied it, which keeps their sentence; `undone` after they took it back, which removes the sentence again"
+            "description": "`applied` once the learner applied it, which keeps their sentence; `undone` after they took it back, which removes the sentence again and offers Apply again"
           },
           "text": {
             "type": "string",

@@ -36,6 +36,18 @@ const slotsFields = z.strictObject({
 
 type Slots = z.infer<typeof slotsFields>;
 
+/** A run of three or more underscores in the lead is where a slot's card goes. */
+const LEAD_BLANK = /_{3,}/u;
+
+/**
+ * The lead's text around its blanks, one more part than slots, so each pick sits in its blank;
+ * null when the lead has no blank and the picks follow it.
+ */
+export function splitSlotsLead(lead: string, slotCount: number): string[] | null {
+  const parts = lead.split(LEAD_BLANK);
+  return parts.length === slotCount + 1 ? parts : null;
+}
+
 export function acceptsSlots({ slots }: Slots, ids: readonly string[]) {
   return (
     ids.length === slots.length &&
@@ -84,7 +96,16 @@ function verifySlots(fields: Slots) {
   const valid = solutions(fields);
   const usable = new Set(valid.flat());
 
+  const blanks = fields.lead.split(LEAD_BLANK).length - 1;
+
   return [
+    blanks > 0 &&
+      blanks !== fields.slots.length &&
+      issue(
+        "inconsistentFields",
+        "fields.lead",
+        "Mark one ___ blank in the lead per slot, in slot order, or none",
+      ),
     ...duplicateIssues(
       fields.slots.map((slot) => slot.label),
       "fields.slots",
@@ -127,7 +148,7 @@ function verifySlots(fields: Slots) {
 export const slotsTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description:
-    "Build a sentence, argument or procedure from a lead and one card per slot. Give every card a unique id, accept every sound choice and use excludes for incompatible cards in other slots. Prefill an approach with initial. Leave a graded construction unfinished. Fills: lead, slot labels and cards with reasons.",
+    "Build a sentence, argument or procedure from a lead and one card per slot. Mark where each slot's card goes in the lead with ___, one per slot in slot order, so the pick is read in place; without a blank the cards follow the lead. Give every card a unique id, accept every sound choice and use excludes for incompatible cards in other slots. Prefill an approach with initial. Leave a graded construction unfinished. Fills: lead, slot labels and cards with reasons.",
   expected: (fields) => {
     const [ids] = solutions(fields);
     return ids ? { ids, kind: "selection" } : null;

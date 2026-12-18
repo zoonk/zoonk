@@ -185,19 +185,14 @@ export async function undoPathChange({
         ? await toUndone({ change, tx })
         : { status: "undone" as const };
 
-      const undone =
-        undoTogether && restored.status === "proposed"
-          ? { ...restored, status: "declined" as const }
-          : restored;
-
       const { count } = await tx.planChange.updateMany({
         data:
-          undone.status === "undone"
+          restored.status === "undone"
             ? {
-                ...undone,
+                ...restored,
                 payload: toPlanChangePayload({ ...payload, undoneAt: new Date().toISOString() }),
               }
-            : undone,
+            : restored,
         where: { id: change.id, status: "applied" },
       });
 

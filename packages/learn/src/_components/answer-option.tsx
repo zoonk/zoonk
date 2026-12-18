@@ -2,7 +2,7 @@
 
 import { Kbd } from "@zoonk/ui/components/kbd";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
-import { SCREEN_ENTER, ignoreHeldEnter } from "@zoonk/ui/hooks/use-keyboard";
+import { SCREEN_ENTER, ignoreHeldEnter, leaveEnterToScreen } from "@zoonk/ui/hooks/use-keyboard";
 import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef } from "react";
@@ -131,7 +131,8 @@ export function SpokenAnswerResult({
  * A number is the row's key, so a touch screen gives up its room (craft E1, B2). On a row without a
  * pick mark, the picked row's key turns ink, as a radio's dot does. Once checked the key does
  * nothing, so its room shows the verdict's mark and the answer stays put; a locked row without one
- * hides its key. A verdict's mark stands bare, so it never reads as a ticked checkbox.
+ * hides its key. A verdict's mark stands bare, so it never reads as a ticked checkbox. A row with
+ * no key (`null`), as in a screen with several groups, takes no room for one.
  */
 export function OptionMarker({
   isLocked = false,
@@ -150,6 +151,10 @@ export function OptionMarker({
 }) {
   const isKey = typeof marker === "number";
   const verdict = isKey ? result && RESULT_MARK[result] : marker;
+
+  if (marker === null) {
+    return null;
+  }
 
   return (
     <LineMarker
@@ -199,10 +204,16 @@ function answerToneClass({
   return picked ? cn(ANSWER_TONE.picked, "enabled:hover:bg-selected-tint") : undefined;
 }
 
+/**
+ * With a keyboard, Space picks an answer and Enter goes on to the screen's main action, as a form's
+ * radios do, unless it `keepsEnter` (a pick that is final at once, with no main action), where Enter
+ * picks it too.
+ */
 export function AnswerOption({
   children,
   className,
   guessed = false,
+  keepsEnter = false,
   layout = "row",
   marker,
   onKeyDown,
@@ -213,6 +224,7 @@ export function AnswerOption({
   ...props
 }: React.ComponentProps<"button"> & {
   guessed?: boolean;
+  keepsEnter?: boolean;
   layout?: "row" | "stacked";
   marker: React.ReactNode;
   picked: boolean;
@@ -223,6 +235,7 @@ export function AnswerOption({
   const picks = type !== "submit";
 
   const mark = getPickMark({ hasAction: Boolean(props.onClick), picks, role: props.role });
+  const passesEnter = mark !== null && !keepsEnter;
 
   return (
     <button
@@ -239,7 +252,16 @@ export function AnswerOption({
       data-result={result ?? undefined}
       data-slot="answer-option"
       onKeyDown={(event) => {
-        ignoreHeldEnter(event);
+        if (passesEnter) {
+          leaveEnterToScreen(event);
+        } else {
+          ignoreHeldEnter(event);
+        }
+
+        if (keepsEnter && event.key === "Enter") {
+          event.stopPropagation();
+        }
+
         onKeyDown?.(event);
       }}
       role={picks ? "radio" : undefined}

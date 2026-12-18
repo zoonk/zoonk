@@ -111,8 +111,8 @@ describe("a lesson's situation", () => {
 
     await expect.element(forward).toBeDisabled();
 
-    await page.getByRole("button", { name: /She handed him/u }).click();
-    await page.getByRole("button", { name: /I need it/u }).click();
+    await page.getByRole("radio", { name: /She handed him/u }).click();
+    await page.getByRole("radio", { name: /I need it/u }).click();
 
     await expect.element(page.getByText("Giving him the keys shows permission.")).toBeVisible();
     await expect.element(page.getByText("She needs to keep the van.")).toBeVisible();

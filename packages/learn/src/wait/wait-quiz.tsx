@@ -11,15 +11,7 @@ import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { useExtracted } from "next-intl";
-import {
-  type KeyboardEvent,
-  type RefObject,
-  useEffect,
-  useEffectEvent,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { type RefObject, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { AnswerOption, AnswerOptionGroup } from "../_components/answer-option";
 import { type AnswerOptionResult } from "../_components/answer-tone";
 import { Eyebrow } from "../_components/eyebrow";
@@ -185,16 +177,6 @@ export function useWaitQuiz({
   };
 }
 
-/**
- * Answers are radios, and Enter on a radio goes on to the screen's main button (it submits a
- * player's picked answer). Here a press picks the answer, so Enter on one stays with it.
- */
-function keepEnter(event: KeyboardEvent) {
-  if (event.key === "Enter") {
-    event.stopPropagation();
-  }
-}
-
 function getResult({
   answered,
   correct,
@@ -350,10 +332,10 @@ export function WaitQuizCard({
               aria-keyshortcuts={shortcutKeys("pick", index)}
               disabled={answered}
               guessed
+              keepsEnter
               key={option.id}
               marker={index + 1}
               onClick={() => pick(option.id)}
-              onKeyDown={keepEnter}
               picked={picked}
               result={getResult({ answered, correct: option.correct, picked })}
             >

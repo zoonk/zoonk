@@ -14,7 +14,7 @@ export function SlotsExplain({ answer, content }: ActivityCheckedProps<"slots">)
         return (
           card && (
             <ExplainLine key={card.id} note={<LessonRichText text={card.why} />}>
-              {card.text}
+              <LessonRichText text={card.text} />
             </ExplainLine>
           )
         );
