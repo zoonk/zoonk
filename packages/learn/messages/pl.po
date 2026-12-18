@@ -1375,6 +1375,7 @@ msgstr "Opcje dla „{fact}”"
 #. Title of the sheet where the learner rewrites one sentence about how they learn.
 #: src/_components/text-item-row.tsx
 #: src/how-you-learn/how-you-learn-screen.tsx
+#: src/onboarding/start-bar.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
 msgstr "Edytuj"
@@ -4759,16 +4760,6 @@ msgctxt "xwzlmV"
 msgid "Writing your question"
 msgstr "Przygotowujemy twoje pytanie"
 
-#: src/generation/use-generation-copy.ts
-msgctxt "_49owu"
-msgid "Adding a setup lesson"
-msgstr "Dodajemy lekcję o konfiguracji"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "8Lpa5Z"
-msgid "Writing the setup for your device"
-msgstr "Przygotowujemy instrukcję konfiguracji dla twojego urządzenia"
-
 #. The field where the learner writes, in their own words, how they learn best.
 #: src/how-you-learn/how-you-learn-screen.tsx
 msgctxt "MtgfzO"
@@ -7126,17 +7117,6 @@ msgstr "Tekst nagrania"
 msgctxt "IKiWjm"
 msgid "{count, plural, =0 {Questions on this recording (#)} one {Question on this recording (#)} other {Questions on this recording (#)}}"
 msgstr "{count, plural, =0 {Pytania do tego nagrania (#)} one {Pytanie do tego nagrania (#)} many {Pytania do tego nagrania (#)} other {Pytania do tego nagrania (#)}}"
-
-#: src/memory/memory-fact-row.tsx
-msgctxt "2ho8uo"
-msgid "Options for “{fact}”"
-msgstr "Opcje dla „{fact}”"
-
-#: src/memory/memory-fact-row.tsx
-#: src/onboarding/start-bar.tsx
-msgctxt "wEQDC6"
-msgid "Edit"
-msgstr "Edytuj"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx
@@ -13765,17 +13745,6 @@ msgstr "Pusta odpowiedź"
 msgctxt "ngstJD"
 msgid "Use the other"
 msgstr "Użyj drugiej"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "nw1-I3"
-msgid "Graded by level. A points estimate isn’t available for this answer yet."
-msgstr "Oceniono według poziomów. Szacunkowa liczba punktów za tę odpowiedź nie jest jeszcze dostępna."
-
-#. A choice between two versions of one written answer: keep what's typed on this device and save it over the other.
-#: src/writing/writing-conflict-dialog.tsx
-msgctxt "qigA3g"
-msgid "Keep this one"
-msgstr "Zachowaj tę"
 
 #. The heading over the language errors of a written answer, each shown with its correction.
 #: src/writing/writing-corrections.tsx

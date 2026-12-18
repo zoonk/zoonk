@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.player.model
 
+import com.zoonk.android.data.recode
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -131,6 +132,7 @@ data class Situation(
         val record: String = "",
         val fact: String = "",
         val beat: String = "",
+        val outcome: String = "",
     )
 
     @Serializable data class Beat(
@@ -291,3 +293,51 @@ fun Situation.Measure.format(
             .format(value)
     return if (symbol.isEmpty()) number else "$number\u00a0$symbol"
 }
+
+data class SituationEngine(
+    val beats: List<Situation.Beat>,
+    val turns: List<Situation.Turn>,
+    val quantities: List<Situation.Quantity>,
+    val outcomes: List<Outcome>,
+    val facts: List<Situation.Fact> = emptyList(),
+    val records: List<Situation.Record> = emptyList(),
+    val ruleSlots: List<Situation.Slot> = emptyList(),
+    val eachTurn: Situation.EachTurn = Situation.EachTurn(emptyList(), emptyList()),
+) {
+    data class Outcome(
+        val id: String,
+        val check: String? = null,
+        val condition: Situation.Predicate? = null,
+    )
+}
+
+fun Situation.engine() =
+    SituationEngine(
+        beats,
+        turns,
+        quantities,
+        outcomes.map { SituationEngine.Outcome(it.id, it.check, it.`when`) },
+        facts,
+        records,
+        ruleSlots,
+        eachTurn,
+    )
+
+fun ChapterCase.caseSituation() =
+    SituationEngine(
+        beats =
+            beats.map { beat ->
+                Situation.Beat(
+                    beat.id,
+                    turn = 0,
+                    prompt = beat.prompt,
+                    moves =
+                        beat.moves.map { move ->
+                            Situation.Move(move.id, move.label, emptyList(), move.ops.recode())
+                        },
+                )
+            },
+        turns = listOf(Situation.Turn(setting, setting)),
+        quantities = meters.map { Situation.Quantity(it.id, it.label, Situation.Measure("count"), it.start.toDouble()) },
+        outcomes = outcomes.map { SituationEngine.Outcome(it.id) },
+    )

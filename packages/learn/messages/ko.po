@@ -1375,6 +1375,7 @@ msgstr "“{fact}” 옵션"
 #. Title of the sheet where the learner rewrites one sentence about how they learn.
 #: src/_components/text-item-row.tsx
 #: src/how-you-learn/how-you-learn-screen.tsx
+#: src/onboarding/start-bar.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
 msgstr "수정"
@@ -4759,16 +4760,6 @@ msgctxt "xwzlmV"
 msgid "Writing your question"
 msgstr "질문을 만들고 있어요"
 
-#: src/generation/use-generation-copy.ts
-msgctxt "_49owu"
-msgid "Adding a setup lesson"
-msgstr "초기 설정 레슨을 추가하고 있어요"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "8Lpa5Z"
-msgid "Writing the setup for your device"
-msgstr "기기에 맞는 초기 설정 안내를 만들고 있어요"
-
 #. The field where the learner writes, in their own words, how they learn best.
 #: src/how-you-learn/how-you-learn-screen.tsx
 msgctxt "MtgfzO"
@@ -7126,17 +7117,6 @@ msgstr "대본"
 msgctxt "IKiWjm"
 msgid "{count, plural, =0 {Questions on this recording (#)} one {Question on this recording (#)} other {Questions on this recording (#)}}"
 msgstr "{count, plural, =0 {이 녹음에 관한 문제 #개} other {이 녹음에 관한 문제 #개}}"
-
-#: src/memory/memory-fact-row.tsx
-msgctxt "2ho8uo"
-msgid "Options for “{fact}”"
-msgstr "“{fact}” 옵션"
-
-#: src/memory/memory-fact-row.tsx
-#: src/onboarding/start-bar.tsx
-msgctxt "wEQDC6"
-msgid "Edit"
-msgstr "수정"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx
@@ -13765,17 +13745,6 @@ msgstr "답변 없음"
 msgctxt "ngstJD"
 msgid "Use the other"
 msgstr "다른 버전 사용"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "nw1-I3"
-msgid "Graded by level. A points estimate isn’t available for this answer yet."
-msgstr "등급으로 채점했어요. 이 답변의 점수 예상치는 아직 제공되지 않아요."
-
-#. A choice between two versions of one written answer: keep what's typed on this device and save it over the other.
-#: src/writing/writing-conflict-dialog.tsx
-msgctxt "qigA3g"
-msgid "Keep this one"
-msgstr "이 버전 유지"
 
 #. The heading over the language errors of a written answer, each shown with its correction.
 #: src/writing/writing-corrections.tsx

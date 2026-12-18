@@ -119,7 +119,16 @@ class LessonPresentationsTest {
         val before = SituationCarriedWorld(emptyList(), mapOf("reserve" to 1000.0))
         val first = SituationWorldDecision(emptyList(), Instant.DISTANT_PAST, "Buy", lesson, "April", null, step, "April")
         val later = first.copy(start = before)
-        val world = SituationWorld(listOf(first, later), emptyList(), emptyList(), "Home", emptyList(), "home")
+        val world =
+            SituationWorld(
+                decisions = listOf(first, later),
+                dropped = emptyList(),
+                pending = emptyList(),
+                rules = emptyList(),
+                title = "Home",
+                propertyValues = emptyList(),
+                worldId = "home",
+            )
         assertNull(world.lessonStart(lesson.toString()))
         assertEquals(before, world.copy(decisions = listOf(later)).lessonStart(lesson.toString()))
         assertEquals(SituationCarriedWorld(emptyList(), emptyMap()), world.lessonStart(UUID.randomUUID().toString()))

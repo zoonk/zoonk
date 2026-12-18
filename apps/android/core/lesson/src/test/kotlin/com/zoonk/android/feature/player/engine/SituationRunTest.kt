@@ -2,11 +2,14 @@ package com.zoonk.android.feature.player.engine
 
 import com.zoonk.android.feature.activities.math.Geometry
 import com.zoonk.android.feature.activities.math.drawShapes
+import com.zoonk.android.feature.player.model.ChapterCase
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SimulationContent
 import com.zoonk.android.feature.player.model.Situation
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.model.caseSituation
+import com.zoonk.android.feature.player.model.engine
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.SituationCarriedWorld
 import com.zoonk.api.models.SituationCarriedWorldPendingInner
@@ -116,9 +119,11 @@ class SituationRunTest {
                 .listFiles()
                 .orEmpty()
                 .filter {
-                    it.extension == "json" && it.name != "traces.json"
+                    it.extension == "json" && it.name !in setOf("traces.json", "chapter-case.json")
                 }.map { ApiJson.decodeFromString<Situation>(it.readText()) }
-                .associateBy { it.id }
+                .associateBy({ it.id }, { it.engine() })
+        val chapters =
+            mapOf("abTest" to ApiJson.decodeFromString<ChapterCase>(folder.resolve("chapter-case.json").readText()).caseSituation())
         val cases =
             ApiJson
                 .parseToJsonElement(folder.resolve("traces.json").readText())
@@ -129,7 +134,7 @@ class SituationRunTest {
             val item = row.jsonObject
 
             fun field(key: String) = item.getValue(key).jsonPrimitive.content
-            val scene = scenes.getValue(field("situation"))
+            val scene = if ("case" in item) chapters.getValue(field("case")) else scenes.getValue(field("situation"))
             val actual =
                 scene.runSituation(
                     ApiJson.decodeFromJsonElement(item.getValue("choices")),
@@ -138,10 +143,26 @@ class SituationRunTest {
             val expected = item.getValue("expected").jsonObject
             val result =
                 when (expected.getValue("status").jsonPrimitive.content) {
-                    "invalid" -> SituationRun.Invalid
-                    "awaiting" -> SituationRun.Awaiting(scene.beats.first { it.id == expected.getValue("beat").jsonPrimitive.content })
-                    "ended" -> ApiJson.decodeFromJsonElement<SituationRun.Ended>(JsonObject(expected - "status"))
-                    else -> error(field("name"))
+                    "invalid" -> {
+                        SituationRun.Invalid
+                    }
+
+                    "awaiting" -> {
+                        assertEquals(
+                            field("name"),
+                            expected.getValue("beat").jsonPrimitive.content,
+                            (actual as SituationRun.Awaiting).beat.id,
+                        )
+                        continue
+                    }
+
+                    "ended" -> {
+                        ApiJson.decodeFromJsonElement<SituationRun.Ended>(JsonObject(expected - "status"))
+                    }
+
+                    else -> {
+                        error(field("name"))
+                    }
                 }
             assertEquals(field("name"), result, actual)
         }

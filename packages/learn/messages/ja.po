@@ -1375,6 +1375,7 @@ msgstr "「{fact}」の操作"
 #. Title of the sheet where the learner rewrites one sentence about how they learn.
 #: src/_components/text-item-row.tsx
 #: src/how-you-learn/how-you-learn-screen.tsx
+#: src/onboarding/start-bar.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
 msgstr "編集"
@@ -4759,16 +4760,6 @@ msgctxt "xwzlmV"
 msgid "Writing your question"
 msgstr "質問を作成しています…"
 
-#: src/generation/use-generation-copy.ts
-msgctxt "_49owu"
-msgid "Adding a setup lesson"
-msgstr "セットアップのレッスンを作成しています"
-
-#: src/generation/use-generation-copy.ts
-msgctxt "8Lpa5Z"
-msgid "Writing the setup for your device"
-msgstr "端末に合った設定手順を作成しています"
-
 #. The field where the learner writes, in their own words, how they learn best.
 #: src/how-you-learn/how-you-learn-screen.tsx
 msgctxt "MtgfzO"
@@ -7126,17 +7117,6 @@ msgstr "文字起こし"
 msgctxt "IKiWjm"
 msgid "{count, plural, =0 {Questions on this recording (#)} one {Question on this recording (#)} other {Questions on this recording (#)}}"
 msgstr "{count, plural, =0 {この音声の問題（#問）} other {この音声の問題（#問）}}"
-
-#: src/memory/memory-fact-row.tsx
-msgctxt "2ho8uo"
-msgid "Options for “{fact}”"
-msgstr "「{fact}」の操作"
-
-#: src/memory/memory-fact-row.tsx
-#: src/onboarding/start-bar.tsx
-msgctxt "wEQDC6"
-msgid "Edit"
-msgstr "編集"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx
@@ -13765,17 +13745,6 @@ msgstr "回答なし"
 msgctxt "ngstJD"
 msgid "Use the other"
 msgstr "別の端末の内容を使う"
-
-#: src/writing/writing-criteria.tsx
-msgctxt "nw1-I3"
-msgid "Graded by level. A points estimate isn’t available for this answer yet."
-msgstr "レベル別に評価されています。この回答のポイントはまだ推定できません。"
-
-#. A choice between two versions of one written answer: keep what's typed on this device and save it over the other.
-#: src/writing/writing-conflict-dialog.tsx
-msgctxt "qigA3g"
-msgid "Keep this one"
-msgstr "この内容を残す"
 
 #. The heading over the language errors of a written answer, each shown with its correction.
 #: src/writing/writing-corrections.tsx
