@@ -143,6 +143,21 @@ function getCategoryChartProblems(visual: ChartVisual): string[] {
   ];
 }
 
+/**
+ * Every series a row of dots at one height only stacks strips on a made-up axis (a spectrum's lines
+ * on "Row 1, 2"): nothing on y is measured, and a learner reads positions where they should read
+ * marks.
+ */
+function stacksRows(visual: PlotVisual): boolean {
+  return (
+    visual.series.length > 0 &&
+    visual.series.every(
+      ({ mark, points }) =>
+        mark === "points" && points.length > 1 && points.every(({ y }) => y === points[0]?.y),
+    )
+  );
+}
+
 function getPlotProblems(visual: PlotVisual): string[] {
   const labels = visual.series.flatMap((series) =>
     series.points.flatMap((point) => (point.label === null ? [] : [point.label])),
@@ -161,6 +176,8 @@ function getPlotProblems(visual: PlotVisual): string[] {
     visual.references.some(({ y }) => !Number.isFinite(y)) &&
       "The plot has a reference without a finite y value.",
     hasRepeatedNames(labels) && "Plot point labels must be unique.",
+    stacksRows(visual) &&
+      "Every series sits at one height, so the y axis only stacks rows and measures nothing. Marks along one scale (a spectrum's lines, events on a strip) are a `formulaModel` drawn with `shapes`, one strip per series, or a table of their values.",
   ].filter((problem) => typeof problem === "string");
 }
 
