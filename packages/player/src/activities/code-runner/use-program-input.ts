@@ -36,19 +36,19 @@ function inputLines(text: string, activityInput: readonly string[]): readonly st
 }
 
 /**
- * The lines a run feeds the program: the activity's, or the learner's own once they edit them. A
- * checked answer ran on the activity's, so it shows those. `text` is what the field shows; `edit`
+ * The lines a run feeds the program: the activity's, or the learner's own once they edit them. The
+ * solution shows the activity's input and toggling back restores what the learner typed. `text` is what the field shows; `edit`
  * and `reset` return the new lines.
  */
 export function useProgramInput({
   input: activityInput = [],
-  isChecked,
+  showsSolution,
 }: {
   input?: readonly string[];
-  isChecked: boolean;
+  showsSolution: boolean;
 }) {
   const [text, setText] = useState(() => activityInput.join("\n"));
-  const lines = isChecked ? activityInput : inputLines(text, activityInput);
+  const lines = showsSolution ? activityInput : inputLines(text, activityInput);
 
   function edit(next: string): readonly string[] {
     setText(next);
@@ -66,6 +66,6 @@ export function useProgramInput({
     isEdited: !sameInput(lines, activityInput),
     lines,
     reset,
-    text: isChecked ? activityInput.join("\n") : text,
+    text: showsSolution ? activityInput.join("\n") : text,
   };
 }

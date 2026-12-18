@@ -48,6 +48,7 @@ import com.zoonk.android.feature.player.playable
 import com.zoonk.android.feature.player.steps.StepActions
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.player.summaryStep
+import com.zoonk.android.feature.player.testTutor
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
@@ -124,7 +125,7 @@ class LanguageStepsFlowTest {
                     val state by viewModel.state.collectAsState()
                     val ending by viewModel.ending.collectAsState()
                     LaunchedEffect(Unit) { viewModel.open(lesson) }
-                    LessonPlayer(lesson, state, ending, viewModel, exits, rememberAppNavigator())
+                    LessonPlayer(lesson, state, ending, viewModel, exits, rememberAppNavigator(), testTutor)
                 }
             }
         }

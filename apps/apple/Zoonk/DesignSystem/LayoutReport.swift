@@ -108,10 +108,11 @@ extension View {
   }
 
   /// The rows inside are a group of their own in their list's section, as main's `path-nested`
-  /// is: the rows a fold opens, under the row that opens them.
-  func layoutNest() -> some View {
+  /// is: the rows a fold opens, under the row that opens them. `id` is the fold's own, so every row
+  /// a list splits off the fold's content joins one group.
+  func layoutNest(_ id: UUID) -> some View {
     #if DEBUG
-      modifier(LayoutNestReporter())
+      environment(\.layoutNestID, id)
     #else
       self
     #endif

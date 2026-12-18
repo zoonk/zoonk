@@ -44,6 +44,7 @@ import com.zoonk.android.feature.player.engine.recordPlace
 import com.zoonk.android.feature.player.engine.reduce
 import com.zoonk.android.feature.player.engine.resume
 import com.zoonk.android.feature.player.engine.revealGuess
+import com.zoonk.android.feature.player.model.AnswerCorrection
 import com.zoonk.android.feature.player.model.ExplanationStepContent
 import com.zoonk.android.feature.player.model.GuessOption
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -55,10 +56,8 @@ import com.zoonk.android.feature.player.model.StepVisual
 import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.player.steps.LocalChallengeTeam
 import com.zoonk.android.feature.savedlessons.LessonBookmark
-import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
-import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
@@ -381,6 +380,26 @@ class LessonPlayerScreenshots {
                         ).replace(""""totalBrainPower":130""", """"totalBrainPower":3501"""),
                 )
             },
+            "typed-corrected" to {
+                val answer = "There is two bedroom and there are a big kitchen."
+                val graded =
+                    checkResult(false, "Use there are for more than one thing and there is for one.")
+                        .toStepResult(answer)
+                        .copy(
+                            corrections =
+                                listOf(
+                                    AnswerCorrection(wrong = "There is two bedroom", right = "There are two bedrooms"),
+                                    AnswerCorrection(wrong = "there are a big kitchen", right = "there is a big kitchen"),
+                                ),
+                        )
+                at(
+                    *toQuiz(),
+                    LessonAction.SkipSteps(listOf("quiz")),
+                    LessonAction.SelectAnswer("why", LessonAnswer.Typed(answer)),
+                    LessonAction.CheckStarted("why"),
+                    LessonAction.CheckResolved("why", graded, counts = true),
+                )
+            },
         )
 
     private fun onMap(
@@ -454,7 +473,6 @@ class LessonPlayerScreenshots {
             )
         val lesson = playable(steps)
         var index by mutableIntStateOf(0)
-        val tutor = LessonTutor(TutorIdentity("Sam", look = BuddyLook())) { _, _, _, _, _ -> }
         val exits =
             object : LessonPlayerExits {
                 override fun close() = Unit
@@ -490,7 +508,7 @@ class LessonPlayerScreenshots {
                             viewModel,
                             exits,
                             rememberAppNavigator(),
-                            tutor = tutor,
+                            tutor = testTutor,
                             bookmark = { LessonBookmark(saved = index % 2 == 1) {} },
                         )
                     }

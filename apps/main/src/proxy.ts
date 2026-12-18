@@ -8,6 +8,7 @@ import { routing } from "./i18n/routing";
 import { proxyApiRequest } from "./lib/api-proxy";
 import { getBillingCurrency } from "./lib/billing-currency";
 import { getCategoryNotFound } from "./lib/category-not-found";
+import { getCourseCopyPathname } from "./lib/course-copy-path";
 
 const localizedMiddleware = createMiddleware(routing);
 
@@ -43,32 +44,37 @@ const PRICING_VARIANT_PATH = new RegExp(
   "u",
 );
 
-/** A rewrite to a static variant per currency, so each is cached for everyone billed in it and no cookie is set. */
-function getPricingRewrite({
+/** Moves an answered request to another page at the same address, keeping next-intl's headers. */
+function rewriteTo({
+  getPathname,
   request,
   response,
 }: {
+  getPathname: (resolved: string, request: NextRequest) => string | null;
   request: NextRequest;
   response: NextResponse;
 }): NextResponse | null {
-  if (response.headers.has("location")) {
-    return null;
-  }
-
   const resolvedUrl = new URL(response.headers.get("x-middleware-rewrite") ?? request.url);
-  const locale = PRICING_PATH.exec(resolvedUrl.pathname)?.groups?.locale;
-  const currency = getBillingCurrency(request.headers);
+  const pathname = getPathname(resolvedUrl.pathname, request);
 
-  if (!locale || currency === DEFAULT_CURRENCY) {
+  if (!pathname) {
     return null;
   }
 
-  resolvedUrl.pathname = `/${locale}/pricing/${currency}`;
+  resolvedUrl.pathname = pathname;
 
   const headers = new Headers(response.headers);
   headers.delete("x-middleware-next");
 
   return NextResponse.rewrite(resolvedUrl, { headers });
+}
+
+/** A static variant per currency, so each is cached for everyone billed in it and no cookie is set. */
+function getPricingPathname(resolved: string, request: NextRequest): string | null {
+  const locale = PRICING_PATH.exec(resolved)?.groups?.locale;
+  const currency = getBillingCurrency(request.headers);
+
+  return locale && currency !== DEFAULT_CURRENCY ? `/${locale}/pricing/${currency}` : null;
 }
 
 /**
@@ -115,7 +121,8 @@ export default async function proxy(request: NextRequest) {
   }
 
   return (
-    getPricingRewrite({ request, response }) ??
+    rewriteTo({ getPathname: getCourseCopyPathname, request, response }) ??
+    rewriteTo({ getPathname: getPricingPathname, request, response }) ??
     getCategoryNotFound({ localized: response, request }) ??
     response
   );

@@ -35,7 +35,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
@@ -56,8 +55,12 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.ProgressMark
 import com.zoonk.android.ui.components.StatusMark
+import com.zoonk.android.ui.components.dividedRows
+import com.zoonk.android.ui.components.layoutHolds
+import com.zoonk.android.ui.components.layoutNoWords
 import com.zoonk.android.ui.components.listRowWordsStart
 import com.zoonk.android.ui.components.rowMarkSize
+import com.zoonk.android.ui.components.studyTrackColor
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -96,7 +99,7 @@ fun PathStageList(
     modifier: Modifier = Modifier,
     finish: String? = null,
 ) {
-    Column(modifier) {
+    Column(modifier.dividedRows()) {
         listPathStageRows(stages, PlanPathStage::over).forEachIndexed { index, row ->
             if (index > 0) ListDivider()
             StageRowItem(row, links)
@@ -149,7 +152,7 @@ private fun StageItem(
     var open by rememberSaveable(stage.number, current) { mutableStateOf(current) }
     val opens = stage.chapters.isNotEmpty()
 
-    Column {
+    Column(Modifier.layoutHolds()) {
         PathStageRowContent(
             stage.number,
             stage.state,
@@ -158,6 +161,7 @@ private fun StageItem(
             known = stage.over == StageOver.Known,
             onClick = if (opens) ({ open = !open }) else null,
             expanded = open.takeIf { opens },
+            chevronSpace = !opens,
         )
         if (opens && open) {
             ListDivider()
@@ -178,7 +182,8 @@ private fun stageValue(stage: PlanPathStage): String =
  * Main's `PathStageRowContent`: where a stage stands as the mark a lesson's row has (done, [known], where the learner is, ahead),
  * its name, and its lessons as [value] ("5 of 12" where the learner is). With no [state] of its own to show (a shared
  * plan nobody has walked, or over the lesson a test starts the learner on, whose row shows it), it has no mark and its name
- * starts on the column's edge, its rows one level under it ([nestedRowsIndent]). The reveal, the placement result and a
+ * starts on the column's edge, its rows one level under it ([nestedRowsIndent]). One that opens nothing among stages that do
+ * keeps their arrow's slot ([chevronSpace]), so its count ends where theirs do. The reveal, the placement result and a
  * shared plan draw the same row.
  */
 @Composable
@@ -191,6 +196,7 @@ fun PathStageRowContent(
     known: Boolean = false,
     onClick: (() -> Unit)? = null,
     expanded: Boolean? = null,
+    chevronSpace: Boolean = false,
 ) {
     val name = stageName(number)
     val spoken =
@@ -206,7 +212,7 @@ fun PathStageRowContent(
         headline = {
             Text(
                 name,
-                Modifier.clearAndSetSemantics { contentDescription = name + spoken },
+                Modifier.semantics { contentDescription = name + spoken },
                 color =
                     if (state ==
                         PlanPathStage.State.DONE
@@ -215,11 +221,11 @@ fun PathStageRowContent(
                     } else {
                         MaterialTheme.colorScheme.onSurface
                     },
-                fontWeight = FontWeight.Normal,
             )
         },
         onClick = onClick,
         expanded = expanded,
+        chevronSpace = chevronSpace,
         leadingIsGlyph = false,
         leading =
             state?.let {
@@ -272,14 +278,13 @@ fun PathStagesFold(
             StageOver.Known -> label + stringResource(R.string.plan_skipped_suffix)
             null -> label
         }
-    Column {
+    Column(Modifier.layoutHolds()) {
         ListRow(
             headline = {
                 Text(
                     label,
                     Modifier.clearAndSetSemantics { contentDescription = spoken },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Normal,
                 )
             },
             onClick = { open = !open },
@@ -289,7 +294,7 @@ fun PathStagesFold(
         )
         if (open) {
             ListDivider()
-            content()
+            Column(Modifier.dividedRows()) { content() }
         }
     }
 }
@@ -315,9 +320,11 @@ private fun StageChapters(
             }
             if (end != null && !endsOnUnit) add(false to { StageEndRow(end, links) })
         }
-    rows.forEachIndexed { index, (highlighted, row) ->
-        if (index > 0) ListDivider(Modifier.padding(start = ROWS_INDENT), besideHighlight = highlighted || rows[index - 1].first)
-        row()
+    Column(Modifier.dividedRows()) {
+        rows.forEachIndexed { index, (highlighted, row) ->
+            if (index > 0) ListDivider(Modifier.padding(start = ROWS_INDENT), besideHighlight = highlighted || rows[index - 1].first)
+            row()
+        }
     }
 }
 
@@ -338,14 +345,13 @@ private fun PathChapterRow(
     val notReadyLine = notReady?.takeIf { chapter.subject != null }
     val spokenNotReady = notReady?.takeIf { chapter.subject == null }
 
-    Column {
+    Column(Modifier.layoutHolds()) {
         ListRow(
             headline = {
                 Text(
                     title,
                     if (spokenNotReady != null) Modifier.semantics { contentDescription = "$title, $spokenNotReady" } else Modifier,
                     color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Normal,
                 )
             },
             onClick = if (known) ({ open = !open }) else links?.chapter(chapter),
@@ -380,7 +386,7 @@ private fun PathChapterMark(
     current: Boolean,
 ) {
     val words = chapterLine(chapter)
-    Box(if (words != null) Modifier.clearAndSetSemantics { contentDescription = words } else Modifier) {
+    Box(if (words != null) Modifier.layoutNoWords().clearAndSetSemantics { contentDescription = words } else Modifier) {
         ChapterMark(
             isNext = current,
             done = chapter.state == PathChapter.State.DONE,
@@ -393,18 +399,18 @@ private fun PathChapterMark(
 }
 
 /**
- * Main's `ChapterCells`: the current chapter's lessons in this stage, done in blue, the next one outlined, one not written
- * yet dashed.
+ * Main's `ChapterCells`: the current chapter's lessons in this stage, done in blue, the next one outlined, the rest ahead,
+ * one not written yet dashed.
  */
 @Composable
 fun ChapterCells(cells: List<PathChapter.Cells>) {
     val done = cells.count { it == PathChapter.Cells.DONE || it == PathChapter.Cells.KNOWN }
     val spoken = lessonsDoneSpoken(done.toLong(), cells.size.toLong())
     val success = MaterialTheme.colorScheme.tertiary
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val track = studyTrackColor()
     val unwritten = MaterialTheme.colorScheme.onSurfaceVariant
     val shape = RoundedCornerShape(2.dp)
-    Row(Modifier.clearAndSetSemantics { contentDescription = spoken }, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    Row(Modifier.layoutNoWords().clearAndSetSemantics { contentDescription = spoken }, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         cells.forEach { cell ->
             val box = Modifier.size(8.dp)
             when (cell) {
@@ -528,7 +534,6 @@ fun CloserRow(
             Text(
                 name,
                 color = if (shown == CloserState.Done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Normal,
             )
         },
         onClick = onClick,
@@ -614,7 +619,6 @@ fun UnitCallRow(
                     }
                 },
                 color = ink,
-                fontWeight = FontWeight.Normal,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

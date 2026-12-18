@@ -59,7 +59,7 @@ export function PublicPage({
 
 export function PublicPageSkeleton() {
   return (
-    <div aria-hidden="true" className="flex min-h-dvh flex-col">
+    <div aria-hidden="true" className="flex min-h-dvh flex-col" data-slot="public-page-skeleton">
       <UsageDataNotice className={PUBLIC_CONTAINER_CLASS} />
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 sm:h-[72px] sm:px-8">
         <Skeleton className="h-7 w-24 rounded-lg" />

@@ -55,6 +55,7 @@ import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.holdsChartTooltips
+import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.pageDirective
 import com.zoonk.android.ui.scaffold.pageListMargin
@@ -151,7 +152,7 @@ private fun StatsPageArea(
             LazyColumn(
                 modifier = Modifier.widthIn(max = PAGE_WIDTH).fillMaxSize(),
                 contentPadding = pagePadding(),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(PAGE_GAP),
             ) {
                 item(key = "title") { PageTitleRow(stringResource(page.title)) }
                 item(key = "content") {

@@ -23,6 +23,8 @@ import { CloudOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTutorBuddy } from "../questions/tutor-buddy";
 import { getChallengeSegments } from "./_utils/challenge-progress";
+import { showAttemptAt } from "./_utils/lesson-attempts";
+import { isSolution } from "./_utils/lesson-steps";
 import { useCompletionProps } from "./completion/use-completion-props";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
@@ -122,11 +124,20 @@ function getProgressValue(segments: readonly string[], current: number): number 
 
 function LessonProgress() {
   const t = useExtracted();
-  const { screen, state } = useLessonPlayer();
+  const { played, screen, state } = useLessonPlayer();
   const { step } = screen;
   const label = t("Lesson progress");
 
-  const segments = step?.kind === "challenge" ? getChallengeSegments(state, step) : screen.segments;
+  const segments =
+    step?.kind === "challenge"
+      ? getChallengeSegments(state, step)
+      : screen.segments.map((segment, index) => {
+          const id = played.queue[index];
+
+          return segment === "wrong" && id && isSolution(showAttemptAt(played, index).answers[id])
+            ? "done"
+            : segment;
+        });
 
   const current =
     step?.kind === "challenge"

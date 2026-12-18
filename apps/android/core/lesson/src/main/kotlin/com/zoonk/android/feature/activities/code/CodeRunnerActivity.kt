@@ -30,6 +30,8 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -41,12 +43,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,16 +62,18 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
+import com.zoonk.android.data.AnalyticsEvent
+import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.jsonSaver
-import com.zoonk.android.feature.questions.itemLine
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.code.CodeFrame
@@ -86,7 +94,6 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.hasWayOn
@@ -94,10 +101,14 @@ import com.zoonk.android.ui.components.liveLimit
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
-import com.zoonk.android.ui.richtext.RichTextLine
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.ActivityHintRequestWork
+import com.zoonk.api.models.ActivityHintRequestWorkCode
+import com.zoonk.api.models.ActivityHintRequestWorkCodeEditsInner
+import com.zoonk.api.models.ActivityHintRequestWorkCodeRun
 import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeRunnerFields
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -113,6 +124,11 @@ private val RunSaver = jsonSaver(sandboxJson, ProgramRun.serializer())
 
 private val SourceSaver = jsonSaver(sandboxJson, RunSource.serializer())
 
+/**
+ * Main's `CodeRunnerActivity`. A finished run on the activity's own input that prints the expected output is the answer, and
+ * it checks itself at once, so the screen has no Check: the bar waits as Continue. Any other run is only seen. Stuck, the
+ * learner asks for a hint in the run row's seat, then for the Solution, a neutral reveal of the working code.
+ */
 @Composable
 private fun CodeRunnerActivity(props: ActivityProps) {
     val fields = (props.content as CodeRunnerContent).value.fields
@@ -125,63 +141,59 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val runtime = if (interpreter != null) rememberSandboxRuntime(sandbox, interpreter) else null
     val editorRun = rememberEditorRun()
     val scope = rememberCoroutineScope()
+    val tracker = LocalEventTracker.current
+    val lessonId = LocalExerciseHelp.current?.lessonId
     val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
+    val onComplete by rememberUpdatedState(props.onComplete)
     val isLocked by rememberUpdatedState(props.isLocked)
-    val isChecked by rememberUpdatedState(props.isChecked)
+    val isExploring = props.isExploring
+    val expected = fields.expectedOutput.takeUnless { isExploring }
+    val matches = props.answer.output?.let { sameOutput(it, fields.expectedOutput) } == true
     // A right answer opened again keeps only its output, so the program that prints it is the solution, as main's
     // is; one checked in this visit keeps the learner's own lines.
-    val reopenedRight =
-        rememberSaveable { props.isChecked && props.answer.output?.let { sameOutput(it, fields.expectedOutput) } == true }
-    val original = if (props.isExploring || reopenedRight) fields.solution else fields.starterCode
+    val reopenedRight = rememberSaveable { props.isChecked && matches }
+    var toggled by rememberSaveable { mutableStateOf(false) }
+    val showsSolution = props.isChecked && props.answer.isRevealed != toggled
+    val original = if (isExploring || reopenedRight) fields.solution else fields.starterCode
     val lines = original.lines()
     val editors =
         fields.editableLines.map(Long::toInt).filter { it in 1..lines.size }.associateWith { number ->
             rememberTextFieldState(lines[number - 1])
         }
+    // The working code's lines in the learner's fields' place, read-only, so they keep the fields' room.
+    val solutionLines = fields.solution.lines()
+    val solutionEditors =
+        fields.editableLines.map(Long::toInt).filter { it in 1..solutionLines.size }.associateWith { number ->
+            rememberTextFieldState(solutionLines[number - 1])
+        }
     val activityInput = fields.input.orEmpty()
     val inputField = rememberTextFieldState(activityInput.joinToString("\n"))
+    val solutionInput = rememberTextFieldState(activityInput.joinToString("\n"))
     var run by rememberSaveable(stateSaver = RunSaver) { mutableStateOf(props.answer.output?.let(ProgramRun::printed)) }
     // What the shown run ran; null for an answer opened again, which ran the activity's own input.
     var ran by rememberSaveable(stateSaver = SourceSaver) { mutableStateOf<RunSource?>(null) }
-    var showsSolution by rememberSaveable { mutableStateOf(false) }
 
     fun currentProgram() = programWithEdits(original, editors.mapValues { it.value.text.toString() })
 
-    fun currentInput() = if (isChecked) activityInput else inputLines(inputField.text.toString(), activityInput)
+    fun currentInput() = if (showsSolution) activityInput else inputLines(inputField.text.toString(), activityInput)
 
     fun currentSource() = RunSource(currentProgram(), currentInput())
 
     val program = currentProgram()
     // Run and Enter can retain a callback from an older composition.
     val readSource by rememberUpdatedState(newValue = { currentSource() })
-    val inputEdited = currentInput() != activityInput
-    // A run on the learner's own input can't print the expected output, so it's shown as it is.
-    val onOwnInput = inputEdited && !props.isExploring
-    val matches = !onOwnInput && run?.let { sameOutput(it.output, fields.expectedOutput) } == true
-    // An authored hint still describes the run on the screen once a miss is checked, so it stays.
-    val comparesOutput = !props.isExploring && !matches && !onOwnInput && !editorRun.isStale && run?.stop == ProgramStop.Done
-    val needsHint = comparesOutput && !props.isChecked
-    val mistake = run?.takeIf { comparesOutput }?.let { mistakeFor(it.output, fields.mistakes)?.feedback }
-    val displayedOutput = run?.output?.withoutLastLineEnding()
-    val expectedOutput = fields.expectedOutput.withoutLastLineEnding().takeUnless { props.isExploring }
-    val difference =
-        remember(needsHint, mistake, displayedOutput, expectedOutput) {
-            if (needsHint && mistake == null && displayedOutput != null && expectedOutput != null) {
-                firstOutputDifference(displayedOutput, expectedOutput)
-            } else {
-                null
-            }
-        }
+    val input = currentInput()
+    val inputEdited = input != activityInput
+    val edited = editors.any { (number, state) -> state.text.toString() != lines[number - 1] }
     val refusal = (server?.issue?.value as? ServerRunIssue.Limited)?.limit
     val limit = liveLimit(refusal)
     // Enter in a line runs too, so a refusal that holds stops it as it stops Run.
     val refused by rememberUpdatedState(limit != null)
-
-    // Only a run on the activity's own input prints what it asks for, so only that one answers.
-    fun settle(current: Boolean) {
-        val answers = current && readSource().input == activityInput
-        onAnswerChange(run?.takeIf { answers && it.stop != ProgramStop.Unavailable }?.let { outputAnswer(it.output, it.runId) })
-    }
+    val isRunning = server?.isRunning ?: editorRun.isRunning
+    val hints =
+        rememberSandboxHints(props.stepId, ExerciseTemplate.CodeRunner, isExploring, props.isChecked, props.isCorrect, isRunning)
+    val currentHints by rememberUpdatedState(hints)
+    val shownRun = run.takeUnless { editorRun.isStale || showsSolution }
 
     fun show(
         result: ProgramRun,
@@ -189,12 +201,22 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     ) {
         run = result
         ran = source
-        settle(editorRun.showResult(runKey(source), runKey(readSource())))
+        val current = editorRun.showResult(runKey(source), runKey(readSource()))
+        if (!current || expected == null || result.stop == ProgramStop.Unavailable) return
+        val done = result.stop == ProgramStop.Done
+        val comparable = done && source.input == activityInput
+        if (comparable && sameOutput(result.output, expected)) {
+            lessonId?.let { tracker.track(AnalyticsEvent.ActivitySelfChecked(it, ExerciseTemplate.CodeRunner.id)) }
+            onComplete(outputAnswer(result.output, result.runId))
+            return
+        }
+        currentHints?.finish(error = !done, matches = if (comparable) matchingLines(expected, result.output) else emptySet())
     }
 
     fun runProgram() {
         if (isLocked || refused) return
         val source = readSource()
+        currentHints?.change(null, edited = false)
         if (server != null || interpreter == null) {
             server?.run(source, language.id)
             return
@@ -210,27 +232,42 @@ private fun CodeRunnerActivity(props: ActivityProps) {
 
     fun resetInput() {
         if (isLocked) return
+        currentHints?.change(HintTarget.Input)
         inputField.setTextAndPlaceCursorAtEnd(activityInput.joinToString("\n"))
     }
 
     fun reset() {
         if (isLocked || editorRun.isRunning || server?.isRunning == true) return
+        currentHints?.change(null, reset = true)
         server?.clearResult()
         editors.forEach { (number, state) -> state.setTextAndPlaceCursorAtEnd(lines[number - 1]) }
-        resetInput()
+        inputField.setTextAndPlaceCursorAtEnd(activityInput.joinToString("\n"))
         run = null
         ran = null
         editorRun.clearResult()
         onAnswerChange(null)
     }
 
-    fun check() {
-        if (isLocked || props.isExploring || run == null || run?.stop == ProgramStop.Unavailable) return
-        val onCheck = props.onCheck ?: return
+    fun work(): ActivityHintRequestWork {
         val source = readSource()
-        val current = editorRun.edit(runKey(source))
-        settle(current)
-        if (current && source.input == activityInput) onCheck()
+        val edits =
+            editors
+                .filter { (number, state) -> state.text.toString() != lines[number - 1] }
+                .map { (number, state) ->
+                    ActivityHintRequestWorkCodeEditsInner(number.toLong(), state.text.toString().take(MAX_HINT_TEXT))
+                }
+        val shown =
+            shownRun?.let {
+                ActivityHintRequestWorkCodeRun(
+                    it.error?.message?.take(MAX_HINT_TEXT),
+                    it.output.take(MAX_HINT_OUTPUT),
+                    it.readLines?.toLong(),
+                    it.stop.hintStop(),
+                )
+            }
+        return ActivityHintRequestWork.ActivityHintRequestWorkCodeValue(
+            ActivityHintRequestWorkCode(edits, source.input, ActivityHintRequestWorkCode.Kind.CODE, shown),
+        )
     }
 
     if (server != null) {
@@ -242,11 +279,25 @@ private fun CodeRunnerActivity(props: ActivityProps) {
 
     LaunchedEffect(original, editors, inputField) {
         snapshotFlow { runKey(currentSource()) }.drop(1).collect { key ->
-            if (!isLocked) settle(editorRun.edit(key))
+            if (!isLocked) editorRun.edit(key)
+        }
+    }
+    editors.forEach { (number, state) ->
+        key(number) {
+            LaunchedEffect(state) {
+                snapshotFlow { state.text.toString() }.drop(1).collect { currentHints?.change(HintTarget.Line, number) }
+            }
+        }
+    }
+    LaunchedEffect(inputField) {
+        var before = inputLines(inputField.text.toString(), activityInput)
+        snapshotFlow { inputField.text.toString() }.drop(1).collect { text ->
+            currentHints?.editInput(before, text)
+            before = inputLines(text, activityInput)
         }
     }
 
-    val summary = rememberSpokenCode().runnerSummary(language.name, program.lines().size, expectedOutput)
+    val summary = rememberSpokenCode().runnerSummary(language.name, program.lines().size, expected?.withoutLastLineEnding())
     val issue = server?.issue?.value
     val runtimeFailed = runtime?.status == SandboxRuntimeStatus.Failed
     val problem =
@@ -257,53 +308,63 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             runtimeFailed -> runtimeFailed(language.name)
             else -> null
         }
-    val isRunning = server?.isRunning ?: editorRun.isRunning
     val status = runStatus(isRunning, server?.phase ?: runtime?.status?.runPhase())
-    val canRevealSolution = props.isChecked && props.isCorrect == false
-    val showsWorkingCode = canRevealSolution && showsSolution
+    val focus = hints?.focus.takeUnless { props.isChecked }
+    // The run shown answers for the input it ran on, which a change since doesn't move into the comparison.
+    val ranOwnInput = (ran?.input ?: input) != activityInput && !isExploring
+    val revealed = props.answer.isRevealed
+    val compared = shownRun?.takeIf { expected != null && !ranOwnInput && !isRunning && !revealed && it.stop == ProgramStop.Done }
+    val outputMatches = remember(compared, expected) { compared?.let { sameOutput(it.output, fields.expectedOutput) } }
+    val hint =
+        remember(compared, fields) {
+            if (compared != null && outputMatches == false) {
+                runHint(fields.expectedOutput, compared.output, activityInput, compared.readLines, fields.mistakes)
+            } else {
+                null
+            }
+        }
+    val note =
+        when (hint) {
+            is RunHint.Authored -> {
+                hint.feedback
+            }
+
+            is RunHint.InputPartlyRead -> {
+                stringResource(R.string.activities_code_hint_input_partly_read, hint.read, hint.count)
+            }
+
+            is RunHint.Message -> {
+                stringResource(hint.resource, *hint.arguments.toTypedArray())
+            }
+
+            null -> {
+                null
+            }
+        }
 
     ActivityCanvas(description = summary) {
         CodePanel(
             fields,
             language,
-            if (showsWorkingCode) fields.solution else program,
-            if (showsWorkingCode) null else run,
-            editorRun.isStale,
-            props.isLocked,
-            marksYourLines = !props.isExploring,
-            editors = if (showsWorkingCode) emptyMap() else editors,
-            reservedEditorRows = if (showsWorkingCode) editors.keys else emptySet(),
+            program = if (showsSolution) fields.solution else program,
+            ownProgram = program,
+            errorLine = shownRun?.error?.line,
+            isLocked = props.isLocked,
+            showsSolution = showsSolution,
+            marksYourLines = !isExploring,
+            editors = if (showsSolution) solutionEditors else editors,
+            focusedLine = focus?.takeIf { it.target == HintTarget.Line }?.index,
             onRun = ::runProgram,
-            onCheck = ::check,
         )
         if (activityInput.isNotEmpty()) {
-            CodeRunnerInput(inputField, isLocked = props.isLocked, onReset = if (inputEdited) ::resetInput else null)
+            CodeRunnerInput(
+                if (showsSolution) solutionInput else inputField,
+                isLocked = props.isLocked,
+                onReset = if (inputEdited && !showsSolution) ::resetInput else null,
+                focusedLine = focus?.takeIf { it.target == HintTarget.Input }?.index,
+            )
         }
         Box {
-            val runBar: @Composable (Boolean) -> Unit = { locked ->
-                SandboxRunBar(
-                    hasRun = run != null,
-                    isExploring = props.isExploring,
-                    isLocked = locked,
-                    isRunning = isRunning,
-                    onRun = ::runProgram,
-                    onReset = if (program == original && run == null && !inputEdited) null else ::reset,
-                    canRun = limit == null,
-                    onRetry =
-                        when {
-                            issue == ServerRunIssue.Offline || issue == ServerRunIssue.Unavailable -> ::runProgram
-                            runtimeFailed -> runtime::retry
-                            else -> null
-                        },
-                    swap =
-                        if (props.isExploring) {
-                            null
-                        } else {
-                            { SolutionToggle(showsWorkingCode, enabled = canRevealSolution) { showsSolution = !showsSolution } }
-                        },
-                    isSwapped = canRevealSolution,
-                )
-            }
             val notice: @Composable (Limit) -> Unit = {
                 LimitNotice(
                     it,
@@ -314,41 +375,74 @@ private fun CodeRunnerActivity(props: ActivityProps) {
                     actionSize = ButtonSize.Large,
                 )
             }
-            if (limit?.hasWayOn == true) {
-                // A refusal that offers a way on takes Run's place, in room that holds the bar too: the notice stays once
-                // checked, and a miss brings the bar back for the working code, so the check moves nothing under them.
-                val showsBar = canRevealSolution
-                Box {
-                    Box(if (showsBar) Modifier else Modifier.holdsRoomOnly()) { runBar(props.isLocked || !showsBar) }
-                    Box(if (showsBar) Modifier.holdsRoomOnly() else Modifier) { notice(limit) }
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    runBar(props.isLocked)
-                    limit?.let { notice(it) }
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SandboxRunBar(
+                    hasRun = run != null,
+                    isExploring = isExploring,
+                    isLocked = props.isLocked,
+                    isRunning = isRunning,
+                    onRun = ::runProgram,
+                    onReset = if (edited || inputEdited || run != null) ::reset else null,
+                    canRun = limit == null,
+                    onRetry =
+                        when {
+                            issue == ServerRunIssue.Offline || issue == ServerRunIssue.Unavailable -> ::runProgram
+                            runtimeFailed -> runtime::retry
+                            else -> null
+                        },
+                    primary = !isExploring,
+                    hint =
+                        hints?.let { model ->
+                            {
+                                HintButton(
+                                    model,
+                                    isChecked = props.isChecked,
+                                    isRunning = isRunning,
+                                    onHint = { model.ask(work()) },
+                                    onSolution = { onComplete(revealedAnswer()) },
+                                )
+                            }
+                        },
+                    // A refusal that offers a way on takes Run's place, and stays once checked.
+                    notice = limit?.takeIf { it.hasWayOn }?.let { shown -> { notice(shown) } },
+                    solution = SolutionSwap(available = props.isChecked && !matches, showsSolution) { toggled = !toggled },
+                )
+                limit?.takeUnless { it.hasWayOn }?.let { notice(it) }
             }
             // The notice leaves as a short break ends, so TalkBack hears here that Run is back, outside the column's spacing.
             if (refusal is Limit.SlowDown) ActivityAnnouncement(if (limit == null) stringResource(R.string.limit_try_again_now) else "")
         }
         CodeRunnerOutput(
-            expectedOutput,
-            displayedOutput,
+            expected?.withoutLastLineEnding(),
             language,
             run,
-            matches,
-            mistake,
-            difference,
-            editorRun.isStale,
-            // A run answers the note, which says what changed since it.
-            if (ran?.code == program) R.string.activities_code_changed_input else R.string.activities_code_changed_code,
-            onOwnInput,
-            isRunning,
-            status,
-            problem,
+            matches = outputMatches,
+            expectedOnly = showsSolution || (revealed && run == null),
+            revealed = revealed,
+            isStale = editorRun.isStale,
+            staleNote = if (ran?.code == program) R.string.activities_code_changed_input else R.string.activities_code_changed_code,
+            isForOwnInput = ranOwnInput,
+            isRunning = isRunning,
+            status = status,
+            problem = problem,
         )
+        HintNote(hints, note, props.isChecked, props.navigator)
     }
 }
+
+/** The hint request's caps on a line's text, an error and what a run printed (core's `activity-hint-contract`). */
+private const val MAX_HINT_TEXT = 2000
+private const val MAX_HINT_OUTPUT = 10_000
+
+/** How a run ended, as the hint request says it; a run that never ran sends none. */
+private fun ProgramStop.hintStop(): ActivityHintRequestWorkCodeRun.Stop? =
+    when (this) {
+        ProgramStop.Done -> ActivityHintRequestWorkCodeRun.Stop.DONE
+        ProgramStop.Error -> ActivityHintRequestWorkCodeRun.Stop.ERROR
+        ProgramStop.Timeout -> ActivityHintRequestWorkCodeRun.Stop.TIMEOUT
+        ProgramStop.TooMuchOutput -> ActivityHintRequestWorkCodeRun.Stop.TOO_MUCH_OUTPUT
+        ProgramStop.Unavailable -> null
+    }
 
 /**
  * Main's `CodeRunnerInput`: the lines the program reads, one per row, which Run feeds to it, in a field outlined like a
@@ -360,11 +454,16 @@ private fun CodeRunnerInput(
     state: TextFieldState,
     isLocked: Boolean,
     onReset: (() -> Unit)?,
+    focusedLine: Int?,
 ) {
     val colors = MaterialTheme.colorScheme
     val label = stringResource(R.string.activities_code_input)
     val focus = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
+    var layout by remember { mutableStateOf<(() -> TextLayoutResult?)?>(null) }
+    val text = state.text.toString()
+    val highlight = MaterialTheme.zoonk.vizHighlight
+    val soft = MaterialTheme.zoonk.vizHighlightSoft
     Column(
         Modifier
             .fillMaxWidth()
@@ -398,16 +497,40 @@ private fun CodeRunnerInput(
                 Modifier
                     .fillMaxWidth()
                     .then(if (isLocked) Modifier else Modifier.editableCode(focused))
-                    .padding(horizontal = INPUT_FIELD_INSET, vertical = 10.dp)
+                    .drawBehind {
+                        val rows = layout?.invoke() ?: return@drawBehind
+                        val span = lineSpan(text, focusedLine ?: return@drawBehind, rows) ?: return@drawBehind
+                        val inset = 1.dp.toPx()
+                        val pad = INPUT_FIELD_PADDING.toPx()
+                        val top = if (span.first == 0) inset else pad + rows.getLineTop(span.first)
+                        val bottom = if (span.last == rows.lineCount - 1) size.height - inset else pad + rows.getLineBottom(span.last)
+                        val corner = CornerRadius(ZoonkRadius.md.toPx() - inset)
+                        drawRoundRect(soft, Offset(inset, top), Size(size.width - inset * 2, bottom - top), corner)
+                        drawRect(highlight, Offset(inset, top), Size(FOCUS_BAR.toPx(), bottom - top))
+                    }.padding(horizontal = INPUT_FIELD_INSET, vertical = INPUT_FIELD_PADDING)
                     .focusRequester(focus)
                     .onFocusChanged { focused = it.isFocused }
                     .semantics { contentDescription = label },
             readOnly = isLocked,
             textStyle = MaterialTheme.zoonkType.code.copy(color = colors.onSurface),
             keyboardOptions = codeKeyboard,
+            onTextLayout = { result -> layout = result },
             cursorBrush = SolidColor(colors.primary),
         )
     }
+}
+
+/** The visual rows the input's [line] (from 1) takes in [rows], wrapped or not. */
+private fun lineSpan(
+    text: String,
+    line: Int,
+    rows: TextLayoutResult,
+): IntRange? {
+    val lines = text.split("\n")
+    if (line !in 1..lines.size) return null
+    val start = lines.take(line - 1).sumOf { it.length + 1 }
+    val end = start + lines[line - 1].length
+    return rows.getLineForOffset(start)..rows.getLineForOffset(end)
 }
 
 /**
@@ -415,53 +538,45 @@ private fun CodeRunnerInput(
  * and keeps the full inset on the end side, so it ends where the code's editable line does.
  */
 private val INPUT_FIELD_INSET = 6.dp
-
-/** Start over's place after a miss, holding the room of both its labels so switching never changes its height. */
-@Composable
-private fun SolutionToggle(
-    showsWorkingCode: Boolean,
-    enabled: Boolean,
-    onToggle: () -> Unit,
-) {
-    OutlinedButton(
-        onClick = onToggle,
-        enabled = enabled,
-        leadingIcon = { ButtonIcon(R.drawable.ic_code) },
-        size = ButtonSize.Large,
-    ) {
-        Box(contentAlignment = Alignment.CenterStart) {
-            Text(stringResource(R.string.activities_code_show_working), if (showsWorkingCode) Modifier.reservesRoom() else Modifier)
-            Text(stringResource(R.string.activities_code_show_yours), if (showsWorkingCode) Modifier else Modifier.reservesRoom())
-        }
-    }
-}
+private val INPUT_FIELD_PADDING = 10.dp
+private val FOCUS_BAR = 3.dp
 
 @Composable
 private fun CodePanel(
     fields: PlayableLibraryStepActivityContentCodeRunnerFields,
     language: ProgramLanguage,
     program: String,
-    run: ProgramRun?,
-    isStale: Boolean,
+    ownProgram: String,
+    errorLine: Int?,
     isLocked: Boolean,
+    showsSolution: Boolean,
     marksYourLines: Boolean,
     editors: Map<Int, TextFieldState>,
-    reservedEditorRows: Set<Int>,
+    focusedLine: Int?,
     onRun: () -> Unit,
-    onCheck: (() -> Unit)?,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(ZoonkRadius.xl)
     val lines = program.split("\n")
+    val own = ownProgram.split("\n")
+    val editable = fields.editableLines.map(Long::toInt).toSet()
     val scanner = rememberCodeScanner(language.id)
     val highlightedLines = remember(program, scanner) { highlightCode(program, scanner) }
     val style = MaterialTheme.zoonkType.code
     val digits = lines.size.toString().length
-    val errorLine = run?.error?.line?.takeUnless { isStale }
+    // A checked box keeps the height it had, so nothing under it moves.
+    var openHeight by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
 
     Column(
         Modifier
-            .fillMaxWidth()
+            .then(
+                if (isLocked) {
+                    Modifier.heightIn(min = with(density) { openHeight.toDp() })
+                } else {
+                    Modifier.onSizeChanged { openHeight = it.height }
+                },
+            ).fillMaxWidth()
             .clip(shape)
             .background(colors.surface)
             .border(1.dp, colors.outlineVariant, shape)
@@ -496,12 +611,14 @@ private fun CodePanel(
         val spoken = rememberSpokenCode()
         val column = codeColumnWidth(style)
         val deepest = lines.maxOfOrNull(::codeIndent) ?: 0
-        var focusedLine by remember { mutableStateOf<Int?>(null) }
+        var editingLine by remember { mutableStateOf<Int?>(null) }
         CodeFrame(stringResource(R.string.activities_code_code), stopPerLine = true, holdsFields = !isLocked) { wraps ->
             lines.forEachIndexed { index, line ->
                 val number = index + 1
-                val isError = errorLine == number
+                val isError = !showsSolution && errorLine == number
                 val editor = editors[number]
+                // The working code marks the lines it changed of the learner's; otherwise a hint marks the line it's about.
+                val highlighted = if (showsSolution) number in editable && own.getOrNull(index) != line else focusedLine == number
                 if (editor != null) {
                     // A checked line is plain code again, so its edit outline goes with the field.
                     val tone =
@@ -514,7 +631,8 @@ private fun CodePanel(
                         number,
                         digits,
                         tone = tone,
-                        focused = focusedLine == number && !isLocked,
+                        focused = editingLine == number && !isLocked,
+                        highlighted = highlighted,
                         spoken = if (isLocked) spoken.line(line, number) else null,
                         style = style,
                     ) {
@@ -528,13 +646,12 @@ private fun CodePanel(
                             modifier =
                                 Modifier.weight(1f).onFocusChanged {
                                     if (it.isFocused) {
-                                        focusedLine = number
-                                    } else if (focusedLine == number) {
-                                        focusedLine = null
+                                        editingLine = number
+                                    } else if (editingLine == number) {
+                                        editingLine = null
                                     }
                                 },
                             deepest = deepest,
-                            onCheck = onCheck,
                         )
                     }
                 } else {
@@ -542,11 +659,11 @@ private fun CodePanel(
                         number,
                         digits,
                         tone = if (isError) CodeLineTone.Error else CodeLineTone.Plain,
+                        highlighted = highlighted,
                         spoken = spoken.line(line, number),
                         style = style,
                     ) {
-                        val rowHeight = if (number in reservedEditorRows) CODE_FIELD_TOUCH_HEIGHT else 0.dp
-                        Box(Modifier.weight(1f, fill = wraps).heightIn(min = rowHeight), contentAlignment = Alignment.CenterStart) {
+                        Box(Modifier.weight(1f, fill = wraps), contentAlignment = Alignment.CenterStart) {
                             CodeLineText(
                                 highlightedLines.getOrElse(index) { emptyList() },
                                 wraps,
@@ -569,12 +686,11 @@ private fun CodePanel(
 @Composable
 private fun CodeRunnerOutput(
     expectedOutput: String?,
-    displayedOutput: String?,
     language: ProgramLanguage,
     run: ProgramRun?,
-    matches: Boolean,
-    mistake: String?,
-    difference: OutputDifference?,
+    matches: Boolean?,
+    expectedOnly: Boolean,
+    revealed: Boolean,
     isStale: Boolean,
     @StringRes staleNote: Int,
     isForOwnInput: Boolean,
@@ -584,6 +700,15 @@ private fun CodeRunnerOutput(
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(ZoonkRadius.xl)
+    val displayedOutput = run?.output?.withoutLastLineEnding()
+    val difference =
+        remember(matches, displayedOutput, expectedOutput) {
+            if (matches == false && displayedOutput != null && expectedOutput != null) {
+                firstOutputDifference(displayedOutput, expectedOutput)
+            } else {
+                null
+            }
+        }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val useColumns = with(LocalDensity.current) { REM.toDp() } * SIDE_BY_SIDE_REMS
         BoxWithConstraints(
@@ -612,7 +737,6 @@ private fun CodeRunnerOutput(
                             PrintedOutput(
                                 displayedOutput,
                                 matches,
-                                expectedOutput != null && !isStale && !isForOwnInput,
                                 difference?.actual,
                             )
                         }
@@ -634,7 +758,9 @@ private fun CodeRunnerOutput(
                     }
                 }
             }
-            if (sideBySide) {
+            if (expectedOnly) {
+                expected(Modifier.fillMaxWidth())
+            } else if (sideBySide) {
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                     output(Modifier.weight(1f))
                     VerticalDivider(Modifier.fillMaxHeight(), color = colors.outlineVariant)
@@ -649,16 +775,18 @@ private fun CodeRunnerOutput(
             }
         }
 
-        // A run answers the note, which comes back only if the code or input changes again after it.
-        if (isStale && run != null && !isRunning) {
-            Text(stringResource(staleNote), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-        }
-        if (isForOwnInput && run != null && !isStale && !isRunning) {
-            Text(
-                stringResource(R.string.activities_code_own_input),
-                color = colors.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
+        if (expectedOnly) return@Column
+        // A run answers the note, which comes back only if the code or input changes again after it. Once the Solution
+        // is revealed there's no Run or input reset to point at.
+        val runNote =
+            when {
+                run == null || isRunning || revealed -> null
+                isStale -> staleNote
+                isForOwnInput -> R.string.activities_code_own_input
+                else -> null
+            }
+        if (runNote != null) {
+            Text(stringResource(runNote), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
         if (problem != null) RunFailure(AnnotatedString(problem.text), mine = problem.mine)
         if (run != null && !isStale && problem == null) StopNotice(language, run)
@@ -672,10 +800,6 @@ private fun CodeRunnerOutput(
                 softWrap = false,
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = GeistMono),
             )
-        }
-        if (mistake != null) {
-            val style = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurfaceVariant)
-            RichTextLine(itemLine(mistake), Modifier, style)
         }
     }
 }
@@ -696,8 +820,7 @@ private fun OutputCell(
 @Composable
 private fun PrintedOutput(
     output: String?,
-    matches: Boolean,
-    hasTarget: Boolean,
+    matches: Boolean?,
     underlined: IntRange?,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -723,10 +846,10 @@ private fun PrintedOutput(
 
         else -> {
             val tone =
-                when {
-                    !hasTarget -> colors.onSurface
-                    matches -> colors.onTertiaryContainer
-                    else -> colors.error
+                when (matches) {
+                    null -> colors.onSurface
+                    true -> colors.onTertiaryContainer
+                    false -> colors.error
                 }
             ProgramOutput(output, live, tone, underlined)
         }
@@ -791,10 +914,3 @@ private const val ERROR_SLOT = "\u0000"
  */
 private val REM = 16.sp
 private const val SIDE_BY_SIDE_REMS = 28
-
-/** Holds a control's room without placing it, so nothing in it is drawn, pressed, focused or heard. */
-private fun Modifier.holdsRoomOnly(): Modifier =
-    reservesRoom().layout { measurable, constraints ->
-        val placeable = measurable.measure(constraints)
-        layout(placeable.width, placeable.height) {}
-    }

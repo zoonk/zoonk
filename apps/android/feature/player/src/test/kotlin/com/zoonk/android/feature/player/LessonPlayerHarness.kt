@@ -194,7 +194,7 @@ internal class LessonPlayerHarness(
                                     canAsk = true,
                                     asksWhy = false,
                                 )
-                            },
+                            } ?: testTutor,
                     )
                 }
             }

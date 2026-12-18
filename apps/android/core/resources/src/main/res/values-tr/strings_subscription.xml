@@ -60,7 +60,7 @@
   "subscription_per_year": "c71fee9d95f1dd2b8798d68310d535eef758fb6a641b6dd9361b7cabc18746c4",
   "subscription_period_ends_on": "275d743e676cd9e3753544b9a3b4656181f9731ca5e2a828c0b1be0eed297223",
   "subscription_plus": "541f88fc504471be1f0c03da1f74060138a5f86f4912b040c5f319551e078700",
-  "subscription_purchase_confirm_failed": "2433a2c45b833ab7a7765992513094e88ac2595b0d6b57eff12299f1361e0d3c",
+  "subscription_purchase_confirm_failed": "11c812e238945024cfcf3f06537a7295e31529513fd1cd18b73eed6070920f6d",
   "subscription_purchase_confirming": "4f96a6e857aff7cf0c1bd6b399f36e8d49b8753b28871b1cc5a609a02f7ba4e0",
   "subscription_purchase_other_account": "ef93816af9db3c348d837d18f3c6539fc64fc503c81c5698e3d8f7a423b76e61",
   "subscription_purchase_pending": "db78c899a42f64c8fd68b32870cb4c01f2053b938783934a81b58bdd4f121b5e",
@@ -128,7 +128,8 @@
     <string name="subscription_purchase_confirming">Plus’ı etkinleştiriyoruz…</string>
     <string name="subscription_purchase_other_account">Bu Google Play aboneliği başka bir Zoonk hesabına ait. Kullanmak için o hesaba giriş yap.</string>
     <string name="subscription_purchase_play_failed">Google Play satın alma işlemini tamamlayamadı. Tekrar dene.</string>
-    <string name="subscription_purchase_confirm_failed">Satın alma işlemin tamamlandı, ancak henüz doğrulayamadık. Geri döndüğünde tekrar deneyeceğiz.</string>
+    <!-- Zoonk couldn't record a purchase Google Play completed, whether the connection or Zoonk failed; the app retries when it's opened again. -->
+    <string name="subscription_purchase_confirm_failed">Satın alma işlemin tamamlandı, ancak Plus henüz etkinleşmedi. Uygulamayı yeniden açtığında tekrar deneyeceğiz.</string>
     <!-- Shown instead of a second purchase when the learner tries to subscribe but already has Plus. -->
     <string name="subscription_already_plus">Zaten Plus aboneliğin var.</string>
     <string name="subscription_already_plus_apple">App Store üzerinden zaten Plus aboneliğin var.</string>

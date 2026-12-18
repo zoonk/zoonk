@@ -5,6 +5,7 @@ import { toWords } from "@/lib/format";
  * is logged under. A task missing here shows its name alone, so add its line when a task is added.
  */
 const AI_TASK_DESCRIPTIONS: Record<string, string> = {
+  "activity-hint": "Hints at the next move on a code exercise",
   "alphabet-lesson": "Writes the first lesson of a new alphabet",
   "alphabet-lesson-fix": "Fixes what a reviewer flagged in an alphabet lesson",
   "answer-from-material": "Answers a question from the learner's own material",

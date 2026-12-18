@@ -39,6 +39,7 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.pagePadding
@@ -79,7 +80,7 @@ fun HelpScreen(
                         .fillMaxWidth()
                         .padding(horizontal = pageMargin())
                         .padding(top = pagePadding().calculateTopPadding(), bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(28.dp),
+                verticalArrangement = Arrangement.spacedBy(PAGE_GAP),
             ) {
                 PageHeader(stringResource(R.string.account_menu_help), stringResource(R.string.feedback_help_by_email))
 

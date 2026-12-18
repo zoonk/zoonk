@@ -56,8 +56,8 @@ import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
+import com.zoonk.android.ui.scaffold.DETAIL_GAP
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
-import com.zoonk.android.ui.scaffold.DETAIL_SECTION_GAP
 import com.zoonk.android.ui.scaffold.DetailPage
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.theme.zoonk
@@ -203,7 +203,7 @@ internal fun CompletedLessons(
                     beforeFold.widthIn(max = DETAIL_PAGE_WIDTH).fillMaxSize(),
                     listState,
                     pagePadding(),
-                    verticalArrangement = Arrangement.spacedBy(DETAIL_SECTION_GAP),
+                    verticalArrangement = Arrangement.spacedBy(DETAIL_GAP),
                 ) { content(false) }
             }
             if (list?.`data`?.isEmpty() == true && group == null) {

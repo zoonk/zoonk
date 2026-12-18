@@ -40,6 +40,11 @@ sealed interface LessonAction {
 
     data object ExplainFirst : LessonAction
 
+    /** A hint showed on a code exercise's step, so its check says the learner had help. */
+    data class Hinted(
+        val stepId: String,
+    ) : LessonAction
+
     data object TryAgain : LessonAction
 
     data object KnowThis : LessonAction
@@ -150,6 +155,10 @@ fun reduce(
 
         LessonAction.ExplainFirst -> {
             state.explainFirst(now)
+        }
+
+        is LessonAction.Hinted -> {
+            if (action.stepId in state.helped) state else state.copy(helped = state.helped + action.stepId)
         }
 
         LessonAction.TryAgain -> {

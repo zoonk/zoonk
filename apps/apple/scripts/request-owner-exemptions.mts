@@ -1,6 +1,4 @@
 export const REQUEST_STATES: Record<string, string> = {
-  "Features/Activities/Code/CodeRunnerActivity.swift: CodeRunnerCanvas":
-    "How a run ended belongs to the code on the exercise, until another run or the lesson closes; only the run in progress answers.",
   "Features/FocusTest/FocusTestFlow.swift: FocusTestFlow":
     "The test's task owns its writes in ScreenTasks, which it ends as it closes; closing discards the failure.",
   "Features/Onboarding/CourseStartScreen.swift: CourseStartScreen":

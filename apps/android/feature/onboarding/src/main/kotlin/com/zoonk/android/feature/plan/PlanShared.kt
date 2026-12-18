@@ -23,6 +23,8 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.StatusMark
+import com.zoonk.android.ui.components.dividedRows
+import com.zoonk.android.ui.components.layoutHolds
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatTotalDuration
 import com.zoonk.api.models.PlanLinkOutline
@@ -70,7 +72,7 @@ fun SharedPlanPath(
 ) {
     val numbered = outline.stages.mapIndexed { index, stage -> (index + 1L) to stage }
 
-    Column(modifier) {
+    Column(modifier.dividedRows()) {
         listPathStageRows(numbered) { null }.forEachIndexed { index, row ->
             if (index > 0) ListDivider()
             when (row) {
@@ -104,7 +106,7 @@ private fun SharedStageItem(
     stage: PlanLinkStage,
 ) {
     var open by rememberSaveable(number) { mutableStateOf(number == 1L) }
-    Column {
+    Column(Modifier.layoutHolds()) {
         PathStageRowContent(
             number,
             state = null,
@@ -114,9 +116,11 @@ private fun SharedStageItem(
         )
         if (open) {
             ListDivider()
-            stage.topics.forEachIndexed { index, topic ->
-                if (index > 0) ListDivider(Modifier.padding(start = nestedRowsIndent()))
-                SharedTopicRow(topic)
+            Column(Modifier.dividedRows()) {
+                stage.topics.forEachIndexed { index, topic ->
+                    if (index > 0) ListDivider(Modifier.padding(start = nestedRowsIndent()))
+                    SharedTopicRow(topic)
+                }
             }
         }
     }

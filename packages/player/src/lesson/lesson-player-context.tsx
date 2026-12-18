@@ -27,6 +27,7 @@ export type LessonPlayerActions = {
   engage: () => void;
   explainFirst: () => void;
   goBack: () => void;
+  hintShown: (stepId: string) => void;
   knowThis: () => void;
   /** Undoes the skip the notice names and turns that kind of question back on for today. */
   restoreSkipped: () => void;

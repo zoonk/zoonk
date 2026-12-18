@@ -35,7 +35,7 @@ extension TypeStyle {
     size: 34, relativeTo: .largeTitle, weight: .semibold, tracking: -0.035)
   /// Main's `text-title`.
   static let pageTitle = TypeStyle(
-    size: 30, relativeTo: .title, weight: .semibold, tracking: -0.035)
+    size: 30, relativeTo: .title, weight: .semibold, tracking: -0.035, lineHeight: 34.0 / 30)
   /// Main's `text-section`.
   static let section = TypeStyle(size: 20, relativeTo: .title3, weight: .semibold, tracking: -0.02)
   /// Main's `DrawerTitle`: the title a sheet's content starts with.
@@ -93,6 +93,10 @@ extension TypeStyle {
   static let meta = TypeStyle(size: 12, relativeTo: .caption, weight: .regular)
   /// Minutes, counts, dates and a row's trailing value.
   static let data = meta.monospaced()
+  /// Main's `DiffLines`: a change, line by line.
+  static let diff = TypeStyle(
+    size: 12, relativeTo: .caption, weight: .regular, face: .mono, isTabular: true,
+    lineHeight: 1.7)
   /// Main's code: a program's lines, read at a table's size on rows a step apart.
   static let code = TypeStyle(
     size: 14, relativeTo: .subheadline, weight: .regular, tracking: 0, face: .mono,
@@ -117,7 +121,8 @@ extension TypeStyle {
   static let readoutTarget = TypeStyle(size: 16, relativeTo: .callout, weight: .semibold)
   /// A block’s leading figure, the default for BigQuantity and FigureLine.
   static let momentReadout = TypeStyle(
-    size: 40, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true)
+    size: 40, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, isTabular: true,
+    lineHeight: 1)
   /// A step's one big letter, main's `text-readout text-5xl`.
   static let letterReadout = TypeStyle(
     size: 48, relativeTo: .largeTitle, weight: .semibold, tracking: -0.04, lineHeight: 1)
@@ -332,10 +337,14 @@ private struct TypeStyleModifier: ViewModifier {
       .environment(\.typeStyle, style)
       .layoutType(style)
 
-    if let lineHeight = style.lineHeight {
-      styled.lineSpacing(max(0, (lineHeight - style.face.ownLineHeight) * pointSize))
+    let extra = style.lineHeight.map { ($0 - style.face.ownLineHeight) * pointSize } ?? 0
+
+    // A role tighter than Geist's own line (a title, a readout) trims its box to main's line height,
+    // as CSS does, so the room around it is main's; one looser adds the rest between its lines.
+    if extra < 0 {
+      styled.padding(.vertical, extra / 2)
     } else {
-      styled
+      styled.lineSpacing(extra)
     }
   }
 }
