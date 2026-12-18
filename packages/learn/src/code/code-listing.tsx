@@ -4,7 +4,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { withWordBreakPoints } from "./code-breaks";
 import { codeIndent, deepestIndent, indentStep, indentWidth, wrapIndent } from "./code-indent";
-import { CodeTokens, gluedTokens } from "./code-tokens";
+import { KEEPS_SHAPE, LINE_TEXT, UnseenFieldLine } from "./code-line-room";
+import { CodeTokens } from "./code-tokens";
 import { codeLineText, highlightCode } from "./highlight-code";
 import { useSpokenCode } from "./spoken-code";
 
@@ -85,22 +86,6 @@ export const CODE_FOCUS_CLASS =
   "bg-viz-highlight-soft shadow-[inset_3px_0_0_var(--color-viz-highlight)]";
 
 export type CodeLineTone = "current" | "editable" | "error" | "plain";
-
-/** Below this, a block wraps its lines; from it, they keep their shape and the block scrolls. */
-const KEEPS_SHAPE = "@lg:whitespace-pre";
-
-const LINE_TEXT = "col-start-2 min-w-0 px-1.5 wrap-anywhere whitespace-pre-wrap";
-
-/** A field's line as plain words, unseen, which only takes up the rows it would wrap to. */
-function UnseenFieldLine({ className, text }: { className?: string; text: string }) {
-  return (
-    <div aria-hidden="true" className={cn(LINE_TEXT, "invisible py-2.5", KEEPS_SHAPE, className)}>
-      <div style={wrapIndent(codeIndent(text))}>
-        <CodeTokens field tokens={gluedTokens([{ kind: "plain", text }])} />
-      </div>
-    </div>
-  );
-}
 
 /**
  * A numbered line. In a narrow block it wraps, its extra rows marked under its number and starting
