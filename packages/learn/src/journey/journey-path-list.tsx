@@ -13,6 +13,7 @@ import {
   ListGroup,
   ListRow,
   ListRowBody,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowTitle,
 } from "../_components/list-group";
@@ -43,8 +44,10 @@ function StageItem({ stage }: { stage: PathStageView }) {
   if (stage.chapters.length === 0) {
     return (
       <li data-state={stage.state}>
+        {/* Its count ends where the counts of the stages that open end theirs. */}
         <ListRow>
           <PathStageRowContent stage={stage} />
+          <ListRowChevronSpace />
         </ListRow>
       </li>
     );
