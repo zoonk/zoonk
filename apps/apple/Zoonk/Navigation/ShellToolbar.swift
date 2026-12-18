@@ -33,11 +33,15 @@ struct ShellToolbar: ViewModifier {
         items(
           goal: goal.visibilityPriority(.high),
           account: account(at: .topBarPinnedTrailing),
-          level: level.visibilityPriority(.low))
+          level: level.visibilityPriority(.low),
+          visitorPlaces: visitorPlaces.visibilityPriority(.low),
+          logIn: logIn.visibilityPriority(.high))
       }
     } else {
       measured(content).toolbar {
-        items(goal: goal, account: account(at: .topBarTrailing), level: level)
+        items(
+          goal: goal, account: account(at: .topBarTrailing), level: level,
+          visitorPlaces: visitorPlaces, logIn: logIn)
       }
     }
   }
@@ -97,21 +101,31 @@ struct ShellToolbar: ViewModifier {
 
   @ToolbarContentBuilder
   private func items(
-    goal: some ToolbarContent, account: some ToolbarContent, level: some ToolbarContent
+    goal: some ToolbarContent, account: some ToolbarContent, level: some ToolbarContent,
+    visitorPlaces: some ToolbarContent, logIn: some ToolbarContent
   ) -> some ToolbarContent {
     switch session.state {
     case .restoring where session.authenticatedSession == nil:
       ToolbarItem(placement: .topBarTrailing) {
         EmptyView()
       }
+    // Main's bar for someone without a session, who has no tabs: search, the catalog, the prices
+    // and the way in, which a bar short of room keeps.
     case .signedOut:
-      ToolbarItem(placement: .topBarTrailing) {
+      ToolbarItem(placement: .topBarLeading) {
         Button {
-          router.present(.signIn)
+          router.open(.search)
         } label: {
-          Text("Log in", tableName: "Navigation", comment: "Opens sign-in")
+          Label {
+            Text(AppTab.search.title)
+          } icon: {
+            Image(systemName: AppTab.search.systemImage)
+          }
         }
       }
+
+      visitorPlaces
+      logIn
     case .restoring, .signedIn, .unavailable:
       goal
 
@@ -121,6 +135,36 @@ struct ShellToolbar: ViewModifier {
       }
 
       account
+    }
+  }
+
+  private var visitorPlaces: some ToolbarContent {
+    ToolbarItemGroup(placement: .topBarTrailing) {
+      Button {
+        router.open(.catalog)
+      } label: {
+        Text(
+          "Courses", tableName: "Navigation",
+          comment:
+            "For someone not logged in, beside “Pricing” and “Log in”: opens the list of every course"
+        )
+      }
+
+      Button {
+        router.present(.subscription)
+      } label: {
+        Text(
+          "Pricing", tableName: "Navigation",
+          comment:
+            "For someone not logged in, beside “Courses” and “Log in”: opens the plans and their prices"
+        )
+      }
+    }
+  }
+
+  private var logIn: some ToolbarContent {
+    ToolbarItem(placement: .topBarTrailing) {
+      LogInButton()
     }
   }
 
@@ -149,6 +193,39 @@ struct ShellToolbar: ViewModifier {
       AccountToolbarButton {
         router.present(.account())
       }
+    }
+  }
+}
+
+extension View {
+  /// Main's catalog bar offers someone without a session the way in.
+  func visitorLogIn() -> some View {
+    modifier(VisitorLogIn())
+  }
+}
+
+private struct VisitorLogIn: ViewModifier {
+  @Environment(SessionStore.self) private var session
+
+  func body(content: Content) -> some View {
+    content.toolbar {
+      if case .signedOut = session.state {
+        ToolbarItem(placement: .topBarTrailing) {
+          LogInButton()
+        }
+      }
+    }
+  }
+}
+
+private struct LogInButton: View {
+  @Environment(AppRouter.self) private var router
+
+  var body: some View {
+    Button {
+      router.present(.signIn)
+    } label: {
+      Text("Log in", tableName: "Navigation", comment: "Opens sign-in")
     }
   }
 }

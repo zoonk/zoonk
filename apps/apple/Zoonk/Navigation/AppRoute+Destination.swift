@@ -115,6 +115,8 @@ extension AppRoute {
       CertificateScreen(code: code)
     case .catalog:
       CatalogScreen()
+    case .search:
+      SearchScreen()
     case .course(let courseId, let title):
       CourseView(course: CourseReference(id: courseId, title: title))
         .navigationTitle(title)

@@ -9,7 +9,7 @@ struct AppTabView: View {
   @State private var guestID: String?
 
   var body: some View {
-    tabs
+    frame
       .landsActsOnInput()
       .environment(\.isCoveredByTask, !router.tasks.isEmpty)
       .environment(\.topTabsWidth, topTabsWidth)
@@ -49,6 +49,33 @@ struct AppTabView: View {
       .onChange(of: isStudyShown ? Set(studyTabs + AppTab.stats) : [], initial: true) {
         router.sidebarTabs = $1
       }
+      .onChange(of: router.selectedTab) { _, tab in
+        if isVisitor, tab != .today {
+          router.selectedTab = .today
+
+          if tab == .search {
+            router.open(.search)
+          }
+        }
+      }
+  }
+
+  /// As on main, someone without a session gets no tabs: each would only ask them to log in. Their
+  /// frame is Today, whose bar has search, the catalog, the prices and the way in.
+  @ViewBuilder private var frame: some View {
+    if isVisitor {
+      TabRoot(tab: .today, tabBarPlacement: $tabBarPlacement)
+    } else {
+      tabs
+    }
+  }
+
+  private var isVisitor: Bool {
+    if case .signedOut = session.state {
+      return true
+    }
+
+    return false
   }
 
   private var tabs: some View {

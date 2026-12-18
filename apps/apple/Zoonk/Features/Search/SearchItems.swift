@@ -401,7 +401,14 @@ private var visitorPages: SearchGroup {
         title: String(
           localized: "Start a goal", table: "Search", comment: "Search row to start a goal"),
         systemImage: "target",
-        action: .select(.today)),
+        action: .open(.startGoal())),
+      SearchItem(
+        id: "pricing",
+        title: String(
+          localized: "Pricing", table: "Search",
+          comment: "Search row for someone not logged in that opens the plans and their prices"),
+        systemImage: "tag",
+        action: .present(.subscription)),
       SearchItem(
         id: "login",
         title: String(localized: "Log in", table: "Search", comment: "Search row to log in"),

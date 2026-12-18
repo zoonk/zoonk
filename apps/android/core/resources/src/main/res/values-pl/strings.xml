@@ -55,6 +55,7 @@
   "load_failed_try_again": "8d4822a06a9ff6e75b1fb8d07b58721e6ce0c16eec918c53d3d6a493cba7d9aa",
   "navigation_back": "c87f72b19e753321c0ca1680616b845d57290545613d36a68675bb6726a9f585",
   "navigation_buddy": "55786c0dea8e03a472545e3bdbe72bc038e8d3bf8aa3f8b30e981bc0a52b048d",
+  "navigation_courses": "9d58bd2d6bd8f7cf1a74257536945700db813004409ea0ab28ae576c215ad967",
   "navigation_exam": "9afd11eb82c843208eea47633f25b3dbab89ff44f8050a085ce588aeee177ba7",
   "navigation_lessons": "09527a46b5c094b9d26952c5a55563fced9bec6e971c93530b054e9d296988b9",
   "navigation_mind_maps": "ca89053c18576263f8fec099b9c721a321c747dba693bef2def021350d6f5f44",
@@ -96,6 +97,8 @@
     <string name="navigation_buddy">Kumpel</string>
     <!-- The item at the end of the bottom bar, after the tabs, that opens search. -->
     <string name="navigation_search">Szukaj</string>
+    <!-- For someone not logged in, beside "Pricing" and "Log in": opens the list of every course. -->
+    <string name="navigation_courses">Kursy</string>
     <string name="navigation_study">Nauka</string>
     <string name="navigation_mistakes">Zeszyt błędów</string>
     <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->

@@ -38,6 +38,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
+import com.zoonk.android.feature.account.VisitorBarLinks
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.navigation.AppNavigator
@@ -89,7 +90,10 @@ internal fun <T : Any> CatalogPage(
             onBack = { navigator.back() },
             title = { title?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
             columnWidth = PAGE_WIDTH,
-            actions = { if (report != null && state is LoadState.Loaded) ReportProblemMenu(app, report) },
+            actions = {
+                VisitorBarLinks(app, navigator, beside = CATALOG_BAR_BESIDE)
+                if (report != null && state is LoadState.Loaded) ReportProblemMenu(app, report)
+            },
         ) { padding ->
             PullToRefreshBox(
                 isRefreshing = isRefreshing,
@@ -316,3 +320,6 @@ internal class Disclosures(
 
 /** Main's page column (`max-w-5xl`): the outline and plan read in one column however wide the window. */
 private val PAGE_WIDTH = 1040.dp
+
+/** What a catalog bar keeps beside a visitor's links: the way back and room for the page's title. */
+internal val CATALOG_BAR_BESIDE = 168.dp
