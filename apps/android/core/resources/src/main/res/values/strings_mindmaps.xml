@@ -18,7 +18,6 @@
     <!-- A button under a mind map's picture that shows the map's words written out below it, to read; pressed again, it hides them. -->
     <string name="mindmaps_read_as_text">Read as text</string>
     <string name="mindmaps_row_title">Mind map</string>
-    <!-- Under a finished chapter's name at a lesson's end. -->
     <string name="mindmaps_shown_as_text">Shown as text</string>
     <!-- A chapter whose lessons aren't written yet, for a free learner or a guest. %1$s is how many. -->
     <plurals name="mindmaps_lessons_first_free">
@@ -40,7 +39,6 @@
     <string name="mindmaps_writing_lessons_wait">This takes a few minutes. You can leave; it’ll be here.</string>
     <string name="mindmaps_drawing">Drawing the mind map…</string>
     <string name="mindmaps_drawing_wait">About half a minute. You can leave; it’ll be here.</string>
-    <!-- A finished chapter's mind map that's ready to open, where the chapter ends. -->
     <string name="mindmaps_chapter_finished">Chapter finished</string>
     <string name="mindmaps_create">Create</string>
     <string name="mindmaps_open">Open</string>

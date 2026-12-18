@@ -148,7 +148,6 @@
     <!-- A button under a mind map's picture that shows the map's words written out below it, to read; pressed again, it hides them. -->
     <string name="mindmaps_read_as_text">텍스트로 보기</string>
     <string name="mindmaps_row_title">마인드맵</string>
-    <!-- Under a finished chapter's name at a lesson's end. -->
     <string name="mindmaps_shown_as_text">텍스트로 표시됨</string>
     <!-- A chapter whose lessons aren't written yet, for a free learner or a guest. %1$s is how many. -->
     <plurals name="mindmaps_lessons_first_free">
@@ -167,7 +166,6 @@
     <string name="mindmaps_writing_lessons_wait">몇 분 정도 걸려요. 화면을 나가도 나중에 여기서 확인할 수 있어요.</string>
     <string name="mindmaps_drawing">마인드맵을 그리고 있어요…</string>
     <string name="mindmaps_drawing_wait">30초 정도 걸려요. 화면을 나가도 나중에 여기서 확인할 수 있어요.</string>
-    <!-- A finished chapter's mind map that's ready to open, where the chapter ends. -->
     <string name="mindmaps_chapter_finished">챕터 완료</string>
     <string name="mindmaps_create">만들기</string>
     <string name="mindmaps_open">열기</string>

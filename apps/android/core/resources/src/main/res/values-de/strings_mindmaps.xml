@@ -149,7 +149,6 @@
     <!-- A button under a mind map's picture that shows the map's words written out below it, to read; pressed again, it hides them. -->
     <string name="mindmaps_read_as_text">Als Text lesen</string>
     <string name="mindmaps_row_title">Mindmap</string>
-    <!-- Under a finished chapter's name at a lesson's end. -->
     <string name="mindmaps_shown_as_text">Als Text angezeigt</string>
     <!-- A chapter whose lessons aren't written yet, for a free learner or a guest. %1$s is how many. -->
     <plurals name="mindmaps_lessons_first_free">
@@ -171,7 +170,6 @@
     <string name="mindmaps_writing_lessons_wait">Das dauert ein paar Minuten. Du kannst die Seite verlassen; du findest die Mindmap später hier.</string>
     <string name="mindmaps_drawing">Wir zeichnen die Mindmap…</string>
     <string name="mindmaps_drawing_wait">Etwa eine halbe Minute. Du kannst die Seite verlassen; du findest die Mindmap später hier.</string>
-    <!-- A finished chapter's mind map that's ready to open, where the chapter ends. -->
     <string name="mindmaps_chapter_finished">Kapitel abgeschlossen</string>
     <string name="mindmaps_create">Erstellen</string>
     <string name="mindmaps_open">Öffnen</string>

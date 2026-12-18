@@ -9,7 +9,7 @@ import { type SoundName } from "@zoonk/ui/lib/sounds";
 import { getEndingBeat } from "../../checkpoints/duel-ending";
 
 /** The chapter a result finished, where the result carries no story of its block. */
-type ChapterBeat = { chapterId: string; id: string; kind: "chapter"; title: string };
+type ChapterBeat = { id: string; kind: "chapter"; title: string };
 
 export type StoryBeat = ChapterBeat | SavedBeat;
 
@@ -103,7 +103,6 @@ function getAwardBeats(result: EarnedResult): StoryBeat[] {
     ...(finishedChapter
       ? [
           {
-            chapterId: finishedChapter.chapterId,
             id: `chapter:${id}:${finishedChapter.chapterId}`,
             kind: "chapter" as const,
             title: finishedChapter.title,

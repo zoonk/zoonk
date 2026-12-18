@@ -119,7 +119,6 @@ sealed interface StoryBeat {
     /** The chapter a result finished, where the result carries no story of its block. */
     data class Chapter(
         override val id: String,
-        val chapterId: UUID,
         val title: String,
     ) : StoryBeat
 
@@ -427,7 +426,7 @@ private fun Earned.awardBeats(): List<StoryBeat> =
             }
         }
         certificates.forEach { add(StoryBeat.Certificate("certificate:${it.code}", it, it.shownAt)) }
-        finishedChapter?.let { add(StoryBeat.Chapter("chapter:$id:${it.chapterId}", it.chapterId, it.title)) }
+        finishedChapter?.let { add(StoryBeat.Chapter("chapter:$id:${it.chapterId}", it.title)) }
         ending?.let(::add)
     }
 

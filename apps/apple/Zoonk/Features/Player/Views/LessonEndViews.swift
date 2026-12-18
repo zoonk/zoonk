@@ -119,7 +119,8 @@ struct LessonCompletionView: View {
   /// account) is its last page, and without any the last screen holds the way on.
   private func story(_ summary: LessonCompletionSummary) -> some View {
     Story(
-      beats: beats(summary), testedOut: completion.testedOut, live: true, soundsOverride: soundsEnabled,
+      beats: beats(summary), testedOut: completion.testedOut, live: true,
+      soundsOverride: soundsEnabled,
       end: hasLeads ? { end in AnyView(leads(end)) } : nil,
       lastActions: hasLeads ? nil : { AnyView(actionBar) })
   }

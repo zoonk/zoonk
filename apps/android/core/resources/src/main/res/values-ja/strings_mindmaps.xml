@@ -148,7 +148,6 @@
     <!-- A button under a mind map's picture that shows the map's words written out below it, to read; pressed again, it hides them. -->
     <string name="mindmaps_read_as_text">テキストで読む</string>
     <string name="mindmaps_row_title">マインドマップ</string>
-    <!-- Under a finished chapter's name at a lesson's end. -->
     <string name="mindmaps_shown_as_text">テキストで表示</string>
     <!-- A chapter whose lessons aren't written yet, for a free learner or a guest. %1$s is how many. -->
     <plurals name="mindmaps_lessons_first_free">
@@ -167,7 +166,6 @@
     <string name="mindmaps_writing_lessons_wait">数分かかります。画面を離れても、後でここから確認できます。</string>
     <string name="mindmaps_drawing">マインドマップを作成しています…</string>
     <string name="mindmaps_drawing_wait">30秒ほどかかります。画面を離れても、後でここから確認できます。</string>
-    <!-- A finished chapter's mind map that's ready to open, where the chapter ends. -->
     <string name="mindmaps_chapter_finished">章の学習が完了</string>
     <string name="mindmaps_create">作成する</string>
     <string name="mindmaps_open">開く</string>
