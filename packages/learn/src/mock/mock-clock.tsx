@@ -52,21 +52,8 @@ export function useRefreshPastMockDeadline({
   }, [refreshAfter, refresh]);
 }
 
-const CLOCK_CLASS = {
-  aside: { box: "items-start", time: "text-2xl leading-8" },
-  header: { box: "items-center", time: "text-2xl leading-9" },
-} as const;
-
 /** A timer isn't a live region, so it never reads every second. */
-export function SectionClock({
-  className,
-  deadline,
-  place,
-}: {
-  className?: string;
-  deadline: string;
-  place: keyof typeof CLOCK_CLASS;
-}) {
+function SectionClock({ deadline }: { deadline: string }) {
   const t = useExtracted();
   const remaining = useTimeLeft({ deadline });
   const pace = useMockPace();
@@ -87,11 +74,11 @@ export function SectionClock({
     }[pace.verdict];
 
   return (
-    <div className={cn("flex flex-col", CLOCK_CLASS[place].box, className)}>
+    <div className="flex flex-col items-center">
       {/* The server renders the clock a moment before the browser takes over. */}
       <p
         aria-label={t("Time left")}
-        className={cn("text-foreground text-readout", CLOCK_CLASS[place].time)}
+        className="text-foreground text-readout text-2xl leading-9"
         role="timer"
         suppressHydrationWarning
       >
@@ -113,32 +100,15 @@ export function SectionClock({
   );
 }
 
-export function ClockTitle({
-  clockBeside = false,
-  deadline,
-}: {
-  clockBeside?: boolean;
-  deadline: string;
-}) {
+/** In the header at every width, so the clock stays in sight however far the question or the answer sheet scrolls. */
+export function ClockTitle({ deadline }: { deadline: string }) {
   const { runner } = useMockScreen();
   const title = useMockTitle();
 
   return (
     <div className="flex min-w-0 shrink flex-col items-center text-center">
-      <h1
-        className={cn(
-          "sr-only",
-          clockBeside &&
-            "with-aside:not-sr-only with-aside:text-sm with-aside:leading-5 with-aside:font-medium with-aside:text-balance",
-        )}
-      >
-        {title(runner.view)}
-      </h1>
-      <SectionClock
-        className={cn(clockBeside && "with-aside:hidden")}
-        deadline={deadline}
-        place="header"
-      />
+      <h1 className="sr-only">{title(runner.view)}</h1>
+      <SectionClock deadline={deadline} />
     </div>
   );
 }

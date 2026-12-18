@@ -128,6 +128,16 @@ class MockRunnerScreenshots {
             compose.onAllNodes(isRoot()).onLast()
         }
 
+    /** A full-length section's sheet stops short of the top bar, so its clock stays in sight. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun longAnswerSheet() =
+        capture("mock-answer-sheet-long", longSection()) {
+            compose.onNodeWithText(appString(R.string.mock_sheet)).tapForRender()
+            compose.waitForIdle()
+            compose.onAllNodes(isRoot()).onLast()
+        }
+
     /** The tip the first Not sure shows, in a section the learner can go back in and in one they can't. */
     @Test
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -373,6 +383,18 @@ class MockRunnerScreenshots {
         )
     }
 
+    private fun longSection(): com.zoonk.api.models.MockExam {
+        val items = (0 until LONG_SECTION).map { "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1d%02d".format(it) }
+        return runningMock(
+            current =
+                currentSection(
+                    deadline = deadline,
+                    questions = items.mapIndexed { index, item -> question(item, index + 1, "What is $index + 1?") }.joinToString(","),
+                    questionTotal = LONG_SECTION,
+                ),
+        )
+    }
+
     private fun expiredMock() = runningMock(extra = """"status":"expired"""")
 
     private fun timedOut() = runningMock(current = currentSection(deadline = "${now - 1.minutes}"))
@@ -510,3 +532,5 @@ class MockRunnerScreenshots {
         val TIME_UP get() = appString(R.string.mock_time_up)
     }
 }
+
+private const val LONG_SECTION = 90

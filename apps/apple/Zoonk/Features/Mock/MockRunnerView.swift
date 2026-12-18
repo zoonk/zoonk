@@ -73,7 +73,7 @@ struct MockRunnerView: View {
           if !isShown, answerSheetInSheet { showsAnswerSheet = false }
         })
     ) {
-      answerSheet(isBeside: false).presentationDetents([.medium, .large])
+      answerSheet(isBeside: false).presentationDetents([.medium, .fraction(0.8)])
         .zoonkSheet()
     }
     .onChange(of: fitsTwoPages) { _, fits in

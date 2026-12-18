@@ -52,6 +52,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -60,9 +61,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
@@ -129,6 +130,7 @@ internal fun MockRunnerView(
     var confirming by rememberSaveable { mutableStateOf(false) }
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
     val handIn = { confirming = true }
+    val title = mockTitle(run.view.number)
     val picks = remember { PickKeys() }
     val tip = rememberTooltipState(isPersistent = true)
     val tipSeen = rememberUnsureTipSeen()
@@ -143,14 +145,12 @@ internal fun MockRunnerView(
 
     TaskScaffold(
         onClose = onClose,
-        modifier = Modifier.screenKeys { runnerKey(it, viewModel, run, picks, toggleUnsure) },
-        title = {
-            if (taskAsideBeside()) {
-                Text(mockTitle(run.view.number), Modifier.semantics { heading() }, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            } else {
-                SectionClock(current.deadline, pace)
-            }
-        },
+        modifier =
+            Modifier
+                .semantics { paneTitle = title }
+                .screenKeys { runnerKey(it, viewModel, run, picks, toggleUnsure) },
+        // In the bar at every width, so the clock stays in sight however far the question or the sheet scrolls.
+        title = { SectionClock(current.deadline, pace) },
         actions = {
             if (!taskAsideBeside()) {
                 val label = stringResource(R.string.mock_answer_sheet)
@@ -179,7 +179,6 @@ internal fun MockRunnerView(
                     },
             ) {
                 SheetCounts(run)
-                SectionClock(current.deadline, pace, large = true)
                 AnswerSheet(run, onPick = viewModel::go)
             },
     ) { padding ->
@@ -234,8 +233,15 @@ internal fun MockRunnerView(
     }
 
     if (sheetOpen) {
+        // Short of the top bar, as on the web, so the clock stays in sight while the learner looks for a question.
+        val window =
+            with(LocalDensity.current) {
+                LocalWindowInfo.current.containerSize.height
+                    .toDp()
+            }
         ModalBottomSheet(
             onDismissRequest = { sheetOpen = false },
+            modifier = Modifier.heightIn(max = window * SHEET_SHARE),
             sheetState = rememberExpandedBottomSheetState(),
         ) {
             Column(Modifier.navigationBarsPadding()) {
@@ -413,7 +419,6 @@ internal fun writtenPlace(
 internal fun SectionClock(
     deadline: Instant,
     pace: State<MockPaceReading?>? = null,
-    large: Boolean = false,
 ) {
     val now by rememberNow(1.seconds)
     val remaining = (deadline - now).inWholeMilliseconds.coerceAtLeast(0)
@@ -426,14 +431,14 @@ internal fun SectionClock(
     Box {
         Column(
             Modifier.clearAndSetSemantics { contentDescription = listOfNotNull("$label $text", paceLine).joinToString(", ") },
-            horizontalAlignment = if (large) Alignment.Start else Alignment.CenterHorizontally,
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text,
-                style = (if (large) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge).withTabularFigures(),
+                style = MaterialTheme.typography.titleLarge.withTabularFigures(),
             )
             // At large fonts the top bar keeps only the time and a call to speed up; TalkBack still hears the rest.
-            if (large || LocalDensity.current.fontScale < LARGE_FONT_SCALE || reading?.speedUp == true) {
+            if (LocalDensity.current.fontScale < LARGE_FONT_SCALE || reading?.speedUp == true) {
                 Text(
                     paceLine ?: stringResource(R.string.mock_time_left_caption),
                     color = if (reading?.speedUp == true) MaterialTheme.zoonk.warningText else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -739,3 +744,4 @@ private val MAP_GAP = 8.dp
 private val MAP_TARGET = 48.dp
 private val SHEET_GAP = 8.dp
 private const val LARGE_FONT_SCALE = 1.5f
+private const val SHEET_SHARE = 0.8f
