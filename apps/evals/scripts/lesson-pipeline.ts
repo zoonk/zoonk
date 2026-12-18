@@ -288,7 +288,8 @@ function newRun(testCase: PipelineCase, run: number, saved: PipelineRun | null):
 
 /**
  * Measures the simulation writer where the planner chose another decision: the first decision runs
- * as a simulation, its way backs reopen it, and the first check after them is its twist.
+ * as a simulation, its way backs reopen it, a `slots` activity after it is the learner's rule in it, and
+ * the first check after them is its twist.
  */
 function forceSimulation(spec: LessonSpec): LessonSpec {
   const decision = spec.screens.findIndex((screen) => screen.kind === "decision");
@@ -313,7 +314,10 @@ function forceSimulation(spec: LessonSpec): LessonSpec {
         return { ...screen, activityTemplate: SIMULATION_TEMPLATE, visualKind: "template" };
       }
 
-      return index === twist
+      const rule =
+        screen.kind === "activity" && screen.activityTemplate === "slots" && index > decision;
+
+      return index === twist || rule
         ? { ...screen, activityTemplate: SIMULATION_TEMPLATE, decision, visualKind: "template" }
         : screen;
     }),

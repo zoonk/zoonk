@@ -13,6 +13,8 @@ import {
 } from "./lesson-spec-rules";
 import { type LessonVisualKind } from "./lesson-visuals";
 
+const RULE_TEMPLATE = "slots";
+
 /** Skills are numbered from 1 in the order the lesson lists them. */
 type RawLessonScreen = {
   activityTemplate: string | null;
@@ -177,31 +179,60 @@ function toDecisionIndex(number: number | null | undefined): number | null {
   return typeof number === "number" && Number.isInteger(number) && number >= 1 ? number - 1 : null;
 }
 
+function isSimulationDecision(screen: LessonScreen | null | undefined): boolean {
+  return screen?.kind === "decision" && screen.activityTemplate === SIMULATION_TEMPLATE;
+}
+
+/**
+ * The learner's rule after a simulation is a rule slot of that situation, run on its own practice
+ * case, so it reopens the last simulation decision before it. Without one, a `slots` rule stays a
+ * sentence over chips, and a rule that names a simulation is a regular check.
+ */
+function toRuleScreen(screens: LessonScreen[], index: number, screen: LessonScreen): LessonScreen {
+  const decision = screens.findLastIndex(
+    (planned, position) => position < index && isSimulationDecision(planned),
+  );
+
+  if (decision !== -1) {
+    return { ...screen, activityTemplate: SIMULATION_TEMPLATE, decision, visualKind: "template" };
+  }
+
+  return screen.activityTemplate === SIMULATION_TEMPLATE
+    ? { ...screen, activityTemplate: null, decision: null, kind: "check", visualKind: "none" }
+    : screen;
+}
+
 /**
  * A way back reopens its decision, so it is made the same way: with its template, or as picks. A
  * check replays a decision as its twist only when that decision is a simulation; otherwise it's a
  * regular check.
  */
 function withDecisionTemplates(screens: LessonScreen[]): LessonScreen[] {
-  return screens.map((screen) => {
+  return screens.map((screen, index) => {
     const decision = screen.decision === null ? null : screens[screen.decision ?? -1];
+    const { activityTemplate } = screen;
 
-    if (screen.kind === "check" && screen.activityTemplate === SIMULATION_TEMPLATE) {
-      return decision?.kind === "decision" && decision.activityTemplate === SIMULATION_TEMPLATE
+    if (screen.kind === "check" && activityTemplate === SIMULATION_TEMPLATE) {
+      return isSimulationDecision(decision)
         ? { ...screen, visualKind: "template" }
         : { ...screen, activityTemplate: null, decision: null, visualKind: "none" };
+    }
+
+    if (
+      screen.kind === "activity" &&
+      (activityTemplate === RULE_TEMPLATE || activityTemplate === SIMULATION_TEMPLATE)
+    ) {
+      return toRuleScreen(screens, index, screen);
     }
 
     if (screen.kind !== "wayBack" || decision?.kind !== "decision") {
       return screen;
     }
 
-    const { activityTemplate } = decision;
-
     return {
       ...screen,
-      activityTemplate,
-      visualKind: activityTemplate ? "template" : screen.visualKind,
+      activityTemplate: decision.activityTemplate,
+      visualKind: decision.activityTemplate ? "template" : screen.visualKind,
     };
   });
 }

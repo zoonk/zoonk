@@ -58,6 +58,16 @@ export function reopenSimulation(text: string, screen: SimulationScreen): string
   return JSON.stringify({ screen, situation });
 }
 
+/**
+ * The rule slot a lesson's rule screen fills: the situation's only one. Read before its proofs, so
+ * a rule screen says a slot is missing only when it is; the decision reports why it fails.
+ */
+export function readRuleSlot(text: string): string | null {
+  const value = parseJsonOrNull(text);
+  const situation = isJsonObject(value) && "screen" in value ? value.situation : value;
+  return situationSchema.safeParse(situation).data?.ruleSlots[0]?.id ?? null;
+}
+
 /** The twist a lesson's graded check plays: the situation's first. */
 export function readFirstTwist(text: string): string | null {
   const read = readWrittenSimulation(text);

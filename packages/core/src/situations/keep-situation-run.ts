@@ -2,7 +2,12 @@ import "server-only";
 import { carriedContext } from "../library/simulations/situation-carry";
 import { runSituation } from "../library/simulations/situation-run";
 import { decisionsAfter, keptWorld } from "./_utils/kept-run";
-import { findKeptSteps, findStepWorld, storeWorld } from "./_utils/situation-world-rows";
+import {
+  changeWorld,
+  emptyWorld,
+  findKeptSteps,
+  findStepWorld,
+} from "./_utils/situation-world-rows";
 import {
   type KeepSituationRunInput,
   type SituationWorld,
@@ -31,28 +36,32 @@ export async function keepSituationRun({
     return found;
   }
 
-  const { step, stored, world } = found;
+  const { step, userId } = found;
+  const { choices } = found.input;
+  const place = step.situation.world;
 
-  if (!world) {
+  if (!place) {
     return { status: "ignored" };
   }
 
-  const { choices } = found.input;
+  return changeWorld<KeepSituationRunResult>(
+    { goalId: found.goalId, userId, worldId: place.id },
+    async (stored, tx) => {
+      const world = stored ?? emptyWorld(place);
+      const start = lessonStart(stored, step.lessonId);
+      const run = runSituation(step.situation, choices, carriedContext(step.situation, start));
 
-  const start = lessonStart(stored, step.lessonId);
-  const run = runSituation(step.situation, choices, carriedContext(step.situation, start));
+      if (run.status !== "ended") {
+        return { result: { status: "invalid" } };
+      }
 
-  if (run.status !== "ended") {
-    return { status: "invalid" };
-  }
+      const steps = await findKeptSteps(tx, {
+        stepIds: decisionsAfter(world, step.lessonId).map((item) => item.stepId),
+        userId,
+      });
 
-  const steps = await findKeptSteps({
-    stepIds: decisionsAfter(world, step.lessonId).map((item) => item.stepId),
-    userId: found.userId,
-  });
-
-  const next = keptWorld({ choices, run, start, step, steps, world });
-  await storeWorld({ goalId: found.goalId, userId: found.userId, world: next });
-
-  return { status: "kept", world: next };
+      const next = keptWorld({ choices, run, start, step, steps, world });
+      return { result: { status: "kept", world: next }, world: next };
+    },
+  );
 }

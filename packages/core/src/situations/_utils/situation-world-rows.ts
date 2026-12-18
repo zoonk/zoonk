@@ -1,7 +1,12 @@
 import "server-only";
-import { type SituationWorld as SituationWorldRow, prisma } from "@zoonk/db";
+import {
+  type SituationWorld as SituationWorldRow,
+  type TransactionClient,
+  prisma,
+} from "@zoonk/db";
 import { type z } from "zod";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
+import { writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import {
@@ -78,18 +83,15 @@ async function findSituationStep({
 }
 
 /** The screens decisions were kept on, current or not, so a replay runs the situation that was played. */
-export async function findKeptSteps({
-  stepIds,
-  userId,
-}: {
-  stepIds: string[];
-  userId: string;
-}): Promise<Map<string, SituationStep>> {
+export async function findKeptSteps(
+  tx: TransactionClient,
+  { stepIds, userId }: { stepIds: string[]; userId: string },
+): Promise<Map<string, SituationStep>> {
   if (stepIds.length === 0) {
     return new Map();
   }
 
-  const steps = await prisma.step.findMany({
+  const steps = await tx.step.findMany({
     select: situationStepSelect,
     where: { id: { in: stepIds }, kind: "simulation", lesson: startableLessonWhere(userId) },
   });
@@ -102,21 +104,19 @@ export async function findKeptSteps({
   );
 }
 
-export async function findWorld({ goalId, worldId }: { goalId: string; worldId: string }) {
-  const row = await prisma.situationWorld.findUnique({ where: { goalWorld: { goalId, worldId } } });
+async function findWorld(
+  tx: TransactionClient,
+  { goalId, worldId }: { goalId: string; worldId: string },
+) {
+  const row = await tx.situationWorld.findUnique({ where: { goalWorld: { goalId, worldId } } });
   return row ? toSituationWorld(row) : null;
 }
 
 /** The caller built the world from a server replay, never from client values. */
-export async function storeWorld({
-  goalId,
-  userId,
-  world,
-}: {
-  goalId: string;
-  userId: string;
-  world: SituationWorld;
-}) {
+async function storeWorld(
+  tx: TransactionClient,
+  { goalId, userId, world }: { goalId: string; userId: string; world: SituationWorld },
+) {
   const data = {
     decisions: world.decisions,
     dropped: world.dropped,
@@ -126,23 +126,52 @@ export async function storeWorld({
     values: world.values,
   };
 
-  await prisma.situationWorld.upsert({
+  await tx.situationWorld.upsert({
     create: { ...data, goalId, userId, worldId: world.worldId },
     update: data,
     where: { goalWorld: { goalId, worldId: world.worldId } },
   });
 }
 
-type StepWorld<Input> =
-  | {
-      goalId: string;
-      input: Input;
-      status: "ready";
-      step: SituationStep;
-      stored: SituationWorld | null;
-      userId: string;
-      world: SituationWorld | null;
+type WorldChange<Result> = { result: Result; world?: SituationWorld };
+
+/** What a world is before anything was kept in it. */
+export function emptyWorld(place: { id: string; title: string }): SituationWorld {
+  return {
+    decisions: [],
+    dropped: [],
+    pending: [],
+    rules: [],
+    title: place.title,
+    values: [],
+    worldId: place.id,
+  };
+}
+
+/**
+ * Reads, replays and writes one world under the learner's lock, so two writes (a kept run and a
+ * saved rule, two tabs) never both build on the same old world, the first creation included.
+ */
+export function changeWorld<Result>(
+  { goalId, userId, worldId }: { goalId: string; userId: string; worldId: string },
+  change: (
+    stored: SituationWorld | null,
+    tx: TransactionClient,
+  ) => Promise<WorldChange<Result>> | WorldChange<Result>,
+): Promise<Result> {
+  return writeLearnerChange({ userId }, async (tx) => {
+    const changed = await change(await findWorld(tx, { goalId, worldId }), tx);
+
+    if (changed.world) {
+      await storeWorld(tx, { goalId, userId, world: changed.world });
     }
+
+    return changed.result;
+  });
+}
+
+type StepWorld<Input> =
+  | { goalId: string; input: Input; status: "ready"; step: SituationStep; userId: string }
   | { status: "notFound" | "unauthorized" };
 
 /** Only a screen of a lesson the learner may start. */
@@ -170,28 +199,5 @@ export async function findStepWorld<Input extends { stepId: string }>({
     return { status: "notFound" };
   }
 
-  const { world } = step.situation;
-  const stored = world ? await findWorld({ goalId: owned.goal.id, worldId: world.id }) : null;
-
-  const empty = world
-    ? {
-        decisions: [],
-        dropped: [],
-        pending: [],
-        rules: [],
-        title: world.title,
-        values: [],
-        worldId: world.id,
-      }
-    : null;
-
-  return {
-    goalId: owned.goal.id,
-    input: parsed.data,
-    status: "ready",
-    step,
-    stored,
-    userId: owned.userId,
-    world: stored ?? empty,
-  };
+  return { goalId: owned.goal.id, input: parsed.data, status: "ready", step, userId: owned.userId };
 }

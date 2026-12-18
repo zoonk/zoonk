@@ -8,7 +8,12 @@ import {
 import { LessonQuestion } from "../../_components/lesson-step-text";
 import { useLessonPlayer } from "../../lesson-player-context";
 import { type LessonStepViewProps } from "../lesson-step-view-props";
-import { type SimulationStep, answerChoices, getWayBack, learnerRun } from "./simulation-progress";
+import {
+  type SimulationStep,
+  getShownWayBack,
+  getWayBack,
+  learnerRun,
+} from "./simulation-progress";
 import { SituationCompare } from "./situation-compare";
 import { useCarried, useSituationHost } from "./situation-host";
 import { SituationMoves } from "./situation-moves";
@@ -35,11 +40,7 @@ export function SimulationWayBackView({
     steps: Object.values(state.steps),
   });
 
-  const edited = answerChoices(answer);
-  const kept = edited.length > 0 ? edited : (host.saved[step.id] ?? []);
-  const first = getWayBack({ before, carried, changed: null, situation });
-  const changed = kept.find((choice) => choice.beat === first?.beat.id) ?? null;
-  const back = getWayBack({ before, carried, changed, situation });
+  const back = getShownWayBack({ answer, before, carried, saved: host.saved[step.id], situation });
 
   if (!back) {
     return null;

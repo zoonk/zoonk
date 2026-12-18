@@ -1,4 +1,8 @@
-import { type Situation, type SituationChoice } from "../steps/contract/simulation-content";
+import {
+  type Situation,
+  type SituationChoice,
+  type SituationTwist,
+} from "../steps/contract/simulation-content";
 import {
   type Ended,
   describe,
@@ -27,6 +31,7 @@ type SituationIssueCode =
   | "taggedFlipKeepsBite"
   | "temptingMissesBite"
   | "tooManyCombinations"
+  | "twistAcceptsBite"
   | "twistAnswer"
   | "twistRefusesSound"
   | "twistTrivial"
@@ -221,45 +226,81 @@ function ruleIssues(situation: Situation): SituationIssue[] {
   });
 }
 
-function plans(situation: Situation, context: SituationRunContext): Ended[] {
+function plans(situation: Situation, context: SituationRunContext) {
   const ends: Ended[] = [];
+  const invalid: string[] = [];
 
   enumerate(
     situation,
     [],
     { budget: { left: SITUATION_COMBINATION_BUDGET }, context, onEnd: (run) => ends.push(run) },
-    [],
+    invalid,
   );
 
-  return ends;
+  return { ends, invalid };
+}
+
+function planTwistIssues(
+  situation: Situation,
+  twist: Extract<SituationTwist, { kind: "plan" }>,
+): SituationIssue[] {
+  const { ends, invalid } = plans(situation, { facts: twist.facts });
+
+  if (invalid.length > 0) {
+    return invalid.map((message) => ({
+      code: "invalidPath",
+      message: `Twist "${twist.id}": ${message}`,
+    }));
+  }
+
+  const bite = situation.outcomes.find(
+    (outcome) => outcome.kind === "bite" && twist.accept.includes(outcome.id),
+  );
+
+  const bites: SituationIssue[] = bite
+    ? [
+        {
+          code: "twistAcceptsBite",
+          message: `Twist "${twist.id}": "${bite.id}" is the bite, so a plan that ends there must fail`,
+        },
+      ]
+    : [];
+
+  return [...bites, ...acceptedIssues(twist, ends)];
+}
+
+function acceptedIssues(
+  twist: Extract<SituationTwist, { kind: "plan" }>,
+  ends: Ended[],
+): SituationIssue[] {
+  const passing = ends.filter((run) => twist.accept.includes(run.outcome.id)).length;
+
+  if (passing === 0) {
+    return [{ code: "twistAnswer", message: `Twist "${twist.id}": no plan passes` }];
+  }
+
+  if (passing === ends.length) {
+    return [{ code: "twistTrivial", message: `Twist "${twist.id}": every plan passes` }];
+  }
+
+  const refused = ends.find(
+    (run) => run.outcome.kind === "sound" && !twist.accept.includes(run.outcome.id),
+  );
+
+  return refused
+    ? [
+        {
+          code: "twistRefusesSound",
+          message: `Twist "${twist.id}": a plan that ends in "${refused.outcome.id}", a sound end, fails. Accept every sound end, or ask a predict twist when that makes every plan pass`,
+        },
+      ]
+    : [];
 }
 
 function twistIssues(situation: Situation): SituationIssue[] {
   return situation.twists.flatMap((twist): SituationIssue[] => {
     if (twist.kind === "plan") {
-      const ends = plans(situation, { facts: twist.facts });
-      const passing = ends.filter((run) => twist.accept.includes(run.outcome.id)).length;
-
-      if (passing === 0) {
-        return [{ code: "twistAnswer", message: `Twist "${twist.id}": no plan passes` }];
-      }
-
-      if (passing === ends.length) {
-        return [{ code: "twistTrivial", message: `Twist "${twist.id}": every plan passes` }];
-      }
-
-      const refused = ends.find(
-        (run) => run.outcome.kind === "sound" && !twist.accept.includes(run.outcome.id),
-      );
-
-      return refused
-        ? [
-            {
-              code: "twistRefusesSound",
-              message: `Twist "${twist.id}": a plan that ends in "${refused.outcome.id}", a sound end, fails. Accept every sound end, or ask a predict twist when that makes every plan pass`,
-            },
-          ]
-        : [];
+      return planTwistIssues(situation, twist);
     }
 
     const run = endOf(situation, twist.choices, { facts: twist.facts });

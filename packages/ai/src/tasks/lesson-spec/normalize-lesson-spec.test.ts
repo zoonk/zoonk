@@ -148,6 +148,25 @@ describe(normalizeLessonSpec, () => {
     ]);
   });
 
+  it("makes the learner's rule after a simulation a replay of that situation, and leaves it a sentence elsewhere", () => {
+    const screens = [
+      rawScreen({ kind: "explanation" }),
+      rawScreen({ activityTemplate: "simulation", kind: "decision" }),
+      rawScreen({ activityTemplate: "slots", kind: "activity" }),
+    ];
+
+    const templates = { exploreIds, templateIds: new Set(["simulation", "slots"]) };
+    const spec = normalizeLessonSpec({ ...templates, raw: rawSpec(screens) });
+
+    const picked = normalizeLessonSpec({
+      ...templates,
+      raw: rawSpec([screens[0]!, rawScreen({ kind: "decision" }), screens[2]!]),
+    });
+
+    expect(spec.screens[2]).toMatchObject({ activityTemplate: "simulation", decision: 1 });
+    expect(picked.screens[2]).toMatchObject({ activityTemplate: "slots", decision: null });
+  });
+
   it("keeps a template on an explanation only when it can be explored", () => {
     const spec = normalizeLessonSpec({
       exploreIds,

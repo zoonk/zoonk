@@ -84,9 +84,65 @@ export function useSituationHost(): SituationHost {
   return use(SituationHostContext) ?? NO_HOST;
 }
 
+/** Only a situation set in a world, with somewhere to save, keeps a run or a rule. */
+export function canKeep(host: SituationHost, situation: Situation): boolean {
+  return host.adapters !== null && situation.world !== undefined;
+}
+
+/** The world as this lesson last left it: what it kept, else what the page loaded. */
+export function currentWorld(
+  host: SituationHost,
+  situation: Situation,
+): SituationWorld | undefined {
+  const id = situation.world?.id;
+
+  return (
+    host.kept.find((item) => item.world.worldId === id)?.world ??
+    host.worlds.find((item) => item.worldId === id)
+  );
+}
+
+type RuleSlot = Situation["ruleSlots"][number];
+
+function savedDraft(world: SituationWorld | undefined, slot: RuleSlot): RuleDraft | null {
+  const saved = world?.rules.find((rule) => rule.slot === slot.id);
+  const action = slot.actions.find((item) => item.id === saved?.action);
+  const trigger = slot.triggers.find((item) => item.id === saved?.trigger);
+
+  if (!saved || !action || !trigger) {
+    return null;
+  }
+
+  const fits = saved.value >= action.input.min && saved.value <= action.input.max;
+  return fits ? { action: action.id, skip: false, trigger: trigger.id, value: saved.value } : null;
+}
+
+/** The learner's edits, else the rule they saved for this slot, else its first chips at their start. */
+export function ruleDraftFor(
+  host: SituationHost,
+  step: { content: { situation: Situation }; id: string },
+  slot: RuleSlot | undefined,
+): RuleDraft {
+  const world = currentWorld(host, step.content.situation);
+
+  return (
+    host.ruleDraft(step.id) ??
+    (slot && savedDraft(world, slot)) ?? {
+      action: slot?.actions[0]?.id ?? "",
+      skip: false,
+      trigger: slot?.triggers[0]?.id ?? "",
+      value: slot?.actions[0]?.input.start ?? 0,
+    }
+  );
+}
+
+export function carriedFor(host: SituationHost, situation: Situation, lessonId: string) {
+  const world = host.worlds.find((item) => item.worldId === situation.world?.id);
+  return carriedContext(situation, lessonStart(world, lessonId));
+}
+
 export function useCarried(situation: Situation) {
-  const { worlds } = useSituationHost();
+  const host = useSituationHost();
   const { lesson } = useLessonPlayerConfig();
-  const world = worlds.find((item) => item.worldId === situation.world?.id);
-  return carriedContext(situation, lessonStart(world, lesson.id));
+  return carriedFor(host, situation, lesson.id);
 }
