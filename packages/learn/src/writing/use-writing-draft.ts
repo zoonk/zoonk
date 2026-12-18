@@ -79,7 +79,7 @@ function useKeptDraft(blockId: string, openedRaw: () => string | null) {
     return owned.current;
   }
 
-  // Edits typed after a replayed grade, for this visit's rewrite even when the device keeps nothing.
+  // Edits typed after a replayed grade that the device couldn't keep, for this visit's rewrite.
   const [held, setHeld] = useState<Kept | null>(null);
 
   function keep(draft: Kept) {
@@ -100,10 +100,14 @@ function useKeptDraft(blockId: string, openedRaw: () => string | null) {
     }
   }
 
-  /** Edits of a graded answer: held for this visit, and kept on the device for opening it again. */
+  /**
+   * Edits of a graded answer, kept on the device for opening it again. Only when the device can't
+   * keep them does this visit hold them: otherwise the device's copy is the one to use, since another
+   * tab may have changed it since.
+   */
   function hold(edits: Kept | null) {
-    setHeld(edits);
     replace(edits);
+    setHeld(edits && owned.current === null ? edits : null);
   }
 
   return { claimOpened, held, hold, keep, replace };
