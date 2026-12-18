@@ -113,7 +113,7 @@ export function decideOrderFromSayings({
 }: {
   now: Date;
   orderEntry: { saying: { id: string; updatedAt: Date }; value: LessonOrder } | null;
-  row: Pick<GoalLens, "order" | "orderSayingId" | "orderSetAt"> | null;
+  row: Pick<GoalLens, "order" | "orderSayingId" | "orderSetAt" | "orderSetBy"> | null;
 }): OrderFields | null {
   if (!orderEntry) {
     return row?.orderSayingId ? CLEARED_SAYING_ORDER : null;
@@ -127,7 +127,10 @@ export function decideOrderFromSayings({
   }
 
   const pickedAfter =
-    row?.order && !row.orderSayingId && row.orderSetAt && saying.updatedAt <= row.orderSetAt;
+    row?.orderSetBy === "learner" &&
+    !row.orderSayingId &&
+    row.orderSetAt &&
+    saying.updatedAt <= row.orderSetAt;
 
   return pickedAfter
     ? null
