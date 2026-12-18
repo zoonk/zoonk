@@ -3220,6 +3220,7 @@ msgstr "Tamam"
 
 #: src/lesson/feedback/challenge-verdict.tsx
 #: src/lesson/feedback/lesson-verdict.tsx
+#: src/lesson/feedback/situation-outcome.tsx
 msgctxt "HvLGEN"
 msgid "Answer feedback"
 msgstr "Cevap geri bildirimi"
