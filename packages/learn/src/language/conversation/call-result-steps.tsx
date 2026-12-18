@@ -60,6 +60,7 @@ export function CallResultSteps({
           finalAction={page.next ?? wayOn}
           finalSecondAction={children}
           items={items}
+          kept={page.kept}
           startAtEnd={page.startAtEnd}
         />
       )}

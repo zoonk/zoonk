@@ -1,8 +1,8 @@
 "use client";
 
-import { buttonVariants } from "@zoonk/ui/components/button";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent, useRef } from "react";
+import { type RefObject, useEffect, useEffectEvent } from "react";
 import { useStepsShown } from "../_components/steps";
 import { LearnLink } from "../learn-link";
 import { type ResultPage } from "../session/story/result-story";
@@ -72,25 +72,77 @@ export function MockResultContinue() {
 }
 
 /**
- * The report's way on. Continue pressed while the mock still settles waits, then goes on by itself:
- * to what the mock earned, or out of the report when it earned nothing.
+ * The report's way on, or with `quiet` the quiet one beside a step's own action, named so. Pressed
+ * while the mock still settles, it waits (`onQueue`, with the screens the report showed) and
+ * `QueuedWayOn` takes it on: to what the mock earned, or out of the report when it earned nothing.
  */
 export function MockFinalAction({
+  exit,
   onQueue,
   page,
   queued,
+  quiet,
 }: {
-  onQueue: () => void;
+  exit: RefObject<HTMLAnchorElement | null>;
+  onQueue: (shown: number) => void;
   page: ResultPage;
   queued: boolean;
+  quiet?: string;
 }) {
   const t = useExtracted();
   const { hrefs, runner } = useMockScreen();
   const shown = useStepsShown();
-  const exit = useRef<HTMLAnchorElement>(null);
-  const { settling } = runner.view;
+  const outline = buttonVariants({ size: "xl", variant: "outline" });
 
-  const goOn = useEffectEvent(() => {
+  if (runner.view.settling || (queued && page.advance)) {
+    return quiet ? (
+      <Button busy={queued} onClick={() => onQueue(shown)} size="xl" variant="outline">
+        {quiet}
+      </Button>
+    ) : (
+      <TaskMainButton busy={queued} onClick={() => onQueue(shown)}>
+        {t("Continue")}
+      </TaskMainButton>
+    );
+  }
+
+  if (queued) {
+    return quiet ? (
+      <LearnLink busy className={outline} href={hrefs.continue} ref={exit}>
+        {quiet}
+      </LearnLink>
+    ) : (
+      <TaskMainLink busy href={hrefs.continue} ref={exit}>
+        {t("Continue")}
+      </TaskMainLink>
+    );
+  }
+
+  if (quiet) {
+    return page.renderQuiet?.(quiet) ?? <MockResultActions quiet={quiet} />;
+  }
+
+  return page.next ?? <MockResultActions />;
+}
+
+/**
+ * Goes on once the mock settles after its way on was pressed while it still did. It sits beside the
+ * steps, so it keeps the press while the bar it came from changes (a late grade opening its
+ * feedback), and goes on once.
+ */
+export function QueuedWayOn({
+  exit,
+  page,
+  queued,
+}: {
+  exit: RefObject<HTMLAnchorElement | null>;
+  page: ResultPage;
+  /** The screens the report showed when it was pressed; null until then. */
+  queued: number | null;
+}) {
+  const { settling } = useMockScreen().runner.view;
+
+  const goOn = useEffectEvent((shown: number) => {
     if (page.advance) {
       page.advance(shown);
     } else {
@@ -99,26 +151,10 @@ export function MockFinalAction({
   });
 
   useEffect(() => {
-    if (queued && !settling) {
-      goOn();
+    if (queued !== null && !settling) {
+      goOn(queued);
     }
   }, [queued, settling]);
 
-  if (settling || (queued && page.advance)) {
-    return (
-      <TaskMainButton busy={queued} onClick={onQueue}>
-        {t("Continue")}
-      </TaskMainButton>
-    );
-  }
-
-  if (queued) {
-    return (
-      <TaskMainLink busy href={hrefs.continue} ref={exit}>
-        {t("Continue")}
-      </TaskMainLink>
-    );
-  }
-
-  return page.next ?? <MockResultActions />;
+  return null;
 }

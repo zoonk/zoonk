@@ -4,10 +4,11 @@ import { Button } from "@zoonk/ui/components/button";
 import { CelebrationScope, useCelebration } from "@zoonk/ui/hooks/use-celebration";
 import { playSound } from "@zoonk/ui/lib/sounds";
 import { useExtracted } from "next-intl";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { StepDots } from "../../_components/step-dots";
 import { useStepsShown } from "../../_components/steps";
 import { TaskHeaderTitle } from "../../_components/task-header";
+import { type KeptStepsPlace, type StepsPlace } from "../../_components/use-steps-place";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../../learn-context";
 import { TaskMainButton } from "../../shell/task-frame";
@@ -51,6 +52,8 @@ export type ResultPage = {
   /** Goes on into what was earned, as `next`'s press does; null when nothing follows. */
   advance: ((shown: number) => void) | null;
   after: number;
+  /** Where the result's steps were left, so coming back from what it earned retraces the way in. */
+  kept: KeptStepsPlace;
   startAtEnd: boolean;
   /** Continue into what was earned, in place of the result's own way on; null when nothing follows. */
   next: ReactNode;
@@ -102,6 +105,7 @@ export function ResultStory({
   wayOnSecondary?: ReactNode;
 }) {
   const { track } = useLearnAnalytics();
+  const [keptPlace, setKeptPlace] = useState<StepsPlace | null>(null);
 
   const renderOpening = ({ after, next, returned }: StoryOpening) => (
     <CelebrationScope play={!returned}>
@@ -109,6 +113,7 @@ export function ResultStory({
       {children({
         advance: next ?? null,
         after,
+        kept: { keep: setKeptPlace, place: keptPlace },
         next: next ? <EarnedContinue next={next} /> : null,
         renderQuiet: next ? (label) => <EarnedContinue next={next} quiet={label} /> : undefined,
         startAtEnd: returned,

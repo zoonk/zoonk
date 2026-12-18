@@ -35,6 +35,83 @@ async function confirmMockHandIn(page: Page) {
   await submitted;
 }
 
+/** The mock's essay graded as the grader would save it, without a model call. */
+async function addMockEssayGrade({
+  blueprintId,
+  mockId,
+  text,
+  userId,
+}: {
+  blueprintId: string | null;
+  mockId: string;
+  text: string;
+  userId: string;
+}) {
+  const essay = await prisma.item.findFirstOrThrow({
+    where: { examBlueprintId: blueprintId, format: "essay" },
+  });
+
+  const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { id: mockId } });
+  const conditions = sitting.conditions as { writingAdmissionId?: string };
+
+  await prisma.attempt.create({
+    data: {
+      answer: {
+        conditions: {
+          admissionId: conditions.writingAdmissionId ?? "",
+          estimatedLines: 4,
+          origin: "mock",
+          timed: true,
+          version: "firstDraft",
+        },
+        examBlueprintId: essay.examBlueprintId,
+        grade: {
+          criteria: [
+            {
+              comment: "Clear thesis.",
+              id: "thesis",
+              level: "strong",
+              name: "Thesis",
+              quote: null,
+            },
+          ],
+          errors: [],
+          ignoredFrom: null,
+          kind: "levels",
+          nextStep: {
+            criterionId: "thesis",
+            example: null,
+            quote: null,
+            text: "Back the thesis with the law.",
+          },
+          progress: null,
+        },
+        itemId: essay.id,
+        mockPrompt: {
+          area: "Mathematics",
+          context: WRITTEN_ESSAY.context,
+          question: WRITTEN_ESSAY.question,
+        },
+        text,
+        writing: writtenAnswerSchema.shape.writing.parse(
+          isJsonObject(essay.content) ? essay.content.writing : undefined,
+        ),
+      },
+      durationMs: 60_000,
+      fromLesson: false,
+      hour: 12,
+      isCorrect: true,
+      itemId: essay.id,
+      localDate: new Date(new Date().toISOString().slice(0, 10)),
+      mockExamId: mockId,
+      userId,
+      weekday: 1,
+    },
+  });
+
+  return essay;
+}
+
 test.describe("Mocks whenever the learner wants", () => {
   test("the full exam with its written test: the essay on its own clock, the score at once, then the essay's grade", async ({
     browser,
@@ -125,66 +202,11 @@ test.describe("Mocks whenever the learner wants", () => {
     await expect(page.getByText(/Grading it with the exam’s rubric/u)).toBeVisible();
     await expect(page.getByRole("button", { name: "Grade it" })).toBeHidden();
 
-    const essay = await prisma.item.findFirstOrThrow({
-      where: { examBlueprintId: goal.examBlueprintId, format: "essay" },
-    });
-
-    const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { id: mockId } });
-    const conditions = sitting.conditions as { writingAdmissionId?: string };
-
-    await prisma.attempt.create({
-      data: {
-        answer: {
-          conditions: {
-            admissionId: conditions.writingAdmissionId ?? "",
-            estimatedLines: 4,
-            origin: "mock",
-            timed: true,
-            version: "firstDraft",
-          },
-          examBlueprintId: essay.examBlueprintId,
-          grade: {
-            criteria: [
-              {
-                comment: "Clear thesis.",
-                id: "thesis",
-                level: "strong",
-                name: "Thesis",
-                quote: null,
-              },
-            ],
-            errors: [],
-            ignoredFrom: null,
-            kind: "levels",
-            nextStep: {
-              criterionId: "thesis",
-              example: null,
-              quote: null,
-              text: "Back the thesis with the law.",
-            },
-            progress: null,
-          },
-          itemId: essay.id,
-          mockPrompt: {
-            area: "Mathematics",
-            context: WRITTEN_ESSAY.context,
-            question: WRITTEN_ESSAY.question,
-          },
-          text: essayText,
-          writing: writtenAnswerSchema.shape.writing.parse(
-            isJsonObject(essay.content) ? essay.content.writing : undefined,
-          ),
-        },
-        durationMs: 60_000,
-        fromLesson: false,
-        hour: 12,
-        isCorrect: true,
-        itemId: essay.id,
-        localDate: new Date(new Date().toISOString().slice(0, 10)),
-        mockExamId: mockId,
-        userId: user.id,
-        weekday: 1,
-      },
+    const essay = await addMockEssayGrade({
+      blueprintId: goal.examBlueprintId,
+      mockId,
+      text: essayText,
+      userId: user.id,
     });
 
     await expect(page.getByText("Back the thesis with the law.")).toBeVisible();
@@ -211,6 +233,100 @@ test.describe("Mocks whenever the learner wants", () => {
     await page.getByRole("button", { exact: true, name: "Back" }).click();
 
     await expect(page.getByText("Back the thesis with the law.")).toBeVisible();
+  });
+
+  test("on a wide screen, the last answer's way on pressed while the mock settles waits for it, before or after the grade lands", async ({
+    browser,
+  }) => {
+    const { answers, goal, user } = await createAnytimeMockLearner({ plus: true, written: true });
+    const page = await openAs(browser, user);
+    const essayText = "O Tribunal de Contas da União auxilia o Congresso no controle externo.";
+
+    try {
+      await page.setViewportSize({ height: 900, width: 1440 });
+      await page.goto("/mock/new");
+
+      await page
+        .getByRole("radiogroup", { name: "The exam" })
+        .getByRole("radio", { name: /^Both tests/u })
+        .click();
+
+      await page.getByRole("button", { name: "Start" }).click();
+      await answerMockQuestions({ answers, knows: () => true, page });
+      await page.getByRole("button", { name: "Hand in section" }).click();
+      await confirmMockHandIn(page);
+
+      await expect(page.getByRole("alertdialog")).toBeHidden();
+      await expect(page.getByRole("heading", { level: 2, name: "Controle externo" })).toBeVisible();
+
+      await page.getByLabel("Your answer").fill(essayText);
+      await page.getByRole("button", { exact: true, name: "Hand in" }).click();
+      await page.getByRole("alertdialog").getByRole("button", { name: "Hand in" }).click();
+
+      await expect(page.getByRole("heading", { level: 1, name: /^Mock exam 1/u })).toBeVisible();
+
+      const reportUrl = page.url();
+      const mockId = new URL(reportUrl).pathname.split("/").at(-1) ?? "";
+
+      const status = async () => {
+        const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { id: mockId } });
+        return sitting.status;
+      };
+
+      // Hold the settlement: the report reads a handed-in mock as still settling.
+      const hold = async () => {
+        await expect.poll(status).toBe("finished");
+
+        await prisma.mockExam.update({ data: { status: "handedIn" }, where: { id: mockId } });
+        await page.goto(reportUrl);
+
+        await expect(page.getByRole("img", { name: /^Step 1 of \d+$/u })).toBeVisible();
+      };
+
+      const settle = () =>
+        prisma.mockExam.update({ data: { status: "finished" }, where: { id: mockId } });
+
+      // Skip past a grade still on its way, or Continue while this tab grades it.
+      const wayOnPending = page.getByRole("button", { name: /^(?:Continue|Skip)$/u });
+      const goOn = page.getByRole("button", { exact: true, name: "Continue" });
+      const seeFeedback = page.getByRole("button", { exact: true, name: "See feedback" });
+
+      // Pressed before the grade lands: the press outlives the bar the grade changes.
+      await hold();
+      await continueToStep(page, "Controle externo");
+      await wayOnPending.click();
+
+      await addMockEssayGrade({
+        blueprintId: goal.examBlueprintId,
+        mockId,
+        text: essayText,
+        userId: user.id,
+      });
+
+      await expect(seeFeedback).toBeVisible();
+      await expect(page).toHaveURL(reportUrl);
+
+      await settle();
+
+      await expect(seeFeedback).toBeHidden();
+
+      // Pressed after it lands: the quiet way on waits for the settlement too.
+      await hold();
+      await continueToStep(page, "Thesis");
+
+      await expect(seeFeedback).toBeVisible();
+
+      await goOn.click();
+
+      await expect(goOn).toHaveAttribute("aria-busy", "true");
+      await expect(page).toHaveURL(reportUrl);
+
+      await settle();
+
+      await expect(seeFeedback).toBeHidden();
+    } finally {
+      await page.context().close();
+    }
   });
 
   test("a mock stop follows its paper after a long queue and offers Start when it is written", async ({

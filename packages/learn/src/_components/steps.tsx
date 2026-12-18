@@ -4,13 +4,14 @@ import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { createContext, use, useEffect, useRef, useState } from "react";
+import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { TaskFrame, type TaskFrameAside } from "../shell/task-frame";
 import { STEP_TITLE_SLOT } from "./step-card";
 import { StepDots } from "./step-dots";
 import { StepsBar } from "./steps-bar";
 import { useTaskAsideShown } from "./task-header";
 import { TASK_TITLE_CLASS } from "./task-layout";
-import { useStepsPlace } from "./use-steps-place";
+import { type KeptStepsPlace, useStepsPlace } from "./use-steps-place";
 
 export type StepsItem = {
   action?: React.ReactNode;
@@ -50,10 +51,42 @@ export function useStepsShown(): number {
   return use(StepsShownContext);
 }
 
+function findStepTitle(container: HTMLElement | null) {
+  return container?.querySelector<HTMLElement>(`[data-slot="${STEP_TITLE_SLOT}"]`) ?? null;
+}
+
 export function focusStepTitle(container: HTMLElement | null) {
-  container
-    ?.querySelector<HTMLElement>(`[data-slot="${STEP_TITLE_SLOT}"]`)
-    ?.focus({ preventScroll: true });
+  findStepTitle(container)?.focus({ preventScroll: true });
+}
+
+/**
+ * Focuses a step's title, or the one a step still loading draws once it's there, unless the learner
+ * has moved focus by then. Returns what stops the wait.
+ */
+function focusStepTitleWhenDrawn(container: HTMLElement | null) {
+  if (!container || findStepTitle(container)) {
+    focusStepTitle(container);
+    return;
+  }
+
+  const focused = document.activeElement;
+
+  const observer = new MutationObserver(() => {
+    const title = findStepTitle(container);
+
+    if (!title) {
+      return;
+    }
+
+    observer.disconnect();
+
+    if (document.activeElement === focused || document.activeElement === document.body) {
+      title.focus({ preventScroll: true });
+    }
+  });
+
+  observer.observe(container, { childList: true, subtree: true });
+  return () => observer.disconnect();
 }
 
 type StepPosition = { position: number; total: number };
@@ -113,6 +146,7 @@ export function Steps({
   headerEnd,
   hideBack = false,
   items,
+  kept,
   note,
   renderQuietFinal,
   startAtEnd = false,
@@ -129,6 +163,8 @@ export function Steps({
   headerEnd?: React.ReactNode;
   hideBack?: boolean;
   items: StepsItem[];
+  /** Where the steps were left, kept by a flow that draws them again when it comes back to them. */
+  kept?: KeptStepsPlace;
   /** What the bar says over its buttons on every step, such as a save that didn't go through. */
   note?: React.ReactNode;
   /**
@@ -142,7 +178,7 @@ export function Steps({
   title?: string;
 }) {
   const asideShown = useTaskAsideShown();
-  const place = useStepsPlace({ asideShown, items, startAtEnd });
+  const place = useStepsPlace({ asideShown, items, kept, startAtEnd });
   const { inner, item, phone, shown, shownKey, wide } = place;
 
   const [stepsLeft, setStepsLeft] = useState<string[]>(() =>
@@ -162,14 +198,24 @@ export function Steps({
   };
 
   const back = leaving(place.back);
+  const lastHere = asideShown ? place.isLastWide : place.isLastHere;
 
   useShortcut("previous", back);
 
+  // Only to another screen: what ends the steps, sends or skips stays a press.
+  useShortcut("next", leaving(place.opens ? place.open : place.next), {
+    enabled: (place.opens || !lastHere) && !shown?.skippable,
+  });
+
+  useScreenAtTop(shownKey);
+
   useEffect(() => {
-    if (focusedKey.current !== shownKey) {
-      focusedKey.current = shownKey;
-      focusStepTitle(stepRef.current);
+    if (focusedKey.current === shownKey) {
+      return;
     }
+
+    focusedKey.current = shownKey;
+    return focusStepTitleWhenDrawn(stepRef.current);
   }, [shownKey]);
 
   if (!item || !shown) {

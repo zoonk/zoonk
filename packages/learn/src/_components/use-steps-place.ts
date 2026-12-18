@@ -4,8 +4,18 @@ import { useState } from "react";
 import { getStepMoves } from "../_utils/step-moves";
 import { type StepsItem } from "./steps";
 
-/** Where the learner is: a step, and inside it one of its own steps while they're open. */
-type Place = { index: number; inner: number | null };
+/**
+ * Where the learner is, by id: a step, one of its own steps while they're open, and for each step
+ * whose own steps were walked, the one they left it from.
+ */
+export type StepsPlace = {
+  id: string;
+  inner: string | null;
+  leftFrom: Readonly<Record<string, string>>;
+};
+
+/** A place kept by whatever outlives the steps, so steps drawn again open where they were left. */
+export type KeptStepsPlace = { keep: (place: StepsPlace) => void; place: StepsPlace | null };
 
 /** With the aside shown, a step drawn beside the steps leaves the step before it on screen. */
 function getCurrent(items: readonly StepsItem[], reached: number, asideShown: boolean): number {
@@ -25,53 +35,71 @@ function getCurrent(items: readonly StepsItem[], reached: number, asideShown: bo
 export function useStepsPlace({
   asideShown,
   items,
+  kept,
   startAtEnd,
 }: {
   asideShown: boolean;
   items: readonly StepsItem[];
+  kept?: KeptStepsPlace;
   startAtEnd: boolean;
 }) {
-  const [place, setPlace] = useState<Place>({
-    index: startAtEnd ? items.length - 1 : 0,
-    inner: null,
-  });
+  const [place, setPlace] = useState<StepsPlace>(
+    () =>
+      kept?.place ?? {
+        id: (startAtEnd ? items.at(-1) : items[0])?.id ?? "",
+        inner: null,
+        leftFrom: {},
+      },
+  );
 
-  const [leftFrom, setLeftFrom] = useState<Record<string, number>>({});
-  const current = getCurrent(items, Math.min(place.index, items.length - 1), asideShown);
+  const moveTo = (next: StepsPlace) => {
+    setPlace(next);
+    kept?.keep(next);
+  };
+
+  const found = items.findIndex((step) => step.id === place.id);
+  const opening = startAtEnd ? items.length - 1 : 0;
+  const reached = found === -1 ? opening : found;
+  const current = getCurrent(items, reached, asideShown);
 
   const item = items[current];
   const innerSteps = item?.inner?.steps ?? [];
-  const inner = place.inner === null ? null : Math.min(place.inner, innerSteps.length - 1);
+  const innerFound = innerSteps.findIndex((step) => step.id === place.inner);
+  const inner = place.inner === null || innerFound === -1 ? null : innerFound;
   const shown = innerSteps[inner ?? -1] ?? item;
   const phone = getStepMoves({ current, steps: items, wide: false });
   const wide = getStepMoves({ current, steps: items, wide: true });
   const innerLast = inner === null || inner === innerSteps.length - 1;
   const own = { position: inner ?? 0, total: innerSteps.length };
+  const here = item?.id ?? "";
+
+  const moveInner = (position: number | null) =>
+    moveTo({ ...place, id: here, inner: innerSteps[position ?? -1]?.id ?? null });
 
   // The width is known by the time a key or a tap moves a step.
-  const moveOuter = (to: "back" | "next") => {
-    const target = (asideShown ? wide : phone)[to];
+  const moveOuter = (to: "back" | "next", leftFrom = place.leftFrom) => {
+    const target = items[(asideShown ? wide : phone)[to]];
 
-    if (target === -1) {
+    if (!target) {
       return false;
     }
 
-    const into = to === "back" ? leftFrom[items[target]?.id ?? ""] : undefined;
-    setPlace({ index: target, inner: into ?? null });
+    moveTo({
+      id: target.id,
+      inner: to === "back" ? (leftFrom[target.id] ?? null) : null,
+      leftFrom,
+    });
   };
 
   const next = () => {
     if (inner !== null && !innerLast) {
-      setPlace({ index: current, inner: inner + 1 });
+      moveInner(inner + 1);
       return;
     }
 
-    if (item) {
-      const { [item.id]: _left, ...others } = leftFrom;
-      setLeftFrom(inner === null ? others : { ...others, [item.id]: inner });
-    }
-
-    moveOuter("next");
+    const { [here]: _left, ...others } = place.leftFrom;
+    const leftAt = innerSteps[inner ?? -1]?.id;
+    moveOuter("next", leftAt ? { ...others, [here]: leftAt } : others);
   };
 
   const back = () => {
@@ -79,17 +107,14 @@ export function useStepsPlace({
       return moveOuter("back");
     }
 
-    setPlace({ index: current, inner: inner > 0 ? inner - 1 : null });
+    moveInner(inner > 0 ? inner - 1 : null);
   };
 
   const goTo = (id: string) => {
-    const ownIndex = innerSteps.findIndex((step) => step.id === id);
-    const index = items.findIndex((step) => step.id === id);
-
-    if (ownIndex !== -1) {
-      setPlace({ index: current, inner: ownIndex });
-    } else if (index !== -1) {
-      setPlace({ index, inner: null });
+    if (innerSteps.some((step) => step.id === id)) {
+      moveTo({ ...place, id: here, inner: id });
+    } else if (items.some((step) => step.id === id)) {
+      moveTo({ ...place, id, inner: null });
     }
   };
 
@@ -105,11 +130,11 @@ export function useStepsPlace({
     isLastWide: wide.next === -1 && innerLast,
     item,
     next,
-    open: () => setPlace({ index: current, inner: 0 }),
+    open: () => moveInner(0),
     opens: inner === null && innerSteps.length > 0,
     phone,
     shown,
-    shownKey: inner === null ? (item?.id ?? "") : `${item?.id}/${shown?.id}`,
+    shownKey: inner === null ? here : `${here}/${shown?.id}`,
     wide,
   };
 }
