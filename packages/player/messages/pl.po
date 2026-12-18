@@ -823,57 +823,57 @@ msgstr "Ten wynik dotyczy twoich danych wejściowych. Zresetuj je, aby sprawdzi�
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "1z0tVO"
 msgid "Your program never read the Input. Read it in your code instead of typing the value yourself."
-msgstr ""
+msgstr "Twój program w ogóle nie odczytał danych wejściowych. Odczytaj je w kodzie zamiast samodzielnie wpisywać wartość."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "W-FdUY"
 msgid "Your program read {read} of the {count} Input lines."
-msgstr ""
+msgstr "Twój program odczytał {read} z {count} wierszy danych wejściowych."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "2ixyXZ"
 msgid "Output line {line} is missing. `{expected}` is expected there."
-msgstr ""
+msgstr "Brakuje wiersza {line} w wyniku. W tym miejscu powinno być `{expected}`."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "CrTRxQ"
 msgid "Output line {line}, `{actual}`, is one line more than expected."
-msgstr ""
+msgstr "Wynik ma o jeden wiersz za dużo: wiersz {line} zawiera `{actual}`."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "P5oKgl"
 msgid "Output line {line} is blank, but `{expected}` is expected."
-msgstr ""
+msgstr "Wiersz {line} wyniku jest pusty, ale powinno być `{expected}`."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "21HeXh"
 msgid "Output line {line} should be blank, but it’s `{actual}`."
-msgstr ""
+msgstr "Wiersz {line} wyniku powinien być pusty, ale zawiera `{actual}`."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "PC2VPH"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number with a decimal point: print it as a whole number."
-msgstr ""
+msgstr "Wiersz {line} zawiera `{actual}`, ale powinno być `{expected}`. To ta sama liczba zapisana z kropką dziesiętną. Wypisz ją jako liczbę całkowitą."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "2DoZH5"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number, written another way."
-msgstr ""
+msgstr "Wiersz {line} zawiera `{actual}`, ale powinno być `{expected}`. Ta sama liczba, zapisana inaczej."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "wiWjqi"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Only the spaces differ."
-msgstr ""
+msgstr "Wiersz {line} zawiera `{actual}`, ale powinno być `{expected}`. Różnią się tylko odstępy."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "_C56NG"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Only capital letters differ."
-msgstr ""
+msgstr "Wiersz {line} zawiera `{actual}`, ale powinno być `{expected}`. Różnią się tylko wielkie litery."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "zBPdiB"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected."
-msgstr ""
+msgstr "Wiersz {line} zawiera `{actual}`, ale powinno być `{expected}`."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "JBfTsD"

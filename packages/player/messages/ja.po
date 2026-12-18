@@ -823,57 +823,57 @@ msgstr "この出力は入力内容に対するものです。答え合わせを
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "1z0tVO"
 msgid "Your program never read the Input. Read it in your code instead of typing the value yourself."
-msgstr ""
+msgstr "プログラムで入力を一度も読み取っていません。値を自分で入力するのではなく、コードで読み取ってください。"
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "W-FdUY"
 msgid "Your program read {read} of the {count} Input lines."
-msgstr ""
+msgstr "入力{count}行のうち、{read}行を読み取りました。"
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "2ixyXZ"
 msgid "Output line {line} is missing. `{expected}` is expected there."
-msgstr ""
+msgstr "出力の{line}行目がありません。そこには`{expected}`が必要です。"
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "CrTRxQ"
 msgid "Output line {line}, `{actual}`, is one line more than expected."
-msgstr ""
+msgstr "出力の{line}行目の`{actual}`は、想定より1行多くなっています。"
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "P5oKgl"
 msgid "Output line {line} is blank, but `{expected}` is expected."
-msgstr ""
+msgstr "出力の{line}行目が空ですが、`{expected}`が必要です。"
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "21HeXh"
 msgid "Output line {line} should be blank, but it’s `{actual}`."
-msgstr ""
+msgstr "出力の{line}行目は空にする必要がありますが、`{actual}`になっています。"
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "PC2VPH"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number with a decimal point: print it as a whole number."
-msgstr ""
+msgstr "出力の{line}行目は`{actual}`ですが、`{expected}`が必要です。同じ数に小数点が付いている場合は、整数として出力してください。"
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "2DoZH5"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number, written another way."
-msgstr ""
+msgstr "出力の{line}行目は`{actual}`ですが、`{expected}`が必要です。同じ数を別の書き方で表しています。"
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "wiWjqi"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Only the spaces differ."
-msgstr ""
+msgstr "出力の{line}行目は`{actual}`ですが、`{expected}`が必要です。違うのは空白だけです。"
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "_C56NG"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Only capital letters differ."
-msgstr ""
+msgstr "出力の{line}行目は`{actual}`ですが、`{expected}`が必要です。違うのは大文字だけです。"
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "zBPdiB"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected."
-msgstr ""
+msgstr "出力の{line}行目は`{actual}`ですが、`{expected}`が必要です。"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "JBfTsD"

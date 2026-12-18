@@ -823,57 +823,57 @@ msgstr "Questo output corrisponde al tuo input. Reimposta l’input per controll
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "1z0tVO"
 msgid "Your program never read the Input. Read it in your code instead of typing the value yourself."
-msgstr ""
+msgstr "Il tuo programma non ha mai letto l’Input. Leggilo nel codice invece di digitare tu il valore."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "W-FdUY"
 msgid "Your program read {read} of the {count} Input lines."
-msgstr ""
+msgstr "Il tuo programma ha letto {read} delle {count} righe di Input."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "2ixyXZ"
 msgid "Output line {line} is missing. `{expected}` is expected there."
-msgstr ""
+msgstr "Manca la riga di Output {line}. In quella posizione è previsto `{expected}`."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "CrTRxQ"
 msgid "Output line {line}, `{actual}`, is one line more than expected."
-msgstr ""
+msgstr "La riga di Output {line}, `{actual}`, è una riga in più rispetto a quelle previste."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "P5oKgl"
 msgid "Output line {line} is blank, but `{expected}` is expected."
-msgstr ""
+msgstr "La riga di Output {line} è vuota, ma è previsto `{expected}`."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "21HeXh"
 msgid "Output line {line} should be blank, but it’s `{actual}`."
-msgstr ""
+msgstr "La riga di Output {line} dovrebbe essere vuota, ma contiene `{actual}`."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "PC2VPH"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number with a decimal point: print it as a whole number."
-msgstr ""
+msgstr "La riga di Output {line} contiene `{actual}`, ma è previsto `{expected}`. È lo stesso numero con la virgola decimale: stampalo come numero intero."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "2DoZH5"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number, written another way."
-msgstr ""
+msgstr "La riga di Output {line} contiene `{actual}`, ma è previsto `{expected}`. È lo stesso numero, scritto in un altro modo."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "wiWjqi"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Only the spaces differ."
-msgstr ""
+msgstr "La riga di Output {line} contiene `{actual}`, ma è previsto `{expected}`. Cambiano solo gli spazi."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "_C56NG"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Only capital letters differ."
-msgstr ""
+msgstr "La riga di Output {line} contiene `{actual}`, ma è previsto `{expected}`. Cambiano solo le lettere maiuscole."
 
 #: src/activities/code-runner/use-run-hint-text.ts
 msgctxt "zBPdiB"
 msgid "Output line {line} is `{actual}`, but `{expected}` is expected."
-msgstr ""
+msgstr "La riga di Output {line} contiene `{actual}`, ma è previsto `{expected}`."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "JBfTsD"

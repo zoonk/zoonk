@@ -25,8 +25,19 @@
   "activities_code_formula_unknown_name": "3ea371392aa73b3964ad612c9043233106edde47968a7dd9008d08c04b9d4191",
   "activities_code_formula_unreadable": "74d9f124247ea26226f451c5f2749bd8c2387708203ad306924507e4fe648060",
   "activities_code_hint": "6a4b012a73dfda4c6cc2fcc5d5bd95f5e3c30f685b3c608c38ed8eb318f92cf5",
+  "activities_code_hint_blank": "790a16c616df26babc47c4612b073d5677a8d2da313efb17c1908eb3fda75ceb",
+  "activities_code_hint_decimal": "c9b5804192aa099a8da2e0359da272e6b84d64af87317e1ee7e6d3257961eb9d",
+  "activities_code_hint_differs": "9652cf0cc75ffb2d49644fc11e1a01515f611f2ee33e63b29fcd2691280ef2b1",
+  "activities_code_hint_extra": "03dc478b0491432e0fa633f7526923c090d49c977af472005aef615e1c270100",
   "activities_code_hint_failed": "112f623bfff636069ddcaa862bfb4dc437f52e27f0baadbe45e426206ae4172b",
+  "activities_code_hint_input_not_read": "ac1220ab6fbccf923138b18adfafe8b70d4607637c3341920c9d70edd4407261",
+  "activities_code_hint_input_partly_read": "d268c18ed9aa7b07866ddc634426a887639cb63764bd08e7e3fbc8732b4e9306",
+  "activities_code_hint_letter_case": "e0205119d2e01935c9bbbbbb25358eb804e8488f9bd908cb8b2cf9bfd776169a",
+  "activities_code_hint_missing": "2ac3c225ba89cdb020b90cfcdec95fa2dde08151c37d2cb882cde4f38da2c51e",
   "activities_code_hint_mistake": "46583f122a7bd1bf656aad10c4a61126fc208b3d0a56b5ec3ff78eb55018dac4",
+  "activities_code_hint_number_format": "ba2dada9d9fca3494694618b64240f8fff106f762ebee462d769ca1fdf53b778",
+  "activities_code_hint_should_be_blank": "4362acb622e9151003a80477b1fa627c5fb9ac5203604ac36a0f3f88745bf539",
+  "activities_code_hint_spacing": "2d62277689b38db0b7f65f1653b5d4bcc925d4df7b43f4ac0364d06e0c21782e",
   "activities_code_input": "d2c4e205ad1497dd328f50c30ade1b49cb7e52cde4ae31c5bbeb7b1708479905",
   "activities_code_input_read": "312127a26dc75cfe46e033c417765d22f1c5376fa8bd12663cefb1d1685342ce",
   "activities_code_input_read_now": "1c5086553db5a7ed6b927afd8d6d4c54a15128491d6bd50f7fa767074f838ae3",
@@ -131,6 +142,17 @@
     <string name="activities_code_hint">Suggerimento</string>
     <string name="activities_code_solution">Soluzione</string>
     <string name="activities_code_hint_failed">Non siamo riusciti a ottenere un suggerimento. Riprova tra poco.</string>
+    <string name="activities_code_hint_input_not_read">Il tuo programma non ha mai letto l’Input. Leggilo nel codice invece di digitare tu il valore.</string>
+    <string name="activities_code_hint_input_partly_read">Il tuo programma ha letto %1$d delle %2$d righe di Input.</string>
+    <string name="activities_code_hint_missing">Manca la riga di Output %1$d. In quella posizione è previsto `%2$s`.</string>
+    <string name="activities_code_hint_extra">La riga di Output %1$d, `%2$s`, è una riga in più rispetto a quelle previste.</string>
+    <string name="activities_code_hint_blank">La riga di Output %1$d è vuota, ma è previsto `%2$s`.</string>
+    <string name="activities_code_hint_should_be_blank">La riga di Output %1$d dovrebbe essere vuota, ma contiene `%2$s`.</string>
+    <string name="activities_code_hint_decimal">La riga di Output %1$d contiene `%2$s`, ma è previsto `%3$s`. È lo stesso numero con la virgola decimale: stampalo come numero intero.</string>
+    <string name="activities_code_hint_number_format">La riga di Output %1$d contiene `%2$s`, ma è previsto `%3$s`. È lo stesso numero, scritto in un altro modo.</string>
+    <string name="activities_code_hint_spacing">La riga di Output %1$d contiene `%2$s`, ma è previsto `%3$s`. Cambiano solo gli spazi.</string>
+    <string name="activities_code_hint_letter_case">La riga di Output %1$d contiene `%2$s`, ma è previsto `%3$s`. Cambiano solo le lettere maiuscole.</string>
+    <string name="activities_code_hint_differs">La riga di Output %1$d contiene `%2$s`, ma è previsto `%3$s`.</string>
     <!-- In a code exercise's output box while the program is being started. -->
     <string name="activities_code_phase_starting">Avvio in corso…</string>
     <!-- In a code exercise's output box while the program is being compiled. -->
