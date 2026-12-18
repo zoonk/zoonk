@@ -65,6 +65,14 @@ export function hasSituation(spec: Pick<LessonSpec, "screens" | "situation">): b
 /** A decision over turns, which code runs move by move; not an activity template. */
 export const SIMULATION_TEMPLATE = "simulation";
 
+/** A screen that replays its decision's situation: the twist check, or the learner's rule. */
+export function replaysSimulation({
+  activityTemplate,
+  kind,
+}: Pick<LessonScreen, "activityTemplate" | "kind">): boolean {
+  return (kind === "check" || kind === "activity") && activityTemplate === SIMULATION_TEMPLATE;
+}
+
 export function isPlannedActivity({
   activityTemplate,
   kind,
@@ -72,7 +80,7 @@ export function isPlannedActivity({
   return (
     kind === "activity" ||
     ((kind === "application" || kind === "decision") && Boolean(activityTemplate)) ||
-    (kind === "check" && activityTemplate === SIMULATION_TEMPLATE)
+    replaysSimulation({ activityTemplate, kind })
   );
 }
 
@@ -234,11 +242,10 @@ function getDecisionIssues(spec: LessonSpec) {
       return target !== null && target < index && decisions.includes(target);
     }
 
-    const twist = screen.kind === "check" && screen.activityTemplate === SIMULATION_TEMPLATE;
-
     return (
       target === null ||
-      ((EXPLAINING_KINDS.has(screen.kind) || twist) && decisions.includes(target))
+      ((EXPLAINING_KINDS.has(screen.kind) || replaysSimulation(screen)) &&
+        decisions.includes(target))
     );
   });
 

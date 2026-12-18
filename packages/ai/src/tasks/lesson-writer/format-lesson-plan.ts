@@ -14,6 +14,7 @@ import {
   type LessonSpecSkill,
   hasSituation,
   isPlannedActivity,
+  replaysSimulation,
 } from "../lesson-spec/lesson-spec-rules";
 import { type LessonVisualKind, findSharedPicture } from "../lesson-spec/lesson-visuals";
 import { getWrittenKinds } from "./written-lesson-schema";
@@ -133,8 +134,12 @@ function formatDecisionLink(screen: LessonScreen): string | null {
     return null;
   }
 
-  return screen.kind === "wayBack"
-    ? `   Reopens: the decision on screen ${decision + 1}`
+  if (screen.kind === "wayBack") {
+    return `   Reopens: the decision on screen ${decision + 1}`;
+  }
+
+  return replaysSimulation(screen)
+    ? `   Replays: the situation of the decision on screen ${decision + 1}`
     : `   Explains: the decision on screen ${decision + 1}`;
 }
 

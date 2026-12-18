@@ -4,6 +4,7 @@ import {
   type LessonSpec,
   SIMULATION_TEMPLATE,
   getInstrumentScreens,
+  replaysSimulation,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { writeLessonActivities } from "@zoonk/ai/tasks/lesson-writer/lesson-activities";
 import {
@@ -14,7 +15,7 @@ import { type LessonGate } from "../lessons/_utils/checked-version";
 import { toWrittenSpec } from "../lessons/_utils/instrument-screens";
 import { withLessonSpec } from "../lessons/_utils/lesson-writing-inputs";
 import { type ScreenProvenance } from "../lessons/_utils/save-lesson-content";
-import { readFirstTwist, reopenSimulation } from "../simulations/written-simulation";
+import { readFirstTwist, readRuleSlot, reopenSimulation } from "../simulations/written-simulation";
 import { runLessonQualityGate } from "./lesson-quality-gate";
 
 export type FailedInstrument = { index: number; problems: string[] };
@@ -24,15 +25,15 @@ type WrittenInstruments = Pick<
   "data" | "explores" | "wayBacks"
 >;
 
-/** A screen that reopens a decision: its way back, or the twist check of a situation over turns. */
+/**
+ * A screen that reopens a decision: its way back, or a situation over turns' twist check or the
+ * learner's rule.
+ */
 function reopensDecision(screen: LessonScreen | undefined): boolean {
-  return (
-    screen?.kind === "wayBack" ||
-    (screen?.kind === "check" && screen.activityTemplate === SIMULATION_TEMPLATE)
-  );
+  return screen?.kind === "wayBack" || (screen !== undefined && replaysSimulation(screen));
 }
 
-/** A situation's way back and twist are its decision's own situation on another screen. */
+/** A situation's way back, twist and rule are its decision's own situation on another screen. */
 function reopensSimulation({ index, spec }: { index: number; spec: LessonSpec }): boolean {
   const screen = spec.screens[index];
   const decision = screen?.decision ?? null;
@@ -44,9 +45,19 @@ function reopensSimulation({ index, spec }: { index: number; spec: LessonSpec })
   );
 }
 
-function toTwist(decision: WrittenScreen | undefined): WrittenScreen | null {
+/** The twist check plays the situation's first twist; the rule screen fills its rule slot. */
+function toReplay(
+  decision: WrittenScreen | undefined,
+  planned: LessonScreen,
+): WrittenScreen | null {
   if (decision?.kind !== "activity" || decision.template !== SIMULATION_TEMPLATE) {
     return null;
+  }
+
+  if (planned.kind === "activity") {
+    const slot = readRuleSlot(decision.content);
+    const content = slot && reopenSimulation(decision.content, { kind: "rule", slot });
+    return content ? { ...decision, content } : null;
   }
 
   const twist = readFirstTwist(decision.content);
@@ -55,7 +66,11 @@ function toTwist(decision: WrittenScreen | undefined): WrittenScreen | null {
   return content ? { ...decision, content } : null;
 }
 
-function swapIn({
+/**
+ * Puts what the writer returned in its screens, and each screen that replays a situation (its twist
+ * check, the learner's rule) as the decision's situation reopened on that screen.
+ */
+export function placeInstruments({
   lesson,
   spec,
   written,
@@ -88,12 +103,21 @@ function swapIn({
     const planned = spec.screens[index];
     const decision = planned?.decision ?? null;
 
-    return planned?.kind === "check" && reopensSimulation({ index, spec }) && decision !== null
-      ? (toTwist(swapped[decision]) ?? screen)
+    return planned &&
+      replaysSimulation(planned) &&
+      reopensSimulation({ index, spec }) &&
+      decision !== null
+      ? (toReplay(swapped[decision], planned) ?? screen)
       : screen;
   });
 
   return { ...lesson, screens };
+}
+
+function missingTemplate(planned: LessonScreen | undefined): string {
+  return planned?.kind === "activity" && replaysSimulation(planned)
+    ? "The situation has no rule slot for the learner's rule this screen asks for: give it one in `ruleSlots`."
+    : "The writer didn't write this screen with its template.";
 }
 
 /** A decision and the screens that reopen it stand or fall together. */
@@ -136,9 +160,7 @@ async function prove({
   });
 
   const problems = (index: number) => [
-    ...(spec.screens[index]?.activityTemplate
-      ? []
-      : ["The writer didn't write this screen with its template."]),
+    ...(spec.screens[index]?.activityTemplate ? [] : [missingTemplate(planned.screens[index])]),
     ...checked.blocking.filter((problem) => problem.screen === index).map(({ problem }) => problem),
   ];
 
@@ -199,7 +221,7 @@ export async function writeLessonInstruments({
 
   const proved = await prove({
     base,
-    candidate: swapIn({ lesson, spec, written }),
+    candidate: placeInstruments({ lesson, spec, written }),
     gate,
     rewrite: failed.length > 0,
   });

@@ -58,6 +58,12 @@ export function reopenSimulation(text: string, screen: SimulationScreen): string
   return JSON.stringify({ screen, situation });
 }
 
+/** The rule slot a lesson's rule screen fills: the situation's only one. */
+export function readRuleSlot(text: string): string | null {
+  const read = readWrittenSimulation(text);
+  return read.ok ? (read.content.situation.ruleSlots[0]?.id ?? null) : null;
+}
+
 /** The twist a lesson's graded check plays: the situation's first. */
 export function readFirstTwist(text: string): string | null {
   const read = readWrittenSimulation(text);
