@@ -181,17 +181,25 @@ test.describe("Placement and the plan", () => {
     const release = Promise.withResolvers<null>();
     let marks = 0;
 
-    await page.route(`**/start/${goal.id}`, async (route) => {
-      const request = route.request();
-      const action = request.headers()["next-action"];
+    // The press writes the open reveal into the address, so the save goes to it with its query.
+    await page.route(
+      (url) => url.pathname === `/start/${goal.id}`,
+      async (route) => {
+        const request = route.request();
+        const action = request.headers()["next-action"];
 
-      if (action && action !== refreshAction && request.postData() === JSON.stringify([goal.id])) {
-        marks += 1;
-        await release.promise;
-      }
+        if (
+          action &&
+          action !== refreshAction &&
+          request.postData() === JSON.stringify([goal.id])
+        ) {
+          marks += 1;
+          await release.promise;
+        }
 
-      await route.continue();
-    });
+        await route.continue();
+      },
+    );
 
     try {
       await page.getByRole("button", { name: lesson.title }).dblclick();

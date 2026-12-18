@@ -3,6 +3,7 @@ import { switchLanguage } from "@/i18n/switch-language";
 import { getGoalFocusTestHref } from "@/lib/focus-test/focus-test-href";
 import { answerOnboarding } from "@/lib/goals/answer-onboarding";
 import { askMaterialQuestion } from "@/lib/goals/goal-material-questions";
+import { REVEAL_PARAM } from "@/lib/goals/goal-opens-href";
 import {
   attachGoalFile,
   attachGoalLink,
@@ -51,6 +52,20 @@ async function createAsGuest(
 }
 
 /**
+ * See plan counts the plan seen as the reveal opens in place. The address says so first, so the
+ * goal's page read again after the save keeps the reveal instead of sending a seen plan to Today.
+ */
+function keepRevealOpen(goalId: string) {
+  const url = new URL(globalThis.location.href);
+
+  if (url.pathname.endsWith(`/start/${goalId}`)) {
+    url.searchParams.set(REVEAL_PARAM, "true");
+    // Without a state of Next.js's own, its router takes the new address for what it reads next.
+    globalThis.history.replaceState(null, "", url);
+  }
+}
+
+/**
  * A visitor becomes a guest before their goal is read, so what follows is theirs and moves to their
  * account. Material goes through the uploads API from the browser: files go straight to storage.
  */
@@ -79,7 +94,10 @@ export const WEB_ONBOARDING_ACTIONS: OnboardingActions = {
   getPlan: getPlanAction,
   joinWaitlist: joinWaitlistAction,
   languagePlanTest: getLanguagePlanTestActions,
-  markPlanRevealed: markPlanRevealedAction,
+  markPlanRevealed: (goalId) => {
+    keepRevealOpen(goalId);
+    return markPlanRevealedAction(goalId);
+  },
   placementTest: getPlacementTestActions,
   readFirstLesson: readFirstLessonAction,
   saveBuddy: async (buddy) => {
