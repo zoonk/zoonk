@@ -164,9 +164,9 @@ struct PianoKeyboard: View {
     .onKeyPress(keys: [.leftArrow, .rightArrow, .return, .space]) { press in
       onPress == nil ? .ignored : handleKey(press.key)
     }
-    .accessibilityElement(children: .contain)
+    // Without presses its keys say nothing VoiceOver can act on, so it reads as one element: its label.
+    .accessibilityElement(children: onPress == nil ? .ignore : .contain)
     .accessibilityLabel(label)
-    .accessibilityHidden(onPress == nil)
     .frame(height: keyboardHeight)
     .frame(maxWidth: .infinity)
     .onGeometryChange(for: CGFloat.self) {

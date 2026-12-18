@@ -5242,6 +5242,65 @@
           }
         }
       }
+    },
+    "A piano keyboard from C to B. Pressed: %@." : {
+      "comment" : "What a checked piano reads to VoiceOver: the notes the learner pressed",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Klaviatur von C bis H. Gedrückt: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un teclado de piano de do a si. Teclas presionadas: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un clavier de piano de do à si. Touches enfoncées : %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una tastiera di pianoforte da do a si. Note selezionate: %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CからBまでのピアノの鍵盤です。押している鍵盤：%@。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C부터 B까지의 피아노 건반이에요. 누른 음: %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klawiatura fortepianu od C do H. Naciśnięte klawisze: %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um teclado de piano de dó a si. Teclas pressionadas: %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do’dan Si’ye uzanan bir piyano klavyesi. Basılan tuşlar: %@."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
