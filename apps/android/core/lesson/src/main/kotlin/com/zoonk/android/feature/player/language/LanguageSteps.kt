@@ -380,7 +380,7 @@ private fun VocabularyView(
 }
 
 @Composable
-private fun SoundAfter(
+internal fun SoundAfter(
     sound: (@Composable () -> Unit)?,
     text: @Composable (Modifier) -> Unit,
 ) {

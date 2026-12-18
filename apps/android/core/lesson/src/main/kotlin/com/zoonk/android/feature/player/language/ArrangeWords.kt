@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
@@ -39,7 +41,10 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -55,6 +60,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.zoonk.android.R
@@ -402,43 +408,63 @@ internal fun ReadingPrompt(
 }
 
 /** Main's dotted underline: the word has more to show, without reading as a link. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun HintedWord(
     word: String,
     translation: String,
     style: androidx.compose.ui.text.TextStyle,
 ) {
-    val tooltip = rememberTooltipState(isPersistent = true)
-    val scope = rememberCoroutineScope()
     val dots = MaterialTheme.colorScheme.onSurfaceVariant
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    MeaningHint(translation) { tap ->
+        Text(
+            word,
+            style = style,
+            onTextLayout = { layout = it },
+            modifier = Modifier.heightIn(min = 48.dp).then(tap).drawBehind { layout?.let { drawDottedUnderline(it, dots) } },
+        )
+    }
+}
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun MeaningHint(
+    translation: String?,
+    content: @Composable (Modifier) -> Unit,
+) {
+    if (translation == null) {
+        content(Modifier)
+        return
+    }
+    val tooltip = rememberTooltipState(isPersistent = true)
+    val scope = rememberCoroutineScope()
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = {
-            PlainTooltip {
+            PlainTooltip(
+                maxWidth = TooltipDefaults.plainTooltipMaxWidth * LocalDensity.current.fontScale,
+                modifier =
+                    Modifier.padding(horizontal = 8.dp).layout { measurable, constraints ->
+                        val anchor = obtainAnchorBounds()?.takeIf { it.isAttached }
+                        val top = anchor?.positionInWindow()?.y?.toInt() ?: constraints.maxHeight
+                        val room = constraints.constrainHeight((top - 8.dp.roundToPx()).coerceAtLeast(48.dp.roundToPx()))
+                        val tip = measurable.measure(constraints.copy(maxHeight = room))
+                        layout(tip.width, tip.height) { tip.place(0, 0) }
+                    },
+            ) {
                 Text(
                     translation,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    modifier = Modifier.verticalScroll(rememberScrollState()).semantics { liveRegion = LiveRegionMode.Polite },
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
         },
         state = tooltip,
     ) {
-        Text(
-            word,
-            style = style,
-            onTextLayout = { layout = it },
-            modifier =
-                Modifier
-                    .heightIn(min = 48.dp)
-                    .clickable(
-                        role = Role.Button,
-                        onClickLabel = stringResource(R.string.player_language_show_translation),
-                    ) { scope.launch { tooltip.show() } }
-                    .drawBehind { layout?.let { drawDottedUnderline(it, dots) } },
+        content(
+            Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.player_language_show_translation)) {
+                scope.launch { tooltip.show() }
+            },
         )
     }
 }

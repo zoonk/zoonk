@@ -9,11 +9,15 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -50,7 +54,10 @@ import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.player.playable
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.captureScreenRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.PlayableLibraryStepSummaryContentIdeasInner
@@ -76,7 +83,10 @@ import kotlin.time.Instant
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class LanguageStepsScreenshots {
-    @get:Rule
+    @get:Rule(order = 0)
+    val folds = WindowLayoutInfoPublisherRule()
+
+    @get:Rule(order = 1)
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
@@ -109,6 +119,14 @@ class LanguageStepsScreenshots {
     @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun tablet() = capture("tablet")
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-xhdpi")
+    fun book() = capture("book", fold = true)
+
+    @Test
+    @Config(qualifiers = "w707dp-h823dp-xhdpi")
+    fun smallBook() = capture("small-book", fold = true)
 
     private val tipWithoutSteps =
         LessonStep(
@@ -299,6 +317,7 @@ class LanguageStepsScreenshots {
                 ),
                 Triple("fill-blank-right", listOf(fillBlank("s")), checked(LessonAnswer.FillBlank(listOf("pay")), true, "You pay rent.")),
                 Triple("reply-first", reply("italian", 0), emptyArray()),
+                Triple("reply-next", reply("italian", 1), emptyArray()),
                 Triple(
                     "reply-building",
                     reply("italian", 1),
@@ -330,6 +349,7 @@ class LanguageStepsScreenshots {
         name: String,
         dark: Boolean = false,
         moreContrast: Boolean = false,
+        fold: Boolean = false,
     ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
@@ -377,10 +397,28 @@ class LanguageStepsScreenshots {
                 }
             }
         }
+        if (fold) compose.unfoldBook(folds)
         states.indices.forEach { screen ->
+            if (fold && !states[screen].first.startsWith("reply-")) return@forEach
             index = screen
             compose.waitForIdle()
-            write("${states[screen].first}-$name", compose.onRoot().captureRender().asAndroidBitmap())
+            val state = states[screen].first
+            write("$state-$name", compose.onRoot().captureRender().asAndroidBitmap())
+            when (state) {
+                "reply-first" -> {
+                    val exercise = (states[screen].second.single().content as StepContent.Language).exercise.toExercise()
+                    val line = (exercise?.content as ExerciseContent.Reply).content.thread.last()
+                    compose.onNode(hasText(line.text, substring = true)).tapForRender()
+                    compose.waitForIdle()
+                    write("reply-meaning-$name", compose.captureScreenRender().asAndroidBitmap())
+                }
+
+                "reply-right", "reply-second-miss" -> {
+                    compose.onNodeWithText(compose.activity.getString(R.string.verdict_explain)).tapForRender()
+                    compose.waitForIdle()
+                    write("$state-explain-$name", compose.captureScreenRender().asAndroidBitmap())
+                }
+            }
         }
     }
 

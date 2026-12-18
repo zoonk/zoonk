@@ -5,63 +5,57 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.adaptive.allVerticalHingeBounds
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
@@ -86,17 +80,18 @@ import com.zoonk.android.feature.player.steps.QuestionScene
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.LearnerBubble
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.TakeTaskBarKey
 import com.zoonk.android.ui.components.TaskBarKey
-import com.zoonk.android.ui.components.TooltipBox
 import com.zoonk.android.ui.components.answerTone
+import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.LessonExerciseReplyContentThreadInner.Speaker
-import kotlinx.coroutines.launch
+import kotlin.math.ceil
 
 /**
  * A turn of a lesson's conversation (main's `ReplyStep`): their line arrives as the one full-ink bubble, and the learner
@@ -121,7 +116,7 @@ internal fun ReplyView(
     val newest = content.thread.lastOrNull() ?: return
     val earlier = content.thread.dropLast(1)
     val arrived = LocalScreenArrival.current
-    val scene = @Composable { SceneRow(content.scene) }
+    val partner = @Composable { PartnerRow(content.partner) }
     // The next turn of the conversation moves the thread up into place and their new line fades in (main's `continues`).
     val rise = remember(reply.id) { Animatable(if (arrived && earlier.isNotEmpty()) 1f else 0f) }
     LaunchedEffect(reply.id) {
@@ -132,7 +127,7 @@ internal fun ReplyView(
 
     if (part == StepPart.Screen) {
         QuestionScene {
-            scene()
+            partner()
             Column(verticalArrangement = Arrangement.spacedBy(LINE_GAP)) {
                 earlier.forEach { EarlierLine(it, language, rising) }
                 their()
@@ -165,7 +160,7 @@ internal fun ReplyView(
         scene = { tiles, bank ->
             ReplyScene(
                 atRest = !locked && result == null,
-                top = { if (shows) scene() },
+                top = { if (shows) partner() },
                 lines = if (shows) earlier.map { line -> { EarlierLine(line, language, rising) } } else emptyList(),
                 their = { if (shows) their() },
                 answer = {
@@ -259,9 +254,8 @@ private fun ReplyScene(
     }
 }
 
-/** Who and where, in one muted line beside the other person's mark. */
 @Composable
-private fun SceneRow(scene: String) {
+private fun PartnerRow(partner: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.size(MARK_SIZE).background(MaterialTheme.zoonk.secondary, CircleShape),
@@ -274,7 +268,7 @@ private fun SceneRow(scene: String) {
                 tint = MaterialTheme.colorScheme.onSurface,
             )
         }
-        Text(scene, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        Text(partner, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -288,7 +282,7 @@ private fun EarlierLine(
     val them = line.speaker != Speaker.YOU
     val said = saidAs(line, language)
     val words = @Composable {
-        Text(
+        BubbleText(
             targetText(line.text, language),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = targetStyle(language, MaterialTheme.typography.bodyMedium),
@@ -332,64 +326,35 @@ private fun TheirLine(
         }
     }
 
-    Row(modifier.fillMaxWidth(BUBBLE_SHARE), verticalAlignment = Alignment.CenterVertically) {
-        // The tooltip's box takes no weight of its own, so the bubble's room is held around it.
-        Box(Modifier.weight(1f, fill = false)) { MeaningBubble(line, language, Modifier) }
-        audio?.let { LineSoundButton(it, line.text) }
+    BoxWithConstraints(modifier) {
+        val limit = maxWidth * BUBBLE_SHARE
+        SoundAfter(audio?.let { { LineSoundButton(it, line.text) } }) { weight ->
+            Box(weight.widthIn(max = limit)) { MeaningBubble(line, language) }
+        }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MeaningBubble(
     line: ReplyLine,
     language: String,
-    modifier: Modifier,
 ) {
     val meaning = line.translation?.takeIf { it.isNotBlank() && it != line.text }
     val said = saidAs(line, language)
     val style = targetStyle(language, MaterialTheme.typography.bodyLarge.balanced())
-    val tooltip = rememberTooltipState(isPersistent = true)
-    val scope = rememberCoroutineScope()
     val dots = MaterialTheme.colorScheme.onSurfaceVariant
-    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    val bubble = @Composable { tap: Modifier ->
-        TheirBubble(modifier.then(tap).semantics { text = said }) {
+    MeaningHint(meaning) { tap ->
+        TheirBubble(tap.semantics { text = said }) {
             Column {
-                Text(
+                BubbleText(
                     targetText(line.text, language),
                     style = style,
-                    onTextLayout = { layout = it },
-                    // The bubble reads it once, after "They say:".
-                    modifier =
-                        Modifier
-                            .clearAndSetSemantics {}
-                            .then(if (meaning == null) Modifier else Modifier.drawBehind { layout?.let { drawDottedUnderline(it, dots) } }),
+                    modifier = Modifier.clearAndSetSemantics {},
+                    drawMarks = if (meaning == null) null else { lines -> drawDottedUnderline(lines, dots) },
                 )
                 Romanization(line.romanization)
             }
         }
-    }
-
-    if (meaning == null) {
-        bubble(Modifier)
-        return
-    }
-
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = {
-            PlainTooltip {
-                Text(meaning, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyLarge)
-            }
-        },
-        state = tooltip,
-    ) {
-        bubble(
-            Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.player_language_show_translation)) {
-                scope.launch { tooltip.show() }
-            },
-        )
     }
 }
 
@@ -419,6 +384,37 @@ private fun LineSoundButton(
             Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null, modifier = Modifier.size(buttonIconSize()))
         }
     }
+}
+
+@Composable
+private fun BubbleText(
+    text: AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    style: TextStyle,
+    drawMarks: (DrawScope.(TextLayoutResult) -> Unit)? = null,
+) {
+    val measurer = rememberTextMeasurer()
+    val phrases = style.copy(lineBreak = style.lineBreak.copy(wordBreak = LineBreak.WordBreak.Phrase))
+    ReadingText(
+        text,
+        modifier.layout { measurable, constraints ->
+            val limit = constraints.maxWidth
+            val width =
+                if (measurable.maxIntrinsicWidth(Constraints.Infinity) <= limit) {
+                    limit
+                } else {
+                    val lines = measurer.measure(text, phrases, constraints = constraints)
+                    val widest = (0 until lines.lineCount).maxOf { lines.getLineRight(it) - lines.getLineLeft(it) }
+                    constraints.constrainWidth(ceil(widest).toInt())
+                }
+            val child = measurable.measure(constraints.copy(maxWidth = width))
+            layout(child.width, child.height) { child.place(0, 0) }
+        },
+        color = color,
+        style = phrases,
+        drawMarks = drawMarks,
+    )
 }
 
 /** Main's outlined bubble for the other person's lines. */
@@ -451,44 +447,37 @@ private fun ReplyBubble(
     tiles: @Composable () -> Unit,
 ) {
     val tone = answerTone(picked = false, result = AnswerResult.Right.takeIf { right })
-    val edge =
-        if (right) {
-            tone.border.brush
-        } else {
-            androidx.compose.ui.graphics
-                .SolidColor(MaterialTheme.colorScheme.outlineVariant)
-        }
-    val strokeWidth = if (right) tone.border.width else 1.dp
+    val border = if (right) tone.border else BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
 
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            cue,
-            modifier = Modifier.fillMaxWidth(BUBBLE_SHARE).clearAndSetSemantics {},
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.End,
-        )
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-            Box(Modifier.weight(1f - BUBBLE_SHARE).padding(end = 8.dp, bottom = 12.dp), contentAlignment = Alignment.BottomEnd) {
-                if (right) {
-                    Icon(
-                        painterResource(R.drawable.ic_check),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp * glyphScale()),
-                        tint = MaterialTheme.colorScheme.tertiary,
-                    )
-                }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        Box(Modifier.weight(1f - BUBBLE_SHARE).padding(end = 8.dp, bottom = 12.dp), contentAlignment = Alignment.BottomEnd) {
+            if (right) {
+                Icon(
+                    painterResource(R.drawable.ic_check),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp * glyphScale()),
+                    tint = MaterialTheme.colorScheme.tertiary,
+                )
             }
+        }
+        Column(Modifier.weight(BUBBLE_SHARE), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                cue,
+                modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.bodyMedium.balanced(),
+                textAlign = TextAlign.End,
+            )
             Box(
                 Modifier
-                    .weight(BUBBLE_SHARE)
+                    .fillMaxWidth()
                     .heightIn(min = twoRows(tall))
                     .background(tone.container, LEARNER_SHAPE)
                     .then(
                         if (empty) {
-                            Modifier.dashedEdge(edge, strokeWidth)
+                            Modifier.dashedBorder(border.width, MaterialTheme.colorScheme.outline, LEARNER_SHAPE)
                         } else {
-                            Modifier.border(BorderStroke(strokeWidth, edge), LEARNER_SHAPE)
+                            Modifier.border(border, LEARNER_SHAPE)
                         },
                     ).padding(8.dp)
                     .semantics { contentDescription = cue },
@@ -506,24 +495,6 @@ private fun twoRows(tall: Boolean): Dp {
     val reading = if (tall) with(density) { type.bodySmall.lineHeight.toDp() } else 0.dp
     val tile = maxOf(MIN_TILE, word + reading)
     return tile * 2 + 8.dp + 16.dp
-}
-
-private fun Modifier.dashedEdge(
-    brush: Brush,
-    width: Dp,
-) = drawBehind {
-    val stroke = width.toPx()
-    val inset = stroke / 2
-    val dash = 6.dp.toPx()
-    drawRoundRect(
-        brush = brush,
-        topLeft =
-            androidx.compose.ui.geometry
-                .Offset(inset, inset),
-        size = Size(size.width - stroke, size.height - stroke),
-        cornerRadius = CornerRadius(12.dp.toPx()),
-        style = Stroke(width = stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash / 1.5f))),
-    )
 }
 
 /** "They say:" or "You said:" before the words, read in the language they're in. */
@@ -566,14 +537,18 @@ internal fun ReplyConversation(
             val said = saidAs(line, language)
             val words = @Composable {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
+                    BubbleText(
                         targetText(line.text, language),
                         Modifier.clearAndSetSemantics {},
                         style = targetStyle(language, MaterialTheme.typography.bodyLarge),
                     )
                     Romanization(line.romanization)
                     line.translation?.takeIf { it.isNotBlank() && it != line.text }?.let {
-                        Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                        BubbleText(
+                            AnnotatedString(it),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
                     }
                 }
             }
