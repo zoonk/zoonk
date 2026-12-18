@@ -11,15 +11,17 @@ const threadSchema = z.object({
     pendingBackgroundTasks: z
       .array(z.object({ childThreadId: z.string().optional(), kind: z.string() }))
       .default([]),
-    pullRequests: z.array(
-      z.object({
-        number: z.number(),
-        source: z.string().optional(),
-        state: z.string(),
-        url: z.string(),
-        watching: z.boolean(),
-      }),
-    ),
+    pullRequests: z
+      .array(
+        z.object({
+          number: z.number(),
+          source: z.string().optional(),
+          state: z.string(),
+          url: z.string(),
+          watching: z.boolean(),
+        }),
+      )
+      .default([]),
   }),
 });
 
@@ -33,7 +35,7 @@ const childSchema = z.object({
 });
 
 const stopSchema = z.object({
-  last_assistant_message: z.string().optional(),
+  last_assistant_message: z.string().nullish(),
   stop_hook_active: z.boolean().optional(),
   transcript_path: z.string().optional(),
 });
@@ -183,10 +185,20 @@ export function holdReason({
   ].join("\n");
 }
 
-const NAMED_FIND = /\b(?:own thread|needs? a (?:new |separate )?thread|un-?filed|not filed)\b/iu;
+const NAMED_FIND =
+  /\b(?:needs?|deserves?|warrants?|gets?|calls? for) (?:its own|a (?:new |separate )?)thread\b|(?<!\bno )\b(?:un-?filed|not filed)\b/iu;
+
+/** A paragraph or a list item, so a link that covers one find doesn't cover the next. */
+function findBlocks(message: string): string[] {
+  return message.split(/\n\s*\n|\n(?=\s*(?:[-*+]|\d+\.)\s)/u);
+}
 
 export function unstartedFindReason(message: string): string | null {
-  if (!NAMED_FIND.test(message) || message.includes("t3-thread://")) {
+  const unstarted = findBlocks(message).some(
+    (block) => NAMED_FIND.test(block) && !block.includes("t3-thread://"),
+  );
+
+  if (!unstarted) {
     return null;
   }
 
@@ -213,12 +225,15 @@ async function threadPullRequests(listed: ThreadFacts["prs"]): Promise<ThreadPr[
     }));
 }
 
+// A payload we can't read is treated as an already-continued turn, so it's never held twice.
+const UNREAD_STOP = { stop_hook_active: true };
+
 function readStop(): z.infer<typeof stopSchema> {
   try {
     const input = stopSchema.safeParse(JSON.parse(readFileSync(0, "utf8")));
-    return input.success ? input.data : {};
+    return input.success ? input.data : UNREAD_STOP;
   } catch {
-    return {};
+    return UNREAD_STOP;
   }
 }
 
