@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// A multiline editor that fills the available height, grows to a line cap, or grows with its words
+/// A multiline editor that fills the available height, grows through `lines`, or grows with its words
 /// in a page that scrolls. When it scrolls its words, the fade follows both a drag and a caret moved
 /// by the keyboard.
 struct ScrollingTextField: UIViewRepresentable {
@@ -10,7 +10,7 @@ struct ScrollingTextField: UIViewRepresentable {
   @Binding var isFocused: Bool
   let style: TypeStyle
   var returnKey = UIReturnKeyType.default
-  var maxLines: Int?
+  var lines: ClosedRange<Int>?
   /// In a page that scrolls: the field grows with its words from this height instead of scrolling
   /// them, so the page is the one thing that scrolls and UIKit keeps the caret above the keyboard
   /// and the bar.
@@ -46,6 +46,7 @@ struct ScrollingTextField: UIViewRepresentable {
     field.typingAttributes = attributes
     field.tintColor = UIColor(resource: .foreground)
     field.returnKeyType = returnKey
+    field.autocorrectionType = context.environment.autocorrectionDisabled ? .no : .default
     field.isScrollEnabled = growsFrom == nil
     // Read-only refuses each change instead of turning editing off, which would drop the focus. A
     // focused field turns editing off after this update, since that drops the focus too.
@@ -116,10 +117,11 @@ struct ScrollingTextField: UIViewRepresentable {
     let line = font.lineHeight + gap
     let available = proposal.height ?? .infinity
     let rows = max(1, floor((available + gap) / line))
-    if let maxLines {
+    if let lines {
       let height = field.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
-      let cap = min(rows, CGFloat(maxLines)) * line - gap
-      return CGSize(width: width, height: ceil(min(height, cap)))
+      let least = CGFloat(lines.lowerBound) * line - gap
+      let most = min(rows, CGFloat(lines.upperBound)) * line - gap
+      return CGSize(width: width, height: ceil(min(max(height, least), most)))
     }
     guard available.isFinite else { return nil }
     return CGSize(width: width, height: min(available, ceil(rows * line - gap)))
