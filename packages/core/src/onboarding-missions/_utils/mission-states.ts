@@ -6,6 +6,7 @@ import {
 } from "../catalog";
 import { type OnboardingState } from "../onboarding-missions-contract";
 
+/** `done` holds done steps and, from its first completion, each finished mission. */
 export type MissionRecord = { done: readonly string[]; skipped: readonly string[] };
 
 type StepState = { key: OnboardingStepKey; state: OnboardingState };
@@ -45,7 +46,10 @@ function readMissionState(steps: readonly StepState[]): OnboardingState {
   return steps.some(({ state }) => state === "open") ? "open" : "skipped";
 }
 
-/** Earned beats skipped: a step done after its mission was skipped still counts as done. */
+/**
+ * Earned beats skipped: a step done after its mission was skipped still counts as done. A mission
+ * finished once stays finished with the steps it was finished with, whatever steps apply later.
+ */
 export function toMissionStates({
   missing,
   record,
@@ -54,8 +58,10 @@ export function toMissionStates({
   record: MissionRecord;
 }): MissionState[] {
   return ONBOARDING_MISSION_KEYS.map((key) => {
+    const finished = record.done.includes(key);
+
     const steps = ONBOARDING_MISSIONS[key]
-      .filter((step) => !missing.has(step))
+      .filter((step) => (finished ? record.done.includes(step) : !missing.has(step)))
       .map((step) => ({ key: step, state: readStepState({ mission: key, record, step }) }));
 
     return {

@@ -58,24 +58,21 @@ export async function saveOnboardingMissions(
   const earlier = toMissionStates({ missing, record: before });
   const after = toMissionStates({ missing, record });
   const resolved = isResolved(after);
+  const finished = listFinishedMissions({ after, before: earlier });
+  const done = [...new Set([...record.done, ...finished])];
 
   const changed =
     resolved ||
-    record.done.length !== before.done.length ||
+    done.length !== before.done.length ||
     record.skipped.length !== before.skipped.length;
 
   if (changed) {
     await tx.onboardingMissions.update({
-      data: {
-        done: [...record.done],
-        ...(resolved && { resolvedAt: new Date() }),
-        skipped: [...record.skipped],
-      },
+      data: { done, ...(resolved && { resolvedAt: new Date() }), skipped: [...record.skipped] },
       where: { userId },
     });
   }
 
-  const finished = listFinishedMissions({ after, before: earlier });
   const tracked = finishedInWrite.getStore();
 
   finished.forEach((key) => tracked?.add(key));

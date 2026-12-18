@@ -3,6 +3,11 @@ import { prisma } from "@zoonk/db";
 import { goalFixture, planChangeFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -382,6 +387,56 @@ describe("onboarding missions", () => {
     const personalize = view?.missions[0]?.steps.find((step) => step.key === "personalize");
 
     expect(personalize).toMatchObject({ opens: { goalId: goal.id, kind: "setup" } });
+  });
+
+  it("celebrates Exams once when a later exam brings an essay, which still counts once written", async () => {
+    const user = await enrolledLearner({ done: ["goal", "examGoal", "focus"] });
+    await goalFixture({ kind: "exam", userId: user.id });
+    await learningEventFixture({ endedAt: new Date(), kind: "mock", userId: user.id });
+
+    const first = await settleLearnerOnboardingMissions({ userId: user.id });
+
+    const written = await examBlueprintFixture({
+      structure: {
+        formats: [],
+        mock: {
+          adaptive: false,
+          citations: [],
+          order: null,
+          scoring: { description: "How scored", method: "raw" },
+          sections: [
+            {
+              day: null,
+              kind: "written",
+              minutes: 70,
+              name: "Written test",
+              questions: 1,
+              tasks: [
+                { count: 1, description: "Explain a cause", key: "short", lines: 20, points: 70 },
+              ],
+            },
+          ],
+          timeLimitMinutes: 70,
+          totalQuestions: 1,
+        },
+        rules: [],
+        subjects: [],
+      },
+    });
+
+    const goal = await goalFixture({ examBlueprintId: written.id, kind: "exam", userId: user.id });
+    const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
+    await studySessionBlockFixture({ kind: "produce", sessionId: session.id, status: "completed" });
+
+    const second = await settleLearnerOnboardingMissions({ userId: user.id });
+    const view = await loadOnboardingMissionsView({ userId: user.id });
+
+    expect([...first.finished, ...second.finished]).toStrictEqual(["exams"]);
+    expect(view?.missions.find((mission) => mission.key === "exams")).toMatchObject({
+      done: 4,
+      state: "done",
+      total: 4,
+    });
   });
 
   it("does nothing for a learner without missions", async () => {
