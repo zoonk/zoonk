@@ -87,13 +87,17 @@ internal fun HeadingRow(
     }
 }
 
-/** Main's `PageHeader` with its `PageSubtitle`: a page's title and the line under it, when it has one. */
+/**
+ * Main's `PageHeader` with its `PageSubtitle`: a page's title and the line under it, when it has one. [above] is a
+ * detail hero's small line over the title, such as the goal a page belongs to.
+ */
 @Composable
 fun PageHeader(
     title: String,
     supporting: String?,
     modifier: Modifier = Modifier,
-) = PageHeader(title, supporting?.let(::AnnotatedString), modifier)
+    above: String? = null,
+) = PageHeader(title, supporting?.let(::AnnotatedString), modifier, above)
 
 /**
  * [PageHeader] whose line may hold a link, a [androidx.compose.ui.text.LinkAnnotation] in [supporting] (main's `PageSubtitle`
@@ -104,8 +108,14 @@ fun PageHeader(
     title: String,
     supporting: AnnotatedString?,
     modifier: Modifier = Modifier,
+    above: String? = null,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (above !=
+            null
+        ) {
+            ReadingText(above, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        }
         PageTitleRow(title)
         if (supporting != null) {
             ReadingText(supporting, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
