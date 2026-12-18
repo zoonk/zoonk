@@ -1,25 +1,23 @@
 "use client";
 
 import { type EssayDraft } from "@zoonk/core/exams/essays/essay-contract";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
+import { afterPageLoad } from "@zoonk/utils/after-page-load";
 import { useExtracted } from "next-intl";
-import { useEffect, useState } from "react";
-import { AnswersSaveError } from "../_components/save-error";
-import { Steps, focusStepTitle } from "../_components/steps";
+import { Suspense, useEffect, useState } from "react";
+import { PendingMeter } from "../_components/pending-readout";
 import { TaskHeaderTitle } from "../_components/task-header";
 import { TaskActions } from "../_components/task-layout";
-import { useFinishTask } from "../essay/use-finish-essay";
 import { TaskStudyBlockSkipItem } from "../session/study-block-skip-menu";
 import { TaskFrame, TaskMainButton } from "../shell/task-frame";
 import { type WritingDraftState, useWritingDraft } from "./use-writing-draft";
-import { AllFeedbackItem, WritingFeedbackMenu } from "./writing-feedback-menu";
+import { WritingFeedbackMenu } from "./writing-feedback-menu";
 import { useHeaderLabel } from "./writing-header";
 import { WritingQuestionScreen } from "./writing-question";
 import { WritingRefused } from "./writing-refused";
-import { ResultActions } from "./writing-result-actions";
-import { type RefusedRewrite, RewriteNote, UnsentNote } from "./writing-rewrite";
+import { type ResultScreenProps } from "./writing-result-screen";
+import { type RefusedRewrite } from "./writing-rewrite";
 import { type WritingActions, type WrittenEssay } from "./writing-types";
-import { canRewrite, getWalkScreens, isUngraded, toWalkItems } from "./writing-walk";
-import { WritingWalkScreen } from "./writing-walk-screens";
 import { WriteScreen } from "./writing-write-screen";
 
 export type {
@@ -33,96 +31,37 @@ type Mode = "question" | "refused" | "result" | "write";
 
 type Hrefs = { answers?: string | null; exit: string };
 
-function ResultScreen({
-  closed,
-  essay,
-  finish,
-  firstDraft,
-  graded,
-  gradedHere,
-  hrefs,
-  onRewrite,
-  refused,
-  rewriting,
-  unsent,
-}: {
-  closed: boolean;
-  essay: WrittenEssay;
-  finish: () => Promise<boolean>;
-  firstDraft?: EssayDraft;
-  graded: EssayDraft;
-  /** Graded in this editor just now, so its walk starts at the score even on a finished block. */
-  gradedHere: boolean;
-  hrefs: Hrefs;
-  onRewrite: () => void;
-  refused: RefusedRewrite | null;
-  rewriting: boolean;
-  /** Changes made after a send whose answer was lost: the grade is the first text's. */
-  unsent: boolean;
-}) {
-  const { itemId, writing } = essay;
-  const finishing = useFinishTask(finish);
+const resultScreen = createOnDemand(() => import("./writing-result-screen"));
+
+function LoadedResultScreen(props: ResultScreenProps) {
+  const { ResultScreen } = resultScreen.useRequiredModule();
+  return <ResultScreen {...props} />;
+}
+
+/** Writing comes first, so the walk's code loads after the page and is in before a grade opens it. */
+function OnDemandResultScreen(props: ResultScreenProps) {
   const label = useHeaderLabel();
-  const skipped = essay.status === "skipped";
 
-  useEffect(() => focusStepTitle(document.body), []);
+  // Server rendering and hydration wait here, so the result is drawn with no boundary that could
+  // stream or flash its placeholder; only code that failed to load waits in one.
+  const loaded = resultScreen.useModule();
 
-  const note = () => {
-    if (finishing.failures > 0 && !finishing.pending && !rewriting) {
-      return (
-        <AnswersSaveError failures={finishing.failures} onRetry={() => void finishing.finish()} />
-      );
-    }
-
-    if (refused) {
-      return <RewriteNote refused={refused} />;
-    }
-
-    return unsent && <UnsentNote />;
-  };
-
-  const items = toWalkItems({
-    renderMenu: (allFeedback) => (
-      <WritingFeedbackMenu itemId={itemId} screen="writing-result">
-        {allFeedback && <AllFeedbackItem to={allFeedback} />}
-      </WritingFeedbackMenu>
-    ),
-    renderScreen: (screen) => (
-      <WritingWalkScreen
-        answersHref={hrefs.answers}
-        firstDraft={firstDraft?.grade}
-        grade={graded.grade}
-        prompt={writing}
-        question={essay}
-        rewritable={!skipped && canRewrite(graded.grade, unsent)}
-        screen={screen}
-        text={graded.text}
-      />
-    ),
-    screens: getWalkScreens(graded.grade),
-  });
+  if (loaded) {
+    return <loaded.ResultScreen {...props} />;
+  }
 
   return (
-    <Steps
-      exitHref={hrefs.exit}
-      finalAction={
-        <ResultActions
-          closed={closed}
-          exitHref={hrefs.exit}
-          finishing={finishing}
-          onRewrite={onRewrite}
-          refused={refused}
-          rewriting={rewriting}
-          ungraded={!skipped && isUngraded(graded.grade)}
-          unsent={unsent}
-        />
+    <Suspense
+      fallback={
+        <TaskFrame exitHref={props.hrefs.exit} headerTitle={<TaskHeaderTitle title={label} />}>
+          <div aria-busy="true">
+            <PendingMeter />
+          </div>
+        </TaskFrame>
       }
-      items={items}
-      key={graded.attemptId}
-      note={note()}
-      startAtEnd={closed && !gradedHere}
-      title={label}
-    />
+    >
+      <LoadedResultScreen {...props} />
+    </Suspense>
   );
 }
 
@@ -184,6 +123,10 @@ export function WritingScreen({
   const draft = useWritingDraft({ actions, essay, showingGrade: mode === "result" });
   const latest = results[0];
   const closed = essay.status === "completed" || essay.status === "skipped";
+
+  useEffect(() => {
+    void afterPageLoad().then(() => resultScreen.load());
+  }, []);
 
   const unsent =
     latest !== undefined &&
@@ -249,7 +192,7 @@ export function WritingScreen({
 
     if (mode === "result" && latest) {
       return (
-        <ResultScreen
+        <OnDemandResultScreen
           closed={closed}
           essay={essay}
           finish={actions.finish}
@@ -272,7 +215,8 @@ export function WritingScreen({
           draft={draft}
           essay={essay}
           hrefs={hrefs}
-          onGraded={(graded) => {
+          onGraded={async (graded) => {
+            await resultScreen.load();
             setResults((current) => [graded, ...current]);
             setGradedHere(true);
             setMode("result");

@@ -47,7 +47,8 @@ export function WriteScreen({
   draft: WritingDraftState;
   essay: WrittenEssay;
   hrefs: { exit: string };
-  onGraded: (graded: EssayDraft) => void;
+  /** The result opens when this settles; until then the answer still shows as being graded. */
+  onGraded: (graded: EssayDraft) => Promise<void>;
   rewrite: boolean;
 }) {
   const t = useExtracted();
@@ -114,9 +115,8 @@ export function WriteScreen({
       return;
     }
 
-    setStatus("idle");
     draft.graded(result.text);
-    onGraded(result);
+    await onGraded(result);
   }
 
   const questionLabel = t({
