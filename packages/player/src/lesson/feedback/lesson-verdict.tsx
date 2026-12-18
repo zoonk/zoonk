@@ -229,21 +229,23 @@ function getPickedConsequence({ answer, step }: ShownVerdict) {
 }
 
 /**
- * A situation's move has no verdict: the band names the move and says what it causes, and a quoted
- * consequence shows the lesson's sentence with its source and what it decides.
+ * A situation's move has no verdict: the band says what the move causes, and a quoted consequence
+ * shows the lesson's sentence with its source and what it decides. A picked option stays marked on
+ * the screen above, so only a move made with another control is named again here.
  */
 function SituationOutcome({ shown }: { shown: ShownVerdict }) {
   const t = useExtracted();
   const { answerText, feedback } = shown.result;
   const consequence = getPickedConsequence(shown);
   const text = consequence?.text ?? feedback;
+  const echo = shown.step.kind === "hook" ? null : answerText;
 
   return (
     <VerdictBar aria-label={t("Answer feedback")} tone="neutral">
-      {answerText && (
+      {echo && (
         <VerdictBarHeader>
           <VerdictBarWord>
-            <LessonRichText text={answerText} />
+            <LessonRichText text={echo} />
           </VerdictBarWord>
         </VerdictBarHeader>
       )}
