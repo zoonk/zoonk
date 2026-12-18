@@ -173,8 +173,7 @@ export function useLessonPlayerActions({
     dispatch,
     ensureRun: lessonRun.ensureRunForAnswer,
     hold: lessonRun.hold,
-    helped: state.helped,
-    stepStartedAt: state.stepStartedAt,
+    state,
   });
 
   const { gradeOnServer, submitSpokenAnswer } = useStepGrading({

@@ -38,7 +38,7 @@ import {
 import { SituationHostProvider } from "@zoonk/player/lesson/steps/simulation/situation-host";
 import { type LessonTutorWords } from "@zoonk/player/questions/tutor-suggestion-words";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import { createAdapters } from "./lesson-player-adapters";
 import { renderSeePlan } from "./see-plan-press";
 
@@ -91,6 +91,25 @@ function LessonWithMissions() {
     <MissionDoneProvider buddy={buddy ?? null} soundsEnabled={soundsEnabled}>
       <LessonPlayerShell />
     </MissionDoneProvider>
+  );
+}
+
+function LessonSituationHost({
+  children,
+  situations,
+}: {
+  children: ReactNode;
+  situations: LessonSituations | null;
+}) {
+  return (
+    <SituationHostProvider
+      adapters={situationAdaptersFor(situations)}
+      saved={situations?.saved ?? NO_SAVED_RUNS}
+      worldHref={worldHref}
+      worlds={situations?.worlds ?? NO_WORLDS}
+    >
+      {children}
+    </SituationHostProvider>
   );
 }
 
@@ -209,12 +228,7 @@ function LessonPlayerVisit({
   }
 
   return (
-    <SituationHostProvider
-      adapters={situationAdaptersFor(situations)}
-      saved={situations?.saved ?? NO_SAVED_RUNS}
-      worldHref={worldHref}
-      worlds={situations?.worlds ?? NO_WORLDS}
-    >
+    <LessonSituationHost situations={situations}>
       <LessonPlayerProvider
         adapters={adapters}
         challengeTeam={challengeTeam}
@@ -237,7 +251,7 @@ function LessonPlayerVisit({
       >
         <LessonWithMissions />
       </LessonPlayerProvider>
-    </SituationHostProvider>
+    </LessonSituationHost>
   );
 }
 

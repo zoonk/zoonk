@@ -135,6 +135,13 @@ function toTutorRequest(request: Request): TutorRequest {
   return { request, route: request.method === "POST" ? "create" : "thread" };
 }
 
+function createdResponse(question: LessonQuestionResource) {
+  return Response.json(
+    { ...question, missionMoment: null, onboardingMissions: null },
+    { status: 201 },
+  );
+}
+
 export function stubTutorApi({
   lesson,
   pageSize,
@@ -242,10 +249,7 @@ export function stubTutorApi({
       const isSameRequest = created.input === JSON.stringify(input);
 
       return isSameRequest && question
-        ? Response.json(
-            { ...question, missionMoment: null, onboardingMissions: null },
-            { status: 201 },
-          )
+        ? createdResponse(question)
         : errorResponse(httpStatus.conflict);
     }
 
@@ -259,10 +263,7 @@ export function stubTutorApi({
     threadPathByQuestionId.set(question.id, new URL(request.url).pathname);
     api.questions = [...api.questions, question];
 
-    return Response.json(
-      { ...question, missionMoment: null, onboardingMissions: null },
-      { status: 201 },
-    );
+    return createdResponse(question);
   }
 
   function serveQuestion({ questionId }: { questionId: string; request: Request }) {

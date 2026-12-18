@@ -273,6 +273,23 @@ function SituationOutcome({ shown }: { shown: ShownVerdict }) {
   );
 }
 
+function SolutionVerdict({ explains, shown }: { explains: boolean; shown: ShownVerdict }) {
+  const t = useExtracted();
+  const { feedback } = shown.result;
+
+  return (
+    <VerdictBar aria-label={t("Answer feedback")} tone="neutral">
+      {feedback && (
+        <VerdictBarReason className="block!">
+          <LessonRichText text={feedback} />
+        </VerdictBarReason>
+      )}
+      <ComesBack shown={shown} />
+      {explains && <VerdictExplainRow />}
+    </VerdictBar>
+  );
+}
+
 /**
  * The lesson's verdict for the bottom bar's band: the small label, the right answer on a miss as
  * its heaviest line, one reason, and the row that opens everything else (`explains`). `end` closes
@@ -309,17 +326,7 @@ export function LessonVerdict({
   }
 
   if (isSolution(shown.answer)) {
-    return (
-      <VerdictBar aria-label={t("Answer feedback")} tone="neutral">
-        {result.feedback && (
-          <VerdictBarReason className="block!">
-            <LessonRichText text={result.feedback} />
-          </VerdictBarReason>
-        )}
-        <ComesBack shown={shown} />
-        {explains && <VerdictExplainRow />}
-      </VerdictBar>
-    );
+    return <SolutionVerdict explains={explains} shown={shown} />;
   }
 
   if (result.disputed) {

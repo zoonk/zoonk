@@ -3,7 +3,7 @@ import { z } from "zod";
 import { answerDurationSchema, answerTimeZoneSchema } from "../learner/contract";
 import { activityAnswerSchema } from "../library/activities/activity-answer-schema";
 import { activityExpectedSchema } from "../library/activities/activity-expected-answer";
-import { situationTwistAnswerSchema } from "../library/simulations/situation-replay";
+import { simulationStepAnswerSchema } from "../library/simulations/situation-replay";
 import { MAX_STEP_ID_LENGTH } from "../library/steps/contract/content-schemas";
 import { onboardingMissionsSchema } from "../onboarding-missions/onboarding-missions-contract";
 import { selectedAnswerSchema } from "../player/contracts/_utils/selected-answer-schema";
@@ -38,12 +38,7 @@ export const lessonStepAnswerSchema = z
         .meta({ description: "The choice picked at each decision of a challenge, in order" }),
       kind: z.literal("challenge"),
     }),
-    situationTwistAnswerSchema
-      .extend({ kind: z.literal("simulation") })
-      .meta({
-        description:
-          "A situation's twist: the option picked (predict) or the moves made (plan). Only a twist screen records an answer",
-      }),
+    simulationStepAnswerSchema,
     ...selectedAnswerSchema.options,
   ])
   .meta({ id: "LessonStepAnswer" });
@@ -62,10 +57,7 @@ export const lessonStepCheckInputSchema = z
     usedHelp: z
       .boolean()
       .optional()
-      .meta({
-        description:
-          "The learner opened a hint before answering. Reading the explanation first never sets it",
-      }),
+      .meta({ description: "The learner opened a hint before answering" }),
   })
   .strict()
   .meta({ id: "LessonStepCheckInput" });

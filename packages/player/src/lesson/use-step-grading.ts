@@ -38,15 +38,13 @@ async function boundedGrade<T>(ms: number, request: () => Promise<T>): Promise<T
 export function useLocalGrading({
   dispatch,
   ensureRun,
-  helped,
   hold,
-  stepStartedAt,
+  state: { helped, stepStartedAt },
 }: {
   dispatch: Dispatch<LessonPlayerAction>;
   ensureRun: () => Promise<unknown>;
-  helped: readonly string[];
   hold: (check: Omit<UnsentAnswer, "runId">) => void;
-  stepStartedAt: number;
+  state: Pick<LessonPlayerState, "helped" | "stepStartedAt">;
 }) {
   return useCallback(
     ({ answer, graded, step }: CheckContext & { graded: GradedStepAnswer }) => {

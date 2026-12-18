@@ -283,8 +283,8 @@ export async function finishLessonRun({
       explanationsFinished,
       languageGoals,
       modelChanged: changed,
-      orderChanged,
       onboardingFinished: onboarding?.finished ?? [],
+      orderChanged,
       placementOffer: isJsonObject(currentRun.contentIds)
         ? lessonPlacementOfferSchema.safeParse(currentRun.contentIds.placementOffer).data
         : undefined,
