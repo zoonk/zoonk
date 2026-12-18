@@ -119,7 +119,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     lessonOrder.filter { steps[$0]?.kind == .unsupported }
   }
   public private(set) var skipRestore: SkipRestore?
-  /// Questions answered after "Explain first", so memory rates them as helped.
+  /// Questions answered after "Explain first" or a hint, so memory rates them as helped.
   public private(set) var helped: Set<String> = []
   public private(set) var misses: [Miss] = []
   public private(set) var quickCheck: QuickCheck?
@@ -298,6 +298,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
       let verdict = isFirstCopy ? firstVerdicts[id] : results[id]?.isCorrect
       let shown = isFirstCopy ? (firstAttempts[id]?.result ?? results[id]) : results[id]
+
+      let answer = isFirstCopy ? firstAttempts[id]?.answer ?? answers[id] : answers[id]
+      if case .activity(let activity) = answer, activity.kind == "revealed" { return .done }
 
       return switch verdict {
       case true?: .right
@@ -544,6 +547,11 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     phase = reviewing ? .feedback : .playing
     position -= 1
     stepStartedAt = now
+  }
+
+  public mutating func usedHint(on stepId: String) {
+    guard phase == .playing, currentStep?.id == stepId else { return }
+    helped.insert(stepId)
   }
 
   /// "Explain first": the explanation screens move in front of the question, and its answer

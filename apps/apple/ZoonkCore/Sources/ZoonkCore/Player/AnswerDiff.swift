@@ -59,9 +59,16 @@ public enum AnswerDiff {
 
     guard changed, Double(kept) >= Double(right.count) * (1 - mostOfIt) else { return nil }
 
-    return spaceOut(stretches(parts))
+    return narrowUnspaced(spaceOut(stretches(parts)))
   }
 
+  /// Lessons ignore case and punctuation, so a fix only of those leaves the word as it reads.
+  private static func words(_ answer: String, to correct: String) -> [Part] {
+    narrowUnspaced(spaceOut(stretches(walk(tokens(answer), tokens(correct)))))
+  }
+
+  /// A checker may correct a whole phrase, so only the words it changes beyond case and punctuation
+  /// are struck.
   public static func place(
     corrections: [LessonStepResult.Correction], in answer: String
   ) -> [Part]? {
@@ -73,21 +80,19 @@ public enum AnswerDiff {
         return nil
       }
 
-      let wrong = Edges(correction.wrong)
-      let right = Edges(correction.right)
+      let before = String(correction.wrong.prefix { $0.isWhitespace })
+      let after = String(correction.wrong.reversed().prefix { $0.isWhitespace }.reversed())
+      let written = correction.wrong.trimmingCharacters(in: .whitespacesAndNewlines)
+      let wrong = Edges(written)
+      let right = Edges(correction.right.trimmingCharacters(in: .whitespacesAndNewlines))
       let lead = isKept(wrong.lead, right.lead) ? wrong.lead : ""
       let trail = isKept(wrong.trail, right.trail) ? wrong.trail : ""
 
-      placed.append(Part(kind: .same, text: String(rest[..<range.lowerBound]) + lead))
-      placed.append(
-        Part(
-          kind: .wrong,
-          text: String(correction.wrong.dropFirst(lead.count).dropLast(trail.count))))
-      placed.append(
-        Part(
-          kind: .right,
-          text: (lead.isEmpty ? right.lead : "") + right.core + (trail.isEmpty ? right.trail : "")))
-      placed.append(Part(kind: .same, text: trail))
+      placed.append(Part(kind: .same, text: String(rest[..<range.lowerBound]) + before + lead))
+      placed += words(
+        String(written.dropFirst(lead.count).dropLast(trail.count)),
+        to: (lead.isEmpty ? right.lead : "") + right.core + (trail.isEmpty ? right.trail : ""))
+      placed.append(Part(kind: .same, text: trail + after))
       rest = rest[range.upperBound...]
     }
 
@@ -125,7 +130,47 @@ public enum AnswerDiff {
       index += run.count
     }
 
-    return joined(diff)
+    return narrowUnspaced(joined(diff))
+  }
+
+  /// A script written without spaces keeps a whole sentence in one word, so a change there narrows
+  /// to the characters that differ: 私は犬が好きです → 猫 strikes only 犬.
+  static func narrowUnspaced(_ parts: [Part]) -> [Part] {
+    var narrowed: [Part] = []
+    var index = 0
+
+    while index < parts.count {
+      let part = parts[index]
+
+      if part.kind == .wrong, index + 1 < parts.count, parts[index + 1].kind == .right,
+        isUnspaced(part.text), isUnspaced(parts[index + 1].text)
+      {
+        let from = Array(part.text)
+        let to = Array(parts[index + 1].text)
+        let lead = zip(from, to).prefix { $0 == $1 }.count
+        let trail = zip(from[lead...].reversed(), to[lead...].reversed()).prefix { $0 == $1 }.count
+
+        narrowed += [
+          Part(kind: .same, text: String(from[..<lead])),
+          Part(kind: .wrong, text: String(from[lead..<(from.count - trail)])),
+          Part(kind: .right, text: String(to[lead..<(to.count - trail)])),
+          Part(kind: .same, text: String(from[(from.count - trail)...])),
+        ]
+        index += 2
+      } else {
+        narrowed.append(part)
+        index += 1
+      }
+    }
+
+    return joined(narrowed)
+  }
+
+  private static func isUnspaced(_ text: String) -> Bool {
+    let unspaced =
+      #/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/#
+
+    return text.contains(unspaced) && !text.contains { $0.isWhitespace }
   }
 
   private static func words(_ text: String) -> [Token] {

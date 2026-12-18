@@ -44,13 +44,18 @@ struct AppView: View {
           await reminders.refreshPhoneToken()
         }
       }
+      // A purchase's alert is for the sign-in it was made for, even when it came while another
+      // screen was open.
+      .onChange(of: session.authenticatedSession) {
+        subscriptions.clearAlert()
+      }
       .onChange(of: timeZone.identifier) {
         today.today.invalidate()
         learner.summary.invalidate()
         buddy.status.invalidate()
       }
       .onChange(of: scenePhase, initial: true) { _, scenePhase in
-        reconcileSessionOnReturn(scenePhase)
+        reconcileOnReturn(scenePhase)
 
         if scenePhase == .active {
           Task {
@@ -60,9 +65,10 @@ struct AppView: View {
       }
   }
 
-  /// iCloud Keychain brings sign-ins and sign-outs from the learner's other Apple devices. Launch's
-  /// first activation skips this: `restore()` just read the Keychain.
-  private func reconcileSessionOnReturn(_ scenePhase: ScenePhase) {
+  /// iCloud Keychain brings sign-ins and sign-outs from the learner's other Apple devices, and a
+  /// purchase the server couldn't record gets another try. Launch's first activation skips this:
+  /// `restore()` just read the Keychain, and launch reconciles every entitlement.
+  private func reconcileOnReturn(_ scenePhase: ScenePhase) {
     switch scenePhase {
     case .background:
       wasInBackground = true
@@ -71,6 +77,14 @@ struct AppView: View {
 
       Task {
         await session.reconcileSynchronizedCredential()
+
+        await subscriptions.reconcileUnfinishedTransactions(
+          owner: { session.subscriptionOwner },
+          synchronize: { signedTransaction, expectedAccountID in
+            await session.synchronizeAppleSubscription(
+              signedTransaction: signedTransaction,
+              expectedAccountID: expectedAccountID)
+          })
       }
     default:
       break

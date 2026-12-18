@@ -42,6 +42,7 @@ import com.zoonk.android.feature.player.LessonPlayerViewModel
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.playable
+import com.zoonk.android.feature.player.testTutor
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
@@ -308,7 +309,7 @@ class CodeRunnerScreenshots {
                         val state by viewModel.state.collectAsState()
                         val ending by viewModel.ending.collectAsState()
                         LaunchedEffect(Unit) { viewModel.open(lesson) }
-                        state?.let { LessonPlayer(lesson, it, ending, viewModel, exits, rememberAppNavigator()) }
+                        state?.let { LessonPlayer(lesson, it, ending, viewModel, exits, rememberAppNavigator(), testTutor) }
                     }
                 }
             }

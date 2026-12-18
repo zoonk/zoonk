@@ -74,6 +74,14 @@ fun Modifier.layoutPart(
     if (BuildConfig.DEBUG) semantics { this[LayoutPartKey] = LayoutPart(piece, part, variant, gap, endInset) } else this
 
 /**
+ * A row and the rows it opens under it (a path's stage over its chapters): the first row inside reaches to this one's end, as
+ * main's path row holds its open chapters, so its neighbor is the next row. What it opens is a group of its own.
+ */
+val LayoutHoldsKey = SemanticsPropertyKey<Unit>("ZoonkLayoutHolds")
+
+fun Modifier.layoutHolds(): Modifier = if (BuildConfig.DEBUG) semantics { this[LayoutHoldsKey] = Unit } else this
+
+/**
  * A drawing with no words (a progress bar), so the capture reads it by its ink. Put it before a
  * `clearAndSetSemantics`, which clears what follows it.
  */

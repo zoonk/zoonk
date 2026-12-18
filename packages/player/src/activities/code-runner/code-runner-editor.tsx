@@ -1,3 +1,4 @@
+import { type ActivityHint } from "@zoonk/core/library/activities/hints/activity-hint-contract";
 import { PROGRAM_LANGUAGES } from "@zoonk/core/library/activities/programs/program-languages";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
@@ -12,7 +13,6 @@ import { useSpokenCode } from "@zoonk/learn/code/spoken-code";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { getReadyLessonPrimary } from "../../lesson/_utils/lesson-focus";
 import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
 import { ActivityCodeLineInput } from "../_components/activity-code";
 import { type ActivityRendererProps } from "../activity-renderer";
@@ -27,6 +27,8 @@ function runnerLineTone({ canEdit, hasError }: { canEdit: boolean; hasError: boo
 
 export function CodeRunnerEditor({
   errorLine,
+  focus,
+  ownProgram,
   fields,
   isChecked,
   isExploring,
@@ -35,6 +37,8 @@ export function CodeRunnerEditor({
   program,
   showsSolution,
 }: {
+  focus: ActivityHint["focus"];
+  ownProgram: string;
   errorLine: number | null | undefined;
   fields: ActivityRendererProps<"codeRunner">["content"]["fields"];
   isChecked: boolean;
@@ -48,6 +52,7 @@ export function CodeRunnerEditor({
   const locale = useAppLocale();
   const spoken = useSpokenCode();
   const { language } = fields;
+  const original = ownProgram.split("\n");
   const lines = program.split("\n");
   const highlighted = highlightCode(program, language);
   const editable = new Set(fields.editableLines);
@@ -56,7 +61,7 @@ export function CodeRunnerEditor({
     fields.editableLines.map(String),
   );
 
-  function runOrCheck(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+  function runOnEnter(event: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key !== "Enter" || event.nativeEvent.isComposing) {
       return;
     }
@@ -67,13 +72,7 @@ export function CodeRunnerEditor({
       return;
     }
 
-    if (event.metaKey || event.ctrlKey) {
-      if (!isExploring) {
-        getReadyLessonPrimary()?.click();
-      }
-    } else {
-      onRun();
-    }
+    onRun();
   }
 
   return (
@@ -93,7 +92,7 @@ export function CodeRunnerEditor({
       </div>
 
       <CodeFrame
-        className="**:data-[slot=code-lines]:gap-y-1 **:data-[slot=code-lines]:pb-0"
+        className="**:data-[slot=code-lines]:gap-y-0.5 **:data-[slot=code-lines]:pb-0"
         field
         label={t("Code")}
         lines={lines}
@@ -106,7 +105,17 @@ export function CodeRunnerEditor({
 
           return (
             <CodeLine
-              field={editable.has(number)}
+              highlighted={
+                showsSolution
+                  ? editable.has(number) && original[index] !== line
+                  : focus?.kind === "line" && focus.index === number
+              }
+              field={canEdit}
+              style={
+                isChecked
+                  ? { paddingBlock: `calc(0.625rem * ${editable.size} / ${lines.length})` }
+                  : undefined
+              }
               indent={canEdit ? undefined : codeIndent(line)}
               key={number}
               number={number}
@@ -119,7 +128,7 @@ export function CodeRunnerEditor({
                   aria-keyshortcuts={shortcutKeys("main")}
                   data-code-run-field=""
                   onChange={(value) => onEdit(number, value)}
-                  onKeyDown={runOrCheck}
+                  onKeyDown={runOnEnter}
                   tokens={highlighted[index] ?? []}
                   value={line}
                 />

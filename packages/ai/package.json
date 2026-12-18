@@ -81,6 +81,8 @@
     "./tasks/grading/grade-essay": "./src/tasks/grading/grade-essay.ts",
     "./tasks/grading/grade-typed-answer": "./src/tasks/grading/grade-typed-answer.ts",
     "./tasks/grading/typed-answer-match": "./src/tasks/grading/typed-answer-match.ts",
+    "./tasks/hints/activity-hint": "./src/tasks/hints/activity-hint.ts",
+    "./tasks/hints/hint-leaks": "./src/tasks/hints/hint-leaks.ts",
     "./tasks/icons/icon-match": "./src/tasks/icons/icon-match.ts",
     "./tasks/icons/icon-need": "./src/tasks/icons/icon-need.ts",
     "./tasks/icons/lesson-icon-image": "./src/tasks/icons/lesson-icon-image.ts",

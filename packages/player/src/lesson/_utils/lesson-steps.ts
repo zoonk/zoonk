@@ -20,6 +20,10 @@ const QUESTION_KINDS = new Set<StepKind>(["activity", "check", "typedAnswer"]);
 
 const WORD_BANK_KINDS = new Set<StepKind>(["fillBlank", "listening", "reading", "reply"]);
 
+export function isSolution(answer: LessonPlayerAnswer | undefined) {
+  return answer?.kind === "activity" && answer.answer.kind === "revealed";
+}
+
 export function isReadStep(step: PlayableLibraryStep): boolean {
   if (step.kind === "hook") {
     return step.content.variant === "text";

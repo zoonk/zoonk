@@ -1,36 +1,37 @@
-import { type ActivityCell } from "@zoonk/core/library/activities/activity-expected-answer";
+import { type QueryResult } from "../_sandbox/run-query";
 
-type Rows = readonly (readonly ActivityCell[])[];
+export function compareRows({ actual, expected }: { actual: QueryResult; expected: QueryResult }) {
+  const sameColumns =
+    actual.columns.length === expected.columns.length &&
+    actual.columns.every(
+      (name, index) => name.toLowerCase() === expected.columns[index]?.toLowerCase(),
+    );
 
-function rowKey(row: readonly ActivityCell[]): string {
-  return JSON.stringify(row);
-}
-
-export function compareRows({
-  actual,
-  expected,
-  orderMatters,
-}: {
-  actual: Rows;
-  expected: Rows;
-  orderMatters: boolean;
-}): { actualMatched: boolean[]; expectedFound: boolean[] } {
-  if (orderMatters) {
-    return {
-      actualMatched: actual.map(
-        (row, index) => expected[index] !== undefined && rowKey(row) === rowKey(expected[index]),
-      ),
-      expectedFound: expected.map(
-        (row, index) => actual[index] !== undefined && rowKey(row) === rowKey(actual[index]),
-      ),
-    };
+  if (!sameColumns) {
+    return null;
   }
 
-  const expectedKeys = new Set(expected.map((row) => rowKey(row)));
-  const actualKeys = new Set(actual.map((row) => rowKey(row)));
+  const remaining = new Map<string, number[]>();
 
-  return {
-    actualMatched: actual.map((row) => expectedKeys.has(rowKey(row))),
-    expectedFound: expected.map((row) => actualKeys.has(rowKey(row))),
-  };
+  for (const [index, row] of expected.rows.entries()) {
+    const key = JSON.stringify(row);
+    const indexes = remaining.get(key) ?? [];
+    indexes.push(index);
+    remaining.set(key, indexes);
+  }
+
+  const expectedFound = expected.rows.map(() => false);
+
+  const actualMatched = actual.rows.map((row) => {
+    const index = remaining.get(JSON.stringify(row))?.shift();
+
+    if (index === undefined) {
+      return false;
+    }
+
+    expectedFound[index] = true;
+    return true;
+  });
+
+  return { actualMatched, expectedFound };
 }

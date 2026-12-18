@@ -35,6 +35,7 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 
 @Composable
@@ -84,7 +85,7 @@ fun ProfileScreen(
             Column(
                 modifier =
                     Modifier.settingsColumn(),
-                verticalArrangement = Arrangement.spacedBy(28.dp),
+                verticalArrangement = Arrangement.spacedBy(PAGE_GAP),
             ) {
                 PageTitleRow(stringResource(R.string.settings_profile), Modifier.padding(horizontal = LIST_ITEM_INSET))
 
@@ -124,7 +125,7 @@ private fun Profile(
     VisitOf(form.visit)
     ActOn(form.saved) { app.snackbars.show(R.string.settings_saved) }
 
-    Column(Modifier.padding(horizontal = LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(28.dp)) {
+    Column(Modifier.padding(horizontal = LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(PAGE_GAP)) {
         CertificateNamePreview(form.name)
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ProfileFields(form)

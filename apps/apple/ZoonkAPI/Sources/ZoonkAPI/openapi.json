@@ -9616,6 +9616,160 @@
         }
       }
     },
+    "/steps/{stepId}/hints": {
+      "post": {
+        "description": "Writes a hint about the learner's own work on a code runner or SQL playground screen: where to look next, never the solution. It's private and never stored. Each tap sends a new `requestId`; a repeated one returns 409 without a hint, so a retry never asks the model twice.",
+        "operationId": "createStepHint",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Hint at the next move on a code exercise",
+        "tags": [
+          "Library lessons"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stepId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The lesson screen's id"
+            },
+            "required": true,
+            "description": "The lesson screen's id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivityHintRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The hint and the place it's about",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityHint"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "That `requestId` already asked for a hint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is valid but cannot be applied to the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No hint could be written, and its use was given back",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/library/lessons/regenerations": {
       "post": {
         "description": "Rewrites the oldest published Library lessons whose screens a model or prompt version wrote, up to 25 per request. Each lesson leaves play until its new version passes the checks, and learners keep their answers. Staff only, and each request needs their passkey's approval of that exact filter.",
@@ -27866,6 +28020,38 @@
           }
         ],
         "type": "object"
+      },
+      "ActivityHintRequest": {
+        "type": "object",
+        "properties": {
+          "previousHint": {
+            "description": "The hint the learner already got on this screen, if any",
+            "type": "string",
+            "maxLength": 2000
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "A new id per tap; repeating one returns `alreadyAsked` without a new hint"
+          },
+          "work": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ActivityHintRequestWorkCode"
+              },
+              {
+                "$ref": "#/components/schemas/ActivityHintRequestWorkSql"
+              }
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "requestId",
+          "work"
+        ],
+        "additionalProperties": false
       },
       "LessonRegenerationRequest": {
         "type": "object",
@@ -47226,6 +47412,51 @@
           "reused"
         ]
       },
+      "ActivityHint": {
+        "type": "object",
+        "properties": {
+          "focus": {
+            "nullable": true,
+            "description": "The one place the hint is about, already checked against the exercise",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityHintFocus"
+              }
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "focus",
+          "text"
+        ]
+      },
+      "ActivityHintFocus": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "1-based: the program's line number or the input line"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "line",
+              "input",
+              "__unknown_api_value__"
+            ]
+          }
+        },
+        "required": [
+          "index",
+          "kind"
+        ]
+      },
       "LessonRegeneration": {
         "type": "object",
         "properties": {
@@ -64984,6 +65215,9 @@
                 "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerPattern"
               },
               {
+                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerRevealed"
+              },
+              {
                 "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerRhythm"
               },
               {
@@ -65324,6 +65558,22 @@
           "pattern"
         ],
         "additionalProperties": false
+      },
+      "LessonStepAnswerActivityAnswerRevealed": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "revealed"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "The learner asked for the working solution of a code runner or SQL playground instead of answering; graded as a miss"
       },
       "LessonStepAnswerActivityAnswerRhythm": {
         "type": "object",
@@ -65670,6 +65920,170 @@
           "kind",
           "selectedOptionId"
         ]
+      },
+      "ActivityHintRequestWorkCode": {
+        "type": "object",
+        "properties": {
+          "edits": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": true,
+                  "maximum": 9007199254740991
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "line",
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The learner's text for each editable line they changed"
+          },
+          "input": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "description": "The lines the program reads, as the learner left them"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "code"
+            ]
+          },
+          "run": {
+            "nullable": true,
+            "description": "The last run of this exact code and input; null when edited since",
+            "type": "object",
+            "properties": {
+              "error": {
+                "nullable": true,
+                "type": "string",
+                "maxLength": 2000
+              },
+              "output": {
+                "type": "string",
+                "maxLength": 10000
+              },
+              "readLines": {
+                "nullable": true,
+                "description": "Whole input lines the run read, when its runtime counts them",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "stop": {
+                "description": "How the run ended; absent means it finished, or `error` says why not",
+                "type": "string",
+                "enum": [
+                  "done",
+                  "error",
+                  "timeout",
+                  "tooMuchOutput"
+                ]
+              }
+            },
+            "required": [
+              "error",
+              "output",
+              "readLines"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "edits",
+          "input",
+          "kind",
+          "run"
+        ],
+        "additionalProperties": false
+      },
+      "ActivityHintRequestWorkSql": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sql"
+            ]
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 65536
+          },
+          "run": {
+            "nullable": true,
+            "description": "The last run of this exact query; null when edited since",
+            "type": "object",
+            "properties": {
+              "columns": {
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "error": {
+                "nullable": true,
+                "type": "string",
+                "maxLength": 2000
+              },
+              "rows": {
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "maxItems": 50,
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 10000
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                          null
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "required": [
+              "columns",
+              "error",
+              "rows"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "kind",
+          "query",
+          "run"
+        ],
+        "additionalProperties": false
       },
       "LessonQuestionContextInputLesson": {
         "type": "object",
@@ -94324,6 +94738,9 @@
                 "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerPattern"
               },
               {
+                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerRevealed"
+              },
+              {
                 "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerRhythm"
               },
               {
@@ -94655,6 +95072,21 @@
           "pattern"
         ]
       },
+      "LessonStepAnswerOutputActivityAnswerRevealed": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "revealed"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "description": "The learner asked for the working solution of a code runner or SQL playground instead of answering; graded as a miss"
+      },
       "LessonStepAnswerOutputActivityAnswerRhythm": {
         "type": "object",
         "properties": {
@@ -94814,6 +95246,7 @@
               "order",
               "output",
               "pattern",
+              "revealed",
               "rhythm",
               "rows",
               "selection",

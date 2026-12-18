@@ -10,7 +10,17 @@ describe("sandbox output", () => {
       language: "javascript",
     });
 
-    expect(run).toMatchObject({ output: "Ana  null\n", stop: "done" });
+    expect(run).toMatchObject({ output: "Ana  null\n", readLines: 2, stop: "done" });
+  });
+
+  it("counts only whole lines when Python reads part of the next one", async () => {
+    const run = await runProgram({
+      code: "import sys\nsys.stdin.read(5)",
+      input: ["Ana", "Bo"],
+      language: "python",
+    });
+
+    expect(run).toMatchObject({ readLines: 1, stop: "done" });
   });
 
   it("caps what a program writes to stderr and the error it throws, as it caps stdout", async () => {

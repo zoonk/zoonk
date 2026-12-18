@@ -4,12 +4,13 @@
   /// `ZOONK_DEBUG_GALLERY=finished` (`finishedPlain`, `finishedRelated`): a finished goal's Today.
   /// `=duelLost`: a lost Trickster fight. `=examCalendar`: the exam date sheet's empty calendar,
   /// open on an offered date's month. `=reviewNext`: a Review as Today's tile and as Up next.
-  /// `=switches`: a settings switch on and off.
+  /// `=switches`: a settings switch on and off. `=alphabet`: the Plan's path under a language's
+  /// alphabet lesson, not yet skipped.
   enum DebugPlanStates {
     static let sections: Set<String> = [
       "finished", "finishedPlain", "finishedRelated", "duelLost", "examCalendar",
       "examCalendarToday", "reviewNext",
-      "switches",
+      "switches", "alphabet",
     ]
 
     @MainActor @ViewBuilder
@@ -23,6 +24,8 @@
         DebugExamCalendar(offersDate: section == "examCalendar")
       case "reviewNext":
         DebugReviewNext()
+      case "alphabet":
+        DebugAlphabet()
       default:
         DebugSwitches()
       }
@@ -40,6 +43,29 @@
         )
       default:
         nil
+      }
+    }
+  }
+
+  private struct DebugAlphabet: View {
+    @State private var skip = VisitRequest<Bool>()
+
+    var body: some View {
+      ZoonkList {
+        PageSection {
+          PlanAlphabetRow(
+            alphabet: debugDecode(#"{"lessonId": "l", "pending": true, "title": "Hiragana"}"#),
+            goalId: "g", skip: skip)
+
+          ForEach(1...2, id: \.self) { number in
+            PathStageLabel(
+              stage: PlanStage(
+                chapters: [], end: nil, lessonsDone: 0, lessonsTotal: 8, number: number,
+                state: number == 1 ? .current : .upcoming))
+          }
+        } header: {
+          EmptyView()
+        }
       }
     }
   }

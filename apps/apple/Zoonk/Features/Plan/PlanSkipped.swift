@@ -87,6 +87,9 @@ private struct SkippedRowView: View {
   let context: PlanContext
   @Binding var isOpen: Bool
 
+  /// Main's group of skipped lessons is a list of its own under its row.
+  @State private var nest = UUID()
+
   var body: some View {
     let hasItems = !row.items.isEmpty
 
@@ -112,11 +115,13 @@ private struct SkippedRowView: View {
       ForEach(row.items) { item in
         SkippedLine(key: item.key, context: context) {
           Text(verbatim: item.title)
-            .typeStyle(.rowTitle.weight(.regular))
+            .layoutPart(.label, text: Text(verbatim: item.title))
+            .typeStyle(.rowTitle)
             .foregroundStyle(.mutedForeground)
             .padding(.leading, 20)
         }
       }
+      .layoutNest(nest)
     }
   }
 
@@ -128,20 +133,20 @@ private struct SkippedRowView: View {
 
       if hasItems || row.lessons > 1 {
         Text(verbatim: planLessonCount(row.lessons))
+          .layoutPart(.value)
           .typeStyle(.data)
           .foregroundStyle(.mutedForeground)
       }
 
-      DisclosureChevron(foldIsOpen: isOpen)
-        .opacity(hasItems ? 1 : 0)
-        .accessibilityHidden(!hasItems)
+      DisclosureChevron(foldIsOpen: isOpen, holdsRoom: !hasItems)
     }
     .contentShape(.rect)
   }
 
   private var title: some View {
     Text(verbatim: row.name)
-      .typeStyle(.rowTitle.weight(.regular))
+      .layoutPart(.label, text: Text(verbatim: row.name))
+      .typeStyle(.rowTitle)
       .foregroundStyle(.mutedForeground)
   }
 }
@@ -183,7 +188,10 @@ private struct SkippedLine<Title: View>: View {
           .typeStyle(.note)
         }
       }
+      // What closes the row, after any chevron its title has.
+      .layoutPart(.end, words: false)
     }
     .frame(minHeight: 44)
+    .layoutRow(.listGroup)
   }
 }

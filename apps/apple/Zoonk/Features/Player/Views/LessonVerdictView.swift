@@ -39,6 +39,13 @@ struct ShownVerdict: Equatable {
     self.fixing = fixing
   }
 
+  var isSolution: Bool {
+    if case .activity(let answer) = answer { return answer.kind == "revealed" }
+    return false
+  }
+
+  var tone: VerdictTone { isSolution ? .neutral : verdict.tone }
+
   var verdict: LessonVerdict {
     result.map { .of($0, step: step) } ?? .notQuite
   }
@@ -95,7 +102,9 @@ extension ShownVerdict {
 
   @MainActor
   func barAnswer(answersOnCanvas: Bool) -> BarAnswer? {
-    guard let result, !fixing, !step.checksEachPair, !answersOnCanvas else { return nil }
+    guard let result, !fixing, !isSolution, !step.checksEachPair, !answersOnCanvas else {
+      return nil
+    }
 
     if result.isSampleAnswer || !result.checked {
       return correctAnswer.flatMap { $0.count <= Self.answerLength ? .text($0) : nil }
@@ -226,6 +235,7 @@ extension ShownVerdict {
   }
 
   func reason(language: String?) -> (reason: String?, more: Bool) {
+    if isSolution { return (result?.feedback, false) }
     guard let result, !fixing, result.checked || result.isSampleAnswer else { return (nil, false) }
     if step.kind == .challenge { return (result.feedback, false) }
     if result.checked, !result.isCorrect, case .activity(let content) = step.content,
@@ -273,26 +283,28 @@ struct LessonBarVerdict: View {
   }
 
   private var verdictBar: some View {
-    let verdict = shown.verdict
     let count = shown.count
     let answer = shown.barAnswer(answersOnCanvas: answersOnCanvas)
     let revealed = answer.map { shown.reveals($0, language: language) } ?? false
 
-    return VerdictBar(tone: verdict.tone) {
-      VerdictBarHeader(Text(verdict.title)) {
-        if let count {
-          VerdictBarCount(right: count.right, total: count.total, spokenPrefix: shown.firstTry)
+    return VerdictBar(tone: shown.tone) {
+      if !shown.isSolution {
+        VerdictBarHeader(Text(shown.verdict.title)) {
+          if let count {
+            VerdictBarCount(right: count.right, total: count.total, spokenPrefix: shown.firstTry)
+          }
+
+          if let save {
+            VerdictBarSave(save: save)
+          } else if count == nil, let streak {
+            VerdictBarStreak(count: streak)
+          }
+        } action: {
+          if let dispute, shown.result?.isCorrect == false {
+            SpokenDisputeAction(dispute: dispute)
+          }
         }
 
-        if let save {
-          VerdictBarSave(save: save)
-        } else if count == nil, let streak {
-          VerdictBarStreak(count: streak)
-        }
-      } action: {
-        if let dispute, shown.result?.isCorrect == false {
-          SpokenDisputeAction(dispute: dispute)
-        }
       }
 
       if let answer, !revealed,
@@ -307,7 +319,7 @@ struct LessonBarVerdict: View {
       } else if let unchecked = shown.uncheckedReason {
         VerdictBarReason { Text(unchecked) }
       } else if let reason = shown.reason(language: language).reason {
-        VerdictBarReason(keepsAnswer: revealed) { LessonRichText(reason) }
+        VerdictBarReason(keepsAnswer: shown.isSolution || revealed) { LessonRichText(reason) }
       }
 
       if let explain {
@@ -347,7 +359,10 @@ struct LessonBarVerdict: View {
         .joined(separator: " ")
     }
     let hint = listenAgain ? String(localized: listenAgainTitle) : nil
-    return [String(localized: shown.verdict.title), count, hint, answer, reason, back].compactMap {
+    return [
+      shown.isSolution ? nil : String(localized: shown.verdict.title), count, hint, answer, reason,
+      back,
+    ].compactMap {
       $0
     }
     .joinedSentences()
@@ -484,7 +499,6 @@ struct LessonExplainView: View {
 
       if let hints = shown.wordHints {
         LessonWordHints(hints: hints)
-          .typeStyle(.reading)
       }
 
       if shown.canAskWhy, let store {

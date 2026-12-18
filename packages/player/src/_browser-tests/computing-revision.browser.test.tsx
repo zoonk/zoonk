@@ -34,6 +34,7 @@ describe("output belongs to the editor revision that ran", () => {
               fields: {
                 ...activityContentFixtures.codeRunner.fields,
                 editableLines: [1],
+                expectedOutput: "new",
                 language: "javascript",
                 starterCode: 'console.log("old");',
               },
@@ -78,7 +79,14 @@ describe("output belongs to the editor revision that ran", () => {
       await expect.element(run).toHaveAttribute("aria-busy", "true");
       await expect.element(run).toBeDisabled();
 
-      await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
+      await expect
+        .element(
+          page.getByRole("button", {
+            exact: true,
+            name: template === "codeRunner" ? "Continue" : "Check",
+          }),
+        )
+        .toBeDisabled();
 
       await act(async () => {
         vi.mocked(runInSandbox).mock.calls[1]?.[0].onMessage({
@@ -92,7 +100,14 @@ describe("output belongs to the editor revision that ran", () => {
         await current.promise;
       });
 
-      await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeEnabled();
+      await expect
+        .element(
+          page.getByRole("button", {
+            exact: true,
+            name: template === "codeRunner" ? "Continue" : "Check",
+          }),
+        )
+        .toBeEnabled();
     },
   );
 
@@ -112,7 +127,11 @@ describe("output belongs to the editor revision that ran", () => {
         template === "codeRunner"
           ? {
               ...activityContentFixtures.codeRunner,
-              fields: { ...activityContentFixtures.codeRunner.fields, language: "javascript" },
+              fields: {
+                ...activityContentFixtures.codeRunner.fields,
+                expectedOutput: "new",
+                language: "javascript",
+              },
             }
           : activityContentFixtures.sqlPlayground;
 
@@ -137,14 +156,28 @@ describe("output belongs to the editor revision that ran", () => {
 
       await page.getByRole("button", { exact: true, name: "Run" }).click();
 
-      await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeEnabled();
+      await expect
+        .element(
+          page.getByRole("button", {
+            exact: true,
+            name: template === "codeRunner" ? "Continue" : "Check",
+          }),
+        )
+        .toBeEnabled();
 
       await act(async () => {
         pending.resolve({ status: "done", table: { columns: ["name"], rows: [["old"]] } });
         await pending.promise;
       });
 
-      await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeEnabled();
+      await expect
+        .element(
+          page.getByRole("button", {
+            exact: true,
+            name: template === "codeRunner" ? "Continue" : "Check",
+          }),
+        )
+        .toBeEnabled();
     },
   );
 
@@ -178,7 +211,7 @@ describe("output belongs to the editor revision that ran", () => {
       vi.mocked(runInSandbox).mock.calls[0]?.[0].onMessage({
         id: 1,
         stream: "stdout",
-        text: "old\n",
+        text: "new\n",
         type: "output",
       });
 
@@ -190,11 +223,18 @@ describe("output belongs to the editor revision that ran", () => {
       .element(page.getByText("You changed the code. Run it again to see the new output."))
       .toBeVisible();
 
-    await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeDisabled();
+    const line = page.getByRole("textbox", { name: "Line 1, yours to edit" });
+    await line.fill('console.log("old");');
+
+    await expect
+      .element(page.getByRole("button", { exact: true, name: "Continue" }))
+      .toBeDisabled();
+
+    await line.fill('console.log("new");');
 
     await page.getByRole("button", { exact: true, name: "Run" }).click();
 
-    await expect.element(page.getByRole("button", { exact: true, name: "Check" })).toBeEnabled();
+    await expect.element(page.getByRole("button", { exact: true, name: "Continue" })).toBeEnabled();
     expect(vi.mocked(runInSandbox).mock.calls[1]?.[0].payload.code).toBe('console.log("new");');
   });
 

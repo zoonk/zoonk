@@ -34,11 +34,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
@@ -428,11 +431,26 @@ fun CodeLineText(
 fun Modifier.editableCode(
     focused: Boolean = false,
     shape: Shape = RoundedCornerShape(ZoonkRadius.md),
+    highlighted: Boolean = false,
 ): Modifier {
     val colors = MaterialTheme.colorScheme
     val edge = if (LocalMoreContrast.current) 1f else EDGE_ALPHA
     val line = if (focused) colors.primary else MaterialTheme.zoonk.vizAccent.copy(alpha = edge)
-    return background(colors.surface, shape).border(if (focused) 2.dp else 1.dp, line, shape)
+    val ground = if (highlighted) codeFocus(shape) else background(colors.surface, shape)
+    return ground.border(if (focused) 2.dp else 1.dp, line, shape)
+}
+
+/**
+ * Main's `CODE_FOCUS_CLASS`: the amber "look here" mark, a soft fill with a bar at its start, inside [shape]. A traced line
+ * running now wears it, and so does the place a hint is about, inside an editable line's outline.
+ */
+@Composable
+private fun Modifier.codeFocus(shape: Shape): Modifier {
+    val highlight = MaterialTheme.zoonk.vizHighlight
+    return background(MaterialTheme.zoonk.vizHighlightSoft, shape).drawWithCache {
+        val outline = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
+        onDrawBehind { clipPath(outline) { drawRect(highlight, size = Size(CURRENT_MARK.toPx(), size.height)) } }
+    }
 }
 
 /** What a [CodeFrame] that scrolls gives its lines: its scroll, the ground under its numbers, and where they end. */
@@ -448,7 +466,8 @@ private val LocalCodeScroll = staticCompositionLocalOf<CodeScroll?> { null }
  * A line of code after its number; the number keeps its width across a listing ([digits]), stays
  * clear of the line's [tone], which starts after it, and stays put while the code scrolls under it.
  * TalkBack says [spoken] for the line (`rememberSpokenCode`), in place of its code, or skips the
- * number of a line of fields, which label themselves.
+ * number of a line of fields, which label themselves. A [highlighted] line wears the [codeFocus] mark, inside an editable
+ * line's outline.
  */
 @Composable
 fun CodeLine(
@@ -457,6 +476,7 @@ fun CodeLine(
     modifier: Modifier = Modifier,
     tone: CodeLineTone = CodeLineTone.Plain,
     focused: Boolean = false,
+    highlighted: Boolean = false,
     state: String? = null,
     spoken: String? = null,
     style: TextStyle = MaterialTheme.zoonkType.code,
@@ -464,7 +484,6 @@ fun CodeLine(
 ) {
     val scroll = LocalCodeScroll.current
     val colors = MaterialTheme.colorScheme
-    val highlight = MaterialTheme.zoonk.vizHighlight
     val shape =
         if (tone == CodeLineTone.Current) {
             RoundedCornerShape(topEnd = ZoonkRadius.md, bottomEnd = ZoonkRadius.md)
@@ -474,17 +493,15 @@ fun CodeLine(
     val toned =
         when (tone) {
             CodeLineTone.Plain -> {
-                Modifier
+                if (highlighted) Modifier.codeFocus(shape) else Modifier
             }
 
             CodeLineTone.Current -> {
-                Modifier.background(highlight.copy(alpha = TONE_ALPHA), shape).drawBehind {
-                    drawRect(highlight, size = Size(CURRENT_MARK.toPx(), size.height), topLeft = Offset.Zero)
-                }
+                Modifier.codeFocus(shape)
             }
 
             CodeLineTone.Editable -> {
-                Modifier.editableCode(focused, shape)
+                Modifier.editableCode(focused, shape, highlighted)
             }
 
             CodeLineTone.Error -> {

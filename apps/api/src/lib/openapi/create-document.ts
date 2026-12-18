@@ -23,6 +23,7 @@ import {
   createDocument,
 } from "zod-openapi";
 import { accountPaths } from "./paths/account";
+import { activityHintPaths } from "./paths/activity-hints";
 import { appAttestPaths } from "./paths/app-attest";
 import { baseMapPaths } from "./paths/base-maps";
 import { catalogPaths } from "./paths/catalog";
@@ -154,6 +155,7 @@ const paths = withInternalErrorResponses({
   ...learnerProfilePaths,
   ...learnerSummaryPaths,
   ...libraryLessonPaths,
+  ...activityHintPaths,
   ...lessonRegenerationPaths,
   ...reviewFlagPaths,
   ...lessonQuestionPaths,

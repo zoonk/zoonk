@@ -80,13 +80,16 @@ function getReadLabel(state: LessonPlayerState, step: PlayableLibraryStep): Ques
   return "continue";
 }
 
-/** A board checked pair by pair checks itself with its last pair, so its action waits as Continue. */
+/** A reply is sent; a board checked pair by pair or code the learner runs checks itself, so its action waits as Continue. */
 function getCheckLabel(step: PlayableLibraryStep): QuestionAction {
   if (step.kind === "reply") {
     return "send";
   }
 
-  return checksEachPair(step) ? "continue" : "check";
+  const selfChecks =
+    checksEachPair(step) || (step.kind === "activity" && step.content.template === "codeRunner");
+
+  return selfChecks ? "continue" : "check";
 }
 
 const CONTINUE: LessonPrimaryAction = {

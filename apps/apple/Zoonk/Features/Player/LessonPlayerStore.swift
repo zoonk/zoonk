@@ -1335,7 +1335,26 @@ final class LessonPlayerStore {
     }
   }
 
+  func usedHint(on stepId: String) {
+    state?.usedHint(on: stepId)
+  }
+
   /// Only on the learner's tap: it may run AI.
+  func hint(stepId: String, request: CodeHintRequest) async -> CodeHintOutcome? {
+    guard state?.currentStep?.id == stepId, state?.phase == .playing, state?.quickCheck == nil
+    else { return nil }
+    let api = api
+    let result = await write(invalidating: [.allowance]) { token in
+      try await api.hint(stepId: stepId, request: request, token: token)
+    }
+    guard state?.currentStep?.id == stepId, state?.phase == .playing else { return nil }
+    switch result {
+    case .done(let outcome): return outcome
+    case .failed: return .failed
+    case .obsolete: return nil
+    }
+  }
+
   func explainAnswer() async {
     guard let step = state?.currentStep, case .typedAnswer(let text) = state?.answers[step.id]
     else {

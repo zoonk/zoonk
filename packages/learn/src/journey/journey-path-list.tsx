@@ -13,6 +13,7 @@ import {
   ListGroup,
   ListRow,
   ListRowBody,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowTitle,
 } from "../_components/list-group";
@@ -45,6 +46,7 @@ function StageItem({ stage }: { stage: PathStageView }) {
       <li data-state={stage.state}>
         <ListRow>
           <PathStageRowContent stage={stage} />
+          <ListRowChevronSpace />
         </ListRow>
       </li>
     );

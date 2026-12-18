@@ -388,6 +388,7 @@ function adaptersFor(lesson: PlayableLibraryLesson, missed: boolean): LessonPlay
         status: "checked",
       };
     },
+    hint: async () => ({ status: "failed" }),
   };
 }
 
@@ -448,8 +449,8 @@ async function checkHeldAnswer({
  */
 const MORE_MISSES: Readonly<Record<string, { held: LessonPlayerAnswer; try: string }>> = {
   "activity-codeRunner": {
-    held: { answer: { kind: "output", output: "4950" }, kind: "activity" },
-    try: "a miss with the starter program's output",
+    held: { answer: { kind: "revealed" }, kind: "activity" },
+    try: "a reveal of the working code",
   },
   "activity-sourceComparison": {
     held: { answer: { ids: ["p2", "p1b"], kind: "selection" }, kind: "activity" },

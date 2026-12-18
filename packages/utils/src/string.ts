@@ -52,6 +52,15 @@ export function ensureLocaleSuffix(value: string, language: string): string {
   return `${value}${suffix}`;
 }
 
+/**
+ * The language `ensureLocaleSuffix` left on a slug, read past the number a taken slug gets
+ * ("ingles-es-2" is "es"). English slugs carry none, and so does one a staff rename made by hand.
+ */
+export function getSlugLanguage(slug: string, languages: readonly string[]): string | null {
+  const suffix = /-(?<language>[a-z]{2})(?:-\d+)?$/u.exec(slug)?.groups?.language;
+  return suffix && languages.includes(suffix) ? suffix : null;
+}
+
 export function normalizePunctuation(text: string): string {
   return text.replaceAll(/(?<!\s)\s+(?<punctuation>[!?.,;:!?。、！？؟])/gu, "$<punctuation>");
 }

@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -32,6 +34,7 @@ import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatProgressShare
+import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.layoutEnd
 import com.zoonk.api.models.ExamChoice
 import com.zoonk.api.models.PathSyllabus
@@ -64,6 +67,7 @@ fun PlanSyllabusSection(
                 syllabus.subjects.any { (it.questions ?: 0) > 0 } &&
                 syllabus.subjects.all { it.writtenPart != null || (it.questions ?: 0) > 0 }
         val barWidth = (maxWidth * BAR_SHARE).coerceIn(BAR_MIN, BAR_MAX)
+        val wide = maxWidth >= QUESTIONS_FROM
 
         Column {
             if (exam) {
@@ -85,6 +89,7 @@ fun PlanSyllabusSection(
                         subject = subject,
                         alsoIn = alsoInLine(syllabus.sharedExams, subject.sharedWith),
                         questions = questions,
+                        wide = wide,
                         stackNote = stackNote,
                         barWidth = barWidth,
                         module = !exam,
@@ -131,6 +136,7 @@ private fun SubjectRow(
     subject: PathSyllabusSubject,
     alsoIn: String?,
     questions: Boolean,
+    wide: Boolean,
     stackNote: Boolean,
     barWidth: Dp,
     module: Boolean,
@@ -188,19 +194,17 @@ private fun SubjectRow(
                         if (questions) {
                             Modifier.widthIn(min = barWidth + space, max = barWidth + space + 48.dp)
                         } else {
-                            Modifier.widthIn(
-                                max =
-                                    barWidth + 24.dp,
-                            )
+                            Modifier.upToHalf()
                         },
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = if (wide) null else layoutEnd(),
+                        style = MaterialTheme.typography.bodySmall.balanced(),
                     )
                 }
             }
         },
         onClick = onClick,
-        supporting = if (note != null && stackNote) ({ Text(note) }) else null,
+        supporting = if (note != null && stackNote) ({ Text(note, style = LocalTextStyle.current.balanced()) }) else null,
         meta =
             progressText?.let {
                 {
@@ -215,6 +219,13 @@ private fun SubjectRow(
             },
     )
 }
+
+/** Main's `fit-content(50%)`: a note takes the room it needs, up to half the row. */
+private fun Modifier.upToHalf(): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints.copy(maxWidth = constraints.maxWidth / 2))
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
 
 /** Optional study isn't on the exam, so its row counts the lessons done instead of a readiness share. */
 @Composable
