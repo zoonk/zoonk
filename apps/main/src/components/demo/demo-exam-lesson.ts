@@ -1,6 +1,7 @@
 import "server-only";
 import { getAppLocale } from "@/i18n/locale";
 import { type LessonScreenSuggestion } from "@zoonk/core/lesson-questions/contract";
+import { type ReplyConversation } from "@zoonk/player/preview/preview-replies";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 
@@ -15,15 +16,20 @@ export type DemoStep =
   | { kind: "activity"; content: { [field: string]: unknown; template: string } }
   | { kind: "check"; question: DemoQuestion }
   | { kind: "explanation"; content: object }
+  | { kind: "reply"; conversation: ReplyConversation; turn: number }
   | { kind: "workedExample"; content: object };
 
 /** What the buddy beside the lesson answers to each question it suggests. */
 export type DemoTutorAnswers = Record<LessonScreenSuggestion, string>;
 
-/** `presses`: how many times a still presses Enter first, such as to show a worked example's steps. */
+/**
+ * `presses`: how many times a still presses Enter first, such as to show a worked example's steps.
+ * `targetLanguage`: the language a language lesson teaches.
+ */
 export type DemoLessonStory = {
   presses?: number;
   steps: readonly DemoStep[];
+  targetLanguage?: string;
   title: string;
   tutor: DemoTutorAnswers;
 };

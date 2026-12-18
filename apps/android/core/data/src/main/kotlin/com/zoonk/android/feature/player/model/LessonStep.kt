@@ -81,6 +81,7 @@ enum class StepKind {
     MatchColumns,
     MultipleChoice,
     Reading,
+    Reply,
     Translation,
     Vocabulary,
     Unsupported,

@@ -35,6 +35,7 @@ import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonRun
+import com.zoonk.android.feature.player.language.ReplyFixtures
 import com.zoonk.android.feature.player.language.reading
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
@@ -649,6 +650,38 @@ class LessonPlayerFlowTest {
 
         assertTrue(viewModel.hasUnsent)
         assertEquals(emptyList<String>(), api.completions)
+    }
+
+    @Test
+    fun aListedReplyAdvancesAtOnceButTheNextJudgeWaitsForItsWording() {
+        val (first, next) = ReplyFixtures.steps("italian")
+        val saving = CompletableDeferred<Unit>()
+        harness.play(listOf(ReplyFixtures.withAlternative(first, "Per", "Firenze."), next), targetLanguage = "it") {
+            gate = saving
+        }
+
+        rule.runOnIdle {
+            viewModel.select(LessonAnswer.Reply(listOf("per", "Firenze.")))
+            viewModel.check()
+        }
+        rule.runOnIdle {
+            val result =
+                viewModel.state.value
+                    ?.results
+                    ?.get(first.id)
+            assertEquals(true, result?.isCorrect)
+            assertEquals("Un biglietto per Firenze.", result?.correctAnswer)
+        }
+        tap(appString(R.string.player_action_continue))
+        rule.runOnIdle {
+            viewModel.select(LessonAnswer.Reply(listOf("andata,")))
+            viewModel.check()
+        }
+        rule.waitForIdle()
+        assertEquals(listOf(first.id), api.checks.map { it.first })
+        saving.complete(Unit)
+        rule.waitForIdle()
+        assertEquals(listOf(first.id, next.id), api.checks.map { it.first })
     }
 
     @Test

@@ -86,20 +86,19 @@ const patternTableSchema = z.object({
   explanation: z.string(),
 });
 
-export const dialogueSchema = z.object({
-  prompt: z.string(),
-  scene: z.string(),
-  lines: z
-    .array(
-      z.object({ speaker: z.enum(["them", "you"]), text: z.string(), translation: z.string() }),
-    )
-    .min(1),
-  replies: z
-    .array(
-      z.object({ text: z.string(), translation: z.string(), isBest: z.boolean(), why: z.string() }),
-    )
-    .min(2),
-  explanation: z.string(),
+const theirLineSchema = z.object({
+  text: z.string(),
+  translation: z.string(),
+  romanization: z.string().nullable(),
+});
+
+const replySchema = sentenceSchema.omit({ translationDistractors: true, speakingPrompt: true });
+
+const turnSchema = z.object({ them: theirLineSchema, cue: z.string(), reply: replySchema });
+
+const conversationSchema = z.object({
+  partner: z.string(),
+  turns: z.array(turnSchema).min(2).max(3),
 });
 
 const schema = z.object({
@@ -108,7 +107,7 @@ const schema = z.object({
   tip: z.object({ title: z.string(), steps: z.array(tipStepSchema).min(2) }),
   practice: z.array(practiceSchema).min(1),
   patternTable: patternTableSchema.nullable(),
-  dialogue: dialogueSchema.nullable(),
+  conversation: conversationSchema.nullable(),
   writing: z.object({
     prompt: z.string(),
     answers: z.array(z.string()).min(1),
@@ -119,7 +118,7 @@ const schema = z.object({
 /* oxlint-enable eslint/sort-keys */
 
 export type LanguageLessonContent = z.infer<typeof schema>;
-export type LanguageLessonActivities = Pick<LanguageLessonContent, "dialogue" | "patternTable">;
+export type LanguageLessonActivities = Pick<LanguageLessonContent, "conversation" | "patternTable">;
 export type LanguageLessonTip = Pick<LanguageLessonContent, "tip">;
 
 type Optional<TValue, TKey extends keyof TValue> = Omit<TValue, TKey> & Partial<Pick<TValue, TKey>>;
@@ -133,10 +132,22 @@ type WrittenPatternTable = Optional<Omit<PatternTable, "rows">, "modelMeaning" |
   rows: Optional<PatternTable["rows"][number], "labelMeaning">[];
 };
 
+type Turn = z.infer<typeof turnSchema>;
+
+type WrittenConversation = {
+  partner: string;
+  turns: {
+    them: Optional<Turn["them"], "romanization">;
+    cue: string;
+    reply: Optional<Turn["reply"], "romanization" | "translation">;
+  }[];
+};
+
 type WrittenLanguageLesson = Omit<
   LanguageLessonContent,
-  "patternTable" | "sentences" | "tip" | "words"
+  "conversation" | "patternTable" | "sentences" | "tip" | "words"
 > & {
+  conversation: WrittenConversation | null;
   words: Optional<LanguageLessonContent["words"][number], "romanization">[];
   sentences: Optional<
     LanguageLessonContent["sentences"][number],
@@ -172,6 +183,21 @@ export function buildTipOnlySchema(shape: LessonShape) {
   return z.object({ tip: buildTipSchema(shape) });
 }
 
+function buildConversationSchema({
+  romanize,
+  sameLanguage,
+}: LessonShape): z.ZodType<WrittenConversation> {
+  const turn = turnSchema.extend({
+    them: romanize ? theirLineSchema : theirLineSchema.omit({ romanization: true }),
+    reply: replySchema.omit({
+      ...(romanize ? {} : { romanization: true }),
+      ...(sameLanguage ? { translation: true } : {}),
+    }),
+  });
+
+  return conversationSchema.extend({ turns: z.array(turn).min(2).max(3) });
+}
+
 export function buildLessonSchema({
   romanize,
   sameLanguage,
@@ -189,16 +215,36 @@ export function buildLessonSchema({
     sentences: z.array(sentences).min(1),
     tip: buildTipSchema({ romanize, sameLanguage }),
     patternTable: buildPatternTableSchema({ sameLanguage }).nullable(),
+    conversation: buildConversationSchema({ romanize, sameLanguage }).nullable(),
   });
 }
 
-export function buildActivitiesSchema({ sameLanguage }: Pick<LessonShape, "sameLanguage">) {
+export function buildActivitiesSchema(shape: LessonShape) {
   return z.object({
-    patternTable: buildPatternTableSchema({ sameLanguage }).nullable(),
-    dialogue: dialogueSchema.nullable(),
+    patternTable: buildPatternTableSchema(shape).nullable(),
+    conversation: buildConversationSchema(shape).nullable(),
   });
 }
 /* oxlint-enable eslint/sort-keys */
+
+export function completeConversation(
+  written: WrittenConversation | null,
+): LanguageLessonContent["conversation"] {
+  return (
+    written && {
+      partner: written.partner,
+      turns: written.turns.map(({ cue, reply, them }) => ({
+        cue,
+        reply: {
+          ...reply,
+          romanization: reply.romanization ?? null,
+          translation: reply.translation ?? reply.sentence,
+        },
+        them: { ...them, romanization: them.romanization ?? null },
+      })),
+    }
+  );
+}
 
 export function completePatternTable(
   table: WrittenPatternTable | null,
@@ -228,6 +274,7 @@ export function completeTip(tip: WrittenTip): LanguageLessonContent["tip"] {
 export function completeLesson(written: WrittenLanguageLesson): LanguageLessonContent {
   return {
     ...written,
+    conversation: completeConversation(written.conversation),
     patternTable: completePatternTable(written.patternTable),
     sentences: written.sentences.map((sentence) => ({
       ...sentence,
@@ -252,6 +299,7 @@ export function toWrittenShape({
 
   return {
     ...lesson,
+    conversation: lesson.conversation && buildConversationSchema(shape).parse(lesson.conversation),
     patternTable: lesson.patternTable && {
       ...lesson.patternTable,
       ...(sameLanguage ? { modelMeaning: undefined, newMeaning: undefined } : {}),

@@ -9,6 +9,7 @@ import { useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "
 import { type PlayerLinkComponent } from "../player-context";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { showAttemptInView } from "./_utils/lesson-attempts";
+import { skipSteps } from "./_utils/lesson-flow";
 import { revealGuess } from "./_utils/lesson-results";
 import { addHeldAnswers, resumeLesson } from "./_utils/lesson-resume";
 import {
@@ -74,24 +75,27 @@ function toFirstAnswer({
 function createStartingState({
   firstAnswer,
   lesson,
+  optionalStepIds,
   place,
   resume,
 }: {
   firstAnswer: LessonPlayerAnswer | string | null;
   lesson: PlayableLibraryLesson;
+  optionalStepIds: readonly string[];
   place?: LessonPlace;
   resume: LessonRunAnswers;
 }): LessonPlayerState {
   const first = lesson.steps[0];
   const answer = first && firstAnswer ? toFirstAnswer({ first, firstAnswer }) : null;
 
-  const initial = { ...lesson, hasMap: lesson.summary !== null };
+  const state = skipSteps(
+    createInitialState({ ...lesson, hasMap: lesson.summary !== null }),
+    optionalStepIds,
+  );
 
   if (!first || !answer || place) {
-    return resumeLesson(createInitialState(initial), resume, place);
+    return resumeLesson(state, resume, place);
   }
-
-  const state = createInitialState(initial);
 
   if (resume.some(({ stepId }) => stepId in state.steps)) {
     return resumeLesson(state, resume);
@@ -120,6 +124,8 @@ export type LessonPlayerProviderProps = {
   goalId?: string | null;
   lesson: LessonPlayerLessonInput;
   linkComponent: PlayerLinkComponent;
+  /** Screens the learner's progress needs no answer to, such as a turn they moved past unchecked. */
+  optionalStepIds?: readonly string[];
   outline?: boolean;
   place?: LessonPlace;
   resume?: LessonRunAnswers;
@@ -139,6 +145,7 @@ function noTracking() {
 
 const NO_SLOTS: LessonPlayerSlots = {};
 const NO_ANSWERS: LessonRunAnswers = [];
+const NO_STEP_IDS: readonly string[] = [];
 const NO_SCRIPT_CHOICES: ScriptChoice[] = [];
 
 export function LessonPlayerProvider({
@@ -148,6 +155,7 @@ export function LessonPlayerProvider({
   goalId = null,
   lesson,
   linkComponent,
+  optionalStepIds = NO_STEP_IDS,
   outline = false,
   place,
   resume = NO_ANSWERS,
@@ -162,7 +170,7 @@ export function LessonPlayerProvider({
 }: LessonPlayerProviderProps) {
   const [state, dispatch] = useReducer(
     lessonPlayerReducer,
-    { firstAnswer, lesson, place, resume },
+    { firstAnswer, lesson, optionalStepIds, place, resume },
     createStartingState,
   );
 
@@ -242,8 +250,6 @@ export function LessonPlayerProvider({
     onOpen();
   }, []);
 
-  const buddy = tutor?.buddy;
-
   const { savingSounds, setSoundsEnabled, sounds } = useLessonSounds({
     saveSounds: adapters.saveSounds,
     soundsEnabled,
@@ -252,7 +258,7 @@ export function LessonPlayerProvider({
   const config = useMemo(
     () => ({
       adapters,
-      buddy,
+      buddy: tutor?.buddy,
       exampleLines: exampleLines.lines,
       lesson: {
         id: lesson.id,
@@ -275,7 +281,7 @@ export function LessonPlayerProvider({
     }),
     [
       adapters,
-      buddy,
+      tutor?.buddy,
       exampleLines.lines,
       lesson,
       linkComponent,

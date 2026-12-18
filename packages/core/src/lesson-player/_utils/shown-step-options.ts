@@ -82,12 +82,7 @@ function showActivity({
         }
       : step.content;
 
-  if (content.template !== "dialogueSimulator") {
-    return { ...step, content };
-  }
-
-  const replies = showInOrder({ items: content.fields.replies, seed: `${seed}:replies` });
-  return { ...step, content: { ...content, fields: { ...content.fields, replies } } };
+  return { ...step, content };
 }
 
 type Showing = { lesson: Lesson; opener?: boolean; seed: string; step: PlayableLibraryStep };

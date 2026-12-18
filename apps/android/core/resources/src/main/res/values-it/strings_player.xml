@@ -5,6 +5,7 @@
   "player_action_continue": "6d677ec22f79dfcb19caf4809bc57be30c30838db3bc00028f472ebae10bd3ea",
   "player_action_next_step": "9a80840887de21e6b0ecc4e80c59958fad4584a9ffa11306d4b02ffbd4073c2f",
   "player_action_see_answer": "a11cd1d38e136da20e90d236140e52355654373d787bac8723c3e5d7c82eb991",
+  "player_action_send": "6a531b1fb2c669348d97dcd7ce8cced5fd85c8392f6a3fd8fbddb818f430db0d",
   "player_action_try_again": "1283a0b23840649327496f4aebc1512a26297c00e9f1c6988c710401f4d32490",
   "player_again": "66a83c788cc51311aa61b23a735d66067e1bcae77f8718ff8adb61437a17e9ce",
   "player_ai_note": "24b33860c1c850223c23d4e4c8c7f8a1a79c9afffd7e7baa2d90a2cdc78e4da1",
@@ -161,6 +162,8 @@
     <string name="player_action_continue">Continua</string>
     <string name="player_action_next_step">Prossimo passo</string>
     <string name="player_action_see_answer">Vedi la risposta</string>
+    <!-- Main action on a conversation's turn: sends the reply the learner built from word tiles. -->
+    <string name="player_action_send">Invia</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">Riprova</string>
     <string name="player_listen_again">Ascolta di nuovo</string>

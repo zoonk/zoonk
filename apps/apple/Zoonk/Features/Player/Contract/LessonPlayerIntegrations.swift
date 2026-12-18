@@ -16,7 +16,8 @@ struct LessonAudio: Sendable {
   private let speaking:
     (
       @MainActor @Sendable (
-        _ text: String, _ language: String, _ recording: URL?, _ rate: Float, _ owner: String
+        _ text: String, _ language: String, _ recording: URL?, _ rate: Float, _ autoplay: Bool,
+        _ owner: String
       ) async -> Void
     )?
   typealias PlayTake = @MainActor @Sendable (Data, Range<Int>, String) async throws -> Void
@@ -29,7 +30,8 @@ struct LessonAudio: Sendable {
       async -> Playback,
     speak: (
       @MainActor @Sendable (
-        _ text: String, _ language: String, _ recording: URL?, _ rate: Float, _ owner: String
+        _ text: String, _ language: String, _ recording: URL?, _ rate: Float, _ autoplay: Bool,
+        _ owner: String
       ) async -> Void
     )?,
     playTake: PlayTake? = nil,
@@ -53,21 +55,17 @@ struct LessonAudio: Sendable {
     speak: nil,
     stop: { _ in SystemAudioPlayer.shared.stop() })
 
-  /// Only on a tap. Reads text aloud, or plays its recording when it has one, reading the text when
-  /// the recording won't play. Without it, text without a recording has no sound button.
-  var speak:
-    (
-      @MainActor @Sendable (_ text: String, _ language: String, _ recording: URL?, _ rate: Float)
-        async -> Void
-    )?
-  {
+  func speak(autoplay: Bool = false) -> (
+    @MainActor @Sendable (_ text: String, _ language: String, _ recording: URL?, _ rate: Float)
+      async -> Void
+  )? {
     guard let speaking else {
       return nil
     }
 
     let owner = owner
     return { text, language, recording, rate in
-      await speaking(text, language, recording, rate, owner)
+      await speaking(text, language, recording, rate, autoplay, owner)
     }
   }
 

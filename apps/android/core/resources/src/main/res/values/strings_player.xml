@@ -26,6 +26,8 @@
     <string name="player_action_continue">Continue</string>
     <string name="player_action_next_step">Next step</string>
     <string name="player_action_see_answer">See answer</string>
+    <!-- Main action on a conversation's turn: sends the reply the learner built from word tiles. -->
+    <string name="player_action_send">Send</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">Try again</string>
     <string name="player_listen_again">Listen again</string>

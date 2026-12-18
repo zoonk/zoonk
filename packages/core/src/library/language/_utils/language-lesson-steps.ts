@@ -123,29 +123,48 @@ function getPracticeSteps(practice: LanguageLessonContent["practice"]) {
   );
 }
 
+export function listLessonSentences(
+  content: LanguageLessonContent,
+  conversation: ReturnType<typeof buildLanguageActivities>["conversation"],
+) {
+  const extra =
+    conversation.content?.flatMap(({ sentence }) =>
+      content.sentences.includes(sentence) ? [] : [sentence],
+    ) ?? [];
+
+  return [...content.sentences, ...extra];
+}
+
 function activityStep(content: object | null) {
   return content ? [step("activity", content)] : [];
 }
 
 /**
- * The pattern table follows the tip it practices, and the dialogue comes once the learner has heard
+ * The pattern table follows the tip it practices, and the conversation comes once the learner has heard
  * the lesson's sentences, before they say any.
  */
 export function buildLanguageLessonSteps(input: LanguageLessonStepsInput): LanguageStepToSave[] {
   const { content, wordIds } = input;
   const wordStepIds = wordIds.map((wordId) => ({ wordId }));
   const sentenceSteps = getSentenceSteps(input);
-  const activities = buildLanguageActivities(input);
+  const { conversation, patternTable } = buildLanguageActivities(input);
+  const sentences = listLessonSentences(content, conversation);
+
+  const replies =
+    conversation.content?.flatMap(({ content: turn, sentence }) => {
+      const sentenceId = input.sentenceIds[sentences.indexOf(sentence)];
+      return sentenceId ? [step("reply", turn, { sentenceId })] : [];
+    }) ?? [];
 
   const steps = [
     ...wordStepIds.map((ids) => step("vocabulary", {}, ids)),
     ...rotate(wordStepIds).map((ids) => step("translation", {}, ids)),
     getTipStep(input),
-    ...activityStep(activities.patternTable.content),
+    ...activityStep(patternTable.content),
     ...getPracticeSteps(content.practice),
     ...sentenceSteps.reading,
     ...sentenceSteps.listening,
-    ...activityStep(activities.dialogue.content),
+    ...(replies.length === conversation.content?.length ? replies : []),
     ...sentenceSteps.speaking,
     ...getWritingStep(content.writing),
     step("summary", { ideas: content.summary.map((text) => ({ text })) }),

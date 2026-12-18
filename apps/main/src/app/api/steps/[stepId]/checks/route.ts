@@ -8,8 +8,9 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 const stepIdSchema = uuidSchema();
 
 /**
- * The player keeps and resends a 500 or an answer sent after its session ended (it may come back);
- * a finished run or an answer that doesn't fit the screen is a refusal no retry changes.
+ * The player keeps and resends a 500, an answer still being checked or one sent after its session
+ * ended (it may come back); a finished run or an answer that doesn't fit the screen is a refusal no
+ * retry changes.
  */
 export const POST = appPostRoute<{ stepId: string }>(
   "lessonStepCheckRoute",
@@ -27,6 +28,8 @@ export const POST = appPostRoute<{ stepId: string }>(
       return { result: outcome.result, status: "checked" };
     }
 
-    return outcome.status === "unauthorized" ? { status: "failed" } : { status: "refused" };
+    return outcome.status === "unauthorized" || outcome.status === "retryable"
+      ? { status: "failed" }
+      : { status: "refused" };
   },
 );

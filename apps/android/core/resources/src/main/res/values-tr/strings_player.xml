@@ -5,6 +5,7 @@
   "player_action_continue": "0ebe4de04fe13db94a959fbcc219c2cb7d4196439f264397f1229bec211662d6",
   "player_action_next_step": "a26c5bc13ffd33fbf03e1cd71999eeb6fd32df4c42f761c2e750d09284c41926",
   "player_action_see_answer": "485ccd0cff40786259da59a1faf1eeaa86870214c4d669e61610e3da18e2b629",
+  "player_action_send": "0dca3faed2f4b99e5bfcd2ac087eac6788d5dfbefc327ab503508a0a0482e106",
   "player_action_try_again": "578a550633bc51ce61da4a20c97a6544e77b609e6e4b467bdfdfd26140a0d9cd",
   "player_again": "9747056bf3c8592e408a4544302a143234e02b1ede503b7d7fec01a838a036b4",
   "player_ai_note": "cd01ff87751678570bc62ad6bc4a493b08863c63bd74a399a9b53129f150ccc7",
@@ -161,6 +162,8 @@
     <string name="player_action_continue">Devam et</string>
     <string name="player_action_next_step">Sonraki adım</string>
     <string name="player_action_see_answer">Cevabı gör</string>
+    <!-- Main action on a conversation's turn: sends the reply the learner built from word tiles. -->
+    <string name="player_action_send">Gönder</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">Tekrar dene</string>
     <string name="player_listen_again">Tekrar dinle</string>

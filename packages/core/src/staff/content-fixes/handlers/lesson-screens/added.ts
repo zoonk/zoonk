@@ -59,7 +59,9 @@ export function prepareAdded(input: Added) {
   screen.wordId = vocabulary.wordRefs.get(entry.word ?? "") ?? null;
   screen.sentenceId = vocabulary.sentenceRefs.get(entry.sentence ?? "") ?? null;
   const wordKind = entry.kind === "translation" || entry.kind === "vocabulary";
-  const sentenceKind = entry.kind === "listening" || entry.kind === "reading";
+
+  const sentenceKind =
+    entry.kind === "listening" || entry.kind === "reading" || entry.kind === "reply";
 
   if (wordKind ? !screen.wordId : entry.word !== undefined) {
     problems.push(
@@ -72,7 +74,7 @@ export function prepareAdded(input: Added) {
     (!screen.sentenceId || !(sentenceKind || entry.kind === "spokenAnswer"))
   ) {
     problems.push(
-      `${path}.sentence: use a final sentence ID or key for reading, listening or a linked spoken answer.`,
+      `${path}.sentence: use a final sentence ID or key for reading, listening, reply or a linked spoken answer.`,
     );
   }
 

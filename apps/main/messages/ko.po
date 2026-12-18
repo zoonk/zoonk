@@ -3324,11 +3324,29 @@ msgctxt "marketing.7RHa5R"
 msgid "Write a short message to a friend"
 msgstr "친구에게 짧은 메시지 쓰기"
 
-#. Why one reply is best in an example language lesson on a public page, where the learner talks to a taxi driver.
+#. Who the learner talks to in an example language lesson's conversation, named like a chat's contact beside a person icon, on a public page.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.6S0Ddg"
-msgid "Greet the driver first and say please: it’s polite with someone you don’t know."
-msgstr "먼저 기사님께 인사하고 ‘부탁드려요’라고 말해 보세요. 처음 만난 사람에게는 예의를 갖추는 게 좋아요."
+msgctxt "marketing.CmWOJT"
+msgid "Taxi driver"
+msgstr "택시 운전사"
+
+#. Instruction for a passenger replying to a taxi driver asking for their destination. The passenger must name the museum and say please.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.yb-RGn"
+msgid "Politely ask the driver to take you to the Museum of Anthropology."
+msgstr "운전기사에게 인류학 박물관까지 정중하게 데려다 달라고 요청하세요."
+
+#. Instruction for a passenger replying to a taxi driver asking for their destination. The passenger must name the museum and say please.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.AnsQuc"
+msgid "Politely ask the driver to take you to the Natural History Museum."
+msgstr "운전기사에게 자연사 박물관까지 정중하게 데려다 달라고 요청하세요."
+
+#. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.uojlJf"
+msgid "Say where you’re going and please: polite with someone you don’t know."
+msgstr "목적지를 말하고 ‘부탁합니다’를 덧붙이면 모르는 사람에게도 공손하게 말할 수 있어요."
 
 #. The translation of what a taxi driver says in an example language lesson on a public page.
 #: src/components/demo/demo-dialogue-story.ts
@@ -3336,53 +3354,41 @@ msgctxt "marketing.vm7LBh"
 msgid "Good afternoon! Where can I take you?"
 msgstr "안녕하세요! 어디로 모실까요?"
 
+#. What the passenger says to the taxi driver to name their destination.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.jyQoD6"
+msgid "To the Museum of Anthropology, please."
+msgstr "인류학 박물관으로 가 주세요."
+
+#. What the passenger says to the taxi driver to name their destination.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.2kkXOE"
+msgid "To the Natural History Museum, please."
+msgstr "자연사 박물관으로 가 주세요."
+
+#. What the learner should say next in an example language lesson's conversation with a taxi driver, on a public page.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.OJqEnA"
+msgid "Say that’s fine and thank the driver."
+msgstr "괜찮다고 말하고 기사님께 감사 인사를 해 보세요."
+
+#. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.qSOtJw"
+msgid "A short yes and a thank-you is all the driver needs."
+msgstr "짧게 네라고 하고 감사 인사를 하면 기사님께 충분해요."
+
+#. The translation of what a taxi driver says in an example language lesson on a public page.
+#: src/components/demo/demo-dialogue-story.ts
+msgctxt "marketing.4OrSZP"
+msgid "Sure. There’s a lot of traffic, so about twenty minutes. Is that OK?"
+msgstr "네. 차가 많이 막혀서 20분 정도 걸려요. 괜찮으세요?"
+
 #. The translation of a reply to a taxi driver in an example language lesson on a public page.
 #: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.pOR3Bt"
-msgid "Good afternoon. To the museum, please."
-msgstr "안녕하세요. 박물관으로 가 주세요."
-
-#. Why a reply works in an example language lesson on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.IHqcor"
-msgid "A greeting, where you’re going, and please."
-msgstr "인사와 목적지, 그리고 부탁한다는 말까지 담겨 있어요."
-
-#. The translation of a reply to a taxi driver in an example language lesson on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.YDBpEl"
-msgid "The museum."
-msgstr "박물관이요."
-
-#. Why a reply works less well in an example language lesson on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.gUiLPB"
-msgid "Understood, but it sounds abrupt without a greeting."
-msgstr "무슨 말인지는 알겠지만, 인사 없이 말하면 퉁명스럽게 들려요."
-
-#. The translation of a reply to a taxi driver in an example language lesson on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.PnfG1y"
-msgid "Hey, take me to the museum, buddy."
-msgstr "야, 박물관으로 가자, 친구."
-
-#. Why a reply works less well in an example language lesson on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.De5lma"
-msgid "Too casual for a driver you just met."
-msgstr "처음 만난 기사님에게 하기엔 너무 편한 말투예요."
-
-#. Where an example language lesson's scene happens, on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.y_eHwc"
-msgid "A taxi in the city center"
-msgstr "도심의 택시 안"
-
-#. The instruction of an example language lesson's scene on a public page.
-#: src/components/demo/demo-dialogue-story.ts
-msgctxt "marketing.jN4KLg"
-msgid "You’re getting into a taxi. How do you answer?"
-msgstr "택시에 타고 있어요. 어떻게 대답할까요?"
+msgctxt "marketing.c_8uMJ"
+msgid "That’s fine, thank you."
+msgstr "괜찮아요, 감사합니다."
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-dialogue-story.ts
@@ -6835,9 +6841,9 @@ msgstr "언어를 배우고 있나요? 배운 어휘와 문법도 같은 방식�
 
 #: src/components/marketing/pages/spaced-review.tsx
 #: src/components/marketing/solutions/language-learning.tsx
-msgctxt "marketing.WtTAWx"
-msgid "A taxi driver asks where to go, with three replies to choose from."
-msgstr "택시 기사가 어디로 갈지 묻고, 세 가지 답변 중에서 고를 수 있어요."
+msgctxt "marketing.Yq-aHS"
+msgid "A taxi driver asks where to go, and you build the reply from word tiles."
+msgstr "택시 기사가 목적지를 물으면 단어 타일을 조합해 답을 만들어요."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.FaDC9F"

@@ -1,7 +1,8 @@
 /**
  * Writes the boards the player's sweep checks (`ZoonkTests/BoardCheckKeepsPlaceTests.swift`):
- * every activity screen and picture-options question main's preview plays, as the API sends it,
- * with the miss main's board sweep holds and checks.
+ * every activity screen, the picture-options question and the language boards whose words the
+ * learner places that main's preview plays, as the API sends them, with the miss main's board
+ * sweep holds and checks.
  *
  * pnpm --filter apple fixtures:boards
  */
@@ -42,8 +43,23 @@ const moreMisses: Record<string, { answer: Record<string, unknown>; suffix: stri
   },
 };
 
+/** The language boards whose words the learner places, as main's sweep checks them. */
+const PLACED_WORDS = new Set([
+  "language-fillBlank",
+  "language-reading",
+  "language-reply",
+  "language-reply-arabic",
+  "language-reply-japanese",
+  "listening",
+]);
+
 const boards = previewEntries
-  .filter((entry) => entry.id.startsWith("activity-") || entry.id === "picture-options")
+  .filter(
+    (entry) =>
+      entry.id.startsWith("activity-") ||
+      entry.id === "picture-options" ||
+      PLACED_WORDS.has(entry.id),
+  )
   .flatMap((entry) => {
     const step = entry.screen("missed");
     const missed = missedAnswer(step);

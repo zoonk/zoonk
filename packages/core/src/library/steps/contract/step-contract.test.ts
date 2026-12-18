@@ -63,6 +63,11 @@ const contents: StepContentByKind = {
   matchColumns: { pairs: [{ left: "perro", right: "dog" }] },
   multipleChoice: { options: [{ feedback: "Right.", id: "a", isCorrect: true, text: "dog" }] },
   reading: {},
+  reply: {
+    cue: "Say hello.",
+    partner: "Ticket clerk",
+    thread: [{ speaker: "them", text: "Buongiorno!" }],
+  },
   spokenAnswer: {
     language: "es",
     prompt: "Say it out loud.",

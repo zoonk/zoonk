@@ -162,7 +162,7 @@ internal fun QuestionScene(content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QUESTION_SPACING), content = content)
 }
 
-private val QUESTION_SPACING = 16.dp
+internal val QUESTION_SPACING = 16.dp
 
 private val BUDDY_FACE = 24.dp
 
@@ -216,6 +216,59 @@ val LocalBoardMisses = compositionLocalOf<MutableState<(@Composable () -> Unit)?
 @Composable
 fun rememberBoardMisses(screen: Any): MutableState<(@Composable () -> Unit)?> = remember(screen) { mutableStateOf(null) }
 
+private val REPLY_VERDICT_ROOM = 160.dp
+
+/** The first of a thread's earlier lines shown: the oldest leave, whole, until the rest fit [room]. */
+private fun firstThatFits(
+    heights: List<Int>,
+    room: Int,
+): Int {
+    var left = room
+    var first = heights.size
+    while (first > 0 && heights[first - 1] <= left) {
+        first--
+        left -= heights[first]
+    }
+    return first
+}
+
+@Composable
+internal fun rememberLinesFit(): LinesFit {
+    val room = with(LocalDensity.current) { (REPLY_VERDICT_ROOM * fontScale).roundToPx() }
+    return remember(room) { LinesFit(room) }
+}
+
+/**
+ * Fit once while editing and hold through the check and back: Try again keeps the editing fit while the verdict leaves,
+ * and only a view that grows past it fits again. A restored verdict already occupies its share of the view.
+ */
+internal class LinesFit(
+    private val verdictRoom: Int,
+) {
+    private var first = -1
+    private var height = -1
+    private var atRest = false
+
+    fun firstShown(
+        atRest: Boolean,
+        height: Int,
+        occupied: Int,
+        heights: List<Int>,
+    ): Int {
+        val grewAtRest = atRest && this.atRest && height > this.height
+        val resizedWhileChecked = !atRest && !this.atRest && height != this.height
+        if (first < 0 || grewAtRest || resizedWhileChecked) {
+            this.height = height
+            this.atRest = atRest
+            val room = height - occupied - if (atRest) verdictRoom else 0
+            first = firstThatFits(heights, room)
+        } else {
+            this.atRest = atRest
+        }
+        return first
+    }
+}
+
 /**
  * A word bank's screen. In one narrow column the bank sits at the bottom of the view, just above the
  * actions, so it stays under the learner's thumb while the answer grows; once the screen outgrows the
@@ -224,6 +277,8 @@ fun rememberBoardMisses(screen: Any): MutableState<(@Composable () -> Unit)?> = 
 @Composable
 internal fun WordBankScene(
     checked: Boolean,
+    history: (@Composable () -> Unit)? = null,
+    atRest: Boolean = !checked,
     question: @Composable ColumnScope.() -> Unit,
     bank: @Composable () -> Unit,
 ) {
@@ -232,21 +287,34 @@ internal fun WordBankScene(
         window.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) &&
             window.windowPosture.allVerticalHingeBounds.isEmpty()
 
-    val content: @Composable () -> Unit = {
-        QuestionScene(question)
-        Box(Modifier.padding(top = QUESTION_SPACING, bottom = 8.dp)) { bank() }
-    }
-    val modifier = Modifier.fillMaxWidth().then(if (wide) Modifier else Modifier.layoutId(FillsView))
-    Layout(content, modifier) { parts, constraints ->
+    val fit = rememberLinesFit()
+    val modifier = Modifier.fillMaxWidth().then(if (wide && history == null) Modifier else Modifier.layoutId(FillsView))
+    Layout(
+        contents =
+            listOf(
+                { history?.invoke() },
+                { QuestionScene(question) },
+                { Box(Modifier.padding(top = QUESTION_SPACING, bottom = 8.dp)) { bank() } },
+            ),
+        modifier = modifier,
+    ) { (historyParts, questionPart, bankPart), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val answer = parts.first().measure(loose)
-        val tiles = parts.last().measure(loose)
-        val combined = answer.height + tiles.height
-        val fits = !checked || constraints.minHeight == 0 || combined <= constraints.minHeight
-        val height = constraints.constrainHeight(if (fits) combined else answer.height)
+        val lines = historyParts.map { it.measure(loose) }
+        val answer = questionPart.single().measure(loose)
+        val tiles = bankPart.single().measure(loose)
+        val shown = lines.drop(fit.firstShown(atRest, constraints.minHeight, answer.height + tiles.height, lines.map { it.height }))
+        val aboveBank = shown.sumOf { it.height } + answer.height
+        val combined = aboveBank + tiles.height
+        val fits = wide || !checked || constraints.minHeight == 0 || combined <= constraints.minHeight
+        val height = constraints.constrainHeight(if (fits) combined else aboveBank)
         layout(constraints.constrainWidth(maxOf(answer.width, tiles.width)), height) {
-            answer.placeRelative(0, 0)
-            if (fits) tiles.placeRelative(0, height - tiles.height)
+            var y = 0
+            shown.forEach { line ->
+                line.placeRelative(0, y)
+                y += line.height
+            }
+            answer.placeRelative(0, y)
+            if (fits) tiles.placeRelative(0, if (wide) aboveBank else height - tiles.height)
         }
     }
 }

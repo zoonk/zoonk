@@ -43,7 +43,7 @@ describe(checkOrderCandidates, () => {
     ).resolves.toStrictEqual([
       {
         otherOrders: ["Plants in many places grow"],
-        otherTranslationOrders: ["em muitos lugares Plantas crescem"],
+        otherTranslationOrders: ["Em muitos lugares plantas crescem"],
       },
     ]);
   });
@@ -99,8 +99,8 @@ describe(checkOrderCandidates, () => {
       }),
     ).resolves.toStrictEqual([
       {
-        otherOrders: ["in many places Plants grow"],
-        otherTranslationOrders: ["in many places Plants grow"],
+        otherOrders: ["In many places plants grow"],
+        otherTranslationOrders: ["In many places plants grow"],
       },
     ]);
 
@@ -147,7 +147,7 @@ describe(checkOrderCandidates, () => {
     await expect(
       checkOrderCandidates({ ...languages, candidates, sentences: [sentence] }),
     ).resolves.toStrictEqual([
-      { otherOrders: [], otherTranslationOrders: ["Eu tomei o ônibus", "peguei o ônibus"] },
+      { otherOrders: [], otherTranslationOrders: ["Eu tomei o ônibus", "Peguei o ônibus"] },
     ]);
   });
 });

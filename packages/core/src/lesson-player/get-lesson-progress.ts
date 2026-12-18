@@ -5,6 +5,7 @@ import { readSavedLessonIds } from "../learner/facts/saved-lessons";
 import { getSession } from "../users/get-session";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
 import { savedPlace } from "./_utils/saved-place";
+import { readExcusedStepIds } from "./_utils/unchecked-answers";
 import { type LibraryLessonRun } from "./contract";
 import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
 
@@ -14,6 +15,7 @@ export async function getLessonVisit({
   lessonId: string;
 }): Promise<{
   guestRuns?: { guestId: string; runId: string }[];
+  optionalStepIds?: string[];
   place?: LibraryLessonRun["place"];
   resume: LibraryLessonRun["answers"];
   saved: boolean;
@@ -28,18 +30,21 @@ export async function getLessonVisit({
 
   const userId = session.user.id;
 
-  const [{ attempts, guestRuns, places, takes }, played, saved] = await Promise.all([
-    readLessonProgressAnswers(userId, lessonId.toLowerCase()),
-    getPlayableLibraryLesson({ lessonId }),
-    readSavedLessonIds(userId),
-  ]);
+  const [{ attempts, guestRuns, places, takes, uncheckedStepIds }, played, saved] =
+    await Promise.all([
+      readLessonProgressAnswers(userId, lessonId.toLowerCase()),
+      getPlayableLibraryLesson({ lessonId }),
+      readSavedLessonIds(userId),
+    ]);
 
   const lesson = played?.status === "ready" ? played.lesson : null;
 
   const resume = await restoreRunAnswers({ attempts, lesson, takes, userId });
+  const optionalStepIds = readExcusedStepIds({ answers: attempts, uncheckedStepIds });
 
   return {
     ...(lesson && guestRuns.length > 0 && { guestRuns }),
+    ...(optionalStepIds.length > 0 && { optionalStepIds }),
     ...savedPlace({ places, steps: lesson?.steps ?? [] }),
     resume,
     saved: saved.has(lessonId.toLowerCase()),

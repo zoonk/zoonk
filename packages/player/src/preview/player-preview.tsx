@@ -1,7 +1,7 @@
 "use client";
 
 import { type LessonStepCheckResult } from "@zoonk/core/lesson-player/contract";
-import { SpeechPlayerProvider, type VoiceText } from "@zoonk/learn/speech/speech-player-provider";
+import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { useMemo } from "react";
 import { LessonPlayerProvider } from "../lesson/lesson-player-provider";
 import { LessonPlayerShell } from "../lesson/lesson-player-shell";
@@ -14,8 +14,6 @@ import { missedAnswer, rightAnswer } from "./preview-answers";
 import { type PreviewState } from "./preview-catalog";
 import { PREVIEW_LEARNER_ID, localAdapters } from "./preview-lesson";
 import { PreviewLink } from "./preview-link";
-
-const noVoice: VoiceText = () => Promise.resolve({ limit: null, status: "failed" });
 
 const ROUTES = {
   exit: "/",
@@ -121,7 +119,7 @@ export function PlayerPreview({
   const firstAnswer = checks ? shown : null;
 
   return (
-    <SpeechPlayerProvider voice={noVoice}>
+    <SpeechPlayerProvider voice={null}>
       <LessonPlayerProvider
         adapters={adapters}
         firstAnswer={firstAnswer}

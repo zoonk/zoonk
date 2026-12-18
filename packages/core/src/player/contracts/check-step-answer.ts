@@ -63,13 +63,17 @@ function checkTranslationStep(step: CheckableStep, answer: SelectedAnswer): Answ
   return checkTranslationAnswer(step.word.id, answer.selectedOptionId, step.word.word);
 }
 
-function checkReadingStep(step: CheckableStep, answer: SelectedAnswer): AnswerResult | null {
-  if (step.kind !== "reading" || answer.kind !== "reading" || !step.sentence) {
+function checkSentenceStep(step: CheckableStep, answer: SelectedAnswer): AnswerResult | null {
+  if (
+    (answer.kind !== "reading" && answer.kind !== "reply") ||
+    step.kind !== answer.kind ||
+    !step.sentence
+  ) {
     return null;
   }
 
   const acceptedWords = buildAcceptedArrangeWordSequences({
-    kind: "reading",
+    kind: answer.kind,
     otherOrders: step.sentence.otherSentenceOrders,
     text: step.sentence.sentence,
   });
@@ -114,7 +118,8 @@ export function checkStepAnswer(step: CheckableStep, answer: SelectedAnswer): An
     case "multipleChoice":
       return checkMultipleChoiceStep(step, answer);
     case "reading":
-      return checkReadingStep(step, answer);
+    case "reply":
+      return checkSentenceStep(step, answer);
     case "translation":
       return checkTranslationStep(step, answer);
     case "alphabet":

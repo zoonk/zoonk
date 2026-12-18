@@ -1,5 +1,7 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
+import { getString } from "@zoonk/utils/json";
+import { findSavedAttempt, getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 import { loadProgressSince } from "./lesson-runs";
 
@@ -49,4 +51,25 @@ export async function findClosingAnswer({
     isCorrect === false && answers.length >= MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW;
 
   return missedEnough ? (answers[0]?.id ?? null) : null;
+}
+
+/** A guest's answers keep their ids once they sign up; an answer sent without a key is a new attempt. */
+export async function findRunAttempt({
+  key,
+  run,
+  stepId,
+  userId,
+}: {
+  key?: string;
+  run: Pick<LearningEvent, "contentIds">;
+  stepId: string;
+  userId: string;
+}) {
+  const attemptId = getAnswerAttemptId({
+    key: key ?? crypto.randomUUID(),
+    questionId: stepId,
+    userId: getString(run.contentIds, "guestId") ?? userId,
+  });
+
+  return { attemptId, saved: key ? await findSavedAttempt({ attemptId, userId }) : null };
 }

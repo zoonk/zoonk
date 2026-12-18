@@ -43,7 +43,7 @@ export function findPlainTextProblems(value: unknown): string[] {
 }
 
 /** Lesson explanations can quote a word in code. Answers, translations and distractors are literal. */
-const LESSON_PROSE = new Set(["explanation", "feedback", "keyPoints", "note", "summary", "why"]);
+const LESSON_PROSE = new Set(["explanation", "feedback", "keyPoints", "note", "summary"]);
 
 export function findLessonTextProblems(value: unknown): string[] {
   if (Array.isArray(value)) {

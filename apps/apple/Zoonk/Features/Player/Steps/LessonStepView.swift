@@ -626,19 +626,15 @@ private struct SpokenAnswerStepView: View {
   }
 }
 
-/// Keep the prompt still when the check hides the switches. Large text needs that space for
-/// the learner's answer and verdict.
+/// The way out stays where it was at a check, only dimmed, as main's does, so nothing above the
+/// bar moves.
 struct LessonWayOut: ViewModifier {
-  @Environment(\.stacksContent) private var isStacked
   let isLocked: Bool
 
   func body(content: Content) -> some View {
-    if !isLocked || !isStacked {
-      ButtonRow { content }
-        .disabled(isLocked)
-        .opacity(isLocked ? 0 : 1)
-        .accessibilityHidden(isLocked)
-    }
+    ButtonRow { content }
+      .disabled(isLocked)
+      .opacity(isLocked ? 0.5 : 1)
   }
 }
 

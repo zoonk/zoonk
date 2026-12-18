@@ -177,6 +177,7 @@
     "./journey/resume-goal-bar": "./src/journey/resume-goal-bar.tsx",
     "./language/conversation/call-preview": "./src/language/conversation/call-preview.tsx",
     "./language/conversation/conversation-intro": "./src/language/conversation/conversation-intro.tsx",
+    "./language/conversation/conversation-parts": "./src/language/conversation/conversation-parts.tsx",
     "./language/conversation/conversation-result": "./src/language/conversation/conversation-result.tsx",
     "./language/conversation/conversation-screen": "./src/language/conversation/conversation-screen.tsx",
     "./language/conversation/speaking-mock-result": "./src/language/conversation/speaking-mock-result.tsx",

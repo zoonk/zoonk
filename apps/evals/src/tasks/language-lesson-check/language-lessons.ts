@@ -3,7 +3,7 @@ import { type LanguageLessonCheckInput } from "./test-cases";
 
 const italianGreetings: LanguageLessonCheckInput = {
   lesson: {
-    dialogue: null,
+    conversation: null,
     patternTable: null,
     practice: [
       {
@@ -119,7 +119,7 @@ const italianGreetings: LanguageLessonCheckInput = {
 
 const spanishSlowly: LanguageLessonCheckInput = {
   lesson: {
-    dialogue: null,
+    conversation: null,
     patternTable: null,
     practice: [
       {
@@ -237,7 +237,7 @@ const spanishSlowly: LanguageLessonCheckInput = {
 
 const englishIntroductions: LanguageLessonCheckInput = {
   lesson: {
-    dialogue: null,
+    conversation: null,
     patternTable: null,
     practice: [
       {
@@ -356,7 +356,7 @@ const englishIntroductions: LanguageLessonCheckInput = {
 
 const italianPastWeather: LanguageLessonCheckInput = {
   lesson: {
-    dialogue: null,
+    conversation: null,
     patternTable: null,
     practice: [
       {
@@ -472,7 +472,7 @@ const italianPastWeather: LanguageLessonCheckInput = {
 
 const italianFurniture: LanguageLessonCheckInput = {
   lesson: {
-    dialogue: null,
+    conversation: null,
     patternTable: null,
     practice: [
       {
@@ -587,7 +587,7 @@ const italianFurniture: LanguageLessonCheckInput = {
 
 const swedishNames: LanguageLessonCheckInput = {
   lesson: {
-    dialogue: null,
+    conversation: null,
     patternTable: null,
     practice: [
       {

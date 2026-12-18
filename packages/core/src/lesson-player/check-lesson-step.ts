@@ -1,22 +1,17 @@
 import "server-only";
 import { type StepKind, type TransactionClient } from "@zoonk/db";
-import { getString } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import {
   loadLanguageStepEvidence,
   writeLanguageStepEvidence,
 } from "../language/levels/record-language-evidence";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
-import {
-  findSavedAttempt,
-  getAnswerAttemptId,
-  recordAnswerOnce,
-} from "../learner/_utils/answer-once";
+import { recordAnswerOnce } from "../learner/_utils/answer-once";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { recordLessonWindowAnswer } from "../sessions/_utils/record-lesson-window";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
-import { findClosingAnswer } from "./_utils/answer-recording";
+import { findClosingAnswer, findRunAttempt } from "./_utils/answer-recording";
 import { checkSaved, toCheckResult } from "./_utils/check-results";
 import { excuseFixedAnswer, loadStepToCheck } from "./_utils/fixed-screens";
 import { type LessonAnswerVerdict } from "./_utils/grade-lesson-answer";
@@ -45,6 +40,7 @@ export type LessonStepCheckOutcome =
   | { result: LessonStepCheckResult; status: "checked" }
   | { status: "invalid" }
   | { status: "notFound" }
+  | { status: "retryable" }
   | { status: "runEnded" }
   | { status: "unauthorized" };
 
@@ -62,7 +58,7 @@ async function recordCheck({
   userId,
   verdict,
 }: {
-  attemptId?: string;
+  attemptId: string;
   input: LessonStepCheckInput;
   receivedAt: Date;
   row: PlayableStepRow;
@@ -228,13 +224,7 @@ async function checkRunStep({
   stepId: string;
   userId: string;
 }): Promise<LessonStepCheckOutcome> {
-  const owner = getString(run.contentIds, "guestId") ?? userId;
-
-  const attemptId = input.attemptId
-    ? getAnswerAttemptId({ key: input.attemptId, questionId: stepId, userId: owner })
-    : undefined;
-
-  const saved = attemptId ? await findSavedAttempt({ attemptId, userId }) : null;
+  const { attemptId, saved } = await findRunAttempt({ key: input.attemptId, run, stepId, userId });
 
   // Saved answers remain replayable after their run ends. A refused answer moved past nothing, so
   // it leaves the lesson's held takes to the run still open.
@@ -278,8 +268,10 @@ async function checkRunStep({
       userId,
     })) === null;
 
-  const verdict = await gradeRunAnswer({
+  const graded = await gradeRunAnswer({
     answer,
+    attemptId,
+    durationMs: input.durationMs,
     isRecorded,
     row,
     run,
@@ -288,13 +280,23 @@ async function checkRunStep({
     userId,
   });
 
-  const excused = saved ? null : await excuseFixedAnswer({ run, screen: row, verdict });
+  if (graded.status === "retryable") {
+    return graded;
+  }
 
-  if (excused || !verdict) {
+  const ready = graded.status === "ready" ? graded.grade : null;
+
+  const excused = saved
+    ? null
+    : await excuseFixedAnswer({ run, screen: row, verdict: ready?.verdict ?? null });
+
+  if (excused || !ready) {
     return excused
       ? { result: toCheckResult({ savedMistake: false, verdict: excused }), status: "checked" }
       : { status: "invalid" };
   }
+
+  const { verdict } = ready;
 
   if (saved) {
     return {
@@ -314,7 +316,7 @@ async function checkRunStep({
 
   return recordCheck({
     attemptId,
-    input: { ...input, answer },
+    input: { ...input, answer: ready.answer, durationMs: ready.durationMs },
     receivedAt,
     row,
     run,

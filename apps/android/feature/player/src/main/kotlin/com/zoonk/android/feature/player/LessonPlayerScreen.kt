@@ -125,6 +125,7 @@ import com.zoonk.android.feature.player.steps.LessonMapView
 import com.zoonk.android.feature.player.steps.LocalAskSimpler
 import com.zoonk.android.feature.player.steps.LocalBoardMisses
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
+import com.zoonk.android.feature.player.steps.LocalScreenArrival
 import com.zoonk.android.feature.player.steps.LocalScreenWork
 import com.zoonk.android.feature.player.steps.LocalStepViewHeight
 import com.zoonk.android.feature.player.steps.LocalVisibleAnswer
@@ -614,6 +615,7 @@ fun LessonPlayer(
                         onSubscribe = { exits.open(AppRoute.Subscription) },
                     )
                 },
+                targetLanguage = language.languages.target,
             )
         }
     }
@@ -751,6 +753,11 @@ private fun Content(
             // A new screen starts at its top; the same one recreated (the book folding, a rotation) stays where it was.
             var scrolledTo by rememberSaveable { mutableStateOf<String?>(null) }
             val screenKey = "${step.id}:${state.position}"
+            // A screen arrives when Continue moves the lesson on to one not answered yet; a reopened lesson, Back or a
+            // recreation shows it still.
+            var furthest by rememberSaveable { mutableIntStateOf(state.position) }
+            val arrived = remember(screenKey) { state.enteredByContinue && state.position > furthest && !state.reviewing }
+            SideEffect { furthest = maxOf(furthest, state.position) }
             // "From the lesson" sits in the one column or on the page before the fold, so the screens it's open on are kept
             // here, each for its round.
             var openRecaps by rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -794,6 +801,7 @@ private fun Content(
             CompositionLocalProvider(
                 LocalScreenWork provides work,
                 LocalBoardMisses provides boardMisses,
+                LocalScreenArrival provides arrived,
             ) {
                 BoxWithConstraints(
                     Modifier

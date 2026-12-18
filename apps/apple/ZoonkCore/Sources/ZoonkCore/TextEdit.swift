@@ -10,6 +10,7 @@ public nonisolated struct TextEdit {
     // Use the caret to disambiguate identical text on both sides of the edit.
     var oldEnd = old.endIndex
     var newEnd = new.endIndex
+    var endsAtCaret = false
 
     if let insertionEnd, insertionEnd <= new.endIndex {
       let tail = new[insertionEnd...]
@@ -17,6 +18,7 @@ public nonisolated struct TextEdit {
       if let start, old[start...] == tail {
         oldEnd = start
         newEnd = tail.startIndex
+        endsAtCaret = true
       }
     }
 
@@ -28,7 +30,7 @@ public nonisolated struct TextEdit {
       new.formIndex(after: &newStart)
     }
 
-    while oldEnd > oldStart, newEnd > newStart {
+    while !endsAtCaret, oldEnd > oldStart, newEnd > newStart {
       let oldPrevious = old.index(before: oldEnd)
       let newPrevious = new.index(before: newEnd)
       guard old[oldPrevious] == new[newPrevious] else { break }

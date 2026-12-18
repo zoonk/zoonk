@@ -9,7 +9,7 @@ import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.android.ui.components.TaskSegment
 
-enum class PrimaryLabel { Check, Continue, NextStep, SeeAnswer, TryAgain }
+enum class PrimaryLabel { Check, Continue, NextStep, SeeAnswer, Send, TryAgain }
 
 /** [reveals]: a guess with nothing picked, whose See answer shows the answer without one (main's `reveal`). */
 @Immutable
@@ -58,6 +58,7 @@ private fun LessonAnswer?.isReady(): Boolean =
         null -> false
         is LessonAnswer.Listening -> arrangedWords.isNotEmpty()
         is LessonAnswer.Reading -> arrangedWords.isNotEmpty()
+        is LessonAnswer.Reply -> arrangedWords.isNotEmpty()
         else -> writtenText?.isNotBlank() ?: true
     }
 
@@ -87,7 +88,12 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
 
     return PrimaryAction(
         isCheck = true,
-        label = if (isGuess) PrimaryLabel.SeeAnswer else PrimaryLabel.Check,
+        label =
+            when {
+                isGuess -> PrimaryLabel.SeeAnswer
+                step.kind == StepKind.Reply -> PrimaryLabel.Send
+                else -> PrimaryLabel.Check
+            },
         enabled = answers[step.id].isReady() && !step.isRequiredPictureDrawing,
     )
 }

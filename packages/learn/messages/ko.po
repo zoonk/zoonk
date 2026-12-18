@@ -969,6 +969,14 @@ msgctxt "4tdaRm"
 msgid "See result"
 msgstr "결과 보기"
 
+#. Sends the learner's reply in a lesson's conversation to be checked.
+#: src/_components/question-actions.tsx
+#: src/language/conversation/call-reply.tsx
+#: src/research/request-material-box.tsx
+msgctxt "9WRlF4"
+msgid "Send"
+msgstr "보내기"
+
 #: src/_components/question-actions.tsx
 msgctxt "QriCsD"
 msgid "Previous screen"
@@ -5704,12 +5712,6 @@ msgstr "답변 입력"
 msgctxt "Gh0GOH"
 msgid "Or type your reply"
 msgstr "또는 답변을 입력하세요"
-
-#: src/language/conversation/call-reply.tsx
-#: src/research/request-material-box.tsx
-msgctxt "9WRlF4"
-msgid "Send"
-msgstr "보내기"
 
 #: src/language/conversation/call-result-steps.tsx
 msgctxt "gc2Yof"

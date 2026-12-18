@@ -54,7 +54,7 @@ const MOVES_ON_PURPOSE: readonly {
   within: string;
 }[] = [
   {
-    entries: /^(?:language-)?(?:reading|listening|fillBlank)/u,
+    entries: /^(?:language-)?(?:reading|listening|fillBlank|reply)/u,
     reason: "below `lg` the word bank sits on the bar and rises with it",
     sizes: PHONES,
     within: '[role="group"][aria-label="Word bank"]',
@@ -352,7 +352,7 @@ function isJudged() {
 
 /** A board judged pair by pair has no Check: with its pairs made, its action waits as Continue. */
 async function check() {
-  await press(/^(?:Check|Continue|See answer)/u);
+  await press(/^(?:Check|Continue|See answer|Send)/u);
 
   await expect.poll(isJudged, { interval: 10 }).toBe(true);
 
@@ -438,7 +438,7 @@ async function checkHeldAnswer({
 
   await press(/^Try again/u);
 
-  await expect.poll(() => mainAction()?.textContent, { interval: 10 }).toMatch(/^Check/u);
+  await expect.poll(() => mainAction()?.textContent, { interval: 10 }).toMatch(/^(?:Check|Send)/u);
 
   return [...moved, ...(await checkOnce({ entry, size }))];
 }

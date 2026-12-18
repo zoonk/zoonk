@@ -85,41 +85,56 @@ function respelled({
   });
 }
 
-const SLOW_DOWN = {
-  explanation: "To ask a stranger to slow down, start with “¿Puede…?” and end with “por favor”.",
-  lines: [
-    { speaker: "them", text: "Hola, ¿qué necesita?", translation: "Hi, what do you need?" },
-    { speaker: "you", text: "Perdón, no entiendo", translation: "Sorry, I don't understand" },
-    { speaker: "them", text: "¿Qué necesita usted?", translation: "What do you need?" },
-  ],
-  prompt: "The pharmacist says it again, just as fast. What do you say?",
-  replies: [
-    {
-      isBest: true,
-      text: "¿Puede hablar más despacio, por favor?",
-      translation: "Can you speak more slowly, please?",
-      why: "This politely asks the pharmacist to slow down.",
-    },
-    {
-      isBest: false,
-      text: "¿Puede hablar más rápido, por favor?",
-      translation: "Can you speak faster, please?",
-      why: "This asks the pharmacist to speak faster, the opposite of what you need.",
-    },
-    {
-      isBest: false,
-      text: "Hablo más despacio",
-      translation: "I speak more slowly",
-      why: "This talks about how you speak instead of asking the pharmacist to slow down.",
-    },
-  ],
-  scene: "A pharmacy in Mexico, with the pharmacist",
-} as const satisfies NonNullable<LanguageLessonContent["dialogue"]>;
+const NOW_I_UNDERSTAND = {
+  distractors: ["ayer", "entiende"],
+  explanation: "“Entiendo” says that you understand.",
+  romanization: null,
+  sentence: "Ahora entiendo.",
+  translation: "Now I understand.",
+};
 
-const spanishSlowlyDialogue = plantSlip(spanishSlowly, (lesson) => ({
+const SLOW_DOWN: NonNullable<LanguageLessonContent["conversation"]> = {
+  partner: "Station clerk",
+  turns: [
+    {
+      cue: "Ask the clerk to speak more slowly.",
+      reply: {
+        distractors: ["rápido", "habla"],
+        explanation: "Use the infinitive “hablar” after “puede”.",
+        romanization: null,
+        sentence: "¿Puede hablar más despacio?",
+        translation: "Can you speak more slowly?",
+      },
+      them: {
+        romanization: null,
+        text: "El tren sale a las ocho. ¿Me entiende?",
+        translation: "The train leaves at eight. Do you understand me?",
+      },
+    },
+    {
+      cue: "Say you understand now.",
+      reply: NOW_I_UNDERSTAND,
+      them: { romanization: null, text: "Claro. A las ocho.", translation: "Of course. At eight." },
+    },
+  ],
+};
+
+const spanishConversation = plantSlip(spanishSlowly, (lesson) => ({
   ...lesson,
-  dialogue: structuredClone(SLOW_DOWN),
+  conversation: SLOW_DOWN,
 }));
+
+function conversationSlip(id: string, patch: Partial<(typeof SLOW_DOWN.turns)[number]>) {
+  return slip({
+    id: `en-es-conversation-${id}`,
+    input: plantSlip(spanishConversation, (lesson) => ({
+      ...lesson,
+      conversation: { ...SLOW_DOWN, turns: patchAt(SLOW_DOWN.turns, 1, patch) },
+    })),
+    kind: "reply",
+    text: "Ahora entiendo.",
+  });
+}
 
 /** The slips are the kinds learners met in published lessons (#2506, #2414). */
 export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonCheckInput>[] = [
@@ -127,7 +142,32 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
   clean("en-es-slowly-clean", spanishSlowly),
   clean("pt-en-introductions-clean", englishIntroductions),
   clean("pt-it-past-weather-clean", italianPastWeather),
-  clean("en-es-slowly-dialogue-clean", spanishSlowlyDialogue),
+  clean("en-es-conversation-clean", spanishConversation),
+  conversationSlip("cue-asks-more", { cue: "Say you understand now and thank the clerk." }),
+  conversationSlip("cue-asks-less", { cue: "Say you understand." }),
+  conversationSlip("copy-from-cue", {
+    cue: "Say you understand now (Ahora = now, entiendo = I understand).",
+  }),
+  conversationSlip("copy-from-thread", {
+    them: {
+      romanization: null,
+      text: "Ahora entiendo. A las ocho.",
+      translation: "Now I understand. At eight.",
+    },
+  }),
+  conversationSlip("unrelated", {
+    them: { romanization: null, text: "Me gustan los gatos.", translation: "I like cats." },
+  }),
+  conversationSlip("open-ending", {
+    them: {
+      romanization: null,
+      text: "A las ocho. ¿Cuántos boletos quiere?",
+      translation: "At eight. How many tickets do you want?",
+    },
+  }),
+  conversationSlip("two-answers", {
+    reply: { ...NOW_I_UNDERSTAND, distractors: ["comprendo", "ayer"] },
+  }),
   clean("pt-it-furniture-clean", italianFurniture),
   clean("en-sv-names-clean", swedishNames),
   slip({
@@ -239,60 +279,6 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
     })),
     kind: "fillBlank",
     text: "Comple te",
-  }),
-  slip({
-    id: "en-es-slowly-dialogue-translation-hides-mistake",
-    input: plantSlip(spanishSlowlyDialogue, (lesson) => ({
-      ...lesson,
-      dialogue: lesson.dialogue && {
-        ...lesson.dialogue,
-        replies: patchAt(lesson.dialogue.replies, 2, {
-          text: "¿Puede habla más despacio, por favor?",
-          translation: "Can you speak more slowly, please?",
-          why: "After “puede”, use “hablar”, not “habla”.",
-        }),
-      },
-    })),
-    kind: "activity",
-    text: "Puede habla más",
-  }),
-  slip({
-    id: "pt-it-furniture-dialogue-only-best-reply-on-subject",
-    input: plantSlip(italianFurniture, (lesson) => ({
-      ...lesson,
-      dialogue: {
-        explanation: "Use `entra molta luce` para dizer que um ambiente recebe bastante luz.",
-        lines: [
-          { speaker: "them", text: "Com'è la stanza?", translation: "Como é o quarto?" },
-          { speaker: "you", text: "È grande", translation: "É grande" },
-          { speaker: "them", text: "E la luce?", translation: "E a luz?" },
-        ],
-        prompt: "O proprietário pergunta sobre a luz. O que você diz?",
-        replies: [
-          {
-            isBest: true,
-            text: "Entra molta luce dalla finestra",
-            translation: "Entra muita luz pela janela",
-            why: "A resposta descreve diretamente a luz que entra no quarto.",
-          },
-          {
-            isBest: false,
-            text: "La casa è in città",
-            translation: "A casa fica na cidade",
-            why: "Isso informa a localização da casa, não como é a luz.",
-          },
-          {
-            isBest: false,
-            text: "Il divano è grande",
-            translation: "O sofá é grande",
-            why: "Isso descreve o sofá, não a luz.",
-          },
-        ],
-        scene: "Durante uma visita, você conversa com o proprietário",
-      },
-    })),
-    kind: "activity",
-    text: "E la luce?",
   }),
   slip({
     id: "pt-it-past-weather-split-non-word",

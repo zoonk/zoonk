@@ -97,7 +97,7 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
             <Said lead={t("I want to")} words={goal} />
             <Stem />
             <Plate
-              alt={t("A taxi driver asks where to go, with three replies to choose from.")}
+              alt={t("A taxi driver asks where to go, and you build the reply from word tiles.")}
               name="languageDialogue"
             />
           </Scene>

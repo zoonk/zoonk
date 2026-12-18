@@ -24,6 +24,7 @@ import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.LanguageStepView
 import com.zoonk.android.feature.player.language.LessonLanguage
 import com.zoonk.android.feature.player.language.languageOptionAnswer
+import com.zoonk.android.feature.player.language.replyLines
 import com.zoonk.android.feature.player.language.toExercise
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
@@ -47,6 +48,12 @@ internal fun FocusPrimaryOnceChecked(
     val moveFocus = rememberMoveFocus()
     LaunchedEffect(checked) { if (checked && sent) moveFocus(primary) }
 }
+
+/**
+ * Whether the screen in view came on the learner's Continue, never a reopened lesson, Back or a screen already answered: a
+ * conversation's line plays as it arrives, and only then.
+ */
+val LocalScreenArrival = compositionLocalOf { false }
 
 /** How tall a screen's one column shows at once; null where the screen isn't in one column. */
 val LocalStepViewHeight = compositionLocalOf<Dp?> { null }
@@ -178,7 +185,16 @@ fun StepView(
             }
 
             is StepContent.Language -> {
-                LanguageStepView(content, answer, result ?: state.missedTry, locked, language, actions, part)
+                LanguageStepView(
+                    content,
+                    answer,
+                    result ?: state.missedTry,
+                    locked,
+                    language,
+                    actions,
+                    part,
+                    thread = state.replyLines(step, includeAnswer = false),
+                )
             }
 
             is StepContent.Unsupported -> {

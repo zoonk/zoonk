@@ -316,7 +316,12 @@ export async function resolveVocabulary(
           ...fields,
           audioUrl: row?.audioUrl ?? null,
           id,
-          ordersOwedAt: null,
+          ordersOwedAt: list.screens.some(
+            (screen) =>
+              "kind" in screen && screen.kind === "reply" && screen.sentence === entry.key,
+          )
+            ? (allocated?.after.sentences[index]?.ordersOwedAt ?? new Date().toISOString())
+            : null,
           organizationId: organization.id,
           romanization: romanize({ entry, model: "Sentence", path, row }),
         },

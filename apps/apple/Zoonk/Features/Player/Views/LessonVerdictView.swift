@@ -5,6 +5,8 @@ struct ShownVerdict: Equatable {
   let answer: LessonAnswer?
   let result: LessonStepResult?
   let fixing: Bool
+  /// What the learner sent on this conversation's turns, by the lesson's sentence for each.
+  var sentReplies: [String: String] = [:]
 
   init?(_ state: LessonPlayerState) {
     guard let step = state.currentStep else { return nil }
@@ -16,6 +18,7 @@ struct ShownVerdict: Equatable {
     } else {
       return nil
     }
+    sentReplies = state.sentReplies(in: step)
   }
 
   init(step: LessonStep, answer: LessonAnswer?, result: LessonStepResult?, fixing: Bool = false) {
@@ -60,7 +63,7 @@ extension ShownVerdict {
   static let answerLength = 120
 
   private static let sentenceKinds: Set<LessonStepKind> = [
-    .fillBlank, .listening, .reading, .spokenAnswer, .typedAnswer,
+    .fillBlank, .listening, .reading, .reply, .spokenAnswer, .typedAnswer,
   ]
 
   var correctAnswer: String? {
@@ -205,15 +208,18 @@ extension ShownVerdict {
     guard let result, result.isCorrect, result.checked else { return nil }
 
     switch answer {
-    case .reading, .listening: return result.correctAnswer
+    case .reading, .reply, .listening: return result.correctAnswer
     default: return nil
     }
   }
 
   /// Why an answer wasn't checked: a question checked a few times today, or a screen a fix changed
   /// after the learner started, which has no answer to show since they may still see the old one.
+  /// A reply shows its right reply alone: the learner just goes on.
   var uncheckedReason: LocalizedStringResource? {
-    guard let result, !result.checked, !result.isSampleAnswer, !result.isDisputed else {
+    guard let result, !result.checked, !result.isSampleAnswer, !result.isDisputed,
+      step.kind != .reply || result.correctAnswer == nil
+    else {
       return nil
     }
 
@@ -236,6 +242,8 @@ extension ShownVerdict {
   func reason(language: String?) -> (reason: String?, more: Bool) {
     if isSolution { return (result?.feedback, false) }
     guard let result, !fixing, result.checked || result.isSampleAnswer else { return (nil, false) }
+    // The lesson's reason explains its own reply; beside another right one it reads in Explain.
+    if step.kind == .reply, result.isCorrect, result.correctAnswer != nil { return (nil, false) }
     if result.checked, !result.isCorrect, case .activity(let content) = step.content,
       content.template == ActivityRenderer.categorize.template,
       let fields = try? content.fields(as: CategorizeFields.self),
@@ -395,6 +403,7 @@ extension ShownVerdict {
       && (answer == nil || answer?.isMissing == true)
 
     return [
+      step.kind == .reply,
       reason(language: language).more,
       isLong,
       alsoCorrect != nil,
@@ -480,6 +489,10 @@ struct LessonExplainView: View {
       {
         LessonTextBlocks(feedback)
           .typeStyle(.passage)
+      }
+
+      if case .language(let exercise, _) = shown.step.content, exercise.kind == .reply {
+        ReplyExplanation(exercise: exercise, sent: shown.sentReplies)
       }
 
       boardMisses

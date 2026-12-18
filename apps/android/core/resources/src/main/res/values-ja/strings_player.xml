@@ -5,6 +5,7 @@
   "player_action_continue": "fb73f37fdda5ea8eac556a79e554161910b6b2566ee5cf21d7a3a97396208528",
   "player_action_next_step": "5e8c8e29407d2517cc35b75a8752fe5d4b97992ef6c571b11b00c2332780f872",
   "player_action_see_answer": "4268d5b5ad73fa744dc91d6bbf90b75ad33ca6f38d7eca67055e8b66ccb35d9b",
+  "player_action_send": "5e14e06df7ce263d739ff76dd72844553d7d810c753ab6a43e6ce0056542c9dd",
   "player_action_try_again": "a9eb09b2d4a926bcc66e6c2d2f6c748e5bc3fd9c1b63a56b184a846a06e4b35b",
   "player_again": "289abe48b19eb8436e2b2c85cab78c697465a1b7ea4eb0da9c70441abb47ddc1",
   "player_ai_note": "1b427d9de684bf3b3ee6b31f980af6da1c0e072bc973f305dfe32e001822e4d2",
@@ -161,6 +162,8 @@
     <string name="player_action_continue">続ける</string>
     <string name="player_action_next_step">次のステップ</string>
     <string name="player_action_see_answer">答えを見る</string>
+    <!-- Main action on a conversation's turn: sends the reply the learner built from word tiles. -->
+    <string name="player_action_send">送信</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
     <string name="player_action_try_again">もう一度試す</string>
     <string name="player_listen_again">もう一度聞く</string>

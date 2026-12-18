@@ -779,16 +779,24 @@ describe("publishing one reviewed lesson screen version", () => {
     ]);
   });
 
-  it("marks an added dialogue as owing the clips of its lines, and a kept screen as owing none", async () => {
-    const [{ lesson, steps }, skill] = await Promise.all([languageLessonFixture(), skillFixture()]);
+  it("marks an added reply as owing the clips of its lines, and a kept screen as owing none", async () => {
+    const [{ lesson, sentence, steps }, skill] = await Promise.all([
+      languageLessonFixture(),
+      skillFixture(),
+    ]);
+
     await prisma.lessonSkill.create({ data: { lessonId: lesson.id, skillId: skill.id } });
-    const dialogue = activityContentFixtures.dialogueSimulator;
-    const fields = { ...dialogue.fields, language: lesson.targetLanguage ?? "" };
+
+    const content = {
+      cue: "Pergunte o valor.",
+      partner: "Proprietário",
+      thread: [{ speaker: "them", text: "Any questions?" }],
+    };
 
     await apply([
       change(lesson.id, [
         ...steps.map(({ id }) => ({ id })),
-        { content: { ...dialogue, fields }, kind: "activity" },
+        { content, kind: "reply", sentence: sentence.id },
       ]),
     ]);
 
@@ -798,7 +806,7 @@ describe("publishing one reviewed lesson screen version", () => {
       screens.map(({ clipsOwedAt, kind }) => ({ kind, owed: clipsOwedAt !== null })),
     ).toStrictEqual([
       ...steps.map(({ kind }) => ({ kind, owed: false })),
-      { kind: "activity", owed: true },
+      { kind: "reply", owed: true },
     ]);
   });
 

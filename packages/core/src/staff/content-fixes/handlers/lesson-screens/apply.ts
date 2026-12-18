@@ -188,6 +188,18 @@ export async function applyLessonScreens(
   }
 
   if (!isDeepStrictEqual(before.sentences, after.sentences)) {
+    if (
+      after.sentences.some(
+        (row) =>
+          row.ordersOwedAt &&
+          !before.sentences.some(
+            (old) => old.id === row.id && old.ordersOwedAt === row.ordersOwedAt,
+          ),
+      )
+    ) {
+      await tx.lesson.update({ data: { sentenceOrdersAttempts: 0 }, where: { id: lessonId } });
+    }
+
     await tx.lessonSentence.deleteMany({
       where: { lessonId, sentenceId: { notIn: after.sentences.map(({ id }) => id) } },
     });

@@ -138,17 +138,16 @@ struct CallPreview: View {
       "Choose a situation", tableName: "Voice", comment: "Choose a private call topic")
     Section {
       PageHeader(heading)
-      TextField(text: $situation, prompt: Text(verbatim: ""), axis: .vertical) { heading }
-        .textFieldStyle(.plain)
-        .lineLimit(4...8)
-        .focused($isFocused)
-        .padding(12)
-        .inputPanel(isFocused: isFocused)
-        .onChange(of: situation) { _, text in
-          if text.utf16.count > 240 {
-            situation = String(text.prefix(whileWithinUTF16: 240))
-          }
-        }
+      FittedTextInput(text: $situation, limit: 240, axis: .vertical) { text, selection in
+        LabeledTextField(
+          text: text, selection: selection, prompt: Text(verbatim: ""), axis: .vertical
+        ) { heading }
+      }
+      .textFieldStyle(.plain)
+      .lineLimit(4...8)
+      .focused($isFocused)
+      .padding(12)
+      .inputPanel(isFocused: isFocused)
     }
     Section {
       example(
@@ -217,16 +216,6 @@ struct CallPreview: View {
     visit.call(input, intent: CallIntent(intro: preview, typing: typing), voice: voice) {
       id, intent in
       if let id { start(id, intent) } else { refresh(source) }
-    }
-  }
-}
-
-extension String {
-  fileprivate func prefix(whileWithinUTF16 limit: Int) -> Substring {
-    var length = 0
-    return prefix { character in
-      length += character.utf16.count
-      return length <= limit
     }
   }
 }
