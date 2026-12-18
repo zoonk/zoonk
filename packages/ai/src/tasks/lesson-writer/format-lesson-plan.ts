@@ -33,7 +33,6 @@ export type LessonWritingContext = {
   sources?: string;
   data?: readonly ConfirmedDataTable[];
   exams?: LessonExam[];
-  setup?: boolean;
   shortAnswers?: boolean;
   usedSituations?: readonly string[];
   thematicMaps?: string;
@@ -135,10 +134,6 @@ function formatTemplates(templates: readonly LessonActivityTemplate[]): string {
     .join("\n");
 }
 
-function getToday(): string {
-  return new Date().toISOString().slice(0, "yyyy-mm-dd".length);
-}
-
 function formatThematicMaps(thematicMaps: string | undefined): string {
   return thematicMaps
     ? `\nMAP_REGION_IDS (\`id = English name\`, by \`baseMapId\`):\n${thematicMaps}\n`
@@ -163,7 +158,7 @@ LANGUAGE: ${getPromptLanguageName({ language: context.language, region: context.
 ${formatLocalContext({ country: context.country, language: context.language, shared: !context.material })}
 ${formatMoneyContext({ country: context.country, language: context.language })}
 ${formatCast({ country: context.country, language: context.language, seed: `${context.courseTitle}:${spec.title}` })}
-LEVEL: ${context.level}${context.setup ? `\nTODAY: ${getToday()}` : ""}
+LEVEL: ${context.level}
 COURSE_TITLE: ${context.courseTitle}
 CHAPTER_TITLE: ${context.chapterTitle}
 LESSON_TITLE: ${spec.title}

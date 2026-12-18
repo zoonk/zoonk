@@ -1,10 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { attemptFixture } from "@zoonk/testing/fixtures/learner";
-import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { stepVariantFixture } from "@zoonk/testing/fixtures/library-steps";
 import { DETECTOR_SCAN_PLOT } from "@zoonk/testing/fixtures/plot-visuals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -18,7 +15,6 @@ import { mockSession } from "../../../_test-utils/mock-session";
 import { loadCheckpointCandidates } from "../../../checkpoints/_utils/checkpoint-candidates";
 import { lessonRunFixture } from "../../../lesson-player/_test-utils/lesson-run-fixture";
 import { checkLessonStep } from "../../../lesson-player/check-lesson-step";
-import { startLibraryLesson } from "../../../lesson-player/start-library-lesson";
 import { loadPracticeItems } from "../../../sessions/_utils/load-practice";
 import { answerStudyQuestion } from "../../../sessions/answer-study-question";
 import { finishStudyBlock } from "../../../sessions/finish-study-block";
@@ -438,94 +434,6 @@ describe(saveLessonContent, () => {
       { visual: { drawnFrom: sourcedChart.drawnFrom, sourceUrl: sourcedChart.sourceUrl } },
       { visual: { kind: "plot", title: DETECTOR_SCAN_PLOT.title } },
     ]);
-  });
-
-  it("records a variant answer against the step only and uses the served version for Hyperdrive", async () => {
-    const tool = "Excel";
-
-    const [{ lesson, skill, workflowRunId }, user, baseUser, chapter] = await Promise.all([
-      claimedLesson(),
-      userFixture(),
-      userFixture(),
-      libraryChapterFixture({ tools: [{ essential: true, name: tool }] }),
-    ]);
-
-    await saveReadyLesson({
-      language: "en",
-      lessonId: lesson.id,
-      screens: [{ ...screen(skill.id), standsAlone: true }],
-      summary: { ideas: [], shape: "hub" },
-      workflowRunId,
-    });
-
-    const step = await prisma.step.findFirstOrThrow({ where: { lessonId: lesson.id } });
-
-    if (!step.itemId) {
-      throw new Error("Expected a bank item");
-    }
-
-    const goal = await goalFixture({ userId: user.id });
-
-    const plan = await planFixture({
-      goalId: goal.id,
-      settings: { tools: [{ choice: "have", name: tool }] },
-    });
-
-    const answeredAt = new Date(Date.now() - 60_000);
-
-    await Promise.all([
-      planItemFixture({ chapterId: chapter.id, lessonId: lesson.id, planId: plan.id }),
-      stepVariantFixture({
-        content: {
-          ...content,
-          options: content.options.map((option) => ({ ...option, isCorrect: !option.isCorrect })),
-          question: "Which value does the spreadsheet show?",
-        },
-        key: "excel",
-        kind: "tool",
-        stepId: step.id,
-      }),
-      ...[user, baseUser].map(({ id }) =>
-        attemptFixture({ answeredAt, itemId: step.itemId, userId: id }),
-      ),
-    ]);
-
-    mockSession(baseUser.id);
-
-    await expect(
-      startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id }),
-    ).resolves.toMatchObject({
-      run: { hyperdrive: { knownStepIds: [step.id] } },
-      status: "started",
-    });
-
-    mockSession(user.id);
-    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-
-    const variantRun = await startLibraryLesson({
-      input: { runId: run.id, timeZone: "UTC" },
-      lessonId: lesson.id,
-    });
-
-    if (variantRun.status !== "started") {
-      throw new Error("Expected the variant lesson to start");
-    }
-
-    expect(variantRun.run.hyperdrive.knownStepIds).toStrictEqual([]);
-
-    await checkLessonStep({
-      input: {
-        answer: { kind: "check", optionId: "wrong" },
-        durationMs: 8000,
-        runId: variantRun.run.runId,
-        timeZone: "UTC",
-      },
-      stepId: step.id,
-    });
-
-    await expect(
-      prisma.attempt.findFirstOrThrow({ where: { stepId: step.id, userId: user.id } }),
-    ).resolves.toMatchObject({ fromLesson: true, isCorrect: true, itemId: null });
   });
 
   it("keeps the surviving identity of a screen skill merged while its writer was running", async () => {

@@ -432,7 +432,7 @@ private struct OutlineChapterRows: View {
 
     ForEach(folds && !showsAll.wrappedValue ? Array(chapters.prefix(Self.shown)) : chapters) {
       chapter in
-      NavigationLink(value: CourseDestination.chapter(ChapterReference((course, chapter)))) {
+      RowLink(value: CourseDestination.chapter(ChapterReference((course, chapter)))) {
         OutlineChapterRow(chapter: chapter, isHere: learner.isHere(chapterID: chapter.id))
       }
     }

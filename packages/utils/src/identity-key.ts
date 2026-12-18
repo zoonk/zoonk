@@ -39,27 +39,6 @@ export function buildSkillIdentityKey({
   return joinKeyParts([targetLanguage, normalizeIdentityText(name)]);
 }
 
-export const SETUP_SKILL_KEY_PREFIX = ":setup:";
-
-/**
- * A setup skill is its tool and device, however a model words its name, so everyone who sets up the
- * same tool on the same device shares its lesson.
- */
-export function buildSetupSkillIdentityKey({
-  system,
-  tool,
-}: {
-  system: string;
-  tool: string;
-}): string {
-  return boundIdentityKey(`${SETUP_SKILL_KEY_PREFIX}${normalizeIdentityText(tool)}:${system}`);
-}
-
-/** Owner-scoped keys put the owner first, so the prefix can sit anywhere in the key. */
-export function isSetupSkillIdentityKey(identityKey: string): boolean {
-  return identityKey.includes(SETUP_SKILL_KEY_PREFIX);
-}
-
 /**
  * The same skills teach different content in another subject, so only lessons of the same course
  * match exactly. An outline can split one skill set into several lessons; their `title` keeps each

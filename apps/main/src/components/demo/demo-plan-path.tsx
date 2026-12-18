@@ -14,7 +14,6 @@ const DEMO_PLAN_ACTIONS: PlanActions = {
   adviseOnBases: nothing,
   change: nothing,
   chooseExamOption: nothing,
-  chooseTools: nothing,
   decide: nothing,
   preview: nothing,
 };

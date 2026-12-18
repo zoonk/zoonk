@@ -131,6 +131,8 @@ data class LessonPlayerState(
     val results: Map<String, StepResult> = emptyMap(),
     /** A question's attempt from before its retry started over, which its earlier copy still shows. */
     val firstAttempts: Map<String, LessonAttempt> = emptyMap(),
+    /** The lesson's screens before the furthest one shown, which stay finished when Previous goes back over them. */
+    val passed: Set<String> = emptySet(),
     val firstVerdicts: Map<String, Boolean> = emptyMap(),
     val checkFailed: Boolean = false,
     val checkIssue: CheckIssue? = null,

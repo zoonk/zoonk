@@ -122,10 +122,6 @@ sealed interface PlanOp {
         val names: List<String>,
     ) : PlanOp
 
-    data class Tools(
-        val tools: List<ToolPick>,
-    ) : PlanOp
-
     data object FollowNotice : PlanOp
 
     data class NoticeDate(
@@ -171,13 +167,6 @@ data class FocusPart(
 data class BaseChoice(
     val skillId: String,
     val choice: String,
-)
-
-/** [choice] is `have`, `setup` or `none`; [system] the device a setup is for. */
-data class ToolPick(
-    val name: String,
-    val choice: String,
-    val system: String?,
 )
 
 val PathPlanOperationOutput.op: PlanOp
@@ -271,10 +260,6 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
 
         "addSkills" -> {
             PlanOp.AddSkills(json.objects("skills").mapNotNull { it.string("name") })
-        }
-
-        "setTools" -> {
-            PlanOp.Tools(json.objects("tools").map(::toolPick))
         }
 
         "followNotice" -> {
@@ -442,7 +427,7 @@ fun PlanOp.toOperation(): PathPlanOperation? =
             )
         }
 
-        is PlanOp.AddSkills, is PlanOp.Tools, PlanOp.FollowNotice, is PlanOp.NoticeDate, is PlanOp.ExamChoice,
+        is PlanOp.AddSkills, PlanOp.FollowNotice, is PlanOp.NoticeDate, is PlanOp.ExamChoice,
         is PlanOp.Audience, PlanOp.Unknown,
         -> {
             null
@@ -452,8 +437,6 @@ fun PlanOp.toOperation(): PathPlanOperation? =
 private inline fun <reified T> contractEnum(value: String): T = ApiJson.decodeFromJsonElement(JsonPrimitive(value))
 
 private fun focusPart(json: JsonObject) = FocusPart(json.string("area").orEmpty(), json.string("name").orEmpty(), json.strings("skillIds"))
-
-private fun toolPick(json: JsonObject) = ToolPick(json.string("name").orEmpty(), json.string("choice").orEmpty(), json.string("system"))
 
 private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 

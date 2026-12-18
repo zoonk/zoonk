@@ -113,6 +113,7 @@
           GallerySection(id: "maps", title: "Lesson maps") { LessonMaps() }
         }
         .navigationTitle(Text(verbatim: "Design system"))
+        .navigationDestination(for: String.self) { Text(verbatim: $0) }
         .barTitleAfterHero("Design system")
         .onAppear {
           proxy.scrollTo(start, anchor: .top)
@@ -585,9 +586,7 @@
           DisclosureChevron(foldIsOpen: true)
         }
 
-        NavigationLink {
-          Text(verbatim: "Memory")
-        } label: {
+        RowLink(value: "Memory") {
           ListRow(Text(verbatim: "Memory"), description: Text(verbatim: "4 things Zu knows"))
         }
 
@@ -617,9 +616,7 @@
     }
 
     private func row(_ title: Text, description: Text? = nil, value: String) -> some View {
-      NavigationLink {
-        title
-      } label: {
+      RowLink(value: value) {
         ListRow(title, description: description) {
         } trailing: {
           Text(verbatim: value)
@@ -1167,7 +1164,7 @@
           .done, .done, .current, .ahead, .ahead, .ahead,
         ])
         TaskSegments(
-          segments: [.right, .wrong, .read, .current, .ahead, .ahead],
+          segments: [.right, .wrong, .done, .current, .ahead, .ahead],
           label: Text(verbatim: "Lesson progress"))
 
         BigQuantity("38 min left")

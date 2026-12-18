@@ -6,7 +6,6 @@ import {
   type GoalUnderstandingStepName,
   type LevelTestBankStepName,
   type MockPaperStepName,
-  type SetupLessonStepName,
   type TestOutQuestionsStepName,
   WRITING_PROMPT_KIND,
   type WritingPromptStepName,
@@ -230,11 +229,6 @@ const speakingPaper = {
   steps: CALL_STEPS,
 } as const satisfies GenerationKindDefinition<CallWritingStepName, "write">;
 
-const setupLesson = {
-  phases: [{ id: "write", seconds: 15 }],
-  steps: { joinSetupLessons: "join", setupLessonsReady: "done", writeSetupLessons: "write" },
-} as const satisfies GenerationKindDefinition<SetupLessonStepName, "write">;
-
 const GENERATION_KINDS = {
   [WRITING_PROMPT_KIND]: writingPrompt,
   challenge,
@@ -250,7 +244,6 @@ const GENERATION_KINDS = {
   mockPaper,
   placement,
   placementQuestions,
-  setupLesson,
   speakingMock,
   speakingPaper,
   testOutQuestions,

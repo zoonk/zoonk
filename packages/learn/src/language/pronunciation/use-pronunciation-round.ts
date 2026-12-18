@@ -107,7 +107,7 @@ export function usePronunciationRound({
   const next = () => {
     setMarks((previous) => ({
       ...previous,
-      [index]: previous[index] ?? { segment: "read", takeId: null },
+      [index]: previous[index] ?? { segment: "done", takeId: null },
     }));
 
     if (index + 1 < sentences.length) {
@@ -192,7 +192,7 @@ export function usePronunciationRound({
 
       setMarks((previous) =>
         previous[at]?.takeId === takeId
-          ? { ...previous, [at]: { segment: "read", takeId } }
+          ? { ...previous, [at]: { segment: "done", takeId } }
           : previous,
       );
     }

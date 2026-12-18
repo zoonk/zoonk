@@ -137,7 +137,7 @@ function variantIds(changes: readonly StoredChange[]): string[] {
   return changes.filter((change) => change.model === "StepVariant").map((change) => change.id);
 }
 
-/** A screen's versions for a field or tool are rows of their own, which a fix sets or leaves. */
+/** A screen's versions for a field are rows of their own, which a fix sets or leaves. */
 async function keptVariantEffects(
   db: TransactionClient,
   changes: readonly StoredChange[],

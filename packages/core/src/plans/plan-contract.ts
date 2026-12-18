@@ -14,7 +14,6 @@ import {
   MOCK_CADENCES,
   PRACTICE_AMOUNTS,
   WRITTEN_CADENCES,
-  toolChoiceSchema,
 } from "./path/plan-state";
 
 export const MAX_OPERATIONS = 10;
@@ -268,11 +267,6 @@ const addSkillsOperationSchema = z.object({
   ),
 });
 
-const setToolsOperationSchema = z.object({
-  kind: z.literal("setTools"),
-  tools: z.array(toolChoiceSchema).min(1),
-});
-
 const followNoticeOperationSchema = z.object({ kind: z.literal("followNotice") });
 
 const setNoticeDateOperationSchema = z.object({
@@ -289,7 +283,6 @@ export const extraOperationSchemas = [
   z.strictObject({ audience: z.enum(["general", "practitioner"]), kind: z.literal("setAudience") }),
   addSkillsOperationSchema,
   deepenTopicOperationSchema,
-  setToolsOperationSchema,
   followNoticeOperationSchema,
   setNoticeDateOperationSchema,
   setExamChoiceOperationSchema,

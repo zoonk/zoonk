@@ -73,6 +73,7 @@ export async function extractBlueprint({
   background,
   corrections = [],
   exam,
+  namedSubjects,
   shared,
   sourceIds,
 }: BlueprintRequest): Promise<BlueprintReading> {
@@ -81,7 +82,15 @@ export async function extractBlueprint({
     extraction: draft,
     serviceTier,
     unconfirmedTopics,
-  } = await readDraft({ analytics, background, corrections, exam, shared, sourceIds });
+  } = await readDraft({
+    analytics,
+    background,
+    corrections,
+    exam,
+    namedSubjects,
+    shared,
+    sourceIds,
+  });
 
   const reads = { analytics, exam, serviceTier, sourceIds };
 

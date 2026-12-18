@@ -319,6 +319,15 @@ fun OptionKey(
     picked: Boolean,
     modifier: Modifier = Modifier,
     glyph: Painter? = null,
+) = Keycap(number.toString(), modifier, picked, glyph)
+
+/** Main's `Kbd`: a key's cap, in ink once [picked], or a [glyph] in its room. */
+@Composable
+internal fun Keycap(
+    cap: String,
+    modifier: Modifier = Modifier,
+    picked: Boolean = false,
+    glyph: Painter? = null,
 ) {
     // A picked option's key turns ink: the option's mark, as a radio's dot is.
     val ink = MaterialTheme.colorScheme.onSurface
@@ -342,7 +351,7 @@ fun OptionKey(
         // A glyph keeps the digit's size and baseline, so its key lines up with the option's words. The digits are
         // mono, so a "1" doesn't start its option's words before a "2" does.
         Text(
-            text = number.toString(),
+            text = cap,
             modifier = Modifier.padding(horizontal = 4.dp),
             color =
                 if (glyph !=

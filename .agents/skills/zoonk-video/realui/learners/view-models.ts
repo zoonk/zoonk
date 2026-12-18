@@ -193,7 +193,6 @@ export function planView(learner: SampleLearner): PlanPathView {
       review: { off: false, until: null },
       skippedActivities: [],
     },
-    tools: [],
     writtenPractice: null,
   };
 }

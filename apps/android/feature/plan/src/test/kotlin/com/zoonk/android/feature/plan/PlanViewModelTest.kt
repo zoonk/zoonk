@@ -6,10 +6,7 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.data.HeldRuns
 import com.zoonk.android.data.VisitOutcome
-import com.zoonk.android.data.WritingRuns
-import com.zoonk.android.data.writingWaits
 import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -18,7 +15,6 @@ import com.zoonk.api.models.PathBasesAdvice
 import com.zoonk.api.models.PathChangeResult
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.Plan
-import com.zoonk.api.models.PlanTool
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -46,7 +42,6 @@ import java.util.UUID
 class PlanViewModelTest {
     private val ana = AuthenticatedSession("ana", "token-a", "local-a")
     private val api = FakePlanApi()
-    private val runs = WritingRuns(write = "writeSetupLessons", ready = "setupLessonsReady")
     private val goalId = UUID.fromString(GOAL)
 
     /** The sheet opening a save answers. */
@@ -61,7 +56,7 @@ class PlanViewModelTest {
         Dispatchers.setMain(dispatcher)
         store = PlanStore(api, AppCache(FakeSession(ana), CoroutineScope(SupervisorJob() + dispatcher)))
         navigation = PlanNavigationModel(GoalSwitch { true })
-        viewModel = PlanViewModel(store, goalId, writingWaits(runs), navigation)
+        viewModel = PlanViewModel(store, goalId, navigation)
     }
 
     @After
@@ -438,134 +433,6 @@ class PlanViewModelTest {
         }
 
     @Test
-    fun aToolChoiceAppliedAfterItsSheetClosesStillShowsItsChangeWithUndo() =
-        runTest {
-            val gate = CompletableDeferred<Unit>().also { api.toolGate = it }
-            viewModel.chooseTools(ToolAnswer(listOf("Python"), PlanTool.Choice.HAVE), PlanAsker.Sheet(opening))
-            viewModel.outcomes.tools.end()
-            gate.complete(Unit)
-            assertEquals(
-                CHANGE_ID,
-                viewModel.latest.value
-                    ?.change
-                    ?.id
-                    .toString(),
-            )
-            assertEquals(emptySet<PlanPart>(), viewModel.pending.value)
-        }
-
-    @Test
-    fun aSetupLessonBeingWrittenIsWaitedOnThenTheSameChoiceIsSentAgain() =
-        runTest {
-            val held = HeldRuns(first = "writeSetupLessons", ready = "setupLessonsReady")
-            viewModel = PlanViewModel(store, goalId, writingWaits(held), navigation)
-            api.setupWritings += "run-1"
-            val answer = ToolAnswer(listOf("Python"), PlanTool.Choice.SETUP, PlanTool.System.MACOS)
-
-            viewModel.chooseTools(answer, PlanAsker.Sheet(opening))
-            assertEquals("run-1", viewModel.setupLessons.generationId.value)
-            assertEquals(emptySet<PlanPart>(), viewModel.pending.value)
-            assertEquals(emptyMap<UUID, PathChangeResult?>(), viewModel.sheetAnswers.value)
-
-            held.write()
-            assertEquals(listOf(answer, answer), api.toolAnswers)
-            assertEquals(
-                PathChangeResult.Status.APPLIED,
-                viewModel.sheetAnswers.value
-                    .getValue(opening)
-                    ?.status,
-            )
-            assertNull(viewModel.setupLessons.generationId.value)
-        }
-
-    @Test
-    fun aToolChoiceWhoseSetupLessonIsWrittenAfterThePlanLeftShowsNothingOnReturn() =
-        runTest {
-            val held = HeldRuns(first = "writeSetupLessons", ready = "setupLessonsReady")
-            viewModel = PlanViewModel(store, goalId, writingWaits(held), navigation)
-            api.setupWritings += "run-1"
-            val answer = ToolAnswer(listOf("Python"), PlanTool.Choice.SETUP, PlanTool.System.MACOS)
-
-            viewModel.chooseTools(answer, PlanAsker.Sheet(opening))
-            viewModel.visit.end()
-            held.write()
-
-            assertEquals(listOf(answer), api.toolAnswers)
-            assertNull(viewModel.setupLessons.generationId.value)
-            assertEquals(emptyMap<UUID, PathChangeResult?>(), viewModel.sheetAnswers.value)
-        }
-
-    @Test
-    fun aSetupWaitEndsWithTheToolOpening() =
-        runTest {
-            val held = HeldRuns(first = "writeSetupLessons", ready = "setupLessonsReady")
-            viewModel = PlanViewModel(store, goalId, writingWaits(held), navigation)
-            api.setupWritings += "run-1"
-            val answer = ToolAnswer(listOf("Python"), PlanTool.Choice.SETUP, PlanTool.System.MACOS)
-            viewModel.chooseTools(answer, PlanAsker.Sheet(opening))
-            viewModel.outcomes.tools.end()
-            held.write()
-            assertNull(viewModel.setupLessons.generationId.value)
-            assertEquals(listOf(answer), api.toolAnswers)
-            viewModel.chooseTools(answer, PlanAsker.Sheet(UUID.randomUUID()))
-            assertEquals(listOf(answer, answer), api.toolAnswers)
-        }
-
-    @Test
-    fun aLateSetupAnswerCannotInstallAWaitAfterTheToolOpeningEnds() =
-        runTest {
-            val gate = CompletableDeferred<Unit>().also { api.toolGate = it }
-            api.setupWritings += "run-1"
-            viewModel.chooseTools(ToolAnswer(listOf("Python"), PlanTool.Choice.SETUP, PlanTool.System.MACOS), PlanAsker.Sheet(opening))
-            viewModel.outcomes.tools.end()
-            gate.complete(Unit)
-            assertNull(viewModel.setupLessons.generationId.value)
-            assertEquals(1, api.toolAnswers.size)
-        }
-
-    @Test
-    fun aSetupLessonStillUnwrittenAfterItsRunFailsTheTools() =
-        runTest {
-            api.setupWritings += listOf("run-1", "run-2")
-
-            viewModel.chooseTools(ToolAnswer(listOf("Python"), PlanTool.Choice.SETUP, PlanTool.System.MACOS), PlanAsker.Sheet(opening))
-
-            assertEquals(2, api.toolAnswers.size)
-            assertEquals(mapOf(opening to null), viewModel.sheetAnswers.value)
-            assertEquals(setOf(PlanPart.Tools), viewModel.failed)
-            assertNull(viewModel.setupLessons.generationId.value)
-        }
-
-    @Test
-    fun aChoiceThatFailsWhenSentAgainAfterItsRunClosesTheWaitAndFailsTheTools() =
-        runTest {
-            val held = HeldRuns(first = "writeSetupLessons", ready = "setupLessonsReady")
-            viewModel = PlanViewModel(store, goalId, writingWaits(held), navigation)
-            api.setupWritings += "run-1"
-
-            viewModel.chooseTools(ToolAnswer(listOf("Python"), PlanTool.Choice.SETUP, PlanTool.System.MACOS), PlanAsker.Sheet(opening))
-            api.toolFailure = ApiException(ApiError.Unavailable, status = 502)
-            held.write()
-
-            assertNull(viewModel.setupLessons.generationId.value)
-            assertEquals(mapOf(opening to null), viewModel.sheetAnswers.value)
-            assertEquals(setOf(PlanPart.Tools), viewModel.failed)
-        }
-
-    @Test
-    fun aToolSetupThatDidntWorkFailsOnlyTheTools() =
-        runTest {
-            api.toolFailure = ApiException(ApiError.Unavailable, status = 502)
-
-            viewModel.chooseTools(ToolAnswer(listOf("Python"), PlanTool.Choice.SETUP, PlanTool.System.MACOS), PlanAsker.Sheet(opening))
-
-            assertEquals(mapOf(opening to null), viewModel.sheetAnswers.value)
-            assertEquals(setOf(PlanPart.Tools), viewModel.failed)
-            assertEquals(emptySet<PlanPart>(), viewModel.pending.value)
-            assertNull(viewModel.latest.value)
-        }
-
-    @Test
     fun aRecommendationForThePrerequisitesSavesNothing() =
         runTest {
             val plan = shown()
@@ -669,7 +536,7 @@ class PlanViewModelTest {
             val first = UUID.randomUUID()
             val saved = PathChangeResult(change = pathPlanChange(), status = PathChangeResult.Status.APPLIED)
 
-            viewModel.chooseTools(ToolAnswer(listOf("Python"), PlanTool.Choice.HAVE), PlanAsker.Sheet(first))
+            viewModel.chooseExamOption("Foreign language", listOf("Spanish"), PlanAsker.Sheet(first))
 
             assertEquals(mapOf(first to saved), viewModel.sheetAnswers.value)
             viewModel.forgetLatest()

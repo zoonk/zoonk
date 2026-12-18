@@ -105,10 +105,10 @@ internal fun MistakeSegments(state: PracticeState) {
     val earlier =
         state.read.progress.map {
             when {
-                it.disputed -> TaskSegment.Read
+                it.disputed -> TaskSegment.Done
                 it.verdict == Verdict.RIGHT -> TaskSegment.Right
                 it.verdict == Verdict.WRONG -> TaskSegment.Wrong
-                else -> TaskSegment.Read
+                else -> TaskSegment.Done
             }
         }
     RunMeter(
@@ -119,7 +119,7 @@ internal fun MistakeSegments(state: PracticeState) {
                 val answer = state.run.answers[index]
                 when {
                     answer == null -> if (index == state.run.index) TaskSegment.Current else TaskSegment.Ahead
-                    answer.blank -> TaskSegment.Read
+                    answer.blank -> TaskSegment.Done
                     answer.isCorrect -> TaskSegment.Right
                     else -> TaskSegment.Wrong
                 }

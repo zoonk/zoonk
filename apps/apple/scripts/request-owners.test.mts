@@ -76,8 +76,6 @@ const OWNERS: Record<string, string> = {
   "Features/PlacementTest/LevelTestFlow.swift: tasks, undoRequest": "The level test has no split.",
   "Features/PlacementTest/PlacementTestFlow.swift: tasks, undoRequest":
     "The test taken from the plan has no split.",
-  "Features/Plan/AdjustPlanSections.swift: saving":
-    "A sheet of the Adjust plan sheet, presented above the Plan's split.",
   "Features/Plan/AdjustPlanSheet.swift: audience, editor, scriptSave":
     "The Adjust plan sheet, presented above the Plan's split.",
   "Features/Plan/ExamDateSheet.swift: editor":

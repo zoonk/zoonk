@@ -117,24 +117,31 @@ private struct CourseLandingList: View {
 }
 
 private struct EditionNotice: View {
+  @Environment(AppRouter.self) private var router
+
   let edition: CourseEdition
 
   var body: some View {
     Section {
-      NavigationLink(
-        value: CourseDestination.course(CourseReference(id: edition.id, title: edition.title))
-      ) {
-        Label {
+      Button {
+        router.push(CourseDestination.course(CourseReference(id: edition.id, title: edition.title)))
+      } label: {
+        ListRow(
           Text(
-            "This course is also available in your language.", tableName: "Courses",
-            comment: "Links a course page in another language to its edition in the reader's"
-          )
-          .layoutPart(.label)
-        } icon: {
-          Image(systemName: "translate")
-            .layoutPart(.mark)
+            "This course is also in \(Locale.appLanguage.languageName(edition.language)).",
+            tableName: "Courses",
+            comment:
+              "Links a course page in another language to its edition in the reader's. The language is that edition's"
+          ),
+          titleStyle: .body
+        ) {
+          RowSymbol("character.bubble")
+            .foregroundStyle(.mutedForeground)
         }
+        .disclosureChevron()
       }
+      .buttonStyle(CardRowStyle())
+      .cardRowInList()
     }
   }
 }

@@ -8,7 +8,6 @@ import {
   addBackToPlanAction,
   changePlanAction,
   chooseExamOptionAction,
-  choosePlanToolsAction,
   decidePlanAction,
   previewPlanChangeAction,
 } from "./journey-actions";
@@ -32,16 +31,6 @@ export function usePlanActions(goalId: string): PlanActions {
       return reply;
     },
     chooseExamOption: chooseExamOptionAction.bind(null, goalId),
-    chooseTools: async (input) => {
-      const here = currentVisit();
-      const chosen = await choosePlanToolsAction(goalId, input);
-
-      if (chosen && "change" in chosen && here()) {
-        router.refresh();
-      }
-
-      return chosen;
-    },
     decide: decidePlanAction.bind(null, goalId),
     preview: previewPlanChangeAction.bind(null, goalId),
   };

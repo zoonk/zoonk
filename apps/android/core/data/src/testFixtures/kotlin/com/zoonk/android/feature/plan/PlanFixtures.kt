@@ -24,7 +24,7 @@ fun plan(extra: String = ""): Plan {
                  "goalId":"$GOAL","planId":"$PLAN_ID","ready":true,"skipped":{"lessons":0,"rows":[]},"stages":[],
                  "steering":{"difficultyBias":"standard","lessonsStudied":0,"practice":{"amount":"usual","until":null},
                  "review":{"off":false,"until":null},"mocks":null,"skippedActivities":[]},
-                 "tools":[],"languageAim":null,
+                 "languageAim":null,
                  "examDate":null,"keepsStudying":false,"next":null,"state":null,
                  "numbers":{"known":0,"studied":0,"total":0},
                  "pendingRedos":[]}

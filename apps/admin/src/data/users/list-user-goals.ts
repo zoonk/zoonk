@@ -11,7 +11,7 @@ const PLANNED_STATUSES: PlanItemStatus[] = ["done", "testedOut", "todo"];
 async function findCurrentStage(planId: string) {
   const next = await prisma.planItem.findFirst({
     orderBy: { position: "asc" },
-    select: { id: true, stage: true, title: true },
+    select: { id: true, stage: true, titleSnapshot: true },
     where: { planId, status: "todo" },
   });
 
@@ -25,7 +25,7 @@ async function findCurrentStage(planId: string) {
     where: { kind: "lesson", planId, stage: next.stage, status: { in: PLANNED_STATUSES } },
   });
 
-  return { lessons, nextId: next.id, title: next.title };
+  return { lessons, nextId: next.id, title: next.titleSnapshot };
 }
 
 export const listUserGoals = cacheAdminData(async (userId: string) => {

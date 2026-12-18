@@ -163,8 +163,6 @@ export function describePlanOperation(operation: PathOperation): string {
       return `the written test practiced ${CADENCES[operation.cadence]}`;
     case "addSkills":
       return `adds ${list(operation.skills.map((skill) => skill.name))}`;
-    case "setTools":
-      return "the tools the lessons use change";
     case "setExamChoice":
       return `${list(operation.subjects)} studied for ${operation.group}`;
     default:

@@ -10,7 +10,7 @@ import { holdBackStepVariantDraft, reserveStepVariantGeneration } from "./varian
 async function target(ownerId: string | null = null) {
   const lesson = await libraryLessonFixture({ ownerId });
   const step = await libraryStepFixture({ lessonId: lesson.id });
-  return { key: "Google Sheets", kind: "tool" as const, stepId: step.id };
+  return { key: "Nursing", kind: "field" as const, stepId: step.id };
 }
 
 function readGeneration({ stepId }: { stepId: string }) {
@@ -78,16 +78,15 @@ describe("variant generation admission", () => {
     ).toStrictEqual(runs.toSorted());
   });
 
-  it("normalizes keys while keeping independent kinds and keys", async () => {
+  it("normalizes keys while keeping independent keys", async () => {
     const input = { ...(await target()), workflowRunId: randomUUID() };
     await reserveStepVariantGeneration(input);
-    await reserveStepVariantGeneration({ ...input, key: " google-sheets " });
-    await reserveStepVariantGeneration({ ...input, kind: "field" });
-    await reserveStepVariantGeneration({ ...input, key: "Excel" });
+    await reserveStepVariantGeneration({ ...input, key: " nursing " });
+    await reserveStepVariantGeneration({ ...input, key: "Law" });
 
     await expect(
       prisma.stepVariantGeneration.count({ where: { stepId: input.stepId } }),
-    ).resolves.toBe(3);
+    ).resolves.toBe(2);
   });
 
   it.each([false, true])(
@@ -130,7 +129,7 @@ describe("variant generation admission", () => {
 
   it("refuses paid work when a playable variant exists", async () => {
     const input = await target();
-    const variant = await stepVariantFixture({ ...input, content: {}, key: "google-sheets" });
+    const variant = await stepVariantFixture({ ...input, content: {}, key: "nursing" });
 
     await expect(
       reserveStepVariantGeneration({ ...input, workflowRunId: randomUUID() }),

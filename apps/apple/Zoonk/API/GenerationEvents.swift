@@ -80,14 +80,14 @@ extension APIClientFactory {
   /// naming the run already doing the same work.
   private static let readySteps: Set<String> = [
     "callReady", "challengeQuestionsReady", "explanationReady", "goalReady", "lessonReady",
-    "levelTestBankReady", "mockPaperReady", "ready", "setupLessonsReady", "signUpRequired",
+    "levelTestBankReady", "mockPaperReady", "ready", "signUpRequired",
     "testOutQuestionsReady", "understandingReady", "writeWritingPrompt",
   ]
 
   private static let joinSteps: Set<String> = [
     "joinChallengeQuestions", "joinLevelTestBank", "joinRunningCall",
     "joinRunningExplanation", "joinRunningGoal", "joinRunningLesson",
-    "joinRunningUnderstanding", "joinSetupLessons", "joinTestOutQuestions",
+    "joinRunningUnderstanding", "joinTestOutQuestions",
   ]
 
   private struct GoalProgress {

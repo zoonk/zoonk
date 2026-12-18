@@ -299,7 +299,6 @@ export const RECORDED_SCIENTIFIC_NOTATION_FIX = {
       source: "check" as const,
     },
   ],
-  setup: false,
   shortAnswers: false,
   spec: {
     canDo: "Write measurements in scientific notation and compare their sizes",

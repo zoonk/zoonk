@@ -17,7 +17,6 @@ struct AdjustPlanSheet: View {
   @Environment(PlanStore.self) private var plans
   @State private var editor: PlanEditor
   @State private var audience = PlanAudienceVisit()
-  @State private var choosingTool: GoalPlan.Tool?
   @State private var changingBases = false
   @State private var showsUndoNotice = false
   @State private var listHeight: CGFloat?
@@ -62,7 +61,7 @@ struct AdjustPlanSheet: View {
 
         AdjustPlanSections(
           editor: editor, goal: goal, plan: plan, audience: section == .audience ? nil : audience,
-          changeBases: { changingBases = true }, chooseTool: { choosingTool = $0 }
+          changeBases: { changingBases = true }
         ) {
           AdjustPlanLanguageSections(
             goal: goal, open: { picker = $0 }, savingScript: savingScript, pickScript: saveScript)
@@ -118,10 +117,6 @@ struct AdjustPlanSheet: View {
       .reportsShownFailure(.change, when: showsUndoNotice && !editor.undoRefused)
     }
     .presentationDetents([listHeight.map { .height($0) } ?? .large])
-    .sheet(item: $choosingTool) { tool in
-      PlanToolChoiceSheet(editor: editor, goal: goal, tool: tool)
-        .zoonkSheet()
-    }
     .sheet(isPresented: $changingBases) {
       if let bases = plan.bases {
         NavigationStack {

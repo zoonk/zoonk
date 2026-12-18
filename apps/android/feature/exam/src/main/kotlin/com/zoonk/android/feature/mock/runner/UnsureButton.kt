@@ -2,6 +2,8 @@ package com.zoonk.android.feature.mock.runner
 
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +40,7 @@ import com.zoonk.android.app.LocalSnackbarAnchors
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TooltipBox
+import com.zoonk.android.ui.components.keyHint
 import com.zoonk.android.ui.theme.zoonk
 import kotlin.math.roundToInt
 
@@ -52,6 +55,7 @@ internal fun UnsureButton(
     on: Boolean,
     tip: TooltipState,
     forwardOnly: Boolean,
+    enabled: Boolean,
     onClick: () -> Unit,
 ) {
     val bar = LocalSnackbarAnchors.current
@@ -73,6 +77,7 @@ internal fun UnsureButton(
     ) {
         OutlinedButton(
             onClick = onClick,
+            enabled = enabled,
             modifier =
                 Modifier.onPlaced { top = it.positionInRoot().y }.semantics {
                     role = Role.Switch
@@ -83,9 +88,14 @@ internal fun UnsureButton(
                 ButtonDefaults.outlinedButtonColors(
                     contentColor = if (on) MaterialTheme.zoonk.warningText else MaterialTheme.colorScheme.onSurface,
                 ),
-            border = if (on) BorderStroke(1.dp, MaterialTheme.zoonk.warning) else ButtonDefaults.outlinedButtonBorder(enabled = true),
+            border = if (on) BorderStroke(1.dp, MaterialTheme.zoonk.warning) else ButtonDefaults.outlinedButtonBorder(enabled = enabled),
         ) {
             Text(stringResource(R.string.mock_not_sure))
+            // Its bookmark is its state, so the key follows the words, as main's keycap does.
+            keyHint("U")?.let {
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                it()
+            }
         }
     }
 }

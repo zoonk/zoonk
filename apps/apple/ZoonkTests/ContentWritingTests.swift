@@ -37,11 +37,11 @@ final class ContentWritingTests: XCTestCase {
       requests, ["prepareCall", "streamGenerationEvents run-1", "streamGenerationEvents run-2"])
   }
 
-  func testASetupLessonIsChosenAgainOnceItsRunEnds() async throws {
+  func testAMockSpeakingStartIsSentAgainOnceItsCallIsWritten() async throws {
     let transport = ContentWritingTransport(
       events: [
-        "run-1": #"data: {"status":"started","step":"writeSetupLessons"}"# + "\n\n"
-          + #"data: {"status":"completed","step":"setupLessonsReady"}"#
+        "run-1": #"data: {"status":"started","step":"writeCall"}"# + "\n\n"
+          + #"data: {"status":"completed","step":"callReady"}"#
       ])
     var answers: [Written<String>] = [.writing(generationID: "run-1"), .done("applied")]
 

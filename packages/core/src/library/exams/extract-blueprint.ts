@@ -82,6 +82,7 @@ export type BlueprintRequest = {
   background: boolean;
   corrections?: ReadingProblem[];
   exam: string;
+  namedSubjects?: string[];
   shared: boolean;
   sourceIds: string[];
 };
@@ -91,6 +92,7 @@ export async function extractBlueprintDraft({
   background,
   corrections = [],
   exam,
+  namedSubjects,
   sourceIds,
   fallbackModel,
 }: BlueprintRequest & { fallbackModel?: string }) {
@@ -118,6 +120,7 @@ export async function extractBlueprintDraft({
       corrections: readingCorrections,
       documents,
       exam,
+      namedSubjects,
       readFollowUps: false,
       serviceTier,
     }),

@@ -1,8 +1,7 @@
 import SwiftUI
 
 /// Every `DisclosureGroup` ends its label with the app's fold `DisclosureChevron`, down and turned
-/// up while open, where the system's points forward in the ink tint, heavier than a
-/// `NavigationLink` row's.
+/// up while open, where the system's points forward in the ink tint, heavier than a `RowLink`'s.
 /// What it opens follows indented, as the system's does; in a list, as rows of their own, whose
 /// hairlines start at the indent under a row with a mark.
 struct FoldDisclosureGroupStyle: DisclosureGroupStyle {
