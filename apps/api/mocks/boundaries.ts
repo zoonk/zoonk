@@ -124,6 +124,7 @@ export const boundaries = {
     readCold: vi.fn(async () => ({
       data: {
         answer: null,
+        decidedBy: null,
         enoughToAct: true,
         firstMove: null,
         giveaway: null,

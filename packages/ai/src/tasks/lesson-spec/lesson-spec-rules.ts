@@ -261,7 +261,7 @@ function getDecisionIssues(spec: LessonSpec) {
  * way back each take a screen or two to read, so a law lesson planned at 15 screens ran to 36 phone
  * views; the planner splits or trims one longer than this.
  */
-export const MAX_SITUATION_SCREENS = 12;
+const MAX_SITUATION_SCREENS = 12;
 
 function getShapeIssues(spec: LessonSpec) {
   const { screens } = spec;
