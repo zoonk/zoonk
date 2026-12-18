@@ -9,7 +9,7 @@ const CATEGORY_PATH = new RegExp(
 
 const NOT_FOUND_PATH = "catalog-not-found";
 
-/** Client navigations and prefetches carry the `RSC` header and show the in-app not-found page; only page loads need the status. */
+/** Client navigations and prefetches carry the `RSC` header and show the in-app not-found page; only page loads need the status code. */
 function isPageLoad(request: NextRequest): boolean {
   return (request.method === "GET" || request.method === "HEAD") && !request.headers.has("rsc");
 }
