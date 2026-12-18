@@ -90,8 +90,10 @@ function withoutSkip(skipped: readonly string[], key: OnboardingSkipKey): string
     return skipped.filter((item) => item !== key);
   }
 
-  const others = listMissionSteps(mission).filter((step) => step !== key);
-  return [...new Set([...skipped.filter((item) => item !== mission), ...others])];
+  const expanded = new Set([...skipped, ...listMissionSteps(mission)]);
+  expanded.delete(mission);
+  expanded.delete(key);
+  return [...expanded];
 }
 
 /** Brings a skipped mission or step back while the missions last. */

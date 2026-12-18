@@ -285,16 +285,26 @@ describe("onboarding missions", () => {
   it("skips and restores missions and steps, and ends once every mission is done or skipped", async () => {
     const user = await enrolledLearner({ done: ["goal"] });
 
-    await skipOnboardingMissions({ keys: ["languages", "askBuddy"] });
-    await restoreOnboardingMissionSkip({ key: "call" });
+    await skipOnboardingMissions({ keys: ["placement", "courses"] });
+    const chapter = await restoreOnboardingMissionSkip({ key: "chapterTest" });
+    const courses = await readRecord(user.id);
 
-    await expect(readRecord(user.id)).resolves.toMatchObject({
-      skipped: expect.arrayContaining(["askBuddy", "languageGoal", "pronunciation", "levelTest"]),
-    });
+    expect(chapter.status).toBe("ready");
+    expect(courses?.skipped.toSorted()).toStrictEqual(["courseGoal", "placement"]);
+
+    await skipOnboardingMissions({ keys: ["call", "languages", "askBuddy"] });
+    await restoreOnboardingMissionSkip({ key: "call" });
 
     const restored = await readRecord(user.id);
 
-    expect(restored?.skipped).not.toContain("languages");
+    expect(restored?.skipped.toSorted()).toStrictEqual([
+      "askBuddy",
+      "courseGoal",
+      "languageGoal",
+      "levelTest",
+      "placement",
+      "pronunciation",
+    ]);
 
     const all = await skipOnboardingMissions({
       keys: ["firstSteps", "studyTools", "practice", "courses", "languages", "exams"],

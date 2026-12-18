@@ -1,5 +1,6 @@
 import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { loadMissingSteps } from "./_utils/missing-steps";
@@ -85,7 +86,7 @@ export async function saveOnboardingMissions(
   const changed =
     resolved ||
     done.length !== before.done.length ||
-    record.skipped.length !== before.skipped.length;
+    !isDeepStrictEqual(record.skipped, before.skipped);
 
   if (changed) {
     await tx.onboardingMissions.update({
