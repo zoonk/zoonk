@@ -26,7 +26,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
@@ -49,6 +48,7 @@ import com.zoonk.android.ui.components.ProgressMark
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.listRowWordsStart
 import com.zoonk.android.ui.components.rowMarkSize
+import com.zoonk.android.ui.components.studyTrackColor
 import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -203,7 +203,6 @@ fun PathStageRowContent(
                     } else {
                         MaterialTheme.colorScheme.onSurface
                     },
-                fontWeight = FontWeight.Normal,
             )
         },
         onClick = onClick,
@@ -246,7 +245,7 @@ fun PathStagesFold(
     var open by rememberSaveable(label) { mutableStateOf(false) }
     Column {
         ListRow(
-            headline = { Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Normal) },
+            headline = { Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant) },
             onClick = { open = !open },
             expanded = open,
             leadingIsGlyph = false,
@@ -304,7 +303,6 @@ private fun PathChapterRow(
                 Text(
                     chapterTitle(chapter),
                     color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Normal,
                 )
             },
             onClick = if (known) ({ open = !open }) else links?.chapter(chapter),
@@ -351,13 +349,13 @@ private fun PathChapterMark(
     }
 }
 
-/** Main's `ChapterCells`: the current chapter's lessons in this stage, done in blue, the next one outlined. */
+/** Main's `ChapterCells`: the current chapter's lessons in this stage, done in blue, the next one outlined, the rest ahead. */
 @Composable
 fun ChapterCells(cells: List<PathChapter.Cells>) {
     val done = cells.count { it == PathChapter.Cells.DONE || it == PathChapter.Cells.KNOWN }
     val spoken = lessonsDoneSpoken(done.toLong(), cells.size.toLong())
     val success = MaterialTheme.colorScheme.tertiary
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val track = studyTrackColor()
     val shape = RoundedCornerShape(2.dp)
     Row(Modifier.clearAndSetSemantics { contentDescription = spoken }, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         cells.forEach { cell ->
@@ -471,7 +469,6 @@ fun CloserRow(
             Text(
                 name,
                 color = if (shown == CloserState.Done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Normal,
             )
         },
         onClick = onClick,
@@ -557,7 +554,6 @@ fun UnitCallRow(
                     }
                 },
                 color = ink,
-                fontWeight = FontWeight.Normal,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
