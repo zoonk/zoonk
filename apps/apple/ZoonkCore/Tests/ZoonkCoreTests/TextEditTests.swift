@@ -29,6 +29,15 @@ final class TextEditTests: XCTestCase {
     XCTAssertEqual(fitted.caret, 4)
   }
 
+  func testAPasteOverASelectionThatEndsAlikeKeepsItsFirstCharacters() {
+    let proposed = "abcBox"
+    let fitted = TextEdit(from: "abcwx", to: proposed, insertionEnd: proposed.endIndex)
+      .fitted(to: 5)
+
+    XCTAssertEqual(fitted.text, "abcBo")
+    XCTAssertEqual(fitted.caret, 5)
+  }
+
   func testCaretDisambiguatesAnInsertionBesideIdenticalText() {
     let proposed = "abbbc"
     let caret = proposed.index(proposed.startIndex, offsetBy: 2)

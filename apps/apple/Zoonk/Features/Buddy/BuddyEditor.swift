@@ -204,19 +204,26 @@ private struct BuddyNameField: View {
 
   var body: some View {
     HStack(spacing: 6) {
-      TextField(
-        text: $text,
-        prompt: Text(kind.name)
-      ) {
-        Text(
-          "Name", tableName: "Buddy", comment: "[profile-or-buddy-name] The buddy's custom name")
-      }
-      .typeStyle(.rowTitle.weight(.semibold))
-      .multilineTextAlignment(.center)
-      .textInputAutocapitalization(.sentences)
-      .submitLabel(.done)
-      .focused($isFocused)
-      .fixedSize()
+      // As wide as the name, up to the card: a text field alone is as wide as it's let be.
+      Text(verbatim: text.isEmpty ? kind.name : text)
+        .lineLimit(1)
+        .padding(.horizontal, 2)
+        .hidden()
+        .overlay {
+          FittedTextInput(text: $text, limit: buddyNameMaxLength, showsCount: false) {
+            text, selection in
+            TextField(text: text, selection: selection, prompt: Text(kind.name)) {
+              Text(
+                "Name", tableName: "Buddy",
+                comment: "[profile-or-buddy-name] The buddy's custom name")
+            }
+          }
+          .focused($isFocused)
+        }
+        .typeStyle(.rowTitle.weight(.semibold))
+        .multilineTextAlignment(.center)
+        .textInputAutocapitalization(.sentences)
+        .submitLabel(.done)
 
       Image(systemName: "pencil")
         .typeStyle(.rowTitle)
@@ -233,12 +240,6 @@ private struct BuddyNameField: View {
     .contentShape(.rect)
     .onTapGesture { isFocused = true }
     .onChange(of: text) { _, typed in
-      let limited = String(typed.prefix(buddyNameMaxLength))
-      if limited != typed {
-        text = limited
-        return
-      }
-
       let trimmed = typed.trimmingCharacters(in: .whitespacesAndNewlines)
       name = trimmed == kind.name ? "" : trimmed
     }
