@@ -25,6 +25,7 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowPlus
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -35,6 +36,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.TextItemRow
 import com.zoonk.api.models.LessonOrder
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -70,20 +72,16 @@ internal fun HowYouLearnScreen(
             is LoadState.Loaded -> {
                 Column {
                     shown.value.sayings.forEach { saying ->
-                        ListRow(
-                            headline = { Text(saying.text) },
-                            onClick = {
+                        TextItemRow(
+                            saying.text,
+                            onEdit = {
                                 editing = saying.id.toString()
                                 draft = saying.text
                             },
+                            onDelete = { submit { store.remove(saying.id) } },
                             enabled = !saving,
-                            trailing = {
-                                TextButton(
-                                    onClick = { submit { store.remove(saying.id) } },
-                                    enabled = !saving,
-                                ) { Text(stringResource(R.string.settings_remove_saying)) }
-                            },
                         )
+                        ListDivider()
                     }
                     ListRow(
                         headline = { Text(stringResource(R.string.settings_add)) },

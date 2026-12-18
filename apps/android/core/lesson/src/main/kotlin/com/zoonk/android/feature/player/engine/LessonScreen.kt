@@ -74,8 +74,7 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     }
     if (step.decision != null) {
         if (step.id in revealed) return PrimaryAction(false, PrimaryLabel.Continue)
-        val label = if (step.content is StepContent.Guess) PrimaryLabel.SeeHowItWent else PrimaryLabel.Check
-        return PrimaryAction(false, label, enabled = answers[step.id].isReady() && !step.isRequiredPictureDrawing)
+        return PrimaryAction(false, PrimaryLabel.SeeHowItWent, enabled = answers[step.id].isReady() && !step.isRequiredPictureDrawing)
     }
     if (step.isReadStep) return PrimaryAction(isCheck = false, label = readLabel(step))
 

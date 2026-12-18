@@ -3,6 +3,7 @@ package com.zoonk.android.feature.activities.reasoning
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,30 +15,40 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.ActivitySelectGrid
+import com.zoonk.android.feature.activities.ActivityTile
 import com.zoonk.android.feature.activities.ExplainLine
 import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.assignmentAnswer
 import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.activities.selectionIds
-import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
+import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.richLine
 import com.zoonk.api.models.PlayableLibraryStepActivityContentSlotsFields
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentRuleBoardValue as Board
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSlotsValue as Slots
@@ -95,49 +106,114 @@ private fun SlotsActivity(props: ActivityProps) {
     val ids = props.answer.selectionIds ?: partial
     val corrected = remember(fields, ids, props.isChecked) { if (props.isChecked) fields.closest(ids) else emptyList() }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        val sentence =
-            listOf(fields.lead) +
-                fields.slots.map { slot ->
-                    slot.cards
-                        .firstOrNull { it.id in ids }
-                        ?.text
-                        ?.let { "**$it**" } ?: "____"
-                }
-        RichText(sentence.joinToString(" "), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        SlotSentence(fields.lead, fields.slots.map { slot -> slot.cards.firstOrNull { it.id in ids }?.text })
         fields.slots.forEachIndexed { index, slot ->
-            ActivityCanvasLabel(slot.label)
-            slot.cards.forEachIndexed { number, card ->
-                val picked = card.id in ids
-                val mark =
-                    when {
-                        card.id in corrected -> AnswerResult.Right
-                        props.isChecked && picked -> AnswerResult.Wrong
-                        else -> null
-                    }
-                AnswerOption(marker = number + 1, picked = picked, result = mark, enabled = !props.isLocked, onClick = {
-                    val next =
-                        fields.slots.mapIndexed { i, row ->
-                            if (i == index) {
-                                card.id
-                            } else {
-                                row.cards
-                                    .find { it.id in ids }
-                                    ?.id
-                                    .orEmpty()
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ActivityCanvasLabel(slot.label)
+                ActivitySelectGrid(slot.cards, slot.label, columns = 1) { card ->
+                    val picked = card.id in ids
+                    val mark =
+                        when {
+                            card.id in corrected -> AnswerResult.Right
+                            props.isChecked && picked -> AnswerResult.Wrong
+                            else -> null
+                        }
+                    ActivityTile(
+                        picked = picked,
+                        result = mark,
+                        enabled = !props.isLocked,
+                        role = Role.RadioButton,
+                        reserveMarker = true,
+                        onClick = {
+                            val next =
+                                fields.slots.mapIndexed { i, row ->
+                                    if (i == index) {
+                                        card.id
+                                    } else {
+                                        row.cards
+                                            .find { it.id in ids }
+                                            ?.id
+                                            .orEmpty()
+                                    }
+                                }
+                            partial = next
+                            props.onAnswerChange(if (next.all { it.isNotEmpty() }) selectionAnswer(next) else null)
+                        },
+                    ) {
+                        Column {
+                            RichText(card.text, style = LocalTextStyle.current.copy(fontWeight = FontWeight.Medium))
+                            card.citation?.let {
+                                Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                             }
                         }
-                    partial = next
-                    props.onAnswerChange(if (next.all { it.isNotEmpty() }) selectionAnswer(next) else null)
-                }) {
-                    Column {
-                        RichText(card.text)
-                        card.citation?.let { ActivityCanvasLabel(it) }
                     }
                 }
             }
         }
     }
 }
+
+/**
+ * Main's rule sentence: the lead, then each slot's card in medium weight over a dashed line, or the dashed
+ * line alone while it's empty. A card's words stay together, as main's inline box keeps them.
+ */
+@Composable
+private fun SlotSentence(
+    lead: String,
+    parts: List<String?>,
+) {
+    val words = richLine(lead).text
+    val space = if (currentLocale().language in NO_SENTENCE_SPACE) "" else " "
+    val text =
+        remember(words, parts, space) {
+            buildAnnotatedString {
+                append(words)
+                append(space)
+                parts.forEachIndexed { index, part ->
+                    // Main's `me-2` between two slots, so their lines read as two.
+                    if (index > 0) append("\u2002")
+                    val start = length
+                    withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(part?.replace(' ', '\u00A0') ?: EMPTY_SLOT) }
+                    addStringAnnotation(SLOT, "", start, length)
+                }
+            }
+        }
+    val color = MaterialTheme.colorScheme.outlineVariant
+    ReadingText(
+        text,
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        style = LocalTextStyle.current.copy(lineHeight = 2.em),
+        drawMarks = { layout ->
+            val stroke = 1.dp.toPx()
+            val dashes = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx()))
+            text.getStringAnnotations(SLOT, 0, text.length).forEach { slot ->
+                for (line in layout.getLineForOffset(slot.start)..layout.getLineForOffset(slot.end - 1)) {
+                    val from = maxOf(slot.start, layout.getLineStart(line))
+                    val to = minOf(slot.end, layout.getLineEnd(line))
+                    if (to <= from) continue
+                    val first = layout.getBoundingBox(from)
+                    val last = layout.getBoundingBox(to - 1)
+                    val y = layout.getLineBottom(line) - stroke / 2
+                    drawLine(
+                        color,
+                        Offset(minOf(first.left, last.left), y),
+                        Offset(maxOf(first.right, last.right), y),
+                        stroke,
+                        pathEffect = dashes,
+                    )
+                }
+            }
+        },
+    )
+}
+
+private const val SLOT = "zoonk.slot"
+
+/** Main's `min-w-16` blank: figure spaces as wide as 64dp at body size. */
+private val EMPTY_SLOT = "\u2007".repeat(9)
+
+/** Main's `getSentenceSpace`: Chinese and Japanese put no space between a sentence's parts. */
+private val NO_SENTENCE_SPACE = setOf("zh", "ja")
 
 val ruleBoardRenderer = ActivityRenderer(badge = { null }, canvas = { RuleBoard(it) })
 

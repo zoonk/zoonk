@@ -62,8 +62,9 @@ internal fun LessonPlayerState.simulationPrimary(
             }
         }
 
+        // Until the learner changes a move, there's nothing new to keep.
         Kind.WayBack -> {
-            PrimaryAction(false, PrimaryLabel.Keep)
+            PrimaryAction(false, if (choices.isEmpty()) PrimaryLabel.Continue else PrimaryLabel.Keep)
         }
 
         Kind.Rule -> {

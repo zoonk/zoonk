@@ -115,7 +115,6 @@ internal fun SimulationView(
                 val back = state.wayBack(id, step) ?: return@QuestionScene
                 if (part.showsScreen) QuestionText(if (back.protected) scene.wayBack.afterSound else scene.wayBack.afterBite)
                 if (part.showsTurn) {
-                    LaunchedEffect(id) { if (answer == null) actions.restoreAnswer(Simulation(back.choices)) }
                     Moves(back.beat, back.selected, locked, fixed = back.fixed) { change ->
                         if (change != null) {
                             val edited = state.copy(answers = state.answers + (id to Simulation(listOf(change))))
