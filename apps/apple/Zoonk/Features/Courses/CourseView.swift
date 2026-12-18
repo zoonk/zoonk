@@ -121,7 +121,7 @@ private struct EditionNotice: View {
 
   var body: some View {
     Section {
-      NavigationLink(
+      RowLink(
         value: CourseDestination.course(CourseReference(id: edition.id, title: edition.title))
       ) {
         Label {

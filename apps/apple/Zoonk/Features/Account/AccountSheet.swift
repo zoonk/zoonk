@@ -713,12 +713,13 @@ private struct AccountSectionLink<Label: View>: View {
         sectionOpen.open(destination)
       } label: {
         label
+          .disclosureChevron()
       }
       .foregroundStyle(.primary)
       .currentRow(isShown)
       .accessibilityAddTraits(isShown ? .isSelected : [])
     } else {
-      NavigationLink(value: destination) {
+      RowLink(value: destination) {
         label
       }
     }

@@ -464,14 +464,12 @@ private struct SubjectChapterRow: View {
   var body: some View {
     Group {
       if let chapterId = chapter.chapterId {
-        NavigationLink(
+        RowLink(
           value: goal.kind == .language
             ? AppRoute.languageUnit(chapterId: chapterId) : AppRoute.chapter(chapterId: chapterId)
         ) {
           content
-            .disclosureChevron()
         }
-        .navigationLinkIndicatorVisibility(.hidden)
       } else if let showFar, let far = FarTopic(chapter) {
         Button {
           showFar(far)

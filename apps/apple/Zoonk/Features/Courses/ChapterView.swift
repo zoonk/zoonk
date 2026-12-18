@@ -240,7 +240,7 @@ private struct ChapterStrip: View {
         if current {
           row.currentRow()
         } else {
-          NavigationLink(value: CourseDestination.chapter(ChapterReference((course, chapter)))) {
+          RowLink(value: CourseDestination.chapter(ChapterReference((course, chapter)))) {
             row
           }
         }
@@ -263,7 +263,7 @@ private struct ChapterLessonsSection: View {
   var body: some View {
     Section {
       ForEach(Array(lessons.enumerated()), id: \.element.id) { offset, lesson in
-        NavigationLink(
+        RowLink(
           value: CourseDestination.lesson(
             LessonReference(
               chapter: chapter, chapterNumber: number, id: lesson.id, lessonCount: lessons.count,
