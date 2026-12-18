@@ -28,6 +28,8 @@ model User {
   learnerLanguages      LearnerLanguage[]
   learnerSayings        LearnerSaying[]
   goalLenses            GoalLens[]
+  tutorFigures          TutorFigure[]
+  teachingChanges       TeachingChange[]
   progress              UserProgress?
   dailyProgress         DailyProgress[]
   subscriptions         Subscription[]

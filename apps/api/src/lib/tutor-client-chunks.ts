@@ -3,16 +3,59 @@ import {
   LESSON_QUESTION_REPLACED_CHANGES_PART,
   LESSON_QUESTION_TOOL_OFFER_PART,
 } from "@zoonk/core/lesson-questions/contract";
+import {
+  LESSON_QUESTION_FIGURE_PART,
+  LESSON_QUESTION_TEACHING_CHANGE_PART,
+} from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { type TutorAnswerRun } from "@zoonk/core/lesson-questions/tutor-answer";
 import { createReadingScriptReplacer } from "@zoonk/utils/reading-script";
 import { createEmDashReplacer } from "@zoonk/utils/string";
 import { type UIMessageChunk } from "ai";
 
 const STEP_BREAK = "\n\n";
-const PROPOSE_PLAN_CHANGE_TOOL = "proposePlanChange";
+const PROPOSE_CHANGE_TOOL = "proposeChange";
+const DRAW_TOOL = "draw";
 const OFFER_APP_TOOL = "offerAppTool";
 
-type SentParts = { offers: number; proposals: number };
+type SentParts = { figures: number; offers: number; proposals: number; teaching: number };
+
+function toPlanParts({ run, sent }: { run: TutorAnswerRun; sent: SentParts }): UIMessageChunk[] {
+  const proposal = run.proposals[sent.proposals];
+
+  if (!proposal) {
+    return [];
+  }
+
+  sent.proposals += 1;
+
+  const replaced: UIMessageChunk = {
+    data: { ids: proposal.replaced },
+    type: LESSON_QUESTION_REPLACED_CHANGES_PART,
+  };
+
+  return [
+    { data: proposal.change, type: LESSON_QUESTION_PLAN_CHANGE_PART },
+    ...(proposal.replaced.length > 0 ? [replaced] : []),
+  ];
+}
+
+function toFigureParts({ run, sent }: { run: TutorAnswerRun; sent: SentParts }): UIMessageChunk[] {
+  const figure = run.figures[sent.figures];
+  sent.figures += figure ? 1 : 0;
+  return figure ? [{ data: figure, type: LESSON_QUESTION_FIGURE_PART }] : [];
+}
+
+function toTeachingParts({
+  run,
+  sent,
+}: {
+  run: TutorAnswerRun;
+  sent: SentParts;
+}): UIMessageChunk[] {
+  const change = run.teachingChanges[sent.teaching];
+  sent.teaching += change ? 1 : 0;
+  return change ? [{ data: change, type: LESSON_QUESTION_TEACHING_CHANGE_PART }] : [];
+}
 
 function toToolParts({
   run,
@@ -23,24 +66,16 @@ function toToolParts({
   sent: SentParts;
   toolName: string | undefined;
 }): UIMessageChunk[] {
-  if (toolName === PROPOSE_PLAN_CHANGE_TOOL) {
-    const proposal = run.proposals[sent.proposals];
-
-    if (!proposal) {
-      return [];
-    }
-
-    sent.proposals += 1;
-
-    const replaced: UIMessageChunk = {
-      data: { ids: proposal.replaced },
-      type: LESSON_QUESTION_REPLACED_CHANGES_PART,
-    };
-
+  if (toolName === PROPOSE_CHANGE_TOOL) {
     return [
-      { data: proposal.change, type: LESSON_QUESTION_PLAN_CHANGE_PART },
-      ...(proposal.replaced.length > 0 ? [replaced] : []),
+      ...toPlanParts({ run, sent }),
+      ...toTeachingParts({ run, sent }),
+      ...toFigureParts({ run, sent }),
     ];
+  }
+
+  if (toolName === DRAW_TOOL) {
+    return toFigureParts({ run, sent });
   }
 
   if (toolName === OFFER_APP_TOOL) {
@@ -70,14 +105,14 @@ function createTextReplacer(run: TutorAnswerRun): TextReplacer {
 }
 
 /**
- * Tool calls stay on the server: only a proposed plan change or an offered app tool reaches the
- * client, as one data part each.
+ * Tool calls stay on the server: only what a card shows reaches the client (a proposed plan or
+ * teaching change, a drawing, an offered app tool), as one data part each.
  */
 export function toClientChunks(run: TutorAnswerRun) {
   const text = { pendingBreak: false, written: false };
   const toolNames = new Map<string, string>();
   const replacers = new Map<string, TextReplacer>();
-  const sent: SentParts = { offers: 0, proposals: 0 };
+  const sent: SentParts = { figures: 0, offers: 0, proposals: 0, teaching: 0 };
 
   return new TransformStream<UIMessageChunk, UIMessageChunk>({
     transform(chunk, controller) {

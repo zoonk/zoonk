@@ -3,6 +3,10 @@ import {
   buddyConversationsQuerySchema,
   buddyConversationsSchema,
 } from "@zoonk/core/lesson-questions/contract";
+import {
+  teachingChangeAnswerSchema,
+  teachingChangeDecisionInputSchema,
+} from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { type z } from "zod";
 import { languageConversationPathParamsSchema } from "../schemas/language";
 import {
@@ -24,6 +28,7 @@ import {
   lessonPathParamsSchema,
   lessonQuestionPathParamsSchema,
   mockPathParamsSchema,
+  teachingChangePathParamsSchema,
 } from "../schemas/paths";
 import {
   badRequestResponse,
@@ -243,7 +248,7 @@ export const lessonQuestionPaths = {
   "/questions/{questionId}/answers": {
     post: {
       description:
-        "Claims a pending or failed question and returns one grounded answer as an AI SDK UI message stream, whatever the question is about (a lesson, chapter, plan, mock or call). `lessonId` in the question routes is a Library lesson. A first question about a lesson screen that someone already asked there streams the saved shared answer right away, without counting against the allowance or reading memory. Otherwise the answer counts against the learner's tutor allowance once per question, so a question the allowance admitted when it was asked doesn't count again (403 asks a guest to sign up, 402 a free learner to subscribe, 429 to slow down or come back after the limit resets, with `SLOW_DOWN` or `USAGE_LIMIT_REACHED` and details), and reads the learner's memory. Its `finish` event comes once the answer is saved, so the answer is done and the learner can ask again; a `data-memory` part may follow with what the exchange changed in memory (each change's `action`, `fact` and `previous` with `id` and `statement`), which `POST /v1/me/memory/change-reversals` undoes. In a goal's conversation with the buddy, a `data-plan-change` part carries the plan change the answer proposed (a `PlanChange` waiting for the learner's OK) as soon as it's saved; the question's `planChange` holds it too. A `data-plan-changes-replaced` part follows it with the `ids` of earlier proposals it replaced because it changes the same thing (their status is now `replaced`). While the learner's goal has an open proposal to change who its lessons are written for (a `setAudience` change), the first answer in each thread after it carries that proposal in a `data-plan-change` part and in the question's `planChange`, shared answers included, unless the answer proposed a change of its own. When the buddy only acted (a plan change or an app tool) and wrote nothing, the answer is a short confirmation of what it put under it. The streamed text is provisional: right before `finish`, a `data-saved-answer` part carries the answer as it was saved (`answer`), its links checked, and replaces it. Only that text and answers read back from the questions routes link anything: a buddy answer links only the in-app paths of the web app it was given (pages such as `/today` or `/plan`, `/session?block={id}` for one of today's blocks, `/challenge/{planItemId}`), and the lesson tutor's only web addresses. Links in the streamed text are unchecked.",
+        "Claims a pending or failed question and returns one grounded answer as an AI SDK UI message stream, whatever the question is about (a lesson, chapter, plan, mock or call). `lessonId` in the question routes is a Library lesson. A first question about a lesson screen that someone already asked there streams the saved shared answer right away, without counting against the allowance or reading memory. Otherwise the answer counts against the learner's tutor allowance once per question, so a question the allowance admitted when it was asked doesn't count again (403 asks a guest to sign up, 402 a free learner to subscribe, 429 to slow down or come back after the limit resets, with `SLOW_DOWN` or `USAGE_LIMIT_REACHED` and details), and reads the learner's memory. Its `finish` event comes once the answer is saved, so the answer is done and the learner can ask again; a `data-memory` part may follow with what the exchange changed in memory (each change's `action`, `fact` and `previous` with `id` and `statement`), which `POST /v1/me/memory/change-reversals` undoes. In a goal's conversation with the buddy, a `data-plan-change` part carries the plan change the answer proposed (a `PlanChange` waiting for the learner's OK) as soon as it's saved; the question's `planChange` holds it too. A `data-plan-changes-replaced` part follows it with the `ids` of earlier proposals it replaced because it changes the same thing (their status is now `replaced`). While the learner's goal has an open proposal to change who its lessons are written for (a `setAudience` change), the first answer in each thread after it carries that proposal in a `data-plan-change` part and in the question's `planChange`, shared answers included, unless the answer proposed a change of its own. When the learner asks to change how the goal's lessons teach (such as for visuals, do mathematical visuals), a `data-teaching-change` part carries the proposal (a `TeachingChange` waiting for the learner's Apply, answered with `POST /v1/teaching-changes/{changeId}/decisions`), and on a lesson screen a `data-figure` part carries that screen drawn again in the new form (a `TutorFigure`); a buddy answer can also carry a drawing of its own in a `data-figure` part. A figure starts `drawing`: read the question again with `GET /v1/questions/{questionId}` until it's `ready` (its `content` is an explored activity the lesson players draw) or `failed`, usually within a minute; the question's `figure` and `teachingChange` hold both. When the buddy only acted (a plan change or an app tool) and wrote nothing, the answer is a short confirmation of what it put under it. The streamed text is provisional: right before `finish`, a `data-saved-answer` part carries the answer as it was saved (`answer`), its links checked, and replaces it. Only that text and answers read back from the questions routes link anything: a buddy answer links only the in-app paths of the web app it was given (pages such as `/today` or `/plan`, `/session?block={id}` for one of today's blocks, `/challenge/{planItemId}`), and the lesson tutor's only web addresses. Links in the streamed text are unchecked.",
       operationId: "createLessonQuestionAnswer",
       requestParams: { path: lessonQuestionPathParamsSchema },
       responses: {
@@ -265,6 +270,31 @@ export const lessonQuestionPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Generate a lesson question answer",
+      tags: ["Lessons"],
+    },
+  },
+  "/teaching-changes/{changeId}/decisions": {
+    post: {
+      description:
+        "Applies or undoes a change to how the goal's lessons teach that the buddy proposed. Apply keeps the learner's sentence (`text`) for the goal, which the goal's lesson settings then follow, and applies the question's plan change with it when `reach` has `plan` (only when `quote` is still current: otherwise nothing is applied and `planChange` comes back proposed with its new quote). Undo takes the sentence back; the plan change undoes on its own card. Answering a change already answered changes nothing. 409 while the screen's drawing is still being made (`canApply` false).",
+      operationId: "decideTeachingChange",
+      requestBody: {
+        content: { "application/json": { schema: teachingChangeDecisionInputSchema } },
+        required: true,
+      },
+      requestParams: { path: teachingChangePathParamsSchema },
+      responses: {
+        "200": {
+          content: { "application/json": { schema: teachingChangeAnswerSchema } },
+          description: "The change as it stands after the answer",
+        },
+        "400": validationErrorResponse,
+        "401": unauthorizedResponse,
+        "404": notFoundResponse,
+        "409": conflictResponse,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Apply or undo a teaching change",
       tags: ["Lessons"],
     },
   },

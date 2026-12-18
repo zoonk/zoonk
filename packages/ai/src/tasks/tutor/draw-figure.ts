@@ -1,0 +1,106 @@
+import "server-only";
+import { isJsonObject } from "@zoonk/utils/json";
+import { Output, generateText } from "ai";
+import { formatUntrustedInput } from "../../evaluate/untrusted-input";
+import { type AiGenerationContext } from "../../provenance/ai-generation-event";
+import { runTaskGeneration } from "../../provenance/run-task-generation";
+import { buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { getPromptLanguageName } from "../_utils/prompt-language";
+import systemPrompt from "./draw-figure.prompt.md";
+
+/**
+ * On the draw-figure eval (18 Dec 2026, 4 cases x 2 runs, every output through the lessons' own
+ * validator), see `apps/evals/src/tasks/draw-figure` for the comparison these come from.
+ */
+export const DRAW_FIGURE_MODEL = "openai/gpt-6.1-terra";
+const fallbackModels = ["anthropic/claude-sonnet-5.5"] as const;
+
+export type DrawFigureTemplate = {
+  description: string;
+  id: string;
+  /** The JSON Schema of the template's fields. */
+  schema: string;
+};
+
+export type DrawFigureInput = {
+  language: string;
+  lessonTitle: string | null;
+  /** The lesson screen the figure draws again, or the one the learner asked from. */
+  screen: { text: string; title: string | null } | null;
+  /** What to draw, in the buddy's words; null draws the screen itself. */
+  brief: string | null;
+  template: DrawFigureTemplate;
+  /** What the validator found in an earlier try, which `earlier` holds. */
+  problems?: readonly { message: string; path: string }[];
+  earlier?: unknown;
+};
+
+export type DrawFigureParams = DrawFigureInput & {
+  analytics?: AiGenerationContext;
+  model?: string;
+  useFallback?: boolean;
+};
+
+function buildUserPrompt(input: DrawFigureInput): string {
+  const { brief, earlier, lessonTitle, problems = [], screen, template } = input;
+
+  const retry =
+    problems.length > 0
+      ? `\n\nEARLIER_TRY:\n${JSON.stringify(earlier)}\n\nPROBLEMS:\n${problems.map((problem) => `- ${problem.path || "(fields)"}: ${problem.message}`).join("\n")}`
+      : "";
+
+  return `APP_LANGUAGE: ${getPromptLanguageName({ language: input.language })}
+
+TEMPLATE: ${template.id}
+${template.description}
+
+TEMPLATE_SCHEMA: ${template.schema}
+
+${formatUntrustedInput({
+  BRIEF: brief ?? "",
+  LESSON: lessonTitle ?? "",
+  SCREEN: screen ? [screen.title, screen.text].filter(Boolean).join("\n\n") : "",
+})}
+
+Answer with one JSON object, {"fields": {...}}, the template's fields and nothing else.${retry}`;
+}
+
+/**
+ * Fills one activity template's fields for a figure; core picks the template and checks the fields
+ * with the lessons' validator. Only Library text reaches the model when `brief` is null.
+ */
+export async function drawFigure({
+  analytics,
+  model = DRAW_FIGURE_MODEL,
+  useFallback = true,
+  ...input
+}: DrawFigureParams) {
+  const userPrompt = buildUserPrompt(input);
+
+  const providerOptions = buildProviderOptions({
+    fallbackModels,
+    model,
+    serviceTier: taskServiceTier("draw-figure"),
+    useFallback,
+  });
+
+  const { provenance, result } = await runTaskGeneration({
+    analytics,
+    generate: () =>
+      generateText({
+        instructions: systemPrompt,
+        model,
+        output: Output.json(),
+        prompt: userPrompt,
+        providerOptions,
+      }),
+    libraryInput: input.brief === null,
+    systemPrompt,
+    task: "draw-figure",
+  });
+
+  const { output } = result;
+  const fields = isJsonObject(output) && "fields" in output ? output.fields : output;
+
+  return { data: { fields }, provenance, systemPrompt, usage: result.usage, userPrompt };
+}

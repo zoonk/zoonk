@@ -59,12 +59,27 @@ const OPTIONS = { context: {}, messages: [QUESTION], toolCallId: "call" };
 
 function setup(change: GoalTutorPlanChangeResult = PROPOSED) {
   const offerAppTool = vi.fn(async () => OFFERED);
-  const proposePlanChange = vi.fn(async () => change);
-  const tools = createCardTools({ offerAppTool, proposePlanChange });
-  const runChange = () => tools.proposePlanChange.execute?.({ changes: CHANGES }, OPTIONS);
+  const proposeChange = vi.fn(async () => ({ plan: change, teaching: null }));
+
+  const tools = createCardTools({
+    countUnmetRequest: vi.fn(),
+    draw: vi.fn(),
+    offerAppTool,
+    proposeChange,
+  });
+
+  const runChange = async () => {
+    const result = await tools.proposeChange.execute?.(
+      { changes: CHANGES, teaching: null },
+      OPTIONS,
+    );
+
+    return result && "plan" in result ? result.plan : null;
+  };
+
   const runOffer = () => tools.offerAppTool.execute?.(CALL, OPTIONS);
 
-  return { offerAppTool, proposePlanChange, runChange, runOffer };
+  return { offerAppTool, proposePlanChange: proposeChange, runChange, runOffer };
 }
 
 describe("cards in one message", () => {

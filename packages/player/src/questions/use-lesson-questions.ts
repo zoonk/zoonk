@@ -26,6 +26,11 @@ import {
 import { useLessonQuestionThread } from "./use-lesson-question-thread";
 import { useRefreshTutorOffers } from "./use-refresh-tutor-offers";
 import { useSendLessonQuestion } from "./use-send-lesson-question";
+import {
+  type DecideTeachingChange,
+  useDecideTeachingChange,
+  useRefreshTutorFigures,
+} from "./use-tutor-figures";
 
 export type LessonQuestionHost = {
   activeContext: LessonQuestionContext;
@@ -62,6 +67,7 @@ type LessonQuestionAsk = {
 
 export type LessonQuestionController = {
   answerPlanChange: (change: PlanChangeView) => void;
+  decideTeachingChange: DecideTeachingChange;
   ask: (question: LessonQuestionAsk) => Promise<void>;
   prompts: LessonTutorConfig["prompts"];
   canAskQuestions: boolean;
@@ -111,6 +117,16 @@ export function useLessonQuestions({
     getState,
     state,
     target,
+  });
+
+  useRefreshTutorFigures({ connection, dispatch, state });
+
+  const getOpenState = useCallback(() => getState(state.context), [getState, state.context]);
+
+  const decideTeachingChange = useDecideTeachingChange({
+    connection,
+    dispatch,
+    getState: getOpenState,
   });
 
   useRefreshTutorOffers({
@@ -224,6 +240,7 @@ export function useLessonQuestions({
     checkAnswer,
     chooseSuggestion,
     close,
+    decideTeachingChange,
     latestOffer: state.questions.findLast(hasTutorOffer),
     load,
     loadEarlier,

@@ -14,6 +14,7 @@ async function wordTutorSuggestionLabels(
   });
 
   return {
+    comparison: t("Give me a comparison"),
     deeper: t("Explain in more detail"),
     example: t("Give me another example"),
     simpler: t("Explain it more simply"),
@@ -25,8 +26,9 @@ export async function wordTutorSuggestions(language: string): Promise<LessonTuto
 
   return [
     { id: "simpler", label: words.simpler },
-    { id: "deeper", label: words.deeper },
     { id: "example", label: words.example },
+    { id: "deeper", label: words.deeper },
+    { id: "comparison", label: words.comparison },
   ];
 }
 

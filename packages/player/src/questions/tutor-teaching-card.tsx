@@ -1,0 +1,233 @@
+"use client";
+
+import { type LessonQuestionResource } from "@zoonk/core/lesson-questions/contract";
+import {
+  type TeachingChangeView,
+  type TutorFigureView,
+} from "@zoonk/core/lesson-questions/teaching-change-contract";
+import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
+import { StatusRegion } from "@zoonk/learn/_components/status-region";
+import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
+import {
+  TUTOR_CARD_WIDTH_CLASS,
+  useTutorActionVariant,
+} from "@zoonk/learn/conversation/tutor-offer-card";
+import { Button } from "@zoonk/ui/components/button";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { cn } from "@zoonk/ui/lib/utils";
+import { safeAsync } from "@zoonk/utils/error";
+import { LayersIcon, RouteIcon, SmartphoneIcon, Undo2Icon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useId, useRef, useState, useTransition } from "react";
+import { ActivityExplore } from "../activities/activity-explore";
+import { useLessonQuestionController } from "./lesson-question-provider";
+
+type Form = TeachingChangeView["forms"][number];
+type Reach = TeachingChangeView["reach"][number];
+
+function useFormName(): (form: Form) => string {
+  const t = useExtracted();
+
+  return (form) => {
+    switch (form) {
+      case "diagram":
+      case "explorable":
+        return t("Diagrams");
+      case "table":
+        return t("Tables");
+      case "chart":
+        return t("Charts");
+      case "timeline":
+        return t("Timelines");
+      case "workedSteps":
+        return t("Worked steps");
+      case "code":
+        return t("Code");
+      case "scene":
+        return t("Pictures");
+      default:
+        return form satisfies never;
+    }
+  };
+}
+
+function ReachMarks({ reach }: { reach: readonly Reach[] }) {
+  const t = useExtracted();
+
+  const marks = {
+    lessons: { icon: LayersIcon, label: t("Next lessons") },
+    plan: { icon: RouteIcon, label: t("Plan") },
+    screen: { icon: SmartphoneIcon, label: t("This screen") },
+  } satisfies Record<Reach, { icon: typeof LayersIcon; label: string }>;
+
+  return (
+    <ul className="text-muted-foreground flex flex-wrap gap-x-5 gap-y-1 text-sm">
+      {reach.map((part) => {
+        const { icon: Icon, label } = marks[part];
+
+        return (
+          <li className="flex items-center gap-1.5" key={part}>
+            <Icon aria-hidden="true" className="size-4" />
+            {label}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Holds the drawing's final size while it's drawn and checked, so nothing moves when it lands. */
+function FigureFrame({ figure, labelId }: { figure: TutorFigureView; labelId: string }) {
+  const t = useExtracted();
+
+  if (figure.status === "failed") {
+    return null;
+  }
+
+  if (figure.status === "drawing" || !figure.content) {
+    return (
+      <div className="flex flex-col gap-3">
+        <Skeleton className="aspect-8/5 w-full rounded-xl" />
+        <Skeleton className="h-16 w-full rounded-xl" />
+        <span className="sr-only">{t("Drawing it…")}</span>
+      </div>
+    );
+  }
+
+  return <ActivityExplore content={figure.content} labelId={labelId} />;
+}
+
+/** A drawing the answer carries on its own, with no change to apply. */
+export function TutorFigure({ figure }: { figure: TutorFigureView }) {
+  const labelId = useId();
+  const t = useExtracted();
+
+  if (figure.status === "failed") {
+    return null;
+  }
+
+  return (
+    <figure className={cn(TUTOR_CARD_WIDTH_CLASS, "flex flex-col gap-2")}>
+      <figcaption className="sr-only" id={labelId}>
+        {t("Drawing")}
+      </figcaption>
+      <FigureFrame figure={figure} labelId={labelId} />
+    </figure>
+  );
+}
+
+function useDecision({
+  cardRef,
+  change,
+  question,
+}: {
+  cardRef: React.RefObject<HTMLElement | null>;
+  change: TeachingChangeView;
+  question: LessonQuestionResource;
+}) {
+  const { decideTeachingChange } = useLessonQuestionController();
+  const [isPending, startTransition] = useTransition();
+  const [failed, setFailed] = useState(false);
+
+  const decide = (status: "applied" | "undone") => {
+    setFailed(false);
+
+    startTransition(async () => {
+      const { data: saved } = await safeAsync(() =>
+        decideTeachingChange({
+          change,
+          questionId: question.id,
+          quote: question.planChange?.quote ?? null,
+          status,
+        }),
+      );
+
+      setFailed(!saved);
+      cardRef.current?.focus();
+    });
+  };
+
+  return { decide, failed, isPending };
+}
+
+function useStatusLine(status: TeachingChangeView["status"]): string | null {
+  const t = useExtracted();
+  return status === "undone" ? t("Undone. Your lessons stay as they were.") : null;
+}
+
+/**
+ * A change to how the goal's lessons teach: it leads with the screen drawn in the new form, marks
+ * what it reaches, and changes nothing until Apply, which shows only once the drawing passed its
+ * checks.
+ */
+export function TutorTeachingCard({
+  change,
+  question,
+}: {
+  change: TeachingChangeView;
+  question: LessonQuestionResource;
+}) {
+  const titleId = useId();
+  const cardRef = useRef<HTMLElement>(null);
+  const t = useExtracted();
+  const formName = useFormName();
+  const variant = useTutorActionVariant("default");
+  const statusLine = useStatusLine(change.status);
+  const { decide, failed, isPending } = useDecision({ cardRef, change, question });
+  const [lead] = change.forms;
+  const { figure } = question;
+
+  return (
+    <section
+      aria-labelledby={titleId}
+      className={cn(
+        SURFACE_CLASS,
+        TUTOR_CARD_WIDTH_CLASS,
+        "focus-visible:ring-ring/50 flex flex-col gap-4 p-4 outline-none focus-visible:ring-[3px]",
+      )}
+      data-status={change.status}
+      ref={cardRef}
+      tabIndex={-1}
+    >
+      <h3 className="text-sm leading-snug font-semibold" id={titleId}>
+        {lead ? formName(lead) : change.text}
+      </h3>
+
+      {figure && change.reach.includes("screen") && (
+        <FigureFrame figure={figure} labelId={titleId} />
+      )}
+
+      <ReachMarks reach={change.reach} />
+
+      <StatusRegion className="text-muted-foreground text-sm">{statusLine}</StatusRegion>
+
+      {change.status === "proposed" && change.canApply && (
+        <Button
+          className="w-full"
+          disabled={isPending}
+          focusableWhenDisabled
+          onClick={() => decide("applied")}
+          variant={variant}
+        >
+          {t("Apply")}
+        </Button>
+      )}
+
+      {change.status === "applied" && (
+        <div className="self-start">
+          <Button
+            busy={isPending}
+            icon={<Undo2Icon aria-hidden="true" />}
+            onClick={() => decide("undone")}
+            size="sm"
+            variant="outline"
+          >
+            {t("Undo")}
+          </Button>
+        </div>
+      )}
+
+      {failed && <ChangeSaveError />}
+    </section>
+  );
+}

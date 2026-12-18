@@ -224,9 +224,9 @@ const ENTRIES = [{ kind: "skipAreas", result: "included" }] as const;
 
 const CHANGE_AND_TEST_CALLS: ProviderStreamPart[] = [
   {
-    input: JSON.stringify({ changes: [SKIP_WRITING] }),
+    input: JSON.stringify({ changes: [SKIP_WRITING], teaching: null }),
     toolCallId: "call-1",
-    toolName: "proposePlanChange",
+    toolName: "proposeChange",
     type: "tool-call",
   },
   {
@@ -245,10 +245,12 @@ const CHANGE_AND_TEST_CALLS: ProviderStreamPart[] = [
 
 function createGoalTutorGeneration({
   calls = CHANGE_AND_TEST_CALLS,
+  countUnmetRequest,
+  draw,
   links,
   lookUp,
   offerAppTool,
-  proposePlanChange,
+  proposeChange,
   intro = "Sure.",
   silent = false,
 }: Parameters<typeof streamGoalTutorAnswer>[0] & {
@@ -302,7 +304,7 @@ function createGoalTutorGeneration({
     prompt: "No studying on Saturdays",
     stopWhen: isStepCount(2),
     tools: {
-      ...createCardTools({ offerAppTool, proposePlanChange }),
+      ...createCardTools({ countUnmetRequest, draw, offerAppTool, proposeChange }),
       lookUp: createLookUpTool({ links, lookUp }),
     },
   });
@@ -668,9 +670,9 @@ describe("lesson question answer route", () => {
           modelRead.push(result);
           return result;
         },
-        proposePlanChange: async (request) => {
-          const result = await input.proposePlanChange(request);
-          modelRead.push(result);
+        proposeChange: async (request) => {
+          const result = await input.proposeChange(request);
+          modelRead.push(result.plan);
           return result;
         },
       }),

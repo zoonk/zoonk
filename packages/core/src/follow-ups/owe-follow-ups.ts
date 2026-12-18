@@ -59,6 +59,8 @@ function getFollowUpKey(followUp: FollowUp): string {
       return followUp.input.learnerMapId;
     case "classifyMistakeCause":
       return followUp.input.mistakeId;
+    case "drawTutorFigure":
+      return followUp.input.figureId;
     case "findMistakePattern":
       return followUp.input.language;
     case "checkDailyInsight":

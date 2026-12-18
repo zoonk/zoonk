@@ -85,11 +85,13 @@ async function getInstructions(
 
   const { systemPrompt } = await generateGoalTutorAnswer({
     contextSnapshot: { ...planContext(kind), screen },
+    countUnmetRequest: vi.fn(),
+    draw: vi.fn(),
     links: TEST_TUTOR_LINKS,
     lookUp: vi.fn(),
     offerAppTool: vi.fn(),
     priorTurns: [],
-    proposePlanChange: vi.fn(),
+    proposeChange: vi.fn(),
     question: "Why this today?",
   });
 
@@ -113,11 +115,13 @@ async function firstSteps(decision: { newGoal: boolean; search: boolean }) {
 async function readPagesPrompt(selectedGoal?: true) {
   const { systemPrompt } = await generateGoalTutorAnswer({
     contextSnapshot: { ...planContext("learn"), ...(selectedGoal && { selectedGoal }) },
+    countUnmetRequest: vi.fn(),
+    draw: vi.fn(),
     links: TEST_TUTOR_LINKS,
     lookUp: vi.fn(),
     offerAppTool: vi.fn(),
     priorTurns: [],
-    proposePlanChange: vi.fn(),
+    proposeChange: vi.fn(),
     question: "Where do I see my plan?",
   });
 
@@ -139,11 +143,13 @@ describe(generateGoalTutorAnswer, () => {
 
     const input = {
       contextSnapshot: planContext("learn"),
+      countUnmetRequest: vi.fn(),
+      draw: vi.fn(),
       links: TEST_TUTOR_LINKS,
       lookUp: vi.fn(),
       offerAppTool: vi.fn(),
       priorTurns: [],
-      proposePlanChange: vi.fn(),
+      proposeChange: vi.fn(),
       question: "Why?",
     };
 
@@ -169,11 +175,13 @@ describe(generateGoalTutorAnswer, () => {
 
     const { generation } = streamGoalTutorAnswer({
       contextSnapshot: planContext("language"),
+      countUnmetRequest: vi.fn(),
+      draw: vi.fn(),
       links: TEST_TUTOR_LINKS,
       lookUp: vi.fn(),
       offerAppTool: vi.fn(),
       priorTurns: [],
-      proposePlanChange: vi.fn(),
+      proposeChange: vi.fn(),
       question: "Why?",
     });
 
@@ -264,15 +272,20 @@ describe(generateGoalTutorAnswer, () => {
         steps: [{ toolCalls: [{ toolName }] }],
       } as unknown as Parameters<NonNullable<typeof prepareStep>>[0]);
 
-    const withoutSearch = { activeTools: ["offerAppTool", "proposePlanChange", "lookUp"] };
+    const withoutSearch = {
+      activeTools: ["offerAppTool", "cantDo", "draw", "proposeChange", "lookUp"],
+    };
 
     await expect(after("lookUp")).resolves.toStrictEqual(withoutSearch);
     await expect(after("searchWeb")).resolves.toStrictEqual(withoutSearch);
     await expect(after("offerAppTool")).resolves.toStrictEqual({});
   });
 
-  const CARD_FIRST = { activeTools: ["offerAppTool", "proposePlanChange"], toolChoice: "required" };
-  const WITHOUT_SEARCH = { activeTools: ["offerAppTool", "proposePlanChange", "lookUp"] };
+  const CARD_FIRST = { activeTools: ["offerAppTool", "proposeChange"], toolChoice: "required" };
+
+  const WITHOUT_SEARCH = {
+    activeTools: ["offerAppTool", "cantDo", "draw", "proposeChange", "lookUp"],
+  };
 
   it("shows a new goal's card first and never searches for it", async () => {
     const step = await firstSteps({ newGoal: true, search: false });

@@ -24,6 +24,7 @@ vi.mock("../memory/update-memory-from-activity", () => ({ updateMemoryFromActivi
 const MODEL = "openai/gpt-6-luna";
 
 const WORDS: Record<LessonScreenSuggestion, string> = {
+  comparison: "Give me a comparison",
   deeper: "I want to go deeper",
   example: "Give me another example",
   simpler: "Explain it more simply",

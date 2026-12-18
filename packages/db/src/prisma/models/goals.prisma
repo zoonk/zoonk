@@ -152,6 +152,7 @@ model Goal {
   privateWarmUps             WarmUp[]                @relation("PrivateWarmUps")
   sayings                    LearnerSaying[]
   lens                       GoalLens?
+  teachingChanges            TeachingChange[]
 
   @@index([userId, status])
   @@index([examBlueprintId])

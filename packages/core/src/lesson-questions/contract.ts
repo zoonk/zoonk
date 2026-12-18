@@ -5,6 +5,7 @@ import { lessonStepAnswerSchema } from "../lesson-player/contract";
 import { planChangeSchema } from "../plans/plan-change-contract";
 import { missionMomentSchema } from "../sessions/completion-contract";
 import { MAX_LESSON_QUESTION_LENGTH } from "./question-length";
+import { teachingChangeSchema, tutorFigureSchema } from "./teaching-change-contract";
 import { tutorToolOfferSchema } from "./tutor-tool-offer-contract";
 
 export type {
@@ -21,9 +22,11 @@ const lessonQuestionThreadCursorSchema = uuidSchema();
 
 const SCREEN_CONTEXT_KINDS = ["chapter", "plan", "mock", "subject", "call"] as const;
 
+const lessonScreenSuggestionSchema = z.enum(["simpler", "deeper", "example", "comparison"]);
+
 /** Send id as suggestion; the server stores the question in the same localized words. */
 export const lessonTutorSuggestionSchema = z
-  .object({ id: z.enum(["simpler", "deeper", "example"]), label: z.string() })
+  .object({ id: lessonScreenSuggestionSchema, label: z.string() })
   .strict()
   .meta({ id: "LessonTutorSuggestion" });
 
@@ -90,7 +93,7 @@ export const createLessonQuestionInputSchema = z
     question: z.string().trim().min(1).max(MAX_LESSON_QUESTION_LENGTH),
     requestId: uuidSchema(),
     /** The server words suggestions and may share their answers; typed learner questions remain personal. */
-    suggestion: z.enum(["simpler", "deeper", "example"]).optional(),
+    suggestion: lessonScreenSuggestionSchema.optional(),
   })
   .strict();
 
@@ -128,11 +131,21 @@ export const lessonQuestionResourceSchema = z
     answer: z.string().nullable(),
     context: lessonQuestionContextSummarySchema,
     createdAt: z.iso.datetime(),
+    figure: tutorFigureSchema
+      .nullable()
+      .meta({
+        description: "The drawing the answer carries, or its change card's screen drawn again",
+      }),
     id: uuidSchema(),
     /** Proposals require a learner tap before applying. */
     planChange: planChangeSchema.nullable(),
     question: z.string(),
     status: z.enum(["pending", "running", "completed", "failed"]),
+    teachingChange: teachingChangeSchema
+      .nullable()
+      .meta({
+        description: "A change to how the goal's lessons teach, applied only by the learner",
+      }),
     toolOffer: tutorToolOfferSchema.nullable(),
     updatedAt: z.iso.datetime(),
   })
