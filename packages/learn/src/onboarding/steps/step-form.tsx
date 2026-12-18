@@ -12,7 +12,6 @@ import {
   OnboardingHeading,
   OnboardingPrimaryButton,
   OnboardingSecondaryButton,
-  OnboardingSubject,
   OnboardingTitle,
 } from "../onboarding-frame";
 
@@ -30,7 +29,6 @@ export function StepForm({
   reason,
   skipIcon,
   skipLabel,
-  subject,
   title,
 }: {
   canContinue?: boolean;
@@ -50,7 +48,6 @@ export function StepForm({
   /** The second action's glyph, for one that isn't a skip. */
   skipIcon?: React.ReactNode;
   skipLabel?: string;
-  subject?: string;
   title: string;
 }) {
   const t = useExtracted();
@@ -103,7 +100,6 @@ export function StepForm({
       >
         {lead}
         <OnboardingHeading>
-          {subject && <OnboardingSubject>{subject}</OnboardingSubject>}
           <OnboardingTitle>{title}</OnboardingTitle>
           {description && <OnboardingDescription>{description}</OnboardingDescription>}
           {reason && <BuddySays>{reason}</BuddySays>}

@@ -246,7 +246,7 @@ export function ReadyLessonsSheet({ children }: { children: React.ReactElement }
     <Drawer>
       <DrawerTrigger render={children} />
 
-      <DrawerPopup>
+      <DrawerPopup opensOnField={false}>
         <SheetHeader>
           <DrawerTitle>{title}</DrawerTitle>
           <DrawerDescription>

@@ -51,7 +51,6 @@ export function CountryStep({
   onAnswer,
   pending,
   picked: initialCountry,
-  subject,
   suggested,
 }: {
   defaultCountry: CountryName | null;
@@ -61,7 +60,6 @@ export function CountryStep({
   onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
   picked: CountryChoice | null;
-  subject: string;
   suggested: readonly SuggestedCountry[];
 }) {
   const t = useExtracted();
@@ -90,7 +88,6 @@ export function CountryStep({
           : undefined
       }
       pending={pending}
-      subject={subject}
       title={
         exam ? t("Which country’s exam is it?") : t("Which country should your lessons be about?")
       }

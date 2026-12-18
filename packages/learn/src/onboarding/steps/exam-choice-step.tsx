@@ -17,12 +17,10 @@ export function ExamChoiceStep({
   choices,
   onAnswer,
   pending,
-  subject,
 }: {
   choices: ExamChoiceView[];
   onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
-  subject: string;
 }) {
   const t = useExtracted();
 
@@ -64,7 +62,6 @@ export function ExamChoiceStep({
           : undefined
       }
       skipLabel={t("Decide later")}
-      subject={subject}
       title={asked ? question(asked) : t("Subjects")}
     >
       {choices.map((choice) => {

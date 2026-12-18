@@ -11,14 +11,13 @@ type RoleStepProps = {
   onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
   purpose: "careerChange" | "work";
-  subject: string;
 };
 
 function answer(value: string): string | null {
   return value.trim() || null;
 }
 
-export function RoleStep({ initialRole, onAnswer, pending, purpose, subject }: RoleStepProps) {
+export function RoleStep({ initialRole, onAnswer, pending, purpose }: RoleStepProps) {
   const t = useExtracted();
   const [role, setRole] = useState(initialRole.role);
   const [second, setSecond] = useState(initialRole.second);
@@ -36,7 +35,6 @@ export function RoleStep({ initialRole, onAnswer, pending, purpose, subject }: R
       }
       onSkip={() => onAnswer({ question: "role", role: null })}
       pending={pending}
-      subject={subject}
       title={isCareerChange ? t("Change careers") : t("What do you do at work?")}
     >
       {isCareerChange ? (

@@ -12,13 +12,12 @@ import { type LevelChoice, LevelChoiceList, toLevelAnswer } from "./level-choice
 import { StepForm } from "./step-form";
 import { TextField } from "./text-field";
 
-type StepProps = { onAnswer: (input: OnboardingAnswer) => void; pending: boolean; subject: string };
+type StepProps = { onAnswer: (input: OnboardingAnswer) => void; pending: boolean };
 
 export function PurposeStep({
   initialPurpose,
   onAnswer,
   pending,
-  subject,
 }: StepProps & { initialPurpose: OnboardingPurpose | null }) {
   const t = useExtracted();
   const [purpose, setPurpose] = useState(initialPurpose);
@@ -50,7 +49,6 @@ export function PurposeStep({
   return (
     <StepForm
       canContinue={purpose !== null}
-      subject={subject}
       onContinue={() => purpose && onAnswer({ purpose, question: "purpose" })}
       onSkip={() => onAnswer({ purpose: "other", question: "purpose" })}
       pending={pending}
@@ -78,7 +76,6 @@ export function LevelStep({
   initialLevel = null,
   onAnswer,
   pending,
-  subject,
   testMinutes,
 }: StepProps & { initialLevel?: LevelChoice | null; testMinutes: number }) {
   const t = useExtracted();
@@ -87,7 +84,6 @@ export function LevelStep({
   return (
     <StepForm
       canContinue={level !== null}
-      subject={subject}
       onContinue={() => level && onAnswer({ ...toLevelAnswer(level), question: "level" })}
       onSkip={() => onAnswer({ level: null, question: "level" })}
       pending={pending}
@@ -138,7 +134,6 @@ export function TextStep({
   onAnswer,
   pending,
   question,
-  subject,
 }: StepProps & { initialValue: string; question: ExamTarget }) {
   const copy = useExamTargetCopy(question);
   const [value, setValue] = useState(initialValue);
@@ -149,7 +144,6 @@ export function TextStep({
       onContinue={() => onAnswer(toTextAnswer(value.trim()))}
       onSkip={() => onAnswer(toTextAnswer(null))}
       pending={pending}
-      subject={subject}
       title={copy.title}
     >
       <TextField
@@ -195,7 +189,12 @@ export function FollowUpsStep({
   pending,
   questions,
   subject,
-}: StepProps & { initialAnswers: string[]; page: FollowUpPage; questions: string[] }) {
+}: StepProps & {
+  initialAnswers: string[];
+  page: FollowUpPage;
+  questions: string[];
+  subject: string;
+}) {
   const t = useExtracted();
   const draft = followUpDraft(page.goalId);
 
@@ -231,7 +230,6 @@ export function FollowUpsStep({
       onContinue={() => advance(answer)}
       onSkip={() => advance("")}
       pending={pending}
-      subject={subject}
       title={question}
     >
       <TextField

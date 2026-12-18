@@ -229,7 +229,7 @@ export function StepsFlow({
       <StepsFrame
         state={state}
         bar={{
-          ...toPrevious,
+          ...(state.current === "plan" ? {} : toPrevious),
           backDisabled: pending,
           // A required question has Back only: nothing to put off, nothing to skip.
           end: !required && (
@@ -246,6 +246,7 @@ export function StepsFlow({
           middle:
             tailor &&
             !required &&
+            state.current !== "plan" &&
             stepBarProgress({ ...shown, followUpIndex: followUp.page.index }),
           pressGuard,
         }}
