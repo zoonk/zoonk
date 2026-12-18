@@ -43,6 +43,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.shell.rememberGoalSelection
+import com.zoonk.android.app.shell.rememberGoalSelectionModel
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationFirstLesson
@@ -211,6 +212,15 @@ private fun TodayRead(
     reveal: RevealViewModel,
     padding: PaddingValues,
 ) {
+    val selection = rememberGoalSelectionModel(app, "mission-step")
+    ActOn(selection.selected) { destination ->
+        val current = app.learnerSummary.summary.state.value.value
+        if (current?.activeGoalId == destination.goalId) {
+            navigator.open(destination.route)
+        } else {
+            app.snackbars.show(R.string.goal_switcher_failed)
+        }
+    }
     val skips = viewModel(key = "today-stop-skip") { StopSkipViewModel(app) }
     val state by app.today.today.collectShown()
     val summary by app.learnerSummary.summary.collectShown()
@@ -259,6 +269,14 @@ private fun TodayRead(
                         read = read,
                         today = app.today.today,
                         switching = behind,
+                        openStep = { target ->
+                            val required = target.requiresActiveGoal
+                            if (required != null && required != summary.value?.activeGoalId) {
+                                selection.select(required, then = target.route)
+                            } else {
+                                navigator.open(target.route)
+                            }
+                        },
                         viewModel = viewModel,
                         skips = skips,
                         navigator = navigator,

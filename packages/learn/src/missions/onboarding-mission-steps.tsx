@@ -5,18 +5,16 @@ import { type StepOpens } from "@zoonk/core/onboarding-missions/onboarding-missi
 import { Button } from "@zoonk/ui/components/button";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
-import { safeAsync } from "@zoonk/utils/error";
 import { CheckIcon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useTransition } from "react";
 import {
   ListRow,
-  ListRowButton,
   ListRowContent,
   ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
+import { StepStartRow } from "../_components/step-open-failed";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { LearnLink } from "../learn-link";
 import {
@@ -51,22 +49,14 @@ function StepOpen({
   opens: StepOpens;
   tinted: boolean;
 }) {
-  const [pending, startTransition] = useTransition();
+  const target = links.targetOf(opens);
   const className = cn(tinted && "bg-brain/10 hover:bg-brain/15 font-semibold");
 
-  if (opens.kind === "stop") {
+  if (typeof target === "function") {
     return (
-      <ListRowButton
-        aria-busy={pending || undefined}
-        className={className}
-        onClick={() =>
-          startTransition(async () => {
-            await safeAsync(() => links.openStop({ goalId: opens.goalId, stopKey: opens.stopKey }));
-          })
-        }
-      >
+      <StepStartRow className={className} start={target}>
         {children}
-      </ListRowButton>
+      </StepStartRow>
     );
   }
 
@@ -76,7 +66,7 @@ function StepOpen({
         "hover:bg-muted/60 focus-visible:ring-ring/50 -mx-3 flex min-h-12 items-center gap-3 rounded-xl px-3 outline-none focus-visible:ring-[3px]",
         className,
       )}
-      href={links.hrefOf(opens)}
+      href={target}
     >
       {children}
       <RowChevron />

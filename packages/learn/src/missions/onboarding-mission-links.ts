@@ -9,8 +9,7 @@ export type OnboardingMissionStep = OnboardingMission["steps"][number];
 
 /** Where an onboarding mission's step opens, and its skips. */
 export type OnboardingMissionLinks = {
-  hrefOf: (opens: StepOpens) => string;
-  openStop: (stop: { goalId: string; stopKey: string }) => Promise<boolean>;
+  targetOf: (opens: StepOpens) => string | (() => Promise<boolean>);
   /** Brings a skipped mission or step back; false when it wasn't saved. */
   restore: (key: OnboardingSkipKey) => Promise<boolean>;
   /** False when it wasn't saved. */

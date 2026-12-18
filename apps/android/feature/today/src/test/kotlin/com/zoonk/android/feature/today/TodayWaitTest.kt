@@ -78,6 +78,7 @@ class TodayWaitTest {
                     AppSnackbars(),
                     store::refreshIfChanged,
                     store::refreshIfLessonsMoved,
+                    openStep = {},
                 )
             }
         }

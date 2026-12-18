@@ -11,5 +11,5 @@ export async function switchGoal(goalId: string): Promise<boolean> {
   const generation = getLearnerGeneration();
   const summary = await switchGoalAction(goalId);
   mergeLearnerSummary({ generation, summary });
-  return summary !== null;
+  return summary?.activeGoalId === goalId;
 }

@@ -75,7 +75,7 @@ private struct ChapterLandingList: View {
         closing
       }
     }
-    .catalogGoalSwitch()
+    .pageGoalSwitch()
   }
 
   private var outline: [CourseChapter] {

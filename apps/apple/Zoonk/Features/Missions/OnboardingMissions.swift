@@ -275,14 +275,18 @@ extension OnboardingMissions.Step {
 
 extension AppRouter {
   /// Opens where an onboarding mission's step is done. A stop opens through Today's start.
-  func open(_ opens: OnboardingMissions.Opens) {
+  func open(
+    _ opens: OnboardingMissions.Opens, learner: LearnerSummaryStore, goalSwitch: GoalSwitch
+  ) {
     switch opens.kind {
     case "setup":
       if let goalID = opens.goalId { open(.goalSetup(goalId: goalID, tailor: true)) }
     case "aboutYou":
       present(.account(.aboutYou))
-    case "plan", "goal", "upload", "chapterTest":
-      select(.plan)
+    case "plan", "goal", "upload", "chapterTest", "mockChooser":
+      guard let goalID = opens.goalId else { return }
+      let destination: AppLink = opens.kind == "mockChooser" ? .route(.mockChooser) : .tab(.plan)
+      goalSwitch.start(goalID, learner: learner, router: self, then: destination)
     case "buddy":
       select(.buddy)
     case "newGoal":
@@ -299,10 +303,8 @@ extension AppRouter {
       if let goalID = opens.goalId { open(.levelTest(goalId: goalID)) }
     case "examFocus":
       open(.focusTest(goalId: opens.goalId))
-    case "mockChooser":
-      open(.mockChooser)
     default:
-      select(.plan)
+      break
     }
   }
 }

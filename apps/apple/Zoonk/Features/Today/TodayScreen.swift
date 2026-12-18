@@ -9,6 +9,7 @@ struct TodayScreen: View {
 
   var body: some View {
     content
+      .pageGoalSwitch()
       .environment(\.revealStart, revealStart)
       .onVisitEnd { revealStart.leave() }
       .barTitleAfterHero(String(localized: title))

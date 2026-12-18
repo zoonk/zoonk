@@ -74,6 +74,7 @@ import com.zoonk.api.models.OnboardingMission
 import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.OnboardingStep
 import com.zoonk.api.models.OnboardingStepOpens
+import java.util.UUID
 
 /** The mission the learner is on: the one `next` is in, else the first still open. */
 val OnboardingMissions.current: OnboardingMission?
@@ -198,31 +199,35 @@ private fun blockedLine(
         }
     }
 
-/** Where an open step leads; the write it leads to checks again. */
-fun OnboardingStepOpens.route(): AppRoute? =
+class MissionTarget(
+    val route: AppRoute,
+    val requiresActiveGoal: UUID? = null,
+)
+
+private fun OnboardingStepOpens.target(): MissionTarget? =
     when (this) {
-        is OnboardingStepOpens.OnboardingStepOpensStopValue -> AppRoute.Session(value.goalId.toString(), value.stopKey)
-        is OnboardingStepOpens.OnboardingStepOpensSetupValue -> AppRoute.GoalSetup(value.goalId.toString(), tailor = true)
-        is OnboardingStepOpens.OnboardingStepOpensAboutYouValue -> AppRoute.AboutYou
-        is OnboardingStepOpens.OnboardingStepOpensPlanValue -> AppRoute.Plan(focusGoalId = value.goalId.toString())
-        is OnboardingStepOpens.OnboardingStepOpensGoalValue -> AppRoute.Plan(focusGoalId = value.goalId.toString())
-        is OnboardingStepOpens.OnboardingStepOpensBuddyValue -> AppRoute.Buddy()
-        is OnboardingStepOpens.OnboardingStepOpensNewGoalValue -> AppRoute.StartGoal()
-        is OnboardingStepOpens.OnboardingStepOpensMindMapsValue -> AppRoute.MindMaps()
-        is OnboardingStepOpens.OnboardingStepOpensUploadValue -> AppRoute.Plan(focusGoalId = value.goalId.toString())
-        is OnboardingStepOpens.OnboardingStepOpensMistakesValue -> AppRoute.Mistakes
-        is OnboardingStepOpens.OnboardingStepOpensPlacementValue -> AppRoute.PlacementTest(value.goalId.toString())
-        is OnboardingStepOpens.OnboardingStepOpensChapterTestValue -> AppRoute.Plan(focusGoalId = value.goalId.toString())
-        is OnboardingStepOpens.OnboardingStepOpensPronunciationValue -> AppRoute.Pronunciation(value.goalId.toString())
-        is OnboardingStepOpens.OnboardingStepOpensLevelTestValue -> AppRoute.LevelTest(value.goalId.toString())
-        is OnboardingStepOpens.OnboardingStepOpensExamFocusValue -> AppRoute.FocusTest(value.goalId.toString())
-        is OnboardingStepOpens.OnboardingStepOpensMockChooserValue -> AppRoute.MockChooser
+        is OnboardingStepOpens.OnboardingStepOpensStopValue -> MissionTarget(AppRoute.Session(value.goalId.toString(), value.stopKey))
+        is OnboardingStepOpens.OnboardingStepOpensSetupValue -> MissionTarget(AppRoute.GoalSetup(value.goalId.toString(), tailor = true))
+        is OnboardingStepOpens.OnboardingStepOpensAboutYouValue -> MissionTarget(AppRoute.AboutYou)
+        is OnboardingStepOpens.OnboardingStepOpensPlanValue -> MissionTarget(AppRoute.Plan(), value.goalId)
+        is OnboardingStepOpens.OnboardingStepOpensGoalValue -> MissionTarget(AppRoute.Plan(), value.goalId)
+        is OnboardingStepOpens.OnboardingStepOpensBuddyValue -> MissionTarget(AppRoute.Buddy())
+        is OnboardingStepOpens.OnboardingStepOpensNewGoalValue -> MissionTarget(AppRoute.StartGoal())
+        is OnboardingStepOpens.OnboardingStepOpensMindMapsValue -> MissionTarget(AppRoute.MindMaps())
+        is OnboardingStepOpens.OnboardingStepOpensUploadValue -> MissionTarget(AppRoute.Plan(), value.goalId)
+        is OnboardingStepOpens.OnboardingStepOpensMistakesValue -> MissionTarget(AppRoute.Mistakes)
+        is OnboardingStepOpens.OnboardingStepOpensPlacementValue -> MissionTarget(AppRoute.PlacementTest(value.goalId.toString()))
+        is OnboardingStepOpens.OnboardingStepOpensChapterTestValue -> MissionTarget(AppRoute.Plan(), value.goalId)
+        is OnboardingStepOpens.OnboardingStepOpensPronunciationValue -> MissionTarget(AppRoute.Pronunciation(value.goalId.toString()))
+        is OnboardingStepOpens.OnboardingStepOpensLevelTestValue -> MissionTarget(AppRoute.LevelTest(value.goalId.toString()))
+        is OnboardingStepOpens.OnboardingStepOpensExamFocusValue -> MissionTarget(AppRoute.FocusTest(value.goalId.toString()))
+        is OnboardingStepOpens.OnboardingStepOpensMockChooserValue -> MissionTarget(AppRoute.MockChooser, value.goalId)
         is OnboardingStepOpens.OnboardingStepOpensUnknownValue -> null
     }
 
 /** What the missions sheet does: open a step, skip keys, bring one back. */
 class OnboardingMissionActions(
-    val open: (AppRoute) -> Unit,
+    val open: (MissionTarget) -> Unit,
     val skip: (List<String>) -> Unit,
     val restore: (String) -> Unit,
     val busy: Boolean,
@@ -300,9 +305,9 @@ fun OnboardingMissionsSheet(
 ) {
     var expanded by rememberSaveable { mutableStateOf(missions.current?.key?.value) }
     var pickingStep by rememberSaveable { mutableStateOf(false) }
-    val open = { route: AppRoute ->
+    val open = { target: MissionTarget ->
         onDismiss()
-        actions.open(route)
+        actions.open(target)
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
@@ -454,7 +459,7 @@ private fun ColumnScope.MissionSteps(
     missions: OnboardingMissions,
     buddyName: String,
     actions: OnboardingMissionActions,
-    open: (AppRoute) -> Unit,
+    open: (MissionTarget) -> Unit,
     pickingStep: Boolean,
     onPicked: () -> Unit,
 ) {
@@ -468,7 +473,7 @@ private fun ColumnScope.MissionSteps(
         val key = step.key.value
         val done = step.state == OnboardingStep.State.DONE
         val skipped = step.state == OnboardingStep.State.SKIPPED
-        val route = step.opens?.route()?.takeUnless { done || skipped }
+        val target = step.opens?.target()?.takeUnless { done || skipped }
         val blocked = if (done || skipped) null else blockedLine(step, mission.key.value)
         val skippable = pickingStep && !done && !skipped
         val tinted = key == next && !pickingStep
@@ -488,8 +493,8 @@ private fun ColumnScope.MissionSteps(
                             }
                         }
 
-                        route != null -> {
-                            Modifier.clickable(enabled = !actions.busy, role = Role.Button) { open(route) }
+                        target != null -> {
+                            Modifier.clickable(enabled = !actions.busy, role = Role.Button) { open(target) }
                         }
 
                         else -> {
@@ -540,7 +545,7 @@ private fun ColumnScope.MissionSteps(
                     }
                 }
 
-                route != null && !skippable -> {
+                target != null && !skippable -> {
                     BusyContent(actions.busy) { ListRowChevron() }
                 }
             }

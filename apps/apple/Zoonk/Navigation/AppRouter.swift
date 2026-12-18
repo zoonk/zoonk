@@ -267,24 +267,23 @@ final class AppRouter {
 
   @discardableResult
   func open(url: URL) -> Bool {
-    switch AppLink(url: url) {
+    guard let link = AppLink(url: url) else { return false }
+    open(link: link)
+    return true
+  }
+
+  func open(link: AppLink) {
+    switch link {
     case .tab(let tab):
       showRoot(of: tab)
-      return true
     case .route(let route):
       open(route)
-      return true
     case .block(let blockID):
       Task { await open(blockID: blockID) }
-      return true
     case .sheet(let sheet):
       present(sheet)
-      return true
     case .buddy(let request):
       openBuddy(request)
-      return true
-    case nil:
-      return false
     }
   }
 

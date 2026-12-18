@@ -37,6 +37,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.missions.MissionTarget
 import com.zoonk.android.feature.missions.OnboardingMissionActions
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
@@ -133,6 +134,7 @@ fun TodayGoalPage(
     snackbars: AppSnackbars,
     refreshIfChanged: suspend () -> Boolean,
     refreshIfLessonsMoved: suspend (Set<UUID>) -> Unit,
+    openStep: (MissionTarget) -> Unit,
     examOver: Boolean? = false,
     practice: @Composable () -> Unit = {},
     language: LoadState<LanguageToday>? = null,
@@ -240,10 +242,10 @@ fun TodayGoalPage(
                 navigate = navigator::open,
                 missions =
                     OnboardingMissionActions(
-                        open = navigator::open,
+                        open = openStep,
                         skip = viewModel::skipMissions,
                         restore = viewModel::restoreMission,
-                        busy = viewModel.changingMissions,
+                        busy = switching || viewModel.changingMissions,
                     ),
             )
 

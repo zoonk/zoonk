@@ -1,9 +1,11 @@
 "use client";
 
+import { switchGoal } from "@/app/[lang]/(app)/(learn)/_components/switch-goal";
 import { useRouter } from "@/i18n/navigation";
 import { getGoalFocusTestHref } from "@/lib/focus-test/focus-test-href";
 import { getTailorHref } from "@/lib/goals/goal-opens-href";
 import { noteAppWrite } from "@/lib/http/app-write-ledger";
+import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import {
   restoreOnboardingMissionAction,
   skipOnboardingMissionsAction,
@@ -55,7 +57,17 @@ export function useOpenMissionBlock() {
 }
 
 /** Where an onboarding step is done: the goal's own page for it, or the app's. */
-function getStepHref(opens: StepOpens): string {
+function getStepTarget({
+  opens,
+  openStop,
+  goalId,
+  router,
+}: {
+  opens: StepOpens;
+  openStop: MissionLinks["openStop"];
+  goalId: string;
+  router: ReturnType<typeof useRouter>;
+}) {
   switch (opens.kind) {
     case "setup":
       return getTailorHref(opens.goalId);
@@ -78,13 +90,32 @@ function getStepHref(opens: StepOpens): string {
     case "examFocus":
       return getGoalFocusTestHref(opens.goalId);
     case "mockChooser":
-      return "/mock/new";
     case "chapterTest":
     case "goal":
     case "plan":
-    case "upload":
+    case "upload": {
+      const href = opens.kind === "mockChooser" ? MOCK_ENTRY_HREFS.choose : "/plan";
+
+      if (opens.goalId === goalId) {
+        return href;
+      }
+
+      return async () => {
+        const switched = await answerHere(switchGoal(opens.goalId), openingHere());
+
+        if (typeof switched === "string") {
+          return switched === "left";
+        }
+
+        if (switched.answer) {
+          router.push(href);
+        }
+
+        return switched.answer;
+      };
+    }
     case "stop":
-      return "/plan";
+      return () => openStop({ goalId: opens.goalId, stopKey: opens.stopKey });
     default:
       return opens satisfies never;
   }
@@ -105,12 +136,10 @@ export function useMissionLinks({
         areaPractice: (areaId) => `/content/chapters/${areaId}`,
         buddy: "/buddy",
         call: (chapterId) => `/content/units/${chapterId}`,
-        mockChooser: "/mock/new",
+        mockChooser: MOCK_ENTRY_HREFS.choose,
         pronunciation: `/pronunciation?goal=${goalId}`,
       },
       onboarding: {
-        hrefOf: getStepHref,
-        openStop,
         restore: async (key) => {
           const saved = await restoreOnboardingMissionAction(key);
 
@@ -129,6 +158,7 @@ export function useMissionLinks({
 
           return saved;
         },
+        targetOf: (opens) => getStepTarget({ goalId, openStop, opens, router }),
       },
       openStop,
     }),

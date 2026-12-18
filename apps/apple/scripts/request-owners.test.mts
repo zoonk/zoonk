@@ -28,7 +28,7 @@ const OWNERS: Record<string, string> = {
   "Features/Country/CountryPickerSheet.swift: request":
     "The country sheet itself: closing it is leaving, and the pick saves anyway.",
   "Features/Courses/CatalogStartActions.swift: goalSwitch":
-    "The course, chapter and lesson pages' goal switch, attached to the view that holds their PaneSplit.",
+    "Today and the catalog pages hold the switch above the goal or pane it replaces.",
   "Features/Essay/EssayScreen.swift: closing, finishing":
     "A written task's screen has no split; closing it is leaving the task.",
   "Features/Essay/WritingAnswerScreen.swift: rewriting":

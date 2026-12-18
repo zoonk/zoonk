@@ -196,11 +196,11 @@ export function TodayClient({
   const missionLinks = useMissionLinks({
     goalId,
     openStop: (request) => {
-      const { stopKey } = request;
+      const { goalId: target, stopKey } = request;
       const stop = getNextStops(next).find((item) => item.key === stopKey);
 
-      if (stop && opensUpNext(stop)) {
-        router.push(getSessionHref({ goalId, limit: null, stopKey }));
+      if (target !== goalId || (stop && opensUpNext(stop))) {
+        router.push(getSessionHref({ goalId: target, limit: null, stopKey }));
         return Promise.resolve(true);
       }
 

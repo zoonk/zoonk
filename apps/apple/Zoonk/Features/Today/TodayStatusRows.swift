@@ -18,6 +18,8 @@ enum TodayAfterSheet {
 
 struct TodayStatusSection<Lead: View>: View {
   @Environment(AppRouter.self) private var router
+  @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(GoalSwitch.self) private var goalSwitch
   @Environment(OnboardingMissionsStore.self) private var onboardingMissions
 
   let view: TodayView
@@ -149,7 +151,7 @@ struct TodayStatusSection<Lead: View>: View {
       if let stop = opens.stop {
         openStop(stop)
       } else {
-        router.open(opens)
+        router.open(opens, learner: learner, goalSwitch: goalSwitch)
       }
     case .open(let route):
       router.open(route)
