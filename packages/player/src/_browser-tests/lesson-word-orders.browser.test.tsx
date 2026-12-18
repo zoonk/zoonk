@@ -1,6 +1,6 @@
 import { serializeExerciseSteps } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { assert, describe, expect, it, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import { expectCount } from "../_test-utils/activity-player";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
@@ -147,8 +147,10 @@ describe("a conversation's accepted reply", () => {
       await expect.element(page.getByText("Is it near the station?")).toBeVisible();
       await expect.element(sent).toMatchTextContent("You say: Near the station?");
 
-      await userEvent.keyboard("{Escape}");
-      await page.getByRole("button", { name: /^Continue/u }).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: /^Continue/u })
+        .click();
 
       await expect.element(sent).toMatchTextContent("You say: Near the station?");
       await expect.element(page.getByText("Is it near the station?")).not.toBeInTheDocument();
