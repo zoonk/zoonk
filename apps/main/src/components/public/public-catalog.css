@@ -312,7 +312,7 @@
     letter-spacing: -0.02em;
   }
 
-  & span {
+  & > span {
     font-size: 15px;
     line-height: 24px;
     color: var(--st-muted);
@@ -325,7 +325,7 @@
     padding: 32px 0 12px;
     border-top: 0;
 
-    & span {
+    & > span {
       display: block;
       margin-top: 2px;
       text-align: left;

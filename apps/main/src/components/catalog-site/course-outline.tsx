@@ -7,7 +7,7 @@ import { type CourseFormat, type CourseLevel } from "@zoonk/db/enums";
 import { ChevronRightIcon, MinusIcon, PlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { OutlineArrival } from "./outline-arrival";
-import { OutlineChapterNumber, OutlineLevelHere } from "./outline-here";
+import { OutlineChapterHere, OutlineChapterNumber, OutlineLevelHere } from "./outline-here";
 import { OutlineMore } from "./outline-more";
 
 type Params = { brandSlug: string; courseSlug: string };
@@ -53,6 +53,8 @@ async function ChapterCell({
     <OutlineChapterNumber chapterId={chapter.id} courseId={courseId} number={twoDigits(number)} />
   );
 
+  const here = <OutlineChapterHere chapterId={chapter.id} courseId={courseId} />;
+
   // On a phone a press anywhere on the row opens it, so its chapter's page is the last line inside.
   // A link can't sit in the row that opens, so a laptop's head, whose name is the link, is its own.
   return (
@@ -60,7 +62,10 @@ async function ChapterCell({
       <summary className="st-och-head">
         {chapterNumber}
         <h3 className="st-och-heading">
-          <span className="st-och-title">{chapter.title}</span>
+          <span className="st-och-title">
+            {chapter.title}
+            {here}
+          </span>
         </h3>
         <span className="st-och-count">
           <span aria-hidden="true">{chapter.lessons.length}</span>
@@ -79,6 +84,7 @@ async function ChapterCell({
         <h3 className="st-och-heading">
           <Link className="st-och-title" href={chapterHref}>
             {chapter.title}
+            {here}
           </Link>
         </h3>
       </div>
