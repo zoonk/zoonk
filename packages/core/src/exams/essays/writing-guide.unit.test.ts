@@ -3,22 +3,33 @@ import fixtures from "../../../fixtures/writing-guides.json";
 import { savedWritingResultSchema, writingResultSchema } from "./writing-contract";
 import { deliverWritingGrade } from "./writing-guide";
 
-const cases = Object.entries(fixtures);
+type Case = (typeof fixtures)[keyof typeof fixtures] & { previous?: unknown };
+
+const cases: [string, Case][] = Object.entries(fixtures);
+
+function deliverCase({ previous, saved, text }: Case) {
+  return deliverWritingGrade({
+    grade: savedWritingResultSchema.parse(saved),
+    previous: previous ? savedWritingResultSchema.parse(previous) : null,
+    text,
+  });
+}
 
 function deliver(name: keyof typeof fixtures) {
-  const { saved, text } = fixtures[name];
-  return deliverWritingGrade({ grade: savedWritingResultSchema.parse(saved), text });
+  return deliverCase(fixtures[name]);
 }
 
 describe(deliverWritingGrade, () => {
-  it.each(cases)(
-    "gives the %s answer the grade the apps decode",
-    (_name, { grade, saved, text }) => {
-      const delivered = deliverWritingGrade({ grade: savedWritingResultSchema.parse(saved), text });
+  it.each(cases)("gives the %s answer the grade the apps decode", (_name, fixture) => {
+    expect(deliverCase(fixture)).toStrictEqual(writingResultSchema.parse(fixture.grade));
+  });
 
-      expect(delivered).toStrictEqual(writingResultSchema.parse(grade));
-    },
-  );
+  it("marks a rewrite better only against the version before it, never from a saved mark", () => {
+    expect(deliver("rewriteProgress").progress).toStrictEqual({ fixed: ["c5"], persists: ["c2"] });
+
+    expect(fixtures.legacyProgress.saved.progress.fixed).toStrictEqual(["c5"]);
+    expect(deliver("legacyProgress").progress).toBeNull();
+  });
 
   it("reads a top award as nothing left to fix, though its band sits below the maximum", () => {
     const topBand = deliver("topBand");

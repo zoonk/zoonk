@@ -25,7 +25,6 @@ import { type WritingGrader, isNumericWritingRubric } from "../writing-rubric-po
 import { type EssayContent, readEssayContent } from "./essay-content";
 import { getWritingAttemptId } from "./writing-attempt-id";
 import { applyWritingArithmetic, buildWritingFeedback } from "./writing-feedback";
-import { compareWritingProgress } from "./writing-progress";
 import { getScoringRowKinds, getWritingGraderSheet } from "./writing-sheet";
 import { indexWritingTasks } from "./writing-task-positions";
 import { findSignedLine } from "./writing-zero";
@@ -36,14 +35,11 @@ export async function gradeWriting({
   analytics,
   content,
   language,
-  previous,
   text,
 }: {
   analytics?: Parameters<typeof gradeWritingEvidence>[0]["analytics"];
   content: EssayContent;
   language: string;
-  /** The grade of the version just before this one, which a rewrite's progress is measured from. */
-  previous: SavedWritingResult | null;
   text: string;
 }): Promise<SavedWritingResult & { estimatedLines: number; grader?: WritingGrader }> {
   const basis = content.writing;
@@ -84,11 +80,7 @@ export async function gradeWriting({
       numeric: isNumericWritingRubric(basis),
     });
 
-    return {
-      ...result,
-      estimatedLines,
-      progress: compareWritingProgress({ current: result, previous }),
-    };
+    return { ...result, estimatedLines };
   }
 
   const { data: evidence, provenance } = await gradeWritingEvidence({
@@ -115,12 +107,7 @@ export async function gradeWriting({
 
   const grader = provenance && { model: provenance.model, promptVersion: provenance.promptVersion };
 
-  return {
-    ...grade,
-    estimatedLines,
-    progress: compareWritingProgress({ current: grade, previous }),
-    ...(grade.kind === "points" && grader && { grader }),
-  };
+  return { ...grade, estimatedLines, ...(grade.kind === "points" && grader && { grader }) };
 }
 
 export type EssayGradeConditions = Omit<WritingConditions, "estimatedLines">;

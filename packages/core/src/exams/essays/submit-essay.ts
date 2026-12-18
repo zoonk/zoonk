@@ -1,11 +1,11 @@
-import { type Attempt, prisma } from "@zoonk/db";
+import { type Attempt } from "@zoonk/db";
 import "server-only";
 import { findSavedAttempt } from "../../learner/_utils/answer-once";
 import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { getBlockElapsedMs } from "../../sessions/_utils/block-timing";
 import { readBlockPayload } from "../../sessions/block-payload";
-import { readEssayDraft } from "./_utils/essay-drafts";
+import { loadEssayDraft } from "./_utils/essay-drafts";
 import { claimEssayGrades, releaseEssayGradeClaims } from "./_utils/essay-grade-claims";
 import {
   type EssayGradeConditions,
@@ -17,15 +17,14 @@ import { findOwnedEssay } from "./_utils/owned-essay";
 import { getWritingAttemptId } from "./_utils/writing-attempt-id";
 import { type EssayDraft, type EssaySubmissionInput } from "./essay-contract";
 import { getWritingAdmissionId } from "./writing-admission";
-import { writtenAnswerSchema } from "./writing-contract";
 
 export type SubmitEssayResult =
   | { draft: EssayDraft; status: "writingGraded" }
   | { status: "blockNotActive" | "notFound" | "unauthorized" };
 
 /** The saved answer of this submission: the text sent first and its grade, even when a retry sends later edits. */
-function replaySaved(saved: Pick<Attempt, "answer" | "answeredAt" | "id">): SubmitEssayResult {
-  const draft = readEssayDraft(saved);
+async function replaySaved(saved: Attempt): Promise<SubmitEssayResult> {
+  const draft = await loadEssayDraft(saved);
   return draft ? { draft, status: "writingGraded" } : { status: "notFound" };
 }
 
@@ -123,12 +122,6 @@ async function gradeAdmittedEssay({
 
   const { block, content, item, sessionId, userId } = current;
 
-  const earlier = await prisma.attempt.findFirst({
-    orderBy: { answeredAt: "desc" },
-    select: { answer: true },
-    where: { itemId: item.id, studySessionId: sessionId, userId },
-  });
-
   const text = input.text;
   const task = await loadPromptTask(item, content.writing.taskKey);
 
@@ -136,7 +129,6 @@ async function gradeAdmittedEssay({
     analytics: { contentScope: "personal", distinctId: userId, goalId: owned.goal?.id },
     content,
     language: item.language,
-    previous: writtenAnswerSchema.safeParse(earlier?.answer).data?.grade ?? null,
     text,
   });
 

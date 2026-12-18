@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  type SavedWritingResult,
   type WritingPrompt,
   type WritingResult,
   readWritingPrompt,
@@ -129,34 +130,42 @@ export async function getWritingStory(): Promise<DemoWritingStory> {
 
   const [focus] = cards;
 
+  const graded: SavedWritingResult = {
+    criteria: [
+      { comment: "", id: "answer", level: "complete", name: criterion.answer, quote: null },
+      ...cards.map((card) => ({
+        comment: card.text,
+        example: card.example,
+        id: card.id,
+        level: card.id === "arguments" ? ("partial" as const) : ("strong" as const),
+        name: card.name,
+        quote: card.quote,
+      })),
+    ],
+    errors: [],
+    ignoredFrom: null,
+    kind: "levels",
+    nextStep: focus
+      ? {
+          criterionId: focus.id,
+          example: focus.example,
+          kind: "criterion",
+          quote: focus.quote,
+          text: focus.text,
+          title: focus.title,
+        }
+      : null,
+    zeroReason: null,
+  };
+
+  // A rewrite: its structure reads better than the version before it.
   const grade = deliverWritingGrade({
-    grade: {
-      criteria: [
-        { comment: "", id: "answer", level: "complete", name: criterion.answer, quote: null },
-        ...cards.map((card) => ({
-          comment: card.text,
-          example: card.example,
-          id: card.id,
-          level: card.id === "arguments" ? ("partial" as const) : ("strong" as const),
-          name: card.name,
-          quote: card.quote,
-        })),
-      ],
-      errors: [],
-      ignoredFrom: null,
-      kind: "levels",
-      nextStep: focus
-        ? {
-            criterionId: focus.id,
-            example: focus.example,
-            kind: "criterion",
-            quote: focus.quote,
-            text: focus.text,
-            title: focus.title,
-          }
-        : null,
-      progress: { fixed: ["structure"], persists: [] },
-      zeroReason: null,
+    grade: graded,
+    previous: {
+      ...graded,
+      criteria: graded.criteria.map((card) =>
+        card.id === "structure" ? { ...card, level: "partial" } : card,
+      ),
     },
     text,
   });

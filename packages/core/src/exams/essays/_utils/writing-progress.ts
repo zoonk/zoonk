@@ -1,4 +1,4 @@
-import { type SavedWritingResult } from "../writing-contract";
+import { type SavedWritingResult, type WritingResult } from "../writing-contract";
 
 type Criterion = SavedWritingResult["criteria"][number];
 
@@ -19,7 +19,7 @@ export function compareWritingProgress({
 }: {
   current: SavedWritingResult;
   previous: SavedWritingResult | null;
-}): SavedWritingResult["progress"] {
+}): WritingResult["progress"] {
   if (!previous || current.zeroReason) {
     return null;
   }

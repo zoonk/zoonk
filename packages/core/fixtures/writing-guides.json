@@ -1936,6 +1936,75 @@
         ]
       }
     },
+    "previous": {
+      "criteria": [
+        {
+          "comment": "Você mantém frases claras e bem construídas do início ao fim. A escolha das palavras combina com a escrita formal pedida.",
+          "example": null,
+          "id": "c1",
+          "level": "complete",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "Uma criança que recebe uma porção grande pode não ter tempo de terminá-la no intervalo."
+        },
+        {
+          "comment": "Você mostra bem o problema da merenda nas escolas e a ligação entre planejamento e sobras. Falta trazer uma referência concreta, como o artigo 6º da Constituição Federal sobre o direito à alimentação. Cite esse artigo e explique como ele aproxima o desperdício do dever de garantir a refeição.",
+          "example": "O artigo 6º da Constituição Federal inclui a alimentação entre os direitos sociais, por isso reduzir o desperdício ajuda a garantir a merenda de todos os estudantes.",
+          "id": "c2",
+          "level": "strong",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "O desperdício de alimentos nas escolas brasileiras não começa no prato."
+        },
+        {
+          "comment": "Você apresenta as ideias em ordem lógica, da falta de controle da presença à porção servida. O exemplo da criança que pode pedir uma porção menor e repetir dá força ao seu ponto de vista.",
+          "example": null,
+          "id": "c3",
+          "level": "complete",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Além disso, servir a mesma quantidade para todas as idades aumenta o descarte."
+        },
+        {
+          "comment": "Você liga bem as partes com palavras como “Além disso”, “Por isso” e “Dessa forma”. Isso ajuda a acompanhar a passagem do problema para a solução sem tropeços.",
+          "example": null,
+          "id": "c4",
+          "level": "complete",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Dessa forma, o dinheiro economizado poderá melhorar a qualidade da própria merenda."
+        },
+        {
+          "comment": "Você indica quem deve agir, o que deve ser feito e como as escolas podem usar o registro da presença. Você também mostra o resultado esperado e acrescenta o acompanhamento mensal feito pelos conselhos escolares.",
+          "example": null,
+          "id": "c5",
+          "level": "strong",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço."
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 14,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "c2",
+        "example": "O artigo 6º da Constituição Federal inclui a alimentação entre os direitos sociais, por isso reduzir o desperdício ajuda a garantir a merenda de todos os estudantes.",
+        "kind": "criterion",
+        "quote": "O desperdício de alimentos nas escolas brasileiras não começa no prato.",
+        "text": "Depois da primeira frase, acrescente uma frase que cite o artigo 6º da Constituição Federal e ligue esse direito à redução do desperdício.",
+        "title": "Cite o artigo 6º da Constituição"
+      },
+      "zeroReason": null,
+      "content": { "high": 920, "low": 920 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 200, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 160, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 160, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 920, "low": 920 }
+    },
     "saved": {
       "criteria": [
         {
@@ -1990,7 +2059,6 @@
         "text": "Depois da primeira frase, acrescente uma frase que cite o artigo 6º da Constituição Federal e ligue esse direito à redução do desperdício.",
         "title": "Cite o artigo 6º da Constituição"
       },
-      "progress": { "fixed": ["c5"], "persists": ["c2"] },
       "zeroReason": null,
       "content": { "high": 960, "low": 960 },
       "decimals": 0,
@@ -2282,7 +2350,7 @@
         "text": "Você mantém frases claras e bem construídas do início ao fim. A escolha das palavras combina com a escrita formal pedida.",
         "title": "Cite o artigo 6º da Constituição"
       },
-      "progress": { "fixed": ["c5"], "persists": ["c2"] },
+      "progress": null,
       "zeroReason": null,
       "content": { "high": 960, "low": 960 },
       "decimals": 0,
@@ -2356,6 +2424,154 @@
         "kind": "criterion",
         "quote": "O desperdício de alimentos nas escolas brasileiras não começa no prato.",
         "text": "Você mantém frases claras e bem construídas do início ao fim. A escolha das palavras combina com a escrita formal pedida.",
+        "title": "Cite o artigo 6º da Constituição"
+      },
+      "zeroReason": null,
+      "content": { "high": 960, "low": 960 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 200, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 160, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 960, "low": 960 }
+    },
+    "text": "O desperdício de alimentos nas escolas brasileiras não começa no prato. Muitas cozinhas recebem uma previsão de alunos matriculados, mas não sabem quantos vão almoçar naquele dia. Assim, mesmo quando cada estudante come tudo o que pediu, sobram panelas de comida. Esse desencontro entre planejamento e presença exige a participação dos alunos na organização da merenda.\nAlém disso, servir a mesma quantidade para todas as idades aumenta o descarte. Uma criança que recebe uma porção grande pode não ter tempo de terminá-la no intervalo. Se puder pedir uma porção pequena e repetir, terá mais autonomia e continuará bem alimentada.\nPor isso, as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço. Com esses dados, as equipes de cozinha podem ajustar as quantidades sem deixar ninguém sem refeição. Cabe ainda aos conselhos escolares acompanhar mensalmente o peso das sobras e consultar as turmas sobre o cardápio. Dessa forma, o dinheiro economizado poderá melhorar a qualidade da própria merenda."
+  },
+  "legacyProgress": {
+    "grade": {
+      "criteria": [
+        {
+          "comment": "Você mantém frases claras e bem construídas do início ao fim. A escolha das palavras combina com a escrita formal pedida.",
+          "example": null,
+          "id": "c1",
+          "level": "complete",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "Uma criança que recebe uma porção grande pode não ter tempo de terminá-la no intervalo."
+        },
+        {
+          "comment": "Você mostra bem o problema da merenda nas escolas e a ligação entre planejamento e sobras. Falta trazer uma referência concreta, como o artigo 6º da Constituição Federal sobre o direito à alimentação. Cite esse artigo e explique como ele aproxima o desperdício do dever de garantir a refeição.",
+          "example": "O artigo 6º da Constituição Federal inclui a alimentação entre os direitos sociais, por isso reduzir o desperdício ajuda a garantir a merenda de todos os estudantes.",
+          "id": "c2",
+          "level": "strong",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "O desperdício de alimentos nas escolas brasileiras não começa no prato."
+        },
+        {
+          "comment": "Você apresenta as ideias em ordem lógica, da falta de controle da presença à porção servida. O exemplo da criança que pode pedir uma porção menor e repetir dá força ao seu ponto de vista.",
+          "example": null,
+          "id": "c3",
+          "level": "complete",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Além disso, servir a mesma quantidade para todas as idades aumenta o descarte."
+        },
+        {
+          "comment": "Você liga bem as partes com palavras como “Além disso”, “Por isso” e “Dessa forma”. Isso ajuda a acompanhar a passagem do problema para a solução sem tropeços.",
+          "example": null,
+          "id": "c4",
+          "level": "complete",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Dessa forma, o dinheiro economizado poderá melhorar a qualidade da própria merenda."
+        },
+        {
+          "comment": "Você indica quem deve agir, o que deve ser feito e como as escolas podem usar o registro da presença. Você também mostra o resultado esperado e acrescenta o acompanhamento mensal feito pelos conselhos escolares.",
+          "example": null,
+          "id": "c5",
+          "level": "complete",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço."
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 14,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "c2",
+        "example": "O artigo 6º da Constituição Federal inclui a alimentação entre os direitos sociais, por isso reduzir o desperdício ajuda a garantir a merenda de todos os estudantes.",
+        "kind": "criterion",
+        "quote": "O desperdício de alimentos nas escolas brasileiras não começa no prato.",
+        "text": "Depois da primeira frase, acrescente uma frase que cite o artigo 6º da Constituição Federal e ligue esse direito à redução do desperdício.",
+        "title": "Cite o artigo 6º da Constituição"
+      },
+      "progress": null,
+      "zeroReason": null,
+      "content": { "high": 960, "low": 960 },
+      "decimals": 0,
+      "deduction": { "high": 0, "low": 0 },
+      "kind": "points",
+      "max": 1000,
+      "rows": [
+        { "decimals": 0, "earned": 200, "id": "c1", "max": 200 },
+        { "decimals": 0, "earned": 160, "id": "c2", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c3", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c4", "max": 200 },
+        { "decimals": 0, "earned": 200, "id": "c5", "max": 200 }
+      ],
+      "total": { "high": 960, "low": 960 },
+      "guide": {
+        "steps": [
+          { "comment": { "criterionId": "c1", "earned": true }, "kind": "score" },
+          { "kind": "fix" }
+        ]
+      }
+    },
+    "saved": {
+      "criteria": [
+        {
+          "comment": "Você mantém frases claras e bem construídas do início ao fim. A escolha das palavras combina com a escrita formal pedida.",
+          "example": null,
+          "id": "c1",
+          "level": "complete",
+          "name": "Domínio da modalidade escrita formal da língua portuguesa",
+          "quote": "Uma criança que recebe uma porção grande pode não ter tempo de terminá-la no intervalo."
+        },
+        {
+          "comment": "Você mostra bem o problema da merenda nas escolas e a ligação entre planejamento e sobras. Falta trazer uma referência concreta, como o artigo 6º da Constituição Federal sobre o direito à alimentação. Cite esse artigo e explique como ele aproxima o desperdício do dever de garantir a refeição.",
+          "example": "O artigo 6º da Constituição Federal inclui a alimentação entre os direitos sociais, por isso reduzir o desperdício ajuda a garantir a merenda de todos os estudantes.",
+          "id": "c2",
+          "level": "strong",
+          "name": "Compreensão da proposta e uso de conceitos de várias áreas para desenvolver o tema, no texto dissertativo-argumentativo",
+          "quote": "O desperdício de alimentos nas escolas brasileiras não começa no prato."
+        },
+        {
+          "comment": "Você apresenta as ideias em ordem lógica, da falta de controle da presença à porção servida. O exemplo da criança que pode pedir uma porção menor e repetir dá força ao seu ponto de vista.",
+          "example": null,
+          "id": "c3",
+          "level": "complete",
+          "name": "Seleção, relação, organização e interpretação de informações, fatos, opiniões e argumentos em defesa de um ponto de vista",
+          "quote": "Além disso, servir a mesma quantidade para todas as idades aumenta o descarte."
+        },
+        {
+          "comment": "Você liga bem as partes com palavras como “Além disso”, “Por isso” e “Dessa forma”. Isso ajuda a acompanhar a passagem do problema para a solução sem tropeços.",
+          "example": null,
+          "id": "c4",
+          "level": "complete",
+          "name": "Mecanismos linguísticos necessários para a construção da argumentação",
+          "quote": "Dessa forma, o dinheiro economizado poderá melhorar a qualidade da própria merenda."
+        },
+        {
+          "comment": "Você indica quem deve agir, o que deve ser feito e como as escolas podem usar o registro da presença. Você também mostra o resultado esperado e acrescenta o acompanhamento mensal feito pelos conselhos escolares.",
+          "example": null,
+          "id": "c5",
+          "level": "complete",
+          "name": "Proposta de intervenção para o problema abordado, respeitando os direitos humanos",
+          "quote": "as secretarias municipais de educação devem oferecer às escolas uma ferramenta simples para registrar a presença antes do almoço."
+        }
+      ],
+      "errors": [],
+      "estimatedLines": 14,
+      "ignoredFrom": null,
+      "nextStep": {
+        "criterionId": "c2",
+        "example": "O artigo 6º da Constituição Federal inclui a alimentação entre os direitos sociais, por isso reduzir o desperdício ajuda a garantir a merenda de todos os estudantes.",
+        "kind": "criterion",
+        "quote": "O desperdício de alimentos nas escolas brasileiras não começa no prato.",
+        "text": "Depois da primeira frase, acrescente uma frase que cite o artigo 6º da Constituição Federal e ligue esse direito à redução do desperdício.",
         "title": "Cite o artigo 6º da Constituição"
       },
       "progress": { "fixed": ["c5"], "persists": ["c2"] },

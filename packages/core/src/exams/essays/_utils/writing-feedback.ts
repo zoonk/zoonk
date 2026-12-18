@@ -53,7 +53,6 @@ export function buildWritingFeedback({
     errors: verifyWritingErrors(eligible, evidence.errors),
     ignoredFrom,
     nextStep,
-    progress: null,
   };
 }
 

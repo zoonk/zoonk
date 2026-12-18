@@ -94,7 +94,6 @@ async function gradeEssays({
         },
         content: essay.content,
         language: essay.item.language,
-        previous: null,
         text: essay.text,
       });
 

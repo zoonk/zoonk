@@ -340,7 +340,6 @@ describe("writing grades", () => {
       errors: [{ quote: "eror", start: original.indexOf("eror") }],
       kind: "points",
       max: 0.75,
-      progress: null,
       rows: [{ earned: 0.3, id: "claim", max: 0.75 }],
       total: { high: 0.18, low: 0.05 },
     });
@@ -430,12 +429,7 @@ describe("writing grades", () => {
     };
 
     await expect(
-      gradeWriting({
-        content: { ...content, writing },
-        language: "en",
-        previous: null,
-        text: "Claim",
-      }),
+      gradeWriting({ content: { ...content, writing }, language: "en", text: "Claim" }),
     ).resolves.toMatchObject({
       kind: "levels",
       nextStep: { kind: "zero" },
@@ -459,12 +453,7 @@ describe("writing grades", () => {
       };
 
       await expect(
-        gradeWriting({
-          content: { ...content, writing },
-          language: "en",
-          previous: null,
-          text: "Claim",
-        }),
+        gradeWriting({ content: { ...content, writing }, language: "en", text: "Claim" }),
       ).resolves.toMatchObject({
         kind: "points",
         nextStep: { kind: "zero" },
@@ -544,12 +533,7 @@ describe("writing grades", () => {
 
     const writing = { ...basis, grading: { ...basis.grading, rounding: null } };
 
-    const input = {
-      content: { ...content, writing },
-      language: "en",
-      previous: null,
-      text: original,
-    };
+    const input = { content: { ...content, writing }, language: "en", text: original };
 
     const provider = vi.mocked(gradeWritingEvidence, { partial: true });
     provider.mockResolvedValueOnce({ data: evidence, provenance });
@@ -667,28 +651,9 @@ describe("writing grades", () => {
   it("grades the issued snapshot at levels only and keeps history outside the evidence request", async () => {
     mockEvidence();
 
-    const grade = await gradeWriting({
-      content,
-      language: "en",
-      previous: {
-        ...assess(evidence, { gate: false }),
-        nextStep: {
-          criterionId: "claim",
-          example: null,
-          kind: "criterion",
-          quote: null,
-          text: "Explain the claim.",
-          title: null,
-        },
-      },
-      text: original,
-    });
+    const grade = await gradeWriting({ content, language: "en", text: original });
 
-    expect(grade).toMatchObject({
-      ignoredFrom: eligible.length,
-      kind: "levels",
-      progress: { persists: ["claim"] },
-    });
+    expect(grade).toMatchObject({ ignoredFrom: eligible.length, kind: "levels" });
 
     expect(grade).not.toHaveProperty("total");
     expect(isNumericWritingRubric(basis)).toBe(false);
@@ -726,8 +691,7 @@ describe("writing grades", () => {
       },
     };
 
-    const grade = (text: string) =>
-      gradeWriting({ content: signed, language: "pt", previous: null, text });
+    const grade = (text: string) => gradeWriting({ content: signed, language: "pt", text });
 
     await expect(grade("Uma resposta.\nAssinatura: Maria Silva")).resolves.toMatchObject({
       nextStep: { kind: "zero" },
@@ -875,7 +839,6 @@ describe(countWritingLines, () => {
     const grade = await gradeWriting({
       content: { ...content, writing },
       language: "pt",
-      previous: null,
       text: cacd2025HistoryQ4,
     });
 
@@ -937,7 +900,6 @@ describe(recordEssayGrade, () => {
       ignoredFrom: null,
       kind: "levels",
       nextStep: null,
-      progress: null,
     };
 
     const answer = {

@@ -277,7 +277,18 @@ export const writingGuideSchema = z
   })
   .meta({ id: "WritingGuide" });
 
-const guided = { guide: writingGuideSchema, nextStep: deliveredNextStepSchema };
+const writingProgressSchema = z
+  .object({ fixed: z.array(z.string()), persists: z.array(z.string()) })
+  .nullable()
+  .describe(
+    "What this answer changed since the version just before it on the same block: `fixed`, the criteria whose level rose or whose fewest points pass that version's most; `persists`, the criterion that version's step worked on, where it isn't better. Null when there's no earlier version or nothing to say.",
+  );
+
+const guided = {
+  guide: writingGuideSchema,
+  nextStep: deliveredNextStepSchema,
+  progress: writingProgressSchema,
+};
 
 /** The grade a client reads: its next step settled and its walk chosen, from the saved grade and the graded text. */
 export const writingResultSchema = z

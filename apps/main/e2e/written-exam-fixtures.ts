@@ -214,7 +214,6 @@ export const POINTS_GRADE = {
     quote: null,
     text: "Name two powers of the Court.",
   },
-  progress: null,
   rows: CRITERIA.map(({ id, points }) => ({ earned: points / 2, id, max: points })),
   total: { high: 18.7, low: 16.6 },
   zeroReason: null,
@@ -296,7 +295,7 @@ export async function addGradedAnswer({
   // As a submission returns it: the saved grade with the walk core derives for it.
   return {
     attemptId: attempt.id,
-    grade: deliverWritingGrade({ grade, text }),
+    grade: deliverWritingGrade({ grade, previous: null, text }),
     submittedAt: attempt.answeredAt,
     text,
   };

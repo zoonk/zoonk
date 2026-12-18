@@ -87,7 +87,6 @@ export const writingFeedbackSchema = z.object({
       title: z.string().nullable().optional(),
     })
     .nullable(),
-  progress: z.object({ fixed: z.array(z.string()), persists: z.array(z.string()) }).nullable(),
   zeroKind: writingZeroKindSchema.optional(),
   zeroQuote: z
     .string()

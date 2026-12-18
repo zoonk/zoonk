@@ -408,7 +408,7 @@ test.describe("Written answer drafts", () => {
         route.fulfill({
           json: {
             attemptId: crypto.randomUUID(),
-            grade: deliverWritingGrade({ grade: POINTS_GRADE, text: changed }),
+            grade: deliverWritingGrade({ grade: POINTS_GRADE, previous: null, text: changed }),
             submittedAt: new Date().toISOString(),
             text: changed,
           },

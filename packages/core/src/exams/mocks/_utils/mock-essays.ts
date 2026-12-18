@@ -109,7 +109,7 @@ export async function loadMockEssayViews({
       return [
         {
           ...saved.mockPrompt,
-          grade: deliverWritingGrade(saved),
+          grade: deliverWritingGrade({ ...saved, previous: null }),
           itemId,
           status: "graded",
           text: saved.text,

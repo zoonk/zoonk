@@ -1,4 +1,5 @@
 import { selectNextStep, withSavedNextStep } from "./_utils/writing-next-step";
+import { compareWritingProgress } from "./_utils/writing-progress";
 import { type SavedWritingResult, type WritingGuide, type WritingResult } from "./writing-contract";
 
 type NextStep = WritingResult["nextStep"];
@@ -87,16 +88,26 @@ function getGuide(grade: SavedWritingResult, nextStep: NextStep): WritingGuide {
 }
 
 /**
- * A saved grade as every client reads it, built from the grade and the text it graded: its next
- * step settled and the walk its result takes. Nothing here is saved, so older answers read the same.
+ * A saved grade as every client reads it, built from the grade, the text it graded and the grade of
+ * the version just before it: its next step settled, the walk its result takes and what it changed
+ * since that version. Nothing here is saved, so older answers read the same.
  */
 export function deliverWritingGrade({
   grade,
+  previous,
   text,
 }: {
   grade: SavedWritingResult;
+  /** The same block's answer graded just before this one; null for a first answer or a mock's. */
+  previous: SavedWritingResult | null;
   text: string;
 }): WritingResult {
   const nextStep = settleNextStep(grade, text);
-  return { ...grade, guide: getGuide(grade, nextStep), nextStep };
+
+  return {
+    ...grade,
+    guide: getGuide(grade, nextStep),
+    nextStep,
+    progress: compareWritingProgress({ current: grade, previous }),
+  };
 }

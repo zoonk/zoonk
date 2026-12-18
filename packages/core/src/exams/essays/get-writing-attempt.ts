@@ -4,6 +4,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { getSession } from "../../users/get-session";
 import { readEssayContent } from "./_utils/essay-content";
+import { findPreviousGrade } from "./_utils/essay-drafts";
 import { getWritingAttemptId } from "./_utils/writing-attempt-id";
 import { writingAttemptSchema } from "./essay-contract";
 import { getWritingAdmissionId } from "./writing-admission";
@@ -98,9 +99,10 @@ export async function getWritingAttempt(attemptId: string) {
   const { itemId } = answer;
   const { admissionId } = answer.conditions;
 
-  const [item, blockId] = await Promise.all([
+  const [item, blockId, previous] = await Promise.all([
     answer.mockPrompt ? null : prisma.item.findUnique({ where: { id: itemId } }),
     findRewriteBlock({ admissionId, attemptId, itemId, sessionId: attempt.studySessionId, userId }),
+    findPreviousGrade({ ...attempt, itemId, userId }),
   ]);
 
   const asked = answer.mockPrompt ?? readEssayContent(item);
@@ -111,7 +113,7 @@ export async function getWritingAttempt(attemptId: string) {
     ...(blockId && { blockId }),
     context: asked?.context ?? null,
     goalId: attempt.mockExam?.goalId ?? attempt.studySession?.goalId ?? null,
-    grade: deliverWritingGrade(answer),
+    grade: deliverWritingGrade({ ...answer, previous }),
     itemId,
     question: asked?.question ?? null,
     submittedAt: attempt.answeredAt.toISOString(),
