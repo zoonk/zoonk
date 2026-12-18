@@ -301,7 +301,7 @@ export function createCardTools({
     }),
     proposeChange: tool({
       description:
-        "Proposes a change the learner asked for, as one card under your answer: changes to their study plan, one entry per thing they asked, in their order, and a sentence of theirs about how they learn, which the app keeps so their next lessons lead with what it asks for. Nothing changes until the learner taps Apply on the card. The result answers each part.",
+        "Proposes a change the learner asked for, as one card under your answer: changes to their study plan, one entry per thing they asked, in their order, and a sentence of theirs about how they learn, which the app keeps so their next lessons lead with what it asks for. Nothing changes until the learner applies it on the card. The result answers each part.",
       execute: (request) => inTurn(() => propose(request)),
       inputSchema: z.object({
         changes: z.array(planChangeRequestSchema).max(MAX_CHANGES),
