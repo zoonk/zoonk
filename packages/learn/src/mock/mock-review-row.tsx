@@ -249,9 +249,9 @@ function ReviewEntry({
           <ListRowContent>
             <ListRowTitle className="line-clamp-2 font-normal text-wrap in-aria-expanded:line-clamp-none">
               <ItemLine text={entry.question} />
+              <span className="sr-only">{`, ${said.join(", ")}`}</span>
             </ListRowTitle>
             <RightAnswerLine entry={entry} labels={labels} />
-            <span className="sr-only">{said.join(", ")}</span>
           </ListRowContent>
           {showsUnsure && entry.unsure && <UnsureMark className="text-warning-text" />}
           <FoldChevron />
