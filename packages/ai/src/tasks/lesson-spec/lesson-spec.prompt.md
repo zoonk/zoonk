@@ -46,7 +46,7 @@ This course is written for practitioners: its learners work or trained in its fi
 {{#situations}}
 # The situation
 
-Most lessons put the learner in a real situation: they decide something with the lesson's idea, see what their move causes, and only then read the idea's name. Plan one when people in this field really decide, calculate or make something with this idea in one sitting, and its consequence can be shown honestly (below). When nobody does anything with this lesson's knowledge in one sitting (definitions, vocabulary, a list to know), set `situation` to null and plan the explanation lesson further down.
+Most lessons put the learner in a real situation: they decide something with the lesson's idea, see what their move causes, and only then read the idea's name. Plan one when people in this field really decide, calculate or make something with this idea in one sitting, and its consequence can be shown honestly (below). When nobody does anything with this lesson's knowledge in one sitting (definitions, vocabulary, a list to know), set `situation` to null and plan the explanation lesson further down.{{#exams}} With `EXAMS`, the learners study to answer those exams' questions, which the explanation lesson's checks already ask in their format, so plan the explanation lesson: a job they don't hold yet is one more thing to read past. Plan a situation only when the exams have candidates work a practical case step by step (a calculation, a program, a procedure) that a template in `ACTIVITY_TEMPLATES` runs, and never for a foreign language they test by reading.{{/exams}}
 
 `situation` gives the job, in `LANGUAGE`:
 
