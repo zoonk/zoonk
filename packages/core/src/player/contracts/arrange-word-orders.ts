@@ -60,6 +60,23 @@ function spellWithTiles({
   return null;
 }
 
+const OPENING = /^[\p{Quotation_Mark}\p{Ps}]+/u;
+const CLOSING = /[\p{Quotation_Mark}\p{Pe}]+$/u;
+
+/**
+ * The answer's own capitals and punctuation around the tile's word, with the tile's quotes and
+ * brackets: a reviewed answer may come wrapped in quotes the sentence never had. Text written
+ * without spaces keeps the tile, since a note such as "（を）" would read as part of it.
+ */
+function writePiece({ piece, tile }: { piece: Tile; tile: Tile }): string {
+  if (NO_SPACE_SCRIPT.test(piece.text)) {
+    return tile.text;
+  }
+
+  const bare = piece.text.replace(OPENING, "").replace(CLOSING, "");
+  return `${OPENING.exec(tile.text)?.[0] ?? ""}${bare}${CLOSING.exec(tile.text)?.[0] ?? ""}`;
+}
+
 function toTile(word: string): Tile {
   return { key: normalizeArrangeWord(word), text: word };
 }
@@ -72,9 +89,10 @@ function toOrderKey(tiles: readonly Tile[]): string {
  * Keeps the other answers a learner can build from the bank, as its screen splits and compares them,
  * each answer once: the text's tiles and the bank's `distractors`, each used at most once. That is
  * another order, one that leaves a tile out (a subject pronoun the language drops) or one with a
- * distractor in it (a synonym); the review decides which are right. A piece of an answer spelled by
- * several tiles (Japanese, which the screen splits by context) is written as those tiles between
- * spaces, so splitting the kept answer as the screen does gives back exactly its tiles.
+ * distractor in it (a synonym); the review decides which are right. A piece one tile spells keeps
+ * the answer's own capitals and punctuation, since a conversation shows the reply as sent. A piece
+ * spelled by several tiles (Japanese, which the screen splits by context) is written as those tiles
+ * between spaces, so splitting the kept answer as the screen does gives back exactly its tiles.
  */
 export function keepOtherArrangeOrders({
   distractors = [],
@@ -109,10 +127,18 @@ export function keepOtherArrangeOrders({
 
     seen.add(key);
 
+    const spelledPieces = pieces.filter((piece) => piece.key);
+
     return [
       spelled
-        .flat()
-        .map((tile) => tile.text)
+        .map((group, index) => {
+          const [tile] = group;
+          const piece = spelledPieces[index];
+
+          return group.length === 1 && tile && piece
+            ? writePiece({ piece, tile })
+            : group.map((part) => part.text).join(" ");
+        })
         .join(" "),
     ];
   });
