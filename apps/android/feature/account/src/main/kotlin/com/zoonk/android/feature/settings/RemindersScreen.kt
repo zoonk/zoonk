@@ -61,6 +61,7 @@ import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.TimeOfDayDialog
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.api.models.StudyReminder
@@ -173,7 +174,7 @@ fun RemindersScreen(
                 Column(
                     modifier =
                         Modifier.settingsColumn(),
-                    verticalArrangement = Arrangement.spacedBy(28.dp),
+                    verticalArrangement = Arrangement.spacedBy(PAGE_GAP),
                 ) {
                     PageTitleRow(stringResource(R.string.reminders_title), Modifier.padding(horizontal = LIST_ITEM_INSET))
                     ReminderSettings(value, app.reminders.isThisPhone(value), viewModel, navigator)

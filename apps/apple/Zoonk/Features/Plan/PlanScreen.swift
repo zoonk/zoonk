@@ -297,14 +297,13 @@ private struct PlanContent: View {
         ZoonkList {
           Section {
             planTitle(context)
-              .listRowSeparator(.hidden)
           }
-          .sectionSpacing(0)
           rebuildNotice
           planChanges
           Section {
             PlanSummary(context: context)
               .listRowSeparator(.hidden)
+              .listBlock()
           }
           PlanSuggestionSection(context: context, answer: $slotAnswer)
           Section {

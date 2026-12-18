@@ -538,7 +538,6 @@ struct TodayTitle: View {
     Section {
       PageHeader(title, supporting: supporting)
     }
-    .sectionSpacing(0)
   }
 
   static let today = LocalizedStringResource("Today", table: "Today", comment: "Today tab's title")

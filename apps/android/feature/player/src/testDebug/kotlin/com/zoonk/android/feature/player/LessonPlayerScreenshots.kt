@@ -44,6 +44,7 @@ import com.zoonk.android.feature.player.engine.recordPlace
 import com.zoonk.android.feature.player.engine.reduce
 import com.zoonk.android.feature.player.engine.resume
 import com.zoonk.android.feature.player.engine.revealGuess
+import com.zoonk.android.feature.player.model.AnswerCorrection
 import com.zoonk.android.feature.player.model.ExplanationStepContent
 import com.zoonk.android.feature.player.model.GuessOption
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -379,6 +380,26 @@ class LessonPlayerScreenshots {
                             """"reached":{"energy":null,"level":null}""",
                             """"reached":{"energy":80,"level":{"brainPower":3501,"color":"yellow","level":3}}""",
                         ).replace(""""totalBrainPower":130""", """"totalBrainPower":3501"""),
+                )
+            },
+            "typed-corrected" to {
+                val answer = "There is two bedroom and there are a big kitchen."
+                val graded =
+                    checkResult(false, "Use there are for more than one thing and there is for one.")
+                        .toStepResult(answer)
+                        .copy(
+                            corrections =
+                                listOf(
+                                    AnswerCorrection(wrong = "There is two bedroom", right = "There are two bedrooms"),
+                                    AnswerCorrection(wrong = "there are a big kitchen", right = "there is a big kitchen"),
+                                ),
+                        )
+                at(
+                    *toQuiz(),
+                    LessonAction.SkipSteps(listOf("quiz")),
+                    LessonAction.SelectAnswer("why", LessonAnswer.Typed(answer)),
+                    LessonAction.CheckStarted("why"),
+                    LessonAction.CheckResolved("why", graded, counts = true),
                 )
             },
         )

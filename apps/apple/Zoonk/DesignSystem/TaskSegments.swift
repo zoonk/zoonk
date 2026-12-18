@@ -93,6 +93,8 @@ private struct TaskProgressBar<Progress: View>: ViewModifier {
 
   @State private var isSplit = false
 
+  // The page's own color behind the segments, so what scrolls under them never shows through, and
+  // no line: at rest the bar and the page are one surface, as main's header is.
   func body(content: Content) -> some View {
     content
       .onPreferenceChange(PaneSplitKey.self) { isSplit = $0 }
@@ -105,7 +107,6 @@ private struct TaskProgressBar<Progress: View>: ViewModifier {
             .padding(.bottom, 4)
             .frame(maxWidth: .infinity)
             .background(Color(.background))
-            .overlay(alignment: .bottom) { Divider() }
         }
       }
   }

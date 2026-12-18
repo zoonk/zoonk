@@ -47,6 +47,62 @@ final class AppStoreSubscriptionStoreTests: XCTestCase {
   }
 
   @MainActor
+  func testComingBackRecordsOnlyThePurchaseTheServerMissed() async {
+    let finishSpy = TransactionFinishSpy()
+    let synchronizationSpy = SubscriptionSynchronizationSpy(result: .synchronizedActive)
+    let client = AppStoreSubscriptionClientStub(
+      currentEntitlements: [
+        makeTransaction(
+          finishSpy: TransactionFinishSpy(), signedTransaction: "recorded", transactionID: 2)
+      ],
+      unfinished: [makeTransaction(finishSpy: finishSpy, signedTransaction: "missed")])
+    let store = AppStoreSubscriptionStore(client: client)
+
+    await store.reconcileUnfinishedTransactions(
+      owner: { signedIn("account-a") },
+      synchronize: { signedTransaction, _ in
+        await synchronizationSpy.synchronize(signedTransaction)
+      })
+
+    let signedTransactions = await synchronizationSpy.signedTransactions
+    let finishCallCount = await finishSpy.callCount
+
+    XCTAssertEqual(signedTransactions, ["missed"])
+    XCTAssertEqual(finishCallCount, 1)
+  }
+
+  @MainActor
+  func testComingBackSaysWhetherTheMissedPurchaseIsRecordedNow() async {
+    let client = AppStoreSubscriptionClientStub(
+      unfinished: [makeTransaction(finishSpy: TransactionFinishSpy())])
+    let store = AppStoreSubscriptionStore(client: client)
+
+    await store.reconcileUnfinishedTransactions(
+      owner: { signedIn("account-a") }, synchronize: { _, _ in .failed })
+    XCTAssertEqual(store.alert, .synchronizationFailed)
+
+    await store.reconcileUnfinishedTransactions(
+      owner: { signedIn("account-a") },
+      synchronize: { _, _ in
+        XCTAssertTrue(store.isPurchasing, "Subscribe waits for the purchase being recorded")
+        return .synchronizedActive
+      })
+    XCTAssertNil(store.alert)
+    XCTAssertFalse(store.isPurchasing)
+  }
+
+  @MainActor
+  func testRestoreThatCouldNotReachZoonkSaysRestoreFailed() async {
+    let store = AppStoreSubscriptionStore(
+      client: AppStoreSubscriptionClientStub(
+        currentEntitlements: [makeTransaction(finishSpy: TransactionFinishSpy())]))
+
+    await store.restorePurchases(owner: { signedIn("account-a") }, synchronize: { _, _ in .failed })
+
+    XCTAssertEqual(store.alert, .restoreFailed)
+  }
+
+  @MainActor
   func testSecondTapDuringAPurchaseNeverBuysAgain() async {
     let store = AppStoreSubscriptionStore(client: AppStoreSubscriptionClientStub())
     var secondTapBought = false
@@ -528,15 +584,22 @@ private struct AppStoreSubscriptionClientStub: AppStoreSubscriptionClient {
   let currentEntitlementValues: [AppStoreSubscriptionTransaction]
   let restoreFails: Bool
   let transactionUpdateValues: [AppStoreSubscriptionTransaction]
+  let unfinishedValues: [AppStoreSubscriptionTransaction]
 
   init(
     currentEntitlements: [AppStoreSubscriptionTransaction] = [],
     restoreFails: Bool = false,
-    transactionUpdates: [AppStoreSubscriptionTransaction] = []
+    transactionUpdates: [AppStoreSubscriptionTransaction] = [],
+    unfinished: [AppStoreSubscriptionTransaction] = []
   ) {
     currentEntitlementValues = currentEntitlements
     self.restoreFails = restoreFails
     transactionUpdateValues = transactionUpdates
+    unfinishedValues = unfinished
+  }
+
+  func unfinishedTransactions() async -> [AppStoreSubscriptionTransaction] {
+    unfinishedValues
   }
 
   func currentEntitlements() async -> [AppStoreSubscriptionTransaction] {

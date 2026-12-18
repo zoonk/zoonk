@@ -467,6 +467,8 @@ private struct SettingsHubView: View {
                 .accessibilityHidden(true)
             }
           }
+          // Main's profile link is a block over the settings, its avatar the only room it takes.
+          .listBlock()
         } else {
           AccountSectionLink(destination: .createAccount, sectionOpen: sectionOpen) {
             ListRow(

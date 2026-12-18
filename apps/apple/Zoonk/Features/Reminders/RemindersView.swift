@@ -37,6 +37,7 @@ struct RemindersView: View {
             canChange: reminder.emailOn || reminder.pushOn
           )
           .layoutBlock(.readout)
+          .listBlock()
         }
 
         if reminder.quiet {
@@ -50,6 +51,7 @@ struct RemindersView: View {
             .foregroundStyle(.mutedForeground)
             .frame(maxWidth: .infinity, alignment: .leading)
             .noticeCard()
+            .listBlock()
           }
         }
       }

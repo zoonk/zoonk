@@ -120,7 +120,6 @@ struct SpeakingPaperSection: View {
     }
     .padding(.vertical, 4)
     .layoutRow(.listGroup)
-    .layoutNest()
   }
 
   private func taskFact(_ text: String, symbol: String) -> some View {

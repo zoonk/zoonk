@@ -4,6 +4,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { READ_LIMITS, alignmentLines, summarize, summaryLine } from "./alignment-summary.mts";
 import { readCaptures } from "./alignment-validate.mts";
+import { WEB_GAP_TOLERANCE, webGapLeads } from "./alignment-web-gaps.mts";
 import { evaluateFile } from "./alignment.mts";
 
 const USAGE = `Usage: pnpm verify:alignment <file or folder>... [--write]
@@ -14,6 +15,11 @@ Prints each fault once with its instances, then one line: PASS or FAIL, unresolv
 missing scenarios, discovery leads and what wasn't measured.
 
   --write   put the findings and the summary back into each alignment.json it read
+
+A native capture (Apple or Android) beside the web's capture of the same screen, size, language and
+text size is also judged against it: each gap between two texts both show, neighbors on both, may
+differ from the web's by ${WEB_GAP_TOLERANCE} at most (web-gaps). Capture main's screen into the same folder
+(pnpm pr:capture) to have a native screen's spacing measured against it.
 
 It judges only what a capture holds. ${READ_LIMITS}
 
@@ -75,7 +81,15 @@ if (values.help || positionals.length === 0) {
       throw new Error(`No captures in ${positionals.join(", ")}`);
     }
 
-    const evaluated = inputs.map((input) => ({ ...input, ...evaluateFile(input.file) }));
+    const captures = inputs.flatMap(({ file }) => file.captures);
+
+    // Each file's own native captures, judged against every web capture this run read.
+    const evaluated = inputs.map((input) => {
+      const own = evaluateFile(input.file);
+      const findings = [...own.findings, ...webGapLeads(input.file.captures, captures)];
+
+      return { ...input, findings, summary: summarize(findings, own.summary.scenariosMissing) };
+    });
 
     if (values.write) {
       await Promise.all(
