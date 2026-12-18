@@ -52,6 +52,7 @@ import { trustedOriginPlugin } from "./plugins/trusted-origin";
 import { nameProviderAccount } from "./provider-username";
 import { appleProvider } from "./providers/apple";
 import { googleProvider } from "./providers/google";
+import { grantStoreReviewPlus, reviewIdentifierStorage } from "./store-review";
 import { stripePlugin } from "./stripe/plugin";
 import { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, normalizeUsername } from "./username-rules";
 import { isUsernameAllowed } from "./username-validator";
@@ -132,7 +133,7 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
   user: { deleteUser: { beforeDelete: deleteUserDependenciesBeforeAuthDelete, enabled: true } },
   // Better Auth would delete every expired code on any sign-in, so a learner back with an expired
   // code would hear it's wrong instead of expired. Expired codes stay until the daily sweep.
-  verification: { disableCleanup: true },
+  verification: { disableCleanup: true, storeIdentifier: reviewIdentifierStorage() },
 };
 
 /**
@@ -145,6 +146,7 @@ export const signInDatabaseHooks = {
     create: {
       after: async (session, context) => {
         await baseAuthConfig.databaseHooks?.session?.create?.after?.(session, context);
+        await grantStoreReviewPlus({ context, userId: session.userId });
         await reportSignInAfterSessionCreate(session, context);
       },
     },

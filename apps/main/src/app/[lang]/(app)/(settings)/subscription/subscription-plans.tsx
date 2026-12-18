@@ -28,15 +28,12 @@ export async function SubscriptionPlans({
 }: {
   searchParams: PageProps<"/[lang]/subscription">["searchParams"];
 }) {
-  const t = await getExtracted();
-
-  const [query, session, subscription, webSubscription, prices, allowance] = await Promise.all([
+  const [t, query, session, subscription, webSubscription] = await Promise.all([
+    getExtracted(),
     searchParams,
     getSession(),
     getCurrentPlusSubscription(),
     getWebPlusSubscription(),
-    getRequestBillingCurrency().then((currency) => getPlusPrices(currency)),
-    getAllowance(),
   ]);
 
   const stripeCheckoutCompleted = query.stripe_checkout === "complete";
@@ -73,6 +70,11 @@ export async function SubscriptionPlans({
       </Page>
     );
   }
+
+  const [prices, allowance] = await Promise.all([
+    getRequestBillingCurrency().then((currency) => getPlusPrices(currency)),
+    getAllowance(),
+  ]);
 
   return (
     <Page>
