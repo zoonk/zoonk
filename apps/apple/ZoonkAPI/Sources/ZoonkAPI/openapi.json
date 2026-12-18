@@ -29532,7 +29532,7 @@
               "applied",
               "undone"
             ],
-            "description": "Apply a proposed change (its plan change too), or undo an applied one; its plan change undoes on its own card"
+            "description": "Apply a proposed change (its plan change too), or undo an applied one (its plan change too, which is then declined)"
           },
           "timeZone": {
             "description": "The device's IANA time zone, used to determine the local study day",

@@ -211,7 +211,7 @@ type QuestionThreadProps = { identity: TutorIdentity; quote?: React.ReactNode };
 
 function ThreadTurns({ identity, quote }: QuestionThreadProps) {
   const { call, renderPlanChange, renderToolOffer } = useLessonQuestionNavigation();
-  const { answerPlanChange, state } = useLessonQuestionController();
+  const { state } = useLessonQuestionController();
 
   const threadLabel = useThreadLabel({
     callLabel: call?.threadLabel,
@@ -244,12 +244,9 @@ function ThreadTurns({ identity, quote }: QuestionThreadProps) {
             >
               <QuestionTurn
                 identity={identity}
-                planChange={
-                  question.planChange &&
-                  renderPlanChange?.({ change: question.planChange, onAnswered: answerPlanChange })
-                }
                 previous={state.questions[index - 1] ?? null}
                 question={question}
+                renderPlanChange={renderPlanChange}
                 toolOffer={question.toolOffer && renderToolOffer?.(question.toolOffer)}
               />
             </MessageScrollerItem>

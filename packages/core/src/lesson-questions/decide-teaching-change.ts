@@ -60,6 +60,40 @@ async function applyPlanPart({
     : { applied: false, view: null };
 }
 
+/** Takes the question's applied plan change back and closes it, since this card's Undo answers it. */
+async function undoPlanPart({
+  decision,
+  found,
+}: {
+  decision: TeachingChangeDecision;
+  found: FoundChange;
+}): Promise<PathChangeView | null> {
+  const plan = found.question.planChange;
+
+  if (plan?.status !== "applied") {
+    return null;
+  }
+
+  const undone = await decidePathChange({
+    changeId: plan.id,
+    decision: { status: "undone", timeZone: decision.timeZone },
+    goalId: found.goalId,
+  });
+
+  if (undone.status !== "updated" || undone.change.status !== "proposed") {
+    return undone.status === "updated" ? undone.change : null;
+  }
+
+  const declined = await decidePathChange({
+    changeId: plan.id,
+    decision: { status: "declined", timeZone: decision.timeZone },
+    goalId: found.goalId,
+    trackAnalytics: false,
+  });
+
+  return declined.status === "updated" ? declined.change : undone.change;
+}
+
 /** Keeps the learner's sentence as a saying for the goal, once, which owes the lens its compile. */
 async function keepSentence({ found, userId }: { found: FoundChange; userId: string }) {
   await writeLearnerChange({ userId }, async (tx) => {
@@ -85,7 +119,7 @@ async function keepSentence({ found, userId }: { found: FoundChange; userId: str
   });
 }
 
-/** Takes the sentence back out of the goal's lessons; the plan change undoes on its own card. */
+/** Takes the sentence back out of the goal's lessons. */
 async function takeBackSentence({ found, userId }: { found: FoundChange; userId: string }) {
   await writeLearnerChange({ userId }, async (tx) => {
     const claimed = await tx.teachingChange.updateMany({
@@ -106,9 +140,9 @@ async function takeBackSentence({ found, userId }: { found: FoundChange; userId:
 }
 
 /**
- * The learner's answer to a teaching change the buddy proposed: Apply keeps their sentence (and
- * applies the question's plan change with it), Undo takes the sentence back. Answering twice
- * changes nothing more.
+ * The learner's answer to a teaching change the buddy proposed: Apply keeps their sentence and
+ * applies the question's plan change with it, Undo takes both back. Answering twice changes
+ * nothing more.
  */
 export async function decideTeachingChange({
   changeId,
@@ -153,6 +187,7 @@ export async function decideTeachingChange({
 
   if (decision.status === "undone" && found.status === "applied") {
     await takeBackSentence({ found, userId });
+    planChange = await undoPlanPart({ decision, found });
   }
 
   revalidateCacheTags([getLearningProfileCacheTag(userId)]);
