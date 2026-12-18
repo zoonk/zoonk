@@ -1,7 +1,6 @@
 "use server";
 
 import { postAsLearner } from "@/lib/api/learner-api";
-import { sentOnboardingMissionsSchema } from "@/lib/onboarding-missions/sent-onboarding-missions";
 import { logRefusedInput } from "@/lib/refused-input";
 import { choosePathExamOption } from "@zoonk/core/exams/choices/choose-exam-option";
 import { examChoiceInputSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
