@@ -108,7 +108,11 @@ describe("checking a conversation reply no listed answer matches", () => {
     vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(false));
     vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(true));
 
-    const first = await sendReply({ arrangedWords: ["How", "many", "is", "rent?"], runId: run.id, stepId });
+    const first = await sendReply({
+      arrangedWords: ["How", "many", "is", "rent?"],
+      runId: run.id,
+      stepId,
+    });
     const second = await sendReply({ arrangedWords: UNLISTED, runId: run.id, stepId });
 
     expect(first).toMatchObject({
