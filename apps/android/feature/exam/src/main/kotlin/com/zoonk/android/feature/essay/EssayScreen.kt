@@ -55,6 +55,7 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
+import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.RunColumn
@@ -458,7 +459,10 @@ private fun EssayLoaded(
 
     LaunchedEffect(essay) { viewModel.arrive(essay) }
     VisitOf(viewModel.visit)
-    ActOn(viewModel.leaving, navigator::leaveTaskFor)
+    ActOn(viewModel.leaving) {
+        navigator.leaveTaskFor(it)
+        navigator.celebrate(viewModel.finishedMissions)
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onStop() }
 
     // Asked wherever the answer shows, so a draft from another device never waits behind the question.

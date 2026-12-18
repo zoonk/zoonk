@@ -295,7 +295,7 @@ class AppContainer private constructor(
 
     val tutor =
         TutorStore(
-            LiveTutorApi(api),
+            LiveTutorApi(api, missionMoments),
             cache,
             sessions,
             memory::undo,
@@ -375,6 +375,7 @@ class AppContainer private constructor(
             sessions = sessions,
             allowance = subscriptions.allowance,
             deviceDrafts = drafts,
+            missionMoments = missionMoments,
             heldTexts = FileHeldTexts(File(context.noBackupFilesDir, "held-texts"), scope),
             startGuest = account::startAsGuest,
         )

@@ -102,8 +102,10 @@ import com.zoonk.android.feature.questions.verdict
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.StoryOpening
+import com.zoonk.android.feature.story.doneBeats
 import com.zoonk.android.feature.story.earnedBeats
 import com.zoonk.android.feature.story.storyMissions
+import com.zoonk.android.feature.story.withMissionsDone
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -811,15 +813,18 @@ private fun RoundStory(
         remember(result) {
             result
                 ?.let {
-                    earnedBeats(
-                        Earned(
-                            id = "pronunciation",
-                            ceremony = it.ceremony,
-                            certificates = it.certificates,
-                            level = it.reached.level,
-                            energy = it.reached.energy,
-                            missions = it.missionMoment?.storyMissions("pronunciation"),
+                    withMissionsDone(
+                        earnedBeats(
+                            Earned(
+                                id = "pronunciation",
+                                ceremony = it.ceremony,
+                                certificates = it.certificates,
+                                level = it.reached.level,
+                                energy = it.reached.energy,
+                                missions = it.missionMoment?.storyMissions("pronunciation"),
+                            ),
                         ),
+                        it.onboardingMissions.doneBeats("pronunciation"),
                     )
                 }.orEmpty()
         }

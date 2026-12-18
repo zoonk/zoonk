@@ -39,8 +39,10 @@ import com.zoonk.android.feature.mock.runner.StepColumn
 import com.zoonk.android.feature.mock.runner.unsettled
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.doneBeats
 import com.zoonk.android.feature.story.earnedBeats
 import com.zoonk.android.feature.story.storyMissions
+import com.zoonk.android.feature.story.withMissionsDone
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
@@ -118,16 +120,19 @@ internal fun MockResult(
             if (viewModel.openedFinished || view.unsettled) {
                 emptyList()
             } else {
-                earnedBeats(
-                    Earned(
-                        id = blockId,
-                        ceremony = view.ceremony,
-                        certificates = view.certificates,
-                        level = view.reached.level,
-                        energy = view.reached.energy,
-                        missions = view.missionMoment?.storyMissions(blockId),
-                        week = view.week,
+                withMissionsDone(
+                    earnedBeats(
+                        Earned(
+                            id = blockId,
+                            ceremony = view.ceremony,
+                            certificates = view.certificates,
+                            level = view.reached.level,
+                            energy = view.reached.energy,
+                            missions = view.missionMoment?.storyMissions(blockId),
+                            week = view.week,
+                        ),
                     ),
+                    store.earnedMissions(blockId).doneBeats(blockId),
                 )
             }
         }

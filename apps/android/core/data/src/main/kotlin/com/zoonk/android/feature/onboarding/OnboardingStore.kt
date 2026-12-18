@@ -15,6 +15,7 @@ import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.SignInResult
+import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.android.feature.onboarding.setup.LevelChoice
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.ui.components.Limit
@@ -204,6 +205,8 @@ class OnboardingStore(
     val heldTexts: HeldTexts = HeldTexts.Unkept,
     val allowance: Resource<AllowanceResponse>? = null,
     private val deviceDrafts: DraftStore? = null,
+    /** Where a test's screen hands the missions its finish earned as it goes. */
+    val missionMoments: MissionMoments = MissionMoments(),
     private val startGuest: suspend () -> SignInResult,
 ) {
     fun <T> openDraft(

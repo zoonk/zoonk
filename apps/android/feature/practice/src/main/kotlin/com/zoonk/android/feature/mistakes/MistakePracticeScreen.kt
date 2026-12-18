@@ -60,7 +60,9 @@ import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.studyBlockSkip
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.beats
+import com.zoonk.android.feature.story.doneBeats
 import com.zoonk.android.feature.story.shownBeats
+import com.zoonk.android.feature.story.withMissionsDone
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -279,7 +281,10 @@ private fun PracticeDone(
         return
     }
 
-    val beats = remember(state.summary) { shownBeats(state.summary.story.beats()) }
+    val beats =
+        remember(state.summary) {
+            withMissionsDone(shownBeats(state.summary.story.beats()), state.summary.onboardingMissions.doneBeats("mistakes"))
+        }
     val again = state.offersAgain && viewModel.practicesAgain
 
     Story(
