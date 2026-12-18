@@ -109,12 +109,35 @@ final class ResultStepsPictures: XCTestCase {
         defaults: ownDefaults())
       await run.mock.load()
       let view = try XCTUnwrap(run.view)
+      let report = MockResultView(run: run, view: view)
+        .navigationBarTitleDisplayMode(.inline)
+        .taskClose { Button(role: .close) {} }
       for size in Size.allCases {
         try await capture(
           settling ? "mock-settling" : "mock", size: size, walk: ["Continue", "Continue"],
           returns: false, dependencies: dependencies
         ) {
-          MockResultView(run: run, view: view)
+          report
+        }
+      }
+
+      try await capture(
+        settling ? "mock-export-error" : "mock-export", size: .phone,
+        walk: ["Export"], returns: false, dependencies: dependencies
+      ) {
+        report
+      }
+
+      if !settling {
+        for size in Size.allCases {
+          let start = size == .wide || size == .ipad ? [] : ["Continue"]
+          try await capture(
+            "mock-review", size: size,
+            walk: start + ["Not sure", "Wrong", "¿Cuándo es la cita?", "Details"],
+            returns: false, dependencies: dependencies
+          ) {
+            report
+          }
         }
       }
 
@@ -271,11 +294,13 @@ final class ResultStepsPictures: XCTestCase {
 
   /// Presses the enabled control VoiceOver reads as `label`, if the screen has one.
   private func press(_ label: String, in window: UIWindow) async throws -> Bool {
-    let ready = accessibilityElements(in: window).last {
-      $0.accessibilityLabel == label && $0.isAccessibilityElement
-        && !$0.accessibilityTraits.contains(.notEnabled)
+    let buttons = accessibilityElements(in: window).filter {
+      $0.isAccessibilityElement && !$0.accessibilityTraits.contains(.notEnabled)
         && $0.accessibilityTraits.contains(.button)
     }
+    let ready =
+      buttons.last { $0.accessibilityLabel == label }
+      ?? buttons.last { $0.accessibilityLabel?.hasPrefix(label) == true }
     guard let ready else { return false }
     return ready.accessibilityActivate()
   }
@@ -290,6 +315,16 @@ private struct MockResultTransport: ClientTransport {
   func send(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
+    if operationID == "exportMock" && !settling {
+      return (
+        HTTPResponse(
+          status: .ok,
+          headerFields: [
+            .contentType: "application/json",
+            .contentDisposition: "attachment; filename=\"zoonk-dele-b1-mock-2-2026-10-29.json\"",
+          ]), HTTPBody(json)
+      )
+    }
     guard operationID == "getMock" else { throw URLError(.notConnectedToInternet) }
     return (
       HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
@@ -320,41 +355,69 @@ private struct MockResultTransport: ClientTransport {
       "fullLength": true, "goalId": "44444444-4444-4444-8444-444444444444", "leftOut": [],
       "minutes": 30, "missionMoment": null, "mistakes": [], "mockId": null, "number": 2,
       "passMarks": null, "practiceAvailable": false,
-      "planItemId": null, "purpose": "practice", "questions": 60,
+      "planItemId": null, "purpose": "practice", "questions": 8,
       "reached": {"energy": null, "level": null},
       "result": {
         "areas": [
-          {"colorKey": "languages", "correct": 21, "name": "Reading", "score": null,
-           "secondsPerQuestion": 50, "targetSecondsPerQuestion": null, "total": 25},
-          {"colorKey": "general", "correct": 12, "name": "Listening", "score": null,
-           "secondsPerQuestion": 40, "targetSecondsPerQuestion": null, "total": 25}
+          {"colorKey": "languages", "correct": 3, "name": "Reading", "score": null,
+           "secondsPerQuestion": 50, "targetSecondsPerQuestion": null, "total": 4},
+          {"colorKey": "general", "correct": 1, "name": "Listening", "score": null,
+           "secondsPerQuestion": 40, "targetSecondsPerQuestion": null, "total": 4}
         ],
-        "blank": 0, "calibration": null, "coherence": null, "correct": 41, "irt": null,
-        "minutesUsed": 28, "movedTopics": null,
-        "net": {"blank": 0, "max": 60, "net": 41, "partial": 0, "penalty": 0, "right": 41, "wrong": 19},
-        "plannedMinutes": 30, "points": null, "scoring": "net",
-        "preparation": {"after": 0.62, "before": 0.48}, "previous": 32,
-        "topics": [], "total": 60, "unansweredAtTimeout": 0
+        "blank": 1, "calibration": null, "coherence": null, "correct": 4,
+        "irt": {"high":510,"low":440,"scale":{"max":1000,"min":0},"score":475,"se":0.35,"theta":-0.25},
+        "minutesUsed": 28, "movedTopics": null, "net": null,
+        "plannedMinutes": 30, "points": null, "scoring": "irt",
+        "preparation": {"after": 0.62, "before": 0.48}, "previous": null,
+        "topics": [], "total": 8, "unansweredAtTimeout": 0
       },
       "reusedQuestions": 0,
       "review": [
-        {"area": "Listening", "citation": null, "context": null, "correctAnswer": "El martes",
-         "explanation": "The speaker says “el martes que viene”.", "format": "multipleChoice",
-         "itemId": "item-1", "learnerAnswer": "El lunes", "number": 31, "outcome": "wrong",
-         "question": "¿Cuándo es la cita?", "section": 0, "set": null, "total": null,
-         "unsure": false}
+        {"area": "Listening", "citation": null, "context": "Nos vemos el martes que viene a las diez.",
+         "correctAnswer": "El martes", "explanation": "The speaker says “el martes que viene”.",
+         "format": "multipleChoice", "itemId": "item-1", "learnerAnswer": "El lunes", "number": 1,
+         "options": ["El lunes", "El martes"], "outcome": "wrong", "question": "¿Cuándo es la cita?",
+         "seconds": 32, "section": 0, "set": null, "topic": "Days of the week", "total": 8, "unsure": true},
+        {"area": "Listening", "correctAnswer": "false", "format": "trueFalse", "itemId": "item-2",
+         "learnerAnswer": "true", "number": 2, "options": null, "outcome": "wrong",
+         "question": "La reunión empieza por la tarde.", "seconds": 25, "section": 0,
+         "topic": "Telling time", "total": 8, "unsure": false},
+        {"area": "Listening", "correctAnswer": "A las diez", "format": "typed", "itemId": "item-3",
+         "learnerAnswer": null, "number": 3, "options": null, "outcome": "blank",
+         "question": "¿A qué hora se reúnen?", "seconds": 20, "section": 0,
+         "topic": "Telling time", "total": 8, "unsure": true},
+        {"area": "Listening", "correctAnswer": "Dos", "format": "typed", "itemId": "item-4",
+         "learnerAnswer": "2", "number": 4, "options": null, "outcome": "right",
+         "question": "¿Cuántas personas hablan?", "seconds": 10, "section": 0,
+         "topic": "Numbers", "total": 8, "unsure": true},
+        {"area": "Reading", "correctAnswer": "Madrid, Toledo", "format": "multipleChoice",
+         "itemId": "item-5", "learnerAnswer": "Madrid", "number": 5, "options": ["Madrid", "Toledo", "León"],
+         "outcome": "partial", "question": "¿Qué ciudades visitaron?", "seconds": 11, "section": 0,
+         "topic": "Travel", "total": 8, "unsure": true},
+        {"area": "Reading", "correctAnswer": "El tren", "format": "typed", "itemId": "item-6",
+         "learnerAnswer": "El tren", "number": 6, "options": null, "outcome": "right",
+         "question": "¿Qué medio de transporte usaron?", "seconds": 13, "section": 0,
+         "topic": "Travel", "total": 8, "unsure": false},
+        {"area": "Reading", "correctAnswer": "El sábado", "format": "typed", "itemId": "item-7",
+         "learnerAnswer": "El sábado", "number": 7, "options": null, "outcome": "right",
+         "question": "¿Cuándo volvieron?", "seconds": 19, "section": 0,
+         "topic": "Travel", "total": 8, "unsure": false},
+        {"area": "Reading", "correctAnswer": "Dos", "format": "typed", "itemId": "item-8",
+         "learnerAnswer": "Dos", "number": 8, "options": null, "outcome": "right",
+         "question": "¿Cuántos días estuvieron allí?", "seconds": 10, "section": 0,
+         "topic": "Travel", "total": 8, "unsure": false}
       ],
-      "scoreNotes": {"counts": "points", "noticeScoring": null, "relative": false, "scale": null},
-      "scoring": "net", "scoringNote": null,
+      "scoreNotes": {"counts": "rightAnswers", "noticeScoring": null, "relative": false, "scale": null},
+      "scoring": "irt", "scoringNote": null,
       "sections": [
         {"breakAfterMinutes": null, "colorKey": "general", "essays": 0, "index": 0, "minutes": 30,
-         "name": "Part 1", "navigation": null, "questions": 60, "status": "done", "tools": null}
+         "name": "Part 1", "navigation": null, "questions": 8, "status": "done", "tools": null}
       ],
       "sessionId": null, "settling": false, "shape": {"area": null, "day": 1, "kind": "full"},
       "sizeSource": {"formats": null, "material": false, "pastEdition": null, "questions": "notice",
                      "subjects": null, "time": "notice"},
       "speaking": null, "startTime": null, "status": "finished", "timeZone": "UTC",
-      "trueFalseLabels": "trueFalse",
+      "trueFalseLabels": "rightWrong",
       "verdict": {"strongest": "Reading", "weakest": "Listening"}
     }
     """
