@@ -316,4 +316,25 @@ export const TEST_CASES: TestCase<unknown, ChallengeCaseInput>[] = [
       variant: "work",
     },
   },
+  {
+    expectations: `Regression from a production work case in Portuguese whose first decision ran 260 px past a 375 × 812 phone: four opening rows repeated above two long messages, a 50-character question and three choices that each wrapped to three lines. Now each decision (the panel above it, 1 or 2 short messages of about 140 characters in all, the question and the choices) fits one phone screen, with choices around 65 characters. The learner applies the skills: reading what a positive test does and doesn't show (no location), telling a biochemical from a clinical loss, acting on warning signs (strong pain and fainting with an unknown location call for urgent care), and recording past pregnancies by the form's convention. Escalating those warning signs is the skill; no other pick earns full credit by handing the work to a colleague or the AI. Clinically correct: a procedure that treats a spontaneous loss doesn't make it induced.`,
+    id: "pt-early-pregnancy-loss-work",
+    userInput: {
+      chapterDescription:
+        "Os principais eventos do início da gestação e a sua interpretação na história clínica.",
+      chapterTitle: "Gestação inicial e perda gestacional",
+      courseTitle: "Gestação inicial e perda gestacional",
+      language: "pt",
+      level: "beginner",
+      skills: [
+        { description: null, name: "Interpretar o princípio dos testes de gravidez" },
+        { description: null, name: "Distinguir gravidez bioquímica e clínica" },
+        { description: null, name: "Distinguir gestação intrauterina e ectópica" },
+        { description: null, name: "Reconhecer sinais de alerta na gestação" },
+        { description: null, name: "Descrever perda gestacional" },
+        { description: null, name: "Registrar antecedentes gestacionais" },
+      ],
+      variant: "work",
+    },
+  },
 ];
