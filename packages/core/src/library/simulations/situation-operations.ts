@@ -89,7 +89,6 @@ function countOperation(state: RunState) {
   }
 }
 
-/** Returns the beat a `goto` names, if it ran. */
 export function applyOperation(operation: SituationOperation, apply: Apply): string | null {
   const { context, extra, situation, state } = apply;
   countOperation(state);
@@ -132,7 +131,6 @@ export function applyOperation(operation: SituationOperation, apply: Apply): str
   }
 }
 
-/** Each pending record adds its amount to its quantity once a turn, then counts down. */
 export function applyPending(apply: Apply) {
   const { situation, state } = apply;
 
@@ -198,7 +196,6 @@ function applyRule(move: SituationMove, apply: Apply) {
   }
 }
 
-/** Plays one move, then the learner's rule if the move triggers it; returns the next beat index. */
 export function playBeat(beatIndex: number, choice: SituationChoice, apply: Apply): number {
   const beat = apply.situation.beats[beatIndex];
 

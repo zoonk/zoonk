@@ -1,6 +1,4 @@
-/// The last values a learner left on an explorable screen of a goal (sliders, steppers, a way
-/// back's moves), so the screen reopens on them. Never an answer: grading never reads it. `stepId`
-/// is a plain id, so the row outlives the content.
+/// Never an answer: grading never reads it. `stepId` is a plain id, so the row outlives the content.
 model ExplorationInput {
   id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
   userId    String   @map("user_id") @db.Uuid
@@ -15,10 +13,7 @@ model ExplorationInput {
   @@map("exploration_inputs")
 }
 
-/// A learner's world in one goal: what the chapter's Decide situations carry from lesson to lesson.
 /// `values` and `pending` come from the server's replay of the kept run, never from the client.
-/// `decisions` lists each kept choice with the lesson it came from (plain ids and titles), and
-/// `rules` the rules the learner saved.
 model SituationWorld {
   id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
   userId    String   @map("user_id") @db.Uuid

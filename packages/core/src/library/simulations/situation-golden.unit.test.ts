@@ -20,6 +20,10 @@ const lamp = (move: string, level: number): SituationChoice => ({
 
 const look = (move: string): SituationChoice => ({ beat: "look", inputs: {}, move });
 
+const saturday = (move: string): SituationChoice => ({ beat: "abr", inputs: {}, move });
+
+const machine = (remaining: number) => ({ amount: -8000, count: 6, record: "parcela", remaining });
+
 const inputs: GoldenInput[] = [
   {
     choices: [buy(0)],
@@ -57,7 +61,7 @@ const inputs: GoldenInput[] = [
   {
     choices: [buy(0)],
     context: { facts: { installment: 4000, installments: 12 } },
-    name: "the twist: 12x de R$ 40 leaves R$ 10 in março and six still pending",
+    name: "the twist: 12x de R$ 40 leaves R$ 10 in março and nine still pending",
     situation: "parcelamento",
   },
   { choices: [buy(500)], name: "an input off its steps is refused", situation: "parcelamento" },
@@ -93,6 +97,29 @@ const inputs: GoldenInput[] = [
     situation: "atomicLight",
   },
   { choices: [lamp("red", 2)], name: "awaits where to look", situation: "atomicLight" },
+  {
+    choices: [saturday("large")],
+    name: "arriving without a world: the seeded installments make the large pizza bite",
+    situation: "casaAbril",
+  },
+  {
+    choices: [saturday("large")],
+    context: { pending: [], starts: {} },
+    name: "a world that never bought the machine has room for the large pizza",
+    situation: "casaAbril",
+  },
+  {
+    choices: [saturday("large")],
+    context: { pending: [machine(3)], starts: { reserve: 1000 } },
+    name: "a carried R$ 10 covers the large pizza next to the carried installments",
+    situation: "casaAbril",
+  },
+  {
+    choices: [saturday("medium")],
+    context: { pending: [machine(1)], starts: {} },
+    name: "the last carried installment ends in abril",
+    situation: "casaAbril",
+  },
 ];
 
 function expectedOf(result: SituationRunResult) {
@@ -127,14 +154,5 @@ describe("golden situation traces", () => {
     await expect(`${JSON.stringify(corpus, null, 2)}\n`).toMatchFileSnapshot(
       "./golden/traces.json",
     );
-  });
-
-  it("the Parcelamento numbers are the lesson's", () => {
-    const result = runSituation(goldenSituations.parcelamento, [buy(0)]);
-
-    const months =
-      result.status === "ended" ? result.state.trace.map((turn) => turn.values.month) : [];
-
-    expect(months).toStrictEqual([4000, 2000, -3000, 2000, 1000, 0]);
   });
 });

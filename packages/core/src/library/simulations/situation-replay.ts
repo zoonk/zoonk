@@ -5,6 +5,7 @@ import {
   type SituationChoice,
   situationNameSchema,
 } from "../steps/contract/simulation-content";
+import { MAX_INPUTS } from "../steps/contract/situation-parts";
 import { readSituationValue, sameSituationValue } from "./situation-readings";
 import {
   type SituationRunContext,
@@ -14,7 +15,6 @@ import {
 } from "./situation-run";
 
 const MAX_CHOICES = 12;
-const MAX_INPUTS = 2;
 
 const situationChoiceSchema = z
   .object({
@@ -113,7 +113,6 @@ export function findSituationCause(
   return { beat: taggedBeat(situation), kind: "unproven" };
 }
 
-/** The way back's new run: the learner's own choices with one beat changed. */
 export function replaceSituationChoice(
   situation: Situation,
   choices: readonly SituationChoice[],

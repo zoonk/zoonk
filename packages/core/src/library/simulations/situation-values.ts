@@ -59,7 +59,6 @@ function roundHalfEven(value: number): number {
   return floor % 2 === 0 ? floor : floor + 1;
 }
 
-/** Money and counts are whole units, rounded half-even; a measure stays real. */
 export function toUnit(raw: number, unit: SituationUnit, state: RunState, what: string): number {
   if (unit.kind === "measure") {
     return raw;
@@ -76,7 +75,6 @@ function factValue(value: number | readonly number[], turn: number): number {
   return typeof value === "number" ? value : (value[Math.min(turn, value.length - 1)] ?? 0);
 }
 
-/** What a formula reads: facts at this turn, quantities now, move inputs, and `turn`. */
 export function scopeOf(
   situation: Situation,
   state: RunState,

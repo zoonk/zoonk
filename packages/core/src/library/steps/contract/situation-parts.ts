@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { idSchema, labelSchema, optionTextSchema, uniqueIdsSchema } from "./content-schemas";
 
-const MAX_TURNS = 24;
-const MAX_INPUTS = 2;
-const MAX_OPS = 12;
+export const MAX_TURNS = 24;
+export const MAX_INPUTS = 2;
+export const MAX_OPS = 12;
 const MAX_EXPRESSION_LENGTH = 200;
 const MAX_PENDING = 6;
 const MAX_RECORD_COUNT = 60;
@@ -11,7 +11,6 @@ const MAX_CURRENCY_DIGITS = 3;
 const MAX_DECIMALS = 6;
 const MAX_SYMBOL_LENGTH = 12;
 
-/** Quantities, facts and inputs are read by name in expressions, so their ids are identifiers. */
 export const situationNameSchema = z
   .string()
   .regex(/^[A-Za-z_][A-Za-z0-9_]{0,39}$/u)
@@ -50,11 +49,13 @@ export const unitSchema = z
   ])
   .describe("How a value is stored, rounded and shown");
 
+const steppedRangeSchema = z
+  .object({ max: z.number(), min: z.number(), step: z.number().positive() })
+  .strict();
+
 export const quantitySchema = z
   .object({
-    carry: z
-      .object({ max: z.number(), min: z.number(), step: z.number().positive() })
-      .strict()
+    carry: steppedRangeSchema
       .optional()
       .describe(
         "Set when the value crosses lessons in the learner's world: the stepped range it may arrive with",
@@ -79,12 +80,26 @@ export const factSchema = z
   })
   .strict();
 
+const recordCountSchema = z.int().min(1).max(MAX_RECORD_COUNT);
+
 export const recordSchema = z
   .object({
+    carry: z
+      .object({ amount: steppedRangeSchema, maxRemaining: recordCountSchema })
+      .strict()
+      .optional()
+      .describe(
+        "Set when a running record crosses lessons in the learner's world: the stepped amounts and the most turns still to run it may arrive with",
+      ),
     id: idSchema,
     label: labelSchema.describe("What one pending record is, e.g. Parcela"),
-    maxCount: z.int().min(1).max(MAX_RECORD_COUNT),
+    maxCount: recordCountSchema,
     maxPending: z.int().min(1).max(MAX_PENDING),
+    start: z
+      .object({ amount: z.number(), count: recordCountSchema, remaining: recordCountSchema })
+      .strict()
+      .optional()
+      .describe("One record already running when the situation starts without a world"),
     target: situationNameSchema.describe("The quantity each turn's amount is added to"),
   })
   .strict();

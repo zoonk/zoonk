@@ -28936,7 +28936,7 @@
             "type": "string"
           },
           "usedHelp": {
-            "description": "The learner saw the explanation first (\"Explain first\") before answering",
+            "description": "Ignored. Apps from before a lesson's order sent it when the learner read the explanation first; reading it first no longer changes how an answer counts",
             "type": "boolean"
           }
         },
@@ -58936,6 +58936,15 @@
             "type": "string",
             "description": "The lesson's title when the choice was kept"
           },
+          "start": {
+            "nullable": true,
+            "description": "What the lesson started from; null for the situation's seed",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SituationCarriedWorld"
+              }
+            ]
+          },
           "stepId": {
             "type": "string",
             "format": "uuid",
@@ -58952,8 +58961,56 @@
           "label",
           "lessonId",
           "lessonTitle",
+          "start",
           "stepId",
           "turn"
+        ]
+      },
+      "SituationCarriedWorld": {
+        "type": "object",
+        "properties": {
+          "pending": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "number"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "record": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "remaining": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "amount",
+                "count",
+                "record",
+                "remaining"
+              ]
+            }
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "pending",
+          "values"
         ]
       },
       "SituationWorldRecord": {
@@ -73337,7 +73394,10 @@
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentMatchPairs"
               },
               {
-                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentArgumentBuilder"
+                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentSlots"
+              },
+              {
+                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentRuleBoard"
               },
               {
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentFindError"
@@ -73533,6 +73593,14 @@
       "PlayableLibraryStepActivityContentFormulaModel": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -73622,6 +73690,44 @@
                 "required": [
                   "x",
                   "y"
+                ]
+              },
+              "shapes": {
+                "type": "object",
+                "properties": {
+                  "alt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 400 characters or fewer."
+                  },
+                  "items": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemLine"
+                        },
+                        {
+                          "$ref": "#/components/schemas/PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemRectangle"
+                        },
+                        {
+                          "$ref": "#/components/schemas/PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemEllipse"
+                        },
+                        {
+                          "$ref": "#/components/schemas/PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemText"
+                        },
+                        {
+                          "$ref": "#/components/schemas/PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemUnknown"
+                        }
+                      ],
+                      "type": "object"
+                    }
+                  }
+                },
+                "required": [
+                  "alt",
+                  "items"
                 ]
               },
               "title": {
@@ -73728,9 +73834,357 @@
           "template"
         ]
       },
+      "PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemLine": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary",
+              "__unknown_api_value__"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ]
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "line"
+            ]
+          },
+          "x2": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y2": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "x2",
+          "y2"
+        ]
+      },
+      "PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemRectangle": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary",
+              "__unknown_api_value__"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ]
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "height": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rectangle"
+            ]
+          },
+          "width": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "height",
+          "kind",
+          "width"
+        ]
+      },
+      "PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemEllipse": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary",
+              "__unknown_api_value__"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ]
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ellipse"
+            ]
+          },
+          "rx": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "ry": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "rx",
+          "ry"
+        ]
+      },
+      "PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemText": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary",
+              "__unknown_api_value__"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ]
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text"
+            ]
+          },
+          "size": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "size",
+          "text"
+        ]
+      },
+      "PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "line",
+              "rectangle",
+              "ellipse",
+              "text",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string"
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "PlayableLibraryStepActivityContentNumberLine": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -73849,6 +74303,14 @@
       "PlayableLibraryStepActivityContentAreaModel": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -74067,6 +74529,14 @@
       "PlayableLibraryStepActivityContentBalance": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -74239,6 +74709,14 @@
       "PlayableLibraryStepActivityContentStepSolver": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -74393,6 +74871,14 @@
       "PlayableLibraryStepActivityContentGuessReveal": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -74588,6 +75074,14 @@
       "PlayableLibraryStepActivityContentGeometryBoard": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -74716,6 +75210,14 @@
       "PlayableLibraryStepActivityContentUnitCircle": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -74817,6 +75319,14 @@
       "PlayableLibraryStepActivityContentRandomSimulation": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -75231,6 +75741,14 @@
       "PlayableLibraryStepActivityContentDistributionExplorer": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -75419,6 +75937,14 @@
       "PlayableLibraryStepActivityContentChartReader": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -75571,6 +76097,14 @@
       "PlayableLibraryStepActivityContentLabeledDiagram": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -75722,6 +76256,14 @@
       "PlayableLibraryStepActivityContentProcessOrder": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -75942,6 +76484,14 @@
       "PlayableLibraryStepActivityContentMoleculeBuilder": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -76025,6 +76575,14 @@
       "PlayableLibraryStepActivityContentCombinationGrid": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -76344,6 +76902,14 @@
       "PlayableLibraryStepActivityContentLineCrossing": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -76513,6 +77079,14 @@
       "PlayableLibraryStepActivityContentCodeRunner": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -76650,6 +77224,14 @@
       "PlayableLibraryStepActivityContentCodeTracer": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -76851,6 +77433,14 @@
       "PlayableLibraryStepActivityContentSqlPlayground": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -77072,6 +77662,14 @@
       "PlayableLibraryStepActivityContentPatternTester": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -77352,6 +77950,14 @@
       "PlayableLibraryStepActivityContentPatternTable": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -77492,6 +78098,14 @@
       "PlayableLibraryStepActivityContentDialogueSimulator": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -77645,6 +78259,14 @@
       "PlayableLibraryStepActivityContentTimeline": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -77780,6 +78402,14 @@
       "PlayableLibraryStepActivityContentMapExplorer": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -77896,6 +78526,14 @@
       "PlayableLibraryStepActivityContentCauseEffectChain": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -78024,6 +78662,14 @@
       "PlayableLibraryStepActivityContentSourceComparison": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -78191,6 +78837,14 @@
       "PlayableLibraryStepActivityContentCategorize": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -78326,6 +78980,14 @@
       "PlayableLibraryStepActivityContentMatchPairs": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -78460,9 +79122,17 @@
           "template"
         ]
       },
-      "PlayableLibraryStepActivityContentArgumentBuilder": {
+      "PlayableLibraryStepActivityContentSlots": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -78476,90 +79146,85 @@
           "fields": {
             "type": "object",
             "properties": {
-              "claim": {
+              "lead": {
                 "type": "string",
                 "minLength": 1,
                 "description": "Aim for 160 characters or fewer."
               },
-              "evidence": {
-                "minItems": 2,
+              "slots": {
+                "minItems": 1,
+                "maxItems": 200,
                 "type": "array",
                 "items": {
                   "type": "object",
                   "properties": {
-                    "id": {
+                    "cards": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "accepted": {
+                            "type": "boolean"
+                          },
+                          "citation": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 40 characters or fewer."
+                          },
+                          "excludes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "text": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 160 characters or fewer."
+                          },
+                          "why": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 400 characters or fewer."
+                          }
+                        },
+                        "required": [
+                          "accepted",
+                          "id",
+                          "text",
+                          "why"
+                        ]
+                      }
+                    },
+                    "initial": {
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 40
                     },
-                    "isStrong": {
-                      "type": "boolean"
-                    },
-                    "why": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 400 characters or fewer."
-                    },
-                    "citation": {
+                    "label": {
                       "type": "string",
                       "minLength": 1,
                       "description": "Aim for 40 characters or fewer."
-                    },
-                    "quote": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 160 characters or fewer."
                     }
                   },
                   "required": [
-                    "id",
-                    "isStrong",
-                    "why",
-                    "citation",
-                    "quote"
+                    "cards",
+                    "label"
                   ]
-                },
-                "description": "Aim for 4 or fewer."
-              },
-              "reasoning": {
-                "minItems": 2,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 40
-                    },
-                    "isStrong": {
-                      "type": "boolean"
-                    },
-                    "why": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 400 characters or fewer."
-                    },
-                    "text": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 160 characters or fewer."
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "isStrong",
-                    "why",
-                    "text"
-                  ]
-                },
-                "description": "Aim for 4 or fewer."
+                }
               }
             },
             "required": [
-              "claim",
-              "evidence",
-              "reasoning"
+              "lead",
+              "slots"
             ]
           },
           "image": {
@@ -78598,7 +79263,184 @@
           "template": {
             "type": "string",
             "enum": [
-              "argumentBuilder"
+              "slots"
+            ]
+          }
+        },
+        "required": [
+          "check",
+          "fields",
+          "prompt",
+          "template"
+        ]
+      },
+      "PlayableLibraryStepActivityContentRuleBoard": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "check": {
+            "$ref": "#/components/schemas/ActivityCheck"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "facts": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Z_a-z]\\w*$"
+                    },
+                    "initial": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "options": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 40 characters or fewer."
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "initial",
+                    "label",
+                    "options"
+                  ]
+                }
+              },
+              "rules": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "basis": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 400 characters or fewer."
+                    },
+                    "limit": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 400 characters or fewer."
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "source": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "when": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "fact": {
+                            "type": "string",
+                            "pattern": "^[A-Z_a-z]\\w*$"
+                          },
+                          "oneOf": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          }
+                        },
+                        "required": [
+                          "fact",
+                          "oneOf"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "basis",
+                    "limit",
+                    "name",
+                    "source",
+                    "when"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "facts",
+              "rules"
+            ]
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 160 characters or fewer."
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "parts": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 80 characters or fewer."
+                }
+              }
+            },
+            "required": [
+              "alt",
+              "prompt"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "ruleBoard"
             ]
           }
         },
@@ -78612,6 +79454,14 @@
       "PlayableLibraryStepActivityContentFindError": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -78743,6 +79593,14 @@
       "PlayableLibraryStepActivityContentKeyboardFretboard": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -78838,6 +79696,14 @@
       "PlayableLibraryStepActivityContentNotationPlayer": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -78926,6 +79792,14 @@
       "PlayableLibraryStepActivityContentRhythmTapper": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -79024,6 +79898,14 @@
       "PlayableLibraryStepActivityContentBeforeAfter": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "check": {
             "$ref": "#/components/schemas/ActivityCheck"
           },
@@ -79234,7 +80116,8 @@
               "sourceComparison",
               "categorize",
               "matchPairs",
-              "argumentBuilder",
+              "slots",
+              "ruleBoard",
               "findError",
               "keyboardFretboard",
               "notationPlayer",
@@ -80986,10 +81869,22 @@
                   }
                 }
               },
+              "explains": {
+                "description": "Position of the acting screen this screen explains, so the lesson can play it after the decision (Try it myself) or before it (Explain first)",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
               "explore": {
                 "oneOf": [
                   {
                     "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExploreFormulaModel"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExploreRuleBoard"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExploreSlots"
                   },
                   {
                     "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExploreNumberLine"
@@ -81355,6 +82250,14 @@
       "PlayableLibraryStepExplanationContentExploreFormulaModel": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -81443,6 +82346,44 @@
                   "y"
                 ]
               },
+              "shapes": {
+                "type": "object",
+                "properties": {
+                  "alt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 400 characters or fewer."
+                  },
+                  "items": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExploreFormulaModelFieldsShapesItemsItemLine"
+                        },
+                        {
+                          "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExploreFormulaModelFieldsShapesItemsItemRectangle"
+                        },
+                        {
+                          "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExploreFormulaModelFieldsShapesItemsItemEllipse"
+                        },
+                        {
+                          "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExploreFormulaModelFieldsShapesItemsItemText"
+                        },
+                        {
+                          "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExploreFormulaModelFieldsShapesItemsItemUnknown"
+                        }
+                      ],
+                      "type": "object"
+                    }
+                  }
+                },
+                "required": [
+                  "alt",
+                  "items"
+                ]
+              },
               "title": {
                 "type": "string",
                 "minLength": 1,
@@ -81512,9 +82453,610 @@
           "template"
         ]
       },
+      "PlayableLibraryStepExplanationContentExploreFormulaModelFieldsShapesItemsItemLine": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary",
+              "__unknown_api_value__"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ]
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "line"
+            ]
+          },
+          "x2": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y2": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "x2",
+          "y2"
+        ]
+      },
+      "PlayableLibraryStepExplanationContentExploreFormulaModelFieldsShapesItemsItemRectangle": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary",
+              "__unknown_api_value__"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ]
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "height": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rectangle"
+            ]
+          },
+          "width": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "height",
+          "kind",
+          "width"
+        ]
+      },
+      "PlayableLibraryStepExplanationContentExploreFormulaModelFieldsShapesItemsItemEllipse": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary",
+              "__unknown_api_value__"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ]
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ellipse"
+            ]
+          },
+          "rx": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "ry": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "rx",
+          "ry"
+        ]
+      },
+      "PlayableLibraryStepExplanationContentExploreFormulaModelFieldsShapesItemsItemText": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary",
+              "__unknown_api_value__"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ]
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text"
+            ]
+          },
+          "size": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "size",
+          "text"
+        ]
+      },
+      "PlayableLibraryStepExplanationContentExploreFormulaModelFieldsShapesItemsItemUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "line",
+              "rectangle",
+              "ellipse",
+              "text",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string"
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "PlayableLibraryStepExplanationContentExploreRuleBoard": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "facts": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Z_a-z]\\w*$"
+                    },
+                    "initial": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "options": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 40 characters or fewer."
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "initial",
+                    "label",
+                    "options"
+                  ]
+                }
+              },
+              "rules": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "basis": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 400 characters or fewer."
+                    },
+                    "limit": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 400 characters or fewer."
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "source": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "when": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "fact": {
+                            "type": "string",
+                            "pattern": "^[A-Z_a-z]\\w*$"
+                          },
+                          "oneOf": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          }
+                        },
+                        "required": [
+                          "fact",
+                          "oneOf"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "basis",
+                    "limit",
+                    "name",
+                    "source",
+                    "when"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "facts",
+              "rules"
+            ]
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "ruleBoard"
+            ]
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ]
+      },
+      "PlayableLibraryStepExplanationContentExploreSlots": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "lead": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 160 characters or fewer."
+              },
+              "slots": {
+                "minItems": 1,
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "cards": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "accepted": {
+                            "type": "boolean"
+                          },
+                          "citation": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 40 characters or fewer."
+                          },
+                          "excludes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "text": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 160 characters or fewer."
+                          },
+                          "why": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 400 characters or fewer."
+                          }
+                        },
+                        "required": [
+                          "accepted",
+                          "id",
+                          "text",
+                          "why"
+                        ]
+                      }
+                    },
+                    "initial": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "cards",
+                    "label"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "lead",
+              "slots"
+            ]
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "slots"
+            ]
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ]
+      },
       "PlayableLibraryStepExplanationContentExploreNumberLine": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -81595,6 +83137,14 @@
       "PlayableLibraryStepExplanationContentExploreAreaModel": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -81775,6 +83325,14 @@
       "PlayableLibraryStepExplanationContentExploreBalance": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -81909,6 +83467,14 @@
       "PlayableLibraryStepExplanationContentExploreGeometryBoard": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -81999,6 +83565,14 @@
       "PlayableLibraryStepExplanationContentExploreUnitCircle": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -82062,6 +83636,14 @@
       "PlayableLibraryStepExplanationContentExploreRandomSimulation": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -82438,6 +84020,14 @@
       "PlayableLibraryStepExplanationContentExploreDistributionExplorer": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -82588,6 +84178,14 @@
       "PlayableLibraryStepExplanationContentExploreChartReader": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -82702,6 +84300,14 @@
       "PlayableLibraryStepExplanationContentExploreLabeledDiagram": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -82815,6 +84421,14 @@
       "PlayableLibraryStepExplanationContentExploreProcessOrder": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -82997,6 +84611,14 @@
       "PlayableLibraryStepExplanationContentExploreMoleculeBuilder": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -83042,6 +84664,14 @@
       "PlayableLibraryStepExplanationContentExploreCombinationGrid": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -83323,6 +84953,14 @@
       "PlayableLibraryStepExplanationContentExploreLineCrossing": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -83454,6 +85092,14 @@
       "PlayableLibraryStepExplanationContentExploreCodeRunner": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -83553,6 +85199,14 @@
       "PlayableLibraryStepExplanationContentExploreCodeTracer": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -83716,6 +85370,14 @@
       "PlayableLibraryStepExplanationContentExploreSqlPlayground": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -83899,6 +85561,14 @@
       "PlayableLibraryStepExplanationContentExplorePatternTester": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -84141,6 +85811,14 @@
       "PlayableLibraryStepExplanationContentExploreTimeline": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -84238,6 +85916,14 @@
       "PlayableLibraryStepExplanationContentExploreMapExplorer": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -84316,6 +86002,14 @@
       "PlayableLibraryStepExplanationContentExploreCauseEffectChain": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -84406,6 +86100,14 @@
       "PlayableLibraryStepExplanationContentExploreKeyboardFretboard": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -84463,6 +86165,14 @@
       "PlayableLibraryStepExplanationContentExploreNotationPlayer": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -84513,6 +86223,14 @@
       "PlayableLibraryStepExplanationContentExploreBeforeAfter": {
         "type": "object",
         "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "data": {
             "allOf": [
               {
@@ -84658,6 +86376,8 @@
           "template": {
             "enum": [
               "formulaModel",
+              "ruleBoard",
+              "slots",
               "numberLine",
               "areaModel",
               "balance",
@@ -86963,6 +88683,42 @@
                     "items": {
                       "type": "object",
                       "properties": {
+                        "carry": {
+                          "description": "Set when a running record crosses lessons in the learner's world: the stepped amounts and the most turns still to run it may arrive with",
+                          "type": "object",
+                          "properties": {
+                            "amount": {
+                              "type": "object",
+                              "properties": {
+                                "max": {
+                                  "type": "number"
+                                },
+                                "min": {
+                                  "type": "number"
+                                },
+                                "step": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "exclusiveMinimum": true
+                                }
+                              },
+                              "required": [
+                                "max",
+                                "min",
+                                "step"
+                              ]
+                            },
+                            "maxRemaining": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 60
+                            }
+                          },
+                          "required": [
+                            "amount",
+                            "maxRemaining"
+                          ]
+                        },
                         "id": {
                           "type": "string",
                           "minLength": 1,
@@ -86982,6 +88738,30 @@
                           "type": "integer",
                           "minimum": 1,
                           "maximum": 6
+                        },
+                        "start": {
+                          "description": "One record already running when the situation starts without a world",
+                          "type": "object",
+                          "properties": {
+                            "amount": {
+                              "type": "number"
+                            },
+                            "count": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 60
+                            },
+                            "remaining": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 60
+                            }
+                          },
+                          "required": [
+                            "amount",
+                            "count",
+                            "remaining"
+                          ]
                         },
                         "target": {
                           "type": "string",
@@ -90133,6 +91913,12 @@
           "content": {
             "type": "object",
             "properties": {
+              "explains": {
+                "description": "Position of the acting screen this screen explains, so the lesson can play it after the decision (Try it myself) or before it (Explain first)",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
               "image": {
                 "type": "object",
                 "properties": {

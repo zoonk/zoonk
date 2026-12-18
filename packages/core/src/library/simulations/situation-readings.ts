@@ -35,7 +35,6 @@ export function getSituationUnit(situation: Situation, quantityId: string): Situ
   return situation.quantities.find((item) => item.id === quantityId)?.unit ?? { kind: "count" };
 }
 
-/** "R$ 30", "12", "2.1 eV": what a value reads in the learner's language. */
 export function formatSituationValue(unit: SituationUnit, value: number, locale: string): string {
   switch (unit.kind) {
     case "money": {
@@ -63,7 +62,6 @@ export function formatSituationValue(unit: SituationUnit, value: number, locale:
   }
 }
 
-/** A reading as a learner reads it: "falta R$ 30" below zero when the situation words it so. */
 export function formatSituationReading(
   situation: Situation,
   reading: SituationReading,
@@ -83,10 +81,7 @@ function capitalizeFirst(text: string, locale: string): string {
   return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 }
 
-/**
- * An outcome's words with the run's numbers: `{turn}` is the turn it happened, `{name}` a quantity
- * or fact as it stood after that turn. Code fills every number, so the words can't drift from it.
- */
+/** Code fills every number in an outcome's words, so the words can't drift from the run. */
 export function fillSituationText({
   facts,
   locale,

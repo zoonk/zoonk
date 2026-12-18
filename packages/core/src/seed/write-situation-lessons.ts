@@ -16,7 +16,7 @@ const explanation = (title: string, text: string): SeedScreen => ({
   kind: "explanation",
 });
 
-const { atomicLight, parcelamento } = goldenSituations;
+const { atomicLight, casaAbril, parcelamento } = goldenSituations;
 
 const SITUATION_LESSONS = [
   {
@@ -50,6 +50,32 @@ const SITUATION_LESSONS = [
     title: "Parcelamento e orçamento futuro",
   },
   {
+    description: "Um gasto a mais num mês com parcela, decidido e refeito.",
+    key: "situation-casa-abril",
+    language: "pt",
+    steps: [
+      explanation(
+        "Abril em casa",
+        "Em abril sobram **R$ 100 livres** do salário. Se a máquina de lavar foi parcelada, a parcela de R$ 80 continua saindo. O que você guardou antes continua guardado e cobre um mês em que falta dinheiro.",
+      ),
+      explanation(
+        "Um gasto a mais",
+        "A parcela continua saindo todo mês, junto com qualquer outro gasto. A Carla chamou para uma pizza: a grande custa R$ 30 e a média, R$ 20.",
+      ),
+      screen(casaAbril, "run"),
+      explanation(
+        "O que cabe no mês",
+        "Cabe o gasto que não passa do que sobra no mês. Com a parcela, sobram R$ 20 em abril: a média cabe, e a grande só cabe com dinheiro guardado.",
+      ),
+      screen(casaAbril, "wayBack"),
+      {
+        content: { screen: { kind: "twist", twist: "promo" }, situation: casaAbril },
+        kind: "simulation",
+      },
+    ] satisfies SeedScreen[],
+    title: "Um gasto a mais no mês",
+  },
+  {
     description:
       "Pick a lamp for a gas, see whether its atoms take the light in, and change one thing.",
     key: "situation-atomic-light",
@@ -80,46 +106,44 @@ const SITUATION_LESSONS = [
 
 const PROVENANCE = { model: "seed", promptVersion: "seed", runId: "seed-situations" };
 
-/** The hand-written situation lessons, so a walk can open them at /learn/{id}. Seed tooling only. */
+/** Seed tooling only: a walk opens them at /learn/{id}. */
 export async function writeSituationLessons(): Promise<Record<string, string>> {
-  const ids: Record<string, string> = {};
+  const written = await Promise.all(
+    SITUATION_LESSONS.map(async (lesson) => {
+      const data = {
+        contentStatus: "completed" as const,
+        description: lesson.description,
+        estimatedMinutes: 5,
+        level: "beginner" as const,
+        normalizedTitle: normalizeString(lesson.title),
+        slug: lesson.key,
+        specStatus: "completed" as const,
+        title: lesson.title,
+        ...PROVENANCE,
+      };
 
-  for (const lesson of SITUATION_LESSONS) {
-    const data = {
-      contentStatus: "completed" as const,
-      description: lesson.description,
-      estimatedMinutes: 5,
-      level: "beginner" as const,
-      normalizedTitle: normalizeString(lesson.title),
-      slug: lesson.key,
-      specStatus: "completed" as const,
-      title: lesson.title,
-      ...PROVENANCE,
-    };
+      const row = await prisma.lesson.upsert({
+        create: { ...data, identityKey: lesson.key, language: lesson.language },
+        update: data,
+        where: { languageIdentity: { identityKey: lesson.key, language: lesson.language } },
+      });
 
-    // oxlint-disable-next-line no-await-in-loop -- two lessons, written in order so their ids print in order.
-    const row = await prisma.lesson.upsert({
-      create: { ...data, identityKey: lesson.key, language: lesson.language },
-      update: data,
-      where: { languageIdentity: { identityKey: lesson.key, language: lesson.language } },
-    });
+      await prisma.$transaction([
+        prisma.step.deleteMany({ where: { lessonId: row.id } }),
+        prisma.step.createMany({
+          data: lesson.steps.map((step, position) => ({
+            content: step.content,
+            kind: step.kind,
+            lessonId: row.id,
+            position,
+            ...PROVENANCE,
+          })),
+        }),
+      ]);
 
-    // oxlint-disable-next-line no-await-in-loop -- each lesson's screens are replaced as one write.
-    await prisma.$transaction([
-      prisma.step.deleteMany({ where: { lessonId: row.id } }),
-      prisma.step.createMany({
-        data: lesson.steps.map((step, position) => ({
-          content: step.content,
-          kind: step.kind,
-          lessonId: row.id,
-          position,
-          ...PROVENANCE,
-        })),
-      }),
-    ]);
+      return [lesson.key, row.id] as const;
+    }),
+  );
 
-    ids[lesson.key] = row.id;
-  }
-
-  return ids;
+  return Object.fromEntries(written);
 }

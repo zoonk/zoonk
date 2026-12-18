@@ -7,7 +7,6 @@ export type ListExplorationsResult =
   | { explorations: Exploration[]; status: "ready" }
   | { status: "notFound" | "unauthorized" };
 
-/** The learner's last values on these screens in this goal, to reopen each one where they left it. */
 export async function listExplorations({
   goalId,
   stepIds,

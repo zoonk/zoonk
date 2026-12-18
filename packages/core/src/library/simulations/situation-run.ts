@@ -6,6 +6,7 @@ import {
 } from "../steps/contract/simulation-content";
 import { type Apply, applyOperation, applyPending, playBeat } from "./situation-operations";
 import {
+  type PendingRecord,
   type RunState,
   type SituationRunContext,
   SituationRunError,
@@ -15,6 +16,7 @@ import {
 import { holds, scopeOf } from "./situation-values";
 
 export {
+  type PendingRecord,
   SITUATION_MARGIN,
   type SituationRule,
   type SituationRunContext,
@@ -41,12 +43,18 @@ function firstOutcome(
   return outcomes.find((outcome) => !outcome.when || holds(outcome.when, scope, state));
 }
 
+export function seededPending(situation: Situation): PendingRecord[] {
+  return situation.records.flatMap((record) =>
+    record.start ? [{ ...record.start, record: record.id }] : [],
+  );
+}
+
 function initialState(situation: Situation, context: SituationRunContext): RunState {
   return {
     changes: [],
     flags: [],
     operations: 0,
-    pending: [],
+    pending: (context.pending ?? seededPending(situation)).map((item) => ({ ...item })),
     revealed: new Set(),
     trace: [],
     turn: 0,
@@ -125,11 +133,7 @@ function run(
   return { outcome, outcomeTurn: ended?.turn ?? null, state: snapshot(state), status: "ended" };
 }
 
-/**
- * Plays a situation from its start (or carried values) with the learner's choices, one per beat
- * reached, in order. The same choices always give the same trace on every platform: the golden
- * corpus proves each port against this one.
- */
+/** The same choices give the same trace on every platform: the golden corpus proves each port. */
 export function runSituation(
   situation: Situation,
   choices: readonly SituationChoice[],
@@ -146,16 +150,11 @@ export function runSituation(
   }
 }
 
-/** The default choice at a beat: its first move with every input at its start. */
 function defaultChoice(beat: SituationBeat): SituationChoice {
   const move = beat.moves[0];
   return { beat: beat.id, inputs: {}, move: move?.id ?? "" };
 }
 
-/**
- * Fills in a whole run: each beat reached takes the preferred choice for it, else the fallback's,
- * else its first move. The way back uses it when a changed move leads to beats the learner skipped.
- */
 export function completeChoices(
   situation: Situation,
   preferred: readonly SituationChoice[],

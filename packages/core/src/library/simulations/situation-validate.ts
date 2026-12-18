@@ -1,17 +1,16 @@
 import { type Situation, type SituationChoice } from "../steps/contract/simulation-content";
 import {
   type Ended,
-  carriedStarts,
   describe,
   describeContext,
   enumerate,
   ruleOptions,
+  startContexts,
 } from "./situation-enumerate";
 import { readSituationValue, sameSituationValue } from "./situation-readings";
 import { type SituationRunContext, runSituation } from "./situation-run";
 import { getSituationShapeIssues } from "./situation-shape";
 
-/** Past this many complete runs a situation is refused, never sampled: the author coarsens its steps. */
 const SITUATION_COMBINATION_BUDGET = 20_000;
 
 type SituationIssueCode =
@@ -52,8 +51,8 @@ function exhaustiveIssues(situation: Situation): SituationIssue[] {
   const reached = new Set<string>();
   const budget = { left: SITUATION_COMBINATION_BUDGET };
 
-  const contexts = carriedStarts(situation).flatMap((starts) =>
-    ruleOptions(situation).map((rule) => ({ rule, starts })),
+  const contexts = startContexts(situation).flatMap((start) =>
+    ruleOptions(situation).map((rule) => ({ ...start, rule })),
   );
 
   for (const context of contexts) {
@@ -121,7 +120,6 @@ function isBite(run: Ended): boolean {
   return run.outcome.kind === "bite";
 }
 
-/** Swaps each tagged choice of the tempting path for the sound path's at that beat. */
 function flipTagged(situation: Situation): SituationChoice[] {
   return situation.paths.tempting.map((choice) =>
     choice.tagged
@@ -249,13 +247,8 @@ function twistIssues(situation: Situation): SituationIssue[] {
 }
 
 /**
- * @public The lesson gate's check for a written situation, before it publishes.
- *
- * Proves a situation before it publishes: every supported combination of moves, inputs, carried
- * values and rule values runs to an outcome inside its bounds and floors, away from rounding and
- * comparison boundaries; every outcome is reachable; the tempting path bites and the sound one
- * doesn't; flipping only the tagged moves flips it; each rule protects one paired run; each twist
- * has one right answer (predict) or passes some plans and not all (plan).
+ * @public The lesson gate's check before a situation publishes. Exhaustive over every move, input,
+ * carried start and rule value, so a situation too big to run whole is refused, never sampled.
  */
 export function validateSituation(situation: Situation): SituationIssue[] {
   const shape = getSituationShapeIssues(situation);

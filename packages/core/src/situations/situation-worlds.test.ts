@@ -5,7 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { goldenSituations } from "../library/simulations/situation-fixtures";
-import { type SituationChoice } from "../library/steps/contract/simulation-content";
+import { type Situation, type SituationChoice } from "../library/steps/contract/simulation-content";
 import { keepSituationRun } from "./keep-situation-run";
 import { listExplorations } from "./list-explorations";
 import { listSituationWorlds } from "./list-situation-worlds";
@@ -15,7 +15,10 @@ import { saveSituationRule } from "./save-situation-rule";
 
 const buy = (save: number): SituationChoice[] => [{ beat: "jan", inputs: { save }, move: "buy" }];
 
-async function situationLesson(lessonAttrs: { ownerId?: string; visibility?: "private" } = {}) {
+async function situationLesson(
+  lessonAttrs: { ownerId?: string; visibility?: "private" } = {},
+  situation: Situation = goldenSituations.parcelamento,
+) {
   const lesson = await libraryLessonFixture({
     contentStatus: "completed",
     specStatus: "completed",
@@ -23,7 +26,7 @@ async function situationLesson(lessonAttrs: { ownerId?: string; visibility?: "pr
   });
 
   const step = await libraryStepFixture({
-    content: { screen: { kind: "run" }, situation: goldenSituations.parcelamento },
+    content: { screen: { kind: "run" }, situation },
     kind: "simulation",
     lessonId: lesson.id,
     position: 0,
@@ -40,7 +43,7 @@ async function learner() {
 }
 
 describe("situation worlds", () => {
-  it("keeps what the server's replay carries, starting the next run from it", async () => {
+  it("keeps what the server's replay carries, replaying a lesson from where it started", async () => {
     const [{ goal }, { lesson, step }] = await Promise.all([learner(), situationLesson()]);
 
     const keep = (choices: SituationChoice[]) =>
@@ -56,11 +59,35 @@ describe("situation worlds", () => {
 
     const next = await keep(buy(3000));
 
-    expect(next).toMatchObject({ status: "kept", world: { values: [{ value: 1000 }] } });
+    expect(next).toMatchObject({ status: "kept", world: { values: [{ value: 0 }] } });
 
     expect(next.status === "kept" && next.world.decisions).toStrictEqual([
       expect.objectContaining({ label: "Máquina em 6x", lessonId: lesson.id, turn: "jan" }),
     ]);
+  });
+
+  it("runs the next situation of the world on the installments the last one left running", async () => {
+    const [{ goal }, first, second] = await Promise.all([
+      learner(),
+      situationLesson(),
+      situationLesson({}, goldenSituations.casaAbril),
+    ]);
+
+    const keep = (stepId: string, choices: SituationChoice[]) =>
+      keepSituationRun({ goalId: goal.id, input: { choices, stepId } });
+
+    await expect(keep(first.step.id, buy(6000))).resolves.toMatchObject({
+      world: {
+        pending: [{ label: "Máquina de lavar", record: "parcela", remaining: 3 }],
+        values: [{ quantity: "reserve", value: 1000 }],
+      },
+    });
+
+    const large = [{ beat: "abr", inputs: {}, move: "large" }];
+
+    await expect(keep(second.step.id, large)).resolves.toMatchObject({
+      world: { pending: [], values: [{ quantity: "reserve", value: 0 }] },
+    });
   });
 
   it("refuses moves the situation doesn't have, another learner's private lesson and goal", async () => {

@@ -3,17 +3,14 @@
   "turns": [
     { "label": "jan", "name": "janeiro" },
     { "label": "fev", "name": "fevereiro" },
-    { "label": "mar", "name": "março" },
-    { "label": "abr", "name": "abril" },
-    { "label": "mai", "name": "maio" },
-    { "label": "jun", "name": "junho" }
+    { "label": "mar", "name": "março" }
   ],
   "facts": [
     {
       "id": "free",
       "label": "Livre por mês",
       "unit": { "kind": "money", "currency": "BRL", "minorDigits": 2 },
-      "value": [12000, 10000, 5000, 10000, 9000, 8000]
+      "value": [12000, 10000, 5000]
     },
     {
       "id": "installment",
@@ -51,7 +48,13 @@
     }
   ],
   "records": [
-    { "id": "parcela", "label": "Parcela", "target": "month", "maxPending": 2, "maxCount": 12 }
+    {
+      "id": "parcela",
+      "label": "Máquina de lavar",
+      "target": "month",
+      "maxPending": 2,
+      "maxCount": 12
+    }
   ],
   "eachTurn": {
     "start": [{ "op": "set", "quantity": "month", "value": "free" }],
@@ -137,7 +140,7 @@
       "id": "closes",
       "kind": "sound",
       "check": "end",
-      "title": "Todo mês fecha.",
+      "title": "Até março, todo mês fecha.",
       "text": "A máquina está em casa, e o que você guardou cobriu o mês mais apertado.",
       "basis": {
         "position": 3,
@@ -203,7 +206,7 @@
         }
       ],
       "practice": {
-        "facts": { "free": [11000, 9000, 6000, 10000, 9000, 8000] },
+        "facts": { "free": [11000, 9000, 6000] },
         "choices": [{ "beat": "jan", "move": "buy", "inputs": { "save": 0 } }]
       },
       "readout": { "reading": "march", "text": "Com a regra, março fica em {value}" },

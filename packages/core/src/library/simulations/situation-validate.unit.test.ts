@@ -16,12 +16,29 @@ function codes(situation: Situation): SituationIssueCode[] {
 }
 
 const parcelamento = goldenSituations.parcelamento;
-const atomicLight = goldenSituations.atomicLight;
+const { atomicLight, casaAbril } = goldenSituations;
 
 describe(validateSituation, () => {
   it("the hand-written situations publish", () => {
     expect(validateSituation(parcelamento)).toStrictEqual([]);
     expect(validateSituation(atomicLight)).toStrictEqual([]);
+    expect(validateSituation(casaAbril)).toStrictEqual([]);
+  });
+
+  it("proves every record a world may carry in, not only the seed", () => {
+    const situation = edited(casaAbril, (draft) => {
+      const { start: _, ...record } = draft.records[0]!;
+      draft.records[0] = { ...record, maxPending: 1 };
+
+      draft.beats[0]!.moves[0]!.ops.push({
+        amount: "-1000",
+        count: "2",
+        op: "schedule",
+        record: "parcela",
+      });
+    });
+
+    expect(codes(situation)).toContain("pending");
   });
 
   it("refuses an amount at a rounding boundary, where two devices could round apart", () => {
