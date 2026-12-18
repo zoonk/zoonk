@@ -93,7 +93,7 @@ function PreparingNotice() {
   );
 }
 
-export function RebuildRetryButton({
+function RebuildRetryButton({
   onRetry,
   retrying,
 }: {

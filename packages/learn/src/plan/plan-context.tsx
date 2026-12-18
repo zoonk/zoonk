@@ -92,7 +92,7 @@ export type PlanContentCountry = {
   suggested: readonly SuggestedCountry[];
 };
 
-export type PlanAudience = {
+type PlanAudience = {
   built: "general" | "practitioner";
   choice: "general" | "practitioner" | null;
   onChange: (audience: "general" | "practitioner") => Promise<boolean>;
@@ -100,7 +100,7 @@ export type PlanAudience = {
 };
 
 /** The goal's new lessons, from a country, an audience or an onboarding answer, while they're on their way. */
-export type PlanRebuild = {
+type PlanRebuild = {
   /** Starts the stopped rebuild again; resolves to whether it started. */
   onRetry: () => Promise<boolean>;
   state: GoalRebuild;
