@@ -1,6 +1,5 @@
 import { type TransactionClient } from "@zoonk/db";
 
-/** What a screen fix deletes: answers explained and tutor answers shared, written from the old screen. */
 export async function writtenFromScreen(db: TransactionClient, stepId: string) {
   const [explanations, tutorAnswers] = await Promise.all([
     db.answerExplanation.count({ where: { stepId } }),

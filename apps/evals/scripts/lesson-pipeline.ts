@@ -114,8 +114,6 @@ const { positionals, values } = parseArgs({
   },
 });
 
-/* ---------- running the pipeline ---------- */
-
 const CONCURRENT_RUNS = 4;
 
 const stageStore = new AsyncLocalStorage<{ stage: string; stages: Record<string, StageCost> }>();
@@ -675,8 +673,6 @@ async function runPipeline() {
     Array.from({ length: CONCURRENT_RUNS }, () => drain({ label, limitUsd, results, todo })),
   );
 }
-
-/* ---------- report ---------- */
 
 function percent(count: number, total: number): string {
   return total === 0 ? "-" : `${Math.round((100 * count) / total)}% (${count}/${total})`;
