@@ -154,7 +154,7 @@ private struct LessonPlanDay: View {
             if item.id == lesson.id {
               row.currentRow()
             } else {
-              NavigationLink(
+              RowLink(
                 value: CourseDestination.lesson(
                   LessonReference(
                     chapter: lesson.chapter, chapterNumber: lesson.chapterNumber, id: item.id,

@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// A `NavigationLink` row draws its own; a button row that opens somewhere draws this one. A row
-/// that shows what's under it passes `foldIsOpen`, as main's `FoldChevron`: down, turned up while
-/// what it shows is open.
+/// Main's `RowChevron`, which ends every row that opens somewhere: a button row's
+/// (`disclosureChevron()`) and a pushed page's (`RowLink`). A row that shows what's under it
+/// passes `foldIsOpen`, as main's `FoldChevron`: down, turned up while what it shows is open.
 struct DisclosureChevron: View {
   var foldIsOpen: Bool?
   /// Unseen, holding a sibling row's chevron column (`ListRowTrailing`).
@@ -16,9 +16,8 @@ struct DisclosureChevron: View {
 }
 
 extension View {
-  /// A button row drawn like a `NavigationLink`: the content, then the chevron. The whole row
-  /// takes the tap, as a list's does; a plain button in a grid's block would take it only on its
-  /// words.
+  /// A row that opens somewhere: the content, then the chevron. The whole row takes the tap, as a
+  /// list's does; a plain button in a grid's block would take it only on its words.
   func disclosureChevron(isBusy: Bool = false) -> some View {
     HStack(spacing: MarkColumnMetrics.gap) {
       self.environment(\.rowHasChevron, true)

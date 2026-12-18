@@ -267,6 +267,7 @@ describe("a reading whose subjects each hold the whole exam", () => {
     await expect(findNoticeReading({ identity, sourceId: source.id })).resolves.toStrictEqual({
       problems: [WHOLE],
       read: true,
+      subjects: ["FE Civil", "FE Mechanical"],
     });
   });
 
@@ -281,7 +282,13 @@ describe("a reading whose subjects each hold the whole exam", () => {
 
     const stored = await readStored(blueprint.id);
 
-    expect(extractExamBlueprint).toHaveBeenCalledTimes(2);
+    expect(
+      vi.mocked(extractExamBlueprint).mock.calls.map(([input]) => input.namedSubjects),
+    ).toStrictEqual([
+      ["FE Civil", "FE Mechanical"],
+      ["FE Civil", "FE Mechanical"],
+    ]);
+
     expect(stored.row.noticeRereadSource).toBe(source.contentHash);
     expect(stored.edition.setAside).toBeUndefined();
   });

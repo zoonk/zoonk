@@ -44,7 +44,6 @@ struct TaskSegments: View {
     case .wrong: shape.fill(.destructive)
     case .almost: shape.fill(.warning)
     case .returns: shape.strokeBorder(Color.destructive.opacity(0.6), lineWidth: 1)
-    case .read: shape.fill(Color(.foreground).opacity(0.25))
     case .current where segments.count == 1:
       shape.strokeBorder(Color.success.opacity(0.6), lineWidth: 1)
     case .current: shape.fill(Color.success.opacity(0.4))

@@ -336,6 +336,7 @@ struct LanguageUnitContent: View {
         ) {
           KindDot(kind: .conversation)
         }
+        .disclosureChevron()
       }
     }
   }
@@ -518,6 +519,8 @@ struct LanguageUnitContent: View {
     } icon: {
       Image(systemName: systemImage)
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .disclosureChevron()
   }
 
   private func skillName(_ skill: LanguageUnit.Mistake.Skill) -> Text {

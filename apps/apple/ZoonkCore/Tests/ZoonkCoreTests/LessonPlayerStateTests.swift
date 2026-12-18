@@ -100,11 +100,11 @@ final class LessonPlayerStateTests: XCTestCase {
     state.resync(answers: [runAnswer("second", isCorrect: true)])
 
     XCTAssertEqual(state.currentStep?.id, "check")
-    XCTAssertEqual(state.segments, [.read, .read, .current, .read, .right, .read])
+    XCTAssertEqual(state.segments, [.done, .done, .current, .done, .right, .done])
     XCTAssertEqual(state.progress, 5 / 6)
 
     try answerCheck(&state, optionId: "right")
-    XCTAssertEqual(state.segments, [.read, .read, .right, .read, .right, .read])
+    XCTAssertEqual(state.segments, [.done, .done, .right, .done, .right, .done])
     XCTAssertEqual(state.progress, 1)
     state.continueLesson()
     XCTAssertEqual(state.phase, .completed, "it ends where the bar does")
@@ -257,6 +257,9 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(state.currentStep?.id, "check")
     XCTAssertEqual(state.phase, .feedback)
     XCTAssertTrue(state.reviewing)
+    XCTAssertEqual(
+      state.segments, [.done, .done, .right, .done, .right, .ahead],
+      "the screens gone back over stay finished")
 
     state.continueLesson()
     state.continueLesson()
@@ -280,6 +283,7 @@ final class LessonPlayerStateTests: XCTestCase {
     state.goBack()
     state.goBack()
     XCTAssertEqual(state.currentStep?.id, "check")
+    XCTAssertEqual(state.segments, [.done, .done, .wrong, .done, .right])
     state.continueLesson()
     state.continueLesson()
 
@@ -1836,7 +1840,7 @@ final class LessonPlayerHelpTests: XCTestCase {
     XCTAssertEqual(state.misses, [])
     XCTAssertEqual(state.results["say"]?.isDisputed, true)
     XCTAssertNil(state.countedVerdict("say"))
-    XCTAssertEqual(state.segments[2], .read)
+    XCTAssertEqual(state.segments[2], .done)
     XCTAssertEqual(state.queue, ["one", "two", "say", "three"], "never asked again")
 
     try answer(&state, right: true)
@@ -1880,7 +1884,7 @@ final class LessonPlayerHelpTests: XCTestCase {
 
     XCTAssertEqual(state.currentStep?.id, "three", "the sentence isn't asked again")
     XCTAssertEqual(state.firstVerdicts, ["one": true, "two": true])
-    XCTAssertEqual(state.segments[2], .read)
+    XCTAssertEqual(state.segments[2], .done)
     let result = try XCTUnwrap(state.results["say"])
     XCTAssertTrue(result.isDisputed)
 
@@ -2273,12 +2277,12 @@ final class LessonMapTests: XCTestCase {
     XCTAssertNil(state.completion, "nothing is saved yet")
     XCTAssertEqual(state.progress, 3 / 4, "the map is the last of four screens")
     XCTAssertEqual(
-      state.segments, [.read, .wrong, .right, .current], "the map has its own segment")
+      state.segments, [.done, .wrong, .right, .current], "the map has its own segment")
 
     state.continueLesson()
     XCTAssertEqual(state.phase, .completed)
     XCTAssertEqual(state.completion?.status, .saving)
-    XCTAssertEqual(state.segments.last, .read)
+    XCTAssertEqual(state.segments.last, .done)
   }
 
   func testPreviousFromTheMapShowsTheLastScreenWithItsResult() throws {

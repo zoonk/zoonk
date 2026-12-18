@@ -15,8 +15,8 @@ extension View {
   }
 }
 
-/// Native links and custom disclosures take the chevron's column from the row's content. In a group
-/// that keeps the column (`keepsChevronColumn()`), a row without one holds it unseen.
+/// A row's chevron is part of its content (`RowLink`, `disclosureChevron()`). In a group that keeps
+/// the column (`keepsChevronColumn()`), a row without one holds it unseen.
 struct ListRowTrailing: ViewModifier {
   @Environment(\.keepsChevronColumn) private var keepsColumn
   @Environment(\.rowHasChevron) private var hasChevron

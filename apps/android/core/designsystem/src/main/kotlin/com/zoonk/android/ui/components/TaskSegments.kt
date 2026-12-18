@@ -28,11 +28,8 @@ enum class TaskSegment {
     Almost,
     Current,
 
-    /** A block of the day finished, neither right nor wrong. */
+    /** Finished with no verdict: a screen read, a block of the day, a statement left blank, a skipped word. */
     Done,
-
-    /** Read, or not graded right or wrong (a placement question, a statement left blank, a skipped word). */
-    Read,
 
     /** The place a missed question takes when it comes back at the task's end: an outline, as nothing there is answered yet. */
     Returns,
@@ -92,7 +89,6 @@ fun TaskSegments(
                     TaskSegment.Almost -> almost
                     TaskSegment.Current -> colors.tertiary.copy(alpha = CURRENT_ALPHA)
                     TaskSegment.Done, TaskSegment.Right -> colors.tertiary
-                    TaskSegment.Read -> colors.onSurface.copy(alpha = READ_ALPHA)
                     TaskSegment.Returns -> wrong.copy(alpha = RETURNS_ALPHA)
                     TaskSegment.Wrong -> wrong
                 }
@@ -114,7 +110,6 @@ fun TaskSegments(
 private val SEGMENT_HEIGHT = 4.dp
 private val GROUP_GAP = 8.dp
 private const val DENSE_SEGMENTS = 40
-private const val READ_ALPHA = 0.25f
 
 /** Main's `ring-destructive/60 ring-1 ring-inset`. */
 private const val RETURNS_ALPHA = 0.6f

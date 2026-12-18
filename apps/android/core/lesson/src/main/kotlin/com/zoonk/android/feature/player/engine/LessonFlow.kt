@@ -60,6 +60,7 @@ fun LessonPlayerState.enterPosition(
         checkIssue = null,
         missedTry = null,
         notice = if (answered) null else entered.recoveryNotice(position),
+        passed = if (quickCheck == null) passed + queue.take(position) else passed,
         phase = if (answered) LessonPhase.Feedback else LessonPhase.Playing,
         position = position,
         reviewing = answered,
