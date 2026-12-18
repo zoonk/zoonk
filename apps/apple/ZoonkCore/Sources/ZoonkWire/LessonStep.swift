@@ -112,6 +112,8 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       content = .summary(try container.decode(SummaryContent.self, forKey: .content))
     case "challenge":
       content = .challenge(try container.decode(ChallengeContent.self, forKey: .content))
+    case "simulation":
+      content = .simulation(try container.decode(SimulationContent.self, forKey: .content))
     case let kind where LessonStepKind(rawValue: kind)?.isLanguage == true:
       content = .language(
         try container.decode(LanguageExercise.self, forKey: .exercise),
@@ -179,6 +181,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       try container.encodeIfPresent(value.codeLanguage, forKey: .codeLanguage)
     case .summary(let value): try container.encode(value, forKey: .content)
     case .challenge(let value): try container.encode(value, forKey: .content)
+    case .simulation(let value): try container.encode(value, forKey: .content)
     case .language, .unsupported: break
     }
   }
@@ -251,8 +254,8 @@ extension LessonStep {
 
 public enum LessonStepKind: String, Hashable, Sendable {
   case activity, alphabet, challenge, check, explanation, fillBlank, hook, listening
-  case matchColumns, multipleChoice, reading, spokenAnswer, summary, translation, typedAnswer
-  case unsupported, vocabulary, workedExample
+  case matchColumns, multipleChoice, reading, simulation, spokenAnswer, summary, translation
+  case typedAnswer, unsupported, vocabulary, workedExample
 
   /// Read from the step's `exercise` rather than its `content`.
   var isLanguage: Bool {
@@ -277,6 +280,8 @@ public enum LessonStepContent: Hashable, Sendable {
   case activity(ActivityStepContent)
   case summary(SummaryContent)
   case challenge(ChallengeContent)
+  /// One screen of a situation; only its twist records a verdict.
+  case simulation(SimulationContent)
   case language(LanguageExercise, wordHints: WordHints?)
   /// A kind this build doesn't know yet, or a screen it can't play: the learner passes it, and the
   /// lesson finishes without it.
@@ -293,6 +298,7 @@ public enum LessonStepContent: Hashable, Sendable {
     case .activity: .activity
     case .summary: .summary
     case .challenge: .challenge
+    case .simulation: .simulation
     case .language(let exercise, _): exercise.kind
     case .unsupported: .unsupported
     }
@@ -562,6 +568,9 @@ public struct ExplanationContent: Codable, Hashable, Sendable {
   public let title: String?
   public let text: String
   public let visual: LessonVisual?
+  /// The position of the acting screen this one explains: the lesson plays it after that screen
+  /// (Try it myself) or before it (Explain first).
+  public let explains: Int?
   public internal(set) var explore: ActivityExploreContent?
   public let exampleLineSlot: ExampleLineSlot?
   /// Drawn in place of `text` when present.
@@ -605,6 +614,8 @@ public struct WorkedExampleContent: Codable, Hashable, Sendable {
   public let steps: [Step]
   public let result: String
   public let visual: LessonVisual?
+  /// Like `ExplanationContent.explains`.
+  public let explains: Int?
 }
 
 public struct CheckContent: Codable, Hashable, Sendable {

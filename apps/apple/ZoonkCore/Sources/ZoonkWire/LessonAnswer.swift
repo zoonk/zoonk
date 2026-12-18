@@ -20,6 +20,9 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
   case spokenAnswer(text: String)
   case activity(ActivityAnswer)
   case challenge(choiceIds: [String])
+  /// A situation's twist: the option picked (predict) or the moves made (plan). The run, the way
+  /// back and a rule hold their moves here too, but only a twist is ever sent.
+  case simulation(choices: [SituationChoice]?, optionId: String?)
   case multipleChoice(selectedOptionId: String)
   case translation(selectedOptionId: String)
   case fillBlank(userAnswers: [String])
@@ -31,7 +34,7 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
   case unsupported
 
   private enum CodingKeys: String, CodingKey {
-    case answer, arrangedWords, choiceIds, kind, mistakes, optionId, selectedOptionId, text
+    case answer, arrangedWords, choiceIds, choices, kind, mistakes, optionId, selectedOptionId, text
     case userAnswers, userPairs
   }
 
@@ -71,6 +74,10 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
       self = .matchColumns(
         userPairs: try container.decode([Pair].self, forKey: .userPairs),
         mistakes: try container.decode(Int.self, forKey: .mistakes))
+    case "simulation":
+      self = .simulation(
+        choices: try container.decodeIfPresent([SituationChoice].self, forKey: .choices),
+        optionId: try container.decodeIfPresent(String.self, forKey: .optionId))
     case "hook":
       self = .hookGuess(optionId: try container.decode(String.self, forKey: .optionId))
     default:
@@ -100,6 +107,10 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
     case .challenge(let choiceIds):
       try container.encode("challenge", forKey: .kind)
       try container.encode(choiceIds, forKey: .choiceIds)
+    case .simulation(let choices, let optionId):
+      try container.encode("simulation", forKey: .kind)
+      try container.encodeIfPresent(choices?.map(\.sent), forKey: .choices)
+      try container.encodeIfPresent(optionId, forKey: .optionId)
     case .multipleChoice(let selectedOptionId):
       try container.encode("multipleChoice", forKey: .kind)
       try container.encode(selectedOptionId, forKey: .selectedOptionId)
