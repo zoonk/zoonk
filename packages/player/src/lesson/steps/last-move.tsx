@@ -2,7 +2,7 @@
 
 import { useExtracted } from "next-intl";
 import { useLessonPlayer } from "../lesson-player-context";
-import { type PlayableLibraryStep } from "../lesson-player-types";
+import { type LessonPlayerAnswer, type PlayableLibraryStep } from "../lesson-player-types";
 
 type Option = { id: string; text: string };
 
@@ -26,6 +26,16 @@ function situationReplays(step: PlayableLibraryStep): number | undefined {
   return step.kind === "activity" ? step.content.situation?.replays : undefined;
 }
 
+function pickedOption(answer: LessonPlayerAnswer | undefined): string | null {
+  if (answer?.kind === "hook") {
+    return answer.optionId;
+  }
+
+  return answer?.kind === "activity" && answer.answer.kind === "choice"
+    ? answer.answer.optionId
+    : null;
+}
+
 /** On a way back, the option the learner picked at the decision it reopens, matched by its words. */
 export function useLastMoveId(step: PlayableLibraryStep): string | null {
   const { state } = useLessonPlayer();
@@ -38,13 +48,7 @@ export function useLastMoveId(step: PlayableLibraryStep): string | null {
   const decision = Object.values(state.steps).find((item) => item.position === replays);
   const answer = decision ? state.answers[decision.id] : undefined;
 
-  const pickedId =
-    answer?.kind === "hook"
-      ? answer.optionId
-      : answer?.kind === "activity" && answer.answer.kind === "choice"
-        ? answer.answer.optionId
-        : null;
-
+  const pickedId = pickedOption(answer);
   const picked = choiceOptions(decision).find((option) => option.id === pickedId);
   return choiceOptions(step).find((option) => option.text === picked?.text)?.id ?? null;
 }
