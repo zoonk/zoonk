@@ -54,6 +54,7 @@ import { languageGoalPaths } from "./paths/language-goal";
 import { learnViewPaths } from "./paths/learn-views";
 import { learnerProfilePaths } from "./paths/learner-profile";
 import { learnerSummaryPaths } from "./paths/learner-summary";
+import { lessonPresentationPaths } from "./paths/lesson-presentation";
 import { lessonQuestionPaths } from "./paths/lesson-questions";
 import { lessonRegenerationPaths } from "./paths/lesson-regenerations";
 import { libraryLessonPaths } from "./paths/library-lessons";
@@ -159,6 +160,7 @@ const paths = withInternalErrorResponses({
   ...libraryLessonPaths,
   ...lessonRegenerationPaths,
   ...reviewFlagPaths,
+  ...lessonPresentationPaths,
   ...lessonQuestionPaths,
   ...currentUserProgressPaths,
   ...usernamePaths,

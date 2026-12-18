@@ -248,6 +248,7 @@
     "./tasks/tutor/learner-needs": "./src/tasks/tutor/learner-needs.ts",
     "./tasks/tutor/plan-change-requests": "./src/tasks/tutor/plan-change-requests.ts",
     "./tasks/variants/example-lines": "./src/tasks/variants/example-lines.ts",
+    "./tasks/variants/lesson-presentations": "./src/tasks/variants/lesson-presentations.ts",
     "./tasks/variants/step-variant": "./src/tasks/variants/step-variant.ts",
     "./tasks/variants/step-variant-key": "./src/tasks/variants/step-variant-key.ts",
     "./tasks/visuals/visual-schema": "./src/tasks/visuals/visual-schema.ts",

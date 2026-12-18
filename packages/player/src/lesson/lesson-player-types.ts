@@ -22,6 +22,10 @@ import {
   type CodeRunResult,
 } from "@zoonk/core/library/activities/programs/sandbox-contract";
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
+import {
+  type Presentation,
+  type PresentationRequest,
+} from "@zoonk/core/library/presentations/contract";
 import { type SituationChoice } from "@zoonk/core/library/steps/contract/simulation-content";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { type SaveLesson } from "@zoonk/learn/saved-lessons/use-lesson-saves";
@@ -189,6 +193,10 @@ export type LessonPlayerAdapters = {
     runId: string;
     skippedWritingStepIds?: string[];
   }) => Promise<LessonCompletionOutcome>;
+  presentation?: {
+    view: Presentation;
+    change: (input: PresentationRequest) => Promise<Presentation | null>;
+  };
   /** Reads saved examples only; opening a screen must never generate one. Null means the read failed. */
   getExampleLine?: (input: { stepId: string }) => Promise<ExampleLine | null>;
   /** Writes all missing lesson examples in one call after a learner action. Null means failure or refusal. */

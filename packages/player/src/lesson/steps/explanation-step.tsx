@@ -14,6 +14,7 @@ import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-ste
 import { CornerIcon, MarkedText, hasExampleFrame } from "../_components/marked-text";
 import { ExplainingScreenHelp } from "../controls/ask-buddy-offer";
 import { ExampleLine } from "./example-line";
+import { LessonForms } from "./lesson-forms";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
 
 export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explanation">>) {
@@ -48,21 +49,23 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
         )}
       </div>
 
-      <LessonStepPicture
-        className={explored ? undefined : "order-first"}
-        hero
-        priority
-        step={step}
-      />
-      <LessonVisual visual={content.visual} />
-      {explored && (
-        <>
-          <span hidden id={ideaId}>
-            {spoken.blocks(idea)}
-          </span>
-          <ActivityExplore content={explored} labelId={ideaId} />
-        </>
-      )}
+      <LessonForms stepId={step.id} idea={idea}>
+        <LessonStepPicture
+          className={explored ? undefined : "order-first"}
+          hero
+          priority
+          step={step}
+        />
+        <LessonVisual visual={content.visual} />
+        {explored && (
+          <>
+            <span hidden id={ideaId}>
+              {spoken.blocks(idea)}
+            </span>
+            <ActivityExplore content={explored} labelId={ideaId} />
+          </>
+        )}
+      </LessonForms>
       {content.exampleLineSlot && (
         <ExampleLine key={step.id} everyday={content.exampleLineSlot.line} stepId={step.id} />
       )}

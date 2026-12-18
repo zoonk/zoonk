@@ -10390,6 +10390,239 @@
         }
       }
     },
+    "/goals/{goalId}/lessons/{lessonId}/presentation": {
+      "get": {
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "Library lessons"
+        ],
+        "operationId": "getLessonPresentation",
+        "summary": "Read the ready views of a lesson for a goal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          },
+          {
+            "in": "path",
+            "name": "lessonId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Lesson ID"
+            },
+            "required": true,
+            "description": "Lesson ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Checked forms and public-world example for this screen revision. A refused or invalid drawing leaves the ready forms intact.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonPresentation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "tags": [
+          "Library lessons"
+        ],
+        "operationId": "changeLessonPresentation",
+        "summary": "Prepare a missing form or record a flip to a ready form",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          },
+          {
+            "in": "path",
+            "name": "lessonId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Lesson ID"
+            },
+            "required": true,
+            "description": "Lesson ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "prepare",
+                      "picked"
+                    ],
+                    "x-zoonk-closed-enum": true
+                  },
+                  "form": {
+                    "type": "string",
+                    "enum": [
+                      "diagram",
+                      "explorable",
+                      "table",
+                      "chart",
+                      "timeline",
+                      "workedSteps",
+                      "code",
+                      "scene"
+                    ],
+                    "x-zoonk-closed-enum": true
+                  },
+                  "stepId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "action",
+                  "form",
+                  "stepId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Checked forms and public-world example for this screen revision. A refused or invalid drawing leaves the ready forms intact.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonPresentation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/chapters/{chapterId}/questions": {
       "get": {
         "description": "The current learner's private questions about a Library chapter.",
@@ -48999,6 +49232,109 @@
           "runId"
         ],
         "additionalProperties": false
+      },
+      "LessonPresentation": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "diagram",
+                "explorable",
+                "table",
+                "chart",
+                "timeline",
+                "workedSteps",
+                "code",
+                "scene"
+              ]
+            }
+          },
+          "lead": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "diagram",
+              "explorable",
+              "table",
+              "chart",
+              "timeline",
+              "workedSteps",
+              "code",
+              "scene"
+            ]
+          },
+          "original": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "diagram",
+              "explorable",
+              "table",
+              "chart",
+              "timeline",
+              "workedSteps",
+              "code",
+              "scene"
+            ]
+          },
+          "ready": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonFormContent"
+            }
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "worldLine": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "available",
+          "lead",
+          "original",
+          "ready",
+          "stepId",
+          "worldLine"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/LessonFormContentFormShapes"
+          },
+          {
+            "$ref": "#/components/schemas/LessonFormContentExploreForm"
+          },
+          {
+            "$ref": "#/components/schemas/LessonFormContentFormTable"
+          },
+          {
+            "$ref": "#/components/schemas/LessonFormContentFormVisual"
+          },
+          {
+            "$ref": "#/components/schemas/LessonFormContentFormSteps"
+          },
+          {
+            "$ref": "#/components/schemas/LessonFormContentCodeForm"
+          },
+          {
+            "$ref": "#/components/schemas/LessonFormContentFormScene"
+          },
+          {
+            "$ref": "#/components/schemas/LessonFormContentUnknown"
+          }
+        ],
+        "type": "object"
       },
       "LessonQuestionThread": {
         "type": "object",
@@ -99254,6 +99590,1612 @@
         },
         "required": [
           "status"
+        ],
+        "type": "object"
+      },
+      "LessonFormContentFormShapes": {
+        "type": "object",
+        "properties": {
+          "form": {
+            "type": "string",
+            "enum": [
+              "diagram"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "shapes": {
+            "type": "object",
+            "properties": {
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "items": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/LessonFormContentFormShapesShapesItemsItemLine"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LessonFormContentFormShapesShapesItemsItemRectangle"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LessonFormContentFormShapesShapesItemsItemEllipse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LessonFormContentFormShapesShapesItemsItemText"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LessonFormContentFormShapesShapesItemsItemUnknown"
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "required": [
+              "alt",
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "form",
+          "shapes"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentFormShapesShapesItemsItemLine": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "line"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "x2": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y2": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "x2",
+          "y2"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentFormShapesShapesItemsItemRectangle": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "height": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rectangle"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "width": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "height",
+          "kind",
+          "width"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentFormShapesShapesItemsItemEllipse": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ellipse"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "rx": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "ry": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "rx",
+          "ry"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentFormShapesShapesItemsItemText": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "size": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "size",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentFormShapesShapesItemsItemUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "line",
+              "rectangle",
+              "ellipse",
+              "text",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "LessonFormContentExploreForm": {
+        "type": "object",
+        "properties": {
+          "explore": {
+            "type": "object",
+            "properties": {
+              "basis": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "data": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ActivityData"
+                  }
+                ]
+              },
+              "fields": {
+                "type": "object",
+                "properties": {
+                  "compareAt": {
+                    "type": "number"
+                  },
+                  "events": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 40 characters or fewer."
+                        },
+                        "name": {
+                          "type": "string",
+                          "pattern": "^[A-Z_a-z]\\w*$"
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Aim for 4 or fewer."
+                  },
+                  "outputs": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "formula": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 300 characters or fewer."
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 40 characters or fewer."
+                        },
+                        "unit": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 16 characters or fewer."
+                        }
+                      },
+                      "required": [
+                        "formula",
+                        "id",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Aim for 4 or fewer."
+                  },
+                  "plot": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "string",
+                        "pattern": "^[A-Z_a-z]\\w*$"
+                      },
+                      "y": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "shapes": {
+                    "type": "object",
+                    "properties": {
+                      "alt": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 400 characters or fewer."
+                      },
+                      "items": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "oneOf": [
+                            {
+                              "$ref": "#/components/schemas/LessonFormContentExploreFormExploreFieldsShapesItemsItemLine"
+                            },
+                            {
+                              "$ref": "#/components/schemas/LessonFormContentExploreFormExploreFieldsShapesItemsItemRectangle"
+                            },
+                            {
+                              "$ref": "#/components/schemas/LessonFormContentExploreFormExploreFieldsShapesItemsItemEllipse"
+                            },
+                            {
+                              "$ref": "#/components/schemas/LessonFormContentExploreFormExploreFieldsShapesItemsItemText"
+                            },
+                            {
+                              "$ref": "#/components/schemas/LessonFormContentExploreFormExploreFieldsShapesItemsItemUnknown"
+                            }
+                          ],
+                          "type": "object"
+                        }
+                      }
+                    },
+                    "required": [
+                      "alt",
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 40 characters or fewer."
+                  },
+                  "variables": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "initial": {
+                          "type": "number"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 40 characters or fewer."
+                        },
+                        "max": {
+                          "type": "number"
+                        },
+                        "min": {
+                          "type": "number"
+                        },
+                        "name": {
+                          "type": "string",
+                          "pattern": "^[A-Z_a-z]\\w*$"
+                        },
+                        "step": {
+                          "type": "number",
+                          "minimum": 0,
+                          "exclusiveMinimum": true
+                        },
+                        "unit": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 16 characters or fewer."
+                        }
+                      },
+                      "required": [
+                        "initial",
+                        "label",
+                        "max",
+                        "min",
+                        "name",
+                        "step"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Aim for 4 or fewer."
+                  }
+                },
+                "required": [
+                  "outputs",
+                  "variables"
+                ],
+                "additionalProperties": false
+              },
+              "situation": {
+                "type": "object",
+                "properties": {
+                  "replays": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "additionalProperties": false
+              },
+              "template": {
+                "type": "string",
+                "enum": [
+                  "formulaModel"
+                ]
+              }
+            },
+            "required": [
+              "fields",
+              "template"
+            ],
+            "additionalProperties": false
+          },
+          "form": {
+            "type": "string",
+            "enum": [
+              "explorable"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "explore",
+          "form"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentExploreFormExploreFieldsShapesItemsItemLine": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "line"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "x2": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y2": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "x2",
+          "y2"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentExploreFormExploreFieldsShapesItemsItemRectangle": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "height": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rectangle"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "width": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "height",
+          "kind",
+          "width"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentExploreFormExploreFieldsShapesItemsItemEllipse": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ellipse"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "rx": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "ry": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "rx",
+          "ry"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentExploreFormExploreFieldsShapesItemsItemText": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "size": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "size",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentExploreFormExploreFieldsShapesItemsItemUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "line",
+              "rectangle",
+              "ellipse",
+              "text",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "LessonFormContentFormTable": {
+        "type": "object",
+        "properties": {
+          "form": {
+            "type": "string",
+            "enum": [
+              "table"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "table": {
+            "type": "object",
+            "properties": {
+              "headings": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "rows": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "required": [
+              "headings",
+              "rows"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "form",
+          "table"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentFormVisual": {
+        "type": "object",
+        "properties": {
+          "form": {
+            "type": "string",
+            "enum": [
+              "chart",
+              "timeline"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "visual": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LessonFormContentFormVisualVisualMap"
+              },
+              {
+                "$ref": "#/components/schemas/LessonFormContentFormVisualVisualChart"
+              },
+              {
+                "$ref": "#/components/schemas/LessonFormContentFormVisualVisualTimeline"
+              },
+              {
+                "$ref": "#/components/schemas/LessonFormContentFormVisualVisualPlot"
+              },
+              {
+                "$ref": "#/components/schemas/LessonFormContentFormVisualVisualUnknown"
+              }
+            ]
+          }
+        },
+        "required": [
+          "form",
+          "visual"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentFormVisualVisualMap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "baseMapId": {
+            "type": "string",
+            "enum": [
+              "brazil-states",
+              "brazil-regions",
+              "usa-states",
+              "world",
+              "europe",
+              "americas",
+              "africa",
+              "asia"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "ranges",
+              "categories"
+            ]
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "classes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "upTo": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "regions": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      },
+                      "value": {
+                        "nullable": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "upTo",
+                "regions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "baseMapId",
+          "scale",
+          "unit",
+          "classes",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentFormVisualVisualChart": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "chart"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "chart": {
+            "type": "string",
+            "enum": [
+              "bar",
+              "line"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "categoryLabel": {
+            "type": "string",
+            "description": "Aim for 40 characters or fewer."
+          },
+          "valueLabel": {
+            "type": "string",
+            "description": "Aim for 40 characters or fewer."
+          },
+          "unit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "axisStart": {
+            "nullable": true,
+            "type": "number"
+          },
+          "categories": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Aim for 40 characters or fewer."
+            }
+          },
+          "series": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "values": {
+                  "minItems": 2,
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "values"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "chart",
+          "title",
+          "categoryLabel",
+          "valueLabel",
+          "unit",
+          "axisStart",
+          "categories",
+          "series",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentFormVisualVisualTimeline": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "timeline"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "events": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 120 characters or fewer."
+                },
+                "detail": {
+                  "nullable": true,
+                  "type": "string",
+                  "description": "Aim for 240 characters or fewer."
+                }
+              },
+              "required": [
+                "date",
+                "label",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "events"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentFormVisualVisualPlot": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "plot"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          },
+          "xLabel": {
+            "type": "string",
+            "description": "Aim for 40 characters or fewer."
+          },
+          "xUnit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "yLabel": {
+            "type": "string",
+            "description": "Aim for 40 characters or fewer."
+          },
+          "yUnit": {
+            "nullable": true,
+            "type": "string",
+            "description": "Aim for 12 characters or fewer."
+          },
+          "series": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "mark": {
+                  "type": "string",
+                  "enum": [
+                    "points",
+                    "line",
+                    "lineWithPoints"
+                  ]
+                },
+                "points": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      },
+                      "label": {
+                        "nullable": true,
+                        "type": "string",
+                        "description": "Aim for 40 characters or fewer."
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y",
+                      "label"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "mark",
+                "points"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "label",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "nullable": true,
+            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
+            "type": "string"
+          },
+          "sourceUrl": {
+            "description": "The official page of that table; null or absent for example data",
+            "nullable": true,
+            "type": "string",
+            "format": "uri"
+          },
+          "drawnFrom": {
+            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VisualDrawnFrom"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "xLabel",
+          "xUnit",
+          "yLabel",
+          "yUnit",
+          "series",
+          "references",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentFormVisualVisualUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "map",
+              "chart",
+              "timeline",
+              "plot",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Aim for 120 characters or fewer."
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "LessonFormContentFormSteps": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "form": {
+            "type": "string",
+            "enum": [
+              "workedSteps"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "steps",
+          "form"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentCodeForm": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "form": {
+            "type": "string",
+            "enum": [
+              "code"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "code",
+          "form"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentFormScene": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "minLength": 1
+          },
+          "form": {
+            "type": "string",
+            "enum": [
+              "scene"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "scene",
+          "form"
+        ],
+        "additionalProperties": false
+      },
+      "LessonFormContentUnknown": {
+        "properties": {
+          "form": {
+            "enum": [
+              "diagram",
+              "explorable",
+              "table",
+              "chart",
+              "timeline",
+              "workedSteps",
+              "code",
+              "scene",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "form"
         ],
         "type": "object"
       },

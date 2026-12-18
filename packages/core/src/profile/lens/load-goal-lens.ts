@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { preferredForms } from "./form-evidence";
 import {
   type GoalLensView,
   type LensBasis,
@@ -52,9 +53,13 @@ export async function loadGoalLens({
 
   return {
     catalogVersion: row?.catalogVersion ?? null,
-    forms: entries.flatMap(({ basis, entry }) =>
-      entry.facet === "form" ? [{ basis, stance: entry.stance, value: entry.value }] : [],
-    ),
+    forms: preferredForms({
+      forms: entries.flatMap(({ basis, entry }) =>
+        entry.facet === "form" ? [{ basis, stance: entry.stance, value: entry.value }] : [],
+      ),
+      history: row?.formEvidence,
+      memoryEnabled: profile?.memoryEnabled ?? true,
+    }),
     order: resolveLessonOrder({
       memoryEnabled: profile?.memoryEnabled ?? true,
       row,

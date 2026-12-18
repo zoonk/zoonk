@@ -11,9 +11,11 @@ import { deliverCourseContent } from "../_shared/course-content-notification";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken } from "../_shared/run-token";
+import { settle } from "../_shared/workflow-report";
 import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { type LessonContentResult, getLessonContentHookToken } from "./lesson-content-result";
+import { preparePresentations } from "./lesson-presentation-workflow";
 import { markAndDraw } from "./mark-and-draw";
 import { publishLanguageDraft } from "./publish-language-draft";
 import { readLessonData } from "./read-lesson-data";
@@ -319,14 +321,25 @@ export async function lessonContentWorkflow(
   }
 
   try {
-    if (outcome.imageScope) {
-      await markAndDraw({
-        analytics: input.analytics,
-        imageScope: outcome.imageScope,
-        lessonId,
-        wait: input.wait,
-      });
-    }
+    await Promise.all([
+      input.planGoalId && !outcome.isLanguage
+        ? settle("initialPresentations", [
+            preparePresentations({
+              goalId: input.planGoalId,
+              lessonIds: [lessonId],
+              writing: true,
+            }),
+          ])
+        : null,
+      outcome.imageScope
+        ? markAndDraw({
+            analytics: input.analytics,
+            imageScope: outcome.imageScope,
+            lessonId,
+            wait: input.wait,
+          })
+        : null,
+    ]);
 
     const completed = await completeLessonContentStep({ lessonId, workflowRunId });
     const ready = await finish({ lessonId, status: completed ? "ready" : "missing" });

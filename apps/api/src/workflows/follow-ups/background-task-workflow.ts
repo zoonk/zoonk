@@ -2,9 +2,11 @@ import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
 import { getWorkflowMetadata } from "workflow";
 import { rememberProposedMemory } from "../_shared/remember-memory";
 import { waitForRunToken } from "../_shared/run-token";
+import { settle } from "../_shared/workflow-report";
 import { judgeGoalAudience } from "../goals/goal-audience";
 import { prepareGoalWarmUp } from "../goals/goal-warm-up";
 import { voiceSilentAudio } from "../language/voice-silent-audio";
+import { preparePresentations } from "../lessons/lesson-presentation-workflow";
 import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
 import { prepareContentFixMedia } from "./content-fix-media";
 import {
@@ -101,6 +103,13 @@ async function compileGoalLens(task: Extract<BackgroundTask, { kind: "compileGoa
   );
 
   await finishGoalLensStep({ result, task });
+
+  if (
+    result.status === "compiled" &&
+    result.lens?.entries.some((entry) => entry.facet !== "order")
+  ) {
+    await settle("buddyPresentation", [preparePresentations({ goalId: task.input.goalId })]);
+  }
 }
 
 async function voiceWord({ userId, wordId }: { userId: string; wordId: string }): Promise<void> {

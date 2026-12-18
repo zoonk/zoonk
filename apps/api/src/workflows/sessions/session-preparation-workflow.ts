@@ -15,6 +15,7 @@ import {
 } from "../goals/steps/field-items-steps";
 import { loadGoalCurriculumStep } from "../goals/steps/goal-curriculum-steps";
 import { endLessonsAskStep } from "../goals/steps/goal-lookahead-steps";
+import { preparePresentations } from "../lessons/lesson-presentation-workflow";
 import { startChallengeQuestions } from "./challenge-question-starts";
 import { prepareExampleLines } from "./prepare-example-lines";
 import { prepareFieldChallenge } from "./prepare-field-challenge";
@@ -68,6 +69,7 @@ async function preparePersonalLayer({
     ...fieldItems.map((target) => prepareSkillFieldItems({ ...context, target })),
     ...versions.tools.map((target) => prepareToolVersion({ ...context, target })),
     ...versions.challenges.map((target) => prepareFieldChallenge({ ...context, target })),
+    preparePresentations({ goalId, lessonIds }),
     prepareExampleLines({ lessonIds, userId }),
   ]);
 }
