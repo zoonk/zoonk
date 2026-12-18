@@ -11,6 +11,8 @@ nameOverrides:
 # screen kind and activity template are index-named and far larger than what it reads.
 typeOverrides:
   schemas:
+    # Preserve required nulls (an absent run, error, read count or SQL cell) on the wire.
+    ActivityHintRequest: ZoonkWire.JSONValue
     BaseMapGeometry: ZoonkWire.BaseMapGeometry
     # A syntax profile with a field this build doesn't know still colors, and a language that
     # doesn't decode is skipped instead of failing the catalog.
@@ -91,6 +93,7 @@ filter:
     - createSpokenAnswer
     - createStepAnswerExplanation
     - createStepCheck
+    - createStepHint
     - createStudyAnswer
     - createStudyBlockCompletion
     - createStudySayItAnswer

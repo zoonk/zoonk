@@ -1264,65 +1264,6 @@
         }
       }
     },
-    "Doesn’t match the expected output" : {
-      "comment" : "VoiceOver: the program printed something else",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stimmt nicht mit der erwarteten Ausgabe überein"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No coincide con la salida esperada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne correspond pas à la sortie attendue"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non corrisponde al risultato atteso"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正しい出力と一致していません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예상 출력과 일치하지 않아요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie zgadza się z oczekiwanym wynikiem"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não corresponde à saída esperada"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beklenen çıktıyla eşleşmiyor"
-          }
-        }
-      }
-    },
     "Edit line %@" : {
       "localizations" : {
         "de" : {
@@ -1979,65 +1920,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld. satır. Bu satırdaki noktalama işaretlerini ve tırnakların eşleşip eşleşmediğini kontrol et. %2$@"
-          }
-        }
-      }
-    },
-    "Matches the expected output" : {
-      "comment" : "VoiceOver: the program printed what it should",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stimmt mit der erwarteten Ausgabe überein"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Coincide con la salida esperada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Correspond à la sortie attendue"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corrisponde al risultato atteso"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正しい出力と一致しています"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예상 출력과 일치해요"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zgadza się z oczekiwanym wynikiem"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corresponde à saída esperada"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beklenen çıktıyla eşleşiyor"
           }
         }
       }
@@ -5172,6 +5054,21 @@
           }
         }
       }
+    },
+    "Doesn’t match" : {
+      "comment" : "The printed line differs from the expected line"
+    },
+    "Hint" : {
+      "comment" : "Ask for a hint on this program"
+    },
+    "Matches" : {
+      "comment" : "The printed line matches the expected line"
+    },
+    "Solution" : {
+      "comment" : "Reveal the working code"
+    },
+    "We couldn’t get a hint. Try again in a moment." : {
+      "comment" : "The hint request failed or was already sent"
     }
   },
   "version" : "1.1"

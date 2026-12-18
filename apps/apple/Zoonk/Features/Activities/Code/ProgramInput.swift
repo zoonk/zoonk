@@ -103,6 +103,9 @@ struct ProgramInputField: View {
   let canReset: Bool
   let isFocused: FocusState<Bool>.Binding
   let reset: () -> Void
+  let readLines: Int?
+  let lineCount: Int
+  let focusedLine: Int?
 
   @Environment(\.colorSchemeContrast) private var contrast
 
@@ -119,8 +122,38 @@ struct ProgramInputField: View {
       .autocorrectionDisabled()
       .environment(\.layoutDirection, .leftToRight)
       .disabled(!isEditable)
+      .background(alignment: .topLeading) {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(Array(text.components(separatedBy: "\n").enumerated()), id: \.offset) {
+            index, line in
+            Text(verbatim: line.isEmpty ? " " : line)
+              .typeStyle(.code)
+              .hidden()
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .codeFocus(focusedLine == index + 1)
+              .overlay(alignment: .topTrailing) {
+                if let readLines, index < lineCount {
+                  Image(systemName: index < readLines ? "checkmark" : "circle")
+                    .typeStyle(.meta.weight(.medium))
+                    .foregroundStyle(index < readLines ? Color.successText : .mutedForeground)
+                    .frame(width: 16)
+                    .offset(x: 30, y: 3)
+                }
+              }
+          }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+      }
+      .accessibilityHint(
+        Text(
+          "Input, \(readLines ?? 0) of \(lineCount) lines read", tableName: "ActivitiesCode",
+          comment: "VoiceOver: a trace's input box and how many of its lines the program has read"),
+        isEnabled: readLines != nil
+      )
       .padding(.horizontal, 6)
-      .padding(.vertical, 4)
+      .padding(.vertical, 8)
       .background(isEditable ? Color.boxBackground : .clear, in: .rect(cornerRadius: Radius.sm))
       .overlay {
         if isEditable {
@@ -128,6 +161,7 @@ struct ProgramInputField: View {
             .strokeBorder(Color.vizAccent.opacity(contrast == .increased ? 1 : 0.4))
         }
       }
+      .padding(.trailing, readLines == nil ? 0 : 24)
     } label: {
       // Reset hangs over the label's row rather than growing it, so the box's label sits where the
       // code box's does.

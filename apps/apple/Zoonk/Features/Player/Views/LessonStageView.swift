@@ -112,7 +112,7 @@ struct LessonStageView: View {
 
     let dispute = store.spokenDisputes[step.id]
 
-    return BarBand(tone: shown.verdict.tone, arrives: !state.reviewing, dispute: dispute) {
+    return BarBand(tone: shown.tone, arrives: !state.reviewing, dispute: dispute) {
       LessonBarVerdict(
         shown: shown, language: store.lesson?.language, visibleAnswer: visibleRightAnswer,
         save: save,
@@ -256,6 +256,9 @@ struct LessonStageView: View {
                 recapView(recap, on: step)
               }
             }
+            .onPreferenceChange(HintNoteShown.self) { note in
+              if note != nil { scroll.scrollTo(CodeHintNote.id) }
+            }
             .onChange(of: shown) { old, shown in
               guard let shown else { return }
 
@@ -366,6 +369,11 @@ struct LessonStageView: View {
       .ignoresStaleKeyboard()
       // A screen whose answer starts over (a missed question coming straight back) is made anew,
       // as another screen would be, so its canvas starts over too.
+      .modifier(
+        LessonCodeHints(state: state, step: step) { request in
+          await store.hint(stepId: step.id, request: request)
+        }
+      )
       .id(visit(step))
       .announcesBuddyOffer(.misses, isShown: store.showsStruggleOffer && !step.showsOwnResult)
       // A first miss's verdict leaves when the learner presses Try again or changes the answer,
@@ -383,7 +391,8 @@ struct LessonStageView: View {
       .simultaneousGesture(TapGesture().onEnded { store.touches += 1 })
       .scrollDismissesKeyboard(.interactively)
       .answerSounds(
-        verdict: state.countedVerdict(step.id).map(SoundCue.verdict), live: !state.reviewing,
+        verdict: shown?.isSolution == true
+          ? nil : state.countedVerdict(step.id).map(SoundCue.verdict), live: !state.reviewing,
         soundsEnabled: store.soundsEnabled
       )
       .onChange(of: shown?.fixing == true) { _, isFixing in
@@ -717,8 +726,11 @@ struct LessonActionBar: View {
         "See answer", table: "Player")
     }
 
-    // A board checked pair by pair checks itself with its last pair, so its action waits as
-    // Continue.
+    if case .activity(let activity) = step.content,
+      activity.template == ActivityRenderer.codeRunner.template
+    {
+      return Self.continueTitle
+    }
     return step.checksEachPair
       ? Self.continueTitle
       : LocalizedStringResource("Check", table: "Player")
