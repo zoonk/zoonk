@@ -1105,7 +1105,10 @@ class StartGoalFlowTest {
         val confirm = confirmLabel()
         rule.onNode(hasText(confirm) and hasClickAction()).performClick()
         rule.runOnIdle {
-            assertEquals(AppRoute.GoalSetup(GOAL_ID, personalize = confirm == appString(R.string.onboarding_guide_personalize)), navigator.currentRoute)
+            assertEquals(
+                AppRoute.GoalSetup(GOAL_ID, personalize = confirm == appString(R.string.onboarding_guide_personalize)),
+                navigator.currentRoute,
+            )
             navigator.back()
             assertEquals(route, navigator.currentRoute)
         }

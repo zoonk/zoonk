@@ -87,7 +87,6 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.buddyName
-import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.BusyContent
@@ -96,6 +95,7 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageSpan

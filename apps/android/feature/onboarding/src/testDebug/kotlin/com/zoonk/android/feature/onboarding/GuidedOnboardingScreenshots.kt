@@ -75,7 +75,10 @@ class GuidedOnboardingScreenshots {
     fun laptopStart() = shot("22-laptop-start") { Start(FakeOnboardingApi(), AppRoute.StartGoal(), visitor = true) }
 
     @Test
-    fun unclear() = shot("02-goal-unclear") { Start(drafted(understoodDraft(prompt = "get better at work", understanding = UNCLEAR, guide = "null"))) }
+    fun unclear() =
+        shot("02-goal-unclear") {
+            Start(drafted(understoodDraft(prompt = "get better at work", understanding = UNCLEAR, guide = "null")))
+        }
 
     @Test
     fun buddy() = shot("03-buddy") { Start(drafted(courseDraft()), buddyPicked = false) }
@@ -166,7 +169,13 @@ class GuidedOnboardingScreenshots {
                 drafted(
                     understoodDraft(
                         understanding = LANGUAGE,
-                        guide = draftGuide(preparationMinutes = null, testMinutes = 4, firstGoal = false, lessonTitle = "Hello and thank you"),
+                        guide =
+                            draftGuide(
+                                preparationMinutes = null,
+                                testMinutes = 4,
+                                firstGoal = false,
+                                lessonTitle = "Hello and thank you",
+                            ),
                     ),
                 ),
             )
@@ -256,7 +265,8 @@ class GuidedOnboardingScreenshots {
 
         fun profileOf(picked: Boolean): LearningProfile =
             ApiJson.decodeFromString(
-                """{"activeGoalId":null,"availableGlasses":["round"],"buddy":{"glasses":"round","kind":"zu","name":null,"picked":$picked},""" +
+                """{"activeGoalId":null,"availableGlasses":["round"],""" +
+                    """"buddy":{"glasses":"round","kind":"zu","name":null,"picked":$picked},""" +
                     """"homeCountry":null,"homeCountryName":null,"shareUsageData":null,"soundsEnabled":true,"suggested":[]}""",
             )
     }

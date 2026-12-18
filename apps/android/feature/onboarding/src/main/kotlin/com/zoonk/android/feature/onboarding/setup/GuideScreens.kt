@@ -31,6 +31,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.scaffold.BarError
 
 /** Which of an intro's two buttons was pressed, so only it spins. */
 private enum class IntroPress { Later, Now }
@@ -90,6 +91,7 @@ internal fun ColumnScope.LevelTestOffer(
     pending: Boolean,
     onSkip: () -> Unit,
     onStart: () -> Unit,
+    failed: Boolean = false,
 ) {
     val locale = currentLocale()
     SetupContent {
@@ -114,6 +116,7 @@ internal fun ColumnScope.LevelTestOffer(
             now = stringResource(R.string.onboarding_level_offer_start),
             onLater = onSkip,
             onNow = onStart,
+            note = if (failed) ({ BarError(stringResource(R.string.onboarding_save_failed)) }) else null,
         )
     }
 }
@@ -125,10 +128,11 @@ private fun IntroActions(
     now: String,
     onLater: () -> Unit,
     onNow: () -> Unit,
+    note: (@Composable () -> Unit)? = null,
 ) {
     var pressed by rememberSaveable { mutableStateOf<IntroPress?>(null) }
     LaunchedEffect(pending) { if (!pending) pressed = null }
-    PageActions {
+    PageActions(note = note) {
         TaskActions { main ->
             QuietAction(
                 onClick = {

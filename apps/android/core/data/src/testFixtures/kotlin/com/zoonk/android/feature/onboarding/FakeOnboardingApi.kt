@@ -84,7 +84,8 @@ fun draftGuide(
     questionsLater: Boolean = false,
 ): String {
     val shown =
-        listOf("goal", "personalize", "lesson", "plan").zip(steps)
+        listOf("goal", "personalize", "lesson", "plan")
+            .zip(steps)
             .joinToString(",") { (key, state) -> """{"key":"$key","state":"$state"}""" }
     val title = lessonTitle?.let { "\"$it\"" } ?: "null"
     val answers = goalAnswers.joinToString(",") { "\"$it\"" }
@@ -178,7 +179,9 @@ fun setupView(
             ",",
         ) {
             "\"$it\""
-        }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],"guide":$guide,"required":[${required.joinToString(",") { "\"$it\"" }}],
+        }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],"guide":$guide,"required":[${required.joinToString(
+            ",",
+        ) { "\"$it\"" }}],
          "canTailor":$canTailor,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"steps":[${steps.joinToString(
             ",",
         ) { "\"$it\"" }}],

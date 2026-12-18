@@ -13,7 +13,6 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.focustest.Pressed
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.onboarding.setup.FinishFailed
 import com.zoonk.android.feature.onboarding.setup.LevelTestOffer
 import com.zoonk.android.feature.onboarding.setup.LevelTestSteps
 import com.zoonk.android.feature.onboarding.setup.PlanAttempt
@@ -191,6 +190,6 @@ private fun ColumnScope.LanguageSetup(
         pending = end.saving || vm.pressed != null,
         onSkip = { end.continueWith(null) },
         onStart = vm::start,
+        failed = vm.failed,
     )
-    FinishFailed(vm.failed)
 }
