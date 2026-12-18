@@ -54,7 +54,8 @@ export const lessonStepCheckInputSchema = z
       .boolean()
       .optional()
       .meta({
-        description: 'The learner saw the explanation first ("Explain first") before answering',
+        description:
+          "Ignored. Apps from before a lesson's order sent it when the learner read the explanation first; reading it first no longer changes how an answer counts",
       }),
   })
   .strict()

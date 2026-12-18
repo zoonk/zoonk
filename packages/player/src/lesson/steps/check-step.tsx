@@ -8,7 +8,6 @@ import { LessonStepPicture, useIsRequiredPictureDrawing } from "../_components/l
 import { LessonQuestionSupport } from "../_components/lesson-question-support";
 import { LessonQuestion } from "../_components/lesson-step-text";
 import { splitQuestionData } from "../_utils/lesson-aside";
-import { ExplainFirstButton } from "../controls/explain-first-button";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
 
 export function CheckStepView({
@@ -61,8 +60,6 @@ export function CheckStepView({
             selectedId={selectedId}
           />
         )}
-
-        <ExplainFirstButton />
       </QuestionPages>
     </PlayerChoiceScene>
   );

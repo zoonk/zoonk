@@ -1,6 +1,7 @@
 "use client";
 
 import { setSoundsEnabledAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
+import { setLessonOrderAction } from "@/app/[lang]/(app)/(settings)/settings/how-you-learn/actions";
 import { LESSON_FEEDBACK_SLOTS } from "@/components/feedback/lesson-feedback-slots";
 import { LearningLink } from "@/components/learn/learning-link";
 import { type TutorViewer } from "@/components/learn/main-ask-tutor";
@@ -31,6 +32,7 @@ import { SPOKEN_TAKE_REQUESTS } from "@/lib/speech/spoken-take-requests";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type LessonPlaceOutcome } from "@zoonk/core/lesson-player/update-lesson-place";
 import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
+import { type PlayerLessonOrder } from "@zoonk/core/profile/lens/lens-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
   LessonPlayerProvider,
@@ -74,6 +76,7 @@ function createAdapters({
   goalId,
   learnerId,
   lessonId,
+  orderGoalId,
   studySessionId,
   opening,
   onOpened,
@@ -81,6 +84,8 @@ function createAdapters({
 }: {
   /** The active goal: a lesson is saved from one, so without it the player has no bookmark. */
   goalId: string | null;
+  /** The goal whose lesson order this lesson plays in; without it, a switch holds for this lesson. */
+  orderGoalId: string | null;
   opening: LessonOpening;
   onOpened: () => void;
   learnerId: string | null;
@@ -106,6 +111,9 @@ function createAdapters({
     requestExampleLine,
     runCode: requestCodeRun,
     ...(goalId && { saveLesson: saveLessonIn(goalId) }),
+    ...(orderGoalId && {
+      saveLessonOrder: (order) => setLessonOrderAction({ goalId: orderGoalId, order }),
+    }),
     ...(learnerId && { saveSounds: setSoundsEnabledAction }),
     ...(learnerId &&
       targetLanguage && {
@@ -148,6 +156,8 @@ type LessonPlayerClientProps = {
   firstAnswer: string | null;
   goalId?: string | null;
   guestRuns?: LessonPlayerProviderProps["viewer"]["guestRuns"];
+  /** The order the learner's goal plays lessons in; without it, Try it myself. */
+  order?: PlayerLessonOrder | null;
   learnerId: string | null;
   lesson: LessonPlayerLessonInput;
   outline?: boolean;
@@ -173,6 +183,7 @@ function LessonPlayerVisit({
   firstAnswer,
   learnerId,
   lesson,
+  order = null,
   outline = false,
   place,
   resume,
@@ -199,10 +210,20 @@ function LessonPlayerVisit({
         lessonId: lesson.id,
         onOpened: () => router.replace("/today"),
         opening,
+        orderGoalId: order?.goalId ?? null,
         studySessionId,
         targetLanguage: lesson.targetLanguage,
       }),
-    [learnerId, lesson.id, lesson.targetLanguage, lessonGoalId, opening, router, studySessionId],
+    [
+      learnerId,
+      lesson.id,
+      lesson.targetLanguage,
+      lessonGoalId,
+      opening,
+      order?.goalId,
+      router,
+      studySessionId,
+    ],
   );
 
   const { buddy, canAsk, goalId } = tutorViewer;
@@ -262,6 +283,7 @@ function LessonPlayerVisit({
       goalId={lessonGoalId}
       lesson={lesson}
       linkComponent={LearningLink}
+      order={order ?? undefined}
       outline={outline}
       place={place}
       resume={resume}

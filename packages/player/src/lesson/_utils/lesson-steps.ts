@@ -1,3 +1,4 @@
+import { type PlayerLessonOrder } from "@zoonk/core/profile/lens/lens-contract";
 import {
   type LessonPlayerAnswer,
   type PlayableLanguageStep,
@@ -115,4 +116,100 @@ export function getQuickCheckQueue({
 }): string[] {
   const checks = queue.filter((id) => steps[id]?.kind === "check" && firstVerdicts[id] !== true);
   return [...new Set(checks)];
+}
+
+function getExplainedPosition(step: PlayableLibraryStep | undefined): number | null {
+  if (step?.kind !== "explanation" && step?.kind !== "workedExample") {
+    return null;
+  }
+
+  return step.content.explains ?? null;
+}
+
+/** Each decision in `ids` with the linked screens that explain it, keyed by the decision's id. */
+function getLinkedGroups({
+  ids,
+  steps,
+}: {
+  ids: readonly string[];
+  steps: Record<string, PlayableLibraryStep>;
+}): Map<string, string[]> {
+  const byPosition = new Map<number, string>();
+
+  for (const id of ids) {
+    const step = steps[id];
+
+    if (step && !byPosition.has(step.position)) {
+      byPosition.set(step.position, id);
+    }
+  }
+
+  const groups = new Map<string, string[]>();
+
+  for (const id of new Set(ids)) {
+    const position = getExplainedPosition(steps[id]);
+    const decision = position === null ? undefined : byPosition.get(position);
+
+    if (decision && decision !== id) {
+      groups.set(decision, [...(groups.get(decision) ?? []), id]);
+    }
+  }
+
+  return groups;
+}
+
+/**
+ * Plays each decision's linked explanations right before it (Explain first) or right after it (Try
+ * it myself). Screens without a link, and links whose decision isn't in `ids`, stay where they are.
+ */
+export function arrangeQueue({
+  ids,
+  order,
+  steps,
+}: {
+  ids: readonly string[];
+  order: PlayerLessonOrder["value"];
+  steps: Record<string, PlayableLibraryStep>;
+}): string[] {
+  const groups = getLinkedGroups({ ids, steps });
+  const linked = new Set([...groups.values()].flat());
+  const placed = new Set<string>();
+
+  return ids.flatMap((id) => {
+    const group = groups.get(id);
+
+    if (linked.has(id)) {
+      return [];
+    }
+
+    if (!group || placed.has(id)) {
+      return [id];
+    }
+
+    placed.add(id);
+    return order === "explainFirst" ? [...group, id] : [id, ...group];
+  });
+}
+
+/** Whether the lesson has a decision with screens linked to it, so its order can change. */
+export function hasLinkedExplanations({
+  ids,
+  steps,
+}: {
+  ids: readonly string[];
+  steps: Record<string, PlayableLibraryStep>;
+}): boolean {
+  return getLinkedGroups({ ids, steps }).size > 0;
+}
+
+/** Every decision with linked screens, and those screens: what the order moves. */
+export function getLinkedStepIds({
+  ids,
+  steps,
+}: {
+  ids: readonly string[];
+  steps: Record<string, PlayableLibraryStep>;
+}): Set<string> {
+  const groups = getLinkedGroups({ ids, steps });
+  return new Set([...groups.keys(), ...[...groups.values()].flat()]);
 }

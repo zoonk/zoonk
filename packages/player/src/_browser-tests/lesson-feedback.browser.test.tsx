@@ -89,10 +89,6 @@ describe("lesson feedback", () => {
     await expect.element(page.getByText(QUESTION)).toBeVisible();
     await expect.element(page.getByText("Quick check", { exact: false })).not.toBeInTheDocument();
 
-    await expect
-      .element(page.getByRole("button", { name: "Explain first" }))
-      .not.toBeInTheDocument();
-
     await answer(RIGHT_OPTION, "Correct!");
     await next();
 

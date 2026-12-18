@@ -1,7 +1,9 @@
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { type LessonPicture } from "@zoonk/core/lesson-player/playable-lesson";
+import { type PlayerLessonOrder } from "@zoonk/core/profile/lens/lens-contract";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
+import { arrangeQueue, hasLinkedExplanations } from "./_utils/lesson-steps";
 import {
   type LessonPlayerAdapters,
   type LessonPlayerAnswer,
@@ -51,6 +53,27 @@ export function isSkipNotice(notice: LessonPlayerState["notice"]): notice is Ski
   return notice === "speakingSkipped" || notice === "writingSkipped";
 }
 
+type LessonOrderValue = PlayerLessonOrder["value"];
+
+/**
+ * The order this lesson plays in: the goal's, until the learner switches it from the menu. What the
+ * completion reports comes from it: an early switch counts toward the goal's order only when kept.
+ */
+type LessonOrderState = {
+  current: LessonOrderValue;
+  /** Set once the learner switched before any screen was answered, to the order they picked. */
+  early: LessonOrderValue | null;
+  /** The quick check took over the lesson, so its order says nothing about the learner's. */
+  forced: boolean;
+  goal: LessonOrderValue;
+  /** Switched after a screen was answered, so no early switch was kept. */
+  late: boolean;
+  /** Whether a decision has screens linked to it, the only lessons the order changes. */
+  linked: boolean;
+  /** The app changed the goal's order: the first screen it moves says so, until switched. */
+  noticeOwed: boolean;
+};
+
 export type LessonPlayerState = {
   /**
    * The screens the learner worked on in this page, never set by restoring: a late run start leaves
@@ -71,7 +94,6 @@ export type LessonPlayerState = {
   firstAttempts: Record<string, LessonAttempt>;
   firstVerdicts: Record<string, boolean>;
   hasMap: boolean;
-  helped: string[];
   lessonId: string;
   localPlace?: LessonPlace;
   resumedPlace?: LessonPlace;
@@ -84,6 +106,7 @@ export type LessonPlayerState = {
   /** The screens a finished lesson came back to because the run still needs them. */
   missing: Record<string, MissingReason>;
   notice: MissingReason | SkipNotice | null;
+  order: LessonOrderState;
   phase: LessonPlayerPhase;
   position: number;
   queue: string[];
@@ -162,7 +185,7 @@ export type LessonPlayerAction =
   | { type: "completionRetried" }
   | { type: "continue" }
   | { type: "engaged" }
-  | { type: "explainFirst" }
+  | { type: "switchOrder" }
   | { type: "knowThis" }
   | { type: "recordingStarted" }
   | { type: "runStarting" }
@@ -172,10 +195,14 @@ export type LessonPlayerAction =
 
 export function createInitialState(
   lesson: Pick<LessonPlayerLesson, "id" | "steps"> & { hasMap: boolean },
+  order?: Pick<PlayerLessonOrder, "noticeOwed" | "value">,
 ): LessonPlayerState {
   const now = Date.now();
   const steps = Object.fromEntries(lesson.steps.map((step) => [step.id, step]));
-  const queue = lesson.steps.map((step) => step.id);
+  const ids = lesson.steps.map((step) => step.id);
+  const linked = hasLinkedExplanations({ ids, steps });
+  const value = order?.value ?? "tryFirst";
+  const queue = arrangeQueue({ ids, order: value, steps });
 
   return {
     actedOn: [],
@@ -188,12 +215,20 @@ export function createInitialState(
     firstAttempts: {},
     firstVerdicts: {},
     hasMap: lesson.hasMap,
-    helped: [],
     lessonId: lesson.id,
     missedTry: null,
     misses: [],
     missing: {},
     notice: null,
+    order: {
+      current: value,
+      early: null,
+      forced: false,
+      goal: value,
+      late: false,
+      linked,
+      noticeOwed: linked && Boolean(order?.noticeOwed),
+    },
     phase: queue.length === 0 ? "completed" : "playing",
     position: 0,
     queue,

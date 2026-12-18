@@ -6,6 +6,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
+  ArrowDownUpIcon,
   CloudOffIcon,
   ImageIcon,
   MicOffIcon,
@@ -68,6 +69,47 @@ function TurnBackOnButton() {
   );
 }
 
+/** The app changed the goal's order; "Change" plays this lesson the other way and keeps that pick. */
+function OrderNotice({ order }: { order: "explainFirst" | "tryFirst" }) {
+  const t = useExtracted();
+  const { actions } = useLessonPlayer();
+
+  return (
+    <NoticeLine
+      action={
+        <Button
+          edge="end"
+          onClick={() => {
+            actions.switchOrder({ keep: true });
+            focusLessonAfterTurn();
+          }}
+          size="sm"
+          variant="ghost"
+        >
+          {t({
+            description:
+              "Button beside the line saying lessons now start differently: plays this lesson the other way and keeps that choice for the course.",
+            message: "Change",
+          })}
+        </Button>
+      }
+      icon={<ArrowDownUpIcon aria-hidden="true" className="size-4" />}
+    >
+      {order === "tryFirst"
+        ? t({
+            description:
+              "Shown once, on the first screen of a lesson, after the app changed the course's lessons to put the situation (something to decide or try) before its explanation, because the learner kept choosing that.",
+            message: "Lessons now start with situations, since you often try them first.",
+          })
+        : t({
+            description:
+              "Shown once, on the first screen of a lesson, after the app changed the course's lessons to put the explanation before the situation, because the learner kept choosing that.",
+            message: "Lessons now start with explanations, since you often read them first.",
+          })}
+    </NoticeLine>
+  );
+}
+
 export function LessonNotice() {
   const t = useExtracted();
   const { screen, state } = useLessonPlayer();
@@ -113,6 +155,10 @@ export function LessonNotice() {
   }
 
   const isAnswered = state.phase === "feedback";
+
+  if (screen.orderNotice && !state.notice) {
+    return <OrderNotice order={screen.orderNotice} />;
+  }
 
   switch (state.notice) {
     case "answerNotSaved":

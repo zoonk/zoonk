@@ -64,6 +64,16 @@ export type GoalLensView = {
 
 export const DEFAULT_LESSON_ORDER: LessonOrder = "tryFirst";
 
+/** What a lesson player needs to build a lesson's screens in the learner's order. */
+export type PlayerLessonOrder = {
+  /** Null for a guest or a learner without a goal, who play the default order. */
+  goalId: string | null;
+  /** True while the app changed the order and the learner hasn't finished a lesson that said so. */
+  noticeOwed: boolean;
+  setBy: PreferenceSetBy | null;
+  value: LessonOrder;
+};
+
 /** One finished lesson the order could move: which order the learner switched it to early, if any. */
 export const orderEvidenceSchema = z.array(
   z.object({ override: z.enum(LessonOrder).nullable(), runId: uuidSchema() }),

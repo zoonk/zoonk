@@ -13,7 +13,6 @@ export async function checkLessonStep({
   durationMs: number;
   runId: string;
   stepId: string;
-  usedHelp: boolean;
 }): Promise<LessonCheckOutcome> {
   const outcome = await postToApp<LessonCheckOutcome>({
     body: { ...input, timeZone: getLocalTimeZone() },

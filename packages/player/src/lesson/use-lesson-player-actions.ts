@@ -4,6 +4,7 @@ import { type AnalyticsEvent } from "@zoonk/core/analytics/events";
 import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { disputeSpokenTake } from "@zoonk/learn/speech/spoken-dispute";
 import { type Dispatch, useCallback, useEffect, useEffectEvent, useMemo } from "react";
+import { getOrderOverride } from "./_utils/lesson-order";
 import { fromLocalGrade, revealGuess } from "./_utils/lesson-results";
 import { isServerGradedAnswer } from "./_utils/lesson-steps";
 import { type LessonPlayerActions } from "./lesson-player-context";
@@ -31,6 +32,27 @@ type ActionsInput = {
   track: (event: AnalyticsEvent) => void;
   writeExampleLines: () => void;
 };
+
+/** From the line saying the app changed the order, the other order also becomes the learner's pick. */
+function switchLessonOrder({
+  adapters,
+  current,
+  dispatch,
+  keep = false,
+}: {
+  adapters: LessonPlayerAdapters;
+  current: LessonPlayerState["order"]["current"];
+  dispatch: Dispatch<LessonPlayerAction>;
+  keep?: boolean;
+}) {
+  dispatch({ type: "switchOrder" });
+
+  if (keep) {
+    void adapters
+      .saveLessonOrder?.(current === "tryFirst" ? "explainFirst" : "tryFirst")
+      .catch(() => false);
+  }
+}
 
 function analyticsFor(check: CheckContext, lessonId: string): AnalyticsEvent | null {
   if (check.step.kind === "activity") {
@@ -74,10 +96,13 @@ function useCompletionSave({
   const saveCompletion = useEffectEvent(async () => {
     const [allSaved, run] = await Promise.all([flushUnsaved(), ensureRun()]);
 
+    const orderOverride = getOrderOverride(state.order);
+
     const outcome =
       allSaved && run
         ? await adapters
             .completeLesson({
+              ...(orderOverride !== undefined && { orderOverride }),
               runId: run.runId,
               ...(state.skippedWritingStepIds.length > 0 && {
                 skippedWritingStepIds: state.skippedWritingStepIds,
@@ -215,6 +240,8 @@ export function useLessonPlayerActions({
     writeExampleLines,
   ]);
 
+  const { current } = state.order;
+
   const actions = useMemo(
     (): LessonPlayerActions => ({
       check,
@@ -260,7 +287,6 @@ export function useLessonPlayerActions({
           void ensureRun();
         }
       },
-      explainFirst: () => dispatch({ type: "explainFirst" }),
       goBack: () => {
         writeExampleLines();
         dispatch({ direction: "prev", type: "navigate" });
@@ -285,11 +311,13 @@ export function useLessonPlayerActions({
       },
       startRecording: () => dispatch({ type: "recordingStarted" }),
       submitSpokenAnswer: (input) => void submitSpokenAnswer(input),
+      switchOrder: (options) => switchLessonOrder({ adapters, current, dispatch, ...options }),
       tryAgain: () => dispatch({ type: "tryAgain" }),
     }),
     [
-      adapters.spokenTakes,
+      adapters,
       check,
+      current,
       dispatch,
       ensureRun,
       keepDispute,
