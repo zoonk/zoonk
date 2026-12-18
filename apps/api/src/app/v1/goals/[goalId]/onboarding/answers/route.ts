@@ -61,7 +61,10 @@ async function createOnboardingAnswer(
     return errors.notFound();
   }
 
-  return NextResponse.json(current.onboarding);
+  return NextResponse.json({
+    ...current.onboarding,
+    onboardingMissions: result.onboardingMissions,
+  });
 }
 
 export const POST = withApiErrorBoundary(

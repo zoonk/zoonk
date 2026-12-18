@@ -8,6 +8,7 @@ import {
   languageAimViewSchema,
   languageReasonViewSchema,
 } from "../../language/aims/language-aim-schemas";
+import { onboardingMissionsSchema } from "../../onboarding-missions/onboarding-missions-contract";
 import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-rules";
 import { profileQuestionsResponseSchema } from "../../profile/questions/profile-question-view-schemas";
 import {
@@ -170,6 +171,13 @@ export const onboardingViewSchema = z
       })
       .nullable()
       .meta({ description: "The language goal’s aim and the choices for the reason question" }),
+    onboardingMissions: onboardingMissionsSchema
+      .nullable()
+      .optional()
+      .meta({
+        description:
+          "Only on an answer's response: the learner's onboarding missions after it, `finished` naming those the answer finished. Absent on GET",
+      }),
     placement: onboardingPlacementSchema.nullable(),
     planReadiness: planReadinessSchema.meta({
       description: "Whether the plan is ready and whether the exam notice is being read",

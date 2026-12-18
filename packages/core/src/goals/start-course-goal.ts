@@ -7,6 +7,7 @@ import { findPublishedCourseEditions } from "../courses/list-published-course-ed
 import { getExamCalendarDay, getPlanExamDays } from "../exams/_utils/plan-exam-days";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-missions";
 import { fromIsoDate, toIsoDate } from "../plans/path/plan-date";
 import { getTargetDateBounds } from "../plans/target-date-bounds";
 import { getSession } from "../users/get-session";
@@ -282,16 +283,21 @@ export function findCoursePathStart(courseId: string) {
   return findCourseStart(courseId);
 }
 
+/** A started course is a new goal, which can finish an onboarding mission. */
 export function startCoursePath({
   courseId,
   input,
 }: {
   courseId: string;
   input: CoursePathStartInput;
-}): Promise<CoursePathStartResult> {
+}) {
   const parsed = coursePathStartInputSchema.safeParse(input);
 
-  return parsed.success
-    ? startCourse({ courseId, input: parsed.data })
-    : Promise.resolve({ status: "notFound" });
+  return withOnboardingMissions({
+    done: ["created", "existing"],
+    write: (): Promise<CoursePathStartResult> =>
+      parsed.success
+        ? startCourse({ courseId, input: parsed.data })
+        : Promise.resolve({ status: "notFound" }),
+  });
 }

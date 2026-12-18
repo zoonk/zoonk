@@ -7,6 +7,7 @@ import {
   readLearnerExamContent,
 } from "../../library/exams/words/learner-exam";
 import { loadSubmittedName } from "../../library/exams/words/submitted-names";
+import { withOnboardingMissions } from "../../onboarding-missions/with-onboarding-missions";
 import { isPlanReady } from "../../plans/_utils/apply-plan-change";
 import { markPlanWrite } from "../../plans/_utils/mark-plan-write";
 import { applyChangeOperations } from "../../plans/_utils/part-areas";
@@ -204,6 +205,11 @@ async function withOfferedChoice<Result>(
   });
 }
 
-export function choosePathExamOption(request: ChoiceRequest): Promise<ExamChoiceResult> {
-  return withOfferedChoice(request, applyPathChoices);
+/** A picked option is a plan edit, which can finish an onboarding mission. */
+export function choosePathExamOption(request: ChoiceRequest) {
+  return withOnboardingMissions({
+    done: ["applied"],
+    goalId: request.goalId,
+    write: (): Promise<ExamChoiceResult> => withOfferedChoice(request, applyPathChoices),
+  });
 }

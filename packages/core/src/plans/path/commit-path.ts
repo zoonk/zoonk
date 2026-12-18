@@ -206,7 +206,9 @@ export async function commitPath({
     await extraWrites?.(tx);
     await settlePlanOpening(tx, { goal: context.goal, items: computed.built.items });
 
+    // An accepted proposal is applied by `extraWrites`, so its steps settle here too.
     if (!change) {
+      await settleOnboardingMissions(tx, { userId: context.goal.userId });
       return null;
     }
 

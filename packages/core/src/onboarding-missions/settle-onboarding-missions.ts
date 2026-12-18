@@ -1,4 +1,5 @@
 import "server-only";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { loadMissingSteps } from "./_utils/missing-steps";
@@ -16,6 +17,24 @@ type LockedRecord = MissionRecord & { resolvedAt: Date | null };
 export type OnboardingSettlement = { finished: OnboardingMissionKey[] };
 
 const NOTHING_FINISHED: OnboardingSettlement = { finished: [] };
+
+const finishedInWrite = new AsyncLocalStorage<Set<OnboardingMissionKey>>();
+
+/**
+ * Internal: runs a learner's write and returns the missions every settlement inside it finished,
+ * however deep it ran (an upload inside a goal's creation, a plan change inside an answer). A
+ * tracked write inside another adds its missions to the outer one's too.
+ */
+export async function trackFinishedMissions<Result>(
+  write: () => Promise<Result>,
+): Promise<{ finished: OnboardingMissionKey[]; result: Result }> {
+  const outer = finishedInWrite.getStore();
+  const finished = new Set<OnboardingMissionKey>();
+  const result = await finishedInWrite.run(finished, write);
+
+  finished.forEach((key) => outer?.add(key));
+  return { finished: [...finished], result };
+}
 
 /** Internal. Locks the learner's row; callers hold the learner lock first. */
 export async function lockOnboardingMissions(
@@ -56,7 +75,11 @@ export async function saveOnboardingMissions(
     });
   }
 
-  return { finished: listFinishedMissions({ after, before: earlier }) };
+  const finished = listFinishedMissions({ after, before: earlier });
+  const tracked = finishedInWrite.getStore();
+
+  finished.forEach((key) => tracked?.add(key));
+  return { finished };
 }
 
 /**

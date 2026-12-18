@@ -1,6 +1,7 @@
 import "server-only";
 import { trackPlanEdited } from "../analytics/track-plan-edited";
 import { oweGoalLessons } from "../follow-ups/owe-goal-lessons";
+import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-missions";
 import { type OwnedPlan, findOwnedPlan } from "./_utils/owned-plan";
 import { type PlanContext } from "./_utils/plan-context";
 import { readPathItem } from "./path/build-path";
@@ -14,7 +15,11 @@ import { withPlanRetry } from "./plan-conflict";
 import { type PlanOperation } from "./plan-contract";
 import { refreshGoalPath } from "./refresh-goal-path";
 
-type AddBackResult = { status: "applied" | "conflict" | "notFound" | "unauthorized" };
+type AddBackResult =
+  | { status: "applied" }
+  | { status: "conflict" }
+  | { status: "notFound" }
+  | { status: "unauthorized" };
 
 async function findAddBack({
   context,
@@ -164,7 +169,15 @@ async function findSavedPlan(goalId: string): Promise<OwnedPlan> {
  * Brings back one row of what the signed-in learner's plan leaves out, or one lesson of it. A key
  * that is no longer left out changes nothing, so the same request twice adds it once.
  */
-export async function addBackToPlan({
+export function addBackToPlan(request: { goalId: string; key: string }) {
+  return withOnboardingMissions({
+    done: ["applied"],
+    goalId: request.goalId,
+    write: () => addBackToOwnPlan(request),
+  });
+}
+
+async function addBackToOwnPlan({
   goalId,
   key,
 }: {

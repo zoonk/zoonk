@@ -1,10 +1,20 @@
 import "server-only";
+import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-missions";
 import { findOwnedPlan } from "./_utils/owned-plan";
 import { revalidatePlanTags } from "./_utils/replan";
 import { type AppliedEdit, type PathEditInput, applyPathEdit } from "./path/edit-path";
 import { withPlanRetry } from "./plan-conflict";
 
-export async function changeGoalPath({
+/** An applied or unchanged edit comes back with the onboarding missions it may have finished. */
+export function changeGoalPath({ goalId, input }: PathEditInput) {
+  return withOnboardingMissions({
+    done: ["applied", "unchanged"],
+    goalId,
+    write: () => editOwnedPath({ goalId, input }),
+  });
+}
+
+function editOwnedPath({
   goalId,
   input,
 }: PathEditInput): Promise<AppliedEdit | { status: "unauthorized" }> {

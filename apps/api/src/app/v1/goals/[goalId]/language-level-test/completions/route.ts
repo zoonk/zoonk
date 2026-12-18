@@ -21,7 +21,11 @@ async function finishLevelTest(
     return levelTestError(result.status);
   }
 
-  return NextResponse.json({ levels: result.levels, result: result.result });
+  return NextResponse.json({
+    levels: result.levels,
+    onboardingMissions: result.onboardingMissions,
+    result: result.result,
+  });
 }
 
 export const POST = withApiErrorBoundary(

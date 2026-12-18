@@ -1,5 +1,6 @@
 import { USAGE_PERIODS } from "@zoonk/core/entitlements/contract";
 import { pathGoalSchema } from "@zoonk/core/goals/goal-view-schema";
+import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { onboardingFirstLessonSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -64,6 +65,7 @@ export const goalCreateResponseSchema = z
           "The run writing each `explain` goal's explanation: stream GET /generations/{generationId}/events for live progress. A goal with a plan isn't here: its run starts after this response, and `generationId` at GET /goals/{goalId}/onboarding names it once it has",
       }),
     goals: z.array(goalResponseSchema),
+    onboardingMissions: onboardingMissionsSchema.nullable(),
     refused: z
       .array(
         z.object({
@@ -88,6 +90,17 @@ export const replacementGoalResponseSchema = z.object({
       description: "Research started for exam and learn goals: poll GET /research/{researchId}",
     }),
 });
+
+export const goalStartResponseSchema = goalResponseSchema
+  .extend({
+    onboardingMissions: onboardingMissionsSchema
+      .nullable()
+      .meta({
+        description:
+          "The learner's onboarding missions after the start; a new goal can finish one, named in `finished`",
+      }),
+  })
+  .meta({ id: "GoalStart" });
 
 export const goalUpdateResponseSchema = z
   .object({ goal: goalResponseSchema })

@@ -14,6 +14,7 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { celebrateProgress } from "../../milestones/celebrate-progress";
 import { settleFinishedChapters, toFinishedChapterIds } from "../../mind-maps/finished-chapters";
 import { settleLearnerOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
+import { withOnboardingMissions } from "../../onboarding-missions/with-onboarding-missions";
 import { settleAnsweredActivity } from "../../stats/_utils/settle-answered-activity";
 import { getCompletionEnergyContext } from "../../stats/completion-energy";
 import { loadSkillConfirmations } from "../_utils/load-skill-claims";
@@ -188,7 +189,15 @@ async function recordFinish({
  * Ends the sitting with the answers it has: the learner may stop early. Finishing again returns
  * the same result without recording or celebrating it twice.
  */
-export async function finishTestOut(input: {
+export function finishTestOut(input: { goalId: string; testOutId: string }) {
+  return withOnboardingMissions({
+    done: ["ready"],
+    goalId: input.goalId,
+    write: () => finishOwnTestOut(input),
+  });
+}
+
+async function finishOwnTestOut(input: {
   goalId: string;
   testOutId: string;
 }): Promise<TestOutResult> {

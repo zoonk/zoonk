@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { noSittingSchema, noticeDaySchema } from "../exams/notice-date-schemas";
 import { pathNextLevelOfferSchema } from "../goals/next-level-offer-contract";
+import { onboardingMissionsSchema } from "../onboarding-missions/onboarding-missions-contract";
 import { pathOperationSchema } from "./path-plan-contract";
 import { pathCloserSchema, pathStageSchema } from "./path-stage-contract";
 import { pathEffectSchema } from "./path/path-effect-contract";
@@ -253,6 +254,13 @@ export const pathChangeViewSchema = z
     kind: z.string(),
     lessonsKnown: countSchema,
     officialDate: z.object({ date: z.iso.date(), source: z.string().nullable() }).nullable(),
+    onboardingMissions: onboardingMissionsSchema
+      .nullable()
+      .optional()
+      .meta({
+        description:
+          "Only on a decision's response (POST /goals/{goalId}/plan/changes/{changeId}): the learner's onboarding missions after it, `finished` naming those an accepted change finished. Absent everywhere else",
+      }),
     operations: z.array(pathOperationSchema),
     quote: quoteSeenSchema,
     reason: z.string().nullable(),

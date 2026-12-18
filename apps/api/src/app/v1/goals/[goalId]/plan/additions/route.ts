@@ -5,7 +5,7 @@ import { planChangedWhileSaving } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { addBackToPlan } from "@zoonk/core/plans/add-back-to-plan";
 import { planAdditionSchema } from "@zoonk/core/plans/plan-addition-contract";
-import { type NextRequest } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 
 async function addToPlan(
   request: NextRequest,
@@ -16,17 +16,17 @@ async function addToPlan(
     readPathParams(context, goalPathParamsSchema),
   ]);
 
-  const { status } = await addBackToPlan({ goalId: path.goalId, key });
+  const result = await addBackToPlan({ goalId: path.goalId, key });
 
-  if (status === "conflict") {
+  if (result.status === "conflict") {
     return planChangedWhileSaving();
   }
 
-  if (status !== "applied") {
-    return accessError(status);
+  if (result.status !== "applied") {
+    return accessError(result.status);
   }
 
-  return new Response(null, { status: 204 });
+  return NextResponse.json({ onboardingMissions: result.onboardingMissions });
 }
 
 export const POST = withApiErrorBoundary("/v1/goals/[goalId]/plan/additions", addToPlan);

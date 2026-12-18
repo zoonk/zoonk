@@ -3527,7 +3527,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PathGoal"
+                  "$ref": "#/components/schemas/GoalStart"
                 }
               }
             }
@@ -3537,7 +3537,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PathGoal"
+                  "$ref": "#/components/schemas/GoalStart"
                 }
               }
             }
@@ -17044,8 +17044,15 @@
           }
         },
         "responses": {
-          "204": {
-            "description": "It's back in the plan"
+          "200": {
+            "description": "It's back in the plan; the onboarding missions after it, `finished` naming those it finished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingMissionsResponse"
+                }
+              }
+            }
           },
           "400": {
             "description": "Validation error",
@@ -17803,7 +17810,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PathGoal"
+                  "$ref": "#/components/schemas/GoalStart"
                 }
               }
             }
@@ -17813,7 +17820,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PathGoal"
+                  "$ref": "#/components/schemas/GoalStart"
                 }
               }
             }
@@ -20144,7 +20151,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OwnMindMapEnvelope"
+                  "$ref": "#/components/schemas/MindMapRequestAnswer"
                 }
               }
             }
@@ -20163,7 +20170,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OwnMindMapEnvelope"
+                  "$ref": "#/components/schemas/MindMapRequestAnswer"
                 }
               }
             }
@@ -20456,7 +20463,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OwnMindMapEnvelope"
+                  "$ref": "#/components/schemas/MindMapRequestAnswer"
                 }
               }
             }
@@ -20475,7 +20482,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OwnMindMapEnvelope"
+                  "$ref": "#/components/schemas/MindMapRequestAnswer"
                 }
               }
             }
@@ -25048,7 +25055,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Research"
+                  "$ref": "#/components/schemas/ResearchStart"
                 }
               }
             }
@@ -32417,13 +32424,288 @@
       "ProfileAnswerResponse": {
         "type": "object",
         "properties": {
+          "onboardingMissions": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          },
           "question": {
             "$ref": "#/components/schemas/ProfileQuestionView"
           }
         },
         "required": [
+          "onboardingMissions",
           "question"
         ]
+      },
+      "OnboardingMissions": {
+        "type": "object",
+        "properties": {
+          "finished": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "firstSteps",
+                "studyTools",
+                "practice",
+                "courses",
+                "languages",
+                "exams",
+                "__unknown_api_value__"
+              ]
+            },
+            "description": "Missions this request's write finished. Empty on reads, on retries and on every other request, so a mission is reported finished once"
+          },
+          "missions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OnboardingMission"
+            },
+            "description": "Every mission, in order"
+          },
+          "next": {
+            "nullable": true,
+            "description": "The first open step the learner can do now, from the current goal's mission first; null when every open step is blocked",
+            "type": "object",
+            "properties": {
+              "mission": {
+                "type": "string",
+                "enum": [
+                  "firstSteps",
+                  "studyTools",
+                  "practice",
+                  "courses",
+                  "languages",
+                  "exams",
+                  "__unknown_api_value__"
+                ]
+              },
+              "step": {
+                "type": "string",
+                "enum": [
+                  "goal",
+                  "personalize",
+                  "lesson",
+                  "plan",
+                  "askBuddy",
+                  "explain",
+                  "mindMap",
+                  "saveLesson",
+                  "upload",
+                  "editPlan",
+                  "practice",
+                  "review",
+                  "mistakes",
+                  "challenge",
+                  "courseGoal",
+                  "placement",
+                  "chapterTest",
+                  "languageGoal",
+                  "call",
+                  "pronunciation",
+                  "levelTest",
+                  "examGoal",
+                  "focus",
+                  "mock",
+                  "essay",
+                  "__unknown_api_value__"
+                ]
+              }
+            },
+            "required": [
+              "mission",
+              "step"
+            ]
+          }
+        },
+        "required": [
+          "finished",
+          "missions",
+          "next"
+        ],
+        "description": "The learner's onboarding missions while they last: null without them (learners who had daily missions before them) and from the moment every mission is done or skipped. While they're set, `missions` on Today is empty; daily missions start the learner's next local day after they end"
+      },
+      "OnboardingMission": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Steps done"
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "firstSteps",
+              "studyTools",
+              "practice",
+              "courses",
+              "languages",
+              "exams",
+              "__unknown_api_value__"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "done",
+              "skipped",
+              "__unknown_api_value__"
+            ],
+            "description": "`done` once every step is done, `skipped` once every step is done or skipped with at least one skipped, `open` otherwise"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OnboardingStep"
+            },
+            "description": "In order. A step that doesn't exist for the learner is left out, such as an essay for an exam with no writing"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Steps the mission has for the learner"
+          }
+        },
+        "required": [
+          "done",
+          "key",
+          "state",
+          "steps",
+          "total"
+        ]
+      },
+      "OnboardingStep": {
+        "type": "object",
+        "properties": {
+          "blockedBy": {
+            "description": "Why an open step can't be done now: `account` needs an account (a guest has one goal and no buddy or calls), `goal` needs a goal of the kind the step uses, `notYet` needs something their path or plan doesn't have yet. Absent when it can be done or isn't open",
+            "type": "string",
+            "enum": [
+              "account",
+              "goal",
+              "notYet",
+              "__unknown_api_value__"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "goal",
+              "personalize",
+              "lesson",
+              "plan",
+              "askBuddy",
+              "explain",
+              "mindMap",
+              "saveLesson",
+              "upload",
+              "editPlan",
+              "practice",
+              "review",
+              "mistakes",
+              "challenge",
+              "courseGoal",
+              "placement",
+              "chapterTest",
+              "languageGoal",
+              "call",
+              "pronunciation",
+              "levelTest",
+              "examGoal",
+              "focus",
+              "mock",
+              "essay",
+              "__unknown_api_value__"
+            ]
+          },
+          "opens": {
+            "description": "Set only on an open step that isn't blocked",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingStepOpens"
+              }
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "done",
+              "skipped",
+              "__unknown_api_value__"
+            ],
+            "description": "`done` once the learner did it, which never changes back; `skipped` when they skipped it or its mission"
+          }
+        },
+        "required": [
+          "key",
+          "state"
+        ]
+      },
+      "OnboardingStepOpens": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensStop"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensSetup"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensAboutYou"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensPlan"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensGoal"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensBuddy"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensNewGoal"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensMindMaps"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensUpload"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensMistakes"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensPlacement"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensChapterTest"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensPronunciation"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensLevelTest"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensExamFocus"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensMockChooser"
+          },
+          {
+            "$ref": "#/components/schemas/OnboardingStepOpensUnknown"
+          }
+        ],
+        "description": "Where the learner can do the step, with ids they own. Opening it is the learner's action; the write it leads to checks again whether the step can be done",
+        "type": "object"
       },
       "AppAttestChallenge": {
         "type": "object",
@@ -36547,7 +36829,7 @@
         ],
         "type": "object"
       },
-      "PathGoal": {
+      "GoalStart": {
         "type": "object",
         "properties": {
           "contentCountry": {
@@ -36791,6 +37073,15 @@
           },
           "title": {
             "type": "string"
+          },
+          "onboardingMissions": {
+            "nullable": true,
+            "description": "The learner's onboarding missions after the start; a new goal can finish one, named in `finished`",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
           }
         },
         "required": [
@@ -36821,7 +37112,8 @@
           "targetLanguage",
           "targetRegion",
           "timezone",
-          "title"
+          "title",
+          "onboardingMissions"
         ]
       },
       "GoalAudience": {
@@ -38847,6 +39139,14 @@
               }
             ]
           },
+          "onboardingMissions": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          },
           "reason": {
             "description": "Why the change changed nothing (`unchanged`): `alreadyIn` (the plan already holds what it asks: the exam strategy it adds, or the subjects it focuses on as early as the path can serve them) or `cantMove` (the topic it goes deeper into can't take more lessons). Null when there's no reason to explain",
             "nullable": true,
@@ -38870,6 +39170,7 @@
         },
         "required": [
           "change",
+          "onboardingMissions",
           "status"
         ]
       },
@@ -38925,6 +39226,15 @@
             "required": [
               "date",
               "source"
+            ]
+          },
+          "onboardingMissions": {
+            "description": "Only on a decision's response (POST /goals/{goalId}/plan/changes/{changeId}): the learner's onboarding missions after it, `finished` naming those an accepted change finished. Absent everywhere else",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
             ]
           },
           "operations": {
@@ -40690,6 +41000,14 @@
             },
             "description": "Scores from assessed skills; speaking is present for older tests that assessed it"
           },
+          "onboardingMissions": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          },
           "result": {
             "type": "object",
             "properties": {
@@ -40829,7 +41147,8 @@
           }
         },
         "required": [
-          "levels"
+          "levels",
+          "onboardingMissions"
         ]
       },
       "LanguageUnit": {
@@ -41935,272 +42254,6 @@
           }
         ],
         "description": "Where the learner can complete the mission. Opening this target is an explicit learner action; reading missions never starts generation.",
-        "type": "object"
-      },
-      "OnboardingMissions": {
-        "type": "object",
-        "properties": {
-          "finished": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "firstSteps",
-                "studyTools",
-                "practice",
-                "courses",
-                "languages",
-                "exams",
-                "__unknown_api_value__"
-              ]
-            },
-            "description": "Missions this request's write finished. Empty on reads, on retries and on every other request, so a mission is reported finished once"
-          },
-          "missions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OnboardingMission"
-            },
-            "description": "Every mission, in order"
-          },
-          "next": {
-            "nullable": true,
-            "description": "The first open step the learner can do now, from the current goal's mission first; null when every open step is blocked",
-            "type": "object",
-            "properties": {
-              "mission": {
-                "type": "string",
-                "enum": [
-                  "firstSteps",
-                  "studyTools",
-                  "practice",
-                  "courses",
-                  "languages",
-                  "exams",
-                  "__unknown_api_value__"
-                ]
-              },
-              "step": {
-                "type": "string",
-                "enum": [
-                  "goal",
-                  "personalize",
-                  "lesson",
-                  "plan",
-                  "askBuddy",
-                  "explain",
-                  "mindMap",
-                  "saveLesson",
-                  "upload",
-                  "editPlan",
-                  "practice",
-                  "review",
-                  "mistakes",
-                  "challenge",
-                  "courseGoal",
-                  "placement",
-                  "chapterTest",
-                  "languageGoal",
-                  "call",
-                  "pronunciation",
-                  "levelTest",
-                  "examGoal",
-                  "focus",
-                  "mock",
-                  "essay",
-                  "__unknown_api_value__"
-                ]
-              }
-            },
-            "required": [
-              "mission",
-              "step"
-            ]
-          }
-        },
-        "required": [
-          "finished",
-          "missions",
-          "next"
-        ],
-        "description": "The learner's onboarding missions while they last: null without them (learners who had daily missions before them) and from the moment every mission is done or skipped. While they're set, `missions` on Today is empty; daily missions start the learner's next local day after they end"
-      },
-      "OnboardingMission": {
-        "type": "object",
-        "properties": {
-          "done": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Steps done"
-          },
-          "key": {
-            "type": "string",
-            "enum": [
-              "firstSteps",
-              "studyTools",
-              "practice",
-              "courses",
-              "languages",
-              "exams",
-              "__unknown_api_value__"
-            ]
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "open",
-              "done",
-              "skipped",
-              "__unknown_api_value__"
-            ],
-            "description": "`done` once every step is done, `skipped` once every step is done or skipped with at least one skipped, `open` otherwise"
-          },
-          "steps": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OnboardingStep"
-            },
-            "description": "In order. A step that doesn't exist for the learner is left out, such as an essay for an exam with no writing"
-          },
-          "total": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Steps the mission has for the learner"
-          }
-        },
-        "required": [
-          "done",
-          "key",
-          "state",
-          "steps",
-          "total"
-        ]
-      },
-      "OnboardingStep": {
-        "type": "object",
-        "properties": {
-          "blockedBy": {
-            "description": "Why an open step can't be done now: `account` needs an account (a guest has one goal and no buddy or calls), `goal` needs a goal of the kind the step uses, `notYet` needs something their path or plan doesn't have yet. Absent when it can be done or isn't open",
-            "type": "string",
-            "enum": [
-              "account",
-              "goal",
-              "notYet",
-              "__unknown_api_value__"
-            ]
-          },
-          "key": {
-            "type": "string",
-            "enum": [
-              "goal",
-              "personalize",
-              "lesson",
-              "plan",
-              "askBuddy",
-              "explain",
-              "mindMap",
-              "saveLesson",
-              "upload",
-              "editPlan",
-              "practice",
-              "review",
-              "mistakes",
-              "challenge",
-              "courseGoal",
-              "placement",
-              "chapterTest",
-              "languageGoal",
-              "call",
-              "pronunciation",
-              "levelTest",
-              "examGoal",
-              "focus",
-              "mock",
-              "essay",
-              "__unknown_api_value__"
-            ]
-          },
-          "opens": {
-            "description": "Set only on an open step that isn't blocked",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OnboardingStepOpens"
-              }
-            ]
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "open",
-              "done",
-              "skipped",
-              "__unknown_api_value__"
-            ],
-            "description": "`done` once the learner did it, which never changes back; `skipped` when they skipped it or its mission"
-          }
-        },
-        "required": [
-          "key",
-          "state"
-        ]
-      },
-      "OnboardingStepOpens": {
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensStop"
-          },
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensSetup"
-          },
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensAboutYou"
-          },
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensPlan"
-          },
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensGoal"
-          },
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensBuddy"
-          },
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensNewGoal"
-          },
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensMindMaps"
-          },
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensUpload"
-          },
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensMistakes"
-          },
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensPlacement"
-          },
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensChapterTest"
-          },
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensPronunciation"
-          },
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensLevelTest"
-          },
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensExamFocus"
-          },
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensMockChooser"
-          },
-          {
-            "$ref": "#/components/schemas/OnboardingStepOpensUnknown"
-          }
-        ],
-        "description": "Where the learner can do the step, with ids they own. Opening it is the learner's action; the write it leads to checks again whether the step can be done",
         "type": "object"
       },
       "CallPage": {
@@ -48222,6 +48275,15 @@
               "source"
             ]
           },
+          "onboardingMissions": {
+            "description": "Only on a decision's response (POST /goals/{goalId}/plan/changes/{changeId}): the learner's onboarding missions after it, `finished` naming those an accepted change finished. Absent everywhere else",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          },
           "operations": {
             "type": "array",
             "items": {
@@ -51496,6 +51558,14 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "onboardingMissions": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          },
           "result": {
             "nullable": true,
             "allOf": [
@@ -51520,6 +51590,7 @@
           "focusTest",
           "knownSkillIds",
           "lessonsSkipped",
+          "onboardingMissions",
           "testedOutPlanItemIds"
         ]
       },
@@ -51663,6 +51734,15 @@
               "C1",
               "C2",
               "__unknown_api_value__"
+            ]
+          },
+          "onboardingMissions": {
+            "description": "Only on the finish's response (POST …/completions): the learner's onboarding missions after it, `finished` naming those a chapter test finished. Absent on the other answers",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
             ]
           },
           "questions": {
@@ -51836,6 +51916,283 @@
           "goals"
         ]
       },
+      "PathGoal": {
+        "type": "object",
+        "properties": {
+          "contentCountry": {
+            "nullable": true,
+            "description": "The content or exam country row; null for general goals, older unclassified goals, an unanswered country question, and own-country or international exams.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalContentCountry"
+              }
+            ]
+          },
+          "countryDependent": {
+            "type": "boolean",
+            "description": "True for a learn goal read as country-dependent, including an older goal after an explicit country change. False for general, unclassified, exam, and language goals."
+          },
+          "examCountry": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "name"
+            ]
+          },
+          "examplesCountry": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "name"
+            ]
+          },
+          "languageCountry": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "name"
+            ]
+          },
+          "suggested": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "tag": {
+                  "nullable": true,
+                  "type": "string",
+                  "enum": [
+                    "home",
+                    "__unknown_api_value__"
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "name",
+                "tag"
+              ]
+            }
+          },
+          "audience": {
+            "nullable": true,
+            "description": "Whom a learn goal's lessons are written for, and whether that's changing; null for other goals and for a subject that isn't a field someone works in, unless its lessons were written for one",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalAudience"
+              }
+            ]
+          },
+          "readingScript": {
+            "nullable": true,
+            "description": "The script the learner reads the language in, which every text of the language they receive is written in; null for a language written one way",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadingScript"
+              }
+            ]
+          },
+          "scriptChoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptChoice"
+            },
+            "description": "The scripts the learner can read the language in (`PUT /me/reading-scripts/{language}`), the one lessons are written in first; empty for a language written one way"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "What onboarding understood"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "examBlueprintId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "examDate": {
+            "nullable": true,
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "The goal the tabs show: the main goal, whose session comes first"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "learn",
+              "explain",
+              "language",
+              "exam",
+              "__unknown_api_value__"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "languageFlag": {
+            "nullable": true,
+            "description": "A language goal's flag, as flag-icons names it: its `targetRegion`'s when set, else its language's, as a language course's (a country's two-letter code, or a region's: `es-ct`, `gb-wls`, `arab`); null for other goals",
+            "type": "string"
+          },
+          "plan": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "lessonsDone": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Lessons studied or already known"
+              },
+              "lessonsKnown": {
+                "description": "Of the lessons done, those the learner tested out of",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "lessonsTotal": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Every lesson on the current path"
+              },
+              "ready": {
+                "type": "boolean",
+                "description": "False while the planner is building the plan"
+              }
+            },
+            "required": [
+              "lessonsDone",
+              "lessonsTotal",
+              "ready"
+            ]
+          },
+          "primaryCourseId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "What the learner typed"
+          },
+          "regionChoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegionChoice"
+            },
+            "description": "The countries a language goal can set as `targetRegion` (`PATCH /goals/{goalId}`), named in the goal's language and sorted by name; empty for other goals and languages without countries"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived",
+              "completed",
+              "paused",
+              "__unknown_api_value__"
+            ]
+          },
+          "targetLanguage": {
+            "nullable": true,
+            "type": "string"
+          },
+          "targetRegion": {
+            "nullable": true,
+            "description": "A language goal's country, a two-letter code, only when the learner asked for one. The buddy and practice calls use its variety; lessons and their audio keep the taught one's (`regionChoices[].taught`)",
+            "type": "string"
+          },
+          "timezone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contentCountry",
+          "countryDependent",
+          "examCountry",
+          "examplesCountry",
+          "languageCountry",
+          "suggested",
+          "audience",
+          "readingScript",
+          "scriptChoices",
+          "createdAt",
+          "details",
+          "displayName",
+          "examBlueprintId",
+          "examDate",
+          "id",
+          "isActive",
+          "kind",
+          "language",
+          "languageFlag",
+          "plan",
+          "primaryCourseId",
+          "prompt",
+          "regionChoices",
+          "status",
+          "targetLanguage",
+          "targetRegion",
+          "timezone",
+          "title"
+        ]
+      },
       "GoalCreateResponse": {
         "type": "object",
         "properties": {
@@ -51885,6 +52242,14 @@
               "$ref": "#/components/schemas/PathGoal"
             }
           },
+          "onboardingMissions": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          },
           "refused": {
             "type": "array",
             "items": {
@@ -51924,6 +52289,7 @@
           "firstLesson",
           "generations",
           "goals",
+          "onboardingMissions",
           "refused"
         ]
       },
@@ -55809,6 +56175,22 @@
           "system"
         ]
       },
+      "OnboardingMissionsResponse": {
+        "type": "object",
+        "properties": {
+          "onboardingMissions": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          }
+        },
+        "required": [
+          "onboardingMissions"
+        ]
+      },
       "OwnLevelChange": {
         "type": "object",
         "properties": {
@@ -55848,6 +56230,14 @@
               }
             ]
           },
+          "onboardingMissions": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          },
           "testOuts": {
             "type": "array",
             "items": {
@@ -55875,6 +56265,7 @@
           "change",
           "direction",
           "level",
+          "onboardingMissions",
           "testOuts"
         ]
       },
@@ -58081,6 +58472,27 @@
           "mindMaps"
         ]
       },
+      "MindMapRequestAnswer": {
+        "type": "object",
+        "properties": {
+          "mindMap": {
+            "$ref": "#/components/schemas/OwnMindMap"
+          },
+          "onboardingMissions": {
+            "nullable": true,
+            "description": "The learner's onboarding missions. A map linked by this request (of material, or a public map under its exact title) can finish one; a typed request linked later by its run finishes it then, outside this answer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          }
+        },
+        "required": [
+          "mindMap",
+          "onboardingMissions"
+        ]
+      },
       "MindMapShare": {
         "type": "object",
         "properties": {
@@ -58204,11 +58616,20 @@
           "saved": {
             "type": "boolean",
             "description": "Whether the lesson is saved now"
+          },
+          "onboardingMissions": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
           }
         },
         "required": [
           "lessonId",
-          "saved"
+          "saved",
+          "onboardingMissions"
         ]
       },
       "SkillOutline": {
@@ -61504,6 +61925,15 @@
               }
             ]
           },
+          "onboardingMissions": {
+            "nullable": true,
+            "description": "The learner's onboarding missions after the step; handing the mock in can finish one, named in `finished`",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -61517,6 +61947,7 @@
         },
         "required": [
           "mock",
+          "onboardingMissions",
           "status"
         ]
       },
@@ -62559,6 +62990,15 @@
               "reasons"
             ]
           },
+          "onboardingMissions": {
+            "description": "Only on an answer's response: the learner's onboarding missions after it, `finished` naming those the answer finished. Absent on GET",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          },
           "placement": {
             "nullable": true,
             "allOf": [
@@ -62745,22 +63185,6 @@
           "test"
         ]
       },
-      "OnboardingMissionsResponse": {
-        "type": "object",
-        "properties": {
-          "onboardingMissions": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OnboardingMissions"
-              }
-            ]
-          }
-        },
-        "required": [
-          "onboardingMissions"
-        ]
-      },
       "OnboardingResume": {
         "type": "object",
         "properties": {
@@ -62877,6 +63301,65 @@
           "page",
           "title",
           "unit"
+        ]
+      },
+      "ResearchStart": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Research run ID"
+          },
+          "result": {
+            "nullable": true,
+            "description": "Set once the run completed; null again once the run's data passes storage retention (days after it ended)",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ResearchStartResultMissing"
+              },
+              {
+                "$ref": "#/components/schemas/ResearchStartResultNotNeeded"
+              },
+              {
+                "$ref": "#/components/schemas/ResearchStartResultNeedsUpload"
+              },
+              {
+                "$ref": "#/components/schemas/ResearchStartResultReady"
+              },
+              {
+                "$ref": "#/components/schemas/ResearchStartResultUnknown"
+              }
+            ],
+            "type": "object"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "completed",
+              "failed",
+              "cancelled",
+              "__unknown_api_value__"
+            ],
+            "description": "A run that stopped without ending (no progress for 30 minutes, as after a crash) reads `failed`: start the work again, and the new run takes its place."
+          },
+          "onboardingMissions": {
+            "nullable": true,
+            "description": "The learner's onboarding missions; uploads that answer a goal's upload request can finish one, named in `finished`",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "result",
+          "status",
+          "onboardingMissions"
         ]
       },
       "Research": {
@@ -63050,12 +63533,22 @@
             "type": "boolean",
             "description": "True while the app checks whether its publisher made it public"
           },
+          "onboardingMissions": {
+            "nullable": true,
+            "description": "The learner's onboarding missions; an upload sent for a goal can finish one, named in `finished`",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          },
           "source": {
             "$ref": "#/components/schemas/Source"
           }
         },
         "required": [
           "checkingVisibility",
+          "onboardingMissions",
           "source"
         ]
       },
@@ -69095,6 +69588,347 @@
           "total"
         ]
       },
+      "OnboardingStepOpensStop": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "stop"
+            ]
+          },
+          "stopKey": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The stop on the goal's path, as GET /v1/goals/{goalId}/next names it"
+          }
+        },
+        "required": [
+          "goalId",
+          "kind",
+          "stopKey"
+        ]
+      },
+      "OnboardingStepOpensSetup": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "setup"
+            ]
+          }
+        },
+        "required": [
+          "goalId",
+          "kind"
+        ],
+        "description": "The goal's own questions: GET /v1/goals/{goalId}/onboarding?tailor=true"
+      },
+      "OnboardingStepOpensAboutYou": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "aboutYou"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "description": "The About-you questions at GET /v1/me/profile-questions"
+      },
+      "OnboardingStepOpensPlan": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "plan"
+            ]
+          }
+        },
+        "required": [
+          "goalId",
+          "kind"
+        ]
+      },
+      "OnboardingStepOpensGoal": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "goal"
+            ]
+          }
+        },
+        "required": [
+          "goalId",
+          "kind"
+        ],
+        "description": "The goal's path, whose next stop does the step"
+      },
+      "OnboardingStepOpensBuddy": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "buddy"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "OnboardingStepOpensNewGoal": {
+        "type": "object",
+        "properties": {
+          "goalKind": {
+            "type": "string",
+            "enum": [
+              "explain",
+              "learn",
+              "language",
+              "exam",
+              "__unknown_api_value__"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "newGoal"
+            ]
+          }
+        },
+        "required": [
+          "goalKind",
+          "kind"
+        ],
+        "description": "A new goal of `goalKind`, started from the goal box"
+      },
+      "OnboardingStepOpensMindMaps": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mindMaps"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "OnboardingStepOpensUpload": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "upload"
+            ]
+          }
+        },
+        "required": [
+          "goalId",
+          "kind"
+        ]
+      },
+      "OnboardingStepOpensMistakes": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mistakes"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "OnboardingStepOpensPlacement": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "placement"
+            ]
+          }
+        },
+        "required": [
+          "goalId",
+          "kind"
+        ]
+      },
+      "OnboardingStepOpensChapterTest": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "chapterTest"
+            ]
+          }
+        },
+        "required": [
+          "goalId",
+          "kind"
+        ]
+      },
+      "OnboardingStepOpensPronunciation": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pronunciation"
+            ]
+          }
+        },
+        "required": [
+          "goalId",
+          "kind"
+        ]
+      },
+      "OnboardingStepOpensLevelTest": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "levelTest"
+            ]
+          }
+        },
+        "required": [
+          "goalId",
+          "kind"
+        ]
+      },
+      "OnboardingStepOpensExamFocus": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "examFocus"
+            ]
+          }
+        },
+        "required": [
+          "goalId",
+          "kind"
+        ]
+      },
+      "OnboardingStepOpensMockChooser": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mockChooser"
+            ]
+          }
+        },
+        "required": [
+          "goalId",
+          "kind"
+        ]
+      },
+      "OnboardingStepOpensUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "stop",
+              "setup",
+              "aboutYou",
+              "plan",
+              "goal",
+              "buddy",
+              "newGoal",
+              "mindMaps",
+              "upload",
+              "mistakes",
+              "placement",
+              "chapterTest",
+              "pronunciation",
+              "levelTest",
+              "examFocus",
+              "mockChooser",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "CatalogLessonFirstScreenUnknown": {
         "properties": {
           "kind": {
@@ -72010,347 +72844,6 @@
               "call",
               "buddy",
               "areaPractice",
-              "mockChooser",
-              "__unknown_api_union_tag__"
-            ],
-            "type": "string"
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "type": "object"
-      },
-      "OnboardingStepOpensStop": {
-        "type": "object",
-        "properties": {
-          "goalId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "stop"
-            ]
-          },
-          "stopKey": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The stop on the goal's path, as GET /v1/goals/{goalId}/next names it"
-          }
-        },
-        "required": [
-          "goalId",
-          "kind",
-          "stopKey"
-        ]
-      },
-      "OnboardingStepOpensSetup": {
-        "type": "object",
-        "properties": {
-          "goalId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "setup"
-            ]
-          }
-        },
-        "required": [
-          "goalId",
-          "kind"
-        ],
-        "description": "The goal's own questions: GET /v1/goals/{goalId}/onboarding?tailor=true"
-      },
-      "OnboardingStepOpensAboutYou": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "aboutYou"
-            ]
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "description": "The About-you questions at GET /v1/me/profile-questions"
-      },
-      "OnboardingStepOpensPlan": {
-        "type": "object",
-        "properties": {
-          "goalId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "plan"
-            ]
-          }
-        },
-        "required": [
-          "goalId",
-          "kind"
-        ]
-      },
-      "OnboardingStepOpensGoal": {
-        "type": "object",
-        "properties": {
-          "goalId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "goal"
-            ]
-          }
-        },
-        "required": [
-          "goalId",
-          "kind"
-        ],
-        "description": "The goal's path, whose next stop does the step"
-      },
-      "OnboardingStepOpensBuddy": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "buddy"
-            ]
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "OnboardingStepOpensNewGoal": {
-        "type": "object",
-        "properties": {
-          "goalKind": {
-            "type": "string",
-            "enum": [
-              "explain",
-              "learn",
-              "language",
-              "exam",
-              "__unknown_api_value__"
-            ]
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "newGoal"
-            ]
-          }
-        },
-        "required": [
-          "goalKind",
-          "kind"
-        ],
-        "description": "A new goal of `goalKind`, started from the goal box"
-      },
-      "OnboardingStepOpensMindMaps": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "mindMaps"
-            ]
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "OnboardingStepOpensUpload": {
-        "type": "object",
-        "properties": {
-          "goalId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "upload"
-            ]
-          }
-        },
-        "required": [
-          "goalId",
-          "kind"
-        ]
-      },
-      "OnboardingStepOpensMistakes": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "mistakes"
-            ]
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "OnboardingStepOpensPlacement": {
-        "type": "object",
-        "properties": {
-          "goalId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "placement"
-            ]
-          }
-        },
-        "required": [
-          "goalId",
-          "kind"
-        ]
-      },
-      "OnboardingStepOpensChapterTest": {
-        "type": "object",
-        "properties": {
-          "goalId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "chapterTest"
-            ]
-          }
-        },
-        "required": [
-          "goalId",
-          "kind"
-        ]
-      },
-      "OnboardingStepOpensPronunciation": {
-        "type": "object",
-        "properties": {
-          "goalId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "pronunciation"
-            ]
-          }
-        },
-        "required": [
-          "goalId",
-          "kind"
-        ]
-      },
-      "OnboardingStepOpensLevelTest": {
-        "type": "object",
-        "properties": {
-          "goalId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "levelTest"
-            ]
-          }
-        },
-        "required": [
-          "goalId",
-          "kind"
-        ]
-      },
-      "OnboardingStepOpensExamFocus": {
-        "type": "object",
-        "properties": {
-          "goalId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "examFocus"
-            ]
-          }
-        },
-        "required": [
-          "goalId",
-          "kind"
-        ]
-      },
-      "OnboardingStepOpensMockChooser": {
-        "type": "object",
-        "properties": {
-          "goalId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "mockChooser"
-            ]
-          }
-        },
-        "required": [
-          "goalId",
-          "kind"
-        ]
-      },
-      "OnboardingStepOpensUnknown": {
-        "properties": {
-          "kind": {
-            "enum": [
-              "stop",
-              "setup",
-              "aboutYou",
-              "plan",
-              "goal",
-              "buddy",
-              "newGoal",
-              "mindMaps",
-              "upload",
-              "mistakes",
-              "placement",
-              "chapterTest",
-              "pronunciation",
-              "levelTest",
-              "examFocus",
               "mockChooser",
               "__unknown_api_union_tag__"
             ],
@@ -94713,6 +95206,102 @@
         },
         "required": [
           "kind"
+        ],
+        "type": "object"
+      },
+      "ResearchStartResultMissing": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "missing"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "ResearchStartResultNotNeeded": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "notNeeded"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "ResearchStartResultNeedsUpload": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "noOfficialSource",
+              "unverified",
+              "classMaterial",
+              "__unknown_api_value__"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "needsUpload"
+            ]
+          }
+        },
+        "required": [
+          "reason",
+          "status"
+        ]
+      },
+      "ResearchStartResultReady": {
+        "type": "object",
+        "properties": {
+          "examBlueprintId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready"
+            ]
+          }
+        },
+        "required": [
+          "examBlueprintId",
+          "sourceIds",
+          "status"
+        ]
+      },
+      "ResearchStartResultUnknown": {
+        "properties": {
+          "status": {
+            "enum": [
+              "missing",
+              "notNeeded",
+              "needsUpload",
+              "ready",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
         ],
         "type": "object"
       },

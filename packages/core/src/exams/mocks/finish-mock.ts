@@ -1,5 +1,6 @@
 import "server-only";
 import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
+import { withOnboardingMissions } from "../../onboarding-missions/with-onboarding-missions";
 import { handInMock, wakeSettlement } from "./_utils/hand-in-mock";
 import { readHandInView } from "./_utils/hand-in-view";
 import { findOwnedMock } from "./_utils/owned-mock";
@@ -22,13 +23,17 @@ function refuseFinish(status: string | undefined): "expired" | "finished" | "not
   return status === "active" ? null : "notRunning";
 }
 
-export async function finishMock({
-  blockId,
-  input,
-}: {
-  blockId: string;
-  input: MockTimeZoneInput;
-}): Promise<FinishMockResult> {
+type MockFinish = { blockId: string; input: MockTimeZoneInput };
+
+/** The hand-in can finish an onboarding mission (Exams' mock). */
+export function finishMock(request: MockFinish) {
+  return withOnboardingMissions({
+    done: ["expired", "finished", "notRunning"],
+    write: () => finishOwnMock(request),
+  });
+}
+
+async function finishOwnMock({ blockId, input }: MockFinish): Promise<FinishMockResult> {
   const found = await findOwnedMock(blockId);
 
   if (found.status !== "ready") {

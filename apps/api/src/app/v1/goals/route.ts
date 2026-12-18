@@ -62,6 +62,7 @@ async function createGoal(request: NextRequest) {
       firstLesson: result.firstLesson,
       generations,
       goals: result.goals,
+      onboardingMissions: result.onboardingMissions,
       refused: result.refused.map((refusal) => toRefusalView(refusal)),
     },
     { status: CREATED },

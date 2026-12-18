@@ -5,6 +5,7 @@ import {
   ownMindMapSchema,
   ownMindMapsSchema,
 } from "@zoonk/core/mind-maps/own-map-contract";
+import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { z } from "zod";
 import { mindMapPathParamsSchema } from "../schemas/own-mind-maps";
 import {
@@ -24,6 +25,17 @@ const TAGS = ["Mind maps"];
 export const ownMindMapEnvelopeSchema = z
   .object({ mindMap: ownMindMapSchema })
   .meta({ id: "OwnMindMapEnvelope" });
+
+const mindMapRequestAnswerSchema = ownMindMapEnvelopeSchema
+  .extend({
+    onboardingMissions: onboardingMissionsSchema
+      .nullable()
+      .meta({
+        description:
+          "The learner's onboarding missions. A map linked by this request (of material, or a public map under its exact title) can finish one; a typed request linked later by its run finishes it then, outside this answer",
+      }),
+  })
+  .meta({ id: "MindMapRequestAnswer" });
 
 export const ownErrors = {
   "400": validationErrorResponse,
@@ -58,11 +70,11 @@ export const ownMindMapPaths = {
       },
       responses: {
         "200": {
-          content: { "application/json": { schema: ownMindMapEnvelopeSchema } },
+          content: { "application/json": { schema: mindMapRequestAnswerSchema } },
           description: "The map is ready, or the request already ended",
         },
         "202": {
-          content: { "application/json": { schema: ownMindMapEnvelopeSchema } },
+          content: { "application/json": { schema: mindMapRequestAnswerSchema } },
           description: "The request is being read or its map drawn",
           headers: z.object({
             Location: z
@@ -138,11 +150,11 @@ export const ownMindMapPaths = {
       requestParams: { path: mindMapPathParamsSchema },
       responses: {
         "200": {
-          content: { "application/json": { schema: ownMindMapEnvelopeSchema } },
+          content: { "application/json": { schema: mindMapRequestAnswerSchema } },
           description: "The map is ready, or the request already ended",
         },
         "202": {
-          content: { "application/json": { schema: ownMindMapEnvelopeSchema } },
+          content: { "application/json": { schema: mindMapRequestAnswerSchema } },
           description: "The request is being read or its map drawn",
           headers: z.object({
             Location: z

@@ -115,8 +115,11 @@ export async function loadOnboardingMissionsView({
     .flatMap((mission) => mission.steps.map((step) => ({ mission: mission.key, step })))
     .find(({ step }) => step.state === "open" && "opens" in step);
 
+  // A settlement whose transaction rolled back after it ran finished nothing.
+  const done = new Set(missions.flatMap(({ key, state }) => (state === "done" ? [key] : [])));
+
   return {
-    finished: [...finished],
+    finished: finished.filter((key) => done.has(key)),
     missions,
     next: next ? { mission: next.mission, step: next.step.key } : null,
   };

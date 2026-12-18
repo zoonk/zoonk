@@ -18,6 +18,9 @@ import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
 import { type GoalPathView, type GoalView } from "../../goals/goal-contract";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { settleExamBackgroundPlacement } from "../../learner/placement/background-placement";
+import { type OnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-contract";
+import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
+import { trackFinishedMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { saveWorkAnswerFromGoals } from "../../profile/questions/infer-work-answer";
 import { updateLearningProfile } from "../../profile/update-learning-profile";
@@ -149,23 +152,17 @@ async function putQuestionsOff(goal: Goal): Promise<void> {
   }
 }
 
-/** Requires an owned goal; remembers skipped answers too. A language goal whose reason is a certificate it knows moves to an exam goal for it. */
-async function saveOnboardingQuestion({
-  goalId,
+/** Remembers skipped answers too. A language goal whose reason is a certificate it knows moves to an exam goal for it. */
+async function saveOwnedAnswer({
+  goal,
   input,
-  locale = "en",
+  locale,
 }: {
-  locale?: SupportedLocale;
-  goalId: string;
+  goal: Goal;
   input: OnboardingAnswerInput;
+  locale: SupportedLocale;
 }): Promise<OnboardingAnswerResult> {
-  const owned = await findOwnedGoal(goalId);
-
-  if (owned.status !== "ready") {
-    return owned;
-  }
-
-  const { goal } = owned;
+  const goalId = goal.id;
 
   if (!isPathAnswer({ goal, input })) {
     return { status: "invalid" };
@@ -225,7 +222,40 @@ async function saveOnboardingQuestion({
   return { movedTo: null, status: "saved" };
 }
 
-type AnswerRequest = Omit<Parameters<typeof saveOnboardingQuestion>[0], "ordered">;
+type AnswerRequest = { goalId: string; input: OnboardingAnswerInput; locale?: SupportedLocale };
+
+type SavedAnswer = Extract<OnboardingAnswerResult, { status: "saved" }> & {
+  onboardingMissions: OnboardingMissionsView | null;
+};
+
+/** Requires an owned goal. The answer comes back with the missions it finished, a moved goal's included. */
+async function saveOnboardingQuestion({
+  goalId,
+  input,
+  locale = "en",
+}: AnswerRequest): Promise<Exclude<OnboardingAnswerResult, { status: "saved" }> | SavedAnswer> {
+  const owned = await findOwnedGoal(goalId);
+
+  if (owned.status !== "ready") {
+    return owned;
+  }
+
+  const { finished, result } = await trackFinishedMissions(() =>
+    saveOwnedAnswer({ goal: owned.goal, input, locale }),
+  );
+
+  if (result.status !== "saved") {
+    return result;
+  }
+
+  const onboardingMissions = await loadOnboardingMissionsView({
+    finished,
+    goalId: result.movedTo?.id ?? goalId,
+    userId: owned.userId,
+  });
+
+  return { ...result, onboardingMissions };
+}
 
 export type { PathOnboardingAnswerInput } from "./path-onboarding-contract";
 
@@ -234,7 +264,11 @@ export async function answerPathOnboardingQuestion({
   ...request
 }: Omit<AnswerRequest, "input"> & { input: PathOnboardingAnswerInput }): Promise<
   | Exclude<OnboardingAnswerResult, { status: "saved" | "dayTooShort" }>
-  | { movedTo: GoalPathView | null; status: "saved" }
+  | {
+      movedTo: GoalPathView | null;
+      onboardingMissions: OnboardingMissionsView | null;
+      status: "saved";
+    }
 > {
   return saveOnboardingQuestion({ ...request, input });
 }

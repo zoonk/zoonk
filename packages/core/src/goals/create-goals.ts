@@ -16,6 +16,9 @@ import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { settleExamBackgroundPlacement } from "../learner/placement/background-placement";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { readTestedLanguage } from "../library/exams/blueprint-language";
+import { type OnboardingMissionsView } from "../onboarding-missions/onboarding-missions-contract";
+import { loadOnboardingMissionsView } from "../onboarding-missions/onboarding-missions-view";
+import { trackFinishedMissions } from "../onboarding-missions/settle-onboarding-missions";
 import { toIsoDate } from "../plans/path/plan-date";
 import { assertTargetDates, withPlannableDate } from "../plans/target-date-range";
 import { saveWorkAnswerFromGoals } from "../profile/questions/infer-work-answer";
@@ -46,6 +49,7 @@ type GoalCreateResult<View = GoalView> =
   | {
       firstLesson: OnboardingFirstLesson | null;
       goals: View[];
+      onboardingMissions: OnboardingMissionsView | null;
       refused: GoalRefusal[];
       status: "created";
     }
@@ -202,57 +206,59 @@ async function saveGoals({
   const testedLanguages = await loadTestedLanguages(input.goals);
 
   /** One at a time, so each claim counts the goals created before it. */
-  const results = await input.goals.reduce<Promise<CreatedGoals>>(
-    async (previous, draft, index) => {
-      const state = await previous;
+  const { finished, result: results } = await trackFinishedMissions(() =>
+    input.goals.reduce<Promise<CreatedGoals>>(
+      async (previous, draft, index) => {
+        const state = await previous;
 
-      if (state.existingId) {
-        return state;
-      }
+        if (state.existingId) {
+          return state;
+        }
 
-      const id = crypto.randomUUID();
+        const id = crypto.randomUUID();
 
-      const decision = await createGoal({
-        card: readCardPlace({ draft, index }),
-        courseStart,
-        draft,
-        id,
-        input,
-        keptReading,
-        select: draft.kind === "explain" ? state.ids.length === 0 : !state.createdStudy,
-        sentSourceIds: index === 0 ? input.sourceIds : undefined,
-        sourcePlanId,
-        testedLanguage:
-          (draft.kind === "exam" && testedLanguages.get(draft.examBlueprintId ?? "")) || null,
-        userId,
-        viewer,
-      });
+        const decision = await createGoal({
+          card: readCardPlace({ draft, index }),
+          courseStart,
+          draft,
+          id,
+          input,
+          keptReading,
+          select: draft.kind === "explain" ? state.ids.length === 0 : !state.createdStudy,
+          sentSourceIds: index === 0 ? input.sourceIds : undefined,
+          sourcePlanId,
+          testedLanguage:
+            (draft.kind === "exam" && testedLanguages.get(draft.examBlueprintId ?? "")) || null,
+          userId,
+          viewer,
+        });
 
-      if (decision.status === "existing") {
-        return courseStart || sourcePlanId
-          ? { ...state, existingId: decision.goalId }
-          : {
-              ...state,
-              exams: draft.kind === "exam" ? [...state.exams, decision.goalId] : state.exams,
-              ids: [...state.ids, decision.goalId],
-            };
-      }
+        if (decision.status === "existing") {
+          return courseStart || sourcePlanId
+            ? { ...state, existingId: decision.goalId }
+            : {
+                ...state,
+                exams: draft.kind === "exam" ? [...state.exams, decision.goalId] : state.exams,
+                ids: [...state.ids, decision.goalId],
+              };
+        }
 
-      if (decision.status === "allowed") {
-        return {
-          ...state,
-          created: [...state.created, id],
-          createdStudy: state.createdStudy || draft.kind !== "explain",
-          exams: draft.kind === "exam" ? [...state.exams, id] : state.exams,
-          ids: [...state.ids, id],
-        };
-      }
+        if (decision.status === "allowed") {
+          return {
+            ...state,
+            created: [...state.created, id],
+            createdStudy: state.createdStudy || draft.kind !== "explain",
+            exams: draft.kind === "exam" ? [...state.exams, id] : state.exams,
+            ids: [...state.ids, id],
+          };
+        }
 
-      return isRefusedUsage(decision)
-        ? { ...state, refused: [...state.refused, { decision, index }] }
-        : state;
-    },
-    Promise.resolve({ created: [], createdStudy: false, exams: [], ids: [], refused: [] }),
+        return isRefusedUsage(decision)
+          ? { ...state, refused: [...state.refused, { decision, index }] }
+          : state;
+      },
+      Promise.resolve({ created: [], createdStudy: false, exams: [], ids: [], refused: [] }),
+    ),
   );
 
   if (results.existingId) {
@@ -298,14 +304,16 @@ async function saveGoals({
 
   const main = goals[0];
 
-  const [opening, views] = await Promise.all([
+  const [opening, views, onboardingMissions] = await Promise.all([
     main ? readGoalOpening(main) : null,
     loadGoalViews({ activeGoalId, goals }),
+    loadOnboardingMissionsView({ finished, goalId: mainId, userId }),
   ]);
 
   return {
     firstLesson: opening?.firstLesson ?? null,
     goals: views,
+    onboardingMissions,
     refused: results.refused,
     status: "created",
   };

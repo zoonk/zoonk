@@ -5,6 +5,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { logWarning } from "@zoonk/utils/logger";
 import { testEventContext, testSkipRow, trackTestEvents } from "../../analytics/test-events";
 import { owePlanStartLessons } from "../../follow-ups/owe-goal-lessons";
+import { withOnboardingMissions } from "../../onboarding-missions/with-onboarding-missions";
 import { loadPlacementPlan } from "../_utils/goal-skill-graph";
 import { findOwnedGoal, getAnswerTimeZone } from "../_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";
@@ -79,13 +80,21 @@ async function declinePlacement(goal: Goal) {
  * questions. `unavailable`: an exam goal's Focus test has no "from scratch", only "Skip for now",
  * which is a finish with nothing answered.
  */
-export async function finishGoalPlacement({
+type PlacementFinish = { goalId: string; input: PlacementCompletionInput };
+
+/** A finished placement can finish an onboarding mission (Courses' check your level, Personalize). */
+export function finishGoalPlacement(request: PlacementFinish) {
+  return withOnboardingMissions({
+    done: ["ready"],
+    goalId: request.goalId,
+    write: () => finishOwnPlacement(request),
+  });
+}
+
+async function finishOwnPlacement({
   goalId,
   input,
-}: {
-  goalId: string;
-  input: PlacementCompletionInput;
-}): Promise<FinishPlacementResult> {
+}: PlacementFinish): Promise<FinishPlacementResult> {
   const owned = await findOwnedGoal(goalId);
 
   if (owned.status !== "ready") {

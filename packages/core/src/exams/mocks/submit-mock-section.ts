@@ -5,6 +5,7 @@ import { getStudyTimeZone } from "../../learner/_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { isStillAsked } from "../../library/items/item-image";
+import { withOnboardingMissions } from "../../onboarding-missions/with-onboarding-missions";
 import { routeNextModule } from "../scoring/adaptive-routing";
 import { handInMock, wakeSettlement } from "./_utils/hand-in-mock";
 import { readHandInView } from "./_utils/hand-in-view";
@@ -121,15 +122,21 @@ function refuseHandIn({
 }
 
 /** Scores and moves the section from the sitting read under the learner's lock, which saves take too. */
-export async function submitMockSection({
+type SectionSubmit = { blockId: string; input: MockTimeZoneInput; section: number };
+
+/** The last section hands the mock in, which can finish an onboarding mission (Exams' mock). */
+export function submitMockSection(request: SectionSubmit) {
+  return withOnboardingMissions({
+    done: ["expired", "finished", "next", "notRunning"],
+    write: () => submitOwnSection(request),
+  });
+}
+
+async function submitOwnSection({
   blockId,
   input,
   section,
-}: {
-  blockId: string;
-  input: MockTimeZoneInput;
-  section: number;
-}): Promise<SubmitMockSectionResult> {
+}: SectionSubmit): Promise<SubmitMockSectionResult> {
   const found = await findOwnedMock(blockId);
 
   if (found.status !== "ready") {

@@ -4,6 +4,7 @@ import { trackPlanEdited } from "../analytics/track-plan-edited";
 import { getToolKey } from "../library/chapters/chapter-tools";
 import { type SetupLesson, findSetupLesson } from "../library/tools/find-or-create-setup-lesson";
 import { type SetupLessonWriting } from "../library/tools/setup-lesson-contract";
+import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-missions";
 import { findOwnedPlan } from "./_utils/owned-plan";
 import { type PlanContext } from "./_utils/plan-context";
 import { loadPlanAtToken } from "./_utils/plan-token";
@@ -127,13 +128,21 @@ async function toOperations({
   ];
 }
 
-export async function choosePlanTools({
+type ToolChoiceRequest = { goalId: string; input: PlanToolChoiceInput };
+
+/** Chosen tools are a plan edit, which can finish an onboarding mission. */
+export function choosePlanTools(request: ToolChoiceRequest) {
+  return withOnboardingMissions({
+    done: ["applied"],
+    goalId: request.goalId,
+    write: () => chooseOwnedPlanTools(request),
+  });
+}
+
+async function chooseOwnedPlanTools({
   goalId,
   input,
-}: {
-  goalId: string;
-  input: PlanToolChoiceInput;
-}): Promise<PlanToolChoiceResult> {
+}: ToolChoiceRequest): Promise<PlanToolChoiceResult> {
   const owned = await findOwnedPlan({ goalId, timeZone: input.timeZone });
 
   if (owned.status !== "ready") {
