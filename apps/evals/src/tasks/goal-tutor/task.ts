@@ -147,6 +147,14 @@ async function generate({
 
   const result = await generateGoalTutorAnswer({
     ...input,
+    countUnmetRequest: (kind) => {
+      requests.push(`cantDo: ${kind}`);
+      return Promise.resolve();
+    },
+    draw: ({ form, what }) => {
+      offers.push(`draw ${form}: ${what}`);
+      return Promise.resolve({ status: "drawing" as const });
+    },
     links,
     lookUp: ({ area, query, what }) => {
       const answer = lookUps?.[what] ?? { status: "notFound" as const, what };
@@ -162,14 +170,6 @@ async function generate({
       offers.push(`${tool}${asked ? ` (${asked})` : ""}: ${answer.status}${locked}`);
       results.push(answer);
       return Promise.resolve(answer);
-    },
-    countUnmetRequest: (kind) => {
-      requests.push(`cantDo: ${kind}`);
-      return Promise.resolve();
-    },
-    draw: ({ form, what }) => {
-      offers.push(`draw ${form}: ${what}`);
-      return Promise.resolve({ status: "drawing" as const });
     },
     proposeChange: ({ changes, teaching }) => {
       const plan = changes.length > 0 ? standInPlanChange({ changes, planChange }) : null;
