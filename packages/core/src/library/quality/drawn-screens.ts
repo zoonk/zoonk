@@ -61,7 +61,7 @@ export function drawScreen({
     };
   }
 
-  if (screen.kind === "mathCheck") {
+  if (!("visual" in screen)) {
     return { problems: [], screen, tables: [] };
   }
 

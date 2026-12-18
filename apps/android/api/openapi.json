@@ -72856,6 +72856,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -72979,6 +72990,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -73055,6 +73077,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "template": {
             "type": "string",
@@ -73388,6 +73421,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -73548,6 +73592,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -73666,6 +73721,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "template": {
             "type": "string",
@@ -73883,6 +73949,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -73986,6 +74063,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -74062,6 +74150,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "template": {
             "type": "string",
@@ -74552,6 +74651,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -74776,6 +74886,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -74933,6 +75054,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "template": {
             "type": "string",
@@ -75158,6 +75290,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -75245,6 +75388,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -75324,6 +75478,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "template": {
             "type": "string",
@@ -75756,6 +75921,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -75897,6 +76073,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "template": {
             "type": "string",
@@ -76106,6 +76293,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "template": {
             "type": "string",
@@ -76333,6 +76531,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -76409,6 +76618,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "template": {
             "type": "string",
@@ -76770,6 +76990,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -76928,6 +77159,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -77069,6 +77311,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -77189,6 +77442,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "template": {
             "type": "string",
@@ -77323,6 +77587,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "template": {
             "type": "string",
@@ -77498,6 +77773,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -77638,6 +77924,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "template": {
             "type": "string",
@@ -77780,6 +78077,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "template": {
             "type": "string",
@@ -77936,6 +78244,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -78071,6 +78390,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -78169,6 +78499,17 @@
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
           },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
           "template": {
             "type": "string",
             "enum": [
@@ -78259,6 +78600,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "template": {
             "type": "string",
@@ -78361,6 +78713,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "template": {
             "type": "string",
@@ -78550,6 +78913,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 240 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "template": {
             "type": "string",
@@ -80398,6 +80772,11 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "explains": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               },
               "explore": {
                 "oneOf": [
@@ -84877,6 +85256,11 @@
       "PlayableLibraryStepHookContentGuess": {
         "type": "object",
         "properties": {
+          "context": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 1200 characters or fewer."
+          },
           "image": {
             "type": "object",
             "properties": {
@@ -84913,6 +85297,53 @@
             "items": {
               "type": "object",
               "properties": {
+                "consequence": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "computed",
+                        "quoted",
+                        "shown"
+                      ]
+                    },
+                    "quote": {
+                      "type": "object",
+                      "properties": {
+                        "limit": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 160 characters or fewer."
+                        },
+                        "source": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 160 characters or fewer."
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 400 characters or fewer."
+                        }
+                      },
+                      "required": [
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 400 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
                 "id": {
                   "type": "string",
                   "minLength": 1,
@@ -84944,6 +85375,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 400 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "variant": {
             "type": "string",

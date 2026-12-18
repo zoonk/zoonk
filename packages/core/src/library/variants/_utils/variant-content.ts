@@ -1,6 +1,6 @@
 import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type WrittenVariant } from "@zoonk/ai/tasks/variants/step-variant";
-import { type CourseLevel, type StepKind } from "@zoonk/db";
+import { type StepKind } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { drawScreen } from "../../quality/drawn-screens";
 import { checkScreenText } from "../../quality/lesson-code-checks";
@@ -46,13 +46,11 @@ function toWrittenScreen(written: WrittenVariant): WrittenScreen {
 
 export function toVariantContent({
   language,
-  level,
   original,
   stepKind,
   written,
 }: {
   language: string;
-  level: CourseLevel;
   original: unknown;
   stepKind: StepKind;
   written: WrittenVariant;
@@ -76,7 +74,7 @@ export function toVariantContent({
 
   const content = { ...converted.content, ...getCarriedFields(original) };
   const parsed = safeParseStepContent(stepKind, content);
-  const textProblems = checkScreenText({ language, level, screen });
+  const textProblems = checkScreenText({ language, screen });
 
   if (!parsed.success || textProblems.length > 0) {
     return {

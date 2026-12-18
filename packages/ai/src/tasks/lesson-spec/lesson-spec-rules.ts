@@ -4,7 +4,9 @@ import { type LessonVisualKind } from "./lesson-visuals";
 
 /**
  * `application` becomes a check (or an activity) set in a realistic situation. `guess` is the
- * unscored question that follows the first explanation.
+ * unscored question that follows the first explanation. A situation lesson acts first: `decision`
+ * is the learner's unscored move before the idea is explained, and `wayBack` reopens it to change
+ * one thing and compare.
  */
 export const LESSON_SCREEN_KINDS = [
   "hook",
@@ -14,6 +16,8 @@ export const LESSON_SCREEN_KINDS = [
   "check",
   "activity",
   "application",
+  "decision",
+  "wayBack",
 ] as const;
 
 export type LessonScreenKind = (typeof LESSON_SCREEN_KINDS)[number];
@@ -37,13 +41,47 @@ export type LessonScreen = {
   /** The picture's description, only when `visualKind` is a picture. */
   visual: string | null;
   activityTemplate: string | null;
+  /**
+   * On a situation's explanation, the decision it explains; on its way back, the decision it
+   * reopens. An index into the lesson's `screens`, from 0.
+   */
+  decision?: number | null;
 };
+
+/** The job a situation lesson puts the learner in; `goal` is the title of its acting screens. */
+export type LessonSituation = { role: string; goal: string; stakes: string };
+
+export const LESSON_FORMS = [
+  "exactDiagram",
+  "explorable",
+  "table",
+  "chart",
+  "timeline",
+  "workedSteps",
+  "code",
+  "scene",
+] as const;
+
+export type LessonForm = (typeof LESSON_FORMS)[number];
+
+/** The lead form is paid with the lesson; each alternate is drawn when a learner asks for it. */
+export type LessonForms = { lead: LessonForm; alternates: { form: LessonForm; brief: string }[] };
+
+export const MAX_ALTERNATE_FORMS = 2;
+
+/** A plan written before situations, or an explanation lesson, has no decision to act on. */
+export function hasSituation(spec: Pick<LessonSpec, "screens" | "situation">): boolean {
+  return Boolean(spec.situation) && spec.screens.some((screen) => screen.kind === "decision");
+}
 
 export function isPlannedActivity({
   activityTemplate,
   kind,
 }: Pick<LessonScreen, "activityTemplate" | "kind">): boolean {
-  return kind === "activity" || (kind === "application" && Boolean(activityTemplate));
+  return (
+    kind === "activity" ||
+    ((kind === "application" || kind === "decision") && Boolean(activityTemplate))
+  );
 }
 
 export type LessonSpec = {
@@ -56,6 +94,9 @@ export type LessonSpec = {
   estimatedMinutes: number;
   /** A second take's opening wrong answer: its number in the list the plan was given, from 1. */
   opensOn?: number;
+  /** Null for an explanation lesson; plans written before situations have none. */
+  situation?: LessonSituation | null;
+  forms?: LessonForms;
 };
 
 /** Screens are a tweet long, so a lesson goes deep in more of them rather than longer ones. */
@@ -73,9 +114,11 @@ const SCREEN_SECONDS: Record<LessonScreenKind, number> = {
   activity: 40,
   application: 40,
   check: 20,
+  decision: 30,
   explanation: 15,
   guess: 20,
   hook: 15,
+  wayBack: 25,
   workedExample: 45,
 };
 
@@ -90,6 +133,7 @@ const SKILL_TEACHING_KINDS: ReadonlySet<LessonScreenKind> = new Set([
 type LessonSpecIssueCode =
   | "activityTemplate"
   | "application"
+  | "decision"
   | "hook"
   | "skillReference"
   | "unpracticedSkill"
@@ -115,16 +159,64 @@ export function getMaxLessonMinutes({
     : LESSON_SIZE.maxMinutes;
 }
 
-function getShapeIssues(spec: LessonSpec) {
+function getOpeningIssue(spec: LessonSpec) {
   const { screens } = spec;
   const hooks = screens.filter((screen) => screen.kind === "hook").length;
-  const applications = screens.filter((screen) => screen.kind === "application").length;
 
-  return [
+  if (spec.situation) {
+    return (
+      (screens[0]?.kind !== "explanation" || hooks > 0) && {
+        code: "hook" as const,
+        detail: "A situation lesson opens with a context explanation and has no hook.",
+      }
+    );
+  }
+
+  return (
     (screens[0]?.kind !== "hook" || hooks !== 1) && {
       code: "hook" as const,
       detail: "The lesson must open with exactly one hook screen.",
+    }
+  );
+}
+
+/** Every explanation and way back of a situation points at a decision planned before it. */
+function getDecisionIssues(spec: LessonSpec) {
+  const { screens } = spec;
+  const decisions = screens.flatMap((screen, index) => (screen.kind === "decision" ? [index] : []));
+  const acted = spec.situation ? decisions.length > 0 : decisions.length === 0;
+
+  const pointsAtDecision = screens.every((screen, index) => {
+    const target = screen.decision ?? null;
+
+    if (screen.kind === "wayBack") {
+      return target !== null && target < index && decisions.includes(target);
+    }
+
+    return target === null || (screen.kind === "explanation" && decisions.includes(target));
+  });
+
+  return [
+    !acted && {
+      code: "decision" as const,
+      detail: spec.situation
+        ? "A situation lesson needs a decision screen."
+        : "Only a situation lesson has decision screens.",
     },
+    !pointsAtDecision && {
+      code: "decision" as const,
+      detail: "A screen points at a screen that isn't one of the lesson's decisions.",
+    },
+  ].filter((issue) => issue !== false);
+}
+
+function getShapeIssues(spec: LessonSpec) {
+  const { screens } = spec;
+  const applications = screens.filter((screen) => screen.kind === "application").length;
+
+  return [
+    getOpeningIssue(spec),
+    ...getDecisionIssues(spec),
     (applications !== 1 || screens.at(-1)?.kind !== "application") && {
       code: "application" as const,
       detail: `Has ${applications} application screens; a lesson ends with exactly one.`,

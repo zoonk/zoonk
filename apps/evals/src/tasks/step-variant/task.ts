@@ -14,13 +14,12 @@ import { TEST_CASES } from "./test-cases";
 type StepVariantOutput = Awaited<ReturnType<typeof generateStepVariant>>["data"];
 
 function checkOutput({ input, output }: { input: Record<string, unknown>; output: string }) {
-  const { language, level, screen } = input as GenerateStepVariantParams;
+  const { language, screen } = input as GenerateStepVariantParams;
 
   const written = JSON.parse(output) as StepVariantOutput;
 
   const checked = toVariantContent({
     language,
-    level,
     original: screen.content,
     stepKind: screen.kind,
     written,

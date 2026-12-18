@@ -6,6 +6,7 @@ import { exploreActivitySchema } from "../../activities/activity-templates";
 import {
   choiceOptionSchema,
   choiceOptionsSchema,
+  consequenceSchema,
   explanationSchema,
   idSchema,
   languageCodeSchema,
@@ -13,6 +14,7 @@ import {
   pictureRequestSchema,
   promptSchema,
   richTextSchema,
+  situationSchema,
   stepImageRequestSchema,
 } from "./content-schemas";
 import { grammarTipSchema } from "./grammar-tip-schema";
@@ -23,15 +25,29 @@ const mathSchema = aimForCharacters(z.string().min(1), MATH_TARGET);
 
 const visualSchema = lessonVisualSchema.optional();
 
+/**
+ * A guess is the learner's unscored move. Inside a situation it's the decision: `question` is the
+ * instruction line, `context` sets the case, and each option shows its own `consequence` once
+ * picked (`reveal` is the sound move's, for readers that show one line to everyone).
+ */
 export const hookContentSchema = z.discriminatedUnion("variant", [
   z
     .object({
+      context: richTextSchema.optional(),
       image: stepImageRequestSchema.optional(),
       options: choiceOptionsSchema(
-        z.object({ id: idSchema, isCorrect: z.boolean(), text: optionTextSchema }).strict(),
+        z
+          .object({
+            consequence: consequenceSchema.optional(),
+            id: idSchema,
+            isCorrect: z.boolean(),
+            text: optionTextSchema,
+          })
+          .strict(),
       ),
       question: promptSchema,
       reveal: explanationSchema,
+      situation: situationSchema.optional(),
       variant: z.literal("guess"),
       visual: visualSchema,
     })
@@ -60,9 +76,14 @@ const exampleLineSlotSchema = z
  * A language lesson's tip carries its steps in `tip`, which the players draw; `text` then lists the
  * same steps for readers that take text alone.
  */
+/**
+ * `explains` is the step position of the situation's decision this explanation names, so a learner
+ * who reads first sees it before that decision.
+ */
 export const explanationContentSchema = z
   .object({
     exampleLineSlot: exampleLineSlotSchema.optional(),
+    explains: z.number().int().nonnegative().optional(),
     explore: exploreActivitySchema.optional(),
     image: stepImageRequestSchema.optional(),
     text: richTextSchema,

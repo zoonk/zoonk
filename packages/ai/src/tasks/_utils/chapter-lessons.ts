@@ -7,6 +7,8 @@ export type ChapterLesson = {
   ideas?: string[];
   /** The cases, numbers and questions it uses: its screens once written, its plan before that. */
   examples?: string[];
+  /** Its situation's role and stakes, which later lessons in the chapter keep. */
+  situation?: string;
 };
 
 const ORDER_LABELS: Record<ChapterLesson["order"], string> = {
@@ -22,6 +24,7 @@ function formatLesson(lesson: ChapterLesson): string {
   return [
     `- ${ORDER_LABELS[lesson.order]}: ${lesson.title}`,
     lesson.canDo ? `  Can do: ${lesson.canDo}` : null,
+    lesson.situation ? `  Situation: ${lesson.situation}` : null,
     ...formatItems("Ideas", lesson.ideas),
     ...formatItems("Examples", lesson.examples),
   ]

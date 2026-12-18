@@ -22,6 +22,7 @@ const EXAMPLE_FIELDS: Partial<Record<StepKind, readonly string[]>> = {
 const EXAMPLE_SCREENS: ReadonlySet<LessonSpec["screens"][number]["kind"]> = new Set([
   "application",
   "check",
+  "decision",
   "guess",
   "hook",
   "workedExample",
@@ -67,10 +68,11 @@ function describeLesson({
   spec: unknown;
   steps: readonly StoredStep[];
   summary: unknown;
-}): Pick<ChapterLesson, "examples" | "ideas"> {
+}): Pick<ChapterLesson, "examples" | "ideas" | "situation"> {
   const planned = parseStoredLessonSpec(spec);
   const summaryIdeas = readLessonMapSentences(summary);
   const written = steps.flatMap((step) => describeStep(step) ?? []);
+  const situation = planned?.situation;
 
   return {
     examples: (written.length > 0 ? written : getPlannedExamples(planned)).slice(0, MAX_EXAMPLES),
@@ -78,6 +80,9 @@ function describeLesson({
       summaryIdeas.length > 0
         ? summaryIdeas
         : (planned?.skills.map((skill) => skill.description) ?? []),
+    ...(situation
+      ? { situation: `${situation.role} ${situation.goal.replace(/[.!?]+$/u, "")}.` }
+      : {}),
   };
 }
 

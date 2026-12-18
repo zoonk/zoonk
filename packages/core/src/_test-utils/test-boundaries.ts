@@ -139,6 +139,20 @@ export const boundaries = {
   "@zoonk/ai/tasks/profile/background-placement": { judgeBackgroundPlacement: vi.fn() },
   "@zoonk/ai/tasks/profile/practitioner-audience": { judgePractitionerAudience: vi.fn() },
   "@zoonk/ai/tasks/quality/challenge-quality-check": { checkChallengeQuality: vi.fn() },
+  // A newcomer can act on every screen and picks no option, unless a test says otherwise.
+  "@zoonk/ai/tasks/quality/lesson-cold-read": {
+    readCold: vi.fn(async () => ({
+      data: {
+        answer: null,
+        enoughToAct: true,
+        firstMove: null,
+        giveaway: null,
+        missing: null,
+        object: "",
+        task: "",
+      },
+    })),
+  },
   "@zoonk/ai/tasks/quality/lesson-quality-check": { checkLessonQuality: vi.fn() },
   "@zoonk/ai/tasks/research/exam-identity-decision": { decideExamIdentity: vi.fn() },
   "@zoonk/ai/tasks/variants/example-lines": { generateExampleLines: vi.fn() },

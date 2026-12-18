@@ -11,6 +11,7 @@ import { writtenLessonVisualOf, writtenVisualSchema } from "../visuals/visual-sc
 export const MIN_OPTIONS = 2;
 export const MAX_GUESS_OPTIONS = 4;
 export const MAX_CHECK_OPTIONS = 5;
+export const MAX_DECISION_OPTIONS = 3;
 const MIN_WORKED_STEPS = 2;
 
 export const LESSON_MAP_SHAPES = ["hub", "nested"] as const;
@@ -103,6 +104,41 @@ const typedAnswerScreen = z.object({
   visual,
 });
 
+export const CONSEQUENCE_KINDS = ["computed", "quoted", "shown"] as const;
+
+/**
+ * The learner's unscored move in a situation, before the idea is explained. Each option's
+ * consequence is computed (its arithmetic shown), quoted (a sentence of a teaching screen, copied
+ * exactly, that code checks) or shown (what the move made). Code drops a consequence it can't
+ * prove and falls back to a guess.
+ */
+const quotedSentence = z.object({
+  screen: z.number().int(),
+  quote: z.string(),
+  source: z.string().nullable(),
+  limit: z.string().nullable(),
+});
+
+const consequence = z.object({
+  kind: z.enum(CONSEQUENCE_KINDS),
+  text: z.string(),
+  quote: quotedSentence.nullable(),
+});
+
+const decisionOption = z.object({ text: z.string(), isSound: z.boolean(), consequence });
+
+const decisionScreen = z.object({
+  kind: z.literal("decision"),
+  instruction: z.string(),
+  context: z.string().nullable(),
+  options: z.array(decisionOption).min(MIN_OPTIONS).max(MAX_DECISION_OPTIONS),
+  image: imageRequestSchema,
+  visual,
+});
+
+/** Reopens its decision; code copies the decision and gives it this instruction. */
+const wayBackScreen = z.object({ kind: z.literal("wayBack"), instruction: z.string() });
+
 /** `content` is JSON text, since each template has its own fields that code validates. */
 const activityScreen = z.object({
   kind: z.literal("activity"),
@@ -132,11 +168,13 @@ export const lessonMapSchema = z.object({
 export const WRITTEN_SCREEN_SCHEMAS = {
   activity: activityScreen,
   check: checkScreen,
+  decision: decisionScreen,
   explanation: explanationScreen,
   hookGuess: hookGuessScreen,
   hookText: hookTextScreen,
   mathCheck: mathCheckScreen,
   typedAnswer: typedAnswerScreen,
+  wayBack: wayBackScreen,
   workedExample: workedExampleScreen,
 } as const;
 
@@ -144,12 +182,13 @@ export const WRITTEN_SCREEN_SCHEMAS = {
  * What a lesson call can write: a chart or plot drawn from a table only with `DATA`, and a typed
  * answer only for exams that ask short written answers, so a call never reads shapes core rejects.
  */
-export type WrittenLessonScope = { data: boolean; shortAnswers: boolean };
+export type WrittenLessonScope = { data: boolean; shortAnswers: boolean; situations: boolean };
 
 function screenUnion<LEAD extends z.ZodRawShape>({
   data,
   lead,
   shortAnswers,
+  situations,
 }: WrittenLessonScope & { lead: LEAD }) {
   const drawing = writtenLessonVisualOf({ data }).nullable();
 
@@ -168,6 +207,7 @@ function screenUnion<LEAD extends z.ZodRawShape>({
     withLead(mathCheckScreenWithBasis),
     ...(shortAnswers ? [drawn(typedAnswerScreenWithBasis)] : []),
     withLead(activityScreen),
+    ...(situations ? [drawn(decisionScreen), withLead(wayBackScreen)] : []),
   ]);
 }
 
@@ -183,7 +223,12 @@ export function numberedScreenSchemaOf(scope: WrittenLessonScope) {
   return screenUnion({ ...scope, lead: { screen: z.number().int() } });
 }
 
-const writtenScreenSchema = screenUnion({ data: true, lead: {}, shortAnswers: true });
+const writtenScreenSchema = screenUnion({
+  data: true,
+  lead: {},
+  shortAnswers: true,
+  situations: true,
+});
 
 export type WrittenScreen = z.infer<typeof writtenScreenSchema>;
 export type WrittenScreenKind = WrittenScreen["kind"];
@@ -202,9 +247,11 @@ const WRITTEN_KINDS_BY_SCREEN: Readonly<Record<LessonScreenKind, readonly Writte
   activity: ["activity"],
   application: ["check", "mathCheck"],
   check: ["check", "mathCheck"],
+  decision: ["decision"],
   explanation: ["explanation"],
   guess: ["hookGuess"],
   hook: ["hookText"],
+  wayBack: ["wayBack"],
   workedExample: ["workedExample"],
 };
 

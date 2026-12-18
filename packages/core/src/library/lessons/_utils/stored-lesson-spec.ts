@@ -1,4 +1,5 @@
 import {
+  LESSON_FORMS,
   LESSON_SCREEN_KINDS,
   type LessonScreen,
   type LessonSpec,
@@ -25,12 +26,19 @@ const storedLessonSpecSchema: z.ZodType<LessonSpec> = z.object({
   canDo: z.string(),
   description: z.string(),
   estimatedMinutes: z.number(),
+  forms: z
+    .object({
+      alternates: z.array(z.object({ brief: z.string(), form: z.enum(LESSON_FORMS) })),
+      lead: z.enum(LESSON_FORMS),
+    })
+    .optional(),
   screens: z
     .array(
       z
         .object({
           activityTemplate: z.string().nullable(),
           brief: z.string(),
+          decision: z.number().int().nonnegative().nullable().optional(),
           kind: z.enum(LESSON_SCREEN_KINDS),
           skills: z.array(z.number().int().nonnegative()),
           visual: z.string().nullable(),
@@ -42,6 +50,10 @@ const storedLessonSpecSchema: z.ZodType<LessonSpec> = z.object({
         })),
     )
     .min(1),
+  situation: z
+    .object({ goal: z.string(), role: z.string(), stakes: z.string() })
+    .nullable()
+    .optional(),
   skills: z
     .array(
       z.object({

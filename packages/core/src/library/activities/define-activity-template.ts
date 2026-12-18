@@ -1,6 +1,10 @@
 import { type DataObservation } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
 import { z } from "zod";
-import { promptSchema, stepImageRequestSchema } from "../steps/contract/content-schemas";
+import {
+  promptSchema,
+  situationSchema,
+  stepImageRequestSchema,
+} from "../steps/contract/content-schemas";
 import { type ActivityExpectedAnswer } from "./activity-expected-answer";
 import {
   type ActivityCheckKind,
@@ -97,6 +101,7 @@ function buildContentSchema<TId extends string, TFields extends z.ZodType>(
       fields,
       image: stepImageRequestSchema.optional(),
       prompt: promptSchema,
+      situation: situationSchema.optional(),
       template: z.literal(id),
     })
     .strict();

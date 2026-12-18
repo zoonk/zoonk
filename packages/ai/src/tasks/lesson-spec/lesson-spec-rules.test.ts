@@ -125,4 +125,30 @@ describe(getLessonSpecIssues, () => {
 
     expect(getCodes(spec(screens))).toStrictEqual(["skillReference"]);
   });
+
+  it("lets a situation lesson open on context and act before it explains", () => {
+    const situation = { goal: "Find one notebook's price", role: "You run the shop", stakes: "s" };
+
+    const screens = [
+      screen("explanation"),
+      screen("decision"),
+      screen("explanation", [0], { decision: 1 }),
+      screen("wayBack", [0], { decision: 1 }),
+      screen("check"),
+      screen("application"),
+    ];
+
+    expect(getCodes({ ...spec(screens), situation })).toStrictEqual([]);
+    expect(getCodes({ ...spec(screens), situation: null })).toStrictEqual(["hook", "decision"]);
+
+    const pointsNowhere = screens.map((item, index) =>
+      index === 3 ? { ...item, decision: 2 } : item,
+    );
+
+    expect(getCodes({ ...spec(pointsNowhere), situation })).toStrictEqual(["decision"]);
+
+    expect(getCodes({ ...spec([screen("hook", []), ...screens.slice(1)]), situation })).toContain(
+      "hook",
+    );
+  });
 });

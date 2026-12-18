@@ -8,6 +8,7 @@ import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../pr
 import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getOptionCharacterTarget, getScreenCharacterTarget } from "../_utils/screen-length";
+import { hasSituation } from "../lesson-spec/lesson-spec-rules";
 import {
   type LessonProblem,
   type LessonWritingContext,
@@ -106,6 +107,7 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
       noData: !params.data?.length,
       practitioner: Boolean(params.practitioner),
       shortAnswers: Boolean(params.shortAnswers),
+      situations: hasSituation(params.spec),
       usedSituations: Boolean(params.usedSituations?.length),
     },
   })

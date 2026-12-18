@@ -90,6 +90,27 @@ function exploreField(explore: { content: string; template: string } | null) {
   return checked?.ok ? { explore: checked.content } : {};
 }
 
+type WrittenConsequence = Extract<
+  DrawnScreen,
+  { kind: "decision" }
+>["options"][number]["consequence"];
+
+function toConsequence({ kind, quote, text }: WrittenConsequence) {
+  return {
+    kind,
+    ...(quote
+      ? {
+          quote: {
+            ...optional("limit", quote.limit),
+            ...optional("source", quote.source),
+            text: quote.quote.trim(),
+          },
+        }
+      : {}),
+    text: text.trim(),
+  };
+}
+
 function toTeachingContent(
   screen: Exclude<DrawnScreen, { kind: "activity" | "mathCheck" }>,
   allowImage: boolean,
@@ -111,6 +132,32 @@ function toTeachingContent(
         },
         kind: "hook",
       };
+    case "decision": {
+      const sound = screen.options.find((option) => option.isSound);
+
+      return {
+        content: {
+          ...optional("context", screen.context),
+          ...imageField(screen, allowImage),
+          options: shuffleAnswerOptions(
+            screen.options.map((option) => ({ ...option, isCorrect: option.isSound })),
+          ).map((option, index) => ({
+            consequence: toConsequence(option.consequence),
+            id: getOptionId(index),
+            isCorrect: option.isCorrect,
+            text: option.text.trim(),
+          })),
+          question: screen.instruction.trim(),
+          reveal: sound?.consequence.text.trim() ?? "",
+          variant: "guess",
+          ...visualField(screen),
+        },
+        kind: "hook",
+      };
+    }
+    case "wayBack":
+      // A way back is resolved into its decision before conversion; alone it has no content.
+      return { content: {}, kind: "hook" };
     case "hookText":
       return {
         content: {
