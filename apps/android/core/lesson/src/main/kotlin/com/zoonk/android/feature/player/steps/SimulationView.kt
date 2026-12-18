@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,8 +44,12 @@ import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonk
+import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.pow
 
 @Composable
 internal fun SimulationView(
@@ -168,18 +173,12 @@ internal fun SimulationView(
                     val practice = scene.runSituation(slot.practice.choices, RunContext(facts = slot.practice.facts, rule = rule))
                     if (practice is SituationRun.Ended) {
                         val reading = scene.readings.first { it.id == slot.readout.reading }
-                        Text(
-                            slot.readout.text.replace("{value}", scene.reading(reading, practice, locale)),
-                            Modifier.semantics {
-                                liveRegion =
-                                    LiveRegionMode.Polite
-                            },
-                        )
+                        RuleReadout(slot.readout.text.replace("{value}", scene.reading(reading, practice, locale)))
                     }
-                    TextButton(onClick = {
+                    RuleNotNow(enabled = !locked) {
                         actions.select(Simulation(rule = rule, skip = true))
                         actions.runPrimary()
-                    }, enabled = !locked) { Text(stringResource(R.string.situation_skip)) }
+                    }
                 }
             }
 
@@ -188,7 +187,7 @@ internal fun SimulationView(
                 val context = RunContext(facts = twist.facts)
                 if (part.showsScreen) {
                     QuestionText(twist.prompt)
-                    if (twist.kind == "predict" && scene.view.kind == "ledger") Ledger(scene, null, twist = twist)
+                    if (scene.view.kind == "ledger") Ledger(scene, null, twist = twist)
                 }
                 if (!part.showsTurn) return@QuestionScene
                 if (twist.kind == "plan") {
@@ -289,28 +288,83 @@ private fun Ledger(
                 ?.get(view.quantity)
                 ?: (twist?.facts?.get(view.fact) ?: fact.value).atTurn(turn)
         }
-    val high = values.max().coerceAtLeast(0.0)
-    val range = (high - values.min().coerceAtMost(0.0)).coerceAtLeast(1.0)
-    Text(if (run == null) view.factLabel else view.quantityLabel, style = MaterialTheme.typography.labelLarge)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    val locale = currentLocale()
+    val shortfall = if (run == null) null else scene.readings.find { it.quantity == view.quantity && it.negative != null }
+
+    fun text(value: Double): String {
+        shortfall?.negative?.takeIf { value < 0 }?.let { return it.replace("{value}", unit.format(-value, locale)) }
+        val amount = if (unit.kind == "money") value / 10.0.pow(unit.minorDigits) else value
+        return NumberFormat.getInstance(locale).apply { maximumFractionDigits = 2 }.format(amount)
+    }
+    val highest = values.max().coerceAtLeast(0.0)
+    val range = (highest - values.min().coerceAtMost(0.0)).coerceAtLeast(1.0)
+    val above = LEDGER_HEIGHT * highest / range
+    val anyBelow = values.any { it < 0 }
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val small = MaterialTheme.typography.bodySmall.withTabularFigures()
+    Text(if (run == null) view.factLabel else view.quantityLabel, color = muted, style = MaterialTheme.typography.bodySmall)
+    // Main's `SituationLedger`: a bar rises from the zero line with its value just above it; a bar below zero is in the
+    // warning color with its value under it.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         values.forEachIndexed { i, value ->
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                val color = if (value < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondaryContainer
-                val top = 160 * (high - value.coerceAtLeast(0.0)) / range
-                val bar = 160 * abs(value) / range
-                Text(unit.format(value, currentLocale()), style = MaterialTheme.typography.labelSmall)
-                Spacer(Modifier.height(top.dp))
-                Box(Modifier.fillMaxWidth().height(bar.dp).background(color, MaterialTheme.shapes.small))
-                Spacer(Modifier.height((160 - top - bar).coerceAtLeast(0.0).dp))
+                val size = LEDGER_HEIGHT * abs(value) / range
+                Column(
+                    Modifier.fillMaxWidth().height((LEDGER_HEIGHT + LEDGER_VALUE_ROOM).dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (value >= 0) {
+                        Spacer(Modifier.height((above - size).dp))
+                        Text(text(value), Modifier.height(LEDGER_VALUE_ROOM.dp), color = muted, style = small)
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    horizontal = 4.dp,
+                                ).height(size.dp)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.small),
+                        )
+                    } else {
+                        Spacer(Modifier.height((LEDGER_VALUE_ROOM + above).dp))
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    horizontal = 4.dp,
+                                ).height(size.dp)
+                                .background(MaterialTheme.zoonk.warning, MaterialTheme.shapes.small),
+                        )
+                    }
+                }
+                if (anyBelow) {
+                    Text(
+                        if (value <
+                            0
+                        ) {
+                            text(value)
+                        } else {
+                            ""
+                        },
+                        Modifier.padding(top = 4.dp).height(24.dp),
+                        style = small,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                }
                 Text(
                     scene.turns[i].label,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (marked == i) FontWeight.Bold else null,
+                    Modifier.padding(top = 8.dp),
+                    color = if (marked == i) MaterialTheme.colorScheme.onSurface else muted,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = if (marked == i) FontWeight.SemiBold else null,
                 )
             }
         }
     }
 }
+
+private const val LEDGER_HEIGHT = 160.0
+private const val LEDGER_VALUE_ROOM = 24.0
 
 private fun Situation.reading(
     reading: Situation.Reading,

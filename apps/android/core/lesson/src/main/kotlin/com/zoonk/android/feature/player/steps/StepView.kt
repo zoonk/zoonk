@@ -85,6 +85,9 @@ interface StepActions {
     /** The action bar's main action, for a field's Enter key. */
     fun runPrimary()
 
+    /** Moves on from a screen that can be left unanswered, such as a situation's rule ("Not now"). */
+    fun moveOn() = runPrimary()
+
     fun dontKnow(stepId: String)
 
     /** The day's "I can't talk now": spoken screens are heard instead, or left out with nothing to hear. */
@@ -136,7 +139,7 @@ fun StepView(
             is StepContent.TypedAnswer -> TypedAnswerView(step, content, answer, state, actions, part, marking)
             is StepContent.SpokenAnswer -> SpokenAnswerView(step, content, answer, state, actions, navigator, language, part)
             is StepContent.Simulation -> SimulationView(step.id, content, state, actions, part, locked)
-            is StepContent.Activity -> ActivityView(step, content, answer, result, locked, actions, navigator, part)
+            is StepContent.Activity -> ActivityView(step, content, answer, result, locked, actions, navigator, part, state.lastMoveId(step))
             is StepContent.Case -> CaseView(step, content, answer, result, state, actions, part)
             is StepContent.Language -> LanguageStepView(content, answer, result ?: state.missedTry, locked, language, actions, part)
             is StepContent.Unsupported -> if (part.showsScreen) UnsupportedStepView()

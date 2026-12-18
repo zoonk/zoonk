@@ -305,28 +305,29 @@ internal fun GuessHookView(
                     isGuess = true,
                     locked = locked,
                     onSelect = { id -> actions.select(id?.let(LessonAnswer::Hook)) },
-                    optionContent =
-                        if (lastMoveId == null) {
-                            null
-                        } else {
-                            { option ->
-                                Column {
-                                    RichText(option.text)
-                                    if (option.id == lastMoveId) {
-                                        Text(
-                                            stringResource(R.string.situation_last_time),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                            }
-                        },
+                    optionContent = lastMoveContent(lastMoveId),
                 )
             }
         },
     )
 }
+
+/** On a way back, the option the learner picked last time carries "Last time", so they can try another (main's `LastMoveMark`). */
+internal fun lastMoveContent(lastMoveId: String?): (@Composable (ChoiceOption) -> Unit)? =
+    lastMoveId?.let { id ->
+        { option ->
+            Column {
+                RichText(option.text)
+                if (option.id == id) {
+                    Text(
+                        stringResource(R.string.situation_last_time),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
 
 /**
  * The hook's picture comes first. In one column of [viewHeight] it gives the question and its options

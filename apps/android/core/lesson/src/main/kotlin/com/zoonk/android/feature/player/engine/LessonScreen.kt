@@ -65,6 +65,13 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     if (missedTry != null) return PrimaryAction(isCheck = false, label = PrimaryLabel.TryAgain)
     if (phase == LessonPhase.Checking) return copy(phase = LessonPhase.Playing).primaryAction(step)?.copy(busy = true, enabled = false)
     (step.content as? StepContent.Simulation)?.let { return simulationPrimary(step.id, it) }
+    if (step.isSituationRule) {
+        return PrimaryAction(
+            false,
+            PrimaryLabel.Continue,
+            enabled = (answers[step.id] ?: step.prefilledRule).isReady(),
+        )
+    }
     if (step.decision != null) {
         if (step.id in revealed) return PrimaryAction(false, PrimaryLabel.Continue)
         val label = if (step.content is StepContent.Guess) PrimaryLabel.SeeHowItWent else PrimaryLabel.Check

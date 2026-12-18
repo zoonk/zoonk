@@ -1,6 +1,8 @@
 package com.zoonk.android.feature.player.engine
 
 import com.zoonk.android.feature.player.model.LessonAnswer
+import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.SimulationContent
 import com.zoonk.android.feature.player.model.Situation.Choice
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
@@ -152,5 +154,28 @@ internal fun LessonPlayerState.restorePlace(
         recovery = missing,
         skippedWritingStepIds = skipped.toList(),
         resumedPlace = saved,
+    )
+}
+
+/**
+ * A world's decision row opens its lesson again on the screen where that decision is made (main's `getReplayPlace`): every
+ * situation screen carries the same situation, so a kept decision from any of them replays on the lesson's run screen, with
+ * the screens before it one tap back.
+ */
+fun replayPlace(
+    steps: List<LessonStep>,
+    replay: String?,
+): LessonPlace? {
+    if (steps.none { it.id == replay && it.content is StepContent.Simulation }) return null
+    val decision = steps.find { (it.content as? StepContent.Simulation)?.content?.screen?.kind == SimulationContent.Kind.Run }
+    val id = decision?.id?.stepUuid() ?: return null
+    return LessonPlace(
+        atMap = false,
+        cases = emptyList(),
+        examples = emptyList(),
+        guesses = emptyList(),
+        missing = emptyList(),
+        samples = emptyList(),
+        stepId = id,
     )
 }

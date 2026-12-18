@@ -64,11 +64,13 @@ internal fun ModelShapes(
     fun color(
         tone: String?,
         opacity: String?,
+        wavelength: Double?,
         fill: Boolean = false,
-    ) = when (tone) {
-        "background" -> colors.surface
-        "ink" -> colors.onSurface
-        "secondary" -> palette.vizSecondary
+    ) = when {
+        wavelength != null -> spectralColor(wavelength)
+        tone == "background" -> colors.surface
+        tone == "ink" -> colors.onSurface
+        tone == "secondary" -> palette.vizSecondary
         else -> palette.vizAccent
     }.copy(alpha = number(opacity ?: "1").coerceIn(0f, 1f) * if (fill && tone != "background") 0.45f else 1f)
 
@@ -79,7 +81,12 @@ internal fun ModelShapes(
                 when (item) {
                     is LineMark -> {
                         with(item.value) {
-                            drawLine(color(tone?.value, opacity), Offset(number(x), number(y)), Offset(number(x2), number(y2)), 2f)
+                            drawLine(
+                                color(tone?.value, opacity, wavelength),
+                                Offset(number(x), number(y)),
+                                Offset(number(x2), number(y2)),
+                                2f,
+                            )
                         }
                     }
 
@@ -87,8 +94,8 @@ internal fun ModelShapes(
                         with(item.value) {
                             val corner = Offset(number(x), number(y))
                             val bounds = Size(number(width), number(height))
-                            drawRect(color(tone?.value, opacity, true), corner, bounds)
-                            drawRect(color(tone?.value, opacity), corner, bounds, style = Stroke(2f))
+                            drawRect(color(tone?.value, opacity, wavelength, true), corner, bounds)
+                            drawRect(color(tone?.value, opacity, wavelength), corner, bounds, style = Stroke(2f))
                         }
                     }
 
@@ -97,8 +104,8 @@ internal fun ModelShapes(
                             val radius = Offset(number(rx), number(ry))
                             val corner = Offset(number(x), number(y)) - radius
                             val bounds = Size(radius.x * 2, radius.y * 2)
-                            drawOval(color(tone?.value, opacity, true), corner, bounds)
-                            drawOval(color(tone?.value, opacity), corner, bounds, style = Stroke(2f))
+                            drawOval(color(tone?.value, opacity, wavelength, true), corner, bounds)
+                            drawOval(color(tone?.value, opacity, wavelength), corner, bounds, style = Stroke(2f))
                         }
                     }
 
@@ -106,7 +113,7 @@ internal fun ModelShapes(
                         with(item.value) {
                             val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
                             paint.textSize = number(propertySize).coerceAtLeast(12.dp.toPx() / factor)
-                            paint.color = color(tone?.value, opacity).toArgb()
+                            paint.color = color(tone?.value, opacity, wavelength).toArgb()
                             drawContext.canvas.nativeCanvas.drawText(text, number(x), number(y), paint)
                         }
                     }

@@ -352,6 +352,7 @@ fun resultNext(
         willReturn = !result.isCorrect && !result.disputed && state.queue.drop(state.position + 1).contains(stepId),
     )
 
+/** A situation's move has no verdict: the band says what it causes. A picked option stays marked above, so only a move made with another control is named again. */
 @Composable
 fun DecisionOutcome(
     step: LessonStep,
@@ -362,7 +363,6 @@ fun DecisionOutcome(
             is StepContent.Guess -> {
                 val id = (answer as? LessonAnswer.Hook)?.optionId
                 val move = content.content.options.find { it.id == id } ?: return@VerdictBar
-                RichText(move.text, style = MaterialTheme.typography.titleMedium)
                 move.consequence?.let { consequence ->
                     VerdictReason(consequence.text)
                     consequence.quote?.let {
@@ -378,7 +378,6 @@ fun DecisionOutcome(
                 when (val check = content.frame.check) {
                     is ActivityCheck.ActivityCheckChoiceValue -> {
                         val option = check.value.options.find { it.id == picked.choiceId } ?: return@VerdictBar
-                        RichText(option.text, style = MaterialTheme.typography.titleMedium)
                         VerdictReason(option.reason)
                     }
 

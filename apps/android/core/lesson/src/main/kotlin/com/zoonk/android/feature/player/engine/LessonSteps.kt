@@ -1,11 +1,13 @@
 package com.zoonk.android.feature.player.engine
 
+import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.player.language.toExercise
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SimulationContent.Kind
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSlotsValue as Slots
 
 private val READ_KINDS =
     setOf(
@@ -46,6 +48,19 @@ val LessonStep.isReadStep: Boolean
     get() =
         content is StepContent.Fact || kind in READ_KINDS ||
             (content as? StepContent.Simulation)?.content?.screen?.kind in listOf(Kind.WayBack, Kind.Rule)
+
+/** The learner's own rule in a situation: never graded, it says what the sentence gives as it's built. */
+val LessonStep.isSituationRule: Boolean
+    get() = (content as? StepContent.Activity)?.frame?.let { it.template == "slots" && it.situation != null } == true
+
+/** A situation rule whose every part comes prefilled is a sentence already, which the learner can keep as it is. */
+val LessonStep.prefilledRule: LessonAnswer?
+    get() {
+        if (!isSituationRule) return null
+        val slots = ((content as StepContent.Activity).content as? Slots)?.value?.fields?.slots ?: return null
+        val ids = slots.map { it.initial ?: return null }
+        return LessonAnswer.Activity(selectionAnswer(ids))
+    }
 
 val LessonStep.isLanguageStep: Boolean get() = content is StepContent.Language
 

@@ -2,6 +2,8 @@ package com.zoonk.android.feature.activities.reasoning
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -10,11 +12,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
@@ -90,7 +95,14 @@ private fun SlotsActivity(props: ActivityProps) {
     val ids = props.answer.selectionIds ?: partial
     val corrected = remember(fields, ids, props.isChecked) { if (props.isChecked) fields.closest(ids) else emptyList() }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        val sentence = listOf(fields.lead) + fields.slots.map { slot -> slot.cards.firstOrNull { it.id in ids }?.text ?: "____" }
+        val sentence =
+            listOf(fields.lead) +
+                fields.slots.map { slot ->
+                    slot.cards
+                        .firstOrNull { it.id in ids }
+                        ?.text
+                        ?.let { "**$it**" } ?: "____"
+                }
         RichText(sentence.joinToString(" "), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         fields.slots.forEachIndexed { index, slot ->
             ActivityCanvasLabel(slot.label)
@@ -170,7 +182,15 @@ internal fun SourcedQuote(
     source: String?,
     limit: String?,
 ) {
-    RichText(text)
+    val rule = MaterialTheme.colorScheme.outlineVariant
+    RichText(
+        text,
+        Modifier
+            .drawBehind {
+                val x = if (layoutDirection == LayoutDirection.Ltr) 1.dp.toPx() else size.width - 1.dp.toPx()
+                drawLine(rule, Offset(x, 0f), Offset(x, size.height), 2.dp.toPx())
+            }.padding(start = 14.dp),
+    )
     val line = factsLine(source, limit)
     if (line.isNotBlank()) ActivityCanvasLabel(line)
 }

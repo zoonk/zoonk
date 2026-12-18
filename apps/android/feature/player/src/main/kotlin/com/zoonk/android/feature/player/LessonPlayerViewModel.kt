@@ -55,6 +55,7 @@ import com.zoonk.android.feature.player.engine.keptChoices
 import com.zoonk.android.feature.player.engine.playedSteps
 import com.zoonk.android.feature.player.engine.recordPlace
 import com.zoonk.android.feature.player.engine.reduce
+import com.zoonk.android.feature.player.engine.replayPlace
 import com.zoonk.android.feature.player.engine.resume
 import com.zoonk.android.feature.player.engine.revealGuess
 import com.zoonk.android.feature.player.engine.round
@@ -250,6 +251,8 @@ class LessonPlayerViewModel(
     private val readingScripts: ReadingScriptStore? = null,
     /** Where "I said it right" goes; none in a host whose screens take no recording. */
     private val takes: SpokenTakes? = null,
+    /** A world's kept decision to replay: the lesson opens on the screen where it's made, until its run starts there. */
+    private var replayStep: String? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<LessonPlayerState?>(null)
     val blockSessionId: String? get() = studySessionId
@@ -418,8 +421,11 @@ class LessonPlayerViewModel(
             LessonPlayerState
                 .initial(lesson.id, lesson.playedSteps, now = openedAt, order = lesson.playOrder())
                 .withSavedOrder()
-                .resume(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), openedAt, lesson.place)
-                .withFirstAnswer(openedAt)
+                .resume(
+                    lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer),
+                    openedAt,
+                    replayPlace(lesson.steps, replayStep) ?: lesson.place,
+                ).withFirstAnswer(openedAt)
     }
 
     /**
@@ -1173,7 +1179,9 @@ class LessonPlayerViewModel(
         val steps = lesson.steps.associateBy(LessonStep::id)
         val held = unsaved.values.flatten().mapNotNull { it.held(steps[it.stepId]) }
         val action = run.toStartedAction(held, keepsScreen = acted)
-        state = reduce(state, action.copy(workedStepIds = workedHere.toSet(), place = run.place), started)
+        val place = replayPlace(lesson.steps, replayStep) ?: run.place
+        replayStep = null
+        state = reduce(state, action.copy(workedStepIds = workedHere.toSet(), place = place), started)
 
         openedAt = started
         state = reduce(state, LessonAction.PicturesRead(emptyList(), openedAt), started)

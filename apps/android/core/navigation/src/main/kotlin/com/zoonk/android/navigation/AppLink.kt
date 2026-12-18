@@ -321,7 +321,13 @@ object AppLink {
                         if (blockId == null && listOf("goal", "day", "ref", "stop").any { it in query }) {
                             null
                         } else {
-                            AppRoute.Lesson(second, sessionId = session, firstAnswer = query["answer"], blockId = blockId)
+                            AppRoute.Lesson(
+                                second,
+                                sessionId = session,
+                                firstAnswer = query["answer"],
+                                blockId = blockId,
+                                replay = query["replay"],
+                            )
                         }
                     }
 
