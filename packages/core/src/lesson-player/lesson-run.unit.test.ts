@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { tallyLessonRun } from "./lesson-run";
+import { isRetryStep, tallyLessonRun } from "./lesson-run";
 import { type PlayableLibraryStep } from "./playable-lesson";
 
-function step(id: string, kind: PlayableLibraryStep["kind"]) {
-  return { id, kind };
+function step(id: string, kind: PlayableLibraryStep["kind"], content: object = {}) {
+  return { content, id, kind };
 }
 
 const lesson = [
@@ -116,6 +116,29 @@ describe(tallyLessonRun, () => {
       isComplete: true,
       mistakesFixed: 0,
     });
+  });
+
+  it("never counts a situation's moves: no verdict, no retry and nothing owed to finish", () => {
+    const decision = step("decision", "activity", { situation: {}, template: "ruleBoard" });
+    const wayBack = step("way-back", "hook", { situation: { replays: 1 }, variant: "guess" });
+
+    const tally = tallyLessonRun({
+      attempts: [
+        { isCorrect: false, stepId: "decision" },
+        { isCorrect: true, stepId: "check-1" },
+      ],
+      steps: [step("idea", "explanation"), decision, wayBack, step("check-1", "check")],
+    });
+
+    expect(tally).toStrictEqual({
+      correctCount: 1,
+      incorrectCount: 0,
+      isComplete: true,
+      mistakesFixed: 0,
+    });
+
+    expect(isRetryStep(decision)).toBe(false);
+    expect(isRetryStep(step("check-1", "check"))).toBe(true);
   });
 
   it("completes a lesson with nothing to answer", () => {

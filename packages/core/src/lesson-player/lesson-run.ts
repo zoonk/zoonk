@@ -1,3 +1,4 @@
+import { isJsonObject } from "@zoonk/utils/json";
 import { type PlayableLibraryStep } from "./playable-lesson";
 
 const READ_ONLY_KINDS = new Set<PlayableLibraryStep["kind"]>([
@@ -21,27 +22,43 @@ function isTwistScreen(content: unknown): boolean {
   );
 }
 
+/** A stored row's kind and content, or a playable step (a language step has no content). */
+type KindAndContent =
+  | PlayableLibraryStep
+  | (Pick<PlayableLibraryStep, "kind"> & { content: unknown });
+
+function contentOf(step: KindAndContent): unknown {
+  return "content" in step ? step.content : null;
+}
+
+/**
+ * An acting step inside a lesson's situation (`situation` on its content): the learner's run never
+ * counts, so it records no verdict, retry or skill attempt anywhere.
+ */
+export function isSituationStep(step: KindAndContent): boolean {
+  const content = contentOf(step);
+  return step.kind !== "simulation" && isJsonObject(content) && isJsonObject(content.situation);
+}
+
 /**
  * Every answerable step is required to finish unless an explicit completion exception applies. A
  * situation's decisions, way back and rule never count, so only its twist screen is answerable.
  */
-export function isAnswerableStep(
-  step: Pick<PlayableLibraryStep, "kind"> & { content?: unknown },
-): boolean {
+export function isAnswerableStep(step: KindAndContent): boolean {
   if (step.kind === "simulation") {
-    return isTwistScreen(step.content);
+    return isTwistScreen(contentOf(step));
   }
 
-  return !READ_ONLY_KINDS.has(step.kind);
+  return !READ_ONLY_KINDS.has(step.kind) && !isSituationStep(step);
 }
 
-export function isRetryStep(step: Pick<PlayableLibraryStep, "kind">): boolean {
-  return step.kind === "activity" || step.kind === "check";
+export function isRetryStep(step: KindAndContent): boolean {
+  return (step.kind === "activity" || step.kind === "check") && !isSituationStep(step);
 }
 
 export type RunAttempt = { isCorrect: boolean; stepId: string | null };
 
-type RunStep = Pick<PlayableLibraryStep, "id" | "kind">;
+type RunStep = Pick<PlayableLibraryStep, "id"> & KindAndContent;
 
 type StepAttempt = { isCorrect: boolean; stepId: string };
 
