@@ -541,6 +541,27 @@ describe("CGU written exam preparation", () => {
       state: "solid",
     });
 
+    // Rewriting that replayed answer can't join its graded rewrite: the edits go into a rewrite of
+    // the newer answer, and they're what gets graded.
+    await expect(
+      startWriting({ blockId: block.id, previousAttemptId: first.id }),
+    ).resolves.toStrictEqual({ status: "invalidRewrite" });
+
+    const next = await startWriting({ blockId: block.id, previousAttemptId: latestId });
+
+    if (next.status !== "ready") {
+      throw new Error(next.status);
+    }
+
+    const edited = { ...input, admissionId: next.admissionId, text: `${text} Edited later.` };
+
+    await expect(submitEssay({ blockId: block.id, input: edited })).resolves.toMatchObject({
+      draft: { text: edited.text },
+      status: "writingGraded",
+    });
+
+    expect(gradeWritingEvidence).toHaveBeenCalledTimes(4);
+
     const other = await userFixture();
     mockSession(other.id);
 
