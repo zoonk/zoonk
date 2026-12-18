@@ -64,20 +64,15 @@ struct PlanPathRows: View {
     }
   }
 
-  @ViewBuilder private var finishRow: some View {
-    let row = PathRowLayout {
+  /// Main's `FinishItem`: where the path ends, which opens nothing; an exam's page is under More.
+  private var finishRow: some View {
+    PathRowLayout {
       Image(systemName: "flag")
         .foregroundStyle(Color(.foreground))
     } title: {
       Text(context.goal.displayName)
     }
     .accessibilityElement(children: .combine)
-
-    if context.goal.kind == .exam {
-      PlanRouteLink(route: .exam()) { row }
-    } else {
-      row
-    }
   }
 }
 

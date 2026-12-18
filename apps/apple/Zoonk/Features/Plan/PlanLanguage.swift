@@ -299,50 +299,47 @@ struct PlanAlphabetRow: View {
   /// The Plan's, above its panes.
   let skip: VisitRequest<Bool>
 
+  /// Main's `AlphabetRow` is a list of its own over the path's.
+  @State private var nest = UUID()
+
   var body: some View {
     PlanRouteLink(route: .lesson(lessonId: alphabet.lessonId)) {
-      Label {
-        VStack(alignment: .leading, spacing: 2) {
-          Text(alphabet.title)
-          Group {
-            if alphabet.pending {
-              Text(
-                "Your first lesson", tableName: "Plan",
-                comment: "The alphabet lesson comes first in the plan")
-            } else {
-              Text(
-                "Practice anytime", tableName: "Plan",
-                comment: "The alphabet lesson can be practiced anytime")
-            }
-          }
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-        }
-      } icon: {
-        Image(systemName: "character.book.closed")
+      ListRow(
+        Text(alphabet.title),
+        description: alphabet.pending
+          ? Text(
+            "Your first lesson", tableName: "Plan",
+            comment: "The alphabet lesson comes first in the plan")
+          : Text(
+            "Practice anytime", tableName: "Plan",
+            comment: "The alphabet lesson can be practiced anytime")
+      ) {
+        RowSymbol("translate")
       }
     }
+    .layoutNest(nest)
 
     if alphabet.pending {
-      Button {
-        skipAlphabet()
-      } label: {
-        Text(
-          "I can already read it", tableName: "Plan",
-          comment: "Skips the alphabet lesson; \"it\" is the language's alphabet"
-        )
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .paddedAsDividedRow()
-      }
-      .disabled(skip.isRunning)
-      .padsItselfAsDividedRow()
+      VStack(alignment: .leading, spacing: 8) {
+        BusyButton(isBusy: skip.isRunning, icon: .skip) {
+          skipAlphabet()
+        } label: {
+          Text(
+            "I can already read it", tableName: "Plan",
+            comment: "Skips the alphabet lesson; \"it\" is the language's alphabet")
+        }
+        .buttonStyle(.outline)
+        .controlSize(.small)
+        .layoutFillsCell()
 
-      if skip.outcome == false {
-        FailureLine(
-          message: LocalizedStringResource(
-            "That didn’t work. Try again in a moment.", table: "Plan",
-            comment: "Says skipping the alphabet failed"))
+        if skip.outcome == false {
+          FailureLine(
+            message: LocalizedStringResource(
+              "That didn’t work. Try again in a moment.", table: "Plan",
+              comment: "Says skipping the alphabet failed"))
+        }
       }
+      .listRowSeparator(.hidden, edges: .top)
     }
   }
 
