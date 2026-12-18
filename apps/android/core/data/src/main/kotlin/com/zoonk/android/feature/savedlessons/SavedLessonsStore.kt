@@ -11,6 +11,7 @@ import com.zoonk.android.data.Saves
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.perform
 import com.zoonk.android.feature.completedlessons.CompletedLessonsStore
+import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.api.models.SaveLessonInput
 import com.zoonk.api.models.SavedLessonList
 import java.util.UUID
@@ -30,8 +31,10 @@ interface SavedLessonsApi {
     ): Boolean
 }
 
+/** A save stays on its screen, so a mission it finished plays over it through [moments]. */
 class LiveSavedLessonsApi(
     private val api: ApiClients,
+    private val moments: MissionMoments,
 ) : SavedLessonsApi {
     override suspend fun list(
         session: AuthenticatedSession,
@@ -43,7 +46,9 @@ class LiveSavedLessonsApi(
         goalId: UUID,
         lessonId: UUID,
         saved: Boolean,
-    ) = perform { api.clients(session).learner.saveLesson(goalId, SaveLessonInput(lessonId, saved)) }.saved
+    ) = perform { api.clients(session).learner.saveLesson(goalId, SaveLessonInput(lessonId, saved)) }
+        .also { moments.hear(it.onboardingMissions) }
+        .saved
 }
 
 /** The lessons a learner saved to do again, newest save first, and saving one or removing it. */

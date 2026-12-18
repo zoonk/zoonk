@@ -13,6 +13,7 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.Essay
 import com.zoonk.api.models.EssayDraftsInner
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.SaveWritingDraft
 import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.WritingDraft
@@ -116,6 +117,10 @@ class EssayViewModel(
     /** The way on from the finished task, while its visit lasts. */
     internal val leaving = visit.outcome<AppRoute>()
     private var wayOn: AppRoute? = null
+
+    /** What finishing the block finished, played over where [leaving] goes. */
+    internal var finishedMissions: OnboardingMissions? = null
+        private set
 
     private var keptText: KeptWriting? = null
     private var replacingKept: Job? = null
@@ -290,7 +295,13 @@ class EssayViewModel(
         mutableUi.update { it.copy(finishing = true) }
         viewModelScope.launch {
             sending.values.toList().awaitAll()
-            if (wayOn == null) wayOn = (store.finish(sessionId, blockId) as? MutationResult.Done)?.let { after(it.value) }
+            if (wayOn == null) {
+                wayOn =
+                    (store.finish(sessionId, blockId) as? MutationResult.Done)?.let {
+                        finishedMissions = it.value.onboardingMissions
+                        after(it.value)
+                    }
+            }
             val next = wayOn
             val finished = next != null
             if (finished) replaceKept(null).join()

@@ -9,6 +9,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.data.VisitOutcome
+import com.zoonk.android.feature.onboarding.CreatedGoals
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
@@ -65,11 +66,11 @@ class GoalSwitcherViewModelTest {
     }
 
     /** What the next frame does (`ActOn`): opens what's owed, then says so, as often as it's owed. */
-    private fun VisitOutcome<String>.actTwice(): List<String> {
+    private fun VisitOutcome<CreatedGoals>.actTwice(): List<String> {
         val opened = mutableListOf<String>()
         repeat(2) {
             value?.let {
-                opened += it
+                opened += it.ids.first()
                 acted(it)
             }
         }

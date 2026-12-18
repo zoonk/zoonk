@@ -19,6 +19,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.guide.GuideMark
 import com.zoonk.android.feature.guide.GuideStep
 import com.zoonk.android.feature.guide.GuideSteps
+import com.zoonk.android.feature.guide.personalizeLine
 import com.zoonk.android.feature.onboarding.setup.StepHeading
 import com.zoonk.android.feature.story.StoryDots
 import com.zoonk.android.feature.story.StoryEnd
@@ -110,7 +111,7 @@ internal fun LessonOneEnd(
                             GuideMark.Current,
                             R.drawable.ic_tune,
                             stringResource(R.string.onboarding_guide_personalize),
-                            stringResource(R.string.onboarding_guide_optional),
+                            personalizeLine(reveal.planQuestions, reveal.testMinutes),
                         )
                     } else {
                         GuideStep("personalize", GuideMark.Done, R.drawable.ic_tune, stringResource(R.string.onboarding_guide_personalize))

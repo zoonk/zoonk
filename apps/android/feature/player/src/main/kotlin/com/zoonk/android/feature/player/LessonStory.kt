@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.audio.SoundCue
+import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.model.PlayableLesson
@@ -29,6 +30,7 @@ import com.zoonk.android.feature.wait.WaitingGoal
 import com.zoonk.android.feature.wait.WaitingGoalLesson
 import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberPressGuard
+import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.components.Button
@@ -54,6 +56,7 @@ internal fun LessonStory(
     ending: LessonEnding,
     viewModel: LessonPlayerViewModel,
     exits: LessonPlayerExits,
+    navigator: AppNavigator,
     unsaved: @Composable RowScope.() -> Unit,
     waiting: WaitingGoal? = null,
 ) {
@@ -97,9 +100,9 @@ internal fun LessonStory(
     }
 
     val reveal = result.planReveal
-    ActOn(viewModel.planSeen) { routes ->
-        routes.firstOrNull()?.let(exits::replace)
-        routes.drop(1).forEach(exits::open)
+    ActOn(viewModel.planSeen) { seen ->
+        exits.replace(seen.route)
+        navigator.celebrate(seen.missions)
     }
     val hasEnd = reveal != null || offer != null || ending.guest
     Story(

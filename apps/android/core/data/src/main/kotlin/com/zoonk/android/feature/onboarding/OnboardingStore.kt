@@ -15,6 +15,7 @@ import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.SignInResult
+import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.android.feature.onboarding.setup.LevelChoice
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.ui.components.Limit
@@ -34,6 +35,7 @@ import com.zoonk.api.models.LanguageLevelTestAnswerInput
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.MaterialQuestionInput
 import com.zoonk.api.models.OnboardingFirstLesson
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.OnboardingPlacement
 import com.zoonk.api.models.PathGoalCreateInput
 import com.zoonk.api.models.PathOnboarding
@@ -188,6 +190,8 @@ fun PathOnboarding.left(): OnboardingLeft? =
 data class CreatedGoals(
     val ids: List<String>,
     val firstLesson: OnboardingFirstLesson? = null,
+    /** The onboarding missions making them finished, played over where the learner goes next. */
+    val missions: OnboardingMissions? = null,
 )
 
 /** A visitor's first write starts a guest session, as an anonymous sign-in does. */
@@ -201,6 +205,8 @@ class OnboardingStore(
     val heldTexts: HeldTexts = HeldTexts.Unkept,
     val allowance: Resource<AllowanceResponse>? = null,
     private val deviceDrafts: DraftStore? = null,
+    /** Where a test's screen hands the missions its finish earned as it goes. */
+    val missionMoments: MissionMoments = MissionMoments(),
     private val startGuest: suspend () -> SignInResult,
 ) {
     fun <T> openDraft(
@@ -373,7 +379,7 @@ class OnboardingStore(
             if (planId == null) {
                 val created = api.createGoals(session, input)
                 check(created.goals.isNotEmpty())
-                CreatedGoals(created.goals.map { it.id.toString() }, created.firstLesson)
+                CreatedGoals(created.goals.map { it.id.toString() }, created.firstLesson, created.onboardingMissions)
             } else {
                 val main = input.goals.first()
                 val start =
@@ -382,7 +388,8 @@ class OnboardingStore(
                         targetDate = main.targetDate,
                         title = main.title,
                     )
-                CreatedGoals(listOf(api.createFromPlanLink(session, planId, start).id.toString()))
+                val started = api.createFromPlanLink(session, planId, start)
+                CreatedGoals(listOf(started.goal.id.toString()), missions = started.onboardingMissions)
             }
         }
 
@@ -400,13 +407,16 @@ class OnboardingStore(
         val body = courseStartBody(chapterId, level, language, TimeZone.getDefault().id)
         val started =
             request(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) {
-                api.startCourse(it, courseId, body).id.toString()
+                api.startCourse(it, courseId, body)
             }
         return when (started) {
             is WriteOutcome.Done -> {
-                val setup = setupOf(started.value)
+                val goalId =
+                    started.value.goal.id
+                        .toString()
+                val setup = setupOf(goalId)
                 val ready = setup?.firstLesson?.takeIf { it.status == OnboardingFirstLesson.Status.READY }
-                WriteOutcome.Done(CourseStarted(started.value, setup.inSetup(), ready?.id?.toString()))
+                WriteOutcome.Done(CourseStarted(goalId, setup.inSetup(), ready?.id?.toString(), started.value.onboardingMissions))
             }
 
             is WriteOutcome.Refused -> {
@@ -461,7 +471,7 @@ class OnboardingStore(
         request(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) { session ->
             api
                 .createFromPlanLink(session, planId, PlanLinkStartInput(timeZone = TimeZone.getDefault().id))
-                .id
+                .goal.id
                 .toString()
         }
 
@@ -937,6 +947,8 @@ data class CourseStarted(
     val inSetup: Boolean,
     /** The new goal's lesson 1 when it's written: it opens at once. */
     val readyLessonId: String? = null,
+    /** The onboarding missions starting it finished, played over where it opens. */
+    val missions: OnboardingMissions? = null,
 )
 
 /** A quick test sends `level: null`, which differs from leaving the level for the setup to ask. */

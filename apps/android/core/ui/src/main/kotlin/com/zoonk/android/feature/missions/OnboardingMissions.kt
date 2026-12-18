@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.buddy.MissionsRing
 import com.zoonk.android.feature.story.doneBeats
+import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
@@ -55,6 +56,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MoreButton
+import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.fadingVerticalScroll
@@ -229,7 +231,7 @@ class OnboardingMissionActions(
 /**
  * Main's onboarding Missions row on Today: the ring around the buddy's face with the current mission's arcs, "Next:" and
  * the step, and the mission's count. It opens the missions sheet on the current mission. Once every mission is done or
- * skipped it's one line: daily missions start tomorrow.
+ * skipped, Today shows [DailyMissionsTomorrow] instead.
  */
 @Composable
 fun OnboardingMissionsRow(
@@ -240,22 +242,7 @@ fun OnboardingMissionsRow(
     modifier: Modifier = Modifier,
 ) {
     val title = stringResource(R.string.today_missions_row)
-    val current = missions.current
-    if (current == null || missions.over) {
-        ListRow(
-            headline = { Text(stringResource(R.string.missions_daily_tomorrow)) },
-            modifier = modifier,
-            leadingIsGlyph = false,
-            leading = {
-                MissionsRing(
-                    1,
-                    1,
-                    Modifier.size(rowMarkSize()),
-                ) { Buddy(buddy, Modifier.size(rowMarkSize() * 0.75f), crop = BuddyCrop.Face) }
-            },
-        )
-        return
-    }
+    val current = missions.current ?: return
     var open by rememberSaveable { mutableStateOf(false) }
     val locale = currentLocale()
     ListRow(
@@ -286,6 +273,16 @@ fun OnboardingMissionsRow(
         },
     )
     if (open) OnboardingMissionsSheet(missions, buddyName, actions, onDismiss = { open = false })
+}
+
+/** The day the onboarding missions end: the row says when the daily ones begin. */
+@Composable
+fun DailyMissionsTomorrow(modifier: Modifier = Modifier) {
+    ListRow(
+        headline = { Text(stringResource(R.string.missions_daily_tomorrow), color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        modifier = modifier,
+        leading = { PlaceMark(R.drawable.ic_event_available) },
+    )
 }
 
 /**
@@ -573,12 +570,12 @@ private const val SKIPPED_ALPHA = 0.5f
 private const val TINT_ALPHA = 0.1f
 
 /**
- * After an act with no end story: [then], where the press was going, with one screen for each mission the write finished
- * over it. Only a write's answer names finished missions, so this never plays on a read.
+ * Main's `usePlayMissionDone`: one screen for each onboarding mission a write finished, over the screen on top. Call it
+ * after the press's own navigation, so Continue uncovers where the press went. Only a write's answer names finished
+ * missions, so this never plays on a read.
  */
-fun missionsDoneRoutes(
-    missions: OnboardingMissions?,
-    then: AppRoute?,
-): List<AppRoute> =
-    listOfNotNull(then) +
-        missions.doneBeats("route").map { AppRoute.MissionDone(it.mission, it.total, it.next, it.nextSteps) }
+fun AppNavigator.celebrate(missions: OnboardingMissions?) = missions.doneRoutes().forEach(::open)
+
+/** [celebrate]'s screens, for a piece that navigates through a callback. */
+fun OnboardingMissions?.doneRoutes(): List<AppRoute> =
+    doneBeats("route").map { AppRoute.MissionDone(it.mission, it.total, it.next, it.nextSteps) }

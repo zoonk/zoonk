@@ -7,6 +7,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.performOrNull
 import com.zoonk.android.data.withBearer
+import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.api.ApiJson
 import com.zoonk.api.apis.ChaptersApi
 import com.zoonk.api.apis.ExamsApi
@@ -90,8 +91,10 @@ interface TutorApi {
     ): TutorTurn
 }
 
+/** A question stays in its chat, so a mission asking it finished plays over the chat through [moments]. */
 internal class LiveTutorApi(
     private val api: ApiClients,
+    private val moments: MissionMoments,
 ) : TutorApi {
     override suspend fun deleteConversation(
         goalId: String,
@@ -221,6 +224,7 @@ internal class LiveTutorApi(
                     is TutorScope.Call -> clients.language.createLanguageConversationQuestion(scope.callId.id, request)
                 }
             }
+        moments.hear(created.onboardingMissions)
         return AskedQuestion(turn(created), created.missionMoment)
     }
 

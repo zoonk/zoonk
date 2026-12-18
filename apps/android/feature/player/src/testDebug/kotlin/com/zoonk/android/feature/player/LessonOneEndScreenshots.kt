@@ -48,7 +48,7 @@ class LessonOneEndScreenshots {
     ) {
         val reveal =
             ApiJson.decodeFromString<LibraryLessonCompletionPlanReveal>(
-                """{"goalId":"1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d","goalTitle":"Byzantine history","planReady":true,"questionsLater":$later}""",
+                """{"goalId":"1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d","goalTitle":"Byzantine history","planQuestions":${if (later) 2 else 0},"planReady":true,"questionsLater":$later,"testMinutes":null}""",
             )
         compose.setContent {
             ZoonkTheme {

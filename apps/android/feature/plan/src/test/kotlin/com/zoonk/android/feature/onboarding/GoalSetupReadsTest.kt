@@ -16,6 +16,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.settle
 import com.zoonk.android.data.waitFor
 import com.zoonk.android.feature.maps.UnreachableBaseMaps
+import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.android.feature.plan.SetupLeft
 import com.zoonk.android.feature.plan.setupLeft
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -45,7 +46,8 @@ class GoalSetupReadsTest {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val session = FakeSession(AuthenticatedSession(ANA, "token-a", "local-a"))
         val cache = AppCache(session, scope)
-        val onboarding = OnboardingStore(LiveOnboardingApi(api.clients, UnreachableBaseMaps), cache, session) { error("Not used") }
+        val onboarding =
+            OnboardingStore(LiveOnboardingApi(api.clients, UnreachableBaseMaps, MissionMoments()), cache, session) { error("Not used") }
         var planTab by mutableStateOf(false)
         var planLeft = SetupLeft.Unknown
 

@@ -7,7 +7,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -16,6 +15,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.guide.GuideMark
 import com.zoonk.android.feature.guide.GuideStep
 import com.zoonk.android.feature.guide.GuideSteps
+import com.zoonk.android.feature.guide.personalizeLine
 import com.zoonk.android.feature.onboarding.setup.StepHeading
 import com.zoonk.android.feature.onboarding.start.OnboardingActions
 import com.zoonk.android.ui.components.Button
@@ -89,7 +89,7 @@ internal fun guideSteps(
                             mark,
                             R.drawable.ic_tune,
                             stringResource(R.string.onboarding_guide_personalize),
-                            personalizeLine(guide).takeIf { mark != GuideMark.Done },
+                            personalizeLine(guide.planQuestions, guide.testMinutes).takeIf { mark != GuideMark.Done },
                         )
                     }
                 }
@@ -153,19 +153,6 @@ internal fun guideSteps(
         }
     // A later goal gets only what's its own: Personalize and lesson 1.
     return if (guide.firstGoal) steps else steps.filter { it.key == "personalize" || it.key == "lesson" }
-}
-
-@Composable
-private fun personalizeLine(guide: OnboardingGuide): String {
-    val questions = guide.planQuestions.toInt()
-    val what =
-        when {
-            guide.testMinutes == null && questions == 0 -> null
-            guide.testMinutes == null -> pluralStringResource(R.plurals.onboarding_guide_questions, questions, questions)
-            questions == 0 -> stringResource(R.string.onboarding_guide_short_test)
-            else -> pluralStringResource(R.plurals.onboarding_guide_questions_and_test, questions, questions)
-        }
-    return factsLine(what, stringResource(R.string.onboarding_guide_optional))
 }
 
 /** The buddy's sentence on the overview: what the answers change, in their own words for a course, a language and an exam. */

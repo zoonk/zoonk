@@ -29,6 +29,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.KeyedResources
+import com.zoonk.android.feature.missions.doneRoutes
 import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
 import com.zoonk.android.feature.onboarding.start.AttachButton
 import com.zoonk.android.feature.onboarding.start.ComposerAnnouncements
@@ -152,6 +153,7 @@ internal fun MindMapMaker(
     ActOn(maker.made) {
         onMade()
         navigate(AppRoute.OwnMindMap(it.id.toString()))
+        it.missions.doneRoutes().forEach(navigate)
     }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -249,7 +251,10 @@ internal fun MapRetry(
     }
 
     VisitOf(maker.visit)
-    ActOn(maker.made) { navigate(AppRoute.OwnMindMap(it.id.toString())) }
+    ActOn(maker.made) {
+        navigate(AppRoute.OwnMindMap(it.id.toString()))
+        it.missions.doneRoutes().forEach(navigate)
+    }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Button(onClick = { maker.retry(map.id, map.words) }, busy = maker.isAsking) {
             Text(stringResource(R.string.mindmaps_try_again))

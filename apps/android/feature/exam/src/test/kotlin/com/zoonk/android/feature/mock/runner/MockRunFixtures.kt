@@ -3,6 +3,7 @@ package com.zoonk.android.feature.mock.runner
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.feature.mock.runner.HandedIn
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockPlanOfferInput
@@ -160,10 +161,10 @@ internal class FakeMockRunApi(
         blockId: String,
         section: Int,
         timeZone: String,
-    ): MockExam {
+    ): HandedIn {
         stepGate?.await()
         stepFailure?.let { throw it }
-        return mock
+        return HandedIn(mock, null)
     }
 
     override suspend fun endBreak(
@@ -198,10 +199,10 @@ internal class FakeMockRunApi(
         session: AuthenticatedSession,
         blockId: String,
         timeZone: String,
-    ): MockExam {
+    ): HandedIn {
         finishes++
         afterFinish?.let { mock = it }
-        return mock
+        return HandedIn(mock, null)
     }
 
     override suspend fun gradeEssays(

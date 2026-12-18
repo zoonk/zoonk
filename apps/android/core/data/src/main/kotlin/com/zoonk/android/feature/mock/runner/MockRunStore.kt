@@ -29,6 +29,7 @@ import com.zoonk.api.models.MockPlanOfferInput
 import com.zoonk.api.models.MockPlanOfferResult
 import com.zoonk.api.models.MockPlayInput
 import com.zoonk.api.models.MockTimeZoneInput
+import com.zoonk.api.models.OnboardingMissions
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.builtins.ListSerializer
 import retrofit2.Response
@@ -65,7 +66,7 @@ interface MockRunApi {
         blockId: String,
         section: Int,
         timeZone: String,
-    ): MockExam?
+    ): HandedIn?
 
     suspend fun endBreak(
         session: AuthenticatedSession,
@@ -89,7 +90,7 @@ interface MockRunApi {
         session: AuthenticatedSession,
         blockId: String,
         timeZone: String,
-    ): MockExam?
+    ): HandedIn?
 
     /** The sitting's one admission covers every answer, so grading is never refused for the day. */
     suspend fun gradeEssays(
@@ -150,7 +151,7 @@ class LiveMockRunApi(
         section: Int,
         timeZone: String,
     ) = stepping { api.clients(session).exams.submitMockSection(UUID.fromString(blockId), section.toLong(), MockTimeZoneInput(timeZone)) }
-        ?.let { maps.prepareFor(it.mock) }
+        ?.let { HandedIn(maps.prepareFor(it.mock), it.onboardingMissions) }
 
     override suspend fun endBreak(
         session: AuthenticatedSession,
@@ -185,7 +186,7 @@ class LiveMockRunApi(
         blockId: String,
         timeZone: String,
     ) = stepping { api.clients(session).exams.finishMock(UUID.fromString(blockId), MockTimeZoneInput(timeZone)) }
-        ?.let { maps.prepareFor(it.mock) }
+        ?.let { HandedIn(maps.prepareFor(it.mock), it.onboardingMissions) }
 
     override suspend fun gradeEssays(
         session: AuthenticatedSession,
@@ -223,6 +224,12 @@ class LiveMockRunApi(
 data class OpenedMock(
     val view: MockExam,
     val unsent: List<MockDraft>,
+)
+
+/** The mock as a hand-in left it, and the onboarding missions that hand-in finished. */
+class HandedIn(
+    val mock: MockExam,
+    val missions: OnboardingMissions?,
 )
 
 /** A running mock's reads and writes; its unsent answers wait on the device until the server has them. */
@@ -276,7 +283,7 @@ class MockRunStore(
     suspend fun submitSection(
         blockId: String,
         section: Int,
-    ): MutationResult<MockExam?> = step(blockId, FINISHING) { api.submitSection(it, blockId, section, timeZone()) }
+    ): MutationResult<MockExam?> = step(blockId, FINISHING) { handedIn(blockId, api.submitSection(it, blockId, section, timeZone())) }
 
     /** Ending a break answers with nothing, so the mock is read again. */
     suspend fun endBreak(blockId: String): MutationResult<MockExam?> =
@@ -292,7 +299,23 @@ class MockRunStore(
                 ?: Written.Ready(readMock(session, blockId))
         }
 
-    suspend fun finish(blockId: String): MutationResult<MockExam?> = step(blockId, FINISHING) { api.finish(it, blockId, timeZone()) }
+    suspend fun finish(blockId: String): MutationResult<MockExam?> =
+        step(blockId, FINISHING) {
+            handedIn(blockId, api.finish(it, blockId, timeZone()))
+        }
+
+    private val earned = mutableMapOf<String, OnboardingMissions>()
+
+    /** The onboarding missions this device's hand-ins of [blockId] finished, for its result's story. */
+    fun earnedMissions(blockId: String): OnboardingMissions? = earned[blockId]
+
+    private fun handedIn(
+        blockId: String,
+        handedIn: HandedIn?,
+    ): MockExam? {
+        handedIn?.missions?.takeIf { it.finished.isNotEmpty() }?.let { earned[blockId] = it }
+        return handedIn?.mock
+    }
 
     fun gradesReceived() = cache.invalidate(setOf(DataDomain.LearnerModel))
 

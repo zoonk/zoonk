@@ -22,6 +22,7 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.tap
 import com.zoonk.api.models.FocusTest
 import com.zoonk.api.models.FocusTestSitting
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlanChange
@@ -73,6 +74,11 @@ internal class FocusTestViewModel(
 ) : ViewModel() {
     /** This visit to the test: leaving it, and a save that fails, show only on it. */
     val visit = Visit()
+
+    /** What closing the test finished, played over wherever the learner goes from it. */
+    private var earned: OnboardingMissions? = null
+
+    override fun onCleared() = store.missionMoments.hear(earned)
 
     /** The learner left the test and the host saved it: the host goes on. */
     val left = visit.outcome<Unit>()
@@ -337,6 +343,7 @@ internal class FocusTestViewModel(
                     ?.sitting
             return current?.id != sitting?.id || current?.answered != sitting?.answered
         }
+        earned = finished.value.onboardingMissions
         val test = finished.value.focusTest?.takeIf { it.checkpoint != null } ?: return handBack(asked)
         entered = false
         savedEntered = false

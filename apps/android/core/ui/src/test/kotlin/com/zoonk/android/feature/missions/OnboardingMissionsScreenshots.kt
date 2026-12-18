@@ -60,7 +60,7 @@ class OnboardingMissionsScreenshots {
 
     @Test
     fun tomorrow() {
-        compose.setContent { ZoonkTheme { Page { Row(missions(firstSteps = "done", nextMission = null, allDone = true)) } } }
+        compose.setContent { ZoonkTheme { Page { DailyMissionsTomorrow() } } }
         shot("17-today-daily-missions-tomorrow", dialog = false)
     }
 
@@ -149,9 +149,7 @@ class OnboardingMissionsScreenshots {
         fun missions(
             firstSteps: String,
             nextMission: String?,
-            allDone: Boolean = false,
         ): OnboardingMissions {
-            val all = if (allDone) "done" else "open"
             val first =
                 if (firstSteps == "done") {
                     mission("firstSteps", "done", listOf("goal", "personalize", "lesson", "plan").map { step(it, "done") })
@@ -162,36 +160,31 @@ class OnboardingMissionsScreenshots {
                         listOf(step("goal", "done"), step("personalize", "open"), step("lesson", "done"), step("plan", "done")),
                     )
                 }
-            val stepState = if (allDone) "done" else "open"
             val list =
                 listOf(
                     first,
                     mission(
                         "studyTools",
-                        all,
-                        listOf("askBuddy", "explain", "mindMap", "saveLesson", "upload", "editPlan").map { step(it, stepState) },
+                        "open",
+                        listOf("askBuddy", "explain", "mindMap", "saveLesson", "upload", "editPlan").map { step(it, "open") },
                     ),
-                    mission("practice", all, listOf("practice", "review", "mistakes", "challenge").map { step(it, stepState) }),
+                    mission("practice", "open", listOf("practice", "review", "mistakes", "challenge").map { step(it, "open") }),
                     mission(
                         "courses",
-                        all,
-                        listOf(step("courseGoal", "done"), step("placement", stepState), step("chapterTest", stepState)),
+                        "open",
+                        listOf(step("courseGoal", "done"), step("placement", "open"), step("chapterTest", "open")),
                     ),
                     mission(
                         "languages",
-                        all,
-                        if (allDone) {
-                            listOf("languageGoal", "call", "levelTest", "pronunciation").map { step(it, "done") }
-                        } else {
-                            listOf(
-                                step("languageGoal", "done"),
-                                step("call", "open"),
-                                step("levelTest", "open"),
-                                step("pronunciation", "open", blocked = "notYet"),
-                            )
-                        },
+                        "open",
+                        listOf(
+                            step("languageGoal", "done"),
+                            step("call", "open"),
+                            step("levelTest", "open"),
+                            step("pronunciation", "open", blocked = "notYet"),
+                        ),
                     ),
-                    mission("exams", all, listOf("examGoal", "focus", "mock", "essay").map { step(it, stepState) }),
+                    mission("exams", "open", listOf("examGoal", "focus", "mock", "essay").map { step(it, "open") }),
                 )
             val next =
                 when (nextMission) {

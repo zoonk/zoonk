@@ -13,6 +13,7 @@ import com.zoonk.api.models.CreateUploadRequest
 import com.zoonk.api.models.Generation
 import com.zoonk.api.models.GoalCreateResponse
 import com.zoonk.api.models.GoalGenerationRun
+import com.zoonk.api.models.GoalStart
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestAnswerInput
@@ -23,7 +24,6 @@ import com.zoonk.api.models.MaterialQuestionInput
 import com.zoonk.api.models.OnboardingDraftSource
 import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.OnboardingResume
-import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.PathGoalCreateInput
 import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.PathOnboardingAnswerInput
@@ -335,21 +335,21 @@ class FakeOnboardingApi : OnboardingApi {
         session: AuthenticatedSession,
         courseId: String,
         body: JsonObject,
-    ): PathGoal {
+    ): GoalStart {
         courseStarts += courseId to body
         courseStartGate?.await()
         refusal?.let { throw it }
-        return goalCreated().goals.single()
+        return GoalStart(goal = goalCreated().goals.single(), onboardingMissions = null)
     }
 
     override suspend fun createFromPlanLink(
         session: AuthenticatedSession,
         planId: String,
         input: PlanLinkStartInput,
-    ): PathGoal {
+    ): GoalStart {
         fromPlans += planId to input
         refusal?.let { throw it }
-        return goalCreated().goals.single()
+        return GoalStart(goal = goalCreated().goals.single(), onboardingMissions = null)
     }
 
     override suspend fun joinWaitlist(

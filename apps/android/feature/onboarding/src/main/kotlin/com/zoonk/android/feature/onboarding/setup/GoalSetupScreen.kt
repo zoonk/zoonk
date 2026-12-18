@@ -52,6 +52,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.focustest.FocusTestFlow
+import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.onboarding.LocalOnboardingAnnounce
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
@@ -172,7 +173,7 @@ fun GoalSetupScreen(
             GoalSetupViewModel(store, drafts, createSavedStateHandle(), route.goalId, route.tailor)
         }
     VisitOf(vm.visit)
-    ActOn(vm.missionsDone) { routes -> routes.forEach(navigator::open) }
+    ActOn(vm.missionsDone, navigator::celebrate)
     ActOn(vm.lessonFirst) { first -> first.lessonId?.let { navigator.open(AppRoute.Lesson(it, goalId = vm.goalId)) } }
     ActOn(vm.startedOver) {
         navigator.closeSection()
@@ -196,14 +197,14 @@ fun GoalSetupScreen(
     val begins = vm.flow.current != null || fresh is LoadState.Loaded || fresh is LoadState.Failed
     view?.takeIf { begins }?.let { LaunchedEffect(it.goal.id) { vm.begin(it) } }
     view?.let { LaunchedEffect(it.steps) { vm.read(it) } }
-    // A plan is revealed once: opened with nothing left to ask, its goal lives on Today. Decided on the read the screen
-    // opened with, so Start on this reveal still opens its lesson.
+    // A plan is revealed once: opened with nothing left to ask, its goal lives on Today, unless lesson 1's "See plan" led
+    // here to its reveal. Decided on the read the screen opened with, so Start on this reveal still opens its lesson.
     var openedRevealed by rememberSaveable(vm.goalId) { mutableStateOf<Boolean?>(null) }
     view?.takeIf { fresh is LoadState.Loaded }?.let { opened ->
         SideEffect {
             if (openedRevealed == null) {
-                openedRevealed =
-                    opened.planRevealed && (opened.steps.firstOrNull() ?: PathOnboardingStep.PLAN) == PathOnboardingStep.PLAN && !vm.tailor
+                val onPlan = (opened.steps.firstOrNull() ?: PathOnboardingStep.PLAN) == PathOnboardingStep.PLAN
+                openedRevealed = opened.planRevealed && onPlan && !vm.tailor && !route.reveal
             }
         }
     }
@@ -465,9 +466,9 @@ private fun ColumnScope.SetupStep(
 internal enum class SetupFrame { Required, Overview, AboutYou, Optional }
 
 /**
- * Required questions come first, with Back only. Once they're answered, a first visit shows the overview, unless the
- * learner pressed Personalize on it before the goal was made ([personalize]) or asked for every question (`tailor`). The
- * About-you questions open behind their intro.
+ * Required questions come first, with Back only. The visit that answers them shows the overview next, unless the learner
+ * pressed Personalize on it before the goal was made ([personalize]) or asked for every question (`tailor`); coming back
+ * later opens on the questions. The About-you questions open behind their intro.
  */
 private fun setupFrame(
     view: PathOnboarding,
@@ -480,7 +481,7 @@ private fun setupFrame(
     return when {
         step == null || step == PathOnboardingStep.BUDDY || step in view.required -> SetupFrame.Required
         step == PathOnboardingStep.PLAN -> SetupFrame.Optional
-        personalizing && !view.guide.questionsLater && !vm.tailor && !personalize && !vm.overviewPassed -> SetupFrame.Overview
+        personalizing && vm.overviewOwed && !view.guide.questionsLater && !vm.tailor && !personalize -> SetupFrame.Overview
         step.profileQuestion != null && !vm.aboutYouPassed && view.guide.aboutYouQuestions > 0 -> SetupFrame.AboutYou
         else -> SetupFrame.Optional
     }

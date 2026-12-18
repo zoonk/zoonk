@@ -42,6 +42,8 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.missions.celebrate
+import com.zoonk.android.feature.onboarding.CreatedGoals
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.start.toGoalCreateInput
@@ -92,7 +94,7 @@ fun GoalSwitcher(
     var expanded by rememberSaveable { mutableStateOf(false) }
     var makingRoomFor by rememberSaveable { mutableStateOf<String?>(null) }
     VisitOf(viewModel.visit)
-    ActOn(viewModel.started) { navigator.open(AppRoute.GoalSetup(it)) }
+    ActOn(viewModel.started) { navigator.openCreated(it) }
     ActOn(viewModel.failed) { app.snackbars.show(R.string.goal_switcher_start_failed) }
 
     val allowance =
@@ -110,7 +112,7 @@ fun GoalSwitcher(
         }
         ActOn(viewModel.startedFromSheet) {
             close()
-            navigator.open(AppRoute.GoalSetup(it))
+            navigator.openCreated(it)
         }
         learner.waitingGoals.firstOrNull { it.id == makingRoomFor && it.locked }?.let { waiting ->
             MakeRoomSheet(onDismiss = close) {
@@ -362,8 +364,8 @@ class GoalSwitcherViewModel(
     /** This visit to the tab the switcher tops: a goal it started opens, or the sheet says it failed, only on it. */
     val visit = Visit()
 
-    /** A waiting goal the switcher started (its id): its setup opens. */
-    val started = visit.outcome<String>()
+    /** A waiting goal the switcher started: its setup opens. */
+    val started = visit.outcome<CreatedGoals>()
 
     /** The Make room sheet's opening: a start asked from an earlier one says nothing in a later one. */
     val makeRoomSheet = visit.opening()
@@ -371,7 +373,7 @@ class GoalSwitcherViewModel(
     private val makeRoomFailure = makeRoomSheet.outcome<Unit>()
 
     /** A goal the Make room sheet started: the sheet closes and its setup opens, only while that sheet is the one open. */
-    val startedFromSheet = makeRoomSheet.outcome<String>()
+    val startedFromSheet = makeRoomSheet.outcome<CreatedGoals>()
 
     val failed = visit.outcome<Unit>()
 
@@ -402,7 +404,7 @@ class GoalSwitcherViewModel(
         viewModelScope.launch {
             when (val outcome = onboarding.createGoals(waiting.input.toGoalCreateInput(pauseGoalId))) {
                 is WriteOutcome.Done -> {
-                    (if (pauseGoalId != null) startedFromSheet else started).send(asked, outcome.value.ids.first())
+                    (if (pauseGoalId != null) startedFromSheet else started).send(asked, outcome.value)
                 }
 
                 WriteOutcome.Obsolete -> {}
@@ -432,6 +434,12 @@ class GoalSwitcherViewModel(
             starting = false
         }
     }
+}
+
+/** A goal the switcher started opens on its setup, with a mission making it finished over it. */
+private fun AppNavigator.openCreated(created: CreatedGoals) {
+    open(AppRoute.GoalSetup(created.ids.first()))
+    celebrate(created.missions)
 }
 
 /** An explanation read to the end leaves the switcher: search finds it again. */

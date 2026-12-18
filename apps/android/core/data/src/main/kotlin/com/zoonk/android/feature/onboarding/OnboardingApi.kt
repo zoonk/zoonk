@@ -9,12 +9,14 @@ import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.perform
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
+import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.CreateResearchRequest
 import com.zoonk.api.models.CreateUploadRequest
 import com.zoonk.api.models.FinishLanguageLevelTestInput
 import com.zoonk.api.models.GoalCreateResponse
 import com.zoonk.api.models.GoalGenerationRun
+import com.zoonk.api.models.GoalStart
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.JoinInstrumentWaitlistRequest
 import com.zoonk.api.models.LanguageLevelTest
@@ -26,7 +28,6 @@ import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.MaterialQuestionInput
 import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.OnboardingResume
-import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.PathGoalCreateInput
 import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.PathOnboardingAnswerInput
@@ -120,7 +121,7 @@ interface OnboardingApi {
         session: AuthenticatedSession,
         courseId: String,
         body: JsonObject,
-    ): PathGoal
+    ): GoalStart
 
     suspend fun planLink(
         session: AuthenticatedSession?,
@@ -131,7 +132,7 @@ interface OnboardingApi {
         session: AuthenticatedSession,
         planId: String,
         input: PlanLinkStartInput,
-    ): PathGoal
+    ): GoalStart
 
     suspend fun joinWaitlist(
         session: AuthenticatedSession,
@@ -276,9 +277,11 @@ interface OnboardingApi {
     ): LanguageLevelTestResult
 }
 
+/** Adding material and answering an ask for it stay on their screen, so a mission they finished plays through [moments]. */
 class LiveOnboardingApi(
     private val api: ApiClients,
     private val maps: BaseMaps,
+    private val moments: MissionMoments,
 ) : OnboardingApi {
     override suspend fun understand(
         session: AuthenticatedSession,
@@ -327,7 +330,7 @@ class LiveOnboardingApi(
         session: AuthenticatedSession,
         courseId: String,
         body: JsonObject,
-    ) = perform { api.clients(session).goals.startCourseGoal(UUID.fromString(courseId), body) }.goal
+    ) = perform { api.clients(session).goals.startCourseGoal(UUID.fromString(courseId), body) }
 
     override suspend fun planLink(
         session: AuthenticatedSession?,
@@ -338,7 +341,7 @@ class LiveOnboardingApi(
         session: AuthenticatedSession,
         planId: String,
         input: PlanLinkStartInput,
-    ) = perform { api.clients(session).plans.createGoalFromPlanLink(UUID.fromString(planId), input) }.goal
+    ) = perform { api.clients(session).plans.createGoalFromPlanLink(UUID.fromString(planId), input) }
 
     override suspend fun joinWaitlist(
         session: AuthenticatedSession,
@@ -422,7 +425,9 @@ class LiveOnboardingApi(
     override suspend fun attach(
         session: AuthenticatedSession,
         request: CreateUploadRequest,
-    ) = perform { api.clients(session).sources.createUpload(request) }.source
+    ) = perform { api.clients(session).sources.createUpload(request) }
+        .also { moments.hear(it.onboardingMissions) }
+        .source
 
     override suspend fun source(
         session: AuthenticatedSession,
@@ -444,7 +449,7 @@ class LiveOnboardingApi(
         goalId: UUID,
         sourceIds: List<UUID>,
     ) {
-        perform { api.clients(session).sources.createResearch(CreateResearchRequest(goalId, sourceIds)) }
+        moments.hear(perform { api.clients(session).sources.createResearch(CreateResearchRequest(goalId, sourceIds)) }.onboardingMissions)
     }
 
     override fun generations(session: AuthenticatedSession?) = LiveGenerationSource(api, session)

@@ -49,6 +49,7 @@ import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LibraryMindMapSave
 import com.zoonk.api.models.MindMapImage
+import com.zoonk.api.models.MindMapRequestAnswer
 import com.zoonk.api.models.MindMapRequestInput
 import com.zoonk.api.models.MindMapShare
 import com.zoonk.api.models.NearMindMap
@@ -392,13 +393,13 @@ private object NoOwnMindMapApi : OwnMindMapApi {
     override suspend fun request(
         session: AuthenticatedSession,
         input: MindMapRequestInput,
-    ): OwnMindMap = error("No writes in renders")
+    ): MindMapRequestAnswer = error("No writes in renders")
 
     override suspend fun retry(
         session: AuthenticatedSession,
         id: UUID,
         clientKey: UUID,
-    ): OwnMindMap = error("No writes in renders")
+    ): MindMapRequestAnswer = error("No writes in renders")
 
     override suspend fun savedLibrary(
         session: AuthenticatedSession,

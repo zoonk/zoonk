@@ -13,7 +13,6 @@ import com.zoonk.android.data.GenerationFollower
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Visit
-import com.zoonk.android.feature.missions.missionsDoneRoutes
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.placementtest.Sitting
@@ -22,6 +21,7 @@ import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.profile.profileSkipAll
 import com.zoonk.android.feature.profile.suggestedSupports
 import com.zoonk.android.navigation.AppRoute
+import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PathOnboardingAnswerInputQuestionsLater
@@ -123,6 +123,12 @@ internal class GoalSetupViewModel(
         profileDrafts = profileDrafts + (question to draft)
         savedProfiles = profileDrafts - ProfileQuestion.CONDITIONS
     }
+
+    /** A required question was answered on this visit: the overview follows it, and no other visit brings it back. */
+    private var requiredAnswered by mutableStateOf(handle.get<Boolean>(REQUIRED_ANSWERED) ?: false)
+
+    /** The overview shows next: a required answer on this visit led here, and Personalize isn't pressed yet. */
+    val overviewOwed get() = requiredAnswered && !overviewPassed
 
     /** The overview's Personalize was pressed on this visit: the questions follow. */
     var overviewPassed by mutableStateOf(handle.get<Boolean>(OVERVIEW_PASSED) ?: false)
@@ -269,6 +275,10 @@ internal class GoalSetupViewModel(
         clearFailure()
         if (words != null) drafts?.sending(goalId, step.value)?.let { unsentWords[flow.queue.nextId] = SentWords(it, words) }
         update(next)
+        if (step == PathOnboardingStep.BUDDY || view?.required?.contains(step) == true) {
+            requiredAnswered = true
+            handle[REQUIRED_ANSWERED] = true
+        }
         step.profileQuestion?.let { keepProfile(it, profileAnswer, view) }
         send()
         return true
@@ -338,13 +348,13 @@ internal class GoalSetupViewModel(
     }
 
     /** A mission an answer finished: its one-screen story over the setup, which its Continue uncovers. */
-    val missionsDone = visit.outcome<List<AppRoute>>()
+    val missionsDone = visit.outcome<OnboardingMissions>()
 
     private fun saved(
         answer: QueuedAnswer,
         view: PathOnboarding,
     ) {
-        missionsDoneRoutes(view.onboardingMissions, null).takeIf { it.isNotEmpty() }?.let { missionsDone.send(visit.number, it) }
+        view.onboardingMissions?.takeIf { it.finished.isNotEmpty() }?.let { missionsDone.send(visit.number, it) }
         val goalId = view.goal.id.toString()
         val movedGoal = goalId != flow.goalId
         update(flow.saved(answer.id, goalId, view.steps))
@@ -481,4 +491,5 @@ internal data class LessonFirst(
 )
 
 private const val OVERVIEW_PASSED = "overviewPassed"
+private const val REQUIRED_ANSWERED = "requiredAnswered"
 private const val ABOUT_YOU_PASSED = "aboutYouPassed"
