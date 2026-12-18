@@ -4,6 +4,7 @@ import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
 import { type OnboardingGuide } from "@zoonk/core/view-models/onboarding/onboarding-guide-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useState } from "react";
+import { usePageVisit } from "../../_utils/use-page-visit";
 import { usePoll } from "../../_utils/use-poll";
 import { type GenerationFirstLesson, type GenerationRun } from "../../generation/generation-run";
 import { usePlayMissionDone } from "../../missions/mission-done-context";
@@ -45,20 +46,30 @@ function useRevealedPlan({
   const [revealed, setRevealed] = useState(initialPlan);
   const plan = revealed?.plan ?? null;
 
-  const refresh = async () => {
+  const { here } = usePageVisit();
+
+  const active =
+    (!plan?.ready && !isRunStopped(run)) ||
+    plan?.notice === "reading" ||
+    isFirstSetComing(revealed?.next ?? null);
+
+  const readPlan = async (signal?: AbortSignal) => {
+    const stayed = here.current;
     const outcome = await actions.getPlan(goalId);
 
     if (outcome.status !== "ready") {
       throw new Error("The plan couldn't be read");
     }
 
-    setRevealed(outcome);
+    if (!signal?.aborted && stayed()) {
+      setRevealed(outcome);
+    }
   };
 
   // The first plan read can predate placement's answers.
   const readAgain = useEffectEvent((hasAudience: boolean) => {
-    if (plan?.ready && (initialPlan?.plan.ready || hasAudience)) {
-      void safeAsync(refresh);
+    if (!active && plan?.ready && (initialPlan?.plan.ready || hasAudience) && here.current()) {
+      void safeAsync(readPlan);
     }
   });
 
@@ -67,13 +78,11 @@ function useRevealedPlan({
   }, [builtAudience]);
 
   const poll = usePoll({
-    active:
-      (!plan?.ready && !isRunStopped(run)) ||
-      plan?.notice === "reading" ||
-      isFirstSetComing(revealed?.next ?? null),
+    active,
+    here,
     intervalMs: POLL_MS,
-    key: String(isPlanMade(run)),
-    onPoll: refresh,
+    key: `${plan?.ready || isPlanMade(run)}:${builtAudience}`,
+    onPoll: readPlan,
     timeoutMs: Infinity,
   });
 

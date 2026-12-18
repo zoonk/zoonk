@@ -5,6 +5,7 @@ import {
   type OnboardingStep,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useEffect, useState } from "react";
+import { usePageVisit } from "../_utils/use-page-visit";
 import { usePoll } from "../_utils/use-poll";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
 import { type OnboardingActions } from "./onboarding-actions";
@@ -61,8 +62,11 @@ export function useFirstLesson({
 
   const waits = streamOver && (!firstLesson || firstLesson.status === "writing");
 
+  const { here } = usePageVisit();
+
   const poll = usePoll({
     active: visible && ((unread !== null && unread !== readFor) || waits),
+    here,
     intervalMs: 3000,
     key: `${goalId}:${followed}:${unread}`,
     onPoll: async (signal) => {
