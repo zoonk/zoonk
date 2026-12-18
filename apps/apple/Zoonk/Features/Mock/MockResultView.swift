@@ -69,6 +69,8 @@ struct MockResultView: View {
       .onVisitEnd { export.leave() }
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
+          let title = Text(
+            "Export", tableName: "Mock", comment: "Shares a mock exam report as a file")
           BusyButton(isBusy: export.isRunning) {
             export.run {
               switch await exam.cache.mutate({ session in
@@ -80,13 +82,9 @@ struct MockResultView: View {
               }
             }
           } label: {
-            Label {
-              Text("Export", tableName: "Mock", comment: "Shares a mock exam report as a file")
-            } icon: {
-              Image(systemName: "square.and.arrow.up")
-            }
+            Image(systemName: "square.and.arrow.up")
           }
-          .labelStyle(.iconOnly)
+          .accessibilityLabel(title)
           .popover(item: Binding(get: { export.outcome?.file }, set: { _ in export.outcome = nil }))
           { file in
             MockShareSheet(file: file)
@@ -653,6 +651,7 @@ struct MockScoreSections: View {
         }
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
+        .layoutSectionText()
       } header: {
         SectionTitle(Text("How the score works", tableName: "Exam"))
       }

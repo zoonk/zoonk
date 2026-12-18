@@ -253,7 +253,11 @@ final class ResultStepsPictures: XCTestCase {
       .appDependencies(dependencies)
       .environment(AppRouter())
       .zoonkStyles().measuresWindow())
-    defer { window.isHidden = true }
+    defer {
+      window.rootViewController?.dismiss(animated: false)
+      window.isHidden = true
+      window.rootViewController = nil
+    }
     window.frame = size.frame
     window.rootViewController?.traitOverrides.horizontalSizeClass =
       size.frame.width > 700 ? .regular : .compact
@@ -268,9 +272,13 @@ final class ResultStepsPictures: XCTestCase {
     var step = 1
     try save("\(name)-\(size.rawValue)-\(step)")
     for label in walk {
-      guard try await press(label, in: window) else { break }
+      if name.hasPrefix("mock-export") {
+        try await activate(label, in: window)
+      } else if try await !press(label, in: window) {
+        break
+      }
       step += 1
-      try await settle()
+      try await settle(afterPresentation: name.hasPrefix("mock-"))
       try save("\(name)-\(size.rawValue)-\(step)")
     }
 
@@ -280,8 +288,8 @@ final class ResultStepsPictures: XCTestCase {
     }
   }
 
-  private func settle() async throws {
-    try await Task.sleep(for: .milliseconds(600))
+  private func settle(afterPresentation: Bool = false) async throws {
+    try await Task.sleep(for: .milliseconds(afterPresentation ? 1300 : 600))
   }
 
   private func save(_ name: String) throws {
