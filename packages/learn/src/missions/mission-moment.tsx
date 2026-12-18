@@ -43,11 +43,7 @@ export function MissionMoment({
   );
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={MOMENT_CLASS}
-      data-slot="mission-moment"
-    >
+    <section aria-labelledby={titleId} className={MOMENT_CLASS} data-slot="mission-moment">
       <div role="status">
         <h3 className="text-lg leading-tight font-semibold text-balance" id={titleId}>
           {t("{count, plural, one {Mission done!} other {# missions done!}}", {

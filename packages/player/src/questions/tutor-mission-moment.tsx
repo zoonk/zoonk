@@ -19,10 +19,9 @@ export function useConversationMissionMoment({
   conversationId: string;
   onMoment?: (missions: ChatMissions) => void;
 }) {
-  const [latest, setLatest] = useState<{
-    conversationId: string;
-    missions: ChatMissions;
-  } | null>(null);
+  const [latest, setLatest] = useState<{ conversationId: string; missions: ChatMissions } | null>(
+    null,
+  );
 
   const onMomentRef = useRef(onMoment);
 
@@ -42,10 +41,7 @@ export function useConversationMissionMoment({
     [conversationId],
   );
 
-  return {
-    moment: latest?.conversationId === conversationId ? latest.missions : null,
-    receive,
-  };
+  return { moment: latest?.conversationId === conversationId ? latest.missions : null, receive };
 }
 
 /** Said in the chat's own lines, so the buddy's answer is never covered. */

@@ -9,7 +9,11 @@ import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../learn-context";
 import { PendingMoment } from "../session/pending-moment";
 import { Story } from "../session/story/story";
-import { type StoryBeat, getShownBeats, withOnboardingMissions } from "../session/story/story-beats";
+import {
+  type StoryBeat,
+  getShownBeats,
+  withOnboardingMissions,
+} from "../session/story/story-beats";
 import { TaskMainLink } from "../shell/task-frame";
 import { type MistakePracticeSummary } from "./mistake-practice-state";
 
