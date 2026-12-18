@@ -1,5 +1,6 @@
 "use client";
 
+import { shownAt } from "@zoonk/core/library/simulations/situation-drawing";
 import { runSituation } from "@zoonk/core/library/simulations/situation-run";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useState } from "react";
@@ -12,6 +13,7 @@ import { RuleNotNow, RuleReadout } from "../../_components/rule-parts";
 import { useLessonPlayer } from "../../lesson-player-context";
 import { type LessonStepViewProps } from "../lesson-step-view-props";
 import { type SimulationStep } from "./simulation-progress";
+import { SituationDrawing } from "./situation-drawing";
 import { type RuleDraft, canKeep, ruleDraftFor, useSituationHost } from "./situation-host";
 import { SituationStepper } from "./situation-stepper";
 import { useSituationWords } from "./use-situation-words";
@@ -50,7 +52,10 @@ function Chip({
   );
 }
 
-/** Never graded; "Not now" leaves the rule unsaved, and shows only where a rule would save. */
+/**
+ * Never graded; "Not now" leaves the rule unsaved, and shows only where a rule would save. A
+ * drawing shows the practice case as the rule leaves it.
+ */
 export function SimulationRuleView({ isLocked, step }: LessonStepViewProps<SimulationStep>) {
   const { actions } = useLessonPlayer();
   const host = useSituationHost();
@@ -94,6 +99,11 @@ export function SimulationRuleView({ isLocked, step }: LessonStepViewProps<Simul
     <PlayerChoiceScene>
       <PlayerChoiceScenePrompt>
         <LessonQuestion>{slot.prompt}</LessonQuestion>
+        <SituationDrawing
+          facts={slot.practice.facts}
+          shown={practice.status === "invalid" ? null : shownAt(practice)}
+          situation={situation}
+        />
       </PlayerChoiceScenePrompt>
 
       <div className="grid w-full grid-cols-[auto_1fr] items-center gap-x-6 gap-y-4 text-lg">

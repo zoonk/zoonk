@@ -7,6 +7,8 @@ import {
 import { goldenSituations } from "./situation-fixtures";
 import { validateSituation } from "./situation-validate";
 
+type DrawingItem = Extract<Situation["view"], { kind: "drawing" }>["items"][number];
+
 type SituationIssueCode = ReturnType<typeof validateSituation>[number]["code"];
 
 function edited(base: Situation, edit: (draft: Situation) => void): Situation {
@@ -171,6 +173,33 @@ describe(validateSituation, () => {
     });
 
     expect(codes(situation)).toStrictEqual(["moveLabelNumber"]);
+  });
+
+  it("draws a rule's practice case, which the rule screen shows", () => {
+    const bar: DrawingItem = {
+      height: "20",
+      kind: "rectangle",
+      width: "max(1, (month + 20000) / 200)",
+      x: "10",
+      y: "10",
+    };
+
+    const practiceOnly: DrawingItem = {
+      kind: "text",
+      size: "12",
+      text: "Outro mês",
+      when: { name: "free", values: [11_000] },
+      x: "400",
+      y: "30",
+    };
+
+    const drawn = (items: DrawingItem[]) =>
+      edited(parcelamento, (draft) => {
+        draft.view = { alt: "Março", items, kind: "drawing" };
+      });
+
+    expect(codes(drawn([bar]))).not.toContain("drawing");
+    expect(codes(drawn([bar, practiceOnly]))).toContain("drawing");
   });
 
   it("a plan twist must fail some plans", () => {

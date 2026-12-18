@@ -14,13 +14,19 @@ type DrawingIssue = { code: "drawing" | "drawingHidesOutcome"; message: string }
 /** The validator's budget already bounds every run; this walks the same runs again. */
 const DRAWING_BUDGET = 20_000;
 
-/** The first state a screen can show that doesn't draw: on the case's facts, a carried start, a rule's or a twist's. */
+/**
+ * The first state a screen can show that doesn't draw: on the case's facts, a carried start, a
+ * rule's, a twist's or a rule's practice case.
+ */
 function firstProblem(situation: Situation): string | null {
   const contexts: SituationRunContext[] = [
     ...startContexts(situation).flatMap((start) =>
       ruleOptions(situation).map((rule) => ({ ...start, rule })),
     ),
     ...situation.twists.map((twist) => ({ facts: twist.facts })),
+    ...situation.ruleSlots.flatMap((slot) =>
+      ruleOptions(situation).map((rule) => ({ facts: slot.practice.facts, rule })),
+    ),
   ];
 
   for (const context of contexts) {
