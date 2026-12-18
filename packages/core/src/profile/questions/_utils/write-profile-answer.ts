@@ -90,6 +90,7 @@ export async function writeProfileAnswer({
 
   const data = {
     answeredAt: new Date(),
+    origin: origin ?? "said",
     outcome: input.answer.declined ? ("declined" as const) : ("answered" as const),
     version: PROFILE_QUESTION_VERSIONS[input.question],
   };
