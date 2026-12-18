@@ -40,8 +40,7 @@ function useActionLabel(action: QuestionAction): string {
       message: "Finish",
     }),
     keepThisOne: t({
-      description:
-        "After changing one move and comparing, keeps the new run as the learner's.",
+      description: "After changing one move and comparing, keeps the new run as the learner's.",
       message: "Keep this one",
     }),
     next: t({

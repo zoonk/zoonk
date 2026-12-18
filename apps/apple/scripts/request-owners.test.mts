@@ -151,12 +151,12 @@ const OWNERS: Record<string, string> = {
     "Above the split ConversationIntro draws.",
   "Features/Voice/Conversation/ConversationScreen.swift: call, connecting, restarting":
     "The live call, above the split ConversationLiveView draws.",
-  "Features/Worlds/WorldScreen.swift: restart":
-    "The world page, pushed whole onto its stack, so it disappears only when it closes or a page covers it.",
   "Features/Voice/Pronunciation/PronunciationScreen.swift: recorder":
     "A pronunciation round's recording; the round view has no split.",
   "Features/Voice/Speaking/SpeakingScreen.swift: more":
     "The speaking hub owns history pagination above its PaneSplit.",
+  "Features/Worlds/WorldScreen.swift: restart":
+    "The world page, pushed whole onto its stack, so it disappears only when it closes or a page covers it.",
   "Navigation/MakeRoomSheet.swift: request": "A sheet the router presents.",
   "Navigation/ShellToolbar.swift: goalRequest":
     "The tab's own page, above the bar items a resize draws again.",
