@@ -755,16 +755,6 @@ msgctxt "19RdXe"
 msgid "Reset input"
 msgstr "Restablecer entrada"
 
-#: src/activities/code-runner/code-runner-input.tsx
-msgctxt "Ent9w7"
-msgid "Line {number} read"
-msgstr "Línea {number} leída"
-
-#: src/activities/code-runner/code-runner-input.tsx
-msgctxt "0wGCHc"
-msgid "Line {number} not read"
-msgstr "Línea {number} sin leer"
-
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "_4sBFi"
 msgid "Stopped because it took too long. Is there a loop that never ends?"
@@ -791,9 +781,29 @@ msgid "Stopped because it printed too much. Is there a loop that never ends?"
 msgstr "Se detuvo porque imprimió demasiado. ¿Hay un ciclo que nunca termina?"
 
 #: src/activities/code-runner/code-runner-output.tsx
+msgctxt "SqYSJ3"
+msgid "Run the code to see it"
+msgstr "Ejecuta el código para ver la salida"
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "5ZJLyt"
+msgid "Nothing printed"
+msgstr "No se imprimió nada"
+
+#: src/activities/code-runner/code-runner-output.tsx
 msgctxt "KN7zKn"
 msgid "Error"
 msgstr "Error"
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "fio5op"
+msgid "Output"
+msgstr "Salida"
+
+#: src/activities/code-runner/code-runner-output.tsx
+msgctxt "6srLb2"
+msgid "Expected"
+msgstr "Salida esperada"
 
 #: src/activities/code-runner/code-runner-output.tsx
 msgctxt "Ds4y2J"
@@ -810,35 +820,60 @@ msgctxt "lcg1gh"
 msgid "This output is for your input. Reset the input to check your answer."
 msgstr "Este resultado corresponde a tu entrada. Restablece la entrada para comprobar tu respuesta."
 
-#: src/activities/code-runner/output-comparison.tsx
-msgctxt "iudNd-"
-msgid "Matches"
-msgstr "Coincide"
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "1z0tVO"
+msgid "Your program never read the Input. Read it in your code instead of typing the value yourself."
+msgstr ""
 
-#: src/activities/code-runner/output-comparison.tsx
-msgctxt "fio5op"
-msgid "Output"
-msgstr "Salida"
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "W-FdUY"
+msgid "Your program read {read} of the {count} Input lines."
+msgstr ""
 
-#: src/activities/code-runner/output-comparison.tsx
-msgctxt "3c5e4b"
-msgid "Doesn’t match"
-msgstr "No coincide"
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "2ixyXZ"
+msgid "Output line {line} is missing. `{expected}` is expected there."
+msgstr ""
 
-#: src/activities/code-runner/output-comparison.tsx
-msgctxt "5ZJLyt"
-msgid "Nothing printed"
-msgstr "No se imprimió nada"
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "CrTRxQ"
+msgid "Output line {line}, `{actual}`, is one line more than expected."
+msgstr ""
 
-#: src/activities/code-runner/output-comparison.tsx
-msgctxt "SqYSJ3"
-msgid "Run the code to see it"
-msgstr "Ejecuta el código para ver la salida"
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "P5oKgl"
+msgid "Output line {line} is blank, but `{expected}` is expected."
+msgstr ""
 
-#: src/activities/code-runner/output-comparison.tsx
-msgctxt "6srLb2"
-msgid "Expected"
-msgstr "Salida esperada"
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "21HeXh"
+msgid "Output line {line} should be blank, but it’s `{actual}`."
+msgstr ""
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "PC2VPH"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number with a decimal point: print it as a whole number."
+msgstr ""
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "2DoZH5"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Same number, written another way."
+msgstr ""
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "wiWjqi"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Only the spaces differ."
+msgstr ""
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "_C56NG"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected. Only capital letters differ."
+msgstr ""
+
+#: src/activities/code-runner/use-run-hint-text.ts
+msgctxt "zBPdiB"
+msgid "Output line {line} is `{actual}`, but `{expected}` is expected."
+msgstr ""
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "JBfTsD"

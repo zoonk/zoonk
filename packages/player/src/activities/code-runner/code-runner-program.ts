@@ -8,20 +8,181 @@ export function sameOutput(first: string, second: string): boolean {
   return normalizeProgramOutput(first) === normalizeProgramOutput(second);
 }
 
-export function mistakeFor(output: string, mistakes: readonly Mistake[]): Mistake | null {
-  return mistakes.find((mistake) => sameOutput(mistake.output, output)) ?? null;
+const SHOWN_CHARACTERS = 60;
+const PLAIN_NUMBER = /^-?\d+(?:\.\d+)?$/u;
+
+export type RunHint =
+  | { feedback: string; kind: "authored" }
+  | { kind: "inputNotRead" }
+  | { count: number; kind: "inputPartlyRead"; read: number }
+  | { expected: string; kind: "blank" | "missing"; line: number }
+  | { actual: string; kind: "extra" | "shouldBeBlank"; line: number }
+  | {
+      actual: string;
+      expected: string;
+      kind: "decimal" | "differs" | "letterCase" | "numberFormat" | "spacing";
+      line: number;
+    };
+
+/** A value goes inside backticks in the hint, so a backtick in it would end the code early. */
+function shown(value: string): string {
+  const characters = value.replaceAll("`", "'").match(/./gsu) ?? [];
+  const kept = characters.slice(0, SHOWN_CHARACTERS).join("");
+  return characters.length > SHOWN_CHARACTERS ? `${kept}…` : kept;
+}
+
+function outputLinesOf(output: string): string[] {
+  const normalized = normalizeProgramOutput(output);
+  return normalized ? normalized.split("\n") : [];
+}
+
+/** The 1-based output lines a run printed as expected, which tell a run that got closer. */
+export function matchingLines({ expected, output }: { expected: string; output: string }) {
+  const printed = outputLinesOf(output);
+
+  return outputLinesOf(expected).flatMap((line, index) =>
+    printed[index] === line ? [index + 1] : [],
+  );
+}
+
+function differingLine({
+  actual,
+  expected,
+  line,
+}: {
+  actual: string;
+  expected: string;
+  line: number;
+}): RunHint {
+  if (actual === "") {
+    return { expected: shown(expected), kind: "blank", line };
+  }
+
+  if (expected === "") {
+    return { actual: shown(actual), kind: "shouldBeBlank", line };
+  }
+
+  const values = { actual: shown(actual), expected: shown(expected), line };
+
+  if (
+    PLAIN_NUMBER.test(actual) &&
+    PLAIN_NUMBER.test(expected) &&
+    Number(actual) === Number(expected)
+  ) {
+    return {
+      ...values,
+      kind: actual.includes(".") && !expected.includes(".") ? "decimal" : "numberFormat",
+    };
+  }
+
+  if (actual.replaceAll(/\s/gu, "") === expected.replaceAll(/\s/gu, "")) {
+    return { ...values, kind: "spacing" };
+  }
+
+  if (actual.toLowerCase() === expected.toLowerCase()) {
+    return { ...values, kind: "letterCase" };
+  }
+
+  return { ...values, kind: "differs" };
+}
+
+function firstDifference({
+  expected,
+  output,
+}: {
+  expected: string;
+  output: string;
+}): RunHint | null {
+  const wanted = outputLinesOf(expected);
+  const printed = outputLinesOf(output);
+
+  for (let index = 0; index < Math.max(wanted.length, printed.length); index += 1) {
+    const actual = printed[index];
+    const target = wanted[index];
+    const line = index + 1;
+
+    if (actual === undefined) {
+      return target === undefined ? null : { expected: shown(target), kind: "missing", line };
+    }
+
+    if (target === undefined) {
+      return { actual: shown(actual), kind: "extra", line };
+    }
+
+    if (actual !== target) {
+      return differingLine({ actual, expected: target, line });
+    }
+  }
+
+  return null;
+}
+
+/**
+ * What a finished run that missed the expected output got wrong, in the same order on every
+ * platform: the exercise's own mistake, Input it didn't read (`readLines` is null when the runtime
+ * can't count), then the first output line that differs.
+ */
+export function runHint({
+  expected,
+  input,
+  mistakes,
+  output,
+  readLines,
+}: {
+  expected: string;
+  input: readonly string[];
+  mistakes: readonly Mistake[];
+  output: string;
+  readLines: number | null;
+}): RunHint | null {
+  if (sameOutput(output, expected)) {
+    return null;
+  }
+
+  const mistake = mistakes.find((each) => sameOutput(each.output, output));
+
+  if (mistake) {
+    return { feedback: mistake.feedback, kind: "authored" };
+  }
+
+  if (input.length > 0 && readLines === 0) {
+    return { kind: "inputNotRead" };
+  }
+
+  if (readLines !== null && readLines > 0 && readLines < input.length) {
+    return { count: input.length, kind: "inputPartlyRead", read: readLines };
+  }
+
+  return firstDifference({ expected, output });
 }
 
 export function displayedOutput(output: string): string {
   return output.replace(/(?:\r\n|[\r\n])$/u, "");
 }
 
-function differingRange(line: string, sharedStart: string, sharedEnd: string): OutputRange | null {
-  if (line.length === sharedStart.length + sharedEnd.length) {
+type OutputLine = { offset: number; text: string };
+
+function outputLines(output: string): OutputLine[] {
+  const start = output.length - output.trimStart().length;
+
+  return Array.from(
+    output.trim().matchAll(/(?<break>^|\r\n|[\r\n])(?<line>[^\r\n]*)/gu),
+    (match) => ({
+      offset: start + match.index + (match.groups?.break?.length ?? 0),
+      text: (match.groups?.line ?? "").replace(/[\t ]+$/u, ""),
+    }),
+  );
+}
+
+function differingRange(line: OutputLine | undefined, sharedStart: string, sharedEnd: string) {
+  if (!line || line.text.length === sharedStart.length + sharedEnd.length) {
     return null;
   }
 
-  return { from: sharedStart.length, to: line.length - sharedEnd.length };
+  return {
+    from: line.offset + sharedStart.length,
+    to: line.offset + line.text.length - sharedEnd.length,
+  };
 }
 
 function sharedCharacters(first: readonly string[], second: readonly string[]) {
@@ -29,9 +190,31 @@ function sharedCharacters(first: readonly string[], second: readonly string[]) {
   return differing === -1 ? first.length : differing;
 }
 
-function outputDifference({ expected, output }: { expected: string; output: string }) {
-  const printed = output.match(/./gsu) ?? [];
-  const wanted = expected.match(/./gsu) ?? [];
+export function outputDifference({
+  expected,
+  output,
+}: {
+  expected: string;
+  output: string;
+}): { expected: OutputRange | null; output: OutputRange | null } | null {
+  if (!output.trim()) {
+    return null;
+  }
+
+  const actual = outputLines(output);
+  const target = outputLines(expected);
+  const longer = actual.length > target.length ? actual : target;
+
+  const index = longer.findIndex(
+    (_, position) => actual[position]?.text !== target[position]?.text,
+  );
+
+  if (index === -1) {
+    return null;
+  }
+
+  const printed = actual[index]?.text.match(/./gsu) ?? [];
+  const wanted = target[index]?.text.match(/./gsu) ?? [];
   const prefix = sharedCharacters(printed, wanted);
 
   const suffix = sharedCharacters(
@@ -43,36 +226,9 @@ function outputDifference({ expected, output }: { expected: string; output: stri
   const end = suffix === 0 ? "" : printed.slice(-suffix).join("");
 
   return {
-    expected: differingRange(expected, start, end),
-    output: differingRange(output, start, end),
+    expected: differingRange(target[index], start, end),
+    output: differingRange(actual[index], start, end),
   };
-}
-
-function rowsOf(text: string) {
-  const normalized = normalizeProgramOutput(text);
-  return normalized ? normalized.split("\n") : [];
-}
-
-export function outputRows({ expected, output }: { expected: string; output: string | null }) {
-  const target = rowsOf(expected);
-  const printed = output === null ? [] : rowsOf(output);
-
-  return Array.from({ length: Math.max(target.length, printed.length) }, (_, index) => {
-    const wanted = target.at(index);
-    const actual = printed.at(index);
-    const matches = output !== null && wanted === actual;
-
-    return {
-      difference:
-        output !== null && !matches
-          ? outputDifference({ expected: wanted ?? "", output: actual ?? "" })
-          : null,
-      expected: wanted,
-      matches,
-      number: index + 1,
-      output: actual,
-    };
-  });
 }
 
 const SYNTAX_HINT_PREFIXES = [

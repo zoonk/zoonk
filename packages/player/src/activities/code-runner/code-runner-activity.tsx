@@ -17,9 +17,10 @@ import { type ActivityRendererProps } from "../activity-renderer";
 import { CodeRunnerEditor } from "./code-runner-editor";
 import { CodeRunnerInput } from "./code-runner-input";
 import { CodeRunnerOutput } from "./code-runner-output";
-import { codeWork, mistakeFor, programWithEdits, sameOutput } from "./code-runner-program";
+import { codeWork, programWithEdits, runHint, sameOutput } from "./code-runner-program";
 import { type RunSource, useCodeRun } from "./use-code-run";
 import { useProgramInput } from "./use-program-input";
+import { useRunHintText } from "./use-run-hint-text";
 
 type CodeRunnerProps = ActivityRendererProps<"codeRunner">;
 
@@ -61,21 +62,28 @@ function whatChanged({ program, ran }: { program: string; ran: RunSource | null 
   return ran?.code === program ? "input" : "code";
 }
 
-function authoredRunHint({
-  isExploring,
-  matches,
-  onOwnInput,
+/** A finished run on the activity's own Input that missed: what it got wrong. */
+function runHintFor({
+  activityInput,
   fields,
+  isExploring,
+  onOwnInput,
   run,
 }: {
-  isExploring: boolean;
-  matches: boolean;
-  onOwnInput: boolean;
+  activityInput: readonly string[];
   fields: CodeRunnerProps["content"]["fields"];
+  isExploring: boolean;
+  onOwnInput: boolean;
   run: ProgramRun | null;
 }) {
-  return !isExploring && !matches && !onOwnInput && run?.stop === "done"
-    ? (mistakeFor(run.output, fields.mistakes)?.feedback ?? null)
+  return !isExploring && !onOwnInput && run?.stop === "done"
+    ? runHint({
+        expected: fields.expectedOutput,
+        input: activityInput,
+        mistakes: fields.mistakes,
+        output: run.output,
+        readLines: run.readLines,
+      })
     : null;
 }
 
@@ -197,15 +205,13 @@ export function CodeRunnerActivity({
     runtimeStatus: codeRun.runtimeStatus,
   });
 
+  const authored = useRunHintText(
+    runHintFor({ activityInput, fields, isExploring, onOwnInput, run: isStale ? null : run }),
+  );
+
   const hints = useSandboxHints({
     answer,
-    authored: authoredRunHint({
-      fields,
-      isExploring,
-      matches,
-      onOwnInput,
-      run: isStale ? null : run,
-    }),
+    authored,
     isRunning,
     onAnswerChange,
     phase,
@@ -250,14 +256,6 @@ export function CodeRunnerActivity({
       {activityInput.length > 0 && (
         <CodeRunnerInput
           isLocked={isChecked}
-          marks={
-            codeRun.runsOnServer
-              ? null
-              : {
-                  count: input.length,
-                  readLines: shownRun && !revealed ? shownRun.readLines : null,
-                }
-          }
           focus={hints.focus}
           onChange={(text) => {
             hints.change("edit");
@@ -289,7 +287,6 @@ export function CodeRunnerActivity({
         revealed={revealed}
         expectedOutput={expected}
         changed={whatChanged({ program, ran: codeRun.ran })}
-        focus={hints.focus}
         isForOwnInput={onOwnInput}
         isRunning={isRunning}
         isStale={isStale}

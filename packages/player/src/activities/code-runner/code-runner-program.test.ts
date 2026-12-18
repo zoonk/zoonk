@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mistakeFor, outputRows, programWithEdits, sameOutput } from "./code-runner-program";
+import { programWithEdits, runHint, sameOutput } from "./code-runner-program";
 
 describe(programWithEdits, () => {
   it("replaces only the edited lines", () => {
@@ -19,42 +19,80 @@ describe(sameOutput, () => {
   });
 });
 
-describe(mistakeFor, () => {
-  it("finds the feedback for the output a likely mistake prints", () => {
-    const mistakes = [{ feedback: "range stops before its end.", output: "4950" }];
+function hintFor(
+  expected: string,
+  output: string,
+  { input = [], readLines = null }: { input?: string[]; readLines?: number | null } = {},
+) {
+  return runHint({ expected, input, mistakes: [], output, readLines });
+}
 
-    expect(mistakeFor("4950\n", mistakes)).toStrictEqual(mistakes[0]);
-    expect(mistakeFor("5050\n", mistakes)).toBeNull();
+describe(runHint, () => {
+  const order = "3\n5\n15\n8";
+
+  it("says the Input was never read, or read only in part", () => {
+    expect(
+      hintFor("Producto: Botella\nBotella", "Botella", { input: ["Botella"], readLines: 0 }),
+    ).toStrictEqual({ kind: "inputNotRead" });
+
+    expect(hintFor("a\nb", "a", { input: ["x", "y"], readLines: 1 })).toStrictEqual({
+      count: 2,
+      kind: "inputPartlyRead",
+      read: 1,
+    });
   });
-});
 
-describe(outputRows, () => {
-  it("aligns normalized rows, including a blank line, and marks each differing span in UTF-16", () => {
-    const rows = outputRows({ expected: " 3  \n\n🍎5x\n8\n9", output: "3\n\n🍎12x\n18\n" });
-
-    expect(rows.map((row) => row.matches)).toStrictEqual([true, true, false, false, false]);
-
-    expect(rows[2]?.difference).toStrictEqual({
-      expected: { from: 2, to: 3 },
-      output: { from: 2, to: 4 },
+  it("names the first output line that differs and how", () => {
+    expect(hintFor(order, "3\n5.0\n15\n8.0")).toStrictEqual({
+      actual: "5.0",
+      expected: "5",
+      kind: "decimal",
+      line: 2,
     });
 
-    expect(rows[3]?.difference).toStrictEqual({ expected: null, output: { from: 0, to: 1 } });
-    expect(rows[4]).toMatchObject({ expected: "9", output: undefined });
+    expect(hintFor(order, "3\n5\n4\n8")).toMatchObject({ kind: "differs", line: 3 });
+
+    expect(
+      hintFor("Producto: Botella\nBotella", "Producto:Botella\nBotella", {
+        input: ["Botella"],
+        readLines: 1,
+      }),
+    ).toMatchObject({ kind: "spacing", line: 1 });
+
+    expect(hintFor("Hola", "hola")).toMatchObject({ kind: "letterCase", line: 1 });
+    expect(hintFor("5", "5.00")).toMatchObject({ kind: "decimal", line: 1 });
+    expect(hintFor("5.5", "5.50")).toMatchObject({ kind: "numberFormat", line: 1 });
   });
 
-  it("distinguishes no run from nothing printed and keeps extra output", () => {
-    expect(outputRows({ expected: "a", output: null })[0]?.difference).toBeNull();
+  it("tells a missing, extra or blank line apart", () => {
+    expect(hintFor("a\nb", "a")).toStrictEqual({ expected: "b", kind: "missing", line: 2 });
+    expect(hintFor("a", "a\nb")).toStrictEqual({ actual: "b", kind: "extra", line: 2 });
+    expect(hintFor("a\nb\nc", "a\n\nc")).toMatchObject({ expected: "b", kind: "blank", line: 2 });
 
-    expect(outputRows({ expected: "a", output: "" })[0]?.difference?.expected).toStrictEqual({
-      from: 0,
-      to: 1,
+    expect(hintFor("a\n\nc", "a\nb\nc")).toMatchObject({
+      actual: "b",
+      kind: "shouldBeBlank",
+      line: 2,
     });
+  });
 
-    expect(outputRows({ expected: "a", output: "a\nb" })[1]).toMatchObject({
-      expected: undefined,
-      matches: false,
-      output: "b",
-    });
+  it("gives nothing for a match and the exercise's own feedback for its mistake", () => {
+    expect(hintFor("x", "x")).toBeNull();
+
+    expect(
+      runHint({
+        expected: order,
+        input: [],
+        mistakes: [{ feedback: "Multiply the price.", output: "3\n5\n8\n8" }],
+        output: "3\n5\n8\n8\n",
+        readLines: null,
+      }),
+    ).toStrictEqual({ feedback: "Multiply the price.", kind: "authored" });
+  });
+
+  it("cuts a long value and keeps backticks from closing the code", () => {
+    const hint = hintFor("a", `\`${"🍎".repeat(70)}`);
+
+    expect(hint).toMatchObject({ actual: `'${"🍎".repeat(59)}…`, kind: "differs" });
   });
 });

@@ -112,7 +112,6 @@ describe("computing activities", () => {
 
     await expect.element(page.getByText("Error: broken")).toBeVisible();
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeDisabled();
-    expect(page.getByRole("img", { name: "Matches" }).query()).toBeNull();
   });
 
   it("offers a hint on repeated stalls, skips duplicates and records a neutral reveal for retry", async () => {
@@ -121,11 +120,7 @@ describe("computing activities", () => {
     const hint = vi
       .fn<NonNullable<LessonPlayerAdapters["hint"]>>()
       .mockResolvedValueOnce({ status: "alreadyAsked" })
-      .mockResolvedValueOnce({
-        focus: { index: 1, kind: "outputRow" },
-        status: "hinted",
-        text: "Look at the array.",
-      })
+      .mockResolvedValueOnce({ focus: null, status: "hinted", text: "Look at the array." })
       .mockResolvedValueOnce({
         focus: { index: 2, kind: "line" },
         status: "hinted",
@@ -342,7 +337,6 @@ describe("computing activities", () => {
     await page.getByRole("button", { name: "Run" }).click();
 
     await expect.element(page.getByText("2 x milk")).toBeVisible();
-    await expect.element(page.getByRole("img", { name: "Line 2 read" })).toBeVisible();
 
     await expect
       .element(
@@ -355,7 +349,6 @@ describe("computing activities", () => {
     await page.getByRole("button", { name: "Reset input" }).click();
 
     await expect.element(input).toHaveValue("tea\n3");
-    expect(page.getByRole("img", { name: "Doesn’t match" }).query()).toBeNull();
 
     await expect
       .element(page.getByText("You changed the input. Run it again to see the new output."))
@@ -508,7 +501,21 @@ describe("computing activities with a keyboard or a runaway program", () => {
     await focusOn(editableLine(2));
     await press("Enter");
 
-    await expect.element(page.getByText("counted to 3", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("counted to 3", { exact: true }).first()).toBeVisible();
+  });
+
+  it("code runner: a run that misses names its first wrong line until the next edit", async () => {
+    openActivity({ content: javascriptRunner, template: "codeRunner" });
+    const hint = "Output line 1 is [ 3, 6, 9 ], but [ 2, 4, 6 ] is expected.";
+
+    await editableLine(2).fill("const doubled = numbers.map((n) => n * 3);");
+    await page.getByRole("button", { name: "Run" }).click();
+
+    await expect.element(page.getByRole("status").getByText(hint)).toBeVisible();
+
+    await editableLine(2).fill("const doubled = numbers.map((n) => n * 4);");
+
+    expect(page.getByText(hint).query()).toBeNull();
   });
 
   it("pattern tester: a pattern that backtracks without end stops at the time limit, and the next run answers at once", async () => {

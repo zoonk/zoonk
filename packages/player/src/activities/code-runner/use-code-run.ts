@@ -22,7 +22,7 @@ import { type ProgramRun, runProgram } from "../_sandbox/run-program";
 import { type ServerRunProblem } from "../_sandbox/sandbox-run-bar";
 import { useEditorRun } from "../_sandbox/use-editor-run";
 import { useSandboxRuntime } from "../_sandbox/use-sandbox-runtime";
-import { outputRows, sameOutput } from "./code-runner-program";
+import { matchingLines, sameOutput } from "./code-runner-program";
 
 /** What a run ran: the code and the lines it read. */
 export type RunSource = { code: string; input: readonly string[] };
@@ -181,8 +181,10 @@ export function useCodeRun({
       return;
     }
 
-    const rows = comparable ? outputRows({ expected, output: result.output }) : [];
-    finish({ error: !done, matches: rows.filter((row) => row.matches).map((row) => row.number) });
+    finish({
+      error: !done,
+      matches: comparable ? matchingLines({ expected, output: result.output }) : [],
+    });
   }
 
   function edit(source: RunSource) {

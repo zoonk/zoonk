@@ -437,7 +437,7 @@ describe("a code runner in a language our servers run", () => {
       const position = runPosition();
       await runButton().click();
 
-      await expect.poll(() => document.querySelectorAll("pre mark")[1]?.textContent).toBe("p");
+      await expect.poll(() => document.querySelector("pre mark")?.textContent).toBe("p");
 
       expect(runPosition()).toStrictEqual(position);
 

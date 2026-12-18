@@ -1,19 +1,55 @@
 "use client";
 
-import { type ActivityHint } from "@zoonk/core/library/activities/hints/activity-hint-contract";
 import {
   type ProgramLanguage,
   isSandboxLanguage,
 } from "@zoonk/core/library/activities/programs/program-languages";
 import { PROGRAM_TIME_LIMIT_MS } from "@zoonk/core/library/activities/programs/program-limits";
+import { type OutputRange, ProgramOutput } from "@zoonk/learn/code/program-output";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
+import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
+import { ACTIVITY_BOX_CLASS } from "../_components/activity-canvas";
 import { RunFailure, RunText } from "../_sandbox/run-failure";
 import { type ProgramRun } from "../_sandbox/run-program";
 import { type RunProblem } from "../_sandbox/sandbox-run-bar";
-import { hasPythonSyntaxHint } from "./code-runner-program";
-import { OutputComparison } from "./output-comparison";
+import {
+  displayedOutput,
+  hasPythonSyntaxHint,
+  outputDifference,
+  sameOutput,
+} from "./code-runner-program";
+
+/**
+ * What a run is doing (`status`) covers the last output, in its room, until the new one comes, and
+ * wraps at the cell's width rather than scrolling with the output.
+ */
+function OutputCell({
+  children,
+  className,
+  label,
+  status,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  label: string;
+  status?: string | null;
+}) {
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-0.5 px-3 py-3", className)}>
+      <p className="text-muted-foreground text-xs font-medium">{label}</p>
+
+      <div aria-live={status === undefined ? undefined : "polite"} className="grid grid-cols-1">
+        <div className={cn("min-w-0 [grid-area:1/1]", status && "invisible")}>{children}</div>
+
+        {status && (
+          <p className="text-muted-foreground text-sm leading-6 [grid-area:1/1]">{status}</p>
+        )}
+      </div>
+    </div>
+  );
+}
 
 /** Our servers stop a program's build and its run at different limits, so a time can't be named. */
 function useTimeoutText(language: ProgramLanguage): string {
@@ -71,6 +107,36 @@ function StopNotice({ language, run }: { language: ProgramLanguage; run: Program
   );
 }
 
+function PrintedOutput({
+  difference,
+  hasTarget,
+  matches,
+  run,
+}: {
+  difference?: OutputRange | null;
+  hasTarget: boolean;
+  matches: boolean;
+  run: ProgramRun | null;
+}) {
+  const t = useExtracted();
+
+  if (run === null) {
+    return <p className="text-muted-foreground text-sm leading-6">{t("Run the code to see it")}</p>;
+  }
+
+  if (run.output.trim() === "") {
+    return <p className="text-muted-foreground text-sm leading-6">{t("Nothing printed")}</p>;
+  }
+
+  return (
+    <ProgramOutput
+      className={cn(hasTarget && (matches ? "text-success-text" : "text-destructive-text"))}
+      difference={difference}
+      text={displayedOutput(run.output)}
+    />
+  );
+}
+
 function ErrorOutput({ run }: { run: ProgramRun }) {
   const t = useExtracted();
 
@@ -84,6 +150,63 @@ function ErrorOutput({ run }: { run: ProgramRun }) {
         {run.errorOutput}
       </pre>
     </SidewaysScroll>
+  );
+}
+
+/** `hidesOutput` keeps the output's room while the working code, which didn't print it, shows. */
+function OutputComparison({
+  expected,
+  hidesOutput,
+  isNeutral,
+  isStale,
+  run,
+  showsDifference,
+  status,
+}: {
+  expected: string | null;
+  hidesOutput: boolean;
+  isNeutral: boolean;
+  isStale: boolean;
+  run: ProgramRun | null;
+  showsDifference: boolean;
+  status: string | null;
+}) {
+  const t = useExtracted();
+
+  const difference =
+    showsDifference && run?.stop === "done" && expected !== null
+      ? outputDifference({ expected, output: displayedOutput(run.output) })
+      : null;
+
+  return (
+    <div
+      className={cn(
+        ACTIVITY_BOX_CLASS,
+        "grid grid-cols-1 overflow-hidden",
+        expected !== null && "@md:grid-cols-2",
+      )}
+    >
+      <OutputCell
+        className={cn(isStale && run && "opacity-60")}
+        label={t("Output")}
+        status={status}
+      >
+        <div className={cn(hidesOutput && "invisible")}>
+          <PrintedOutput
+            difference={difference?.output}
+            hasTarget={expected !== null && !isNeutral}
+            matches={run?.stop === "done" && expected !== null && sameOutput(run.output, expected)}
+            run={run}
+          />
+        </div>
+      </OutputCell>
+
+      {expected !== null && (
+        <OutputCell className="border-t @md:border-t-0 @md:border-l" label={t("Expected")}>
+          <ProgramOutput difference={difference?.expected} text={expected} />
+        </OutputCell>
+      )}
+    </div>
   );
 }
 
@@ -116,7 +239,8 @@ function RunNote({
 
 /**
  * `changed` is what the learner changed since the last run. A run on their own input
- * (`isForOwnInput`) is shown as it is, never against the expected output.
+ * (`isForOwnInput`) is shown as it is, never against the expected output, and so is everything once
+ * the learner asked for the solution (`revealed`) or while it shows (`showsSolution`).
  */
 export function CodeRunnerOutput({
   changed,
@@ -125,11 +249,10 @@ export function CodeRunnerOutput({
   isRunning,
   isStale,
   language,
-  focus,
-  revealed,
-  showsSolution,
   problem,
+  revealed,
   run,
+  showsSolution,
   status,
 }: {
   changed: "code" | "input";
@@ -138,27 +261,28 @@ export function CodeRunnerOutput({
   isRunning: boolean;
   isStale: boolean;
   language: ProgramLanguage;
-  focus: ActivityHint["focus"];
-  revealed: boolean;
-  showsSolution: boolean;
   problem: RunProblem | null;
+  revealed: boolean;
   run: ProgramRun | null;
+  showsSolution: boolean;
   status: string | null;
 }) {
+  const expected = expectedOutput === null ? null : displayedOutput(expectedOutput);
+  const isNeutral = isStale || isForOwnInput || revealed || showsSolution;
+
   return (
     <div className="@container flex flex-col gap-3">
       <OutputComparison
-        focusedRow={focus?.kind === "outputRow" ? focus.index : undefined}
-        revealed={revealed}
-        showsSolution={showsSolution}
-        expected={expectedOutput}
-        isForOwnInput={isForOwnInput}
-        isStale={isStale && run !== null}
+        expected={expected}
+        hidesOutput={showsSolution || (revealed && run === null)}
+        isNeutral={isNeutral}
+        isStale={isStale}
         run={run}
+        showsDifference={!isNeutral && !isRunning}
         status={status}
       />
 
-      <div className={showsSolution ? "invisible contents" : "contents"}>
+      <div className={cn("contents", showsSolution && "invisible")}>
         {run && !isRunning && !revealed && (
           <RunNote changed={changed} isForOwnInput={isForOwnInput} isStale={isStale} />
         )}
