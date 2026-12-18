@@ -208,8 +208,6 @@ private struct CodeRunnerCanvas: View {
   let fields: CodeRunnerFields
   let language: CodeRunnerLanguage
 
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.legibilityWeight) private var legibilityWeight
   @Environment(CodeHints.self) private var hints: CodeHints?
   @Environment(\.codeRuns) private var codeRuns
   @State private var runner: CodeProgramRunner?
@@ -512,9 +510,6 @@ private struct CodeRunnerCanvas: View {
     let digits = String(lines.count).count
     let isWorkingCode = showsWorkingCode
     let original = ownLines
-    let padding: CGFloat = 1
-    let inset = CodeLineField.verticalInset(dynamicTypeSize, legibility: legibilityWeight) + padding
-    let checkedPadding = inset * CGFloat(fields.editableLines.count) / CGFloat(lines.count)
     let errorLine = isStale || isWorkingCode ? nil : run?.errorLine
     let colored = CodeHighlight.lines(of: lines.joined(separator: "\n"), language: fields.language)
     let deepest = lines.map { CodeLineText($0).indent }.max() ?? 0
@@ -535,9 +530,11 @@ private struct CodeRunnerCanvas: View {
           tone: errorLine == number && !highlighted ? .error : isEditable ? .editable : .plain,
           highlighted: highlighted,
           spoken: isEditable ? nil : SpokenCode.line(line, number: number),
-          field: isEditable
+          field: isYours
         ) {
-          if isEditable {
+          if isYours {
+            // Checked, it stays a field that can't change, holding the learner's room: as text, a
+            // line is a fraction shorter and wraps elsewhere, and everything under it would move.
             CodeLineField(
               text: Binding(get: { line }, set: { edit(number, $0) }),
               isEditing: Binding(
@@ -556,12 +553,13 @@ private struct CodeRunnerCanvas: View {
               deepest: deepest,
               onSubmit: startRun
             )
+            .disabled(isChecked)
           } else {
             CodeText(
               tokens: colored.indices.contains(index) ? colored[index] : [], deepest: deepest)
           }
         }
-        .padding(.vertical, isChecked ? checkedPadding : isEditable ? padding : 0)
+        .padding(.vertical, isYours ? 1 : 0)
       }
     }
   }
@@ -731,11 +729,11 @@ private struct CodeRunnerOutput: View {
 
   @ScaledMetric(relativeTo: .body) private var sideBySide: CGFloat = 448
 
-  /// Main's `outputShown`: beside the working code, which didn't print it, the output keeps its
-  /// room but shows nothing, and a solution revealed before any run shows only what's expected.
-  private var showsOutputCell: Bool { !(revealed && run == nil) }
+  /// Main's `hidesOutput`: the output keeps its room with nothing in it beside the working code,
+  /// which didn't print it, and after a solution revealed before any run.
+  private var hidesOutput: Bool { showsSolution || (revealed && run == nil) }
 
-  private var comparesCells: Bool { expectedOutput != nil && showsOutputCell }
+  private var comparesCells: Bool { expectedOutput != nil }
 
   private var difference: CodeOutputDifference? {
     guard showsOutputDifference, let run, let expectedOutput else { return nil }
@@ -806,21 +804,17 @@ private struct CodeRunnerOutput: View {
   /// A divider between them runs down beside a row and across under a stacked cell.
   @ViewBuilder
   private func cells(_ difference: CodeOutputDifference?) -> some View {
-    if showsOutputCell {
-      cell(status: status) {
-        Text("Output", tableName: "ActivitiesCode")
-      } content: {
-        printed(underline: difference?.output)
-          .opacity(showsSolution ? 0 : 1)
-          .accessibilityHidden(showsSolution)
-      }
-      .opacity(!showsSolution && isStale && run != nil ? 0.6 : 1)
+    cell(status: status) {
+      Text("Output", tableName: "ActivitiesCode")
+    } content: {
+      printed(underline: difference?.output)
+        .opacity(hidesOutput ? 0 : 1)
+        .accessibilityHidden(hidesOutput)
     }
+    .opacity(!showsSolution && isStale && run != nil ? 0.6 : 1)
 
     if let expectedOutput {
-      if showsOutputCell {
-        Divider()
-      }
+      Divider()
 
       cell {
         Text("Expected", tableName: "ActivitiesCode")
