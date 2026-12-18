@@ -39,19 +39,18 @@ private struct ReadyLessonsPresenter: ViewModifier {
   @State private var picked: String?
 
   func body(content: Content) -> some View {
-    content.sheet(
-      isPresented: $isPresented,
-      onDismiss: {
-        guard let lessonID = picked else { return }
-        picked = nil
-        router.open(.lesson(lessonId: lessonID, tried: tried))
-      }
-    ) {
+    content.sheet(isPresented: $isPresented, onDismiss: playPicked) {
       ReadyLessonsSheet(goalID: tried.goalID) { lesson in
         picked = lesson.lesson.id
         isPresented = false
       }
     }
+  }
+
+  private func playPicked() {
+    guard let lessonID = picked else { return }
+    picked = nil
+    router.open(.lesson(lessonId: lessonID, tried: tried))
   }
 }
 

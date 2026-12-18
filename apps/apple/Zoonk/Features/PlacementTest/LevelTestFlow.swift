@@ -247,15 +247,14 @@ struct LevelTestFlow: View {
           save(.other) { try await goOnUnlessLeft(onDone) }
         }
       },
-      isOnboarding: isOnboarding
-    ) { row in
-      switch row {
-      case .testOut:
-        testOut()
-      default:
-        save(.main) { try await start() }
-      }
-    }
+      isOnboarding: isOnboarding,
+      onStart: { row in
+        if row == .testOut {
+          testOut()
+        } else {
+          save(.main) { try await start() }
+        }
+      })
   }
 
   private func undo(changeId: String?, lessons: Int) -> PlacementResultUndo? {

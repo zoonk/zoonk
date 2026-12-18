@@ -166,10 +166,8 @@ struct FocusTestFlow: View {
         // Onboarding saves its step's skip; the plan starts from the level the learner gave.
         save(.other) { try await leave(closing: onboarding) }
       },
-      isOnboarding: onboarding
-    ) { _ in
-      save(.main, start)
-    }
+      isOnboarding: onboarding,
+      onStart: { _ in save(.main, start) })
   }
 
   private func context(questions: Int?, attemptID: String? = nil) -> AnalyticsEvent.TestContext {

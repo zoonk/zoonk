@@ -59,6 +59,8 @@ const OWNERS: Record<string, string> = {
   "Features/Mock/MockChooserScreen.swift: starting": "The mock chooser, which holds its PaneSplit.",
   "Features/Mock/MockScreen.swift: closing":
     "The learner's own close of the mock, held above its panes.",
+  "Features/Missions/OnboardingMissionsRow.swift: request":
+    "The missions sheet, presented over Today; closing it ends its skips' outcome, and the write itself still saves.",
   "Features/Onboarding/CourseStartScreen.swift: startTask": "A course's start has no split.",
   "Features/Onboarding/GoalSetupScreen.swift: flow, startingOver":
     "GoalSteps owns the pending dismissal and restart above the step screens that can relayout.",
@@ -69,6 +71,8 @@ const OWNERS: Record<string, string> = {
     "The aim's sheet itself: closing it is leaving, and the pick saves anyway.",
   "Features/Onboarding/LanguageFocus.swift: request":
     "The focus's sheet itself: closing it is leaving, and the pick saves anyway.",
+  "Features/Onboarding/LessonOneEnd.swift: seeing":
+    "Lesson 1's last page, inside the lesson task; leaving the lesson ends See plan's outcome.",
   "Features/Onboarding/PlacementStep.swift: tasks":
     "Placement is the onboarding aside's PaneBeside content, which keeps its identity.",
   "Features/Onboarding/PlanStep.swift: starting":
