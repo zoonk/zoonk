@@ -10,19 +10,13 @@ import { PlayerReadScene, PlayerReadSceneBody } from "../../../components/player
 import { LessonQuestion, LessonStepHeading } from "../../_components/lesson-step-text";
 import { useLessonPlayer } from "../../lesson-player-context";
 import { type LessonStepViewProps } from "../lesson-step-view-props";
-import {
-  type SimulationStep,
-  getRunProgress,
-  pickRunChoice,
-  startsFor,
-} from "./simulation-progress";
-import { useSituationHost, useWorldValues } from "./situation-host";
+import { type SimulationStep, getRunProgress, pickRunChoice } from "./simulation-progress";
+import { useCarried, useSituationHost } from "./situation-host";
 import { SituationLedger } from "./situation-ledger";
 import { SituationMoves } from "./situation-moves";
 import { SituationLines, SituationReadings } from "./situation-readings";
 import { useSituationWords } from "./use-situation-words";
 
-/** Decide, beat by beat, then see what the run did: the consequence, in the situation's own numbers. */
 export function SimulationRunView({
   answer,
   isLocked,
@@ -45,12 +39,12 @@ export function SimulationRunView({
 
   const { situation } = step.content;
   const words = useSituationWords(situation);
-  const starts = startsFor(situation, useWorldValues(situation.world?.id));
+  const carried = useCarried(situation);
 
   const progress = getRunProgress({
     answer,
+    carried,
     confirmed: state.revealed[step.id] ?? 0,
-    starts,
     step,
   });
 

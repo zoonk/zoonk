@@ -1,13 +1,20 @@
 import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { listSituationWorlds } from "@zoonk/core/situations/list-situation-worlds";
+import { WorldScreen } from "@zoonk/learn/worlds/world-screen";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { LearnNotFound } from "../../_components/learn-not-found";
-import { WorldClient } from "./world-client";
+import { WorldRestart } from "./world-restart";
 
 type Props = PageProps<"/[lang]/worlds/[worldId]">;
+
+const HREFS = {
+  back: "/plan",
+  continue: "/today",
+  lesson: (lessonId: string) => `/learn/${lessonId}`,
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -25,7 +32,16 @@ async function WorldBody({ params }: Props) {
     return <LearnNotFound />;
   }
 
-  return <WorldClient goalId={goal.id} subtitle={goal.displayName} world={world} />;
+  return (
+    <WorldScreen
+      hrefs={HREFS}
+      restart={
+        world.decisions.length > 0 && <WorldRestart goalId={goal.id} worldId={world.worldId} />
+      }
+      subtitle={goal.displayName}
+      world={world}
+    />
+  );
 }
 
 export default function WorldPage(props: Props) {

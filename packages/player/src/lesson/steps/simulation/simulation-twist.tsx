@@ -23,7 +23,6 @@ import { useSituationWords } from "./use-situation-words";
 
 type PlanTwist = Extract<SituationTwist, { kind: "plan" }>;
 
-/** The beats a plan reaches with these picks, the last one still open when it has no pick yet. */
 function reachedBeats(situation: Situation, twist: PlanTwist, picks: readonly SituationChoice[]) {
   const played: SituationChoice[] = [];
   const beats: SituationBeat[] = [];
@@ -95,11 +94,7 @@ function PlanTwistView({
   );
 }
 
-/**
- * The check: one outside fact changes and the learner decides afresh on the situation's seeded
- * state, never their carried one. A prediction has one right value; a plan passes when its run
- * ends where the twist accepts, so several plans can pass.
- */
+/** The check decides afresh on the situation's seeded state, never the learner's carried one. */
 export function SimulationTwistView(props: LessonStepViewProps<SimulationStep>) {
   const { answer, isLocked, onAnswer, result, step } = props;
   const { screen, situation } = step.content;

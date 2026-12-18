@@ -6,6 +6,7 @@ import { turnKeepingFocus } from "./_utils/lesson-focus";
 import { useLessonPlayer } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
 import { type LessonPlayerState } from "./lesson-player-state";
+import { useSituationLeave } from "./steps/simulation/use-situation-leave";
 
 type SeenScreen = { position: number; queue: readonly string[]; turn: ScreenTurn | null };
 
@@ -18,8 +19,9 @@ export function useScreenTurns({ keepFocus = false }: { keepFocus?: boolean } = 
   back: () => boolean;
   forward: () => boolean;
 } {
-  const { actions, screen } = useLessonPlayer();
+  const { actions, screen, state } = useLessonPlayer();
   const { isPaused } = useLessonInteraction();
+  const leaveSituation = useSituationLeave(state);
   const turn = keepFocus ? turnKeepingFocus : run;
 
   return {
@@ -36,7 +38,11 @@ export function useScreenTurns({ keepFocus = false }: { keepFocus?: boolean } = 
         return false;
       }
 
-      turn(actions.continue);
+      turn(() => {
+        leaveSituation();
+        actions.continue();
+      });
+
       return true;
     },
   };

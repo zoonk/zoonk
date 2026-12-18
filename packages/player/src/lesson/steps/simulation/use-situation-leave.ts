@@ -2,22 +2,34 @@
 
 import { runSituation } from "@zoonk/core/library/simulations/situation-run";
 import { type SituationChoice } from "@zoonk/core/library/steps/contract/simulation-content";
-import { useCallback, useEffect, useRef } from "react";
 import { type LessonPlayerState, getCurrentStep } from "../../lesson-player-state";
-import { type SituationAdapters } from "../../lesson-player-types";
 import { type SimulationStep, answerChoices, isSimulationStep } from "./simulation-progress";
 import { type RuleDraft, useSituationHost } from "./situation-host";
 
-function keep(adapters: SituationAdapters, step: SimulationStep, choices: SituationChoice[]) {
-  if (runSituation(step.content.situation, choices).status !== "ended") {
+type Host = ReturnType<typeof useSituationHost>;
+
+function keptIn(host: Host, step: SimulationStep) {
+  return (saved: boolean) => {
+    const { world } = step.content.situation;
+
+    if (saved && world) {
+      host.keptIn(world);
+    }
+  };
+}
+
+function keep(host: Host, step: SimulationStep, choices: SituationChoice[]) {
+  const { adapters } = host;
+
+  if (!adapters || runSituation(step.content.situation, choices).status !== "ended") {
     return;
   }
 
   void adapters.saveExploration({ stepId: step.id, values: { choices } });
-  void adapters.keepRun({ choices, stepId: step.id });
+  void adapters.keepRun({ choices, stepId: step.id }).then(keptIn(host, step));
 }
 
-function saveRule(adapters: SituationAdapters, step: SimulationStep, draft: RuleDraft | null) {
+function saveRule(host: Host, step: SimulationStep, draft: RuleDraft | null) {
   const { screen, situation } = step.content;
 
   const slot = situation.ruleSlots.find(
@@ -27,59 +39,55 @@ function saveRule(adapters: SituationAdapters, step: SimulationStep, draft: Rule
   const action = slot?.actions.find((item) => item.id === draft?.action) ?? slot?.actions[0];
   const trigger = draft?.trigger ?? slot?.triggers[0]?.id;
 
-  if (!slot || !action || !trigger || draft?.skip) {
+  if (!host.adapters || !slot || !action || !trigger || draft?.skip) {
     return;
   }
 
-  void adapters.saveRule({
-    action: action.id,
-    slot: slot.id,
-    stepId: step.id,
-    trigger,
-    value: draft?.value ?? action.input.start,
-  });
+  void host.adapters
+    .saveRule({
+      action: action.id,
+      slot: slot.id,
+      stepId: step.id,
+      trigger,
+      value: draft?.value ?? action.input.start,
+    })
+    .then(keptIn(host, step));
 }
 
 /**
- * What leaving a situation screen forward keeps, from the learner's own press: the run they ended
- * on (the default), the way back's new run ("Keep this one"), or their rule unless "Not now".
+ * Every way forward keeps what the learner left on a situation screen, as the main button does:
+ * the run they ended on, the way back's new run ("Keep this one"), or their rule unless "Not now".
  */
 export function useSituationLeave(state: LessonPlayerState): () => void {
-  const { adapters, ruleDraft } = useSituationHost();
-  const latest = useRef(state);
+  const host = useSituationHost();
 
-  useEffect(() => {
-    latest.current = state;
-  }, [state]);
+  return () => {
+    const step = getCurrentStep(state);
 
-  return useCallback(() => {
-    const current = latest.current;
-    const step = getCurrentStep(current);
-
-    if (!adapters || !isSimulationStep(step) || current.phase !== "playing") {
+    if (!isSimulationStep(step) || state.phase !== "playing") {
       return;
     }
 
-    const choices = answerChoices(current.answers[step.id]);
-    const confirmed = current.revealed[step.id] ?? 0;
+    const choices = answerChoices(state.answers[step.id]);
+    const confirmed = state.revealed[step.id] ?? 0;
 
     switch (step.content.screen.kind) {
       case "run":
         if (choices.length > confirmed) {
-          keep(adapters, step, choices.slice(0, confirmed + 1));
+          keep(host, step, choices.slice(0, confirmed + 1));
         }
 
         break;
       case "wayBack":
-        keep(adapters, step, choices);
+        keep(host, step, choices);
         break;
       case "rule":
-        saveRule(adapters, step, ruleDraft(step.id));
+        saveRule(host, step, host.ruleDraft(step.id));
         break;
       case "twist":
         break;
       default:
         step.content.screen satisfies never;
     }
-  }, [adapters, ruleDraft]);
+  };
 }

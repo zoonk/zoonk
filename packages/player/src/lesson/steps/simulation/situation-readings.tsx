@@ -4,7 +4,6 @@ import { type SituationSnapshot } from "@zoonk/core/library/simulations/situatio
 import { type SituationBeat } from "@zoonk/core/library/steps/contract/simulation-content";
 import { type useSituationWords } from "./use-situation-words";
 
-/** A conversation view's people, each line under its speaker. */
 export function SituationLines({ lines }: { lines: NonNullable<SituationBeat["lines"]> }) {
   return (
     <ul className="flex flex-col gap-3" data-slot="situation-lines">
@@ -18,7 +17,6 @@ export function SituationLines({ lines }: { lines: NonNullable<SituationBeat["li
   );
 }
 
-/** What the run left, as label and value rows. */
 export function SituationReadings({
   readings,
   run,

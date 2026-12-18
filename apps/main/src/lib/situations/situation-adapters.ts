@@ -1,16 +1,20 @@
-"use client";
-
 import { sendFromBrowser } from "@/lib/api/browser-api";
 import { type SituationAdapters } from "@zoonk/player/lesson/lesson-player-types";
+import { type LessonSituations } from "./load-lesson-situations";
 
 async function sent(request: Promise<Response | null>): Promise<boolean> {
   const response = await request;
   return response?.ok ?? false;
 }
 
-/** Where the lesson's situations keep the learner's runs, rules and inputs: their goal, through the API. */
-export function situationAdaptersFor(goalId: string): SituationAdapters {
-  const goal = `/v1/goals/${encodeURIComponent(goalId)}` as const;
+export function situationAdaptersFor(
+  situations: LessonSituations | null,
+): SituationAdapters | null {
+  if (!situations) {
+    return null;
+  }
+
+  const goal = `/v1/goals/${encodeURIComponent(situations.goalId)}` as const;
 
   return {
     keepRun: (body) =>

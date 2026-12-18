@@ -205,7 +205,6 @@ export function continueReading(state: LessonPlayerState): LessonPlayerState {
   return { ...state, revealed: { ...state.revealed, [step.id]: shown + 1 } };
 }
 
-/** The run confirms its picked move, and once the run has ended, goes on from its consequence. */
 export function continueSimulationRun(state: LessonPlayerState): LessonPlayerState {
   const step = getCurrentStep(state);
 

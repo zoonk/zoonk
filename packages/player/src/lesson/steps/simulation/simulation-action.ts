@@ -11,7 +11,6 @@ type SimulationAction = {
   label: QuestionAction;
 };
 
-/** Whether the run screen still decides: its confirmed moves haven't ended the run yet. */
 export function isRunDeciding(state: LessonPlayerState, step: PlayableLibraryStep): boolean {
   if (!isSimulationStep(step) || step.content.screen.kind !== "run") {
     return false;
@@ -21,10 +20,7 @@ export function isRunDeciding(state: LessonPlayerState, step: PlayableLibrarySte
   return runSituation(step.content.situation, played).status !== "ended";
 }
 
-/**
- * The bar's action on a situation screen: the run confirms each move, then goes on from its
- * consequence; the way back keeps the new run; a rule saves; only the twist is checked.
- */
+/** Only the twist is checked: a situation's other screens never count. */
 export function getSimulationAction(
   state: LessonPlayerState,
   step: PlayableLibraryStep,

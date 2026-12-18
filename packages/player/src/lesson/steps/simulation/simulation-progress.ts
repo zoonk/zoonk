@@ -1,9 +1,9 @@
-import { carriedStarts } from "@zoonk/core/library/simulations/situation-carry";
 import {
   findSituationCause,
   replaceSituationChoice,
 } from "@zoonk/core/library/simulations/situation-replay";
 import {
+  type SituationRunContext,
   type SituationRunResult,
   runSituation,
 } from "@zoonk/core/library/simulations/situation-run";
@@ -17,6 +17,7 @@ import { type LessonPlayerAnswer, type PlayableLibraryStep } from "../../lesson-
 
 export type SimulationStep = Extract<PlayableLibraryStep, { kind: "simulation" }>;
 type Ended = Extract<SituationRunResult, { status: "ended" }>;
+export type Carried = Pick<SituationRunContext, "pending" | "starts">;
 
 export type RunProgress =
   | {
@@ -41,30 +42,21 @@ export function answerChoices(answer: LessonPlayerAnswer | undefined): Situation
   return answer?.kind === "simulation" ? (answer.choices ?? []) : [];
 }
 
-/** Each run starts from the learner's carried world, or its seed when they have none. */
-export function startsFor(
-  situation: Situation,
-  world: Readonly<Record<string, number>> | undefined,
-) {
-  return carriedStarts(situation, world ?? {});
-}
-
-/** The run screen: deciding at the next beat (with the move picked so far), or its consequence. */
 export function getRunProgress({
   answer,
+  carried,
   confirmed,
-  starts,
   step,
 }: {
   answer: LessonPlayerAnswer | undefined;
+  carried: Carried;
   confirmed: number;
-  starts: Record<string, number>;
   step: SimulationStep;
 }): RunProgress {
   const { situation } = step.content;
   const choices = answerChoices(answer);
   const played = choices.slice(0, confirmed);
-  const result = runSituation(situation, played, { starts });
+  const result = runSituation(situation, played, carried);
 
   if (result.status === "ended") {
     return { played, run: result, stage: "consequence" };
@@ -83,7 +75,6 @@ export function getRunProgress({
   return { beat: first, pending: null, played: [], stage: "deciding" };
 }
 
-/** The answer after picking a move (or changing its inputs) at the beat being decided. */
 export function pickRunChoice(
   played: SituationChoice[],
   choice: SituationChoice,
@@ -91,7 +82,7 @@ export function pickRunChoice(
   return { choices: [...played, choice], kind: "simulation" };
 }
 
-/** The learner's own run of this situation in the lesson, else the tempting path it opens on. */
+/** Without a run of the learner's own, the way back opens on the tempting path. */
 export function learnerRun({
   answers,
   revealed,
@@ -140,19 +131,18 @@ export type WayBack = {
   selected: SituationChoice;
 };
 
-/** The way back: the causal beat of the learner's run, the run as it was, and as it is now. */
 export function getWayBack({
   before,
+  carried,
   changed,
-  starts,
   situation,
 }: {
   before: SituationChoice[];
+  carried: Carried;
   changed: SituationChoice | null;
-  starts: Record<string, number>;
   situation: Situation;
 }): WayBack | null {
-  const context = { starts };
+  const context = carried;
   const first = runSituation(situation, before, context);
   const cause = findSituationCause(situation, before, context);
   const beat = situation.beats.find((item) => item.id === cause?.beat);

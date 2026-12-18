@@ -7,10 +7,7 @@ const VALUE_ROOM = 24;
 
 export type LedgerBar = { label: string; text: string; value: number };
 
-/**
- * One bar per turn from a shared zero line: the value above a bar, a value below zero drawn down
- * from the line in the warning tone with its own words. A table says the same to screen readers.
- */
+/** A table says the same as the bars to screen readers. */
 export function SituationLedger({
   bars,
   caption,

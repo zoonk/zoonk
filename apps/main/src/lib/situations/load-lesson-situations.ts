@@ -12,7 +12,6 @@ export type LessonSituations = {
   worlds: SituationWorld[];
 };
 
-/** A lesson with situation screens reopens them on the learner's last runs, in their world. */
 export async function loadLessonSituations({
   goalId,
   lesson,

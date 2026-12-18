@@ -6,7 +6,7 @@ import {
   type SituationChoice,
 } from "@zoonk/core/library/steps/contract/simulation-content";
 import { LessonChoiceOptions } from "../../_components/lesson-choice-options";
-import { SituationStepper } from "./situation-stepper";
+import { SituationInputRow } from "./situation-stepper";
 
 /** Another move keeps the values of inputs it shares with the last one, so only the move changes. */
 function switchMove(
@@ -30,10 +30,7 @@ function switchMove(
   return { beat: beat.id, inputs: Object.fromEntries(kept), move: moveId };
 }
 
-/**
- * A beat's moves as options, and the picked move's inputs as steppers under them. `inRunOnly`
- * hides inputs the first run keeps at their start; the way back shows them all.
- */
+/** `inRunOnly` hides inputs the first run keeps at their start. */
 export function SituationMoves({
   beat,
   choice,
@@ -67,18 +64,16 @@ export function SituationMoves({
           const value = choice.inputs[input.id] ?? input.start;
 
           return (
-            <div className="flex flex-wrap items-center justify-between gap-3" key={input.id}>
-              <span className="text-lg">{input.label}</span>
-              <SituationStepper
-                disabled={isLocked}
-                input={input}
-                onChange={(next) =>
-                  onChange({ ...choice, inputs: { ...choice.inputs, [input.id]: next } })
-                }
-                text={format(input, value)}
-                value={value}
-              />
-            </div>
+            <SituationInputRow
+              disabled={isLocked}
+              input={input}
+              key={input.id}
+              onChange={(next) =>
+                onChange({ ...choice, inputs: { ...choice.inputs, [input.id]: next } })
+              }
+              text={format(input, value)}
+              value={value}
+            />
           );
         })}
     </div>
