@@ -33,6 +33,7 @@ struct AppDependencies {
   let voice: VoiceServices
   let readyLessonsStore: ReadyLessonsStore
   let onboardingMissionsStore: OnboardingMissionsStore
+  let missionMoments: MissionMomentInbox
 
   static func live(configuration: AppConfiguration = .current) -> AppDependencies {
     let clients = APIClientFactory.live(baseURL: configuration.apiBaseURL)
@@ -64,6 +65,8 @@ struct AppDependencies {
   ) {
     let cache = AppCache(session: session)
     self.cache = cache
+    let moments = MissionMomentInbox()
+    missionMoments = moments
     let baseMapStore = BaseMapStore(cache: cache, api: BaseMapAPI(clients: clients))
     self.baseMapStore = baseMapStore
     clients.baseMaps.connect { await baseMapStore.load($0) }
@@ -85,7 +88,8 @@ struct AppDependencies {
       api: learnerSummaryAPI ?? LearnerSummaryAPI(clients: clients),
       cache: cache)
     self.learnerSummaryStore = learnerSummaryStore
-    let settingsStore = SettingsStore(api: SettingsAPI(clients: clients), cache: cache)
+    let settingsStore = SettingsStore(
+      api: SettingsAPI(clients: clients, moments: moments), cache: cache)
     self.settingsStore = settingsStore
     let studyAPI = StudyAPI(clients: clients)
     let todayStore = TodayStore(api: studyAPI, cache: cache)
@@ -94,7 +98,8 @@ struct AppDependencies {
       api: OnboardingMissionsAPI(clients: clients), cache: cache, today: todayStore)
     let studySessionStore = StudySessionStore(api: studyAPI, cache: cache, today: todayStore)
     self.studySessionStore = studySessionStore
-    let savedLessonsStore = SavedLessonsStore(api: SavedLessonsAPI(clients: clients), cache: cache)
+    let savedLessonsStore = SavedLessonsStore(
+      api: SavedLessonsAPI(clients: clients, moments: moments), cache: cache)
     self.savedLessonsStore = savedLessonsStore
     savedLessonsStore.showElsewhere = { completedLessonsStore.show(saved: $1, lessonId: $0) }
     lessonPlayer = LessonPlayerDependencies(
@@ -108,7 +113,8 @@ struct AppDependencies {
     goalContentStore = GoalContentStore(api: GoalContentAPI(clients: clients), cache: cache)
     self.imageLoader = imageLoader
     mindMapsStore = MindMapsStore(api: MindMapsAPI(clients: clients), cache: cache)
-    ownMindMapsStore = OwnMindMapsStore(api: OwnMindMapsAPI(clients: clients), cache: cache)
+    ownMindMapsStore = OwnMindMapsStore(
+      api: OwnMindMapsAPI(clients: clients, moments: moments), cache: cache)
     onboardingStore = OnboardingStore(clients: clients, cache: cache, session: session)
     planStore = PlanStore(api: PlanAPI(clients: clients), cache: cache)
     practiceStore = PracticeStore(api: PracticeAPI(clients: clients), cache: cache)
@@ -162,6 +168,7 @@ extension View {
       .environment(dependencies.voice)
       .environment(dependencies.readyLessonsStore)
       .environment(dependencies.onboardingMissionsStore)
+      .environment(dependencies.missionMoments)
       .environment(\.imageLoader, dependencies.imageLoader)
       .environment(\.lessonTutor, .buddy)
       .environment(

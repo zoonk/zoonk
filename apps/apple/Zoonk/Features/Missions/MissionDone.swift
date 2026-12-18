@@ -152,3 +152,45 @@ private struct NextMissionRow: View {
     .accessibilityElement(children: .combine)
   }
 }
+
+/// Writes that answer with the learner's onboarding missions and lead nowhere of their own, such
+/// as saving a lesson or an About you answer, hand the missions here; the window plays the moment
+/// of a mission they finished. Writes that navigate call `celebrate` themselves, after it.
+@MainActor
+@Observable
+final class MissionMomentInbox {
+  private(set) var heard: OnboardingMissions?
+
+  nonisolated init() {}
+
+  func hear(_ missions: OnboardingMissions?) {
+    guard missions?.finished.isEmpty == false else { return }
+    heard = missions
+  }
+
+  func take() -> OnboardingMissions? {
+    defer { heard = nil }
+    return heard
+  }
+}
+
+extension View {
+  /// The window plays the moments its writes hand the inbox.
+  func playsMissionMoments() -> some View {
+    modifier(MissionMomentPlayer())
+  }
+}
+
+private struct MissionMomentPlayer: ViewModifier {
+  @Environment(AppRouter.self) private var router
+  @Environment(MissionMomentInbox.self) private var inbox
+
+  /// A sheet open over the window, such as Settings, closes first: a task can't cover it.
+  func body(content: Content) -> some View {
+    content.onChange(of: inbox.heard != nil && router.sheet == nil) { _, plays in
+      if plays {
+        router.celebrate(inbox.take())
+      }
+    }
+  }
+}
