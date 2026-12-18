@@ -51,7 +51,13 @@ export function OutlineChapterNumber({
 }
 
 /** Spoken after the name of the chapter the learner's plan is at, whose mark is only drawn. */
-export function OutlineChapterHere({ chapterId, courseId }: { chapterId: string; courseId: string }) {
+export function OutlineChapterHere({
+  chapterId,
+  courseId,
+}: {
+  chapterId: string;
+  courseId: string;
+}) {
   const label = useHereLabel();
 
   if (useCourseGoal(courseId)?.courseChapterId !== chapterId) {
