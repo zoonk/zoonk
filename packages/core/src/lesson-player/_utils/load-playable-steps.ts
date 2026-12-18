@@ -186,6 +186,8 @@ function isOwnLanguage(lesson: ExerciseLesson) {
 }
 
 export type CompletionStep = Pick<PlayableLibraryStep, "id" | "kind"> & {
+  /** A teaching screen's content, so a situation's screens never count; exercises carry none. */
+  content: unknown;
   dictation: boolean;
   isInteractiveTimeline: boolean;
   isMatch: boolean;
@@ -212,6 +214,7 @@ function completionStep({
     const activity = kind === "activity" && "template" in screen.content ? screen.content : null;
 
     return {
+      content: screen.content,
       dictation: false,
       id,
       isInteractiveTimeline:
@@ -230,6 +233,7 @@ function completionStep({
 
   return exercise
     ? {
+        content: null,
         dictation: kind === "listening" && exercise.sentence?.readsItself === true,
         id,
         isInteractiveTimeline: false,

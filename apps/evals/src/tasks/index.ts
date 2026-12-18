@@ -27,6 +27,7 @@ import { courseIconTask } from "./course-icon/task";
 import { courseIntentTask } from "./course-intent/task";
 import { courseOutlineTask } from "./course-outline/task";
 import { coverageCheckTask } from "./coverage-check/task";
+import { drawFigureTask } from "./draw-figure/task";
 import { examIdentityDecisionTask } from "./exam-identity-decision/task";
 import { examSpeakingCardTask } from "./exam-speaking-card/task";
 import { exampleLinesTask } from "./example-lines/task";
@@ -276,6 +277,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       memoryInsightTask,
       suggestProfileToolsTask,
       compileLensTask,
+      drawFigureTask,
       backgroundPlacementTask,
       practitionerAudienceTask,
     ],

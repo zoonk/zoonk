@@ -130,7 +130,6 @@ function getExplainedPosition(step: PlayableLibraryStep | undefined): number | n
   return step.content.explains ?? null;
 }
 
-/** Each decision in `ids` with the linked screens that explain it, keyed by the decision's id. */
 function getLinkedGroups({
   ids,
   steps,
@@ -195,7 +194,6 @@ export function arrangeQueue({
   });
 }
 
-/** Whether the lesson has a decision with screens linked to it, so its order can change. */
 export function hasLinkedExplanations({
   ids,
   steps,
@@ -206,7 +204,6 @@ export function hasLinkedExplanations({
   return getLinkedGroups({ ids, steps }).size > 0;
 }
 
-/** Every decision with linked screens, and those screens: what the order moves. */
 export function getLinkedStepIds({
   ids,
   steps,

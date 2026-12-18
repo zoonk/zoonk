@@ -104,6 +104,23 @@ export function revealGuess({
     return null;
   }
 
+  if (step.content.situation) {
+    return {
+      answerText: picked?.text ?? null,
+      checked: true,
+      correctAnswer: null,
+      corrections: [],
+      expected: null,
+      feedback: picked?.consequence?.text ?? step.content.reveal,
+      heard: null,
+      isCorrect: false,
+      keyPoints: null,
+      savedMistake: false,
+      score: null,
+      spelling: null,
+    };
+  }
+
   return {
     answerText: picked?.text ?? null,
     checked: true,

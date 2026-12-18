@@ -1,52 +1,46 @@
 import "server-only";
 import { compileLens } from "@zoonk/ai/tasks/profile/compile-lens";
 import { prisma } from "@zoonk/db";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { getLearningProfileCacheTag } from "../../cache/tags";
-import { toUsageClaimTarget } from "../../entitlements/_utils/usage-claim-target";
-import { claimUsageFor } from "../../entitlements/claim-usage";
 import { type OwedFollowUp } from "../../follow-ups/follow-up-contract";
-import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { claimAskUsage, isAskCurrent, settleAsk } from "../_utils/profile-follow-up";
+import { MAX_SAYINGS_IN_PROMPT } from "../sayings/saying-contract";
 import { LENS_CATALOG_VERSION, type LensEntry } from "./lens-contract";
 import { decideOrderFromSayings } from "./lesson-order-rules";
 import { sayingsReaching } from "./load-goal-lens";
 
 type LensTask = Extract<OwedFollowUp, { kind: "compileGoalLens" }>;
 
-function currentAsk({ id, revision, userId }: LensTask) {
-  return { failedAt: null, id, kind: "compileGoalLens" as const, revision, userId };
-}
-
-function readSayings({ goalId, userId }: { goalId: string; userId: string }) {
-  return prisma.learnerSaying.findMany({
-    orderBy: [{ updatedAt: "asc" }, { id: "asc" }],
-    select: { id: true, text: true, updatedAt: true },
+async function readLatestSayings({ goalId, userId }: { goalId: string; userId: string }) {
+  const latest = await prisma.learnerSaying.findMany({
+    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+    select: { id: true, text: true },
+    take: MAX_SAYINGS_IN_PROMPT,
     where: sayingsReaching({ goalId, userId }),
   });
+
+  return latest.toReversed();
 }
 
 /**
  * The one model call of a lens compile, for a workflow step; null when the ask was replaced, the
- * goal is gone or usage refused it. Without sayings there's nothing to ask a model.
+ * goal is gone or usage refused it.
  */
 export async function writeGoalLens(task: LensTask): Promise<{ entries: LensEntry[] } | null> {
   const {
-    id,
     input: { goalId },
-    revision,
     userId,
   } = task;
 
-  const [ask, goal, sayings] = await Promise.all([
-    prisma.followUp.findUnique({ where: currentAsk(task) }),
+  const [current, goal, sayings] = await Promise.all([
+    isAskCurrent(task),
     prisma.goal.findFirst({
       select: { language: true, title: true },
       where: { id: goalId, userId },
     }),
-    readSayings({ goalId, userId }),
+    readLatestSayings({ goalId, userId }),
   ]);
 
-  if (!ask || !goal) {
+  if (!current || !goal) {
     return null;
   }
 
@@ -54,10 +48,7 @@ export async function writeGoalLens(task: LensTask): Promise<{ entries: LensEntr
     return { entries: [] };
   }
 
-  const targetId = toUsageClaimTarget(`goal-lens:${id}:${revision}`);
-  const claim = await claimUsageFor({ kind: "assist", targetId, userId });
-
-  if (claim.status !== "allowed") {
+  if (!(await claimAskUsage(task))) {
     return null;
   }
 
@@ -65,7 +56,7 @@ export async function writeGoalLens(task: LensTask): Promise<{ entries: LensEntr
     analytics: { contentScope: "personal", distinctId: userId, goalId },
     goal: goal.title,
     language: goal.language,
-    sayings: sayings.map((saying) => ({ id: saying.id, text: saying.text })),
+    sayings,
   });
 
   return { entries: data.entries };
@@ -84,23 +75,17 @@ export async function finishGoalLens({
     userId,
   } = task;
 
-  const where = currentAsk(task);
-
   if (result.status === "failed") {
-    await prisma.followUp.updateMany({ data: { failedAt: new Date() }, where });
+    await settleAsk(task, null);
     return;
   }
 
-  const changed = await writeLearnerChange({ userId }, async (tx) => {
-    const { count } = await tx.followUp.deleteMany({ where });
+  const { lens } = result;
 
-    if (count === 0) {
-      return unchanged(false);
-    }
-
+  await settleAsk(task, async (tx) => {
     const goal = await tx.goal.findFirst({ select: { id: true }, where: { id: goalId, userId } });
 
-    if (!result.lens || !goal) {
+    if (!lens || !goal) {
       return false;
     }
 
@@ -108,12 +93,15 @@ export async function finishGoalLens({
       tx.goalLens.findUnique({ where: { goalId } }),
       tx.learnerSaying.findMany({
         select: { id: true, updatedAt: true },
-        where: sayingsReaching({ goalId, userId }),
+        where: {
+          ...sayingsReaching({ goalId, userId }),
+          id: { in: lens.entries.map((entry) => entry.sayingId) },
+        },
       }),
     ]);
 
     const live = new Map(sayings.map((saying) => [saying.id, saying]));
-    const entries = result.lens.entries.filter((entry) => live.has(entry.sayingId));
+    const entries = lens.entries.filter((entry) => live.has(entry.sayingId));
     const order = entries.find((entry) => entry.facet === "order");
     const saying = order ? live.get(order.sayingId) : undefined;
     const now = new Date();
@@ -134,8 +122,4 @@ export async function finishGoalLens({
 
     return true;
   });
-
-  if (changed) {
-    revalidateCacheTags([getLearningProfileCacheTag(userId)]);
-  }
 }

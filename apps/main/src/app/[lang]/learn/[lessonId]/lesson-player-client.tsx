@@ -162,7 +162,6 @@ type LessonPlayerClientProps = {
   firstAnswer: string | null;
   goalId?: string | null;
   guestRuns?: LessonPlayerProviderProps["viewer"]["guestRuns"];
-  /** The order the learner's goal plays lessons in; without it, Try it myself. */
   order?: PlayerLessonOrder | null;
   learnerId: string | null;
   lesson: LessonPlayerLessonInput;

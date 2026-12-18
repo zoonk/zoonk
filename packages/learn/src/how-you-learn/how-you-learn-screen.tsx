@@ -178,7 +178,7 @@ export function HowYouLearnScreen({
   const [order, setOptimisticOrder] = useOptimistic(view.order);
   const { run } = useOptimisticSave();
 
-  /** Inside the sheet's save, so the list shows the new text while it saves. */
+  // The sheet's save runs in a transition, which useOptimistic needs to keep the new text showing.
   const saveFromSheet = async (edit: SayingEdit, save: () => Promise<boolean>) => {
     editSayings(edit);
     const saved = await untilNavigation(save());

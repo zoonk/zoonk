@@ -83,12 +83,16 @@ export function useLessonQuestionAnswers({
       const result = await streamLessonQuestionAnswerRequest({
         connection,
         onChunk: (chunk) => dispatchToSession({ chunk, questionId, type: "answerChunkReceived" }),
+        onFigure: (figure) =>
+          dispatchToSession({ card: { figure }, questionId, type: "cardChanged" }),
         onPlanChange: (change) =>
           dispatchToSession({ change, questionId, type: "planChangeProposed" }),
         onPlanChangesReplaced: (changeIds) =>
           dispatchToSession({ changeIds, type: "planChangesReplaced" }),
         onSaved: () => dispatchToSession({ questionId, type: "answerCompleted" }),
         onSavedAnswer: (answer) => dispatchToSession({ answer, questionId, type: "answerSaved" }),
+        onTeachingChange: (teachingChange) =>
+          dispatchToSession({ card: { teachingChange }, questionId, type: "cardChanged" }),
         onToolOffer: (offer) => dispatchToSession({ offer, questionId, type: "toolOffered" }),
         questionId,
       });

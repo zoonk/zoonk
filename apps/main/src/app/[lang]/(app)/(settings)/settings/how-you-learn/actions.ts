@@ -45,7 +45,6 @@ export async function removeSayingAction(id: string): Promise<boolean> {
   return result.status === "saved";
 }
 
-/** The learner's own pick of how a goal's lessons start, from settings or a lesson. */
 export async function setLessonOrderAction({
   goalId,
   order,

@@ -37,10 +37,7 @@ export type LessonPlayerActions = {
   /** Leaves out speaking screens the learner can't answer while they can't talk, with a way to undo it. */
   skipSpeaking: (stepIds: string[], options: { opening: boolean }) => void;
   skipSteps: (stepIds: string[]) => void;
-  /**
-   * Plays the rest of the lesson in the other order. From the line saying the app changed the
-   * order, it also saves the other order as the learner's own pick for the goal.
-   */
+  /** `keep` also saves the other order as the learner's own pick for the goal. */
   switchOrder: (options?: { keep: boolean }) => void;
   startRecording: () => void;
   /** Hands back a missed answer the learner fixes themselves, its verdict put away. */

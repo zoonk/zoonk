@@ -151,6 +151,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     kind: z.literal("suggestProfileTools"),
   }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("compileGoalLens") }),
+  z.object({ input: z.object({ figureId: uuidSchema() }), kind: z.literal("drawTutorFigure") }),
   z.object({
     input: z.object({
       date: z.iso.date(),

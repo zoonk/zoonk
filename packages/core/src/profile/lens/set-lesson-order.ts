@@ -10,7 +10,6 @@ export type SetLessonOrderResult =
   | { order: LessonOrder; status: "saved" }
   | { status: "notFound" | "unauthorized" };
 
-/** The learner's own pick for one goal's lessons, which the app never changes after. */
 export async function setLessonOrder({
   goalId,
   order,

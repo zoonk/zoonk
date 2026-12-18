@@ -46,7 +46,6 @@ const FORMATTED_ANSWER = [
   "| Quantity | Unit |\n| --- | --- |\n| Speed | km/s |",
   String.raw`The mean radius is $$\overline{r}$$ and the speed is:`,
   "$$\nv = \\sqrt{\\frac{GM}{r}}\n$$",
-  "```mermaid\nflowchart TD\n  accTitle: How an orbit forms\n  accDescr: Gravity and forward motion produce an orbit.\n  A[Gravity] --> B[Orbit]\n  C[Forward motion] --> B\n```",
 ].join("\n\n");
 
 function lessonWithTutor({
@@ -496,13 +495,8 @@ describe("tutor answers", () => {
       .element(sheet.getByRole("table").getByRole("cell", { name: "km/s" }))
       .toBeVisible();
 
-    await Promise.all([import("@streamdown/math"), import("@streamdown/mermaid")]);
+    await import("@streamdown/math");
     await expectCount(sheet.getByRole("math"), 2);
-
-    // A diagram draws once the learner scrolls down to it.
-    await userEvent.wheel(sheet.getByRole("log"), { delta: { y: 10_000 } });
-
-    await expect.element(sheet.getByRole("document", { name: "How an orbit forms" })).toBeVisible();
   });
 
   it("is done once it's saved, and what memory learned follows", async () => {

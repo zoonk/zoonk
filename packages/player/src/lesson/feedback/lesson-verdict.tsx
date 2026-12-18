@@ -1,5 +1,6 @@
 "use client";
 
+import { isSituationStep } from "@zoonk/core/lesson-player/lesson-run";
 import {
   VERDICT_TONE,
   type Verdict,
@@ -11,6 +12,7 @@ import {
   VerdictBarSave,
   VerdictBarStreak,
   VerdictBarVerdict,
+  VerdictBarWord,
   type VerdictSave,
   type VerdictTone,
 } from "@zoonk/learn/_components/verdict-bar";
@@ -25,6 +27,7 @@ import {
   isDisputed,
 } from "@zoonk/learn/speech/spoken-dispute";
 import { useExtracted } from "next-intl";
+import { SourcedQuote } from "../../components/sourced-quote";
 import { usePromptAudio } from "../../player-audio-context";
 import { getVerdictCount } from "../_utils/verdict-count";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
@@ -77,6 +80,10 @@ export function useShownVerdict(): ShownVerdict | null {
 export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step">): Verdict {
   if (result.disputed) {
     return "notCounted";
+  }
+
+  if (isSituationStep(step)) {
+    return "guess";
   }
 
   if (step.kind === "hook") {
@@ -212,6 +219,52 @@ function DisputeAction({ shown }: { shown: ShownVerdict }) {
   ) : null;
 }
 
+function getPickedConsequence({ answer, step }: ShownVerdict) {
+  if (step.kind !== "hook" || step.content.variant !== "guess" || answer?.kind !== "hook") {
+    return null;
+  }
+
+  return step.content.options.find((option) => option.id === answer.optionId)?.consequence ?? null;
+}
+
+/**
+ * A situation's move has no verdict: the band names the move and says what it causes, and a quoted
+ * consequence shows the lesson's sentence with its source and what it decides.
+ */
+function SituationOutcome({ shown }: { shown: ShownVerdict }) {
+  const t = useExtracted();
+  const { answerText, feedback } = shown.result;
+  const consequence = getPickedConsequence(shown);
+  const text = consequence?.text ?? feedback;
+
+  return (
+    <VerdictBar aria-label={t("Answer feedback")} tone="neutral">
+      {answerText && (
+        <VerdictBarHeader>
+          <VerdictBarWord>
+            <LessonRichText text={answerText} />
+          </VerdictBarWord>
+        </VerdictBarHeader>
+      )}
+
+      {text && (
+        <VerdictBarReason>
+          <LessonRichText text={text} />
+        </VerdictBarReason>
+      )}
+
+      {consequence?.quote && (
+        <SourcedQuote
+          className="mt-3"
+          limit={consequence.quote.limit}
+          source={consequence.quote.source}
+          text={consequence.quote.text}
+        />
+      )}
+    </VerdictBar>
+  );
+}
+
 /**
  * The lesson's verdict for the bottom bar's band: the small label, the right answer on a miss as
  * its heaviest line, one reason, and the row that opens everything else (`explains`). `end` closes
@@ -242,6 +295,10 @@ export function LessonVerdict({
 
   const visible = useVisibleCorrection(shown);
   const revealed = revealsGuess(shown, answer, reason);
+
+  if (isSituationStep(shown.step)) {
+    return <SituationOutcome shown={shown} />;
+  }
 
   if (result.disputed) {
     return (

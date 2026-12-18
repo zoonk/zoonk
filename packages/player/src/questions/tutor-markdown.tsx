@@ -23,7 +23,6 @@ import {
   type ExtraProps,
   type LinkSafetyModalProps,
   Streamdown,
-  defaultComponents,
   defaultRehypePlugins,
 } from "streamdown";
 import { type PlayerLinkComponent } from "../player-context";
@@ -160,9 +159,6 @@ function AnswerSpan({ node, ...props }: ComponentProps<"span"> & ExtraProps) {
   return <span {...props} />;
 }
 
-/** Whether Streamdown can draw a diagram yet; until then its source shows as code. */
-const DiagramsReadyContext = createContext(false);
-
 /** What code is called, and what a screen reader says for each of its lines, where no translations load. */
 type TutorCodeLabels = { code: string; line: (text: string, number: number) => string };
 
@@ -172,15 +168,10 @@ const FENCE_LANGUAGE = /language-(?<name>\S+)/u;
 const TRAILING_LINE_BREAKS = /\n+$/u;
 
 function AnswerCodeBlock(props: ComponentProps<"code"> & ExtraProps) {
-  const diagramsReady = use(DiagramsReadyContext);
   const labels = use(CodeLabelsContext);
   const language = FENCE_LANGUAGE.exec(props.className ?? "")?.groups?.name?.toLowerCase() ?? null;
   const written = typeof props.children === "string" ? props.children : "";
   const code = written.replace(TRAILING_LINE_BREAKS, "");
-
-  if (language === "mermaid" && diagramsReady) {
-    return <defaultComponents.code {...props} />;
-  }
 
   if (labels) {
     return (
@@ -295,23 +286,21 @@ export function TutorMarkdown({
   return (
     <TutorAnswerLinksContext value={links}>
       <CodeLabelsContext value={codeLabels}>
-        <DiagramsReadyContext value={plugins.mermaid !== undefined}>
-          <Streamdown
-            animated={isAnimating}
-            className={TUTOR_MARKDOWN_CLASS}
-            components={appLinks ? TUTOR_ANSWER_COMPONENTS : ANSWER_COMPONENTS}
-            controls={false}
-            disallowedElements={DISALLOWED_ANSWER_ELEMENTS}
-            isAnimating={isAnimating}
-            linkSafety={appLinks ? undefined : LESSON_QUESTION_LINK_SAFETY}
-            mode={isStreaming ? "streaming" : "static"}
-            plugins={plugins}
-            rehypePlugins={appLinks ? BUDDY_REHYPE_PLUGINS : undefined}
-            urlTransform={getSafeLessonQuestionUrl}
-          >
-            {markdown}
-          </Streamdown>
-        </DiagramsReadyContext>
+        <Streamdown
+          animated={isAnimating}
+          className={TUTOR_MARKDOWN_CLASS}
+          components={appLinks ? TUTOR_ANSWER_COMPONENTS : ANSWER_COMPONENTS}
+          controls={false}
+          disallowedElements={DISALLOWED_ANSWER_ELEMENTS}
+          isAnimating={isAnimating}
+          linkSafety={appLinks ? undefined : LESSON_QUESTION_LINK_SAFETY}
+          mode={isStreaming ? "streaming" : "static"}
+          plugins={plugins}
+          rehypePlugins={appLinks ? BUDDY_REHYPE_PLUGINS : undefined}
+          urlTransform={getSafeLessonQuestionUrl}
+        >
+          {markdown}
+        </Streamdown>
       </CodeLabelsContext>
 
       {opened === false && <BlockOpenFailed />}

@@ -2,9 +2,10 @@ import "server-only";
 import { type LearnerNeeds } from "@zoonk/ai/tasks/tutor/learner-needs";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { type AddressForm } from "@zoonk/db/enums";
+import { MAX_SAYINGS_IN_PROMPT } from "../../profile/sayings/saying-contract";
 
 /**
- * The sayings that reach the learner's active goal, oldest first, word for word. `personal` is set
+ * The newest sayings that reach the learner's active goal, oldest first, word for word. `personal` is set
  * whenever anything here would shape the answer. It leaves out the address form: a shared answer is
  * written neutral instead.
  */
@@ -20,9 +21,10 @@ export async function getTutorNeeds({
     client.learnerCondition.findMany({ orderBy: { condition: "asc" }, where: { userId } }),
   ]);
 
-  const sayings = await client.learnerSaying.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  const latestSayings = await client.learnerSaying.findMany({
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: { text: true },
+    take: MAX_SAYINGS_IN_PROMPT,
     where: {
       OR: [{ goalId: null }, ...(profile?.activeGoalId ? [{ goalId: profile.activeGoalId }] : [])],
       removedAt: null,
@@ -32,7 +34,7 @@ export async function getTutorNeeds({
 
   const needs = {
     note: conditions.find(({ condition }) => condition === "other")?.note ?? null,
-    sayings: sayings.map(({ text }) => text),
+    sayings: latestSayings.map(({ text }) => text).toReversed(),
     variants: conditions
       .filter(({ condition }) => condition !== "motor")
       .map(({ condition }) => condition),

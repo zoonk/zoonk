@@ -1,6 +1,7 @@
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { describe, expect, it } from "vitest";
 import { type DrawnLesson, type DrawnScreen } from "../quality/drawn-screens";
+import { safeParseStepContent } from "./contract/step-contract";
 import {
   getDecisionProblems,
   linkSituationSteps,
@@ -8,7 +9,7 @@ import {
   toFallbackGuess,
   toStoredLinks,
 } from "./situation-steps";
-import { type ConvertedScreen } from "./written-screens";
+import { type ConvertedScreen, toStepContent } from "./written-screens";
 
 type Decision = Extract<DrawnScreen, { kind: "decision" }>;
 
@@ -151,6 +152,41 @@ describe(linkSituationSteps, () => {
       { explains: 1 },
       { situation: { replays: 1 } },
     ]);
+  });
+
+  it("stores a decision and its way back as guess steps the step contract accepts", () => {
+    const wayBack: DrawnScreen = { instruction: "Mude uma coisa e compare.", kind: "wayBack" };
+    const spec = specOf(["explanation", "decision", "wayBack"], [null, null, 1]);
+    const lesson = resolveWayBacks({ lesson: lessonOf([context(), decision(), wayBack]), spec });
+
+    const linked = linkSituationSteps({
+      screens: lesson.screens.map((screen) =>
+        toStepContent(screen, { allowImage: false, language: "pt" }),
+      ),
+      spec,
+    });
+
+    const [, decided, wentBack] = linked.map((screen) =>
+      screen.ok ? safeParseStepContent("hook", screen.content) : null,
+    );
+
+    expect(decided?.data).toMatchObject({
+      context: expect.stringContaining("Conta em atraso"),
+      options: expect.arrayContaining([
+        expect.objectContaining({
+          consequence: expect.objectContaining({
+            kind: "quoted",
+            quote: { limit: "decide só o dia", source: expect.any(String), text: RULE },
+          }),
+        }),
+      ]),
+      situation: {},
+    });
+
+    expect(wentBack?.data).toMatchObject({
+      question: "Mude uma coisa e compare.",
+      situation: { replays: 1 },
+    });
   });
 
   it("drops a way back whose decision can't be shown", () => {

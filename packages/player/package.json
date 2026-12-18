@@ -51,7 +51,6 @@
     "@dnd-kit/sortable": "catalog:",
     "@dnd-kit/utilities": "catalog:",
     "@streamdown/math": "1.1.0",
-    "@streamdown/mermaid": "1.0.5",
     "@zoonk/core": "workspace:*",
     "@zoonk/learn": "workspace:*",
     "@zoonk/testing": "workspace:*",

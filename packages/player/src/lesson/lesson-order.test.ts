@@ -16,7 +16,6 @@ import {
 } from "./lesson-player-state";
 import { type PlayableLibraryStep } from "./lesson-player-types";
 
-/** A screen at `position`, optionally linked to the decision at `explains`. */
 function at(step: PlayableLibraryStep, position: number, explains?: number): PlayableLibraryStep {
   if (explains !== undefined && step.kind === "explanation") {
     return { ...step, content: { ...step.content, explains }, position };
@@ -29,7 +28,6 @@ function at(step: PlayableLibraryStep, position: number, explains?: number): Pla
   return { ...step, position };
 }
 
-/** Context, a decision with two linked explanations, then a check on a fresh case. */
 const LESSON = [
   at(explanationStep("context"), 0),
   at(checkStep("decide"), 1),
@@ -56,7 +54,6 @@ const answer = (stepId: string): LessonPlayerAction[] => [
 
 const NEXT: LessonPlayerAction = { type: "continue" };
 
-/** Continues past every screen until `stepId` is in play, answering checks on the way. */
 function continueTo(state: LessonPlayerState, stepId: string): LessonPlayerState {
   const current = getCurrentStep(state);
 

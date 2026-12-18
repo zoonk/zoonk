@@ -3,6 +3,7 @@ enum LessonScreenSuggestion {
   simpler
   deeper
   example
+  comparison
 }
 
 /// Goals can have several plan threads. Other subjects have one thread per learner.
@@ -62,6 +63,8 @@ model LessonQuestion {
   contextSnapshot    Json                      @map("context_snapshot")
   question           String
   suggestion         LessonScreenSuggestion?
+  /// Set on typed questions and the suggestions code maps to a kind.
+  kind               TutorQuestionKind?
   answer             String?
   status             LessonQuestionStatus      @default(pending)
   generationRevision Int                       @default(0) @map("generation_revision")
@@ -81,6 +84,8 @@ model LessonQuestion {
   /// asked before it was saved.
   goalId             String?                   @map("goal_id") @db.Uuid
   goal               Goal?                     @relation("TutorQuestionGoal", fields: [goalId], references: [id], onDelete: SetNull)
+  figure             TutorFigure?
+  teachingChange     TeachingChange?
   createdAt          DateTime                  @default(now()) @map("created_at")
   updatedAt          DateTime                  @default(now()) @updatedAt @map("updated_at")
 
@@ -128,4 +133,97 @@ model TutorQuestionActivity {
   @@index([goalId, askedAt])
   @@index([conversationId])
   @@map("tutor_question_activity")
+}
+
+/// What a typed question to the buddy asks for, so its next suggestions can offer the same; null
+/// when nothing labeled it.
+enum TutorQuestionKind {
+  why
+  define
+  difference
+  confirm
+  steps
+  table
+  codeExample
+  remember
+  onExam
+  other
+}
+
+enum TutorFigureStatus {
+  drawing
+  ready
+  failed
+}
+
+/// A drawing a buddy answer carries, made with the lessons' own activity components and checked
+/// by their validator before anyone sees it.
+model TutorFigure {
+  id            String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  questionId    String            @unique @map("question_id") @db.Uuid
+  question      LessonQuestion    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  userId        String            @map("user_id") @db.Uuid
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The lesson screen it draws again in another form; null for a drawing of something else.
+  stepId        String?           @map("step_id") @db.Uuid
+  step          Step?             @relation(fields: [stepId], references: [id], onDelete: SetNull)
+  /// The lens form it's drawn as (core's `LensForm`).
+  form          String
+  /// What to draw, in the buddy's words; null draws the screen itself, from Library content alone,
+  /// so a ready one is reused for every learner who asks for the same screen in the same form.
+  brief         String?
+  status        TutorFigureStatus @default(drawing)
+  /// An explored activity (core's `exploreActivitySchema`) that passed `validateExploreActivity`.
+  content       Json?
+  model         String?
+  promptVersion String?           @map("prompt_version")
+  runId         String?           @map("run_id")
+  generatedAt   DateTime?         @map("generated_at")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @default(now()) @updatedAt @map("updated_at")
+
+  @@index([stepId, form])
+  @@index([userId])
+  @@map("tutor_figures")
+}
+
+enum TeachingChangeStatus {
+  proposed
+  applied
+  undone
+}
+
+/// The teaching part of a buddy's change card: a sentence of the learner's to keep as a saying, so
+/// the goal's lens changes their lessons. Applied only by the learner's tap, undone on its own.
+model TeachingChange {
+  id         String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  questionId String               @unique @map("question_id") @db.Uuid
+  question   LessonQuestion       @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  userId     String               @map("user_id") @db.Uuid
+  user       User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalId     String               @map("goal_id") @db.Uuid
+  goal       Goal                 @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  /// The learner's sentence exactly as they wrote it in the question.
+  text       String
+  /// The lens forms the buddy read in it to lead (core's `LensForm`), which name the card.
+  forms      String[]
+  status     TeachingChangeStatus @default(proposed)
+  sayingId   String?              @map("saying_id") @db.Uuid
+  saying     LearnerSaying?       @relation(fields: [sayingId], references: [id], onDelete: SetNull)
+  decidedAt  DateTime?            @map("decided_at")
+  createdAt  DateTime             @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([goalId])
+  @@index([sayingId])
+  @@map("teaching_changes")
+}
+
+/// Requests to the buddy that nothing in the app can make true, counted by kind for staff and
+/// never with the learner's words.
+model BuddyRequestDemand {
+  kind     String @id
+  requests Int
+
+  @@map("buddy_request_demand")
 }

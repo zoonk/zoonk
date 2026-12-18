@@ -20,10 +20,13 @@ import {
   getLessonScreenVariants,
   getScreenPromptLanguages,
 } from "../lessons/lesson-screen-variants";
+import { joinStepTexts } from "./answer-kind";
 import callScreenPrompt from "./goal-tutor-call.prompt.md";
 import {
+  type CountUnmetRequest,
+  type DrawGoalFigure,
   type OfferGoalAppTool,
-  type ProposeGoalPlanChange,
+  type ProposeGoalChange,
   createCardTools,
 } from "./goal-tutor-cards";
 import chapterScreenPrompt from "./goal-tutor-chapter.prompt.md";
@@ -69,6 +72,8 @@ type GoalTutorInput = {
   addressForm?: AddressForm;
   analytics?: AiGenerationContext;
   contextSnapshot: PlanScopeContext;
+  countUnmetRequest: CountUnmetRequest;
+  draw: DrawGoalFigure;
   /** Only when memory is on. */
   learnerMemory?: readonly string[];
   learnerNeeds?: LearnerNeeds;
@@ -81,7 +86,7 @@ type GoalTutorInput = {
   lookUp: LookUpGoalData;
   offerAppTool: OfferGoalAppTool;
   priorTurns: readonly LessonQuestionPriorTurn[];
-  proposePlanChange: ProposeGoalPlanChange;
+  proposeChange: ProposeGoalChange;
   question: string;
 };
 
@@ -91,19 +96,12 @@ export type GenerateGoalTutorAnswerParams = GoalTutorInput & {
   useFallback?: boolean;
 };
 
-function createTools({
-  analytics,
-  contextSnapshot,
-  learnerMemory,
-  learnerNames,
-  links,
-  lookUp,
-  offerAppTool,
-  proposePlanChange,
-}: GoalTutorInput) {
+function createTools(input: GoalTutorInput) {
+  const { analytics, contextSnapshot, learnerMemory, learnerNames, links, lookUp } = input;
+
   return {
     [SEARCH_TOOL]: createSearchWebTool({ analytics, contextSnapshot, learnerMemory, learnerNames }),
-    ...createCardTools({ offerAppTool, proposePlanChange }),
+    ...createCardTools(input),
     [LOOKUP_TOOL]: createLookUpTool({ links, lookUp }),
   };
 }
@@ -114,7 +112,7 @@ function createTools({
  */
 const TOOL_TIMEOUT = { tools: { lookUpMs: LOOKUP_DEADLINE_MS, searchWebMs: SEARCH_DEADLINE_MS } };
 
-const CARD_TOOLS = ["offerAppTool", "proposePlanChange"] as const;
+const CARD_TOOLS = ["offerAppTool", "proposeChange"] as const;
 
 type PreparedStep = {
   stepNumber: number;
@@ -291,14 +289,6 @@ function createGenerationOptions({
   };
 }
 
-/** Every step's words, so the text before and after a proposal both reach the learner. */
-export function joinStepTexts(steps: readonly { text: string }[]): string {
-  return steps
-    .map((step) => step.text.trim())
-    .filter(Boolean)
-    .join("\n\n");
-}
-
 /** For evals: the same prompt, tools and steps, without streaming. */
 export async function generateGoalTutorAnswer({
   analytics,
@@ -324,7 +314,7 @@ export async function generateGoalTutorAnswer({
     task: GOAL_TUTOR_TASK,
   });
 
-  const answer = joinStepTexts(result.steps);
+  const { text: answer } = joinStepTexts(result.steps);
 
   if (!answer) {
     throw new Error(EMPTY_ANSWER_MESSAGE);
@@ -350,7 +340,7 @@ export async function generateGoalTutorAnswer({
 }
 
 /**
- * A plan change is applied only after the learner's tap. `provenance` resolves once the answer
+ * A change is applied only after the learner's tap. `provenance` resolves once the answer
  * ends and rejects when the stream fails.
  */
 export function streamGoalTutorAnswer({ analytics, ...input }: GoalTutorInput) {

@@ -7,7 +7,7 @@ import { LessonOrder, type PreferenceSetBy } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
-/** Bump when a facet or value is added or removed, so every lens compiles again against it. */
+/** Bump when a facet or value is added or removed, and owe a compile to every lens stored with an older one. */
 export const LENS_CATALOG_VERSION = 1;
 
 export const lessonOrderSchema = z
@@ -39,7 +39,6 @@ export type LensEntry = z.infer<typeof lensEntrySchema>;
 
 export const lensEntriesSchema = z.array(lensEntrySchema);
 
-/** Where an entry came from: one of the learner's sayings, their own pick, how they study, or no one. */
 export type LensBasis =
   | { kind: "saying"; sayingId: string; text: string }
   | { kind: "pick" }
@@ -48,14 +47,11 @@ export type LensBasis =
 
 export type LessonOrderView = {
   value: LessonOrder;
-  /** Null while it's the default nobody set. */
   setBy: PreferenceSetBy | null;
   basis: LensBasis;
 };
 
-/** What one goal's lessons change for its learner, each entry pointing back to why. */
 export type GoalLensView = {
-  /** The catalog the entries were compiled against; null before the first compile. */
   catalogVersion: number | null;
   forms: { basis: LensBasis; stance: "lead" | "exclude"; value: LensForm }[];
   order: LessonOrderView;
@@ -64,17 +60,13 @@ export type GoalLensView = {
 
 export const DEFAULT_LESSON_ORDER: LessonOrder = "tryFirst";
 
-/** What a lesson player needs to build a lesson's screens in the learner's order. */
 export type PlayerLessonOrder = {
-  /** Null for a guest or a learner without a goal, who play the default order. */
   goalId: string | null;
-  /** True while the app changed the order and the learner hasn't finished a lesson that said so. */
   noticeOwed: boolean;
   setBy: PreferenceSetBy | null;
   value: LessonOrder;
 };
 
-/** One finished lesson the order could move: which order the learner switched it to early, if any. */
 export const orderEvidenceSchema = z.array(
   z.object({ override: z.enum(LessonOrder).nullable(), runId: uuidSchema() }),
 );

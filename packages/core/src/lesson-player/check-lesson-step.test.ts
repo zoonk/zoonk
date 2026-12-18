@@ -1214,6 +1214,26 @@ describe(checkLessonStep, () => {
     await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
 
+  it("refuses an answer to a situation's move, so it records no verdict, mistake or skill attempt", async () => {
+    const content = { ...activityContentFixtures.ruleBoard, situation: {} };
+    const { run, steps, user } = await setupRun({ steps: [{ content, kind: "activity" }] });
+
+    const outcome = await check({
+      answer: { answer: { kind: "choice", optionId: "o1" }, kind: "activity" },
+      runId: run.id,
+      stepId: stepOfKind(steps, "activity").id,
+    });
+
+    expect(outcome).toStrictEqual({ status: "invalid" });
+
+    await expect(
+      Promise.all([
+        prisma.attempt.count({ where: { userId: user.id } }),
+        prisma.mistake.count({ where: { userId: user.id } }),
+      ]),
+    ).resolves.toStrictEqual([0, 0]);
+  });
+
   it("only counts answers toward the learner's own open run of that lesson", async () => {
     const { lesson, run, steps, user } = await setupRun();
     const other = await setupRun();

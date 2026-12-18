@@ -1,10 +1,13 @@
 import { type LessonQuestionAnswerCompletion } from "@zoonk/ai/tasks/lessons/lesson-question";
+import { type QuestionKind } from "@zoonk/ai/tasks/tutor/answer-kind";
 import "server-only";
 import { replaceEmDashes } from "@zoonk/utils/string";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getSharedAnswerKey, saveSharedAnswer } from "./shared-answers";
 
 export type CompleteLessonQuestionAnswerInput = LessonQuestionAnswerCompletion & {
+  /** What a typed question asked for, as its answer named it; never set on a suggestion's. */
+  kind?: QuestionKind | null;
   questionId: string;
   revision: number;
   /** Only the claim may decide sharing; never derive it from learner input. */
@@ -19,7 +22,7 @@ export function saveCompletedAnswer({
   input: CompleteLessonQuestionAnswerInput;
   userId: string;
 }) {
-  const { questionId, revision, shareAnswer, ...generated } = input;
+  const { kind = null, questionId, revision, shareAnswer, ...generated } = input;
   const completion = { ...generated, answer: replaceEmDashes(generated.answer) };
 
   const provenance = {
@@ -35,6 +38,7 @@ export function saveCompletedAnswer({
         ...provenance,
         answer: completion.answer,
         finishReason: completion.finishReason,
+        kind,
         provider: completion.provider,
         status: "completed",
       },

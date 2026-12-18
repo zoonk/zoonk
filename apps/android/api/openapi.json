@@ -12769,7 +12769,7 @@
     },
     "/questions/{questionId}/answers": {
       "post": {
-        "description": "Claims a pending or failed question and returns one grounded answer as an AI SDK UI message stream, whatever the question is about (a lesson, chapter, plan, mock or call). `lessonId` in the question routes is a Library lesson. A first question about a lesson screen that someone already asked there streams the saved shared answer right away, without counting against the allowance or reading memory. Otherwise the answer counts against the learner's tutor allowance once per question, so a question the allowance admitted when it was asked doesn't count again (403 asks a guest to sign up, 402 a free learner to subscribe, 429 to slow down or come back after the limit resets, with `SLOW_DOWN` or `USAGE_LIMIT_REACHED` and details), and reads the learner's memory. Its `finish` event comes once the answer is saved, so the answer is done and the learner can ask again; a `data-memory` part may follow with what the exchange changed in memory (each change's `action`, `fact` and `previous` with `id` and `statement`), which `POST /v1/me/memory/change-reversals` undoes. In a goal's conversation with the buddy, a `data-plan-change` part carries the plan change the answer proposed (a `PlanChange` waiting for the learner's OK) as soon as it's saved; the question's `planChange` holds it too. A `data-plan-changes-replaced` part follows it with the `ids` of earlier proposals it replaced because it changes the same thing (their status is now `replaced`). While the learner's goal has an open proposal to change who its lessons are written for (a `setAudience` change), the first answer in each thread after it carries that proposal in a `data-plan-change` part and in the question's `planChange`, shared answers included, unless the answer proposed a change of its own. When the buddy only acted (a plan change or an app tool) and wrote nothing, the answer is a short confirmation of what it put under it. The streamed text is provisional: right before `finish`, a `data-saved-answer` part carries the answer as it was saved (`answer`), its links checked, and replaces it. Only that text and answers read back from the questions routes link anything: a buddy answer links only the in-app paths of the web app it was given (pages such as `/today` or `/plan`, `/session?block={id}` for one of today's blocks, `/challenge/{planItemId}`), and the lesson tutor's only web addresses. Links in the streamed text are unchecked.",
+        "description": "Claims a pending or failed question and returns one grounded answer as an AI SDK UI message stream, whatever the question is about (a lesson, chapter, plan, mock or call). `lessonId` in the question routes is a Library lesson. A first question about a lesson screen that someone already asked there streams the saved shared answer right away, without counting against the allowance or reading memory. Otherwise the answer counts against the learner's tutor allowance once per question, so a question the allowance admitted when it was asked doesn't count again (403 asks a guest to sign up, 402 a free learner to subscribe, 429 to slow down or come back after the limit resets, with `SLOW_DOWN` or `USAGE_LIMIT_REACHED` and details), and reads the learner's memory. Its `finish` event comes once the answer is saved, so the answer is done and the learner can ask again; a `data-memory` part may follow with what the exchange changed in memory (each change's `action`, `fact` and `previous` with `id` and `statement`), which `POST /v1/me/memory/change-reversals` undoes. In a goal's conversation with the buddy, a `data-plan-change` part carries the plan change the answer proposed (a `PlanChange` waiting for the learner's OK) as soon as it's saved; the question's `planChange` holds it too. A `data-plan-changes-replaced` part follows it with the `ids` of earlier proposals it replaced because it changes the same thing (their status is now `replaced`). While the learner's goal has an open proposal to change who its lessons are written for (a `setAudience` change), the first answer in each thread after it carries that proposal in a `data-plan-change` part and in the question's `planChange`, shared answers included, unless the answer proposed a change of its own. When the learner asks to change how the goal's lessons teach (such as for visuals, do mathematical visuals), a `data-teaching-change` part carries the proposal (a `TeachingChange` waiting for the learner's Apply, answered with `POST /v1/teaching-changes/{changeId}/decisions`), and on a lesson screen a `data-figure` part carries that screen drawn again in the new form (a `TutorFigure`); a buddy answer can also carry a drawing of its own in a `data-figure` part. A figure starts `drawing`: read the question again with `GET /v1/questions/{questionId}` until it's `ready` (its `content` is an explored activity the lesson players draw) or `failed`, usually within a minute; the question's `figure` and `teachingChange` hold both. When the buddy only acted (a plan change or an app tool) and wrote nothing, the answer is a short confirmation of what it put under it. The streamed text is provisional: right before `finish`, a `data-saved-answer` part carries the answer as it was saved (`answer`), its links checked, and replaces it. Only that text and answers read back from the questions routes link anything: a buddy answer links only the in-app paths of the web app it was given (pages such as `/today` or `/plan`, `/session?block={id}` for one of today's blocks, `/challenge/{planItemId}`), and the lesson tutor's only web addresses. Links in the streamed text are unchecked.",
         "operationId": "createLessonQuestionAnswer",
         "security": [
           {
@@ -12872,6 +12872,179 @@
           },
           "429": {
             "description": "The tutor allowance asks the learner to slow down or come back after the limit resets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/library/steps/{stepId}/learned-suggestion": {
+      "get": {
+        "description": "The fourth question to suggest on a lesson screen, in place of the comparison: the kind of question the learner typed in 3 of their last 10 typed questions, asked in at least 2 lessons, while their memory is on; otherwise the kind at least 10 people asked on this kind of screen, when it's a fifth of the questions asked there. Null when neither applies. Send `question` as the learner's own question, without `suggestion`.",
+        "operationId": "getLearnedTutorSuggestion",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get a lesson screen's learned suggestion",
+        "tags": [
+          "Lessons"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stepId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Library step ID"
+            },
+            "required": true,
+            "description": "Library step ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The learned suggestion, or null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/LearnedTutorSuggestion"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/teaching-changes/{changeId}/decisions": {
+      "post": {
+        "description": "Applies or undoes a change to how the goal's lessons teach that the buddy proposed. Apply keeps the learner's sentence (`text`) for the goal, which the goal's lesson settings then follow, and applies the question's plan change with it when `reach` has `plan` (only when `quote` is still current: otherwise nothing is applied and `planChange` comes back proposed with its new quote). Undo takes the sentence back; the plan change undoes on its own card. Answering a change already answered changes nothing. 409 while the screen's drawing is still being made (`canApply` false).",
+        "operationId": "decideTeachingChange",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Apply or undo a teaching change",
+        "tags": [
+          "Lessons"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "changeId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Teaching change ID"
+            },
+            "required": true,
+            "description": "Teaching change ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeachingChangeDecisionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The change as it stands after the answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeachingChangeDecision"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -29358,7 +29531,8 @@
             "enum": [
               "simpler",
               "deeper",
-              "example"
+              "example",
+              "comparison"
             ],
             "x-zoonk-closed-enum": true
           }
@@ -29389,6 +29563,43 @@
           }
         ],
         "type": "object"
+      },
+      "TeachingChangeDecisionInput": {
+        "type": "object",
+        "properties": {
+          "quote": {
+            "default": null,
+            "description": "With a `plan` reach: the plan change's `quote` as the learner saw it, applied only when it's still current; ignored otherwise",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanChangeQuote"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "undone"
+            ],
+            "description": "Apply a proposed change (its plan change too), or undo an applied one; its plan change undoes on its own card",
+            "x-zoonk-closed-enum": true
+          },
+          "timeZone": {
+            "description": "The device's IANA time zone, used to determine the local study day",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "PlanChangeQuote": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "Names the numbers `effect` shows, and changes whenever they do. Send it back as it came when accepting"
       },
       "FeedbackSubmission": {
         "type": "object",
@@ -30314,11 +30525,6 @@
           "status"
         ],
         "additionalProperties": false
-      },
-      "PlanChangeQuote": {
-        "type": "string",
-        "maxLength": 64,
-        "description": "Names the numbers `effect` shows, and changes whenever they do. Send it back as it came when accepting"
       },
       "ChangeChapterLessons": {
         "type": "object",
@@ -46914,7 +47120,8 @@
             "enum": [
               "simpler",
               "deeper",
-              "example"
+              "example",
+              "comparison"
             ]
           },
           "label": {
@@ -49056,6 +49263,15 @@
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
+          "figure": {
+            "nullable": true,
+            "description": "The drawing the answer carries, or its change card's screen drawn again",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TutorFigure"
+              }
+            ]
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -49081,6 +49297,15 @@
               "failed"
             ]
           },
+          "teachingChange": {
+            "nullable": true,
+            "description": "A change to how the goal's lessons teach, applied only by the learner",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeachingChange"
+              }
+            ]
+          },
           "toolOffer": {
             "nullable": true,
             "allOf": [
@@ -49099,10 +49324,12 @@
           "answer",
           "context",
           "createdAt",
+          "figure",
           "id",
           "planChange",
           "question",
           "status",
+          "teachingChange",
           "toolOffer",
           "updatedAt"
         ],
@@ -49130,6 +49357,134 @@
           }
         ],
         "type": "object"
+      },
+      "TutorFigure": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "nullable": true,
+            "description": "The drawing as an explored activity, which the lesson players draw; null until it's drawn and has passed the lessons' checks",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TutorFigureContentFormulaModel"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentRuleBoard"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentSlots"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentNumberLine"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentAreaModel"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentBalance"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentGeometryBoard"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentUnitCircle"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentRandomSimulation"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentDistributionExplorer"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentChartReader"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentLabeledDiagram"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentProcessOrder"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentMoleculeBuilder"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentCombinationGrid"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentLineCrossing"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentCodeRunner"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentCodeTracer"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentSqlPlayground"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentPatternTester"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentTimeline"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentMapExplorer"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentCauseEffectChain"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentKeyboardFretboard"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentNotationPlayer"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentBeforeAfter"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentUnknown"
+              }
+            ],
+            "type": "object"
+          },
+          "form": {
+            "type": "string",
+            "enum": [
+              "diagram",
+              "explorable",
+              "table",
+              "chart",
+              "timeline",
+              "workedSteps",
+              "code",
+              "scene"
+            ],
+            "description": "The form it's drawn in"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "drawing",
+              "ready",
+              "failed"
+            ],
+            "description": "`drawing` while it's made and checked; `failed` when no drawing passed the checks, and the answer goes on without one"
+          }
+        },
+        "required": [
+          "content",
+          "form",
+          "id",
+          "status"
+        ],
+        "additionalProperties": false
       },
       "PlanChange": {
         "type": "object",
@@ -49321,6 +49676,71 @@
         ],
         "additionalProperties": false
       },
+      "TeachingChange": {
+        "type": "object",
+        "properties": {
+          "canApply": {
+            "type": "boolean",
+            "description": "Whether Apply can be answered now: false while the screen's drawing in the new form is still being drawn and checked"
+          },
+          "forms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "diagram",
+                "explorable",
+                "table",
+                "chart",
+                "timeline",
+                "workedSteps",
+                "code",
+                "scene"
+              ]
+            },
+            "description": "The forms the learner's sentence asks their lessons to lead with"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "reach": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "screen",
+                "lessons",
+                "plan"
+              ]
+            },
+            "description": "What applying it changes: `screen`, the screen asked from, drawn in the new form (the question's `figure`); `lessons`, the goal's next lessons; `plan`, the question's `planChange`, applied with it"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "applied",
+              "undone"
+            ],
+            "description": "`applied` once the learner applied it, which keeps their sentence; `undone` after they took it back, which removes the sentence again"
+          },
+          "text": {
+            "type": "string",
+            "description": "The learner's sentence, as they wrote it, that applying it keeps"
+          }
+        },
+        "required": [
+          "canApply",
+          "forms",
+          "id",
+          "reach",
+          "status",
+          "text"
+        ],
+        "additionalProperties": false
+      },
       "TutorToolOffer": {
         "oneOf": [
           {
@@ -49386,6 +49806,15 @@
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
+          "figure": {
+            "nullable": true,
+            "description": "The drawing the answer carries, or its change card's screen drawn again",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TutorFigure"
+              }
+            ]
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -49409,6 +49838,15 @@
               "running",
               "completed",
               "failed"
+            ]
+          },
+          "teachingChange": {
+            "nullable": true,
+            "description": "A change to how the goal's lessons teach, applied only by the learner",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeachingChange"
+              }
             ]
           },
           "toolOffer": {
@@ -49437,10 +49875,12 @@
           "answer",
           "context",
           "createdAt",
+          "figure",
           "id",
           "planChange",
           "question",
           "status",
+          "teachingChange",
           "toolOffer",
           "updatedAt",
           "missionMoment"
@@ -49562,6 +50002,65 @@
         ],
         "additionalProperties": false,
         "description": "A question the learner asked about a lesson from an earlier version of a course, which no longer exists: history that can't be continued, with no link"
+      },
+      "LearnedTutorSuggestion": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "why",
+              "define",
+              "difference",
+              "confirm",
+              "steps",
+              "table",
+              "codeExample",
+              "remember",
+              "onExam"
+            ]
+          },
+          "question": {
+            "type": "string",
+            "description": "The question, in the lesson's language, sent as the learner's own"
+          }
+        },
+        "required": [
+          "kind",
+          "question"
+        ],
+        "additionalProperties": false
+      },
+      "TeachingChangeDecision": {
+        "type": "object",
+        "properties": {
+          "change": {
+            "$ref": "#/components/schemas/TeachingChange"
+          },
+          "figure": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TutorFigure"
+              }
+            ]
+          },
+          "planChange": {
+            "nullable": true,
+            "description": "The plan change it answered with it; null without one",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PathPlanChange"
+              }
+            ]
+          }
+        },
+        "required": [
+          "change",
+          "figure",
+          "planChange"
+        ],
+        "additionalProperties": false
       },
       "CurrentUserProgressResponse": {
         "type": "object",
@@ -88989,6 +89488,11 @@
       "PlayableLibraryStepHookContentGuess": {
         "type": "object",
         "properties": {
+          "context": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 1200 characters or fewer."
+          },
           "image": {
             "type": "object",
             "properties": {
@@ -89025,6 +89529,53 @@
             "items": {
               "type": "object",
               "properties": {
+                "consequence": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "computed",
+                        "quoted",
+                        "shown"
+                      ]
+                    },
+                    "quote": {
+                      "type": "object",
+                      "properties": {
+                        "limit": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 160 characters or fewer."
+                        },
+                        "source": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 160 characters or fewer."
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 400 characters or fewer."
+                        }
+                      },
+                      "required": [
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 400 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
                 "id": {
                   "type": "string",
                   "minLength": 1,
@@ -89056,6 +89607,17 @@
             "type": "string",
             "minLength": 1,
             "description": "Aim for 400 characters or fewer."
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
           "variant": {
             "type": "string",
@@ -99393,6 +99955,4626 @@
         },
         "required": [
           "kind"
+        ],
+        "type": "object"
+      },
+      "TutorFigureContentFormulaModel": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "compareAt": {
+                "type": "number"
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "name": {
+                      "type": "string",
+                      "pattern": "^[A-Z_a-z]\\w*$"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 4 or fewer."
+              },
+              "outputs": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "formula": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 300 characters or fewer."
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "unit": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 16 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "formula",
+                    "id",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 4 or fewer."
+              },
+              "plot": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "string",
+                    "pattern": "^[A-Z_a-z]\\w*$"
+                  },
+                  "y": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              "shapes": {
+                "type": "object",
+                "properties": {
+                  "alt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 400 characters or fewer."
+                  },
+                  "items": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/TutorFigureContentFormulaModelFieldsShapesItemsItemLine"
+                        },
+                        {
+                          "$ref": "#/components/schemas/TutorFigureContentFormulaModelFieldsShapesItemsItemRectangle"
+                        },
+                        {
+                          "$ref": "#/components/schemas/TutorFigureContentFormulaModelFieldsShapesItemsItemEllipse"
+                        },
+                        {
+                          "$ref": "#/components/schemas/TutorFigureContentFormulaModelFieldsShapesItemsItemText"
+                        },
+                        {
+                          "$ref": "#/components/schemas/TutorFigureContentFormulaModelFieldsShapesItemsItemUnknown"
+                        }
+                      ],
+                      "type": "object"
+                    }
+                  }
+                },
+                "required": [
+                  "alt",
+                  "items"
+                ],
+                "additionalProperties": false
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "variables": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "initial": {
+                      "type": "number"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "max": {
+                      "type": "number"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string",
+                      "pattern": "^[A-Z_a-z]\\w*$"
+                    },
+                    "step": {
+                      "type": "number",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "unit": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 16 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "initial",
+                    "label",
+                    "max",
+                    "min",
+                    "name",
+                    "step"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 4 or fewer."
+              }
+            },
+            "required": [
+              "outputs",
+              "variables"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "formulaModel"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentFormulaModelFieldsShapesItemsItemLine": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "line"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "x2": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y2": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "x2",
+          "y2"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentFormulaModelFieldsShapesItemsItemRectangle": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "height": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rectangle"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "width": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "height",
+          "kind",
+          "width"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentFormulaModelFieldsShapesItemsItemEllipse": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ellipse"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "rx": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "ry": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "rx",
+          "ry"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentFormulaModelFieldsShapesItemsItemText": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "ink",
+              "secondary"
+            ]
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "size": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "size",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentFormulaModelFieldsShapesItemsItemUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "line",
+              "rectangle",
+              "ellipse",
+              "text",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "TutorFigureContentRuleBoard": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "facts": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Z_a-z]\\w*$"
+                    },
+                    "initial": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "options": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 40 characters or fewer."
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "initial",
+                    "label",
+                    "options"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "rules": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "basis": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 400 characters or fewer."
+                    },
+                    "limit": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 400 characters or fewer."
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "source": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "when": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "fact": {
+                            "type": "string",
+                            "pattern": "^[A-Z_a-z]\\w*$"
+                          },
+                          "oneOf": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          }
+                        },
+                        "required": [
+                          "fact",
+                          "oneOf"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "basis",
+                    "limit",
+                    "name",
+                    "source",
+                    "when"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "facts",
+              "rules"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "ruleBoard"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentSlots": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "lead": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 160 characters or fewer."
+              },
+              "slots": {
+                "minItems": 1,
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "cards": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "accepted": {
+                            "type": "boolean"
+                          },
+                          "citation": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 40 characters or fewer."
+                          },
+                          "excludes": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "text": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 160 characters or fewer."
+                          },
+                          "why": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 400 characters or fewer."
+                          }
+                        },
+                        "required": [
+                          "accepted",
+                          "id",
+                          "text",
+                          "why"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "initial": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "cards",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "lead",
+              "slots"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "slots"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentNumberLine": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "max": {
+                "type": "number"
+              },
+              "min": {
+                "type": "number"
+              },
+              "moves": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "by": {
+                      "type": "number"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "by"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 5 or fewer."
+              },
+              "start": {
+                "type": "number"
+              },
+              "step": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 16 characters or fewer."
+              }
+            },
+            "required": [
+              "label",
+              "max",
+              "min",
+              "moves",
+              "start",
+              "step"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "numberLine"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentAreaModel": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TutorFigureContentAreaModelFieldsHeightModelWidth"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentAreaModelFieldsBarModel"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentAreaModelFieldsUnknown"
+              }
+            ],
+            "type": "object"
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "areaModel"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentAreaModelFieldsHeightModelWidth": {
+        "type": "object",
+        "properties": {
+          "height": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "parts": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMinimum": true
+                },
+                "description": "Aim for 4 or fewer."
+              },
+              "total": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              }
+            },
+            "required": [
+              "parts",
+              "total"
+            ],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "area"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 16 characters or fewer."
+          },
+          "width": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "parts": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMinimum": true
+                },
+                "description": "Aim for 4 or fewer."
+              },
+              "total": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              }
+            },
+            "required": [
+              "parts",
+              "total"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "height",
+          "model",
+          "width"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentAreaModelFieldsBarModel": {
+        "type": "object",
+        "properties": {
+          "bar": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "parts": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "exclusiveMinimum": true
+                },
+                "description": "Aim for 4 or fewer."
+              },
+              "total": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+              }
+            },
+            "required": [
+              "parts",
+              "total"
+            ],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "bar"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 16 characters or fewer."
+          }
+        },
+        "required": [
+          "bar",
+          "model"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentAreaModelFieldsUnknown": {
+        "properties": {
+          "model": {
+            "enum": [
+              "area",
+              "bar",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "model"
+        ],
+        "type": "object"
+      },
+      "TutorFigureContentBalance": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "equation": {
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 300 characters or fewer."
+                  },
+                  "right": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 300 characters or fewer."
+                  }
+                },
+                "required": [
+                  "left",
+                  "right"
+                ],
+                "additionalProperties": false
+              },
+              "hints": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "hint": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 400 characters or fewer."
+                    },
+                    "move": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 160 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "hint",
+                    "move"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 4 or fewer."
+              },
+              "objects": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "symbol": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 3 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "symbol"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "steps": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "left": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 300 characters or fewer."
+                    },
+                    "right": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 300 characters or fewer."
+                    },
+                    "move": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 160 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "left",
+                    "right",
+                    "move"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 4 or fewer."
+              },
+              "variable": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              }
+            },
+            "required": [
+              "equation",
+              "hints",
+              "objects",
+              "steps",
+              "variable"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "balance"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentGeometryBoard": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "invariant": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "measure": {
+                "type": "string",
+                "enum": [
+                  "angleSum",
+                  "area",
+                  "perimeter",
+                  "pythagoras"
+                ]
+              },
+              "points": {
+                "minItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "movable": {
+                      "type": "boolean"
+                    },
+                    "track": {
+                      "type": "string",
+                      "enum": [
+                        "horizontal",
+                        "vertical"
+                      ]
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "movable",
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 6 or fewer."
+              }
+            },
+            "required": [
+              "invariant",
+              "measure",
+              "points"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "geometryBoard"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentUnitCircle": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "angleUnit": {
+                "type": "string",
+                "enum": [
+                  "degrees",
+                  "radians"
+                ]
+              },
+              "frame": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "show": {
+                "minItems": 1,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "cos",
+                    "sin",
+                    "tan"
+                  ]
+                }
+              },
+              "startAngle": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "angleUnit",
+              "frame",
+              "show",
+              "startAngle"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "unitCircle"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentRandomSimulation": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TutorFigureContentRandomSimulationFieldsChance"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentRandomSimulationFieldsSampling"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentRandomSimulationFieldsUnknown"
+              }
+            ],
+            "type": "object"
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "randomSimulation"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentRandomSimulationFieldsChance": {
+        "type": "object",
+        "properties": {
+          "hitLabel": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "chance"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "model": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TutorFigureContentRandomSimulationFieldsChanceModelBinomial"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentRandomSimulationFieldsChanceModelDiceSum"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentRandomSimulationFieldsChanceModelSharedBirthday"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentRandomSimulationFieldsChanceModelUnknown"
+              }
+            ],
+            "type": "object"
+          },
+          "runs": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 10000
+          },
+          "trialLabel": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          }
+        },
+        "required": [
+          "hitLabel",
+          "mode",
+          "model",
+          "runs",
+          "trialLabel"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentRandomSimulationFieldsChanceModelBinomial": {
+        "type": "object",
+        "properties": {
+          "hit": {
+            "type": "object",
+            "properties": {
+              "comparison": {
+                "type": "string",
+                "enum": [
+                  "atLeast",
+                  "atMost",
+                  "exactly"
+                ]
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "comparison",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "binomial"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "probability": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 1,
+            "exclusiveMaximum": true
+          },
+          "trials": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "hit",
+          "kind",
+          "probability",
+          "trials"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentRandomSimulationFieldsChanceModelDiceSum": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "hit": {
+            "type": "object",
+            "properties": {
+              "comparison": {
+                "type": "string",
+                "enum": [
+                  "atLeast",
+                  "atMost",
+                  "exactly"
+                ]
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "comparison",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "diceSum"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "sides": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "count",
+          "hit",
+          "kind",
+          "sides"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentRandomSimulationFieldsChanceModelSharedBirthday": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 366
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sharedBirthday"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "people": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 366
+          }
+        },
+        "required": [
+          "days",
+          "kind",
+          "people"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentRandomSimulationFieldsChanceModelUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "binomial",
+              "diceSum",
+              "sharedBirthday",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "TutorFigureContentRandomSimulationFieldsSampling": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "sampling"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "population": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TutorFigureContentRandomSimulationFieldsSamplingPopulationProportion"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentRandomSimulationFieldsSamplingPopulationMean"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentRandomSimulationFieldsSamplingPopulationUnknown"
+              }
+            ],
+            "type": "object"
+          },
+          "populationLabel": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          },
+          "runs": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 1000
+          },
+          "sampleSizes": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 100000
+            },
+            "description": "Aim for 5 or fewer."
+          },
+          "sizeLabel": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 16 characters or fewer."
+          }
+        },
+        "required": [
+          "mode",
+          "population",
+          "populationLabel",
+          "runs",
+          "sampleSizes"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentRandomSimulationFieldsSamplingPopulationProportion": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "proportion"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "proportion": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 1,
+            "exclusiveMaximum": true
+          }
+        },
+        "required": [
+          "kind",
+          "proportion"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentRandomSimulationFieldsSamplingPopulationMean": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mean"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "mean": {
+            "type": "number"
+          },
+          "sd": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          }
+        },
+        "required": [
+          "kind",
+          "mean",
+          "sd"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentRandomSimulationFieldsSamplingPopulationUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "proportion",
+              "mean",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "TutorFigureContentRandomSimulationFieldsUnknown": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "chance",
+              "sampling",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          },
+          "runs": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "type": "object"
+      },
+      "TutorFigureContentDistributionExplorer": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "distribution": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/TutorFigureContentDistributionExplorerFieldsDistributionNormal"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TutorFigureContentDistributionExplorerFieldsDistributionUniform"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TutorFigureContentDistributionExplorerFieldsDistributionUnknown"
+                  }
+                ],
+                "type": "object"
+              },
+              "handles": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              },
+              "target": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 16 characters or fewer."
+              },
+              "valueLabel": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              }
+            },
+            "required": [
+              "distribution",
+              "handles",
+              "target",
+              "unit",
+              "valueLabel"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "distributionExplorer"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentDistributionExplorerFieldsDistributionNormal": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "normal"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "mean": {
+            "type": "number"
+          },
+          "sd": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          }
+        },
+        "required": [
+          "kind",
+          "mean",
+          "sd"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentDistributionExplorerFieldsDistributionUniform": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "uniform"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "max": {
+            "type": "number"
+          },
+          "min": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "max",
+          "min"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentDistributionExplorerFieldsDistributionUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "normal",
+              "uniform",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "TutorFigureContentChartReader": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "points": {
+                "minItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 200 or fewer."
+              },
+              "spans": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "number"
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "to": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "id",
+                    "label",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 6 or fewer."
+              },
+              "statistic": {
+                "type": "string",
+                "enum": [
+                  "change",
+                  "percentChange",
+                  "ratePerUnit"
+                ]
+              },
+              "xIsHour": {
+                "description": "True when x is a clock hour of the day (0 through 23), not elapsed time.",
+                "type": "boolean"
+              },
+              "xLabel": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "yLabel": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "yUnit": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 16 characters or fewer."
+              }
+            },
+            "required": [
+              "points",
+              "spans",
+              "statistic",
+              "xLabel",
+              "yLabel"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "chartReader"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentLabeledDiagram": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "distractors": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "description": "Aim for 3 or fewer."
+              },
+              "mixUps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "feedback": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 400 characters or fewer."
+                    },
+                    "labels": {
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 40 characters or fewer."
+                      }
+                    }
+                  },
+                  "required": [
+                    "feedback",
+                    "labels"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 4 or fewer."
+              },
+              "parts": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "part": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 80 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "part"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 6 or fewer."
+              },
+              "picture": {
+                "type": "object",
+                "properties": {
+                  "alt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 160 characters or fewer."
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 400 characters or fewer."
+                  }
+                },
+                "required": [
+                  "alt",
+                  "prompt"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "distractors",
+              "mixUps",
+              "parts",
+              "picture"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "labeledDiagram"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentProcessOrder": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "steps": {
+                "minItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "icon": {
+                      "default": "workflow",
+                      "type": "string",
+                      "enum": [
+                        "activity",
+                        "apple",
+                        "arrow-right-left",
+                        "atom",
+                        "baby",
+                        "banknote",
+                        "battery",
+                        "battery-charging",
+                        "beaker",
+                        "bird",
+                        "bone",
+                        "book-open",
+                        "brain",
+                        "bug",
+                        "calculator",
+                        "check",
+                        "clock",
+                        "cloud",
+                        "cloud-lightning",
+                        "cloud-rain",
+                        "cloud-snow",
+                        "code",
+                        "coins",
+                        "cpu",
+                        "database",
+                        "dna",
+                        "droplet",
+                        "droplets",
+                        "earth",
+                        "egg",
+                        "eye",
+                        "factory",
+                        "feather",
+                        "file-text",
+                        "filter",
+                        "fish",
+                        "flag",
+                        "flame",
+                        "flask-conical",
+                        "flower",
+                        "footprints",
+                        "gauge",
+                        "gavel",
+                        "gem",
+                        "globe",
+                        "hammer",
+                        "hand",
+                        "handshake",
+                        "heart",
+                        "heart-pulse",
+                        "hourglass",
+                        "key",
+                        "landmark",
+                        "layers",
+                        "leaf",
+                        "lightbulb",
+                        "lock",
+                        "magnet",
+                        "mail",
+                        "megaphone",
+                        "merge",
+                        "microscope",
+                        "moon",
+                        "mountain",
+                        "mountain-snow",
+                        "orbit",
+                        "package",
+                        "pencil",
+                        "person-standing",
+                        "pickaxe",
+                        "pill",
+                        "plug",
+                        "rabbit",
+                        "radiation",
+                        "rainbow",
+                        "recycle",
+                        "refresh-cw",
+                        "repeat",
+                        "rocket",
+                        "satellite",
+                        "scale",
+                        "scroll",
+                        "search",
+                        "send",
+                        "server",
+                        "shell",
+                        "ship",
+                        "shopping-cart",
+                        "snowflake",
+                        "split",
+                        "sprout",
+                        "stethoscope",
+                        "store",
+                        "sun",
+                        "sunrise",
+                        "sunset",
+                        "syringe",
+                        "telescope",
+                        "test-tube",
+                        "thermometer",
+                        "timer",
+                        "tornado",
+                        "trash",
+                        "tree-deciduous",
+                        "tree-pine",
+                        "truck",
+                        "users",
+                        "utensils",
+                        "vote",
+                        "waves",
+                        "wheat",
+                        "wind",
+                        "workflow",
+                        "worm",
+                        "wrench",
+                        "zap"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 160 characters or fewer."
+                    },
+                    "why": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 400 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 7 or fewer."
+              }
+            },
+            "required": [
+              "steps"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "processOrder"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentMoleculeBuilder": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "elements": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z][a-z]?$"
+                },
+                "description": "Aim for 6 or fewer."
+              },
+              "formula": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 24 characters or fewer."
+              }
+            },
+            "required": [
+              "elements",
+              "formula"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "moleculeBuilder"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentCombinationGrid": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TutorFigureContentCombinationGridFieldsAlleles"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentCombinationGridFieldsSum"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentCombinationGridFieldsProduct"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentCombinationGridFieldsUnknown"
+              }
+            ],
+            "type": "object"
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "combinationGrid"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentCombinationGridFieldsAlleles": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "values": {
+                "minItems": 2,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z]$"
+                }
+              }
+            },
+            "required": [
+              "label",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "rows": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "values": {
+                "minItems": 2,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z]$"
+                }
+              }
+            },
+            "required": [
+              "label",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "rule": {
+            "type": "string",
+            "enum": [
+              "alleles"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          },
+          "traits": {
+            "type": "object",
+            "properties": {
+              "dominant": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "recessive": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              }
+            },
+            "required": [
+              "dominant",
+              "recessive"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "columns",
+          "rows",
+          "rule",
+          "title",
+          "traits"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentCombinationGridFieldsSum": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "description": "Aim for 6 or fewer."
+              }
+            },
+            "required": [
+              "label",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "rows": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "description": "Aim for 6 or fewer."
+              }
+            },
+            "required": [
+              "label",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          },
+          "rule": {
+            "type": "string",
+            "enum": [
+              "sum"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "columns",
+          "rows",
+          "title",
+          "rule"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentCombinationGridFieldsProduct": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "description": "Aim for 6 or fewer."
+              }
+            },
+            "required": [
+              "label",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "rows": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "description": "Aim for 6 or fewer."
+              }
+            },
+            "required": [
+              "label",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          },
+          "rule": {
+            "type": "string",
+            "enum": [
+              "product"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "columns",
+          "rows",
+          "title",
+          "rule"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentCombinationGridFieldsUnknown": {
+        "properties": {
+          "rule": {
+            "enum": [
+              "alleles",
+              "sum",
+              "product",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          }
+        },
+        "required": [
+          "rule"
+        ],
+        "type": "object"
+      },
+      "TutorFigureContentLineCrossing": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "change": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "feedback": {
+                "type": "object",
+                "properties": {
+                  "wrongDirection": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 400 characters or fewer."
+                  },
+                  "wrongLine": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 400 characters or fewer."
+                  }
+                },
+                "required": [
+                  "wrongDirection",
+                  "wrongLine"
+                ],
+                "additionalProperties": false
+              },
+              "lines": {
+                "minItems": 2,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "intercept": {
+                      "type": "number"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "slope": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "intercept",
+                    "label",
+                    "slope"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "shift": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "left",
+                      "right",
+                      "up",
+                      "down"
+                    ]
+                  },
+                  "line": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "amount",
+                  "direction",
+                  "line"
+                ],
+                "additionalProperties": false
+              },
+              "xLabel": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "yLabel": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              }
+            },
+            "required": [
+              "change",
+              "feedback",
+              "lines",
+              "shift",
+              "xLabel",
+              "yLabel"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "lineCrossing"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentCodeRunner": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "editableLines": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMinimum": true,
+                  "maximum": 9007199254740991
+                },
+                "description": "Aim for 10 or fewer."
+              },
+              "expectedOutput": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 500 characters or fewer."
+              },
+              "fileName": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "input": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "description": "Aim for 4 or fewer."
+              },
+              "language": {
+                "type": "string"
+              },
+              "mistakes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "feedback": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 400 characters or fewer."
+                    },
+                    "output": {
+                      "type": "string",
+                      "description": "Aim for 500 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "feedback",
+                    "output"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 4 or fewer."
+              },
+              "solution": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 2000 characters or fewer."
+              },
+              "starterCode": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 2000 characters or fewer."
+              }
+            },
+            "required": [
+              "editableLines",
+              "expectedOutput",
+              "language",
+              "mistakes",
+              "solution",
+              "starterCode"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "codeRunner"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentCodeTracer": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 2000 characters or fewer."
+              },
+              "input": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "description": "Aim for 4 or fewer."
+              },
+              "language": {
+                "type": "string"
+              },
+              "pauses": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "options": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "text": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 40 characters or fewer."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Aim for 4 or fewer."
+                    },
+                    "question": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 240 characters or fewer."
+                    },
+                    "step": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "variable": {
+                      "type": "string",
+                      "pattern": "^[A-Z_a-z]\\w*$"
+                    }
+                  },
+                  "required": [
+                    "options",
+                    "question",
+                    "step",
+                    "variable"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 4 or fewer."
+              },
+              "trace": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "line": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true,
+                      "maximum": 9007199254740991
+                    },
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[A-Z_a-z]\\w*$"
+                          },
+                          "value": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "description": "Aim for 60 characters or fewer."
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "line",
+                    "values"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 40 or fewer."
+              },
+              "watch": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z_a-z]\\w*$"
+                },
+                "description": "Aim for 4 or fewer."
+              }
+            },
+            "required": [
+              "code",
+              "language",
+              "pauses",
+              "trace",
+              "watch"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "codeTracer"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentSqlPlayground": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "expected": {
+                "type": "object",
+                "properties": {
+                  "columns": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "description": "Aim for 6 or fewer."
+                  },
+                  "orderMatters": {
+                    "type": "boolean"
+                  },
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "description": "Aim for 60 characters or fewer."
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string",
+                            "nullable": true,
+                            "enum": [
+                              null
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "description": "Aim for 30 or fewer."
+                  }
+                },
+                "required": [
+                  "columns",
+                  "orderMatters",
+                  "rows"
+                ],
+                "additionalProperties": false
+              },
+              "mistakes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "feedback": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 400 characters or fewer."
+                    },
+                    "mistake": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 160 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "feedback",
+                    "mistake"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 4 or fewer."
+              },
+              "solution": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 2000 characters or fewer."
+              },
+              "tables": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "columns": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[A-Z_a-z]\\w*$"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "integer",
+                              "real",
+                              "text"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "type"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Aim for 6 or fewer."
+                    },
+                    "name": {
+                      "type": "string",
+                      "pattern": "^[A-Z_a-z]\\w*$"
+                    },
+                    "rows": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "description": "Aim for 60 characters or fewer."
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string",
+                              "nullable": true,
+                              "enum": [
+                                null
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      "description": "Aim for 30 or fewer."
+                    }
+                  },
+                  "required": [
+                    "columns",
+                    "name",
+                    "rows"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 3 or fewer."
+              }
+            },
+            "required": [
+              "expected",
+              "mistakes",
+              "solution",
+              "tables"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "sqlPlayground"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentPatternTester": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TutorFigureContentPatternTesterFieldsRegex"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentPatternTesterFieldsFormula"
+              },
+              {
+                "$ref": "#/components/schemas/TutorFigureContentPatternTesterFieldsUnknown"
+              }
+            ],
+            "type": "object"
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "patternTester"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentPatternTesterFieldsRegex": {
+        "type": "object",
+        "properties": {
+          "hints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "hint": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 400 characters or fewer."
+                },
+                "mistake": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 160 characters or fewer."
+                }
+              },
+              "required": [
+                "hint",
+                "mistake"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Aim for 4 or fewer."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "regex"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "shouldMatch": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Aim for 40 characters or fewer."
+            },
+            "description": "Aim for 6 or fewer."
+          },
+          "shouldNotMatch": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Aim for 40 characters or fewer."
+            },
+            "description": "Aim for 6 or fewer."
+          },
+          "solution": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "task": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          }
+        },
+        "required": [
+          "hints",
+          "mode",
+          "shouldMatch",
+          "shouldNotMatch",
+          "solution",
+          "task"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentPatternTesterFieldsFormula": {
+        "type": "object",
+        "properties": {
+          "examples": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "inputs": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[A-Z_a-z]\\w*$"
+                      },
+                      "value": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "output": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "inputs",
+                "output"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Aim for 6 or fewer."
+          },
+          "hints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "hint": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 400 characters or fewer."
+                },
+                "mistake": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 160 characters or fewer."
+                }
+              },
+              "required": [
+                "hint",
+                "mistake"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Aim for 4 or fewer."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "formula"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "solution": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "task": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          },
+          "tolerance": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "absolute",
+                  "relative"
+                ]
+              },
+              "value": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "examples",
+          "hints",
+          "mode",
+          "solution",
+          "task",
+          "tolerance"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentPatternTesterFieldsUnknown": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "regex",
+              "formula",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          },
+          "solution": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "task": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "type": "object"
+      },
+      "TutorFigureContentTimeline": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "anchors": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 160 characters or fewer."
+                    },
+                    "year": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "year"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 4 or fewer."
+              },
+              "end": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "events": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 160 characters or fewer."
+                    },
+                    "year": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "year"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 6 or fewer."
+              },
+              "start": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "anchors",
+              "end",
+              "events",
+              "start"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "timeline"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentMapExplorer": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "baseMapId": {
+                "type": "string",
+                "pattern": "^[\\da-z]+(?:-[\\da-z]+)*$",
+                "description": "Aim for 60 characters or fewer."
+              },
+              "places": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "latitude": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    "reveals": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 400 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "latitude",
+                    "longitude",
+                    "reveals"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 8 or fewer."
+              }
+            },
+            "required": [
+              "baseMapId",
+              "places"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "mapExplorer"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentCauseEffectChain": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "links": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "to": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "why": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 400 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to",
+                    "why"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 8 or fewer."
+              },
+              "nodes": {
+                "minItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 160 characters or fewer."
+                    },
+                    "year": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Aim for 8 or fewer."
+              }
+            },
+            "required": [
+              "links",
+              "nodes"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "causeEffectChain"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentKeyboardFretboard": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "byEar": {
+                "type": "boolean"
+              },
+              "instruments": {
+                "minItems": 1,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "guitar",
+                    "piano"
+                  ]
+                }
+              },
+              "start": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/KeyboardTarget"
+                  }
+                ]
+              },
+              "target": {
+                "$ref": "#/components/schemas/KeyboardTarget"
+              }
+            },
+            "required": [
+              "instruments",
+              "target"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "keyboardFretboard"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentNotationPlayer": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "notation": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 1000 characters or fewer."
+              },
+              "tempo": {
+                "type": "integer",
+                "minimum": 40,
+                "maximum": 220
+              },
+              "view": {
+                "type": "string",
+                "enum": [
+                  "staff",
+                  "tab"
+                ]
+              }
+            },
+            "required": [
+              "notation",
+              "tempo",
+              "view"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "notationPlayer"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentBeforeAfter": {
+        "type": "object",
+        "properties": {
+          "basis": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "after": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 400 characters or fewer."
+                  },
+                  "facts": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 40 characters or fewer."
+                        },
+                        "unit": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 16 characters or fewer."
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Aim for 4 or fewer."
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 40 characters or fewer."
+                  }
+                },
+                "required": [
+                  "description",
+                  "facts",
+                  "label"
+                ],
+                "additionalProperties": false
+              },
+              "before": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 400 characters or fewer."
+                  },
+                  "facts": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 40 characters or fewer."
+                        },
+                        "unit": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 16 characters or fewer."
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Aim for 4 or fewer."
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 40 characters or fewer."
+                  }
+                },
+                "required": [
+                  "description",
+                  "facts",
+                  "label"
+                ],
+                "additionalProperties": false
+              },
+              "change": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              }
+            },
+            "required": [
+              "after",
+              "before",
+              "change"
+            ],
+            "additionalProperties": false
+          },
+          "situation": {
+            "type": "object",
+            "properties": {
+              "replays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "beforeAfter"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "fields",
+          "template"
+        ],
+        "additionalProperties": false
+      },
+      "TutorFigureContentUnknown": {
+        "properties": {
+          "template": {
+            "enum": [
+              "formulaModel",
+              "ruleBoard",
+              "slots",
+              "numberLine",
+              "areaModel",
+              "balance",
+              "geometryBoard",
+              "unitCircle",
+              "randomSimulation",
+              "distributionExplorer",
+              "chartReader",
+              "labeledDiagram",
+              "processOrder",
+              "moleculeBuilder",
+              "combinationGrid",
+              "lineCrossing",
+              "codeRunner",
+              "codeTracer",
+              "sqlPlayground",
+              "patternTester",
+              "timeline",
+              "mapExplorer",
+              "causeEffectChain",
+              "keyboardFretboard",
+              "notationPlayer",
+              "beforeAfter",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "template"
         ],
         "type": "object"
       },

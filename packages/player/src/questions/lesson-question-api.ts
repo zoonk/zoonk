@@ -2,10 +2,15 @@ import {
   type CreateLessonQuestionInput,
   type CreatedLessonQuestion,
   type GetLessonQuestionThreadInput,
+  type LearnedSuggestion,
   type LessonQuestionResource,
   type LessonQuestionThreadResource,
   type TutorTarget,
 } from "@zoonk/core/lesson-questions/contract";
+import {
+  type TeachingChangeAnswerView,
+  type TeachingChangeDecision,
+} from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
 import { type LessonQuestionUsageRefusal, isRefusal } from "./lesson-question-usage";
@@ -239,4 +244,77 @@ export async function getLessonQuestionRequest({
   }
 
   return { data: parsed.data, status: "success" };
+}
+
+/** Applies or undoes a teaching change the buddy proposed; the answer is the change as it stands. */
+export async function decideTeachingChangeRequest({
+  changeId,
+  connection,
+  decision,
+}: {
+  changeId: string;
+  connection: LessonQuestionConnection;
+  decision: TeachingChangeDecision;
+}): Promise<LessonQuestionApiResult<TeachingChangeAnswerView>> {
+  const url = new URL(
+    `/v1/teaching-changes/${encodeURIComponent(changeId)}/decisions`,
+    connection.apiUrl,
+  );
+
+  const checks = loadChecks();
+
+  const { data: response, error } = await safeAsync(async () =>
+    getConnectionFetch(connection)(url, {
+      body: JSON.stringify(decision),
+      headers: await getJsonHeaders(connection),
+      method: "POST",
+    }),
+  );
+
+  if (error || !response) {
+    return { error: { kind: "unknown" }, status: "error" };
+  }
+
+  if (!response.ok) {
+    return { error: await getApiError(response), status: "error" };
+  }
+
+  const { data: body } = await safeAsync<unknown>(() => response.json());
+  const { data: loaded } = await checks;
+  const parsed = loaded?.teachingChangeAnswerSchema.safeParse(body);
+
+  return parsed?.success
+    ? { data: parsed.data, status: "success" }
+    : { error: { kind: "unknown" }, status: "error" };
+}
+
+/** The fourth suggestion a lesson screen offers this learner; null keeps the comparison. */
+export async function getLearnedSuggestionRequest({
+  connection,
+  signal,
+  stepId,
+}: {
+  connection: LessonQuestionConnection;
+  signal?: AbortSignal;
+  stepId: string;
+}): Promise<LearnedSuggestion | null> {
+  const url = new URL(
+    `/v1/library/steps/${encodeURIComponent(stepId)}/learned-suggestion`,
+    connection.apiUrl,
+  );
+
+  const { data: response } = await safeAsync(async () =>
+    getConnectionFetch(connection)(url, { headers: await connection.getHeaders(), signal }),
+  );
+
+  if (!response?.ok) {
+    return null;
+  }
+
+  const [{ data: body }, { data: checks }] = await Promise.all([
+    safeAsync<unknown>(() => response.json()),
+    loadChecks(),
+  ]);
+
+  return checks?.learnedSuggestionSchema.nullable().safeParse(body).data ?? null;
 }

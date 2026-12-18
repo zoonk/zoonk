@@ -88,6 +88,11 @@ export type LessonQuestionAction =
   | { change: PlanChangeView; type: "planChangeAnswered" }
   | { changeIds: string[]; type: "planChangesReplaced" }
   | { offer: TutorToolOffer; questionId: string; type: "toolOffered" }
+  | {
+      card: Partial<Pick<LessonQuestionResource, "figure" | "teachingChange">>;
+      questionId: string;
+      type: "cardChanged";
+    }
   | { questionId: string; reason: LessonQuestionApiError; type: "answerFailed" };
 
 export const INITIAL_LESSON_QUESTION_STATE: LessonQuestionState = {
@@ -238,6 +243,15 @@ export function lessonQuestionReducer(
       return {
         ...state,
         questions: replacePlanChanges({ changeIds: action.changeIds, questions: state.questions }),
+      };
+    case "cardChanged":
+      return {
+        ...state,
+        questions: updateQuestionById({
+          questionId: action.questionId,
+          questions: state.questions,
+          update: (question) => ({ ...question, ...action.card }),
+        }),
       };
     case "toolOffered":
       return {
