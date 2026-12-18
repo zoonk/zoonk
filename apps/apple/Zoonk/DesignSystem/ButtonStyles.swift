@@ -78,6 +78,22 @@ struct ZoonkButtonStyle: ButtonStyle {
     }
   }
 
+  /// A labeled button's least height: its size's, or taller where its one line of words grows with
+  /// the text size, for a face drawn outside a button that stands in one's place.
+  static func minHeight(_ controlSize: ControlSize, at dynamicTypeSize: DynamicTypeSize)
+    -> CGFloat
+  {
+    max(
+      height(controlSize),
+      typeStyle(controlSize).rowHeight(dynamicTypeSize) + 2 * verticalPadding)
+  }
+
+  static func typeStyle(_ controlSize: ControlSize) -> TypeStyle {
+    controlSize <= .small ? .smallButton : .button
+  }
+
+  static let verticalPadding: CGFloat = 6
+
   /// Main's 16px icon, grown with the button's words: the room a labeled button keeps for its icon.
   static func iconBox(_ typeStyle: TypeStyle = .button, at dynamicTypeSize: DynamicTypeSize)
     -> CGFloat
@@ -226,22 +242,18 @@ private struct ZoonkButton: View {
 
   private var isDestructive: Bool { configuration.role == .destructive }
 
-  private var typeStyle: TypeStyle { isSmall ? .smallButton : .button }
+  private var typeStyle: TypeStyle { ZoonkButtonStyle.typeStyle(controlSize) }
 
   private var iconBox: CGFloat {
     ZoonkButtonStyle.iconBox(typeStyle, at: dynamicTypeSize)
   }
 
-  private let verticalPadding: CGFloat = 6
+  private let verticalPadding = ZoonkButtonStyle.verticalPadding
 
   /// The button's least height, and an icon button's side: as tall as a labeled button beside it,
   /// whose one line grows with the text size, so a bar's buttons stay one height and read in
   /// order.
-  private var side: CGFloat {
-    max(
-      ZoonkButtonStyle.height(controlSize),
-      typeStyle.rowHeight(dynamicTypeSize) + 2 * verticalPadding)
-  }
+  private var side: CGFloat { ZoonkButtonStyle.minHeight(controlSize, at: dynamicTypeSize) }
 
   private var label: Color {
     if isDestructive {

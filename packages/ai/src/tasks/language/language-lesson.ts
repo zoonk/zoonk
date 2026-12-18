@@ -1,6 +1,6 @@
 import "server-only";
 import { Output, generateText } from "ai";
-import { z } from "zod";
+import { type z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import {
@@ -21,9 +21,9 @@ import {
   type LanguageLessonContent,
   buildActivitiesSchema,
   buildLessonSchema,
+  completeConversation,
   completeLesson,
   completePatternTable,
-  dialogueSchema,
   readLessonShape,
   toWrittenShape,
 } from "./language-lesson-schema";
@@ -247,17 +247,17 @@ export type PublishedLanguageLesson = {
 
 export type LanguageLessonActivitiesParams = LanguageLessonParams & {
   lesson: PublishedLanguageLesson;
-  /** A lesson that has a pattern table keeps it, so only its dialogue is written. */
+  /** A lesson that has a pattern table keeps it, so only its conversation is written. */
   hasPatternTable: boolean;
 };
 
 /**
- * A published lesson's dialogue and, when it has none, its pattern table, each null where it
+ * A published lesson's conversation and, when it has none, its pattern table, each null where it
  * doesn't fit.
  */
 export async function generateLanguageLessonActivities(params: LanguageLessonActivitiesParams) {
   const patternTable = !params.hasPatternTable;
-  const { sameLanguage } = readLessonShape(params);
+  const output = buildActivitiesSchema(readLessonShape(params));
 
   const userPrompt = `${formatLanguageLessonInputs(params)}
 LESSON:
@@ -276,17 +276,20 @@ ${JSON.stringify(params.lesson, null, 1)}
   if (!patternTable) {
     return runLanguageLessonTask({
       ...run,
-      complete: ({ dialogue }): LanguageLessonActivities => ({ dialogue, patternTable: null }),
-      output: z.object({ dialogue: dialogueSchema.nullable() }),
+      complete: ({ conversation }): LanguageLessonActivities => ({
+        conversation: completeConversation(conversation),
+        patternTable: null,
+      }),
+      output: output.pick({ conversation: true }),
     });
   }
 
   return runLanguageLessonTask({
     ...run,
     complete: (written): LanguageLessonActivities => ({
-      dialogue: written.dialogue,
+      conversation: completeConversation(written.conversation),
       patternTable: completePatternTable(written.patternTable),
     }),
-    output: buildActivitiesSchema({ sameLanguage }),
+    output,
   });
 }

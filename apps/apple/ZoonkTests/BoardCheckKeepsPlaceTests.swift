@@ -5,8 +5,9 @@ import XCTest
 @testable import Zoonk
 
 /// Main's board sweep (`check-keeps-place.browser.test.tsx`): every board main's preview plays,
-/// answered with the miss main's sweep holds (`ZoonkTests/Fixtures/activity-boards.json`, written
-/// by `pnpm --filter apple fixtures:boards`), keeps every piece of text that was on its screen in
+/// the language boards whose words the learner places included, answered with the miss main's
+/// sweep holds (`ZoonkTests/Fixtures/activity-boards.json`, written by
+/// `pnpm --filter apple fixtures:boards`), keeps every piece of text that was on its screen in
 /// place when that miss is checked, and keeps its size. The board draws the right state on what is
 /// already there; the words a check adds go to the bar or to Explain.
 ///
@@ -86,12 +87,19 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
     -> [String]
   {
     let fields: JSONValue?
+    var isLanguage = false
     switch board.step.content {
     case .activity(let content):
       guard ActivityRendererRegistry.app.renderer(for: content.template) != nil else { return [] }
       fields = content.payload["fields"]
     case .check:
       fields = nil
+    case .language:
+      // At an accessibility size the screen stacks, and at the check the word bank under the answer
+      // leaves, as main's leaves with the bar: the board shortens, and every word above it keeps its
+      // place.
+      fields = nil
+      isLanguage = true
     default:
       return []
     }
@@ -189,7 +197,8 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
 
     let grewBy = grown.reduce(0) { $0 + $1.by }
     if abs(after.height - before.height - grewBy) >= 1,
-      !Self.growsBelowAtCheck.contains(board.id)
+      !Self.growsBelowAtCheck.contains(board.id),
+      !(isLanguage && size.isAccessibilitySize)
     {
       moved.append(
         "\(named): the board went from \(Int(before.height.rounded()))pt to \(Int(after.height.rounded()))pt"
@@ -228,10 +237,20 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
 
       let frame = element.accessibilityFrame
       return Place(
-        text: label, top: frame.minY, height: frame.height, left: frame.minX, width: frame.width)
+        text: Self.placed(label), top: frame.minY, height: frame.height, left: frame.minX,
+        width: frame.width)
     }
 
     return Reading(places: places, height: check.height)
+  }
+
+  /// A placed word reads as the word once checked, when it no longer offers Remove, so it's
+  /// followed by the word: “Position 1: é. Remove.” is “é”, and “Blank 1: ring. Remove.” is
+  /// “Blank 1: ring”.
+  private static func placed(_ label: String) -> String {
+    guard label.hasSuffix(". Remove.") else { return label }
+    let word = String(label.dropLast(". Remove.".count))
+    return word.replacing(#/^Position \d+: /#, with: "")
   }
 
   /// The gap a wrong spot puts between its struck name and the right one under it.
@@ -366,6 +385,7 @@ private struct BoardScreen: View {
   let width: CGFloat?
 
   @State private var work = ActivityWork()
+  @State private var prompt = LessonPromptAudio()
 
   var body: some View {
     ScrollView {
@@ -378,8 +398,14 @@ private struct BoardScreen: View {
     }
     .frame(width: width)
     .environment(work)
+    .environment(prompt)
+    .environment(\.lessonAudio, Self.silent)
     .environment(\.activityRenderers, .app)
   }
+
+  /// A language board's prompt plays and ends at once, so the sweep never waits on a sound.
+  private static let silent = LessonAudio(
+    play: { _, _, _, _ in .ended }, speak: { _, _, _, _, _, _ in }, stop: { _ in })
 
   @ViewBuilder
   private func part(_ part: LessonStepPart) -> some View {

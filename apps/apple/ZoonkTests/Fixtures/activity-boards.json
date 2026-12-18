@@ -958,64 +958,6 @@
     }
   },
   {
-    "id": "activity-dialogueSimulator",
-    "missed": { "answer": { "ids": ["blunt"], "kind": "selection" }, "kind": "activity" },
-    "step": {
-      "citation": null,
-      "content": {
-        "check": {
-          "explanation": "She spoke to you as usted (dígame), so tiene matches her tone. Greeting before you ask is expected in Spanish shops.",
-          "kind": "interaction"
-        },
-        "fields": {
-          "language": "es",
-          "lines": [
-            {
-              "speaker": "them",
-              "text": "Buenos días, dígame.",
-              "translation": "Good morning, how can I help?"
-            }
-          ],
-          "replies": [
-            {
-              "id": "polite",
-              "isBest": true,
-              "text": "Buenos días. ¿Tiene algo para el dolor de garganta?",
-              "translation": "Good morning. Do you have anything for a sore throat?",
-              "why": "A greeting first, then usted (tiene), matching how she spoke to you."
-            },
-            {
-              "id": "blunt",
-              "isBest": false,
-              "text": "Dame algo para la garganta.",
-              "translation": "Give me something for my throat.",
-              "why": "No greeting and a bare command sound rude to a stranger."
-            },
-            {
-              "id": "slang",
-              "isBest": false,
-              "text": "Oye, ¿tienes algo para la garganta, tío?",
-              "translation": "Hey, got anything for the throat, mate?",
-              "why": "Tú and tío are for friends, not a pharmacist you just met."
-            }
-          ],
-          "scene": "A pharmacy in Chamberí, Madrid"
-        },
-        "prompt": "You have a sore throat. How do you answer?",
-        "template": "dialogueSimulator"
-      },
-      "id": "preview-activity-dialogueSimulator",
-      "image": null,
-      "imagePending": false,
-      "kind": "activity",
-      "marks": null,
-      "position": 0,
-      "skillId": null,
-      "minTolerance": null,
-      "roundedAnswer": null
-    }
-  },
-  {
     "id": "activity-patternTable",
     "missed": {
       "answer": { "kind": "assignment", "pairs": { "4": "en", "5": "éis" } },
@@ -2735,6 +2677,80 @@
     }
   },
   {
+    "id": "listening",
+    "missed": { "arrangedWords": ["é", "Quanto", "o", "aluguel?"], "kind": "listening" },
+    "step": {
+      "exercise": {
+        "content": {},
+        "fillBlankOptions": [],
+        "id": "preview-listening",
+        "kind": "listening",
+        "matchColumnsRightItems": [],
+        "position": 0,
+        "readingPromptWords": [],
+        "sentence": {
+          "otherSentenceOrders": [],
+          "otherTranslationOrders": [],
+          "audioUrl": "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=",
+          "distractors": ["are", "many"],
+          "explanation": "How much vem antes do verbo, como quanto em português.",
+          "id": "listening-1",
+          "ordersPending": false,
+          "readsItself": false,
+          "romanization": null,
+          "sentence": "How much is the rent?",
+          "translation": "Quanto é o aluguel?",
+          "translationDistractors": ["renda", "custa"]
+        },
+        "sentenceWordOptions": [
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "How" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "much" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "is" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "the" },
+          { "audioUrl": null, "romanization": null, "translation": "aluguel", "word": "rent?" }
+        ],
+        "translationOptions": [],
+        "vocabularyOptions": [
+          {
+            "audioUrl": null,
+            "distractors": ["deposit", "bill"],
+            "id": "listening-2",
+            "pronunciation": "rént",
+            "romanization": null,
+            "translation": "aluguel",
+            "word": "rent"
+          }
+        ],
+        "word": null,
+        "wordBankOptions": [
+          {
+            "audioUrl": null,
+            "romanization": null,
+            "translation": null,
+            "word": "aluguel?",
+            "tileWord": "aluguel"
+          },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "custa" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "é" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "o" },
+          {
+            "audioUrl": null,
+            "romanization": null,
+            "translation": null,
+            "word": "Quanto",
+            "tileWord": "quanto"
+          },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "renda" }
+        ]
+      },
+      "id": "preview-listening",
+      "kind": "listening",
+      "position": 0,
+      "skillId": null,
+      "wordHints": null
+    }
+  },
+  {
     "id": "picture-options",
     "missed": { "kind": "check", "optionId": "romanesque" },
     "step": {
@@ -2805,6 +2821,338 @@
       },
       "position": 0,
       "skillId": null
+    }
+  },
+  {
+    "id": "language-reading",
+    "missed": { "arrangedWords": ["much", "How", "is", "the", "rent?"], "kind": "reading" },
+    "step": {
+      "exercise": {
+        "content": {},
+        "fillBlankOptions": [],
+        "id": "preview-language-reading",
+        "kind": "reading",
+        "matchColumnsRightItems": [],
+        "position": 0,
+        "readingPromptWords": [
+          { "translation": null, "word": "Quanto" },
+          { "translation": null, "word": "é" },
+          { "translation": null, "word": "o" },
+          { "translation": "rent", "word": "aluguel?" }
+        ],
+        "sentence": {
+          "otherSentenceOrders": [],
+          "otherTranslationOrders": [],
+          "audioUrl": null,
+          "distractors": ["are", "many"],
+          "explanation": "How much vem antes do verbo, como quanto em português.",
+          "id": "language-reading-1",
+          "ordersPending": false,
+          "readsItself": false,
+          "romanization": null,
+          "sentence": "How much is the rent?",
+          "translation": "Quanto é o aluguel?",
+          "translationDistractors": ["renda", "custa"]
+        },
+        "sentenceWordOptions": [
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "How" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "much" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "is" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "the" },
+          { "audioUrl": null, "romanization": null, "translation": "aluguel", "word": "rent?" }
+        ],
+        "translationOptions": [],
+        "vocabularyOptions": [
+          {
+            "audioUrl": null,
+            "distractors": ["deposit", "bill"],
+            "id": "language-reading-2",
+            "pronunciation": "rént",
+            "romanization": null,
+            "translation": "aluguel",
+            "word": "rent"
+          }
+        ],
+        "word": null,
+        "wordBankOptions": [
+          {
+            "audioUrl": null,
+            "romanization": null,
+            "translation": null,
+            "word": "How",
+            "tileWord": "how"
+          },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "the" },
+          {
+            "audioUrl": null,
+            "romanization": null,
+            "translation": "aluguel",
+            "word": "rent?",
+            "tileWord": "rent"
+          },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "are" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "much" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "is" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "many" }
+        ]
+      },
+      "id": "preview-language-reading",
+      "kind": "reading",
+      "position": 0,
+      "skillId": null,
+      "wordHints": null
+    }
+  },
+  {
+    "id": "language-fillBlank",
+    "missed": { "kind": "fillBlank", "userAnswers": ["ring"] },
+    "step": {
+      "exercise": {
+        "content": {
+          "answers": ["cloud"],
+          "distractors": ["orbit", "ring"],
+          "feedback": "The electron is described by a cloud of chances.",
+          "question": "Fill in the blank",
+          "template": "The electron is drawn as a [BLANK]."
+        },
+        "fillBlankOptions": [
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "ring" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "cloud" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "orbit" }
+        ],
+        "id": "preview-language-fillBlank",
+        "kind": "fillBlank",
+        "matchColumnsRightItems": [],
+        "position": 0,
+        "readingPromptWords": [],
+        "sentence": null,
+        "sentenceWordOptions": [],
+        "translationOptions": [],
+        "vocabularyOptions": [
+          {
+            "audioUrl": null,
+            "distractors": ["deposit", "bill"],
+            "id": "language-fillBlank-1",
+            "pronunciation": "rént",
+            "romanization": null,
+            "translation": "aluguel",
+            "word": "rent"
+          }
+        ],
+        "word": null,
+        "wordBankOptions": []
+      },
+      "id": "preview-language-fillBlank",
+      "kind": "fillBlank",
+      "position": 0,
+      "skillId": null,
+      "wordHints": null
+    }
+  },
+  {
+    "id": "language-reply",
+    "missed": { "arrangedWords": ["I", "Yes,", "saw", "it", "online."], "kind": "reply" },
+    "step": {
+      "exercise": {
+        "content": {
+          "cue": "Diga que sim e que viu o anúncio na internet.",
+          "partner": "Corretor",
+          "thread": [
+            {
+              "speaker": "them",
+              "text": "Hi! Are you here about the flat?",
+              "translation": "Oi! Você veio pelo apartamento?"
+            }
+          ]
+        },
+        "fillBlankOptions": [],
+        "id": "preview-language-reply",
+        "kind": "reply",
+        "matchColumnsRightItems": [],
+        "position": 0,
+        "readingPromptWords": [],
+        "sentence": {
+          "otherSentenceOrders": [],
+          "otherTranslationOrders": [],
+          "audioUrl": null,
+          "distractors": ["see", "him"],
+          "explanation": "Saw é o passado de see; online vem no fim, como na internet.",
+          "id": "preview-language-reply-sentence",
+          "ordersPending": false,
+          "readsItself": false,
+          "romanization": null,
+          "sentence": "Yes, I saw it online.",
+          "translation": "Sim, eu vi na internet.",
+          "translationDistractors": []
+        },
+        "sentenceWordOptions": [
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "Yes," },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "I" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "saw" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "it" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "online." }
+        ],
+        "translationOptions": [],
+        "vocabularyOptions": [],
+        "word": null,
+        "wordBankOptions": [
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "it" },
+          {
+            "audioUrl": null,
+            "romanization": null,
+            "translation": null,
+            "word": "Yes,",
+            "tileWord": "yes"
+          },
+          {
+            "audioUrl": null,
+            "romanization": null,
+            "translation": null,
+            "word": "online.",
+            "tileWord": "online"
+          },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "saw" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "I" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "see" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "him" }
+        ]
+      },
+      "id": "preview-language-reply",
+      "kind": "reply",
+      "position": 0,
+      "skillId": null,
+      "wordHints": null
+    }
+  },
+  {
+    "id": "language-reply-japanese",
+    "missed": { "arrangedWords": ["を", "コーヒー", "ください。"], "kind": "reply" },
+    "step": {
+      "exercise": {
+        "content": {
+          "cue": "Ask for a coffee and say please.",
+          "partner": "Barista",
+          "thread": [
+            {
+              "romanization": "Gochūmon wa?",
+              "speaker": "them",
+              "text": "ご注文は？",
+              "translation": "What would you like?"
+            }
+          ]
+        },
+        "fillBlankOptions": [],
+        "id": "preview-language-reply-japanese",
+        "kind": "reply",
+        "matchColumnsRightItems": [],
+        "position": 0,
+        "readingPromptWords": [],
+        "sentence": {
+          "otherSentenceOrders": [["コーヒー", "ください。"]],
+          "otherTranslationOrders": [],
+          "audioUrl": null,
+          "distractors": ["が", "です"],
+          "explanation": "を marks the coffee as what you want, and ください asks politely.",
+          "id": "preview-language-reply-japanese-sentence",
+          "ordersPending": false,
+          "readsItself": false,
+          "romanization": "Kōhī o kudasai.",
+          "sentence": "コーヒーをください。",
+          "translation": "A coffee, please.",
+          "translationDistractors": []
+        },
+        "sentenceWordOptions": [
+          { "audioUrl": null, "romanization": "kōhī", "translation": null, "word": "コーヒー" },
+          { "audioUrl": null, "romanization": "o", "translation": null, "word": "を" },
+          { "audioUrl": null, "romanization": "kudasai", "translation": null, "word": "ください。" }
+        ],
+        "translationOptions": [],
+        "vocabularyOptions": [],
+        "word": null,
+        "wordBankOptions": [
+          {
+            "audioUrl": null,
+            "romanization": "kudasai",
+            "translation": null,
+            "word": "ください。",
+            "tileWord": "ください"
+          },
+          { "audioUrl": null, "romanization": "o", "translation": null, "word": "を" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "が" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "です" },
+          { "audioUrl": null, "romanization": "kōhī", "translation": null, "word": "コーヒー" }
+        ]
+      },
+      "id": "preview-language-reply-japanese",
+      "kind": "reply",
+      "position": 0,
+      "skillId": null,
+      "wordHints": null
+    }
+  },
+  {
+    "id": "language-reply-arabic",
+    "missed": { "arrangedWords": ["من", "خبز", "فضلك."], "kind": "reply" },
+    "step": {
+      "exercise": {
+        "content": {
+          "cue": "Ask for bread and say please.",
+          "partner": "Baker",
+          "thread": [
+            {
+              "speaker": "them",
+              "text": "صباح الخير! ماذا تريد؟",
+              "translation": "Good morning! What would you like?"
+            }
+          ]
+        },
+        "fillBlankOptions": [],
+        "id": "preview-language-reply-arabic",
+        "kind": "reply",
+        "matchColumnsRightItems": [],
+        "position": 0,
+        "readingPromptWords": [],
+        "sentence": {
+          "otherSentenceOrders": [["من", "فضلك،", "خبز."]],
+          "otherTranslationOrders": [],
+          "audioUrl": null,
+          "distractors": ["ماء", "شكرا"],
+          "explanation": "من فضلك, please, is what makes the request polite.",
+          "id": "preview-language-reply-arabic-sentence",
+          "ordersPending": false,
+          "readsItself": false,
+          "romanization": null,
+          "sentence": "خبز من فضلك.",
+          "translation": "Bread, please.",
+          "translationDistractors": []
+        },
+        "sentenceWordOptions": [
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "خبز" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "من" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "فضلك." }
+        ],
+        "translationOptions": [],
+        "vocabularyOptions": [],
+        "word": null,
+        "wordBankOptions": [
+          {
+            "audioUrl": null,
+            "romanization": null,
+            "translation": null,
+            "word": "فضلك.",
+            "tileWord": "فضلك"
+          },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "ماء" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "خبز" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "شكرا" },
+          { "audioUrl": null, "romanization": null, "translation": null, "word": "من" }
+        ]
+      },
+      "id": "preview-language-reply-arabic",
+      "kind": "reply",
+      "position": 0,
+      "skillId": null,
+      "wordHints": null
     }
   }
 ]

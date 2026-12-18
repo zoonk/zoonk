@@ -16,6 +16,7 @@ import com.zoonk.api.models.LessonStepAnswerMatchColumnsUserPairsInner
 import com.zoonk.api.models.LessonStepAnswerMultipleChoice
 import com.zoonk.api.models.LessonStepAnswerOutput
 import com.zoonk.api.models.LessonStepAnswerReading
+import com.zoonk.api.models.LessonStepAnswerReply
 import com.zoonk.api.models.LessonStepAnswerSimulation
 import com.zoonk.api.models.LessonStepAnswerSpokenAnswer
 import com.zoonk.api.models.LessonStepAnswerTranslation
@@ -96,6 +97,12 @@ sealed interface LessonAnswer {
 
     @Serializable
     data class Reading(
+        val arrangedWords: List<String>,
+    ) : LessonAnswer
+
+    /** A conversation's reply, built from tiles as a reading's sentence is. */
+    @Serializable
+    data class Reply(
         val arrangedWords: List<String>,
     ) : LessonAnswer
 
@@ -197,6 +204,10 @@ fun LessonAnswer.toApi(): LessonStepAnswer? =
             LessonStepAnswer.LessonStepAnswerReadingValue(LessonStepAnswerReading(arrangedWords, LessonStepAnswerReading.Kind.READING))
         }
 
+        is LessonAnswer.Reply -> {
+            LessonStepAnswer.LessonStepAnswerReplyValue(LessonStepAnswerReply(arrangedWords, LessonStepAnswerReply.Kind.REPLY))
+        }
+
         is LessonAnswer.Translation -> {
             LessonStepAnswer.LessonStepAnswerTranslationValue(
                 LessonStepAnswerTranslation(LessonStepAnswerTranslation.Kind.TRANSLATION, optionId),
@@ -268,6 +279,10 @@ fun LessonStepAnswer.toLessonAnswer(): LessonAnswer =
             LessonAnswer.Reading(value.arrangedWords)
         }
 
+        is LessonStepAnswer.LessonStepAnswerReplyValue -> {
+            LessonAnswer.Reply(value.arrangedWords)
+        }
+
         is LessonStepAnswer.LessonStepAnswerTranslationValue -> {
             LessonAnswer.Translation(value.selectedOptionId)
         }
@@ -282,8 +297,8 @@ data class SpokenHeard(
 )
 
 /**
- * A screen's verdict. [checked] is false for a typed answer the server didn't grade (shown with the
- * sample answer, not as wrong); [attemptId] ties a verdict given on the device to the server's word
+ * A screen's verdict. [checked] is false for a typed answer or a reply the server didn't grade (shown
+ * with the sample answer and no marks, not as wrong); [attemptId] ties a verdict given on the device to the server's word
  * on it, which adds [savedMistake] later. [disputeId] is set on a wrong spoken take that hasn't counted
  * yet, which the learner can say they said right; once they did, it is [disputed] and counts neither way.
  */

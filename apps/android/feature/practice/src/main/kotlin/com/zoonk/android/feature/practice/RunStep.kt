@@ -187,6 +187,7 @@ internal fun RunFrame(
     onNumberKey: ((Int) -> Boolean)? = null,
     verdict: RunVerdict? = null,
     singlePage: Boolean = false,
+    spreads: Boolean = true,
     spokenTitle: Boolean = false,
     duel: Boolean = false,
     hasPassage: Boolean = question?.hasPassage == true,
@@ -217,7 +218,7 @@ internal fun RunFrame(
     val skip = LocalStudyBlockSkip.current
     val pickSound = rememberAnswerSounds(verdict?.isCorrect, place, duel)
 
-    SpreadScreen(singlePage = singlePage, hasPassage = hasPassage) {
+    SpreadScreen(singlePage = singlePage, hasPassage = hasPassage, spreads = spreads) {
         BoxWithConstraints(Modifier.onPageSpan { span = it }) {
             val fold = spreadFold(maxWidth, span)
 

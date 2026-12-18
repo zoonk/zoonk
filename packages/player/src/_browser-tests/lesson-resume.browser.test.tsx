@@ -177,6 +177,31 @@ describe("coming back to a lesson", () => {
     expect(adapters.checkStep).not.toHaveBeenCalled();
   });
 
+  it("reopens past a question the learner moved on from unchecked, without asking it again", async () => {
+    const lesson = createLesson();
+    const [excused] = checkIds(lesson);
+    const reading = lesson.steps[2];
+
+    if (!excused || !reading) {
+      throw new Error("The lesson needs a question and the reading after it");
+    }
+
+    const place = {
+      atMap: false,
+      challenges: [],
+      examples: [],
+      guesses: [],
+      missing: [],
+      samples: [],
+      stepId: reading.id,
+    };
+
+    renderLessonPlayer({ lesson, optionalStepIds: [excused], place, resume: [] });
+
+    await expect.element(page.getByText("Denser means more likely.")).toBeVisible();
+    await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).not.toBeInTheDocument();
+  });
+
   it("reveals a guest's guess when the only saved answer is for a removed step", async () => {
     const lesson = buildLesson([teachingStep("hook"), teachingStep("check")]);
     const adapters = buildAdapters(lesson);

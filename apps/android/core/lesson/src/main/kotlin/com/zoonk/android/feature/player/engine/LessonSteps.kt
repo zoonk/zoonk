@@ -26,7 +26,7 @@ private val EXPLAINING_KINDS = setOf(StepKind.Explanation, StepKind.WorkedExampl
 
 private val QUESTION_KINDS = setOf(StepKind.Activity, StepKind.Check, StepKind.TypedAnswer)
 
-private val WORD_BANK_KINDS = setOf(StepKind.FillBlank, StepKind.Listening, StepKind.Reading)
+private val WORD_BANK_KINDS = setOf(StepKind.FillBlank, StepKind.Listening, StepKind.Reading, StepKind.Reply)
 
 /**
  * Core's rule: these screens are read, never answered, so finishing doesn't wait for them. A screen the app can't show is passed

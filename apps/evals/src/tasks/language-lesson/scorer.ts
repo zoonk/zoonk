@@ -8,6 +8,7 @@ import {
   writesNumberInDigits,
 } from "@zoonk/ai/tasks/language/language-lesson-rules";
 import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
+import { listDroppedLanguageActivities } from "@zoonk/core/library/language/_utils/language-lesson-activities";
 import { listLessonScriptProblems } from "@zoonk/core/library/language/_utils/lesson-script";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
 import { isSameLanguage } from "@zoonk/utils/languages";
@@ -122,12 +123,29 @@ export const checkLanguageLessonOutput: TaskCodeChecks = ({ output, testCase }) 
     checkScript({ lesson: cleaned, targetLanguage: input.targetLanguage }),
   );
 
-  const checks = combineChecks(rendering, numbers);
+  const dropped = listDroppedLanguageActivities({
+    content: cleaned,
+    targetLanguage: input.targetLanguage,
+  });
+
+  const checks = combineChecks(combineChecks(rendering, numbers), {
+    criteria: ["practiceDesign"],
+    judgedOutput: output,
+    passed: dropped.length === 0 ? 1 : 0,
+    problems: dropped,
+    total: 1,
+  });
 
   return {
     ...(isSameLanguage(input) ? combineChecks(checkDefinitions(lesson), checks) : checks),
     ...answerKeyEvidence((label) => ({
       ...cleaned,
+      conversation: cleaned.conversation && {
+        ...cleaned.conversation,
+        turns: cleaned.conversation.turns.map((turn, index) =>
+          label(turn, `conversation.turns[${index}]`),
+        ),
+      },
       practice: cleaned.practice.map((item, index) => label(item, `practice[${index}]`)),
       sentences: cleaned.sentences.map((sentence, index) => label(sentence, `sentences[${index}]`)),
       words: cleaned.words.map((word, index) => label(word, `words[${index}]`)),

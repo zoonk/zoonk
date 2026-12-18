@@ -18,7 +18,7 @@ import {
   timelineTemplate,
 } from "./templates/history-society";
 import { labeledDiagramTemplate } from "./templates/labeled-diagram";
-import { dialogueSimulatorTemplate, patternTableTemplate } from "./templates/languages";
+import { patternTableTemplate } from "./templates/languages";
 import { lineCrossingTemplate } from "./templates/line-crossing";
 import {
   keyboardFretboardTemplate,
@@ -64,7 +64,6 @@ export const activityTemplates = [
   sqlPlaygroundTemplate,
   patternTesterTemplate,
   patternTableTemplate,
-  dialogueSimulatorTemplate,
   timelineTemplate,
   mapExplorerTemplate,
   causeEffectChainTemplate,
@@ -104,7 +103,6 @@ export const activityContentSchema = z.discriminatedUnion("template", [
   sqlPlaygroundTemplate.content,
   patternTesterTemplate.content,
   patternTableTemplate.content,
-  dialogueSimulatorTemplate.content,
   timelineTemplate.content,
   mapExplorerTemplate.content,
   causeEffectChainTemplate.content,

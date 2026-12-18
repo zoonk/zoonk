@@ -71,49 +71,6 @@ export const computingLanguagesActivities = {
     prompt: "Find position 6 by halving the range each pass.",
     template: "codeTracer",
   },
-  dialogueSimulator: {
-    check: {
-      explanation:
-        "She spoke to you as usted (dígame), so tiene matches her tone. Greeting before you ask is expected in Spanish shops.",
-      kind: "interaction",
-    },
-    fields: {
-      language: "es",
-      lines: [
-        {
-          speaker: "them",
-          text: "Buenos días, dígame.",
-          translation: "Good morning, how can I help?",
-        },
-      ],
-      replies: [
-        {
-          id: "polite",
-          isBest: true,
-          text: "Buenos días. ¿Tiene algo para el dolor de garganta?",
-          translation: "Good morning. Do you have anything for a sore throat?",
-          why: "A greeting first, then usted (tiene), matching how she spoke to you.",
-        },
-        {
-          id: "blunt",
-          isBest: false,
-          text: "Dame algo para la garganta.",
-          translation: "Give me something for my throat.",
-          why: "No greeting and a bare command sound rude to a stranger.",
-        },
-        {
-          id: "slang",
-          isBest: false,
-          text: "Oye, ¿tienes algo para la garganta, tío?",
-          translation: "Hey, got anything for the throat, mate?",
-          why: "Tú and tío are for friends, not a pharmacist you just met.",
-        },
-      ],
-      scene: "A pharmacy in Chamberí, Madrid",
-    },
-    prompt: "You have a sore throat. How do you answer?",
-    template: "dialogueSimulator",
-  },
   patternTable: {
     check: explained(
       "Comer follows hablar's pattern with e in place of a: habláis becomes coméis and hablan becomes comen.",

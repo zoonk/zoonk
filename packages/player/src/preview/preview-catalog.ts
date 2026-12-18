@@ -20,6 +20,7 @@ import { grammarTipEntries } from "./preview-grammar-tips";
 import { heardListeningStep, heardSpokenSentenceStep } from "./preview-heard";
 import { buildLesson } from "./preview-lesson";
 import { mapEntries } from "./preview-maps";
+import { replyEntries } from "./preview-replies";
 import {
   type ActivityContent,
   activityStep,
@@ -299,6 +300,7 @@ export const previewEntries: readonly PreviewEntry[] = [
   ...screenEntries,
   ...pictureEntries,
   ...languageEntries,
+  ...replyEntries,
   ...grammarTipEntries,
   listeningByEar,
 ];
@@ -309,8 +311,8 @@ export function getPreviewEntry(id: string): PreviewEntry | null {
 
 /** Build once per preview and reuse for PlayerPreview; rebuilding reshuffles language options. */
 export function previewLesson(
-  { id, label, screen }: PreviewEntry,
+  { id, label, lesson, next, screen }: PreviewEntry,
   state: PreviewState,
 ): PlayableLibraryLesson {
-  return buildLesson([screen(state)], { id, title: label });
+  return buildLesson([screen(state), ...(next?.() ?? [])], { id, title: label, ...lesson });
 }

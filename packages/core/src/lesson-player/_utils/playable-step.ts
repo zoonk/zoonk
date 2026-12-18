@@ -54,7 +54,7 @@ const TEACHING_KINDS = new Set<StepKind>([
 ]);
 
 const WORD_EXERCISE_KINDS = new Set<StepKind>(["translation", "vocabulary"]);
-const SENTENCE_EXERCISE_KINDS = new Set<StepKind>(["listening", "reading"]);
+const SENTENCE_EXERCISE_KINDS = new Set<StepKind>(["listening", "reading", "reply"]);
 
 export function isTeachingKind(kind: StepKind): kind is TeachingStepKind {
   return TEACHING_KINDS.has(kind);
@@ -194,6 +194,7 @@ function showsOwnAnswer({ kind, sameLanguage, sentence, word }: ExerciseText): b
     case "alphabet":
     case "fillBlank":
     case "matchColumns":
+    case "reply":
     case "multipleChoice":
       return false;
     default:

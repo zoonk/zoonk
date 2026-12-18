@@ -48,12 +48,3 @@ describe("pattern table", () => {
     expect(issueCodes(whole)).toContain("inconsistentFields");
   });
 });
-
-describe("dialogue simulator", () => {
-  it("rejects a dialogue with two best replies", () => {
-    const twoBest = structuredClone(fixtures.dialogueSimulator);
-    twoBest.fields.replies = twoBest.fields.replies.map((reply) => ({ ...reply, isBest: true }));
-
-    expect(issueCodes(twoBest)).toContain("inconsistentFields");
-  });
-});

@@ -12,13 +12,6 @@
   "activities_chart_span": "e95f5115ecbb98e632cfea5a10f7d038044a11d41faf55befa64db466cd46d5f",
   "activities_chart_spans": "f37695631e0203edb3f0e4ce0bf4b3d1637fac5c6f7fec02937a5b8862221be1",
   "activities_correct_answer": "5dcc377214bf26a2a66bef5553ec2e51ff14cc8914dc38f73348ca9f6a43843a",
-  "activities_dialogue_best_reply": "79fbe4bb769ab6deb992cbac589b009ecc55a24e7641a9b41c8867a182d4a70f",
-  "activities_dialogue_conversation": "11c2e509db94237feb4696075aa7deedf644a88e9affd3d2871d27596f13fc09",
-  "activities_dialogue_hear_best": "d066acae98b574ec49dedf199fe5282e11572dd504f57192eadb91ac178178c6",
-  "activities_dialogue_hear_line": "dabba9d86ee6d410336b0e151cb57582ee60d4f75d845aa6d378447d2a07802f",
-  "activities_dialogue_they_say": "12f54ae9ac6dd87111512829512c67a2087c4cb10d98905e492380426b673ecc",
-  "activities_dialogue_you_said": "76409ab7ae26fe37713d1ed2fb87a21c26be36942a2bd36e6b989283a3714dba",
-  "activities_dialogue_your_reply": "b4c1ccf3d8da284818561c688a8404f630d19a51227f5e5684679f646493be98",
   "activities_find_error_ai_answer": "78338e0a1e71e7d2611c5850f844bdb0cf69f29bbf48d9ddecb253372d7bf1ac",
   "activities_find_error_ai_asked": "08149163b6c16e838251550d471671775777a3233952678353a0a89b0ca2bac0",
   "activities_find_error_ai_note": "27367035c3ef1cc8cf1e2edaf9f4f8a52bd32ced247f06831812891d33d26e68",
@@ -106,13 +99,6 @@
     <string name="activities_pattern_blank">%1$s: %2$s, wybierz końcówkę</string>
     <string name="activities_correct_answer">Poprawna odpowiedź: %1$s</string>
     <string name="activities_your_answer">Twoja odpowiedź: %1$s</string>
-    <string name="activities_dialogue_conversation">Dotychczasowa rozmowa</string>
-    <string name="activities_dialogue_they_say">Druga osoba mówi:</string>
-    <string name="activities_dialogue_you_said">Twoja wypowiedź:</string>
-    <string name="activities_dialogue_hear_line">Posłuchaj tej wypowiedzi</string>
-    <string name="activities_dialogue_hear_best">Posłuchaj najlepszej odpowiedzi</string>
-    <string name="activities_dialogue_best_reply">Najlepsza odpowiedź: %1$s</string>
-    <string name="activities_dialogue_your_reply">Twoja odpowiedź</string>
     <string name="activities_sortable_picked_up">%1$s: podniesiono z pozycji %2$d.</string>
     <string name="activities_sortable_over">%1$s: nad pozycją %2$d.</string>
     <string name="activities_sortable_dropped">%1$s: umieszczono na pozycji %2$d.</string>

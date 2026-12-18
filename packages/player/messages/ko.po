@@ -963,41 +963,6 @@ msgctxt "mLazZP"
 msgid "What goes in the highlighted square?"
 msgstr "강조된 칸에는 무엇이 들어갈까요?"
 
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "9-BMAt"
-msgid "They say:"
-msgstr "상대방의 말:"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "1F_ulL"
-msgid "You said:"
-msgstr "내가 한 말:"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "ZWpFH7"
-msgid "Hear this line"
-msgstr "이 대사 듣기"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "TSUuRN"
-msgid "The conversation so far"
-msgstr "지금까지의 대화"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "KYK4_u"
-msgid "Your reply"
-msgstr "내 대답"
-
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "_S1quG"
-msgid "A conversation: {scene}. Choose the reply that fits."
-msgstr "대화 상황: {scene}. 알맞은 대답을 고르세요."
-
-#: src/activities/dialogue-simulator/dialogue-simulator-activity.tsx
-msgctxt "acVN1T"
-msgid "Hear the best reply"
-msgstr "가장 알맞은 대답 듣기"
-
 #: src/activities/distribution-explorer/distribution-explorer-activity.tsx
 msgctxt "TJEE64"
 msgid "{label} from {from} to {to}"
@@ -2981,6 +2946,26 @@ msgstr "재생"
 msgctxt "RvCWZf"
 msgid "Play slowly"
 msgstr "천천히 재생"
+
+#. [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation.
+#: src/components/reply-step.tsx
+#: src/lesson/feedback/reply-conversation.tsx
+msgctxt "9-BMAt"
+msgid "They say:"
+msgstr "상대방의 말:"
+
+#. [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say.
+#: src/components/reply-step.tsx
+#: src/lesson/feedback/reply-conversation.tsx
+msgctxt "-hANpG"
+msgid "You say:"
+msgstr "제가 말해요:"
+
+#: src/components/reply-step.tsx
+#: src/lesson/feedback/reply-conversation.tsx
+msgctxt "TSUuRN"
+msgid "The conversation so far"
+msgstr "지금까지의 대화"
 
 #: src/components/translation-step.tsx
 msgctxt "anLbqe"

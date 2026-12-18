@@ -21,6 +21,7 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.feature.player.language.ReplyFixtures
 import com.zoonk.android.feature.practice.IDEAS_LESSON
 import com.zoonk.android.feature.practice.asksZu
 import com.zoonk.android.feature.practice.signedInApp
@@ -632,6 +633,47 @@ class MistakePracticeScreenshots {
     @Test
     @Config(qualifiers = "w1280dp-h900dp-xhdpi")
     fun originalLessonListeningExpanded() = show("original-lesson-listening-expanded", entry = listeningReplay())
+
+    @Test
+    @Config(qualifiers = "w1280dp-h900dp-land-xhdpi")
+    fun originalLessonReplyExpanded() {
+        val entry = fixture("mistake-practice-lesson-entry")
+        val lesson = entry.getValue("lesson").jsonObject
+        val replay =
+            lesson +
+                mapOf(
+                    "step" to ReplyFixtures.turn("italian", 1),
+                    "language" to JsonPrimitive("en"),
+                    "targetLanguage" to JsonPrimitive("it"),
+                )
+        show("original-lesson-reply-expanded", entry = JsonObject(entry + ("lesson" to JsonObject(replay))))
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun replyReplayUnchecked() {
+        val entry = fixture("mistake-practice-lesson-entry")
+        val lesson = entry.getValue("lesson").jsonObject
+        val replay =
+            lesson +
+                mapOf(
+                    "step" to ReplyFixtures.turn("italian", 1),
+                    "language" to JsonPrimitive("en"),
+                    "targetLanguage" to JsonPrimitive("it"),
+                )
+        val feedback = readingFeedback(isCorrect = false, correctAnswer = "Solo andata, grazie.")
+        show(
+            "reply-replay-unchecked",
+            entry = JsonObject(entry + ("lesson" to JsonObject(replay))),
+            play = {
+                listOf("solo", "andata").forEach { rule.onAllNodesWithText(it).onLast().tapForRender() }
+                rule.onNodeWithText(appString(R.string.player_action_send)).tapForRender()
+            },
+            feedback = {
+                feedback.copy(lessonResult = feedback.lessonResult?.copy(checked = false, isCorrect = false, feedback = null))
+            },
+        )
+    }
 
     private fun listeningReplay(): JsonObject {
         val entry = fixture("mistake-practice-lesson-entry")

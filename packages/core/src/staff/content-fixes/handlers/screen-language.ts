@@ -83,6 +83,10 @@ function languageTexts(kind: StepKind, content: Json): { texts: string[]; tiles:
     return { texts: [], tiles: [] };
   }
 
+  if (kind === "reply") {
+    return { texts: texts(content.thread, "text"), tiles: [] };
+  }
+
   if (kind === "fillBlank") {
     const tiles = [...strings(content.answers), ...strings(content.distractors)];
     const template = strings(content.template).map((text) => text.replaceAll("[BLANK]", " "));
@@ -127,11 +131,6 @@ function activityTexts(content: Json): { texts: string[]; tiles: string[] } {
       texts: [...strings(fields.modelWord), ...strings(fields.newWord), ...rows, ...choices],
       tiles: choices,
     };
-  }
-
-  if (content.template === "dialogueSimulator") {
-    const replies = texts(fields.replies, "text");
-    return { texts: [...texts(fields.lines, "text"), ...replies], tiles: replies };
   }
 
   return { texts: [], tiles: [] };

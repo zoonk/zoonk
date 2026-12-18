@@ -8,6 +8,7 @@ import {
 } from "../../lesson-player/_utils/lesson-runs";
 import { loadLessonTakes } from "../../lesson-player/_utils/lesson-takes";
 import { readPlaces } from "../../lesson-player/_utils/saved-place";
+import { readUncheckedStepIds } from "../../lesson-player/_utils/unchecked-answers";
 import { getRequestInstant } from "./request-instant";
 
 export async function readLastLessonFinish(userId: string, lessonId: string) {
@@ -41,7 +42,7 @@ export async function readLessonProgressAnswers(userId: string, lessonId: string
   const [first] = runs;
 
   if (!first) {
-    return { attempts: [], guestRuns, places: [], takes: [] };
+    return { attempts: [], guestRuns, places: [], takes: [], uncheckedStepIds: [] };
   }
 
   const progress = { lessonId, since: first.startedAt, userId };
@@ -57,5 +58,6 @@ export async function readLessonProgressAnswers(userId: string, lessonId: string
     guestRuns,
     places: readPlaces(runs),
     takes: takes.filter((take) => !countedIds.has(take.id)),
+    uncheckedStepIds: readUncheckedStepIds(runs),
   };
 }

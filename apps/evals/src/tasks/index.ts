@@ -59,6 +59,7 @@ import { goalTutorNewGoalTask } from "./goal-tutor-new-goal/task";
 import { goalTutorSearchTask } from "./goal-tutor-search/task";
 import { goalTutorTask } from "./goal-tutor/task";
 import { gradeEssayTask } from "./grade-essay/task";
+import { gradeReplyTask } from "./grade-reply/task";
 import { gradeTypedAnswerTask } from "./grade-typed-answer/task";
 import { iconMatchTask } from "./icon-match/task";
 import { imageCheckTask } from "./image-check/task";
@@ -247,6 +248,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeWritingPromptTask,
       pastQuestionsTask,
       gradeTypedAnswerTask,
+      gradeReplyTask,
       gradeEssayTask,
       explainWrongAnswerTask,
       activityHintTask,

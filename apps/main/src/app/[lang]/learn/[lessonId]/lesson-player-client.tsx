@@ -67,6 +67,7 @@ type LessonPlayerClientProps = {
   order?: PlayerLessonOrder | null;
   learnerId: string | null;
   lesson: LessonPlayerLessonInput;
+  optionalStepIds?: LessonPlayerProviderProps["optionalStepIds"];
   outline?: boolean;
   place?: LessonPlayerProviderProps["place"];
   resume?: LessonRunAnswers;
@@ -122,6 +123,7 @@ function LessonPlayerVisit({
   firstAnswer,
   learnerId,
   lesson,
+  optionalStepIds,
   order = null,
   outline = false,
   place,
@@ -236,6 +238,7 @@ function LessonPlayerVisit({
         goalId={lessonGoalId}
         lesson={lesson}
         linkComponent={LearningLink}
+        optionalStepIds={optionalStepIds}
         order={order ?? undefined}
         outline={outline}
         place={place}

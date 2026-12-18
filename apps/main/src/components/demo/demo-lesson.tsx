@@ -8,13 +8,14 @@ import {
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
-import { SpeechPlayerProvider, type VoiceText } from "@zoonk/learn/speech/speech-player-provider";
+import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { useLessonPlayer } from "@zoonk/player/lesson/lesson-player-context";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import { type LessonTutorConfig } from "@zoonk/player/lesson/lesson-player-types";
 import { rightAnswer } from "@zoonk/player/preview/preview-answers";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
+import { replyTurn } from "@zoonk/player/preview/preview-replies";
 import { activityStep, contentStep } from "@zoonk/player/preview/preview-steps";
 import { getExampleTutorConnection } from "@zoonk/player/questions/example-tutor";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
@@ -22,8 +23,6 @@ import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { type DemoLessonStory, type DemoQuestion, type DemoStep } from "./demo-exam-lesson";
 import { DEMO_BUDDY } from "./demo-tutor";
 import { type DemoLessonTutor } from "./demo-tutor-story";
-
-const noVoice: VoiceText = () => Promise.resolve({ limit: null, status: "failed" });
 
 /** Ids shaped as a learner's lesson has them, which the buddy's questions name. */
 const DEMO_LESSON_ID = "00000000-0000-4000-8000-0000000000e0";
@@ -73,6 +72,8 @@ function buildStep(step: DemoStep, id: string, position: number): PlayableLibrar
       return toCheck({ id, position, question: step.question });
     case "explanation":
       return contentStep("explanation", { content: step.content, id });
+    case "reply":
+      return replyTurn({ conversation: step.conversation, id, index: step.turn });
     case "workedExample":
       return contentStep("workedExample", { content: step.content, id });
     default:
@@ -155,7 +156,7 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
       skills: [],
       steps: lesson.steps.map((step, index) => toStep(step, index)),
       summary: null,
-      targetLanguage: null,
+      targetLanguage: lesson.targetLanguage ?? null,
       title: lesson.title,
     }),
     [language, lesson],
@@ -184,7 +185,7 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
   const firstAnswer = answered && first ? rightAnswer(first) : null;
 
   return (
-    <SpeechPlayerProvider voice={noVoice}>
+    <SpeechPlayerProvider voice={null}>
       <LessonPlayerProvider
         adapters={adapters}
         firstAnswer={firstAnswer}

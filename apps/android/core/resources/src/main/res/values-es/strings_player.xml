@@ -6,6 +6,7 @@
   "player_action_next_step": "e88a15a7b9e26510e3bcbbee7545cda32ac898717f424e008042b2aefe544f80",
   "player_action_see_answer": "fe156ca51bbe668188d405be66319353f80a419e337bad93573313d25b2842f4",
   "player_action_see_how_it_went": "3186d4e37bab758b5484a1e08231cf806a6536e89cc1c5a10ec18a91c1d1fdf1",
+  "player_action_send": "4a1a1f1b96907c73bf56e5d4ec1009952b25188d9419cdadf39f19204af364be",
   "player_action_start": "871c53e6a5276ab3e8ed44595bcb7b2e474ecdaaf293a9134c5f94e8d8046a90",
   "player_action_try_again": "4afbbf57f0e45e35c710db836f11324725a21de20048f47bf97da68710c93d2a",
   "player_again": "eeb2efab6ae7edd9675d233fd59c508906fa9ae4f2a7d6f0cdf401e13d79c016",
@@ -185,6 +186,8 @@
     <string name="player_action_next_step">Siguiente paso</string>
     <string name="player_action_see_answer">Ver respuesta</string>
     <string name="player_action_see_how_it_went">Ver resultado</string>
+    <!-- Main action on a conversation's turn: sends the reply the learner built from word tiles. -->
+    <string name="player_action_send">Enviar</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">Empezar</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->

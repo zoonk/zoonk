@@ -276,32 +276,30 @@ describe(checkLessonStep, () => {
     await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(1);
   });
 
-  it("replays a repeated id whose concurrent grade finishes after a different right answer", async () => {
+  it("grades a repeated id once while it's checked, and replays it after a different right answer", async () => {
     const { run, steps, user } = await setupRun();
     const stepId = stepOfKind(steps, "typedAnswer").id;
     const attemptId = randomUUID();
-    const entered = [Promise.withResolvers<null>(), Promise.withResolvers<null>()] as const;
-    const release = [Promise.withResolvers<null>(), Promise.withResolvers<null>()] as const;
+    const entered = Promise.withResolvers<null>();
+    const release = Promise.withResolvers<null>();
 
     vi.mocked(gradeTypedAnswer)
       .mockImplementationOnce(async () => {
-        entered[0].resolve(null);
-        await release[0].promise;
-        return typedGrade({ feedback: "Try again.", isCorrect: false, score: 0.4 });
-      })
-      .mockImplementationOnce(async () => {
-        entered[1].resolve(null);
-        await release[1].promise;
+        entered.resolve(null);
+        await release.promise;
         return typedGrade({ feedback: "Try again.", isCorrect: false, score: 0.4 });
       })
       .mockResolvedValueOnce(typedGrade({ feedback: "Right.", isCorrect: true, score: 1 }));
 
     const answer = { kind: "typedAnswer", text: "Because it's probably around there" } as const;
     const first = check({ answer, attemptId, runId: run.id, stepId });
-    await entered[0].promise;
-    const repeated = check({ answer, attemptId, runId: run.id, stepId });
-    await entered[1].promise;
-    release[0].resolve(null);
+    await entered.promise;
+
+    await expect(check({ answer, attemptId, runId: run.id, stepId })).resolves.toStrictEqual({
+      status: "retryable",
+    });
+
+    release.resolve(null);
     await first;
 
     await check({
@@ -311,14 +309,13 @@ describe(checkLessonStep, () => {
       stepId,
     });
 
-    release[1].resolve(null);
-
-    await expect(repeated).resolves.toMatchObject({
+    await expect(check({ answer, attemptId, runId: run.id, stepId })).resolves.toMatchObject({
       result: { isCorrect: false, savedMistake: true, score: 0.4 },
       status: "checked",
     });
 
     await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(2);
+    expect(gradeTypedAnswer).toHaveBeenCalledTimes(2);
   });
 
   it("saves measured code output and replays the check after its code run is gone", async () => {
@@ -860,44 +857,6 @@ describe(checkLessonStep, () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-
-  it("gives a written answer sent twice at once the saved grade, never the other request's words", async () => {
-    const { run, steps } = await setupRun();
-    const stepId = stepOfKind(steps, "typedAnswer").id;
-    const entered = Promise.withResolvers<null>();
-    const release = Promise.withResolvers<null>();
-
-    const sent = {
-      answer: { kind: "typedAnswer", text: "We only know where it probably is" },
-      attemptId: randomUUID(),
-      runId: run.id,
-      stepId,
-    } as const;
-
-    vi.mocked(gradeTypedAnswer)
-      .mockImplementationOnce(async () => {
-        entered.resolve(null);
-        await release.promise;
-        return typedGrade({ feedback: "The first grader's words.", isCorrect: true, score: 1 });
-      })
-      .mockResolvedValueOnce(
-        typedGrade({ feedback: "The second grader's words.", isCorrect: true, score: 0.8 }),
-      );
-
-    const first = check(sent);
-    await entered.promise;
-    const second = await check(sent);
-    release.resolve(null);
-
-    expect(second).toMatchObject({
-      result: { feedback: "The second grader's words.", score: 0.8 },
-    });
-
-    await expect(first).resolves.toMatchObject({
-      result: { checked: true, feedback: null, isCorrect: true, keyPoints: null, score: 0.8 },
-      status: "checked",
-    });
   });
 
   it("saves a language answer with its evidence or neither, so one sent again saves both", async () => {

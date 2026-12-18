@@ -63,6 +63,7 @@ export const TASK_WAITS = {
   "goal-tutor-new-goal": "learner",
   "goal-tutor-search": "learner",
   "grade-essay": "learner",
+  "grade-reply": "learner",
   "grade-typed-answer": "learner",
   "icon-match": "learner",
   "image-check": "soon",

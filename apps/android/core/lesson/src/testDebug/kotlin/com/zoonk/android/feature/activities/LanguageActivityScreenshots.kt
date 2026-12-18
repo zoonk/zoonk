@@ -24,7 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * Review screenshots of a language lesson's dialogue and pattern table, open and checked, written only on demand:
+ * Review screenshots of a language lesson's pattern table, open and checked, written only on demand:
  * `./gradlew :core:lesson:testDebugUnitTest --tests '*LanguageActivityScreenshots*' --rerun -Pzoonk.shots=<folder>`.
  */
 @RunWith(AndroidJUnit4::class)
@@ -38,13 +38,6 @@ class LanguageActivityScreenshots {
 
     @Before
     fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
-
-    @Test
-    fun dialogue() = shoot("dialogue", dialogueSimulatorRenderer, "dialogueSimulator", answer = null, checked = false)
-
-    @Test
-    fun dialogueChecked() =
-        shoot("dialogue-checked", dialogueSimulatorRenderer, "dialogueSimulator", selectionAnswer(listOf("blunt")), checked = true)
 
     @Test
     fun patternTable() = shoot("pattern-table", patternTableRenderer, "patternTable", answer = null, checked = false)

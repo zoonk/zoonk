@@ -114,6 +114,7 @@ struct LessonStageView: View {
       let prompt = ShownPrompt(
         stepId: step.id,
         url: step.shownPromptAudio(spokenMode: spokenMode, cantListen: store.cantListenToday))
+      let reply = ReplyLine(step: step, language: store.lesson?.targetLanguage)
       let shown = ShownVerdict(state, team: store.challengeTeam)
       let sound = step.kind == .challenge ? shown?.result?.isCorrect : state.countedVerdict(step.id)
       let work = store.work(for: step.id, round: state.rounds[step.id] ?? 0)
@@ -186,6 +187,7 @@ struct LessonStageView: View {
                 // One container, so the id names the whole turn rather than each of its views.
                 VStack(alignment: .leading, spacing: spread?.passageBeside == true ? 8 : 20) {
                   LessonStepView(step: step, state: state, store: store, part: .turn)
+                    .id(visit(step))
 
                   if offersHelp {
                     LessonScreenHelp(store: store)
@@ -315,6 +317,8 @@ struct LessonStageView: View {
           proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
         )
         .environment(\.lessonPageHeight, proxy.size.height)
+        .environment(\.replyLine, reply)
+        .environment(\.sentReplies, state.sentReplies(in: step))
         .environment(store.promptAudio)
         .environment(work)
         .onChange(of: pages != nil, initial: true) { _, isSpread in
@@ -330,7 +334,7 @@ struct LessonStageView: View {
           await store.hint(stepId: step.id, request: request)
         }
       )
-      .id(visit(step))
+      .id(reply?.partner ?? visit(step))
       .announcesBuddyOffer(.misses, isShown: store.showsStruggleOffer && step.kind != .challenge)
       // A first miss's verdict leaves when the learner presses Try again or changes the answer,
       // which VoiceOver can't see: it hears this once, and Check is back.
@@ -342,6 +346,12 @@ struct LessonStageView: View {
       )
       .onChange(of: prompt, initial: true) { _, shown in
         store.promptAudio.enter(prompt: shown.url, audio: audio)
+        if let reply {
+          store.promptAudio.arrive(
+            reply,
+            autoplay: !store.cantListenToday && !state.reviewing
+              && store.enteredReply == step.id, audio: audio)
+        }
       }
       .slowCheck(state.phase == .checking, isSlow: $isCheckSlow)
       .simultaneousGesture(TapGesture().onEnded { store.touches += 1 })
@@ -727,6 +737,7 @@ struct LessonActionBar: View {
   }
 
   private func checkTitle(_ step: LessonStep) -> LocalizedStringResource {
+    if step.kind == .reply { return Self.sendTitle }
     if step.isSituation {
       return LocalizedStringResource("See result", table: "Player")
     }
@@ -745,6 +756,9 @@ struct LessonActionBar: View {
       ? Self.continueTitle
       : LocalizedStringResource("Check", table: "Player")
   }
+
+  static let sendTitle = LocalizedStringResource(
+    "Send", table: "Player", comment: "Send a reply built from word tiles in a conversation")
 
   private static let continueTitle = LocalizedStringResource(
     "Continue", table: "Player")
@@ -782,7 +796,7 @@ extension LessonStep {
       !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     case .fillBlank(let answers):
       !answers.contains { $0.isEmpty }
-    case .reading(let words), .listening(let words):
+    case .reading(let words), .reply(let words), .listening(let words):
       !words.isEmpty
     case .matchColumns(let pairs, _):
       if case .language(let exercise, _) = content {

@@ -50,6 +50,8 @@ export type LessonPlayerProviderProps = {
   goalId?: string | null;
   lesson: LessonPlayerLessonInput;
   linkComponent: PlayerLinkComponent;
+  /** Screens the learner's progress needs no answer to, such as a turn they moved past unchecked. */
+  optionalStepIds?: readonly string[];
   order?: LessonPlayerOrder;
   outline?: boolean;
   place?: LessonPlace;
@@ -94,6 +96,7 @@ function useRewrittenScript({
 
 const NO_SLOTS: LessonPlayerSlots = {};
 const NO_ANSWERS: LessonRunAnswers = [];
+const NO_STEP_IDS: readonly string[] = [];
 const NO_SCRIPT_CHOICES: ScriptChoice[] = [];
 
 export function LessonPlayerProvider({
@@ -104,6 +107,7 @@ export function LessonPlayerProvider({
   goalId = null,
   lesson,
   linkComponent,
+  optionalStepIds = NO_STEP_IDS,
   order,
   outline = false,
   place,
@@ -121,7 +125,7 @@ export function LessonPlayerProvider({
 
   const [state, dispatch] = useReducer(
     lessonPlayerReducer,
-    { firstAnswer, lesson, order, place, resume, situationContexts },
+    { firstAnswer, lesson, optionalStepIds, order, place, resume, situationContexts },
     createStartingState,
   );
 
@@ -193,8 +197,6 @@ export function LessonPlayerProvider({
     onOpen();
   }, []);
 
-  const buddy = tutor?.buddy;
-
   const { savingSounds, setSoundsEnabled, sounds } = useLessonSounds({
     saveSounds: adapters.saveSounds,
     soundsEnabled,
@@ -203,7 +205,7 @@ export function LessonPlayerProvider({
   const config = useMemo(
     () => ({
       adapters,
-      buddy,
+      buddy: tutor?.buddy,
       challengeTeam,
       exampleLines: exampleLines.lines,
       lesson: {
@@ -227,7 +229,7 @@ export function LessonPlayerProvider({
     }),
     [
       adapters,
-      buddy,
+      tutor?.buddy,
       challengeTeam,
       exampleLines.lines,
       lesson,

@@ -20,6 +20,7 @@ import com.zoonk.android.feature.player.DayChoices
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
+import com.zoonk.android.feature.player.language.sentText
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
@@ -27,7 +28,6 @@ import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.model.toLessonStep
 import com.zoonk.android.feature.player.model.toStepResult
-import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.android.feature.player.steps.forThisApp
 import com.zoonk.android.feature.player.steps.isUnsupported
 import com.zoonk.android.feature.practice.AnswerSender
@@ -577,7 +577,7 @@ class MistakePracticeViewModel(
                 ?.lesson
                 ?.answers
                 ?.get(task.step.id)
-                ?.writtenText
+                ?.let(task.step::sentText)
         val result = spokenResult ?: feedback.lessonResult?.toStepResult(text)
         mutableState.update { state ->
             state?.copy(

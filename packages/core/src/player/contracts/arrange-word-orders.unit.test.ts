@@ -38,6 +38,16 @@ describe(keepOtherArrangeOrders, () => {
     ).toStrictEqual(["Quando pioveva è arrivato l'autobus"]);
   });
 
+  it("keeps the answer's own capitals and punctuation, not the tiles'", () => {
+    expect(
+      keepOtherArrangeOrders({
+        kind: "reading",
+        orders: ["Grazie, solo andata."],
+        text: "Solo andata, grazie.",
+      }),
+    ).toStrictEqual(["Grazie, solo andata."]);
+  });
+
   it("drops the text's own order and repeated orders", () => {
     expect(
       keepOtherArrangeOrders({

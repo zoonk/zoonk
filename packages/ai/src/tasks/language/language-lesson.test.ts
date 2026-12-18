@@ -12,7 +12,7 @@ vi.mock("server-only", () => ({}));
 
 vi.mock("./language-lesson.prompt.md", () => ({
   default:
-    "Respell words:\n{{RESPELLING_RULES}}\nReply in {{TARGET_LANGUAGE}}, explain in {{LEARNER_LANGUAGE}}.\n{{#romanize}}Romanize.{{/romanize}}{{#wholeLesson}}WordRules.{{/wholeLesson}}{{#patternTable}}TableRules.{{/patternTable}}DialogueRules.",
+    "Respell words:\n{{RESPELLING_RULES}}\nReply in {{TARGET_LANGUAGE}}, explain in {{LEARNER_LANGUAGE}}.\n{{#romanize}}Romanize.{{/romanize}}{{#wholeLesson}}WordRules.{{/wholeLesson}}{{#patternTable}}TableRules.{{/patternTable}}ConversationRules.",
 }));
 
 vi.mock("./respelling.prompt.md", () => ({
@@ -28,7 +28,7 @@ vi.mock("./language-lesson-fix.prompt.md", () => ({
 }));
 
 vi.mock("./language-lesson-activities.prompt.md", () => ({
-  default: "Write only {{#patternTable}}the table and {{/patternTable}}the dialogue.",
+  default: "Write only {{#patternTable}}the table and {{/patternTable}}the conversation.",
 }));
 
 vi.mock("ai", async (importOriginal) => {
@@ -37,7 +37,7 @@ vi.mock("ai", async (importOriginal) => {
 });
 
 const WRITTEN = {
-  dialogue: null,
+  conversation: null,
   patternTable: null,
   practice: [],
   sentences: [
@@ -203,7 +203,7 @@ describe(generateLanguageLessonActivities, () => {
     vi.clearAllMocks();
 
     vi.mocked(generateText).mockResolvedValue(
-      createGenerateTextResult({ dialogue: null, patternTable: null }),
+      createGenerateTextResult({ conversation: null, patternTable: null }),
     );
   });
 
@@ -214,7 +214,7 @@ describe(generateLanguageLessonActivities, () => {
     });
 
     expect(systemPrompt).toMatch(/US English.*Português Brasileiro/u);
-    expect(systemPrompt).toContain("TableRules.DialogueRules.");
+    expect(systemPrompt).toContain("TableRules.ConversationRules.");
     expect(systemPrompt).not.toContain("WordRules.");
     expect(userPrompt).toContain('"sentence": "How much is the rent?"');
 
@@ -223,8 +223,8 @@ describe(generateLanguageLessonActivities, () => {
     });
   });
 
-  it("writes only the dialogue for a lesson that keeps its pattern table", async () => {
-    vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ dialogue: null }));
+  it("writes only the conversation for a lesson that keeps its pattern table", async () => {
+    vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ conversation: null }));
 
     const { data, systemPrompt } = await generateLanguageLessonActivities({
       ...published,
@@ -233,6 +233,6 @@ describe(generateLanguageLessonActivities, () => {
 
     await expect(readSchema()).resolves.not.toContain('"patternTable"');
     expect(systemPrompt).not.toContain("TableRules.");
-    expect(data).toStrictEqual({ dialogue: null, patternTable: null });
+    expect(data).toStrictEqual({ conversation: null, patternTable: null });
   });
 });

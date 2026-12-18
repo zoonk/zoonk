@@ -25,6 +25,7 @@ export type QuestionAction =
   | "saveRule"
   | "seeAnswer"
   | "seeResult"
+  | "send"
   | "start"
   | "tryAgain";
 
@@ -51,6 +52,10 @@ function useActionLabel(action: QuestionAction): string {
     saveRule: t("Save rule"),
     seeAnswer: t("See answer"),
     seeResult: t("See result"),
+    send: t({
+      description: "Sends the learner's reply in a lesson's conversation to be checked.",
+      message: "Send",
+    }),
     start: t({
       description: "[start-button] Button that starts a learning activity.",
       message: "Start",

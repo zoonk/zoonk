@@ -15,6 +15,8 @@ import com.zoonk.api.models.LessonExerciseAlphabetWord
 import com.zoonk.api.models.LessonExerciseFillBlankContent
 import com.zoonk.api.models.LessonExerciseMatchColumnsContentPairsInner
 import com.zoonk.api.models.LessonExerciseMultipleChoiceContent
+import com.zoonk.api.models.LessonExerciseReplyContent
+import com.zoonk.api.models.LessonExerciseReplyContentThreadInner
 
 // The contract's names for a language screen's parts, so code reads by meaning, not by union position.
 typealias ExerciseWord = LessonExerciseAlphabetWord
@@ -26,6 +28,8 @@ typealias AlphabetContent = LessonExerciseAlphabetContent
 typealias FillBlankContent = LessonExerciseFillBlankContent
 typealias MatchPair = LessonExerciseMatchColumnsContentPairsInner
 typealias MultipleChoiceContent = LessonExerciseMultipleChoiceContent
+typealias ReplyContent = LessonExerciseReplyContent
+typealias ReplyLine = LessonExerciseReplyContentThreadInner
 
 /** What every language screen carries, with its kind's own content; the generated union has eight copies. */
 @Immutable
@@ -58,6 +62,12 @@ sealed interface ExerciseContent {
 
     data class MultipleChoice(
         val content: MultipleChoiceContent,
+    ) : ExerciseContent
+
+    /** A turn of a conversation: the reply is the shared sentence; [id] is the turn's, which its line plays once for. */
+    data class Reply(
+        val content: ReplyContent,
+        val id: String,
     ) : ExerciseContent
 
     /** Listening, reading, translation and vocabulary read the shared word or sentence. */
@@ -158,6 +168,22 @@ fun LanguageExercise.toExercise(): Exercise? =
                     readingPromptWords,
                     matchColumnsRightItems,
                     ExerciseContent.Shared,
+                )
+            }
+        }
+
+        is LessonExercise.LessonExerciseReplyValue -> {
+            with(value) {
+                Exercise(
+                    word,
+                    sentence,
+                    translationOptions,
+                    fillBlankOptions,
+                    wordBankOptions,
+                    sentenceWordOptions,
+                    readingPromptWords,
+                    matchColumnsRightItems,
+                    ExerciseContent.Reply(content, id.toString()),
                 )
             }
         }

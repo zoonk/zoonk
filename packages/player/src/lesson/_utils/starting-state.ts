@@ -12,6 +12,7 @@ import {
   type PlayableLibraryLesson,
   type PlayableLibraryStep,
 } from "../lesson-player-types";
+import { skipSteps } from "./lesson-flow";
 import { revealGuess } from "./lesson-results";
 import { resumeLesson } from "./lesson-resume";
 
@@ -50,6 +51,7 @@ function toFirstAnswer({
 export function createStartingState({
   firstAnswer,
   lesson,
+  optionalStepIds,
   order,
   place,
   resume,
@@ -57,6 +59,7 @@ export function createStartingState({
 }: {
   firstAnswer: LessonPlayerAnswer | string | null;
   lesson: PlayableLibraryLesson;
+  optionalStepIds: readonly string[];
   order?: Pick<PlayerLessonOrder, "noticeOwed" | "value">;
   place?: LessonPlace;
   resume: LessonRunAnswers;
@@ -65,13 +68,14 @@ export function createStartingState({
   const first = lesson.steps[0];
   const answer = first && firstAnswer ? toFirstAnswer({ first, firstAnswer }) : null;
 
-  const initial = { ...lesson, hasMap: lesson.summary !== null, situationContexts };
+  const state = skipSteps(
+    createInitialState({ ...lesson, hasMap: lesson.summary !== null, situationContexts }, order),
+    optionalStepIds,
+  );
 
   if (!first || !answer || place) {
-    return resumeLesson(createInitialState(initial, order), resume, place);
+    return resumeLesson(state, resume, place);
   }
-
-  const state = createInitialState(initial, order);
 
   if (resume.some(({ stepId }) => stepId in state.steps)) {
     return resumeLesson(state, resume);

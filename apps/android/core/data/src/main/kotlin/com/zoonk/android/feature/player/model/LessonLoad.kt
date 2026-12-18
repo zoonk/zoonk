@@ -519,6 +519,7 @@ private fun PlayableLibraryStepLanguageExercise.Kind.toStepKind() =
         PlayableLibraryStepLanguageExercise.Kind.MATCH_COLUMNS -> StepKind.MatchColumns
         PlayableLibraryStepLanguageExercise.Kind.MULTIPLE_CHOICE -> StepKind.MultipleChoice
         PlayableLibraryStepLanguageExercise.Kind.READING -> StepKind.Reading
+        PlayableLibraryStepLanguageExercise.Kind.REPLY -> StepKind.Reply
         PlayableLibraryStepLanguageExercise.Kind.TRANSLATION -> StepKind.Translation
         PlayableLibraryStepLanguageExercise.Kind.VOCABULARY -> StepKind.Vocabulary
     }

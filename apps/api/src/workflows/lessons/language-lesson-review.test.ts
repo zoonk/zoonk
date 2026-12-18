@@ -13,7 +13,7 @@ import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import {
-  languageDialogue,
+  languageConversation,
   languageLessonDraft,
   languagePatternTable,
 } from "../../../../../packages/core/src/library/language/_test-utils/language-lesson-draft";
@@ -182,12 +182,12 @@ describe("a language lesson's review", () => {
     });
   });
 
-  it("publishes the dialogue and pattern table the writer wrote, reviewed with the other screens", async () => {
+  it("publishes the conversation and pattern table the writer wrote, reviewed with the other screens", async () => {
     vi.mocked(checkLanguageLesson).mockResolvedValue(review([]));
 
     const { lessonId } = await writeLanguageLesson([
       taskResult(
-        { ...DRAFT, dialogue: languageDialogue(), patternTable: languagePatternTable() },
+        { ...DRAFT, conversation: languageConversation(), patternTable: languagePatternTable() },
         "openai/gpt-6.1-terra",
       ),
     ]);
@@ -195,13 +195,27 @@ describe("a language lesson's review", () => {
     const activities = await prisma.step.findMany({
       orderBy: { position: "asc" },
       select: { clipsOwedAt: true, content: true },
-      where: { kind: "activity", lessonId },
+      where: { kind: { in: ["activity", "reply"] }, lessonId },
     });
 
     expect(activities).toMatchObject([
       { clipsOwedAt: null, content: { template: "patternTable" } },
-      { clipsOwedAt: expect.any(Date), content: { template: "dialogueSimulator" } },
+      { clipsOwedAt: expect.any(Date), content: { cue: "Pergunte o valor do aluguel." } },
+      { clipsOwedAt: expect.any(Date), content: { cue: "Diga que vai ficar com o apartamento." } },
     ]);
+
+    const links = await prisma.lessonSentence.findMany({
+      include: { sentence: true },
+      orderBy: { position: "asc" },
+      where: { lessonId },
+    });
+
+    expect(links.map(({ sentence }) => sentence.sentence)).toStrictEqual([
+      ...DRAFT.sentences.map(({ sentence }) => sentence),
+      "I'll take it.",
+    ]);
+
+    expect(links.at(-1)?.ordersOwedAt).toBeInstanceOf(Date);
 
     expect(start).toHaveBeenCalledWith(lessonClipsWorkflow, [{ analytics: undefined, lessonId }], {
       hook: { token: getLessonClipsToken(lessonId) },
@@ -210,23 +224,29 @@ describe("a language lesson's review", () => {
     expect(checkLanguageLesson).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         screens: expect.arrayContaining([
-          { content: expect.objectContaining({ template: "dialogueSimulator" }), kind: "activity" },
+          {
+            content: expect.objectContaining({
+              answer: "How much is the rent?",
+              extraTiles: ["are", "many"],
+            }),
+            kind: "reply",
+          },
         ]),
       }),
     );
   });
 
-  it("publishes the lesson without a dialogue it can't grade, and records why", async () => {
+  it("publishes the lesson without a conversation it can't grade, and records why", async () => {
     vi.mocked(checkLanguageLesson).mockResolvedValue(review([]));
-    const dialogue = languageDialogue();
-    const replies = dialogue.replies.map((reply) => ({ ...reply, isBest: true }));
+    const conversation = languageConversation();
+    conversation.turns[1]!.reply.sentence = "Thanks!";
 
     const { lessonId, result } = await writeLanguageLesson([
-      taskResult({ ...DRAFT, dialogue: { ...dialogue, replies } }, "openai/gpt-6.1-terra"),
+      taskResult({ ...DRAFT, conversation }, "openai/gpt-6.1-terra"),
     ]);
 
     expect(result).toStrictEqual({ lessonId, status: "ready" });
-    await expect(prisma.step.count({ where: { kind: "activity", lessonId } })).resolves.toBe(0);
+    await expect(prisma.step.count({ where: { kind: "reply", lessonId } })).resolves.toBe(0);
 
     await expect(
       prisma.lessonQualityDecision.findFirst({ where: { lessonId, phase: "codeCheck" } }),

@@ -142,6 +142,7 @@ internal fun SayItStep(
             feedback = null,
             index = run.index,
             language = task.language,
+            targetLanguage = language.languages.target,
             dispute = null,
             onDispute = {},
             onSendRecording = {},

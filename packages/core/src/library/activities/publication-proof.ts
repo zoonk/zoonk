@@ -30,10 +30,6 @@ function keyLabels(content: Instrument): string[][] {
     return [content.fields.nodes.map((node) => node.label)];
   }
 
-  if (content.template === "dialogueSimulator") {
-    return [content.fields.replies.map((reply) => reply.text)];
-  }
-
   if (content.template === "patternTable") {
     return [content.fields.rows.map((row) => row.label)];
   }

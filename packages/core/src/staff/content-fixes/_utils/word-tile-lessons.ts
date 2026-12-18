@@ -44,7 +44,7 @@ export async function findLessonsWithWordTiles(
   const [steps, sentenceLinks, wordLinks] = await Promise.all([
     db.step.findMany({
       select: { content: true, kind: true, lessonId: true, sentenceId: true },
-      where: { ...CURRENT_STEPS, kind: { in: ["fillBlank", "reading"] }, lesson },
+      where: { ...CURRENT_STEPS, kind: { in: ["fillBlank", "reading", "reply"] }, lesson },
     }),
     db.lessonSentence.findMany({
       select: {

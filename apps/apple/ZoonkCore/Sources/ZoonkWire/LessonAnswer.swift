@@ -27,6 +27,7 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
   case translation(selectedOptionId: String)
   case fillBlank(userAnswers: [String])
   case reading(arrangedWords: [String])
+  case reply(arrangedWords: [String])
   case listening(arrangedWords: [String])
   case matchColumns(userPairs: [Pair], mistakes: Int)
   /// An answer to a kind of screen this build doesn't know, given where it's known (the web, a newer
@@ -68,6 +69,8 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
       self = .fillBlank(userAnswers: try container.decode([String].self, forKey: .userAnswers))
     case "reading":
       self = .reading(arrangedWords: try container.decode([String].self, forKey: .arrangedWords))
+    case "reply":
+      self = .reply(arrangedWords: try container.decode([String].self, forKey: .arrangedWords))
     case "listening":
       self = .listening(arrangedWords: try container.decode([String].self, forKey: .arrangedWords))
     case "matchColumns":
@@ -122,6 +125,9 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
       try container.encode(userAnswers, forKey: .userAnswers)
     case .reading(let arrangedWords):
       try container.encode("reading", forKey: .kind)
+      try container.encode(arrangedWords, forKey: .arrangedWords)
+    case .reply(let arrangedWords):
+      try container.encode("reply", forKey: .kind)
       try container.encode(arrangedWords, forKey: .arrangedWords)
     case .listening(let arrangedWords):
       try container.encode("listening", forKey: .kind)

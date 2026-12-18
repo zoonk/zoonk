@@ -23,6 +23,7 @@ function getAnswerFingerprint(answer: LessonQuestionAnswer): unknown[] {
       return [answer.kind, answer.userAnswers];
     case "listening":
     case "reading":
+    case "reply":
       return [answer.kind, answer.arrangedWords];
     case "matchColumns":
       return [

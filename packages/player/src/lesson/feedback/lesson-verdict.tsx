@@ -109,11 +109,16 @@ export function getVerdictTone(shown: ShownVerdict): VerdictTone {
 /**
  * Why an answer wasn't checked: a question checked a few times today, or a screen a fix changed
  * after the learner started, which has no answer to show since they may still see the old screen.
+ * A reply shows its right reply alone: the learner just goes on.
  */
-function useUncheckedReason(result: LessonStepResult): string | null {
+function useUncheckedReason({ result, step }: Pick<ShownVerdict, "result" | "step">) {
   const t = useExtracted();
 
   if (result.checked || result.answerText === null) {
+    return null;
+  }
+
+  if (step.kind === "reply" && result.correctAnswer) {
     return null;
   }
 
@@ -311,7 +316,7 @@ export function LessonVerdict({
   const audio = usePromptAudio();
   const listenAgain = fixing && shown.step.kind === "listening" && audio && !audio.failed;
   const answer = getBarAnswer(shown);
-  const unchecked = useUncheckedReason(result);
+  const unchecked = useUncheckedReason(shown);
 
   const { reason } = getVerdictReason({
     feedback: getBarFeedback(shown),

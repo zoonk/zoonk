@@ -7,13 +7,12 @@ import {
   getArrangeBankWords,
 } from "../../player/contracts/arrange-bank-words";
 import { keepOtherArrangeOrders } from "../../player/contracts/arrange-word-orders";
-import { type ArrangeText } from "../../player/contracts/arrange-words-answers";
 
 export type SentenceOrders = { otherOrders: string[]; otherTranslationOrders: string[] };
 
 type OrderLanguages = { learnerLanguage: string; targetLanguage: string };
 
-type Side = ArrangeText["kind"];
+type Side = "reading" | "listening";
 
 /** The bank one side shows: a reading builds the sentence, a listening its translation. */
 function toBank({

@@ -1,13 +1,16 @@
 import { serializeExerciseSteps } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { expectCount } from "../_test-utils/activity-player";
+import { atViewport } from "../_test-utils/browser-viewport";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import {
   type LessonPlayerAdapters,
   type PlayableLanguageStep,
 } from "../lesson/lesson-player-types";
+import { getPreviewEntry, previewLesson } from "../preview/preview-catalog";
 import { buildLesson, localAdapters } from "../preview/preview-lesson";
+import { replyTurn } from "../preview/preview-replies";
 import { spokenAnswerStep } from "../preview/preview-steps";
 
 const SENTENCE = "Quando pioveva l'autobus è arrivato";
@@ -123,6 +126,137 @@ describe("word orders", () => {
 
 const CHECK_FAILED = "We couldn’t check your answer this time. Try again.";
 const WRONG_ORDER = ["pioveva", "Quando", "l'autobus", "è", "arrivato"];
+
+describe("a conversation's accepted reply", () => {
+  it("shows the reply the learner sent in Explain and on the next turn", async () => {
+    const conversation = getPreviewEntry("language-reply-conversation");
+    assert(conversation);
+
+    await atViewport({ height: 844, width: 390 }, async () => {
+      renderLessonPlayer({ lesson: previewLesson(conversation, "answering") });
+      const send = page.getByRole("button", { name: /^Send/u });
+      const sent = page.getByRole("listitem").filter({ hasText: "You say:" }).last();
+
+      await placeWords(["yes", "I", "saw", "it", "online"]);
+      await send.click();
+      await page.getByRole("button", { name: /^Continue/u }).click();
+
+      await placeWords(["near", "the", "station"]);
+      await send.click();
+      await feedback.getByRole("button", { name: "Explain" }).click();
+
+      await expect.element(page.getByText("Is it near the station?")).toBeVisible();
+      await expect.element(sent).toMatchTextContent("You say: Near the station?");
+
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: /^Continue/u })
+        .click();
+
+      await expect.element(sent).toMatchTextContent("You say: Near the station?");
+      await expect.element(page.getByText("Is it near the station?")).not.toBeInTheDocument();
+    });
+  });
+});
+
+const TICKET_REPLY = "Solo andata, grazie.";
+const TICKET_WHY = "Solo andata is a one-way ticket.";
+
+function ticketLesson() {
+  const step = replyTurn({
+    conversation: {
+      language: "en",
+      partner: "Ticket clerk",
+      targetLanguage: "it",
+      turns: [
+        {
+          cue: "Ask for a one-way ticket and say thanks.",
+          distractors: ["ritorno"],
+          explanation: TICKET_WHY,
+          sentence: TICKET_REPLY,
+          them: { text: "Vuole anche il ritorno?", translation: "Do you want a return too?" },
+          translation: "One way, thank you.",
+        },
+      ],
+    },
+    id: crypto.randomUUID(),
+    index: 0,
+  });
+
+  return buildLesson([step], { language: "en", targetLanguage: "it" });
+}
+
+function serverVerdict(result: { checked: boolean; isCorrect: boolean }) {
+  return vi.fn<LessonPlayerAdapters["checkStep"]>(async () => ({
+    result: {
+      ...result,
+      correctAnswer: TICKET_REPLY,
+      corrections: [],
+      expected: null,
+      feedback: result.checked ? TICKET_WHY : null,
+      keyPoints: null,
+      savedMistake: false,
+      score: null,
+      spelling: null,
+    },
+    status: "checked",
+  }));
+}
+
+describe("a conversation reply no listed answer matches", () => {
+  const send = page.getByRole("button", { name: /^Send/u });
+  const placed = page.getByRole("group", { name: "Your answer" });
+
+  it("asks the server, and shows one it accepts as sent, with the lesson's reply and its reason in Explain", async () => {
+    const lesson = ticketLesson();
+    const checkStep = serverVerdict({ checked: true, isCorrect: true });
+    renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
+
+    await placeWords(["grazie", "solo", "andata"]);
+    await send.click();
+
+    await expect.element(feedback.getByText("Correct!")).toBeVisible();
+
+    expect(checkStep.mock.calls[0]?.[0].answer).toStrictEqual({
+      arrangedWords: ["grazie.", "Solo", "andata,"],
+      kind: "reply",
+    });
+
+    await expect.element(feedback.getByText(TICKET_WHY)).not.toBeInTheDocument();
+
+    await expectCount(placed.getByRole("button", { name: /\. Correct\.$/u }), 3);
+
+    await feedback.getByRole("button", { name: "Explain" }).click();
+
+    await expect.element(explain.getByText("Also correct:")).toBeVisible();
+    await expect.element(explain.getByText(TICKET_REPLY, { exact: true })).toBeVisible();
+    await expect.element(explain.getByText(TICKET_WHY)).toBeVisible();
+
+    await expect
+      .element(explain.getByRole("listitem").filter({ hasText: "You say:" }).last())
+      .toMatchTextContent("You say: grazie solo andata");
+  });
+
+  it("shows one nobody could check as the lesson's reply alone, with no marks and no daily limit", async () => {
+    const lesson = ticketLesson();
+    const checkStep = serverVerdict({ checked: false, isCorrect: false });
+    renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
+
+    await placeWords(["grazie", "solo", "andata"]);
+    await send.click();
+
+    await expect.element(feedback.getByText("Not checked this time")).toBeVisible();
+    await expect.element(feedback.getByText(TICKET_REPLY)).toBeVisible();
+    await expect.element(feedback.getByText(/checked a few times today/u)).not.toBeInTheDocument();
+
+    await expectCount(
+      placed.getByRole("button", { name: /Correct\.$|Incorrect\.$|Remove\.$/u }),
+      0,
+    );
+
+    await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
+  });
+});
 
 describe("pending word orders", () => {
   it.each([
@@ -285,7 +419,7 @@ describe("pending word orders", () => {
     await expect.element(check).toHaveAttribute("aria-busy", "true");
 
     const answer = page.getByRole("group", { name: "Your answer" });
-    const firstPlaced = answer.getByRole("button", { name: "Position 1: pioveva. Remove." });
+    const firstPlaced = answer.getByRole("button", { exact: true, name: "pioveva" });
 
     await expect.element(firstPlaced).toBeDisabled();
 
@@ -301,7 +435,7 @@ describe("pending word orders", () => {
 
     await expect.element(page.getByText(CHECK_FAILED)).toBeVisible();
 
-    await firstPlaced.click();
+    await answer.getByRole("button", { name: "Position 1: pioveva. Remove." }).click();
 
     await expect.element(answer.getByRole("button", { name: /pioveva/u })).not.toBeInTheDocument();
   });

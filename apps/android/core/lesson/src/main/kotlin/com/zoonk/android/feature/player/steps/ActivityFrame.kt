@@ -22,7 +22,6 @@ import com.zoonk.android.feature.activities.code.codeRunnerRenderer
 import com.zoonk.android.feature.activities.code.codeTracerRenderer
 import com.zoonk.android.feature.activities.code.patternTesterRenderer
 import com.zoonk.android.feature.activities.code.sqlPlaygroundRenderer
-import com.zoonk.android.feature.activities.dialogueSimulatorRenderer
 import com.zoonk.android.feature.activities.findErrorRenderer
 import com.zoonk.android.feature.activities.geometry.geometryBoardRenderer
 import com.zoonk.android.feature.activities.geometry.lineCrossingRenderer
@@ -107,7 +106,6 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "codeRunner" to codeRunnerRenderer,
         "codeTracer" to codeTracerRenderer,
         "combinationGrid" to combinationGridRenderer,
-        "dialogueSimulator" to dialogueSimulatorRenderer,
         "distributionExplorer" to distributionExplorerRenderer,
         "findError" to findErrorRenderer,
         "formulaModel" to formulaModelRenderer,

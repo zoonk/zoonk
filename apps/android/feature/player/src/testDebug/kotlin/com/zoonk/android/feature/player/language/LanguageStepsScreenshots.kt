@@ -9,11 +9,17 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
+import com.zoonk.android.R
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
@@ -26,6 +32,7 @@ import com.zoonk.android.feature.player.LESSON_ID
 import com.zoonk.android.feature.player.LessonEnding
 import com.zoonk.android.feature.player.LessonPlayer
 import com.zoonk.android.feature.player.LessonPlayerExits
+import com.zoonk.android.feature.player.LessonPlayerHarness
 import com.zoonk.android.feature.player.LessonPlayerStore
 import com.zoonk.android.feature.player.LessonPlayerViewModel
 import com.zoonk.android.feature.player.LocalLessonSpeech
@@ -51,7 +58,10 @@ import com.zoonk.android.feature.player.playable
 import com.zoonk.android.feature.player.testTutor
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.scaffold.unfoldBook
 import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.captureScreenRender
+import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.PlayableLibraryStepSummaryContentIdeasInner
@@ -77,7 +87,10 @@ import kotlin.time.Instant
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class LanguageStepsScreenshots {
-    @get:Rule
+    @get:Rule(order = 0)
+    val folds = WindowLayoutInfoPublisherRule()
+
+    @get:Rule(order = 1)
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
@@ -108,8 +121,71 @@ class LanguageStepsScreenshots {
     }
 
     @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneHeightAtTwiceTheFontSize() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture("phone-height-font200", repliesOnly = true)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xxhdpi")
+    fun smallPhone() = capture("small-phone", repliesOnly = true)
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xxhdpi")
+    fun smallPhoneWithLargeText() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        capture("small-phone-large-text", repliesOnly = true)
+    }
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-land-xxhdpi")
+    fun landscapePhone() = capture("landscape-phone", repliesOnly = true)
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-land-xxhdpi")
+    fun landscapeReplyRetry() {
+        val player = LessonPlayerHarness(compose) { temporary.newFolder() }
+        player.play(reply("italian", 1), withSpeech = true, targetLanguage = "it") {
+            grade = { _, _ -> checkResult(checks.size > 1, "Solo andata means a one-way trip.", correctAnswer = "Solo andata, grazie.") }
+        }
+
+        fun capture(stage: String) {
+            compose.waitForIdle()
+            write("reply-retry-$stage-landscape-phone", compose.onRoot().captureRender().asAndroidBitmap())
+        }
+
+        compose.onNodeWithText("solo").tapForRender()
+        capture("before")
+        compose.onNodeWithText(compose.activity.getString(R.string.player_action_send)).tapForRender()
+        capture("sent")
+        compose.onNodeWithText(compose.activity.getString(R.string.player_action_try_again)).tapForRender()
+        capture("again")
+        compose.onNodeWithText("andata").tapForRender()
+        compose.onNodeWithText("grazie").tapForRender()
+        capture("complete")
+        compose.onNodeWithText(compose.activity.getString(R.string.player_action_send)).tapForRender()
+        capture("right")
+    }
+
+    @Test
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun tablet() = capture("tablet")
+
+    @Test
+    @Config(qualifiers = "w1100dp-h720dp-land-xhdpi")
+    fun shortTabletWithLargeText() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        capture("short-tablet", repliesOnly = true)
+    }
+
+    @Test
+    @Config(qualifiers = "w852dp-h883dp-xhdpi")
+    fun book() = capture("book", fold = true)
+
+    @Test
+    @Config(qualifiers = "w707dp-h823dp-xhdpi")
+    fun smallBook() = capture("small-book", fold = true)
 
     private val tipWithoutSteps =
         LessonStep(
@@ -201,6 +277,57 @@ class LanguageStepsScreenshots {
             promptWords = promptWords("Quando" to null, "chovia" to null, "o" to null, "ônibus" to null, "chegou" to null),
         )
 
+    private fun reply(
+        conversation: String,
+        turn: Int,
+    ) = listOf(ReplyFixtures.steps(conversation)[turn])
+
+    private fun replyChecked(
+        conversation: String,
+        turn: Int,
+        words: List<String>,
+        right: Boolean,
+        correctAnswer: String? = null,
+    ): Array<LessonAction> {
+        val id = reply(conversation, turn).single().id
+        val sentence = (reply(conversation, turn).single().content as StepContent.Language).exercise.toExercise()?.sentence
+        return arrayOf(
+            LessonAction.SelectAnswer(id, LessonAnswer.Reply(words)),
+            LessonAction.CheckStarted(id),
+            LessonAction.CheckResolved(
+                id,
+                checkResult(right, sentence?.explanation, correctAnswer = correctAnswer).toStepResult(null),
+                counts = true,
+            ),
+        )
+    }
+
+    /** A reply nobody listed that the server couldn't judge: the lesson sends no text for it, as main's does. */
+    private fun replyUnchecked(
+        conversation: String,
+        turn: Int,
+        words: List<String>,
+    ): Array<LessonAction> {
+        val step = reply(conversation, turn).single()
+        val sentence = (step.content as StepContent.Language).exercise.toExercise()?.sentence
+        return arrayOf(
+            LessonAction.SelectAnswer(step.id, LessonAnswer.Reply(words)),
+            LessonAction.CheckStarted(step.id),
+            LessonAction.CheckResolved(
+                step.id,
+                checkResult(false, checked = false, correctAnswer = sentence?.sentence).toStepResult(""),
+                counts = false,
+            ),
+        )
+    }
+
+    /** The conversations' languages, by state; the rest are a Spanish lesson in English. */
+    private val replyLanguages =
+        mapOf(
+            "reply-japanese" to "japanese",
+            "reply-same-language" to "sameLanguage",
+        )
+
     private fun at(
         steps: List<LessonStep>,
         vararg actions: LessonAction,
@@ -228,6 +355,12 @@ class LanguageStepsScreenshots {
             counts = true,
         ),
     )
+
+    private val alternatives =
+        ReplyFixtures.steps("italian").take(2).let { (first, next) ->
+            listOf(ReplyFixtures.withAlternative(first, "Per", "Firenze."), ReplyFixtures.withAlternative(next, "Solo", "andata."))
+        }
+    private val sentFirst = replyChecked("italian", 0, listOf("per", "Firenze."), right = true, correctAnswer = "Un biglietto per Firenze.")
 
     private val states: List<Triple<String, List<LessonStep>, Array<LessonAction>>> =
         screens.map { (name, steps) -> Triple(name, steps, emptyArray<LessonAction>()) } +
@@ -267,6 +400,36 @@ class LanguageStepsScreenshots {
                     ),
                 ),
                 Triple("fill-blank-right", listOf(fillBlank("s")), checked(LessonAnswer.FillBlank(listOf("pay")), true, "You pay rent.")),
+                Triple("reply-first", reply("italian", 0), emptyArray()),
+                Triple("reply-alternative-next", alternatives, sentFirst + LessonAction.Continue),
+                Triple(
+                    "reply-alternative-right",
+                    alternatives,
+                    sentFirst + LessonAction.Continue +
+                        replyChecked("italian", 1, listOf("Solo", "andata,"), right = true, correctAnswer = "Solo andata, grazie."),
+                ),
+                Triple("reply-next", reply("italian", 1), emptyArray()),
+                Triple(
+                    "reply-building",
+                    reply("italian", 1),
+                    arrayOf(LessonAction.SelectAnswer(reply("italian", 1).single().id, LessonAnswer.Reply(listOf("Solo", "andata,")))),
+                ),
+                Triple("reply-right", reply("italian", 1), replyChecked("italian", 1, listOf("Solo", "andata,", "grazie."), right = true)),
+                Triple(
+                    "reply-first-miss",
+                    reply("italian", 2),
+                    replyChecked("italian", 2, listOf("Sì,", "la", "prendo."), right = false, correctAnswer = "Sì, lo prendo."),
+                ),
+                Triple(
+                    "reply-second-miss",
+                    reply("italian", 2),
+                    replyChecked("italian", 2, listOf("Sì,", "la", "prendo."), right = false, correctAnswer = "Sì, lo prendo.") +
+                        LessonAction.TryAgain +
+                        replyChecked("italian", 2, listOf("Sì,", "lo", "prendi"), right = false, correctAnswer = "Sì, lo prendo."),
+                ),
+                Triple("reply-unchecked", reply("italian", 1), replyUnchecked("italian", 1, listOf("Solo", "andata,"))),
+                Triple("reply-japanese", reply("japanese", 1), emptyArray()),
+                Triple("reply-same-language", reply("sameLanguage", 1), emptyArray()),
                 Triple(
                     "multiple-choice-wrong",
                     listOf(multipleChoice("s")),
@@ -278,6 +441,8 @@ class LanguageStepsScreenshots {
         name: String,
         dark: Boolean = false,
         moreContrast: Boolean = false,
+        fold: Boolean = false,
+        repliesOnly: Boolean = fold,
     ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
@@ -295,7 +460,13 @@ class LanguageStepsScreenshots {
 
         compose.setContent {
             val (shown, steps, actions) = states[index]
-            val lesson = playable(steps).copy(title = "Language practice", targetLanguage = "es")
+            val conversation = replyLanguages[shown] ?: "italian".takeIf { shown.startsWith("reply-") }
+            val lesson =
+                playable(steps).copy(
+                    title = "Language practice",
+                    language = conversation?.let(ReplyFixtures::language) ?: "en",
+                    targetLanguage = conversation?.let(ReplyFixtures::targetLanguage) ?: "es",
+                )
             val viewModel =
                 viewModel(key = "screen-$index") {
                     LessonPlayerViewModel(
@@ -321,10 +492,40 @@ class LanguageStepsScreenshots {
                 }
             }
         }
+        if (fold) compose.unfoldBook(folds)
         states.indices.forEach { screen ->
+            if (repliesOnly && !states[screen].first.startsWith("reply-")) return@forEach
             index = screen
             compose.waitForIdle()
-            write("${states[screen].first}-$name", compose.onRoot().captureRender().asAndroidBitmap())
+            val state = states[screen].first
+            write("$state-$name", compose.onRoot().captureRender().asAndroidBitmap())
+            when (state) {
+                "reading" -> {
+                    compose.onNodeWithText("see").tapForRender()
+                    compose.waitForIdle()
+                    write("reading-meaning-$name", compose.captureScreenRender().asAndroidBitmap())
+                }
+
+                "reply-first" -> {
+                    val exercise = (states[screen].second.single().content as StepContent.Language).exercise.toExercise()
+                    val line = (exercise?.content as ExerciseContent.Reply).content.thread.last()
+                    compose.onNode(hasText(line.text, substring = true)).tapForRender()
+                    compose.waitForIdle()
+                    write("reply-meaning-$name", compose.captureScreenRender().asAndroidBitmap())
+                }
+
+                "reply-building" -> {
+                    listOf("grazie", "sola", "andato").forEach { compose.onAllNodesWithText(it).onLast().tapForRender() }
+                    compose.waitForIdle()
+                    write("reply-grown-$name", compose.onRoot().captureRender().asAndroidBitmap())
+                }
+
+                "reply-right", "reply-second-miss", "reply-alternative-right" -> {
+                    compose.onNodeWithText(compose.activity.getString(R.string.verdict_explain)).tapForRender()
+                    compose.waitForIdle()
+                    write("$state-explain-$name", compose.captureScreenRender().asAndroidBitmap())
+                }
+            }
         }
     }
 

@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.player.engine
 
+import com.zoonk.android.feature.player.language.gradeListedReply
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
@@ -27,6 +28,7 @@ fun gradeOnDevice(
     step: LessonStep,
     answer: LessonAnswer,
 ): StepResult? {
+    if (answer is LessonAnswer.Reply) return step.gradeListedReply(answer)
     val check = (step.content as? StepContent.Check)?.content ?: return null
     val optionId = (answer as? LessonAnswer.Check)?.optionId ?: return null
     val picked = check.options.find { it.id == optionId } ?: return null

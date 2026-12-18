@@ -254,13 +254,14 @@ extension LessonStep {
 
 public enum LessonStepKind: String, Hashable, Sendable {
   case activity, alphabet, challenge, check, explanation, fillBlank, hook, listening
-  case matchColumns, multipleChoice, reading, simulation, spokenAnswer, summary, translation
-  case typedAnswer, unsupported, vocabulary, workedExample
+  case matchColumns, multipleChoice, reading, reply, simulation, spokenAnswer, summary
+  case translation, typedAnswer, unsupported, vocabulary, workedExample
 
   /// Read from the step's `exercise` rather than its `content`.
   var isLanguage: Bool {
     switch self {
-    case .alphabet, .fillBlank, .listening, .matchColumns, .multipleChoice, .reading, .translation,
+    case .alphabet, .fillBlank, .listening, .matchColumns, .multipleChoice, .reading, .reply,
+      .translation,
       .vocabulary:
       true
     default:
@@ -730,6 +731,21 @@ public struct LanguageExercise: Codable, Hashable, Sendable {
       public let url: String?
     }
 
+    public struct Line: Codable, Hashable, Sendable {
+      public enum Speaker: String, Codable, Sendable {
+        case them, you
+      }
+
+      public let speaker: Speaker
+      public let text: String
+      public let translation: String?
+      public let romanization: String?
+    }
+
+    // reply
+    public let partner: String?
+    public let thread: [Line]?
+    public let cue: String?
     // alphabet
     public let symbol: String?
     public let readingAid: String?

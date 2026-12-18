@@ -1,5 +1,6 @@
 import { exactFractionDigitsFor } from "@zoonk/utils/localized-number";
 import { formatMathAnswer } from "@zoonk/utils/math-answer";
+import { wordSeparator } from "@zoonk/utils/string";
 import {
   checkActivityAnswer,
   getActivityRoundedAnswer,
@@ -195,6 +196,8 @@ function describeExerciseAnswer({
         exercise.translationOptions.find((option) => option.id === answer.selectedOptionId)?.word ??
         null
       );
+    case "reply":
+      return answer.arrangedWords.join(wordSeparator(exercise.sentence?.sentence ?? ""));
     case "reading":
     case "listening":
       return answer.arrangedWords.join(" ");

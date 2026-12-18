@@ -138,7 +138,7 @@ describe(writeCheckedSentenceOrders, () => {
     });
 
     await expect(prisma.lessonSentence.findUniqueOrThrow({ where })).resolves.toMatchObject({
-      otherTranslationOrders: ["pago o aluguel", "o aluguel Eu pago"],
+      otherTranslationOrders: ["Pago o aluguel", "o aluguel Eu pago"],
     });
   });
 });

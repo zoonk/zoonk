@@ -886,6 +886,8 @@ class LessonPlayerReducerTest {
         assertEquals(listOf("q1"), resumed.retried)
         assertEquals("run", (resumed.run as LessonRun.Started).runId)
         assertEquals("e2", resumed.currentId)
+        assertFalse(resumed.enteredByContinue)
+        assertTrue(resumed.then(LessonAction.Continue).enteredByContinue)
     }
 
     /** #2293: Previous after a reopen shows the question as the learner left it: their answer and its verdict. */

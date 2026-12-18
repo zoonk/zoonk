@@ -7,6 +7,7 @@ import {
   fillBlankContentSchema,
   matchColumnsContentSchema,
   multipleChoiceContentSchema,
+  replyContentSchema,
 } from "./language-exercises";
 import { normalizeStepContentValue } from "./normalize-step-content";
 import { simulationContentSchema } from "./simulation-content";
@@ -47,6 +48,7 @@ export const stepContentSchemas = {
   matchColumns: matchColumnsContentSchema,
   multipleChoice: multipleChoiceContentSchema,
   reading: relationContentSchema,
+  reply: replyContentSchema,
   simulation: simulationContentSchema,
   spokenAnswer: spokenAnswerContentSchema,
   summary: summaryContentSchema,

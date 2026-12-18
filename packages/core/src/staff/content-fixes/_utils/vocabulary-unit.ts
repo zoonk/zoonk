@@ -1,13 +1,12 @@
 import { type TransactionClient } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
 import { type FollowUp } from "../../../follow-ups/follow-up-contract";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
-import { copySpokenSentence } from "../../../library/language/_utils/language-lesson-steps";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { type ContentFixEffect, type StoredChange } from "../contract";
 import { type FixContext } from "../handlers/fix-handler";
 import { findFixApprover } from "./fix-approver";
 import { type FixUnit } from "./resolved-change";
+import { copySentences, findSentenceCopies } from "./sentence-copies";
 import { findLessonsWithWordTiles } from "./word-tile-lessons";
 import { deleteWrittenFromScreens, writtenFromScreen } from "./written-from-screen";
 
@@ -94,39 +93,27 @@ async function findShowingScreens(
   return [...new Set(steps.map((step) => step.id))].toSorted();
 }
 
-/** A spoken screen copies its sentence's text and romanization and its lesson's translation. */
 function copiedWhere(change: StoredChange) {
-  const fields = changedFieldsOf(change);
+  if (change.op === "mergeInto" && change.model === "Sentence") {
+    return { id: { in: change.stepIds } };
+  }
 
-  if (change.model === "Sentence" && fields.length > 0) {
+  if (change.model === "Sentence" && changedFieldsOf(change).length > 0) {
     return { sentenceId: change.id };
   }
 
   const lessonId = lessonOf(change);
 
-  const bankChanged = ["translation", "distractors", "translationDistractors"].some((field) =>
-    fields.includes(field),
-  );
-
-  return change.model === "LessonSentence" && lessonId && bankChanged
+  return change.model === "LessonSentence" &&
+    lessonId &&
+    changedFieldsOf(change).includes("translation")
     ? { lessonId, sentenceId: change.id }
     : null;
 }
 
-function findCopyingScreens(db: TransactionClient, changes: readonly StoredChange[]) {
-  const where = changes
-    .map((change) =>
-      change.op === "mergeInto" ? { id: { in: change.spokenStepIds } } : copiedWhere(change),
-    )
-    .filter((condition) => condition !== null);
-
-  return where.length === 0
-    ? Promise.resolve([])
-    : db.step.findMany({
-        orderBy: { id: "asc" },
-        select: { content: true, id: true, lessonId: true, sentenceId: true },
-        where: { OR: where, kind: "spokenAnswer", ...CURRENT_STEPS },
-      });
+async function findCopyingScreens(db: TransactionClient, changes: readonly StoredChange[]) {
+  const where = changes.flatMap((change) => copiedWhere(change) ?? []);
+  return findSentenceCopies(db, where);
 }
 
 /** Word orders are built from a sentence's text and its lesson's translation. */
@@ -238,12 +225,13 @@ export async function vocabularyEffects(
   );
 
   const lessonIds = [...new Set([...shown, ...mergedLessonIds])].toSorted();
-  const written = await Promise.all(screens.map((stepId) => writtenFromScreen(db, stepId)));
+  const affected = new Set([...screens, ...copying.threads.map((step) => step.id)]);
+  const written = await Promise.all([...affected].map((stepId) => writtenFromScreen(db, stepId)));
 
   return [
     ...(lessonIds.length > 0 ? [{ kind: "lessonsUpdated" as const, lessonIds }] : []),
-    ...(copying.length > 0
-      ? [{ kind: "spokenScreensCopied" as const, stepIds: copying.map((step) => step.id) }]
+    ...(copying.spoken.length > 0
+      ? [{ kind: "spokenScreensCopied" as const, stepIds: copying.spoken.map((step) => step.id) }]
       : []),
     ...(orders.lessonIds.length > 0
       ? [{ kind: "sentenceOrdersOwed" as const, lessonIds: orders.lessonIds }]
@@ -251,49 +239,6 @@ export async function vocabularyEffects(
     ...pronunciations,
     ...written.flat(),
   ];
-}
-
-async function copySpokenScreens(tx: TransactionClient, changes: readonly StoredChange[]) {
-  const screens = await findCopyingScreens(tx, changes);
-
-  if (screens.length === 0) {
-    return;
-  }
-
-  const links = await tx.lessonSentence.findMany({
-    select: {
-      lessonId: true,
-      sentence: { select: { romanization: true, sentence: true } },
-      sentenceId: true,
-      translation: true,
-    },
-    where: {
-      OR: screens.flatMap(({ lessonId, sentenceId }) =>
-        sentenceId ? [{ lessonId, sentenceId }] : [],
-      ),
-    },
-  });
-
-  const linkOf = new Map(links.map((link) => [`${link.lessonId}:${link.sentenceId}`, link]));
-
-  for (const screen of screens) {
-    const link = linkOf.get(`${screen.lessonId}:${screen.sentenceId}`);
-
-    if (link && isJsonObject(screen.content)) {
-      const { romanization: _romanization, translation: _translation, ...kept } = screen.content;
-
-      // oxlint-disable-next-line no-await-in-loop -- Each screen gets its own content, and an interactive transaction runs one statement at a time.
-      await tx.step.update({
-        data: {
-          content: {
-            ...kept,
-            ...copySpokenSentence({ ...link.sentence, translation: link.translation }),
-          },
-        },
-        where: { id: screen.id },
-      });
-    }
-  }
 }
 
 async function oweSentenceOrders(
@@ -324,7 +269,7 @@ async function oweSentenceOrders(
 
 /**
  * What a word or sentence fix writes besides its own rows, recomputed from the rows as fixed, so
- * applying a revert puts them back the same way: spoken screens copy the sentence again, word
+ * applying a revert puts them back the same way: screens copy the sentence again, word
  * orders are owed again, and answers written from the old screens go. It writes only the lessons
  * `findLessonsWritten` finds, which approving locks first. Every lesson showing it, which for a
  * common word is a large share of its language, moves its version after this commits, as owed work.
@@ -337,8 +282,14 @@ export async function applyVocabularyUnit(
     unit,
   }: { changes: readonly StoredChange[]; context: FixContext; unit: VocabularyUnit },
 ): Promise<void> {
+  const [shown, copying] = await Promise.all([
+    findShowingScreens(tx, changes),
+    findCopyingScreens(tx, changes),
+  ]);
+
   const screens = [
-    ...(await findShowingScreens(tx, changes)),
+    ...shown,
+    ...copying.threads.map((step) => step.id),
     ...changes.flatMap((change) => (change.op === "mergeInto" ? change.stepIds : [])),
   ];
 
@@ -346,7 +297,7 @@ export async function applyVocabularyUnit(
     await deleteWrittenFromScreens(tx, screens);
   }
 
-  await copySpokenScreens(tx, changes);
+  await copySentences(tx, copying);
   const orders = await oweSentenceOrders(tx, { changes, context });
 
   await oweFollowUps({
