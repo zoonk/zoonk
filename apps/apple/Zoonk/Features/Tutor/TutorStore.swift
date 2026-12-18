@@ -189,7 +189,7 @@ final class TutorConversation {
       return
     }
 
-    let suggestion = draftSuggestion.flatMap { $0.label == question ? $0.lessonSuggestionID : nil }
+    let suggestion = draftSuggestion.flatMap { $0.label == question ? sent($0) : nil }
     await ask(question, suggestion: suggestion)
   }
 
@@ -228,7 +228,15 @@ final class TutorConversation {
 
   /// A lesson's own suggestion goes by its id, so its shared answer is reused.
   func send(_ suggestion: TutorSuggestion) async {
-    await ask(suggestion.label, suggestion: suggestion.lessonSuggestionID)
+    await ask(suggestion.label, suggestion: sent(suggestion))
+  }
+
+  /// How a tapped suggestion goes: a lesson's own by its id; any other is `personal`, so the
+  /// server keeps its words private and doesn't count it as typed. A call's go as typed, as on main.
+  private func sent(_ suggestion: TutorSuggestion) -> String? {
+    if let id = suggestion.lessonSuggestionID { return id }
+    if case .call = scope { return nil }
+    return "personal"
   }
 
   func canRetry(_ id: String) -> Bool {
