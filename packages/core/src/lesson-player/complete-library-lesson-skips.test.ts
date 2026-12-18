@@ -209,6 +209,10 @@ describe("non-language open-answer skips", () => {
     ).resolves.toMatchObject({ result: { checked: false }, status: "checked" });
 
     await expect(
+      startLibraryLesson({ input: { timeZone: TIME_ZONE }, lessonId: setup.lesson.id }),
+    ).resolves.toMatchObject({ run: { optionalStepIds: [stepId], runId } });
+
+    await expect(
       completeLibraryLesson({ input: { runId, timeZone: TIME_ZONE }, lessonId: setup.lesson.id }),
     ).resolves.toMatchObject({
       completion: { correctCount: 0, incorrectCount: 0 },

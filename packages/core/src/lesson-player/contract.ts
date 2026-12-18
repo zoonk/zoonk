@@ -219,7 +219,9 @@ export const libraryLessonRunSchema = z
     optionalStepIds: z
       .array(uuidSchema())
       .optional()
-      .describe("Questions with late numbered pictures"),
+      .describe(
+        "Questions the learner goes on without: late numbered pictures, and answers no model could check",
+      ),
     place: lessonPlaceSchema.optional(),
     replay: z
       .boolean()

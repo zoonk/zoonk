@@ -42,7 +42,7 @@ export async function gradeRunAnswer({
   });
 
   if (verdict && isRecorded && !verdict.checked) {
-    await excuseUncheckedAnswer({ runId: run.id, stepId: row.id });
+    await excuseUncheckedAnswer({ runId: run.id, stepId: row.id, userId });
   }
 
   return verdict;

@@ -1,21 +1,29 @@
 import "server-only";
 import { type LearningEvent, prisma } from "@zoonk/db";
+import { lockLearner } from "@zoonk/db/learner-writes";
 import { isJsonObject, readStringArray } from "@zoonk/utils/json";
+import { lockOpenRun } from "./lesson-runs";
 
 /**
  * An answer no listed answer matches that no model could check this time (the screen's grades
  * for the day ran out) is saved nowhere, so its sitting remembers the screen: the learner moved on
  * with a sample answer shown, and completion doesn't ask for that screen again.
  */
-export async function excuseUncheckedAnswer({ runId, stepId }: { runId: string; stepId: string }) {
+export async function excuseUncheckedAnswer({
+  runId,
+  stepId,
+  userId,
+}: {
+  runId: string;
+  stepId: string;
+  userId: string;
+}) {
+  // Reopening the lesson under another study session rewrites the run's ids under the learner's
+  // lock, so this write takes it too instead of racing that rewrite.
   await prisma.$transaction(async (tx) => {
-    const open = await tx.$queryRaw<{ id: string }[]>`
-      SELECT "id" FROM "learning_events"
-      WHERE "id" = ${runId}::uuid AND "ended_at" IS NULL
-      FOR UPDATE
-    `;
+    await lockLearner(tx, { userId });
 
-    if (open.length === 0) {
+    if (!(await lockOpenRun(tx, runId))) {
       return;
     }
 

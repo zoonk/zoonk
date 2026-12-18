@@ -21,7 +21,14 @@ export async function loadPlayedLesson({
   const progress = await loadProgressRuns({ lessonId, until: run.startedAt, userId });
   const sittings = progress.length > 0 ? progress : [run];
   const uncheckedStepIds = readUncheckedStepIds(sittings);
-  const excusedStepIds = [...skippedWritingStepIds, ...uncheckedStepIds, ...unplayableStepIds];
+
+  // An earlier sitting's excuse may name a version a fix has since replaced.
+  const excusedStepIds = [
+    ...skippedWritingStepIds,
+    ...readUncheckedStepIds([run]),
+    ...unplayableStepIds,
+  ];
+
   const since = sittings[0]?.startedAt;
 
   const version =
