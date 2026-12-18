@@ -11,40 +11,46 @@ private enum CountLayout: Equatable {
   }
 }
 
+private struct RefusedEdit {
+  let id = UUID()
+  let accepted: String
+  let text: String
+}
+
 /// A field that takes at most `limit` characters, drawn by `content` from the binding and
 /// selection it's handed. Near the limit, the field shows how many are left beside the text, so it
 /// never covers it. A single line keeps room for the count at its trailing end and centers it
 /// there. A field of several lines (`axis: .vertical`) keeps the text's full width and puts the
-/// count in a small row under its last line, at the text's trailing edge. A field that grows with
-/// its text (`growsWithText`) keeps the height its text takes as the count appears, so the row
-/// moves nothing outside it and the text scrolls up by the row; one that opens with the count lays
-/// the row out from the start. A code of exact length (`digitsOnly`) shows none.
+/// count in a small row under its last line, at the text's trailing edge. It keeps the height its
+/// text takes as the count appears, so the row moves nothing outside it and the text scrolls up by
+/// the row; one that opens with the count lays the row out from the start. A code of exact length
+/// (`digitsOnly`) shows none, nor does a field main draws without one (`showsCount`).
 struct FittedTextInput<Content: View>: View {
   @Binding var text: String
   let limit: Int
   var digitsOnly = false
+  var showsCount = true
   var axis: Axis = .horizontal
-  var growsWithText = false
   @ViewBuilder let content: (Binding<String>, Binding<TextSelection?>) -> Content
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
   @State private var selection: TextSelection?
-  @State private var pending: String?
+  @State private var refused: RefusedEdit?
   @State private var countLayout: CountLayout = .opening
 
   var body: some View {
+    let _ = correctOnceDrawn()
     let field = content(typed, $selection)
 
-    if digitsOnly {
+    if digitsOnly || !showsCount {
       field
     } else {
       let left = CharactersLeft.shown(in: text, limit: limit)
 
       Group {
         if axis == .vertical {
-          let grows = growsWithText
-          let holds = grows && left != nil
+          let holds = left != nil
           // The count's first pass lays the text out alone, to measure the height the box keeps.
           let measuring = holds && countLayout == .fullWidth
           let held = holds ? countLayout.height : nil
@@ -61,7 +67,6 @@ struct FittedTextInput<Content: View>: View {
           }
           .frame(height: held)
           .onGeometryChange(for: CountLayout?.self) { proxy in
-            if !grows { return nil }
             if left == nil { return .fullWidth }
             if measuring, proxy.size.height > 0 { return .held(proxy.size.height) }
             return nil
@@ -125,26 +130,36 @@ struct FittedTextInput<Content: View>: View {
 
   private var typed: Binding<String> {
     Binding {
-      pending ?? text
+      refused?.text ?? text
     } set: { next in
       if next.utf16.count <= limit, !digitsOnly || next.allSatisfy(TextEdit.isDigit) {
-        pending = nil
+        refused = nil
         text = next
       } else {
-        // SwiftUI must draw the refused edit before a correction can redraw it, so the correction
-        // runs on the next turn. An `onChange` of `pending` can't run it: after a text field's own
-        // edit SwiftUI sometimes never calls it, leaving the refused characters in the field.
-        pending = next
-        Task { correct() }
+        refused = RefusedEdit(accepted: text, text: next)
       }
     }
   }
 
-  private func correct() {
-    guard let proposed = pending else {
+  /// SwiftUI takes a refused edit out of the field only once it has drawn that edit: corrected
+  /// sooner, its characters stay for good. So the draw asks for the correction, which leaves a key
+  /// that lands before it runs to that key's own draw. `onChange` can't ask: SwiftUI skips it for
+  /// some keys of fast typing, and those stay.
+  private func correctOnceDrawn() {
+    guard let refused else { return }
+    Task { correct(refused) }
+  }
+
+  private func correct(_ drawn: RefusedEdit) {
+    guard drawn.id == refused?.id else { return }
+
+    // Changed since, as a question sent with Return clears its field: there's nothing to correct.
+    guard drawn.accepted == text else {
+      refused = nil
       return
     }
 
+    let proposed = drawn.text
     let insertionEnd: String.Index?
     if case .selection(let range) = selection?.indices, range.isEmpty,
       range.upperBound <= proposed.endIndex
@@ -160,7 +175,7 @@ struct FittedTextInput<Content: View>: View {
       text = fitted.text
     }
 
-    pending = nil
+    refused = nil
     selection = TextSelection(
       insertionPoint: String.Index(utf16Offset: fitted.caret, in: fitted.text))
   }

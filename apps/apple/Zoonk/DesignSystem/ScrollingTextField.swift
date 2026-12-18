@@ -64,7 +64,8 @@ struct ScrollingTextField: UIViewRepresentable {
     field.onPasteImages = pasteImages
 
     let look = Look(
-      size: context.environment.dynamicTypeSize, legibility: context.environment.legibilityWeight)
+      style: style, size: context.environment.dynamicTypeSize,
+      legibility: context.environment.legibilityWeight)
     let replaced = field.text != text || coordinator.shownLook != look
     if replaced {
       // Set from outside, such as text put back or an example picked: the caret goes after it.
@@ -149,6 +150,7 @@ struct ScrollingTextField: UIViewRepresentable {
 
   /// What the words are drawn at, to draw them again when it changes.
   struct Look: Equatable {
+    let style: TypeStyle
     let size: DynamicTypeSize
     let legibility: LegibilityWeight?
   }
@@ -280,16 +282,22 @@ final class PastingTextView: UITextView {
     CATransaction.commit()
   }
 
-  /// A field that grows instead of scrolling takes its new height a layout after the edit that
-  /// asked for it, while UIKit brought the caret into view with the old one: a new last line would
-  /// stay under the bar until the next keystroke.
+  /// A field takes its new height a layout after the edit that asked for it, while UIKit brought the
+  /// caret into view with the old one: a new last line would stay under the bar or the keyboard
+  /// until the next keystroke. One that also scrolls its own words never asks the page to scroll.
   private func keepCaretInViewAsItGrows() {
-    guard !isScrollEnabled else { return }
     defer { grownHeight = bounds.height }
     guard bounds.height > grownHeight, grownHeight > 0, isFirstResponder,
       let caret = selectedTextRange?.end
     else { return }
-    scrollRectToVisible(caretRect(for: caret), animated: false)
+    let line = caretRect(for: caret)
+    guard isScrollEnabled else { return scrollRectToVisible(line, animated: false) }
+
+    var above = superview
+    while let view = above, !(view is UIScrollView) { above = view.superview }
+    // With the box's edge under its last line.
+    (above as? UIScrollView)?.scrollRectToVisible(
+      convert(line.insetBy(dx: 0, dy: -16), to: above), animated: false)
   }
 
   private static let edits: Set<Selector> = [

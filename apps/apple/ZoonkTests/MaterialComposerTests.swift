@@ -761,9 +761,9 @@ private struct WordsHost: View {
   @Bindable var state: WordsState
 
   var body: some View {
-    MaterialWords(
-      text: $state.words, isFocused: $state.isFocused, prompt: Text(verbatim: ""),
-      label: Text(verbatim: "I want to"), isReadOnly: state.isReadOnly, paste: { _ in true },
+    MultilineTextField(
+      text: $state.words, limit: SentGoal.promptLimit, label: Text(verbatim: "I want to"),
+      isFocused: $state.isFocused, isReadOnly: state.isReadOnly, paste: { _ in true },
       onSubmit: {})
   }
 }

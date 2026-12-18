@@ -420,9 +420,8 @@ private struct MockEssayBox: View {
       let count = MockEssayCount.of(question, run: run)
 
       // In the list the box grows with the answer.
-      FittedTextInput(
-        text: text, limit: EssayWriter.maxLength, axis: .vertical, growsWithText: true
-      ) { text, selection in
+      FittedTextInput(text: text, limit: EssayWriter.maxLength, axis: .vertical) {
+        text, selection in
         ScrollingTextField(
           text: text, selection: selection, isFocused: $isFocused, style: .writing, growsFrom: 280
         )

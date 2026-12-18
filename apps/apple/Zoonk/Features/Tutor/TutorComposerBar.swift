@@ -27,11 +27,11 @@ struct TutorComposerBar: View {
       ? Text("Question", tableName: "Feedback") : placeholder
 
     HStack(alignment: .bottom, spacing: 8) {
-      MaterialWords(
-        text: $conversation.draft, isFocused: $isFocused, limit: limit, prompt: prompt,
-        label: Text("Message \(buddyName)", tableName: "Tutor"),
-        style: .reading, maxLines: lines, returnKey: .default
+      MultilineTextField(
+        text: $conversation.draft, limit: limit, lines: 1...lines, prompt: prompt,
+        label: Text("Message \(buddyName)", tableName: "Tutor"), isFocused: $isFocused
       )
+      .environment(\.typeStyle, .reading)
       .accessibilityHint(scopeHint, isEnabled: !showsCount)
       .onChange(of: focusRequest) { isFocused = true }
       .onKeyPress(.return, phases: .down) { press in
