@@ -143,6 +143,10 @@ function buildConversation({
       issues.push("Spell out numbers in the conversation.");
     }
 
+    if (/\[[^\]]+\]/u.test(text)) {
+      issues.push("A reply must be ready to send, without placeholders.");
+    }
+
     if (
       correctWords.length < MIN_WORDS ||
       correctWords.length > MAX_WORDS ||

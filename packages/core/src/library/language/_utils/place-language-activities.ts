@@ -81,7 +81,7 @@ export function describeLanguageDraft({
   const changes = [
     added.includes("patternTable") && "Adds a pattern table.",
     conversation && (replaced ? "Replaces the conversation." : "Adds a conversation."),
-    !conversation && replaced && "Removes a conversation that no longer fits the lesson.",
+    !conversation && replaced && "Removes the previous conversation without a replacement.",
   ];
 
   return changes.filter(Boolean).join(" ");

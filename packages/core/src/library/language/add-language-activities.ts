@@ -59,13 +59,11 @@ function draftKey({ base, lesson }: { base: string; lesson: StoredLanguageLesson
 
 export type LanguageDraftState = { costUsd: number; key: string; lessonId: string } & (
   | { stage: "languageWrite" }
-  | ({ stage: "languageCheck" } & (
-      | {
-          written: Awaited<ReturnType<typeof generateLanguageLessonActivities>>["data"];
-          writerModel: string;
-        }
-      | { written: null; skipReason: string }
-    ))
+  | {
+      stage: "languageCheck";
+      written: Awaited<ReturnType<typeof generateLanguageLessonActivities>>["data"];
+      writerModel: string;
+    }
 );
 
 /** The key a draft of the lesson is saved under: its screens' fingerprint and its rows. */
@@ -170,27 +168,25 @@ function prepareScreens(
 ) {
   const taught = taughtSentences(lesson);
 
-  const built = written
-    ? buildLanguageActivities({
-        content: {
-          ...cleanLanguageActivities(written, targetLanguage),
-          sentences: taught.map(({ sentence, ...row }) => ({
-            ...row,
-            ...sentence,
-            speakingPrompt: null,
-          })),
-        },
-        targetLanguage,
-      })
-    : null;
+  const built = buildLanguageActivities({
+    content: {
+      ...cleanLanguageActivities(written, targetLanguage),
+      sentences: taught.map(({ sentence, ...row }) => ({
+        ...row,
+        ...sentence,
+        speakingPrompt: null,
+      })),
+    },
+    targetLanguage,
+  });
 
-  const dropped = Object.entries(built ?? {}).flatMap(([template, { issues }]) =>
+  const dropped = Object.entries(built).flatMap(([template, { issues }]) =>
     issues.length > 0 ? [`The ${template} was left out: ${issues.join("; ")}`] : [],
   );
 
   const activities = {
-    ...(built?.conversation.content ? { conversation: built.conversation.content } : {}),
-    ...(built?.patternTable.content ? { patternTable: built.patternTable.content } : {}),
+    ...(built.conversation.content ? { conversation: built.conversation.content } : {}),
+    ...(built.patternTable.content ? { patternTable: built.patternTable.content } : {}),
   };
 
   const { placed, replacesConversation } = placeLanguageDraft({ activities, steps: lesson.steps });
@@ -264,10 +260,9 @@ export async function checkLanguageDraft({
         };
       }),
     }),
-    writerModel:
-      state.written && placed.some((entry) => "template" in entry)
-        ? state.writerModel
-        : (lesson.steps[0]?.model ?? ""),
+    writerModel: placed.some((entry) => "template" in entry)
+      ? state.writerModel
+      : (lesson.steps[0]?.model ?? ""),
   });
 
   const checkedCost = costUsd + (provenance.costUsd ?? 0);
@@ -300,8 +295,7 @@ export async function checkLanguageDraft({
   );
 
   if (added.length === 0 && !replacesConversation) {
-    const reason =
-      "skipReason" in state ? state.skipReason : [...dropped, ...checkDropped].join(" ");
+    const reason = [...dropped, ...checkDropped].join(" ");
 
     return finish(
       {

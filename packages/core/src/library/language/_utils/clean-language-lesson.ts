@@ -248,12 +248,12 @@ function cleanConversation(
 ): LanguageLessonContent["conversation"] {
   return (
     conversation && {
-      scene: cleanText(conversation.scene),
+      scene: cleanPlainLine(conversation.scene),
       turns: conversation.turns.map(({ cue, reply, them }) => {
         const text = cleanText(them.text);
 
         return {
-          cue: cleanText(cue),
+          cue: cleanPlainLine(cue),
           reply: cleanSentence(reply, language),
           them: {
             romanization: cleanRomanization({ language, romanization: them.romanization, text }),
@@ -266,7 +266,7 @@ function cleanConversation(
   );
 }
 
-function cleanTipLine(text: string): string {
+function cleanPlainLine(text: string): string {
   return cleanText(text.includes("`") ? toPlainLine(text) : text);
 }
 
@@ -298,7 +298,7 @@ export function cleanLanguageTip({
         text: sentence,
       }),
       sentence,
-      text: cleanTipLine(step.text),
+      text: cleanPlainLine(step.text),
       translation: sameLanguage ? sentence : cleanText(step.translation),
     };
   });
@@ -310,7 +310,7 @@ export function cleanLanguageTip({
       .map((step, index) => (index === firstMistake ? step : { ...step, mistake: null }))
       .filter((step) => step.text && step.sentence && step.translation)
       .slice(0, MAX_TIP_STEPS),
-    title: cleanTipLine(tip.title),
+    title: cleanPlainLine(tip.title),
   };
 }
 

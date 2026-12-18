@@ -158,6 +158,15 @@ describe(buildLanguageLessonSteps, () => {
     ]);
   });
 
+  it("does not ask the learner to send a fixed placeholder as their own name", () => {
+    const conversation = languageConversation();
+    conversation.turns[1]!.reply.sentence = "My name is [name].";
+
+    expect(build(languageLessonDraft({ conversation })).some((step) => step.kind === "reply")).toBe(
+      false,
+    );
+  });
+
   it("drops the entire conversation when the last bank loses its extra tiles", () => {
     const conversation = languageConversation();
     conversation.turns[1]!.reply.distractors = ["take", "them", "them"];

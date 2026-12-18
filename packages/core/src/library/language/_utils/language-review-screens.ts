@@ -57,6 +57,11 @@ function toWordScreen({ kind, word }: { kind: string; word: ReviewWord }): Langu
   };
 }
 
+export function replyBank({ language, sentence }: { language: string; sentence: ReviewSentence }) {
+  const { correctWords, distractors } = getArrangeBankWords({ kind: "reply", language, sentence });
+  return { answerTiles: correctWords, extraTiles: distractors };
+}
+
 function toSentenceScreen({
   kind,
   sentence,
@@ -74,9 +79,9 @@ function toSentenceScreen({
     return {
       content: {
         ...parseStepContent("reply", content),
+        ...replyBank({ language, sentence }),
         answer: sentence.sentence,
         explanation,
-        extraTiles: getArrangeBankWords({ kind, language, sentence }).distractors,
       },
       kind,
     };

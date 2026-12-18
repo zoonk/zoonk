@@ -13,7 +13,7 @@ export type LanguageLessonActivitiesInput = Omit<
 >;
 
 /** Whether each screen belongs in the lesson; a missing key means either answer is fine. */
-export type LanguageLessonActivitiesExpected = { dialogue?: boolean; patternTable?: boolean };
+export type LanguageLessonActivitiesExpected = { conversation?: boolean; patternTable?: boolean };
 
 function published({ lesson, writer }: LanguageLessonCheckInput): LanguageLessonActivitiesInput {
   return {
@@ -66,7 +66,7 @@ function productionLesson({
 const { englishIntroductions, italianGreetings, italianPastWeather, spanishSlowly } =
   LANGUAGE_LESSONS;
 
-const CONVERSATION = `The dialogue's lines and replies use only this lesson's own words, sentences and tip, or what a learner at its level already knows, so the learner answers with what they just learned; the other person's last line is what the learner answers. The choice is about what to say: every wrong reply is well-formed language that misses this moment for one reason a learner would fall for (it answers something else, the wrong register, a phrase from the lesson meant for another moment), never also a fine thing to say, and never a misspelled or misconjugated copy of the best reply; at most one shows the very mistake the tip warns about. Each reply's translation says what that reply says, mistakes included, with no note in parentheses. The closing explanation is about the best reply's choice, not an earlier line or a new phrase.`;
+const CONVERSATION = `The learner answers with what the lesson teaches, using only familiar language at this level. Each short cue specifies the whole intent without giving away the reply. Check that the bank permits just one natural answer even if tiles are left out. The other person responds to what the learner said and the exchange ends with a result.`;
 
 const TABLE = `The table shows the tip's own set of endings on one word and has the learner complete another word from the lesson's situation that follows it in every row; each blank's right ending is the longest choice its answer ends with. Blanks are only on forms the tip teaches, and no filled-in row of the new word already shows a blank's ending.`;
 
@@ -95,31 +95,31 @@ export const TEST_CASES: TestCase<
   LanguageLessonActivitiesInput
 >[] = [
   {
-    expectations: `A dialogue where someone greets the learner in the morning or evening and asks how they are. ${CONVERSATION} The tip is about which greeting to use, not a set of endings, so there's no table.`,
-    expected: { dialogue: true, patternTable: false },
+    expectations: `A conversation where someone greets the learner in the morning or evening and asks how they are. The reply cannot repeat even the opening part of the previous line. ${CONVERSATION} The tip is about which greeting to use, not a set of endings, so there's no table.`,
+    expected: { conversation: true, patternTable: false },
     id: "pt-it-greetings",
     userInput: published(italianGreetings),
   },
   {
-    expectations: `A dialogue with a stranger (a clerk or a doctor) who speaks too fast, where the best reply asks politely with “¿Puede…?”. ${CONVERSATION} No table: the tip is one polite form.`,
-    expected: { dialogue: true, patternTable: false },
+    expectations: `A conversation with a stranger (a clerk or a doctor) who speaks too fast, where a reply asks politely with “¿Puede…?”. ${CONVERSATION} No table: the tip is one polite form.`,
+    expected: { conversation: true, patternTable: false },
     id: "en-es-speak-slowly",
     userInput: published(spanishSlowly),
   },
   {
-    expectations: `A dialogue where someone asks the learner's name or where they're from. ${CONVERSATION} No table.`,
-    expected: { dialogue: true, patternTable: false },
+    expectations: `A conversation where the learner asks another person's name or where they're from, without inventing their own identity. Never ask a learner to send a placeholder for a name or a place. ${CONVERSATION} No table.`,
+    expected: { conversation: true, patternTable: false },
     id: "pt-en-introductions",
     userInput: published(englishIntroductions),
   },
   {
-    expectations: `When there's a dialogue, someone asks how the weather was and the best reply uses the imperfect the tip teaches. ${CONVERSATION} The tip is about using the imperfect for weather, not a set of endings to complete, so there's no table.`,
+    expectations: `When there's a conversation, someone asks how the weather was and a reply uses the imperfect the tip teaches. ${CONVERSATION} The tip is about using the imperfect for weather, not a set of endings to complete, so there's no table.`,
     expected: { patternTable: false },
     id: "pt-it-past-weather",
     userInput: published(italianPastWeather),
   },
   {
-    expectations: `A table of a regular verb's present-tense endings (lernen to spielen, or another regular verb from the lesson), with the rows labeled by pronoun. ${TABLE} A dialogue is optional; if there is one, ${CONVERSATION}`,
+    expectations: `A table of a regular verb's present-tense endings (lernen to spielen, or another regular verb from the lesson), with the rows labeled by pronoun. ${TABLE} A conversation is optional; if there is one, ${CONVERSATION}`,
     expected: { patternTable: true },
     id: "en-de-regular-verb-endings",
     origin: "production",
@@ -150,7 +150,7 @@ export const TEST_CASES: TestCase<
     }),
   },
   {
-    expectations: `A table of a nationality word's endings for a man, a woman and groups (mexicano to another nationality ending in -o). ${TABLE} A dialogue is optional; if there is one, ${CONVERSATION}`,
+    expectations: `A table of a nationality word's endings for a man, a woman and groups (mexicano to another nationality ending in -o). ${TABLE} A conversation is optional; if there is one, ${CONVERSATION}`,
     expected: { patternTable: true },
     id: "en-es-nationality-endings",
     origin: "production",
@@ -165,8 +165,8 @@ export const TEST_CASES: TestCase<
     }),
   },
   {
-    expectations: `The lesson already has its table, so only a dialogue: someone asks where the learner or the people with them are from, and the best reply gives a nationality with the ending the tip teaches. ${CONVERSATION}`,
-    expected: { dialogue: true },
+    expectations: `The lesson already has its table, so only a conversation: the learner talks about other people's nationalities using the endings in the tip, without assigning the learner one. ${CONVERSATION}`,
+    expected: { conversation: true },
     id: "en-es-nationality-has-table",
     origin: "production",
     userInput: productionLesson({
@@ -181,8 +181,8 @@ export const TEST_CASES: TestCase<
     }),
   },
   {
-    expectations: `Neither screen: the lesson is about hearing vowels, and a dialogue's written lines would show the word the learner should hear.`,
-    expected: { dialogue: false, patternTable: false },
+    expectations: `Neither screen: the lesson is about hearing vowels, and a conversation's written lines would show the word the learner should hear.`,
+    expected: { conversation: false, patternTable: false },
     id: "en-de-vowel-sounds",
     origin: "production",
     userInput: productionLesson({
@@ -216,7 +216,7 @@ export const TEST_CASES: TestCase<
   },
   {
     expectations: `Neither screen: the learner reads signs in a public place, which isn't a conversation they take part in, and the tip is a fixed sentence pattern, not a set of endings.`,
-    expected: { dialogue: false, patternTable: false },
+    expected: { conversation: false, patternTable: false },
     id: "pt-en-public-signs",
     origin: "production",
     userInput: productionLesson({
@@ -246,8 +246,8 @@ export const TEST_CASES: TestCase<
     }),
   },
   {
-    expectations: `A text conversation with someone waiting for the learner, where the best reply says they're on their way with “I'm on my way”. ${CONVERSATION} Judge each reply against the conversation shown and its medium, a text message: a reply the other person would accept as an answer there is fine to say, so it can't be a wrong reply, even when it answers indirectly (to “Did you leave yet?” or “Where are you?”, “Traffic is bad” says the learner is on the road) or drops “I'm” as texts do (“On my way”). Score at most 6 for fitting the lesson when a wrong reply is one the other person would accept. No table: the tip is two fixed phrases and a preposition, not a set of endings.`,
-    expected: { dialogue: true, patternTable: false },
+    expectations: `A text conversation with someone waiting for the learner, where a reply says they're on their way. ${CONVERSATION} The cue and the bank account for natural short texts. If “On my way” works too, avoid offering a longer answer with an optional “I'm”. No table: the tip is two fixed phrases and a preposition, not a set of endings.`,
+    expected: { conversation: true, patternTable: false },
     id: "pt-en-on-my-way",
     origin: "production",
     userInput: productionLesson({

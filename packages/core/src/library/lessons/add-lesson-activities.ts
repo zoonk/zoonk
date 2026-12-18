@@ -227,17 +227,6 @@ async function start(
   // A tip the writer got wrong or the check flagged is kept only for the job's report: another
   // draft may pass.
   if (isSavedDraft(draft) && !(path.path === "tip" && draft.status === "skipped")) {
-    if (path.path === "language" && draft.status === "skipped" && draft.findings === undefined) {
-      return {
-        costUsd: 0,
-        key: path.key,
-        lessonId,
-        skipReason: draft.reason,
-        stage: "languageCheck",
-        written: null,
-      };
-    }
-
     if (
       path.path === "lesson" &&
       draft.status === "skipped" &&

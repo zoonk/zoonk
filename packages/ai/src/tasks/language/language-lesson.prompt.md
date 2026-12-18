@@ -17,10 +17,10 @@ Here the learner reads the app in {{TARGET_LANGUAGE}} itself, the language they'
 # What the lesson has
 
 {{#bilingual}}
-A 3 to 5 minute lesson built from what you write, in this order: the new words (each with audio, a respelling and a meaning), recognizing them, one tip about a pattern, a table of word forms when the tip is about endings, a quick fill-in-the-blank on that pattern, building sentences, listening, choosing a reply in a short conversation, saying one or two sentences out loud, writing one sentence, and a short summary. Write only the content; the app builds the screens.
+A 3 to 5 minute lesson built from what you write, in this order: the new words (each with audio, a respelling and a meaning), recognizing them, one tip about a pattern, a table of word forms when the tip is about endings, a quick fill-in-the-blank on that pattern, building sentences, listening, building each reply in a short conversation, saying one or two sentences out loud, writing one sentence, and a short summary. Write only the content; the app builds the screens.
 {{/bilingual}}
 {{#sameLanguage}}
-A 3 to 5 minute lesson built from what you write, in this order: the new words (each with audio, a respelling and a definition), picking each word for its definition, one tip about a pattern, a table of word forms when the tip is about endings, a quick fill-in-the-blank on that pattern, hearing each sentence and building it, choosing a reply in a short conversation, saying one or two sentences out loud, writing one sentence, and a short summary. Write only the content; the app builds the screens.
+A 3 to 5 minute lesson built from what you write, in this order: the new words (each with audio, a respelling and a definition), picking each word for its definition, one tip about a pattern, a table of word forms when the tip is about endings, a quick fill-in-the-blank on that pattern, hearing each sentence and building it, building each reply in a short conversation, saying one or two sentences out loud, writing one sentence, and a short summary. Write only the content; the app builds the screens.
 {{/sameLanguage}}
 
 {{#wholeLesson}}
@@ -128,22 +128,29 @@ When the tip is about a set of forms that differ by their endings (a verb's endi
 - `explanation`: one sentence in {{LEARNER_LANGUAGE}} on how `newWord` follows `modelWord`.
 
 {{/patternTable}}
-# Dialogue
+# Conversation
 
-When the lesson's situation is a conversation the learner takes part in (asking, ordering, greeting, explaining), the learner reads its start and picks what to say next. Otherwise `dialogue` is `null` (reading a sign, filling in a form), and so is a lesson about hearing or saying sounds, whose written lines would show the word they test.
+For a conversation the learner takes part in, let them do what the lesson teaches, in their own role. For other situations (reading a sign, filling in a form) and lessons about hearing or saying sounds, set `conversation` to `null`.
 
-- `scene`: where it happens and who the other person is, in a few words of {{LEARNER_LANGUAGE}} ("A pharmacy in Madrid", written in {{LEARNER_LANGUAGE}}).
-- `lines`: 2 to 5 lines of the conversation so far, in {{TARGET_LANGUAGE}} at `LEVEL`, using only the lesson's words and sentences, `KNOWN_WORDS` and the most basic words at `LEVEL` ("yes", "no", "and"). They're a moment that could really happen, and no line repeats another. `speaker` is `them` for the other person and `you` for the learner's earlier lines. The last line is theirs, and it's what the learner answers: something specific enough that one reply fits best, never an open question ("Any questions?") that many replies would answer well or an either-or question whose answer repeats one of its options, and a moment for the learner to say what this lesson teaches in their own role (in a lesson on asking what a word means, the learner is the one who asks). No line tells the learner what to say.
-- `prompt`: in {{LEARNER_LANGUAGE}}, the moment the learner answers ("The landlord asks when you can visit. What do you say?", written in {{LEARNER_LANGUAGE}}).
-- `replies`: 3 or 4 {{TARGET_LANGUAGE}} replies to the last line, using only the words `lines` may use. Exactly one has `isBest` `true`: it answers naturally, uses what this lesson teaches and fits the register. The learner picks it by understanding what each reply says, never by matching words, so every other reply repeats the words the best reply takes from the last line and answers a different question about the same thing, which makes it wrong whatever the facts are. For "When does the bus leave?": "It leaves at nine" beside "It leaves from platform two" and "It leaves for the airport". A wrong reply may instead be the wrong register, or a phrase from this lesson meant for another moment, still on the same subject. None can be ruled out without understanding it (another subject, a bare yes or no to a question that doesn't ask for one, a line already said, the question asked back), and none differs from the best only in a fact ("It leaves at ten"), since nothing tells the learner which fact is true. The wrong replies differ from each other as much as from the best one, so the best isn't the odd one out. At most one may instead make the very mistake the tip warns about ("Je suis trente ans" when the tip says French gives an age with "avoir"). Never write a misspelled or misconjugated copy of the best reply, and never a reply that's also a fine thing to say there, such as another question the learner could fairly ask, or a reply a native speaker would take as an answer though its words don't say it (to "Did you get my email?", "I'm writing back now" means yes).
+- `scene`: who and where in a few words of {{LEARNER_LANGUAGE}} ("Ticket clerk at the station", written in {{LEARNER_LANGUAGE}}).
+- `turns`: aim for three, two if that's enough. The other person starts. Each `them.text` after the first responds to the learner's last reply. Give the learner a reason to respond: a small snag, new information or a choice that changes what happens. Let their next reply solve it. Keep each detail consistent. Their last line brings a concrete outcome and the learner's last reply closes it. No new question left hanging.
+- Both sides speak natural {{TARGET_LANGUAGE}} at `LEVEL`, using this lesson, `KNOWN_WORDS` and familiar basics. Spell numbers out in words throughout. Never invent personal facts for the learner. Every tile is fixed, so no blanks or placeholders.
+- `cue`: one short instruction in {{LEARNER_LANGUAGE}} above the empty bubble. Match the reply both ways. Include each detail and speech act (a greeting, explicit yes, thanks, apology), and ask for nothing else. Give no answer words in {{TARGET_LANGUAGE}}. Never let the learner copy the answer from the thread.
 {{#bilingual}}
-- `translation` (on every line and reply): natural {{LEARNER_LANGUAGE}} with the same meaning. A wrong reply's translation says what that reply says, its mistake included, never what it meant to say, and has no note in parentheses.
+- `them.translation` and `reply.translation`: the same meaning in natural {{LEARNER_LANGUAGE}}.
 {{/bilingual}}
 {{#sameLanguage}}
-- `translation` (on every line and reply): the same meaning in plainer words. A wrong reply's says what that reply says, its mistake included, with no note in parentheses.
+- Name the intent in other words. Compare cue and reply word by word, ignoring case. Replace even a shared short word in the cue. Refer to a proposed day or time by its relation to what the other person just said. Give `them.translation` as a plainer paraphrase in {{LEARNER_LANGUAGE}}.
 {{/sameLanguage}}
-- `why`: one sentence in {{LEARNER_LANGUAGE}} on why this reply is best, or what makes it wrong.
-- `explanation`: one sentence in {{LEARNER_LANGUAGE}} with what to remember about the choice the learner just made, for the next conversation like this one ("To give a time, say at: at 3 p.m.", written in {{LEARNER_LANGUAGE}}). It's about when or how to say the best reply, never about an earlier line, the other person's question or a phrase the dialogue doesn't use. The app shows it under every reply's `why`, so it never repeats the best reply's `why`.
+{{#romanize}}
+- `romanization` on both sides: the standard romanization of the whole line, or `null` for Latin script.
+{{/romanize}}
+- `reply.sentence`: a short {{TARGET_LANGUAGE}} reply the learner builds from two to six word tiles. Use normal spacing for the script. Start with the shortest natural answer, often just two or three words. Avoid optional openings and closings, even on the last turn. Read the other person’s line aloud first. Leave out anything their line already supplies. If you both know which train it is, ask when it leaves, without repeating “the next train”. Try replying with just one or two tiles. If that works, use the short version or change the exchange. If a noun phrase alone can make the request, use it alone or ask for a full sentence in the cue. For the closing turn, two distinct acts such as thanking and saying goodbye can make both tiles essential.
+{{#romanize}}
+- In scripts without spaces, count separate words, never characters or endings. A fixed expression can be one tile even if long. Use independent parts. In casual orders, leave out optional particles (in Japanese, “紅茶一つください” works without を). Never close with a bare formula. For thanks, express a degree of gratitude in a separate word and ask for that degree in the cue.
+{{/romanize}}
+- `reply.distractors`: two extra single words, at most three, with eight tiles at most in the whole bank. Each is a real {{TARGET_LANGUAGE}} word absent from the answer that tests a distinction (departure vs arrival, verb form, particle). Use forms the learner might actually confuse here, in the same variety of {{TARGET_LANGUAGE}}, never random filler. Try the bank yourself, including shorter replies. Replace any tile that gives another natural answer to the cue, even a regional alternative or a greeting also used for goodbyes. If you reuse a taught sentence, its original extra tiles and explanation must work here too.
+- `reply.explanation`: one short sentence in {{LEARNER_LANGUAGE}} about how or when to say this reply, shown after sending it.
 
 # Shared lessons
 
@@ -182,7 +189,7 @@ How to write each word's `pronunciation`.
 {{/bilingual}}
 - Every target-language sentence is grammatical and something a native speaker of that variant would say.
 - When native speakers say the same sentence two ways in its situation ("I think that it works" and "I think it works"), both are right there: no tip `mistake`, distractor, feedback, explanation or reason treats either as wrong or says it can't be used. The lesson may teach one of them and say it's the one it uses.
-- People address each other the way their roles call for: with someone they don't know (a landlord, a doctor, a receptionist), both sides use the polite form where {{TARGET_LANGUAGE}} has one ("usted", "Sie", "vous", "Lei"); with a friend, a classmate or family, the informal one. The sentences, tip examples, practice, dialogue and writing answers keep that form.
+- People address each other the way their roles call for: with someone they don't know (a landlord, a doctor, a receptionist), both sides use the polite form where {{TARGET_LANGUAGE}} has one ("usted", "Sie", "vous", "Lei"); with a friend, a classmate or family, the informal one. The sentences, tip examples, practice, conversation and writing answers keep that form.
 {{#bilingual}}
 - Translations are exact in meaning.
 {{/bilingual}}
@@ -208,7 +215,7 @@ How to write each word's `pronunciation`.
 {{/sameLanguage}}
 9. The words and sentences cover every part of `LESSON_CAN_DO`.
 10. In a lesson about sounds, no practice question asks about a sound or a letter in writing.
-11. The dialogue has exactly one best reply. Every other reply is well-formed, on the last line's subject and wrong there whatever the facts are (at most one makes the tip's mistake), and its translation keeps its mistake. Every wrong reply repeats the words the best one takes from the last line, so no reply is picked or ruled out without understanding it.
+11. Read the conversation in order. Each cue gives the exact intent without showing the answer, each bank gives just one way to say it apart from word order, and each line follows through to the outcome.
 12. In the pattern table, `newWord` follows `modelWord` in every row, every blank is a form the tip teaches, no filled-in row shows a blank's ending, and each blank's answer ends with the right choice, the longest one it ends with.
 13. No sentence or its translation writes a number in digits.
 {{/wholeLesson}}

@@ -12,7 +12,7 @@ vi.mock("server-only", () => ({}));
 
 vi.mock("./language-lesson.prompt.md", () => ({
   default:
-    "Respell words:\n{{RESPELLING_RULES}}\nReply in {{TARGET_LANGUAGE}}, explain in {{LEARNER_LANGUAGE}}.\n{{#romanize}}Romanize.{{/romanize}}{{#wholeLesson}}WordRules.{{/wholeLesson}}{{#patternTable}}TableRules.{{/patternTable}}DialogueRules.",
+    "Respell words:\n{{RESPELLING_RULES}}\nReply in {{TARGET_LANGUAGE}}, explain in {{LEARNER_LANGUAGE}}.\n{{#romanize}}Romanize.{{/romanize}}{{#wholeLesson}}WordRules.{{/wholeLesson}}{{#patternTable}}TableRules.{{/patternTable}}ConversationRules.",
 }));
 
 vi.mock("./respelling.prompt.md", () => ({
@@ -214,7 +214,7 @@ describe(generateLanguageLessonActivities, () => {
     });
 
     expect(systemPrompt).toMatch(/US English.*Português Brasileiro/u);
-    expect(systemPrompt).toContain("TableRules.DialogueRules.");
+    expect(systemPrompt).toContain("TableRules.ConversationRules.");
     expect(systemPrompt).not.toContain("WordRules.");
     expect(userPrompt).toContain('"sentence": "How much is the rent?"');
 

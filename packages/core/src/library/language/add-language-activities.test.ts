@@ -267,7 +267,7 @@ describe(checkLanguageDraft, () => {
     );
   });
 
-  it("checks an old skip without redrafting, and includes the saved findings in the job result", async () => {
+  it("checks a lesson with no new activities once and includes saved findings in the job result", async () => {
     const lesson = await publishedLesson(uniqueDraft());
     const [first] = await stepsOf(lesson.id);
     const base = await readLessonActivitiesSource(lesson.id);
@@ -277,14 +277,7 @@ describe(checkLanguageDraft, () => {
       throw new Error("Expected the published lesson to have a source");
     }
 
-    await prisma.lessonActivityDraft.create({
-      data: {
-        base,
-        draft: { lessonId: lesson.id, reason, status: "skipped" },
-        lessonId: lesson.id,
-      },
-    });
-
+    mockActivities({ conversation: null, patternTable: null });
     mockCheck([{ fix: "Translate it.", problem: "The tip's example is wrong.", screen: 0 }]);
 
     const outcome = {
@@ -296,7 +289,7 @@ describe(checkLanguageDraft, () => {
 
     await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(outcome);
     await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toStrictEqual(outcome);
-    expect(generateLanguageLessonActivities).not.toHaveBeenCalled();
+    expect(generateLanguageLessonActivities).toHaveBeenCalledOnce();
 
     expect(checkLanguageLesson).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ writerModel: PROVENANCE.model }),
@@ -355,8 +348,10 @@ describe(checkLanguageDraft, () => {
   });
 
   it("rewrites the conversation of a lesson that has one in its place, keeping its pattern table", async () => {
+    const draft = uniqueDraft();
+
     const lesson = await publishedLesson({
-      ...uniqueDraft(),
+      ...draft,
       conversation: languageConversation(),
       patternTable: languagePatternTable(),
     });
@@ -364,10 +359,10 @@ describe(checkLanguageDraft, () => {
     const published = await stepsOf(lesson.id);
     const old = published.findIndex((step) => step.kind === "reply");
     const table = published[screenWith(published, "patternTable")];
-    const prompt = "O proprietário pergunta quando você pode visitar. O que você diz?";
+    const scene = "Na imobiliária com o corretor";
 
     mockActivities({
-      conversation: languageConversation({ scene: prompt }),
+      conversation: languageConversation({ scene }),
       patternTable: languagePatternTable(),
     });
 
@@ -380,7 +375,15 @@ describe(checkLanguageDraft, () => {
     }
 
     expect(vi.mocked(generateLanguageLessonActivities)).toHaveBeenLastCalledWith(
-      expect.objectContaining({ hasPatternTable: true }),
+      expect.objectContaining({
+        hasPatternTable: true,
+        lesson: expect.objectContaining({
+          sentences: draft.sentences.map(({ sentence, translation }) => ({
+            sentence,
+            translation,
+          })),
+        }),
+      }),
     );
 
     expect(result.added).toStrictEqual([
@@ -388,12 +391,23 @@ describe(checkLanguageDraft, () => {
       { screen: old + 2, template: "conversation" },
     ]);
 
+    expect(checkLanguageLesson).toHaveBeenCalledWith(
+      expect.objectContaining({
+        screens: expect.arrayContaining([
+          expect.objectContaining({
+            content: expect.objectContaining({
+              answerTiles: ["How", "much", "is", "the", "rent?"],
+              extraTiles: ["many", "are"],
+            }),
+            kind: "reply",
+          }),
+        ]),
+      }),
+    );
+
     expect(result.reason).toMatch(/^Replaces the conversation/u);
 
-    expect(result.setScreens.screens[old]).toMatchObject({
-      content: { scene: prompt },
-      kind: "reply",
-    });
+    expect(result.setScreens.screens[old]).toMatchObject({ content: { scene }, kind: "reply" });
 
     expect(result.setScreens.screens.filter((screen) => "id" in screen)).toStrictEqual(
       published.filter((step) => step.kind !== "reply").map(({ id }) => ({ id })),
@@ -417,39 +431,55 @@ describe(checkLanguageDraft, () => {
     ).resolves.toMatchObject({ status: "checked" });
   });
 
-  it("removes all turns and reply-only sentences when one new turn is flagged", async () => {
-    const lesson = await publishedLesson({
-      ...uniqueDraft(),
-      conversation: languageConversation(),
-    });
+  it.each(["missing", "flagged"])(
+    "removes every old turn and reply-only sentence when the replacement is %s",
+    async (replacement) => {
+      const lesson = await publishedLesson({
+        ...uniqueDraft(),
+        conversation: languageConversation(),
+        sentences: languageLessonDraft().sentences,
+      });
 
-    const published = await stepsOf(lesson.id);
-    const old = published.findIndex((step) => step.kind === "reply");
+      const published = await stepsOf(lesson.id);
+      const old = published.findIndex((step) => step.kind === "reply");
 
-    mockActivities({ conversation: languageConversation(), patternTable: null });
+      const flagged = replacement === "flagged";
+      mockActivities({ conversation: flagged ? languageConversation() : null, patternTable: null });
 
-    mockCheck([
-      {
-        fix: "Keep the replies on the rent.",
-        problem: "Only one reply is about the rent.",
-        screen: old,
-      },
-    ]);
+      mockCheck(
+        flagged
+          ? [
+              {
+                fix: "Ask the learner to accept the apartment.",
+                problem: "The cue asks for a price but the reply accepts the apartment.",
+                screen: old + 1,
+              },
+            ]
+          : [],
+      );
 
-    const result = await draftLessonActivities({ lessonId: lesson.id });
+      const result = await draftLessonActivities({ lessonId: lesson.id });
 
-    expect(result).toMatchObject({
-      added: [],
-      dropped: [
-        "The check flagged the conversation: Only one reply is about the rent. Fix: Keep the replies on the rent.",
-      ],
-      setScreens: {
-        screens: published.filter((step) => step.kind !== "reply").map(({ id }) => ({ id })),
-        sentences: expect.any(Array),
-      },
-      status: "drafted",
-    });
+      expect(result).toMatchObject({
+        added: [],
+        dropped: flagged
+          ? [
+              "The check flagged the conversation: The cue asks for a price but the reply accepts the apartment. Fix: Ask the learner to accept the apartment.",
+            ]
+          : [],
+        setScreens: {
+          screens: published.filter((step) => step.kind !== "reply").map(({ id }) => ({ id })),
+          sentences: expect.any(Array),
+        },
+        status: "drafted",
+      });
 
-    expect("setScreens" in result && result.setScreens.sentences).toHaveLength(3);
-  });
+      const taught = published
+        .filter((step) => step.kind === "reading" || step.kind === "listening")
+        .map(({ sentenceId }) => ({ id: sentenceId }));
+
+      expect(taught).toContainEqual({ id: published[old]?.sentenceId });
+      expect("setScreens" in result && result.setScreens.sentences).toStrictEqual(taught);
+    },
+  );
 });

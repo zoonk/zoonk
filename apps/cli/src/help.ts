@@ -65,13 +65,12 @@ Release repairs
 
 Lesson activities
   staff lesson-activities <lessonId>... --out <dir>
-                                           For published lessons written before lessons practised
-                                           skills by doing them: pick the practice screens that
-                                           become activities (a language lesson gets the dialogue
-                                           and pattern table it lacks, and a new dialogue in place
-                                           of the one it has), write and check them. Starts
-                                           one job for up to 1000 lessons, follows it until it ends
-                                           (minutes), and writes its drafts to <dir> as proposal
+                                           Draft activities for published lessons. A language
+                                           lesson keeps its pattern table or gets one if it fits.
+                                           The new conversation replaces all previous replies.
+                                           A null draft or one flagged turn leaves no conversation.
+                                           Starts one job for up to 1000 lessons, follows it
+                                           until it ends, and writes drafts to <dir> as proposal
                                            files of at most 250 fixes for staff fixes propose.
                                            Prints each skipped or failed lesson with why. Running
                                            it again joins the same job; a lesson drafted before,
