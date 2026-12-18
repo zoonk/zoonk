@@ -35,7 +35,7 @@ export const buddyTeachingPaths = {
   "/teaching-changes/{changeId}/decisions": {
     post: {
       description:
-        "Applies or undoes a change to how the goal's lessons teach that the buddy proposed. Apply keeps the learner's sentence (`text`) for the goal, which the goal's lesson settings then follow, and applies the question's plan change with it when `reach` has `plan` (only when `quote` is still current: otherwise nothing is applied and `planChange` comes back proposed with its new quote). Undo takes the sentence back; the plan change undoes on its own card. Answering a change already answered changes nothing. 409 while the screen's drawing is still being made (`canApply` false).",
+        "Applies or undoes a change to how the goal's lessons teach that the buddy proposed. Apply keeps the learner's sentence (`text`) for the goal, which the goal's lesson settings then follow, and applies the question's plan change with it when `reach` has `plan` (only when `quote` is still current: otherwise nothing is applied and `planChange` comes back proposed with its new quote). Undo takes back the sentence and its applied plan change together. Answering a change already answered changes nothing. 409 while the screen's drawing is still being made or when the plan can no longer be undone. In either case nothing changes.",
       operationId: "decideTeachingChange",
       requestBody: {
         content: { "application/json": { schema: teachingChangeDecisionInputSchema } },

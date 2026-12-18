@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag } from "../cache/tags";
@@ -23,8 +23,7 @@ export type TeachingChangeAnswer =
       planChange: PathChangeView | null;
       status: "updated";
     }
-  /** Its screen is still being drawn and checked, so Apply can't be answered yet. */
-  | { status: "drawing" | "notFound" | "unauthorized" };
+  | { status: "conflict" | "drawing" | "notFound" | "unauthorized" };
 
 function findChange({ changeId, userId }: { changeId: string; userId: string }) {
   return prisma.teachingChange.findFirst({
@@ -60,40 +59,6 @@ async function applyPlanPart({
     : { applied: false, view: null };
 }
 
-/** Takes the question's applied plan change back and closes it, since this card's Undo answers it. */
-async function undoPlanPart({
-  decision,
-  found,
-}: {
-  decision: TeachingChangeDecision;
-  found: FoundChange;
-}): Promise<PathChangeView | null> {
-  const plan = found.question.planChange;
-
-  if (plan?.status !== "applied") {
-    return null;
-  }
-
-  const undone = await decidePathChange({
-    changeId: plan.id,
-    decision: { status: "undone", timeZone: decision.timeZone },
-    goalId: found.goalId,
-  });
-
-  if (undone.status !== "updated" || undone.change.status !== "proposed") {
-    return undone.status === "updated" ? undone.change : null;
-  }
-
-  const declined = await decidePathChange({
-    changeId: plan.id,
-    decision: { status: "declined", timeZone: decision.timeZone },
-    goalId: found.goalId,
-    trackAnalytics: false,
-  });
-
-  return declined.status === "updated" ? declined.change : undone.change;
-}
-
 /** Keeps the learner's sentence as a saying for the goal, once, which owes the lens its compile. */
 async function keepSentence({ found, userId }: { found: FoundChange; userId: string }) {
   await writeLearnerChange({ userId }, async (tx) => {
@@ -119,23 +84,45 @@ async function keepSentence({ found, userId }: { found: FoundChange; userId: str
   });
 }
 
-async function takeBackSentence({ found, userId }: { found: FoundChange; userId: string }) {
-  await writeLearnerChange({ userId }, async (tx) => {
-    const claimed = await tx.teachingChange.updateMany({
-      data: { decidedAt: new Date(), status: "undone" },
-      where: { id: found.id, status: "applied" },
-    });
+async function takeBackSentence(tx: TransactionClient, found: FoundChange) {
+  const { count } = await tx.teachingChange.updateMany({
+    data: { decidedAt: new Date(), status: "undone" },
+    where: { id: found.id, status: "applied" },
+  });
 
-    if (claimed.count === 0) {
-      return unchanged(null);
-    }
+  if (count && found.sayingId) {
+    await changeSaying(tx, { id: found.sayingId, text: null, userId: found.userId });
+  }
 
-    if (found.sayingId) {
-      await changeSaying(tx, { id: found.sayingId, text: null, userId });
-    }
+  return count > 0;
+}
+
+async function undoTeachingChange({
+  decision,
+  found,
+}: {
+  decision: TeachingChangeDecision;
+  found: FoundChange;
+}): Promise<PathChangeView | "conflict" | null> {
+  const plan = found.question.planChange;
+
+  if (plan?.status !== "applied") {
+    await writeLearnerChange(
+      { userId: found.userId },
+      async (tx) => (await takeBackSentence(tx, found)) || unchanged(false),
+    );
 
     return null;
+  }
+
+  const undone = await decidePathChange({
+    changeId: plan.id,
+    decision: { status: "undone", timeZone: decision.timeZone },
+    goalId: found.goalId,
+    undoTogether: (tx) => takeBackSentence(tx, found),
   });
+
+  return undone.status === "updated" ? undone.change : "conflict";
 }
 
 /**
@@ -185,8 +172,13 @@ export async function decideTeachingChange({
   }
 
   if (decision.status === "undone" && found.status === "applied") {
-    await takeBackSentence({ found, userId });
-    planChange = await undoPlanPart({ decision, found });
+    const undone = await undoTeachingChange({ decision, found });
+
+    if (undone === "conflict") {
+      return { status: "conflict" };
+    }
+
+    planChange = undone;
   }
 
   revalidateCacheTags([getLearningProfileCacheTag(userId)]);

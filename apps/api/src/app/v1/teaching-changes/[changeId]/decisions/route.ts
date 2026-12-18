@@ -21,6 +21,10 @@ async function decide(
     return errors.conflict("The screen is still being drawn");
   }
 
+  if (result.status === "conflict") {
+    return errors.conflict("The plan has changed since this was applied");
+  }
+
   if (result.status !== "updated") {
     return accessError(result.status);
   }

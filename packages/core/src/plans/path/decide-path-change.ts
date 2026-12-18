@@ -27,6 +27,7 @@ type Input = {
   decision: PlanChangeDecision;
   goalId: string;
   trackAnalytics?: boolean;
+  undoTogether?: Parameters<typeof undoPathChange>[0]["undoTogether"];
 };
 
 async function acceptChange({
@@ -139,7 +140,9 @@ async function answerPathChange({
   change,
   context,
   decision,
+  undoTogether,
 }: {
+  undoTogether?: Input["undoTogether"];
   change: PlanChange;
   context: PlanContext;
   decision: PlanChangeDecision;
@@ -162,7 +165,7 @@ async function answerPathChange({
     }
 
     return canUndoChange({ change, planVersion: context.plan.version }) &&
-      (await undoPathChange({ change, context }))
+      (await undoPathChange({ change, context, undoTogether }))
       ? null
       : { status: "conflict" as const };
   }
@@ -191,6 +194,7 @@ export async function decidePathChange({
   decision,
   goalId,
   trackAnalytics = true,
+  undoTogether,
 }: Input) {
   const result = await unlessPlanConflict(() =>
     withPlanRetry(async () => {
@@ -210,7 +214,7 @@ export async function decidePathChange({
         return { status: "notFound" as const };
       }
 
-      const outcome = await answerPathChange({ change, context, decision });
+      const outcome = await answerPathChange({ change, context, decision, undoTogether });
 
       if (outcome) {
         return outcome;

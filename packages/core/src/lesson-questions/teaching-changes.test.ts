@@ -173,6 +173,28 @@ describe("a teaching change the buddy proposed", () => {
     await expect(lessons()).resolves.toBe(before);
   });
 
+  it("keeps the sentence and the applied change when a later plan edit blocks Undo", async () => {
+    const { change, planChangeId, planId } = await askedBuddyWithPlanChange();
+
+    await decideTeachingChange({
+      changeId: change.id,
+      decision: { quote: await seenQuote(planChangeId), status: "applied" },
+    });
+
+    await prisma.plan.update({ data: { version: { increment: 1 } }, where: { id: planId } });
+
+    await expect(
+      decideTeachingChange({ changeId: change.id, decision: decision("undone") }),
+    ).resolves.toStrictEqual({ status: "conflict" });
+
+    await expect(
+      prisma.teachingChange.findUniqueOrThrow({
+        include: { saying: true },
+        where: { id: change.id },
+      }),
+    ).resolves.toMatchObject({ saying: { removedAt: null }, status: "applied" });
+  });
+
   it("waits for the screen's drawing before it can be applied", async () => {
     const { change, question, userId } = await askedBuddy();
 

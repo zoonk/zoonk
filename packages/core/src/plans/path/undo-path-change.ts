@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanChange, prisma } from "@zoonk/db";
+import { type PlanChange, type TransactionClient, prisma } from "@zoonk/db";
 import { type TestEventContext } from "../../analytics/test-event-catalog";
 import { testEventContext, trackTestEvents } from "../../analytics/test-events";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
@@ -137,7 +137,9 @@ function keepLiveTurns({
 export async function undoPathChange({
   change,
   context,
+  undoTogether,
 }: {
+  undoTogether?: (tx: TransactionClient) => Promise<boolean>;
   change: PlanChange;
   context: PlanContext;
 }) {
@@ -176,9 +178,17 @@ export async function undoPathChange({
     computed,
     context,
     extraWrites: async (tx) => {
-      const undone = isPathProposal({ goalKind: context.goal.kind, operations: payload.operations })
+      const restored = isPathProposal({
+        goalKind: context.goal.kind,
+        operations: payload.operations,
+      })
         ? await toUndone({ change, tx })
         : { status: "undone" as const };
+
+      const undone =
+        undoTogether && restored.status === "proposed"
+          ? { ...restored, status: "declined" as const }
+          : restored;
 
       const { count } = await tx.planChange.updateMany({
         data:
@@ -191,7 +201,7 @@ export async function undoPathChange({
         where: { id: change.id, status: "applied" },
       });
 
-      if (count === 0) {
+      if (count === 0 || (undoTogether && !(await undoTogether(tx)))) {
         throw new PlanConflictError();
       }
 
