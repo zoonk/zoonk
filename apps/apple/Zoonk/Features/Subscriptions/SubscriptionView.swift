@@ -404,11 +404,11 @@ private struct PlanPrice: View {
     case AppStoreSubscriptionProduct.plusMonthly:
       String(
         localized: "per month", table: "Subscriptions",
-        comment: "After a plan's price, such as “$9.90 per month”")
+        comment: "After a plan's price, such as “$19.00 per month”")
     case AppStoreSubscriptionProduct.plusYearly:
       String(
         localized: "per year", table: "Subscriptions",
-        comment: "After a plan's price, such as “$99.00 per year”")
+        comment: "After a plan's price, such as “$119.00 per year”")
     default: nil
     }
   }
