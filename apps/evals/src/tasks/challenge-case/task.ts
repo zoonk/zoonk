@@ -14,6 +14,7 @@ import {
   checkChallengePlan,
   drawChallengePlan,
 } from "@zoonk/core/library/challenges/challenge-plan-check";
+import { readLegacyChallenge } from "@zoonk/core/library/steps/contract/challenge-content";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { challengeAnswerKeys } from "./answer-keys";
 import { CHALLENGE_CASE_CRITERIA } from "./criteria";
@@ -57,7 +58,7 @@ async function generateFirstChallengeDraft(params: ChallengeCaseParams) {
 
 function checkOutput({ input, output }: { input: Record<string, unknown>; output: string }) {
   const { data = [], language, variant } = input as ChallengeCaseParams;
-  const written = JSON.parse(output) as WrittenChallengeCase;
+  const written = readLegacyChallenge(JSON.parse(output)) as WrittenChallengeCase;
   const { content, problems } = checkWrittenChallenge({ language, tables: data, variant, written });
   const delivered = content && { ...content, summary: written.summary };
 
@@ -76,7 +77,7 @@ export const challengeCaseTask: Task<OptionalCountry<ChallengeCaseParams>, Writt
   codeChecks: ({ output, testCase }) => checkOutput({ input: testCase.userInput, output }),
   criteria: [...CHALLENGE_CASE_CRITERIA, PLAIN_LANGUAGE_CRITERION],
   description:
-    "Write the challenge that closes a chapter: a work case with a team and decisions that change the state, or a light What if for overview courses. Code checks the decision graph, then a judge",
+    "Write the challenge that closes a chapter: a work case where the learner applies the chapter's skill, or two everyday predictions for overview courses. Code checks the decision graph and the predictions, then a judge",
   generate: (input) => generateFirstChallengeDraft({ ...input, country: input.country ?? null }),
   id: "challenge-case",
   name: "Challenge case",
@@ -84,12 +85,12 @@ export const challengeCaseTask: Task<OptionalCountry<ChallengeCaseParams>, Writt
     comparison: {
       criteria: {
         accuracy: "counts",
-        debrief: "counts",
         decisions: "counts",
         depth: "counts",
+        notes: "counts",
         plainLanguage: "counts",
         realism: "counts",
-        team: "counts",
+        screens: "counts",
       },
       preference: "canBlock",
       trade: COMPARISON_TRADES.core,
@@ -97,7 +98,7 @@ export const challengeCaseTask: Task<OptionalCountry<ChallengeCaseParams>, Writt
     },
     distribution: "shared",
     first: "quality",
-    reads: "A learner plays the case and reads its debrief",
+    reads: "A learner plays the case one screen at a time and reads each pick's note",
     reason: "Shared cases are reused across learners, and the case is the lesson's practice",
     waits: "Set by the lesson's wait: a learner, soon or later",
   },
@@ -113,6 +114,6 @@ export const challengeCaseTask: Task<OptionalCountry<ChallengeCaseParams>, Writt
   testCases: TEST_CASES.map((testCase) => ({
     ...testCase,
     expectations: `${testCase.expectations}
-Judge choice positions in the order shown here, after the app's shuffle. At decision time the learner sees the choice texts, never their ids, ratings, effects, replies or debrief notes. Check those separately for accuracy and consequences.`,
+Judge choice positions in the order shown here, after the app's shuffle. At decision time the learner sees the panel the step before revealed, the decision's messages and the choice texts, never their ids, ratings, replies or notes. Check those separately for accuracy and consequences.`,
   })),
 };

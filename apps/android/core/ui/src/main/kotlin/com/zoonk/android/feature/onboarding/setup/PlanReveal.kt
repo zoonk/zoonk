@@ -72,7 +72,6 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.GoalAudience
 import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.PathGoal
 import com.zoonk.api.models.Plan
@@ -303,7 +302,7 @@ private fun FollowRevealRebuild(
     plans: PlanStore,
     stops: GoalStopStore?,
 ) {
-    val preparing = goal.audience?.rebuild == GoalAudience.Rebuild.PREPARING
+    val preparing = goal.rebuild == PathGoal.Rebuild.PREPARING
     var followed by remember(goal.id) { mutableStateOf(false) }
 
     WhileShown(preparing, goal.id) {

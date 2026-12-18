@@ -13,6 +13,7 @@ final class LessonPlayerDependencies {
   /// Starts a set's stop, as Today's tap does, and says what opens it.
   let startStop: @MainActor (StopPlace) async -> MutationResult<StudyDestination>
   private var lessons: [String: Resource<LessonLoad>] = [:]
+  private var teams: [String: Resource<[String]>] = [:]
 
   init(
     api: LessonPlayerAPI, cache: AppCache, preferences: Resource<LearningPreferences>,
@@ -59,6 +60,25 @@ final class LessonPlayerDependencies {
     }
     lessons[key] = lesson
     return lesson
+  }
+
+  /// The colleagues' names a challenge's `{{slot}}`s stand for, in slot order: the team follows the
+  /// plan the lesson is in, or the active goal's plan for one in none, so it follows their goals and
+  /// active goal.
+  func challengeTeam(lessonId: String) -> Resource<[String]> {
+    if let team = teams[lessonId] {
+      return team
+    }
+
+    let api = api
+    let team: Resource<[String]> = cache.resource(
+      audience: .signedIn, domains: [.goals, .learningProfile]
+    ) { session in
+      guard let token = session?.bearerToken else { return nil }
+      return try await api.getChallengeTeam(lessonId: lessonId, token: token)
+    }
+    teams[lessonId] = team
+    return team
   }
 }
 
@@ -111,6 +131,7 @@ struct LessonPlayerScreen: View {
       api: player.api, cache: player.cache, preferences: player.preferences,
       saveSounds: player.saveSounds, saveReadingScript: player.saveReadingScript,
       lessonResource: player.lesson(id: lessonId, hostedAs: host),
+      challengeTeam: player.challengeTeam(lessonId: lessonId),
       canRecord: recording.input != nil, blockFinished: player.blockFinished,
       runStarting: player.runStarting, blockId: blockId, opensStop: opensStop,
       opensElsewhere: { destination in
@@ -429,6 +450,7 @@ private struct LessonPlayerContent: View {
           LessonMapStage(store: store, state: state, title: lesson.title, summary: summary)
         } else {
           LessonStageView(store: store, state: state)
+            .loads(store.readsChallengeTeam, refreshable: false, retriesAFailure: true)
             .onDisappear { sounds.stop() }
         }
       }
@@ -520,7 +542,8 @@ private struct LessonPlayerContent: View {
     Binding {
       store.explaining != nil && !store.isSpread
     } set: { isShown in
-      if !isShown {
+      // The sheet also goes when the lesson spreads, and Explain stays open beside it.
+      if !isShown, !store.isSpread {
         store.closeExplain()
       }
     }

@@ -33,6 +33,7 @@ import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.GoalContentStore
 import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.player.engine.ChallengeWalk
 import com.zoonk.android.feature.player.engine.CheckIssue
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.DaySkill
@@ -48,7 +49,6 @@ import com.zoonk.android.feature.player.engine.abandonEvent
 import com.zoonk.android.feature.player.engine.enterPosition
 import com.zoonk.android.feature.player.engine.gradeOnDevice
 import com.zoonk.android.feature.player.engine.hasExampleLineSlot
-import com.zoonk.android.feature.player.engine.isServerGradedAnswer
 import com.zoonk.android.feature.player.engine.isWaitingForPicture
 import com.zoonk.android.feature.player.engine.playedSteps
 import com.zoonk.android.feature.player.engine.recordPlace
@@ -57,6 +57,7 @@ import com.zoonk.android.feature.player.engine.resume
 import com.zoonk.android.feature.player.engine.revealGuess
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.unplayableStepIds
+import com.zoonk.android.feature.player.engine.walkChallenge
 import com.zoonk.android.feature.player.language.isDictation
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
@@ -854,7 +855,7 @@ class LessonPlayerViewModel(
         val attemptId = unverdicted[step.id]?.takeIf { it.first == answer }?.second ?: UUID.randomUUID()
         val durationMs = state.answerDurationMs()
         val answeredAt = Instant.fromEpochMilliseconds(now())
-        val local = if (isServerGradedAnswer(answer, step)) null else gradeOnDevice(step, answer)
+        val local = gradeOnDevice(step, answer)
         if (local != null) {
             countActivity(step)
             dispatch(LessonAction.CheckResolved(step.id, local.copy(attemptId = attemptId.toString()), counts = true))
@@ -1130,13 +1131,21 @@ class LessonPlayerViewModel(
                     ApiJson.decodeFromString(LessonAnswer.serializer(), json)
                 }.filterKeys { it !in workedHere }
         val resumed = state.withFirstAnswer(started)
-        val unanswered = { id: String -> id !in resumed.results && id in resumed.steps && id !in resumed.revealed }
+        val unanswered = { id: String ->
+            val challenge = resumed.steps[id]?.content as? StepContent.Challenge
+            val picks = (answers[id] as? LessonAnswer.Challenge)?.choiceIds.orEmpty()
+            id !in resumed.results && id in resumed.steps && id !in resumed.revealed &&
+                (challenge == null || walkChallenge(challenge.content, picks) != ChallengeWalk.Invalid)
+        }
+        val shown = revealed.filterKeys(unanswered)
         val edited = resumed.currentStep?.id?.let { it in answers && answers[it] != resumed.answers[it] } == true
         val runAnswered = resumed.results.keys - workedHere
         return resumed.copy(
             answers = resumed.answers + answers.filterKeys(unanswered),
             missedTry = resumed.missedTry.takeUnless { edited },
-            revealed = revealed.filterKeys(unanswered) + resumed.revealed,
+            revealed = shown + resumed.revealed,
+            reviewing =
+                resumed.reviewing || (resumed.currentStep?.content is StepContent.Challenge && (shown[resumed.currentStep?.id] ?: 0) > 1),
             rounds = resumed.rounds + rounds + runAnswered.associateWith { (rounds[it] ?: 0) + 1 },
         )
     }

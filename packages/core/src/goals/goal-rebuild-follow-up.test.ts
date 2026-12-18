@@ -3,8 +3,9 @@ import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
+import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
@@ -14,6 +15,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { getDailySpendBudgetMicros, getEstimatedCostMicros } from "../entitlements/limits";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { getGoalGenerationAccess } from "../lookahead/goal-generation-access";
+import { loadGoalRebuild } from "./_utils/goal-country-views";
 import { admitGoalRebuild } from "./admit-goal-rebuild";
 import {
   finishGoalRebuild,
@@ -40,6 +42,7 @@ async function savedGoal() {
 describe("a goal rebuild's owed work", () => {
   it("pays for a revision once and checks the budget again for the next revision", async () => {
     const { goal, user } = await savedGoal();
+    await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } });
 
     const row = await prisma.followUp.create({
       data: {
@@ -86,6 +89,8 @@ describe("a goal rebuild's owed work", () => {
     await expect(prisma.followUp.findUnique({ where: { id: row.id } })).resolves.toMatchObject({
       failedAt: expect.any(Date),
     });
+
+    await expect(loadGoalRebuild(goal)).resolves.toBe("limitReached");
   });
 
   it.each([false, true])(
@@ -252,5 +257,99 @@ describe("a goal rebuild's owed work", () => {
     await expect(
       prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
     ).resolves.toMatchObject({ buildFailedAt: null });
+  });
+});
+
+async function guestGoal() {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  // oxlint-disable-next-line react-hooks/rules-of-hooks -- A test helper named like a hook, not a hook.
+  await useIsolatedBudgetDay();
+
+  const { goal, user } = await savedGoal();
+  await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+
+  // The first build's own claim, as creating the goal makes it.
+  await usageRecordsFixture({
+    costMicros: getEstimatedCostMicros({ generated: false, kind: "goal" }),
+    count: 1,
+    createdAt: new Date(),
+    kind: "goal",
+    userId: user.id,
+  });
+
+  return { goal, user };
+}
+
+async function oweRebuildFor(goal: { id: string; userId: string }) {
+  await oweFollowUps({
+    followUps: [{ input: { goalId: goal.id }, kind: "rebuildGoalCurriculum" }],
+    userId: goal.userId,
+  });
+
+  const row = await prisma.followUp.findFirstOrThrow({
+    where: { key: goal.id, kind: "rebuildGoalCurriculum" },
+  });
+
+  return { followUp: { id: row.id, revision: row.revision }, goalId: goal.id };
+}
+
+describe("a guest's rebuild before and after the plan is revealed", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("builds an answer from onboarding once without the guest's day, and asks for an account for another", async () => {
+    const { goal, user } = await guestGoal();
+    const costMicros = getEstimatedCostMicros({ generated: true, kind: "goal" });
+
+    await expect(admitGoalRebuild(await oweRebuildFor(goal))).resolves.toMatchObject({
+      graphSaved: false,
+    });
+
+    await expect(
+      prisma.usageRecord.findFirstOrThrow({ where: { kind: "assist", userId: user.id } }),
+    ).resolves.toMatchObject({
+      costMicros: 0,
+      guestSpendMicros: costMicros,
+      releasedAt: expect.any(Date),
+    });
+
+    await expect(admitGoalRebuild(await oweRebuildFor(goal))).resolves.toBeNull();
+    await expect(loadGoalRebuild(goal)).resolves.toBe("signUpRequired");
+    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(2);
+  });
+
+  it("asks for an account for a rebuild asked after the plan was revealed", async () => {
+    const { goal } = await guestGoal();
+    await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } });
+
+    await expect(admitGoalRebuild(await oweRebuildFor(goal))).resolves.toBeNull();
+    await expect(loadGoalRebuild(goal)).resolves.toBe("signUpRequired");
+
+    const retried = await getGoalGenerationAccess({ goalId: goal.id });
+
+    expect(retried).toMatchObject({ goal: { followUp: { revision: 1 } }, status: "ready" });
+    await expect(loadGoalRebuild(goal)).resolves.toBe("preparing");
+  });
+
+  it("covers the retry of an onboarding rebuild whose run broke before its graph", async () => {
+    const { goal } = await guestGoal();
+    const first = await oweRebuildFor(goal);
+
+    await expect(admitGoalRebuild(first)).resolves.toMatchObject({ graphSaved: false });
+
+    await finishGoalRebuild({ ...first, failed: true, generationId: "current-run" });
+
+    await expect(loadGoalRebuild(goal)).resolves.toBe("failed");
+
+    const retried = await getGoalGenerationAccess({ goalId: goal.id });
+
+    if (retried.status !== "ready" || !retried.goal.followUp) {
+      throw new Error("The retry must owe the rebuild again");
+    }
+
+    await expect(
+      admitGoalRebuild({ followUp: retried.goal.followUp, goalId: goal.id }),
+    ).resolves.toMatchObject({ graphSaved: false });
   });
 });

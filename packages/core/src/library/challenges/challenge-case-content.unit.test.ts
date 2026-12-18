@@ -33,6 +33,81 @@ function choiceIdsByNode(written: WrittenCase): string[][] {
 }
 
 describe(checkWrittenChallenge, () => {
+  it("refuses a what-if whose reveal depends on the guess, has replies or runs past two predictions", () => {
+    const { content, problems } = checkWrittenChallenge({
+      language: "en",
+      tables: [],
+      variant: "whatIf",
+      written: writtenChallengeCaseFixture(),
+    });
+
+    expect(content).toBeNull();
+
+    expect(problems).toStrictEqual(
+      expect.arrayContaining([
+        expect.stringContaining('Prediction "start": give every choice the same time jump'),
+        expect.stringContaining('Prediction "start": the revealed panel is the answer'),
+        'A "What if" asks exactly 2 predictions on every path',
+      ]),
+    );
+  });
+
+  it("refuses a prediction whose answer is already on the panel above it", () => {
+    const written = writtenChallengeCaseFixture();
+
+    const { problems } = checkWrittenChallenge({
+      language: "en",
+      tables: [],
+      variant: "whatIf",
+      written: {
+        ...written,
+        nodes: written.nodes.map((node) => ({
+          ...node,
+          choices: node.choices.map((choice) =>
+            node.id === written.startNodeId && choice.quality === "strong"
+              ? { ...choice, text: "3.4%" }
+              : choice,
+          ),
+        })),
+      },
+    });
+
+    expect(problems).toContainEqual(
+      expect.stringContaining('Prediction "start": its answer "3.4%" is on screen before the pick'),
+    );
+
+    expect(
+      checkWrittenChallenge({ language: "en", tables: [], variant: "whatIf", written }).problems,
+    ).not.toContainEqual(expect.stringContaining("is on screen before the pick"));
+
+    const twelve = checkWrittenChallenge({
+      language: "en",
+      tables: [],
+      variant: "whatIf",
+      written: {
+        ...written,
+        nodes: written.nodes.map((node) =>
+          node.id === written.startNodeId
+            ? {
+                ...node,
+                choices: node.choices.map((choice) =>
+                  choice.quality === "strong" ? { ...choice, text: "2" } : choice,
+                ),
+                messages: node.messages.map((message) => ({
+                  ...message,
+                  text: "12 came, 1.2 kg each.",
+                })),
+              }
+            : node,
+        ),
+      },
+    });
+
+    expect(twelve.problems).not.toContainEqual(
+      expect.stringContaining("is on screen before the pick"),
+    );
+  });
+
   it("refuses a source credit on a challenge without a visual", () => {
     const written = { ...writtenChallengeCaseFixture(), summary: ["Quelle: IBGE"] };
 

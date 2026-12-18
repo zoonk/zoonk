@@ -296,8 +296,9 @@ class LessonPlayerStore(
             api.lesson(session, id)
         }
 
+    // A case's team follows the plan its lesson is in, like the lesson's field versions.
     private val teams =
-        cache.keyed<String, List<String>>(Audience.SignedIn) { session, id ->
+        cache.keyed<String, List<String>>(Audience.SignedIn, setOf(DataDomain.Goals, DataDomain.LearningProfile)) { session, id ->
             session?.let { api.challengeTeam(it, id) }
         }
 

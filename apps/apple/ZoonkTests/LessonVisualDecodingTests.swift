@@ -96,11 +96,11 @@ private func challenge(nodeVisual: String?) -> String {
   return #"""
     {"id": "challenge", "position": 0, "skillId": null, "citation": null, "image": null,
      "imagePending": false, "kind": "challenge", "content": {
-       "title": "Launch", "variant": "work", "setting": "Office", "mission": "Ship", "team": [],
-       "meters": [], "panels": [], "skills": [], "startNodeId": "n1",
+       "title": "Launch", "setting": "Office", "mission": "Ship", "team": [],
+       "panels": [], "startNodeId": "n1",
        "nodes": [{"id": "n1", "prompt": "What now?", "messages": [], \#(visual)"choices": [
-         {"id": "go", "text": "Ask", "next": "end", "quality": "strong", "effects": [],
-          "replies": [], "notes": []}]}],
+         {"id": "go", "text": "Ask", "next": "end", "quality": "strong", "note": {"text": "Ready."},
+          "replies": []}]}],
        "endings": [{"id": "end", "outcome": "Shipped."}]}}
     """#
 }

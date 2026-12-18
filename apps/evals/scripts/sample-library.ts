@@ -2,6 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { parseArgs } from "node:util";
+import { getChallengeVariant } from "@zoonk/core/library/challenges/challenge-lesson-spec";
+import { type CourseLevel } from "@zoonk/db";
 import { type TestCase } from "../src/lib/types";
 import { isoDate, staffList, wholeNumber } from "./_utils/staff";
 
@@ -13,7 +15,7 @@ type Lesson = Candidate &
     canDo: string | null;
     description: string;
     homeChapterId: string | null;
-    level: string;
+    level: CourseLevel;
     spec: Record<string, unknown> | null;
     summary: unknown;
     title: string;
@@ -156,7 +158,7 @@ function getInput(lesson: Lesson, steps: Step[]) {
         ...context,
         chapterDescription,
         skills: lesson.spec?.skills,
-        variant: lesson.spec?.variant,
+        variant: getChallengeVariant(lesson.level),
       },
     };
   }

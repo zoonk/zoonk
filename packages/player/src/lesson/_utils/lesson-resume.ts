@@ -1,7 +1,9 @@
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { isAnswerableStep, isRetryStep } from "@zoonk/core/lesson-player/lesson-run";
+import { walkChallenge } from "@zoonk/core/library/challenges/challenge-graph";
 import { type LessonPlayerState } from "../lesson-player-state";
 import { type LessonRunAnswers, type PlayableLibraryStep } from "../lesson-player-types";
+import { getEndingScreen } from "./challenge-progress";
 import { finishScreens, isAtEnd } from "./lesson-end";
 import { enterPosition } from "./lesson-flow";
 import { restorePlace } from "./lesson-place";
@@ -96,12 +98,21 @@ function getResumePosition(state: LessonPlayerState, lessonLength: number): numb
   return Math.min(limit, Math.max(reached, afterScore));
 }
 
+/** A graded case whose path no longer walks (its content changed) opens on its intro, to play again. */
+function isShowable({ answer, step }: ShownAnswer): boolean {
+  return (
+    step.kind !== "challenge" ||
+    answer.answer?.kind !== "challenge" ||
+    walkChallenge(step.content, answer.answer.choiceIds).status === "ended"
+  );
+}
+
 function getShownAnswers(state: LessonPlayerState, answers: LessonRunAnswers): ShownAnswer[] {
   const last = new Map(answers.map((answer) => [answer.stepId, answer]));
 
   return [...last.values()].flatMap((answer) => {
     const step = state.steps[answer.stepId];
-    return step ? [{ answer, step }] : [];
+    return step && isShowable({ answer, step }) ? [{ answer, step }] : [];
   });
 }
 
@@ -111,11 +122,11 @@ function getAnswerEntry({ answer }: ShownAnswer) {
 
 function getChallengeEntry({ answer }: ShownAnswer) {
   return answer.answer?.kind === "challenge"
-    ? [[answer.stepId, answer.answer.choiceIds.length + 1] as const]
+    ? [[answer.stepId, getEndingScreen(answer.answer.choiceIds.length)] as const]
     : [];
 }
 
-/** Each screen shows its last answer; a challenge opens on its ending. */
+/** Each screen shows its last answer; a case opens on its ending. */
 function restoreAnswers(state: LessonPlayerState, answers: LessonRunAnswers): LessonPlayerState {
   const shown = getShownAnswers(state, answers);
 

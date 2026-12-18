@@ -384,7 +384,7 @@ private struct BoardScreen: View {
   @ViewBuilder
   private func part(_ part: LessonStepPart) -> some View {
     LessonQuestionStepView(
-      step: step, state: LessonPlayerState(lessonId: "board", steps: [step]),
+      step: step,
       context: LessonStepContext(
         lessonId: "board", answer: check.answer, result: check.result,
         isLocked: check.result != nil, waitsForPicture: false, select: { _ in },

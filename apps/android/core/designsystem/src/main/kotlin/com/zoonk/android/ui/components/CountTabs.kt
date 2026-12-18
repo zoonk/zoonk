@@ -2,10 +2,12 @@ package com.zoonk.android.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -29,6 +31,7 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -38,19 +41,21 @@ import com.zoonk.android.ui.theme.zoonkType
 
 /**
  * One of a page's lists: its [label], how many it holds (none when the page's readout already says), and what TalkBack
- * says for both when the words alone don't.
+ * says for both when the words alone don't. A [mark] is drawn in the label's place, which TalkBack then reads for it.
  */
 @Immutable
 data class CountTab(
     val label: String,
     val count: Int? = null,
     val spoken: String? = null,
+    val mark: (@Composable () -> Unit)? = null,
 )
 
 /**
  * The tabs between a page's lists (to fix and fixed, chapters, lessons and saved): Material's tabs, each with how
  * many its list holds beside its label, its words starting on the column's edge. A page too narrow for them (a book's
  * page beside the rail, a large text size) scrolls the row, as main's tabs do, so a label is never cut or broken.
+ * With [apart], the last tab sits at the row's end, away from the others, where the row has room for it.
  */
 @Composable
 fun CountTabs(
@@ -58,6 +63,7 @@ fun CountTabs(
     selected: Int,
     onPick: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    apart: Boolean = false,
 ) {
     val locale = currentLocale()
     val numbers = tabs.map { tab -> tab.count?.let { formatNumber(it.toDouble(), locale) }.orEmpty() }
@@ -65,14 +71,20 @@ fun CountTabs(
     val countStyle = MaterialTheme.zoonkType.data
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
+    val markSize = rowMarkSize()
 
     BoxWithConstraints(modifier.bleed(LIST_ITEM_INSET).fillMaxWidth()) {
         val natural =
             with(density) {
                 tabs.indices
                     .sumOf { index ->
-                        measurer.measure(tabs[index].label, labelStyle, softWrap = false).size.width +
-                            measurer.measure(numbers[index], countStyle, softWrap = false).size.width
+                        val label =
+                            if (tabs[index].mark != null) {
+                                markSize.roundToPx()
+                            } else {
+                                measurer.measure(tabs[index].label, labelStyle, softWrap = false).size.width
+                            }
+                        label + measurer.measure(numbers[index], countStyle, softWrap = false).size.width
                     }.toDp()
             } + (COUNT_GAP + TAB_PADDING * 2) * tabs.size
         val fits = natural <= maxWidth
@@ -93,7 +105,12 @@ fun CountTabs(
                     horizontalArrangement = Arrangement.spacedBy(COUNT_GAP),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(each.label, style = labelStyle, softWrap = false)
+                    val mark = each.mark
+                    if (mark != null) {
+                        Box(Modifier.semantics { contentDescription = each.label }) { mark() }
+                    } else {
+                        Text(each.label, style = labelStyle, softWrap = false)
+                    }
                     if (numbers[index].isNotEmpty()) {
                         Text(
                             numbers[index],
@@ -106,7 +123,7 @@ fun CountTabs(
             }
         }
 
-        if (fits) {
+        if (fits && !apart) {
             PrimaryScrollableTabRow(
                 selectedTabIndex = selected,
                 containerColor = MaterialTheme.colorScheme.surface,
@@ -114,27 +131,30 @@ fun CountTabs(
                 minTabWidth = 0.dp,
             ) { tabs.indices.forEach { tab(it) } }
         } else {
-            ScrollingTabs(tabs.size, selected, tab)
+            DrawnTabs(tabs.size, selected, apartAt = tabs.lastIndex.takeIf { fits }, scrolls = !fits, tab)
         }
     }
 }
 
 /**
- * Tabs wider than the row on one line: the row scrolls with the kit's fade at the edge that has more, and brings the
- * picked tab into view, as Material's scrollable row does.
+ * Tabs Material's row can't lay out: one wider than the row scrolls with the kit's fade at the edge that has more and
+ * brings the picked tab into view, as Material's scrollable row does; one that fits can set the tab at [apartAt] at its end.
  */
 @Composable
-private fun ScrollingTabs(
+private fun DrawnTabs(
     count: Int,
     selected: Int,
+    apartAt: Int?,
+    scrolls: Boolean,
     tab: @Composable (Int) -> Unit,
 ) {
     val scroll = rememberScrollState()
     val starts = remember { mutableStateMapOf<Int, Int>() }
     LaunchedEffect(selected, starts[selected]) { starts[selected]?.let { scroll.animateScrollTo(it) } }
     Column(Modifier.background(MaterialTheme.colorScheme.surface)) {
-        Row(Modifier.fillMaxWidth().fadingHorizontalScroll(scroll)) {
+        Row(Modifier.fillMaxWidth().then(if (scrolls) Modifier.fadingHorizontalScroll(scroll) else Modifier)) {
             repeat(count) { index ->
+                if (index == apartAt) Spacer(Modifier.weight(1f))
                 Column(Modifier.width(IntrinsicSize.Max).onPlaced { starts[index] = it.positionInParent().x.toInt() }) {
                     tab(index)
                     if (index == selected) {

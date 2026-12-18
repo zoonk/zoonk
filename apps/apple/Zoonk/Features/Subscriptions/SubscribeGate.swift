@@ -91,8 +91,6 @@ extension SubscribeGate where Action == EmptyView {
 /// `SubscribeGate`'s place for a guest, whose one way on is an account: what stopped, and "Create
 /// a free account", as main's sign-up gate.
 struct CreateAccountGate: View {
-  @Environment(AppRouter.self) private var router
-
   var title: Text?
   var line: Text?
 
@@ -100,15 +98,9 @@ struct CreateAccountGate: View {
     VStack(alignment: .leading, spacing: 8) {
       GateWords(title: title, line: line)
 
-      Button {
-        router.present(.signIn)
-      } label: {
-        Text(
-          "Create a free account", tableName: "Subscriptions",
-          comment: "Opens sign-up for a guest who reached what they can try without an account")
-      }
-      .buttonStyle(.outline)
-      .controlSize(.small)
+      LimitWayOn(limit: .signUpRequired)
+        .buttonStyle(.outline)
+        .controlSize(.small)
     }
     .accessibilityElement(children: .contain)
   }
@@ -228,11 +220,17 @@ struct LimitWayOn: View {
   @Environment(AppRouter.self) private var router
 
   let limit: HelpLimit
+  /// Replaces opening sign-up here, where the screen must close first.
+  var createAccount: (() -> Void)?
 
   var body: some View {
     if limit.needsAccount {
       Button {
-        router.present(.signIn)
+        if let createAccount {
+          createAccount()
+        } else {
+          router.present(.signIn)
+        }
       } label: {
         Text(
           "Create a free account", tableName: "Subscriptions",

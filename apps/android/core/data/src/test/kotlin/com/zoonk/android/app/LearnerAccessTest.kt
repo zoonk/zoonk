@@ -38,6 +38,7 @@ class LearnerAccessTest {
         regionChoices = emptyList(),
         readingScript = null,
         scriptChoices = emptyList(),
+        rebuild = LearnerSummaryGoal.Rebuild.NONE,
         contentCountry = null,
         countryDependent = false,
         examCountry = null,

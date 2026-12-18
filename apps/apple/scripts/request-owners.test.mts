@@ -61,6 +61,8 @@ const OWNERS: Record<string, string> = {
   "Features/Missions/OnboardingMissionsRow.swift: request":
     "The missions sheet, presented over Today; closing it ends its skips' outcome, and the write itself still saves.",
   "Features/Mock/MockChooserScreen.swift: starting": "The mock chooser, which holds its PaneSplit.",
+  "Features/Mock/MockResultView.swift: export":
+    "The mock report holds the export above its steps and split until the report closes.",
   "Features/Mock/MockScreen.swift: closing":
     "The learner's own close of the mock, held above its panes.",
   "Features/Onboarding/CourseStartScreen.swift: startTask": "A course's start has no split.",

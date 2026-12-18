@@ -15,22 +15,48 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.util.concurrent.TimeUnit
 
 class MockRunApiTest {
     private val server = MockWebServer()
+
+    @get:Rule
+    val folder = TemporaryFolder()
     private lateinit var api: LiveMockRunApi
     private val ana = AuthenticatedSession("ana", "token-a", "local-a")
 
     @Before
     fun start() {
         server.startOnLoopback()
-        api = LiveMockRunApi(ApiClients(server.url("/v1/"), apiHttpClient()), UnreachableBaseMaps)
+        api = LiveMockRunApi(ApiClients(server.url("/v1/"), apiHttpClient()), UnreachableBaseMaps, folder.root)
     }
 
     @After
     fun stop() = server.close()
+
+    @Test
+    fun anExportIsTheServersFileUnderTheNameItGives() =
+        runTest {
+            val body = "# Simulado 2 · ENEM\n\n### Questão 4 · Errada · Em dúvida\n"
+            server.enqueue(
+                MockResponse
+                    .Builder()
+                    .addHeader("Content-Disposition", "attachment; filename=\"zoonk-enem-mock-2-2026-12-18.md\"")
+                    .body(body)
+                    .build(),
+            )
+
+            val file = api.export(ana, RUN_BLOCK)
+
+            assertEquals("zoonk-enem-mock-2-2026-12-18.md", file.name)
+            assertEquals(body, file.readText())
+            val request = server.takeRequest(5, TimeUnit.SECONDS)!!
+            assertEquals("/v1/mocks/$RUN_BLOCK/export", request.url.encodedPath)
+            assertEquals("Bearer token-a", request.headers["Authorization"])
+        }
 
     @Test
     fun aBlankAnswerSendsItsAnswerAsNull() =

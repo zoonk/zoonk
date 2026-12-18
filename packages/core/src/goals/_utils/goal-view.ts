@@ -51,11 +51,13 @@ export function toGoalSettings({
   audience,
   countries,
   goal,
+  rebuild,
   scripts,
 }: {
   audience: GoalView["audience"];
   countries: GoalCountryFields;
   goal: Goal;
+  rebuild: GoalView["rebuild"];
   scripts: ReadingScripts;
 }) {
   return {
@@ -70,6 +72,7 @@ export function toGoalSettings({
     id: goal.id,
     kind: goal.kind,
     language: goal.language,
+    rebuild,
     regionChoices: getGoalRegionChoices(goal),
     status: goal.status,
     targetLanguage: goal.targetLanguage,
@@ -85,6 +88,7 @@ function toGoalView({
   goal,
   lessons,
   plan,
+  rebuild,
   scripts,
 }: {
   activeGoalId: string | null;
@@ -93,9 +97,10 @@ function toGoalView({
   goal: Goal;
   lessons: PlanLessons;
   plan: PlanRow | undefined;
+  rebuild: GoalView["rebuild"];
   scripts: ReadingScripts;
 }): GoalView {
-  const settings = toGoalSettings({ audience, countries, goal, scripts });
+  const settings = toGoalSettings({ audience, countries, goal, rebuild, scripts });
 
   return {
     ...settings,
@@ -149,7 +154,7 @@ export async function loadGoalViews({
 
   const lessons = Map.groupBy(rows, (item) => item.planId);
 
-  return countries.map(({ audience, countries: countryView, goal }) =>
+  return countries.map(({ audience, countries: countryView, goal, rebuild }) =>
     toGoalView({
       activeGoalId,
       audience,
@@ -157,6 +162,7 @@ export async function loadGoalViews({
       goal,
       lessons,
       plan: plans.find((plan) => plan.goalId === goal.id),
+      rebuild,
       scripts,
     }),
   );

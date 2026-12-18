@@ -393,7 +393,7 @@ private struct PlanReveal: View {
       shownNext = GoalNext.keepingShown(shownNext, read: read)
     }
     .loads(next, refreshable: false)
-    .task(id: summaryGoal?.planRebuild) {
+    .task(id: summaryGoal?.rebuild) {
       await learner.followRebuild(goalID: goal.id)
     }
     .onDisappear {
@@ -482,6 +482,7 @@ extension GoalOnboarding {
       status: .active,
       targetDate: summaryGoal?.targetDate,
       displayName: goal.displayName, title: goal.title,
-      audience: audience)
+      audience: audience,
+      rebuild: summaryGoal?.rebuild ?? GoalRebuild(rawValue: goal.rebuild.rawValue) ?? .none)
   }
 }

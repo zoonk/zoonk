@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { type GoalAudienceChoice } from "@zoonk/db/enums";
+import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
@@ -26,6 +27,24 @@ function includesOtherChanges(input: unknown): boolean {
 
 export function goalRebuildGraphWasSaved(input: unknown): boolean {
   return isJsonObject(input) && input.graphSaved === true;
+}
+
+/** The usage row that marks a goal's one rebuild its own admission covered. */
+export function getCoveredRebuildTarget(goalId: string): string {
+  return getHashedUuid(`rebuildGoalCurriculum:${goalId}`);
+}
+
+type RebuildRefusal = "limitReached" | "signUpRequired";
+
+/** What admission's refusal asks of the learner: a guest makes an account, an account waits for a new day. */
+export function toRebuildRefusal(viewer: { isGuest: boolean }): RebuildRefusal {
+  return viewer.isGuest ? "signUpRequired" : "limitReached";
+}
+
+/** Null for a rebuild admission didn't refuse, such as one whose run broke. */
+export function getGoalRebuildRefusal(input: unknown): RebuildRefusal | null {
+  const refused = isJsonObject(input) ? input.refused : null;
+  return refused === "limitReached" || refused === "signUpRequired" ? refused : null;
 }
 
 export async function readGoalRebuildRequest({
@@ -242,6 +261,11 @@ export async function finishGoalRebuild({
 
       if (ownFailure && !graphSaved) {
         await tx.followUp.update({ data: { failedAt }, where: { id: row.id } });
+
+        // A run that broke before its graph gave the learner nothing, so its retry is covered again.
+        await tx.usageRecord.deleteMany({
+          where: { kind: "assist", targetId: getCoveredRebuildTarget(goalId), userId: row.userId },
+        });
       } else {
         await tx.followUp.deleteMany({ where: { id: row.id, revision: followUp.revision } });
       }

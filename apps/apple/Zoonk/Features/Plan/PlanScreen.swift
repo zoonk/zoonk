@@ -37,7 +37,7 @@ private struct GoalPlanView: View {
           .loads(plan, syllabus, standing)
       }
     }
-    .task(id: goal.planRebuild) {
+    .task(id: goal.rebuild) {
       await learner.followRebuild(goalID: goal.id)
     }
   }
@@ -216,6 +216,8 @@ private struct PlanContent: View {
   @Environment(CertificatesStore.self) private var certificates
   @Environment(PlanStore.self) private var store
   @State private var adjusting: AdjustPlanSheet.Section?
+  /// Sign-up opens once the editor closed, since one sheet can't open under another.
+  @State private var signsUpNext = false
   @State private var sheet: PlanSheet?
   @Environment(TutorStore.self) private var tutor
   @State private var decisions = TutorPlanDecisions()
@@ -259,7 +261,6 @@ private struct PlanContent: View {
     return GeometryReader { proxy in
       if PaneSpace(proxy).pages(primaryShare: 0.5, stacked: isStacked) != nil {
         ZoonkList {
-          rebuildNotice
           // Main's wide page: the plan in the column, and beside it the aside with the numbers,
           // the suggestion, the plan's settings and the other places.
           BlockGridSection(asideWidth: 300) {
@@ -271,6 +272,8 @@ private struct PlanContent: View {
                 EmptyView()
               }
 
+              rebuildNotice
+              planChanges
               structureSections(context: context, structure: structure)
             }
 
@@ -283,7 +286,6 @@ private struct PlanContent: View {
               } header: {
                 EmptyView()
               }
-              planChanges
               PlanSuggestionSection(context: context, answer: $slotAnswer, isInline: true)
               PlanMoreSection(goal: goal, testRow: PlanTestRow(goalId: goal.id, plan: plan))
             }
@@ -293,9 +295,17 @@ private struct PlanContent: View {
         .paneSplit(true)
       } else {
         ZoonkList {
-          header(context)
+          Section {
+            planTitle(context)
+              .listRowSeparator(.hidden)
+          }
+          .sectionSpacing(0)
           rebuildNotice
           planChanges
+          Section {
+            PlanSummary(context: context)
+              .listRowSeparator(.hidden)
+          }
           PlanSuggestionSection(context: context, answer: $slotAnswer)
           Section {
             PlanPausedRow(context: context)
@@ -311,14 +321,17 @@ private struct PlanContent: View {
       goal: goal, isShown: goal.status != .paused && goal.kind == .exam && plan.isExamOver(at: now)
     )
     .announcesStatus(rebuildStatus)
-    .onChange(of: goal.planRebuild) { old, new in
-      rebuildReady = old == .preparing && new == ContentCountry.Rebuild.none
+    .onChange(of: goal.rebuild) { old, new in
+      rebuildReady = old == .preparing && new == .none
     }
     .modifier(PlanToolbar(context: context))
     .planSheets($sheet, context: context, slotAnswer: $slotAnswer)
-    .sheet(item: $adjusting) { section in
-      AdjustPlanSheet(goal: goal, plan: plan, section: section, store: store)
-        .zoonkSheet()
+    .sheet(item: $adjusting, onDismiss: signUpAfterAdjusting) { section in
+      AdjustPlanSheet(goal: goal, plan: plan, section: section, store: store) {
+        signsUpNext = true
+        adjusting = nil
+      }
+      .zoonkSheet()
     }
     .onChange(of: opening) { slotChecks.leave(except: opening) }
     .onVisitEnd {
@@ -377,8 +390,8 @@ private struct PlanContent: View {
   }
 
   @ViewBuilder private var rebuildNotice: some View {
-    if let rebuild = goal.planRebuild, rebuild != .none {
-      PlanRebuildNotice(goalID: goal.id, failed: rebuild == .failed, retry: rebuildRetry)
+    if goal.rebuild != .none {
+      PlanRebuildNotice(goalID: goal.id, rebuild: goal.rebuild, retry: rebuildRetry)
     } else if rebuildReady {
       Section {
         Text(
@@ -390,20 +403,19 @@ private struct PlanContent: View {
     }
   }
 
-  private var rebuildStatus: String? {
-    switch goal.planRebuild {
-    case .preparing:
-      String(
-        localized: "Getting your new plan ready", table: "Plan")
-    case .failed:
-      String(
-        localized: "Your new plan couldn’t be made", table: "Plan")
-    case .some(.none), nil:
-      rebuildReady
-        ? String(
-          localized: "Your new plan is ready.", table: "Plan")
-        : nil
+  private func signUpAfterAdjusting() {
+    if signsUpNext {
+      signsUpNext = false
+      router.present(.signIn)
     }
+  }
+
+  private var rebuildStatus: String? {
+    if let words = goal.rebuild.words {
+      return String(localized: words.title)
+    }
+
+    return rebuildReady ? String(localized: "Your new plan is ready.", table: "Plan") : nil
   }
 
   private func planTitle(_ context: PlanContext) -> some View {
@@ -414,15 +426,6 @@ private struct PlanContent: View {
       supporting: product.map { Text($0.release.label()) }
     ) {
       PlanHeaderActions(context: context)
-    }
-  }
-
-  private func header(_ context: PlanContext) -> some View {
-    Section {
-      planTitle(context)
-        .listRowSeparator(.hidden)
-      PlanSummary(context: context)
-        .listRowSeparator(.hidden)
     }
   }
 
@@ -544,84 +547,4 @@ struct SuggestionOpening: Equatable {
   let inSheet: Bool
   /// The Plan's editor: the learner changes the plan by hand, and nothing lands under it.
   let editing: Bool
-}
-
-/// Main's notice above the roadmap while the plan is rebuilt for a new content country: the old plan
-/// stays usable meanwhile, and a failure keeps it.
-private struct PlanRebuildNotice: View {
-  @Environment(LearnerSummaryStore.self) private var learner
-
-  let goalID: String
-  let failed: Bool
-  /// The Plan's, above its panes; true once the new plan started again.
-  let retry: VisitRequest<Bool>
-
-  var body: some View {
-    Section {
-      HStack(alignment: .firstTextBaseline, spacing: 12) {
-        Group {
-          if failed {
-            Image(systemName: "exclamationmark.triangle")
-              .foregroundStyle(.warning)
-          } else {
-            ProgressView()
-          }
-        }
-        .accessibilityHidden(true)
-
-        VStack(alignment: .leading, spacing: 4) {
-          title
-            .typeStyle(.rowTitle)
-            .foregroundStyle(Color(.foreground))
-
-          description
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-
-          if failed {
-            BusyButton(isBusy: retry.isRunning, icon: .retry, action: startAgain) {
-              Text("Try again", tableName: "Plan", comment: "Starts preparing the new plan again")
-            }
-            .buttonStyle(.outline)
-            .controlSize(.small)
-            .padding(.top, 8)
-
-            if retry.outcome == false {
-              FailureLine(
-                message: LocalizedStringResource(
-                  "That didn’t save. Try again.", table: "Plan",
-                  comment: "Starting the new plan again failed")
-              )
-              .typeStyle(.note)
-            }
-          }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-      }
-      .noticeCard()
-      .listRowSeparator(.hidden)
-    }
-  }
-
-  private var title: Text {
-    failed
-      ? Text(
-        "Your new plan couldn’t be made", tableName: "Plan")
-      : Text(
-        "Getting your new plan ready", tableName: "Plan")
-  }
-
-  private var description: Text {
-    failed
-      ? Text(
-        "Your plan is as it was.", tableName: "Plan")
-      : Text(
-        "Keep studying this one until then.", tableName: "Plan")
-  }
-
-  private func startAgain() {
-    retry.run { [learner, goalID] in
-      await learner.retryRebuild(goalID: goalID)
-    }
-  }
 }

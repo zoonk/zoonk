@@ -145,6 +145,7 @@ data class LessonPlayerState(
     val recovery: Map<String, LessonNotice> = emptyMap(),
     val retried: List<String> = emptyList(),
     val revealed: Map<String, Int> = emptyMap(),
+    val challengeBack: Int = 0,
     val run: LessonRun = LessonRun.Idle,
     val reviewing: Boolean = false,
     /**

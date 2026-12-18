@@ -96,9 +96,9 @@ struct TodayView: Decodable, Equatable, Sendable {
   var onboardingMissions: OnboardingMissions?
   var next: GoalNext
   let notice: Notice?
-  /// New lessons the learner asked for (another country or audience) while they're written, or
-  /// after writing them stopped; nil when none are owed.
-  var rebuild: ContentCountry.Rebuild? = nil
+  /// The goal's new lessons (another country or audience, or an onboarding answer) while they're
+  /// written, or after writing them stopped; nil when none are owed.
+  var rebuild: GoalRebuild? = nil
   /// The newest change to the source material the goal follows, in a sentence.
   let sourceChange: String?
   let uploadRequest: UploadRequest?

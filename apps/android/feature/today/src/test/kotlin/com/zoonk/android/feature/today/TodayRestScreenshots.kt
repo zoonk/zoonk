@@ -240,6 +240,7 @@ class TodayRestScreenshots {
                 readingScript = null,
                 regionChoices = emptyList(),
                 scriptChoices = emptyList(),
+                rebuild = LearnerSummaryGoal.Rebuild.NONE,
                 contentCountry = null,
                 countryDependent = false,
                 examCountry = null,

@@ -7,6 +7,8 @@ struct AdjustPlanSections<Language: View>: View {
   let plan: GoalPlan
   let audience: PlanAudienceVisit?
   let changeBases: () -> Void
+  /// Closes the editor, then opens sign-up.
+  let createAccount: () -> Void
   /// The goal's own settings, after the prerequisites as main's editor has them.
   @ViewBuilder let language: Language
 
@@ -42,7 +44,7 @@ struct AdjustPlanSections<Language: View>: View {
     }
 
     if let audience {
-      PlanAudienceSection(goal: goal, visit: audience)
+      PlanAudienceSection(goal: goal, visit: audience, createAccount: createAccount)
     }
 
     language

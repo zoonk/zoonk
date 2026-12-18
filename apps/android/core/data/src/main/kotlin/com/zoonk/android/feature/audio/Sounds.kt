@@ -20,9 +20,10 @@ data class SoundHapticStep(
 
 /**
  * Main's `playSound`: the same files, each once with its haptic, through the platform's short-sound
- * player. They play as sonification, which the ringer and Do Not Disturb mute, without taking audio
- * focus, so other apps' audio keeps playing under them. While the app speaks or records, the sound
- * is dropped. A sound never overlaps itself. Call it on the main thread.
+ * player. They play at media volume, like the app's speech and music, so the volume buttons control
+ * them and vibrate doesn't mute them; the learner's Sounds setting is their off switch. They don't take
+ * audio focus, so other apps' audio keeps playing under them. While the app speaks or records, the
+ * sound is dropped. A sound never overlaps itself. Call it on the main thread.
  */
 class Sounds(
     context: Context,
@@ -37,7 +38,7 @@ class Sounds(
             .setAudioAttributes(
                 AudioAttributes
                     .Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build(),
             ).build()

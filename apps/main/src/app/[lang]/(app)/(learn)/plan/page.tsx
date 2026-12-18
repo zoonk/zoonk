@@ -81,7 +81,6 @@ function getGoalContentCountry(goal: ActiveGoal) {
         ...goal.contentCountry,
         language: goal.language,
         onChange: setGoalContentCountryAction.bind(null, goal.id),
-        onRetry: retryGoalRebuildAction.bind(null, goal.id),
         suggested: goal.suggested,
       }
     : null;
@@ -89,11 +88,7 @@ function getGoalContentCountry(goal: ActiveGoal) {
 
 function getGoalAudience(goal: ActiveGoal) {
   return goal?.audience
-    ? {
-        ...goal.audience,
-        onChange: setGoalAudienceAction.bind(null, goal.id),
-        onRetry: retryGoalRebuildAction.bind(null, goal.id),
-      }
+    ? { ...goal.audience, onChange: setGoalAudienceAction.bind(null, goal.id) }
     : null;
 }
 
@@ -114,6 +109,9 @@ function getPlanGoal({
     examplesCountry: activeGoal?.examplesCountry ?? null,
     kind: goal.kind,
     readingScript: getGoalReadingScript(activeGoal),
+    rebuild: activeGoal
+      ? { onRetry: retryGoalRebuildAction.bind(null, activeGoal.id), state: activeGoal.rebuild }
+      : null,
     timeZone,
   };
 }

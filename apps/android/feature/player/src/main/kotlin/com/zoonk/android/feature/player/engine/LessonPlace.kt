@@ -39,14 +39,7 @@ internal fun LessonPlayerState.recordPlace(
     val guess = step.content is StepContent.Guess && step.id in results && step.id !in before.results
     val option = (answers[step.id] as? LessonAnswer.Hook)?.optionId
     val sample = action is LessonAction.DontKnow && step.id in skippedWritingStepIds
-    val path =
-        (step.content as? StepContent.Challenge)?.let {
-            when (val progress = challengeProgress(it.content, answers[step.id], revealed[step.id] ?: 0)) {
-                ChallengeProgress.Intro -> null
-                is ChallengeProgress.Deciding -> progress.confirmed
-                is ChallengeProgress.Ended -> progress.confirmed
-            }
-        }
+    val path = challengeProgress?.takeIf { it.screen > 0 }?.confirmed
     val guesses = localPlace?.guesses.orEmpty()
     val examples = localPlace?.examples.orEmpty()
     val challenges = localPlace?.challenges.orEmpty()
@@ -122,7 +115,7 @@ internal fun LessonPlayerState.restorePlace(
         val content = steps[id]?.content as? StepContent.Challenge ?: continue
         if (id in protected || id in feedback || walkChallenge(content.content, challenge.choiceIds) == ChallengeWalk.Invalid) continue
         if (challenge.choiceIds.isNotEmpty()) picks[id] = LessonAnswer.Challenge(challenge.choiceIds)
-        shown[id] = challenge.choiceIds.size + 1
+        shown[id] = maxOf(1, challenge.choiceIds.size * 2)
     }
     for (sample in saved.samples) {
         val id = sample.toString()

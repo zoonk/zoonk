@@ -109,7 +109,7 @@ describe("remembering a lesson's place", () => {
     expect(adapters.checkStep).toHaveBeenCalledOnce();
   });
 
-  it("returns to the confirmed decision, then to the saved challenge debrief", async () => {
+  it("returns to the last result a case showed, then to its ending once checked", async () => {
     const challenge = teachingStep("challenge");
     const lesson = buildLesson([challenge]);
     const updateLessonPlace = saves();
@@ -118,15 +118,16 @@ describe("remembering a lesson's place", () => {
 
     await page.getByRole("button", { name: /^Start/u }).click();
     await page.getByRole("radio", { name: "Go ahead and launch" }).click();
-    await page.getByRole("button", { name: /^Confirm/u }).click();
+    await page.getByRole("button", { name: /^Check/u }).click();
+    await next();
     await page.getByRole("radio", { name: "Keep it live" }).click();
     first.unmount();
 
     const place = updateLessonPlace.mock.lastCall?.[0].place;
     const again = renderLessonPlayer({ adapters, lesson, place });
 
-    await expect.element(page.getByRole("radio", { name: "Keep it live" })).not.toBeChecked();
-    await expect.element(page.getByRole("button", { name: /^Confirm/u })).toBeDisabled();
+    await expect.element(page.getByText("Great, shipping it now!")).toBeVisible();
+    await expect.element(page.getByRole("region", { name: "Answer feedback" })).toBeVisible();
 
     again.unmount();
 

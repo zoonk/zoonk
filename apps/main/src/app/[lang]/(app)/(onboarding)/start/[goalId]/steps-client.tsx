@@ -73,9 +73,9 @@ export function StepsClient({
   // Unknown until the learner's summary reads; a stopped build draws no buddy until then.
   const learner = useLearnerSummary();
 
-  const audience =
+  const summaryGoal =
     learner.status === "ready"
-      ? learner.summary.goals.find((goal) => goal.id === goalId)?.audience
+      ? learner.summary.goals.find((goal) => goal.id === goalId)
       : undefined;
 
   const generation = useWorkflowRun({
@@ -88,7 +88,7 @@ export function StepsClient({
   return (
     <ReadyLessons firstPage={readyLessons} origin={{ goalId }}>
       <GenerationFollowerProvider follower={WorkflowRunFollower}>
-        {audience?.rebuild === "preparing" && (
+        {summaryGoal?.rebuild === "preparing" && (
           <RebuildFollower goalId={goalId} onSettled={readLearnerSummaryAgain} />
         )}
         <StepsFlow
@@ -108,7 +108,7 @@ export function StepsClient({
           overview={overview}
           questionsLeft={questionsLeft}
           routes={routes}
-          summaryAudience={audience}
+          summaryAudience={summaryGoal?.audience}
           tailor={tailor}
         />
       </GenerationFollowerProvider>

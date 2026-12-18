@@ -10,7 +10,7 @@ import {
 } from "../language/reading-script/reading-script-contract";
 import { isDraftReadingScript, isDraftRegion, withTargetRegion } from "./_utils/draft-language";
 import { type GoalAudience } from "./audience-contract";
-import { type GoalCountryFields, countryCodeSchema } from "./country-contract";
+import { type GoalCountryFields, type GoalRebuild, countryCodeSchema } from "./country-contract";
 import {
   MAX_GOAL_DETAILS_LENGTH,
   MAX_GOAL_PROMPT_LENGTH,
@@ -236,6 +236,7 @@ export type GoalUpdateInput = z.infer<typeof goalUpdateInputSchema>;
 export type GoalView = GoalCountryFields &
   ReaderScriptView & {
     audience: GoalAudience | null;
+    rebuild: GoalRebuild;
     displayName: string;
     createdAt: string;
     details: Record<string, unknown>;
