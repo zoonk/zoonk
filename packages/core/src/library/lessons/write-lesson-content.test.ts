@@ -218,7 +218,7 @@ describe(writeLessonContent, () => {
       undefined,
       { position: 1, quote: "A rise always moves **up** the thermometer." },
       undefined,
-      undefined,
+      ["First climb to zero: that takes 3 degrees."],
       { position: 2, quote: "First climb to zero: that takes 3 degrees." },
       null,
     ]);
