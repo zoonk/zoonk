@@ -183,6 +183,7 @@
     <string name="player_action_continue">Devam et</string>
     <string name="player_action_next_step">Sonraki adım</string>
     <string name="player_action_see_answer">Cevabı gör</string>
+    <string name="player_action_see_how_it_went">Sonucu gör</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">Başla</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->

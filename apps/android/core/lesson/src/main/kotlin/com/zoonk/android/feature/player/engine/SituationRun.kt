@@ -3,8 +3,6 @@ package com.zoonk.android.feature.player.engine
 import com.zoonk.android.feature.activities.ActivityExpression
 import com.zoonk.android.feature.player.model.Situation
 import com.zoonk.android.feature.player.model.Situation.Choice
-import com.zoonk.android.feature.player.model.SituationEngine
-import com.zoonk.android.feature.player.model.engine
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -114,16 +112,15 @@ internal fun Situation.shownBeforeEnd(
     choices: List<Choice>,
     context: RunContext,
 ): Map<String, Double>? {
-    val engine = engine()
     for (count in choices.size downTo 0) {
-        val run = engine.runSituation(choices.take(count), context)
+        val run = runSituation(choices.take(count), context)
         if (run is SituationRun.Awaiting) return drawingValues(run, context)
     }
     return null
 }
 
 private class Run(
-    private val scene: SituationEngine,
+    private val scene: Situation,
     private val context: RunContext,
 ) {
     private var turn = 0
@@ -172,8 +169,8 @@ private class Run(
     private fun apply(
         ops: List<Situation.Operation>,
         extra: Map<String, Double> = emptyMap(),
-    ): Situation.Operation? {
-        var target: Situation.Operation? = null
+    ): String? {
+        var target: String? = null
         for (op in ops) {
             require(++operations <= 2000)
             val scope = scope(extra)
@@ -218,8 +215,8 @@ private class Run(
                     revealed.add(op.fact)
                 }
 
-                "goto", "end" -> {
-                    target = op
+                "goto" -> {
+                    target = op.beat
                 }
 
                 else -> {
@@ -229,8 +226,6 @@ private class Run(
         }
         return target
     }
-
-    private var endedBy: SituationEngine.Outcome? = null
 
     private fun play(
         index: Int,
@@ -249,20 +244,15 @@ private class Run(
             val value = action.input.checked(rule.value)
             if (trigger.move == move.id) apply(action.ops, mapOf(action.input.id to value))
         }
-        if (target == null) return index + 1
-        if (target.op == "end") {
-            endedBy = scene.outcomes.first { it.id == target.outcome }
-            return scene.beats.size
-        }
-        return scene.beats.indexOfFirst { it.id == target.beat }.also { require(it > index) }
+        return if (target == null) index + 1 else scene.beats.indexOfFirst { it.id == target }.also { require(it > index) }
     }
 
-    private fun outcome(check: String) = scene.outcomes.firstOrNull { it.check == check && holds(it.condition, scope(emptyMap())) }
+    private fun outcome(check: String) = scene.outcomes.firstOrNull { it.check == check && holds(it.`when`, scope(emptyMap())) }
 
     fun run(choices: List<Choice>): SituationRun {
         var index = 0
         var played = 0
-        var first: SituationEngine.Outcome? = null
+        var first: Situation.Outcome? = null
         var at: Int? = null
         for (t in scene.turns.indices) {
             turn = t
@@ -281,10 +271,9 @@ private class Run(
             apply(scene.eachTurn.end)
             trace.add(TurnTrace(turn, values.toMap(), pending.toList()))
             if (first == null) {
-                first = outcome("eachTurn") ?: endedBy
+                first = outcome("eachTurn")
                 if (first != null) at = turn
             }
-            if (endedBy != null) break
         }
         require(played == choices.size)
         val end = first ?: outcome("end") ?: return SituationRun.Invalid
@@ -293,11 +282,6 @@ private class Run(
 }
 
 fun Situation.runSituation(
-    choices: List<Choice>,
-    context: RunContext = RunContext(),
-): SituationRun = engine().runSituation(choices, context)
-
-fun SituationEngine.runSituation(
     choices: List<Choice>,
     context: RunContext = RunContext(),
 ): SituationRun =

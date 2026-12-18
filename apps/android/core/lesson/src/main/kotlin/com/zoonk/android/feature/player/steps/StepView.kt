@@ -170,7 +170,7 @@ fun StepView(
             }
 
             is StepContent.Activity -> {
-                ActivityView(step, content, answer, result, state, actions, navigator, part, state.lastMoveId(step))
+                ActivityView(step, content, answer, result, locked, actions, navigator, part, state.lastMoveId(step))
             }
 
             is StepContent.Challenge -> {

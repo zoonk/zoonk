@@ -183,6 +183,7 @@
     <string name="player_action_continue">続ける</string>
     <string name="player_action_next_step">次のステップ</string>
     <string name="player_action_see_answer">答えを見る</string>
+    <string name="player_action_see_how_it_went">結果を見る</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">始める</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->

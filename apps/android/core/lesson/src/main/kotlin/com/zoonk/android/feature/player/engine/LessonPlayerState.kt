@@ -140,6 +140,8 @@ data class LessonPlayerState(
     val checkIssue: CheckIssue? = null,
     val completion: LessonCompletion? = null,
     val order: PlayOrder = PlayOrder(),
+    /** Questions answered after a hint, so memory rates them as helped. */
+    val helped: List<String> = emptyList(),
     val misses: List<Miss> = emptyList(),
     val notice: LessonNotice? = null,
     val quickCheck: QuickCheck? = null,

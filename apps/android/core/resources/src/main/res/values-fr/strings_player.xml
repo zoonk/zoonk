@@ -183,6 +183,7 @@
     <string name="player_action_continue">Continuer</string>
     <string name="player_action_next_step">Étape suivante</string>
     <string name="player_action_see_answer">Voir la réponse</string>
+    <string name="player_action_see_how_it_went">Voir le résultat</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">Commencer</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->

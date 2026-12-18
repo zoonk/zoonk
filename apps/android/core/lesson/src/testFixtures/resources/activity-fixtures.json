@@ -2379,7 +2379,7 @@
     "picture": null,
     "minTolerance": null,
     "roundedAnswer": null,
-    "missed": { "kind": "output", "output": "0" },
+    "missed": { "kind": "revealed" },
     "missedCheck": { "correctAnswer": null, "feedback": "The h1 element marks the main heading." },
     "value": null
   },

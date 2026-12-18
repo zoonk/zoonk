@@ -166,7 +166,7 @@ fun replayPlace(
     val id = decision?.id?.stepUuid() ?: return null
     return LessonPlace(
         atMap = false,
-        cases = emptyList(),
+        challenges = emptyList(),
         examples = emptyList(),
         guesses = emptyList(),
         missing = emptyList(),

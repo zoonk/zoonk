@@ -165,6 +165,7 @@ private data class HeldDeviceVerdict(
     val answer: LessonStepAnswer,
     val attemptId: UUID,
     val durationMs: Long,
+    val usedHelp: Boolean,
     val answeredAt: Instant,
     val isCorrect: Boolean,
     val timeZone: String,
@@ -172,7 +173,7 @@ private data class HeldDeviceVerdict(
     fun inRun(runId: UUID) =
         PendingCheck(
             stepId,
-            LessonStepCheckInput(answer, durationMs, runId, attemptId, timeZone),
+            LessonStepCheckInput(answer, durationMs, runId, attemptId, timeZone, usedHelp),
             isCorrect,
             answeredAt,
         )
@@ -947,6 +948,7 @@ class LessonPlayerViewModel(
                     apiAnswer,
                     attemptId,
                     durationMs,
+                    step.id in state.helped,
                     answeredAt,
                     local.isCorrect,
                     timeZone(),
@@ -980,6 +982,7 @@ class LessonPlayerViewModel(
                         runId = UUID.fromString(run.runId),
                         attemptId = attemptId,
                         timeZone = timeZone(),
+                        usedHelp = step.id in state.helped,
                     )
                 val pending = PendingCheck(step.id, input, answeredAt = answeredAt)
                 if (mutableState.value?.currentStep?.id == step.id) gradeOnServer(step, pending, answer.writtenText.orEmpty())
@@ -1688,6 +1691,7 @@ private fun LibraryLessonRunAnswer.toRunAnswer() =
 private fun List<LessonStep>.pictures(): Map<String, StepImage> = mapNotNull { step -> step.image?.let { step.id to it } }.toMap()
 
 private fun PlayableLesson.playOrder() = PlayOrder(goal = order?.value ?: LessonOrder.TRY_FIRST, noticeOwed = order?.noticeOwed == true)
+
 /** Where lesson 1's "See plan" leads, and the missions counting it finished, played over it. */
 class PlanSeen(
     val route: AppRoute,

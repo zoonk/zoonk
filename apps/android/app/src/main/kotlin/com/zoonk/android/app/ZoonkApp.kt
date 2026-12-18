@@ -101,8 +101,8 @@ import com.zoonk.android.feature.buddy.buddyTabMissions
 import com.zoonk.android.feature.country.LocalCountryCatalog
 import com.zoonk.android.feature.feedback.rememberSendFeedback
 import com.zoonk.android.feature.maps.LocalBaseMaps
-import com.zoonk.android.feature.player.steps.ExploredActivityCanvas
 import com.zoonk.android.feature.missions.celebrate
+import com.zoonk.android.feature.player.steps.ExploredActivityCanvas
 import com.zoonk.android.feature.search.DrawerSearchBar
 import com.zoonk.android.feature.search.LocalAppSearch
 import com.zoonk.android.feature.search.SearchHost

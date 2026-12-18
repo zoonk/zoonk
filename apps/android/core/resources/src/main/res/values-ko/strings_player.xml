@@ -183,6 +183,7 @@
     <string name="player_action_continue">계속하기</string>
     <string name="player_action_next_step">다음 단계</string>
     <string name="player_action_see_answer">정답 보기</string>
+    <string name="player_action_see_how_it_went">결과 보기</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_action_start">시작</string>
     <!-- Button under a missed answer the learner gets to fix themselves: gives the answer back to change it. -->
