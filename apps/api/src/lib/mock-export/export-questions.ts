@@ -6,6 +6,14 @@ type Answer = Question["yourAnswer"];
 
 const LETTER_A = 65;
 
+/** The penalty every question shares, so the file states it once; null when they differ or cost nothing. */
+export function sharedPenalty(questions: readonly Question[]): number | null {
+  const penalties = new Set(questions.map((question) => question.wrongPenalty));
+  const [penalty] = penalties;
+
+  return penalties.size === 1 && penalty !== undefined && penalty > 0 ? penalty : null;
+}
+
 /** One line, so a table cell or a list line holds it. */
 export function oneLine(text: string): string {
   return text
@@ -41,20 +49,26 @@ function questionTitle({ question, words }: { question: Question; words: ExportW
 }
 
 function questionFacts({
+  ownPenalty,
   question,
   textNumber,
   words,
 }: {
+  /** Whether questions differ in what a wrong answer costs, so each says its own. */
+  ownPenalty: boolean;
   question: Question;
   textNumber: number | null;
   words: ExportWords;
 }) {
+  const lost = (question.points ?? 1) * question.wrongPenalty;
+
   return [
     question.section,
     question.subject,
     question.topic,
     question.part,
     question.points === null ? null : words.worth(question.points),
+    ownPenalty && lost > 0 ? words.lose(lost) : null,
     words.seconds(question.seconds),
     textNumber === null ? null : words.text(textNumber),
   ]
@@ -78,11 +92,13 @@ function sourceLine(source: Question["source"]): string | null {
 
 /** A question to go over, in full: its text, both answers and why. */
 export function writeQuestion({
+  ownPenalty,
   question,
   rightWrong,
   textNumber,
   words,
 }: {
+  ownPenalty: boolean;
   question: Question;
   rightWrong: boolean;
   textNumber: number | null;
@@ -94,7 +110,7 @@ export function writeQuestion({
   return [
     `### ${questionTitle({ question, words })}`,
     "",
-    questionFacts({ question, textNumber, words }),
+    questionFacts({ ownPenalty, question, textNumber, words }),
     ...(question.hasPicture ? ["", words.hasPicture] : []),
     ...(question.context ? ["", question.context.trim()] : []),
     "",

@@ -1,11 +1,12 @@
 import { type MockExport } from "@zoonk/core/exams/mocks/get-mock-export";
-import { oneLine, writeQuestion, writeRightLine } from "./export-questions";
+import { oneLine, sharedPenalty, writeQuestion, writeRightLine } from "./export-questions";
 import { writeBreakdown, writeSummary, writeUnsure } from "./export-summary";
 import { type ExportWords, loadExportWords } from "./export-words";
 
 function writeQuestions({ file, words }: { file: MockExport; words: ExportWords }): string[] {
   const textNumbers = new Map(file.texts.map((text, index) => [text.id, index + 1]));
   const rightWrong = file.scoring.trueFalseLabels === "rightWrong";
+  const ownPenalty = sharedPenalty(file.questions) === null;
 
   const toReview = file.questions.filter(
     (question) => question.outcome !== "right" || question.notSure,
@@ -19,6 +20,7 @@ function writeQuestions({ file, words }: { file: MockExport; words: ExportWords 
     ...(toReview.length > 0 ? ["", `## ${words.questionsHeading}`, ""] : []),
     ...toReview.flatMap((question) =>
       writeQuestion({
+        ownPenalty,
         question,
         rightWrong,
         textNumber: question.textId ? (textNumbers.get(question.textId) ?? null) : null,

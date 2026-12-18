@@ -33,7 +33,9 @@ function toQuestion({
   /** The paper's sections when it has several, since each numbers its questions from 1. */
   sections: readonly MockSectionView[] | null;
 }) {
-  const marking = conditions.marking ? getItemMarking({ conditions, itemId: entry.itemId }) : null;
+  const marking = getItemMarking({ conditions, itemId: entry.itemId });
+  // Points are the exam's own only when it marks in points; otherwise each question counts one.
+  const marked = Boolean(conditions.marking);
   // A right answer that accepts several forms is saved as the learner gave it.
   const rightAnswer =
     entry.outcome === "right" ? (entry.learnerAnswer ?? entry.correctAnswer) : entry.correctAnswer;
@@ -46,8 +48,8 @@ function toQuestion({
     number: entry.number,
     options: entry.options,
     outcome: entry.outcome,
-    part: marking?.part ?? null,
-    points: marking?.points ?? null,
+    part: marking.part,
+    points: marked ? marking.points : null,
     question: entry.question,
     rightAnswer: readAnswer(entry, rightAnswer),
     seconds: entry.seconds,
@@ -60,6 +62,8 @@ function toQuestion({
     subject: entry.area,
     textId: entry.set?.id ?? null,
     topic: entry.topic,
+    /** The share of a right answer's points a wrong one takes away, by this question's own rule. */
+    wrongPenalty: marking.wrongPenalty,
     yourAnswer: readAnswer(entry, entry.learnerAnswer),
   };
 }
@@ -140,7 +144,6 @@ function toExport({ conditions, view }: { conditions: MockConditions; view: Mock
       method: view.scoring,
       note: view.scoringNote,
       trueFalseLabels: view.trueFalseLabels,
-      wrongPenalty: conditions.wrongPenalty,
     },
     speaking: view.speaking && { estimate: view.speaking.estimate },
     subjects: (view.result?.areas ?? []).map((area) => ({

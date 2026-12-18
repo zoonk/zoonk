@@ -6,6 +6,13 @@ export async function questionWords(locale: string) {
   const { number } = getFormats(locale);
 
   return {
+    lose: (points: number) =>
+      t({
+        description:
+          'What a wrong answer to one question takes away, in a learner\'s exported mock exam file, like "−1 if wrong".',
+        message: "−{points} if wrong",
+        values: { points: number.format(points) },
+      }),
     question: (value: number) =>
       t({
         description:
@@ -62,16 +69,16 @@ export async function scoreWords(locale: string) {
           "{count, plural, one {# question was} other {# questions were}} left when time ran out.",
         values: { count },
       }),
-    minimum: (earned: number, max: number, minimum: number, met: boolean) =>
+    minimum: (earned: number, max: number, minimum: number, met: boolean | null) =>
       t({
         description:
-          'A scored part of a mock exam in a learner\'s exported file, like "26 of 40 points (minimum 8: reached)".',
+          "A scored part of a mock exam in a learner's exported file, like \"26 of 40 points (minimum 8: reached)\". A shortened mock doesn't judge the minimum, so it shows none of the two words.",
         message:
-          "{earned} of {max} points (minimum {minimum}: {met, select, true {reached} other {not reached}})",
+          "{earned} of {max} points (minimum {minimum}{met, select, true {: reached} false {: not reached} other {}})",
         values: {
           earned: number.format(earned),
           max: number.format(max),
-          met: String(met),
+          met: met === null ? "unjudged" : String(met),
           minimum: number.format(minimum),
         },
       }),

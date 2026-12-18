@@ -1,5 +1,5 @@
 import { type MockExport } from "@zoonk/core/exams/mocks/get-mock-export";
-import { oneLine } from "./export-questions";
+import { oneLine, sharedPenalty } from "./export-questions";
 import { type ExportWords } from "./export-words";
 
 type Result = NonNullable<MockExport["result"]>;
@@ -37,11 +37,12 @@ function scoreLine({ result, words }: { result: Result; words: ExportWords }): s
 
 function ruleLines({ file, words }: { file: MockExport; words: ExportWords }): string[] {
   const { result, scoring } = file;
+  const penalty = sharedPenalty(file.questions);
 
   return [
     scoring.note,
     result?.estimate ? words.estimateRule : null,
-    scoring.wrongPenalty > 0 ? words.penaltyRule(scoring.wrongPenalty) : null,
+    penalty === null ? null : words.penaltyRule(penalty),
     scoring.method !== "net" && (result?.blank ?? 0) > 0 && !result?.estimate
       ? words.blankRule
       : null,
@@ -59,7 +60,7 @@ function partLines({ result, words }: { result: Result; words: ExportWords }): s
 
     return minimum === null
       ? [`- ${part.name}: ${words.points(part.earned, part.asked)}`]
-      : [`- ${part.name}: ${words.minimum(part.earned, part.asked, minimum, part.met !== false)}`];
+      : [`- ${part.name}: ${words.minimum(part.earned, part.asked, minimum, part.met ?? null)}`];
   });
 
   return lines.length > 0 ? ["", `## ${words.partsHeading}`, "", ...lines] : [];
