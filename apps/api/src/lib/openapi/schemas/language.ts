@@ -1,6 +1,7 @@
 import { completedLanguageConversationSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { levelTestResultSchema } from "@zoonk/core/language/level-test/level-test-contract";
 import { spokenAnswerFieldsSchema } from "@zoonk/core/library/language/spoken-answer-contract";
+import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { noticedPatternSchema } from "@zoonk/core/view-models/language/language-view-contract";
 import { LiveCallEndReason } from "@zoonk/db/live-call-enums";
 import { MAX_CEFR_SCORE } from "@zoonk/utils/cefr";
@@ -80,6 +81,7 @@ export const languageLevelTestResultSchema = z
         description:
           "Scores from assessed skills; speaking is present for older tests that assessed it",
       }),
+    onboardingMissions: onboardingMissionsSchema.nullable(),
     result: levelTestResultSchema.extend({ changeId: uuidSchema().nullable() }).optional(),
   })
   .meta({ id: "LanguageLevelTestResult" });

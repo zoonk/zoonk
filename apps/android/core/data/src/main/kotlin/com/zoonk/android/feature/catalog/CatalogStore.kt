@@ -168,7 +168,7 @@ class CatalogStore(
         return true
     }
 
-    private companion object {
+    internal companion object {
         val CATALOG_MAX_AGE = 1.hours
     }
 }

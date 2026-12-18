@@ -80,13 +80,18 @@ final class GenerationEventsTests: XCTestCase {
     XCTAssertEqual(requests, ["/v1/generations/run-1/events?startIndex=0"])
   }
 
-  func testDecodesTheWarmUpDeckAGoalsRunReports() throws {
+  /// Without them, the strip over a question says nothing of how long lesson 1 takes.
+  func testDecodesLessonOnesMinutesFromItsRun() throws {
     let event = try JSONDecoder().decode(
       GenerationEvent.self,
-      from: Data(#"{"status":"completed","step":"warmUpReady","warmUpId":"deck-1"}"#.utf8))
+      from: Data(
+        #"{"lessonId":"l-1","lessonMinutes":4,"lessonTitle":"Dawn","status":"started","step":"writeFirstLesson"}"#
+          .utf8))
 
-    XCTAssertEqual(
-      event, GenerationEvent(status: "completed", step: "warmUpReady", warmUpID: "deck-1"))
+    var wait = GenerationWait(kind: .curriculum)
+    wait.apply(event)
+
+    XCTAssertEqual(wait.firstLesson?.minutes, 4)
   }
 
   func testMissingGenerationEndsTheStreamWithNotFound() async throws {

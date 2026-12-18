@@ -450,13 +450,13 @@ test.describe("Library lessons API", () => {
     await Promise.all([api.dispose(), other.api.dispose()]);
   });
 
-  test("asks a guest to sign up after their three lessons", async () => {
+  test("asks a guest to sign up after their five lessons", async () => {
     const [{ guestApi, userId }, { lesson }] = await Promise.all([
       createGuest(baseURL),
       playableLessonFixture({ steps: [...LESSON_STEPS] }),
     ]);
 
-    await usageRecordsFixture({ count: 3, kind: "lessonStart", userId });
+    await usageRecordsFixture({ count: 5, kind: "lessonStart", userId });
 
     const response = await guestApi.post(`/v1/library/lessons/${lesson.id}/starts`, { data: {} });
 

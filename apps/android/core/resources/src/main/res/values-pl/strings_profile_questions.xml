@@ -68,8 +68,8 @@
   "profile_questions_watch_placeholder": "8b2c2a3b468a78eaeaf3056da7d6ce0a1e81327b2784b8268e952d11041aac8a",
   "profile_questions_watch_title": "ad13d301122963554c6126e918ed53f14671b2338941d28f19e2a5d37bca2cb7",
   "profile_questions_which_field": "cc2f46f7b8d27316b98f07c23c71332a9fe3d857f64bbc64e91cca3464f855a8",
-  "profile_questions_work_description": "ddfe6368c8cb88559340490353ed26716cb1280edfbd74ee08789a65011ef7aa",
-  "profile_questions_work_title": "57a86716e4a9969a816cc06526937d778dc530f89dc71210010752d6929191c6",
+  "profile_questions_work_description": "28994fb675b01d190be9c64e2036ad55d023ee4d2907984cb7bde27216b6c4e4",
+  "profile_questions_work_title": "478be100447924d3daede683a2e276867b69991ff5f4fea21d883de55e9b7043",
   "profile_questions_you_told_us": "512006202e332fd5a22f7c6cc2208ccade32222a446e1c943dc86ef483cf2895",
   "profile_questions_your_day": "33e819dda10cae369714813ee8a19f8e2c5083f5b7b037f0678453106489f3cd"
 }
@@ -81,8 +81,8 @@
     <string name="profile_questions_skip_all_label">Pomiń pozostałe pytania o ciebie</string>
     <string name="profile_questions_never_ask">Nie zadawaj mi już tych pytań</string>
     <string name="profile_questions_never_ask_help">Nadal możesz na nie odpowiedzieć w dowolnej chwili w Ustawieniach › O tobie.</string>
-    <string name="profile_questions_work_title">Czym się teraz zajmujesz?</string>
-    <string name="profile_questions_work_description">W przykładach wykorzystamy sytuacje z twojego codziennego życia.</string>
+    <string name="profile_questions_work_title">Pracujesz czy się uczysz?</string>
+    <string name="profile_questions_work_description">Dzięki temu dobieramy przykłady, które cię zainteresują.</string>
     <string name="profile_questions_job">Twój zawód (opcjonalnie)</string>
     <string name="profile_questions_job_placeholder">Np. inżynier oprogramowania, pielęgniarka</string>
     <string name="profile_questions_earlier_answer">Z twojej wcześniejszej odpowiedzi</string>

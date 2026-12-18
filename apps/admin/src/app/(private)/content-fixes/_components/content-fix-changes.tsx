@@ -47,7 +47,6 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   StepVariant: "Screen version",
   TargetCutoff: "Target cutoff",
   TutorSharedAnswer: "Shared tutor answer",
-  WarmUp: "Warm-up",
   Word: "Word",
   WordPronunciation: "Pronunciation guide",
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import { type OnDemand } from "@zoonk/ui/lib/on-demand";
-import { Suspense } from "react";
+import { createOnDemandContent } from "../_components/on-demand-content";
 import { PendingMeter } from "../_components/pending-readout";
 import { TaskFrame } from "./task-frame";
 
@@ -17,19 +17,11 @@ type ScreenProps<T> = {
  * placeholder; only code that failed to load waits in one.
  */
 export function createOnDemandTaskScreen<T>(module: OnDemand<T>) {
-  function Required({ render }: Pick<ScreenProps<T>, "render">) {
-    return render(module.useRequiredModule());
-  }
+  const Content = createOnDemandContent(module);
 
   return function OnDemandTaskScreen({ exitHref, headerTitle, render }: ScreenProps<T>) {
-    const loaded = module.useModule();
-
-    if (loaded) {
-      return render(loaded);
-    }
-
     return (
-      <Suspense
+      <Content
         fallback={
           <TaskFrame exitHref={exitHref} headerTitle={headerTitle}>
             <div aria-busy="true">
@@ -37,9 +29,8 @@ export function createOnDemandTaskScreen<T>(module: OnDemand<T>) {
             </div>
           </TaskFrame>
         }
-      >
-        <Required render={render} />
-      </Suspense>
+        render={render}
+      />
     );
   };
 }

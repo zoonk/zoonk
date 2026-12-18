@@ -51,11 +51,13 @@ interface LessonPlayerApi {
         lessonId: String,
     ): List<String>
 
+    /** [goalId] is the learner's goal whose wait this lesson was tried from: it counts for that goal. */
     suspend fun start(
         session: AuthenticatedSession,
         lessonId: String,
         studySessionId: String?,
         runId: String?,
+        goalId: String? = null,
     ): LessonStart
 
     suspend fun check(
@@ -156,12 +158,14 @@ class LiveLessonPlayerApi(
         lessonId: String,
         studySessionId: String?,
         runId: String?,
+        goalId: String?,
     ): LessonStart {
         val response =
             perform {
                 api.clients(session).libraryLessons.createLibraryLessonStart(
                     UUID.fromString(lessonId),
                     LibraryLessonStartInput(
+                        goalId = goalId?.let(UUID::fromString),
                         runId = runId?.let(UUID::fromString),
                         studySessionId = studySessionId?.let(UUID::fromString),
                         timeZone = timeZone(),

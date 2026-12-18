@@ -1,13 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "goal_box_example_exam": "cad84e45469afe9ea084ad013c65669cd5d7fc979224b6e322cee99ba30c095d",
-  "goal_box_example_explanation": "9b1eae4ea1fa4ef18ac830e31274d7c4170503f20a42ea69231b63dd98d3f191",
-  "goal_box_example_language": "588de1245ed269f0983647228a598aada03bff90d9cdd1bf11fa06fdff5a044e",
-  "goal_box_example_music": "3cbea654f039e013ade5aacdb30a56a85951daba18975b6d17d70399ea6ab743",
-  "goal_box_example_pick": "b254806162953209eb359e8f3c53201a96af5e5e32c9fbb9d5bc3de41890e271",
-  "goal_box_example_topic": "ce10234ac240069216370bb10c49d8ad038d57ab9f0ad3018bb80c6933d64847",
-  "goal_box_examples": "8f226b6de06015e7c1b9cc59f19f20206b0b0add74b35db30063641dfb8f1d47",
   "goal_box_label": "4e872fb90e71cf0954a639c525ea6cb423a9fd208263b9b82f7a479c47ac7261",
   "goal_box_placeholder": "0a7881b44a904b4ba540306e79b72dcfc245792161bc441098498cb157a6bdd2",
   "goal_box_submit": "b60ff2f2a3e8d7d2a30395bd13287d7e0ebd192ff3a042f22c35893f932f5cee"
@@ -18,14 +11,4 @@
     <!-- Example in the empty goal box. Name the main national exam where the language is spoken, with its own article: the SAT in English, the ENEM in Portuguese, the EXANI-II in Spanish, the bac in French, the Abitur in German, the maturità in Italian, the 共通テスト in Japanese, the 수능 in Korean, the YKS in Turkish, the matura in Polish. For an exam without a pass mark (共通テスト, 수능, YKS), say doing well on it. %1$s is a language name. -->
     <string name="goal_box_placeholder">大学入学共通テストで目標点を取る、%1$sを話せるようになる…</string>
     <string name="goal_box_submit">学習計画を作る</string>
-    <string name="goal_box_examples">例</string>
-    <!-- What TalkBack says a tap on an example does: it sends that example as the learner's goal. -->
-    <string name="goal_box_example_pick">この目標を始める</string>
-    <!-- [local-exam-goal] Name the main national exam where the language is spoken, with its own article: the SAT in English, the ENEM in Portuguese, the EXANI-II in Spanish, the bac in French, the Abitur in German, the maturità in Italian, the 共通テスト in Japanese, the 수능 in Korean, the YKS in Turkish, the matura in Polish. For an exam without a pass mark (共通テスト, 수능, YKS), say doing well on it. -->
-    <string name="goal_box_example_exam">共通テストで高得点を取る</string>
-    <!-- %1$s is a language name. -->
-    <string name="goal_box_example_language">就職面接で%1$sを話す</string>
-    <string name="goal_box_example_topic">量子物理学を理解する</string>
-    <string name="goal_box_example_music">音楽を基礎から学ぶ</string>
-    <string name="goal_box_example_explanation">インフレはどういう仕組みですか？</string>
 </resources>

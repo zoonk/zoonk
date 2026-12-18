@@ -75,6 +75,8 @@ struct TutorThreadPage: Equatable, Sendable {
 struct TutorAskedQuestion: Equatable, Sendable {
   let turn: TutorTurn
   let missionMoment: Components.Schemas.StudyMissionMoment?
+  /// The onboarding missions after the question, naming those it finished.
+  var onboardingMissions: OnboardingMissions? = nil
 }
 
 struct TutorMemoryChange: Decodable, Equatable, Sendable {

@@ -57,7 +57,8 @@ enum class NextStopState { Ready, Waiting, Failed, Locked, Later }
 /**
  * A path as a line of stops, the one at [next] large. [large] draws the finished ones as the screen's own subject, where they
  * fit. A path that [goesOn] fades out past its last stop; one that runs [through] comes in from the stage's edge and runs out
- * to the other. Without a [label], TalkBack skips it.
+ * to the other. [fromEdge] starts the first stop on the line's edge, for a line drawn in a column of text. Without a
+ * [label], TalkBack skips it.
  */
 @Composable
 fun StopsLine(
@@ -69,6 +70,7 @@ fun StopsLine(
     large: Boolean = false,
     goesOn: Boolean = false,
     through: Boolean = false,
+    fromEdge: Boolean = false,
 ) {
     val arrives = celebrates()
     val fill = remember { Animatable(if (arrives) 0f else 1f) }
@@ -78,7 +80,10 @@ fun StopsLine(
 
     BoxWithConstraints(modifier.fillMaxWidth().clearAndSetSemantics { label?.let { contentDescription = it } }) {
         val narrow = maxWidth < STOPS_NARROW
-        val span = (maxWidth - if (goesOn) LINE_TAIL else 0.dp) / stops.size.coerceAtLeast(1)
+        val room = maxWidth - if (goesOn) LINE_TAIL else 0.dp
+        val count = stops.size.coerceAtLeast(1)
+        // From the edge, the half span before the first stop moves past the last one.
+        val span = if (fromEdge) (room - SMALL_STOP / 2) / (count - 0.5f) else room / count
         val over = stops.count { it.isOver }
         val fits = { size: Dp -> size + TRACK_MIN <= span }
         val size =
@@ -100,7 +105,7 @@ fun StopsLine(
         val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
         Row(
             Modifier.fillMaxWidth().then(if (through) Modifier.drawBehind { pathThrough(success, trackColor) } else Modifier),
-            horizontalArrangement = Arrangement.Center,
+            horizontalArrangement = if (fromEdge) Arrangement.Start else Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             stops.forEachIndexed { index, stop ->

@@ -23,7 +23,7 @@ export function isOwnExplanation(lesson: { planItems: readonly unknown[] }): boo
   return lesson.planItems.length > 0;
 }
 
-export function startableLessonWhere(userId: string) {
+export function startableLessonWhere(userId: string | null) {
   return {
     contentStatus: "completed" as const,
     steps: { some: CURRENT_STEPS },

@@ -3041,6 +3041,7 @@ msgctxt "tFFMkF"
 msgid "Pause"
 msgstr "Pausar"
 
+#. [play-audio] Button that plays a recording.
 #: src/components/prompt-audio-button.tsx
 msgctxt "J3ca41"
 msgid "Play"
@@ -3211,24 +3212,46 @@ msgid "Back to chapter"
 msgstr "Volver al capítulo"
 
 #: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "WjqxOk"
-msgid "What’s next"
-msgstr "Lo que sigue"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "Tezxsy"
-msgid "Your plan is ready"
-msgstr "Tu plan está listo"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
-msgctxt "PBFmO0"
-msgid "Building your plan"
-msgstr "Creando tu plan"
-
-#: src/lesson/completion/lesson-completion-plan.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "Ver plan"
+
+#. [personalize] The button that asks the optional questions shaping the plan. Verb.
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "lnDCLk"
+msgid "Personalize"
+msgstr "Personalizar"
+
+#. [mission-step] The step of the first mission that asks the optional questions shaping the plan.
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "personalizeStep"
+msgid "Personalize"
+msgstr "Personaliza"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "yp1cB1"
+msgid "What to study next"
+msgstr "Qué estudiar después"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "SedhMm"
+msgid "See your plan"
+msgstr "Ver tu plan"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "m-4u6y"
+msgid "Lesson 1 done"
+msgstr "Lección 1 completada"
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "rEyXO-"
+msgid "Tell me what you know so I can adjust the lessons ahead."
+msgstr "Cuéntame qué sabes para ajustar las próximas lecciones."
+
+#: src/lesson/completion/lesson-completion-plan.tsx
+msgctxt "BuN4JR"
+msgid "Let’s see what comes after your first lesson."
+msgstr "Veamos qué sigue después de tu primera lección."
 
 #. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/lesson/completion/lesson-completion-ready.tsx

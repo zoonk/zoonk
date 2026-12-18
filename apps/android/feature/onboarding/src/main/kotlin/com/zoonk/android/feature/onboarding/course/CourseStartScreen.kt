@@ -43,6 +43,7 @@ import com.zoonk.android.feature.catalog.CatalogNotFound
 import com.zoonk.android.feature.catalog.CatalogStore
 import com.zoonk.android.feature.catalog.CourseDetail
 import com.zoonk.android.feature.catalog.goalOnCourse
+import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.OnboardingStore
@@ -62,6 +63,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.TaskActions
@@ -138,23 +140,32 @@ internal fun CourseStartScreen(
     val state by resource.collectShown()
     val caps by allowance.collectShown()
     val scope = rememberCoroutineScope()
-    val openGoal = { goalId: String, inSetup: Boolean ->
+    val openGoal = { goalId: String, inSetup: Boolean, lessonId: String? ->
         navigator.closeSection()
         if (inSetup) navigator.open(AppRoute.GoalSetup(goalId)) else navigator.showRoot(AppTab.Today)
+        // A written lesson 1 opens at once, over its goal's wait.
+        if (lessonId != null) navigator.open(AppRoute.Lesson(lessonId))
     }
     val started = vm.started
     // A start that just made the goal leads there itself, though the summary may name it first.
     if (started != null) {
-        LaunchedEffect(started) { openGoal(started.goalId, started.inSetup) }
+        LaunchedEffect(started) {
+            openGoal(started.goalId, started.inSetup, started.readyLessonId)
+            navigator.celebrate(started.missions)
+        }
     } else if (existingGoalId != null && !vm.isStarting) {
-        LaunchedEffect(existingGoalId) { openGoal(existingGoalId, !existingGoalActive || store.inSetup(existingGoalId)) }
+        LaunchedEffect(existingGoalId) { openGoal(existingGoalId, !existingGoalActive || store.inSetup(existingGoalId), null) }
     }
 
     PageScaffold(
         columnWidth = SETUP_COLUMN_WIDTH,
         onBack = navigator::back,
         actions = {
-            if (!signedIn) TextButton(onClick = { navigator.open(AppRoute.Login) }) { Text(stringResource(R.string.gate_log_in)) }
+            if (!signedIn) {
+                TextButton(onClick = {
+                    navigator.open(AppRoute.Login)
+                }, edge = ButtonEdge.End) { Text(stringResource(R.string.gate_log_in)) }
+            }
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {

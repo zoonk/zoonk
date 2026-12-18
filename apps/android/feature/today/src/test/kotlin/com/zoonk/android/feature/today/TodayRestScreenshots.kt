@@ -129,20 +129,14 @@ class TodayRestScreenshots {
                 plans,
                 stops,
                 rememberReveal(store, RevealDoors(stops = stops), navigator),
-                isGuest = false,
                 navigator,
                 learnGoalOf(),
                 BuddyLook(),
                 frame = todayRevealFrame(PaddingValues()),
-            ) { SetupLeft(OnboardingLeft.Reveal, questions = 0, BuddyLook(), PaddingValues()) {} }
+                fallback = { SetupLeft(OnboardingLeft.Reveal, BuddyLook(), PaddingValues()) {} },
+            )
         }
     }
-
-    @Test
-    fun questionsLeft() =
-        render("today-questions-left-phone") {
-            SetupLeft(OnboardingLeft.Questions, questions = 1, BuddyLook(), PaddingValues()) {}
-        }
 
     @Test
     fun building() =

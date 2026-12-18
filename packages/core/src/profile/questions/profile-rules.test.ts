@@ -62,9 +62,10 @@ describe("profile steps", () => {
 
   it.each([
     { kind: "explain" as const },
+    { kind: "language" as const },
     { replacesGoalId: "previous" },
     { planRevealedAt: new Date() },
-  ])("excludes goals past setup: %j", (overrides) => {
+  ])("asks nothing for a goal past setup or a language: %j", (overrides) => {
     expect(
       getProfileSteps({ answered: {}, goal: { ...goal, ...overrides }, memoryEnabled: true }),
     ).toStrictEqual([]);

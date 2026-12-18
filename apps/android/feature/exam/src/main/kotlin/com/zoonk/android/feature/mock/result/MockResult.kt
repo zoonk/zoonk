@@ -38,14 +38,17 @@ import com.zoonk.android.feature.result.rememberResultPlace
 import com.zoonk.android.feature.result.rememberResultSteps
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
+import com.zoonk.android.feature.story.doneBeats
 import com.zoonk.android.feature.story.earnedBeats
 import com.zoonk.android.feature.story.storyMissions
+import com.zoonk.android.feature.story.withMissionsDone
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.MeterSkeleton
 import com.zoonk.android.ui.components.OutlinedButton
@@ -109,16 +112,19 @@ internal fun MockResult(
             if (viewModel.openedFinished || view.unsettled) {
                 emptyList()
             } else {
-                earnedBeats(
-                    Earned(
-                        id = blockId,
-                        ceremony = view.ceremony,
-                        certificates = view.certificates,
-                        level = view.reached.level,
-                        energy = view.reached.energy,
-                        missions = view.missionMoment?.storyMissions(blockId),
-                        week = view.week,
+                withMissionsDone(
+                    earnedBeats(
+                        Earned(
+                            id = blockId,
+                            ceremony = view.ceremony,
+                            certificates = view.certificates,
+                            level = view.reached.level,
+                            energy = view.reached.energy,
+                            missions = view.missionMoment?.storyMissions(blockId),
+                            week = view.week,
+                        ),
                     ),
+                    store.earnedMissions(blockId).doneBeats(blockId),
                 )
             }
         }
@@ -307,7 +313,10 @@ internal fun MockResult(
                         modifier = Modifier.screenKeys(pager::onKey),
                         title = { StepsTitle(mockTitle(view.number), pager.dots, pager.position) },
                         actions = {
-                            TextButton(onClick = { detailsOpen = true }) { Text(stringResource(R.string.mock_result_details)) }
+                            TextButton(
+                                onClick = { detailsOpen = true },
+                                edge = ButtonEdge.End,
+                            ) { Text(stringResource(R.string.mock_result_details)) }
                             essays.firstOrNull { it.id == current.id && it.essay.grade != null }?.let {
                                 WritingFeedbackMenu(
                                     writingReport(app, "mock-result", it.essay.itemId),

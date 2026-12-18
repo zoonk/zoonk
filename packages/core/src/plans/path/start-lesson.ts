@@ -1,11 +1,23 @@
 import { type QueueUnit } from "./plan-units";
 import { listBuiltOnSkills } from "./skill-order";
 
-/**
- * The lesson already being written for the learner to open first stays first while the plan still
- * holds it: only its place moves, so the plan covers the same lessons. It never jumps an earlier
- * round, its own skill's earlier lessons or a skill its skill builds on.
- */
+/** First whatever the plan's own order: the learner may be playing it while the plan is laid out. */
+export function putOpeningFirst({
+  lessonId,
+  units,
+}: {
+  lessonId: string | null | undefined;
+  units: readonly QueueUnit[];
+}): QueueUnit[] {
+  const [first] = units;
+  const opening = units.find((unit) => unit.lessonId !== null && unit.lessonId === lessonId);
+
+  return first && opening
+    ? [{ ...opening, round: first.round }, ...units.filter((unit) => unit !== opening)]
+    : [...units];
+}
+
+/** Never jumps an earlier round, its skill's earlier lessons or a skill its skill builds on. */
 export function putStartLessonFirst({
   lessonId,
   prerequisites,

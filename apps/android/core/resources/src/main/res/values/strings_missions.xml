@@ -40,4 +40,68 @@
     <string name="missions_open_call">Choose a call</string>
     <!-- %1$s is the learner's buddy's name. -->
     <string name="missions_open_buddy">Go to %1$s</string>
+
+    <!-- Onboarding missions: a fixed set that shows a new learner what the app can do, one per part of it. -->
+    <string name="missions_onboarding_first_steps">First steps</string>
+    <string name="missions_onboarding_study_tools">Study tools</string>
+    <!-- [mission] Onboarding mission's name: practice, review and the Trickster. -->
+    <string name="missions_onboarding_practice">Practice</string>
+    <string name="missions_onboarding_courses">Courses</string>
+    <string name="missions_onboarding_languages">Languages</string>
+    <string name="missions_onboarding_exams">Exams</string>
+    <!-- The onboarding missions' steps, each something to do once. -->
+    <string name="missions_step_goal">Set a goal</string>
+    <!-- [mission-step] The step of the first mission that asks the optional questions shaping the plan. -->
+    <string name="missions_step_personalize">Personalize</string>
+    <string name="missions_step_lesson">Finish a lesson</string>
+    <string name="missions_step_plan">See your plan</string>
+    <!-- %1$s is the learner's buddy's name. -->
+    <string name="missions_step_ask_buddy">Ask %1$s a question</string>
+    <string name="missions_step_explain">Get a quick explanation</string>
+    <string name="missions_step_mind_map">Make a mind map</string>
+    <string name="missions_step_save_lesson">Save a lesson</string>
+    <string name="missions_step_upload">Add your own material</string>
+    <string name="missions_step_edit_plan">Change your plan</string>
+    <string name="missions_step_practice">Practice what you learned</string>
+    <!-- [mission] Instruction to review previously studied material. -->
+    <string name="missions_step_review">Review</string>
+    <string name="missions_step_mistakes">Revisit your mistakes</string>
+    <string name="missions_step_challenge">Face the Trickster</string>
+    <string name="missions_step_course_goal">Start a course</string>
+    <string name="missions_step_placement">Check your level</string>
+    <string name="missions_step_chapter_test">Take a chapter test</string>
+    <string name="missions_step_language_goal">Start a language</string>
+    <string name="missions_step_call">Have a conversation</string>
+    <string name="missions_step_pronunciation">Practice pronunciation</string>
+    <string name="missions_step_level_test">Check your language level</string>
+    <string name="missions_step_exam_goal">Prepare for an exam</string>
+    <string name="missions_step_focus">Choose a focus</string>
+    <string name="missions_step_mock">Take a mock exam</string>
+    <string name="missions_step_essay">Write an essay</string>
+    <!-- Why a step can't be done yet, beside it: it needs an account, a goal of its kind, or more lessons first. -->
+    <string name="missions_blocked_account">With an account</string>
+    <string name="missions_blocked_goal">Set a goal first</string>
+    <string name="missions_blocked_course">Start a course first</string>
+    <string name="missions_blocked_language">Start a language first</string>
+    <string name="missions_blocked_exam">Start an exam first</string>
+    <string name="missions_blocked_not_yet">After a few lessons</string>
+    <!-- Today's Missions row: the next step to do, as in "Next: Personalize". -->
+    <string name="missions_next">Next: %1$s</string>
+    <!-- Replaces Today's Missions row once every onboarding mission is done or skipped. -->
+    <string name="missions_daily_tomorrow">Daily missions start tomorrow.</string>
+    <string name="missions_skip_mission">Skip this mission</string>
+    <string name="missions_skip_step">Skip a step</string>
+    <string name="missions_skip_all">Skip all</string>
+    <!-- Brings back a skipped mission step. -->
+    <string name="missions_bring_back">Bring back</string>
+    <string name="missions_bring_mission_back">Bring this mission back</string>
+    <!-- [mission-status] An onboarding mission the learner skipped. -->
+    <string name="missions_skipped">Skipped</string>
+    <!-- [other-options] TalkBack name of the missions sheet's menu. -->
+    <string name="missions_more">More</string>
+    <!-- How many steps the next mission has, as in "6 steps". -->
+    <plurals name="missions_steps">
+        <item quantity="one">%1$d step</item>
+        <item quantity="other">%1$d steps</item>
+    </plurals>
 </resources>

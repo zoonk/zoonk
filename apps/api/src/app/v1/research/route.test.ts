@@ -30,6 +30,7 @@ function lastRun({ exists = true, status }: { exists?: boolean; status: string }
 function goalWithRun(researchRunId: string | null, sourceIds: string[] = []) {
   vi.mocked(answerGoalUploadRequest).mockResolvedValue({
     goalId: GOAL_ID,
+    onboardingMissions: null,
     researchRunId,
     sourceIds,
     status: "ready",
@@ -57,6 +58,7 @@ describe("POST /v1/research", () => {
 
       await expect(response.json()).resolves.toStrictEqual({
         id: "wrun_first",
+        onboardingMissions: null,
         result: null,
         status,
       });

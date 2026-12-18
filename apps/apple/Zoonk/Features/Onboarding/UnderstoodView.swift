@@ -111,10 +111,17 @@ struct ReadDraftView: View {
   let sentHere: Bool
   let onRewrite: (DraftRevision) -> Void
   let onBack: () -> Void
-  let onCreated: (String) -> Void
+  /// A goal made from the card opens its setup, and over it what the press asked for.
+  let onCreated: (String, GoalOpens) -> Void
 
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
+  /// The learner opened what was read of the goal, over the overview. Material that couldn't be
+  /// read opens it at once.
+  @State private var editing: Bool?
+  /// The buddy was chosen on this visit, so the overview follows it.
+  @State private var pickedBuddy = false
+  @State private var pressed: OverviewPress?
 
   /// The card's controls wait while its goal is made, and while a draft read again since may
   /// already have one.
@@ -130,23 +137,32 @@ struct ReadDraftView: View {
     switch draft.understanding?.value1 {
     case .PathGoalUnderstandingUnknown: EmptyView()
     case .PathGoalUnderstandingGoals(let understood):
-      UnderstoodCard(
-        visit: visit, draft: draft, understood: understood, isCreating: isWaiting,
-        error: creation.error,
-        onRewrite: onRewrite
-      ) {
-        if let confirmation = visit.confirmation {
-          onCreated(confirmation.goals.first)
-          return
-        }
-
-        creation.create(from: card) {
-          try await onboarding.createGoals(
-            understood.startableGoals(left: draft.activeGoalsLeft).map(\.draft),
-            from: draft.id, timeZone: draft.timeZone)
-        } then: { goals in
-          visit.confirmation = DraftVisit.Confirmation(draft: draft, goals: goals)
-          onCreated(goals.first)
+      Group {
+        if draft.offersChoice, !(editing ?? draft.hasUnreadMaterial),
+          let goal = understood.goals.first?.draft, let guide = draft.guide?.value1
+        {
+          BuddyFirst(
+            asks: guide.firstGoal && !pickedBuddy, isSaving: creation.isCreating,
+            onPicked: { buddyPicked(understood: understood, goalKind: goal.kind) }
+          ) {
+            GoalOverview(
+              name: goal.displayName ?? goal.title, kind: GoalOverview.Kind(goal.kind.rawValue),
+              guide: guide, busy: creation.isCreating ? pressed : nil, isDisabled: isWaiting,
+              error: creation.error,
+              onPress: { press in
+                pressed = press
+                confirm(understood, press: press)
+              },
+              onEdit: { editing = true })
+          }
+        } else {
+          UnderstoodCard(
+            visit: visit, draft: draft, understood: understood, isCreating: isWaiting,
+            error: creation.error, onRewrite: onRewrite,
+            onDone: draft.offersChoice ? { editing = false } : nil
+          ) {
+            confirm(understood, press: nil)
+          }
         }
       }
       .onChange(of: draft) {
@@ -176,8 +192,9 @@ struct ReadDraftView: View {
       ) {
         create {
           try await onboarding.createMusicianship(draft: draft, instrument: instrument.instrument)
-        } then: {
-          onCreated($0)
+        } then: { goals in
+          onCreated(goals.first, .setup(tailor: false))
+          router.celebrate(goals.missions)
         }
       }
     case .PathGoalUnderstandingStatus(let declined) where declined.status == .unsafe:
@@ -189,18 +206,54 @@ struct ReadDraftView: View {
     }
   }
 
+  /// `press` is what the overview's press asked for; the card's "Looks right" and the buddy's
+  /// Continue open the goal's setup, which asks what's required, then shows the overview.
+  private func confirm(
+    _ understood: Components.Schemas.PathGoalUnderstandingGoals, press: OverviewPress?
+  ) {
+    if let confirmation = visit.confirmation {
+      onCreated(
+        confirmation.goals.first, GoalOpens(press, firstLesson: confirmation.goals.firstLesson))
+      return
+    }
+
+    creation.create(from: card) {
+      try await onboarding.createGoals(
+        understood.startableGoals(left: draft.activeGoalsLeft).map(\.draft),
+        from: draft.id, timeZone: draft.timeZone, questionsLater: press == .lesson)
+    } then: { goals in
+      visit.confirmation = DraftVisit.Confirmation(draft: draft, goals: goals)
+      onCreated(goals.first, GoalOpens(press, firstLesson: goals.firstLesson))
+      router.celebrate(goals.missions)
+    }
+  }
+
+  /// An exam asks what it can't be planned without next, so its goal is made with the buddy's
+  /// press; any other goal shows its overview first.
+  private func buddyPicked(
+    understood: Components.Schemas.PathGoalUnderstandingGoals,
+    goalKind: Components.Schemas.PathGoalDraftOutput.KindPayload
+  ) {
+    pickedBuddy = true
+
+    if goalKind == .exam {
+      confirm(understood, press: nil)
+    }
+  }
+
   private func startExplanation(question: String) {
     creation.create(from: card) {
       try await onboarding.createExplanation(draft: draft, question: question)
-    } then: { goalID in
+    } then: { goals in
       router.dismissTask()
-      router.open(.explain(goalId: goalID))
+      router.open(.explain(goalId: goals.first))
+      router.celebrate(goals.missions)
     }
   }
 
   private func create(
-    _ write: @escaping @MainActor () async throws -> String,
-    then: @escaping @MainActor (String) -> Void
+    _ write: @escaping @MainActor () async throws -> OnboardingStore.CreatedGoals,
+    then: @escaping @MainActor (OnboardingStore.CreatedGoals) -> Void
   ) {
     creation.create(from: card, write, then: then)
   }
@@ -213,11 +266,15 @@ private struct UnderstoodCard: View {
   let isCreating: Bool
   let error: GoalError?
   let onRewrite: (DraftRevision) -> Void
+  /// Set when the learner opened the card from the goal's choice: "Done" closes it, and the goal is
+  /// started from the choice.
+  var onDone: (() -> Void)?
   let onConfirm: () -> Void
 
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(LearnerSummaryStore.self) private var learner
   @State private var rewriting = false
+  @State private var openedWords = false
   @State private var editingMaterial = false
   @State private var replacement = MaterialComposer()
   @State private var editing: FieldEdit?
@@ -243,7 +300,7 @@ private struct UnderstoodCard: View {
     ZoonkList {
       RewritableWords(
         words: draft.prompt, rewriting: $rewriting, isDisabled: isCreating,
-        onRewrite: { onRewrite(.words($0)) })
+        readsAgainQuietly: onDone != nil, onRewrite: { onRewrite(.words($0)) })
 
       StepHeader(title: Text("Here’s what we understood", tableName: "Onboarding"))
 
@@ -316,6 +373,13 @@ private struct UnderstoodCard: View {
         stepButtons(now)
       }
     }
+    // Opened from the choice, the words are open to change, unless material needs fixing first.
+    .onAppear {
+      if onDone != nil, !openedWords, !draft.hasUnreadMaterial {
+        openedWords = true
+        rewriting = true
+      }
+    }
     .sheet(isPresented: $editingMaterial, onDismiss: { replacement.leave() }) {
       MaterialEditor(composer: replacement) {
         guard editingMaterial, !isCreating else { return }
@@ -370,6 +434,17 @@ private struct UnderstoodCard: View {
         editing = nil
       }
       .environment(\.isSavingAnswer, edit.isSaving)
+    } else if let onDone {
+      StepButtons(
+        continueLabel: Text(
+          "Done", tableName: "Onboarding",
+          comment: "[button] Finishes an interaction, dismisses a screen, or returns from a result."
+        ),
+        skipLabel: Text(
+          "Fix something", tableName: "Onboarding",
+          comment: "Opens the typed words to change and read again"),
+        onContinue: onDone,
+        onSkip: rewriting ? nil : { rewriting = true })
     } else if !(startable.isEmpty && !isGuest), shownError?.limit?.holdsStart(at: now) != true,
       shownError?.needsAccount != true
     {
@@ -601,6 +676,8 @@ private struct RewritableWords: View {
   let words: String
   @Binding var rewriting: Bool
   let isDisabled: Bool
+  /// The screen's bar holds a filled button meanwhile, so this one is outlined.
+  var readsAgainQuietly = false
   let onRewrite: (String) -> Void
 
   @State private var value = ""
@@ -632,7 +709,7 @@ private struct RewritableWords: View {
           Button(action: rewrite) {
             Text("Read it again", tableName: "Onboarding", comment: "Reads the changed words again")
           }
-          .buttonStyle(.mainAction)
+          .buttonStyle(ZoonkButtonStyle(variant: readsAgainQuietly ? .outline : .main))
           .disabled(isDisabled || value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
           Button(role: .cancel) {
@@ -1192,10 +1269,6 @@ private struct UnclearOutcome: View {
 
   @State private var answer: String?
 
-  private var editing: Bool {
-    goal.utf16.count + 1 + onboardingAnswerLimit > SentGoal.promptLimit
-  }
-
   private var clarification: (title: Text, description: Text) {
     switch reason {
     case .exam:
@@ -1228,39 +1301,88 @@ private struct UnclearOutcome: View {
     }
   }
 
+  /// The learner's own words stay in the field, to finish instead of retype.
   var body: some View {
-    let field = Binding(get: { answer ?? (editing ? goal : "") }, set: { answer = $0 })
-    let trimmed = field.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
-    let words = editing ? trimmed : "\(goal)\n\(trimmed)"
-    let canContinue = !trimmed.isEmpty && words != goal && words.utf16.count <= SentGoal.promptLimit
+    let field = Binding(get: { answer ?? goal }, set: { answer = $0 })
+    let words = field.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
+    let canContinue = !words.isEmpty && words != goal && words.utf16.count <= SentGoal.promptLimit
 
     QuestionForm {
-      if !editing {
-        LearnerBubble(words: goal)
-          .listRowSeparator(.hidden)
-      }
+      StepHeader(title: clarification.title, description: clarification.description)
 
-      OutcomeHeader(
-        systemImage: "questionmark.bubble",
-        title: clarification.title, description: clarification.description)
-
-      Section {
-        LabeledField(
-          label: clarification.title,
-          prompt: Text(
-            "Your answer", tableName: "Onboarding", comment: "Box answering a follow-up question"),
-          text: field,
-          limit: editing ? SentGoal.promptLimit : onboardingAnswerLimit,
-          multiline: editing, hideLabel: true
-        )
-        .onSubmit {
-          if canContinue && !editing { onAnswer(words) }
-        }
+      // The start page's own box, as on main.
+      let label = Text(
+        "I want to", tableName: "Onboarding",
+        comment: "The goal box's label, before the learner's words")
+      MaterialBox(
+        words: field, composer: nil, lead: label, label: label,
+        onSubmit: { if canContinue { onAnswer(words) } }
+      ) {
+        Color.clear.frame(width: 1, height: 40)
       }
+      .layoutBlock(.card)
+      .listRowSeparator(.hidden)
     } buttons: {
       StepButtons(canContinue: canContinue) {
         onAnswer(words)
       }
+    }
+  }
+}
+
+/// A first goal's buddy comes before its overview, unless the learner picked one already. The
+/// buddy is saved on the profile before the goal exists, so setup no longer asks for it.
+private struct BuddyFirst<Overview: View>: View {
+  let asks: Bool
+  let isSaving: Bool
+  let onPicked: () -> Void
+  @ViewBuilder let overview: () -> Overview
+
+  var body: some View {
+    if asks {
+      BuddyPick(isSaving: isSaving, onPicked: onPicked, overview: overview)
+    } else {
+      overview()
+    }
+  }
+}
+
+private struct BuddyPick<Overview: View>: View {
+  let isSaving: Bool
+  let onPicked: () -> Void
+  @ViewBuilder let overview: () -> Overview
+
+  @Environment(BuddyStore.self) private var buddies
+  @State private var saving = VisitRequest<Int>()
+
+  var body: some View {
+    if saving.isRunning || buddies.status.value?.buddy.picked == false {
+      BuddyQuestion(onAnswer: pick, failures: saving.outcome ?? 0)
+        .environment(\.isSavingAnswer, isSaving || saving.isRunning)
+        .onVisitEnd { saving.leave() }
+    } else if buddies.status.value == nil, !buddies.status.lastReadFailed {
+      StepLoading()
+        .loads(buddies.status, refreshable: false)
+    } else {
+      overview()
+    }
+  }
+
+  private func pick(_ answer: [String: Any]) {
+    guard !saving.isRunning, !isSaving, let buddy = answer["buddy"] as? [String: Any],
+      let kind = (buddy["kind"] as? String).flatMap(BuddyKind.init(rawValue:))
+    else { return }
+
+    let choice = BuddyChoice(kind: kind, name: buddy["name"] as? String, glasses: .round)
+    let failures = saving.outcome ?? 0
+    saving.run {
+      switch await buddies.save(choice) {
+      case .done: 0
+      case .failed: failures + 1
+      case .obsolete: nil
+      }
+    } then: { count in
+      if count == 0 { onPicked() }
     }
   }
 }

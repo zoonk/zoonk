@@ -1,10 +1,12 @@
 package com.zoonk.android.feature.onboarding.setup
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -12,13 +14,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.language.parseCefrScore
@@ -137,37 +140,48 @@ private val OWN_LEVELS =
 
 @Composable
 internal fun PlanSoFar(goal: PathGoal) {
-    Column(
-        Modifier.verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        SectionHeader(stringResource(R.string.onboarding_plan_so_far))
-        planFacts(goal).forEachIndexed { index, fact ->
-            if (index > 0) HorizontalDivider()
-            FlowRow(
-                Modifier
-                    .fillMaxWidth()
-                    .semantics(mergeDescendants = true) {
-                    }.padding(vertical = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    fact.label,
-                    modifier = Modifier.padding(end = 16.dp).alignByBaseline(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                Column(Modifier.alignByBaseline(), horizontalAlignment = Alignment.End) {
-                    Text(fact.value, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyMedium)
-                    fact.note?.let {
-                        Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                    }
-                    fact.count?.let {
-                        Text(
-                            it,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall.withTabularFigures(),
-                        )
+    val facts = planFacts(goal)
+    val labelStyle = MaterialTheme.typography.bodySmall
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    // Main's receipt: one column of labels as wide as the widest (at most half), each value beside it.
+    val widest =
+        with(density) { facts.maxOfOrNull { measurer.measure(it.label, labelStyle).size.width }?.toDp() } ?: 0.dp
+
+    BoxWithConstraints {
+        val labelWidth = minOf(widest, (maxWidth - pageMargin() * 2) / 2)
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SectionHeader(stringResource(R.string.onboarding_plan_so_far))
+            facts.forEachIndexed { index, fact ->
+                if (index > 0) HorizontalDivider()
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .semantics(mergeDescendants = true) {
+                        }.padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        fact.label,
+                        modifier = Modifier.width(labelWidth).alignByBaseline(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = labelStyle,
+                    )
+                    Column(Modifier.weight(1f).alignByBaseline()) {
+                        Text(fact.value, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyMedium)
+                        fact.note?.let {
+                            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        }
+                        fact.count?.let {
+                            Text(
+                                it,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall.withTabularFigures(),
+                            )
+                        }
                     }
                 }
             }

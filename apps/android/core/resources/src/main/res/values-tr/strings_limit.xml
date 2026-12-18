@@ -25,7 +25,8 @@
   "limit_lesson_ready": "ebfb6e8e1ff1bb3fb3b671c12c7313b6783c0bb17e4fefdfea29ee990e151d8c",
   "limit_lessons_day": "36df6126e93da6589c123f94bc9e87d3e34c8d5c1b42a1bcd975b33dccfeface",
   "limit_lessons_free": "93e3893469564f06cc0883b620251914d81128b4a293169945de7aa5e014a636",
-  "limit_lessons_guest": "fa26ce4078256a239e94309c74593c77c27244753b502e702c633f9f81a5062d",
+  "limit_lessons_guest": "73bbe8650067f40e176059698c00ef038208f5f4389aea3bbca193acbcefb19c",
+  "limit_lessons_guest_line": "fa78e1900aba9cf669ae2f713d8142fba52fe0ec4719b81f3c89821524fff854",
   "limit_map_enough_on": "fe09adb7ddf842f4387e2657b5b7df5bd08a92359662ca1ee71750a4e11abe64",
   "limit_map_enough_today": "760d922e5239cbe700f64088089ddc00e8f75464eee16afaf2dbd902748eedcd",
   "limit_map_enough_tomorrow": "d1519e0eddf97d74f61f1f880e2341138e99e499d57da737165c90dfbe8badd8",
@@ -117,7 +118,9 @@
     <string name="limit_call_time_used">Sohbet süren doldu</string>
     <!-- The title over "You can try again now." once a call the learner's call time stopped can be made again. -->
     <string name="limit_call_time_back">Sohbet süren yenilendi</string>
-    <string name="limit_lessons_guest">Daha fazla ders için hesap gerekiyor</string>
+    <string name="limit_lessons_guest">Ücretsiz hesapla devam et</string>
+    <!-- On the next lesson's screen for a learner without an account at their lesson cap, under that lesson's title; the button under it is "Create a free account". -->
+    <string name="limit_lessons_guest_line">Ücretsiz hesapla devam et. Öğrendiklerin seninle birlikte gelir.</string>
     <string name="limit_lessons_free">Ücretsiz ders hakkın bitti</string>
     <string name="limit_lessons_day">Bugünkü yeni ders hakkın bitti</string>
     <string name="limit_lesson_ready">Sıradaki ücretsiz dersin hazır</string>

@@ -150,6 +150,18 @@ export async function settleRunActivity(runId: string): Promise<RunActivity> {
   return data.activity;
 }
 
+/** `settleRunActivity` for a read that changes nothing: a stalled run reads as ended, unstopped. */
+export async function readRunActivity(runId: string): Promise<RunActivity> {
+  const { data, error } = await safeAsync(() => readRunState(runId));
+
+  if (error) {
+    logWarning("[run-activity] A run couldn't be read, so its caller keeps following it:", error);
+    return "unknown";
+  }
+
+  return data.activity;
+}
+
 export async function isRunActive(runId: string): Promise<boolean> {
   const state = await readRunState(runId);
   return state.activity === "alive";

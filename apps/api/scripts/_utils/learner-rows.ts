@@ -202,9 +202,7 @@ async function readTables({
 /** Shared Library content has no owner, so it stays out and the learner's rows keep pointing at it. */
 export async function readLearner(userId: string): Promise<LearnerTable[]> {
   const [keys, columns] = await Promise.all([readForeignKeys(), readColumns()]);
-  // A private quiz belongs to the goal that links it. Restore that link after both inserts.
-  const immediate = keys.filter((key) => !(key.child === "goals" && key.column === "warm_up_id"));
-  const tables = orderParentsFirst(immediate, listLearnerTables(keys, new Set([USERS_TABLE])));
+  const tables = orderParentsFirst(keys, listLearnerTables(keys, new Set([USERS_TABLE])));
 
   return readTables({ columns, ids: new Map(), keys, tables, userId });
 }

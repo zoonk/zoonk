@@ -43,6 +43,21 @@ final class TodayStore {
     }
   }
 
+  /// The onboarding missions a write answered with, on Today at once. The write that ended the last
+  /// of them says nothing more of them, so Today says the daily ones come tomorrow.
+  func show(_ missions: OnboardingMissions?) {
+    today.update { content in
+      guard case .goal(var view) = content else { return content }
+
+      if view.onboardingMissions != nil, missions?.areOver != false {
+        view.dailyMissionsTomorrow = true
+      }
+
+      view.onboardingMissions = missions
+      return .goal(view)
+    }
+  }
+
   func languageToday(goalID: String) -> Resource<LanguageTodayView> {
     if let resource = languageTodays[goalID] {
       return resource
@@ -327,7 +342,7 @@ final class TodayStore {
       for lessonID in lessonIDs {
         group.addTask {
           _ = try? await api.followWriting(
-            token: owner.bearerToken, lessonID: lessonID, run: nil)
+            token: owner.bearerToken, lessonID: lessonID, run: nil, progress: { _, _ in })
           await self.lessonSettled(owner: owner)
         }
       }

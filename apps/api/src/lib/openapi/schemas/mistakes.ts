@@ -7,7 +7,7 @@ import {
 import { mistakeSnapshotSchema } from "@zoonk/core/mistakes/mistake-snapshot";
 import {
   activityBrainPowerSchema,
-  missionMomentSchema,
+  activityMissionsShape,
 } from "@zoonk/core/sessions/completion-contract";
 import { completionStorySchema } from "@zoonk/core/sessions/completion-story-contract";
 import { progressCelebrationShape } from "@zoonk/core/sessions/progress-celebration";
@@ -166,7 +166,7 @@ export const mistakePracticeCompletionSchema = z
         description:
           "After the run ends, a playable mistake from an earlier local day remains open in its scope. Always false for day blocks.",
       }),
-    missionMoment: missionMomentSchema.nullable(),
+    ...activityMissionsShape,
     seconds: z.number().int().min(0).meta({ description: "Learning time the run added to today" }),
     story: completionStorySchema,
     total: z.number().int().min(0).meta({ description: "Answers the run counted" }),

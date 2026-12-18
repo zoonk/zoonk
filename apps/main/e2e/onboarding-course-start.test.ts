@@ -20,6 +20,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { startCourseWithLevel } from "./course-start";
 import { type Page, expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
+import { reachProfileQuestion } from "./onboarding-fixtures";
 
 const GOAL_URL = /\/start\/(?<goalId>[0-9a-f-]{36})$/u;
 
@@ -145,23 +146,31 @@ test.describe("Starting a course from its page", () => {
       course.title,
     );
 
-    await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+    await reachProfileQuestion(page, "Do you work or study?");
+
+    // The buddy picked on the way is saved before the goal is read as it was left.
+    await expect
+      .poll(async () => {
+        const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+        return isJsonObject(saved.details) ? saved.details.answered : null;
+      })
+      .toContain("buddy");
 
     const beforeLeaving = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
     await page.goto("/");
 
     await expect(page).toHaveURL(/\/today$/u);
 
-    const resume = page.getByRole("link", { name: /^Continue\b/u });
-
-    await expect(resume).toHaveAttribute("href", `/start/${goalId}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Your plan is ready" })).toBeVisible();
     await expect(prisma.studySession.count({ where: { goalId } })).resolves.toBe(0);
 
-    await resume.click();
+    await page.getByRole("button", { name: "Tailor my plan" }).click();
 
-    await expect(page).toHaveURL(new RegExp(`/start/${goalId}$`, "u"));
+    await expect(page).toHaveURL(
+      (url) => url.pathname === `/start/${goalId}` && url.searchParams.get("tailor") === "true",
+    );
 
-    await expect(page.getByRole("heading", { name: "What do you do now?" })).toBeVisible();
+    await reachProfileQuestion(page, "Do you work or study?");
 
     await expect(page.getByRole("heading", { name: level })).toBeHidden();
 
@@ -173,21 +182,18 @@ test.describe("Starting a course from its page", () => {
     await page.getByRole("button", { exact: true, name: "More" }).click();
     await page.getByRole("menuitem", { name: "Skip all" }).click();
 
-    await expect(page.getByRole("heading", { name: "Choose your buddy" })).toBeVisible();
-
     await expect(page.getByRole("heading", { name: level })).toBeHidden();
 
-    // Buddy shows while the answers before it save.
     await expect
       .poll(async () => {
         const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
         return isJsonObject(goal.details) ? goal.details.answered : null;
       })
-      .toStrictEqual(["level", ...PROFILE_QUESTIONS]);
+      .toStrictEqual(["level", "buddy", ...PROFILE_QUESTIONS]);
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject({
       details: {
-        answered: ["level", ...PROFILE_QUESTIONS],
+        answered: ["level", "buddy", ...PROFILE_QUESTIONS],
         courseStart: { chapterId: null },
         level: "basic",
       },

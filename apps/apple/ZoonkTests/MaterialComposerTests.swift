@@ -598,7 +598,7 @@ final class MaterialComposerTests: XCTestCase {
     let day = try JSONDecoder().decode(
       TodayView.self, from: JSONSerialization.data(withJSONObject: view))
     let visit = try await PageVisit(in: self, goal: .exam, holding: operation) {
-      TodayGoalView(view: day)
+      TodayGoalView(view: day).pageGoalSwitch()
     }
     visit.window.frame.size = CGSize(width: 420, height: 920)
 

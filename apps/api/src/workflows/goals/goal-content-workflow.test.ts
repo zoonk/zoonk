@@ -28,15 +28,7 @@ import { type WrittenItemSet, writeItemSet } from "@zoonk/ai/tasks/items/write-i
 import { generateAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
-import { checkWarmUpCards } from "@zoonk/ai/tasks/warm-up/check-warm-up-cards";
-import { toWarmUpCards } from "@zoonk/ai/tasks/warm-up/warm-up-cards";
-import { generateWarmUpCards } from "@zoonk/ai/tasks/warm-up/write-warm-up-cards";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
-import {
-  claimWarmUp,
-  failWarmUp,
-  readWarmUpState,
-} from "@zoonk/core/library/warm-ups/claim-warm-up";
 import { getNoticeWaitState } from "@zoonk/core/plans/notice-wait";
 import { isPlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { type PlanView } from "@zoonk/core/plans/plan-view-contract";
@@ -79,7 +71,6 @@ import { serveStoredFiles } from "../_test-utils/stored-files";
 import { getWorkflowWriteMock } from "../_test-utils/workflow-mock";
 import { courseDetailsWorkflow } from "../courses/course-details-workflow";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
-import { backgroundTaskWorkflow } from "../follow-ups/background-task-workflow";
 import { levelTestBankWorkflow } from "../language/level-test-bank-workflow";
 import { skillLevelsWorkflow } from "../language/skill-levels-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
@@ -89,7 +80,6 @@ import * as goalPlacement from "./goal-placement-items";
 import { placementItemsWorkflow } from "./placement-items-workflow";
 import * as lookaheadSteps from "./steps/goal-lookahead-steps";
 import * as planSteps from "./steps/goal-plan-steps";
-import * as warmUpSteps from "./steps/goal-warm-up-steps";
 import * as noticeSteps from "./steps/notice-steps";
 
 function loadPlanLessons(goalId: string) {
@@ -200,25 +190,6 @@ const placementItem = {
   question: "What part of the immune response recognizes one specific germ?",
   visual: null,
 };
-
-const warmUpCards = [
-  {
-    options: [
-      { correct: true, text: "2" },
-      { correct: false, text: "3" },
-    ],
-    question: "What is 1 + 1?",
-    reveal: "Adding one to one gives two.",
-  },
-  {
-    options: [
-      { correct: true, text: "3" },
-      { correct: false, text: "4" },
-    ],
-    question: "What is 2 + 1?",
-    reveal: "Adding one to two gives three.",
-  },
-];
 
 const tapPlacementItem = {
   difficulty: "medium" as const,
@@ -537,15 +508,6 @@ describe(goalContentWorkflow, () => {
 
   beforeEach(() => {
     graph = isolatedGraph();
-    vi.mocked(generateWarmUpCards).mockResolvedValue(taskResult({ cards: [] }));
-
-    vi.mocked(checkWarmUpCards).mockImplementation(async ({ cards }) =>
-      taskResult(
-        { verdicts: cards.map(({ id }) => ({ id, keep: true, problem: null })) },
-        "anthropic/claude-haiku-5.5",
-      ),
-    );
-
     getStartMock().mockImplementation(runPlacementInline);
 
     vi.mocked(classifyGoalSpecificity).mockResolvedValue(
@@ -675,83 +637,6 @@ describe(goalContentWorkflow, () => {
     },
   );
 
-  it.each(["ready", "failed"] as const)(
-    "publishes goalReady while a warm-up is still pending, then drains its %s outcome before closing",
-    async (outcome) => {
-      const { goal } = await newGoal();
-
-      const subjectKey = crypto.randomUUID();
-
-      vi.mocked(classifyGoalSpecificity).mockResolvedValue(
-        taskResult({ ...recordedSpecificity, generalGoal: `Arithmetic ${subjectKey}` }),
-      );
-
-      const pending = Promise.withResolvers<Awaited<ReturnType<typeof generateWarmUpCards>>>();
-      vi.mocked(generateWarmUpCards).mockReturnValue(pending.promise);
-      const close = vi.fn(async () => {});
-
-      vi.mocked(getWritable).mockReturnValue({
-        getWriter: () => ({ close, releaseLock: vi.fn(), write: getWorkflowWriteMock() }),
-      } as never);
-
-      const run = goalContentWorkflow({ goalId: goal.id });
-
-      try {
-        await vi.waitFor(
-          () => {
-            expect(isGoalReady(goal.id)).toBe(true);
-            expect(close).not.toHaveBeenCalled();
-            expect(generateWarmUpCards).toHaveBeenCalledOnce();
-          },
-          { timeout: 15_000 },
-        );
-      } finally {
-        if (outcome === "failed") {
-          pending.reject(new Error("Writer unavailable after retries"));
-        } else {
-          pending.resolve(taskResult({ cards: warmUpCards }));
-        }
-
-        await run;
-      }
-
-      const stored = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-
-      const events = getStreamedEvents().filter(
-        ({ step }) => step === "warmUpReady" || step === "warmUpFailed",
-      );
-
-      expect(close).toHaveBeenCalledOnce();
-
-      await expect(readWarmUpState(stored.warmUpId)).resolves.toStrictEqual(
-        outcome === "ready" ? { id: stored.warmUpId, status: "ready" } : null,
-      );
-
-      expect(events).toStrictEqual(
-        outcome === "ready"
-          ? [
-              {
-                entityId: goal.id,
-                status: "completed",
-                step: "warmUpReady",
-                warmUpId: stored.warmUpId,
-              },
-            ]
-          : [{ entityId: goal.id, status: "completed", step: "warmUpFailed" }],
-      );
-
-      expect(
-        vi.mocked(checkWarmUpCards).mock.calls.map(([params]) => params.writerModel),
-      ).toStrictEqual(outcome === "ready" ? ["openai/gpt-6-sol"] : []);
-
-      await expect(
-        prisma.warmUp.findFirst({ where: { identityKey: { endsWith: subjectKey } } }),
-      ).resolves.toMatchObject({ status: outcome });
-
-      expect(getStreamedEvents().some(({ step }) => step === "workflowError")).toBe(false);
-    },
-  );
-
   it("closes the ready stream while plan follow-up work is still pending", async () => {
     const { goal } = await newGoal();
 
@@ -793,153 +678,6 @@ describe(goalContentWorkflow, () => {
 
     expect(close).toHaveBeenCalledOnce();
   });
-
-  it("reuses a ready warm-up and reports its id without writing again", async () => {
-    const [{ goal: first }, { goal: second }] = await Promise.all([newGoal(), newGoal()]);
-
-    vi.mocked(classifyGoalSpecificity).mockResolvedValue(
-      taskResult({ ...recordedSpecificity, generalGoal: `Arithmetic ${crypto.randomUUID()}` }),
-    );
-
-    vi.mocked(generateWarmUpCards).mockResolvedValue(taskResult({ cards: warmUpCards }));
-    await goalContentWorkflow({ goalId: first.id });
-    await goalContentWorkflow({ goalId: second.id });
-    const stored = await prisma.goal.findUniqueOrThrow({ where: { id: first.id } });
-
-    expect(stored.warmUpId).toBeTruthy();
-    expect(generateWarmUpCards).toHaveBeenCalledOnce();
-    expect(checkWarmUpCards).toHaveBeenCalledOnce();
-
-    expect(getStreamedEvents().filter(({ step }) => step === "warmUpReady")).toStrictEqual([
-      { entityId: first.id, status: "completed", step: "warmUpReady", warmUpId: stored.warmUpId },
-      { entityId: second.id, status: "completed", step: "warmUpReady", warmUpId: stored.warmUpId },
-    ]);
-  });
-
-  it("follows another run's deck and links only when it becomes ready", async () => {
-    const [{ goal }, { goal: owner }] = await Promise.all([newGoal(), newGoal()]);
-    const generalGoal = `Arithmetic ${crypto.randomUUID()}`;
-    const scope = { generalGoal, language: "en", ownerId: null, targetLanguage: null };
-
-    vi.mocked(classifyGoalSpecificity).mockResolvedValue(
-      taskResult({ ...recordedSpecificity, generalGoal }),
-    );
-
-    const claim = await claimWarmUp({ goalId: owner.id, scope, workflowRunId: "other-writer" });
-
-    if (claim.status !== "claimed") {
-      throw new Error("Expected another run to claim this deck");
-    }
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      warmUpId: null,
-    });
-
-    vi.mocked(sleep).mockImplementation(async (duration) => {
-      if (String(duration) === "2s") {
-        await prisma.warmUp.update({
-          data: { cards: toWarmUpCards(warmUpCards), status: "ready" },
-          where: { id: claim.id },
-        });
-      }
-    });
-
-    await goalContentWorkflow({ goalId: goal.id });
-
-    expect(generateWarmUpCards).not.toHaveBeenCalled();
-    expect(checkWarmUpCards).not.toHaveBeenCalled();
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      warmUpId: claim.id,
-    });
-
-    expect(getStreamedEvents().filter(({ step }) => step === "warmUpReady")).toStrictEqual([
-      { entityId: goal.id, status: "completed", step: "warmUpReady", warmUpId: claim.id },
-    ]);
-  });
-
-  it("stops following after its bounded wait without failing the plan or taking the writer's claim", async () => {
-    const [{ goal }, { goal: owner }] = await Promise.all([newGoal(), newGoal()]);
-    const generalGoal = `Arithmetic ${crypto.randomUUID()}`;
-    const scope = { generalGoal, language: "en", ownerId: null, targetLanguage: null };
-
-    vi.mocked(classifyGoalSpecificity).mockResolvedValue(
-      taskResult({ ...recordedSpecificity, generalGoal }),
-    );
-
-    const claim = await claimWarmUp({ goalId: owner.id, scope, workflowRunId: "other-writer" });
-
-    if (claim.status !== "claimed") {
-      throw new Error("Expected another run to claim this deck");
-    }
-
-    await expect(goalContentWorkflow({ goalId: goal.id })).resolves.toMatchObject({
-      status: "built",
-    });
-
-    expect(
-      vi.mocked(sleep).mock.calls.filter(([duration]) => String(duration) === "2s"),
-    ).toHaveLength(29);
-
-    expect(generateWarmUpCards).not.toHaveBeenCalled();
-
-    expect(
-      getStreamedEvents().filter(({ step }) => step === "warmUpReady" || step === "warmUpFailed"),
-    ).toStrictEqual([{ entityId: goal.id, status: "completed", step: "warmUpFailed" }]);
-
-    const followed = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-
-    await expect(readWarmUpState(followed.warmUpId)).resolves.toStrictEqual({
-      id: claim.id,
-      status: "writing",
-    });
-
-    await expect(
-      prisma.warmUp.findUniqueOrThrow({ where: { id: claim.id } }),
-    ).resolves.toMatchObject({ runId: "other-writer", status: "writing" });
-  });
-
-  it.each(["the writer failed before this run claimed", "reading its status kept failing"])(
-    "tells a goal's wait no deck is coming when %s",
-    async (end) => {
-      const [{ goal }, { goal: owner }] = await Promise.all([newGoal(), newGoal()]);
-      const generalGoal = `Arithmetic ${crypto.randomUUID()}`;
-      const scope = { generalGoal, language: "en", ownerId: null, targetLanguage: null };
-
-      vi.mocked(classifyGoalSpecificity).mockResolvedValue(
-        taskResult({ ...recordedSpecificity, generalGoal }),
-      );
-
-      const claim = await claimWarmUp({ goalId: owner.id, scope, workflowRunId: "other-writer" });
-
-      if (claim.status !== "claimed") {
-        throw new Error("Expected another run to claim this deck");
-      }
-
-      // An earlier attempt of this goal's run linked the deck, so its wait shows the quiz coming.
-      await claimWarmUp({ goalId: goal.id, scope, workflowRunId: "earlier-attempt" });
-
-      if (end === "the writer failed before this run claimed") {
-        await failWarmUp({ id: claim.id, workflowRunId: "other-writer" });
-      }
-
-      const statusRead = vi
-        .spyOn(warmUpSteps, "readWarmUpStatusStep")
-        .mockRejectedValue(new Error("Status read failed after retries"));
-
-      try {
-        await expect(goalContentWorkflow({ goalId: goal.id })).resolves.toMatchObject({
-          status: "built",
-        });
-      } finally {
-        statusRead.mockRestore();
-      }
-
-      expect(
-        getStreamedEvents().filter(({ step }) => step === "warmUpReady" || step === "warmUpFailed"),
-      ).toStrictEqual([{ entityId: goal.id, status: "completed", step: "warmUpFailed" }]);
-    },
-  );
 
   it("builds the skill graph, the plan and the main course, and starts the outlines and placement questions", async () => {
     const { goal } = await newGoal();
@@ -1021,16 +759,7 @@ describe(goalContentWorkflow, () => {
       (event) => `${String(event.step)}:${String(event.status)}`,
     );
 
-    // The deck step runs beside the plan, so its one event lands anywhere after the scope is decided.
-    expect(events.filter((event) => event.startsWith("warmUp"))).toStrictEqual([
-      "warmUpFailed:completed",
-    ]);
-
-    expect(
-      events.filter(
-        (event) => !event.startsWith("preparePlacement") && !event.startsWith("warmUp"),
-      ),
-    ).toStrictEqual([
+    expect(events.filter((event) => !event.startsWith("preparePlacement"))).toStrictEqual([
       "understandGoal:started",
       "buildSkillGraph:started",
       "buildSkillGraph:completed",
@@ -1565,6 +1294,50 @@ describe(goalContentWorkflow, () => {
         where: { lessonId: first?.lessonId, plan: { goalId: goal.id } },
       }),
     ).resolves.toMatchObject({ position: 0 });
+  });
+
+  it("names an exam's first lesson from its own plan, and says when it can be played", async () => {
+    const { goal } = await newGoal({
+      details: { answered: ["level"], examName: `Nursing board ${crypto.randomUUID()}` },
+      kind: "exam",
+      title: "Nursing board",
+    });
+
+    getStartMock().mockImplementation(async (workflow, args) => {
+      if (workflow === courseOutlineWorkflow) {
+        await courseOutlineWorkflow(...(args as Parameters<typeof courseOutlineWorkflow>));
+      }
+
+      return workflow === lessonContentWorkflow
+        ? ({ returnValue: Promise.resolve({ status: "ready" }), runId: "lesson-run" } as never)
+        : runPlacementInline(workflow, args);
+    });
+
+    await goalContentWorkflow({ goalId: goal.id });
+
+    const [first] = await loadPlanLessons(goal.id);
+    const lesson = await prisma.lesson.findUniqueOrThrow({ where: { id: first?.lessonId ?? "" } });
+
+    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+      openingLessonId: lesson.id,
+      openingSkill: null,
+    });
+
+    expect(
+      getStreamedEvents().filter(
+        ({ step }) => step === "writeFirstLesson" || step === "firstLessonReady",
+      ),
+    ).toStrictEqual([
+      {
+        entityId: goal.id,
+        lessonId: lesson.id,
+        lessonMinutes: lesson.estimatedMinutes,
+        lessonTitle: lesson.title,
+        status: "started",
+        step: "writeFirstLesson",
+      },
+      { entityId: goal.id, lessonId: lesson.id, status: "completed", step: "firstLessonReady" },
+    ]);
   });
 
   it("writes only the plan's first lesson ahead for a guest", async () => {
@@ -2104,7 +1877,7 @@ describe(goalContentWorkflow, () => {
       (event) => `${String(event.step)}:${String(event.status)}`,
     );
 
-    expect(events.filter((event) => !event.startsWith("warmUp")).slice(1, 4)).toStrictEqual([
+    expect(events.slice(1, 4)).toStrictEqual([
       "readExamNotice:started",
       "readExamNotice:completed",
       "buildSkillGraph:started",
@@ -2206,7 +1979,7 @@ describe(goalContentWorkflow, () => {
     expect(started).toStrictEqual([[{ courseId: main.id }]]);
   });
 
-  it("words an existing blueprint before building the exam's warm-up and graph without waiting on research", async () => {
+  it("words an existing blueprint before building the exam's graph without waiting on research", async () => {
     const blueprint = await examBlueprintFixture({
       examDate: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000),
       language: "pt",
@@ -2246,18 +2019,12 @@ describe(goalContentWorkflow, () => {
       }),
     );
 
-    vi.mocked(generateWarmUpCards).mockResolvedValue(taskResult({ cards: warmUpCards }));
-
     await goalContentWorkflow({ goalId: goal.id, researchId: "research-run" });
 
     expect(vi.mocked(generateWholeSkillGraph).mock.calls[0]?.[0]).toMatchObject({
       examBlueprint: expect.objectContaining({ name: "Immunology exam" }),
       serviceTier: "priority",
     });
-
-    expect(generateWarmUpCards).toHaveBeenCalledWith(
-      expect.objectContaining({ goal: "Immunology exam", subjects: ["Immunology"] }),
-    );
 
     expect(getStreamedEvents().some((event) => event.step === "readExamNotice")).toBe(false);
 
@@ -3233,7 +3000,6 @@ describe(goalContentWorkflow, () => {
       "Choose the content country",
     );
 
-    expect(generateWarmUpCards).not.toHaveBeenCalled();
     expect(generateWholeSkillGraph).not.toHaveBeenCalled();
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
@@ -3241,7 +3007,7 @@ describe(goalContentWorkflow, () => {
     });
   });
 
-  it("waits for the country before either a warm-up or a skill graph is written", async () => {
+  it("waits for the country before a skill graph is written", async () => {
     const details = {
       answered: ["purpose", "level"],
       countryDependent: true,
@@ -3253,7 +3019,6 @@ describe(goalContentWorkflow, () => {
     const { goal } = await newGoal({ details });
 
     vi.mocked(sleep).mockImplementationOnce(async () => {
-      expect(generateWarmUpCards).not.toHaveBeenCalled();
       expect(generateWholeSkillGraph).not.toHaveBeenCalled();
 
       await prisma.goal.update({
@@ -3313,11 +3078,6 @@ describe(goalContentWorkflow, () => {
 
   it("never rebuilds a goal whose plan exists", async () => {
     const { goal } = await newGoal();
-    const subjectKey = crypto.randomUUID();
-
-    vi.mocked(classifyGoalSpecificity).mockResolvedValue(
-      taskResult({ ...recordedSpecificity, generalGoal: `Arithmetic ${subjectKey}` }),
-    );
 
     await prisma.plan.update({
       data: {
@@ -3347,13 +3107,6 @@ describe(goalContentWorkflow, () => {
     });
 
     expect(generateWholeSkillGraph).not.toHaveBeenCalled();
-    expect(generateWarmUpCards).not.toHaveBeenCalled();
-
-    await expect(
-      prisma.warmUp.count({ where: { identityKey: { endsWith: subjectKey } } }),
-    ).resolves.toBe(0);
-
-    expect(getStreamedEvents().some(({ step }) => step === "warmUpReady")).toBe(false);
   });
 
   it("does not generate essay prompts from an exam name alone", async () => {
@@ -3603,58 +3356,6 @@ describe(goalContentWorkflow, () => {
     );
   });
 
-  it("gives a built goal its deck on a run of its own, and writes none once its deck is linked", async () => {
-    const { goal, user } = await newGoal();
-
-    vi.mocked(classifyGoalSpecificity).mockResolvedValue(
-      taskResult({ ...recordedSpecificity, generalGoal: `Arithmetic ${crypto.randomUUID()}` }),
-    );
-
-    vi.mocked(generateWarmUpCards).mockRejectedValueOnce(new Error("Writer unavailable"));
-    await goalContentWorkflow({ goalId: goal.id });
-
-    await expect(
-      prisma.goal
-        .findUniqueOrThrow({ where: { id: goal.id } })
-        .then(({ warmUpId }) => readWarmUpState(warmUpId)),
-    ).resolves.toBeNull();
-
-    vi.mocked(classifyGoalSpecificity).mockResolvedValue(
-      taskResult({ ...recordedSpecificity, generalGoal: `Physics ${crypto.randomUUID()}` }),
-    );
-
-    vi.mocked(generateWarmUpCards)
-      .mockReset()
-      .mockResolvedValue(taskResult({ cards: warmUpCards }));
-
-    const task = {
-      id: crypto.randomUUID(),
-      input: { goalId: goal.id },
-      key: goal.id,
-      kind: "prepareGoalWarmUp" as const,
-      revision: 0,
-      userId: user.id,
-    };
-
-    await backgroundTaskWorkflow(task);
-    const { warmUpId } = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-
-    await expect(readWarmUpState(warmUpId)).resolves.toStrictEqual({
-      id: warmUpId,
-      status: "ready",
-    });
-
-    expect(generateWarmUpCards).toHaveBeenCalledOnce();
-
-    await backgroundTaskWorkflow(task);
-
-    expect(generateWarmUpCards).toHaveBeenCalledOnce();
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      warmUpId,
-    });
-  });
-
   it("rebuilds the uploaded notice without writing lessons ahead or placement's general questions again", async () => {
     const { goal } = await newGoal({ kind: "exam" });
 
@@ -3662,20 +3363,13 @@ describe(goalContentWorkflow, () => {
       taskResult({ ...recordedSpecificity, generalGoal: `Arithmetic ${crypto.randomUUID()}` }),
     );
 
-    vi.mocked(generateWarmUpCards).mockResolvedValue(taskResult({ cards: warmUpCards }));
     await goalContentWorkflow({ goalId: goal.id });
-    const stored = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-
-    expect(stored.warmUpId).toBeTruthy();
-
-    const readyEvents = getStreamedEvents().filter(({ step }) => step === "warmUpReady");
 
     const blueprint = await examBlueprintFixture({ language: "pt", name: "Prova de Imunologia" });
 
     await prisma.goal.update({ data: { examBlueprintId: blueprint.id }, where: { id: goal.id } });
 
     vi.mocked(generateWholeSkillGraph).mockClear();
-    vi.mocked(generateWarmUpCards).mockClear();
     vi.mocked(generateItems).mockClear();
     vi.mocked(generatePlacementItems).mockClear();
     getStartMock().mockClear();
@@ -3699,12 +3393,6 @@ describe(goalContentWorkflow, () => {
         where: { blueprintLanguage: { examBlueprintId: blueprint.id, language: goal.language } },
       }),
     ).resolves.toMatchObject({ words: { "Prova de Imunologia": "EN: Prova de Imunologia" } });
-
-    expect(generateWarmUpCards).not.toHaveBeenCalled();
-
-    expect(getStreamedEvents().filter(({ step }) => step === "warmUpReady")).toStrictEqual(
-      readyEvents,
-    );
 
     expect(generateItems).not.toHaveBeenCalled();
 

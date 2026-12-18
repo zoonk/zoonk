@@ -189,7 +189,12 @@ class GoalSwitcherWindowTest {
             rule.waitForIdle()
             shadowOf(android.os.Looper.getMainLooper()).idle()
             assertEquals(opening, GoalSwitcherWindow.model.makeRoomSheet.number)
-            assertEquals(GOAL_ID, GoalSwitcherWindow.model.startedFromSheet.value)
+            assertEquals(
+                GOAL_ID,
+                GoalSwitcherWindow.model.startedFromSheet.value
+                    ?.ids
+                    ?.first(),
+            )
             app.learnerSummary.summary.replace(learnerSummary())
             scenario.onActivity { it.compose() }
             rule.waitForIdle()

@@ -38,8 +38,33 @@ struct RevealFirstSet: Equatable {
   }
 }
 
+extension GoalNext {
+  /// Main's `keepShownStops`: the stops the reveal showed first, with each one's latest state. A
+  /// block that gains stops while the learner looks keeps the ones they saw, so nothing moves under
+  /// them. Start follows the latest next stop, so a lesson finished elsewhere meanwhile is never the
+  /// one it opens; with none of the shown stops left to start, the reveal continues to Today.
+  static func keepingShown(_ shown: GoalNext?, read: GoalNext?) -> GoalNext? {
+    guard case .study(let was)? = shown else { return read }
+
+    guard case .study(let now)? = read, now.block.stops.first?.key == was.block.stops.first?.key
+    else { return shown }
+
+    let latest = Dictionary(now.block.stops.map { ($0.key, $0) }) { first, _ in first }
+
+    let block = StudyBlock(
+      kind: was.block.kind, stops: was.block.stops.map { latest[$0.key] ?? $0 },
+      subject: was.block.subject, title: was.block.title)
+
+    return .study(
+      StudyNext(
+        block: block, datedMock: was.datedMock, exam: was.exam, following: was.following,
+        nextKey: now.nextKey, returning: was.returning, review: was.review, stage: was.stage))
+  }
+}
+
 /// Main's `FirstSetRows`: the block's lessons, the one Start opens as the highlighted tile, which
-/// does what the bar's Start does. "Start here" before any of them is done, "Up next" after.
+/// does what the bar's Start does. "Start here" before any of them is done, "Up next" after. The
+/// line over it already shows the ones done, such as a lesson 1 finished before the plan.
 struct RevealFirstSetSection: View {
   let first: RevealFirstSet
   let isBusy: Bool
@@ -49,7 +74,7 @@ struct RevealFirstSetSection: View {
     let isUntouched = first.next.block.stops.first?.key == first.stop.key
 
     Section {
-      ForEach(first.next.block.stops) { stop in
+      ForEach(first.next.block.stops.filter { $0.status != .done && $0.status != .known }) { stop in
         if stop.key == first.stop.key {
           Button(action: start) {
             StopTile(stop: stop, isBusy: isBusy, showsSummary: false)
@@ -118,16 +143,18 @@ extension EnvironmentValues {
 @MainActor
 struct RevealStarter {
   let router: AppRouter
-  let markRevealed: () async throws -> Void
+  /// Counts "See your plan" done; the missions it finished play their moment once Start lands.
+  let markRevealed: () async throws -> OnboardingMissions?
   /// The stop opens over Today, which reads what's next.
   let readToday: () async -> Void
   let open: () async -> MutationResult<StudyDestination>
 
   func start(opens: Bool) async -> RevealStartFailure? {
     let shown = router.shown
+    let missions: OnboardingMissions?
 
     do {
-      try await markRevealed()
+      missions = try await markRevealed()
     } catch is CancellationError {
       return nil
     } catch {
@@ -143,6 +170,7 @@ struct RevealStarter {
 
     guard opens else {
       router.showRoot(of: .today)
+      router.celebrate(missions)
       return nil
     }
 
@@ -150,6 +178,7 @@ struct RevealStarter {
     case .done(let destination) where !Task.isCancelled && router.shown == shown:
       router.showRoot(of: .today)
       router.openStudy(destination)
+      router.celebrate(missions)
     case .failed:
       return .open
     case .done, .obsolete:

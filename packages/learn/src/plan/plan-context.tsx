@@ -1,6 +1,7 @@
 "use client";
 
 import { type GoalRebuild } from "@zoonk/core/goals/country-contract";
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type PathLearnerOperation } from "@zoonk/core/plans/path-plan-contract";
 import { type PathBasesAdvice } from "@zoonk/core/plans/plan-bases-advice-contract";
 import { type PlanChangeAnswer } from "@zoonk/core/plans/plan-decision-contract";
@@ -16,13 +17,18 @@ import { type BasesAdviceStore, useBasesAdviceStore } from "./bases-advice-store
 import { LayoutSharedProvider } from "./layout-shared";
 import { getPlanAdviceRevision } from "./plan-advice-revision";
 
+/** The onboarding missions after a plan write, naming those it finished. */
+export type PlanMissions = { onboardingMissions?: OnboardingMissionsView | null };
+
 /**
  * `change` is null while the plan isn't built yet. `alreadyIn`: the plan already serves the subjects
  * a focus asks for as early as it can.
  */
-export type PlanChangeOutcome =
-  | { change: PathChangeView | null; status: "applied" }
-  | { reason: "alreadyIn" | null; status: "unchanged" };
+export type PlanChangeOutcome = PlanMissions &
+  (
+    | { change: PathChangeView | null; status: "applied" }
+    | { reason: "alreadyIn" | null; status: "unchanged" }
+  );
 
 /** `refused`: the plan as it now is doesn't allow it, and the page reads the plan again. */
 export type PlanChangeReply = PlanChangeOutcome | { status: "refused" };
@@ -39,8 +45,8 @@ export type PathChangePreview = {
 
 /** Each action resolves to what it did, or null when it didn't work. */
 export type PlanActions = {
-  /** Brings back one row of what the plan leaves out, or one lesson of it. */
-  addBack: (key: string) => Promise<boolean>;
+  /** Brings back one row of what the plan leaves out, or one lesson of it; null when it didn't save. */
+  addBack: (key: string) => Promise<PlanMissions | null>;
   change: (operations: PathLearnerOperation[]) => Promise<PlanChangeReply | null>;
   /** Nothing is saved. */
   preview: (operations: PathLearnerOperation[]) => Promise<PathChangePreview | null>;
@@ -50,7 +56,7 @@ export type PlanActions = {
   chooseExamOption: (input: {
     group: string;
     subjects: string[];
-  }) => Promise<{ change: PathChangeView | null } | null>;
+  }) => Promise<(PlanMissions & { change: PathChangeView | null }) | null>;
 };
 
 /** A null `buddy` uses the default buddy. */
@@ -95,7 +101,8 @@ export type PlanContentCountry = {
 type PlanAudience = {
   built: "general" | "practitioner";
   choice: "general" | "practitioner" | null;
-  onChange: (audience: "general" | "practitioner") => Promise<boolean>;
+  /** Null when it didn't save. */
+  onChange: (audience: "general" | "practitioner") => Promise<PlanMissions | null>;
   switching: "general" | "practitioner" | null;
 };
 

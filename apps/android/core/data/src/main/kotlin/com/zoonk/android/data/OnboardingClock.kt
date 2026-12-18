@@ -50,20 +50,3 @@ fun TrackOnboardingQuestion(
         onPauseOrDispose {}
     }
 }
-
-@Composable
-fun TrackDeckReceived(
-    goalId: String,
-    deckId: String?,
-    onboardingId: String? = null,
-) {
-    val tracker = LocalEventTracker.current
-    var received by rememberSaveable(goalId) { mutableStateOf(emptyList<String>()) }
-    LifecycleResumeEffect(goalId, deckId) {
-        if (deckId != null && deckId !in received) {
-            received = received + deckId
-            tracker.track(AnalyticsEvent.OnboardingProgressed("deck_received", goalId, onboardingId, deckId = deckId))
-        }
-        onPauseOrDispose {}
-    }
-}

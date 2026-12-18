@@ -18,6 +18,7 @@ import { saveMockAnswer } from "@zoonk/core/exams/mocks/save-mock-answer";
 import { submitMockSection } from "@zoonk/core/exams/mocks/submit-mock-section";
 import {
   type MockEssayGrading,
+  type MockHandIn,
   type MockPlanOfferOutcome,
   type MockPlayOutcome,
 } from "@zoonk/learn/mock/mock-screen";
@@ -62,7 +63,7 @@ export async function submitMockSectionAction(
   blockId: unknown,
   section: unknown,
   timeZone: unknown,
-) {
+): Promise<MockHandIn | null> {
   const id = blockIdSchema.safeParse(blockId);
   const index = sectionSchema.safeParse(section);
   const input = mockTimeZoneInputSchema.safeParse({ timeZone });
@@ -79,7 +80,9 @@ export async function submitMockSectionAction(
   });
 
   // A section already handed in from another tab still shows the mock as it stands.
-  return "mock" in result ? result.mock : null;
+  return "mock" in result && result.mock
+    ? { mock: result.mock, onboardingMissions: result.onboardingMissions }
+    : null;
 }
 
 export async function endMockBreakAction(blockId: unknown) {
@@ -136,7 +139,10 @@ export async function startMockSpeakingAction(
   return writingSchema.safeParse(response.json).data ?? readMock(id.data);
 }
 
-export async function finishMockAction(blockId: unknown, timeZone: unknown) {
+export async function finishMockAction(
+  blockId: unknown,
+  timeZone: unknown,
+): Promise<MockHandIn | null> {
   const id = blockIdSchema.safeParse(blockId);
   const input = mockTimeZoneInputSchema.safeParse({ timeZone });
 
@@ -146,7 +152,10 @@ export async function finishMockAction(blockId: unknown, timeZone: unknown) {
   }
 
   const result = await finishMock({ blockId: id.data, input: input.data });
-  return "mock" in result && result.status === "finished" ? result.mock : null;
+
+  return "mock" in result && result.status === "finished" && result.mock
+    ? { mock: result.mock, onboardingMissions: result.onboardingMissions }
+    : null;
 }
 
 export async function gradeMockEssaysAction(

@@ -9,7 +9,7 @@ import { LessonRouteFrame } from "./lesson-route-frame";
 export type WaitState = "notReady" | "gettingReady" | "ready" | "stopped";
 
 /** A challenge's wait names a challenge: the learner tapped one on the Plan or Today. */
-export function useWaitWords(kind: LessonKind) {
+function useWaitWords(kind: LessonKind) {
   const t = useExtracted();
 
   if (kind === "challenge") {

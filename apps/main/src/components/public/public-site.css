@@ -1325,6 +1325,102 @@
   }
 }
 
+.st-hero-note {
+  margin-top: 20px;
+
+  @media (width < 64rem) {
+    margin-top: 16px;
+  }
+}
+
+/* ================= lessons to try: three beside each other, or rows on a phone ================= */
+.st-try {
+  margin-top: 72px;
+  text-align: left;
+
+  @media (width < 64rem) {
+    margin-top: 40px;
+  }
+}
+
+.st-try-title {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.st-try-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 24px;
+  margin-top: 12px;
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 4px;
+  }
+}
+
+.st-try-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  padding: 12px 0;
+  border-top: 1px solid var(--st-line);
+  outline: none;
+
+  &:hover b {
+    text-decoration: underline;
+    text-decoration-color: var(--st-line2);
+    text-underline-offset: 4px;
+  }
+
+  &:focus-visible {
+    border-radius: 8px;
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+
+  @media (width < 64rem) {
+    li:first-child > & {
+      border-top-color: transparent;
+    }
+  }
+}
+
+.st-try-kind {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--st-muted);
+}
+
+.st-try-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--st-muted);
+  overflow-wrap: break-word;
+
+  & b {
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--st-ink);
+  }
+}
+
+.st-try-play {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
 /* ================= sections ================= */
 .st-sec {
   padding-top: 160px;

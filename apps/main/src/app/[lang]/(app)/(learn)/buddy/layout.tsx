@@ -1,6 +1,7 @@
 import { AuthGatePage } from "@/components/auth-gate";
 import { getReadAt } from "@/lib/learn/read-at";
 import { getStudyTimeZone } from "@/lib/learner/learner-clock";
+import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import { listBuddyConversations } from "@zoonk/core/lesson-questions/list-buddy-conversations";
 import { getBuddyStatus } from "@zoonk/core/milestones/get-buddy-status";
 import { countGoalMistakes } from "@zoonk/core/mistakes/count-goal-mistakes";
@@ -61,9 +62,11 @@ async function BuddyContent() {
   }
 
   if (!goal) {
+    const [firstPage, readyLessons] = await Promise.all([readFirstBuddyPage(), readReadyLessons()]);
+
     return (
-      <BuddyPageContent firstPage={await readFirstBuddyPage()}>
-        <BuddyGoalStartClient status={result.buddy} />
+      <BuddyPageContent firstPage={firstPage}>
+        <BuddyGoalStartClient readyLessons={readyLessons} status={result.buddy} />
       </BuddyPageContent>
     );
   }

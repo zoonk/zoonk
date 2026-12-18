@@ -6,14 +6,23 @@ import { startResearch } from "@/lib/research";
 import { readClientRunStatus } from "@/workflows/_shared/run-activity";
 import { startResearchUploadAnswer } from "@/workflows/research/answer-research-upload-workflow";
 import { answerGoalUploadRequest } from "@zoonk/core/library/sources/goal-upload-request";
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type NextRequest, NextResponse } from "next/server";
 import { getRun } from "workflow/api";
 
 const RESTARTABLE_STATUSES = new Set(["cancelled", "failed"]);
 
-function researchResponse({ runId, status }: { runId: string; status: string }) {
+function researchResponse({
+  onboardingMissions,
+  runId,
+  status,
+}: {
+  onboardingMissions: OnboardingMissionsView | null;
+  runId: string;
+  status: string;
+}) {
   return NextResponse.json(
-    { id: runId, result: null, status },
+    { id: runId, onboardingMissions, result: null, status },
     { headers: { Location: `/v1/research/${runId}` }, status: 202 },
   );
 }
@@ -63,15 +72,17 @@ async function createResearch(request: NextRequest) {
   const followed =
     access.sourceIds.length === 0 ? await findFollowableRun(access.researchRunId) : null;
 
+  const { onboardingMissions } = access;
+
   if (followed) {
-    return researchResponse(followed);
+    return researchResponse({ ...followed, onboardingMissions });
   }
 
   const runId = access.pendingUploadAnswer
     ? await startResearchUploadAnswer(access.pendingUploadAnswer)
     : await startResearch({ goalId: access.goalId, sourceIds: access.sourceIds });
 
-  return researchResponse({ runId, status: await getRun(runId).status });
+  return researchResponse({ onboardingMissions, runId, status: await getRun(runId).status });
 }
 
 export const POST = withApiErrorBoundary("/v1/research", createResearch);

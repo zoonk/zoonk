@@ -8,13 +8,8 @@ import {
   readLearnerExamStructure,
 } from "../../library/exams/words/learner-exam";
 import { type ExamChoiceView } from "./exam-choice-contract";
-import {
-  type UnpickedChoices,
-  findUnpickedChoices,
-  listExamChoiceViews,
-} from "./exam-choice-views";
+import { listExamChoiceViews } from "./exam-choice-views";
 import { type ExamPicks, findPartAreas, readExamPicks } from "./exam-choices";
-import { findNamedChoices } from "./named-exam-choices";
 
 export async function loadExamPicks(
   goalId: string,
@@ -55,24 +50,6 @@ export async function loadExamChoiceViews({
 }): Promise<ExamChoiceView[]> {
   const structure = await loadStructure(goal.examBlueprintId, goal.language, blueprint);
   return structure ? listExamChoiceViews({ picks, structure }) : [];
-}
-
-/** Onboarding asks a choice only when nothing the learner stated as theirs names one of its options. */
-export async function loadUnpickedChoices(
-  goal: Pick<Goal, "details" | "examBlueprintId" | "id" | "language">,
-): Promise<UnpickedChoices> {
-  const [structure, saved] = await Promise.all([
-    loadStructure(goal.examBlueprintId, goal.language),
-    loadExamPicks(goal.id),
-  ]);
-
-  if (!structure) {
-    return { hasUnpickedChoice: false, hasUnpickedRequiredChoice: false };
-  }
-
-  const named = findNamedChoices({ goal, picks: saved, structure });
-  const picks = { ...saved, examChoices: [...saved.examChoices, ...named] };
-  return findUnpickedChoices(listExamChoiceViews({ picks, structure }));
 }
 
 export async function loadPartAreas({

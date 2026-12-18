@@ -1,5 +1,6 @@
 import "server-only";
 import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
+import { getString } from "@zoonk/utils/json";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { getRequestInstant } from "../../learner/facts/request-instant";
@@ -22,10 +23,21 @@ function finishedActivities(userId: string) {
   return { endedAt: { not: null }, kind: { not: "session" as const }, userId };
 }
 
+/** `activityId` is the id of the finish's row, its study block or its call. */
+function finishedActivity({ activityId, userId }: { activityId: string; userId: string }) {
+  return {
+    ...finishedActivities(userId),
+    OR: [
+      { id: activityId },
+      { contentIds: { equals: activityId, path: ["studySessionBlockId"] } },
+      { contentIds: { equals: activityId, path: ["conversationId"] } },
+    ],
+  };
+}
+
 /**
  * The day a finished activity belongs to, and whether it's the one that made that day studied. Read
  * from the ledger, where each finish commits with the day's totals, so a replay answers the same.
- * `activityId` is the id of the finish's row, its study block or its call.
  */
 async function findActivityDay({
   activityId,
@@ -39,14 +51,7 @@ async function findActivityDay({
   const own: Pick<LearningEvent, "id" | "localDate"> | null = await client.learningEvent.findFirst({
     orderBy: [...FINISH_ORDER],
     select: { id: true, localDate: true },
-    where: {
-      ...finishedActivities(userId),
-      OR: [
-        { id: activityId },
-        { contentIds: { equals: activityId, path: ["studySessionBlockId"] } },
-        { contentIds: { equals: activityId, path: ["conversationId"] } },
-      ],
-    },
+    where: finishedActivity({ activityId, userId }),
   });
 
   if (!own) {
@@ -140,6 +145,32 @@ function isLessonDone(story: CompletionStory): boolean {
   return story.beats.some((beat) => beat.kind === "done" && beat.taskKind === "learn");
 }
 
+/** A lesson played from "Try a lesson" is in no plan of the learner's, so it isn't theirs to repeat daily. */
+async function isOwnPlanLesson(activity: { activityId: string; userId: string }): Promise<boolean> {
+  const event = await prisma.learningEvent.findFirst({
+    orderBy: [...FINISH_ORDER],
+    select: { contentIds: true },
+    where: finishedActivity(activity),
+  });
+
+  const lessonId = getString(event?.contentIds, "lessonId");
+
+  if (!lessonId) {
+    return false;
+  }
+
+  const goal = await prisma.goal.findFirst({
+    select: { id: true },
+    where: {
+      OR: [{ openingLessonId: lessonId }, { plan: { items: { some: { lessonId } } } }],
+      kind: { not: "explain" },
+      userId: activity.userId,
+    },
+  });
+
+  return goal !== null;
+}
+
 /** A day already studied has no rings of its own in a lesson's story, so the ask brings them. */
 export async function findLiveWeek({
   completedAt,
@@ -172,7 +203,9 @@ export async function findLiveWeek({
       ? await findReminderAsk({ finishedAt: completedAt, now, timeZone, userId })
       : null;
 
-  if (!reminder) {
+  const { completionId } = story;
+
+  if (!reminder || !(await isOwnPlanLesson({ activityId: completionId, userId }))) {
     return week;
   }
 
@@ -180,7 +213,6 @@ export async function findLiveWeek({
     return { ...week, reminder };
   }
 
-  const { completionId } = story;
   const day = await findActivityDay({ activityId: completionId, userId });
 
   return day?.localDate.getTime() === today.getTime()

@@ -270,6 +270,31 @@ final class CheckpointDuelTests: XCTestCase {
       ])
   }
 
+  func testALostDuelStillTellsTheMissionItFinished() throws {
+    let load = try makeCheckpoint(
+      passMark: 2, answered: ["a": true, "b": false, "c": false], status: "completed",
+      result: #"{"correct":1,"passed":false,"total":3,"brainPower":2}"#)
+    var payload = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: Data(studyBlockCompletionJSON.utf8)) as? [String: Any])
+    payload["story"] = nil
+    payload["onboardingMissions"] = [
+      "finished": ["practice"], "next": NSNull(),
+      "missions": [
+        ["key": "practice", "state": "done", "done": 4, "total": 4, "steps": [String]()]
+      ],
+    ]
+    let moment = try JSONDecoder().decode(
+      BlockMoment.self, from: JSONSerialization.data(withJSONObject: payload))
+
+    let beats = CheckpointDuelState(load: load).resultBeats(
+      for: load.checkpoint, moment: moment)
+
+    XCTAssertEqual(beats.count, 2)
+    guard case .duelOutcome = beats.first, case .onboardingMission(let mission) = beats.last
+    else { return XCTFail("the duel's outcome, then the mission it finished") }
+    XCTAssertEqual(mission.mission, .practice)
+  }
+
   private func makeCheckpoint(
     passMark: Int, answered: [String: Bool], status: String = "active", kind: String = "boss",
     weekly: String? = nil, result: String = "null"

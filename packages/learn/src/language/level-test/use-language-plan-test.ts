@@ -5,9 +5,11 @@ import {
   type LevelTestAnswerInput,
   type LevelTestResult,
 } from "@zoonk/core/language/level-test/level-test-contract";
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { startTransition, useState } from "react";
 import { usePoll } from "../../_utils/use-poll";
+import { useHeldMissions } from "../../missions/mission-done-context";
 import { type TestPressed } from "../../placement-test/test-offer";
 import { type TestAnalytics } from "../../placement-test/use-test-analytics";
 import { useTestVisit } from "../../placement-test/use-test-visit";
@@ -31,9 +33,12 @@ const POLL_MS = 3000;
 export type LanguagePlanTestActions = {
   answer: (input: LevelTestAnswerInput) => Promise<LanguageLevelTestView | null>;
   /** Null when it wasn't saved. */
-  finish: (
-    attemptId: string,
-  ) => Promise<{ nextTestOutLevel: string | null; result: LevelTestResult | null } | null>;
+  finish: (attemptId: string) => Promise<{
+    nextTestOutLevel: string | null;
+    /** The onboarding missions after it, naming those the level test finished. */
+    onboardingMissions?: OnboardingMissionsView | null;
+    result: LevelTestResult | null;
+  } | null>;
   /** Read-only: the test as it stands, an open attempt included. */
   get: () => Promise<LanguageLevelTestView | null>;
   /** Only from the learner's tap, never when the screen opens; false when it couldn't start. */
@@ -45,12 +50,7 @@ export type LanguagePlanTestActions = {
 
 /** Where the flow runs. In onboarding a test the learner asked for (`direct`) starts as it opens. */
 export type LevelTestHost =
-  | {
-      /** The learner told us their level, so the first lesson starts there. */
-      firstLessonTitle: string | null;
-      mode: "direct" | "offer" | "resume";
-      surface: "onboarding";
-    }
+  | { mode: "direct" | "offer" | "resume"; surface: "onboarding" }
   | { surface: "plan" };
 
 type TestPhase = Extract<LevelTestPhase, { kind: "test" }>;
@@ -106,6 +106,7 @@ export function useLanguagePlanTest({
 }) {
   const { surface } = host;
   const asked = host.surface === "onboarding" && host.mode === "direct";
+  const earned = useHeldMissions();
   const [phase, setPhase] = useState(() => getFirstPhase({ asked, initial, surface }));
 
   const [bank, setBank] = useState<BankWait>(() =>
@@ -127,7 +128,9 @@ export function useLanguagePlanTest({
       return false;
     }
 
-    setPhase({ kind: "result", ...finished });
+    const { onboardingMissions, ...result } = finished;
+    earned.hold(onboardingMissions);
+    setPhase({ kind: "result", ...result });
     return true;
   };
 
@@ -247,10 +250,9 @@ export function useLanguagePlanTest({
 
         await show(view, from.attemptId);
       }),
-    onLeave: (button: Exclude<TestPressed, null>) =>
-      save(button, () => onLeave().catch(() => false)),
+    onLeave: (button: Exclude<TestPressed, null>) => save(button, () => earned.goOn(onLeave)),
     onOpenLesson: (lessonId: string, openLesson?: (lessonId: string) => Promise<boolean>) =>
-      save("main", () => (openLesson ? openLesson(lessonId) : onLeave()).catch(() => false)),
+      save("main", () => earned.goOn(() => openLesson?.(lessonId) ?? onLeave())),
     onRetake: (offer: Extract<LevelTestPhase, { kind: "offer" }>["offer"]) =>
       setPhase({ kind: "offer", offer }),
     onStart: () => save("main", start),

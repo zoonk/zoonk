@@ -59,10 +59,6 @@ export function getExamBlueprintCacheTag(blueprintId: string): string {
   return `exam-blueprint:${blueprintId}`;
 }
 
-export function getWarmUpCacheTag(warmUpId: string): string {
-  return `warm-up:${warmUpId}`;
-}
-
 export function getLearningProfileCacheTag(userId: string): string {
   return `learning-profile:${userId}`;
 }

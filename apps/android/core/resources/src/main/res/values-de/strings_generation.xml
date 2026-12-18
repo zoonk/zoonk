@@ -5,7 +5,6 @@
   "generation_connection_lost_description": "1b3c43a567f43252010c315ca27879959457eeb1e595f8c532c55c0bf5de5298",
   "generation_curriculum": "18517a3bb5584ce5ac6397d58cf8b9c710e1ce2c627d3b0176abe64c4c528f35",
   "generation_curriculum_plan": "983f3dc4685e29eca94748b832feddf1179b75f6bf64e17ce1d3b2471815dac7",
-  "generation_failed_description": "ab23a1a7cd0d6cc037e59dfe853d99d6ba296f1ab9d7dccc0235cbecaf6e6b6f",
   "generation_failed_ours": "477f61b4ffad45db48d736eae7e7c4ca9ce99acca56ddf2eb0cb98c7dc467c80",
   "generation_first_lesson": "c5aa5df78e24dd7324aba7c1be0f26d451c7bb3320714ef9e17f8479346eb2b5",
   "generation_first_lesson_day": "5c7a3fa563ca7c8a4f558097206c6ea672b7a6cec047132fff508f16be0b1188",
@@ -30,8 +29,6 @@
     <string name="generation_reconnect">Erneut verbinden</string>
     <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">Bei uns ist etwas schiefgelaufen</string>
-    <!-- A stopped lesson's line in a list. -->
-    <string name="generation_failed_description">Bei uns ist etwas schiefgelaufen.</string>
     <!-- Starts something that failed or never started again. -->
     <string name="generation_try_again">Noch einmal versuchen</string>
     <string name="generation_goal">Wir lesen dein Ziel</string>

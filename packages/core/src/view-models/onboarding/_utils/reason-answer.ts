@@ -11,8 +11,9 @@ type ReasonInput = Extract<OnboardingAnswerInput, { question: "reason" }>;
 
 /**
  * A certificate its exam goal can plan carries no aim of its own; one we can't plan for aims as
- * Something else does. `cardFocus` is given only while the plan isn't revealed: then the answer
- * sets the focus, which after the reveal only a plan change does.
+ * Something else does, and so does a skip, which records no choice. `cardFocus` is given only
+ * while the plan isn't revealed: then the answer sets the focus, which after the reveal only a plan
+ * change does.
  */
 export function getReasonDetails({
   cardFocus,
@@ -21,14 +22,15 @@ export function getReasonDetails({
   cardFocus?: LanguageFocus;
   input: ReasonInput;
 }): Record<string, unknown> {
-  const exam = reason === "certificate" && words ? detectLanguageExam(words) : null;
-  const aim = exam ? null : (getReasonAim(reason) ?? getReasonAim("other"));
+  const choice = reason ?? "other";
+  const exam = choice === "certificate" && words ? detectLanguageExam(words) : null;
+  const aim = exam ? null : (getReasonAim(choice) ?? getReasonAim("other"));
 
   return {
-    reason: words ?? reason,
-    reasonChoice: reason,
+    reason: words ?? choice,
+    ...(reason && { reasonChoice: reason }),
     ...(aim && { targetScore: aim }),
-    ...(cardFocus && { languageFocus: getReasonLanguageFocus({ cardFocus, reason }) }),
+    ...(cardFocus && { languageFocus: getReasonLanguageFocus({ cardFocus, reason: choice }) }),
   };
 }
 

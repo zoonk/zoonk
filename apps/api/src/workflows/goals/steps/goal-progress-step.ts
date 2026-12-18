@@ -20,7 +20,6 @@ export async function goalProgressStep(
     trackOnboardingProgress({
       at,
       cache,
-      deck_id: message.warmUpId,
       goalId: message.entityId,
       lesson_id: message.lessonId,
       platform: null,

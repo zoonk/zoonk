@@ -6,6 +6,7 @@ import { CHECKPOINT_LEDGER_KINDS } from "../../../checkpoints/_utils/checkpoint-
 import { adoptStudyZone } from "../../../learner/_utils/goal-time-zone";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { grantGlasses } from "../../../milestones/grant-glasses";
+import { settleOnboardingMissions } from "../../../onboarding-missions/settle-onboarding-missions";
 import { getBlockElapsedMs, pausedBlockTiming } from "../../../sessions/_utils/block-timing";
 import { completePlanItem } from "../../../sessions/_utils/plan-items";
 import { readBlockPayload } from "../../../sessions/block-payload";
@@ -265,6 +266,7 @@ export async function settleConversation(
       await addSkillEvidence(tx, input.speakingEvidence);
     }
 
+    await settleOnboardingMissions(tx, { userId });
     return credit.progress;
   });
 }

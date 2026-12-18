@@ -23,6 +23,7 @@ Zoonk helps anyone learn anything, especially first-time learners in small towns
 - “q” abbreviates “questions” only in English: write the word.
 - The English calls an exam's public notice “the official guide”: a message's `notice` form (`{document, select, notice {…} other {…}}`) and a string whose comment says the document is the exam's public notice name it with your glossary's word for “notice”; “official guide” is the other form's.
 - English grammar topics keep the English names their learners use, such as “phrasal verbs”, “present perfect” and “past continuous”.
+- The six onboarding missions (First steps, Study tools, Practice, Courses, Languages, Exams) are named like sections, with nouns, never a verb, whatever the rule for naming a step or a daily mission.
 
 ## Plan language
 

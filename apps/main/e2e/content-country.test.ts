@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { getDailySpendBudgetMicros } from "@zoonk/core/entitlements/limits";
 import { prisma } from "@zoonk/db";
+import { centerOf, expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -13,7 +14,7 @@ test.describe("Content country", () => {
     userWithoutProgress: page,
   }) => {
     const goal = await goalFixture({
-      details: { answered: [], countryDependent: true, subject: "personal finance" },
+      details: { answered: ["buddy"], countryDependent: true, subject: "personal finance" },
       prompt: `organize my finances ${randomUUID()}`,
       title: "Organize my finances",
       userId: noProgressUser.id,
@@ -54,7 +55,9 @@ test.describe("Content country", () => {
 
     await continueButton.click();
 
-    await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "How much do you already know?" }),
+    ).toBeVisible();
 
     // The next question shows while the pick saves.
     await expect
@@ -77,13 +80,44 @@ test.describe("Content country", () => {
     expect(profile?.homeCountry ?? null).toBeNull();
   });
 
+  test("a press begun on a scrolled question while its code arrives still opens the full list", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const goal = await goalFixture({
+      details: { answered: ["buddy"], countryDependent: true },
+      planRevealedAt: null,
+      userId: noProgressUser.id,
+    });
+
+    // Short enough that the question scrolls.
+    await page.setViewportSize({ height: 420, width: 1280 });
+    const release = await holdScripts(page);
+    await page.goto(`/start/${goal.id}`, { waitUntil: "domcontentloaded" });
+
+    const another = page.getByRole("button", { name: "Another country" });
+    await another.scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 600);
+
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+    const { x, y } = await centerOf(another);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await release();
+    await expectHydrated(another);
+    await page.mouse.up();
+
+    await expect(page.getByRole("dialog", { name: "Country" })).toBeVisible();
+  });
+
   for (const kind of ["learn", "exam"] as const) {
     test(`Back restores a country from the full list and accepts a correction for ${kind}`, async ({
       noProgressUser,
       userWithoutProgress: page,
     }) => {
       const goal = await goalFixture({
-        details: { answered: [], countryDependent: true },
+        details: { answered: ["buddy"], countryDependent: true },
         kind,
         planRevealedAt: null,
         userId: noProgressUser.id,
@@ -111,6 +145,38 @@ test.describe("Content country", () => {
         .toMatchObject({ contentCountry: "CA" });
     });
   }
+
+  test("an exam's country keeps its required frame when Back returns to it", async ({
+    noProgressUser,
+    userWithoutProgress: page,
+  }) => {
+    const goal = await goalFixture({
+      details: { answered: ["buddy"], countryDependent: true },
+      kind: "exam",
+      planRevealedAt: null,
+      userId: noProgressUser.id,
+    });
+
+    await page.goto(`/start/${goal.id}`);
+    const more = page.getByRole("button", { name: "More" });
+
+    await expect(page.getByRole("button", { name: "Another country" })).toBeVisible();
+    await expect(more).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Another country" }).click();
+    const picker = page.getByRole("dialog", { name: "Country" });
+    await picker.getByRole("combobox", { name: "Search countries" }).fill("Portugal");
+    await picker.getByRole("option", { name: "Portugal" }).first().click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+    await expect(more).toBeVisible();
+
+    await page.getByRole("button", { name: "Back to Country" }).click();
+
+    await expect(page.getByRole("radio", { name: "Portugal" })).toBeChecked();
+    await expect(more).toHaveCount(0);
+    await expect(page.getByRole("button", { exact: true, name: "Skip" })).toHaveCount(0);
+  });
 
   test("changes a started goal's country from the Plan after asking, and keeps the plan while the new one is prepared", async ({
     browser,

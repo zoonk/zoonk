@@ -3,6 +3,7 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
 import { markPlanRevealed } from "@zoonk/core/goals/mark-plan-revealed";
+import { NextResponse } from "next/server";
 
 async function createView(
   _request: Request,
@@ -15,7 +16,7 @@ async function createView(
     return accessError(result.status);
   }
 
-  return new Response(null, { status: 204 });
+  return NextResponse.json({ onboardingMissions: result.onboardingMissions });
 }
 
 export const POST = withApiErrorBoundary("/v1/goals/[goalId]/plan-reveal/views", createView);

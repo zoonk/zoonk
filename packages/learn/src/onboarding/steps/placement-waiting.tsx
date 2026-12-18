@@ -1,95 +1,32 @@
 "use client";
 
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent } from "react";
+import { StatusRegion } from "../../_components/status-region";
 import { type PollStatus } from "../../_utils/use-poll";
+import { usePressGuard } from "../../_utils/use-press-guard";
 import { type GenerationKind } from "../../generation/generation-kinds";
-import { type GenerationRun, toHeldRun } from "../../generation/generation-run";
-import {
-  GenerationFailureNotice,
-  GenerationWait,
-  useGenerationProgress,
-} from "../../generation/generation-wait";
-import { useReadyHold } from "../../wait/use-ready-hold";
-import { useDeck } from "../../wait/wait-deck";
-import {
-  WaitAside,
-  WaitContent,
-  WaitScreen,
-  WaitSlot,
-  useWaitScreen,
-} from "../../wait/wait-screen";
-import { WaitStatus } from "../../wait/wait-status";
-import { type OnboardingActions } from "../onboarding-actions";
+import { type GenerationRun } from "../../generation/generation-run";
+import { GenerationSteps } from "../../generation/generation-steps";
+import { GenerationWait } from "../../generation/generation-wait";
+import { ReadyStrip, StoppedStrip, WaitStrip, useRunWait } from "../../wait/wait-strip";
 import { useOnboardingWait } from "../onboarding-clock";
 import {
+  OnboardingActions,
+  OnboardingActionsNote,
   OnboardingColumn,
+  OnboardingHeading,
   OnboardingPrimaryButton,
   OnboardingSecondaryButton,
+  OnboardingTitle,
 } from "../onboarding-frame";
-import { useOnboardingHost } from "../onboarding-host";
-import { useOnboardingRail } from "../onboarding-rail";
-import { WaitBackToQuiz, WaitBar, WaitHeading } from "./wait-parts";
 import { WAITING_RUN, getWaitRun } from "./wait-run";
 
 type PlacementWaitKind = Extract<GenerationKind, "placement" | "placementQuestions">;
 
 const FAILED_RUN: GenerationRun = { failure: "generation", status: "failed", steps: {} };
-
-function PlacementProgress({
-  holding,
-  kind,
-  run,
-  since,
-}: {
-  holding: boolean;
-  kind: PlacementWaitKind;
-  run: GenerationRun;
-  since: number;
-}) {
-  const t = useExtracted();
-
-  return (
-    <GenerationWait
-      doneLabel={holding ? t("Your test is ready") : undefined}
-      kind={kind}
-      run={holding ? toHeldRun(run) : run}
-      since={since}
-    >
-      <WaitHeading
-        description={null}
-        title={holding ? t("Your test is ready") : t("Getting your test ready")}
-      />
-    </GenerationWait>
-  );
-}
-
-function PlacementStatus({
-  holding,
-  kind,
-  run,
-  since,
-}: {
-  holding: boolean;
-  kind: PlacementWaitKind;
-  run: GenerationRun;
-  since: number;
-}) {
-  const t = useExtracted();
-
-  const value = useGenerationProgress({ kind, run: holding ? toHeldRun(run) : run, since });
-
-  if (!holding && run.status === "failed") {
-    return <GenerationFailureNotice failure={run.failure ?? "generation"} retry={run.retry} />;
-  }
-
-  return (
-    <WaitStatus done={holding} value={value}>
-      {holding ? t("Your test is ready") : t("Getting your test ready")}
-    </WaitStatus>
-  );
-}
 
 type WaitLeave = { label: string; note: string | null };
 
@@ -102,87 +39,49 @@ export function useWaitLeave(onboarding: boolean): WaitLeave {
     : { label: t("Not now"), note: null };
 }
 
-function PlacementBar({
-  holding,
-  onSkip,
-  skip,
-  skipFailed,
-  skipping,
-}: {
-  holding: boolean;
-  onSkip: () => void;
-  skip: WaitLeave;
-  skipFailed: boolean;
-  skipping: boolean;
-}) {
-  const t = useExtracted();
-  const { release } = useWaitScreen();
+type TestWait = { arrives: boolean; kind: PlacementWaitKind; ready: boolean; run: GenerationRun };
 
-  if (holding) {
-    return (
-      <WaitBar>
-        <OnboardingPrimaryButton onClick={release}>{t("Continue")}</OnboardingPrimaryButton>
-      </WaitBar>
-    );
+function TestStrip({ arrives, kind, ready, run }: TestWait) {
+  const t = useExtracted();
+  const { minutes, value } = useRunWait({ kind, run });
+
+  if (ready) {
+    return <ReadyStrip arrives={arrives} title={t("Your test is ready")} />;
+  }
+
+  if (run.status === "failed") {
+    return <StoppedStrip failure={run.failure ?? "generation"} retry={run.retry} />;
   }
 
   return (
-    <WaitBar failed={skipFailed} note={skip.note}>
-      <WaitSlot />
-
-      <OnboardingSecondaryButton busy={skipping} onClick={onSkip}>
-        {skip.label}
-      </OnboardingSecondaryButton>
-    </WaitBar>
+    <WaitStrip
+      label={t("Getting your test ready")}
+      minutes={minutes}
+      steps={<GenerationSteps kind={kind} run={run} />}
+      value={value}
+    />
   );
 }
 
-function PlacementWaitPage({
-  holding,
-  kind,
-  onSkip,
-  run,
-  skip,
-  skipFailed,
-  skipping,
-}: {
-  holding: boolean;
-  kind: PlacementWaitKind;
-  onSkip: () => void;
-  run: GenerationRun;
-  skip: WaitLeave;
-  skipFailed: boolean;
-  skipping: boolean;
-}) {
+function TestProgress(wait: TestWait) {
+  const t = useExtracted();
   const since = useMountTime().getTime();
-  const flowRail = useOnboardingRail();
-  const progress = <PlacementProgress holding={holding} kind={kind} run={run} since={since} />;
+  const { kind, ready, run } = wait;
 
   return (
-    <WaitBackToQuiz>
-      <OnboardingColumn
-        bar={
-          <PlacementBar
-            holding={holding}
-            onSkip={onSkip}
-            skip={skip}
-            skipFailed={skipFailed}
-            skipping={skipping}
-          />
-        }
-        rail={
-          <>
-            <WaitAside>{progress}</WaitAside>
-            {flowRail}
-          </>
-        }
-      >
-        <WaitContent
-          progress={progress}
-          status={<PlacementStatus holding={holding} kind={kind} run={run} since={since} />}
-        />
-      </OnboardingColumn>
-    </WaitBackToQuiz>
+    <>
+      <OnboardingHeading>
+        <OnboardingTitle>
+          {ready ? t("Your test is ready") : t("Getting your test ready")}
+        </OnboardingTitle>
+      </OnboardingHeading>
+      {!ready &&
+        (run.status === "failed" ? (
+          <TestStrip {...wait} />
+        ) : (
+          <GenerationWait kind={kind} run={run} since={since} />
+        ))}
+    </>
   );
 }
 
@@ -193,7 +92,6 @@ export function PlacementWaiting({
   onSkip,
   poll,
   questionsReady,
-  readWarmUp,
   retry,
   run,
   skip,
@@ -202,12 +100,10 @@ export function PlacementWaiting({
 }: {
   buildFailed: boolean;
   existingPlan?: boolean;
-  /** Shows the questions once the wait moves on. */
   onQuestions: () => void;
   onSkip: () => void;
   poll: { restart: () => void; status: PollStatus };
   questionsReady: boolean;
-  readWarmUp: OnboardingActions["readWarmUp"];
   /** The test couldn't start, or its questions couldn't be written: the wait offers "Try again". */
   retry?: () => void;
   run: GenerationRun | null;
@@ -217,37 +113,60 @@ export function PlacementWaiting({
   skipFailed?: boolean;
   skipping: boolean;
 }) {
-  const hold = useReadyHold(questionsReady);
-  const aside = useOnboardingHost()?.kind === "page";
-  useOnboardingWait("placementWait", hold.status !== "go");
-  const stopped = retry ? { ...FAILED_RUN, retry } : null;
+  const t = useExtracted();
+  const readyOnOpen = useFirstValue(questionsReady);
+  const pressGuard = usePressGuard(String(questionsReady), { arrives: true });
+  useOnboardingWait("placementWait", !questionsReady);
 
-  const shown = getWaitRun({
-    poll,
-    run: stopped ?? run ?? (buildFailed ? FAILED_RUN : WAITING_RUN),
-  });
-
-  const { coming, deck } = useDeck({ readDeck: readWarmUp, run: shown });
-  const showQuestions = useEffectEvent(onQuestions);
-  const holding = hold.status === "hold";
+  const openAtOnce = useEffectEvent(onQuestions);
 
   useEffect(() => {
-    if (hold.status === "go") {
-      showQuestions();
+    if (readyOnOpen) {
+      openAtOnce();
     }
-  }, [hold.status]);
+  }, [readyOnOpen]);
+
+  const wait: TestWait = {
+    arrives: !readyOnOpen,
+    kind: existingPlan ? "placementQuestions" : "placement",
+    ready: questionsReady,
+    run: getWaitRun({
+      poll,
+      run: (retry && { ...FAILED_RUN, retry }) ?? run ?? (buildFailed ? FAILED_RUN : WAITING_RUN),
+    }),
+  };
 
   return (
-    <WaitScreen aside={aside} coming={coming} deck={deck} hold={hold} surface="placementWait">
-      <PlacementWaitPage
-        holding={holding}
-        kind={existingPlan ? "placementQuestions" : "placement"}
-        onSkip={onSkip}
-        run={shown}
-        skip={skip}
-        skipFailed={skipFailed}
-        skipping={skipping}
-      />
-    </WaitScreen>
+    <OnboardingColumn
+      bar={
+        <div className="contents" {...pressGuard}>
+          <OnboardingActions
+            failed={skipFailed}
+            note={
+              !questionsReady &&
+              skip.note && <OnboardingActionsNote>{skip.note}</OnboardingActionsNote>
+            }
+          >
+            {questionsReady ? (
+              <OnboardingPrimaryButton onClick={onQuestions}>
+                {t({
+                  description: "[start-button] Button that starts a learning activity.",
+                  message: "Start",
+                })}
+              </OnboardingPrimaryButton>
+            ) : (
+              <OnboardingSecondaryButton busy={skipping} onClick={onSkip}>
+                {skip.label}
+              </OnboardingSecondaryButton>
+            )}
+          </OnboardingActions>
+        </div>
+      }
+    >
+      <StatusRegion className="sr-only">
+        {questionsReady && !readyOnOpen && t("Your test is ready")}
+      </StatusRegion>
+      <TestProgress {...wait} />
+    </OnboardingColumn>
   );
 }

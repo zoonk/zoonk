@@ -100,6 +100,7 @@ const NOT_FIXED: Record<string, string> = {
   OauthRefreshToken: SIGN_IN,
   OauthResource: SIGN_IN,
   OnboardingDraft: ONE_LEARNERS,
+  OnboardingMissions: ONE_LEARNERS,
   "Organization: an account's organization":
     "Better Auth owns organizations research didn't write.",
   Passkey: SIGN_IN,

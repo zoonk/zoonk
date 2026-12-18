@@ -67,7 +67,6 @@ function useBuddyDraft({ initial, picked }: SavedBuddy) {
     /** Starts over from `saved`: the buddy as it is, or as a save just made it. */
     reset: (saved: BuddyChoice) => setChoice(fromSaved(saved)),
     setChoice,
-    showDefaultName: !initial.name,
     value: { ...choice, name },
   };
 }
@@ -79,12 +78,7 @@ function BuddyFields({ draft, glasses, look }: BuddyLooks & { draft: BuddyDraft 
 
   return (
     <>
-      <BuddyPicker
-        choice={draft.choice}
-        look={look}
-        onChange={draft.setChoice}
-        showDefaultName={draft.showDefaultName}
-      />
+      <BuddyPicker choice={draft.choice} look={look} onChange={draft.setChoice} />
 
       {glasses && (
         <div className="flex flex-col gap-2">

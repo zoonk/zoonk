@@ -26,6 +26,7 @@ import {
 import { listGoalChangeNotices } from "../../library/sources/source-change-notices";
 import { getCurrentMemoryInsight } from "../../memory/insights/get-current-memory-insight";
 import { type MemoryInsightView } from "../../memory/memory-contract";
+import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
 import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { readPathItems } from "../../plans/path/path-items";
 import { isPathLesson, listPathBlocks } from "../../plans/path/path-stages";
@@ -33,7 +34,7 @@ import { getStartOfWeek, toIsoDate } from "../../plans/path/plan-date";
 import { measurePreparation } from "../../preparation/section-preparation";
 import { readLearnerWeek } from "../../progress/_utils/learner-week";
 import { type TodayStudySessionInput } from "../../sessions/contract";
-import { toGoalMissions } from "../../sessions/missions/goal-missions";
+import { endedOnboardingToday, toGoalMissions } from "../../sessions/missions/goal-missions";
 import { type GoalNext } from "../../stops/goal-next-contract";
 import { type TodayAdmission, admitToday } from "./_utils/admit-today";
 import { loadOpenExamChoice } from "./_utils/open-exam-choice";
@@ -177,7 +178,11 @@ async function readAdmittedToday({
     return { goal: { displayName, id, kind, title }, status: "preparing", userId };
   }
 
-  const lessonStatus = await loadLessonStatus(next);
+  const [lessonStatus, onboardingMissions, dailyMissionsTomorrow] = await Promise.all([
+    loadLessonStatus(next),
+    loadOnboardingMissionsView({ goalId: id, stops: next, userId }),
+    endedOnboardingToday({ goal, now }),
+  ]);
 
   const { practice, ...shown } = notices;
   const focusTest = readTodayFocusTest({ firstBlockFinished, goal });
@@ -186,6 +191,7 @@ async function readAdmittedToday({
     status: "ready",
     today: {
       ...shown,
+      dailyMissionsTomorrow,
       dayEndsAt: getNextMidnight({ localDate: today, timeZone: zone }).getTime(),
       focusTest,
       goal: { displayName, examDocument: getExamDocument(goal), id, kind, title },
@@ -193,6 +199,7 @@ async function readAdmittedToday({
       missions: toGoalMissions({ goalId: id, next, picks }),
       next,
       notice: pickGoalTodayNotice({ ...shown, focusTest, practice }),
+      onboardingMissions,
       progress,
       userId,
       week,

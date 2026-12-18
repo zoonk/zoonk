@@ -17,7 +17,7 @@ const missionOpensSchema = z
   ])
   .meta({
     description:
-      "Where the learner can complete the mission or first step. Opening this target is an explicit learner action; reading missions never starts generation.",
+      "Where the learner can complete the mission. Opening this target is an explicit learner action; reading missions never starts generation.",
     id: "StudyMissionOpens",
   });
 
@@ -34,7 +34,6 @@ export const missionSchema = z
   .object({
     detail: missionDetailSchema.optional(),
     done: countSchema,
-    firstStep: z.boolean().optional(),
     kind: z.enum(MISSION_KINDS),
     opens: missionOpensSchema.optional(),
     status: z.enum(["todo", "done"]),

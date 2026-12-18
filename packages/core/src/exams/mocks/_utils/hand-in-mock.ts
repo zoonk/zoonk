@@ -8,6 +8,7 @@ import { getLearnerModelCacheTag } from "../../../cache/tags";
 import { startFollowUps } from "../../../follow-ups/follow-up-starter";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
+import { settleLearnerOnboardingMissions } from "../../../onboarding-missions/settle-onboarding-missions";
 import { getMockVerdicts } from "./grade-mock";
 import { isHandedIn } from "./handed-in-mock";
 import { loadMockPlanOffers } from "./mock-adapt";
@@ -195,6 +196,8 @@ export async function handInMock({
         : unchanged({ closed: null, status: "notRunning" as const });
     },
   );
+
+  await settleLearnerOnboardingMissions({ userId: mock.userId });
 
   revalidateCacheTags([getLearnerModelCacheTag(mock.userId)]);
 

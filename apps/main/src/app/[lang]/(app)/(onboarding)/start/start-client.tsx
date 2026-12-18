@@ -1,9 +1,11 @@
 "use client";
 
+import { ReadyLessons } from "@/components/learn/ready-lessons";
 import { sendFromBrowser } from "@/lib/api/browser-api";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
+import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type Allowance } from "@zoonk/core/entitlements/contract";
 import {
   type OnboardingDraftView,
@@ -51,6 +53,7 @@ export function StartClient({
   keepsTitle = false,
   needsAccount,
   planId,
+  readyLessons,
   unsent,
 }: {
   allowance: Allowance | null;
@@ -66,6 +69,7 @@ export function StartClient({
   keepsTitle?: boolean;
   needsAccount: boolean;
   planId: string | null;
+  readyLessons: ReadyLessonsPage;
   unsent?: (StartMaterial & { owner: string }) | null;
 }) {
   const reset = useResetWhenDone();
@@ -73,7 +77,7 @@ export function StartClient({
   const opensEmpty = reset.key > 0;
   const page = useRef<HTMLDivElement>(null);
   const { actions, confirmed } = useStartActions({ confirmation, planId });
-  const { toExplanation, toSteps, ...navigation } = useOnboardingNavigation({ confirmed, page });
+  const { toExplanation, toGoal, ...navigation } = useOnboardingNavigation({ confirmed, page });
 
   const leaveForGoal = () => {
     reset.done();
@@ -87,39 +91,41 @@ export function StartClient({
   const menuStartsGoal = useMenuStartsGoal();
 
   const flow = (
-    <AllowanceProvider allowance={allowance} refresh={navigation.refreshPages}>
-      <GenerationFollowerProvider follower={WorkflowRunFollower}>
-        <div className="contents" ref={page}>
-          <StartFlow
-            key={reset.key}
-            actions={actions}
-            buddy={buddy}
-            canAttach={canAttach}
-            confirmed={Boolean(confirmed)}
-            defaultGoal={opensEmpty ? "" : defaultGoal}
-            entryNotice={entryNotice}
-            fromSharedPlan={planId !== null}
-            goalLimit={confirmed ? null : goalLimit}
-            initialDraft={confirmed?.draft ?? (opensEmpty ? null : initialDraft)}
-            navigation={{
-              ...navigation,
-              toExplanation: (goalId) => {
-                leaveForGoal();
-                toExplanation(goalId);
-              },
-              toSteps: (goalId, card) => {
-                leaveForGoal();
-                toSteps(goalId, card);
-              },
-            }}
-            needsAccount={needsAccount && !confirmed}
-            routes={routes}
-            takesHandedOffGoal={!embedded}
-            unsent={!opensEmpty && unsent ? { ...unsent, save: saveMaterial } : undefined}
-          />
-        </div>
-      </GenerationFollowerProvider>
-    </AllowanceProvider>
+    <ReadyLessons firstPage={readyLessons} origin={embedded ? "/today" : "/start"}>
+      <AllowanceProvider allowance={allowance} refresh={navigation.refreshPages}>
+        <GenerationFollowerProvider follower={WorkflowRunFollower}>
+          <div className="contents" ref={page}>
+            <StartFlow
+              key={reset.key}
+              actions={actions}
+              buddy={buddy}
+              canAttach={canAttach}
+              confirmed={Boolean(confirmed)}
+              defaultGoal={opensEmpty ? "" : defaultGoal}
+              entryNotice={entryNotice}
+              fromSharedPlan={planId !== null}
+              goalLimit={confirmed ? null : goalLimit}
+              initialDraft={confirmed?.draft ?? (opensEmpty ? null : initialDraft)}
+              navigation={{
+                ...navigation,
+                toExplanation: (goalId) => {
+                  leaveForGoal();
+                  toExplanation(goalId);
+                },
+                toGoal: (goalId, opens, card) => {
+                  leaveForGoal();
+                  toGoal(goalId, opens, card);
+                },
+              }}
+              needsAccount={needsAccount && !confirmed}
+              routes={routes}
+              takesHandedOffGoal={!embedded}
+              unsent={!opensEmpty && unsent ? { ...unsent, save: saveMaterial } : undefined}
+            />
+          </div>
+        </GenerationFollowerProvider>
+      </AllowanceProvider>
+    </ReadyLessons>
   );
 
   return embedded ? (

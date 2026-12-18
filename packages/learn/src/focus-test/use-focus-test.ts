@@ -4,6 +4,7 @@ import { type FocusTestSitting } from "@zoonk/core/learner/placement/focus-test-
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { startTransition, useState } from "react";
 import { type GenerationRun } from "../generation/generation-run";
+import { useHeldMissions } from "../missions/mission-done-context";
 import { type PlacementAnswer, type PlacementOutcome } from "../onboarding/onboarding-actions";
 import { usePlacementQuestionPoll } from "../onboarding/steps/use-placement-question-poll";
 import { isRunStopped } from "../onboarding/steps/wait-run";
@@ -61,9 +62,11 @@ function getFirstPhase({
 
 async function finishFocusTest({
   actions,
+  hold,
   sitting,
 }: {
   actions: FocusTestActions;
+  hold: ReturnType<typeof useHeldMissions>["hold"];
   sitting?: FocusTestSitting;
 }): Promise<FocusTestPhase | "leave" | typeof LEFT | null> {
   const finished = await untilNavigation(
@@ -75,6 +78,8 @@ async function finishFocusTest({
   }
 
   if (finished) {
+    hold(finished.onboardingMissions);
+
     return finished.focusTest?.checkpoint
       ? { focusTest: finished.focusTest, kind: "checkpoint" }
       : "leave";
@@ -128,7 +133,8 @@ export function useFocusTest({
 }) {
   const [phase, setPhase] = useState(() => getFirstPhase({ asked, initial }));
   const waiting = phase.kind === "waiting" ? phase : null;
-  const leave = () => onDone().catch(() => false);
+  const earned = useHeldMissions();
+  const leave = () => earned.goOn(onDone);
   const arrived = waiting?.arrived;
 
   const poll = usePlacementQuestionPoll<FocusTestPhase>({
@@ -144,7 +150,7 @@ export function useFocusTest({
 
   /** Closing applies the answers; a test that still has none is only skipped, and the host moves on. */
   const close = async (sitting?: FocusTestSitting): Promise<SaveResult> => {
-    const next = await finishFocusTest({ actions, sitting });
+    const next = await finishFocusTest({ actions, hold: earned.hold, sitting });
 
     if (next === LEFT || next === null) {
       return next ?? false;

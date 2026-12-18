@@ -74,16 +74,18 @@ final class StudySessionStore {
   }
 
   /// How the lesson stands once readiness names no run writing it.
-  func followWriting(lessonID: String, run: String?) async -> Components.Schemas.LessonReadiness? {
+  func followWriting(lessonID: String, run: String?, progress: @escaping RunProgress) async
+    -> Components.Schemas.LessonReadiness?
+  {
     await read { token in
-      try await api.followWriting(token: token, lessonID: lessonID, run: run)
+      try await api.followWriting(token: token, lessonID: lessonID, run: run, progress: progress)
     }
   }
 
   /// Ends once the run writing a stop's questions or prompt has.
-  func followStopRun(_ run: String) async {
+  func followStopRun(_ run: String, progress: @escaping RunProgress) async {
     guard let owner = cache.session.authenticatedSession else { return }
-    try? await api.followStopRun(token: owner.bearerToken, run: run)
+    try? await api.followStopRun(token: owner.bearerToken, run: run, progress: progress)
   }
 
   func lessonChanged() {

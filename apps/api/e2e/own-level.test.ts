@@ -87,6 +87,7 @@ test.describe("Own level API", () => {
       change: null,
       direction: "higher",
       level: "advanced",
+      onboardingMissions: null,
       testOuts: chapters.map((chapter) => ({ chapterId: chapter.id, title: chapter.title })),
     });
 

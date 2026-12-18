@@ -54,7 +54,8 @@
         <item quantity="other">Say %d words again</item>
     </plurals>
     <!-- Skips the alphabet lesson for a learner who reads the script. -->
-    <string name="language_alphabet_first_lesson">Your first lesson</string>
+    <!-- Under an alphabet's or script's name, such as Hangul: opens its lessons. -->
+    <string name="language_alphabet_learn_to_read">Learn to read it</string>
     <string name="language_alphabet_anytime">Practice anytime</string>
     <string name="language_alphabet_skip">I can already read it</string>
     <string name="language_alphabet_skip_failed">That didn’t save. Try again.</string>

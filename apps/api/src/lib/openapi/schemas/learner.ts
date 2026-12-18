@@ -7,6 +7,7 @@ import {
   placementStatusSchema,
 } from "@zoonk/core/learner/placement/placement-contract";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
+import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { questionImageSchema, questionSelectSchema, questionVisualSchema } from "./common";
@@ -155,6 +156,7 @@ export const placementCompletionResponseSchema = z
     heldUntilTomorrow: placementResultSchema.shape.heldUntilTomorrow,
     knownSkillIds: z.array(skillIdSchema),
     lessonsSkipped: z.number().int().nonnegative(),
+    onboardingMissions: onboardingMissionsSchema.nullable(),
     result: placementResultSchema.nullable().optional(),
     testedOutPlanItemIds: z.array(uuidSchema()),
   })

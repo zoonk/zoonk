@@ -15,10 +15,12 @@ import {
   type OnboardingRoutes,
   type WaitlistOutcome,
 } from "../onboarding-actions";
+import { offersChoice } from "../start-state";
 import { EditMaterial } from "../understood/edit-material";
 import { toGoalCreateInput, toUnderstandingDraft } from "../understood/understanding-draft";
 import { UnderstoodScreen } from "../understood/understood-screen";
 import { useDraftGoals } from "./draft-goals";
+import { DraftStart, type GoalStart } from "./draft-start";
 import { DeclinedGoal, ExplainGoal, InstrumentGoal } from "./goal-outcomes";
 import { UnclearGoal } from "./unclear-goal";
 import { getSentGoal } from "./understanding-start";
@@ -29,18 +31,22 @@ type DraftActions = ReturnType<typeof useDraftActions>;
 type Creation = {
   error: GoalError | null;
   isCreating: boolean;
-  run: (run: () => Promise<CreateGoalsOutcome>) => void;
+  run: (run: () => Promise<CreateGoalsOutcome>, start?: GoalStart) => void;
   startExplanation: (input: { draft: OnboardingDraftView; question: string }) => void;
 };
 
 export type DraftStepProps = {
   actions: OnboardingActions;
+  /** A first goal's buddy, picked once before its overview. */
+  buddy: { keep: () => void; kept: boolean };
   creation: Creation;
   draft: OnboardingDraftView;
   draftActions: DraftActions;
+  editing: boolean;
   goalLimit: GoalLimit | null;
   hasAccount: boolean;
   onBack: () => void;
+  onCloseCard: () => void;
   onReplace: (sources: OnboardingDraftView["sources"]) => void;
   onRewrite: (words: string) => void;
   routes: OnboardingRoutes;
@@ -91,12 +97,15 @@ function InstrumentDraft({
 
 export function ReadDraft({
   actions,
+  buddy,
   creation,
   draft,
   draftActions,
+  editing,
   goalLimit,
   hasAccount,
   onBack,
+  onCloseCard,
   onReplace,
   onRewrite,
   routes,
@@ -109,6 +118,36 @@ export function ReadDraft({
         timeZone: draft.timeZone,
         understanding,
       });
+
+      const choice = offersChoice(draft);
+
+      // Lesson 1 first: the build waits for none of the plan's questions.
+      const create = (start?: GoalStart) =>
+        creation.run(
+          () =>
+            actions.createGoals({
+              ...toGoalCreateInput(card),
+              ...(start === "lesson" && { questionsLater: true }),
+            }),
+          start,
+        );
+
+      if (choice && !editing) {
+        return (
+          <DraftStart
+            actions={actions}
+            buddy={buddy}
+            card={card}
+            draft={draft}
+            error={creation.error}
+            goalLimit={goalLimit}
+            hasAccount={hasAccount}
+            isCreating={creation.isCreating}
+            onStart={create}
+            signUpHref={routes.signUp}
+          />
+        );
+      }
 
       return (
         <UnderstoodScreen
@@ -130,7 +169,8 @@ export function ReadDraft({
               />
             )
           }
-          onConfirm={() => creation.run(() => actions.createGoals(toGoalCreateInput(card)))}
+          onConfirm={() => create()}
+          onDone={choice ? onCloseCard : undefined}
           onRevise={draftActions.revise}
           onRewrite={onRewrite}
           signUpHref={routes.signUp}

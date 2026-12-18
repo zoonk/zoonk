@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.takeOrElse
 import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.ui.components.ICON_BUTTON_BLANK
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LocalBarEndBlank
 import com.zoonk.android.ui.components.WithStatusAction
 import com.zoonk.android.ui.components.layoutPageMargin
 import com.zoonk.android.ui.theme.TextStartsOnLayoutStart
@@ -174,10 +175,15 @@ fun PageScaffold(
     }
 }
 
-/** A page's top bar actions, which end where its column does: a bare icon button's glyph on the page's margin at every width. */
+/**
+ * A page's top bar actions, which end where its column does: a bare icon button's glyph, or the words of a text button
+ * that passes `edge = ButtonEdge.End`, on the page's margin at every width.
+ */
 @Composable
 fun PageBarActions(content: @Composable RowScope.() -> Unit) {
-    Row(Modifier.offset(x = BAR_GLYPH_END - pageMargin()), verticalAlignment = Alignment.CenterVertically, content = content)
+    CompositionLocalProvider(LocalBarEndBlank provides ICON_BUTTON_BLANK) {
+        Row(Modifier.offset(x = BAR_GLYPH_END - pageMargin()), verticalAlignment = Alignment.CenterVertically, content = content)
+    }
 }
 
 /** A page's column of at most [width], centered where the page is wider: the column a [PageScaffold]'s `columnWidth` names. */

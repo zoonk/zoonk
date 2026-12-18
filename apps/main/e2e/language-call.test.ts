@@ -459,9 +459,9 @@ test.describe("Language practice in the plan", () => {
 
     await page.goto(`/start/${goal.id}`);
 
-    await expect(page.getByRole("radio", { name: /English level test/u })).toBeChecked();
+    await expect(page.getByRole("heading", { name: "Already know some English?" })).toBeVisible();
 
-    await page.getByRole("button", { exact: true, name: "Start" }).click();
+    await page.getByRole("button", { exact: true, name: "Start test" }).click();
 
     await expect(page.getByText("A short reading text at A2.")).toBeVisible();
 
@@ -617,7 +617,7 @@ test.describe("Language practice in the plan", () => {
     await planFixture({ goalId: goal.id, items: [{ lessonId: lesson.id }] });
 
     await page.goto(`/start/${goal.id}`);
-    await page.getByRole("button", { exact: true, name: "Start" }).click();
+    await page.getByRole("button", { exact: true, name: "Start test" }).click();
 
     await answerReading(page, [1, 2, 3, 4]);
 

@@ -61,6 +61,7 @@
   "player_key_points": "1bfef243f09cf549cf5924a9663a3863c4fc1d9cec8417b0a7f397613f7a1e81",
   "player_know_this": "eb9bb5935e837068637681ecfca00ace511f083c3bc643bbe34aeb0a4d8b03e8",
   "player_latin_letters": "ac8415f935b797003b99e182d146bc878401c02066483cf081b5ff9cac4c1d30",
+  "player_learn_something_else": "54803170781d4d7e8dc501857bd179ae3616674d3d56f48e4294d7a7b07b9bd1",
   "player_leave_description": "1d798ddbf1a02436a282e0abc31c8afe01f9c1ab8c3eedc332de937a3deefe97",
   "player_leave_title": "f1ed522931f8aa3f1af41bacb3ac83f7807f3bb7c63d70105f2e026cb1363b9d",
   "player_lesson_complete": "e9d16a9667842ea37376ed0d6fb87f21d3a712eae0d2ac07ee1f7b5e47a925cc",
@@ -343,6 +344,8 @@ Marks the learner's answer as wrong. -->
     </plurals>
     <string name="player_build_my_plan">Ułóż mi plan</string>
     <string name="player_create_account_to_save">Załóż bezpłatne konto</string>
+    <!-- At the end of a lesson tried without a goal: opens the goal box to name something else to learn. -->
+    <string name="player_learn_something_else">Naucz się czegoś innego</string>
     <string name="player_nothing_left_title">To już wszystkie pytania</string>
     <string name="player_nothing_left_description">Zakończ, żeby zobaczyć, jak ci poszło.</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->

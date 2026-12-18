@@ -123,8 +123,8 @@ struct CheckpointDuelState: Equatable {
   func resultBeats(
     for checkpoint: Components.Schemas.Checkpoint, moment: BlockMoment?
   ) -> [StoryBeat] {
-    if let beats = moment?.story?.shownBeats, !beats.isEmpty {
-      return beats
+    if let moment, let story = moment.story, !story.shownBeats.isEmpty {
+      return moment.storyBeats()
     }
 
     if let moment, !isDuel, moment.story == nil {
@@ -157,7 +157,9 @@ struct CheckpointDuelState: Equatable {
         correct: correct, outcome: won ? "won" : "lost", passMark: passMark,
         wins: checkpoint.result?.wins))
 
-    return [duel] + (won ? StoryBeat.earned(from: moment?.day, id: id) : [])
+    return won
+      ? [duel] + StoryBeat.earned(from: moment?.day, id: id)
+      : [duel].telling(moment?.onboardingMissions)
   }
 
   var decision: DuelDecision? {

@@ -856,39 +856,7 @@
   },
   {
     "id": "activity-codeRunner",
-    "missed": { "answer": { "kind": "output", "output": "0" }, "kind": "activity" },
-    "step": {
-      "citation": null,
-      "content": {
-        "check": {
-          "explanation": "range(1, 101) stops before 101, so the loop adds 1 through 100 and prints 5050.",
-          "kind": "interaction"
-        },
-        "fields": {
-          "editableLines": [2],
-          "expectedOutput": "5050",
-          "language": "python",
-          "mistakes": [{ "feedback": "range stops before its end.", "output": "4950" }],
-          "solution": "total = 0\nfor n in range(1, 101):\n    total += n\nprint(total)",
-          "starterCode": "total = 0\nfor n in range(1, 100):\n    total += n\nprint(total)"
-        },
-        "prompt": "Fix the loop so it adds every whole number from 1 to 100.",
-        "template": "codeRunner"
-      },
-      "id": "preview-activity-codeRunner",
-      "image": null,
-      "imagePending": false,
-      "kind": "activity",
-      "marks": null,
-      "position": 0,
-      "skillId": null,
-      "minTolerance": null,
-      "roundedAnswer": null
-    }
-  },
-  {
-    "id": "activity-codeRunner-starterRun",
-    "missed": { "answer": { "kind": "output", "output": "4950" }, "kind": "activity" },
+    "missed": { "answer": { "kind": "revealed" }, "kind": "activity" },
     "step": {
       "citation": null,
       "content": {
@@ -2484,6 +2452,90 @@
         "template": "randomSimulation"
       },
       "id": "preview-activity-randomSimulation-sampling",
+      "image": null,
+      "imagePending": false,
+      "kind": "activity",
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "minTolerance": null,
+      "roundedAnswer": null
+    }
+  },
+  {
+    "id": "activity-codeRunner-input",
+    "missed": { "answer": { "kind": "revealed" }, "kind": "activity" },
+    "step": {
+      "citation": null,
+      "content": {
+        "check": {
+          "explanation": "f-strings put each value where its name sits, so quantity comes first.",
+          "kind": "interaction"
+        },
+        "fields": {
+          "editableLines": [3],
+          "expectedOutput": "Product: tea\nQuantity: 3\n3 x tea",
+          "input": ["tea", "3"],
+          "language": "python",
+          "mistakes": [
+            {
+              "feedback": "The quantity comes first.",
+              "output": "Product: tea\nQuantity: 3\ntea x 3"
+            }
+          ],
+          "solution": "product = input(\"Product: \")\nquantity = int(input(\"Quantity: \"))\nprint(f\"{quantity} x {product}\")",
+          "starterCode": "product = input(\"Product: \")\nquantity = int(input(\"Quantity: \"))\nprint(f\"{product} x {quantity}\")"
+        },
+        "prompt": "Fix the last line so the order reads as the quantity, then the product.",
+        "template": "codeRunner"
+      },
+      "id": "preview-activity-codeRunner-input",
+      "image": null,
+      "imagePending": false,
+      "kind": "activity",
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "minTolerance": null,
+      "roundedAnswer": null
+    }
+  },
+  {
+    "id": "activity-codeTracer-input",
+    "missed": { "answer": { "kind": "assignment", "pairs": { "0": "b" } }, "kind": "activity" },
+    "step": {
+      "citation": null,
+      "content": {
+        "check": {
+          "explanation": "input() reads 3 as text, and int() turns it into a number, so total is 6.",
+          "kind": "interaction"
+        },
+        "fields": {
+          "code": "product = input(\"Product: \")\nquantity = int(input(\"Quantity: \"))\ntotal = quantity * 2",
+          "input": ["tea", "3"],
+          "language": "python",
+          "pauses": [
+            {
+              "options": [
+                { "id": "a", "text": "6" },
+                { "id": "b", "text": "33" }
+              ],
+              "question": "What's the total?",
+              "step": 2,
+              "variable": "total"
+            }
+          ],
+          "trace": [
+            { "line": 1, "values": [{ "name": "product", "value": "tea" }] },
+            { "line": 2, "values": [{ "name": "quantity", "value": 3 }] },
+            { "line": 3, "values": [{ "name": "total", "value": 6 }] }
+          ],
+          "watch": ["product", "quantity", "total"]
+        },
+        "prompt": "Step through the order and predict the total.",
+        "template": "codeTracer"
+      },
+      "id": "preview-activity-codeTracer-input",
       "image": null,
       "imagePending": false,
       "kind": "activity",

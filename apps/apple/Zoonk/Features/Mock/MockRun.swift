@@ -52,6 +52,8 @@ final class MockRun {
   private(set) var isWritingPaper = false
   /// Reading the mock again until its score and what it earned are in.
   private(set) var isFollowingSettlement = false
+  /// What this device's hand-in finished, for the result's story.
+  private(set) var onboardingMissions: OnboardingMissions?
   private var retryGrading: EssayGrading = .idle
   var essayGrading: EssayGrading { view?.gradingEssays == true ? .grading : retryGrading }
   private var sectionTimeUp = false
@@ -322,13 +324,13 @@ final class MockRun {
   func submitSection() async {
     let section = current?.section ?? 0
     await step(.submit) { api, token, blockId in
-      try await api.submitSection(token: token, blockId: blockId, section: section)?.view
+      try await api.submitSection(token: token, blockId: blockId, section: section)
     }
   }
 
   func finish() async {
     await step(.finish) { api, token, blockId in
-      try await api.finish(token: token, blockId: blockId)?.view
+      try await api.finish(token: token, blockId: blockId)
     }
   }
 
@@ -387,7 +389,7 @@ final class MockRun {
   private func step(
     _ kind: Step,
     timeout: Duration = stepTimeout,
-    _ request: @escaping (ExamAPI, String, String) async throws -> MockView?
+    _ request: @escaping (ExamAPI, String, String) async throws -> MockStep?
   ) async {
     guard busy == nil, let blockId = view?.blockId else { return }
     busy = kind
@@ -406,7 +408,7 @@ final class MockRun {
 
     // Answers are saved first, then the step.
     let refusals = queue.refusals
-    let result: MutationResult<MockView?>? = await within(timeout) {
+    let result: MutationResult<MockStep?>? = await within(timeout) {
       [queue, store, domains = kind.invalidating] in
       queue.retryNow()
       await queue.idle()
@@ -426,7 +428,7 @@ final class MockRun {
     case .done(let stepped):
       // A step that answers without the mock, or a section already handed in elsewhere, reads it.
       if let stepped {
-        mock.update { _ in stepped }
+        show(stepped)
       } else {
         await mock.refresh()
       }
@@ -442,6 +444,15 @@ final class MockRun {
     case .failed, nil:
       stopWaiting()
       failed = true
+    }
+  }
+
+  /// A repeated hand-in names no mission, so it never takes back what the first one finished.
+  private func show(_ step: MockStep) {
+    mock.update { _ in step.view }
+
+    if step.onboardingMissions?.finished.isEmpty == false {
+      onboardingMissions = step.onboardingMissions
     }
   }
 
@@ -507,7 +518,7 @@ final class MockRun {
     }
 
     if case .done(let step?) = result {
-      mock.update { _ in step.view }
+      show(step)
     } else {
       await mock.refresh()
     }

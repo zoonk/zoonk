@@ -40,6 +40,7 @@ export async function finishTestOutAction(sitting: Sitting): Promise<TestOutOutc
     changeId: outcome.changeId,
     correct: outcome.correct,
     finishedChapter: celebration?.finishedChapter ?? null,
+    onboardingMissions: result.status === "ready" ? result.onboardingMissions : null,
     passed: outcome.passed,
     reached: celebration?.reached ?? NOTHING_REACHED,
     skippedLessons: outcome.lessonsSkipped,

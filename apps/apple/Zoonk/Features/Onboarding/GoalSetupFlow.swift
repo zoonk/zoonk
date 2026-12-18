@@ -5,14 +5,22 @@ import Observation
 struct SetupReply: Equatable, Sendable {
   let goalID: String
   let steps: [Components.Schemas.PathOnboardingStep]
+  /// The onboarding missions after the answer, naming those it finished.
+  var missions: OnboardingMissions?
 
-  init(goalID: String, steps: [Components.Schemas.PathOnboardingStep]) {
+  init(
+    goalID: String, steps: [Components.Schemas.PathOnboardingStep],
+    missions: OnboardingMissions? = nil
+  ) {
     self.goalID = goalID
     self.steps = steps
+    self.missions = missions
   }
 
   init(_ view: GoalOnboarding) {
-    self.init(goalID: view.goal.id, steps: view.steps)
+    self.init(
+      goalID: view.goal.id, steps: view.steps,
+      missions: view.onboardingMissions.flatMap { OnboardingMissions($0.value1) })
   }
 }
 
@@ -67,6 +75,8 @@ final class GoalSetupFlow {
 
   private(set) var answers: SetupAnswers
   private(set) var followUpIndex = 0
+  /// The onboarding missions the last saved answer finished, for their moment.
+  private(set) var finishedMissions: OnboardingMissions?
   /// When the screen shown came on from a touch on the bar, which a second touch may follow.
   private(set) var shownByTouchAt: ContinuousClock.Instant?
   private var pendingLeave: (control: LeaveControl, onSaved: () -> Void)?
@@ -79,6 +89,9 @@ final class GoalSetupFlow {
   /// The last touch not yet spent by a press: a busy phone can receive it long after it began.
   @ObservationIgnored private var touch:
     (beganAt: ContinuousClock.Instant, receivedAt: ContinuousClock.Instant)?
+  /// When the touch a press on setup's bar came from began: only a screen that touch moved on is
+  /// guarded, never one a keyboard's Return moved on after a touch on a field.
+  @ObservationIgnored private var barTouchBeganAt: ContinuousClock.Instant?
   @ObservationIgnored private var waitingTouch: Int?
   /// Start over drops the answers not sent, and a reply still on its way changes nothing.
   @ObservationIgnored private var round = 0
@@ -130,10 +143,22 @@ final class GoalSetupFlow {
     touch = (beganAt, receivedAt ?? beganAt)
   }
 
-  /// Whether a touch made this press. It's spent either way, so a key pressed next isn't taken for it.
+  /// A press on setup's bar went through: a second touch of its tap may land on what it opens.
+  func pressedBar() {
+    barTouchBeganAt = touch?.beganAt
+  }
+
+  /// Whether a touch on the bar made this press. It's spent either way, so a key pressed next isn't
+  /// taken for it.
   private func takeTouch(at now: ContinuousClock.Instant) -> Bool {
-    defer { touch = nil }
-    return SecondTap.isTouchPress(receivedAt: touch?.receivedAt, at: now)
+    defer {
+      touch = nil
+      barTouchBeganAt = nil
+    }
+    guard let touch, SecondTap.isTouchPress(receivedAt: touch.receivedAt, at: now) else {
+      return false
+    }
+    return barTouchBeganAt == touch.beganAt
   }
 
   /// A press on the bar that's the second touch of a tap that just moved the screen on.
@@ -147,6 +172,29 @@ final class GoalSetupFlow {
 
     self.touch = nil
     return true
+  }
+
+  /// A press on a control that came by itself, such as "Start lesson 1" as lesson 1 got ready: one
+  /// made before the learner could see it was meant for what was there. A touch counts from when it
+  /// began; a key, Switch Control or VoiceOver from now.
+  func ignoresArrivedPress(
+    arrivedAt: ContinuousClock.Instant, at now: ContinuousClock.Instant = .now
+  )
+    -> Bool
+  {
+    let madeAt =
+      touch.flatMap {
+        SecondTap.isTouchPress(receivedAt: $0.receivedAt, at: now) ? $0.beganAt : nil
+      }
+      ?? now
+    touch = nil
+    return madeAt - arrivedAt < SecondTap.window
+  }
+
+  /// The learner's own press changed the bar's buttons, as "Answer first" does: a second touch of
+  /// the same tap presses nothing.
+  func changedBar(at now: ContinuousClock.Instant = .now) {
+    shownByTouchAt = takeTouch(at: now) ? now : nil
   }
 
   func retry() {
@@ -173,6 +221,10 @@ final class GoalSetupFlow {
 
   func cancelLeaving() {
     pendingLeave = nil
+  }
+
+  func askRequired(_ required: [Components.Schemas.PathOnboardingStep]) {
+    answers.askRequired(required)
   }
 
   func open(_ step: Components.Schemas.PathOnboardingStep) {
@@ -274,6 +326,9 @@ final class GoalSetupFlow {
     switch outcome {
     case .success(let reply):
       answers.save(id, goalID: reply.goalID, steps: reply.steps)
+      if reply.missions?.finished.isEmpty == false {
+        finishedMissions = reply.missions
+      }
     case .failure(let refusal as OnboardingError) where refusal.isAnswer:
       answers.refuse(id, because: refusal)
     case .failure:
@@ -320,8 +375,8 @@ final class GoalSetupFlow {
 }
 
 /// Two quick touches on Continue answer one screen and press the same place on the next. Only a
-/// touch that began right after a touch moved the screen on is ignored, however late a busy phone
-/// delivers it; a keyboard, Switch Control or VoiceOver press always counts.
+/// touch that began right after a touch on the bar moved the screen on is ignored, however late a
+/// busy phone delivers it; Back, a keyboard, Switch Control or VoiceOver press always counts.
 enum SecondTap {
   static let window = Duration.milliseconds(400)
   /// A press longer than this after its touch arrived came from somewhere else, such as a keyboard.

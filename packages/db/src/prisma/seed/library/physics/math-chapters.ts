@@ -11,13 +11,33 @@ export const mathChapters: SeedChapter[] = [
     ),
     key: "fractions-percentages",
     lessons: [
-      outlineLesson(
-        "fractions-as-division",
+      withPractice(
+        outlineLesson(
+          "fractions-as-division",
+          {
+            description: t("3/4 is just 3 divided by 4.", "3/4 é só 3 dividido por 4."),
+            title: t("A fraction is a division", "Fração é divisão"),
+          },
+          ["fractions"],
+        ),
         {
-          description: t("3/4 is just 3 divided by 4.", "3/4 é só 3 dividido por 4."),
-          title: t("A fraction is a division", "Fração é divisão"),
+          answer: t("0.4", "0,4"),
+          correction: t(
+            "That's 5 divided by 2. The number on top is the one being divided.",
+            "Isso é 5 dividido por 2. O número de cima é o que está sendo dividido.",
+          ),
+          distractor: t("2.5", "2,5"),
+          example: t(
+            "Split 3 pizzas equally among 4 friends. Each one gets 3 ÷ 4, or 0.75 of a pizza. The fraction 3/4 says exactly that.",
+            "Divida 3 pizzas igualmente entre 4 amigos. Cada um fica com 3 ÷ 4, ou 0,75 de pizza. A fração 3/4 diz exatamente isso.",
+          ),
+          question: t("What is 2/5 as a decimal?", "Quanto é 2/5 em número decimal?"),
+          reason: t("2 ÷ 5 = 0.4.", "2 ÷ 5 = 0,4."),
+          takeaway: t(
+            "Read the bar in a fraction as “divided by”.",
+            "Leia o traço da fração como “dividido por”.",
+          ),
         },
-        ["fractions"],
       ),
       outlineLesson(
         "percent-of",

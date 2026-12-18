@@ -12,10 +12,12 @@ struct BarLines<Content: View>: View {
 
   @Environment(\.displayScale) private var displayScale
   @Environment(\.stacksContent) private var isStacked
+  @Environment(\.barStacksSecondary) private var stacksSecondary
 
   var body: some View {
     BarLinesLayout(
-      spacing: spacing, isWide: isWide, stacks: isStacked, isFooter: isFooter, scale: displayScale
+      spacing: spacing, isWide: isWide, stacks: isStacked, isFooter: isFooter,
+      stacksSecondary: stacksSecondary, scale: displayScale
     ) {
       content
     }
@@ -35,6 +37,7 @@ struct BarLinesLayout: Layout {
   var isWide = false
   var stacks = false
   var isFooter = false
+  var stacksSecondary = false
   var scale: CGFloat = 1
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -99,7 +102,7 @@ struct BarLinesLayout: Layout {
 
     return Self.lines(
       slots, width: width, gap: spacing, isWide: isWide, stacks: stacks, isFooter: isFooter,
-      scale: scale)
+      stacksSecondary: stacksSecondary, scale: scale)
   }
 
   private func isGlyph(_ subview: LayoutSubview) -> Bool {
@@ -117,9 +120,11 @@ struct BarLinesLayout: Layout {
   /// Each line's buttons, as their indexes in `slots` and widths. Every width is whole pixels:
   /// drawing rounds each edge to the nearest pixel, and a label that loses a fraction of a point of
   /// its one-line width to that wraps.
+  /// `stacksSecondary`: on a narrow bar every action but the main one takes its own full line above
+  /// it, as onboarding's quiet Skip does over Continue (main's `stackSecondary`).
   static func lines(
     _ slots: [Slot], width: CGFloat, gap: CGFloat, isWide: Bool = false, stacks: Bool = false,
-    isFooter: Bool = false, scale: CGFloat = 1
+    isFooter: Bool = false, stacksSecondary: Bool = false, scale: CGFloat = 1
   ) -> [[(Int, CGFloat)]] {
     let width = (width * scale).rounded(.down) / scale
     var slots = slots.map { slot in
@@ -137,7 +142,7 @@ struct BarLinesLayout: Layout {
     let hasWayBack = slots.contains(where: \.isWayBack)
     let stacksFooter = isFooter && !isWide && !hasWayBack
     let stacksEach = (stacks || stacksFooter) && !keepsIcons && !hasWayBack
-    let splits = !isWide && (slots.count > 2 || keepsIcons)
+    let splits = !isWide && (slots.count > 2 || keepsIcons || stacksSecondary)
 
     let above =
       splits ? slots.indices.filter { !slots[$0].isMain && !slots[$0].isGlyph } : []
@@ -219,6 +224,12 @@ extension View {
   func barAsk() -> some View {
     layoutValue(key: BarAskKey.self, value: true)
   }
+}
+
+extension EnvironmentValues {
+  /// Onboarding's bar on a phone: the main action full width and last, the one other action on its
+  /// own line above it.
+  @Entry var barStacksSecondary = false
 }
 
 extension ContainerValues {

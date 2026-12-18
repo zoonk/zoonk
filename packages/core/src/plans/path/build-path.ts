@@ -11,6 +11,7 @@ import { type ChapterOrder, chapterKey } from "./chapter-turns";
 import { type LessonSubject, subjectsBySkill } from "./lesson-subject";
 import { type PathItem, getItemKey, isCloser } from "./path-item";
 import { type BuiltLesson, placePathStages } from "./place-path-stages";
+import { putOpeningFirst } from "./start-lesson";
 import { type TeachingInput, buildTeachingQueue } from "./teaching-queue";
 
 export type BuildPathInput = Omit<TeachingInput, "items"> & {
@@ -36,6 +37,7 @@ export type BuiltPath = {
 
 type Teaching = {
   lessons: BuiltLesson[];
+  openingKey?: string | null;
   order: ChapterOrder;
   prerequisites: ReadonlyMap<string, readonly string[]>;
   roundOf: (item: PathItem) => number;
@@ -191,11 +193,7 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
 
   const { ordered, prerequisites, rounds, units } = buildTeachingQueue({
     examPriority: isExam,
-    input: {
-      ...selected,
-      lessons: selected.lessons.filter((lesson) => !held(lesson.lessonId)),
-      ...(isExam && { startLessonId: null }),
-    },
+    input: { ...selected, lessons: selected.lessons.filter((lesson) => !held(lesson.lessonId)) },
     preserveCourseOrder: !isExam,
   });
 
@@ -226,7 +224,7 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
 
   const subjects = subjectsBySkill(input.graph);
 
-  const teach = unique.filter(
+  const teach = putOpeningFirst({ lessonId: input.startLessonId, units: unique }).filter(
     (unit) =>
       !chosenKeys.has(unit.key) &&
       !(unit.chapterId && unit.lessonId && excluded.get(unit.chapterId)?.has(unit.lessonId)),
@@ -251,8 +249,12 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
     taught: taught.map((item) => toLesson(item)),
   });
 
+  const opening = teach[0];
+
   return {
     lessons: addChosenLessons({ additions, lessons: path }),
+    openingKey:
+      input.startLessonId && opening?.lessonId === input.startLessonId ? opening.key : null,
     order: getChapterOrder({ goal: input.goal, graph: input.graph, skills: ordered }),
     prerequisites,
     roundOf,

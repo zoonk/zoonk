@@ -25,7 +25,8 @@
   "limit_lesson_ready": "f11e5539b1e5df8000468d3eefd4dce0494d6719da4a61c4a09426768b773a8d",
   "limit_lessons_day": "bc5679ca00c0b2387b0ba3c127e530cc1fc4d7aeaf3ac3f678d6f0bfaea4f462",
   "limit_lessons_free": "135b1e23a4422d4f6a998b34e7d3d3a2ee53585bd5c1b0859dcebf153ab15759",
-  "limit_lessons_guest": "5c82c1b64518fba36e36c510ec1e262aff9ad243039a7c3b7bfd20ea0bddcfbf",
+  "limit_lessons_guest": "b395d60f9bdc7de9a4109ac7a34be1b2ead9d543af3670aaab1772b80d0fdedd",
+  "limit_lessons_guest_line": "34de11f686b60c81cc999b1dad77bb86c9219cf4a6873bbdec0bc90499c632f9",
   "limit_map_enough_on": "278a0c1d759161a61dcb748994531299280d981bea8059440d6d304bf1c8eb25",
   "limit_map_enough_today": "8eda344fdf433e09be033d6c51b615595f7c191842c0ff92bdc96ce83a5f2d9e",
   "limit_map_enough_tomorrow": "baef0497b63464ca289ee695f8f932ab82784190249093275fd5026ddf79aecf",
@@ -119,7 +120,9 @@
     <string name="limit_call_time_used">Hai esaurito il tempo per le conversazioni</string>
     <!-- The title over "You can try again now." once a call the learner's call time stopped can be made again. -->
     <string name="limit_call_time_back">Hai di nuovo tempo per le conversazioni</string>
-    <string name="limit_lessons_guest">Per altre lezioni serve un account</string>
+    <string name="limit_lessons_guest">Continua con un account gratuito</string>
+    <!-- On the next lesson's screen for a learner without an account at their lesson cap, under that lesson's title; the button under it is "Create a free account". -->
+    <string name="limit_lessons_guest_line">Continua con un account gratuito. Tutto quello che hai imparato viene con te.</string>
     <string name="limit_lessons_free">Hai esaurito le tue lezioni gratuite</string>
     <string name="limit_lessons_day">Hai raggiunto il limite di nuove lezioni per oggi</string>
     <string name="limit_lesson_ready">La tua prossima lezione gratuita è pronta</string>

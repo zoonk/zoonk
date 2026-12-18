@@ -8,6 +8,7 @@ import {
   materialQuestionAnswerSchema,
   researchPathParamsSchema,
   researchResourceSchema,
+  researchStartSchema,
   sourcePathParamsSchema,
   sourceResourceSchema,
   uploadResourceSchema,
@@ -114,7 +115,7 @@ export const researchSourcePaths = {
       },
       responses: {
         "202": {
-          content: { "application/json": { schema: researchResourceSchema } },
+          content: { "application/json": { schema: researchStartSchema } },
           description: "Research started, or the goal's research run to follow",
         },
         "400": validationErrorResponse,

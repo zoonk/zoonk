@@ -1,7 +1,10 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { answerTimeZoneSchema } from "../../learner/contract";
-import { activityBrainPowerSchema, missionMomentSchema } from "../../sessions/completion-contract";
+import {
+  activityBrainPowerSchema,
+  activityMissionsShape,
+} from "../../sessions/completion-contract";
 import { progressCelebrationShape } from "../../sessions/progress-celebration";
 
 /** Code keeps a drill to this many questions, so all its answers can be sent back. */
@@ -70,7 +73,7 @@ export const mistakePatternPracticeResultSchema = z
     ...progressCelebrationShape,
     brainPower: activityBrainPowerSchema,
     correct: z.int().min(0),
-    missionMoment: missionMomentSchema.nullable(),
+    ...activityMissionsShape,
     total: z.int().min(0),
   })
   .meta({ id: "MistakePatternPracticeResult" });

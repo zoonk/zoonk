@@ -10,6 +10,7 @@ import { pathGoalDraftSchema } from "../../goals/goal-path-contract";
 import { languageAimViewSchema } from "../../language/aims/language-aim-schemas";
 import { readerScriptFields } from "../../language/reading-script/reading-script-contract";
 import { sourceReadStatusSchema } from "../../library/sources/source-contract";
+import { draftOpeningFields } from "./draft-opening-contract";
 import {
   type GoalUnderstandingView,
   MATERIAL_INTENTS,
@@ -208,6 +209,7 @@ export const onboardingDraftViewSchema = z
         description:
           "Material sent with the words is gone: an id no longer names one of the learner's uploads. `sources` leaves it out, and the goal is read and created without it",
       }),
+    ...draftOpeningFields,
     prompt: z.string().meta({ description: "What the learner typed" }),
     sources: z
       .array(draftSourceSchema)
@@ -252,7 +254,7 @@ export const onboardingResumeSchema = z
       .nullable()
       .meta({
         description:
-          "A goal typed but not confirmed yet, the newest goal while its onboarding hasn't reached the plan, or the day; null when there's nothing to continue",
+          "A goal typed but not confirmed yet, the newest goal whose plan wasn't shown yet, or the day; null when there's nothing to continue",
       }),
   })
   .meta({ id: "OnboardingResume" }) satisfies z.ZodType<{ resume: OnboardingResumeView | null }>;

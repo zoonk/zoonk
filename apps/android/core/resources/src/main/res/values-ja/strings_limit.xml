@@ -25,7 +25,8 @@
   "limit_lesson_ready": "3676d0e1924cb2b74e72885b43a671b73c4cb947ecee60fecffa7131aa4e1836",
   "limit_lessons_day": "92151cbc8beff5d74ad950fcadd1826f0a5d4333c16a14d2e3e3a1f7744d71f6",
   "limit_lessons_free": "1acaf29f27775f084d2da7b7e4b783c821701f934421bfb451f452397348eff8",
-  "limit_lessons_guest": "a9f5d3034c7fb759a77ce27b8436c911f34e0fe86ae84c24ed4fc1880d5fc43b",
+  "limit_lessons_guest": "3525b36dd972b8bfae5d4a1088aebd9cb07ef5206f7fe0dbd78b5c889e6d6dfa",
+  "limit_lessons_guest_line": "f53f2abff0912f77ffb2d5e8d50beb9abfa084b7b2445f15fcc327205c997e00",
   "limit_map_enough_on": "9654641eef1e2602f8dd6fc25da8ebbae76a36f0e3aa2dfab3a496aea1ef5e7a",
   "limit_map_enough_today": "d9f0e96ef736dc5a64d9344818dbdf7a8126719d455555dceb0886abcbea1445",
   "limit_map_enough_tomorrow": "391c04f2499253c1620d0f96ac01e14a45875490906bf94592387ccc7fe2822e",
@@ -115,7 +116,9 @@
     <string name="limit_call_time_used">会話の利用時間が上限に達しました</string>
     <!-- The title over "You can try again now." once a call the learner's call time stopped can be made again. -->
     <string name="limit_call_time_back">また会話練習ができます</string>
-    <string name="limit_lessons_guest">アカウントなしで受けられるレッスンはここまでです</string>
+    <string name="limit_lessons_guest">無料アカウントで続ける</string>
+    <!-- On the next lesson's screen for a learner without an account at their lesson cap, under that lesson's title; the button under it is "Create a free account". -->
+    <string name="limit_lessons_guest_line">無料アカウントで続けましょう。学んだことはすべて引き継がれます。</string>
     <string name="limit_lessons_free">無料レッスンを使い切りました</string>
     <string name="limit_lessons_day">今日始められる新しいレッスンはここまでです</string>
     <string name="limit_lesson_ready">次の無料レッスンを始められます</string>

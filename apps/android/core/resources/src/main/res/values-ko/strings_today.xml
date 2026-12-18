@@ -9,7 +9,6 @@
   "study_block_skip_review": "536dbe58644bf1f417e470ddc1fb9b437f722e6cddddea697bb6f70848ceda20",
   "study_block_skip_test": "eb8149c7a3310f2d0153e38c5a4887516b2f3359d107df96423f91479d3bebbd",
   "study_block_skip_writing": "9591fc193701324f342c7e9d287791eb1c168f60781cfd035c36089bf66282da",
-  "today_almost_there": "5b209775326c8d17b6a12c950383688cf23b324260a2fd1b01cf03ab6cc25769",
   "today_building_plan_detail": "f93929c24d9cb186d708fe1c5736841a0fa293e14058c2ba7f721197da41d1bf",
   "today_building_plan_goal": "c044a03cfae6d4772777b0c19cb83fee4b1911eb2f03f0e9bd3db732f283ec96",
   "today_continue_draft": "e49fb09086091a732128458ccc6961c8eddc34b8f3ca3090e5c67f3b82c11619",
@@ -39,7 +38,6 @@
   "today_plan_use_my_date": "a8add5feddb38191f4d778f6abb113a77766d66023d0c2b87b8211e24b3454e5",
   "today_practice_anytime": "617424fdf6d44b93c70831b1c85ce079631e37398aa022f844e4c969e153c572",
   "today_practice_instead": "0e975b90e9af866bf3a0a11a7068c84a03936a888b5f54062db2fe727033becf",
-  "today_questions_left": "1c72aa8afc94a902355ea81667858b454cc5585e4458817e5c6078a8bbbe6e28",
   "today_quick_explanation": "9f47e9fb62c52d8798ef6f01d536522e5ed64e4bcc67b367456273c48c1e4838",
   "today_resume": "8953c78feeeebcdcf1cca975e9b9b909249a520dfbc6f4587d217541a76b664f",
   "today_save_failed": "6ebbb0733eb9cc5297024225776055b4ad971f92aa62289dcce85328160701d2",
@@ -160,14 +158,10 @@
     <string name="today_weekly_summary">주간 요약</string>
     <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
     <string name="today_paused_title">일시 중지됨</string>
-    <!-- [setup-heading] Today's title while the learner still has questions to answer before their plan is made. -->
-    <string name="today_almost_there">거의 다 됐어요</string>
     <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
     <string name="today_plan_ready_title">계획이 준비됐어요</string>
-    <!-- Under "Almost there" on Today: how many setup questions the learner has left before their plan is made. -->
-    <plurals name="today_questions_left">
-        <item quantity="other">남은 질문 %1$d개</item>
-    </plurals>
+    <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
+    <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
     <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
     <string name="today_lesson_skipped">레슨을 건너뛰었어요</string>
 </resources>

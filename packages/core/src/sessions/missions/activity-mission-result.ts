@@ -1,4 +1,5 @@
 import "server-only";
+import { settleActivityOnboardingMissions } from "../../onboarding-missions/activity-onboarding-missions";
 import { loadMissionMoment } from "./mission-moment";
 import { type MissionCompletionSource } from "./settle-missions";
 
@@ -14,6 +15,10 @@ export async function withActivityMissionMoment<Result extends object>({
   timeZone: string;
   userId: string;
 }) {
-  const missionMoment = source ? await loadMissionMoment({ source, timeZone, userId }) : null;
-  return { ...result, missionMoment };
+  const [missionMoment, onboardingMissions] = await Promise.all([
+    source ? loadMissionMoment({ source, timeZone, userId }) : null,
+    settleActivityOnboardingMissions({ userId }),
+  ]);
+
+  return { ...result, missionMoment, onboardingMissions };
 }

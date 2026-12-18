@@ -16,6 +16,7 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestGeneration
 import com.zoonk.api.models.LanguageLevelTestResult
+import com.zoonk.api.models.OnboardingMissions
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -42,6 +43,11 @@ internal class LevelTestViewModel(
     val visit = Visit()
 
     private var stopped by mutableStateOf(false)
+
+    /** What finishing the test finished, played over wherever the learner goes from its result. */
+    private var earned: OnboardingMissions? = null
+
+    override fun onCleared() = store.missionMoments.hear(earned)
 
     var bank by mutableStateOf(BankWait(askedAt = now()))
         private set
@@ -204,7 +210,10 @@ internal class LevelTestViewModel(
         val started = visit.number
         viewModelScope.launch {
             val outcome = store.finishLevelTest(goalId, attemptId)
-            if (outcome is WriteOutcome.Done) result = outcome.value
+            if (outcome is WriteOutcome.Done) {
+                result = outcome.value
+                earned = outcome.value?.onboardingMissions
+            }
             when (outcome) {
                 is WriteOutcome.Done -> {
                     if (fromQuestion) {

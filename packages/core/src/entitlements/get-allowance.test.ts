@@ -108,7 +108,7 @@ describe(getAllowance, () => {
     });
   });
 
-  it("shows a guest's three lessons and one newly generated lesson", async () => {
+  it("shows a guest's five lessons and one newly generated lesson", async () => {
     const guest = await userFixture();
     await usageRecordsFixture({ count: 1, createdAt: NOW, generated: true, userId: guest.id });
 
@@ -118,8 +118,8 @@ describe(getAllowance, () => {
     expect(allowance).toMatchObject({ generatedLessons: { limit: 1, used: 1 }, tier: "guest" });
 
     expect(allowance?.items.find((item) => item.kind === "lessonStart")).toMatchObject({
-      remaining: 2,
-      totalLimit: 3,
+      remaining: 4,
+      totalLimit: 5,
     });
   });
 });

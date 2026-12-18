@@ -6,7 +6,6 @@ import { buildSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
 import { describe, expect, it } from "vitest";
 import { getGraphCourseScope } from "../curriculum/curriculum-scope";
-import { getWarmUpKey } from "../warm-ups/warm-up-key";
 import { toTextSearch } from "./_utils/text-search-sql";
 import { findCourseByTitle } from "./kinds/course-identity";
 import { getLessonIdentitySearch } from "./kinds/lesson-identity";
@@ -33,21 +32,6 @@ describe("country-scoped reuse", () => {
     });
 
     await expect(findCourseByTitle(request)).resolves.toMatchObject({ id: course.id });
-  });
-
-  it("separates finance warm-ups while preserving the legacy own-country key", () => {
-    const request = {
-      generalGoal: "Finanças pessoais",
-      kind: "learn" as const,
-      language: "pt",
-      ownerId: null,
-      targetLanguage: null,
-    };
-
-    const legacy = getWarmUpKey(request);
-
-    expect(getWarmUpKey({ ...request, country: "BR" })).toBe(legacy);
-    expect(getWarmUpKey({ ...request, country: "PT" })).not.toBe(legacy);
   });
 
   it("excludes another country's skills and lessons from ranked reuse", async () => {

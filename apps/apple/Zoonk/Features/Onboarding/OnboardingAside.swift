@@ -1,9 +1,7 @@
 import SwiftUI
 
-/// What main's wide layout shows beside an onboarding screen: how it works before there's a goal,
-/// the plan so far once there is one.
+/// What main's wide layout shows beside an onboarding screen once there's a goal: the plan so far.
 enum OnboardingAside {
-  case howItWorks
   case planSoFar([PlanFact])
 }
 
@@ -31,8 +29,6 @@ private struct OnboardingColumn<Lead: View>: ViewModifier {
   func body(content: Content) -> some View {
     OnboardingPaneColumn(isAvailable: aside != nil) {
       switch aside {
-      case .howItWorks?:
-        HowItWorks()
       case .planSoFar(let facts)?:
         PlanSoFar(facts: facts, lead: lead)
       case nil:
@@ -60,59 +56,5 @@ struct OnboardingPaneColumn<Pane: View, Content: View>: View {
     ) { isBeside in
       content(isBeside).readableColumn(640).lonePage()
     }
-  }
-}
-
-/// Main's `OnboardingHowItWorks`, at its first step.
-private struct HowItWorks: View {
-  @Environment(LearnerSummaryStore.self) private var learner
-
-  var body: some View {
-    ZoonkList {
-      Section {
-        step(
-          1,
-          Text(
-            "Say what you want to achieve", tableName: "Onboarding",
-            comment: "How it works, first step: typing a goal"),
-          isCurrent: true)
-        step(
-          2,
-          Text(
-            "Answer a few questions", tableName: "Onboarding",
-            comment: "How it works, second step: onboarding's questions"))
-        step(
-          3,
-          Text(
-            "Get your plan and your first lesson", tableName: "Onboarding",
-            comment: "How it works, last step: the plan"))
-      } header: {
-        SectionTitle(
-          Text(
-            "How it works", tableName: "Onboarding",
-            comment: "Heading over the steps from a goal to its plan"))
-      } footer: {
-        SectionFooter {
-          if learner.summary.value?.identity.isAnonymous ?? true {
-            Text(
-              "Start free, no account needed.", tableName: "Onboarding",
-              comment: "Under onboarding's steps for a visitor or a guest")
-          }
-        }
-      }
-    }
-  }
-
-  private func step(_ number: Int, _ title: Text, isCurrent: Bool = false) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
-      Text(number, format: .number)
-        .typeStyle(.data)
-        .foregroundStyle(.mutedForeground)
-        .accessibilityHidden(true)
-
-      title
-    }
-    .currentRow(isCurrent)
-    .accessibilityAddTraits(isCurrent ? .isSelected : [])
   }
 }

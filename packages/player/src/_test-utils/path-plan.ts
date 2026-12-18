@@ -78,7 +78,7 @@ export function holdPlanChange(overrides: Partial<PlanActions> = {}) {
   const change = vi.fn<PlanActions["change"]>(() => held.promise);
 
   const actions: PlanActions = {
-    addBack: async () => true,
+    addBack: async () => ({ onboardingMissions: null }),
     adviseOnBases: async () => null,
     change,
     chooseExamOption: async () => null,

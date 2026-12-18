@@ -7,7 +7,7 @@ const getSession = vi.hoisted(() => vi.fn<() => Promise<SessionRead>>());
 // Hold the auth network boundary so the deadline can expire before it answers.
 vi.mock("@zoonk/auth/client/guest", () => ({ authClient: { getSession } }));
 
-const answer = { goalId: "goal", input: { question: "role", role: null } } as const;
+const answer = { goalId: "goal", input: { question: "role", role: null }, tailor: false } as const;
 
 describe("saving an onboarding answer with a deadline", () => {
   afterEach(() => {

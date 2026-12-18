@@ -1,9 +1,7 @@
 "use client";
 
 import { type ReactNode, createContext, use } from "react";
-import { type useStepTapGuard } from "./use-step-tap-guard";
-
-export const FirstLessonReadContext = createContext<ReactNode>(null);
+import { type PressGuard } from "../_utils/use-press-guard";
 
 type OnboardingHost =
   | { backHref: string; barEnd: ReactNode; kind: "page" }
@@ -93,13 +91,13 @@ export type OnboardingBar = {
   /** While a request that moves the learner on is out, Back waits with it. */
   backDisabled?: boolean;
   backLabel?: string;
-  tapGuard?: ReturnType<typeof useStepTapGuard>;
   end?: ReactNode;
   leave?: { busy: boolean; disabled: boolean; onPress: () => void };
   middle?: ReactNode;
   onBack?: () => void;
   /** The learner pressed ✕, before the page changes. */
   onClose?: () => void;
+  pressGuard?: PressGuard;
   test?: TestQuestionTop;
 };
 

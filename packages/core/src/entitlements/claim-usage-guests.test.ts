@@ -38,8 +38,8 @@ describe("guest usage", () => {
     vi.useRealTimers();
   });
 
-  it("gives a guest three lessons, at most one of them newly generated", async () => {
-    await useGuest();
+  it("gives a guest five lessons, at most one of them newly generated", async () => {
+    const guest = await useGuest();
 
     await expect(startLesson({ generated: true })).resolves.toStrictEqual({ status: "allowed" });
 
@@ -48,11 +48,12 @@ describe("guest usage", () => {
       status: "limitReached",
     });
 
-    await expect(startLesson()).resolves.toStrictEqual({ status: "allowed" });
+    await usageRecordsFixture({ count: 3, kind: "lessonStart", userId: guest.id });
+
     await expect(startLesson()).resolves.toStrictEqual({ status: "allowed" });
 
     await expect(startLesson()).resolves.toStrictEqual({
-      limit: { limit: 3, period: "total", resource: "lessonStart", tier: "guest" },
+      limit: { limit: 5, period: "total", resource: "lessonStart", tier: "guest" },
       status: "limitReached",
     });
   });

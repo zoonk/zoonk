@@ -40,7 +40,11 @@ async function createUpload(request: NextRequest) {
   }
 
   return NextResponse.json(
-    { checkingVisibility: result.checkVisibility, source: toSourceResource(result.source) },
+    {
+      checkingVisibility: result.checkVisibility,
+      onboardingMissions: result.onboardingMissions,
+      source: toSourceResource(result.source),
+    },
     { status: 201 },
   );
 }

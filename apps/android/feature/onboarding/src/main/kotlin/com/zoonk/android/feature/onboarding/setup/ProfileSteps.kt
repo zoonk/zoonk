@@ -44,7 +44,9 @@ internal fun ColumnScope.ProfileStep(
         ProfileQuestionBody(
             question,
             draft,
-            { vm.changeProfile(id, it) },
+            {
+                vm.changeProfile(id, it)
+            },
             enabled = !pending,
             memoryEnabled = memory,
             role = role,

@@ -1,4 +1,3 @@
-import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { type OnboardingFirstLesson } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type PollStatus } from "../../_utils/use-poll";
 import {
@@ -36,9 +35,9 @@ export function isPlanMade(run: GenerationRun | null): boolean {
 export type WaitStop = { failure: GenerationFailure; retry?: () => void };
 
 /**
- * The run says what changed since the page read the goal, and the read is what a reconnect starts
- * from, so a lesson either calls ready is ready, and one the read calls done stays done when the
- * stream replays its `firstLessonReady`.
+ * The read names lesson 1: a level answered since the run wrote one can take it off the goal. The
+ * run says what changed since for that lesson, so a lesson either calls ready is ready, and one the
+ * read calls done stays done when the stream replays its `firstLessonReady`.
  */
 export function getFirstLesson({
   read,
@@ -56,12 +55,8 @@ export function getFirstLesson({
 
   const live = run?.firstLesson;
 
-  if (!live) {
+  if (!live || !saved || saved.id !== live.id) {
     return saved;
-  }
-
-  if (!saved || saved.id !== live.id) {
-    return live;
   }
 
   if (saved.status === "done" || saved.status === "ready") {
@@ -73,6 +68,26 @@ export function getFirstLesson({
   }
 
   return saved;
+}
+
+function isPlayable(lesson: Pick<OnboardingFirstLesson, "status"> | null | undefined): boolean {
+  return lesson?.status === "ready" || lesson?.status === "done";
+}
+
+/**
+ * The run named a lesson the read didn't, or called it playable first, so the goal is read again:
+ * the read also says whether a required question comes before it.
+ */
+export function getUnreadLesson({
+  read,
+  run,
+}: {
+  read: OnboardingFirstLesson | null;
+  run: GenerationRun | null;
+}): string | null {
+  const live = run?.firstLesson;
+  const news = live && (live.id !== read?.id || (isPlayable(live) && !isPlayable(read)));
+  return news ? `${live.id}:${live.status}` : null;
 }
 
 /**
@@ -95,14 +110,8 @@ export function getNoticeStop({
     : null;
 }
 
-export type PlanWaitScreen = "building" | "notice";
-
-export function getRevealWait(
-  plan: Pick<PlanPathView, "notice" | "ready"> | null,
-): PlanWaitScreen | null {
-  if (!plan?.ready) {
-    return "building";
-  }
-
-  return plan.notice === "reading" ? "notice" : null;
+export function getRunStop(run: GenerationRun | null): WaitStop | null {
+  return run?.status === "failed"
+    ? { failure: run.failure ?? "generation", retry: run.retry }
+    : null;
 }

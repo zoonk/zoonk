@@ -3,6 +3,7 @@ import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { expect, test } from "./fixtures";
 import { stopRuns } from "./generation-run";
+import { personalizeGoal, reachGoalOverview } from "./onboarding-fixtures";
 import { LONG_NOTES, pasteInto } from "./paste";
 
 const DRAFT_URL = /\/start\?draft=[0-9a-f-]{36}$/u;
@@ -115,36 +116,47 @@ test.describe("A goal sent with the learner's material", () => {
 
     const material = page.getByText("Your material", { exact: true });
 
-    await expect(page.getByText("Cell cycle", { exact: true })).toBeVisible();
+    const edit = page.getByRole("button", { exact: true, name: "Edit" });
+
+    await reachGoalOverview(page);
+
+    await expect(page.getByRole("heading", { level: 1, name: "Cell cycle" })).toBeVisible();
+
+    await edit.click();
+
     await expect(material).toBeVisible();
 
     await page.reload();
+    await edit.click();
 
-    await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible();
     await expect(material).toBeVisible();
 
-    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { exact: true, name: "Done" }).click();
+    await personalizeGoal(page);
 
-    await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}$/u);
+    await expect(page).toHaveURL(/\/start\/[0-9a-f-]{36}(?:\?tailor=true)?$/u);
 
     const setup = page.url();
     await page.goBack();
-    await page.getByRole("button", { name: "Back to What’s your goal?" }).click();
+    await page.getByRole("button", { name: "Back to What do you want to learn?" }).click();
 
     await expect(goalBox).toHaveValue(words);
     await expect(attached).toContainText(NOTES_TITLE);
 
     await send.click();
+    await edit.click();
 
     await expect(material).toBeVisible();
 
-    await page.getByRole("button", { name: "Looks right" }).click();
+    await page.getByRole("button", { exact: true, name: "Done" }).click();
+    await personalizeGoal(page);
 
     await expect(page).toHaveURL(setup);
 
     await page.goBack();
 
-    await expect(page.getByRole("button", { name: "Looks right" })).toBeVisible();
+    await edit.click();
+
     await expect(material).toBeVisible();
 
     const goal = await prisma.goal.findFirstOrThrow({
@@ -245,7 +257,9 @@ test.describe("Material sent with the learner's words, or without any", () => {
         response.request().postDataJSON().sourceIds.length > 0,
     );
 
-    await page.getByRole("button", { exact: true, name: "Back to What’s your goal?" }).click();
+    await page
+      .getByRole("button", { exact: true, name: "Back to What do you want to learn?" })
+      .click();
 
     await expect(field).toHaveValue("Why do cells divide?");
 

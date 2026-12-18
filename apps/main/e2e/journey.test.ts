@@ -1,4 +1,6 @@
 import { prisma } from "@zoonk/db";
+import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
+import { createE2EPersona } from "@zoonk/e2e/fixtures/personas";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type Page, expect, test } from "./fixtures";
 import { asPersona } from "./learn-personas";
@@ -34,6 +36,24 @@ async function loadFocusAreas(goalId: string): Promise<unknown> {
 }
 
 test.describe("Journey", () => {
+  test("a plan built while setup is unfinished waits behind Continue setup", async ({
+    browser,
+  }) => {
+    const user = await createE2EPersona(getBaseURL(), { persona: "hugeGoal" });
+
+    await prisma.goal.update({ data: { planRevealedAt: null }, where: { id: user.goalId } });
+
+    const page = await openAs(browser, user);
+    await page.goto("/plan");
+
+    await expect(page.getByRole("link", { name: "Continue setup" })).toHaveAttribute(
+      "href",
+      new RegExp(`/start/${user.goalId}$`, "u"),
+    );
+
+    await expect(page.getByRole("button", { name: "Adjust plan" })).toHaveCount(0);
+  });
+
   test("practice taken out of the plan and weekly mocks stay as the learner set them", async ({
     browser,
   }) => {

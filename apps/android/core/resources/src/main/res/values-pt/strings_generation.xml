@@ -5,7 +5,6 @@
   "generation_connection_lost_description": "da0333a4012fabb9ebf2d6b1deeebcbc6a59c7e0b156311092afb44714312ee6",
   "generation_curriculum": "7efcc8d50d1ed1ac62af11a4e01c6acf1809fbfd512283feaab56a800d922416",
   "generation_curriculum_plan": "a618d7e17345f40d2a9264c56aa9b4303dab23e611e81454b18c97082697e56b",
-  "generation_failed_description": "113611f70e50d67c7f5f60a156f8481dc40d0e653f3777eb013fbaa46de8453b",
   "generation_failed_ours": "34711d67eecbf8a8f3a2051f719059338b86f95a3bdde23de720101cb49e9191",
   "generation_first_lesson": "7d4a304fee6340dc339fe89ac892e505a34ea949f0e0843867d67120af821949",
   "generation_first_lesson_day": "4d599316fca64ef80c0f109afe3adce684365413a578b1bb8c0c7e6cad686a88",
@@ -30,8 +29,6 @@
     <string name="generation_reconnect">Reconectar</string>
     <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">Algo deu errado por aqui</string>
-    <!-- A stopped lesson's line in a list. -->
-    <string name="generation_failed_description">Algo deu errado do nosso lado.</string>
     <!-- Starts something that failed or never started again. -->
     <string name="generation_try_again">Tentar de novo</string>
     <string name="generation_goal">Lendo seu objetivo</string>

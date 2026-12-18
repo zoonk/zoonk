@@ -101,7 +101,8 @@ struct TestOutScreen: View {
     case .ready(let sitting):
       if let result = sitting.sitting.result {
         TestOutResultView(
-          result: result.value1, celebration: visit.celebration, sittingId: sitting.id,
+          result: result.value1, celebration: visit.celebration,
+          onboardingMissions: visit.onboardingMissions, sittingId: sitting.id,
           undo: visit.undo,
           onUndo: { changeId in
             guard let goalId else { return }
@@ -148,6 +149,8 @@ struct TestOutScreen: View {
 private struct TestOutResultView: View {
   let result: Components.Schemas.TestOutResult
   let celebration: Components.Schemas.TestOut.CelebrationPayload?
+  /// The missions this visit's finish ended; none for a result opened again.
+  let onboardingMissions: OnboardingMissions?
   let sittingId: String
   let undo: TestOutVisit.Undo
   let onUndo: (String) -> Void
@@ -161,7 +164,8 @@ private struct TestOutResultView: View {
     ResultStory(
       earned: StoryBeat.earned(
         from: celebration.flatMap { DayResult($0) },
-        chapter: chapter.map { ($0.chapterId, $0.title) }, id: "testOut:\(sittingId)"),
+        chapter: chapter.map { ($0.chapterId, $0.title) }, id: "testOut:\(sittingId)"
+      ).telling(onboardingMissions),
       openingSound: celebration != nil
     ) { page in
       resultPage(next: page.next)
@@ -309,6 +313,7 @@ final class TestOutVisit {
   private(set) var isFinishing = false
   /// What finishing earned, on the visit that finished it.
   private(set) var celebration: Components.Schemas.TestOut.CelebrationPayload?
+  private(set) var onboardingMissions: OnboardingMissions?
   private(set) var undo = Undo.idle
 
   private var queue: [PracticeChoiceAnswer] = []
@@ -544,6 +549,9 @@ final class TestOutVisit {
     case .done(let finished):
       finishFailures = 0
       celebration = finished.sitting.celebration
+      onboardingMissions = finished.sitting.onboardingMissions.flatMap {
+        OnboardingMissions($0.value1)
+      }
       show(finished)
     case .refused, .failed:
       finishFailures += 1

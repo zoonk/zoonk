@@ -13,6 +13,7 @@ import {
   getMindMapIdentityKey,
   getPrivateMindMapIdentityKey,
 } from "../library/identity/kinds/mind-map-identity";
+import { settleLearnerOnboardingMissions } from "../onboarding-missions/settle-onboarding-missions";
 import { updateMindMapListing } from "./_utils/map-listing";
 import { isDrawnOrDrawing, releaseEndedDrawing } from "./_utils/standalone-map-run";
 import { type MindMapRequestFacts } from "./standalone-map-requests";
@@ -280,6 +281,8 @@ export async function admitMindMapRequest({
     await linkRequest({ mindMap, origin: "made", requestId: request.id, transaction });
     return { draw: true, mindMapId: mindMap.id, status: "linked" as const };
   });
+
+  await settleLearnerOnboardingMissions({ userId });
 
   if (admission.status === "notDrawn") {
     await prisma.learnerMindMap.updateMany({

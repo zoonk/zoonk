@@ -1,6 +1,7 @@
 import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { prepareGoals } from "@/lib/goal-content";
+import { toGoalStart } from "@/lib/goal-start";
 import { coursePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { goalRefusedError } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
@@ -24,10 +25,10 @@ async function startFromCourse(
   switch (result.status) {
     case "created":
       await prepareGoals([result.goal]);
-      return NextResponse.json(result.goal, { status: CREATED });
+      return NextResponse.json(toGoalStart(result), { status: CREATED });
     case "existing":
       await prepareGoals([result.goal]);
-      return NextResponse.json(result.goal);
+      return NextResponse.json(toGoalStart(result));
     case "refused":
       return result.refusals[0] ? goalRefusedError(result.refusals[0].decision) : errors.internal();
     case "notExam":
