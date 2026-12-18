@@ -198,8 +198,7 @@ fun <T> ActivitySelectGrid(
 /**
  * Main's `ActivitySelectGridItem`: a pick is ink, and checking marks it right or wrong with a
  * symbol as well as a color. A [Role.Checkbox] tile toggles, a [Role.RadioButton] one is picked,
- * and a [Role.Button] one acts at once. A [reserveMarker] tile starts its words at its edge and keeps the
- * verdict's room after them, so a check moves no word.
+ * and a [Role.Button] one acts at once.
  */
 @Composable
 fun RowScope.ActivityTile(
@@ -209,7 +208,6 @@ fun RowScope.ActivityTile(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     role: Role = Role.Checkbox,
-    reserveMarker: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
     val tone = answerTone(picked, result)
@@ -234,22 +232,19 @@ fun RowScope.ActivityTile(
                 .border(border, shape)
                 .then(choice)
                 .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp, if (reserveMarker) Alignment.Start else Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val mark = result?.takeIf { it == AnswerResult.Right || it == AnswerResult.Wrong }
-        if (mark != null && !reserveMarker) ActivityResultMark(mark)
+        if (mark != null) ActivityResultMark(mark)
         CompositionLocalProvider(LocalContentColor provides tone.contentColor) {
             // Main balances a wrapped tile label, so no word is left alone on its last line.
             val style = MaterialTheme.typography.bodyMedium.copy(lineBreak = LineBreak.Heading)
-            Row(if (reserveMarker) Modifier.weight(1f, fill = false) else Modifier, verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 ProvideTextStyle(if (picked || result == AnswerResult.Right) style.copy(fontWeight = FontWeight.Medium) else style) {
                     content()
                 }
             }
-        }
-        if (reserveMarker) {
-            if (mark != null) ActivityResultMark(mark) else Spacer(Modifier.size(16.dp))
         }
     }
 }

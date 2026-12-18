@@ -7,6 +7,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,7 +42,10 @@ import com.zoonk.android.feature.activities.assignmentAnswer
 import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.activities.selectionIds
+import com.zoonk.android.ui.components.AnswerOption
+import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
@@ -110,40 +114,47 @@ private fun SlotsActivity(props: ActivityProps) {
         fields.slots.forEachIndexed { index, slot ->
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 ActivityCanvasLabel(slot.label)
-                ActivitySelectGrid(slot.cards, slot.label, columns = 1) { card ->
-                    val picked = card.id in ids
-                    val mark =
-                        when {
-                            card.id in corrected -> AnswerResult.Right
-                            props.isChecked && picked -> AnswerResult.Wrong
-                            else -> null
-                        }
-                    ActivityTile(
-                        picked = picked,
-                        result = mark,
-                        enabled = !props.isLocked,
-                        role = Role.RadioButton,
-                        reserveMarker = true,
-                        onClick = {
-                            val next =
-                                fields.slots.mapIndexed { i, row ->
-                                    if (i == index) {
-                                        card.id
-                                    } else {
-                                        row.cards
-                                            .find { it.id in ids }
-                                            ?.id
-                                            .orEmpty()
+                CompositionLocalProvider(LocalOptionKeys provides false) {
+                    AnswerOptionGroup {
+                        slot.cards.forEachIndexed { cardIndex, card ->
+                            val picked = card.id in ids
+                            val mark =
+                                when {
+                                    card.id in corrected -> AnswerResult.Right
+                                    props.isChecked && picked -> AnswerResult.Wrong
+                                    else -> null
+                                }
+                            AnswerOption(
+                                marker = cardIndex + 1,
+                                picked = picked,
+                                result = mark,
+                                enabled = !props.isLocked,
+                                onClick = {
+                                    val next =
+                                        fields.slots.mapIndexed { i, row ->
+                                            if (i == index) {
+                                                card.id
+                                            } else {
+                                                row.cards
+                                                    .find { it.id in ids }
+                                                    ?.id
+                                                    .orEmpty()
+                                            }
+                                        }
+                                    partial = next
+                                    props.onAnswerChange(if (next.all { it.isNotEmpty() }) selectionAnswer(next) else null)
+                                },
+                            ) {
+                                Column {
+                                    RichText(card.text, style = LocalTextStyle.current)
+                                    card.citation?.let {
+                                        Text(
+                                            it,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            style = MaterialTheme.typography.labelSmall,
+                                        )
                                     }
                                 }
-                            partial = next
-                            props.onAnswerChange(if (next.all { it.isNotEmpty() }) selectionAnswer(next) else null)
-                        },
-                    ) {
-                        Column {
-                            RichText(card.text, style = LocalTextStyle.current.copy(fontWeight = FontWeight.Medium))
-                            card.citation?.let {
-                                Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
@@ -153,28 +164,29 @@ private fun SlotsActivity(props: ActivityProps) {
     }
 }
 
-/**
- * Main's rule sentence: the lead, then each slot's card in medium weight over a dashed line, or the dashed
- * line alone while it's empty. A card's words stay together, as main's inline box keeps them.
- */
+private val BLANK = Regex("_{3,}")
+
 @Composable
 private fun SlotSentence(
     lead: String,
     parts: List<String?>,
 ) {
-    val words = richLine(lead).text
+    val split = remember(lead) { BLANK.split(lead).takeIf { it.size == parts.size + 1 } }
+    val words = (split ?: listOf(lead)).map { richLine(it).text }
+    val picks = parts.map { part -> part?.let { richLine(it.replace(' ', '\u00A0')).text } }
     val space = if (currentLocale().language in NO_SENTENCE_SPACE) "" else " "
     val text =
-        remember(words, parts, space) {
+        remember(words, picks, space) {
             buildAnnotatedString {
-                append(words)
-                append(space)
-                parts.forEachIndexed { index, part ->
-                    // Main's `me-2` between two slots, so their lines read as two.
-                    if (index > 0) append("\u2002")
+                append(words.first())
+                picks.forEachIndexed { index, part ->
+                    if (split == null) append(if (index == 0) space else "\u2002")
                     val start = length
-                    withStyle(SpanStyle(fontWeight = FontWeight.Medium)) { append(part?.replace(' ', '\u00A0') ?: EMPTY_SLOT) }
+                    withStyle(SpanStyle(fontWeight = FontWeight.Medium)) {
+                        if (part == null) append(EMPTY_SLOT) else append(part)
+                    }
                     addStringAnnotation(SLOT, "", start, length)
+                    if (split != null) append(words[index + 1])
                 }
             }
         }
