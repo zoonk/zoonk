@@ -40,7 +40,6 @@ export type ExtractionEvalInput = {
   leftOut?: ReadingProblem[];
   /** The learner's own material, read privately, rather than an exam's notice. */
   material?: boolean;
-  /** The subject names a stored reading of these documents gave, as a re-read passes them. */
   namedSubjects?: string[];
 };
 

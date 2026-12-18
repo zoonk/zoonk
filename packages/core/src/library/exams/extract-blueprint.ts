@@ -82,7 +82,6 @@ export type BlueprintRequest = {
   background: boolean;
   corrections?: ReadingProblem[];
   exam: string;
-  /** The subject names the stored reading of this same notice gave, kept on a re-read. */
   namedSubjects?: string[];
   shared: boolean;
   sourceIds: string[];

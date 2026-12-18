@@ -199,7 +199,6 @@ export type ExtractExamBlueprintParams = {
   exam: string;
   documents: ResearchDocument[];
   corrections?: ReadingCorrection[];
-  /** The subject names a stored reading of these same documents gave, which plans already use. */
   namedSubjects?: string[];
   /** False leaves the formats and the written tasks' subjects to their own reads, as the API's steps do. */
   readFollowUps?: boolean;
