@@ -649,6 +649,32 @@ class MistakePracticeScreenshots {
         show("original-lesson-reply-expanded", entry = JsonObject(entry + ("lesson" to JsonObject(replay))))
     }
 
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun replyReplayUnchecked() {
+        val entry = fixture("mistake-practice-lesson-entry")
+        val lesson = entry.getValue("lesson").jsonObject
+        val replay =
+            lesson +
+                mapOf(
+                    "step" to ReplyFixtures.turn("italian", 1),
+                    "language" to JsonPrimitive("en"),
+                    "targetLanguage" to JsonPrimitive("it"),
+                )
+        val feedback = readingFeedback(isCorrect = false, correctAnswer = "Solo andata, grazie.")
+        show(
+            "reply-replay-unchecked",
+            entry = JsonObject(entry + ("lesson" to JsonObject(replay))),
+            play = {
+                listOf("solo", "andata").forEach { rule.onAllNodesWithText(it).onLast().tapForRender() }
+                rule.onNodeWithText(appString(R.string.player_action_send)).tapForRender()
+            },
+            feedback = {
+                feedback.copy(lessonResult = feedback.lessonResult?.copy(checked = false, isCorrect = false, feedback = null))
+            },
+        )
+    }
+
     private fun listeningReplay(): JsonObject {
         val entry = fixture("mistake-practice-lesson-entry")
         val lesson = entry.getValue("lesson").jsonObject

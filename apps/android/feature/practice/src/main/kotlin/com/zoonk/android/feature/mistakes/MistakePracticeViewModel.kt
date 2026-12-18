@@ -577,7 +577,7 @@ class MistakePracticeViewModel(
                 ?.lesson
                 ?.answers
                 ?.get(task.step.id)
-                ?.writtenText
+                ?.shownText
         val result = spokenResult ?: feedback.lessonResult?.toStepResult(text)
         mutableState.update { state ->
             state?.copy(
@@ -789,3 +789,13 @@ private fun PracticeQuestions.lessonState(index: Int) =
     (tasks.getOrNull(index) as? MistakePracticeTask.Lesson)?.let {
         LessonPlayerState.initial(it.lessonId, listOf(it.step), 0)
     }
+
+/** What the learner sent, as main's practice step reads it: typed words, or the tiles they arranged. */
+private val LessonAnswer.shownText: String?
+    get() =
+        writtenText ?: when (this) {
+            is LessonAnswer.Reading -> arrangedWords.joinToString(" ")
+            is LessonAnswer.Listening -> arrangedWords.joinToString(" ")
+            is LessonAnswer.Reply -> arrangedWords.joinToString(" ")
+            else -> null
+        }

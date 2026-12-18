@@ -312,6 +312,7 @@ internal fun ShownVerdict.rightReason(): String? {
 private fun ShownVerdict.barFeedback(): String? {
     if (fixing) return null
     if (!result.checked) return result.feedback.takeIf { result.answerText == null }
+    if (step.kind == StepKind.Reply && result.isCorrect && result.correctAnswer != null) return null
     val board = (step.content as? StepContent.Activity)?.content as? CategorizeContent
     val placed = (answer as? LessonAnswer.Activity)?.answer.assignmentPairs
     val expected = result.expected.assignmentPairs
@@ -417,6 +418,7 @@ fun LessonVerdict(
     val unchecked =
         when {
             result.checked || result.answerText == null -> null
+            shown.step.kind == StepKind.Reply && result.correctAnswer != null -> null
             result.correctAnswer == null -> stringResource(R.string.player_unchecked_updated)
             else -> stringResource(R.string.player_unchecked_already_checked)
         }
