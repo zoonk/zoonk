@@ -26,9 +26,8 @@ internal fun ColumnScope.ProfileStep(
     val role = profileJobPrefill(view.goal.details.text("role"))
     val draft = vm.profileDraft(question, role)
     val answer = draft.submitted(question)
-    val memory = view.profile.memoryEnabled
-    val valid = answer.valid(id, memory)
-    val save: () -> Unit = { vm.answer(answer.onboardingInput(id, memory), profileAnswer = answer) }
+    val valid = answer.valid(id)
+    val save: () -> Unit = { vm.answer(answer.onboardingInput(id), profileAnswer = answer) }
     val pending = vm.answerPending
 
     StepForm(
@@ -38,7 +37,7 @@ internal fun ColumnScope.ProfileStep(
         canContinue = valid,
         onContinue = { save() },
         // Skip is the "none" answer (rule 10): it declines, so the question isn't asked again at the next goal.
-        onSkip = { vm.answer(ProfileDraft(declined = true).onboardingInput(id, memory)) },
+        onSkip = { vm.answer(ProfileDraft(declined = true).onboardingInput(id)) },
         skipLabel = stringResource(R.string.profile_questions_prefer_not).takeIf { id == ProfileQuestion.ADDRESS_FORM },
     ) {
         ProfileQuestionBody(
@@ -46,9 +45,7 @@ internal fun ColumnScope.ProfileStep(
             draft,
             { vm.changeProfile(id, it) },
             enabled = !pending,
-            memoryEnabled = memory,
             role = role,
-            suggested = id == ProfileQuestion.LEARNING_SUPPORT && vm.supportsSuggested,
             declineAsSkip = true,
         )
     }

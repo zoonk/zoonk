@@ -7,6 +7,7 @@ import com.zoonk.android.feature.player.explanationStep
 import com.zoonk.android.feature.player.fillBlankStep
 import com.zoonk.android.feature.player.hookGuessStep
 import com.zoonk.android.feature.player.lessonMapStep
+import com.zoonk.android.feature.player.model.GuessHook
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.PictureDescription
@@ -24,7 +25,11 @@ import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.TaskSegment
+import com.zoonk.api.ApiJson
+import com.zoonk.api.models.LessonOrder
 import com.zoonk.api.models.ScreenPicture
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -70,6 +75,56 @@ private fun started(
 private val LessonPlayerState.currentId get() = currentStep?.id
 
 class LessonPlayerReducerTest {
+    @Test
+    fun aDecisionShowsItsConsequenceAndReopensWithoutAnAttempt() {
+        fun decision(
+            id: String,
+            position: Int,
+            situation: String,
+        ): LessonStep {
+            val guess =
+                ApiJson.decodeFromString<GuessHook>(
+                    """
+                    {
+                      "variant":"guess","context":"At the shop","question":"What will you do?","reveal":"Unused",
+                      "options":[
+                        {"id":"yes","text":"Buy it","isCorrect":false,"consequence":{"kind":"computed","text":"You owe 20."}},
+                        {"id":"no","text":"Wait","isCorrect":true,"consequence":{"kind":"shown","text":"The account stays full."}}
+                      ],
+                      "situation":$situation
+                    }
+                    """.trimIndent(),
+                )
+            return LessonStep(id, null, StepContent.Guess(guess), position = position)
+        }
+        val steps = listOf(decision("shop", 1, "{}"), decision("again", 2, """{"replays":1}"""))
+        val picked = LessonAnswer.Hook("yes")
+        val shown = play(steps, LessonAction.SelectAnswer("shop", picked), LessonAction.Continue)
+        assertEquals("shop" to 1, shown.currentId to shown.revealed["shop"])
+        assertFalse(requireNotNull(shown.currentStep).isAnswerable)
+        val again = shown.then(LessonAction.Continue)
+        assertEquals("again" to picked, again.currentId to again.answers["again"])
+        assertTrue(again.results.isEmpty() && again.firstVerdicts.isEmpty() && again.retried.isEmpty())
+    }
+
+    @Test
+    fun onlyAnEarlySwitchKeptForTheLessonChangesTheReportedOrder() {
+        val steps =
+            listOf(
+                checkStep("first").copy(position = 1),
+                explanationStep("why", explains = 1).copy(position = 2),
+                checkStep("second").copy(position = 3),
+                explanationStep("how", explains = 3).copy(position = 4),
+            )
+        val early = play(steps, LessonAction.SwitchOrder)
+        assertEquals(listOf("why", "first", "how", "second"), early.queue)
+        assertEquals(JsonPrimitive(LessonOrder.EXPLAIN_FIRST.value), early.order.overrideValue)
+        val late = play(steps, *answerCheck("first", true), LessonAction.SwitchOrder)
+        assertEquals(listOf("first", "why", "how", "second"), late.queue)
+        assertEquals(JsonNull, late.order.overrideValue)
+        assertNull(play(listOf(checkStep("first"))).order.overrideValue)
+    }
+
     @Test
     fun showsTheSampleAnswerOfAnOpenAnswerTheLearnerDoesNotKnowWithoutAVerdict() {
         val steps = listOf(typedAnswerStep("first"), explanationStep("tip"), typedAnswerStep("last"))
@@ -222,7 +277,7 @@ class LessonPlayerReducerTest {
 
     /** Going back is looking, not undoing: Previous and Explain first keep a screen's answer, revealed steps and round. */
     @Test
-    fun previousAndExplainFirstKeepTheScreenAsTheLearnerLeftIt() {
+    fun previousAndSwitchOrderKeepTheScreenAsTheLearnerLeftIt() {
         val steps = listOf(explanationStep("intro"), checkStep("quiz"), explanationStep("after"))
         val picked = play(steps, LessonAction.Continue, LessonAction.SelectAnswer("quiz", LessonAnswer.Check("right")))
         val returned = picked.then(LessonAction.GoBack).then(LessonAction.Continue)
@@ -233,7 +288,12 @@ class LessonPlayerReducerTest {
         val reread = revealing.then(LessonAction.GoBack).then(LessonAction.Continue)
         assertEquals(2 to 0, reread.revealed["worked"] to reread.round("worked"))
 
-        val explained = play(listOf(checkStep("quiz"), explanationStep("e1")), LessonAction.ExplainFirst, LessonAction.Continue)
+        val explained =
+            play(
+                listOf(checkStep("quiz"), explanationStep("e1", explains = 0).copy(position = 1)),
+                LessonAction.SwitchOrder,
+                LessonAction.Continue,
+            )
         assertEquals("quiz" to 0, explained.currentId to explained.round("quiz"))
     }
 
@@ -683,14 +743,30 @@ class LessonPlayerReducerTest {
     }
 
     @Test
-    fun bringsTheExplanationInFrontOfAQuestionWithExplainFirstAndMarksItHelped() {
+    fun bringsTheExplanationInFrontOfAQuestionWithSwitchOrderAndCountsOnlyTheKeptSwitch() {
         val state =
-            play(listOf(checkStep("quiz"), explanationStep("e1"), workedExampleStep("w"), checkStep("quiz2")), LessonAction.ExplainFirst)
+            play(
+                listOf(
+                    checkStep("quiz").copy(position = 1),
+                    explanationStep("e1", explains = 1).copy(position = 2),
+                    workedExampleStep("w", explains = 1).copy(position = 3),
+                    checkStep("quiz2").copy(position = 4),
+                ),
+                LessonAction.SwitchOrder,
+            )
         assertEquals(listOf("e1", "w", "quiz", "quiz2"), state.queue)
         assertEquals("e1", state.currentId)
-        assertEquals(listOf("quiz"), state.helped)
+        assertEquals(
+            "explainFirst",
+            state.order.overrideValue
+                ?.toString()
+                ?.trim('"'),
+        )
+        val back = state.switchOrder(1)
+        assertEquals("quiz", back.currentId)
+        assertEquals(kotlinx.serialization.json.JsonNull, back.order.overrideValue)
 
-        val noExplanation = play(listOf(checkStep("quiz"), checkStep("quiz2")), LessonAction.ExplainFirst)
+        val noExplanation = play(listOf(checkStep("quiz"), checkStep("quiz2")), LessonAction.SwitchOrder)
         assertEquals(listOf("quiz", "quiz2"), noExplanation.queue)
     }
 
@@ -737,7 +813,7 @@ class LessonPlayerReducerTest {
         assertEquals("quiz2", retry.currentId)
         assertNull(retry.quickCheck)
         assertNull(retry.answers["quiz2"])
-        assertFalse(retry.screen().canExplainFirst)
+        assertFalse(retry.canSwitchOrder)
     }
 
     @Test

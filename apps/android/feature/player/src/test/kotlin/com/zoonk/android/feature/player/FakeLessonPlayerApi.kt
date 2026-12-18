@@ -14,11 +14,13 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.AreaPractice
 import com.zoonk.api.models.AreaPracticeInput
+import com.zoonk.api.models.KeepSituationRunInput
 import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonFit
 import com.zoonk.api.models.LessonGeneration
 import com.zoonk.api.models.LessonMap
+import com.zoonk.api.models.LessonOrderInput
 import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.LessonPlaceInput
 import com.zoonk.api.models.LessonReadiness
@@ -28,6 +30,7 @@ import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.PathChapterLesson
 import com.zoonk.api.models.PathGoalChapter
+import com.zoonk.api.models.SaveSituationRuleInput
 import com.zoonk.api.models.SpokenAnswerGrade
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.serialization.json.JsonPrimitive
@@ -105,6 +108,25 @@ val COMPLETION =
 class FakeLessonPlayerApi(
     var load: LessonLoad,
 ) : LessonPlayerApi {
+    override suspend fun changeOrder(
+        session: AuthenticatedSession,
+        goal: java.util.UUID,
+        input: LessonOrderInput,
+    ) = Unit
+
+    override suspend fun saveRule(
+        session: AuthenticatedSession,
+        goal: java.util.UUID,
+        input: SaveSituationRuleInput,
+    ) = Unit
+
+    override suspend fun saveRun(
+        session: AuthenticatedSession,
+        goal: java.util.UUID,
+        input: KeepSituationRunInput,
+        carry: Boolean,
+    ) = Unit
+
     val checks = mutableListOf<Pair<String, LessonStepCheckInput>>()
     val completions = mutableListOf<String>()
 
@@ -235,6 +257,7 @@ class FakeLessonPlayerApi(
         runId: String,
         skippedWritingStepIds: List<String>,
         unplayableStepIds: List<String>,
+        orderOverride: kotlinx.serialization.json.JsonElement?,
     ): LibraryLessonCompletion {
         completeGate?.await()
         if (completeFailures > 0) {

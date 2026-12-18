@@ -88,6 +88,7 @@ typealias PictureDescription = PlayableLibraryStepActivityContentFormulaModelIma
 enum class StepKind {
     Activity,
     Challenge,
+    Simulation,
     Check,
     Explanation,
     Hook,
@@ -130,6 +131,14 @@ sealed interface StepContent {
         val codeLanguage: CodeLanguageDescriptor? = null,
     ) : StepContent {
         override val kind get() = StepKind.Activity
+    }
+
+    data class Simulation(
+        val content: SimulationContent,
+        val carried: kotlin.collections.Map<String, Double> = emptyMap(),
+        val saved: List<Situation.Choice> = emptyList(),
+    ) : StepContent {
+        override val kind get() = StepKind.Simulation
     }
 
     data class Challenge(
@@ -237,6 +246,12 @@ data class LessonStep(
     val marks: StepMarks? = null,
 ) {
     val kind: StepKind get() = content.kind
+    val decision: Decision? get() =
+        when (val part = content) {
+            is StepContent.Activity -> part.frame.situation
+            is StepContent.Guess -> part.content.situation?.let { Decision(it.replays?.toInt()) }
+            else -> null
+        }
 }
 
 /** An explanation's activity to explore (main's `ActivityExplore`): its template's canvas with nothing to answer. */
@@ -249,6 +264,11 @@ data class ExploredActivity(
     val codeLanguage: CodeLanguageDescriptor? = null,
 )
 
+@kotlinx.serialization.Serializable
+data class Decision(
+    val replays: Int? = null,
+)
+
 /** What every activity template shares: the frame draws it, the template's renderer the rest. */
 @Immutable
 @kotlinx.serialization.Serializable
@@ -257,6 +277,7 @@ data class ActivityFrame(
     val prompt: String,
     val check: ActivityCheck,
     val data: ActivityData? = null,
+    val situation: Decision? = null,
     @kotlinx.serialization.Transient val hasSupportedCanvas: Boolean = true,
 )
 

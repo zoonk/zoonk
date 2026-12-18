@@ -59,4 +59,13 @@
     <string name="settings_app_language_pt" translatable="false">Português (Brasil)</string>
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
     <string name="settings_about_you_value">%1$s of %2$s</string>
+    <string name="settings_how_you_learn">How you learn</string>
+    <string name="settings_add">Add</string>
+    <string name="settings_edit_saying">Edit</string>
+    <string name="settings_remove_saying">Remove</string>
+    <string name="settings_saying_example">Explain with football examples</string>
+    <string name="settings_situations_first">Situations first</string>
+    <string name="settings_explanations_first">Explanations first</string>
+    <string name="settings_study_order">How lessons start</string>
+    <string name="settings_follows_study">Follows how you study</string>
 </resources>

@@ -10,6 +10,8 @@ val AppRoute.screen: String
 
             is AppRoute.Buddy -> "buddy"
 
+            is AppRoute.World -> "worlds"
+
             AppRoute.Collection -> "collection"
 
             is AppRoute.Chapter, is AppRoute.LanguageUnit -> "content"
@@ -35,7 +37,7 @@ val AppRoute.screen: String
             is AppRoute.Speaking -> "speaking"
 
             AppRoute.Settings, AppRoute.Preferences, AppRoute.Memory, AppRoute.PrivacySettings, AppRoute.Reminders,
-            AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit,
+            AppRoute.HowYouLearn, AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit,
             -> "settings"
 
             AppRoute.Profile -> "profile"

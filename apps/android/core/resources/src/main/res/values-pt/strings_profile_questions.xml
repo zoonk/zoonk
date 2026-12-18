@@ -48,17 +48,10 @@
   "profile_questions_saved": "972bf878cadbb54ae0e2d66674d379aa7c065c163d16d77ae510d2365aa57446",
   "profile_questions_skip_all": "a065d7f56e441988f2c80c04ab9726c1e280ef313a864dbf1913df46f85ba210",
   "profile_questions_skip_all_label": "c89b18f798a838766ca99ddd2fe1491f545c6bd1f5f8033f50b3eb185d64e6cd",
-  "profile_questions_something_else": "c44c7f602d8cae2b1d86e899dad3bb0c53241b2bbb4929418ab93670662d0668",
   "profile_questions_studies_description": "00ad59272fdcc5fd8ad31249f23da6effafe6efb5c06d152e5ffbd3927e94628",
   "profile_questions_studies_title": "1a6ffe128fb61ce920d0d0a1ce165c25a3e121fa4599fd392642b0370f99abf8",
   "profile_questions_subject": "d0d8491b519b6b784564b2866dddb2369f41d541340083a57a73c6f8b5688a17",
   "profile_questions_subject_placeholder": "347e6b05e5ff8125c6319481a3afe2e25e0697d00d406ab420d25205152b5489",
-  "profile_questions_suggested": "5e7d8f1dc5a61bab89777cc4e430617c3b79ec5f5b42499c394648dbb0b67b22",
-  "profile_questions_support_description": "07603b43daaa933d415b2bb11fa0ace28692b5f76ef8c452f0a62f53028b853c",
-  "profile_questions_support_note": "04e5c04ea435192828b53560318d561af44467b7805168c533a0ba0237c2abb5",
-  "profile_questions_support_note_help": "79c929cf45070e94765d43ff8268da507e9684b96a8db9a48d243122a4b9b6b2",
-  "profile_questions_support_note_help_settings": "124f20dfbfdafd3e21518908cd596f2d7ecc39dcbe4d9b754b0bfa8e82fc200b",
-  "profile_questions_support_placeholder": "4c3d3290f3442eab382a10866cf5c2d36152fa0e2c553c84f0d617d11253a323",
   "profile_questions_support_title": "ba489165b8c8fa53a89ce1c253c57ae55d4e630de6b7d337a91c191a221546d3",
   "profile_questions_title": "ed64658e0cb0c9079569a27a6a96335b8bd1a3d522aa9a6cf752f633fef18cda",
   "profile_questions_tools_other": "2869af2e128638debb51787d95450d06baaf2dee15c2edc4fc435f6d2e705702",
@@ -115,15 +108,8 @@
     <string name="profile_questions_conditions_description_settings">Opcional. Suas aulas se adaptam ao que você escolher.</string>
     <string name="profile_questions_condition_note">O que a gente precisa saber?</string>
     <string name="profile_questions_support_title">O que te ajuda a aprender?</string>
-    <string name="profile_questions_support_description">Escolha tudo o que te ajuda. Não precisa de rótulo nem diagnóstico.</string>
     <!-- Asks which grammatical forms (feminine, masculine or neutral wording) the app should use for words about the learner, such as "you're right". Not a question about pronouns or identity. -->
     <string name="profile_questions_address_title">Como a gente fala com você?</string>
-    <string name="profile_questions_suggested">Com base nas suas escolhas, a gente marcou o que costuma ajudar. Mude o que quiser.</string>
-    <string name="profile_questions_something_else">+ Algo mais que ajuda</string>
-    <string name="profile_questions_support_note">O que te ajuda, com suas palavras (opcional)</string>
-    <string name="profile_questions_support_placeholder">Ex.: entendo diagramas melhor do que textos</string>
-    <string name="profile_questions_support_note_help">A gente vai lembrar disso. Você pode apagar quando quiser nas Configurações.</string>
-    <string name="profile_questions_support_note_help_settings">A gente vai lembrar disso. Você pode apagar quando quiser.</string>
     <string name="profile_questions_your_day">Seu dia</string>
     <string name="profile_questions_for_fun">Por diversão</string>
     <string name="profile_questions_how_learn">Como você aprende</string>

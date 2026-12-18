@@ -1,0 +1,13 @@
+<resources>
+    <string name="situation_before">Before</string>
+    <string name="situation_now">Now</string>
+    <string name="situation_skip">Not now</string>
+    <string name="situation_world">Your world</string>
+    <string name="situation_carried">Carried over</string>
+    <string name="situation_rules">My rules</string>
+    <string name="situation_decisions">Decisions</string>
+    <string name="situation_restart">Start over</string>
+    <string name="situation_continue">Continue</string>
+    <string name="situation_done">%1$d of %2$d</string>
+    <string name="situation_decision">%1$s · %2$s</string>
+</resources>

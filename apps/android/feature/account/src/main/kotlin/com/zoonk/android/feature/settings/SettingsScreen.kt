@@ -164,6 +164,12 @@ fun SettingsScreen(
                             value = aboutYou?.let { (answered, total) -> { AboutYouValue(answered, total) } },
                         ),
                         SettingsPage(
+                            stringResource(R.string.settings_how_you_learn),
+                            AppRoute.HowYouLearn,
+                            current,
+                            R.drawable.ic_menu_book,
+                        ),
+                        SettingsPage(
                             stringResource(R.string.settings_memory),
                             AppRoute.Memory,
                             current,
@@ -289,6 +295,7 @@ private val SETTINGS_PAGES =
         AppRoute.Preferences,
         AppRoute.Reminders,
         AppRoute.AboutYou,
+        AppRoute.HowYouLearn,
         AppRoute.Memory,
         AppRoute.PrivacySettings,
         AppRoute.Subscription,

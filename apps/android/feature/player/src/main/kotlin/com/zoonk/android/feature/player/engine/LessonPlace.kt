@@ -24,7 +24,7 @@ internal fun LessonPlayerState.recordPlace(
             is LessonAction.CheckResolved -> step.content is StepContent.Guess
             is LessonAction.DontKnow, is LessonAction.RunResynced -> true
             LessonAction.Continue -> entered || revealed != before.revealed
-            LessonAction.ExplainFirst -> entered
+            LessonAction.SwitchOrder -> entered
             is LessonAction.SkipSkill -> entered && !action.opening
             else -> false
         }
@@ -36,7 +36,8 @@ internal fun LessonPlayerState.recordPlace(
     val reached = if (atMap) authored.lastIndex else maxOf(last, authored.indexOf(step.id))
     val id = authored.getOrNull(reached)?.stepUuid() ?: return this
     val stepId = step.id.stepUuid()
-    val guess = step.content is StepContent.Guess && step.id in results && step.id !in before.results
+    val confirmed = step.decision != null && step.id in revealed && step.id !in before.revealed
+    val guess = step.content is StepContent.Guess && (confirmed || (step.id in results && step.id !in before.results))
     val option = (answers[step.id] as? LessonAnswer.Hook)?.optionId
     val sample = action is LessonAction.DontKnow && step.id in skippedWritingStepIds
     val path =
@@ -57,7 +58,7 @@ internal fun LessonPlayerState.recordPlace(
             atMap = atMap,
             guesses =
                 if (guess && stepId != null) {
-                    guesses + LessonPlaceGuess(stepId = stepId, optionId = option)
+                    guesses.filterNot { it.stepId == stepId } + LessonPlaceGuess(stepId = stepId, optionId = option)
                 } else {
                     guesses
                 },
@@ -101,7 +102,14 @@ internal fun LessonPlayerState.restorePlace(
     for (guess in saved.guesses) {
         val id = guess.stepId.toString()
         if (id in protected || id in feedback) continue
-        val result = revealGuess(steps[id] ?: continue, guess.optionId) ?: continue
+        val step = steps[id] ?: continue
+        val option = guess.optionId
+        if (step.decision != null && step.content is StepContent.Guess && option != null) {
+            picks[id] = LessonAnswer.Hook(option)
+            shown[id] = 1
+            continue
+        }
+        val result = revealGuess(step, option) ?: continue
         guess.optionId?.let { picks[id] = LessonAnswer.Hook(it) }
         feedback[id] = result
     }

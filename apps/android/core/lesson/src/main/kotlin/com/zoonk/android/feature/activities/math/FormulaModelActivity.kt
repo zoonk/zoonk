@@ -42,6 +42,8 @@ import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ActivitySlider
 import com.zoonk.android.feature.activities.PLOT_RIGHT
 import com.zoonk.android.feature.activities.SnapRange
+import com.zoonk.android.feature.activities.assignmentAnswer
+import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.activities.plotStart
@@ -107,14 +109,17 @@ private fun FormulaModelBoard(
             ?.takeIf { props.isChecked }
             .orEmpty()
             .associate { it.name to it.`value` }
+    val replay = props.answer.assignmentPairs
     var sliders by rememberSaveable {
         mutableStateOf(
             startingValues(fields.variables).mapValues { (name, start) ->
-                answered[name] ?: start
+                replay?.get(name)?.toDoubleOrNull() ?: answered[name] ?: start
             },
         )
     }
-    var events by rememberSaveable { mutableStateOf(eventsOff(fields).mapValues { (name, off) -> answered[name] ?: off }) }
+    var events by rememberSaveable {
+        mutableStateOf(eventsOff(fields).mapValues { (name, off) -> replay?.get(name)?.toDoubleOrNull() ?: answered[name] ?: off })
+    }
     val view = remember(sliders, events) { modelView(fields, axis, charted, sliders, events) }
     val askedOutput = numeric?.let { askedOutputId(fields, it.output) }
     val places = props.roundedAnswer?.places?.toInt()
@@ -126,18 +131,23 @@ private fun FormulaModelBoard(
     val update = { nextSliders: ModelValues, nextEvents: ModelValues ->
         sliders = nextSliders
         events = nextEvents
-        if (numeric != null) props.onAnswerChange(formulaValue(fields, nextSliders + nextEvents, numeric.output)?.let(::numericAnswer))
+        val values = nextSliders + nextEvents
+        if (props.isExploring) {
+            props.onAnswerChange(assignmentAnswer(values.mapValues { it.value.toString() }))
+        } else if (numeric != null) {
+            props.onAnswerChange(formulaValue(fields, values, numeric.output)?.let(::numericAnswer))
+        }
     }
     val compared = view.compared?.let { (x, y) -> formatX(x) to formatOutput(charted, y) }
 
-    ActivityCanvas(description = description(fields, axis, charted, view, readouts, compared)) {
+    ActivityCanvas(description = fields.shapes?.alt ?: description(fields, axis, charted, view, readouts, compared)) {
         fields.title?.let { ActivityCanvasLabel(it) }
         if (!fields.events.isNullOrEmpty()) {
             ModelEvents(fields, events, disabled = props.isLocked) { name ->
                 update(sliders, events + (name to if (events[name] == 1.0) 0.0 else 1.0))
             }
         }
-        OutputReadouts(readouts)
+        if (fields.shapes == null || fields.outputs.singleOrNull()?.formula != axis.name) OutputReadouts(readouts)
         // At the compared input this line would repeat the readout, so it keeps its room and says nothing.
         compared?.let { (x, y) ->
             Text(
@@ -151,25 +161,30 @@ private fun FormulaModelBoard(
         val short = ticks.any { formatAmount(it, locale, charted.unit).length > 8 }
         val formatY = { tick: Double -> formatAmount(tick, locale, charted.unit, compact = short) }
         val left = plotStart(ticks.map(formatY))
-        FormulaChart(
-            ticks = ticks,
-            formatY = formatY,
-            axis = axis,
-            charted = charted,
-            view = view,
-            expected =
-                numeric?.let { check ->
-                    props.expected.numericValue?.takeIf { props.isChecked }?.let { y ->
-                        AnswerPoint(
-                            x = answerX(check.inputs, axis),
-                            y = y,
-                            label = formatModelOutput(y, locale, charted.unit ?: check.unit, places),
-                        )
-                    }
-                },
-            formatX = formatX,
-        )
-        view.baseline?.let { ModelLegend(it.kind, view.activeLabels) }
+        val shapes = fields.shapes
+        if (shapes != null) {
+            ModelShapes(shapes, sliders + events)
+        } else {
+            FormulaChart(
+                ticks = ticks,
+                formatY = formatY,
+                axis = axis,
+                charted = charted,
+                view = view,
+                expected =
+                    numeric?.let { check ->
+                        props.expected.numericValue?.takeIf { props.isChecked }?.let { y ->
+                            AnswerPoint(
+                                x = answerX(check.inputs, axis),
+                                y = y,
+                                label = formatModelOutput(y, locale, charted.unit ?: check.unit, places),
+                            )
+                        }
+                    },
+                formatX = formatX,
+            )
+        }
+        if (shapes == null) view.baseline?.let { ModelLegend(it.kind, view.activeLabels) }
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             val drives = formatOutput(charted, view.chartedNow)
             fields.variables.forEach { variable ->
@@ -180,7 +195,7 @@ private fun FormulaModelBoard(
                 val reading = if (start == current) current else "$start → $current"
                 ActivitySlider(
                     trackModifier =
-                        if (variable.name == axis.name) {
+                        if (shapes == null && variable.name == axis.name) {
                             Modifier.absolutePadding(
                                 left = left - 2.dp,
                                 right = PLOT_RIGHT - 2.dp,

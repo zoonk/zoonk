@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_reasoning_argument_ready": "749dbbf6c743a7f7a57196008c530b64b050d7200f1e25a1beec0e177d7ef753",
-  "activities_reasoning_claim": "d3f3bc352e5d4c7107f5526c145e61de9f39ec94ca26cf61ab75d9abdbb5435b",
-  "activities_reasoning_evidence": "9c33478889da6f99ecfa612932327cd4bf89a56248ee961ead68b2aed4342c68",
-  "activities_reasoning_evidence_chosen": "62e95732efc60c1a9f3dead1b28fc5f84d4373d030d893ea24f52c21b046b4eb",
-  "activities_reasoning_evidence_hint": "ff2dbc8fed030a9d67e899353ad43903efb6125bfbea4a9c71701adcfe5f22a7",
   "activities_reasoning_grid_all_filled": "97f8bbbfbebded1e8159f1cd3657a4fac8977974fb0d2fe02ef06fb59d0dffac",
   "activities_reasoning_grid_counted": "bddf361984e5711e3df9a9d0c06788aac197c49a3cc0dce8a47414e5df3959d5",
   "activities_reasoning_grid_filled": "cf2a0b2cd5d23ac729308548460675f864bf5f5ee1aa5e66121c4eb612a35290",
@@ -56,12 +51,6 @@
   "activities_reasoning_map_usa_states": "6fc3f8a2355a292389130788e5bebd72bab870d5ed8215f3d0c7128521023d7f",
   "activities_reasoning_map_world": "54cdb5014cd52b72b42567f8988e29ca89e0f862ab06a70554c962e2dbf56221",
   "activities_reasoning_map_world_continents": "a342b2838790d90f48ca7f65da699c1eaf7c7bfedda362da997831dfa92051b7",
-  "activities_reasoning_quote": "e75f8c70584646816b36e5a29a9fe9c7de47d0b74fdf2e2f83fe517598e5af36",
-  "activities_reasoning_quotes": "510c1db2c202aceb63e2e204969deb269b06029cfe39162c8f90b191a6b62224",
-  "activities_reasoning_reasoning": "66f50c8bab973ec5480b2794b6ef78493a947c58acfc4e04b933fac165741569",
-  "activities_reasoning_reasoning_chosen": "1c057a205ea80b82cf749fc18249956253cfbef856cbb8ce71fc0ec2b919b5e3",
-  "activities_reasoning_reasoning_hint": "1399fb05bc4ed81509a014e210954dd19c89608254f3666f992126c00e873c62",
-  "activities_reasoning_reasoning_next": "3324cbd081b20e53efb563158353d2d1fefa5bf3602028e6b45ef6829c7b592d",
   "activities_reasoning_source_mark": "065a283c3476f4d4fbb4dae72ca5731a80a457b924e2f2882df13c2a19c5feb1",
   "activities_reasoning_source_missed": "1956681971404c11f85a4ea078235f84ee5d35b8cd05d9dc1287337d65b11f15",
   "activities_reasoning_source_missed_passages": "824283094d2ad616d6d5da79b821f81c8ddde09102d07ad14f96ffda00da1565",
@@ -71,15 +60,7 @@
   "activities_reasoning_source_what_to_mark": "673c551fc7e428f449d0cdd4816926dba6757da532399ff491a29f1ad311fb64",
   "activities_reasoning_source_wrong_mark": "78799db2499de1c2ee9fcf67e01ba605ce4cb54c1e7d998c970346555820ee6b",
   "activities_reasoning_source_wrong_passages": "e55e177e174e269f070bd7b4c6326285f8f86dcf85c42cc44c6c43877748cf1e",
-  "activities_reasoning_source_you_marked": "25d58a7d0cd1616e1b17f57b31aa76e26cdac7a1dbb2c0108df46d10cdf507cb",
-  "activities_reasoning_strong": "2ad1669e65f49050434ad170feeca5e1ae15e7bf16f8c1e4107bdb863d4d767d",
-  "activities_reasoning_stronger_evidence": "c586de65e1327774a8b9864679b712f52ecfe078227cc14dd4fd9fdf81c916da",
-  "activities_reasoning_stronger_reasoning": "7b3ecc98c6ea6fb1115d0d1003d9150296510642f02fe9a6fc24fcf222728b39",
-  "activities_reasoning_take_quote_out": "95fc273be1bd71cb264323d9047f84be99121ca5549bc7248246ce03d85545dd",
-  "activities_reasoning_take_reasoning_out": "891ec483be25aee173abaf020a04b118d398d8b4262d7595c9d1bdba6c44bcd7",
-  "activities_reasoning_use_as_evidence": "fb4f3e2b1cf30de8e99ee9fb39a6b050317cb2c86fad17385ebe8a7326a306bc",
-  "activities_reasoning_use_as_reasoning": "7dfd5950f721627fd6e4de085b7e203e614622dae2eca4c5e7e1a38ec9ac788b",
-  "activities_reasoning_weak": "591805eca8334652e7c3644bca4dd36ce15bf4da6927addd90f92cf46bf167a6"
+  "activities_reasoning_source_you_marked": "25d58a7d0cd1616e1b17f57b31aa76e26cdac7a1dbb2c0108df46d10cdf507cb"
 }
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
@@ -197,28 +178,9 @@
     <!-- A place labeled on a map: use its usual name in your language. -->
     <string name="activities_reasoning_map_label_united_kingdom">Regno Unito</string>
     <!-- An argument the learner builds from a claim, a quote as evidence and a line of reasoning. -->
-    <string name="activities_reasoning_claim">Tesi</string>
-    <string name="activities_reasoning_evidence">Prova</string>
-    <string name="activities_reasoning_reasoning">Ragionamento</string>
     <!-- For TalkBack, after the learner puts a quote in the argument, like "Evidence: “It is too rash.”". The quote comes with its quotation marks. -->
-    <string name="activities_reasoning_evidence_chosen">Prova: %1$s</string>
     <!-- For TalkBack, after the learner puts a line of reasoning in the argument, like "Reasoning: Juliet herself sees the rush." -->
-    <string name="activities_reasoning_reasoning_chosen">Ragionamento: %1$s</string>
-    <string name="activities_reasoning_evidence_hint">Scegli o trascina la citazione che sostiene meglio la tesi</string>
-    <string name="activities_reasoning_reasoning_hint">Scegli o trascina la spiegazione di come la citazione dimostra la tesi</string>
-    <string name="activities_reasoning_reasoning_next">Poi: spiega come la citazione dimostra la tesi</string>
-    <string name="activities_reasoning_take_quote_out">Rimuovi la citazione</string>
-    <string name="activities_reasoning_take_reasoning_out">Rimuovi il ragionamento</string>
-    <string name="activities_reasoning_quotes">Citazioni</string>
     <!-- What tapping a quote does, read by TalkBack as "Double-tap to use as evidence". -->
-    <string name="activities_reasoning_use_as_evidence">usare come prova</string>
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
-    <string name="activities_reasoning_use_as_reasoning">usare come ragionamento</string>
-    <string name="activities_reasoning_argument_ready">La tua argomentazione è pronta. Controllala o togli una parte per modificarla.</string>
-    <string name="activities_reasoning_strong">Convincente</string>
-    <string name="activities_reasoning_weak">Debole</string>
-    <string name="activities_reasoning_stronger_evidence">Prova più convincente</string>
-    <string name="activities_reasoning_stronger_reasoning">Ragionamento più convincente</string>
     <!-- A quote from a source, in the language's quotation marks. -->
-    <string name="activities_reasoning_quote">«%1$s»</string>
 </resources>

@@ -42,9 +42,10 @@ import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.activities.opensTitle
 import com.zoonk.android.feature.activities.patternTableRenderer
-import com.zoonk.android.feature.activities.reasoning.argumentBuilderRenderer
 import com.zoonk.android.feature.activities.reasoning.combinationGridRenderer
 import com.zoonk.android.feature.activities.reasoning.mapExplorerRenderer
+import com.zoonk.android.feature.activities.reasoning.ruleBoardRenderer
+import com.zoonk.android.feature.activities.reasoning.slotsRenderer
 import com.zoonk.android.feature.activities.reasoning.sourceComparisonRenderer
 import com.zoonk.android.feature.activities.sorting.categorizeRenderer
 import com.zoonk.android.feature.activities.sorting.causeEffectChainRenderer
@@ -95,7 +96,8 @@ import com.zoonk.api.models.ActivityData.ActivityDataSourceValue as SourcedDataV
 val activityRenderers: Map<String, ActivityRenderer> =
     mapOf(
         "areaModel" to areaModelRenderer,
-        "argumentBuilder" to argumentBuilderRenderer,
+        "slots" to slotsRenderer,
+        "ruleBoard" to ruleBoardRenderer,
         "balance" to balanceRenderer,
         "beforeAfter" to beforeAfterRenderer,
         "categorize" to categorizeRenderer,
@@ -151,7 +153,12 @@ internal fun ActivityView(
 ) {
     val frame = content.frame
     val renderer = frame.renderer
-    val phase = if (result == null) ActivityPhase.Answering else ActivityPhase.Checked
+    val phase =
+        when {
+            step.decision != null -> ActivityPhase.Explore
+            result == null -> ActivityPhase.Answering
+            else -> ActivityPhase.Checked
+        }
     val activityAnswer = (answer as? LessonAnswer.Activity)?.answer
     val locked = state.phase != LessonPhase.Playing || step.isRequiredPictureDrawing
     val onAnswerChange = { next: ActivityAnswer? -> if (!locked) actions.select(next?.let(LessonAnswer::Activity)) }
@@ -163,7 +170,7 @@ internal fun ActivityView(
                 frame.template == "beforeAfter"
         }
     val check: @Composable () -> Unit = {
-        if (!ownsAnswer) {
+        if (!ownsAnswer && step.decision == null) {
             ActivityCheckArea(
                 frame.check,
                 activityAnswer,
@@ -204,7 +211,7 @@ internal fun ActivityView(
 
     // On a spread, a canvas the question asks about sits under its prompt; an interaction's canvas is the answer, so it stays
     // with the learner's turn.
-    val canvasOnScreen = part != StepPart.Whole && frame.check !is InteractionCheckValue && !ownsAnswer
+    val canvasOnScreen = step.decision == null && part != StepPart.Whole && frame.check !is InteractionCheckValue && !ownsAnswer
     val canvas: @Composable () -> Unit = {
         renderer?.let {
             ActivityPanelNote(frame, it.showsData(content.content)) { it.canvas(props) }

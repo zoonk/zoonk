@@ -308,10 +308,10 @@ fun ProfileQuestionScreen(
                         )
                     }
                     Button(
-                        onClick = { editor.save(question.id, memoryEnabled) },
+                        onClick = { editor.save(question.id) },
                         busy = editor.saving,
                         enabled =
-                            canEdit && editor.canSave(memoryEnabled) && !editor.saving &&
+                            canEdit && editor.canSave() && !editor.saving &&
                                 editor.source == question,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -340,8 +340,6 @@ fun ProfileQuestionScreen(
                             editor.draft,
                             editor::change,
                             enabled = canEdit && !editor.saving && editor.source == question,
-                            memoryEnabled = memoryEnabled,
-                            inSettings = true,
                         )
                     }
                 }
@@ -413,27 +411,24 @@ internal class ProfileQuestionViewModel(
         if (source?.id != ProfileQuestion.CONDITIONS) saved = value
     }
 
-    fun canSave(memoryEnabled: Boolean): Boolean {
+    fun canSave(): Boolean {
         val question = source ?: return false
         val sent = draft.submitted(question)
-        if (!sent.empty(question.id, memoryEnabled)) return sent.valid(question.id, memoryEnabled)
+        if (!sent.empty(question.id)) return sent.valid(question.id)
         return question.status == ProfileQuestionView.Status.ANSWERED ||
             (sent.declined && (question.id == ProfileQuestion.WORK || question.id == ProfileQuestion.ADDRESS_FORM))
     }
 
-    fun save(
-        question: ProfileQuestion,
-        memoryEnabled: Boolean,
-    ) {
+    fun save(question: ProfileQuestion) {
         val source = source
-        if (saving || source?.id != question || !canSave(memoryEnabled)) return
+        if (saving || source?.id != question || !canSave()) return
         saving = true
         failure.clear()
         val submitted = draft.submitted(source)
-        val answer = if (submitted.empty(question, memoryEnabled)) submitted.copy(declined = true) else submitted
+        val answer = if (submitted.empty(question)) submitted.copy(declined = true) else submitted
         val started = visit.number
         viewModelScope.launch {
-            when (store.answer(answer.input(question, memoryEnabled))) {
+            when (store.answer(answer.input(question))) {
                 is MutationResult.Done -> answered.send(started, Unit)
                 MutationResult.Obsolete -> Unit
                 is MutationResult.Failed -> failure.send(started, Unit)
@@ -444,7 +439,7 @@ internal class ProfileQuestionViewModel(
 }
 
 @Composable
-private fun ProfilePage(
+internal fun ProfilePage(
     navigator: AppNavigator,
     title: String,
     bar: (@Composable ColumnScope.() -> Unit)? = null,

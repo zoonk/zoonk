@@ -91,6 +91,7 @@ data class PlayableLesson(
      */
     val goalConnection: String? = null,
     val place: LessonPlace? = null,
+    val order: com.zoonk.api.models.PlayerLessonOrder? = null,
 )
 
 fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
@@ -167,7 +168,7 @@ fun PlayableLibraryStep.toLessonStep(index: Int = 0): LessonStep = supportedStep
 private val StepContent.isKnown: Boolean
     get() =
         when (this) {
-            is StepContent.Activity, is StepContent.Map, is StepContent.Unsupported -> true
+            is StepContent.Simulation, is StepContent.Activity, is StepContent.Map, is StepContent.Unsupported -> true
             is StepContent.Challenge -> content.knownBy(ChallengeStepContent.serializer())
             is StepContent.Check -> content.knownBy(CheckStepContent.serializer())
             is StepContent.Explanation -> content.copy(explore = null).knownBy(ExplanationStepContent.serializer())
@@ -224,6 +225,27 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                     picture = picture,
                     position = position.toInt(),
                     marks = marks,
+                )
+            }
+        }
+
+        is PlayableLibraryStep.PlayableLibraryStepSimulationValue -> {
+            with(value) {
+                teaching(
+                    id.toString(),
+                    skillId?.toString(),
+                    StepContent.Simulation(
+                        runCatching { ApiJson.decodeFromJsonElement(SimulationContent.serializer(), content) }.getOrNull()
+                            ?: return@with null,
+                    ),
+                    image,
+                    imagePending,
+                    pictureWaitStartedAt,
+                    optionPictures,
+                    citation,
+                    picture,
+                    position.toInt(),
+                    marks,
                 )
             }
         }

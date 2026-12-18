@@ -8,7 +8,7 @@ import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.android.ui.components.TaskSegment
 
-enum class PrimaryLabel { Check, Confirm, Continue, NextStep, SeeAnswer, SeeHowItWent, Start, TryAgain }
+enum class PrimaryLabel { Keep, SaveRule, Check, Confirm, Continue, NextStep, SeeAnswer, SeeHowItWent, Start, TryAgain }
 
 /** [reveals]: a guess with nothing picked, whose See answer shows the answer without one (main's `reveal`). */
 @Immutable
@@ -29,7 +29,6 @@ data class LessonScreen(
     val step: LessonStep?,
     val primary: PrimaryAction?,
     val segments: List<TaskSegment>,
-    val canExplainFirst: Boolean,
     val canGoBack: Boolean,
     val canGoForward: Boolean,
     val canKnowThis: Boolean,
@@ -65,6 +64,12 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     if (phase == LessonPhase.Feedback) return PrimaryAction(isCheck = false, label = PrimaryLabel.Continue)
     if (missedTry != null) return PrimaryAction(isCheck = false, label = PrimaryLabel.TryAgain)
     if (phase == LessonPhase.Checking) return copy(phase = LessonPhase.Playing).primaryAction(step)?.copy(busy = true, enabled = false)
+    (step.content as? StepContent.Simulation)?.let { return simulationPrimary(step.id, it) }
+    if (step.decision != null) {
+        val guess = step.content is StepContent.Guess
+        val picking = guess && step.id !in revealed
+        return PrimaryAction(false, if (picking) PrimaryLabel.Confirm else PrimaryLabel.Continue, enabled = !picking || step.id in answers)
+    }
     if (step.isReadStep) return PrimaryAction(isCheck = false, label = readLabel(step))
 
     val challenge = step.content as? StepContent.Challenge
@@ -145,7 +150,6 @@ fun LessonPlayerState.screen(): LessonScreen {
         step = step,
         primary = step?.let(::primaryAction),
         segments = segments(),
-        canExplainFirst = isPlaying && step != null && step.isQuestionStep && step.id !in answers && explanationsAfter().isNotEmpty(),
         canGoBack = step != null && canGoBack,
         canGoForward =
             step != null && run !is LessonRun.Refused &&

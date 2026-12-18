@@ -707,7 +707,14 @@ class LessonStartTest {
 
     @Test fun explainFirstKeepsItsQuestionBlankWhenTheRunArrives() =
         runTest(dispatcher) {
-            lesson = playable(listOf(checkStep(ONE), explanationStep(FIRST), checkStep(TWO)))
+            lesson =
+                playable(
+                    listOf(
+                        checkStep(ONE),
+                        explanationStep(FIRST, explains = 0).copy(position = 1),
+                        checkStep(TWO).copy(position = 2),
+                    ),
+                )
             api.load = LessonLoad.Ready(lesson)
             api.runAnswers = answered(ONE)
             api.startGate = CompletableDeferred()
@@ -716,7 +723,7 @@ class LessonStartTest {
             runCurrent()
 
             vm.act()
-            vm.dispatch(LessonAction.ExplainFirst)
+            vm.dispatch(LessonAction.SwitchOrder)
             assertEquals(
                 FIRST,
                 vm.state.value

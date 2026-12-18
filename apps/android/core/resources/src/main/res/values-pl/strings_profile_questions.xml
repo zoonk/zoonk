@@ -48,17 +48,10 @@
   "profile_questions_saved": "0baeaeea295af9684d34a2c8730cfac2b77fdae6181182c7c8618abeef20c2d7",
   "profile_questions_skip_all": "36d571455753b0f6e6e7d9e2cfe7bbf03261ccb8355e10747077703a881810b0",
   "profile_questions_skip_all_label": "5534b24571a03b86dbce2ce015cd592f4aeb3cae0b2153f178c517a3cb9720c3",
-  "profile_questions_something_else": "c7e094cd6eadc3a5c9c0c82dfc5077ce8016cca9109b12e8016cf78faecb863a",
   "profile_questions_studies_description": "d707db814eb1ae49bd116007f39adef73b9825eeefb5b5c3b687085688d8b8d9",
   "profile_questions_studies_title": "567bfc1eb831f627d9cc938e9bcf46c8ecf91e0fcb12b626a85ff02473f61f8c",
   "profile_questions_subject": "6ac72b5c162141b3b5767478400661a0e930f6185c177ca410a21107dfb5c3b0",
   "profile_questions_subject_placeholder": "3d97a2469f31918676335307eddbeed8371fb308252c8ec8198306b00ca9ccea",
-  "profile_questions_suggested": "b7ddca9f6385f663f422263efa70b2c2b863b85756fc7e92102a8d2c5ad117bc",
-  "profile_questions_support_description": "d04a7123a9721b049f347650e65401b61c396c9cd72eade8eb3093868e10ef3a",
-  "profile_questions_support_note": "54585f07b6707f13040014e4d93d48d9918aa3fb77421f7e833c78f8a0b39e5a",
-  "profile_questions_support_note_help": "6d680e38a738e96f972ae56873fce56c3984a9bfb1e17e7e6899e9cf6b53fc07",
-  "profile_questions_support_note_help_settings": "06091de7e394587f355976a909acf059e3ee07c379ef07cec1dd062bcdb5a754",
-  "profile_questions_support_placeholder": "4535ef680ad419e539c2fea168e9b5fa528b1c4f005a72547f2bdc99790f3a5f",
   "profile_questions_support_title": "1bc28d6343d90c7201cb35f4f341e01f43ed6f08bc33797105f409002e032b32",
   "profile_questions_title": "b8b366db9e3f8b8a862d91b04bb076248d8b89e93b2bd54cee877e0ed9991669",
   "profile_questions_tools_other": "04f058e206b4a323cd5eb894985c540710d3bfe379a7657159dbcfaaefce9ab2",
@@ -115,15 +108,8 @@
     <string name="profile_questions_conditions_description_settings">Opcjonalne. Twoje lekcje dostosowują się do wybranych odpowiedzi.</string>
     <string name="profile_questions_condition_note">Co powinniśmy wiedzieć?</string>
     <string name="profile_questions_support_title">Co pomaga ci w nauce?</string>
-    <string name="profile_questions_support_description">Wybierz wszystko, co ci pomaga. Nie musisz niczego nazywać ani mieć diagnozy.</string>
     <!-- Asks which grammatical forms (feminine, masculine or neutral wording) the app should use for words about the learner, such as "you're right". Not a question about pronouns or identity. -->
     <string name="profile_questions_address_title">Jak mamy się do ciebie zwracać?</string>
-    <string name="profile_questions_suggested">Na podstawie twoich wyborów zaznaczyliśmy to, co często pomaga. Zmień, co chcesz.</string>
-    <string name="profile_questions_something_else">+ Coś jeszcze, co mi pomaga</string>
-    <string name="profile_questions_support_note">Napisz własnymi słowami, co ci pomaga (opcjonalnie)</string>
-    <string name="profile_questions_support_placeholder">Np. lepiej rozumiem schematy niż tekst</string>
-    <string name="profile_questions_support_note_help">Zapamiętamy to. Możesz to w każdej chwili usunąć w Ustawieniach.</string>
-    <string name="profile_questions_support_note_help_settings">Zapamiętamy to. Możesz to usunąć w każdej chwili.</string>
     <string name="profile_questions_your_day">Twój dzień</string>
     <string name="profile_questions_for_fun">Zainteresowania</string>
     <string name="profile_questions_how_learn">Sposób nauki</string>

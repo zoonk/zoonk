@@ -99,10 +99,6 @@ fun profileQuestionDescription(
                 }
             }
 
-            ProfileQuestion.LEARNING_SUPPORT -> {
-                R.string.profile_questions_support_description
-            }
-
             else -> {
                 null
             }
@@ -116,13 +112,9 @@ fun ProfileQuestionBody(
     draft: ProfileDraft,
     onChange: (ProfileDraft) -> Unit,
     enabled: Boolean = true,
-    memoryEnabled: Boolean = true,
     role: String? = null,
-    suggested: Boolean = false,
     declineAsSkip: Boolean = false,
-    inSettings: Boolean = false,
 ) {
-    var noteOpen by rememberSaveable(question.id) { mutableStateOf(false) }
     val choices = question.options.map { Choice(it.id, it.label, it.description) }
     val label = profileQuestionTitle(question.id)
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -226,40 +218,29 @@ fun ProfileQuestionBody(
             }
 
             ProfileQuestion.LEARNING_SUPPORT -> {
-                if (suggested) {
-                    Text(
-                        stringResource(R.string.profile_questions_suggested),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                val field = remember { TextFieldState(draft.text) }
+                ProfileField(field, stringResource(R.string.profile_questions_support_title), 300, enabled) {
+                    onChange(draft.copy(text = it, declined = false))
                 }
-                CheckList(
-                    choices = choices,
-                    value = draft.picks,
-                    label = label,
-                    readOnly = !enabled,
-                    onToggle = { id -> onChange(draft.toggle(id)) },
-                )
-                if (memoryEnabled) {
-                    if (noteOpen || draft.text.isNotEmpty()) {
-                        ProfileText(
-                            draft.text,
-                            R.string.profile_questions_support_note,
-                            300,
-                            enabled,
-                            placeholder = R.string.profile_questions_support_placeholder,
-                            help =
-                                if (inSettings) {
-                                    R.string.profile_questions_support_note_help_settings
-                                } else {
-                                    R.string.profile_questions_support_note_help
-                                },
-                        ) { onChange(draft.copy(text = it, declined = false)) }
-                    } else {
-                        TextButton(
-                            onClick = { noteOpen = true },
-                            enabled = enabled,
-                        ) { Text(stringResource(R.string.profile_questions_something_else)) }
+                if (enabled) {
+                    SelectionChips {
+                        listOf(
+                            R.string.profile_questions_try,
+                            R.string.profile_questions_explain,
+                            R.string.profile_questions_short,
+                        ).forEach { id ->
+                            val sentence = stringResource(id)
+                            if (sentence !in draft.text) {
+                                val typed = draft.text.trimEnd()
+                                val next =
+                                    when {
+                                        typed.isEmpty() -> sentence
+                                        typed.last() in ".!?。！？" -> "$typed $sentence"
+                                        else -> "$typed. $sentence"
+                                    }
+                                SelectionChip(sentence, false, { field.setTextAndPlaceCursorAtEnd(next) }, enabled = next.length <= 300)
+                            }
+                        }
                     }
                 }
             }
@@ -291,7 +272,7 @@ fun ProfileQuestionBody(
                             }
                         key(id) {
                             ProfileField(
-                                draft.subjects[id].orEmpty(),
+                                remember(id) { TextFieldState(draft.subjects[id].orEmpty()) },
                                 field,
                                 80,
                                 enabled,
@@ -443,12 +424,12 @@ private fun ProfileText(
     help: Int? = null,
     onChange: (String) -> Unit,
 ) {
-    ProfileField(value, stringResource(label), limit, enabled, modifier, placeholder, help, onChange)
+    ProfileField(remember { TextFieldState(value) }, stringResource(label), limit, enabled, modifier, placeholder, help, onChange)
 }
 
 @Composable
 private fun ProfileField(
-    value: String,
+    field: TextFieldState,
     label: String,
     limit: Int,
     enabled: Boolean,
@@ -457,7 +438,6 @@ private fun ProfileField(
     help: Int? = null,
     onChange: (String) -> Unit,
 ) {
-    val field = remember { TextFieldState(value) }
     field.ObserveEdits(onChange)
     OutlinedTextField(
         state = field,

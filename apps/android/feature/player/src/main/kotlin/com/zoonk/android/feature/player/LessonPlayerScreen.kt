@@ -101,6 +101,7 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.PrimaryLabel
+import com.zoonk.android.feature.player.engine.canSwitchOrder
 import com.zoonk.android.feature.player.engine.hasWordBank
 import com.zoonk.android.feature.player.engine.isMatchBoard
 import com.zoonk.android.feature.player.engine.isNumberAnswer
@@ -108,6 +109,7 @@ import com.zoonk.android.feature.player.engine.isReadStep
 import com.zoonk.android.feature.player.engine.lessonMap
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.screen
+import com.zoonk.android.feature.player.engine.showOrderNotice
 import com.zoonk.android.feature.player.engine.shownStep
 import com.zoonk.android.feature.player.language.LessonLanguage
 import com.zoonk.android.feature.player.language.PromptAudio
@@ -191,6 +193,7 @@ import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.scaffold.spreadShows
 import com.zoonk.api.models.LearnerSummaryBuddy
+import com.zoonk.api.models.LessonOrder
 import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -297,8 +300,6 @@ fun LessonPlayer(
                 }
 
                 override fun dontKnow(stepId: String) = viewModel.dispatch(LessonAction.DontKnow(stepId))
-
-                override fun explainFirst() = viewModel.dispatch(LessonAction.ExplainFirst)
 
                 override val cantTalk get() = viewModel.cantTalk
 
@@ -931,6 +932,26 @@ private fun Notice(
         return
     }
 
+    if (state.showOrderNotice && state.notice == null) {
+        NoticeLine(
+            R.drawable.ic_menu_book,
+            stringResource(
+                if (state.order.current ==
+                    LessonOrder.TRY_FIRST
+                ) {
+                    R.string.player_order_try
+                } else {
+                    R.string.player_order_explain
+                },
+            ),
+        ) {
+            TextButton(
+                onClick = viewModel::changeDefaultOrder,
+                edge = ButtonEdge.End,
+            ) { Text(stringResource(R.string.player_order_change)) }
+        }
+        return
+    }
     val (icon, text) =
         when (state.notice) {
             null -> {
@@ -1127,6 +1148,28 @@ private fun ScreenMenu(
             )
             if (canSkipWriting || canKnowThis || showsMap || report != null || soundsEnabled != null || scriptSwitch != null) {
                 HorizontalDivider()
+            }
+            if (state?.canSwitchOrder == true) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(
+                                if (state.order.other ==
+                                    LessonOrder.TRY_FIRST
+                                ) {
+                                    R.string.player_try_first
+                                } else {
+                                    R.string.player_explain_first
+                                },
+                            ),
+                        )
+                    },
+                    onClick = {
+                        open = false
+                        viewModel.dispatch(LessonAction.SwitchOrder)
+                    },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_menu_book), contentDescription = null) },
+                )
             }
             if (canSkipWriting) {
                 DropdownMenuItem(

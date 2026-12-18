@@ -36,12 +36,14 @@ fun explanationStep(
     visual: StepVisual? = null,
     exampleIdea: String? = null,
     everydayExample: String? = null,
+    explains: Long? = null,
 ) = LessonStep(
     id,
     skillId,
     StepContent.Explanation(
         ExplanationStepContent(
             text = "Idea $id",
+            explains = explains,
             title = "Title $id",
             visual = visual,
             exampleLineSlot =
@@ -50,20 +52,23 @@ fun explanationStep(
     ),
 )
 
-fun workedExampleStep(id: String) =
-    LessonStep(
-        id,
-        null,
-        StepContent.WorkedExample(
-            WorkedExampleStepContent(
-                problem = "What is 25% of 80?",
-                result = "20",
-                steps =
-                    listOf("Split 80 into four parts", "Each part is 20", "So 25% is 20")
-                        .map { PlayableLibraryStepWorkedExampleContentStepsInner(text = it) },
-            ),
+fun workedExampleStep(
+    id: String,
+    explains: Long? = null,
+) = LessonStep(
+    id,
+    null,
+    StepContent.WorkedExample(
+        WorkedExampleStepContent(
+            problem = "What is 25% of 80?",
+            explains = explains,
+            result = "20",
+            steps =
+                listOf("Split 80 into four parts", "Each part is 20", "So 25% is 20")
+                    .map { PlayableLibraryStepWorkedExampleContentStepsInner(text = it) },
         ),
-    )
+    ),
+)
 
 /** [checkStep]'s options: a miss shows the right one as its heading, so they read as a real question's. */
 const val RIGHT_OPTION = "Tiny water droplets"
