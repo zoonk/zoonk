@@ -268,11 +268,12 @@ final class LessonPlayerStore {
   /// A 401 signs the session that opened the lesson out, and the lesson reloads for whoever is
   /// signed in.
   private func write<Value: Sendable>(
-    invalidating domains: Set<DataDomain> = [], _ operation: (String) async throws -> Value
+    invalidating domains: Set<DataDomain> = [], wrote: (Value) -> Bool = { _ in true },
+    _ operation: (String) async throws -> Value
   ) async -> MutationResult<Value> {
     let expected = identity
 
-    return await cache.mutate(invalidating: domains) { identity in
+    return await cache.mutate(invalidating: domains, wrote: wrote) { identity in
       guard identity == expected else {
         throw CancellationError()
       }
@@ -458,6 +459,7 @@ final class LessonPlayerStore {
       self.replay = nil
     }
     state.resume(from: known, place: replayPlace ?? lesson.place)
+    reopenRun(&state, saved: lesson.situations?.saved ?? [:])
     workedHere = []
     if let firstAnswer, state.results.isEmpty {
       state.pickFirst(firstAnswer)
@@ -1098,6 +1100,19 @@ final class LessonPlayerStore {
     }
   }
 
+  /// A run the lesson opens on starts from the learner's last moves, picked but not confirmed, as
+  /// the run view does when it's reached; every read builds the state again, so it's set here too.
+  private func reopenRun(_ state: inout LessonPlayerState, saved: [String: [SituationChoice]]) {
+    guard let step = state.currentStep, case .simulation(let content) = step.content,
+      content.screen == .run, state.answers[step.id] == nil,
+      let last = saved[step.id], !last.isEmpty
+    else {
+      return
+    }
+
+    state.select(.simulation(choices: last, optionId: nil), for: step.id)
+  }
+
   func continueLesson() {
     act()
     explaining = nil
@@ -1228,7 +1243,7 @@ final class LessonPlayerStore {
       let api = api
       let stepId = step.id
       writeInOrder {
-        let result = await self.write(invalidating: [.worlds]) { token in
+        let result = await self.write(invalidating: [.worlds], wrote: { $0 != nil }) { token in
           try await api.saveRule(goalId: goalId, stepId: stepId, rule: rule, token: token)
         }
 
