@@ -33,6 +33,8 @@ struct ReplyPrompt: View {
   @Environment(\.isPaneSplit) private var split
   @Environment(\.answerArrives) private var arrives
   @ScaledMetric(relativeTo: .body) private var turnReserve: CGFloat = 542
+  /// Beside the turn, the page holds only the partner, their newest line and its margins.
+  @ScaledMetric(relativeTo: .body) private var paneReserve: CGFloat = 200
   @Environment(\.replyLine) private var reply
   @Environment(\.sentReplies) private var sent
   @Environment(\.lessonAudio) private var audio
@@ -72,8 +74,10 @@ struct ReplyPrompt: View {
               history(past.suffix(1))
               Color.clear.frame(height: 0)
             }
+            // The oldest lines leave first, so their newest line stays in sight.
             .frame(
-              maxHeight: split ? nil : min(CGFloat(past.count) * 44, max(0, height - turnReserve)),
+              maxHeight: min(
+                CGFloat(past.count) * 44, max(0, height - (split ? paneReserve : turnReserve))),
               alignment: .bottom)
           }
 
