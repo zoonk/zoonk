@@ -14,8 +14,10 @@ final class CodeHints {
   private var focus: Components.Schemas.ActivityHintFocus?
   let lessonID: String
   let template: String
+  private let onShown: () -> Void
 
-  init(lessonID: String, template: String) {
+  init(lessonID: String, template: String, onShown: @escaping () -> Void) {
+    self.onShown = onShown
     self.lessonID = lessonID
     self.template = template
   }
@@ -24,16 +26,16 @@ final class CodeHints {
     focus?.kind == kind ? focus?.index : nil
   }
 
-  func edited() {
+  func change() {
     progress.change()
     problem = nil
+    focus = nil
   }
 
-  func change(_ kind: Components.Schemas.ActivityHintFocus.KindPayload? = nil, line: Int? = nil) {
-    edited()
-    if kind == nil || (focus?.kind == kind && (line == nil || line == focus?.index)) {
-      focus = nil
-    }
+  func rerun() {
+    problem = nil
+    if progress.pending { change() }
+    if focus?.kind == .outputRow { focus = nil }
   }
 
   func clearWhenAvailable(_ limit: HelpLimit) async {
@@ -49,7 +51,6 @@ final class CodeHints {
       return
     }
     guard progress.ask() else { return }
-    problem = nil
     request = CodeHintRequest(previousHint: progress.previous, work: work())
     UsageAnalytics.track(
       .activityHintAsked(lessonID: lessonID, template: template, number: progress.written + 1))
@@ -60,22 +61,22 @@ final class CodeHints {
     switch result {
     case .hinted(let hint):
       if progress.receive(hint.text) {
+        problem = nil
         focus = hint.focus?.value1
+        onShown()
         UsageAnalytics.track(
           .activityHintShown(lessonID: lessonID, template: template, number: progress.written))
       }
-    case .alreadyAsked:
-      progress.failed(alreadyAsked: true)
-      problem = .failed
-    case .failed, .refused:
-      progress.failed(alreadyAsked: false)
-      if case .refused(let refusal) = result, let limit = refusal.limit {
-        problem = .limit(limit)
-      } else {
-        problem = .failed
-      }
-    case nil:
-      progress.failed(alreadyAsked: true)
+    case .alreadyAsked, nil:
+      progress.cancel()
+    case .refused(let refusal):
+      focus = nil
+      progress.failed(refused: true)
+      problem = refusal.limit.map(Problem.limit)
+    case .failed:
+      focus = nil
+      progress.failed(refused: false)
+      problem = progress.solution ? nil : .failed
     }
   }
 }
@@ -87,7 +88,7 @@ struct LessonCodeHints: ViewModifier {
   let load: (CodeHintRequest) async -> CodeHintOutcome?
 
   init(
-    state: LessonPlayerState, step: LessonStep,
+    state: LessonPlayerState, step: LessonStep, onShown: @escaping () -> Void,
     load: @escaping (CodeHintRequest) async -> CodeHintOutcome?
   ) {
     self.load = load
@@ -95,7 +96,9 @@ struct LessonCodeHints: ViewModifier {
     if state.quickCheck == nil, case .activity(let activity) = step.content,
       activity.template == "codeRunner" || activity.template == "sqlPlayground"
     {
-      _hints = State(initialValue: CodeHints(lessonID: state.lessonId, template: activity.template))
+      _hints = State(
+        initialValue: CodeHints(
+          lessonID: state.lessonId, template: activity.template, onShown: onShown))
     }
   }
 
@@ -109,7 +112,7 @@ struct LessonCodeHints: ViewModifier {
         hints.resolve(outcome)
       }
       .onChange(of: result?.isCorrect) { _, correct in
-        guard let hints, correct == true, hints.progress.previous != nil else { return }
+        guard let hints, correct == true, hints.progress.usedHelp else { return }
         UsageAnalytics.track(
           .activityMatchedAfterHint(lessonID: hints.lessonID, template: hints.template))
       }
@@ -169,9 +172,12 @@ struct ActivityHintRow<Content: View>: View {
   }
 }
 
-struct HintNoteShown: PreferenceKey {
-  static var defaultValue: String? { nil }
-  static func reduce(value: inout String?, nextValue: () -> String?) {
+struct HintNoteShown: PreferenceKey, Equatable {
+  let text: String
+  let bottom: CGFloat
+
+  static var defaultValue: Self? { nil }
+  static func reduce(value: inout Self?, nextValue: () -> Self?) {
     value = nextValue() ?? value
   }
 }
@@ -180,6 +186,7 @@ struct CodeHintNote: View {
   @Environment(CodeHints.self) private var hints: CodeHints?
   let checked: Bool
   var authored: String?
+  @State private var noteHeight: CGFloat = 40
   static let id = "code-hint"
 
   private static let failed = LocalizedStringResource(
@@ -187,9 +194,10 @@ struct CodeHintNote: View {
     comment: "The hint request failed or was already sent")
 
   var body: some View {
-    let text = hints?.progress.previous ?? authored
+    let text = hints?.progress.visible ?? authored
     let problem = hints?.problem
-    if text != nil || problem != nil || hints?.progress.pending == true {
+    let empty = text == nil && problem == nil
+    if !empty || hints?.progress.pending == true || hints?.progress.asked == true {
       Group {
         switch problem {
         case .limit(let limit):
@@ -203,12 +211,22 @@ struct CodeHintNote: View {
           }
         }
       }
-      .frame(minHeight: 40, alignment: .topLeading)
-      .opacity(checked ? 0 : 1)
-      .disabled(checked)
-      .accessibilityHidden(checked)
+      .frame(minHeight: empty ? noteHeight : 40, alignment: .topLeading)
+      .onGeometryChange(for: CGFloat.self, of: \.size.height) { noteHeight = $0 }
+      .opacity(checked || empty ? 0 : 1)
+      .disabled(checked || empty)
+      .accessibilityHidden(checked || empty)
       .id(Self.id)
-      .preference(key: HintNoteShown.self, value: checked ? nil : problem == nil ? text : "problem")
+      .background {
+        if !checked, let message = problem == nil ? text : "problem" {
+          GeometryReader { geometry in
+            Color.clear.preference(
+              key: HintNoteShown.self,
+              value: HintNoteShown(
+                text: message, bottom: geometry.frame(in: .named(Self.id)).maxY))
+          }
+        }
+      }
       .announcesStatus(checked ? nil : announcement(problem, text))
     }
   }

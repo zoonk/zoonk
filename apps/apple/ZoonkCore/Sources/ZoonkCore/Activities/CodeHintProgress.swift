@@ -8,12 +8,15 @@ public struct CodeHintProgress: Sendable {
   public private(set) var clock = 0
   public private(set) var remaining = Duration.seconds(seconds)
   public private(set) var offered = false
-  public private(set) var asked = false
+  public var asked: Bool { written > 0 || failedOnce }
   public private(set) var written = 0
   public private(set) var solution = false
   public private(set) var previous: String?
   public private(set) var pending = false
+  public private(set) var visible: String?
+  public var usedHelp: Bool { previous != nil }
   private var stale = false
+  private var failedOnce = false
 
   public init() {}
 
@@ -39,26 +42,35 @@ public struct CodeHintProgress: Sendable {
     guard !pending, !solution else { return false }
     pending = true
     stale = false
-    asked = true
     return true
   }
 
   public mutating func change() {
+    visible = nil
     stale = true
   }
 
   public mutating func receive(_ text: String) -> Bool {
     guard pending else { return false }
     pending = false
+    failedOnce = false
     written += 1
     solution = written == 2
     guard !stale else { return false }
+    visible = text
     previous = text
     return true
   }
 
-  public mutating func failed(alreadyAsked: Bool) {
+  public mutating func cancel() {
     pending = false
-    solution = !alreadyAsked
+  }
+
+  public mutating func failed(refused: Bool) {
+    guard pending else { return }
+    pending = false
+    visible = nil
+    solution = refused || failedOnce
+    failedOnce = true
   }
 }

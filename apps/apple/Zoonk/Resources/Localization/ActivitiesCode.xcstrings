@@ -5349,6 +5349,9 @@
           }
         }
       }
+    },
+    "Line %lld not read" : {
+      "comment" : "VoiceOver: the program did not read this input line"
     }
   },
   "version" : "1.1"

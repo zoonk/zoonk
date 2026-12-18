@@ -25,24 +25,26 @@ struct SQLPlaygroundFields: Decodable, Sendable {
     /// Core's `gradeRows`: the same columns whatever their case, and the same rows, in order
     /// when order matters.
     func matches(_ result: SQLResult) -> Bool {
+      guard let difference = difference(from: result) else { return false }
+      return difference.extra.isEmpty && difference.missing.isEmpty
+        && (!orderMatters || result.rows == rows)
+    }
+
+    func difference(from result: SQLResult) -> (extra: IndexSet, missing: IndexSet)? {
       guard result.columns.map({ $0.lowercased() }) == columns.map({ $0.lowercased() }) else {
-        return false
+        return nil
       }
 
-      if orderMatters {
-        return result.rows == rows
-      }
-
-      var remaining = rows
-      for row in result.rows {
-        guard let index = remaining.firstIndex(of: row) else {
-          return false
+      var missing = IndexSet(rows.indices)
+      var extra = IndexSet()
+      for (index, row) in result.rows.enumerated() {
+        if let match = missing.first(where: { rows[$0] == row }) {
+          missing.remove(match)
+        } else {
+          extra.insert(index)
         }
-
-        remaining.remove(at: index)
       }
-
-      return remaining.isEmpty
+      return (extra, missing)
     }
   }
 
@@ -136,14 +138,17 @@ private struct SQLPlaygroundCanvas: View {
   }
 
   private var revealed: Bool { isChecked && context.answer?.kind == "revealed" }
-  private var showsSolution: Bool { revealed && !toggled }
+  private var offersSolution: Bool {
+    context.phase == .checked(isCorrect: false) && (hints != nil || revealed)
+  }
+  private var showsSolution: Bool { offersSolution && (revealed != toggled) }
 
   private var query: String {
     get { source.text }
     nonmutating set {
       let next = EditorSource(newValue)
       guard source != next else { return }
-      hints?.change(.outputRow)
+      hints?.change()
       source = next
       editorRun.edit(next.text)
       settle()
@@ -157,16 +162,19 @@ private struct SQLPlaygroundCanvas: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: 8) {
       ForEach(fields.tables, id: \.name) { table in
         SQLTableViewer(table: table)
       }
 
       if opensToAnswer || !query.isEmpty || revealed { editor }
 
-      // What a run did, under Run, where its result appears.
+      CodeHintNote(checked: isChecked)
+
       if showsSolution {
-        if result != nil { ExpectedSQLResult(expected: fields.expected) }
+        if let result {
+          ExpectedSQLResult(expected: fields.expected, result: revealed ? nil : result)
+        }
       } else {
         if runtime == .failed {
           RunProblem.runtimeFailed(Self.runtimeName)
@@ -182,7 +190,6 @@ private struct SQLPlaygroundCanvas: View {
           resultView(result)
         }
       }
-      CodeHintNote(checked: isChecked)
     }
     .announcesStatus(errorLine.map { String($0.characters) })
     .announcesStatus(result.map(resultLine))
@@ -248,7 +255,7 @@ private struct SQLPlaygroundCanvas: View {
   }
 
   private var runBar: some View {
-    let toggle = Binding<Bool>(get: { showsSolution }, set: { toggled = !$0 })
+    let toggle = Binding<Bool>(get: { showsSolution }, set: { toggled = revealed != $0 })
     let startOver: (() -> Void)? = !query.isEmpty || queryRun != nil ? { reset() } : nil
     return CodeRunBar(
       status: runtime, hasRun: queryRun != nil,
@@ -257,7 +264,7 @@ private struct SQLPlaygroundCanvas: View {
       run: runQuery, retry: { runtimeAttempt += 1 }, canRetry: !isChecked,
       reset: startOver, checked: isChecked,
       showsWorkingCode: hints != nil || revealed ? toggle : nil,
-      offersWorkingCode: revealed,
+      offersWorkingCode: offersSolution,
       work: { CodeHintRequest.sql(query: query, run: isStale ? nil : queryRun) },
       complete: context.complete)
   }
@@ -278,9 +285,7 @@ private struct SQLPlaygroundCanvas: View {
 
   @ViewBuilder
   private func resultView(_ result: SQLResult) -> some View {
-    let marks: [SQLRowsTable.Mark]? =
-      isChecked && !revealed
-      ? compare(result.rows, with: fields.expected.rows).map { $0 ? .plain : .extra } : nil
+    let extra = isChecked && !revealed ? fields.expected.difference(from: result)?.extra : nil
 
     VStack(alignment: .leading, spacing: 6) {
       // Main's `ActivityCanvasLabel`, as the query's own label.
@@ -292,7 +297,10 @@ private struct SQLPlaygroundCanvas: View {
         SQLRowsTable(
           caption: Text(
             "Your result", tableName: "ActivitiesCode"),
-          columns: result.columns, rows: result.rows, marks: marks,
+          columns: result.columns, rows: result.rows,
+          marks: extra.map { indices in
+            result.rows.indices.map { indices.contains($0) ? .extra : .plain }
+          },
           focusedRow: isChecked ? nil : hints?.focused(.outputRow))
       }
     }
@@ -303,14 +311,6 @@ private struct SQLPlaygroundCanvas: View {
         Text(
           "You changed the query. Run it again to see the new result.", tableName: "ActivitiesCode")
       )
-    }
-  }
-
-  /// Mirrors main's `compareRows`: row by row in order when order matters, as a set otherwise.
-  private func compare(_ rows: [[JSONValue]], with other: [[JSONValue]]) -> [Bool] {
-    rows.enumerated().map { index, row in
-      fields.expected.orderMatters
-        ? other.indices.contains(index) && other[index] == row : other.contains(row)
     }
   }
 
@@ -376,7 +376,7 @@ private struct SQLPlaygroundCanvas: View {
 
     let id = UUID()
     let sql = query
-    hints?.change(.outputRow)
+    hints?.rerun()
     activeRun = id
     // As on main, where Run takes focus from the query, the keyboard goes so the rows show.
     isEditorFocused = false
@@ -668,8 +668,9 @@ private struct SQLCell: View {
 
 private struct ExpectedSQLResult: View {
   let expected: SQLPlaygroundFields.Expected
-  var marks: [SQLRowsTable.Mark]?
+  let result: SQLResult?
   var body: some View {
+    let missing = result.flatMap { expected.difference(from: $0)?.missing }
     VStack(alignment: .leading, spacing: 6) {
       Group {
         if expected.orderMatters {
@@ -687,7 +688,9 @@ private struct ExpectedSQLResult: View {
         caption: Text(
           "Expected result", tableName: "ActivitiesCode"),
         columns: expected.columns, rows: expected.rows,
-        marks: marks)
+        marks: missing.map { indices in
+          expected.rows.indices.map { indices.contains($0) ? .missing : .plain }
+        })
     }
 
   }
@@ -706,9 +709,7 @@ private struct SQLPlaygroundExplain: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
       if !isCorrect {
-        ExpectedSQLResult(
-          expected: fields.expected,
-          marks: found(fields.expected.rows, in: result?.rows ?? []).map { $0 ? .plain : .missing })
+        ExpectedSQLResult(expected: fields.expected, result: result)
 
         if !fields.mistakes.isEmpty {
           ActivityExplainLines {
@@ -748,13 +749,5 @@ private struct SQLPlaygroundExplain: View {
       }
     }
     .onDisappear { runner.close() }
-  }
-
-  /// Main's `compareRows`: row by row in order when order matters, as a set otherwise.
-  private func found(_ rows: [[JSONValue]], in other: [[JSONValue]]) -> [Bool] {
-    rows.enumerated().map { index, row in
-      fields.expected.orderMatters
-        ? other.indices.contains(index) && other[index] == row : other.contains(row)
-    }
   }
 }

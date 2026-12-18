@@ -10,7 +10,7 @@ struct OutputComparison: View {
   let status: String?
 
   var body: some View {
-    let compare = expected != nil && !isOwnInput && run?.stop == .done
+    let compare = expected != nil && !isOwnInput && !isStale && !showsSolution && run?.stop == .done
     let rows = CodeOutputRow.compare(expected: expected ?? "", output: compare ? run?.output : nil)
     VStack(alignment: .leading, spacing: 0) {
       Group {
@@ -23,7 +23,7 @@ struct OutputComparison: View {
       .typeStyle(.meta.weight(.medium))
       .foregroundStyle(.mutedForeground)
       .padding(.horizontal, 12)
-      .padding(.vertical, 8)
+      .padding(.vertical, 6)
       RowDivider()
       ZStack(alignment: .topLeading) {
         VStack(alignment: .leading, spacing: 0) {
@@ -31,7 +31,7 @@ struct OutputComparison: View {
             if row.id > 1 { RowDivider() }
             comparison(row)
           }
-          Group {
+          if !showsSolution {
             if let run, !CodeOutputRow.isBlank(run.output) {
               if !compare {
                 if expected != nil {
@@ -58,10 +58,8 @@ struct OutputComparison: View {
               .padding(.vertical, 6)
             }
           }
-          .opacity(showsSolution ? 0 : 1)
-          .accessibilityHidden(showsSolution)
         }
-        .opacity(status != nil ? 0 : isStale && run != nil ? 0.6 : 1)
+        .opacity(status != nil ? 0 : !showsSolution && isStale && run != nil ? 0.6 : 1)
         .accessibilityHidden(status != nil)
 
         if let status {
@@ -79,11 +77,10 @@ struct OutputComparison: View {
     VStack(alignment: .leading, spacing: 2) {
       HStack(alignment: .firstTextBaseline, spacing: 8) {
         ProgramOutputText(
-          text: row.expected ?? "—", underlineScalars: showsSolution ? nil : row.expectedRange
+          text: row.expected ?? "—", underlineScalars: row.expectedRange
         )
         .foregroundStyle(row.expected == nil ? Color.mutedForeground : Color(.foreground))
-        .opacity(showsSolution && row.expected == nil ? 0 : 1)
-        if row.matches == true && !showsSolution {
+        if row.matches == true {
           Image(systemName: "checkmark")
             .typeStyle(.meta.weight(.semibold))
             .foregroundStyle(.successText)
@@ -108,11 +105,9 @@ struct OutputComparison: View {
                 comment: "The printed line differs from the expected line"))
         }
         .accessibilityElement(children: .combine)
-        .opacity(showsSolution ? 0 : 1)
-        .accessibilityHidden(showsSolution)
       }
     }
-    .padding(.vertical, 6)
+    .padding(.vertical, 3)
     .codeFocus(focusedRow == row.id)
   }
 }

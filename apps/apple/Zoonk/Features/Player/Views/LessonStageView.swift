@@ -9,6 +9,7 @@ struct LessonStageView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.activityRenderers) private var activityRenderers
   @State private var isCheckSlow = false
+  @State private var pageHeight: CGFloat = 0
   @State private var visibleRightAnswer: String?
   /// A spoken answer's Record button is the bar's main action, where Check is on other steps, with
   /// what to do with it right over the bar.
@@ -236,6 +237,7 @@ struct LessonStageView: View {
                 .id(Self.turnId)
               }
               .id(Self.screenId)
+              .coordinateSpace(.named(CodeHintNote.id))
 
               if isChecked, case .spokenAnswer(let content, _) = step.content,
                 let heard = state.currentResult?.heard, state.currentResult?.isDisputed != true
@@ -256,8 +258,19 @@ struct LessonStageView: View {
                 recapView(recap, on: step)
               }
             }
+            .onScrollGeometryChange(for: CGFloat.self) { geometry in
+              geometry.containerSize.height - geometry.contentInsets.top
+                - geometry.contentInsets.bottom
+            } action: { _, height in
+              pageHeight = height
+            }
             .onPreferenceChange(HintNoteShown.self) { note in
-              if note != nil { scroll.scrollTo(CodeHintNote.id) }
+              guard let note else { return }
+              if note.bottom > pageHeight {
+                scroll.scrollTo(Self.screenId, anchor: .top)
+              } else {
+                scroll.scrollTo(CodeHintNote.id)
+              }
             }
             .onChange(of: shown) { old, shown in
               guard let shown else { return }
@@ -293,7 +306,7 @@ struct LessonStageView: View {
               Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(Self.verdictRise))
                 withAnimation(reduceMotion ? nil : .default) {
-                  if step.showsSortedBoard {
+                  if step.showsSortedBoard || shown?.isSolution == true {
                     scroll.scrollTo(Self.screenId, anchor: .top)
                   } else {
                     scroll.scrollTo(ActivityStepView.answerId)
@@ -370,7 +383,8 @@ struct LessonStageView: View {
       // A screen whose answer starts over (a missed question coming straight back) is made anew,
       // as another screen would be, so its canvas starts over too.
       .modifier(
-        LessonCodeHints(state: state, step: step) { request in
+        LessonCodeHints(state: state, step: step, onShown: { store.usedHint(on: step.id) }) {
+          request in
           await store.hint(stepId: step.id, request: request)
         }
       )

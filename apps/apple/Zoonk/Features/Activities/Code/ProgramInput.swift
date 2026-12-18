@@ -103,6 +103,7 @@ struct ProgramInputField: View {
   let canReset: Bool
   let isFocused: FocusState<Bool>.Binding
   let reset: () -> Void
+  let reservesMarks: Bool
   let readLines: Int?
   let lineCount: Int
   let focusedLine: Int?
@@ -138,12 +139,19 @@ struct ProgramInputField: View {
                     .foregroundStyle(index < readLines ? Color.successText : .mutedForeground)
                     .frame(width: 16)
                     .offset(x: 30, y: 3)
+                    .accessibilityLabel(
+                      index < readLines
+                        ? Text(
+                          "Read", tableName: "ActivitiesCode",
+                          comment: "VoiceOver: the program read this line")
+                        : Text(
+                          "Line \(index + 1) not read", tableName: "ActivitiesCode",
+                          comment: "VoiceOver: the program did not read this input line"))
                 }
               }
           }
         }
         .environment(\.layoutDirection, .leftToRight)
-        .accessibilityHidden(true)
         .allowsHitTesting(false)
       }
       .accessibilityHint(
@@ -161,7 +169,7 @@ struct ProgramInputField: View {
             .strokeBorder(Color.vizAccent.opacity(contrast == .increased ? 1 : 0.4))
         }
       }
-      .padding(.trailing, readLines == nil ? 0 : 24)
+      .padding(.trailing, reservesMarks ? 24 : 0)
     } label: {
       // Reset hangs over the label's row rather than growing it, so the box's label sits where the
       // code box's does.

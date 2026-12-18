@@ -17,10 +17,12 @@ struct CodeHintRequest: Sendable {
     }
     return .object([
       "kind": .string("code"), "edits": .array(lines), "input": .array(input.map(JSONValue.string)),
-      "run": run.map {
-        .object([
-          "output": .string($0.output), "error": $0.error.map(JSONValue.string) ?? .null,
-          "readLines": $0.readLines.map { .number(Double($0)) } ?? .null,
+      "run": run.flatMap { run -> JSONValue? in
+        guard run.stop != .unavailable else { return nil }
+        return .object([
+          "stop": .string(run.stop.rawValue),
+          "output": .string(run.output), "error": run.error.map(JSONValue.string) ?? .null,
+          "readLines": run.readLines.map { .number(Double($0)) } ?? .null,
         ])
       } ?? .null,
     ])

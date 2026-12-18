@@ -1328,6 +1328,10 @@ final class LessonPlayerStore {
     }
   }
 
+  func usedHint(on stepId: String) {
+    state?.usedHint(on: stepId)
+  }
+
   /// Only on the learner's tap: it may run AI.
   func hint(stepId: String, request: CodeHintRequest) async -> CodeHintOutcome? {
     guard state?.currentStep?.id == stepId, state?.phase == .playing, state?.quickCheck == nil

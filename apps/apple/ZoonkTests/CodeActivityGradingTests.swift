@@ -76,7 +76,7 @@ struct CodeActivityGradingTests {
       previousHint: "Read the input",
       work: CodeHintRequest.code(
         edits: [3: EditorSource("print(x)"), 1: EditorSource("x = 1")],
-        input: ["A"], run: CodeProgramRun(stop: .done, output: "1")))
+        input: ["A"], run: CodeProgramRun(stop: .timeout, output: "1")))
     let body = try JSONValue(encoding: first.body)
     #expect(body["previousHint"] == nil)
     #expect(body["work"]?["run"] == .null)
@@ -91,12 +91,33 @@ struct CodeActivityGradingTests {
           .object(["line": .number(3), "text": .string("print(x)")]),
         ]))
     #expect(
-      next["work"]?["run"] == .object(["output": .string("1"), "error": .null, "readLines": .null]))
+      next["work"]?["run"]
+        == .object([
+          "stop": .string("timeout"), "output": .string("1"), "error": .null, "readLines": .null,
+        ]))
     let rows = SQLResult(columns: ["name"], rows: [[.null]])
     let sql = try JSONValue(
       encoding: CodeHintRequest.sql(query: "SELECT name FROM goods", run: .done(rows)))
     #expect(sql["run"]?["rows"] == .array([.array([.null])]))
     #expect(sql["run"]?["error"] == .null)
+  }
+
+  @Test @MainActor func onlyAShownHintCountsAsHelpAfterEdits() throws {
+    let step = try checkCodeStep(language: "python")
+    var state = LessonPlayerState(lessonId: "lesson", steps: [step])
+    let hints = CodeHints(lessonID: "lesson", template: "codeRunner") {
+      state.usedHint(on: step.id)
+    }
+
+    hints.ask(work: { .null }, complete: { _ in })
+    hints.change()
+    hints.resolve(.hinted(.init(text: "Old work")))
+    #expect(state.helped.isEmpty)
+
+    hints.ask(work: { .null }, complete: { _ in })
+    hints.resolve(.hinted(.init(text: "Read the input")))
+    hints.change()
+    #expect(state.helped == [step.id])
   }
 
   @Test func showingTheSolutionCountsAsAMissWithOnlyAnExplanation() throws {
@@ -111,6 +132,7 @@ struct CodeActivityGradingTests {
     state.resolve(step.id, result: LessonStepResult(grade))
     let shown = try #require(ShownVerdict(state))
     #expect(state.queue == [step.id, step.id])
+    #expect(state.segments == [.done, .returns])
     #expect(shown.tone == .neutral)
     #expect(shown.reason(language: nil).reason == "Output")
   }
@@ -136,6 +158,21 @@ struct CodeActivityGradingTests {
       SQLResult.self, from: Data(#"{"kind":"rows","columns":["value"],"rows":[[7]]}"#.utf8))
     #expect(legacy.query == nil)
     #expect(legacy.rows == result.rows)
+  }
+
+  @Test func anExtraRowDoesNotMakeEveryRowAfterItWrong() throws {
+    let expected = SQLPlaygroundFields.Expected(
+      columns: ["Name"], orderMatters: true, rows: [[.string("A")], [.string("B")]])
+    let result = SQLResult(
+      columns: ["name"], rows: [[.string("B")], [.string("B")], [.string("A")]])
+    let difference = try #require(expected.difference(from: result))
+    #expect(difference.extra == IndexSet(integer: 1))
+    #expect(difference.missing.isEmpty)
+    let reversed = SQLResult(columns: result.columns, rows: Array(result.rows.dropFirst()))
+    #expect(!expected.matches(reversed))
+    #expect(expected.difference(from: reversed)?.extra.isEmpty == true)
+    let other = SQLResult(columns: ["price"], rows: result.rows)
+    #expect(expected.difference(from: other) == nil)
   }
 
   @Test func rowsCompareColumnsWithoutCaseAndRowsAsAMultiset() throws {

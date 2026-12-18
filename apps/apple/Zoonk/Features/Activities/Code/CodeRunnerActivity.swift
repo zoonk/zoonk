@@ -64,6 +64,8 @@ private struct CodeRunnerCanvas: View {
   let fields: CodeRunnerFields
   let language: CodeRunnerLanguage
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.legibilityWeight) private var legibilityWeight
   @Environment(CodeHints.self) private var hints: CodeHints?
   @Environment(\.codeRuns) private var codeRuns
   @State private var runner: CodeProgramRunner?
@@ -112,9 +114,11 @@ private struct CodeRunnerCanvas: View {
       && (hints != nil || context.answer?.kind == "revealed")
   }
 
+  private var revealed: Bool { isChecked && context.answer?.kind == "revealed" }
+
   private var showsWorkingCode: Bool {
-    get { canRevealSolution && ((context.answer?.kind == "revealed") != toggled) }
-    nonmutating set { toggled = newValue != (context.answer?.kind == "revealed") }
+    get { canRevealSolution && (revealed != toggled) }
+    nonmutating set { toggled = newValue != revealed }
   }
 
   private var ownLines: [String] {
@@ -206,7 +210,7 @@ private struct CodeRunnerCanvas: View {
     let expectedOutput = isExploring ? nil : fields.expectedOutput
     let mistake = mistake
 
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: 8) {
       codePanel
 
       if !fields.inputLines.isEmpty {
@@ -216,8 +220,8 @@ private struct CodeRunnerCanvas: View {
             set: { editInput($0) }),
           isEditable: !isChecked, canReset: !isChecked && isOwnInput, isFocused: $isEditingInput,
           reset: { editInput(nil) },
-          readLines: language.runsOnDevice
-            ? (!isStale && !showsWorkingCode && run?.stop == .done ? run?.readLines ?? 0 : 0) : nil,
+          reservesMarks: language.runsOnDevice,
+          readLines: isStale || revealed || showsWorkingCode ? nil : run?.readLines,
           lineCount: input.count, focusedLine: isChecked ? nil : hints?.focused(.input))
       }
 
@@ -227,7 +231,8 @@ private struct CodeRunnerCanvas: View {
         run: run, expectedOutput: expectedOutput,
         language: language, isStale: isStale, isInputStale: editorRun.isInputStale,
         isOwnInput: isOwnInput, isRunning: activeRun != nil,
-        focusedRow: isChecked ? nil : hints?.focused(.outputRow), showsSolution: showsWorkingCode,
+        focusedRow: isChecked ? nil : hints?.focused(.outputRow),
+        showsSolution: revealed || showsWorkingCode,
         status: phaseLine, problem: problem)
 
       CodeHintNote(checked: isChecked, authored: mistake)
@@ -364,6 +369,9 @@ private struct CodeRunnerCanvas: View {
     let digits = String(lines.count).count
     let isWorkingCode = showsWorkingCode
     let original = ownLines
+    let padding: CGFloat = 1
+    let inset = CodeLineField.verticalInset(dynamicTypeSize, legibility: legibilityWeight) + padding
+    let checkedPadding = inset * CGFloat(fields.editableLines.count) / CGFloat(lines.count)
     let errorLine = isStale || isWorkingCode ? nil : run?.errorLine
     let colored = CodeHighlight.lines(of: lines.joined(separator: "\n"), language: fields.language)
     let deepest = lines.map { CodeLineText($0).indent }.max() ?? 0
@@ -384,11 +392,9 @@ private struct CodeRunnerCanvas: View {
           tone: errorLine == number && !highlighted ? .error : isEditable ? .editable : .plain,
           highlighted: highlighted,
           spoken: isEditable ? nil : SpokenCode.line(line, number: number),
-          field: isYours
+          field: isEditable
         ) {
-          if isYours {
-            // Return runs the program. Checked, it stays a field that can't change: as text, a
-            // line is a fraction shorter, and everything under it would move up.
+          if isEditable {
             CodeLineField(
               text: Binding(get: { line }, set: { edit(number, $0) }),
               isEditing: Binding(
@@ -407,13 +413,12 @@ private struct CodeRunnerCanvas: View {
               deepest: deepest,
               onSubmit: startRun
             )
-            .disabled(isChecked)
           } else {
             CodeText(
               tokens: colored.indices.contains(index) ? colored[index] : [], deepest: deepest)
           }
         }
-        .padding(.vertical, isYours ? 2 : 0)
+        .padding(.vertical, isChecked ? checkedPadding : isEditable ? padding : 0)
       }
     }
   }
@@ -427,7 +432,6 @@ private struct CodeRunnerCanvas: View {
       return
     }
 
-    hints?.change(.line, line: number)
     edits[number] = EditorSource(line)
     changed()
   }
@@ -459,19 +463,12 @@ private struct CodeRunnerCanvas: View {
       return
     }
 
-    if let index = hints?.focused(.input).map({ $0 - 1 }),
-      typedInput.indices.contains(index), lines.indices.contains(index),
-      typedInput[index].isSameProgram(as: lines[index])
-    {
-      hints?.edited()
-    } else {
-      hints?.change(.input)
-    }
     inputText = EditorSource.sameInput(lines, fields.inputLines) ? nil : text
     changed()
   }
 
   private func changed() {
+    hints?.change()
     editorRun.edit(code, input: input)
     context.setAnswer(nil)
   }
@@ -484,7 +481,7 @@ private struct CodeRunnerCanvas: View {
     let id = UUID()
     let program = code
     let programInput = input
-    hints?.change(.outputRow)
+    hints?.rerun()
     activeRun = id
     runPhase = .starting
     issue = nil
