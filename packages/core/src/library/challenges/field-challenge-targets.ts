@@ -7,7 +7,6 @@ import { toVariantKey } from "../variants/variant-keys";
 
 export type FieldChallengeTarget = { field: string; ownerId: null; stepId: string };
 
-/** The shared challenges of these lessons still missing a version for the learner's field. */
 export async function listFieldChallengeTargets({
   field,
   lessonIds,
