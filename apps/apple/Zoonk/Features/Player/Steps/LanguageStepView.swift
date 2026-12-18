@@ -1018,9 +1018,7 @@ private struct CheckedWord: View {
 
   var body: some View {
     LessonWordLabel(word: word, romanization: romanization)
-      .padding(.horizontal, LessonWordLabel.padding)
-      .padding(.vertical, 6)
-      .frame(minHeight: 44)
+      .wordChipFace()
       .answerSurface(tone, cornerRadius: Radius.lg)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(Text(verbatim: word))

@@ -399,4 +399,24 @@ extension View {
   func wordChip() -> some View {
     buttonStyle(.outline.tight).controlSize(.large)
   }
+
+  /// A word tile drawn outside a button, such as a checked one: the chip's words, padding and
+  /// height, so a placed word keeps its size, and the words after it their places, at the check.
+  func wordChipFace() -> some View {
+    modifier(WordChipFace())
+  }
+}
+
+private struct WordChipFace: ViewModifier {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  func body(content: Content) -> some View {
+    content
+      .typeStyle(ZoonkButtonStyle.typeStyle(.large))
+      .wholeButtonLabel()
+      .multilineTextAlignment(.center)
+      .padding(.horizontal, LessonWordLabel.padding)
+      .padding(.vertical, ZoonkButtonStyle.verticalPadding)
+      .frame(minHeight: ZoonkButtonStyle.minHeight(.large, at: dynamicTypeSize))
+  }
 }
