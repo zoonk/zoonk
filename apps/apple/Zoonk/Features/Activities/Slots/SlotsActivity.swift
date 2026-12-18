@@ -64,7 +64,12 @@ private struct SlotsCanvas: View {
               choose(card.id, at: index)
             } label: {
               VStack(alignment: .leading, spacing: 2) {
-                LessonRichText(card.text)
+                // A missed card's words turn semibold once checked; the room for them is kept
+                // from the start, so a check moves nothing on the board.
+                ZStack(alignment: .topLeading) {
+                  LessonRichText(card.text).fontWeight(.semibold).hidden()
+                  LessonRichText(card.text)
+                }
                 if let citation = card.citation {
                   Text(verbatim: citation)
                     .typeStyle(.meta)
@@ -72,7 +77,10 @@ private struct SlotsCanvas: View {
                 }
               }
             }
-            .buttonStyle(ActivityTileStyle(mark: mark(isPicked: isPicked, isRight: isRight)))
+            .buttonStyle(
+              ActivityTileStyle(
+                mark: mark(isPicked: isPicked, isRight: isRight), reservesMark: true)
+            )
             .disabled(isChecked)
             .accessibilityAddTraits(isPicked ? .isSelected : [])
           }
@@ -89,8 +97,12 @@ private struct SlotsCanvas: View {
     var sentence = AttributedString(fields.lead)
 
     for text in picked {
-      var part = AttributedString(text ?? String(repeating: "\u{00A0}", count: 8))
-      part.underlineStyle = .single
+      var part = AttributedString(text ?? "________")
+      if text == nil {
+        part.foregroundColor = Color(.mutedForeground)
+      } else {
+        part.underlineStyle = .single
+      }
       sentence += AttributedString(" ") + part
     }
 
