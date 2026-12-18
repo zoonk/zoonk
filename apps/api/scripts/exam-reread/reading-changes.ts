@@ -67,8 +67,12 @@ function diffStored({
     );
   }
 
-  if (isRecord(stored)) {
-    const fields = isRecord(saved) ? saved : {};
+  if (isRecord(stored) && !isRecord(saved)) {
+    return [`${path.join(".")}: missing`];
+  }
+
+  if (isRecord(stored) && isRecord(saved)) {
+    const fields = saved;
 
     return Object.entries(stored)
       .filter(([key]) => !WORDING.has(key) && !OWN_RULES.has(key))
