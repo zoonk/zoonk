@@ -8,12 +8,7 @@ import {
   type ChartVisual,
   type PlotVisual,
 } from "../steps/contract/step-contract";
-import {
-  type ChallengePath,
-  type ChallengeStep as PathStep,
-  listChallengePaths as listPaths,
-} from "./challenge-graph";
-import { getChallengeMeters } from "./challenge-run";
+import { type ChallengeStep as PathStep, listChallengePaths as listPaths } from "./challenge-graph";
 
 type WrittenChallengeCase = ChallengeContent & { summary: string[] };
 
@@ -38,19 +33,11 @@ function formatCase(written: WrittenChallengeCase): string {
     `Title: ${written.title}`,
     `Setting: ${written.setting}`,
     `Mission: ${written.mission}`,
-    `Deadline: ${written.deadline ?? "none"}`,
     "Team:",
     ...written.team.map(
       (member) =>
         `  - {{${member.id}}}: ${member.role}${member.ai ? " (AI assistant)" : ""}. ${member.expertise}`,
     ),
-    "Meters:",
-    ...written.meters.map(
-      (meter) =>
-        `  - ${meter.id} "${meter.label}": starts at ${meter.start}, good when ${meter.goodWhen}`,
-    ),
-    "Skills:",
-    ...written.skills.map((skill) => `  - ${skill.id}: ${skill.name}`),
     "Opening panels:",
     ...written.panels.map((panel) => formatPanel(panel)),
     "Summary card:",
@@ -65,10 +52,6 @@ function formatRoute(steps: PathStep[]): string {
 }
 
 function formatChoice(choice: WrittenChoice): string {
-  const effects = choice.effects.map(
-    (effect) => `${effect.meter} ${effect.change >= 0 ? "+" : ""}${effect.change}`,
-  );
-
   const jump = choice.timeJump
     ? [
         `    Time jump: ${choice.timeJump.label}`,
@@ -81,12 +64,8 @@ function formatChoice(choice: WrittenChoice): string {
   return [
     `  Choice ${choice.id} (graded ${choice.quality}, leads to "${choice.next}"): ${choice.text}`,
     ...choice.replies.map((reply) => `    {{${reply.from}}} replies: ${reply.text}`),
-    ...(effects.length > 0 ? [`    Meters: ${effects.join(", ")}`] : []),
     ...jump,
-    ...choice.notes.map(
-      (note) =>
-        `    Debrief note [${note.kind}, ${note.skill}]: ${note.text}${note.example ? ` Example: ${note.example}` : ""}`,
-    ),
+    `    Note: ${choice.note.text}${choice.note.example ? ` Better answer: ${choice.note.example}` : ""}`,
   ].join("\n");
 }
 
@@ -184,34 +163,6 @@ function formatDecision({ node, routes }: { node: WrittenNode; routes: string[] 
   ].join("\n");
 }
 
-function pathMeters({ path, written }: { path: ChallengePath; written: WrittenChallengeCase }) {
-  const content = written;
-
-  const steps = path.steps.map((step) => {
-    const node = content.nodes.find((item) => item.id === step.node.id);
-
-    if (!node) {
-      throw new Error(`Missing node ${step.node.id}`);
-    }
-
-    const choice = node.choices.find((item) => item.id === step.choice.id);
-
-    if (!choice) {
-      throw new Error(`Missing choice ${step.choice.id}`);
-    }
-
-    return { choice, node };
-  });
-
-  return getChallengeMeters(content, steps);
-}
-
-function finalMeters(params: { path: ChallengePath; written: WrittenChallengeCase }) {
-  return pathMeters(params)
-    .map(({ id, value }) => `${id} ${value}`)
-    .join(", ");
-}
-
 /**
  * Every path's own transcript repeats shared steps, which grows to 500k characters on a 120-path
  * case, so each decision and choice appears once with the routes that reach it, then every path as
@@ -246,7 +197,7 @@ export function renderChallengeMap(written: WrittenChallengeCase): {
       "# Paths",
       ...paths.map(
         (path, index) =>
-          `- Path ${index + 1}: ${formatRoute(path.steps)} → ending "${path.endingId}" (meters at the end: ${finalMeters({ path, written })})`,
+          `- Path ${index + 1}: ${formatRoute(path.steps)} → ending "${path.endingId}"`,
       ),
     ].join("\n\n"),
   };

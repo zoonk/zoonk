@@ -1,6 +1,7 @@
 import { type CourseLevel } from "@zoonk/db";
 import { z } from "zod";
-import { CHALLENGE_VARIANTS } from "../steps/contract/challenge-content";
+
+const CHALLENGE_VARIANTS = ["work", "whatIf"] as const;
 
 const challengeLessonSpecSchema = z.object({
   kind: z.literal("challenge"),

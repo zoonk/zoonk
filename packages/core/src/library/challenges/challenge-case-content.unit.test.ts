@@ -33,6 +33,25 @@ function choiceIdsByNode(written: WrittenCase): string[][] {
 }
 
 describe(checkWrittenChallenge, () => {
+  it("refuses a what-if whose reveal depends on the guess, has replies or runs past two predictions", () => {
+    const { content, problems } = checkWrittenChallenge({
+      language: "en",
+      tables: [],
+      variant: "whatIf",
+      written: writtenChallengeCaseFixture(),
+    });
+
+    expect(content).toBeNull();
+
+    expect(problems).toStrictEqual(
+      expect.arrayContaining([
+        expect.stringContaining('Prediction "start": give every choice the same time jump'),
+        expect.stringContaining('Prediction "start": the revealed panel is the answer'),
+        'A "What if" asks exactly 2 predictions on every path',
+      ]),
+    );
+  });
+
   it("refuses a source credit on a challenge without a visual", () => {
     const written = { ...writtenChallengeCaseFixture(), summary: ["Quelle: IBGE"] };
 

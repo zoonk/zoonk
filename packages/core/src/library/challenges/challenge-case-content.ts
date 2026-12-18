@@ -9,12 +9,14 @@ import {
   pointsAtFigure,
 } from "../quality/_utils/visual-references";
 import { normalizeMapVisual } from "../quality/map-visuals";
+import { type ChallengeContent } from "../steps/contract/challenge-content";
 import {
   type ChallengeVisual,
   describeContentIssues,
   safeParseStepContent,
 } from "../steps/contract/step-contract";
 import { getChallengeEditableTexts } from "./challenge-edits";
+import { listChallengePaths } from "./challenge-graph";
 import { type ChallengeLessonSpec } from "./challenge-lesson-spec";
 
 type WrittenPanel = WrittenChallengeCase["panels"][number];
@@ -36,17 +38,18 @@ function toPanel(panel: WrittenPanel) {
   };
 }
 
-function toChoice(choice: WrittenNode["choices"][number]) {
+type WrittenChoice = WrittenNode["choices"][number];
+
+function toNote(notes: WrittenChoice["notes"]) {
+  const note = notes.find((item) => item.kind === "improve") ?? notes[0];
+  return note && { example: optional(note.example), text: note.text };
+}
+
+function toChoice(choice: WrittenChoice) {
   return {
-    effects: choice.effects,
     id: choice.id,
     next: choice.next,
-    notes: choice.notes.map((note) => ({
-      example: optional(note.example),
-      kind: note.kind,
-      skill: note.skill,
-      text: note.text,
-    })),
+    note: toNote(choice.notes),
     quality: choice.quality,
     replies: choice.replies,
     text: choice.text,
@@ -66,17 +69,9 @@ function toChoices({ node, title }: { node: WrittenNode; title: string }) {
   );
 }
 
-function toChallengeContent({
-  variant,
-  written,
-}: {
-  variant: ChallengeLessonSpec["variant"];
-  written: WrittenChallengeCase;
-}) {
+function toChallengeContent(written: WrittenChallengeCase) {
   return {
-    deadline: optional(written.deadline),
     endings: written.endings,
-    meters: written.meters,
     mission: written.mission,
     nodes: written.nodes.map((node) => ({
       choices: toChoices({ node, title: written.title }),
@@ -87,11 +82,9 @@ function toChallengeContent({
     })),
     panels: written.panels.map((panel) => toPanel(panel)),
     setting: written.setting,
-    skills: written.skills,
     startNodeId: written.startNodeId,
     team: written.team,
     title: written.title,
-    variant,
   };
 }
 
@@ -204,6 +197,36 @@ function getWrittenVisualProblems({
   ];
 }
 
+const WHAT_IF_PREDICTIONS = 2;
+
+/**
+ * A "What if" asks for predictions: the time jump's panel is the answer, so every guess reveals
+ * the same panel, with nothing said under it.
+ */
+function getPredictionProblems(written: WrittenChallengeCase): string[] {
+  return written.nodes.flatMap(({ choices, id }) => {
+    const reveals = new Set(choices.map(({ timeJump }) => JSON.stringify(timeJump)));
+    const isSameReveal = reveals.size === 1 && choices.every(({ timeJump }) => timeJump?.panel);
+
+    return [
+      ...(isSameReveal
+        ? []
+        : [
+            `Prediction "${id}": give every choice the same time jump with the same panel, so what's revealed never depends on the guess`,
+          ]),
+      ...(choices.some(({ replies }) => replies.length > 0)
+        ? [`Prediction "${id}": the revealed panel is the answer, so its choices have no replies`]
+        : []),
+    ];
+  });
+}
+
+function getPredictionCountProblems(content: ChallengeContent): string[] {
+  return listChallengePaths(content).every(({ steps }) => steps.length === WHAT_IF_PREDICTIONS)
+    ? []
+    : [`A "What if" asks exactly ${WHAT_IF_PREDICTIONS} predictions on every path`];
+}
+
 function normalizeChallengeMaps({
   language,
   written,
@@ -234,19 +257,21 @@ export function checkWrittenChallenge({
 }) {
   const normalized = normalizeChallengeMaps({ language, written });
 
-  const parsed = safeParseStepContent(
-    "challenge",
-    toChallengeContent({ variant, written: normalized }),
-  );
+  const parsed = safeParseStepContent("challenge", toChallengeContent(normalized));
+
+  const isWhatIf = variant === "whatIf";
 
   const problems = [
     ...getMultilineMetricProblems(normalized),
     ...getWrittenVisualProblems({ language, tables, written: normalized }),
+    ...(isWhatIf ? getPredictionProblems(normalized) : []),
   ];
 
   if (!parsed.success) {
     return { content: null, problems: [...describeContentIssues(parsed.error), ...problems] };
   }
 
-  return { content: problems.length === 0 ? parsed.data : null, problems };
+  const allProblems = [...problems, ...(isWhatIf ? getPredictionCountProblems(parsed.data) : [])];
+
+  return { content: allProblems.length === 0 ? parsed.data : null, problems: allProblems };
 }

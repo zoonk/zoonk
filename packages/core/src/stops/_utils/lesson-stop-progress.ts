@@ -5,7 +5,7 @@ import { loadLessonTakes } from "../../lesson-player/_utils/lesson-takes";
 import { readPlaces, savedPlace } from "../../lesson-player/_utils/saved-place";
 import { type LessonPlace } from "../../lesson-player/lesson-place-contract";
 import { isAnswerableStep, isRetryStep } from "../../lesson-player/lesson-run";
-import { listChallengePaths } from "../../library/challenges/challenge-graph";
+import { countChallengeDecisions } from "../../library/challenges/challenge-graph";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { safeParseStepContent } from "../../library/steps/contract/step-contract";
 import { type NextContext } from "./goal-agenda";
@@ -35,12 +35,7 @@ async function challengeShare({
     return 0;
   }
 
-  const paths = listChallengePaths(challenge).filter(({ steps }) =>
-    path.choiceIds.every((id, index) => steps[index]?.choice.id === id),
-  );
-
-  const longest = Math.max(...paths.map(({ steps }) => steps.length));
-  return longest > 0 ? path.choiceIds.length / longest : 0;
+  return path.choiceIds.length / countChallengeDecisions(challenge, path.choiceIds);
 }
 
 function passedScreens({

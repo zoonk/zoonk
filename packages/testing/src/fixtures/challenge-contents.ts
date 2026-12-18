@@ -7,7 +7,6 @@ import {
 
 export function challengeCaseFixture() {
   return {
-    deadline: "Meeting with {{product}} today at 3 pm",
     endings: [
       {
         id: "shipped",
@@ -23,10 +22,6 @@ export function challengeCaseFixture() {
         outcome: "B went to everyone a week later than it could have. The gain was real all along.",
       },
     ],
-    meters: [
-      { goodWhen: "low" as const, id: "risk", label: "Risk of a wrong call", start: 70 },
-      { goodWhen: "high" as const, id: "patience", label: "{{product}}'s patience", start: 80 },
-    ],
     mission: "Decide whether **version B** of the buy button should go to everyone.",
     nodes: [startDecision(), launchedDecision(), reportDecision(), resultDecision()],
     panels: [
@@ -39,23 +34,6 @@ export function challengeCaseFixture() {
       },
     ],
     setting: "Day 3 at Aurora Shop",
-    skills: [
-      {
-        id: "sample",
-        name: "Sample size",
-        practice: "Before deciding, ask how many people each number comes from.",
-      },
-      {
-        id: "significance",
-        name: "Significance",
-        practice: "Ask whether a gap this size could show up by chance, and check before you act.",
-      },
-      {
-        id: "explaining",
-        name: "Explaining data",
-        practice: "Explain a test result to someone who isn't a data person, in one sentence.",
-      },
-    ],
     startNodeId: "start",
     team: [
       {
@@ -73,7 +51,6 @@ export function challengeCaseFixture() {
       { ai: true, expertise: "Runs the numbers when asked", id: "ai", role: "AI assistant" },
     ],
     title: "Does button B sell more?",
-    variant: "work" as const,
   };
 }
 
