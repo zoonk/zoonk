@@ -152,7 +152,7 @@ describe(generateGoalTutorAnswer, () => {
     const personal = streamGoalTutorAnswer({
       ...input,
       addressForm: "feminine",
-      learnerNeeds: { note: null, variants: ["adhd"] },
+      learnerNeeds: { note: null, sayings: [], variants: ["adhd"] },
     });
 
     const [first, second] = await Promise.all([ordinary.provenance, personal.provenance]);

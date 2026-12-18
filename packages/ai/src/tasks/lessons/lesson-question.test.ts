@@ -121,7 +121,7 @@ describe(generateLessonQuestionAnswer, () => {
     const personal = await generateLessonQuestionAnswer({
       ...input,
       addressForm: "feminine",
-      learnerNeeds: { note: null, variants: ["adhd"] },
+      learnerNeeds: { note: null, sayings: [], variants: ["adhd"] },
     });
 
     expect(personal.systemPrompt).not.toBe(ordinary.systemPrompt);

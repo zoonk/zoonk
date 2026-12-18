@@ -150,6 +150,8 @@ model Goal {
   skillOutlineAsks           SkillOutlineAsk[]
   testOuts                   TestOut[]
   privateWarmUps             WarmUp[]                @relation("PrivateWarmUps")
+  sayings                    LearnerSaying[]
+  lens                       GoalLens?
 
   @@index([userId, status])
   @@index([examBlueprintId])

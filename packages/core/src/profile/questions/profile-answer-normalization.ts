@@ -64,14 +64,7 @@ export function normalizeProfileAnswer(input: ProfileAnswerInput): ProfileAnswer
         },
       };
     case "learningSupport":
-      return {
-        ...input,
-        answer: {
-          ...input.answer,
-          needs: uniqueIds(input.answer.needs.filter((need) => need !== "shorterDays")),
-          note: input.answer.note?.trim() || null,
-        },
-      };
+      return { ...input, answer: { ...input.answer, text: input.answer.text?.trim() || null } };
     case "addressForm":
       return input;
     case "activities":
@@ -153,11 +146,7 @@ function hasProfileAnswerContent(input: ProfileAnswerInput): boolean {
     case "conditions":
       return input.answer.conditions.length > 0;
     case "learningSupport":
-      return (
-        input.answer.needs.length > 0 ||
-        input.answer.note !== null ||
-        (!input.answer.declined && input.answer.soundEffects === false)
-      );
+      return input.answer.text !== null;
     case "addressForm":
       return input.answer.form !== null;
     case "activities":

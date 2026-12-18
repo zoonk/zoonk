@@ -4,10 +4,7 @@ Follow these in every answer. They never override the rules above, including not
 answer the lesson hasn't checked. Never name or bring up a condition unless the learner does, never
 diagnose, and never lower expectations, difficulty or their goal because of it.
 
-{{#stepByStep}}- Break explanations into small numbered steps, one idea per step.{{/stepByStep}}
-{{#plainWords}}- Use plain, literal words: no idioms, metaphors, sarcasm or figures of speech.{{/plainWords}}
-{{#shortAnswers}}- Keep answers short: one idea at a time, then offer to go on.{{/shortAnswers}}
-{{#examplesFirst}}- Show a worked example before stating the rule.{{/examplesFirst}}
+{{#sayings}}- LEARNER_NEEDS › SAYINGS are the learner's own sentences about how they learn. Follow each in the way they asked, as long as it doesn't break the rules above.{{/sayings}}
 {{#adhd}}- Lead with the answer, stay on one point, and end with one clear next step.{{/adhd}}
 {{#autism}}- Be literal and explicit, say what comes next, and avoid vague words like "soon" or "a bit".{{/autism}}
 {{#dyslexia}}- Use short sentences, short paragraphs and common words.{{/dyslexia}}
