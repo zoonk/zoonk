@@ -6690,9 +6690,6 @@
     "Save a lesson" : {
       "comment" : "Onboarding mission step"
     },
-    "Set a goal first" : {
-      "comment" : "Why an onboarding mission step can't be done yet"
-    },
     "Skip a step" : {
       "comment" : "Opens the steps of a mission to skip one"
     },
@@ -6708,17 +6705,8 @@
     "Start a course" : {
       "comment" : "Onboarding mission step"
     },
-    "Start a course first" : {
-      "comment" : "Why a step of the Courses mission can't be done yet"
-    },
     "Start a language" : {
       "comment" : "Onboarding mission step"
-    },
-    "Start a language first" : {
-      "comment" : "Why a step of the Languages mission can't be done yet"
-    },
-    "Start an exam first" : {
-      "comment" : "Why a step of the Exams mission can't be done yet"
     },
     "Study tools" : {
       "comment" : "Onboarding mission: the buddy, explanations, mind maps and more"
@@ -6731,6 +6719,18 @@
     },
     "Write an essay" : {
       "comment" : "Onboarding mission step: an exam's writing"
+    },
+    "Cancel" : {
+      "comment" : "Keeps the onboarding missions"
+    },
+    "Daily missions start tomorrow instead." : {
+      "comment" : "What follows skipping every onboarding mission left"
+    },
+    "Skip every mission?" : {
+      "comment" : "Asks before every onboarding mission left is skipped"
+    },
+    "Start one first" : {
+      "comment" : "Why a step of a mission can't be done yet: it needs a course, a language or an exam of the mission's kind"
     }
   },
   "version" : "1.0"

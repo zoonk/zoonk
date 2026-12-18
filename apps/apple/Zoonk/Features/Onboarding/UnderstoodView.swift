@@ -1308,14 +1308,18 @@ private struct UnclearOutcome: View {
     QuestionForm {
       StepHeader(title: clarification.title, description: clarification.description)
 
-      Section {
-        LabeledField(
-          label: clarification.title,
-          prompt: Text(
-            "Your answer", tableName: "Onboarding", comment: "Box answering a follow-up question"),
-          text: field, limit: SentGoal.promptLimit, multiline: true, hideLabel: true
-        )
+      // The start page's own box, as on main.
+      let label = Text(
+        "I want to", tableName: "Onboarding",
+        comment: "The goal box's label, before the learner's words")
+      MaterialBox(
+        words: field, composer: nil, lead: label, label: label,
+        onSubmit: { if canContinue { onAnswer(words) } }
+      ) {
+        Color.clear.frame(width: 1, height: 40)
       }
+      .layoutBlock(.card)
+      .listRowSeparator(.hidden)
     } buttons: {
       StepButtons(canContinue: canContinue) {
         onAnswer(words)

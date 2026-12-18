@@ -499,7 +499,7 @@ private struct CountryQuestion: View {
             comment: "Onboarding question for a goal whose content changes from country to country"),
         says: isExam
           ? Text(
-            "Each country has its own exam, so I need yours to build your plan.",
+            "The same exam differs from country to country, so I need yours to build your plan.",
             tableName: "Onboarding",
             comment: "The buddy, under the required question of which country's exam it is")
           : Text(
