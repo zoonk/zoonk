@@ -1,5 +1,4 @@
-import { getAcceptedArrangeWordsText } from "@zoonk/core/player/contracts/arrange-words-answers";
-import { wordSeparator } from "@zoonk/utils/string";
+import { writeSentReply } from "@zoonk/core/player/contracts/sent-reply";
 import { type LessonPlayerState } from "../lesson-player-state";
 import {
   type LessonPlayerAnswer,
@@ -8,10 +7,7 @@ import {
 } from "../lesson-player-types";
 import { isLanguageStep } from "./lesson-steps";
 
-/**
- * The reply the learner got right on a turn, as the accepted answer they built writes it. An answer
- * the server accepted from orders this copy of the lesson loaded without reads as its tiles do.
- */
+/** The reply the learner got right on a turn, as they sent it. */
 export function getSentReply({
   answer,
   result,
@@ -21,28 +17,13 @@ export function getSentReply({
   result: LessonStepResult | undefined;
   step: PlayableLibraryStep;
 }): string | null {
-  const sentence = isLanguageStep(step) ? step.exercise.sentence : null;
-
-  if (step.kind !== "reply" || answer?.kind !== "reply" || !result?.isCorrect || !sentence) {
+  if (step.kind !== "reply" || answer?.kind !== "reply" || !result?.isCorrect) {
     return null;
   }
 
-  const accepted = getAcceptedArrangeWordsText({
-    kind: "reply",
-    otherOrders: sentence.otherSentenceOrders,
-    text: sentence.sentence,
-    userWords: answer.arrangedWords,
-  });
-
-  if (accepted) {
-    return accepted;
-  }
-
-  const options = step.exercise.wordBankOptions;
-
-  return answer.arrangedWords
-    .map((word) => options.find((option) => option.word === word)?.tileWord ?? word)
-    .join(wordSeparator(sentence.sentence));
+  return isLanguageStep(step)
+    ? writeSentReply({ arrangedWords: answer.arrangedWords, exercise: step.exercise })
+    : null;
 }
 
 /**

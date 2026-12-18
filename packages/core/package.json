@@ -812,6 +812,7 @@
     "./player/contracts/check-answer": "./src/player/contracts/check-answer.ts",
     "./player/contracts/exercise-content": "./src/player/contracts/exercise-content.ts",
     "./player/contracts/prepare-lesson-data": "./src/player/contracts/prepare-lesson-data.ts",
+    "./player/contracts/sent-reply": "./src/player/contracts/sent-reply.ts",
     "./preparation/get-goal-preparation": "./src/preparation/get-goal-preparation.ts",
     "./profile/buddy-name-limit": "./src/profile/buddy-name-limit.ts",
     "./profile/default-buddy": "./src/profile/default-buddy.ts",

@@ -9,6 +9,7 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { NOT_CHECKED, toCheckResult } from "../../lesson-player/_utils/check-results";
 import {
   type LessonAnswerVerdict,
+  asksModel,
   gradeLessonAnswer,
 } from "../../lesson-player/_utils/grade-lesson-answer";
 import { resolveMeasuredOutput } from "../../lesson-player/_utils/resolve-measured-output";
@@ -56,16 +57,6 @@ function skippedAnswer(step: PlayableLibraryStep, snapshot: unknown): LessonAnsw
 
 type LessonPracticeAnswer = Extract<MistakePracticeAnswerInput, { stepId: string }>["answer"];
 
-function usesModel({
-  answer,
-  step,
-}: {
-  answer: LessonPracticeAnswer;
-  step: PlayableLibraryStep;
-}): boolean {
-  return step.kind === "typedAnswer" && "kind" in answer && answer.kind === "typedAnswer";
-}
-
 function recordedLessonAnswer({
   answer,
   verdict,
@@ -78,7 +69,7 @@ function recordedLessonAnswer({
     : answer;
 }
 
-/** Past the grading cap, a typed answer that isn't an exact match is neither fixed nor saved. */
+/** A written answer or a reply no model checked (past the grading cap, or it failed) is neither fixed nor saved. */
 async function answerUnchecked({
   input,
   mistake,
@@ -225,7 +216,7 @@ async function answerStoredLessonMistake({
         });
 
   const unknown = "dontKnow" in answer;
-  const model = usesModel({ answer, step: lesson.step });
+  const model = "kind" in answer && asksModel({ answer, lesson, step: lesson.step });
 
   const graded = model
     ? await runAnswerGrade({

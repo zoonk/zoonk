@@ -1,0 +1,198 @@
+import { randomUUID } from "node:crypto";
+import { gradeReply } from "@zoonk/ai/tasks/grading/grade-reply";
+import { prisma } from "@zoonk/db";
+import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { describe, expect, it, vi } from "vitest";
+import { mockSession } from "../_test-utils/mock-session";
+import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
+import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
+import { stepOfKind } from "./_test-utils/playable-lesson-setup";
+import { replyGrade } from "./_test-utils/reply-grade";
+import { checkLessonStep } from "./check-lesson-step";
+import { completeLibraryLesson } from "./complete-library-lesson";
+import { getLessonVisit } from "./get-lesson-progress";
+
+const MODEL_REPLY = "How much is the rent?";
+const UNLISTED = ["How", "much", "is", "rent?"];
+
+/** A lesson of one conversation turn whose bank holds "How much is the rent?" and "are", "many". */
+async function setupReplyRun() {
+  const [user, { lesson, steps }] = await Promise.all([userFixture(), languageLessonFixture()]);
+  const stepId = stepOfKind(steps, "reading").id;
+
+  await prisma.step.deleteMany({ where: { id: { not: stepId }, lessonId: lesson.id } });
+
+  await prisma.step.update({
+    data: {
+      content: {
+        cue: "Pergunte quanto é o aluguel.",
+        partner: "Landlord",
+        thread: [{ speaker: "them", text: "What would you like to know?" }],
+      },
+      kind: "reply",
+    },
+    where: { id: stepId },
+  });
+
+  const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+  mockSession(user.id);
+  return { lesson, run, stepId, user };
+}
+
+function sendReply({
+  arrangedWords,
+  attemptId,
+  runId,
+  stepId,
+}: {
+  arrangedWords: string[];
+  attemptId?: string;
+  runId: string;
+  stepId: string;
+}) {
+  return checkLessonStep({
+    input: {
+      answer: { arrangedWords, kind: "reply" },
+      attemptId,
+      durationMs: 6000,
+      runId,
+      timeZone: "UTC",
+    },
+    stepId,
+  });
+}
+
+describe("checking a conversation reply no listed answer matches", () => {
+  it("accepts a right one the judge reads as the screen showed it, and keeps the model reply beside it after a reload", async () => {
+    const { lesson, run, stepId, user } = await setupReplyRun();
+    vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(true));
+    const attemptId = randomUUID();
+
+    const outcome = await sendReply({ arrangedWords: UNLISTED, attemptId, runId: run.id, stepId });
+
+    expect(outcome).toMatchObject({
+      result: { checked: true, correctAnswer: MODEL_REPLY, isCorrect: true, savedMistake: false },
+      status: "checked",
+    });
+
+    expect(gradeReply).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        conversation: [{ speaker: "partner", text: "What would you like to know?" }],
+        cue: "Pergunte quanto é o aluguel.",
+        exampleReply: MODEL_REPLY,
+        learnerLanguage: "pt",
+        partner: "Landlord",
+        reply: "how much is rent",
+        targetLanguage: "en",
+      }),
+    );
+
+    await expect(
+      prisma.attempt.findFirstOrThrow({ where: { stepId, userId: user.id } }),
+    ).resolves.toMatchObject({ isCorrect: true });
+
+    await expect(
+      sendReply({ arrangedWords: UNLISTED, attemptId, runId: run.id, stepId }),
+    ).resolves.toMatchObject({ result: { correctAnswer: MODEL_REPLY, isCorrect: true } });
+
+    await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
+      resume: [{ isCorrect: true, result: { correctAnswer: MODEL_REPLY, isCorrect: true } }],
+    });
+
+    expect(gradeReply).toHaveBeenCalledOnce();
+  });
+
+  it("lets both tries of a turn reach the judge, and saves the miss it rejects", async () => {
+    const { run, stepId, user } = await setupReplyRun();
+    vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(false));
+    vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(true));
+
+    const first = await sendReply({ arrangedWords: ["How", "many", "is", "rent?"], runId: run.id, stepId });
+    const second = await sendReply({ arrangedWords: UNLISTED, runId: run.id, stepId });
+
+    expect(first).toMatchObject({
+      result: { checked: true, correctAnswer: MODEL_REPLY, isCorrect: false, savedMistake: true },
+    });
+
+    expect(second).toMatchObject({ result: { isCorrect: true } });
+    expect(gradeReply).toHaveBeenCalledTimes(2);
+
+    await expect(
+      prisma.attempt.findMany({
+        orderBy: { answeredAt: "asc" },
+        select: { isCorrect: true },
+        where: { stepId, userId: user.id },
+      }),
+    ).resolves.toStrictEqual([{ isCorrect: false }, { isCorrect: true }]);
+  });
+
+  it("never asks the judge about a reply with a word that isn't one of the turn's tiles", async () => {
+    const { run, stepId } = await setupReplyRun();
+
+    const outcome = await sendReply({
+      arrangedWords: ["How", "much", "is", "the", "deposit?"],
+      runId: run.id,
+      stepId,
+    });
+
+    expect(outcome).toMatchObject({ result: { checked: true, isCorrect: false } });
+
+    await expect(
+      sendReply({ arrangedWords: ["How", "much", "much", "rent?"], runId: run.id, stepId }),
+    ).resolves.toMatchObject({ result: { checked: true, isCorrect: false } });
+
+    expect(gradeReply).not.toHaveBeenCalled();
+  });
+
+  it("leaves a reply unchecked when the judge fails, saves no mistake, and still finishes the lesson", async () => {
+    const { lesson, run, stepId, user } = await setupReplyRun();
+    vi.mocked(gradeReply).mockRejectedValueOnce(new Error("The model didn't answer"));
+
+    const outcome = await sendReply({ arrangedWords: UNLISTED, runId: run.id, stepId });
+
+    expect(outcome).toMatchObject({
+      result: { checked: false, correctAnswer: MODEL_REPLY, isCorrect: false, savedMistake: false },
+      status: "checked",
+    });
+
+    const [attempts, mistakes] = await Promise.all([
+      prisma.attempt.count({ where: { stepId, userId: user.id } }),
+      prisma.mistake.count({ where: { stepId, userId: user.id } }),
+    ]);
+
+    expect([attempts, mistakes]).toStrictEqual([0, 0]);
+
+    await expect(
+      completeLibraryLesson({ input: { runId: run.id, timeZone: "UTC" }, lessonId: lesson.id }),
+    ).resolves.toMatchObject({ status: "completed" });
+  });
+
+  it("judges an unlisted reply in mistake practice too", async () => {
+    const { run, stepId, user } = await setupReplyRun();
+    vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(false));
+
+    await sendReply({ arrangedWords: ["many", "much", "is", "rent?"], runId: run.id, stepId });
+
+    const mistake = await prisma.mistake.findFirstOrThrow({ where: { stepId, userId: user.id } });
+    vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(true));
+
+    const practiced = await answerMistakePractice({
+      input: {
+        answer: { arrangedWords: UNLISTED, kind: "reply" },
+        attemptId: randomUUID(),
+        durationMs: 4000,
+        stepId,
+        timeZone: "UTC",
+      },
+      mistakeId: mistake.id,
+    });
+
+    expect(practiced).toMatchObject({
+      feedback: { isCorrect: true, lessonResult: { checked: true, isCorrect: true } },
+      status: "ready",
+    });
+
+    expect(gradeReply).toHaveBeenCalledTimes(2);
+  });
+});
