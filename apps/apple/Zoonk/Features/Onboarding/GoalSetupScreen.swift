@@ -356,7 +356,9 @@ private struct GoalSteps: View {
   private var showsOverview: Bool {
     !tailor && !personalizes && step != .buddy && step != .plan && !view.required.contains(step)
       && view.guide.state(.personalize) == .current
-      && flow.answers.history.allSatisfy { $0 == .buddy || view.required.contains($0) }
+      && flow.answers.history.allSatisfy {
+        Self.beforeOverview.contains($0) || view.required.contains($0)
+      }
   }
 
   /// Main's: the About you questions open behind their intro, the first time they come up.
@@ -364,6 +366,12 @@ private struct GoalSteps: View {
     step.profileQuestion != nil && !answersAboutYou && view.guide.aboutYouQuestions > 0
       && !flow.answers.history.contains { $0.profileQuestion != nil }
   }
+
+  /// The steps that come before the overview: the buddy and core's scope questions (`isPlanQuestion`
+  /// is false for them), which are required for an exam. Answered, they leave `required`.
+  private static let beforeOverview: Set<Components.Schemas.PathOnboardingStep> = [
+    .buddy, .contentCountry, .examChoice,
+  ]
 
   /// The four dashes over a Personalize question: how far its questions are.
   private var personalizeShare: Double? {
@@ -383,7 +391,8 @@ private struct GoalSteps: View {
     case .personalize:
       personalizes = true
     case .lesson:
-      answer(["question": "questionsLater"], for: step)
+      // It decides what follows: the questions leave the steps, so setup waits for the reply.
+      flow.answer(["question": "questionsLater"], for: step, steps: view.steps, waits: true)
 
       if view.guide.lesson.state == .ready, let lesson = view.firstLesson?.value1 {
         router.open(.lesson(lessonId: lesson.id, goalId: view.goal.id))
