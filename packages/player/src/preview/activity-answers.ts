@@ -63,6 +63,12 @@ export function activityAnswer(content: ActivityStepContent): ActivityAnswer | n
     : expected;
 }
 
+function weakerMolecule(answer: Extract<ActivityAnswer, { kind: "molecule" }>): ActivityAnswer {
+  const [bond, ...bonds] = answer.bonds;
+  const weaker = bond && bond.order > 1 ? [{ ...bond, order: bond.order - 1 }] : [];
+  return { ...answer, bonds: [...weaker, ...bonds] };
+}
+
 function missedInteraction(answer: ActivityAnswer): ActivityAnswer | null {
   switch (answer.kind) {
     case "timeline":
@@ -108,12 +114,10 @@ function missedInteraction(answer: ActivityAnswer): ActivityAnswer | null {
       return { ...answer, rows: answer.rows.slice(1) };
     case "selection":
       return { ids: answer.ids.slice(1), kind: "selection" };
-    case "molecule": {
-      const [bond, ...bonds] = answer.bonds;
-      const weaker = bond && bond.order > 1 ? [{ ...bond, order: bond.order - 1 }] : [];
-      return { ...answer, bonds: [...weaker, ...bonds] };
-    }
+    case "molecule":
+      return weakerMolecule(answer);
     case "choice":
+    case "revealed":
       return null;
     default:
       return null;
