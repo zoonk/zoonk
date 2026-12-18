@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { type Situation, situationSchema } from "../steps/contract/simulation-content";
+import {
+  type Situation,
+  situationSchema,
+  worldIdFromTitle,
+} from "../steps/contract/simulation-content";
 import { goldenSituations } from "./situation-fixtures";
 import { validateSituation } from "./situation-validate";
 
@@ -254,5 +258,19 @@ describe(validateSituation, () => {
     });
 
     expect(codes(situation)).toStrictEqual(["drawingHidesOutcome"]);
+  });
+});
+
+describe(worldIdFromTitle, () => {
+  it("keys a world by its title, so a written id can't merge two worlds", () => {
+    expect(worldIdFromTitle("Minha casa")).toBe(parcelamento.world?.id);
+    expect(worldIdFromTitle("Café da Manhã!")).toBe("cafeDaManha");
+
+    const copied = situationSchema.parse({
+      ...structuredClone(parcelamento),
+      world: { id: "minhaCasa", title: "Minha loja" },
+    });
+
+    expect(copied.world).toStrictEqual({ id: "minhaLoja", title: "Minha loja" });
   });
 });

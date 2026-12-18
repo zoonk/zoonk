@@ -1,5 +1,12 @@
+import { removeAccents } from "@zoonk/utils/string";
 import { z } from "zod";
-import { idSchema, labelSchema, optionTextSchema, uniqueIdsSchema } from "./content-schemas";
+import {
+  MAX_STEP_ID_LENGTH,
+  idSchema,
+  labelSchema,
+  optionTextSchema,
+  uniqueIdsSchema,
+} from "./content-schemas";
 
 export const MAX_TURNS = 24;
 export const MAX_INPUTS = 2;
@@ -208,3 +215,26 @@ export const moveSchema = z
     ops: z.array(operationSchema).max(MAX_OPS),
   })
   .strict();
+
+/** "Minha casa" → "minhaCasa": one world per title in a goal, so a written id can't merge two. */
+export function worldIdFromTitle(title: string): string {
+  const words = removeAccents(title)
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+
+  const id = words
+    .map((word, index) => (index === 0 ? word : `${word[0]?.toUpperCase()}${word.slice(1)}`))
+    .join("")
+    .slice(0, MAX_STEP_ID_LENGTH);
+
+  return id || "world";
+}
+
+export const worldSchema = z
+  .object({
+    title: labelSchema.describe(
+      "The world's name; the chapter's situations with the same title carry into one world",
+    ),
+  })
+  .transform(({ title }) => ({ id: worldIdFromTitle(title), title }));
