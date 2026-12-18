@@ -11,13 +11,7 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import {
-  ListGroup,
-  ListRowButton,
-  ListRowContent,
-  ListRowDescription,
-  ListRowTitle,
-} from "../_components/list-group";
+import { ListGroup, ListRowButton, ListRowContent, ListRowTitle } from "../_components/list-group";
 import { PageSectionTitle } from "../_components/page";
 import { SheetHeader } from "../_components/sheet-header";
 import { StepHeader, StepRow, StepRows, StepTitle } from "../_components/step-card";
@@ -72,16 +66,6 @@ function WritingCriteriaList({ writing }: { writing: WritingPrompt }) {
   );
 }
 
-function useCriteriaDetail(writing: WritingPrompt): string {
-  const t = useExtracted();
-  const formatScore = useFormatScore();
-  const scored = writing.criteria.some(({ points }) => points !== null);
-
-  return scored && writing.points !== null
-    ? t("How the {points} points are split", { points: formatScore(writing.points) })
-    : t("What the answer is judged on");
-}
-
 /** The criteria under the question where it's read beside the answer: no sheet over a sheet. */
 export function WritingCriteriaSection({ writing }: { writing: WritingPrompt }) {
   const t = useExtracted();
@@ -97,7 +81,6 @@ export function WritingCriteriaSection({ writing }: { writing: WritingPrompt }) 
 /** How the question's points are split, one row away from it. */
 function WritingCriteriaSheet({ writing }: { writing: WritingPrompt }) {
   const t = useExtracted();
-  const detail = useCriteriaDetail(writing);
 
   return (
     <ListGroup>
@@ -105,15 +88,13 @@ function WritingCriteriaSheet({ writing }: { writing: WritingPrompt }) {
         <DrawerTrigger render={<ListRowButton />}>
           <ListRowContent>
             <ListRowTitle className="font-normal">{t("Grading criteria")}</ListRowTitle>
-            <ListRowDescription>{detail}</ListRowDescription>
           </ListRowContent>
         </DrawerTrigger>
         <DrawerPopup>
           <SheetHeader>
             <DrawerTitle>{t("Grading criteria")}</DrawerTitle>
           </SheetHeader>
-          <DrawerContent className="flex flex-col gap-4 pt-1">
-            <p className="text-muted-foreground text-sm text-pretty">{detail}</p>
+          <DrawerContent className="pt-1">
             <WritingCriteriaList writing={writing} />
           </DrawerContent>
         </DrawerPopup>

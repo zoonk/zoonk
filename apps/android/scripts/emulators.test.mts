@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +9,7 @@ import {
   parseTestEmulatorOwnerPid,
   prepareEmulatorForLaunch,
   reclaimOrphanedTestEmulators,
+  shutDownIdleEmulators,
 } from "./emulators.mts";
 
 const adb = vi.hoisted(() =>
@@ -238,5 +239,79 @@ describe(reclaimOrphanedTestEmulators, () => {
     expect(reports).toStrictEqual([
       "Shut down orphaned test emulator emulator-5554 (owner PID 99999999)",
     ]);
+  });
+});
+
+describe(shutDownIdleEmulators, () => {
+  const originalAndroidHome = process.env.ANDROID_HOME;
+  const temporaryDirectories: string[] = [];
+
+  afterEach(() => {
+    if (originalAndroidHome === undefined) {
+      delete process.env.ANDROID_HOME;
+    } else {
+      process.env.ANDROID_HOME = originalAndroidHome;
+    }
+
+    for (const directory of temporaryDirectories.splice(0)) {
+      rmSync(directory, { force: true, recursive: true });
+    }
+  });
+
+  it("skips emulators claimed by agent-device even when idle", () => {
+    const sdk = mkdtempSync(path.join(tmpdir(), "zoonk-sdk-"));
+    temporaryDirectories.push(sdk);
+    const platformTools = path.join(sdk, "platform-tools");
+    const fakeAdb = path.join(platformTools, process.platform === "win32" ? "adb.exe" : "adb");
+    mkdirSync(platformTools, { recursive: true });
+    writeFileSync(fakeAdb, "");
+    process.env.ANDROID_HOME = sdk;
+
+    const reports: string[] = [];
+
+    adb.mockImplementation((command, args) => {
+      if (command === "ps") {
+        return { status: 0, stdout: "03:00:00\n" };
+      }
+
+      if (args[0] === "devices") {
+        return {
+          status: 0,
+          stdout: "List of devices attached\nemulator-5554\tdevice\nemulator-5556\tdevice\n",
+        };
+      }
+
+      if (args[4] === "id") {
+        // Claimed emulator has an orphaned test-wrapper ID and must still stay untouched.
+        return {
+          status: 0,
+          stdout: args[1] === "emulator-5554" ? "zoonk-test-999999\nOK\n" : "Medium_Phone\nOK\n",
+        };
+      }
+
+      if (args[4] === "discoverypath") {
+        return { status: 0, stdout: "/tmp/pid_1234.ini\nOK\n" };
+      }
+
+      if (args[3] === "dumpsys" && args[4] === "power") {
+        return { status: 0, stdout: "mLastInteractivePowerHintTime=1 (9000000 ms ago)\n" };
+      }
+
+      if (args[3] === "dumpsys" && args[4] === "activity") {
+        return { status: 0, stdout: `${RECENTS_HEADER}\nlastActiveTime=1 (inactive for 9000s)\n` };
+      }
+
+      return { status: 0, stdout: "OK\n" };
+    });
+
+    shutDownIdleEmulators({
+      claimedSerials: new Set(["emulator-5554"]),
+      dryRun: true,
+      report: (line) => {
+        reports.push(line);
+      },
+    });
+
+    expect(reports).toStrictEqual(["Would shut down emulator-5556, unused for 2.5 h"]);
   });
 });

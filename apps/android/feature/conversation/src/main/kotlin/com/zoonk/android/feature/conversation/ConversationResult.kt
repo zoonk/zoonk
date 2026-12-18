@@ -39,6 +39,7 @@ import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.buttonIconSize
 import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.audio.speechActionLabel
+import com.zoonk.android.feature.result.ResultStep
 import com.zoonk.android.feature.story.StoryOpening
 import com.zoonk.android.ui.components.BrainPowerCount
 import com.zoonk.android.ui.components.OutlinedCard
@@ -82,17 +83,17 @@ internal fun ConversationResult(
     val toImprove = stringResource(R.string.conversation_to_improve)
     val steps =
         buildList {
-            add(ResultStep(null, centered = true) { StarsStep(conversation, result, onSubscribe) })
+            add(ResultStep("stars", centered = true) { StarsStep(conversation, result, onSubscribe) })
             if (met.isNotEmpty() || feedback?.wentWell.orEmpty().isNotEmpty()) {
-                add(ResultStep(wentWell) { WentWellStep(feedback, language, met.map { it.label }) })
+                add(ResultStep("went-well", title = wentWell) { WentWellStep(feedback, language, met.map { it.label }) })
             }
             if (missed.isNotEmpty() || feedback?.improve != null || feedback?.pronunciation.orEmpty().isNotEmpty()) {
-                add(ResultStep(toImprove) { ImproveStep(feedback, language, missed.map { it.label }, speech) })
+                add(ResultStep("improve", title = toImprove) { ImproveStep(feedback, language, missed.map { it.label }, speech) })
             }
-            if (result.brainPower > 0) add(ResultStep(null, centered = true) { EarnedStep(result.brainPower) })
+            if (result.brainPower > 0) add(ResultStep("earned", centered = true) { EarnedStep(result.brainPower) })
         }
 
-    ResultSteps(
+    CallResultSteps(
         steps,
         page,
         onClose,

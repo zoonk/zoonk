@@ -53,6 +53,17 @@ android {
         versionName = providers.gradleProperty("zoonk.versionName").get()
     }
 
+    // Play's upload key. Only `make release` names it, so every other release build (CI's, an agent's check) stays unsigned.
+    val uploadSigning =
+        providers.gradleProperty("uploadStoreFile").orNull?.let { store ->
+            signingConfigs.create("upload") {
+                storeFile = file(store)
+                storePassword = providers.gradleProperty("uploadStorePassword").get()
+                keyAlias = providers.gradleProperty("uploadKeyAlias").get()
+                keyPassword = storePassword
+            }
+        }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -69,6 +80,7 @@ android {
             buildConfigField("String", "SENTRY_DSN", "\"${providers.gradleProperty("sentryDsn").getOrElse("")}\"")
             buildConfigField("String", "POSTHOG_PROJECT_TOKEN", "\"${providers.gradleProperty("posthogProjectToken").getOrElse("")}\"")
             buildConfigField("String", "POSTHOG_HOST", "\"${providers.gradleProperty("posthogHost").getOrElse("")}\"")
+            signingConfig = uploadSigning
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

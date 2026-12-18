@@ -1,7 +1,8 @@
 "use client";
 
+import { usePageCover } from "@zoonk/ui/hooks/use-page-cover";
 import { findPinnedTop } from "@zoonk/ui/lib/pinned-top";
-import { cn } from "@zoonk/ui/lib/utils";
+import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
 import { createContext, use, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -285,16 +286,20 @@ function useBandRoom(band: React.RefObject<HTMLDivElement | null>) {
 
 export function BottomBarFrame({
   className,
+  ref,
   tone,
   ...props
 }: React.ComponentProps<"div"> & { tone?: BottomBarTone }) {
   const shown = tone ?? use(PlacedContext)?.tone;
+  const bar = useRef<HTMLDivElement>(null);
+  usePageCover({ over: "[data-slot='bottom-bar-note']", property: "--bottom-bar-cover", ref: bar });
 
   return (
     <div
       className={cn(className, shown && TONE_CLASS[shown])}
       data-slot="bottom-bar"
       data-tone={shown}
+      ref={mergeRefs(bar, ref)}
       {...props}
     />
   );

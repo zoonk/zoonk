@@ -7,13 +7,8 @@ import { settleWithin } from "@zoonk/utils/timeout";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { DetailsDrawer } from "../_components/details-drawer";
-import { TaskHeaderMenu, TaskHeaderTitle } from "../_components/task-header";
-import {
-  TASK_COLUMN_CLASS,
-  TaskActions,
-  TaskAsideContent,
-  TaskBody,
-} from "../_components/task-layout";
+import { TaskHeaderTitle } from "../_components/task-header";
+import { TASK_COLUMN_CLASS, TaskActions, TaskBody } from "../_components/task-layout";
 import { type EssayStatus, GRADING_BOUNDS, StatusLine } from "../essay/essay-status-line";
 import { StudyBlockSkipItem, useStudyBlockSkip } from "../session/study-block-skip-menu";
 import { TaskExitDialog } from "../shell/task-exit-dialog";
@@ -21,9 +16,23 @@ import { TaskFrame, TaskMainButton } from "../shell/task-frame";
 import { type WritingDraftState } from "./use-writing-draft";
 import { WritingConflictDialog } from "./writing-conflict-dialog";
 import { WritingEditor, WritingLineCount } from "./writing-editor";
+import { WritingFeedbackMenu } from "./writing-feedback-menu";
 import { useHeaderLabel } from "./writing-header";
 import { WritingCriteriaSection, WritingQuestionBody } from "./writing-question";
 import { type WritingActions, type WrittenEssay } from "./writing-types";
+
+function QuestionDrawer({ essay, label }: { essay: WrittenEssay; label: string }) {
+  return (
+    <span className="with-aside:hidden flex">
+      <DetailsDrawer label={label} title={essay.writing.title} trigger="bar">
+        <div className="flex flex-col gap-8">
+          <WritingQuestionBody question={essay} />
+          <WritingCriteriaSection writing={essay.writing} />
+        </div>
+      </DetailsDrawer>
+    </span>
+  );
+}
 
 /** The field fills the screen; the question is one tap away on a phone and beside it on a computer. */
 export function WriteScreen({
@@ -38,7 +47,8 @@ export function WriteScreen({
   draft: WritingDraftState;
   essay: WrittenEssay;
   hrefs: { exit: string };
-  onGraded: (graded: EssayDraft) => void;
+  /** The result opens when this settles; until then the answer still shows as being graded. */
+  onGraded: (graded: EssayDraft) => Promise<void>;
   rewrite: boolean;
 }) {
   const t = useExtracted();
@@ -105,12 +115,9 @@ export function WriteScreen({
       return;
     }
 
-    setStatus("idle");
-    draft.graded(result.text);
-    onGraded(result);
+    draft.graded(result);
+    await onGraded(result);
   }
-
-  const question = <WritingQuestionBody question={essay} />;
 
   const questionLabel = t({
     description: "[writing-prompt] The essay prompt.",
@@ -119,7 +126,16 @@ export function WriteScreen({
 
   return (
     <TaskFrame
-      aside={{ label: questionLabel, title: essay.writing.title }}
+      aside={{
+        children: (
+          <>
+            <WritingQuestionBody question={essay} />
+            <WritingCriteriaSection writing={essay.writing} />
+          </>
+        ),
+        label: questionLabel,
+        title: essay.writing.title,
+      }}
       beforeExit={() => draft.flush()}
       confirmExit={
         draft.saveFailed
@@ -141,6 +157,7 @@ export function WriteScreen({
             <TaskMainButton
               busy={status === "pending"}
               disabled={!canSend}
+              enter="off"
               onClick={() => void send()}
             >
               {rewrite ? t("Grade rewrite") : t("Grade answer")}
@@ -150,19 +167,12 @@ export function WriteScreen({
       }
       headerEnd={
         <>
-          <span className="flex lg:hidden">
-            <DetailsDrawer label={questionLabel} title={essay.writing.title} trigger="bar">
-              <div className="flex flex-col gap-8">
-                {question}
-                <WritingCriteriaSection writing={essay.writing} />
-              </div>
-            </DetailsDrawer>
-          </span>
-          {skip && status !== "pending" && (
-            <TaskHeaderMenu>
+          <QuestionDrawer essay={essay} label={questionLabel} />
+          <WritingFeedbackMenu itemId={essay.itemId} screen="writing-answer">
+            {skip && status !== "pending" && (
               <StudyBlockSkipItem noun={skip.noun} onSelect={() => leaveWith(skip.skip)} />
-            </TaskHeaderMenu>
-          )}
+            )}
+          </WritingFeedbackMenu>
         </>
       }
       headerTitle={<TaskHeaderTitle title={label} />}
@@ -178,10 +188,6 @@ export function WriteScreen({
       }}
     >
       <TaskBody className="min-h-0 pb-4">
-        <TaskAsideContent className="flex flex-col gap-6 max-lg:hidden">
-          {question}
-          <WritingCriteriaSection writing={essay.writing} />
-        </TaskAsideContent>
         <WritingEditor
           countId={countId}
           label={rewrite ? t("Rewrite what needs work") : t("Your answer")}

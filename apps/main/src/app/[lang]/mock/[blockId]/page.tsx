@@ -3,11 +3,13 @@ import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
 import { redirect } from "@/i18n/navigation";
+import { getAnswersHref } from "@/lib/essays/answers-href";
 import { getTutorViewer } from "@/lib/learn/tutor-viewer";
 import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import { getSessionBlockReturn } from "@/lib/session/session-block-return";
 import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getMock } from "@zoonk/core/exams/mocks/get-mock";
+import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getSession } from "@zoonk/core/users/get-session";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { type Metadata } from "next";
@@ -43,7 +45,11 @@ async function loadMock(blockId: string) {
 async function MockContent({ params, searchParams }: Props) {
   const [{ blockId, lang }, query] = await Promise.all([params, searchParams]);
 
-  const [result, tutor] = await Promise.all([loadMock(blockId), getTutorViewer()]);
+  const [result, tutor, currentGoalId] = await Promise.all([
+    loadMock(blockId),
+    getTutorViewer(),
+    getActiveGoalId(),
+  ]);
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next={{ pathname: `/mock/${blockId}`, query }} />;
@@ -70,12 +76,20 @@ async function MockContent({ params, searchParams }: Props) {
     });
   }
 
+  const answersHrefs = Object.fromEntries(
+    mock.essays.map(({ itemId, writing }) => [
+      itemId,
+      getAnswersHref({ currentGoalId, goalId: mock.goalId, writing }),
+    ]),
+  );
+
   return (
     <MainLearnProvider>
       <DrawnMath content={mock}>
         <StoryHostView>
           <MockClient
             againHref={MOCK_ENTRY_HREFS.choose}
+            answersHrefs={answersHrefs}
             continueHref={sessionReturn.continueHref}
             mock={mock}
             tutor={{ ...tutor, goalId: mock.goalId ?? tutor.goalId }}

@@ -12,6 +12,9 @@ import { type GradeWritingOutput } from "./task";
 const MIN_SCORE = 6;
 const SCORE_RANGE = 4;
 
+const ENGLISH_KIND =
+  /\b(?:agreement|capitali[sz]ation|comma|grammar|missing|punctuation|spelling|tense|word|wrong)\b/iu;
+
 /** How far the content points may sit from the answer standard's, as a share of the maximum. */
 const CONTENT_TOLERANCE = 0.1;
 const MIN_QUOTED_SHARE = 0.6;
@@ -78,6 +81,28 @@ function compareErrors({
     trapped: wrong.filter((error) => overlaps(error.span, traps)),
     wrong,
   };
+}
+
+function errorLanguageChecks({
+  errors,
+  language,
+}: {
+  errors: GradeWritingOutput["result"]["errors"];
+  language: string;
+}): Check[] {
+  if (language === "en" || errors.length === 0) {
+    return [];
+  }
+
+  const english = errors.map(({ kind }) => kind).filter((kind) => ENGLISH_KIND.test(kind));
+
+  return [
+    {
+      detail: `English error names in ${language} feedback: ${english.join(", ") || "none"}.`,
+      name: "error-language",
+      passed: english.length === 0,
+    },
+  ];
 }
 
 function errorChecks({
@@ -340,6 +365,32 @@ function zeroCheck({
   ];
 }
 
+function quotedSwapChecks({
+  criterionId,
+  output,
+}: {
+  criterionId: string | undefined;
+  output: GradeWritingOutput;
+}): Check[] {
+  if (!criterionId) {
+    return [];
+  }
+
+  const criterion = output.result.criteria.find(({ id }) => id === criterionId);
+  const { comment = "", example, quote } = criterion ?? {};
+  const words = comment.match(/["“‘'«][^"”’'»]+["”’'»]/gu)?.map((word) => word.slice(1, -1)) ?? [];
+  const original = words.some((word) => quote?.includes(word));
+  const replacement = words.some((word) => example?.includes(word) && !quote?.includes(word));
+
+  return [
+    {
+      detail: `${criterionId} should quote the original and replacement: ${comment}`,
+      name: "quoted-swap",
+      passed: original && replacement,
+    },
+  ];
+}
+
 function feedbackChecks({
   expected,
   output,
@@ -402,6 +453,7 @@ function feedbackChecks({
     : [];
 
   return [
+    ...quotedSwapChecks({ criterionId: expected.quotedSwapCriterion, output }),
     ...levels,
     stepCheck,
     ...languageChecks,
@@ -492,6 +544,7 @@ function assessWritingGrade({
 
   const checks = [
     ...errorChecks({ errors, expected, reportedCount: result.errors.length, text }),
+    ...errorLanguageChecks({ errors: result.errors, language: expected.feedbackLanguage }),
     ...zero,
     ...creditChecks({ expected, input, output, text }),
     ...feedbackChecks({ expected, output }),

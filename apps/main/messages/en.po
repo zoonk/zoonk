@@ -7119,9 +7119,9 @@ msgid "How to fix it, with an example"
 msgstr "How to fix it, with an example"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.JKlHTh"
-msgid "One criterion’s comment: say where the essay is going, with the learner’s sentence and an example."
-msgstr "One criterion’s comment: say where the essay is going, with the learner’s sentence and an example."
+msgctxt "marketing.FUKIDg"
+msgid "Two criteria with their levels, Structure (Good) and Language (Good), each with a comment, the learner’s sentence and an example."
+msgstr "Two criteria with their levels, Structure (Good) and Language (Good), each with a comment, the learner’s sentence and an example."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.u4ti40"
@@ -7140,9 +7140,9 @@ msgid "The criteria depend on the exam. In this example, see how to back up an a
 msgstr "The criteria depend on the exam. In this example, see how to back up an argument with evidence."
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.JA3xcD"
-msgid "The comment on arguments and evidence: back up the answer to the objection, with the learner’s sentence."
-msgstr "The comment on arguments and evidence: back up the answer to the objection, with the learner’s sentence."
+msgctxt "marketing.XKVxO6"
+msgid "The Arguments and evidence criterion, rated Partial: a comment, the learner’s sentence and an example of how to back it up."
+msgstr "The Arguments and evidence criterion, rated Partial: a comment, the learner’s sentence and an example of how to back it up."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.HytGnz"

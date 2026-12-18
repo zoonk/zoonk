@@ -19,6 +19,13 @@ import { ItemText } from "./item-text";
 /** About eight lines at the narrowest width, which fits the folded height anyway. */
 const FOLD_MIN_CHARACTERS = 400;
 
+/** The passage folds where it sits over the question, which a collapsed aside brings it back to. */
+const FOLDED_CLASS =
+  "max-lg:max-h-24 max-lg:overflow-hidden max-lg:mask-b-from-40% group-data-aside/task:without-aside:max-h-24 group-data-aside/task:without-aside:overflow-hidden group-data-aside/task:without-aside:mask-b-from-40%";
+
+const UNFOLD_CLASS =
+  "hidden self-start max-lg:inline-flex group-data-aside/task:without-aside:inline-flex";
+
 function SetPlace({ set }: { set: ItemSetView }) {
   const t = useExtracted();
   const place = { count: set.count, position: set.position + 1 };
@@ -90,14 +97,7 @@ function SetText({ continued, set }: { continued: boolean; set: ItemSetView }) {
       {set.title && <h3 className="font-semibold">{set.title}</h3>}
 
       {set.text && (
-        <div
-          className={cn(
-            "text-reading leading-relaxed",
-            !expanded &&
-              "max-h-24 overflow-hidden mask-b-from-40% lg:max-h-none lg:overflow-visible lg:mask-none",
-          )}
-          id={textId}
-        >
+        <div className={cn("text-reading leading-relaxed", !expanded && FOLDED_CLASS)} id={textId}>
           <ItemText text={set.text} />
         </div>
       )}
@@ -106,7 +106,7 @@ function SetText({ continued, set }: { continued: boolean; set: ItemSetView }) {
         <Button
           aria-controls={textId}
           aria-expanded={expanded}
-          className="self-start lg:hidden"
+          className={UNFOLD_CLASS}
           onClick={() => setExpanded(!expanded)}
           size="sm"
           variant="outline"

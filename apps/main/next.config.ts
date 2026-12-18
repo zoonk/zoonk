@@ -6,6 +6,7 @@ import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
+import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
@@ -133,6 +134,7 @@ const nextConfig: NextConfig = {
     turbopackFileSystemCacheForBuild: true,
     turbopackRustReactCompiler: true,
     typedEnv: true,
+    ...localNextBuildExperimental(),
   },
   headers: async () => [
     ...(await getPublicAppSecurityHeaders()),

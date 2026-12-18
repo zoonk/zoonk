@@ -36,8 +36,6 @@ enum StepKind {
 
 enum StepVariantKind {
   field
-  /// Unused: per-tool lesson versions were removed.
-  tool
 }
 
 enum MediaKind {

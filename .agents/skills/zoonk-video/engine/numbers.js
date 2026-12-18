@@ -111,7 +111,7 @@ function problems() {
     right: box.right - parseFloat(style.paddingRight),
     top: box.top + parseFloat(style.paddingTop),
   };
-  // The chart and the numbers keep clear of the footnote and the wordmark, not only of the margins.
+  // The chart and the numbers keep clear of the footnote and the logo, not only of the margins.
   const footer = [...card.querySelectorAll("footer > *")].map((node) =>
     node.getBoundingClientRect(),
   );

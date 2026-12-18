@@ -28,8 +28,8 @@ export async function listFieldChallengeTargets({
       kind: true,
       lesson: { select: { ownerId: true } },
       lessonId: true,
-      variantGenerations: { where: { key, kind: "field" } },
-      variants: { select: { id: true }, where: { key, kind: "field" } },
+      variantGenerations: { where: { key } },
+      variants: { select: { id: true }, where: { key } },
     },
     where: {
       kind: "challenge",

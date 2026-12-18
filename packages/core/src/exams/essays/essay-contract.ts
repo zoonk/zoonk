@@ -7,16 +7,29 @@ import {
   type WritingDraft,
   type WritingPacing,
   type WritingPrompt,
-  type WritingResult,
   writingPromptSchema,
   writingResultSchema,
   writingTaskSchema,
 } from "./writing-contract";
 
+export const writingGoalIdSchema = uuidSchema()
+  .nullable()
+  .describe("The goal this was written for; null when the goal no longer exists");
+
 export const writingAttemptSchema = z
   .object({ grade: writingResultSchema, text: z.string() })
   .extend({
+    admissionId: uuidSchema().describe("The admission this answer was submitted under"),
     attemptId: uuidSchema(),
+    blockId: uuidSchema()
+      .optional()
+      .describe(
+        "The writing block a rewrite of this answer starts from; set while this is the block's latest graded answer",
+      ),
+    context: z.string().nullable().describe("The question's support text, when it has one"),
+    goalId: writingGoalIdSchema,
+    itemId: uuidSchema().describe("The question this answers, as a problem report names it"),
+    question: z.string().nullable().describe("Null when the question no longer exists"),
     submittedAt: z.iso.datetime(),
     writing: writingPromptSchema,
     writingTask: writingTaskSchema.optional(),
@@ -35,13 +48,18 @@ export const essaySubmissionInputSchema = z
 
 export type EssaySubmissionInput = z.infer<typeof essaySubmissionInputSchema>;
 
-export type EssayDraft = {
-  attemptId: string;
-  grade: WritingResult;
-  submittedAt: string;
-  text: string;
-  writingTask?: z.infer<typeof writingTaskSchema>;
-};
+/** A graded answer of the block: its grade with the text it graded, by the attempt it saved. */
+export const essayDraftSchema = z
+  .object({
+    attemptId: uuidSchema(),
+    grade: writingResultSchema,
+    submittedAt: z.iso.datetime(),
+    text: z.string(),
+    writingTask: writingTaskSchema.optional(),
+  })
+  .meta({ id: "EssayDraft" });
+
+export type EssayDraft = z.infer<typeof essayDraftSchema>;
 
 export type EssayView = {
   admissionId?: string;
@@ -49,7 +67,9 @@ export type EssayView = {
   draft: WritingDraft | null;
   context: string | null;
   drafts: EssayDraft[];
+  goalId: string | null;
   gradesLeft: number;
+  itemId: string;
   pacing: WritingPacing;
   question: string;
   sessionId: string;

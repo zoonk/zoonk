@@ -103,6 +103,28 @@ class MockSettlingScreenTest {
         assertFalse(navigator.isTaskOpen)
     }
 
+    // Fails: a Continue pressed while the last answer is graded is dropped by the grade, or goes on before the mock settles.
+    @Test
+    fun aQueuedContinueSurvivesTheLastGradeAndGoesOnOnceSettled() {
+        val api = show(lastAnswer(pendingEssay(grading = true)))
+        val next = appString(R.string.steps_continue)
+        val open = appString(R.string.mock_result_see_feedback)
+        compose.onNodeWithText(next).performClick()
+        settle(api, lastAnswer(gradedEssay()))
+        compose.onNodeWithText(open).assertExists()
+        compose.onNodeWithText(next).assertIsNotEnabled()
+        settle(api, lastAnswer(gradedEssay(), settling = false))
+        compose.onNodeWithText(open).assertDoesNotExist()
+    }
+
+    private fun lastAnswer(
+        essay: String,
+        settling: Boolean = true,
+    ) = finishedMock(
+        result = result(extra = """"total":0,"correct":0,"areas":[],"topics":[]"""),
+        extra = """"goalId":null,"settling":$settling,"essays":[$essay],"reached":{"energy":80,"level":null}""",
+    )
+
     private fun mock(
         settling: Boolean,
         adapt: Boolean,

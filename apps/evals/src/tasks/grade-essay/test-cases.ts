@@ -2,6 +2,7 @@ import { SCORING_SHEET_EXAMPLES } from "@zoonk/core/exams/essays/_test-utils/sco
 import { cguWritingGrading } from "../_fixtures/cgu-writing-grading";
 import { CEBRASPE_PUBLISHED_CASES } from "./cases/cebraspe-published";
 import { ENEM_PUBLISHED_CASES } from "./cases/enem-published";
+import { FEEDBACK_CASES } from "./cases/feedback";
 import { FGV_PUBLISHED_CASES } from "./cases/fgv-published";
 import { ELLIPSE_CASES } from "./cases/published-scales";
 import { SAF_CASES } from "./cases/saf";
@@ -1005,6 +1006,7 @@ export const TEST_CASES: WritingCase[] = [
     ...testCase,
     expected: testCase.expected && { ...testCase.expected, source: sourceForExisting(testCase) },
   })),
+  ...FEEDBACK_CASES,
   ...BOUNDARY_CASES,
   FGV_TJAM_CASE,
   ...OAB_CASES,

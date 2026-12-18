@@ -7119,9 +7119,9 @@ msgid "How to fix it, with an example"
 msgstr "Jak to poprawić, z przykładem"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.JKlHTh"
-msgid "One criterion’s comment: say where the essay is going, with the learner’s sentence and an example."
-msgstr "Komentarz do jednego kryterium: wskazówka, w jakim kierunku zmierza wypracowanie, z twoim zdaniem i przykładem."
+msgctxt "marketing.FUKIDg"
+msgid "Two criteria with their levels, Structure (Good) and Language (Good), each with a comment, the learner’s sentence and an example."
+msgstr "Dwa kryteria wraz z poziomami: Struktura (dobrze) i Język (dobrze). Każde zawiera komentarz, zdanie ucznia i przykład."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.u4ti40"
@@ -7140,9 +7140,9 @@ msgid "The criteria depend on the exam. In this example, see how to back up an a
 msgstr "Kryteria zależą od egzaminu. W tym przykładzie zobacz, jak poprzeć argument dowodami."
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.JA3xcD"
-msgid "The comment on arguments and evidence: back up the answer to the objection, with the learner’s sentence."
-msgstr "Komentarz do argumentów i dowodów: jak poprzeć odpowiedź na zarzut, z wykorzystaniem zdania ucznia."
+msgctxt "marketing.XKVxO6"
+msgid "The Arguments and evidence criterion, rated Partial: a comment, the learner’s sentence and an example of how to back it up."
+msgstr "Kryterium Argumenty i dowody, ocenione jako częściowo spełnione: komentarz, zdanie ucznia i przykład, jak je uzasadnić."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.HytGnz"

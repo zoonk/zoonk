@@ -213,27 +213,28 @@ private struct FeedbackForm: View {
       }
 
       Section {
-        FormField(
-          title: Text(
-            "Message",
-            tableName: "Feedback"),
-          isFocused: focusedField == .message
-        ) {
-          MultilineTextField(
-            text: $store.message, limit: 5000,
-            prompt: store.topic?.prompt
-              ?? Text(
-                "How can we help you?",
-                tableName: "Feedback"),
-            label: Text(
+        // What's attached reads with the message, right under it, as main's does.
+        VStack(alignment: .leading, spacing: 8) {
+          FormField(
+            title: Text(
               "Message",
-              tableName: "Feedback")
-          )
-          .focused($focusedField, equals: .message)
-          .lineLimit(5...10)
-        }
-      } footer: {
-        SectionFooter {
+              tableName: "Feedback"),
+            isFocused: focusedField == .message
+          ) {
+            MultilineTextField(
+              text: $store.message, limit: 5000,
+              prompt: store.topic?.prompt
+                ?? Text(
+                  "How can we help you?",
+                  tableName: "Feedback"),
+              label: Text(
+                "Message",
+                tableName: "Feedback")
+            )
+            .focused($focusedField, equals: .message)
+            .lineLimit(5...10)
+          }
+
           if store.attachesScreen {
             Label {
               Text(
@@ -242,6 +243,8 @@ private struct FeedbackForm: View {
             } icon: {
               Image(systemName: "paperclip")
             }
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
           }
         }
       }

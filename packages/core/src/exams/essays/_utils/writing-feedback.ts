@@ -1,114 +1,30 @@
 import { type WritingEvidence } from "@zoonk/ai/tasks/grading/grade-essay";
 import { type z } from "zod";
-import { type WritingResult, type writtenItemSchema } from "../writing-contract";
+import { type SavedWritingResult, type writtenItemSchema } from "../writing-contract";
+import { buildWritingCriteria, withItemPoints } from "./writing-criteria";
 import { getWritingDecimals, getWritingRowDecimals } from "./writing-decimals";
 import { verifyWritingErrors } from "./writing-errors";
-import { type RowMark, markWritingRows } from "./writing-marks";
-import { selectNextStep, writingRuleNextStep } from "./writing-next-step";
+import { markWritingRows } from "./writing-marks";
+import { selectNextStep, writingRuleNextStep, zeroNextStep } from "./writing-next-step";
 import { createWritingQuoteLookup } from "./writing-quotes";
-import { isComputableSheet, topAwardPoints } from "./writing-sheet";
-import {
-  criterionCeilings,
-  roundWritingRange,
-  scoreWritingSheet,
-  verifiedLimits,
-} from "./writing-sheet-score";
+import { isComputableSheet } from "./writing-sheet";
+import { roundWritingRange, scoreWritingSheet, verifiedLimits } from "./writing-sheet-score";
 import { verifiedWritingZero } from "./writing-zero";
 
 type Basis = z.infer<typeof writtenItemSchema>;
-type Feedback = Omit<Extract<WritingResult, { kind: "levels" }>, "kind">;
-type Level = Feedback["criteria"][number]["level"];
-
-const POINTS_TOLERANCE = 1e-9;
-const STRONG = { of: 3, parts: 2 } as const;
-const PARTIAL = { of: 3, parts: 1 } as const;
-
-function reaches(
-  { earned, max }: { earned: number; max: number },
-  share: typeof STRONG | typeof PARTIAL,
-) {
-  return earned * share.of >= max * share.parts - POINTS_TOLERANCE;
-}
-
-function toLevel(standing: { earned: number; max: number }): Level {
-  if (standing.max <= 0 || standing.earned >= standing.max - POINTS_TOLERANCE) {
-    return standing.max > 0 ? "complete" : "missing";
-  }
-
-  if (reaches(standing, STRONG)) {
-    return "strong";
-  }
-
-  return reaches(standing, PARTIAL) ? "partial" : "missing";
-}
-
-function aspectStanding(marks: readonly RowMark[]) {
-  const pointed = marks.every(({ row }) => topAwardPoints(row.awards) !== null);
-
-  return marks.reduce(
-    (sum, { row, verified }) => {
-      const award = row.awards[verified ?? 0];
-      const top = row.awards.length - 1;
-
-      return pointed
-        ? {
-            earned: sum.earned + (award?.points ?? 0),
-            max: sum.max + (topAwardPoints(row.awards) ?? 0),
-          }
-        : { earned: sum.earned + (verified ?? 0) / top, max: sum.max + 1 };
-    },
-    { earned: 0, max: 0 },
-  );
-}
-
-/**
- * How fully a criterion is met, after any verified limit on it: a criterion capped below its
- * maximum is never complete, so the next step can point at the points the cap took.
- */
-function criterionLevel({
-  grading,
-  id,
-  limits,
-  marks,
-}: {
-  grading: Basis["grading"];
-  id: string;
-  limits: ReturnType<typeof verifiedLimits>;
-  marks: readonly RowMark[];
-}): Level {
-  const own = marks.filter(({ row }) => row.criterionId === id);
-  const scale = own.find(({ row }) => row.kind !== "aspect");
-
-  const standing = scale
-    ? { earned: scale.verified ?? scale.reported, max: scale.row.awards.length - 1 }
-    : aspectStanding(own);
-
-  const criterion = grading.criteria.find((rule) => rule.id === id);
-  const max = criterion && (criterion.points ?? topAwardPoints(criterion.awards ?? []));
-
-  if (!max) {
-    return toLevel(standing);
-  }
-
-  const share = Math.min(...criterionCeilings({ id, limits, max })) / max;
-
-  return toLevel({ earned: Math.min(standing.earned, standing.max * share), max: standing.max });
-}
+type Feedback = Omit<Extract<SavedWritingResult, { kind: "levels" }>, "kind">;
 
 export function buildWritingFeedback({
   basis,
   eligible,
   evidence,
   ignoredFrom,
-  previousNextSteps,
 }: {
   basis: Pick<Basis, "aspects" | "criteria" | "grading">;
   eligible: string;
   evidence: WritingEvidence;
   ignoredFrom: number | null;
-  previousNextSteps: readonly string[];
 }): Feedback {
-  const byId = new Map(evidence.criteria.map((criterion) => [criterion.id, criterion]));
   const lookup = createWritingQuoteLookup(eligible);
   const marks = markWritingRows({ basis, eligible, evidence });
   const limits = verifiedLimits({ eligible, evidence, sheet: basis.grading });
@@ -118,17 +34,7 @@ export function buildWritingFeedback({
     return span && eligible.slice(span.start, span.end);
   };
 
-  const criteria = basis.criteria.map(({ id, name }): Feedback["criteria"][number] => {
-    const assessed = byId.get(id);
-
-    return {
-      comment: assessed?.comment ?? "",
-      id,
-      level: criterionLevel({ grading: basis.grading, id, limits, marks }),
-      name,
-      quote: passage(assessed?.quote ?? null),
-    };
-  });
+  const criteria = buildWritingCriteria({ basis, evidence, limits, marks, passage });
 
   const next = evidence.nextStep;
 
@@ -142,24 +48,11 @@ export function buildWritingFeedback({
         }
       : null;
 
-  const prior = new Set(previousNextSteps);
-  const addressed = criteria.filter(({ id }) => prior.has(id) && byId.has(id));
-
-  const resolved = ({ level, quote }: Feedback["criteria"][number]) =>
-    quote !== null && (level === "strong" || level === "complete");
-
   return {
     criteria,
     errors: verifyWritingErrors(eligible, evidence.errors),
     ignoredFrom,
     nextStep,
-    progress:
-      addressed.length > 0
-        ? {
-            fixed: addressed.filter((criterion) => resolved(criterion)).map(({ id }) => id),
-            persists: addressed.filter((criterion) => !resolved(criterion)).map(({ id }) => id),
-          }
-        : null,
   };
 }
 
@@ -201,16 +94,17 @@ export function applyWritingArithmetic({
   evidence: WritingEvidence;
   feedback: Feedback;
   numeric: boolean;
-}): WritingResult {
+}): SavedWritingResult {
   const zero = verifiedWritingZero({ basis, context, eligible, evidence });
 
-  const levels = (): WritingResult => {
+  const levels = (): SavedWritingResult => {
     if (zero) {
       return {
         ...feedback,
         kind: "levels",
-        nextStep: writingRuleNextStep("zero"),
+        nextStep: zeroNextStep(evidence, zero.quote),
         zeroKind: zero.kind,
+        ...(zero.quote && { zeroQuote: zero.quote }),
         zeroReason: zero.reason,
       };
     }
@@ -221,7 +115,7 @@ export function applyWritingArithmetic({
       nextStep:
         belowWordFloor && feedback.ignoredFrom === null
           ? writingRuleNextStep("short")
-          : selectNextStep(feedback, evidence),
+          : selectNextStep(feedback, evidence.criteria),
       zeroReason: null,
     };
   };
@@ -236,13 +130,9 @@ export function applyWritingArithmetic({
     return levels();
   }
 
-  const score = scoreWritingSheet({
-    basis,
-    eligible,
-    evidence,
-    marks: markWritingRows({ basis, eligible, evidence }),
-    zero: zero !== null,
-  });
+  const marks = markWritingRows({ basis, eligible, evidence });
+
+  const score = scoreWritingSheet({ basis, eligible, evidence, marks, zero: zero !== null });
 
   if (!score) {
     return levels();
@@ -280,13 +170,17 @@ export function applyWritingArithmetic({
 
   return {
     ...feedback,
-    ...(zero && { zeroKind: zero.kind }),
+    ...(zero
+      ? { zeroKind: zero.kind, ...(zero.quote && { zeroQuote: zero.quote }) }
+      : { criteria: withItemPoints({ basis, criteria: feedback.criteria, marks }) }),
     content,
     decimals: getWritingDecimals(points, [grading]),
     deduction,
     kind: "points",
     max: points,
-    nextStep: zero ? writingRuleNextStep("zero") : selectNextStep(feedback, evidence, rows),
+    nextStep: zero
+      ? zeroNextStep(evidence, zero.quote)
+      : selectNextStep(feedback, evidence.criteria, rows),
     rows,
     total: { high: within(total.high), low: within(total.low) },
     zeroReason: zero?.reason ?? null,

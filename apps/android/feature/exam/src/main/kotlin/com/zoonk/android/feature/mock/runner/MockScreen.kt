@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,13 +49,13 @@ import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.rememberNow
 import com.zoonk.android.feature.mock.result.MockResult
 import com.zoonk.android.feature.questions.hasPassage
+import com.zoonk.android.feature.result.StepColumn
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LoadFailedMessage
@@ -69,17 +67,12 @@ import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.format.formatDuration
-import com.zoonk.android.ui.scaffold.BarNoteInPage
-import com.zoonk.android.ui.scaffold.BeforeFold
-import com.zoonk.android.ui.scaffold.LocalBarNoteRoom
 import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
-import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.passageFitsBeside
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -199,7 +192,7 @@ private fun MockQuestionScreen(
         val hasPassage = !question.essay && question.question.hasPassage
         val beside = hasPassage && passageFitsBeside() && !supportingPaneBeside(maxWidth, panesTouch = true)
         SpreadScreen(spreads = beside, hasPassage = beside) {
-            MockRunnerView(viewModel, run, current, MockAudio(app.speech, app.listeningPlays, app.sessions.current), leave)
+            MockRunnerView(app, viewModel, run, current, MockAudio(app.speech, app.listeningPlays, app.sessions.current), leave)
         }
     }
 }
@@ -227,35 +220,6 @@ internal fun MockStepFrame(
         aside = aside,
         lonePage = true,
     ) { padding -> StepColumn(Modifier.padding(padding), content = content) }
-}
-
-/**
- * Scrolls on the whole pane, margins included, with the step held to a readable column on the page
- * before a fold. A new [step] starts at its top.
- */
-@Composable
-internal fun StepColumn(
-    modifier: Modifier = Modifier,
-    step: Any? = null,
-    content: @Composable () -> Unit,
-) {
-    BeforeFold(modifier) { beforeFold ->
-        key(step) {
-            val noteRoom = LocalBarNoteRoom.current
-            Box(
-                beforeFold.fillMaxSize().barNoteViewport(noteRoom).verticalScroll(rememberScrollState()),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                Column(
-                    Modifier.taskColumn().padding(vertical = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(24.dp),
-                ) {
-                    content()
-                    BarNoteInPage(noteRoom)
-                }
-            }
-        }
-    }
 }
 
 /** Main's step header: an icon set apart, then what says where the learner is, close together. */

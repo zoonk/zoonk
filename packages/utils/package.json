@@ -54,6 +54,7 @@
     "./language-focus": "./src/language-focus.ts",
     "./language-regions": "./src/language-regions.ts",
     "./languages": "./src/languages.ts",
+    "./local-next-build": "./src/local-next-build.ts",
     "./locale": "./src/locale.ts",
     "./locale-request": "./src/locale-request.ts",
     "./localized-number": "./src/localized-number.ts",

@@ -1,10 +1,10 @@
 import { type RowCalibration, getWritingMargin } from "../essays/_utils/writing-calibration";
 import { isTextVerifiedWritingZero } from "../essays/_utils/writing-zero";
-import { type WritingResult } from "../essays/writing-contract";
+import { type SavedWritingResult } from "../essays/writing-contract";
 import { getWritingCalibration } from "../essays/writing-rubric-policy";
 import { type WritingRange, sumRanges, writtenStanding } from "./written-points";
 
-type NumericGrade = Extract<WritingResult, { kind: "points" }>;
+type NumericGrade = Extract<SavedWritingResult, { kind: "points" }>;
 
 type PointGrade = Pick<NumericGrade, "kind" | "max" | "total"> & {
   zeroKind?: NumericGrade["zeroKind"] | null;

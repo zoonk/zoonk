@@ -1,5 +1,6 @@
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
+import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -14,6 +15,7 @@ const nextConfig: NextConfig = {
     agentUpgrade: false,
     turbopackRustReactCompiler: true,
     typedEnv: true,
+    ...localNextBuildExperimental(),
   },
   pageExtensions: ["ts", "tsx"],
   partialPrefetching: true,

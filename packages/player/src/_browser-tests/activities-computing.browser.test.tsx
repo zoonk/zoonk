@@ -456,9 +456,7 @@ describe("computing activities with a keyboard or a runaway program", () => {
     // `{{` types a literal `{`: a single one starts a key name in userEvent's syntax.
     await userEvent.keyboard(String.raw`{{5}(-\d{{4})?$`);
 
-    await expect
-      .element(page.getByRole("region", { name: "Should match" }))
-      .toMatchTextContent("2 of 2 pass");
+    await expect.element(page.getByText("5 of 5 examples pass.")).toBeVisible();
 
     await focusOn(page.getByRole("button", { name: "Check" }));
     await press("Enter");

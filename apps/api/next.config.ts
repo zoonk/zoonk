@@ -5,6 +5,7 @@ import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
+import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { LOCALE_COOKIE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { AUTH_LOGIN_EXPIRED_ERROR } from "@zoonk/utils/origin";
 import { type NextConfig } from "next";
@@ -123,6 +124,7 @@ const nextConfig: NextConfig = {
     turbopackFileSystemCacheForBuild: true,
     turbopackRustReactCompiler: true,
     typedEnv: true,
+    ...localNextBuildExperimental(),
   },
   headers: async () => [...(await getPublicAppSecurityHeaders()), ...authLocaleCookies],
   // The PDF renderer and lesson code checks load native and WebAssembly assets from disk, and lesson

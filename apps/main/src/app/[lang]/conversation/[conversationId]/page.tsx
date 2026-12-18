@@ -29,7 +29,7 @@ function ConversationSkeleton() {
         <Skeleton className="h-5 w-full" />
       </div>
       <Skeleton className="h-9 w-48" />
-      <Skeleton className="h-32 w-full lg:hidden" />
+      <Skeleton className="with-aside:hidden h-32 w-full" />
     </TaskSkeleton>
   );
 }

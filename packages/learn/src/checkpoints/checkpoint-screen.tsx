@@ -1,14 +1,19 @@
 "use client";
 
 import { type CheckpointView } from "@zoonk/core/checkpoints/checkpoint-contract";
+import { afterPageLoad } from "@zoonk/utils/after-page-load";
+import { useEffect } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { usePreloadBaseMaps } from "../maps/base-map-store";
+import { createOnDemandTaskScreen } from "../shell/on-demand-task-screen";
 import { type CheckpointHrefs, CheckpointProvider } from "./checkpoint-context";
 import { CheckpointDuelView } from "./checkpoint-duel-view";
-import { CheckpointResultView } from "./checkpoint-result-view";
+import { checkpointResult } from "./load-checkpoint-result";
 import { type CheckpointActions, useCheckpointDuel } from "./use-checkpoint-duel";
 
 export type { CheckpointActions } from "./use-checkpoint-duel";
+
+const ResultWhenLoaded = createOnDemandTaskScreen(checkpointResult);
 
 export function CheckpointScreen({
   actions,
@@ -26,9 +31,20 @@ export function CheckpointScreen({
   usePreloadBaseMaps(checkpoint);
   const duel = useCheckpointDuel({ actions, checkpoint });
 
+  useEffect(() => {
+    void afterPageLoad().then(() => checkpointResult.load());
+  }, []);
+
   return (
     <CheckpointProvider value={{ buddy, checkpoint, duel, hrefs, soundsEnabled }}>
-      {duel.state.phase === "duel" ? <CheckpointDuelView /> : <CheckpointResultView />}
+      {duel.state.phase === "duel" ? (
+        <CheckpointDuelView />
+      ) : (
+        <ResultWhenLoaded
+          exitHref={hrefs.exit}
+          render={({ CheckpointResultView }) => <CheckpointResultView />}
+        />
+      )}
     </CheckpointProvider>
   );
 }

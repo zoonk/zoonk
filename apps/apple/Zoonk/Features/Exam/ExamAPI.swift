@@ -55,7 +55,8 @@ enum MockPlanOfferOutcome: Equatable, Sendable {
 }
 
 enum EssaySubmission: Equatable, Sendable {
-  case graded(WritingResult)
+  /// The answer the admission saved: a retry gets the text sent first, whatever it carried.
+  case graded(WritingAnswer)
   case blockNotActive
 }
 
@@ -426,7 +427,7 @@ struct ExamAPI {
   }
 
   /// Only from a learner's tap, under the admission its start issued. Sending the same admission
-  /// again replays its grade.
+  /// again replays the answer it saved.
   func submitEssay(
     token: String, blockId: String, admissionId: String, text: String, durationMs: Int
   ) async throws -> EssaySubmission {

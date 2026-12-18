@@ -1,8 +1,9 @@
 import SwiftUI
 import UIKit
 
-/// A multiline editor that fills the available height or grows to a line cap. The text view owns
-/// scrolling, so the fade follows both a drag and a caret moved by the keyboard.
+/// A multiline editor that fills the available height, grows to a line cap, or grows with its words
+/// in a page that scrolls. When it scrolls its words, the fade follows both a drag and a caret moved
+/// by the keyboard.
 struct ScrollingTextField: UIViewRepresentable {
   @Binding var text: String
   @Binding var selection: TextSelection?
@@ -10,6 +11,10 @@ struct ScrollingTextField: UIViewRepresentable {
   let style: TypeStyle
   var returnKey = UIReturnKeyType.default
   var maxLines: Int?
+  /// In a page that scrolls: the field grows with its words from this height instead of scrolling
+  /// them, so the page is the one thing that scrolls and UIKit keeps the caret above the keyboard
+  /// and the bar.
+  var growsFrom: CGFloat?
   var isReadOnly = false
   var paste: ((TextEdit) -> Bool)?
   var pasteImages: (([NSItemProvider]) -> Bool)?
@@ -41,8 +46,14 @@ struct ScrollingTextField: UIViewRepresentable {
     field.typingAttributes = attributes
     field.tintColor = UIColor(resource: .foreground)
     field.returnKeyType = returnKey
-    // Read-only refuses each change instead of turning editing off, which would drop the focus.
-    field.isEditable = context.environment.isEnabled
+    field.isScrollEnabled = growsFrom == nil
+    // Read-only refuses each change instead of turning editing off, which would drop the focus. A
+    // focused field turns editing off after this update, since that drops the focus too.
+    let isEnabled = context.environment.isEnabled
+    coordinator.isEnabled = isEnabled
+    if isEnabled || !field.isFirstResponder {
+      field.isEditable = isEnabled
+    }
     field.isReadOnly = isReadOnly
     field.onPaste = paste.map { _ in
       { [weak coordinator, weak field] pasted, range in
@@ -73,7 +84,13 @@ struct ScrollingTextField: UIViewRepresentable {
     // focus the field in between, so it reads what's wanted by then. Turning editing off above drops
     // the focus where SwiftUI ignores the change, so it's told here, or the field would take the
     // focus back once enabled.
-    if isFocused != field.isFirstResponder {
+    if !isEnabled, field.isEditable {
+      Task { @MainActor in
+        guard !coordinator.isEnabled else { return }
+        field.isEditable = false
+        coordinator.parent.isFocused = false
+      }
+    } else if isFocused != field.isFirstResponder {
       Task { @MainActor in
         if !field.isEditable {
           coordinator.parent.isFocused = false
@@ -91,6 +108,10 @@ struct ScrollingTextField: UIViewRepresentable {
   {
     guard let width = proposal.width, let font = context.coordinator.attributes[.font] as? UIFont
     else { return nil }
+    if let growsFrom {
+      let height = field.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
+      return CGSize(width: width, height: max(growsFrom, ceil(height)))
+    }
     let gap = style.rowGap(context.environment.dynamicTypeSize)
     let line = font.lineHeight + gap
     let available = proposal.height ?? .infinity
@@ -136,6 +157,7 @@ struct ScrollingTextField: UIViewRepresentable {
     var attributes: [NSAttributedString.Key: Any] = [:]
     var shownLook: Look?
     var isUpdating = false
+    var isEnabled = true
     /// The field's last caret as reported to the binding.
     var reported: NSRange?
     /// Between a change's start and its text being reported: its caret is reported after it.
@@ -232,9 +254,11 @@ final class PastingTextView: UITextView {
   private(set) var isPasting = false
 
   private let fade = CAGradientLayer()
+  private var grownHeight: CGFloat = 0
 
   override func layoutSubviews() {
     super.layoutSubviews()
+    keepCaretInViewAsItGrows()
     let above = contentOffset.y > 1
     let below = contentSize.height - bounds.maxY > 1
     guard bounds.height > 0, above || below else {
@@ -252,6 +276,18 @@ final class PastingTextView: UITextView {
     fade.locations = [0, NSNumber(value: edge), NSNumber(value: 1 - edge), 1]
     layer.mask = fade
     CATransaction.commit()
+  }
+
+  /// A field that grows instead of scrolling takes its new height a layout after the edit that
+  /// asked for it, while UIKit brought the caret into view with the old one: a new last line would
+  /// stay under the bar until the next keystroke.
+  private func keepCaretInViewAsItGrows() {
+    guard !isScrollEnabled else { return }
+    defer { grownHeight = bounds.height }
+    guard bounds.height > grownHeight, grownHeight > 0, isFirstResponder,
+      let caret = selectedTextRange?.end
+    else { return }
+    scrollRectToVisible(caretRect(for: caret), animated: false)
   }
 
   private static let edits: Set<Selector> = [

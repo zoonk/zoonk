@@ -3,12 +3,11 @@
 import { type PronunciationAnswerGrade } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useExtracted } from "next-intl";
+import { AnswerDiffPair } from "../../_components/answer-diff-parts";
 import {
   VerdictBar,
   VerdictBarAnswer,
-  VerdictBarFix,
   VerdictBarHeader,
-  VerdictBarStruck,
   VerdictBarVerdict,
 } from "../../_components/verdict-bar";
 import { VerdictBarEnd } from "../../_components/verdict-bar-end";
@@ -83,8 +82,7 @@ export function PronunciationVerdict({
         {miss?.heard && (
           <>
             <VerdictBarAnswer>
-              <VerdictBarStruck>{miss.heard}</VerdictBarStruck>{" "}
-              <VerdictBarFix>{word}</VerdictBarFix>
+              <AnswerDiffPair right={word} wrong={miss.heard} />
             </VerdictBarAnswer>
             <p className="sr-only">{t("We heard “{heard}”", { heard: miss.heard })}</p>
           </>
