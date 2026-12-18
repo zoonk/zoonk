@@ -130,7 +130,7 @@ final class ResultStepsPictures: XCTestCase {
 
       if !settling {
         for size in Size.allCases {
-          let start = size == .wide || size == .ipad ? [] : ["Continue"]
+          let start = size.frame.width >= PaneSpace.minimumPagesWidth ? [] : ["Continue"]
           try await capture(
             "mock-review", size: size,
             walk: start + ["Not sure", "Wrong", "¿Cuándo es la cita?", "Details"],
