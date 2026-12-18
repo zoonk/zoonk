@@ -76,7 +76,7 @@ describe("the plan editor's audience", () => {
         audience: {
           built: "practitioner",
           choice: "general",
-          onChange: async () => true,
+          onChange: async () => ({ onboardingMissions: null }),
           onRetry: retry,
           rebuild: "failed",
           switching: "general",

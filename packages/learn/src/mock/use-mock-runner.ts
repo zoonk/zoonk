@@ -10,6 +10,7 @@ import { isDraftAnswered } from "./mock-answer-progress";
 import { useIsSectionExpired } from "./mock-clock";
 import {
   type MockActions,
+  type MockHandIn,
   type MockPlayOutcome,
   type MockRunner,
   type MockStep,
@@ -127,6 +128,12 @@ function stepAfterSaves<T>({
   })
     .catch(() => null)
     .finally(() => attempt.abort());
+}
+
+/** The runner shows the mock; the missions a hand-in finished are the end screen's. */
+async function readHandedIn(sent: Promise<MockHandIn | null>): Promise<MockView | null> {
+  const handedIn = await sent;
+  return handedIn?.mock ?? null;
 }
 
 export function useMockRunner({
@@ -264,7 +271,7 @@ export function useMockRunner({
     error,
     essayGrading,
     failedDrafts: drafts.failedDrafts,
-    finish: () => step("finish", actions.finish),
+    finish: () => step("finish", () => readHandedIn(actions.finish())),
     go: (target) => move(target, false),
     gradeEssays,
     lastQuestion: position >= questions.length - 1,
@@ -280,7 +287,8 @@ export function useMockRunner({
     slow,
     speakingWriting: speaking.speakingWriting,
     startSpeaking: speaking.startSpeaking,
-    submitSection: () => step("submit", () => actions.submit(view.current?.section ?? 0)),
+    submitSection: () =>
+      step("submit", () => readHandedIn(actions.submit(view.current?.section ?? 0))),
     timeOutQuestion: () => move(position + 1, true),
     timeUp,
     toggleUnsure: () => question && drafts.toggleUnsure(question.itemId),

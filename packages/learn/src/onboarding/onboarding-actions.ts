@@ -8,6 +8,7 @@ import { type GuestMaterialBound } from "@zoonk/core/library/sources/guest-mater
 import { type MaterialQuestionAnswer } from "@zoonk/core/library/sources/material-question-contract";
 import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
 import { type LessonVisual } from "@zoonk/core/library/steps/contract/step-contract";
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
@@ -83,6 +84,8 @@ export type CreateGoalsOutcome =
       firstLesson?: OnboardingFirstLesson | null;
       goalId: string;
       goalIds?: string[];
+      /** The onboarding missions after the goals were saved, naming those it finished. */
+      onboardingMissions?: OnboardingMissionsView | null;
       status: "created";
     }
   | { status: "failed" }
@@ -114,7 +117,12 @@ export type UsageCap = {
 export type AttachBound = GuestMaterialBound | "size";
 
 export type AttachOutcome =
-  | { source: AttachedSource; status: "attached" }
+  | {
+      /** Set when the upload was linked to a goal: the onboarding missions it may have finished. */
+      onboardingMissions?: OnboardingMissionsView | null;
+      source: AttachedSource;
+      status: "attached";
+    }
   | ({ status: "limitReached" } & UsageCap)
   | { bound: AttachBound; status: "overBound"; title: string }
   | { status: "failed" | "signInRequired" | "slowDown" | "unsupported" };
@@ -217,7 +225,10 @@ export type OnboardingActions = {
     sourceIds: string[];
   }) => Promise<MaterialQuestionOutcome>;
   /** Ends onboarding: until it's saved, Today and resume bring the learner back to the reveal. */
-  markPlanRevealed: (goalId: string) => Promise<boolean>;
+  /** Null when it wasn't saved; the first press can finish an onboarding mission. */
+  markPlanRevealed: (
+    goalId: string,
+  ) => Promise<{ onboardingMissions: OnboardingMissionsView | null } | null>;
   startOver: (goalIds: string[]) => Promise<void>;
   /** Shows the goal's setup in another language of the app, where the learner left it. */
   switchAppLanguage: (input: { goalId: string; language: string }) => void;

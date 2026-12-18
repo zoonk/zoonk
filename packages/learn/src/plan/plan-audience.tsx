@@ -135,7 +135,7 @@ export function usePlanAudienceChoice(open: boolean) {
         startSaving(() => {
           cancel();
 
-          if (!saved) {
+          if (saved === null) {
             saveFailed();
           }
         });

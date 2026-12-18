@@ -110,7 +110,8 @@ export function useSettlement({
 
   const wake = useEffectEvent(async () => {
     setWoken(true);
-    const next = await actions.finish().catch(() => null);
+    const handedIn = await actions.finish().catch(() => null);
+    const next = handedIn?.mock;
 
     if (next && next.mockId === view.mockId) {
       setView(next);

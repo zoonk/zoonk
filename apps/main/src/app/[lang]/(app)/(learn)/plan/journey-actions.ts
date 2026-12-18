@@ -1,6 +1,7 @@
 "use server";
 
 import { postAsLearner } from "@/lib/api/learner-api";
+import { sentOnboardingMissionsSchema } from "@/lib/onboarding-missions/sent-onboarding-missions";
 import { logRefusedInput } from "@/lib/refused-input";
 import { choosePathExamOption } from "@zoonk/core/exams/choices/choose-exam-option";
 import { examChoiceInputSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
@@ -25,6 +26,7 @@ import {
   type PlanChangeReply,
   type PlanDecideReply,
 } from "@zoonk/learn/journey/journey-screen";
+import { type PlanMissions } from "@zoonk/learn/plan/plan-context";
 import { z } from "zod";
 
 export async function changePlanAction(
@@ -45,7 +47,8 @@ export async function changePlanAction(
   }
 
   if (result.status === "unchanged") {
-    return { reason: result.reason ?? null, status: "unchanged" };
+    const { onboardingMissions } = result;
+    return { onboardingMissions, reason: result.reason ?? null, status: "unchanged" };
   }
 
   // One the plan no longer allows: core expires the reads that offered it, which re-renders the page.
@@ -53,23 +56,28 @@ export async function changePlanAction(
     return { status: "refused" };
   }
 
-  return result.status === "applied" ? { change: result.change, status: "applied" } : null;
+  return result.status === "applied"
+    ? { change: result.change, onboardingMissions: result.onboardingMissions, status: "applied" }
+    : null;
 }
 
 /**
- * Resolves to whether the row is back on the path; one already back counts as added. Core expires
- * the plan's reads, so the page this action answers with is the plan with the row back.
+ * Null when the row isn't back on the path; one already back counts as added. Core expires the
+ * plan's reads, so the page this action answers with is the plan with the row back.
  */
-export async function addBackToPlanAction(goalId: string, key: unknown): Promise<boolean> {
+export async function addBackToPlanAction(
+  goalId: string,
+  key: unknown,
+): Promise<PlanMissions | null> {
   const input = planAdditionSchema.safeParse({ key });
 
   if (!input.success) {
     await logRefusedInput("addBackToPlanAction", input.error);
-    return false;
+    return null;
   }
 
   const result = await addBackToPlan({ goalId, key: input.data.key });
-  return result.status === "applied";
+  return result.status === "applied" ? { onboardingMissions: result.onboardingMissions } : null;
 }
 
 /** Nothing is saved, so it's safe to ask while the learner weighs their choice. */
@@ -131,7 +139,10 @@ export async function decidePlanAction(
 
 const toolChoiceResultSchema = z.union([
   z.object({ generationId: z.string() }),
-  z.object({ change: pathChangeViewSchema.nullable() }),
+  z.object({
+    change: pathChangeViewSchema.nullable(),
+    onboardingMissions: sentOnboardingMissionsSchema,
+  }),
 ]);
 
 /** The API starts the run writing a setup lesson nobody has needed yet, so the choice goes through it. */
@@ -157,7 +168,7 @@ export async function choosePlanToolsAction(
 export async function chooseExamOptionAction(
   goalId: string,
   input: unknown,
-): Promise<{ change: PathChangeView | null } | null> {
+): Promise<(PlanMissions & { change: PathChangeView | null }) | null> {
   const parsed = examChoiceInputSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -169,7 +180,9 @@ export async function chooseExamOptionAction(
     choosePathExamOption({ goalId, input: parsed.data }),
   );
 
-  return result?.status === "applied" ? { change: result.change } : null;
+  return result?.status === "applied"
+    ? { change: result.change, onboardingMissions: result.onboardingMissions }
+    : null;
 }
 
 export async function continueNextLevelAction(goalId: string): Promise<boolean> {

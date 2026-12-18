@@ -6,6 +6,7 @@ import {
 } from "@zoonk/core/exams/mocks/mock-answer-contract";
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockDraft } from "@zoonk/core/exams/mocks/mock-view-contract";
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { createContext, use } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type ContentWriting } from "../generation/writing-wait";
@@ -29,7 +30,7 @@ export type MockActions = {
   adapt: () => Promise<MockPlanOfferOutcome | null>;
   answer: (input: MockAnswerInput) => Promise<boolean | null>;
   endBreak: () => Promise<MockView | null>;
-  finish: () => Promise<MockView | null>;
+  finish: () => Promise<MockHandIn | null>;
   gradeEssays: () => Promise<MockEssayGrading | null>;
   onEssayGraded: () => void;
   play: (setId: string) => Promise<MockPlayOutcome | null>;
@@ -38,8 +39,11 @@ export type MockActions = {
   refresh?: () => void;
   /** The run writing the paper when it isn't written yet. */
   startSpeaking: () => Promise<MockView | { generationId: string } | null>;
-  submit: (section: number) => Promise<MockView | null>;
+  submit: (section: number) => Promise<MockHandIn | null>;
 };
+
+/** A step that can hand the mock in, with the onboarding missions it may have finished. */
+export type MockHandIn = { mock: MockView; onboardingMissions: OnboardingMissionsView | null };
 
 export type MockEssayGradingStatus = "failed" | "grading" | "idle";
 

@@ -5,6 +5,7 @@ import {
   type LevelTestAnswerInput,
   type LevelTestResult,
 } from "@zoonk/core/language/level-test/level-test-contract";
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { startTransition, useState } from "react";
 import { usePoll } from "../../_utils/use-poll";
@@ -31,9 +32,12 @@ const POLL_MS = 3000;
 export type LanguagePlanTestActions = {
   answer: (input: LevelTestAnswerInput) => Promise<LanguageLevelTestView | null>;
   /** Null when it wasn't saved. */
-  finish: (
-    attemptId: string,
-  ) => Promise<{ nextTestOutLevel: string | null; result: LevelTestResult | null } | null>;
+  finish: (attemptId: string) => Promise<{
+    nextTestOutLevel: string | null;
+    /** The onboarding missions after it, naming those the level test finished. */
+    onboardingMissions?: OnboardingMissionsView | null;
+    result: LevelTestResult | null;
+  } | null>;
   /** Read-only: the test as it stands, an open attempt included. */
   get: () => Promise<LanguageLevelTestView | null>;
   /** Only from the learner's tap, never when the screen opens; false when it couldn't start. */

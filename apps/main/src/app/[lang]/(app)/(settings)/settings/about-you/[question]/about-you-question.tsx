@@ -28,7 +28,7 @@ export function AboutYouQuestion(props: { memoryEnabled: boolean; question: Prof
       return answered === "left";
     }
 
-    const saved = answered.answer;
+    const saved = answered.answer !== null;
 
     if (saved) {
       router.push(askedByToday ? TODAY_PATH : "/settings/about-you");

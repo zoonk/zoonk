@@ -17,6 +17,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { getFromBrowser, postFromBrowser } from "../api/browser-api";
+import { readSentOnboardingMissions } from "../onboarding-missions/read-sent-missions";
 import { getWorkflowAuthHeaders, readBrowserSession } from "../workflow/auth-headers";
 
 const HTTP_UNAUTHORIZED = 401;
@@ -60,6 +61,7 @@ async function toOutcome({
 
   if (response.ok && id && readStatus) {
     return {
+      onboardingMissions: readSentOnboardingMissions(body),
       source: { id, readStatus, title: getString(source, "title") ?? "" },
       status: "attached",
     };

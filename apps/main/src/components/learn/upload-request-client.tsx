@@ -95,7 +95,7 @@ export function UploadRequestClient({
           }}
           actions={{
             answer: async (source) => {
-              const outcome = await answerUploadRequest({ goalId, sourceIds: [source.id] });
+              const { outcome } = await answerUploadRequest({ goalId, sourceIds: [source.id] });
 
               // The API leaves the page alone, so the page reads itself again to keep the ask answered.
               if (outcome === "answered") {

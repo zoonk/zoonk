@@ -140,7 +140,7 @@ export function PlanReveal({
   // Today waits for this: until it's saved, Today sends the learner back here.
   const markRevealed = async (): Promise<boolean> => {
     const { data: saved } = await safeAsync(() => actions.markPlanRevealed(goal.id));
-    return saved === true;
+    return Boolean(saved);
   };
 
   if (revealed && shows === "plan") {

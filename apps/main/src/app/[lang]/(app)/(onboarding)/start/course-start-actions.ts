@@ -5,10 +5,12 @@ import { postAsLearner } from "@/lib/api/learner-api";
 import { loginHref } from "@/lib/auth/login-href";
 import { toGoalStartFailure } from "@/lib/goals/goal-limit-reason";
 import { getGoalOpensHref } from "@/lib/goals/goal-opens-href";
+import { sentOnboardingMissionsSchema } from "@/lib/onboarding-missions/sent-onboarding-missions";
 import { CHAPTER_PARAM, LOCALE_FIELD, getCourseStartHref } from "@/lib/public/public-hrefs";
 import { logRefusedInput } from "@/lib/refused-input";
 import { coursePathStartInputSchema } from "@zoonk/core/goals/course-start-contract";
 import { findCoursePathStart } from "@zoonk/core/goals/start-course-goal";
+import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type GoalLimit, type GoalOpens } from "@zoonk/learn/onboarding/onboarding-actions";
 import { parseFormField } from "@zoonk/utils/form";
@@ -20,11 +22,19 @@ import { readFirstLessonAction } from "./first-lesson-action";
 const CREATED = 201;
 const UNAUTHORIZED = 401;
 
-const goalSchema = z.object({ id: z.string() });
+const goalSchema = z.object({ id: z.string(), onboardingMissions: sentOnboardingMissionsSchema });
 
-/** `opens` is null for a goal already under way, which Today goes on with. */
+/**
+ * `opens` is null for a goal already under way, which Today goes on with. `onboardingMissions`
+ * names the missions a new goal finished.
+ */
 export type CourseStartOutcome =
-  | { goalId: string; opens: GoalOpens | null; status: "started" }
+  | {
+      goalId: string;
+      onboardingMissions: OnboardingMissionsView | null;
+      opens: GoalOpens | null;
+      status: "started";
+    }
   | ({ status: "limitReached" } & GoalLimit)
   | { status: "failed" | "signInRequired" };
 
@@ -87,6 +97,7 @@ export async function startCourseAction({
 
     return {
       goalId: goal.id,
+      onboardingMissions: goal.onboardingMissions,
       opens:
         firstLesson?.status === "ready"
           ? { kind: "lesson", lessonId: firstLesson.id }
@@ -99,6 +110,7 @@ export async function startCourseAction({
 
   return {
     goalId: goal.id,
+    onboardingMissions: goal.onboardingMissions,
     opens: existing && (existing.inOnboarding || !existing.isActive) ? { kind: "wait" } : null,
     status: "started",
   };
