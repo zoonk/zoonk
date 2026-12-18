@@ -14,10 +14,6 @@ struct WorldScreen: View {
 
   private var goalId: String? { learner.summary.value?.activeGoalID }
 
-  private var goalTitle: String? {
-    learner.summary.value?.goals.first { $0.id == goalId }?.displayName
-  }
-
   var body: some View {
     Group {
       if let worlds {
@@ -74,16 +70,7 @@ struct WorldScreen: View {
 
     return ZoonkList {
       Section {
-        // Main's world hero: the goal's name, small and muted, over the world's title.
-        VStack(alignment: .leading, spacing: 4) {
-          if let goalTitle {
-            Text(verbatim: goalTitle)
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-          }
-
-          PageHeader(world.title)
-        }
+        PageHeader(world.title)
       }
 
       if !world.values.isEmpty || !world.pending.isEmpty {
@@ -119,6 +106,13 @@ struct WorldScreen: View {
                 .monospacedDigit()
             }
           }
+        } header: {
+          SectionTitle(
+            Text(
+              "Carried over", tableName: "Player",
+              comment:
+                "Heads the values and payments a learner's decisions carried into their world"
+            ))
         }
       }
 
@@ -127,6 +121,11 @@ struct WorldScreen: View {
           ForEach(world.rules, id: \.slot) { rule in
             Text(verbatim: sentence(rule, locale: locale))
           }
+        } header: {
+          SectionTitle(
+            Text(
+              "My rules", tableName: "Player",
+              comment: "Heads the rules the learner saved in their world"))
         }
       }
 
@@ -140,29 +139,30 @@ struct WorldScreen: View {
               ListRow(Text(verbatim: lesson.lessonTitle).foregroundStyle(.mutedForeground)) {
                 EmptyView()
               } trailing: {
-                Label {
-                  Text("Replay", tableName: "Player", comment: "Plays a dropped lesson again")
-                } icon: {
-                  Image(systemName: "arrow.counterclockwise")
-                }
-                .typeStyle(.body)
-                .foregroundStyle(.mutedForeground)
+                Text("Replay", tableName: "Player", comment: "Plays a dropped lesson again")
+                  .typeStyle(.meta)
               }
+              .disclosureChevron()
             }
+            .foregroundStyle(.primary)
           }
 
           ForEach(world.decisions, id: \.stepId) { decision in
             Button {
               router.open(.lesson(lessonId: decision.lessonId, replay: decision.stepId))
             } label: {
-              ListRow("\(decision.label) · \(decision.turn)") {
-                EmptyView()
-              } trailing: {
-                Image(systemName: "arrow.counterclockwise")
-                  .foregroundStyle(.mutedForeground)
-              }
+              ListRow("\(decision.label) · \(decision.turn)")
+                .disclosureChevron()
             }
+            .foregroundStyle(.primary)
           }
+        } header: {
+          SectionTitle(
+            Text(
+              "Decisions", tableName: "Player",
+              comment:
+                "Heads the decisions the learner kept in their world, each opening its lesson"
+            ))
         }
       }
 
@@ -180,7 +180,7 @@ struct WorldScreen: View {
               FailureLine(
                 message: LocalizedStringResource(
                   "That didn’t save. Try again.", table: "Player",
-                  comment: "Starting a world over failed"),
+                  comment: "A change couldn't be saved"),
                 systemImage: "exclamationmark.circle")
             }
           }
