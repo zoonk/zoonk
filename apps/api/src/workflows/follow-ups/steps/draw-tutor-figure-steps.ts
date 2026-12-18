@@ -14,7 +14,7 @@ export async function drawTutorFigureStep(input: Parameters<typeof drawTutorFigu
   return drawTutorFigure(input);
 }
 
-export async function checkTutorFigureStep(input: Parameters<typeof checkTutorFigure>[0]) {
+async function checkTutorFigureStep(input: Parameters<typeof checkTutorFigure>[0]) {
   "use step";
   return checkTutorFigure(input);
 }

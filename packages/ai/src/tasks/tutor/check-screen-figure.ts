@@ -24,7 +24,7 @@ export type ScreenFigureCheck = z.infer<typeof checkSchema>;
 const CHECK_SCREEN_FIGURE_MODEL = "openai/gpt-6.1-terra";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
 
-export type CheckScreenFigureInput = {
+type CheckScreenFigureInput = {
   /** The decision the screen comes before, with its sound move marked; null after it or in a lesson with none. */
   decision: string | null;
   figureAtStart: string;
