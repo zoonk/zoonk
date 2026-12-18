@@ -2,7 +2,7 @@
 
 import { Kbd } from "@zoonk/ui/components/kbd";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
-import { SCREEN_ENTER, ignoreHeldEnter } from "@zoonk/ui/hooks/use-keyboard";
+import { SCREEN_ENTER, ignoreHeldEnter, leaveEnterToScreen } from "@zoonk/ui/hooks/use-keyboard";
 import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef } from "react";
@@ -239,7 +239,12 @@ export function AnswerOption({
       data-result={result ?? undefined}
       data-slot="answer-option"
       onKeyDown={(event) => {
-        ignoreHeldEnter(event);
+        if (picks) {
+          leaveEnterToScreen(event);
+        } else {
+          ignoreHeldEnter(event);
+        }
+
         onKeyDown?.(event);
       }}
       role={picks ? "radio" : undefined}

@@ -31,6 +31,16 @@ export function ignoreHeldEnter(event: ReactKeyboardEvent) {
   }
 }
 
+/**
+ * Put on a radio or an answer's checkbox: Enter leaves it unpicked and runs the screen's main
+ * action, as in a form, so only Space, a tap, an arrow or a number picks.
+ */
+export function leaveEnterToScreen(event: ReactKeyboardEvent) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+  }
+}
+
 /** Spread on a control whose Enter runs the screen's main action, as a checkbox's does in a form. */
 export const SCREEN_ENTER = { [SCREEN_ENTER_ATTRIBUTE]: "" } as const;
 

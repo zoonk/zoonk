@@ -71,9 +71,9 @@ function isKeptByField(event: KeyboardEvent): boolean {
 }
 
 /**
- * A radio stops Enter from toggling it, yet Enter on a picked answer still goes on, as in a form. A
- * button that keeps focus while it waits (`focusableWhenDisabled`) stops every key but Tab without
- * handling any, so Escape still leaves the screen.
+ * A radio or an answer's checkbox stops Enter from toggling it, yet Enter still goes on to the
+ * screen, as in a form. A button that keeps focus while it waits (`focusableWhenDisabled`) stops
+ * every key but Tab without handling any, so Escape still leaves the screen.
  */
 function isHandledByControl(event: KeyboardEvent): boolean {
   if (!event.defaultPrevented) {
@@ -86,8 +86,8 @@ function isHandledByControl(event: KeyboardEvent): boolean {
     return false;
   }
 
-  const isRadio = target?.closest("[role='radio']");
-  return !(event.key === "Enter" && isRadio);
+  const passesEnter = target?.closest(`[role='radio'], [${SCREEN_ENTER_ATTRIBUTE}]`);
+  return !(event.key === "Enter" && passesEnter);
 }
 
 function scrollsToward(element: Element | null, arrow: string): boolean {
