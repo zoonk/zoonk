@@ -428,12 +428,10 @@ private fun ReviewEntry(
     val muted = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val unsure = showsUnsure && entry.unsure
 
-    // The mark says how it went and the line under the question the right answer; which question it is, its subject
-    // and topic show once it opens. TalkBack hears how it went, and the bookmark, with the question.
     Column(modifier) {
         ListRow(
             headline = { ItemLine(entry.question, maxLines = if (open) Int.MAX_VALUE else 2) },
-            supporting = { RightAnswerLine(entry, words) },
+            supporting = if (open) null else ({ RightAnswerLine(entry, words) }),
             stateDescription =
                 listOfNotNull(
                     outcomeLabel(entry),
@@ -442,7 +440,7 @@ private fun ReviewEntry(
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             onClick = onToggle,
             expanded = open,
-            lead = { OutcomeMark(entry.outcome) },
+            leading = { OutcomeMark(entry.outcome) },
             meta = if (unsure) ({ BookmarkMark() }) else null,
         )
         if (open) {

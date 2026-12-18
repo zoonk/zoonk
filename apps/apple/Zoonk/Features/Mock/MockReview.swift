@@ -217,7 +217,7 @@ struct MockReviewSection: View {
       if isSplit {
         SectionTitle(title)
       } else {
-        title.sectionTitleStyle(.stepHeading).resultStepTitle()
+        title.sectionTitleStyle(.pageTitle).resultStepTitle()
       }
     }
   }
@@ -324,29 +324,35 @@ private struct MockAnswerRow: View {
               ].compactMap(\.self).joinedFacts())
           )
           .layoutPart(.label, text: Text(verbatim: LessonRichText.spoken(item.question)))
-        HStack(spacing: 6) {
-          Text(item.number, format: .number).typeStyle(.meta.monospaced()).fixedSize()
-          if let correct {
-            if item.format == "trueFalse" {
-              Text(
-                "Answer key: \(correct)", tableName: "Mock",
-                comment:
-                  "Under a true-or-false question in a mock exam's review: the answer the exam expected, like “Answer key: False”."
-              )
-            } else {
-              Image(systemName: "checkmark").foregroundStyle(Color.successText)
-                .accessibilityLabel(
-                  Text(
-                    "Right answer", tableName: "Mock",
-                    comment: "The correct answer to a mock exam question"))
-              if item.format == "typed" { Text(verbatim: correct) } else { LessonRichText(correct) }
+        if !expanded {
+          HStack(spacing: 6) {
+            Text(item.number, format: .number).typeStyle(.meta.monospaced()).fixedSize()
+            if let correct {
+              if item.format == "trueFalse" {
+                Text(
+                  "Answer key: \(correct)", tableName: "Mock",
+                  comment:
+                    "Under a true-or-false question in a mock exam's review: the answer the exam expected, like “Answer key: False”."
+                )
+              } else {
+                Image(systemName: "checkmark").foregroundStyle(Color.successText)
+                  .accessibilityLabel(
+                    Text(
+                      "Right answer", tableName: "Mock",
+                      comment: "The correct answer to a mock exam question"))
+                if item.format == "typed" {
+                  Text(verbatim: correct)
+                } else {
+                  LessonRichText(correct)
+                }
+              }
             }
           }
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+          .lineLimit(1)
+          .layoutPart(.note)
         }
-        .typeStyle(.meta)
-        .foregroundStyle(.mutedForeground)
-        .lineLimit(1)
-        .layoutPart(.note)
       } value: {
         if showsBookmark { MockAnswerFilter.unsure.mark.typeStyle(.rowTitle) }
       }
