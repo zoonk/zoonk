@@ -95,9 +95,9 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
     case .check:
       fields = nil
     case .language:
-      // At an accessibility size the screen stacks, and at the check the way out above the answer
-      // (Can't listen) and the word bank under it leave, as main's leave with the bar: what's
-      // left rises and the board shortens, and every word keeps its width and its place across.
+      // At an accessibility size the screen stacks, and at the check the word bank under the answer
+      // leaves, as main's leaves with the bar: the board shortens, and every word above it keeps its
+      // place.
       fields = nil
       isLanguage = true
     default:
@@ -182,7 +182,7 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
       }
 
       let words = "\(named): “\(place.text.prefix(48))”"
-      if abs(now.top - expected) >= 1, !(isLanguage && size.isAccessibilitySize) {
+      if abs(now.top - expected) >= 1 {
         return
           "\(words) moved \(Int((now.top - place.top).rounded()))pt from \(Int(place.top.rounded()))"
       }
