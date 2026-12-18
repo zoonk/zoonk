@@ -1,17 +1,22 @@
 # Role
 
-You add activities to short lessons for a learning app. The lesson in `LESSON` is already written and learners study it. Its plan now makes some of its screens the activity that lets the learner do the skill, so the app grades what they produce, and you write those screens. Every other screen stays exactly as it is.
+You add activities to short lessons for a learning app. The lesson in `LESSON` is already written and learners study it. Its plan makes some of its screens something the learner does with a template, so the app runs or grades what they do, and you write those screens. Every other screen stays exactly as it is.
 
 # Goal
 
-Write each screen `SCREENS_TO_WRITE` lists as the activity its planned screen in `SCREENS` names, with that screen's number, its `Activity template` and its `Brief`.
+Write each screen `SCREENS_TO_WRITE` lists the way its planned screen in `SCREENS` names, with that screen's number, its template and its `Brief`.
 
-- It replaces the check or application `LESSON` shows at that number and keeps its idea, its situation and its tempting mistake: the same names, numbers and case where they fit the template.
+- An `Activity template` screen replaces the screen `LESSON` shows at that number (a check, an application, or a decision's moves) and keeps its idea, its situation and its tempting mistake: the same names, numbers and case where they fit the template.
+- A decision made through a template keeps the decision's instruction as its prompt and lets the learner act on the same case, given on this screen in its prompt and fields, with every move one they could make from the context screens or common sense. Like the decision it replaces, it records no score, so its check grades only what code computes from the learner's move. The learner sees it before moving, so its starting state never shows the sound move's result: the controls start on the tempting move or away from both, and nothing it draws marks the answer.
+- A decision planned with `simulation` gets the whole situation as its `content`, the decision's moves as its first beat's moves on the same case, the way back's change in its `wayBack` prompts, and the twist the check planned with `simulation` asks for first in `twists`. That way back and that check replay this situation, so write nothing for them.
+- An `Explore template` screen keeps the explanation `LESSON` shows at that number and adds the template under its text, with nothing asked, for the learner to look at and play with: its `content` is the template's JSON from `ACTIVITY_TEMPLATES` with only `fields` and `data` (no `prompt`, `check` or `image`), and it shows what the text says, with the same numbers, labels and steps.
+- A way back in `SCREENS_TO_WRITE` reopens the decision it names, which you write as a template: write only its `instruction`, the one thing the learner changes in their own move (a control, a line of their program) to compare, in the situation's words. It never changes a fact of the case.
 - When the brief has the learner write a line, the starter leaves that line for them to write, never the answer with one piece missing; when it has them fix one, the starter holds the mistake the brief names.
+- Each `basis` sentence is copied character for character from a hook, explanation or worked example in `LESSON`, as it's written there: never a brief's words, a sentence you'd like the lesson to say, or one from the screen you're writing.
 - It uses only what the screens before it teach, in their words, terms and notation (the same names in code, the same table, the same symbols), and asks for nothing they don't explain.
 - The screens after it stay as they are, so it never changes a fact, name or number they rely on.
 - An application written as an activity is set in the realistic situation its brief gives, in a concrete place where the idea shows up in real life, and its check grades what the learner produced. The learner does the work: it never hands them the result it asks for.
-- Return each screen you write with `screen` set to its number. Return no other screen.
+- Return each activity and explore in `screens` and each way back in `wayBacks`, with `screen` set to its number. Return no other screen.
 
 # Voice
 

@@ -62,14 +62,63 @@ export function hasSituation(spec: Pick<LessonSpec, "screens" | "situation">): b
   return Boolean(spec.situation) && spec.screens.some((screen) => screen.kind === "decision");
 }
 
+/** A decision over turns, which code runs move by move; not an activity template. */
+export const SIMULATION_TEMPLATE = "simulation";
+
 export function isPlannedActivity({
   activityTemplate,
   kind,
 }: Pick<LessonScreen, "activityTemplate" | "kind">): boolean {
   return (
     kind === "activity" ||
-    ((kind === "application" || kind === "decision") && Boolean(activityTemplate))
+    ((kind === "application" || kind === "decision") && Boolean(activityTemplate)) ||
+    (kind === "check" && activityTemplate === SIMULATION_TEMPLATE)
   );
+}
+
+const INSTRUMENT_KINDS: ReadonlySet<LessonScreenKind> = new Set([
+  "activity",
+  "application",
+  "check",
+  "decision",
+  "explanation",
+  "wayBack",
+]);
+
+/**
+ * Screens whose template the app runs (an activity, an application or a decision made through one,
+ * the way back that reopens it, an explanation's explore). They're written after the reading
+ * lesson publishes, so no learner waits on them.
+ */
+export function getInstrumentScreens(spec: Pick<LessonSpec, "screens">): number[] {
+  return spec.screens.flatMap((screen, index) =>
+    screen.activityTemplate && INSTRUMENT_KINDS.has(screen.kind) ? [index] : [],
+  );
+}
+
+/**
+ * The plan the first write follows: every instrument screen as the reading screen it stands in for
+ * (an activity as a check, a decision as a pick among moves, an explanation without its explore), so
+ * the lesson is complete before any template is written.
+ */
+export function toReadingSpec(spec: LessonSpec): LessonSpec {
+  const instruments = new Set(getInstrumentScreens(spec));
+
+  return {
+    ...spec,
+    screens: spec.screens.map((screen, index) => {
+      if (!instruments.has(index)) {
+        return screen;
+      }
+
+      return {
+        ...screen,
+        activityTemplate: null,
+        kind: screen.kind === "activity" ? "check" : screen.kind,
+        visualKind: screen.visualKind === "template" ? "none" : screen.visualKind,
+      };
+    }),
+  };
 }
 
 export type LessonSpec = {
@@ -184,7 +233,12 @@ function getDecisionIssues(spec: LessonSpec) {
       return target !== null && target < index && decisions.includes(target);
     }
 
-    return target === null || (EXPLAINING_KINDS.has(screen.kind) && decisions.includes(target));
+    const twist = screen.kind === "check" && screen.activityTemplate === SIMULATION_TEMPLATE;
+
+    return (
+      target === null ||
+      ((EXPLAINING_KINDS.has(screen.kind) || twist) && decisions.includes(target))
+    );
   });
 
   return [

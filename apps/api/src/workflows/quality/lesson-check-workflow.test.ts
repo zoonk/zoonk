@@ -26,7 +26,12 @@ import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clips-workflow";
 import { lessonMarksWorkflow } from "../marks/lesson-marks-workflow";
 import { type LessonCheckInput, lessonCheckWorkflow } from "./lesson-check-workflow";
-import { checkPublishedLessonStep, citePublishedLessonStep } from "./steps/lesson-check-steps";
+import {
+  checkPublishedLessonStep,
+  citePublishedLessonStep,
+  draftPublishedInstrumentsStep,
+  writePublishedInstrumentsStep,
+} from "./steps/lesson-check-steps";
 import type * as CheckSteps from "./steps/lesson-check-steps";
 
 vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
@@ -36,6 +41,8 @@ vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
 vi.mock("./steps/lesson-check-steps", async (importOriginal) => ({
   ...(await importOriginal<typeof CheckSteps>()),
   citePublishedLessonStep: vi.fn(),
+  draftPublishedInstrumentsStep: vi.fn(),
+  writePublishedInstrumentsStep: vi.fn(),
 }));
 
 type RecordedDraft = Awaited<ReturnType<typeof writeLessonDraft>>["data"];
@@ -176,6 +183,31 @@ describe(lessonCheckWorkflow, () => {
 
     expect(checkLessonQuality).toHaveBeenCalledOnce();
     expect(start).not.toHaveBeenCalled();
+  });
+
+  it("reviews the reading lesson learners already have when the version with its instruments can't pass", async () => {
+    const { input, lesson } = await publishedLesson();
+    vi.mocked(checkLessonQuality).mockResolvedValue(taskResult({ issues: [] }));
+
+    vi.mocked(writePublishedInstrumentsStep).mockResolvedValueOnce({
+      failed: [],
+      status: "written",
+    } as never);
+
+    vi.mocked(draftPublishedInstrumentsStep).mockResolvedValueOnce({
+      draft: { problems: [{ problem: "The model's answer is wrong.", screen: 3 }] },
+      status: "heldBack",
+    } as never);
+
+    await expect(
+      lessonCheckWorkflow({ ...input, plan: { ...input.plan, instruments: true } }),
+    ).resolves.toStrictEqual({ cited: 0, status: "passed" });
+
+    expect(checkLessonQuality).toHaveBeenCalledOnce();
+
+    const steps = await prisma.step.findMany({ where: { lessonId: lesson.id } });
+
+    expect(steps.every((step) => step.version === input.plan.version && !step.staged)).toBe(true);
   });
 
   it("keeps a declined live version without rechecking, staging or starting marks and pictures", async () => {

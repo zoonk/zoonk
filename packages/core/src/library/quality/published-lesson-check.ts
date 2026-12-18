@@ -10,6 +10,8 @@ import {
   readLessonSources,
 } from "../lessons/_utils/checked-version";
 import { pickDraftWriter } from "../lessons/_utils/draft-writer";
+import { toWrittenSpec } from "../lessons/_utils/instrument-screens";
+import { withLessonSpec } from "../lessons/_utils/lesson-writing-inputs";
 import { publishStagedLessonVersion } from "../lessons/_utils/save-lesson-content";
 import { loadLessonReuse } from "../lessons/lesson-reuse";
 import { readCurrentLessonVersion, readStagedLessonVersion } from "../lessons/lesson-versions";
@@ -60,7 +62,9 @@ export async function checkPublishedLesson({
     return { status: "replaced" };
   }
 
-  const { gate, inputs } = loaded;
+  const { inputs } = loaded;
+  const spec = toWrittenSpec({ lesson: plan.lesson, spec: inputs.spec });
+  const gate = { ...loaded.gate, context: withLessonSpec(loaded.gate.context, spec) };
 
   const checked = await runLessonQualityGate({ ...gate, lesson: plan.lesson, review: true });
 
@@ -153,11 +157,15 @@ export async function checkPublishedDraft({
     return { status: "replaced" };
   }
 
-  const checked = await runLessonQualityGate({
+  const gated = await runLessonQualityGate({
     ...state.gate,
     lesson: state.version.lesson,
     review: true,
   });
+
+  const checked = state.codeChecked
+    ? { ...gated, blocking: gated.blocking.filter((problem) => problem.source === "review") }
+    : gated;
 
   const writerRunId = state.writerRunId ?? state.version.provenanceByScreen[0]?.runId;
   const { lessonId } = state.context;

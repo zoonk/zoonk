@@ -1,5 +1,6 @@
 import "server-only";
 import { type CallReuse, type ServedSpeed, type ServiceTier } from "@zoonk/ai/provider-options";
+import { getInstrumentScreens } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { logWarning } from "@zoonk/utils/logger";
@@ -23,12 +24,14 @@ import { readLessonRepairBase } from "./_utils/lesson-repair-base";
 import {
   type LessonWritingInputs,
   loadLessonWritingInputs,
-  toWritingContext,
+  toReadingContext,
 } from "./_utils/lesson-writing-inputs";
 import { saveLessonContent } from "./_utils/save-lesson-content";
 
 export type LessonCheckPlan = {
   cite: boolean;
+  /** The plan has screens a template runs, written once the reading lesson is out. */
+  instruments: boolean;
   lesson: WrittenLesson;
   repairBase?: string | null;
   review: boolean;
@@ -86,7 +89,7 @@ export async function writeLessonContent({
   }
 
   const { inputs } = state;
-  const context = toWritingContext(inputs);
+  const context = toReadingContext(inputs);
   const taskAnalytics = { contentScope: "shared" as const, traceId: workflowRunId, ...analytics };
 
   const writer = pickDraftWriter({ heldBackDrafts: inputs.heldBackDrafts, reuse });
@@ -209,6 +212,7 @@ export async function checkLessonContent({
     : {
         check: {
           cite,
+          instruments: getInstrumentScreens(inputs.spec).length > 0,
           lesson: written.lesson,
           repairBase: review ? await readLessonRepairBase({ lessonId, version }) : null,
           review,

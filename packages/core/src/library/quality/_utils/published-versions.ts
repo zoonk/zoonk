@@ -13,7 +13,7 @@ import { readLessonRepairBase } from "../../lessons/_utils/lesson-repair-base";
 import {
   type LessonWritingInputs,
   loadPublishedLessonInputs,
-  toWritingContext,
+  toReadingContext,
 } from "../../lessons/_utils/lesson-writing-inputs";
 import {
   type LessonScreenToSave,
@@ -34,6 +34,11 @@ export type PublishedDraftState = {
   context: CheckContext;
   inputs: LessonWritingInputs;
   live: boolean;
+  /**
+   * Its code checks already passed where they could change it: a version that only adds proven
+   * instruments to the live lesson, whose other screens learners already read.
+   */
+  codeChecked?: boolean;
   gate: LessonGate;
   version: WrittenVersion;
   replaces: number;
@@ -94,7 +99,7 @@ export async function loadCheck({
   return {
     gate: {
       analytics,
-      context: toWritingContext(inputs),
+      context: toReadingContext(inputs),
       serviceTier: BACKGROUND_TIER,
       sources: readLessonSources(inputs),
       writerModel,

@@ -1,5 +1,6 @@
 import "server-only";
 import { drawFigure } from "@zoonk/ai/tasks/tutor/draw-figure";
+import { type DrawnForm } from "@zoonk/ai/tasks/tutor/goal-tutor-cards";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { toUsageClaimTarget } from "../../entitlements/_utils/usage-claim-target";
@@ -38,58 +39,83 @@ function readScreen(content: unknown): { text: string; title: string | null } | 
   return { text: JSON.stringify(content), title: null };
 }
 
-/**
- * One model call for a workflow step: the figure's fields, checked by the lessons' validator. A
- * first try claims its cost; a retry with the validator's problems rides on that claim.
- */
-export async function drawTutorFigure({
-  earlier,
-  figureId,
-}: {
-  earlier?: { fields: unknown; problems: ActivityIssue[] };
-  figureId: string;
-}): Promise<FigureTry> {
+const stepSelect = {
+  content: true,
+  lesson: { select: { language: true, title: true, visibility: true } },
+} as const;
+
+type Screen = { stepId: string; userId: string; form: DrawnForm; goalId: string };
+
+async function screenFigure({ stepId, userId, form, goalId }: Screen) {
+  const step = await prisma.step.findUnique({ select: stepSelect, where: { id: stepId } });
+  return step ? { brief: null, form, goalId, language: step.lesson.language, step, userId } : null;
+}
+
+async function answerFigure(figureId: string, repairing: boolean) {
   const figure = await prisma.tutorFigure.findUnique({
     select: {
       brief: true,
       form: true,
       question: { select: { goal: { select: { id: true, language: true } } } },
       status: true,
-      step: {
-        select: {
-          content: true,
-          lesson: { select: { language: true, title: true, visibility: true } },
-        },
-      },
+      step: { select: stepSelect },
       userId: true,
     },
     where: { id: figureId },
   });
 
   if (!figure || figure.status !== "drawing" || !isDrawnForm(figure.form)) {
-    return { status: "gone" };
+    return null;
   }
 
   const { brief, form, question, step, userId } = figure;
 
-  if (!earlier) {
+  if (!repairing) {
     const targetId = toUsageClaimTarget(`tutor-figure:${figureId}`);
     const claim = await claimUsageFor({ kind: "assist", targetId, userId });
 
     if (claim.status !== "allowed") {
-      return { status: "gone" };
+      return null;
     }
   }
 
+  return {
+    brief,
+    form,
+    goalId: question.goal?.id,
+    language: question.goal?.language ?? step?.lesson.language ?? "en",
+    step,
+    userId,
+  };
+}
+
+export async function drawTutorFigure(
+  input: ({ figureId: string } | { screen: Screen }) & {
+    earlier?: { fields: unknown; problems: ActivityIssue[] };
+  },
+): Promise<FigureTry> {
+  const { earlier } = input;
+
+  const figure =
+    "screen" in input
+      ? await screenFigure(input.screen)
+      : await answerFigure(input.figureId, Boolean(earlier));
+
+  if (!figure) {
+    return { status: "gone" };
+  }
+
+  const { brief, form, goalId, language, step, userId } = figure;
+
   const { data, provenance } = await drawFigure({
     analytics: {
-      contentScope: brief === null ? "shared" : "personal",
+      contentScope: brief === null && step?.lesson.visibility === "public" ? "shared" : "personal",
       distinctId: userId,
-      goalId: question.goal?.id,
+      goalId,
     },
     brief,
     earlier: earlier?.fields,
-    language: question.goal?.language ?? step?.lesson.language ?? "en",
+    language,
     lessonTitle: step?.lesson.title ?? null,
     libraryInput: step?.lesson.visibility === "public",
     problems: earlier?.problems,

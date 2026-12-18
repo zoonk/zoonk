@@ -297,6 +297,10 @@ export function stubTutorApi({
       return Promise.resolve(errorResponse(HTTP_STATUS_UNAUTHORIZED));
     }
 
+    if (new URL(request.url).pathname.endsWith("/learned-suggestion")) {
+      return Promise.resolve(Response.json(null));
+    }
+
     const tutorRequest = toTutorRequest(request);
     api.requests[tutorRequest.route] += 1;
     const respond = responders[tutorRequest.route].shift();

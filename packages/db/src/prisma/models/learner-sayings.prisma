@@ -56,6 +56,7 @@ model GoalLens {
   /// The saying the order came from; null when the learner picked it or the app set it.
   orderSayingId     String?          @map("order_saying_id") @db.Uuid
   orderSetAt        DateTime?        @map("order_set_at")
+  formEvidence      Json             @default("[]") @map("form_evidence")
   /// Lessons the learner switched early since the order last changed, newest last, at most four
   /// (core's `orderEvidenceSchema`).
   orderEvidence     Json             @default("[]") @map("order_evidence")

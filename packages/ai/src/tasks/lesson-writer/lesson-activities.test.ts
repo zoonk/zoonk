@@ -49,8 +49,10 @@ function spec(): LessonSpec {
   };
 }
 
-function write(problems?: Parameters<typeof writeLessonActivities>[0]["problems"]) {
-  return writeLessonActivities({
+type ActivityParams = Parameters<typeof writeLessonActivities>[0];
+
+function writeParams(problems?: ActivityParams["problems"]): ActivityParams {
+  return {
     activityTemplates: [{ description: "Run and fix real code.", id: "codeRunner", schema: "{}" }],
     chapterTitle: "Basics",
     country: null,
@@ -64,7 +66,11 @@ function write(problems?: Parameters<typeof writeLessonActivities>[0]["problems"
       { content: { question: "What prints?" }, kind: "check" },
     ],
     spec: spec(),
-  });
+  };
+}
+
+function write(problems?: ActivityParams["problems"]) {
+  return writeLessonActivities(writeParams(problems));
 }
 
 describe(writeLessonActivities, () => {
@@ -79,6 +85,7 @@ describe(writeLessonActivities, () => {
           { content: "{}", screen: 2 },
           { content: "{}", screen: 1 },
         ],
+        wayBacks: [],
       }),
     );
 
@@ -91,8 +98,48 @@ describe(writeLessonActivities, () => {
     expect(systemPrompt).not.toContain("`template`");
   });
 
+  it("adds an explore to its explanation and a way back's instruction, apart from activities", async () => {
+    const planned = spec();
+    const decision = { ...planned.screens[1]!, kind: "decision" as const };
+    const explanation = { ...planned.screens[1]!, kind: "explanation" as const };
+    const wayBack = { ...planned.screens[1]!, decision: 1, kind: "wayBack" as const };
+
+    vi.mocked(generateText).mockResolvedValueOnce(
+      createGenerateTextResult({
+        screens: [
+          { content: '{"fields":{}}', screen: 1 },
+          { content: "{}", screen: 2 },
+        ],
+        wayBacks: [
+          { instruction: "Change line 2 and compare.", screen: 3 },
+          { instruction: "Not asked.", screen: 2 },
+        ],
+      }),
+    );
+
+    const result = await writeLessonActivities({
+      ...writeParams(),
+      indexes: [0, 1, 2],
+      spec: { ...planned, screens: [explanation, decision, wayBack] },
+    });
+
+    expect(result.data).toStrictEqual([
+      { index: 1, screen: { content: "{}", kind: "activity", template: "codeRunner" } },
+    ]);
+
+    expect(result.explores).toStrictEqual([
+      { explore: { content: '{"fields":{}}', template: "codeRunner" }, index: 0 },
+    ]);
+
+    expect(result.wayBacks).toStrictEqual([
+      { index: 2, instruction: "Change line 2 and compare." },
+    ]);
+  });
+
   it("tells a second try what held the first one back", async () => {
-    vi.mocked(generateText).mockResolvedValueOnce(createGenerateTextResult({ screens: [] }));
+    vi.mocked(generateText).mockResolvedValueOnce(
+      createGenerateTextResult({ screens: [], wayBacks: [] }),
+    );
 
     const { data } = await write([
       { problem: "The solution prints 3.", screen: 1, source: "check" },

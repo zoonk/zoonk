@@ -27,12 +27,19 @@ const rulesTemplate = promptTemplate
   .replace("{{ACTIVITY}}", () => activityRules.trimEnd())
   .replace("{{FORMATTING}}", () => formattingRules.trimEnd());
 
+/* oxlint-disable eslint/sort-keys -- The model names the screen before writing it. */
 const schema = z.object({
   screens: z.array(
-    // oxlint-disable-next-line eslint/sort-keys -- The model names the screen before writing it.
     z.object({ screen: z.number().int(), content: WRITTEN_SCREEN_SCHEMAS.activity.shape.content }),
   ),
+  wayBacks: z.array(
+    z.object({
+      screen: z.number().int(),
+      instruction: WRITTEN_SCREEN_SCHEMAS.wayBack.shape.instruction,
+    }),
+  ),
 });
+/* oxlint-enable eslint/sort-keys */
 
 const activitiesOutput = schemaInPrompt(schema);
 
@@ -82,9 +89,10 @@ ${earlier}`;
 }
 
 /**
- * Writes the activity screens a published lesson's revised plan asks for, with the writer's own
- * rules, and nothing else. The model writes each one's content; it comes back with its 0-based plan
- * screen and the template the plan names, and a screen that wasn't asked for is dropped.
+ * Writes the activity screens a published lesson's plan asks for, with the writer's own rules, and
+ * nothing else: an activity's content, an explanation's explore and the instruction of a way back
+ * that reopens a decision written as an activity. Each comes back with its 0-based plan screen and
+ * the template the plan names, and a screen that wasn't asked for is dropped.
  */
 export async function writeLessonActivities(params: WriteLessonActivitiesParams) {
   const {
@@ -123,14 +131,41 @@ export async function writeLessonActivities(params: WriteLessonActivitiesParams)
 
   const asked = new Set(params.indexes);
 
-  const data = result.output.screens.flatMap(({ content, screen }) => {
-    const index = screen - 1;
-    const template = params.spec.screens[index]?.activityTemplate;
+  const planned = (screen: number) =>
+    asked.has(screen - 1) ? params.spec.screens[screen - 1] : null;
 
-    return asked.has(index) && template
-      ? [{ index, screen: { content, kind: "activity" as const, template } }]
+  const data = result.output.screens.flatMap(({ content, screen }) => {
+    const plan = planned(screen);
+
+    return plan?.activityTemplate && plan.kind !== "explanation"
+      ? [
+          {
+            index: screen - 1,
+            screen: { content, kind: "activity" as const, template: plan.activityTemplate },
+          },
+        ]
       : [];
   });
 
-  return { data, provenance, systemPrompt: instructions, usage: result.usage, userPrompt };
+  const explores = result.output.screens.flatMap(({ content, screen }) => {
+    const plan = planned(screen);
+
+    return plan?.activityTemplate && plan.kind === "explanation"
+      ? [{ explore: { content, template: plan.activityTemplate }, index: screen - 1 }]
+      : [];
+  });
+
+  const wayBacks = result.output.wayBacks.flatMap(({ instruction, screen }) =>
+    planned(screen)?.kind === "wayBack" ? [{ index: screen - 1, instruction }] : [],
+  );
+
+  return {
+    data,
+    explores,
+    provenance,
+    systemPrompt: instructions,
+    usage: result.usage,
+    userPrompt,
+    wayBacks,
+  };
 }

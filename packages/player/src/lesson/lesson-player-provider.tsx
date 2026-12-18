@@ -34,6 +34,7 @@ import {
   type PlayableLibraryLesson,
   type PlayableLibraryStep,
 } from "./lesson-player-types";
+import { AppliedFiguresProvider } from "./steps/applied-figures";
 import { LessonTutor } from "./tutor/lesson-tutor";
 import { type LessonTutorConfig } from "./tutor/lesson-tutor-context";
 import { useAbandonTracking } from "./use-abandon-tracking";
@@ -329,15 +330,17 @@ export function LessonPlayerProvider({
   return (
     <LessonPlayerConfigContext value={config}>
       <LessonPlayerRuntimeContext value={runtime}>
-        <LessonTutor tutor={tutor}>
-          <LessonPicturesProvider
-            getLessonPictures={adapters.getLessonPictures}
-            onPicturesLost={actions.skipSteps}
-            steps={pictureSteps}
-          >
-            {children}
-          </LessonPicturesProvider>
-        </LessonTutor>
+        <AppliedFiguresProvider initial={adapters.presentation?.view.applied}>
+          <LessonTutor tutor={tutor}>
+            <LessonPicturesProvider
+              getLessonPictures={adapters.getLessonPictures}
+              onPicturesLost={actions.skipSteps}
+              steps={pictureSteps}
+            >
+              {children}
+            </LessonPicturesProvider>
+          </LessonTutor>
+        </AppliedFiguresProvider>
       </LessonPlayerRuntimeContext>
     </LessonPlayerConfigContext>
   );

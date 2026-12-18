@@ -1048,7 +1048,7 @@ describe(goalContentWorkflow, () => {
     expect(start).toHaveBeenCalledWith(
       placementItemsWorkflow,
       [expect.objectContaining({ goalId: goal.id })],
-      { hook: { token: `placement-items:${goal.id}` } },
+      { hook: { token: `placement-items:${goal.id}:test-run-id` } },
     );
 
     expect(plan.placementPreparedAt).toBeInstanceOf(Date);

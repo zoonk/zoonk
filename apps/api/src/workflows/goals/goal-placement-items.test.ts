@@ -263,7 +263,7 @@ describe(preparePlanPlacement, () => {
     );
   });
 
-  it("starts the questions' own run after the plan commits, without capturing its answers", async () => {
+  it("starts the questions' own run after the plan commits, keyed by its build so a writer holding the goal's questions can't refuse it", async () => {
     const { goal } = await goalWithSkills({ count: 3 });
 
     await preparePlanPlacement({ context, goalId: goal.id, waitsForNotice: false });
@@ -271,7 +271,7 @@ describe(preparePlanPlacement, () => {
     expect(start).toHaveBeenCalledWith(
       placementItemsWorkflow,
       [{ analytics: context.analytics, goalId: goal.id, waitsForNotice: false }],
-      { hook: { token: `placement-items:${goal.id}` } },
+      { hook: { token: `placement-items:${goal.id}:${context.workflowRunId}` } },
     );
 
     expect(generatePlacementItems).not.toHaveBeenCalled();
