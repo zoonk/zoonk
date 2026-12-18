@@ -2,6 +2,7 @@ import { type BlueprintContent, type Citation, type ExamStructure } from "./blue
 import { keepOmittedDays } from "./blueprint-diff";
 import { fillGaps, saysMore } from "./reading-merge";
 import { keepStoredTasks } from "./stored-tasks";
+import { keepSkippedTopics } from "./stored-topics";
 
 type Hashes = Record<string, string>;
 type KindedItem = { citation: Citation; kind?: string };
@@ -135,6 +136,10 @@ function keepFromSameNotice({
       formats: saysMore({ read: read.structure.formats, stored: stored.structure.formats }),
       mock: keepStoredMock({ read: read.structure.mock, stored: stored.structure.mock }),
       rules: saysMore({ read: read.structure.rules, stored: stored.structure.rules }),
+      subjects: keepSkippedTopics({
+        read: read.structure.subjects,
+        stored: stored.structure.subjects,
+      }),
     },
   };
 }

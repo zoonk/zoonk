@@ -5,6 +5,7 @@ import { keepStoredFacts } from "./stored-facts";
 
 type Mock = NonNullable<ExamStructure["mock"]>;
 type Format = ExamStructure["formats"][number];
+type Subject = ExamStructure["subjects"][number];
 
 const CITATION = { passage: "Część pisemna trwa 60 minut.", sourceId: "source-1" };
 
@@ -19,6 +20,7 @@ function content({
   formats = [],
   oneDatePerCandidate,
   sourceHash = "hash-1",
+  subjects = [],
 }: {
   annexHashes?: Record<string, string>;
   conditions?: Mock | null;
@@ -26,6 +28,7 @@ function content({
   formats?: Format[];
   oneDatePerCandidate?: boolean;
   sourceHash?: string;
+  subjects?: Subject[];
 }) {
   return {
     edition: {
@@ -46,7 +49,7 @@ function content({
       timeZone: null,
       year: 2027,
     },
-    structure: { formats, mock: conditions, rules: [], subjects: [] },
+    structure: { formats, mock: conditions, rules: [], subjects },
     topicFrequency: [],
   } satisfies BlueprintContent;
 }
@@ -157,6 +160,39 @@ function keepConventions({ read, stored }: { read: Task[]; stored: Sheet["conven
       ]),
     }),
   }).structure.mock?.sections[1]?.tasks?.[0]?.grading?.conventions;
+}
+
+const CODIFIER = [
+  "3.3.4 Сила Лоренца",
+  "3.4.1 Поток вектора магнитной индукции",
+  "3.4.2 Явление электромагнитной индукции",
+  "3.4.3 Закон электромагнитной индукции Фарадея",
+  "3.4.4 ЭДС индукции в прямом проводнике",
+  "3.4.5 Правило Ленца",
+  "3.4.6 Индуктивность",
+];
+
+function electrodynamics(topics: string[]): Subject {
+  return {
+    citation: CITATION,
+    name: "Электродинамика",
+    questions: null,
+    topicGroups: [
+      { name: "Магнитное поле", topics: topics.filter((topic) => topic.startsWith("3.3")) },
+      {
+        name: "Электромагнитная индукция",
+        topics: topics.filter((topic) => topic.startsWith("3.4")),
+      },
+    ],
+    topics,
+    weight: null,
+  };
+}
+
+function readTopicsAgain({ read, sourceHash }: { read: string[]; sourceHash?: string }) {
+  const stored = content({ subjects: [electrodynamics(CODIFIER)] });
+  const next = content({ sourceHash, subjects: [electrodynamics(read)] });
+  return keepStoredFacts({ isCited: () => true, read: next, stored }).structure.subjects[0];
 }
 
 describe(keepStoredFacts, () => {
@@ -584,5 +620,29 @@ describe(keepStoredFacts, () => {
     expect(restored.edition.dates).toStrictEqual(stored.edition.dates);
     expect(saved.edition.oneDatePerCandidate).toBe(true);
     expect(reread.edition.oneDatePerCandidate).toBe(true);
+  });
+
+  describe("topics", () => {
+    it("keeps a syllabus item a re-read of the same notice skipped between two it copied", () => {
+      const skipped = CODIFIER.filter((topic) => !topic.startsWith("3.4.4"));
+      const subject = readTopicsAgain({ read: skipped });
+
+      expect(subject?.topics).toStrictEqual(CODIFIER);
+      expect(subject?.topicGroups?.[1]?.topics).toContain("3.4.4 ЭДС индукции в прямом проводнике");
+    });
+
+    it("lets a re-read drop stored items past either end of what it copied", () => {
+      const middle = CODIFIER.slice(2, 5);
+
+      expect(readTopicsAgain({ read: middle })?.topics).toStrictEqual(middle);
+    });
+
+    it("takes the topics as read when the notice changed", () => {
+      const skipped = CODIFIER.filter((topic) => !topic.startsWith("3.4.4"));
+
+      expect(readTopicsAgain({ read: skipped, sourceHash: "hash-2" })?.topics).toStrictEqual(
+        skipped,
+      );
+    });
   });
 });

@@ -1,5 +1,6 @@
 import { type BlueprintContent } from "@zoonk/core/library/exams/blueprint-contract";
 import { coversConvention } from "@zoonk/core/library/exams/stored-tasks";
+import { ITEM_NUMBER } from "@zoonk/utils/string";
 
 type Mock = NonNullable<BlueprintContent["structure"]["mock"]>;
 type Task = NonNullable<Mock["sections"][number]["tasks"]>[number];
@@ -36,9 +37,15 @@ function isNameList(value: unknown[]): value is string[] {
   return value.every((item) => typeof item === "string");
 }
 
+/** A numbered item, such as a syllabus topic, by its number: each re-read words some topics anew. */
+function toNameKey(name: string): string {
+  return ITEM_NUMBER.exec(name)?.[0].trim() ?? name;
+}
+
 function diffNames({ path, saved, stored }: { path: Path; saved: unknown; stored: string[] }) {
-  const kept = new Set(Array.isArray(saved) ? saved : []);
-  const lost = stored.filter((name) => !kept.has(name));
+  const names: unknown[] = Array.isArray(saved) ? saved : [];
+  const kept = new Set(names.map((name) => (typeof name === "string" ? toNameKey(name) : name)));
+  const lost = stored.filter((name) => !kept.has(toNameKey(name)));
 
   return lost.length > 0
     ? [`${path.join(".")}: ${lost.length} of ${stored.length} missing, such as ${show(lost[0])}`]
