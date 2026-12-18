@@ -239,6 +239,39 @@ describe("checking a conversation reply no listed answer matches", () => {
     ).resolves.toMatchObject({ status: "completed" });
   });
 
+  it("replays an unchecked reply sent again without asking the judge again", async () => {
+    const { run, stepId } = await setupReplyRun();
+    vi.mocked(gradeReply).mockRejectedValueOnce(new Error("The model didn't answer"));
+    const attemptId = randomUUID();
+
+    const first = await sendReply({ arrangedWords: UNLISTED, attemptId, runId: run.id, stepId });
+    const again = await sendReply({ arrangedWords: UNLISTED, attemptId, runId: run.id, stepId });
+
+    expect(first).toMatchObject({ result: { checked: false, isCorrect: false } });
+    expect(again).toMatchObject({ result: { checked: false, isCorrect: false } });
+    expect(gradeReply).toHaveBeenCalledOnce();
+  });
+
+  it("resumes past a turn missed once and then left unchecked, keeping the miss", async () => {
+    const { lesson, run, stepId, user } = await setupReplyRun();
+    vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(false));
+    vi.mocked(gradeReply).mockRejectedValueOnce(new Error("The model didn't answer"));
+
+    await sendReply({ arrangedWords: OTHER_TILES, runId: run.id, stepId });
+
+    await expect(
+      sendReply({ arrangedWords: UNLISTED, runId: run.id, stepId }),
+    ).resolves.toMatchObject({ result: { checked: false } });
+
+    await expect(
+      startLibraryLesson({ input: { runId: run.id, timeZone: "UTC" }, lessonId: lesson.id }),
+    ).resolves.toMatchObject({ run: { optionalStepIds: [stepId] }, status: "started" });
+
+    await expect(
+      prisma.attempt.findMany({ select: { isCorrect: true }, where: { stepId, userId: user.id } }),
+    ).resolves.toStrictEqual([{ isCorrect: false }]);
+  });
+
   it("judges an unlisted reply in mistake practice once, keeps the model reply beside it, and saves the reply it judged", async () => {
     const { run, stepId, user } = await setupReplyRun();
     vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(false));

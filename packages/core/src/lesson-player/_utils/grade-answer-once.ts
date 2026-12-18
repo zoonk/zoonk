@@ -46,7 +46,11 @@ export async function gradeAnswerOnce({
   userId: string;
 }): Promise<{ grade: OnceGrade; status: "ready" } | { status: "invalid" | "retryable" }> {
   const graded = await runAnswerGrade<{ status: "invalid" }>({
-    acceptsSaved: (result) => onceGradeSchema.safeParse(result).data?.verdict.checked === true,
+    // A reply no model could check was a paid call too, so its replay doesn't buy another.
+    acceptsSaved: (result) => {
+      const saved = onceGradeSchema.safeParse(result).data;
+      return saved?.verdict.checked === true || saved?.answer.kind === "reply";
+    },
     attemptId,
     grade: async () => {
       const useModel =

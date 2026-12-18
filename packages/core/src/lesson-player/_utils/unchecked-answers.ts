@@ -56,14 +56,21 @@ export function readUncheckedStepIds(sittings: readonly Pick<LearningEvent, "con
   ];
 }
 
-/** Turns moved past unchecked that hold no answer of the learner's: resuming skips them, as completion does. */
+/**
+ * Turns the learner moved past unchecked that hold no right answer: resuming skips them, as
+ * completion does. A miss before the unchecked try stays in the score, but the turn isn't offered
+ * again.
+ */
 export function readExcusedStepIds({
   answers,
   uncheckedStepIds,
 }: {
-  answers: readonly { stepId: string }[];
+  answers: readonly { isCorrect: boolean; stepId: string }[];
   uncheckedStepIds: readonly string[];
 }) {
-  const answered = new Set(answers.map((answer) => answer.stepId));
-  return uncheckedStepIds.filter((stepId) => !answered.has(stepId));
+  const right = new Set(
+    answers.filter((answer) => answer.isCorrect).map((answer) => answer.stepId),
+  );
+
+  return uncheckedStepIds.filter((stepId) => !right.has(stepId));
 }
