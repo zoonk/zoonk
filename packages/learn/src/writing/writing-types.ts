@@ -7,6 +7,8 @@ import { type WritingTaskPlace } from "./writing-header";
 
 export type WritingStartAnswer =
   | { admissionId: string; status: "ready" }
+  /** The answer a rewrite named was rewritten and graded elsewhere since: the block's latest. */
+  | { latest: EssayDraft; status: "moved" }
   | { generationId: string; status: "writing" }
   | { returnsOn: string; status: "limitReached"; task?: WritingTaskSummary }
   | { status: "failed" | "signUpRequired" | "taskRemoved" };

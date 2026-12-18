@@ -25,8 +25,22 @@ export function AnswerClient({
   const router = useRouter();
   const { attemptId, blockId, text } = answer;
 
-  const rewrite = async (block: string, unsent: string | null): Promise<RewriteAnswer> => {
-    const started = await startWritingFromBrowser({ blockId: block, previousAttemptId: attemptId });
+  /** From this answer, or from the newer one another device rewrote it into since. */
+  const rewrite = async (
+    block: string,
+    unsent: string | null,
+    from?: { attemptId: string; text: string },
+  ): Promise<RewriteAnswer> => {
+    const base = from ?? { attemptId, text };
+
+    const started = await startWritingFromBrowser({
+      blockId: block,
+      previousAttemptId: base.attemptId,
+    });
+
+    if (started !== "notWriting" && started.status === "moved" && !from) {
+      return rewrite(block, unsent, started.latest);
+    }
 
     if (started === "notWriting" || started.status !== "ready") {
       return started !== "notWriting" &&
@@ -39,7 +53,7 @@ export function AnswerClient({
 
     const saved = await saveWritingDraftFromBrowser({
       blockId: block,
-      draft: { admissionId, revision: 0, text: unsent ?? text },
+      draft: { admissionId, revision: 0, text: unsent ?? base.text },
       keepalive: false,
     });
 

@@ -196,21 +196,33 @@ export function WritingScreen({
     return true;
   };
 
-  async function rewrite() {
-    if (!latest) {
-      return;
-    }
-
+  /**
+   * Starts from the answer shown, or, when another device rewrote and graded it since, from that
+   * newer answer: what's typed here goes with it either way.
+   */
+  async function rewrite(from: EssayDraft, typed: string | null, moved = false) {
     setRewriting(true);
 
     const started = await actions
-      .start({ previousAttemptId: latest.attemptId })
+      .start({ previousAttemptId: from.attemptId })
       .catch(() => ({ status: "failed" as const }));
+
+    if (started.status === "moved" && !moved) {
+      const { latest: newer } = started;
+      await rewrite(newer, typed, true);
+
+      setResults((current) => [
+        newer,
+        ...current.filter(({ attemptId }) => attemptId !== newer.attemptId),
+      ]);
+
+      return;
+    }
 
     setRewriting(false);
 
     if (started.status === "ready") {
-      draft.restart({ admissionId: started.admissionId, from: unsent ? draft.text : latest.text });
+      draft.restart({ admissionId: started.admissionId, from: typed ?? from.text });
       setRefused(null);
       setMode("write");
     } else if (started.status === "limitReached") {
@@ -245,7 +257,7 @@ export function WritingScreen({
           graded={latest}
           gradedHere={gradedHere}
           hrefs={hrefs}
-          onRewrite={() => void rewrite()}
+          onRewrite={() => void rewrite(latest, unsent ? draft.text : null)}
           refused={refused}
           rewriting={rewriting}
           unsent={unsent}
