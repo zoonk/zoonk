@@ -40,6 +40,7 @@ function numericResult(isCorrect: boolean | null) {
 
 function ActivityCheckArea({
   answer,
+  choiceTags,
   className,
   content,
   isCorrect,
@@ -47,11 +48,10 @@ function ActivityCheckArea({
   onAnswerChange,
   phase,
   places,
-}: Pick<ActivityStepProps, "answer" | "content" | "isCorrect" | "onAnswerChange" | "phase"> & {
-  className?: string;
-  maximumFractionDigits?: number;
-  places: number | null;
-}) {
+}: Pick<
+  ActivityStepProps,
+  "answer" | "choiceTags" | "content" | "isCorrect" | "onAnswerChange" | "phase"
+> & { className?: string; maximumFractionDigits?: number; places: number | null }) {
   const { check } = content;
   const locale = useAppLocale();
   const questionId = useId();
@@ -66,6 +66,7 @@ function ActivityCheckArea({
         onAnswerChange={onAnswerChange}
         phase={phase}
         situated={content.situation !== undefined}
+        tags={choiceTags}
       />
     );
   }
@@ -182,6 +183,7 @@ const CHART_PARTS = [
 export function ActivityStep({
   after,
   answer,
+  choiceTags,
   content,
   isCorrect,
   isLocked = false,
@@ -274,6 +276,7 @@ export function ActivityStep({
             <ActivityCheckArea
               isCorrect={isCorrect}
               answer={answer}
+              choiceTags={choiceTags}
               className="pt-2"
               content={content}
               maximumFractionDigits={maximumFractionDigits}

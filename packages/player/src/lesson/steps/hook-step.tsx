@@ -14,7 +14,8 @@ import { LessonBody, LessonContext, LessonQuestion } from "../_components/lesson
 import { OpeningMap } from "../_components/opening-map";
 import { ScreenSupport } from "../_components/screen-support";
 import { splitQuestionData } from "../_utils/lesson-aside";
-import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
+import { useLessonPlayerConfig } from "../lesson-player-context";
+import { LastMoveMark, useLastMoveId } from "./last-move";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
 
 function HookGuess({
@@ -64,27 +65,6 @@ function HookGuess({
   );
 }
 
-/** On a way back, the option the learner picked at the decision it reopens, matched by its words. */
-function useLastMoveId(step: StepOf<"hook">): string | null {
-  const { state } = useLessonPlayer();
-  const { content } = step;
-  const replays = content.variant === "guess" ? content.situation?.replays : undefined;
-
-  if (replays === undefined || content.variant !== "guess") {
-    return null;
-  }
-
-  const decision = Object.values(state.steps).find((item) => item.position === replays);
-  const answer = decision ? state.answers[decision.id] : undefined;
-
-  const picked =
-    decision?.kind === "hook" && decision.content.variant === "guess" && answer?.kind === "hook"
-      ? decision.content.options.find((option) => option.id === answer.optionId)
-      : undefined;
-
-  return content.options.find((option) => option.text === picked?.text)?.id ?? null;
-}
-
 /**
  * A situation's decision: the instruction is the title, the case is its context, and a move is
  * never right or wrong. On a way back, the learner's last move carries its mark.
@@ -96,7 +76,6 @@ function HookDecision({
   result,
   step,
 }: LessonStepViewProps<StepOf<"hook">>) {
-  const t = useExtracted();
   const isRequiredPictureDrawing = useIsRequiredPictureDrawing(step);
   const lastMoveId = useLastMoveId(step);
 
@@ -114,16 +93,6 @@ function HookDecision({
     </LessonQuestionSupport>
   );
 
-  const lastMove = (
-    <span className="text-muted-foreground text-sm font-normal">
-      {t({
-        description:
-          "Small mark on one option when the lesson brings the learner back to a decision they already made: the option they picked that time, so they can try another.",
-        message: "Last time",
-      })}
-    </span>
-  );
-
   return (
     <PlayerChoiceScene>
       <QuestionPages support={beside && support}>
@@ -138,7 +107,7 @@ function HookDecision({
           options={step.content.options}
           result={result}
           selectedId={selectedId}
-          tags={lastMoveId ? { [lastMoveId]: lastMove } : undefined}
+          tags={lastMoveId ? { [lastMoveId]: <LastMoveMark /> } : undefined}
           unscored
         />
       </QuestionPages>

@@ -19,6 +19,7 @@ export function ActivityChoiceCheck({
   onAnswerChange,
   phase,
   situated = false,
+  tags,
 }: {
   answer: ActivityAnswer | null;
   className?: string;
@@ -27,6 +28,7 @@ export function ActivityChoiceCheck({
   phase: ActivityPhase;
   /** A situation's move: once made it stays picked, never marked right or wrong. */
   situated?: boolean;
+  tags?: Readonly<Record<string, React.ReactNode>>;
 }) {
   const spoken = useSpokenText();
   const selectedId = answer?.kind === "choice" ? answer.optionId : null;
@@ -48,6 +50,7 @@ export function ActivityChoiceCheck({
           content: <PlayerChoiceSceneOptionText>{option.text}</PlayerChoiceSceneOptionText>,
           isCorrect: option.isCorrect,
           key: option.id,
+          tag: tags?.[option.id],
         }))}
         selectedKey={selectedId}
       />

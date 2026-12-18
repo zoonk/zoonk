@@ -141,7 +141,8 @@ describe("a lesson's situation", () => {
       situation: {},
     };
 
-    const lesson = buildLesson([activityStep({ content })]);
+    const wayBack = { ...content, prompt: "Try the other cut.", situation: { replays: 0 } };
+    const lesson = buildLesson([activityStep({ content }), activityStep({ content: wayBack })]);
     const adapters = buildAdapters(lesson);
     renderLessonPlayer({ adapters, lesson });
 
@@ -156,6 +157,13 @@ describe("a lesson's situation", () => {
 
     await expect.element(page.getByText(/Correct!|Not quite/u)).not.toBeInTheDocument();
     await expect.element(page.getByText("The cut shows two separate bands.")).toBeInTheDocument();
+
+    await next();
+
+    await expect
+      .element(page.getByRole("radio", { name: /Cut along the tube.*Last time/u }))
+      .toBeVisible();
+
     expect(adapters.checkStep).not.toHaveBeenCalled();
   });
 

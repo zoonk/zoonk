@@ -48,6 +48,8 @@ export type ActivityStepProps = {
   /** Drawn under the board, such as what a situation's rule gives as it's built. */
   after?: ReactNode;
   answer: ActivityAnswer | null;
+  /** Marks on choice options by id, such as the move a way back's learner made last time. */
+  choiceTags?: Readonly<Record<string, ReactNode>>;
   content: ActivityStepContent;
   picture: ReactNode;
   isCorrect: boolean | null;
