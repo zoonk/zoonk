@@ -116,7 +116,8 @@ struct SimulationStepView: View {
     switch content.screen {
     case .run: run
     case .wayBack: wayBack
-    case .rule: SimulationRuleView(step: step, content: content, store: store, part: part, words: words)
+    case .rule:
+      SimulationRuleView(step: step, content: content, store: store, part: part, words: words)
     case .twist: twist
     }
   }
@@ -147,7 +148,9 @@ struct SimulationStepView: View {
           .typeStyle(.lessonText)
       }
     case .awaiting(let beat, _):
-      deciding(beat, pending: choices.indices.contains(confirmed) ? choices[confirmed] : nil, played: played)
+      deciding(
+        beat, pending: choices.indices.contains(confirmed) ? choices[confirmed] : nil,
+        played: played)
     case .invalid:
       if let beat = situation.beats.first {
         deciding(beat, pending: nil, played: [])
@@ -156,7 +159,9 @@ struct SimulationStepView: View {
   }
 
   @ViewBuilder
-  private func deciding(_ beat: Situation.Beat, pending: SituationChoice?, played: [SituationChoice])
+  private func deciding(
+    _ beat: Situation.Beat, pending: SituationChoice?, played: [SituationChoice]
+  )
     -> some View
   {
     switch part {
@@ -293,7 +298,8 @@ struct SimulationStepView: View {
       case .screen:
         LessonQuestionText(text: plan.prompt)
       case .turn:
-        SimulationPlanView(step: step, plan: plan, situation: situation, state: state, store: store, words: words)
+        SimulationPlanView(
+          step: step, plan: plan, situation: situation, state: state, store: store, words: words)
       }
     case nil:
       EmptyView()
@@ -426,35 +432,47 @@ private struct SimulationRuleView: View {
       Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 16) {
         GridRow {
           Text(verbatim: slot.words.beforeTrigger).foregroundStyle(.mutedForeground)
-          chip(slot.words.beforeTrigger, options: slot.triggers.map { ($0.id, $0.label) }, value: draft.trigger) { id in
+          chip(
+            slot.words.beforeTrigger, options: slot.triggers.map { ($0.id, $0.label) },
+            value: draft.trigger
+          ) { id in
             update { $0.trigger = id }
           }
         }
 
         GridRow {
           Text(verbatim: slot.words.beforeAction).foregroundStyle(.mutedForeground)
-          chip(slot.words.beforeAction, options: slot.actions.map { ($0.id, $0.label) }, value: draft.action) { id in
+          chip(
+            slot.words.beforeAction, options: slot.actions.map { ($0.id, $0.label) },
+            value: draft.action
+          ) { id in
             update { draft in
               draft.action = id
               draft.value = slot.actions.first { $0.id == id }?.input.start ?? draft.value
             }
           }
         }
+
+        if let action {
+          GridRow {
+            Color.clear.frame(width: 1, height: 1)
+            VStack(alignment: .leading, spacing: 8) {
+              SituationStepper(
+                input: action.input, value: draft.value,
+                text: words.value(draft.value, unit: action.input.unit), showsLabel: false
+              ) { value in
+                update { $0.value = value }
+              }
+              .fixedSize()
+
+              if let after = slot.words.afterAmount {
+                Text(verbatim: after).foregroundStyle(.mutedForeground)
+              }
+            }
+          }
+        }
       }
       .typeStyle(.lessonText)
-
-      if let action {
-        SituationStepper(
-          input: action.input, value: draft.value,
-          text: words.value(draft.value, unit: action.input.unit)
-        ) { value in
-          update { $0.value = value }
-        }
-
-        if let after = slot.words.afterAmount {
-          Text(verbatim: after).typeStyle(.lessonText).foregroundStyle(.mutedForeground)
-        }
-      }
 
       if let readout {
         Label {
@@ -470,7 +488,9 @@ private struct SimulationRuleView: View {
       Button {
         store.skipRule()
       } label: {
-        Text("Not now", tableName: "Player", comment: "Leaves a lesson's rule screen without saving the rule")
+        Text(
+          "Not now", tableName: "Player",
+          comment: "Leaves a lesson's rule screen without saving the rule")
       }
       .buttonStyle(.borderless)
       .frame(maxWidth: .infinity)
@@ -485,6 +505,7 @@ private struct SimulationRuleView: View {
     if options.count == 1, let only = options.first {
       Text(verbatim: only.label)
         .typeStyle(.lessonText.weight(.semibold))
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .overlay { RoundedRectangle(cornerRadius: Radius.option).strokeBorder(.border) }

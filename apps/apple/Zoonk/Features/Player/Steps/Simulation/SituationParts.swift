@@ -64,7 +64,8 @@ struct SituationWords {
           barText(value, unit: unit)
         }
 
-      let label = situation.turns.indices.contains(turn.turn) ? situation.turns[turn.turn].label : ""
+      let label =
+        situation.turns.indices.contains(turn.turn) ? situation.turns[turn.turn].label : ""
       return Bar(label: label, text: text, value: value)
     }
   }
@@ -161,6 +162,7 @@ struct SituationLedger: View {
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(Text(verbatim: bar.label))
           .accessibilityValue(Text(verbatim: bar.text))
+          .accessibilitySortPriority(Double(bars.count - index))
         }
       }
       .accessibilityElement(children: .contain)
@@ -175,13 +177,17 @@ struct SituationStepper: View {
   let value: Double
   let text: String
   var isDisabled = false
+  /// A rule's amount sits in its sentence, which says what it is.
+  var showsLabel = true
   let onChange: (Double) -> Void
 
   var body: some View {
     AccessibilityStack(alignment: .center, spacing: 12, stackedSpacing: 8) {
-      Text(verbatim: input.label)
-        .typeStyle(.lessonText)
-        .frame(maxWidth: .infinity, alignment: .leading)
+      if showsLabel {
+        Text(verbatim: input.label)
+          .typeStyle(.lessonText)
+          .frame(maxWidth: .infinity, alignment: .leading)
+      }
 
       HStack(spacing: 4) {
         Button {
@@ -302,7 +308,8 @@ struct SituationMoves: View {
   }
 }
 
-/// The way back's two short columns: rows that differ stay in ink, the rest step back.
+/// The way back's two short columns: rows that differ stay in ink, the rest step back. Columns keep
+/// their widths as values change, so nothing moves while the learner steps a value.
 struct SituationCompare: View {
   struct Row: Identifiable {
     let label: String
@@ -318,32 +325,43 @@ struct SituationCompare: View {
   var body: some View {
     Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 0) {
       GridRow {
-        Color.clear.frame(height: 1)
-        Text("Before", tableName: "Player", comment: "Column over the values of the learner's first run")
-        Text("Now", tableName: "Player", comment: "Column over the values after the change")
+        Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+        column(
+          Text(
+            "Before", tableName: "Player",
+            comment: "Column over the values of the learner's first run"))
+        column(Text("Now", tableName: "Player", comment: "Column over the values after the change"))
       }
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
-      .accessibilityHidden(true)
 
       ForEach(rows) { row in
         Divider().gridCellUnsizedAxes(.horizontal).padding(.vertical, 12)
         GridRow {
-          Text(verbatim: row.label)
-          Text(verbatim: row.before).monospacedDigit()
-          Text(verbatim: row.after).monospacedDigit()
+          column(Text(verbatim: row.label))
+          column(Text(verbatim: row.before).monospacedDigit())
+          column(Text(verbatim: row.after).monospacedDigit())
         }
         .typeStyle(row.differs ? .lessonText.weight(.semibold) : .lessonText)
         .foregroundStyle(row.differs ? Color(.foreground) : .mutedForeground)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: row.label))
-        .accessibilityValue(
-          Text(
-            "Before \(row.before), now \(row.after)", tableName: "Player",
-            comment: "VoiceOver value of one row comparing the learner's first run with the new one"
-          ))
       }
     }
+    .accessibilityRepresentation {
+      VStack {
+        ForEach(rows) { row in
+          Text(verbatim: row.label)
+            .accessibilityValue(
+              Text(
+                "Before \(row.before), now \(row.after)", tableName: "Player",
+                comment:
+                  "VoiceOver value of one row comparing the learner's first run with the new one"))
+        }
+      }
+    }
+  }
+
+  private func column(_ text: Text) -> some View {
+    text.frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 

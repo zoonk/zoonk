@@ -83,15 +83,23 @@ private struct SlotsCanvas: View {
     }
   }
 
+  /// Main's sentence: the lead, then each slot's card, or an underlined blank while it's empty.
   private var sentence: some View {
-    let parts = fields.slots.map { $0.picked(in: picks)?.text ?? "____" }
+    let picked = fields.slots.map { $0.picked(in: picks)?.text }
+    var sentence = AttributedString(fields.lead)
 
-    return LessonRichText(([fields.lead] + parts).joined(separator: " "))
-      .typeStyle(.body.weight(.medium))
+    for text in picked {
+      var part = AttributedString(text ?? String(repeating: "\u{00A0}", count: 8))
+      part.underlineStyle = .single
+      sentence += AttributedString(" ") + part
+    }
+
+    return Text(sentence)
+      .typeStyle(.body)
+      .lineSpacing(6)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(12)
-      .background(Color.vizAccentSoft, in: .rect(cornerRadius: Radius.option))
-      .announcesStatus(parts.allSatisfy { $0 != "____" } ? parts.joined(separator: " ") : nil)
+      .announcesStatus(
+        picked.allSatisfy { $0 != nil } ? picked.compactMap { $0 }.joined(separator: " ") : nil)
   }
 
   private func mark(isPicked: Bool, isRight: Bool) -> ActivityTileMark {

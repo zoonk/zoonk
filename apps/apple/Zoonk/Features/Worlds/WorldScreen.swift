@@ -14,6 +14,10 @@ struct WorldScreen: View {
 
   private var goalId: String? { learner.summary.value?.activeGoalID }
 
+  private var goalTitle: String? {
+    learner.summary.value?.goals.first { $0.id == goalId }?.displayName
+  }
+
   var body: some View {
     Group {
       if let worlds {
@@ -22,7 +26,7 @@ struct WorldScreen: View {
         PageLoading()
       }
     }
-    .onAppear(perform: open)
+    .onChange(of: goalId, initial: true) { open() }
     .onVisitEnd { restart.leave() }
   }
 
@@ -69,7 +73,7 @@ struct WorldScreen: View {
 
     return ZoonkList {
       Section {
-        PageHeader(world.title)
+        PageHeader(world.title, chip: goalTitle.map { Chip(Text(verbatim: $0)) })
       }
 
       if !world.values.isEmpty || !world.pending.isEmpty {
@@ -156,6 +160,15 @@ struct WorldScreen: View {
       }
     }
     .barTitleAfterHero(world.title)
+    .bottomBar {
+      Button {
+        router.select(.today)
+      } label: {
+        Text("Continue", tableName: "Player")
+      }
+      .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
+    }
   }
 
   /// The rule as the sentence it was built as, in its parts' order.
