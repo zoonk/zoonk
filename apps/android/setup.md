@@ -22,7 +22,7 @@ Run from the repository root:
 | `pnpm android:phone`           | Build, install, and launch on a phone emulator.                                               |
 | `pnpm android:tablet`          | Build, install, and launch on a tablet emulator.                                              |
 | `pnpm android:build`           | Build the Release APK.                                                                        |
-| `pnpm android:release`         | Build the Release bundle and upload its R8 mapping to Sentry.                                 |
+| `pnpm android:release`         | Build the signed Release bundle for Play and upload its R8 mapping to Sentry.                 |
 | `pnpm android:check`           | Run translation checks, tests, and formatting.                                                |
 | `make -C apps/android lint`    | Check formatting, Android Lint, and the custom lint rules' tests.                             |
 | `make -C apps/android test`    | Run JVM unit tests.                                                                           |
@@ -105,6 +105,10 @@ pnpm --filter android i18n:lint   # Check translations and generated catalogs wi
 Root `pnpm i18n` includes Android. For targeted retranslation, add `--id navigation_today`. Translation uses the shared Codex CLI configuration; CI validates committed translations without model credentials.
 
 `i18n` first fills missing translations with existing translations of the same English from any catalog; Eloqnt translates the rest and owns target XML and fingerprint comments. Hand-edit a translation only as the reported last resort the [translation rules](../../.agents/guides/translations.md) allow. After checking it against the current English, run `pnpm --filter android i18n:accept --locale pt --id navigation_today` to re-fingerprint just those ids in those locales, then `pnpm --filter android i18n:lint`, which still fails every other stale translation. Supported locales live in [locale.ts](../../packages/utils/src/locale.ts). The [codec](scripts/i18n/tracked-android-xml.mts) and [Compose lint rule](lint-checks/src/main/kotlin/com/zoonk/lint/HardcodedComposeTextDetector.kt) define freshness and hardcoded-text checks. Custom composables should use the text parameter names recognized by that rule; dynamic/API text still needs human review.
+
+## Releasing to Play
+
+`pnpm android:release` writes `app/build/outputs/bundle/release/app-release.aab`, ready to upload in Play Console. It signs with Play's upload key (`~/.android/zoonk-upload.jks`, or `UPLOAD_STORE=<path>`), whose password it reads from `UPLOAD_STORE_PASSWORD` or the macOS Keychain (service `com.zoonk.android.upload-keystore`, account `zoonk-upload`), and numbers the bundle by `HEAD`'s commit count, so build from an up-to-date `main`. Play re-signs the app with its own key, whose SHA-256 main's `assetlinks.json` and the API's restore keys read from `ANDROID_RELEASE_CERT_FINGERPRINTS`.
 
 ## Crash reports
 
