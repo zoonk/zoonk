@@ -1,9 +1,9 @@
 "use client";
 
 import { matchingRules } from "@zoonk/core/library/activities/templates/rule-board";
-import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { SourcedQuote } from "../../components/sourced-quote";
 import { ActivityCanvas, ActivityCanvasLabel } from "../_components/activity-canvas";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
 import { type ActivityRendererProps } from "../activity-renderer";
@@ -50,10 +50,7 @@ export function RuleBoardActivity({ content, labelId, phase }: ActivityRendererP
                 ? t("{rule} applies", { rule: match.name })
                 : t("{rule} doesn’t apply", { rule: rule.name })}
             </p>
-            <blockquote className="border-s-2 ps-3">
-              <LessonRichText text={rule.basis} />
-            </blockquote>
-            <ActivityCanvasLabel>{[rule.source, rule.limit].join(" · ")}</ActivityCanvasLabel>
+            <SourcedQuote limit={rule.limit} source={rule.source} text={rule.basis} />
           </div>
         ))}
       </div>

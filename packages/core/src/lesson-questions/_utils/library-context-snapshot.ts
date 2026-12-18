@@ -12,7 +12,7 @@ import { showLessonSteps, showStepOptions } from "../../lesson-player/_utils/sho
 import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
 import { type LessonStepAnswer } from "../../lesson-player/contract";
 import { gradeStepAnswer } from "../../lesson-player/grade-step-answer";
-import { isAnswerableStep } from "../../lesson-player/lesson-run";
+import { isAnswerableStep, isSituationStep } from "../../lesson-player/lesson-run";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { getAnsweredShowing } from "../../mistakes/mistake-item";
@@ -23,6 +23,11 @@ import { type QuestionLessonContext } from "./question-access";
 
 type SnapshotAnswer = NonNullable<LessonScopeContext["answer"]>;
 
+/** A situation's move never counts, but it still asks the learner to act, so it's never given away. */
+function asksSomething(step: PlayableLibraryStep): boolean {
+  return isAnswerableStep(step) || isSituationStep(step);
+}
+
 function toStepContext({
   step,
   stepNumber,
@@ -31,7 +36,7 @@ function toStepContext({
   stepNumber: number;
 }): LessonQuestionStepContext {
   return {
-    answerable: isAnswerableStep(step),
+    answerable: asksSomething(step),
     content: "exercise" in step ? step.exercise : step.content,
     kind: step.kind,
     sentence: null,
@@ -143,7 +148,7 @@ async function getAnswerContext({
 }
 
 function isTeachingStep(step: PlayableLibraryStep): boolean {
-  return !isAnswerableStep(step) && !(step.kind === "hook" && step.content.variant === "guess");
+  return !asksSomething(step) && !(step.kind === "hook" && step.content.variant === "guess");
 }
 
 /**

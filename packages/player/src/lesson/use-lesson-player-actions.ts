@@ -5,7 +5,7 @@ import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { disputeSpokenTake } from "@zoonk/learn/speech/spoken-dispute";
 import { type Dispatch, useCallback, useEffect, useEffectEvent, useMemo } from "react";
 import { getOrderOverride } from "./_utils/lesson-order";
-import { fromLocalGrade, revealGuess } from "./_utils/lesson-results";
+import { revealGuess } from "./_utils/lesson-results";
 import { isServerGradedAnswer } from "./_utils/lesson-steps";
 import { type LessonPlayerActions } from "./lesson-player-context";
 import {
@@ -20,7 +20,7 @@ import {
 } from "./lesson-player-types";
 import { useLessonRun } from "./use-lesson-run";
 import { usePageLifecycle } from "./use-page-lifecycle";
-import { type CheckContext, useStepGrading } from "./use-step-grading";
+import { type CheckContext, useLocalGrading, useStepGrading } from "./use-step-grading";
 import { CANT_TALK_TODAY, CANT_WRITE_TODAY, setChosenToday } from "./use-today-choice";
 
 type ActionsInput = {
@@ -169,7 +169,14 @@ export function useLessonPlayerActions({
   const lessonRun = useLessonRun({ adapters, dispatch, learnerId, lesson, state });
   const { ensureRun, keepDispute, resendUnsaved } = lessonRun;
 
-  const { gradeOnServer, recordInBackground, submitSpokenAnswer } = useStepGrading({
+  const resolveLocalGrade = useLocalGrading({
+    dispatch,
+    ensureRun: lessonRun.ensureRunForAnswer,
+    hold: lessonRun.hold,
+    stepStartedAt: state.stepStartedAt,
+  });
+
+  const { gradeOnServer, submitSpokenAnswer } = useStepGrading({
     ...lessonRun,
     adapters,
     dispatch,
@@ -218,22 +225,13 @@ export function useLessonPlayerActions({
       track(event);
     }
 
-    const attemptId = crypto.randomUUID();
-
-    dispatch({
-      counts: true,
-      result: { ...fromLocalGrade(graded), attemptId, savePending: true },
-      stepId: step.id,
-      type: "checkResolved",
-    });
-
-    recordInBackground({ answer, attemptId, isCorrect: graded.isCorrect, step });
+    resolveLocalGrade({ answer, graded, step });
   }, [
     dispatch,
     ensureRun,
     gradeOnServer,
     lesson.language,
-    recordInBackground,
+    resolveLocalGrade,
     state,
     track,
     writeExampleLines,

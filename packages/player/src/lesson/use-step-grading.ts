@@ -2,17 +2,17 @@
 
 import { MAX_ANSWER_DURATION_MS } from "@zoonk/core/learner/contract";
 import { type LessonStepAnswer } from "@zoonk/core/lesson-player/contract";
+import { type GradedStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
+import { isSituationStep } from "@zoonk/core/lesson-player/lesson-run";
 import { CHECK_SLOW_MS } from "@zoonk/learn/_components/check-note";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { type Dispatch, useCallback, useRef } from "react";
-import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
+import { fromLocalGrade, fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
 import { type UnsentAnswer } from "./_utils/unsent-answers";
 import { type LessonPlayerAction, type LessonPlayerState } from "./lesson-player-state";
 import { type LessonPlayerAdapters, type PlayableLibraryStep } from "./lesson-player-types";
 
 export type CheckContext = { answer: LessonStepAnswer; step: PlayableLibraryStep };
-
-type RecordContext = CheckContext & { attemptId: string; isCorrect: boolean };
 
 type PendingAttempt = { attemptId: string; text: string };
 
@@ -31,11 +31,62 @@ async function boundedGrade<T>(ms: number, request: () => Promise<T>): Promise<T
   return settled?.status === "settled" ? settled.value : null;
 }
 
+/**
+ * A screen graded on the device: its verdict shows at once and the answer is held to send. A
+ * situation's move shows what it causes and is never sent, so it records nothing.
+ */
+export function useLocalGrading({
+  dispatch,
+  ensureRun,
+  hold,
+  stepStartedAt,
+}: {
+  dispatch: Dispatch<LessonPlayerAction>;
+  ensureRun: () => Promise<unknown>;
+  hold: (check: Omit<UnsentAnswer, "runId">) => void;
+  stepStartedAt: number;
+}) {
+  return useCallback(
+    ({ answer, graded, step }: CheckContext & { graded: GradedStepAnswer }) => {
+      if (isSituationStep(step)) {
+        void ensureRun();
+
+        dispatch({
+          counts: false,
+          result: fromLocalGrade(graded),
+          stepId: step.id,
+          type: "checkResolved",
+        });
+
+        return;
+      }
+
+      const attemptId = crypto.randomUUID();
+
+      dispatch({
+        counts: true,
+        result: { ...fromLocalGrade(graded), attemptId, savePending: true },
+        stepId: step.id,
+        type: "checkResolved",
+      });
+
+      hold({
+        answer,
+        answeredAt: new Date().toISOString(),
+        attemptId,
+        durationMs: getAnswerDurationMs(stepStartedAt),
+        isCorrect: graded.isCorrect,
+        stepId: step.id,
+      });
+    },
+    [dispatch, ensureRun, hold, stepStartedAt],
+  );
+}
+
 export function useStepGrading({
   adapters,
   dispatch,
   ensureRun,
-  hold,
   keepGrade,
   resendUnsaved,
   state,
@@ -43,26 +94,11 @@ export function useStepGrading({
   adapters: LessonPlayerAdapters;
   dispatch: Dispatch<LessonPlayerAction>;
   ensureRun: () => Promise<{ runId: string } | null>;
-  hold: (check: Omit<UnsentAnswer, "runId">) => void;
   keepGrade: <T>(grade: { request: Promise<T>; stepId: string }) => Promise<T>;
   resendUnsaved: () => Promise<boolean>;
   state: LessonPlayerState;
 }) {
   const pendingRef = useRef(new Map<string, PendingAttempt>());
-
-  const recordInBackground = useCallback(
-    ({ answer, attemptId, isCorrect, step }: RecordContext) => {
-      hold({
-        answer,
-        answeredAt: new Date().toISOString(),
-        attemptId,
-        durationMs: getAnswerDurationMs(state.stepStartedAt),
-        isCorrect,
-        stepId: step.id,
-      });
-    },
-    [hold, state.stepStartedAt],
-  );
 
   const gradeOnServer = useCallback(
     async ({
@@ -196,5 +232,5 @@ export function useStepGrading({
     [adapters, dispatch, ensureRun, keepGrade, resendUnsaved, state.phase, state.steps],
   );
 
-  return { gradeOnServer, recordInBackground, submitSpokenAnswer };
+  return { gradeOnServer, submitSpokenAnswer };
 }
