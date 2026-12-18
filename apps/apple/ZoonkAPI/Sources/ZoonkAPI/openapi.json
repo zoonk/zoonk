@@ -63912,6 +63912,10 @@
       "Today": {
         "type": "object",
         "properties": {
+          "dailyMissionsTomorrow": {
+            "type": "boolean",
+            "description": "Every onboarding mission ended on this local day, so the daily missions start tomorrow"
+          },
           "dayEndsAt": {
             "description": "The start of the next study day, in milliseconds since the epoch",
             "type": "integer",
@@ -63978,10 +63982,6 @@
               "$ref": "#/components/schemas/LessonGenerationStatus"
             },
             "description": "Whether each lesson of the block is written, and the one that came back, by the lesson's id"
-          },
-          "dailyMissionsTomorrow": {
-            "type": "boolean",
-            "description": "Every onboarding mission ended on this local day, so the daily missions start tomorrow"
           },
           "missions": {
             "type": "array",
@@ -64146,11 +64146,11 @@
           }
         },
         "required": [
+          "dailyMissionsTomorrow",
           "examChoice",
           "focusTest",
           "goal",
           "lessonStatus",
-          "dailyMissionsTomorrow",
           "missions",
           "next",
           "notice",
