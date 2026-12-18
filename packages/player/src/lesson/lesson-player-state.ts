@@ -55,10 +55,6 @@ export function isSkipNotice(notice: LessonPlayerState["notice"]): notice is Ski
 
 type LessonOrderValue = PlayerLessonOrder["value"];
 
-/**
- * The order this lesson plays in: the goal's, until the learner switches it from the menu. What the
- * completion reports comes from it: an early switch counts toward the goal's order only when kept.
- */
 type LessonOrderState = {
   current: LessonOrderValue;
   /** Set once the learner switched before any screen was answered, to the order they picked. */
@@ -68,9 +64,7 @@ type LessonOrderState = {
   goal: LessonOrderValue;
   /** Switched after a screen was answered, so no early switch was kept. */
   late: boolean;
-  /** Whether a decision has screens linked to it, the only lessons the order changes. */
   linked: boolean;
-  /** The app changed the goal's order: the first screen it moves says so, until switched. */
   noticeOwed: boolean;
 };
 

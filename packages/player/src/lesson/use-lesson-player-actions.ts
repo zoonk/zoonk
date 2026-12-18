@@ -33,7 +33,6 @@ type ActionsInput = {
   writeExampleLines: () => void;
 };
 
-/** From the line saying the app changed the order, the other order also becomes the learner's pick. */
 function switchLessonOrder({
   adapters,
   current,

@@ -20,10 +20,6 @@ type EditSheet = Pick<
   "description" | "label" | "maxLength" | "title"
 >;
 
-/**
- * One of the learner's own sentences in a list, with Edit and Delete in its menu. Edit opens a
- * sheet, or goes to `editHref` where the sentence lives elsewhere.
- */
 export function TextItemRow({
   editHref = null,
   leading,
@@ -37,7 +33,6 @@ export function TextItemRow({
 }: {
   editHref?: string | null;
   leading?: React.ReactNode;
-  /** A line at the top of the menu, such as where the sentence came from. */
   menuNote?: React.ReactNode;
   muted?: boolean;
   onDelete: () => void;

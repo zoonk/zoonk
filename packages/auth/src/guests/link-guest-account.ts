@@ -87,7 +87,6 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
     }),
     transaction.mistake.updateMany({ data: toAccount, where: fromGuest }),
     transaction.memoryFact.updateMany({ data: toAccount, where: fromGuest }),
-    // Sayings are never merged: the guest's sentences join the account's as they were written.
     transaction.learnerSaying.updateMany({ data: toAccount, where: fromGuest }),
     transaction.goalLens.updateMany({ data: toAccount, where: fromGuest }),
     transaction.$executeRaw`

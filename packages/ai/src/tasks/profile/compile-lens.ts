@@ -81,10 +81,7 @@ function sameSetting(a: CompiledLensEntry, b: CompiledLensEntry): boolean {
   return a.facet === b.facet && (a.facet === "order" || a.value === b.value);
 }
 
-/**
- * Keeps entries that name a real sentence and a value from the catalog, one per setting; for the
- * order and a repeated setting, the later sentence wins.
- */
+/** The later sentence wins a setting both name, and the order, which has one setting. */
 export function cleanLensEntries({
   entries,
   sayings,

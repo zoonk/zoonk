@@ -1,7 +1,6 @@
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 
-/** `sayings` are the learner's own sentences about how they learn, word for word. */
 export type LearnerNeeds = {
   note: string | null;
   sayings: readonly string[];

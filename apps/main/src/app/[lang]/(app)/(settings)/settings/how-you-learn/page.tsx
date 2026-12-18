@@ -1,11 +1,27 @@
 import { SectionPageHeader } from "@/components/learn/section-page";
 import { getHowYouLearn } from "@zoonk/core/profile/sayings/get-how-you-learn";
 import { Page } from "@zoonk/learn/_components/page";
+import {
+  type HowYouLearnActions,
+  HowYouLearnScreen,
+} from "@zoonk/learn/how-you-learn/how-you-learn-screen";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { ProtectedSection } from "../../_components/protected-section";
-import { HowYouLearnSettings } from "./how-you-learn-settings";
+import {
+  addSayingAction,
+  editSayingAction,
+  removeSayingAction,
+  setLessonOrderAction,
+} from "./actions";
+
+const ACTIONS: HowYouLearnActions = {
+  addSaying: addSayingAction,
+  editSaying: editSayingAction,
+  removeSaying: removeSayingAction,
+  setOrder: setLessonOrderAction,
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -25,7 +41,7 @@ async function HowYouLearnContent() {
 
   return (
     <ProtectedSection allowGuests next="/settings/how-you-learn">
-      {view && <HowYouLearnSettings view={view} />}
+      {view && <HowYouLearnScreen actions={ACTIONS} view={view} />}
     </ProtectedSection>
   );
 }

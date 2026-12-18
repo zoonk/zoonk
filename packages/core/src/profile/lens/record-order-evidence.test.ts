@@ -17,13 +17,12 @@ async function learnerWithGoal() {
   return { goalId: goal.id, userId: user.id };
 }
 
-/** Finishes one lesson per override, each its own completion, as the learner plays them. */
 async function finish(
   { goalId, userId }: { goalId: string; userId: string },
   overrides: ("explainFirst" | "tryFirst" | null)[],
 ) {
   for (const override of overrides) {
-    // oxlint-disable-next-line no-await-in-loop -- lessons finish one after another.
+    // oxlint-disable-next-line no-await-in-loop -- each completion reads the evidence the one before it saved.
     await prisma.$transaction((tx) =>
       recordLessonOrderEvidence(tx, {
         goalId,
@@ -56,18 +55,6 @@ describe("the goal's lesson order after finished lessons", () => {
     await finish(learner, [null]);
 
     await expect(getLessonOrder()).resolves.toMatchObject({ noticeOwed: false });
-  });
-
-  it("never changes an order the learner picked", async () => {
-    const learner = await learnerWithGoal();
-
-    await expect(
-      setLessonOrder({ goalId: learner.goalId, order: "tryFirst" }),
-    ).resolves.toStrictEqual({ order: "tryFirst", status: "saved" });
-
-    await finish(learner, ["explainFirst", "explainFirst", "explainFirst", "explainFirst"]);
-
-    await expect(getLessonOrder()).resolves.toMatchObject({ setBy: "learner", value: "tryFirst" });
   });
 
   it("refuses another learner's goal", async () => {

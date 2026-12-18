@@ -69,7 +69,6 @@ function TurnBackOnButton() {
   );
 }
 
-/** The app changed the goal's order; "Change" plays this lesson the other way and keeps that pick. */
 function OrderNotice({ order }: { order: "explainFirst" | "tryFirst" }) {
   const t = useExtracted();
   const { actions } = useLessonPlayer();

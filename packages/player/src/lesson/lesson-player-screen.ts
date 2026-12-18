@@ -30,9 +30,7 @@ export type LessonScreen = {
   canGoForward: boolean;
   canKnowThis: boolean;
   hyperdriveStreak: number | null;
-  /** The app changed the goal's order: this screen says so, naming the order lessons now start in. */
   orderNotice: LessonOrderValue | null;
-  /** The order the menu offers for the rest of this lesson; null when switching would move nothing. */
   otherOrder: LessonOrderValue | null;
   primary: LessonPrimaryAction | null;
   progress: { current: number; total: number };

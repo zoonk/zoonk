@@ -13,7 +13,6 @@ import {
   sayingInputSchema,
 } from "./saying-contract";
 
-/** Saves a sentence the learner wrote in their settings, for one of their goals or all of them. */
 export async function addSaying(
   input: SayingInput,
 ): Promise<SayingWriteResult<{ saying: SayingView }>> {

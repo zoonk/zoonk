@@ -92,7 +92,6 @@ function PromptAudio() {
   return <PromptAudioButton audio={audio} variant="icon" />;
 }
 
-/** A written answer can be given up. */
 function DontKnow() {
   const { actions, screen, state } = useLessonPlayer();
   const { showWritingAlternatives = true } = useLessonPlayerConfig();
