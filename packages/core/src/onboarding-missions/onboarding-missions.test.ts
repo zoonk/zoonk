@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { builtPlanFixture, goalFixture, planChangeFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  builtPlanFixture,
+  goalFixture,
+  planChangeFixture,
+  planFixture,
+} from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
