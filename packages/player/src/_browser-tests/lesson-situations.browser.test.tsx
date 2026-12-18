@@ -168,6 +168,7 @@ describe("situation screens", () => {
     await page.getByRole("button", { name: "Continue" }).click();
 
     await expect.element(page.getByText("R$50", { exact: true })).toBeVisible();
+
     await page.getByRole("button", { name: "Save rule" }).click();
 
     expect(adapters.keepRun.mock.calls).toStrictEqual([
