@@ -80,6 +80,9 @@ android {
             buildConfigField("String", "SENTRY_DSN", "\"${providers.gradleProperty("sentryDsn").getOrElse("")}\"")
             buildConfigField("String", "POSTHOG_PROJECT_TOKEN", "\"${providers.gradleProperty("posthogProjectToken").getOrElse("")}\"")
             buildConfigField("String", "POSTHOG_HOST", "\"${providers.gradleProperty("posthogHost").getOrElse("")}\"")
+            // Puts the native libraries' symbol tables in the bundle for Play's crash and ANR reports. Every .so comes
+            // prebuilt and stripped from a dependency, so FULL would add nothing. Needs the NDK; without it AGP skips this.
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
             signingConfig = uploadSigning
             isMinifyEnabled = true
             isShrinkResources = true
