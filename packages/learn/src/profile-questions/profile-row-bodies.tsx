@@ -78,7 +78,7 @@ export function SupportBody(props: BodyProps & { label: string }) {
   const fieldId = useId();
   const { draft } = props;
 
-  const suggestions = [
+  const orders = [
     t({
       description:
         "A suggestion the learner can add to their answer about how they learn best: they want to try or decide something before it's explained.",
@@ -89,6 +89,12 @@ export function SupportBody(props: BodyProps & { label: string }) {
         "A suggestion the learner can add to their answer about how they learn best: they want the explanation before they try.",
       message: "Explain it before I try",
     }),
+  ];
+
+  const orderPicked = orders.some((order) => draft.text.includes(order));
+
+  const suggestions = [
+    ...(orderPicked ? [] : orders),
     t({
       description:
         "A suggestion the learner can add to their answer about how they learn best: short explanations and answers.",
