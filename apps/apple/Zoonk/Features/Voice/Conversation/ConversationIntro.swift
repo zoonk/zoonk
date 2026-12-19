@@ -9,17 +9,12 @@ struct CallIntro {
     let role: String
   }
 
-  struct Objective: Equatable {
-    let description: String
-    let label: String
-  }
-
   let character: Character
   /// Nil before a checkpoint's call is made.
   let conversationId: String?
   let level: String
   var minutes: Int
-  let objectives: [Objective]
+  let objectives: LanguageConversation.ObjectivesPayload
   let situation: String
   let speakingTask: Components.Schemas.ExamSpeakingTask?
   /// A role-play call, not an exam's.
@@ -33,9 +28,7 @@ struct CallIntro {
     conversationId = conversation.id
     level = conversation.level.rawValue
     minutes = conversation.minutes
-    objectives = conversation.objectives.map {
-      Objective(description: $0.description, label: $0.label)
-    }
+    objectives = conversation.objectives ?? []
     situation = conversation.situation
     speakingTask = conversation.speakingTask
     callsCharacter = conversation.callsCharacter
@@ -49,7 +42,7 @@ struct CallIntro {
     conversationId = nil
     level = intro.level.rawValue
     minutes = intro.minutes
-    objectives = intro.objectives.map { Objective(description: $0.description, label: $0.label) }
+    objectives = []
     situation = intro.situation
     speakingTask = intro.examTask?.value1
     callsCharacter = intro.examTask == nil && intro.kind != .speakingMock
@@ -74,24 +67,37 @@ struct ConversationIntro<Footer: View>: View {
   @AccessibilityFocusState private var isStopFocused: Bool
 
   var body: some View {
-    PaneSplit {
-      ZoonkList {
-        about
+    if intro.callsCharacter {
+      page.lonePage()
+    } else {
+      PaneSplit {
+        ZoonkList {
+          about
+        }
+      } secondary: {
+        ZoonkList {
+          task
+          gate
+        }
+        .bottomBar(note: barNote) { footer }
+      } single: {
+        page
       }
-    } secondary: {
-      ZoonkList {
-        task
-        gate
-      }
-      .bottomBar(note: barNote) { footer }
-    } single: {
-      ZoonkList {
-        about
-        task
-        gate
-      }
-      .bottomBar(note: barNote) { footer }
     }
+  }
+
+  private var page: some View {
+    ZoonkList {
+      about
+      task
+      gate
+    }
+    .bottomBar(note: barNote) { footer }
+  }
+
+  private var lengthChip: Chip? {
+    guard intro.callsCharacter, minutes == nil || lengths.isEmpty else { return nil }
+    return Chip(Text(callLength(minutes: intro.minutes, level: intro.level)))
   }
 
   @ViewBuilder
@@ -100,14 +106,14 @@ struct ConversationIntro<Footer: View>: View {
       PageHeader(
         intro.speakingTask.map {
           speakingTaskActivity($0.task.activity, officialName: $0.task.name)
-        } ?? intro.title)
+        } ?? intro.title, chip: lengthChip)
       AccessibilityStack(spacing: 12) {
         CharacterRow(intro: intro, isTalking: false)
           .frame(maxWidth: .infinity, alignment: .leading)
         if let task = intro.speakingTask?.task {
           Text(speakingTaskMinutes(min: task.minutes.min, max: task.minutes.max))
             .typeStyle(.note)
-        } else if minutes == nil || lengths.isEmpty {
+        } else if !intro.callsCharacter {
           Text(studyDuration(minutes: intro.minutes))
             .typeStyle(.note)
         }
@@ -115,6 +121,7 @@ struct ConversationIntro<Footer: View>: View {
       if intro.speakingTask == nil {
         Text(intro.situation)
           .typeStyle(.reading)
+          .layoutBlock(.readout, text: Text(intro.situation))
       }
     }
 
@@ -166,6 +173,7 @@ struct ConversationIntro<Footer: View>: View {
             }
           }
         }
+        .layoutCellControl("chips")
       } header: {
         SectionTitle(
           Text("Call length", tableName: "Plan", comment: "Picks the practice call’s length"))
@@ -308,10 +316,12 @@ struct CharacterRow: View {
         Circle().strokeBorder(isTalking ? Color.mutedForeground : .clear, lineWidth: 1.5)
       }
       .accessibilityHidden(true)
+      .layoutPart(.mark, words: false)
 
       VStack(alignment: .leading, spacing: 2) {
         Text(character.name)
           .typeStyle(.body.weight(.semibold))
+          .layoutPart(.label, text: Text(character.name))
 
         Group {
           if let role = intro.speakingTask?.task.role {
@@ -332,13 +342,21 @@ struct CharacterRow: View {
         }
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
+        .layoutPart(.note)
       }
     }
     .accessibilityElement(children: .combine)
+    .layoutRow(.listGroup)
   }
 }
 
-private struct ExamTaskCard: View {
+func callLength(minutes: Int, level: String) -> String {
+  String(
+    localized: "\(studyDuration(minutes: minutes))\u{00A0}· Level \(level)",
+    table: "Voice", comment: "A call's length and level, over its title")
+}
+
+struct ExamTaskCard: View {
   let card: Components.Schemas.SpeakingCard
 
   var body: some View {

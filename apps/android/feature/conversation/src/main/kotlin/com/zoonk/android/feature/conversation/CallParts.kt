@@ -58,7 +58,7 @@ import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.api.models.ExamSpeakingTask
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationIntro
-import com.zoonk.api.models.LanguageConversationIntroObjectivesInner
+import com.zoonk.api.models.LanguageConversationObjectivesInner
 import com.zoonk.api.models.SpeakingMockExam
 
 private val MARK_MIN = 40.dp
@@ -249,14 +249,13 @@ internal fun markSide(): Dp =
         )
     }
 
-/** A call's goals, met or not, in the call's language; [describe] says how, on the intro. */
+/** The parts of a speaking mock. */
 @Composable
 internal fun Checklist(
-    objectives: List<LanguageConversationIntroObjectivesInner>,
+    objectives: List<LanguageConversationObjectivesInner>,
     language: String,
     met: (String) -> Boolean,
     modifier: Modifier = Modifier,
-    describe: Boolean = false,
 ) {
     Column(modifier) {
         objectives.forEachIndexed { index, objective ->
@@ -264,7 +263,7 @@ internal fun Checklist(
             ChecklistRow(
                 label = inLanguage(objective.label, language),
                 done = met(objective.label),
-                description = objective.description.takeIf { describe },
+                description = objective.description,
             )
         }
     }

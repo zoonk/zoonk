@@ -49,13 +49,7 @@ async function readCall(conversationId: string) {
 function replayCompletion(conversationId: string) {
   return completeLanguageConversation({
     conversationId,
-    input: {
-      connectionId: randomUUID(),
-      spokenSeconds: 120,
-      timeZone: "UTC",
-      turns: [],
-      usedHelp: false,
-    },
+    input: { connectionId: randomUUID(), spokenSeconds: 120, timeZone: "UTC", turns: [] },
     runs: reviewRunsInline,
   });
 }

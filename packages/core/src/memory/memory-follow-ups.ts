@@ -54,10 +54,7 @@ export async function proposeCallMemory({
     goalId: conversation.goalId,
     source: {
       call: {
-        scenario: {
-          objectives: scenario.objectives.map((objective) => objective.description),
-          situation: scenario.situation,
-        },
+        scenario: { situation: scenario.situation },
         targetLanguage: conversation.targetLanguage,
         turns,
       },

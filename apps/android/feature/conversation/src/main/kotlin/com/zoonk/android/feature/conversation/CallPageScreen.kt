@@ -321,7 +321,11 @@ internal fun PreparingCall(
             }
         },
     ) {
-        item("title") { Text(heading, Modifier.callItem().pageTitle(), style = MaterialTheme.typography.headlineMedium) }
+        item("title") {
+            Column(Modifier.callItem()) {
+                Text(heading, Modifier.pageTitle(), style = MaterialTheme.typography.headlineMedium)
+            }
+        }
         if (choose) {
             item("situation") {
                 OutlinedTextField(
@@ -357,7 +361,9 @@ internal fun PreparingCall(
                 }
             }
         } else {
-            item("description") { Text(stringResource(R.string.conversation_get_ready_description), Modifier.callItem()) }
+            item("description") {
+                Column(Modifier.callItem()) { Text(stringResource(R.string.conversation_get_ready_description)) }
+            }
         }
     }
 }

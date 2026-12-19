@@ -69,7 +69,7 @@ export const languageConversationPaths = {
   "/language-conversations/{conversationId}": {
     get: {
       description:
-        "A live conversation: the character, the call's goals with the ones met and hints; after the call, the result with the feedback. The voice model's instructions stay on the server, which sends them when it creates the session.",
+        "A live conversation: the character, the hints and any exam parts; after the call, the result with the feedback. The voice model's instructions stay on the server, which sends them when it creates the session.",
       operationId: "getLanguageConversation",
       requestParams: { path: languageConversationPathParamsSchema },
       responses: {
@@ -82,7 +82,7 @@ export const languageConversationPaths = {
   "/language-conversations/{conversationId}/completions": {
     post: {
       description:
-        "Requires the originating connectionId. A durable run claims the call's review, so it takes no new connections, hangs that connection up, then finishes the call with its transcript, help used and time spoken. The goals met are those marked during the call plus any the full transcript shows; a separate model writes feedback, kept on the call before it settles so a retry never grades it again; a review that keeps failing completes the call with result.feedback null; a won checkpoint closes the unit. A run that fails anyway returns CALL_RETRYABLE (503): send the same completion again. The response also says what the call did to the day's missions (`missionMoment`, null when it completed none). Repeating it returns the same result. A takeover cannot award feedback to the old call (CALL_TAKEN_OVER). Completion from a superseded connection returns CONVERSATION_ENDED and cannot end the current connection or write feedback.",
+        "Requires the originating connectionId. A durable run claims the call's review, so it takes no new connections, hangs that connection up, then finishes the call with its transcript and time spoken. Feedback is kept before settlement so a retry never grades it again. A failed review still completes the call with null feedback. A run that fails anyway returns CALL_RETRYABLE (503): send the same completion again. The response also says what the call did to the day's missions (`missionMoment`, null when it completed none). Repeating it returns the same result. A takeover cannot award feedback to the old call (CALL_TAKEN_OVER). Completion from a superseded connection returns CONVERSATION_ENDED and cannot end the current connection or write feedback.",
       operationId: "completeLanguageConversation",
       requestBody: jsonBody(languageConversationCompletionInputSchema),
       requestParams: { path: languageConversationPathParamsSchema },
@@ -153,19 +153,19 @@ export const languageConversationPaths = {
   "/language-conversations/{conversationId}/objective-checks": {
     post: {
       description:
-        "Marks the call's goals while the learner talks: send what was said so far after each of the learner's turns. A separate model reads it and says which goals the learner's own words achieved; they stay met for the rest of the call. Each check reads only the turns no earlier check on the same connection read (with the exchange before them), so send the whole transcript the learner's screen holds each time, with the connection it's on: a new connection's checks read from its first turn, so a call that started over, or a screen that lost the call so far, sends only what it has. A transcript with no new turns, one sent again at once, or one past the call's live checks (about four per minute of the call) answers the goals met so far without a new check. The same check says whether the call just ended with the learner and the character saying goodbye to each other, and gives the cue that tells the character what the learner achieved. Exam tasks are never checked, and a check without open goals asks no model, so neither reports a goodbye. The call's review still checks every goal when it ends. Only while that connection is live.",
+        "Checks the latest exchange for a mutual goodbye on a live connection. Speaking mocks also return parts achieved and a progress cue. Exam tasks skip the check. Each request takes the transcript so far. Repeated turns and requests beyond the call budget do not run another check.",
       operationId: "checkLanguageConversationObjectives",
       requestBody: jsonBody(languageConversationObjectiveCheckInputSchema),
       requestParams: { path: languageConversationPathParamsSchema },
       responses: {
         "200": jsonResponse(
           languageConversationObjectiveCheckSchema,
-          "Every goal met so far, the progress cue and whether the call ended with a goodbye",
+          "Mutual goodbye and any speaking test progress",
         ),
         "409": conflictResponse,
         ...readErrors,
       },
-      summary: "Check a live conversation's goals",
+      summary: "Check for a goodbye or speaking test progress",
     },
   },
 };

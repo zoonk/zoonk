@@ -44,6 +44,23 @@ describe(addTranscriptFragment, () => {
     ]);
   });
 
+  it("orders late fragments before grouping speech, even inside a previously joined turn", () => {
+    const turns = [
+      { delta: "I", endMs: 100, speaker: "learner" as const, startMs: 0 },
+      { delta: " Yes.", endMs: 1000, speaker: "learner" as const, startMs: 900 },
+      { delta: "Really?", endMs: 800, speaker: "character" as const, startMs: 500 },
+      { delta: " like it.", endMs: 400, speaker: "learner" as const, startMs: 100 },
+    ].reduce<TranscriptTurn[]>((all, fragment) => addTranscriptFragment(all, fragment), []);
+
+    expect(toConversationTurns(turns)).toStrictEqual([
+      { speaker: "learner", text: "I like it." },
+      { speaker: "character", text: "Really?" },
+      { speaker: "learner", text: "Yes." },
+    ]);
+
+    expect(getSpokenMs(turns)).toBe(500);
+  });
+
   it("starts a new spoken turn after a typed reply", () => {
     const typed = addTypedReply(buildCall(), "Can I see it on Saturday?");
 

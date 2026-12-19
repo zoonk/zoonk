@@ -69,13 +69,7 @@ test("a completed call's HTTP retry returns the same mission moment and studied 
 
     const path = `/v1/language-conversations/${call.id}/completions`;
 
-    const data = {
-      connectionId: connection.id,
-      spokenSeconds: 30,
-      timeZone: "UTC",
-      turns: [],
-      usedHelp: false,
-    };
+    const data = { connectionId: connection.id, spokenSeconds: 30, timeZone: "UTC", turns: [] };
 
     const first = await readBody({
       response: await learner.api.post(path, { data }),

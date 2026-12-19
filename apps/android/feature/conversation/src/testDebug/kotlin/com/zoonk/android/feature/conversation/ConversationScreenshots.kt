@@ -89,7 +89,7 @@ class ConversationScreenshots {
 
     @Test
     @Config(qualifiers = "w700dp-h1000dp-xhdpi")
-    fun medium() = walk("medium")
+    fun medium() = walk("medium", contrast = true)
 
     @Test
     @Config(qualifiers = "w852dp-h883dp-night-xhdpi")
@@ -191,8 +191,8 @@ class ConversationScreenshots {
         harness.show(compose)
         harness.goLive(compose)
         harness.transport.onEvent(characterSays("¡Hola! Bienvenido al Café Central. ¿Qué le pongo?"))
-        harness.transport.onEvent(learnerSays("Hola, quería un café con leche, por favor.", 1000.0, 3200.0))
-        harness.transport.onEvent(characterSays("Muy bien. ¿Algo más?"))
+        harness.transport.onEvent(learnerSays("Un café, por favor. Con leche.", 1000.0, 3200.0))
+        harness.transport.onEvent(characterSays("Muy bien. ¿Algo más?", 3300.0, 4300.0))
         shot("again-0-before-drop-phone")
         harness.transport.onLost()
         shot("again-1-dropped-phone")
@@ -206,9 +206,10 @@ class ConversationScreenshots {
     private fun walk(
         name: String,
         dark: Boolean = false,
+        contrast: Boolean = false,
     ) {
         val harness = ConversationHarness()
-        harness.show(compose, dark)
+        harness.show(compose, dark, contrast)
         shot("intro-$name")
 
         compose.onNodeWithText(appString(R.string.conversation_call, "Lucía")).tapForRender()
@@ -216,8 +217,8 @@ class ConversationScreenshots {
         harness.transport.onEvent(LiveServerEvent.Started)
         harness.transport.onEvent(characterSays("¡Hola! Bienvenido al Café Central. ¿Qué le pongo?"))
         shot("live-talking-$name")
-        harness.transport.onEvent(learnerSays("Hola, quería un café con leche, por favor.", 1000.0, 3200.0))
-        harness.transport.onEvent(characterSays("Muy bien. ¿Algo más?"))
+        harness.transport.onEvent(learnerSays("Un café, por favor. Con leche.", 1000.0, 3200.0))
+        harness.transport.onEvent(characterSays("Muy bien. ¿Algo más?", 3300.0, 4300.0))
         compose.mainClock.advanceTimeBy(2000)
         shot("live-$name")
         compose.onNodeWithContentDescription(appString(R.string.conversation_help)).tapForRender()
@@ -230,8 +231,7 @@ class ConversationScreenshots {
             // Continue names the step it opens, as main's does.
             val next =
                 listOf(
-                    appString(R.string.conversation_went_well),
-                    appString(R.string.conversation_to_improve),
+                    appString(R.string.conversation_review),
                     appString(R.string.steps_continue),
                 ).map { hasText(it) and hasClickAction() }
                     .first { compose.onAllNodes(it).fetchSemanticsNodes().isNotEmpty() }

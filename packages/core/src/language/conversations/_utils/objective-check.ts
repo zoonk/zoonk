@@ -1,4 +1,5 @@
 import "server-only";
+import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
 import { type LanguageConversation } from "@zoonk/db";
 import { toError, withoutPayload } from "@zoonk/utils/error";
@@ -28,21 +29,32 @@ export async function runObjectiveCheck({
   turns: ConversationTurn[];
   userId: string;
 }): Promise<ObjectiveCheck> {
-  const open = scenario.objectives.filter(
-    (objective) => !row.objectivesMet.includes(objective.label),
-  );
-
-  if (open.length === 0 || !turns.some((turn) => turn.speaker === "learner")) {
+  if (!turns.some((turn) => turn.speaker === "learner")) {
     return NOTHING_FOUND;
   }
 
+  const analytics = {
+    contentScope: "personal" as const,
+    distinctId: userId,
+    ...(row.goalId ? { goalId: row.goalId } : {}),
+  };
+
   try {
+    if (!scenario.objectives) {
+      const { data } = await checkCallGoodbye({ analytics, turns });
+      return { ...data, met: [] };
+    }
+
+    const open = scenario.objectives.filter(
+      (objective) => !row.objectivesMet.includes(objective.label),
+    );
+
+    if (open.length === 0) {
+      return NOTHING_FOUND;
+    }
+
     const { data } = await checkConversationObjectives({
-      analytics: {
-        contentScope: "personal",
-        distinctId: userId,
-        ...(row.goalId ? { goalId: row.goalId } : {}),
-      },
+      analytics,
       characterNotes: scenario.characterBrief,
       exam: scenario.exam,
       learnerLanguage: row.language,
@@ -58,7 +70,7 @@ export async function runObjectiveCheck({
       met: [...new Set(data.met.map((objective) => objective.label))],
     };
   } catch (error) {
-    logWarning("Checking a call's objectives failed", withoutPayload(toError(error)));
+    logWarning("Checking a live call failed", withoutPayload(toError(error)));
     return NOTHING_FOUND;
   }
 }

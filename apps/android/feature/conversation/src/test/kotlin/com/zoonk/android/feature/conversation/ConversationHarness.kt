@@ -131,8 +131,9 @@ internal class ConversationHarness {
     fun show(
         compose: ComposeContentTestRule,
         dark: Boolean = false,
+        contrast: Boolean = false,
     ) {
-        compose.setContent { ZoonkTheme(darkTheme = dark) { Conversation() } }
+        compose.setContent { ZoonkTheme(darkTheme = dark, moreContrast = contrast) { Conversation() } }
     }
 
     fun goLive(compose: ComposeTestRule) {
@@ -266,12 +267,12 @@ internal fun conversation(id: UUID): LanguageConversation =
 
 private val CALL_RESULT =
     """
-    {"brainPower":12,"passed":true,"spokenSeconds":2,"stars":2,"feedback":{"kind":"call","encouragement":"You did well.",
-    "wentWell":["Un café, por favor"],"improve":{"said":"Un café","better":"Un café, por favor","why":"Add please."},"missedGoals":[],"pronunciation":[]}}
+    {"brainPower":12,"spokenSeconds":2,"feedback":{"kind":"call","communication":"You ordered a coffee with milk.",
+    "strength":"Un café, por favor.","corrections":[],"pronunciation":[]}}
     """.trimIndent()
 
 private fun completed(conversation: LanguageConversation): CompletedLanguageConversation {
-    val json = conversationJson(conversation.id, conversation.locked, conversation.kind, CALL_RESULT, met = true)
+    val json = conversationJson(conversation.id, conversation.locked, conversation.kind, CALL_RESULT)
     return ApiJson
         .decodeFromString<CompletedLanguageConversation>(
             json.dropLast(1) + ""","ceremony":null,"certificates":[],"missionMoment":null,"reached":{"energy":null,"level":null}}""",
@@ -283,11 +284,9 @@ private fun conversationJson(
     locked: Boolean,
     kind: LanguageConversation.Kind,
     result: String?,
-    met: Boolean = false,
 ) = """
     {"character":{"name":"Lucía","place":"Café in Madrid","role":"Waiter"},"exam":null,"examTask":null,"goalId":null,
     "hintMeanings":["I’d like a coffee"],"hints":["Quería un café"],"id":"$id","kind":"${kind.value}","level":"A2","locked":$locked,"minutes":3,
-    "objectives":[{"description":"Say what you'd like","label":"Ask for a coffee","met":$met},{"description":"Ask what it costs","label":"Ask the price","met":false}],
     "openingLine":"¡Hola!","result":$result,"runningMockId":null,"situation":"You're at a café.","status":"${if (result == null) "ready" else "completed"}",
     "targetLanguage":"es","title":"Order at the café","unit":null}
     """.trimIndent()
@@ -297,7 +296,6 @@ private fun checkpointIntro(): LanguageCheckpointCall =
         """
         {"status":"notStarted","intro":{"character":{"name":"Lucía","place":"Café in Madrid","role":"Waiter"},
         "exam":null,"examTask":null,"kind":"checkpoint","level":"A2","minutes":3,
-        "objectives":[{"description":"Say what you'd like","label":"Ask for a coffee","met":false}],
         "situation":"You're at a café.","targetLanguage":"es","title":"Order at the café"}}
         """.trimIndent(),
     )

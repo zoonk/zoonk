@@ -9,7 +9,6 @@ export type CallSubject = {
   kind: "call";
   language: string;
   targetRegion: string | null;
-  usedHelp: boolean;
 };
 
 /**
@@ -30,11 +29,5 @@ export async function findCallSubject({
     return null;
   }
 
-  return {
-    call,
-    kind: "call",
-    language: owned.row.language,
-    targetRegion: owned.row.targetRegion,
-    usedHelp: owned.row.usedHelp,
-  };
+  return { call, kind: "call", language: owned.row.language, targetRegion: owned.row.targetRegion };
 }

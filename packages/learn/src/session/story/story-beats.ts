@@ -179,7 +179,7 @@ export function getShownBeats(beats: readonly StoryBeat[]): StoryBeat[] {
 }
 
 /**
- * The screens that follow a result with a page of its own (a mock's report, a call's stars, a
+ * The screens that follow a result with a page of its own (a mock's report, a call's review, a
  * test's score), which says what Done would.
  */
 export function getEarnedBeats(result: EarnedResult): StoryBeat[] {

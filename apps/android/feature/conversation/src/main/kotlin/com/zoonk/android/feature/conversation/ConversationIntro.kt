@@ -3,6 +3,7 @@ package com.zoonk.android.feature.conversation
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
@@ -31,37 +32,35 @@ import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.api.models.LanguageConversationIntro
+import com.zoonk.api.models.LanguageConversationObjectivesInner
 
-/**
- * Main's call intro: about how long and at what level, the situation, who answers, how the call
- * goes, and the goals to get across, with the call's main action (or the gate for a locked call).
- * The microphone is asked for on that action; a refusal stays here, with nothing reserved.
- */
 @Composable
 internal fun CallIntro(
     conversation: LanguageConversationIntro,
     onClose: () -> Unit,
     actions: @Composable () -> Unit,
+    objectives: List<LanguageConversationObjectivesInner>? = null,
     lengths: (@Composable () -> Unit)? = null,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
 ) {
     val locale = currentLocale()
     val character = conversation.character
     val time = formatMinutes(conversation.minutes.toInt(), locale)
-    val goals: @Composable () -> Unit = {
-        Column {
-            SectionTitle(stringResource(R.string.conversation_goals))
-            Checklist(conversation.objectives, conversation.targetLanguage, met = { false }, describe = true)
-            lengths?.invoke()
+    val parts: (@Composable ColumnScope.() -> Unit)? =
+        objectives?.let {
+            {
+                SectionTitle(stringResource(R.string.conversation_goals))
+                Checklist(it, conversation.targetLanguage, met = { false })
+            }
         }
-    }
 
     CallFrame(
         title = { CallTitle(conversationTitle(conversation)) },
         onClose = onClose,
         blockSkip = blockSkip,
         bottomBar = actions,
-        aside = { goals() },
+        aside = parts,
+        lonePage = parts == null,
         barUnderAside = true,
     ) { beside ->
         item(key = "header") {
@@ -78,10 +77,15 @@ internal fun CallIntro(
             )
         }
         item(key = "situation") {
-            Text(conversation.situation, Modifier.callItem(), style = MaterialTheme.typography.bodyLarge)
+            Column(Modifier.callItem()) {
+                Text(conversation.situation, style = MaterialTheme.typography.bodyLarge)
+            }
         }
-        if (!beside) {
-            item(key = "goals") { Column(Modifier.callItem()) { goals() } }
+        if (parts != null && !beside) {
+            item(key = "parts") { Column(Modifier.callItem(), content = parts) }
+        }
+        if (lengths != null) {
+            item(key = "lengths") { Column(Modifier.callItem()) { lengths() } }
         }
     }
 }

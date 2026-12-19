@@ -17,19 +17,17 @@ export type CallSoFar = {
   metLabels: string[];
   spokenMs: number;
   turns: TranscriptTurn[];
-  usedHelp: boolean;
 };
 
 export function newCallSoFar(conversation: LanguageConversationView): CallSoFar {
   return {
     connectionId: null,
     examCuesSent: 0,
-    metLabels: conversation.objectives
+    metLabels: (conversation.objectives ?? [])
       .filter((objective) => objective.met)
       .map((objective) => objective.label),
     spokenMs: 0,
     turns: [],
-    usedHelp: false,
   };
 }
 
@@ -44,7 +42,6 @@ export function carryCallSoFar({
   live,
   metLabels,
   turns,
-  usedHelp,
 }: Omit<CallSoFar, "spokenMs"> & { before: CallSoFar; live: boolean }): CallSoFar {
   if (!live && before.connectionId === null) {
     return startCallOver(before);
@@ -55,8 +52,12 @@ export function carryCallSoFar({
     examCuesSent,
     metLabels,
     spokenMs: before.spokenMs + getSpokenMs(turns),
-    turns: turns.map((turn) => ({ ...turn, endMs: null, startMs: null })),
-    usedHelp,
+    turns: turns.map((turn) => ({
+      endMs: null,
+      speaker: turn.speaker,
+      startMs: null,
+      text: turn.text,
+    })),
   };
 }
 
@@ -68,7 +69,6 @@ export function startCallOver(before: CallSoFar): CallSoFar {
     metLabels: before.metLabels,
     spokenMs: 0,
     turns: [],
-    usedHelp: false,
   };
 }
 
@@ -76,7 +76,6 @@ export function toCallCompletion({
   connectionId,
   spokenMs,
   turns,
-  usedHelp,
 }: CallSoFar): Omit<LanguageConversationCompletionInput, "timeZone"> | null {
   if (!connectionId) {
     return null;
@@ -86,6 +85,5 @@ export function toCallCompletion({
     connectionId,
     spokenSeconds: Math.round(spokenMs / MS_PER_SECOND),
     turns: toConversationTurns(turns),
-    usedHelp,
   };
 }

@@ -6,6 +6,7 @@ struct ConversationLiveView: View {
   @Environment(\.isToolbarVertical) private var isToolbarVertical
   @State private var isShowingPhrases = false
   @State private var isShowingGoals = false
+  @State private var phrasesBeside = false
   /// Above the panes: folding or resizing recreates them, and the draft stays.
   @State private var reply = ""
   /// Once: a resize recreating the field mustn't bring the keyboard back.
@@ -19,6 +20,31 @@ struct ConversationLiveView: View {
   let onRetrySave: () -> Void
 
   var body: some View {
+    Group {
+      if let parts = conversation.objectives {
+        test(parts: parts)
+      } else {
+        callColumn(besideAside: false)
+          .pageColumnFrame()
+          .lonePage()
+      }
+    }
+    .sheet(isPresented: $isShowingPhrases) {
+      NavigationStack {
+        ScrollView {
+          CallPhrases(conversation: conversation)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .scenePadding()
+        }
+        .sheetClose { isShowingPhrases = false }
+      }
+      .presentationDetents([.medium, .large])
+      .zoonkSheet()
+    }
+    .modifier(CallAnnouncements(call: call, name: conversation.character.name))
+  }
+
+  private func test(parts: LanguageConversation.ObjectivesPayload) -> some View {
     // Side panels are panes, never inspectors: one presented while iPhone Duo is folded misplaces
     // the call beside it.
     PaneSplit(primaryShare: 0.55) {
@@ -26,11 +52,9 @@ struct ConversationLiveView: View {
     } secondary: {
       ScrollView {
         VStack(alignment: .leading, spacing: 20) {
-          if hasGoals {
-            CallGoals(conversation: conversation, met: call.metLabels)
-          }
+          testContent(parts)
 
-          if call.usedHelp {
+          if phrasesBeside {
             CallPhrases(conversation: conversation)
           }
         }
@@ -40,6 +64,33 @@ struct ConversationLiveView: View {
       .background(Color(.systemBackground))
     } single: {
       callColumn(besideAside: false)
+        .safeAreaBar(edge: .top) {
+          Button {
+            isShowingGoals = true
+          } label: {
+            ListRow(
+              conversation.speakingTask == nil
+                ? Text("Call goals", tableName: "Voice", comment: "Goals for the conversation")
+                : Text(
+                  "Your task", tableName: "Voice", comment: "The speaking task to do on this call")
+            ) {
+              RowSymbol("target")
+            } trailing: {
+              if conversation.speakingTask == nil {
+                Text(verbatim: "\(call.metLabels.count)/\(parts.count)")
+                  .accessibilityLabel(
+                    Text(
+                      "\(call.metLabels.count) of \(parts.count)",
+                      tableName: "Voice",
+                      comment: "Goals met out of all"))
+              }
+            }
+            .disclosureChevron()
+          }
+          .buttonStyle(.plain)
+          .scenePadding(.horizontal)
+          .frame(minHeight: 44)
+        }
     }
     .safeAreaBar(edge: .top) {
       // A vertical bar (iPhone Duo) has no room for the clock, so it tops the call, on its page.
@@ -60,7 +111,7 @@ struct ConversationLiveView: View {
     .sheet(isPresented: $isShowingGoals) {
       NavigationStack {
         ScrollView {
-          CallGoals(conversation: conversation, met: call.metLabels)
+          testContent(parts)
             .frame(maxWidth: .infinity, alignment: .leading)
             .scenePadding()
         }
@@ -69,49 +120,20 @@ struct ConversationLiveView: View {
       .presentationDetents([.medium, .large])
       .zoonkSheet()
     }
-    .sheet(isPresented: $isShowingPhrases) {
-      NavigationStack {
-        ScrollView {
-          CallPhrases(conversation: conversation)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .scenePadding()
-        }
-        .sheetClose { isShowingPhrases = false }
-      }
-      .presentationDetents([.medium, .large])
-      .zoonkSheet()
-    }
-    .modifier(CallAnnouncements(call: call, name: conversation.character.name))
   }
 
-  private var hasGoals: Bool {
-    conversation.speakingTask == nil && !conversation.objectives.isEmpty
+  @ViewBuilder
+  private func testContent(_ parts: LanguageConversation.ObjectivesPayload) -> some View {
+    if let task = conversation.speakingTask {
+      ExamTaskCard(card: task.card)
+        .typesettingLanguage(.init(identifier: task.language))
+    } else {
+      CallGoals(parts: parts, language: conversation.targetLanguage, met: call.metLabels)
+    }
   }
 
   private func callColumn(besideAside: Bool) -> some View {
     CallTranscript(call: call, conversation: conversation)
-      .safeAreaBar(edge: .top) {
-        if !besideAside, hasGoals {
-          Button {
-            isShowingGoals = true
-          } label: {
-            ListRow(Text("Call goals", tableName: "Voice", comment: "Goals for the conversation")) {
-              RowSymbol("target")
-            } trailing: {
-              Text(verbatim: "\(call.metLabels.count)/\(conversation.objectives.count)")
-                .accessibilityLabel(
-                  Text(
-                    "\(call.metLabels.count) of \(conversation.objectives.count)",
-                    tableName: "Voice",
-                    comment: "Goals met out of all"))
-            }
-            .disclosureChevron()
-          }
-          .buttonStyle(.plain)
-          .scenePadding(.horizontal)
-          .frame(minHeight: 44)
-        }
-      }
       // The controls belong to the call's column, so they stay beside the aside rather than under
       // it, and one column moves them off iPhone Duo's fold.
       .bottomSafeAreaBar {
@@ -136,11 +158,11 @@ struct ConversationLiveView: View {
 
   private func controls(besideAside: Bool) -> some View {
     CallControls(call: call, onEnd: onEnd) {
-      call.useHelp()
-
       // Beside the call the aside shows the phrases; in one column a sheet does, so they don't
       // grow the transcript the call is following.
-      if !besideAside {
+      if besideAside {
+        phrasesBeside = true
+      } else {
         isShowingPhrases = true
       }
     }
@@ -326,7 +348,7 @@ private struct CallControls: View {
       control(
         call.phase == .connecting && !call.continuing
           ? Text("Cancel", tableName: "Voice", comment: "Stop ringing")
-          : Text("End call", tableName: "Voice"),
+          : Text("End", tableName: "Voice", comment: "Ends the current call"),
         icon: "phone.down.fill", role: .destructive, action: onEnd)
     }
   }
@@ -535,7 +557,8 @@ private struct CallPhrases: View {
 }
 
 private struct CallGoals: View {
-  let conversation: LanguageConversation
+  let parts: LanguageConversation.ObjectivesPayload
+  let language: String
   let met: [String]
 
   var body: some View {
@@ -544,7 +567,7 @@ private struct CallGoals: View {
         Text("Call goals", tableName: "Voice", comment: "Goals for the conversation")
           .typeStyle(.body.weight(.semibold))
         Spacer()
-        Text("\(met.count)/\(conversation.objectives.count)")
+        Text("\(met.count)/\(parts.count)")
           .typeStyle(.data)
           .foregroundStyle(.mutedForeground)
       }
@@ -555,15 +578,15 @@ private struct CallGoals: View {
       )
       .accessibilityValue(
         Text(
-          "\(met.count) of \(conversation.objectives.count)", tableName: "Voice",
+          "\(met.count) of \(parts.count)", tableName: "Voice",
           comment: "Goals met out of all"))
 
-      ForEach(conversation.objectives, id: \.label) { objective in
+      ForEach(parts, id: \.label) { objective in
         let isMet = met.contains(objective.label)
 
         Label {
           Text(objective.label)
-            .typesettingLanguage(.init(identifier: conversation.targetLanguage))
+            .typesettingLanguage(.init(identifier: language))
         } icon: {
           Image(systemName: isMet ? "checkmark.circle.fill" : "circle")
             .foregroundStyle(isMet ? AnyShapeStyle(.success) : AnyShapeStyle(.faint))

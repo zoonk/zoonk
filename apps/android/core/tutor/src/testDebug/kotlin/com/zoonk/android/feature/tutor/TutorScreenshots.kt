@@ -397,10 +397,10 @@ class TutorScreenshots {
     ) {
         val calls =
             listOf(
-                "practice" to TutorScope.Call.Kind.Practice(TutorScope.Call.Feedback(missedGoal = true, fix = true, word = "cuenta")),
+                "practice" to TutorScope.Call.Kind.Practice(TutorScope.Call.Feedback(fix = true, word = "cuenta")),
                 "practice-word" to
                     TutorScope.Call.Kind.Practice(
-                        TutorScope.Call.Feedback(missedGoal = false, fix = false, word = "cuenta"),
+                        TutorScope.Call.Feedback(fix = false, word = "cuenta"),
                     ),
                 "practice-no-feedback" to TutorScope.Call.Kind.Practice(feedback = null),
                 "speaking-mock" to TutorScope.Call.Kind.SpeakingMock(graded = true),

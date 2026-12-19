@@ -75,7 +75,7 @@ export type LiveConversationInstructionsParams = LiveConversationRole &
   LiveConversationLanguages & {
     continuesCall: boolean;
     readingScript?: ReadingScript | null;
-    scenario: GenerateConversationScenarioSchema;
+    scenario: GenerateConversationScenarioSchema & { objectives?: Objective[] };
     level: CefrLevel;
     /** A memory fact a role-play character may bring up. Other roles leave it out. */
     learnerNote?: string;
@@ -146,7 +146,9 @@ function fillTemplate(text: string, values: Readonly<Record<string, string>>): s
   );
 }
 
-function formatObjectives(objectives: GenerateConversationScenarioSchema["objectives"]): string {
+type Objective = { description: string; label: string };
+
+function formatObjectives(objectives: Objective[] = []): string {
   return objectives
     .map((objective) => `- "${objective.label}": ${objective.description}`)
     .join("\n");

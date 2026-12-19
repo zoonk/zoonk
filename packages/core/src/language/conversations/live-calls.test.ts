@@ -1,4 +1,4 @@
-import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
+import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import { LiveCallCreationRefusedError } from "@zoonk/ai/tasks/language/live-call-creation";
 import {
   type LiveCallSession,
@@ -96,7 +96,7 @@ function lastCreation() {
   return vi.mocked(createLiveCallSession).mock.lastCall?.[0];
 }
 
-function checkGoals(
+function checkGoodbye(
   { connectionId }: LanguageConversationSetup,
   conversationId: string,
   turns: ConversationTurn[],
@@ -105,7 +105,7 @@ function checkGoals(
 }
 
 function lastCheckedTurns() {
-  return vi.mocked(checkConversationObjectives).mock.lastCall?.[0].turns;
+  return vi.mocked(checkCallGoodbye).mock.lastCall?.[0].turns;
 }
 
 async function live(conversationId: string): Promise<LanguageConversationSetup> {
@@ -126,9 +126,9 @@ function usage({ connectionId, userId }: { connectionId: string; userId: string 
   });
 }
 
-function noObjectivesMet() {
-  vi.mocked(checkConversationObjectives).mockResolvedValueOnce({
-    data: { goodbye: false, met: [] },
+function noGoodbye() {
+  vi.mocked(checkCallGoodbye).mockResolvedValueOnce({
+    data: { goodbye: false },
     provenance: {
       generatedAt: new Date().toISOString(),
       latencyMs: 1,
@@ -366,31 +366,31 @@ describe("live calls", () => {
     expect(lastCreation()?.instructions).not.toContain("The call dropped");
   });
 
-  it("[1] checks the goals of a call that starts over from its own first turn", async () => {
+  it("[1] checks for a goodbye in a call that starts over from its own first turn", async () => {
     const { conversation } = await learner({ plus: true });
     const first = await live(conversation.id);
-    await checkGoals(first, conversation.id, EARLIER_CALL);
+    await checkGoodbye(first, conversation.id, EARLIER_CALL);
     advance(first.seconds);
     await endLiveCall({ connectionId: first.connectionId, reason: "deadline" });
     const second = await live(conversation.id);
 
     expect(second.continuesCall).toBe(false);
 
-    await checkGoals(second, conversation.id, NEW_TURNS);
+    await checkGoodbye(second, conversation.id, NEW_TURNS);
 
     expect(lastCheckedTurns()).toStrictEqual(NEW_TURNS);
   });
 
-  it("[1] checks the goals of a reconnect that kept none of the call so far, as after a reload, from its own first turn", async () => {
+  it("[1] checks for a goodbye in a reconnect that kept none of the call so far, as after a reload, from its own first turn", async () => {
     const { conversation } = await learner();
     const first = await live(conversation.id);
-    await checkGoals(first, conversation.id, EARLIER_CALL);
+    await checkGoodbye(first, conversation.id, EARLIER_CALL);
     advance(30);
     const reconnected = await live(conversation.id);
 
     expect(reconnected.continuesCall).toBe(true);
 
-    await checkGoals(reconnected, conversation.id, NEW_TURNS);
+    await checkGoodbye(reconnected, conversation.id, NEW_TURNS);
 
     expect(lastCheckedTurns()).toStrictEqual(NEW_TURNS);
   });
@@ -517,10 +517,10 @@ describe("live calls", () => {
     const setup = await live(conversation.id);
 
     advance(TWO_MINUTES + 10);
-    noObjectivesMet();
+    noGoodbye();
 
     await expect(
-      checkGoals(setup, conversation.id, [{ speaker: "learner", text: "Bye!" }]),
+      checkGoodbye(setup, conversation.id, [{ speaker: "learner", text: "Bye!" }]),
     ).resolves.toMatchObject({ status: "ready" });
 
     advance(20);
@@ -651,10 +651,10 @@ describe("live calls", () => {
     const setup = await live(conversation.id);
 
     advance(30);
-    noObjectivesMet();
+    noGoodbye();
 
     await expect(
-      checkGoals(setup, conversation.id, [{ speaker: "learner", text: "Is it available?" }]),
+      checkGoodbye(setup, conversation.id, [{ speaker: "learner", text: "Is it available?" }]),
     ).resolves.toMatchObject({ status: "ready" });
 
     advance(60);

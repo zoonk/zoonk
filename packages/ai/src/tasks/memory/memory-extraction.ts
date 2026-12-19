@@ -49,7 +49,7 @@ export type MemoryExtractionSchema = z.infer<typeof schema>;
 export type MemoryCallInput = {
   source: "call";
   /** In the learner's language: what they were told to do. */
-  scenario: { situation: string; objectives: string[] };
+  scenario: { situation: string };
   targetLanguage: string;
   /** Learner turns are untrusted input. */
   turns: readonly ConversationTurn[];
@@ -78,8 +78,6 @@ function buildCallLines(params: MemoryCallInput & { language: string }): string[
   return [
     `PRACTICED_LANGUAGE: ${practiced}`,
     `SITUATION: ${params.scenario.situation}`,
-    "TASKS:",
-    ...params.scenario.objectives.map((objective) => `- ${objective}`),
     formatUntrustedInput({
       INPUT: formatConversationTranscript({
         labels: { character: "Character", learner: "Learner" },

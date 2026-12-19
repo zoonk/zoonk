@@ -142,17 +142,6 @@ export const challengeResponseSchema = z
     call: z
       .object({
         characterName: z.string().optional(),
-        goals: z
-          .array(
-            z.object({
-              description: z
-                .string()
-                .meta({ description: "Why or how, in the learner's language" }),
-              label: z.string().meta({ description: "What to get across, in `targetLanguage`" }),
-            }),
-          )
-          .nullable()
-          .meta({ description: "What to get across; null until the unit's call is written" }),
         level: z.enum(CEFR_LEVELS).meta({ description: "The level the learner speaks at now" }),
         minutes: z.int().min(0).meta({ description: "Minutes of talk" }),
         targetLanguage: z.string().meta({ description: "The language the call is in" }),

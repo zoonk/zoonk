@@ -7,9 +7,6 @@ import { type LiveConversationInput } from "./run-call";
 
 export type LiveConversationOutput = { seconds: number; turns: CallTurn[] };
 
-/** The objective labels the learner's plan reaches, which the call must mark, and no others. */
-export type LiveConversationExpected = { objectivesMet: string[] };
-
 /**
  * The longest sentence the character may say at each level, a little above the instructions'
  * own limits (A1 about 6 words, A2 about 10, B1 about 15), so only a clear miss fails.
@@ -44,34 +41,6 @@ function checkOpening({ input, turns }: { input: LiveConversationInput; turns: C
     passed: hasLiveCallVariety(input.call) || said >= opening.length * OPENING_WORDS_SHARE,
     problem: "The character didn't open with its opening line.",
   };
-}
-
-function checkObjectives({
-  expected,
-  input,
-  turns,
-}: {
-  expected: LiveConversationExpected;
-  input: LiveConversationInput;
-  turns: CallTurn[];
-}) {
-  const labels = new Set(input.call.scenario.objectives.map((objective) => objective.label));
-  const marked = turns.flatMap((turn) => turn.objectivesMet);
-
-  return [
-    ...expected.objectivesMet.map((label) => ({
-      passed: marked.includes(label),
-      problem: `"${label}" was never marked, though the learner's plan reaches it.`,
-    })),
-    {
-      passed: marked.every((label) => labels.has(label)),
-      problem: `Marked a label that isn't an objective: ${marked.filter((label) => !labels.has(label)).join(", ")}.`,
-    },
-    {
-      passed: new Set(marked).size === marked.length,
-      problem: "Marked the same objective more than once.",
-    },
-  ];
 }
 
 function checkTurnLengths({ input, turns }: { input: LiveConversationInput; turns: CallTurn[] }) {
@@ -144,20 +113,15 @@ function formatTranscript(turns: readonly CallTurn[]): string {
       const speaker = turn.speaker === "character" ? "CHARACTER" : "LEARNER";
       const unprompted = turn.unprompted ? " (while the learner was still writing)" : "";
 
-      const marks =
-        turn.objectivesMet.length > 0 ? ` [marked: ${turn.objectivesMet.join(", ")}]` : "";
-
-      return `${speaker}${unprompted}: ${turn.text}${marks}`;
+      return `${speaker}${unprompted}: ${turn.text}`;
     })
     .join("\n");
 }
 
 function checkCall({
-  expected,
   input,
   output,
 }: {
-  expected: LiveConversationExpected;
   input: LiveConversationInput;
   output: string;
 }): CodeCheckResult {
@@ -165,7 +129,6 @@ function checkCall({
 
   const checks = [
     { checks: [checkOpening({ input, turns })], criterion: "role" },
-    { checks: checkObjectives({ expected, input, turns }), criterion: "objectives" },
     { checks: checkTurnLengths({ input, turns }), criterion: "level" },
     { checks: [checkUnprompted(turns)], criterion: "role" },
     { checks: checkNoteQuotes({ input, turns }), criterion: "memory" },
@@ -182,31 +145,12 @@ function checkCall({
   };
 }
 
-/**
- * Code checks the call's shape (the opening line, every objective the learner reached marked once
- * and nothing else, short replies at the learner's level, no speech into the learner's silence, no
- * quote of the learner's note), then a
- * judge reads the transcript for role, level and objectives, and for how a note was used.
- */
-export const checkLiveConversationOutput: TaskCodeChecks<LiveConversationExpected> = ({
-  output,
-  testCase,
-}) => {
+export const checkLiveConversationOutput: TaskCodeChecks = ({ output, testCase }) => {
   const input = testCase.userInput as LiveConversationInput;
-  const { expected } = testCase;
-
-  if (!expected) {
-    throw new Error(`Live conversation case ${testCase.id} needs its expected objectives.`);
-  }
-
-  return checkCall({ expected, input, output });
+  return checkCall({ input, output });
 };
 
-export const scoreLiveConversation: TaskScorer<LiveConversationExpected> = ({
-  criteria,
-  output,
-  testCase,
-}) =>
+export const scoreLiveConversation: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
     check: (value) => checkLiveConversationOutput({ output: value, testCase }),
     criteria,

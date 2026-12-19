@@ -147,7 +147,6 @@ async function runCompleteLanguageConversation({
       spokenSeconds,
       timeZone: await getLearnerTimeZone({ timeZone: input.timeZone, userId }),
       turns,
-      usedHelp: input.usedHelp,
       userId,
     },
     reviewRunId: owned.row.reviewRunId,
@@ -173,7 +172,7 @@ async function runCompleteLanguageConversation({
   noteFinishedMissions(outcome.onboardingFinished);
   const settledHere = started && reviewed.data.runId === runId && outcome.progress;
 
-  if (settledHere && outcome.won && owned.row.kind === "checkpoint") {
+  if (settledHere && outcome.won) {
     const { chapterId, goalId } = owned.row;
     after(() => trackCallCanDos({ chapterId, conversationId, goalId, userId }));
   }

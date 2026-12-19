@@ -3,6 +3,11 @@ import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { onTestFinished } from "vitest";
 
+export const EXAM_TASK_PARTS = [
+  { description: "Compare the two proposals", label: "Compare" },
+  { description: "Say which one you prefer and why", label: "Choose" },
+];
+
 export async function liveCallFixture({
   kind = "practice",
   minutes = 2,
@@ -56,6 +61,7 @@ export function anotherLiveConversation({
                 level: "B2",
                 task: "t1",
               },
+              objectives: EXAM_TASK_PARTS,
             }
           : RENTING_SCENARIO,
       targetLanguage: kind === "examSpeaking" ? "es" : "en",

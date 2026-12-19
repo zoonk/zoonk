@@ -158,7 +158,6 @@ async function readCheckpointCall({
       kind: practice ? "practice" : "checkpoint",
       level,
       minutes,
-      objectives: scenario.objectives.map((objective) => ({ ...objective, met: false })),
       situation: scenario.situation,
       targetLanguage,
       title: scenario.title,

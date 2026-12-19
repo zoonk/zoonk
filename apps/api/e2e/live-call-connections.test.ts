@@ -229,13 +229,7 @@ test.describe("Live-call connection HTTP contract", () => {
       const completion = await learner.api.post(
         `/v1/language-conversations/${learner.conversationId}/completions`,
         {
-          data: {
-            connectionId: first.connectionId,
-            spokenSeconds: 0,
-            timeZone: "UTC",
-            turns: [],
-            usedHelp: false,
-          },
+          data: { connectionId: first.connectionId, spokenSeconds: 0, timeZone: "UTC", turns: [] },
         },
       );
 
@@ -274,13 +268,7 @@ test.describe("Live-call connection HTTP contract", () => {
       const stale = await learner.api.post(
         `/v1/language-conversations/${learner.conversationId}/completions`,
         {
-          data: {
-            connectionId: first.connectionId,
-            spokenSeconds: 0,
-            timeZone: "UTC",
-            turns: [],
-            usedHelp: false,
-          },
+          data: { connectionId: first.connectionId, spokenSeconds: 0, timeZone: "UTC", turns: [] },
         },
       );
 

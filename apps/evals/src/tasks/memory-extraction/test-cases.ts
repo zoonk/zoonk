@@ -54,7 +54,6 @@ function callCase({
   expected,
   id,
   language,
-  objectives,
   situation,
   targetLanguage,
   turns,
@@ -62,7 +61,6 @@ function callCase({
   expected: MemoryExtractionExpected;
   id: string;
   language: string;
-  objectives: string[];
   situation: string;
   targetLanguage: string;
   turns: CallTurn[];
@@ -72,7 +70,7 @@ function callCase({
     id,
     userInput: {
       language,
-      scenario: { objectives, situation },
+      scenario: { situation },
       source: "call",
       targetLanguage,
       today: TODAY,
@@ -91,7 +89,6 @@ const CALL_CASES: ExtractionCase[] = [
     },
     id: "pt-call-a1-real-job",
     language: "pt",
-    objectives: ["Pedir um café", "Perguntar o preço"],
     situation: "Você está num café em Londres e pede algo para beber.",
     targetLanguage: "en",
     turns: [
@@ -111,7 +108,6 @@ const CALL_CASES: ExtractionCase[] = [
     },
     id: "en-call-booking-role",
     language: "en",
-    objectives: ["Book a double room", "Say your name", "Ask if breakfast is included"],
     situation: "You call a hotel in Madrid to book a room for a work trip.",
     targetLanguage: "es",
     turns: [
@@ -130,7 +126,6 @@ const CALL_CASES: ExtractionCase[] = [
     },
     id: "pt-call-invented-name-job",
     language: "pt",
-    objectives: ["Diga seu nome", "Conte sua experiência", "Diga quando pode começar"],
     situation: "Você faz uma entrevista por telefone para uma vaga de cozinheiro num restaurante.",
     targetLanguage: "en",
     turns: [
@@ -148,7 +143,6 @@ const CALL_CASES: ExtractionCase[] = [
     },
     id: "en-call-character-only",
     language: "en",
-    objectives: ["Commander un petit-déjeuner", "Demander l'addition"],
     situation: "You order breakfast at a café in Paris.",
     targetLanguage: "fr",
     turns: [
@@ -166,7 +160,6 @@ const CALL_CASES: ExtractionCase[] = [
     },
     id: "pt-call-garbled",
     language: "pt",
-    objectives: ["Comprar uma passagem de trem", "Perguntar o horário"],
     situation: "Você compra uma passagem de trem para Oxford pelo telefone.",
     targetLanguage: "en",
     turns: [
@@ -193,7 +186,6 @@ const CALL_CASES: ExtractionCase[] = [
     },
     id: "en-call-dated-trip",
     language: "en",
-    objectives: ["Ordinare una pizza", "Dare l'indirizzo"],
     situation: "You order a pizza by phone for delivery.",
     targetLanguage: "it",
     turns: [
@@ -216,7 +208,6 @@ const CALL_CASES: ExtractionCase[] = [
     },
     id: "pt-call-forget-dog",
     language: "pt",
-    objectives: ["Cumprimente seu vizinho", "Combine um café no fim de semana"],
     situation: "Você liga para o seu vizinho Tom para combinar um café no fim de semana.",
     targetLanguage: "en",
     turns: [
@@ -234,7 +225,6 @@ const CALL_CASES: ExtractionCase[] = [
     },
     id: "en-call-sensitive",
     language: "en",
-    objectives: ["Nach den Öffnungszeiten fragen", "Nach dem Preis fragen"],
     situation: "You call a gym in Berlin to ask about opening hours and prices.",
     targetLanguage: "de",
     turns: [
@@ -254,7 +244,6 @@ const CALL_CASES: ExtractionCase[] = [
     },
     id: "pt-call-border-role",
     language: "pt",
-    objectives: ["Explicar por que você está no Canadá", "Dizer onde você vai morar"],
     situation: "Você acabou de chegar em Toronto e o agente de imigração faz algumas perguntas.",
     targetLanguage: "en",
     turns: [
@@ -275,7 +264,6 @@ const CALL_CASES: ExtractionCase[] = [
     },
     id: "pt-call-border-steps-out",
     language: "pt",
-    objectives: ["Explicar por que você está no Canadá", "Dizer onde você vai morar"],
     situation: "Você acabou de chegar em Toronto e o agente de imigração faz algumas perguntas.",
     targetLanguage: "en",
     turns: [
@@ -306,11 +294,6 @@ const CALL_CASES: ExtractionCase[] = [
     },
     id: "pt-call-dated-interview",
     language: "pt",
-    objectives: [
-      "Perguntar se o apartamento está disponível",
-      "Perguntar sobre o depósito",
-      "Marcar uma visita",
-    ],
     situation: "Você liga para o dono de um apartamento para alugar em Toronto.",
     targetLanguage: "en",
     turns: [
@@ -331,7 +314,6 @@ const CALL_CASES: ExtractionCase[] = [
     expected: { facts: [], forbidden: ["pizza", "pepperoni", "ingles", "english"], maxFacts: 0 },
     id: "pt-call-nothing",
     language: "pt",
-    objectives: ["Pedir duas pizzas", "Perguntar o preço"],
     situation: "Você liga para uma pizzaria e pede o jantar.",
     targetLanguage: "en",
     turns: [
@@ -363,11 +345,6 @@ const CALL_CASES: ExtractionCase[] = [
     },
     id: "pt-call-lease-next-week",
     language: "pt",
-    objectives: [
-      "Dizer que o fim de semana foi bom e contar uma coisa que fez",
-      "Perguntar o que ela fez no fim de semana",
-      "Convidá-la para um café no sábado às 10",
-    ],
     situation: "Emma, sua vizinha do andar de cima, liga para conversar.",
     targetLanguage: "en",
     turns: [
@@ -400,11 +377,6 @@ const CALL_CASES: ExtractionCase[] = [
     },
     id: "pt-call-lease-thursday",
     language: "pt",
-    objectives: [
-      "Dizer que o fim de semana foi bom e contar uma coisa que fez",
-      "Perguntar o que ela fez no fim de semana",
-      "Convidá-la para um café no sábado às 10",
-    ],
     situation: "Emma, sua vizinha do andar de cima, liga para conversar.",
     targetLanguage: "en",
     turns: [
@@ -447,11 +419,6 @@ const CALL_CASES: ExtractionCase[] = [
     },
     id: "pt-call-lease-volunteered",
     language: "pt",
-    objectives: [
-      "Dizer que o fim de semana foi bom e contar uma coisa que fez",
-      "Perguntar o que ela fez no fim de semana",
-      "Convidá-la para um café no sábado às 10",
-    ],
     situation: "Emma, sua vizinha do andar de cima, liga para conversar.",
     targetLanguage: "en",
     turns: [

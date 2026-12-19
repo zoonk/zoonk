@@ -295,7 +295,8 @@ function check(state: CallEndingState, event: Extract<CallEndingEvent, { type: "
   }
 
   const next = event.allMet ? arm(state, "done", event.at) : state;
-  return { commands: [], state: { ...next, progressDue: next.progressDue || event.progress } };
+
+  return { commands: [], state: event.progress ? { ...next, progressDue: true } : next };
 }
 
 function reduce(
