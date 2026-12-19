@@ -43,9 +43,6 @@ struct ActivityChecked {
   let work: ActivityWork?
 }
 
-/// A renderer draws the canvas only; the player owns the prompt, the check and the feedback. An
-/// `interaction` check's answer is the canvas's end state: the canvas calls `setAnswer` with it (nil
-/// while it isn't an answer yet).
 struct ActivityRenderer: Sendable {
   let template: String
   let preview: @Sendable (ActivityStepContent) -> Bool
@@ -54,6 +51,10 @@ struct ActivityRenderer: Sendable {
   let continuesAfterCheck: Bool
   let checksEachPair: Bool
   let showsSortedBoard: Bool
+  let firstTry: Bool
+  let count: (@Sendable (ActivityStepContent, ActivityAnswer) -> VerdictCount?)?
+  let mistakeReason: (@Sendable (ActivityStepContent, ActivityAnswer) -> String?)?
+  let misses: (@MainActor @Sendable (ActivityStepContent, LessonAnswer?) -> MatchMisses?)?
   let numeric: @MainActor @Sendable (Double, ActivityWork) -> ActivityAnswer
   let reading: (@Sendable (ActivityStepContent, ActivityAnswer?) -> Double?)?
   let resultTitle: @MainActor @Sendable (ActivityStepContent, LessonStepResult) -> String?
@@ -86,6 +87,10 @@ struct ActivityRenderer: Sendable {
     continuesAfterCheck: Bool = false,
     checksEachPair: Bool = false,
     showsSortedBoard: Bool = false,
+    firstTry: Bool = false,
+    count: (@Sendable (ActivityStepContent, ActivityAnswer) -> VerdictCount?)? = nil,
+    mistakeReason: (@Sendable (ActivityStepContent, ActivityAnswer) -> String?)? = nil,
+    misses: (@MainActor @Sendable (ActivityStepContent, LessonAnswer?) -> MatchMisses?)? = nil,
     numeric: @escaping @MainActor @Sendable (Double, ActivityWork) -> ActivityAnswer = { value, _ in
       .numeric(value)
     },
@@ -104,6 +109,10 @@ struct ActivityRenderer: Sendable {
     self.continuesAfterCheck = continuesAfterCheck
     self.checksEachPair = checksEachPair
     self.showsSortedBoard = showsSortedBoard
+    self.firstTry = firstTry
+    self.count = count
+    self.mistakeReason = mistakeReason
+    self.misses = misses
     self.numeric = numeric
     self.reading = reading
     self.resultTitle = { content, result in

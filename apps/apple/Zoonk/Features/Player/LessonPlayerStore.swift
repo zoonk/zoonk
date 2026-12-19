@@ -1225,13 +1225,13 @@ final class LessonPlayerStore {
       UsageAnalytics.track(.hookAnswered(lessonID: state.lessonId))
     }
 
+    if !state.practicingAgain, case .activity(let content) = step.content {
+      UsageAnalytics.track(.activityUsed(lessonID: state.lessonId, template: content.template))
+    }
+
     if !state.practicingAgain, !step.requestsFeedback,
       let grade = LessonGrading.grade(answer, step: step, gradeActivity: gradeActivity)
     {
-      if case .activity(let content) = step.content {
-        UsageAnalytics.track(.activityUsed(lessonID: state.lessonId, template: content.template))
-      }
-
       let attemptId = UUID().uuidString.lowercased()
 
       // Held before anything moves on, so finishing waits for it.

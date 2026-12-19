@@ -2,7 +2,15 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let stepSolver = ActivityRenderer(
-    template: "stepSolver", badge: .always(.stepByStep),
+    template: "stepSolver", badge: .always(.stepByStep), firstTry: true,
+    count: { content, answer in
+      guard let fields = try? content.fields(as: StepSolverFields.self),
+        let picks = answer.pairs, fields.steps.allSatisfy({ picks[$0.id] != nil })
+      else { return nil }
+      let right = fields.steps.count { picks[$0.id] == $0.correct?.id }
+      let total = fields.steps.count
+      return total > 1 && right < total ? (right, total) : nil
+    },
     numeric: { value, work in StepSolver.numeric(value, picks: work.value("picks")) },
     expected: { $0.expected },
     canvas: { context, fields in

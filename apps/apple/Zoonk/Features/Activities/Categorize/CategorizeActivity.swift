@@ -3,6 +3,12 @@ import SwiftUI
 extension ActivityRenderer {
   static let categorize = ActivityRenderer(
     template: "categorize", showsSortedBoard: true,
+    mistakeReason: { content, answer in
+      guard let fields = try? content.fields(as: CategorizeFields.self),
+        case .assignment(let expected) = fields.expected, let pairs = answer.pairs
+      else { return nil }
+      return fields.items.first(where: { pairs[$0.id] != expected[$0.id] })?.why
+    },
     expected: { $0.expected },
     explain: { (checked: ActivityChecked, fields: CategorizeFields) in
       guard !checked.isCorrect, case .assignment(let expected) = fields.expected else {
