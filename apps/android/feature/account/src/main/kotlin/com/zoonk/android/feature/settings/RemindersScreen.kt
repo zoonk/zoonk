@@ -36,6 +36,7 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.newsletter.NewsletterStore
 import com.zoonk.android.feature.reminders.StudyReminderStore
 import com.zoonk.android.feature.reminders.nearestQuarterHour
 import com.zoonk.android.feature.reminders.openNotificationSettings
@@ -72,6 +73,7 @@ import java.time.ZoneId
 /** A switch shows what it was flipped to while the change saves, and turns back if it doesn't. */
 class RemindersViewModel(
     private val reminders: StudyReminderStore,
+    private val newsletter: NewsletterStore,
 ) : ViewModel() {
     val visit = Visit()
 
@@ -127,6 +129,11 @@ class RemindersViewModel(
         blocked = true
     }
 
+    fun setNewsletter(on: Boolean) {
+        val started = visit.number
+        viewModelScope.launch { if (!newsletter.set(on)) saveFailed.send(started, Unit) }
+    }
+
     private fun save(
         settle: () -> Unit,
         write: suspend () -> MutationResult<*>,
@@ -140,8 +147,9 @@ class RemindersViewModel(
 }
 
 /**
- * Main's Settings > Reminders: the time in the learner's zone, email and push to one phone. Android's notification permission and the reminders channel are read
- * live, so a phone that can't show them says so.
+ * Main's Settings > Reminders: the time in the learner's zone, email and push to one phone, then the newsletter for an account
+ * with a verified address. Android's notification permission and the reminders channel are read live, so a phone that can't
+ * show them says so.
  */
 @Composable
 fun RemindersScreen(
@@ -149,7 +157,8 @@ fun RemindersScreen(
     navigator: AppNavigator,
 ) {
     val state by app.reminders.reminder.collectShown()
-    val viewModel = viewModel { RemindersViewModel(app.reminders) }
+    val newsletter by app.newsletter.subscribed.collectShown()
+    val viewModel = viewModel { RemindersViewModel(app.reminders, app.newsletter) }
     VisitOf(viewModel.visit)
     ActOn(viewModel.saveFailed) { app.snackbars.show(R.string.reminders_save_failed) }
     val scope = rememberCoroutineScope()
@@ -178,6 +187,14 @@ fun RemindersScreen(
                 ) {
                     PageTitleRow(stringResource(R.string.reminders_title), Modifier.padding(horizontal = LIST_ITEM_INSET))
                     ReminderSettings(value, app.reminders.isThisPhone(value), viewModel, navigator)
+                    newsletter.value?.let { subscribed ->
+                        SwitchRow(
+                            title = stringResource(R.string.reminders_newsletter),
+                            description = null,
+                            checked = subscribed,
+                            onCheckedChange = viewModel::setNewsletter,
+                        )
+                    }
                 }
             }
         }

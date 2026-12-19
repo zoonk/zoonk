@@ -11,6 +11,8 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LearningProfileApi
 import com.zoonk.android.data.LearningProfileStore
 import com.zoonk.android.feature.country.CountryChoice
+import com.zoonk.android.feature.newsletter.FakeNewsletterApi
+import com.zoonk.android.feature.newsletter.NewsletterStore
 import com.zoonk.android.feature.reminders.PushAddress
 import com.zoonk.android.feature.reminders.StudyReminderApi
 import com.zoonk.android.feature.reminders.StudyReminderStore
@@ -92,7 +94,12 @@ class OverlappingSettingsSavesTest {
                 }
             try {
                 val session = FakeSession(AuthenticatedSession("ana", "token", "local"))
-                val model = RemindersViewModel(StudyReminderStore(api, AppCache(session, backgroundScope), push, session) { "en" })
+                val cache = AppCache(session, backgroundScope)
+                val model =
+                    RemindersViewModel(
+                        StudyReminderStore(api, cache, push, session) { "en" },
+                        NewsletterStore(FakeNewsletterApi(), cache) { "en" },
+                    )
                 models.put("reminders", model)
                 model.setTime(LocalTime.of(20, 0))
                 runCurrent()

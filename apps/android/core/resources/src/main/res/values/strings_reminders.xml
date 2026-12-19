@@ -33,6 +33,8 @@
     <!-- Push reminders go to another of the learner's devices; this one can take over. -->
     <string name="reminders_use_this_device">Use this device</string>
     <string name="reminders_quiet">Paused while you’re away. Studying turns them back on.</string>
+    <!-- A switch for Zoonk's newsletter, sent to the account's email address. -->
+    <string name="reminders_newsletter">Newsletter</string>
     <string name="reminders_save_failed">That didn’t save. Try again.</string>
     <!-- Under the time a study reminder goes out: how often it does. -->
     <string name="reminders_every_day">Every day</string>
