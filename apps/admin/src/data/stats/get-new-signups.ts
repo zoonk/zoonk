@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { trackedAnalyticsUserWhere } from "@/data/stats/_utils/analytics-user-filter";
+import { registeredAnalyticsUserWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { getZonedRange } from "@/lib/zoned-range";
 import { prisma } from "@zoonk/db";
 
@@ -8,6 +8,6 @@ export const getNewSignups = cacheAdminData(async (start: Date, end: Date, timeZ
   const range = getZonedRange({ end, start, timeZone });
 
   return prisma.user.count({
-    where: { ...trackedAnalyticsUserWhere, createdAt: { gte: range.start, lte: range.end } },
+    where: { ...registeredAnalyticsUserWhere, createdAt: { gte: range.start, lte: range.end } },
   });
 });

@@ -19,7 +19,7 @@ export const STATS_ANALYSIS_GROUPS = [
     views: [
       { id: "new-signups", label: "New signups", path: "/stats/growth", usesPeriod: true },
       { id: "activation-rate", label: "Activation rate", path: "/stats/growth", usesPeriod: true },
-      { id: "free-to-paid", label: "Free-to-paid", path: "/stats/growth", usesPeriod: true },
+      { id: "free-to-paid", label: "Paid share", path: "/stats/growth", usesPeriod: true },
       {
         id: "subscribers-by-plan",
         label: "Subscribers by plan",
@@ -34,6 +34,12 @@ export const STATS_ANALYSIS_GROUPS = [
       {
         id: "active-learners",
         label: "Active learners",
+        path: "/stats/engagement",
+        usesPeriod: true,
+      },
+      {
+        id: "lesson-finishers",
+        label: "Lesson finishers",
         path: "/stats/engagement",
         usesPeriod: true,
       },
@@ -58,7 +64,7 @@ export const STATS_ANALYSIS_GROUPS = [
       },
       {
         id: "lesson-time-breakdown",
-        label: "Lesson time breakdown",
+        label: "Time by lesson type",
         path: "/stats/engagement",
         usesPeriod: true,
       },

@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
-import { timedLessonWhere } from "@/data/stats/_utils/timed-lesson";
+import { registeredAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
+import { timedLessonWhere } from "@/data/stats/_utils/lesson-run";
 import { getZonedRange } from "@/lib/zoned-range";
 import { prisma } from "@zoonk/db";
 
@@ -12,12 +12,12 @@ export const getPeriodAvgLessonTime = cacheAdminData(
     const result = await prisma.learningEvent.aggregate({
       _avg: { seconds: true },
       where: {
-        ...trackedAnalyticsUserRelationWhere,
+        ...registeredAnalyticsUserRelationWhere,
         ...timedLessonWhere,
         endedAt: { gte: range.start, lte: range.end },
       },
     });
 
-    return result._avg.seconds ?? 0;
+    return result._avg.seconds;
   },
 );

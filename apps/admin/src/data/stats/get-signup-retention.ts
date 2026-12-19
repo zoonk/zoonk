@@ -1,14 +1,11 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { trackedAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
-import {
-  getLearnerActivityDaysSql,
-  getLearnerRetentionSql,
-} from "@/data/stats/_utils/learner-activity";
+import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
+import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
 import { getZonedTimestampSql } from "@/data/stats/_utils/stats-date-bucket";
 import { getZonedRange } from "@/lib/zoned-range";
 import { prisma, sql } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 
 export type SignupRetentionRow = {
   d1Eligible: number;
@@ -17,20 +14,26 @@ export type SignupRetentionRow = {
   d7Retained: number;
   d30Eligible: number;
   d30Retained: number;
+  week2Eligible: number;
+  week2Retained: number;
+  week5Eligible: number;
+  week5Retained: number;
   signups: number;
   signupWeek: Date;
 };
 
-/**
- * A learner counts for a day only once that day has passed, so young cohorts don't read as churned.
- * Weeks and "today" are the staff zone's. Study days are learner-local, so the signup day they're
- * compared with is too: in their first goal's zone, or the staff zone when they have none.
- */
+const LAST_STUDY_DAY = 34;
+
+/** Signup weeks use the staff calendar. Elapsed days and study use each learner's calendar. */
 export const getSignupRetention = cacheAdminData(
   async (start: Date, end: Date, timeZone: string) => {
     const range = getZonedRange({ end, start, timeZone });
-    const today = getDateInTimeZone({ date: new Date(), timeZone });
     const createdAtSql = getZonedTimestampSql({ column: sql`users.created_at`, timeZone });
+    // The local signup date can be one day either side of the UTC timestamp.
+    const activity = getLearnerActivityDaysSql({
+      end: new Date(range.end.getTime() + (LAST_STUDY_DAY + 1) * MS_PER_DAY),
+      start: new Date(range.start.getTime() - MS_PER_DAY),
+    });
 
     return prisma.$queryRaw<SignupRetentionRow[]>`
     WITH valid_zones AS MATERIALIZED (SELECT name FROM pg_timezone_names),
@@ -38,6 +41,7 @@ export const getSignupRetention = cacheAdminData(
       SELECT
         users.id AS user_id,
         (users.created_at AT TIME ZONE 'UTC' AT TIME ZONE COALESCE(learner_zone.name, ${timeZone}))::date AS signup_date,
+        (CURRENT_TIMESTAMP AT TIME ZONE COALESCE(learner_zone.name, ${timeZone}))::date AS today,
         DATE_TRUNC('week', ${createdAtSql})::date AS signup_week
       FROM users
       LEFT JOIN LATERAL (
@@ -45,33 +49,44 @@ export const getSignupRetention = cacheAdminData(
         FROM goals
         JOIN valid_zones ON valid_zones.name = goals.timezone
         WHERE goals.user_id = users.id
-        ORDER BY goals.created_at
+        ORDER BY goals.created_at, goals.id
         LIMIT 1
       ) learner_zone ON TRUE
       WHERE
-        ${trackedAnalyticsUserSql}
+        ${registeredAnalyticsUserSql}
         AND users.created_at >= ${range.start}
         AND users.created_at <= ${range.end}
     ),
-    activity AS (
-      SELECT days.user_id, days.activity_date
-      FROM (${getLearnerActivityDaysSql({ end: today, start })}) days
-      WHERE days.user_id IN (SELECT cohort.user_id FROM cohort)
-    ),
-    retention AS (${getLearnerRetentionSql({ today })})
+    retention AS (
+      SELECT
+        cohort.signup_week,
+        cohort.today - cohort.signup_date AS age,
+        BOOL_OR(days.activity_date = cohort.signup_date + 1) AS d1,
+        BOOL_OR(days.activity_date = cohort.signup_date + 7) AS d7,
+        BOOL_OR(days.activity_date = cohort.signup_date + 30) AS d30,
+        BOOL_OR(days.activity_date - cohort.signup_date BETWEEN 7 AND 13) AS week2,
+        BOOL_OR(days.activity_date - cohort.signup_date BETWEEN 28 AND 34) AS week5
+      FROM cohort
+      LEFT JOIN (${activity}) days ON days.user_id = cohort.user_id
+        AND days.activity_date BETWEEN cohort.signup_date + 1 AND cohort.signup_date + 34
+      GROUP BY cohort.user_id, cohort.signup_week, cohort.today, cohort.signup_date
+    )
     SELECT
-      cohort.signup_week AS "signupWeek",
+      signup_week AS "signupWeek",
       COUNT(*)::int AS signups,
-      COUNT(*) FILTER (WHERE retention.d1_eligible)::int AS "d1Eligible",
-      COUNT(*) FILTER (WHERE retention.d1_eligible AND retention.d1_retained)::int AS "d1Retained",
-      COUNT(*) FILTER (WHERE retention.d7_eligible)::int AS "d7Eligible",
-      COUNT(*) FILTER (WHERE retention.d7_eligible AND retention.d7_retained)::int AS "d7Retained",
-      COUNT(*) FILTER (WHERE retention.d30_eligible)::int AS "d30Eligible",
-      COUNT(*) FILTER (WHERE retention.d30_eligible AND retention.d30_retained)::int AS "d30Retained"
-    FROM cohort
-    JOIN retention ON retention.user_id = cohort.user_id
-    GROUP BY cohort.signup_week
-    ORDER BY cohort.signup_week DESC
+      COUNT(*) FILTER (WHERE age > 1)::int AS "d1Eligible",
+      COUNT(*) FILTER (WHERE age > 1 AND d1)::int AS "d1Retained",
+      COUNT(*) FILTER (WHERE age > 7)::int AS "d7Eligible",
+      COUNT(*) FILTER (WHERE age > 7 AND d7)::int AS "d7Retained",
+      COUNT(*) FILTER (WHERE age > 30)::int AS "d30Eligible",
+      COUNT(*) FILTER (WHERE age > 30 AND d30)::int AS "d30Retained",
+      COUNT(*) FILTER (WHERE age > 13)::int AS "week2Eligible",
+      COUNT(*) FILTER (WHERE age > 13 AND week2)::int AS "week2Retained",
+      COUNT(*) FILTER (WHERE age > 34)::int AS "week5Eligible",
+      COUNT(*) FILTER (WHERE age > 34 AND week5)::int AS "week5Retained"
+    FROM retention
+    GROUP BY signup_week
+    ORDER BY signup_week DESC
   `;
   },
 );

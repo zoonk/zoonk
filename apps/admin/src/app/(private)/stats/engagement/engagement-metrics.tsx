@@ -9,6 +9,7 @@ import { getPeriodActiveLearners } from "@/data/stats/get-period-active-learners
 import { getPeriodAvgLessonTime } from "@/data/stats/get-period-avg-lesson-time";
 import { getPeriodCompletionRate } from "@/data/stats/get-period-completion-rate";
 import { getPeriodLearningTime } from "@/data/stats/get-period-learning-time";
+import { formatPercent } from "@/lib/format";
 import { formatDuration } from "@/lib/format-duration";
 import { buildChartData } from "@zoonk/utils/chart";
 import { AdminAnalysisTable } from "../_components/admin-analysis-table";
@@ -58,10 +59,18 @@ export async function EngagementMetrics({
     );
   }
 
-  return <ActiveLearnerAnalysis statsPeriod={statsPeriod} />;
+  return (
+    <ActiveLearnerAnalysis finishers={view.id === "lesson-finishers"} statsPeriod={statsPeriod} />
+  );
 }
 
-async function ActiveLearnerAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
+async function ActiveLearnerAnalysis({
+  finishers,
+  statsPeriod,
+}: {
+  finishers: boolean;
+  statsPeriod: StatsPeriod;
+}) {
   const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentValue, previousValue, trend] = await Promise.all([
@@ -70,8 +79,11 @@ async function ActiveLearnerAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod
     getActiveLearnerTrend(current.start, current.end, chartPeriod),
   ]);
 
+  const metric = finishers ? "finishers" : "active";
+  const points = trend.map((row) => ({ count: row[metric], date: row.date }));
+
   const dataPoints = completeMetricTrend({
-    dataPoints: buildChartData(trend, chartPeriod, "en"),
+    dataPoints: buildChartData(points, chartPeriod, "en"),
     emptyValue: 0,
     end: chartEnd,
     period: chartPeriod,
@@ -80,11 +92,23 @@ async function ActiveLearnerAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod
 
   return (
     <AdminAnalysisTrend
-      comparison={{ comparisonLabel, current: currentValue, previous: previousValue }}
-      description="Distinct learners who completed at least one lesson during the selected period."
-      value={currentValue.toLocaleString()}
+      comparison={{
+        comparisonLabel,
+        current: currentValue[metric],
+        previous: previousValue[metric],
+      }}
+      description={
+        finishers
+          ? "Learners who completed at least one lesson."
+          : `Learners who finished an activity, answered a question or logged study time. ${currentValue.repeat.toLocaleString()} studied on at least two different days.`
+      }
+      value={currentValue[metric].toLocaleString()}
     >
-      <AdminMetricTrendChart dataPoints={dataPoints} label="Active learners" valueFormat="number" />
+      <AdminMetricTrendChart
+        dataPoints={dataPoints}
+        label={finishers ? "Lesson finishers" : "Active learners"}
+        valueFormat="number"
+      />
     </AdminAnalysisTrend>
   );
 }
@@ -110,7 +134,7 @@ async function AccuracyAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
     <AdminAnalysisTrend
       comparison={{ comparisonLabel, current: currentValue, previous: previousValue }}
       description="Correct answers divided by all answers in the selected period."
-      value={`${currentValue.toFixed(1)}%`}
+      value={formatPercent(currentValue, { decimals: 1 })}
     >
       <AdminMetricTrendChart dataPoints={dataPoints} label="Accuracy rate" valueFormat="percent" />
     </AdminAnalysisTrend>
@@ -138,7 +162,7 @@ async function CompletionAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod })
     <AdminAnalysisTrend
       comparison={{ comparisonLabel, current: currentValue, previous: previousValue }}
       description="Completed lessons divided by lessons learners started in the selected period."
-      value={`${currentValue.toFixed(1)}%`}
+      value={formatPercent(currentValue, { decimals: 1 })}
     >
       <AdminMetricTrendChart
         dataPoints={dataPoints}
@@ -170,7 +194,7 @@ async function AverageLessonTimeAnalysis({ statsPeriod }: { statsPeriod: StatsPe
     <AdminAnalysisTrend
       comparison={{ comparisonLabel, current: currentValue, previous: previousValue }}
       description="Average recorded duration for lessons completed in the selected period."
-      value={formatDuration(currentValue)}
+      value={currentValue === null ? "—" : formatDuration(currentValue)}
     >
       <AdminMetricTrendChart
         dataPoints={dataPoints}
@@ -201,7 +225,7 @@ async function LearningTimeAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod 
   return (
     <AdminAnalysisTrend
       comparison={{ comparisonLabel, current: currentValue, previous: previousValue }}
-      description="Total recorded lesson time across all learners in the selected period."
+      description="Total recorded study time across all learners in the selected period."
       value={formatDuration(currentValue)}
     >
       <AdminMetricTrendChart

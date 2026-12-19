@@ -1,47 +1,33 @@
-import { completedLessonActivitySql } from "@/data/stats/_utils/analytics-user-filter";
+import { lessonRunSql } from "@/data/stats/_utils/lesson-run";
 import { type Sql, sql } from "@zoonk/db";
 
-/** Callers join `users` to leave out learners who turned analytics off. */
-export function getLearnerActivityDaysSql({ end, start }: { end: Date; start: Date }): Sql {
+type Range = { end: Date; start: Date };
+
+/** daily_progress credits any activity as a lesson. Only the ledger identifies actual lessons. */
+export function getLearnerActivityDaysSql(range?: Range): Sql {
   return sql`
-    SELECT learning_events.user_id, learning_events.local_date AS activity_date
-    FROM learning_events
-    WHERE
-      learning_events.ended_at IS NOT NULL
-      AND learning_events.local_date >= ${start}::date
-      AND learning_events.local_date <= ${end}::date
+    SELECT activity.user_id, activity.activity_date,
+      MAX(activity.seconds) AS time_spent_seconds,
+      COUNT(*) FILTER (WHERE activity.is_lesson)::int AS lessons_completed
+    FROM (
+      SELECT user_id, local_date AS activity_date, 0 AS seconds, ${lessonRunSql} AS is_lesson
+      FROM learning_events
+      WHERE ended_at IS NOT NULL
+      ${range ? sql`AND local_date BETWEEN ${range.start}::date AND ${range.end}::date` : sql``}
 
-    UNION
+      UNION ALL
 
-    SELECT daily_progress.user_id, daily_progress.date AS activity_date
-    FROM daily_progress
-    WHERE
-      (
-        ${completedLessonActivitySql}
-        OR daily_progress.time_spent_seconds > 0
-        OR daily_progress.correct_answers + daily_progress.incorrect_answers > 0
-      )
-      AND daily_progress.date >= ${start}::date
-      AND daily_progress.date <= ${end}::date
+      SELECT user_id, local_date AS activity_date, 0 AS seconds, FALSE AS is_lesson
+      FROM attempts
+      ${range ? sql`WHERE local_date BETWEEN ${range.start}::date AND ${range.end}::date` : sql``}
+
+      UNION ALL
+
+      SELECT user_id, date AS activity_date, time_spent_seconds AS seconds, FALSE AS is_lesson
+      FROM daily_progress
+      WHERE (lessons_completed > 0 OR time_spent_seconds > 0 OR correct_answers + incorrect_answers > 0)
+      ${range ? sql`AND date BETWEEN ${range.start}::date AND ${range.end}::date` : sql``}
+    ) activity
+    GROUP BY activity.user_id, activity.activity_date
   `;
-}
-
-/**
- * Reads the calling query's CTEs `cohort` (`user_id`, `signup_date`) and `activity` (`user_id`,
- * `activity_date`). `today` is the staff zone's calendar day.
- */
-export function getLearnerRetentionSql({ today }: { today: Date }): Sql {
-  return sql`
-  SELECT
-    cohort.user_id,
-    cohort.signup_date + 1 <= ${today}::date AS d1_eligible,
-    cohort.signup_date + 7 <= ${today}::date AS d7_eligible,
-    cohort.signup_date + 30 <= ${today}::date AS d30_eligible,
-    COALESCE(BOOL_OR(activity.activity_date = cohort.signup_date + 1), FALSE) AS d1_retained,
-    COALESCE(BOOL_OR(activity.activity_date = cohort.signup_date + 7), FALSE) AS d7_retained,
-    COALESCE(BOOL_OR(activity.activity_date = cohort.signup_date + 30), FALSE) AS d30_retained
-  FROM cohort
-  LEFT JOIN activity ON activity.user_id = cohort.user_id
-  GROUP BY cohort.user_id, cohort.signup_date
-`;
 }

@@ -29,9 +29,9 @@ import {
 const COLUMNS: AdminTableColumn[] = [
   { label: "Learner" },
   { align: "right", label: "Brain Power" },
-  { align: "right", label: "Lessons" },
+  { align: "right", label: "Activities" },
   { align: "right", label: "Time learning", size: "wide" },
-  { align: "right", label: "Last lesson" },
+  { align: "right", label: "Last finish" },
 ];
 
 export async function BrainPowerLeaderboard({
@@ -126,12 +126,12 @@ function LeaderRow({ leader }: { leader: BrainPowerLeader }) {
       </TableCell>
 
       <TableCell numeric>{leader.brainPower.toLocaleString("en")}</TableCell>
-      <TableCell numeric>{leader.lessonsCompleted.toLocaleString("en")}</TableCell>
+      <TableCell numeric>{leader.activitiesCompleted.toLocaleString("en")}</TableCell>
       <TableCell className="whitespace-normal" numeric>
         {formatDuration(leader.timeSpentSeconds)}
       </TableCell>
       <TableCell className="text-muted-foreground">
-        {leader.lastLessonDate ? formatDay(leader.lastLessonDate) : "—"}
+        {leader.lastActivityDate ? formatDay(leader.lastActivityDate) : "—"}
       </TableCell>
     </AdminTableRow>
   );

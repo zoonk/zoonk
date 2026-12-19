@@ -2,7 +2,7 @@ import {
   getActiveLearnerAverages,
   getActiveLearnerRhythmTrend,
 } from "@/data/stats/get-active-learner-rhythm";
-import { getDaysStudiedTrend } from "@/data/stats/get-days-studied-trend";
+import { getActiveLearnerTrend } from "@/data/stats/get-active-learner-trend";
 import { formatChartValue } from "@/lib/chart-format";
 import { AdminAnalysisTrend } from "../_components/admin-analysis-trend";
 import { AdminMetricTrendChart } from "../_components/admin-metric-trend-chart";
@@ -17,7 +17,7 @@ type Rhythm = "daily" | "weekly";
 const RHYTHM_COPY = {
   daily: {
     description:
-      "Learners who finished a lesson, review, practice, checkpoint or session, or logged study time, on an average day.",
+      "Learners who finished an activity, answered a question or logged study time on an average day.",
     label: "Daily active learners",
   },
   weekly: {
@@ -96,8 +96,8 @@ async function DaysStudiedAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }
   const { chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentRows, previousRows] = await Promise.all([
-    getDaysStudiedTrend(current.start, current.end, chartPeriod),
-    getDaysStudiedTrend(previous.start, previous.end, chartPeriod),
+    getActiveLearnerTrend(current.start, current.end, chartPeriod),
+    getActiveLearnerTrend(previous.start, previous.end, chartPeriod),
   ]);
 
   const days = sumRows({ rows: currentRows, value: (row) => row.days });
@@ -115,7 +115,7 @@ async function DaysStudiedAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }
         current: days,
         previous: sumRows({ rows: previousRows, value: (row) => row.days }),
       }}
-      description="Every learner's days with at least one finished activity, added up. A day counts once, whatever they finished, by the learner's local date."
+      description="Each day a learner finished an activity, answered a question or logged study time counts once, by their local date."
       value={formatChartValue({ format: "number", value: days })}
     >
       <AdminMetricTrendChart dataPoints={dataPoints} label="Days studied" valueFormat="number" />

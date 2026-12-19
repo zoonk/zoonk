@@ -6,8 +6,6 @@ import { AdminAnalysisTable } from "../_components/admin-analysis-table";
 import { toPercent } from "../_utils/metric-trend";
 import { type StatsPeriod } from "../_utils/stats-period";
 
-/** Signup weeks are UTC dates, so they're shown in UTC to name the same Monday everywhere. */
-
 export async function RetentionAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
   const rows = await getSignupRetention(
     statsPeriod.current.start,
@@ -16,12 +14,21 @@ export async function RetentionAnalysis({ statsPeriod }: { statsPeriod: StatsPer
   );
 
   return (
-    <AdminAnalysisTable description="Learners who signed up each week and were active exactly 1, 7 and 30 days later (any finished activity or study time). A day counts only once it has passed, so young cohorts show a dash instead of a false zero.">
-      <Table scrollLabel="Table">
+    <AdminAnalysisTable description="Each share shows who studied after signup. It includes learners once the day or range has passed in their time zone. A dash means no one is eligible yet.">
+      <Table
+        className="max-sm:[&_td]:px-1 max-sm:[&_th]:px-1 max-sm:[&_th]:text-balance max-sm:[&_th]:whitespace-normal"
+        scrollLabel="Study after signup"
+      >
         <TableHeader>
           <AdminTableRow>
             <TableHead>Signup week</TableHead>
             <TableHead numeric>Signups</TableHead>
+            <TableHead numeric>
+              Days <span className="whitespace-nowrap">7–13</span>
+            </TableHead>
+            <TableHead numeric>
+              Days <span className="whitespace-nowrap">28–34</span>
+            </TableHead>
             <TableHead numeric>Day 1</TableHead>
             <TableHead numeric>Day 7</TableHead>
             <TableHead numeric>Day 30</TableHead>
@@ -33,7 +40,7 @@ export async function RetentionAnalysis({ statsPeriod }: { statsPeriod: StatsPer
             rows.map((row) => <RetentionRow key={row.signupWeek.toISOString()} row={row} />)
           ) : (
             <AdminTableRow>
-              <TableCell className="text-muted-foreground" colSpan={5}>
+              <TableCell className="text-muted-foreground" colSpan={7}>
                 No signups in this period.
               </TableCell>
             </AdminTableRow>
@@ -47,8 +54,12 @@ export async function RetentionAnalysis({ statsPeriod }: { statsPeriod: StatsPer
 function RetentionRow({ row }: { row: SignupRetentionRow }) {
   return (
     <AdminTableRow>
-      <TableCell className="font-medium">Week of {formatDay(row.signupWeek)}</TableCell>
+      <TableCell className="font-medium max-sm:whitespace-normal">
+        {formatDay(row.signupWeek)}
+      </TableCell>
       <TableCell numeric>{row.signups.toLocaleString()}</TableCell>
+      <RetentionCell eligible={row.week2Eligible} retained={row.week2Retained} />
+      <RetentionCell eligible={row.week5Eligible} retained={row.week5Retained} />
       <RetentionCell eligible={row.d1Eligible} retained={row.d1Retained} />
       <RetentionCell eligible={row.d7Eligible} retained={row.d7Retained} />
       <RetentionCell eligible={row.d30Eligible} retained={row.d30Retained} />
@@ -61,7 +72,7 @@ function RetentionCell({ eligible, retained }: { eligible: number; retained: num
     <TableCell numeric>
       {formatPercent(toPercent({ denominator: eligible, numerator: retained }))}
       {eligible > 0 ? (
-        <span className="text-muted-foreground ml-2 text-xs">
+        <span className="text-muted-foreground text-xs max-sm:block sm:ml-2">
           {retained}/{eligible}
         </span>
       ) : null}

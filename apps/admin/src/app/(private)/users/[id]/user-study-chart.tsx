@@ -26,14 +26,14 @@ export async function UserStudyChart({ userId }: { userId: string }) {
     };
   });
 
-  const studied = rows.filter((row) => row.timeSpentSeconds > 0).length;
+  const studied = points.filter((point) => point.value > 0).length;
 
   return (
     <AdminSection
       description={
         studied > 0
-          ? `Studied on ${formatCount(studied, "day")} of the last ${DAYS}`
-          : `No study in the last ${DAYS} days`
+          ? `Time recorded on ${formatCount(studied, "day")} of the last ${DAYS}`
+          : `No time recorded in the last ${DAYS} days`
       }
       title="Study time"
     >

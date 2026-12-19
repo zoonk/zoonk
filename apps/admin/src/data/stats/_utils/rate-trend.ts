@@ -1,9 +1,11 @@
 export type RateTrendRow = { date: Date; denominator: bigint; numerator: bigint };
 
-/** The rate is computed after aggregation, so large and small days weigh correctly. */
-export function toRateTrendPoint(row: RateTrendRow) {
-  const denominator = Number(row.denominator);
-  const numerator = Number(row.numerator);
-
-  return { count: denominator === 0 ? 0 : (numerator / denominator) * 100, date: row.date };
+/** An empty bucket has no rate. A bucket with a denominator and no successes has an honest 0%. */
+export function toRateTrendPoints(rows: RateTrendRow[]) {
+  return rows
+    .filter((row) => row.denominator > 0n)
+    .map((row) => ({
+      count: (Number(row.numerator) / Number(row.denominator)) * 100,
+      date: row.date,
+    }));
 }
