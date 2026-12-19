@@ -1,8 +1,12 @@
 package com.zoonk.android.feature.activities
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,14 +40,20 @@ import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.steps.LocalAskSimpler
 import com.zoonk.android.feature.player.steps.StepActions
+import com.zoonk.android.ui.characters.Buddy
+import com.zoonk.android.ui.characters.BuddyCrop
+import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.richtext.RichText
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.nanoseconds
 
 internal class PracticeHelp(
     val personal: Boolean,
+    val recordPattern: ((String) -> Unit)?,
     val progress: (Int, Boolean) -> Unit,
 )
 
@@ -89,7 +99,15 @@ internal fun rememberPracticeHelp(
     }
     val personal = state.original == null && shown >= practice.hints.size
     return remember(step.id, state.round(step.id), personal) {
-        PracticeHelp(personal) { count, failed ->
+        val recordPattern: ((String) -> Unit)? =
+            if (state.original !=
+                null
+            ) {
+                { text -> currentActions.editPractice(step.id, "passingPattern", text) }
+            } else {
+                null
+            }
+        PracticeHelp(personal, recordPattern) { count, failed ->
             if (active && count > 0 && -count.toDouble() < best) best = -count.toDouble()
             if (active && failed) currentActions.hint(step.id)
         }
@@ -124,12 +142,15 @@ internal fun LessonPlayerState.practiceNote(): (@Composable () -> Unit)? {
     val hint = step.practice?.hints?.getOrNull((revealed[step.id] ?: 0) - 1) ?: return null
     if (phase != LessonPhase.Playing || checkFailed || bridge) return null
     return {
-        ActivityHintRow(
-            hint.text,
-            Modifier.heightIn(max = 180.dp).verticalScroll(rememberScrollState()).semantics {
+        Row(
+            Modifier.heightIn(max = 180.dp).verticalScroll(rememberScrollState()).semantics(mergeDescendants = true) {
                 liveRegion =
                     LiveRegionMode.Polite
             },
-        )
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Buddy(LocalAskSimpler.current?.look ?: BuddyLook(), Modifier.size(22.dp), crop = BuddyCrop.Face)
+            RichText(hint.text, style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }

@@ -53,6 +53,7 @@ import com.zoonk.android.feature.activities.ActivitySelectGrid
 import com.zoonk.android.feature.activities.ActivityTile
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.assignmentPairs
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.ui.code.CodeLineTone
 import com.zoonk.android.ui.code.CodeListing
 import com.zoonk.android.ui.components.AnswerResult
@@ -113,9 +114,12 @@ private fun CodeTracerActivity(props: ActivityProps) {
     val start = firstStep(fields.pauses, input, readByStep)
     // A screen opened again already checked shows the trace as it ended.
     val opening = if (props.isChecked) fields.trace.size - 1 else start
-    var step by rememberSaveable { mutableIntStateOf(opening) }
-    var furthest by rememberSaveable { mutableIntStateOf(opening) }
-    var predictions by rememberSaveable(stateSaver = draftsSaver { it }) { mutableStateOf(props.answer.assignmentPairs.orEmpty()) }
+    var step by rememberWork("step", valid = { it in fields.trace.indices }) { mutableIntStateOf(opening) }
+    var furthest by rememberWork("furthest", valid = { it in fields.trace.indices }) { mutableIntStateOf(opening) }
+    var predictions by rememberWork(
+        "predictions",
+        stateSaver = draftsSaver { it },
+    ) { mutableStateOf(props.answer.assignmentPairs.orEmpty()) }
     val expectedPairs = props.expected.assignmentPairs
     val lastStep = fields.trace.size - 1
     val asksNothing = props.isChecked || props.isExploring

@@ -72,12 +72,14 @@ import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.numericAnswer
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
+import kotlinx.serialization.Serializable
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -97,6 +99,7 @@ val moleculeBuilderRenderer =
             },
     )
 
+@Serializable
 private data class Builder(
     val build: MoleculeBuild,
     val layout: Map<String, Vec>,
@@ -135,8 +138,8 @@ private fun MoleculeBuilderActivity(props: ActivityProps) {
     val target = Molecule.parseFormula(fields.formula).orEmpty()
     val order = target.keys.toList()
     val start = props.answer.molecule?.let { Builder(it, MoleculeLayout.of(it), null) } ?: Builder(MoleculeBuild(), emptyMap(), null)
-    var builder by rememberSaveable(stateSaver = builderSaver) { mutableStateOf(start) }
-    var history by rememberSaveable(stateSaver = historySaver) { mutableStateOf(emptyList()) }
+    var builder by rememberWork("state", stateSaver = builderSaver) { mutableStateOf(start) }
+    var history by rememberWork("history", stateSaver = historySaver) { mutableStateOf(emptyList()) }
     var announcement by rememberSaveable { mutableStateOf("") }
     val names = elementNames()
     val atomName = atomNamer(resources, names)

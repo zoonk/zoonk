@@ -71,6 +71,7 @@ import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.LocalPracticeHelp
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.activities.jsonSaver
+import com.zoonk.android.feature.activities.rememberWorkText
 import com.zoonk.android.ui.code.CodeListing
 import com.zoonk.android.ui.code.rememberCodeScanner
 import com.zoonk.android.ui.components.arrowKeyScroll
@@ -127,7 +128,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
     val isLocked by rememberUpdatedState(props.isLocked)
     val focus = remember { FocusRequester() }
     val opensToAnswer = rememberSaveable { !props.isChecked }
-    val query = rememberTextFieldState(if (props.isExploring) fields.solution else props.answer.query.orEmpty())
+    val query = rememberWorkText("query", if (props.isExploring) fields.solution else props.answer.query.orEmpty())
     val solutionQuery = rememberTextFieldState(fields.solution)
     var run by rememberSaveable(stateSaver = RunSaver) { mutableStateOf<QueryRun?>(props.answer.rows?.let(QueryRun::Done)) }
     val expected = (props.expected.interaction as? ActivityExpectedAnswer.ActivityExpectedRowsValue)?.value

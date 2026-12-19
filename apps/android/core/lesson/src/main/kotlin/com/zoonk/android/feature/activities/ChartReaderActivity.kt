@@ -54,7 +54,7 @@ private fun ChartReaderActivity(props: ActivityProps) {
     val content = (props.content as ChartReaderContent).value
     val fields = content.fields
     val locale = currentLocale()
-    var selected by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var selected by rememberWork("selected") { mutableStateOf(emptyList<String>()) }
     val numeric = content.check as? NumericCheckValue
     val targetId =
         when (val check = content.check) {

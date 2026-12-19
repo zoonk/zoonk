@@ -11,10 +11,14 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
@@ -27,7 +31,6 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.activities.PracticeFixtures
 import com.zoonk.android.feature.activities.code.isRevealed
-import com.zoonk.android.feature.activities.controlAnswer
 import com.zoonk.android.feature.activities.controls
 import com.zoonk.android.feature.player.FakeLessonPlayerApi
 import com.zoonk.android.feature.player.LESSON_ID
@@ -181,17 +184,57 @@ class PracticeScreenshots {
             first: Double,
             second: Double = 0.0,
         ) {
-            compose.runOnIdle {
-                val values = if (june) mapOf("leisure" to first, "savings" to second) else mapOf("R" to first)
-                player.select(LessonAnswer.Activity(controlAnswer(values)))
+            if (june) {
+                val current =
+                    (
+                        player.state.value
+                            ?.answers
+                            ?.get(id) as? LessonAnswer.Activity
+                    )?.answer.controls.orEmpty()
+
+                fun amount(
+                    key: String,
+                    label: String,
+                    target: Double,
+                ) {
+                    val change = ((target - (current[key] ?: 0.0)) / 50).toInt()
+                    val action = if (change > 0) R.string.player_increase else R.string.player_decrease
+                    repeat(kotlin.math.abs(change)) {
+                        compose.onNodeWithContentDescription(compose.activity.getString(action, label)).tapForRender()
+                        compose.waitForIdle()
+                    }
+                }
+                amount("leisure", "Lazer", first)
+                amount("savings", "Reserva", second)
+            } else {
+                compose
+                    .onNode(
+                        SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress),
+                    ).performSemanticsAction(SemanticsActions.SetProgress) { check(it(((first - 6) / 2).toFloat())) }
+                compose.waitForIdle()
             }
+            val answer =
+                player.state.value
+                    ?.answers
+                    ?.get(id) as? LessonAnswer.Activity
+            check(answer?.answer.controls?.get(if (june) "leisure" else "R") == first)
         }
         compose.waitForIdle()
         compose.runOnIdle { player.dispatch(LessonAction.Continue) }
         shot("bridge")
         tap(R.string.player_start_this_lesson)
         shot("start")
-        tap(R.string.activities_code_hint)
+        if (june) {
+            compose.mainClock.advanceTimeBy(91_000)
+            compose.waitForIdle()
+            check(
+                player.state.value
+                    ?.revealed
+                    ?.get(id) == 1,
+            )
+        } else {
+            tap(R.string.activities_code_hint)
+        }
         shot("hint")
         adjust(if (june) 100.0 else 20.0)
         shot("edited")

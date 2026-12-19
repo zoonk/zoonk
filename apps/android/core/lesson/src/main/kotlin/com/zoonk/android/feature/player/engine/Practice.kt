@@ -14,7 +14,7 @@ import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
-import com.zoonk.api.ApiJson
+import com.zoonk.api.ApiRequestJson
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.PracticeDraft
@@ -90,7 +90,8 @@ fun LessonPlayerState.editPractice(
     value: String,
 ): LessonPlayerState {
     val step = currentStep ?: return this
-    if (step.practice == null || phase != LessonPhase.Playing || bridge || original != null) return this
+    if (step.practice == null || phase != LessonPhase.Playing || bridge) return this
+    if (practiceWork[key] == value) return this
     return copy(practiceWork = practiceWork + (key to value))
 }
 
@@ -100,7 +101,7 @@ fun LessonPlayerState.nextDraft(previous: PracticeDraft?): PracticeDraft? {
     val answer = (answers[step.id] as? LessonAnswer.Activity)?.answer
     if (answer.isRevealed) return null
     val draft = PracticeDraft(answer, (previous?.revision ?: 0) + 1, (revealed[step.id] ?: 0).toLong(), practiceWork)
-    return draft.takeIf { ApiJson.encodeToString(PracticeDraft.serializer(), it).encodeToByteArray().size <= 49_152 }
+    return draft.takeIf { ApiRequestJson.encodeToString(PracticeDraft.serializer(), it).encodeToByteArray().size <= 49_152 }
 }
 
 fun LessonPlayerState.restorePractice(draft: PracticeDraft?): LessonPlayerState {

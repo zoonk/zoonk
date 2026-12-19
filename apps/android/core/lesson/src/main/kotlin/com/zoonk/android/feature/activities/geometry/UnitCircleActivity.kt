@@ -55,6 +55,7 @@ import com.zoonk.android.feature.activities.geometry.UnitCircleAngle.FULL_TURN
 import com.zoonk.android.feature.activities.geometry.UnitCircleAngle.HALF_TURN
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.formatNumber
@@ -108,7 +109,7 @@ private fun UnitCircleActivity(props: ActivityProps) {
     val target = checkTarget(content)
     val start = toDegrees(fields.startAngle, fields.angleUnit)
     val step = UnitCircleAngle.step(listOfNotNull(start, target?.degrees))
-    var degrees by rememberSaveable {
+    var degrees by rememberWork("localDegrees") {
         val answered =
             props.answer.controls
                 ?.get("angle")

@@ -66,10 +66,12 @@ import com.zoonk.android.feature.activities.ExplainLine
 import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.ExplainMark
 import com.zoonk.android.feature.activities.LineMarker
+import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.activityDraggable
 import com.zoonk.android.feature.activities.activityDropTarget
 import com.zoonk.android.feature.activities.explainMarkSize
 import com.zoonk.android.feature.activities.rememberActivityDragDrop
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.feature.activities.seededShuffle
 import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.activities.selectionIds
@@ -92,8 +94,16 @@ private enum class ArgumentPart { Evidence, Reasoning }
 private fun ArgumentBuilderActivity(props: ActivityProps) {
     val fields = (props.content as ArgumentBuilderContent).value.fields
     val answered = props.answer.selectionIds.orEmpty()
-    var evidenceId by rememberSaveable { mutableStateOf(fields.evidence.find { it.id in answered }?.id) }
-    var reasoningId by rememberSaveable { mutableStateOf(fields.reasoning.find { it.id in answered }?.id) }
+    val picks =
+        restoredWork("picks") {
+            mapOf(
+                "evidence" to fields.evidence.find { it.id in answered }?.id,
+                "reasoning" to fields.reasoning.find { it.id in answered }?.id,
+            )
+        }
+    var evidenceId by rememberSaveable { mutableStateOf(picks["evidence"]) }
+    var reasoningId by rememberSaveable { mutableStateOf(picks["reasoning"]) }
+    ReportWork("picks", mapOf("evidence" to evidenceId, "reasoning" to reasoningId))
     val quotes = remember(fields) { seededShuffle(fields.evidence, "evidence ${fields.claim}") }
     val lines = remember(fields) { seededShuffle(fields.reasoning, "reasoning ${fields.claim}") }
     val quote = fields.evidence.find { it.id == evidenceId }

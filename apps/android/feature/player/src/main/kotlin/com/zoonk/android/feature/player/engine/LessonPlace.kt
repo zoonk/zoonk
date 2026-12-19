@@ -55,9 +55,10 @@ internal fun LessonPlayerState.recordPlace(
     val examples = prior?.examples.orEmpty()
     val samples = prior?.samples.orEmpty()
     if (practice && id != stepId) return this
+    val ahead = prior?.takeIf { !atMap && id != stepId && it.stepId == id }
     val view =
         when {
-            !practice -> null
+            !practice -> ahead?.view
             phase == LessonPhase.Feedback -> LessonPlace.View.DEBRIEF
             bridge -> LessonPlace.View.BRIDGE
             else -> LessonPlace.View.EXERCISE
@@ -67,8 +68,8 @@ internal fun LessonPlayerState.recordPlace(
         LessonPlace(
             stepId = id,
             view = view,
-            round = practiceRound.takeIf { practice },
-            draft = if (view == LessonPlace.View.EXERCISE) nextDraft(previous) ?: previous else null,
+            round = ahead?.round ?: practiceRound.takeIf { practice },
+            draft = ahead?.draft ?: if (view == LessonPlace.View.EXERCISE) nextDraft(previous) ?: previous else null,
             atMap = atMap,
             guesses =
                 if (guess && stepId != null) {
@@ -148,4 +149,19 @@ internal fun LessonPlayerState.restorePlace(
         skippedWritingStepIds = skipped.toList(),
         resumedPlace = saved,
     )
+}
+
+internal fun LessonPlace?.withPendingPractice(
+    pending: LessonPlace?,
+    steps: List<String>,
+): LessonPlace? {
+    if (pending?.draft == null || pending.view != LessonPlace.View.EXERCISE || pending.stepId.toString() !in steps) return this
+    if (this == null) return pending
+    if (atMap) return this
+    val localRound = pending.round ?: 0
+    val remoteRound = round ?: 0
+    if (localRound != remoteRound) return if (localRound > remoteRound) pending else this
+    if (stepId != pending.stepId) return if (steps.indexOf(pending.stepId.toString()) > steps.indexOf(stepId.toString())) pending else this
+    if (view == LessonPlace.View.DEBRIEF || (draft?.revision ?: 0) >= (pending.draft?.revision ?: 0)) return this
+    return copy(view = pending.view, round = pending.round, draft = pending.draft)
 }

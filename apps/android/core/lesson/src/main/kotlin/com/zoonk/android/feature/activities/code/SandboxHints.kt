@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -35,6 +36,8 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.activities.ActivityHintRow
 import com.zoonk.android.feature.activities.LocalPracticeHelp
+import com.zoonk.android.feature.activities.ReportWork
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
@@ -48,12 +51,14 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.liveLimit
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.components.revealWhenShown
+import com.zoonk.api.models.ActivityHint
 import com.zoonk.api.models.ActivityHintFocus
 import com.zoonk.api.models.ActivityHintRequest
 import com.zoonk.api.models.ActivityHintRequestWork
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import java.time.Clock
 import java.util.UUID
 import kotlin.time.Duration
@@ -143,6 +148,7 @@ internal class HintsModel(
     var offered by mutableStateOf(false)
         private set
 
+    private var savedHint: ActivityHint? = null
     private var written = 0
     private var failures = 0
     private var stale = false
@@ -152,6 +158,19 @@ internal class HintsModel(
     /** The foreground time left before the dot shows, which only progress gives back in full. */
     var waitLeft: Duration = HintOffer.WAIT
         private set
+
+    fun restore(ladder: HintLadder) {
+        written = ladder.written.coerceIn(0, MAX_HINTS)
+        failures = if (ladder.failed) 1 else 0
+        savedHint = ladder.hint
+        previous = ladder.previous
+        showsPrevious = ladder.hint != null
+        focus = ladder.hint?.focus?.shown()
+        solution = ladder.solution
+        asked = solution || written > 0 || failures > 0
+    }
+
+    fun ladder() = HintLadder(failures > 0, savedHint.takeIf { showsPrevious }, previous, solution, written)
 
     fun ask(work: ActivityHintRequestWork) {
         if (loading) return
@@ -175,6 +194,7 @@ internal class HintsModel(
                         solution = written == MAX_HINTS
                         if (stale) return@launch
                         tracker.track(AnalyticsEvent.ActivityHintShown(lessonId, template.id, number))
+                        savedHint = result.value
                         previous = result.value.text
                         showsPrevious = true
                         focus = result.value.focus?.shown()
@@ -258,6 +278,7 @@ internal class HintsModel(
 
     private fun clear() {
         job?.cancel()
+        savedHint = null
         previous = null
         showsPrevious = false
         focus = null
@@ -298,7 +319,10 @@ internal fun rememberSandboxHints(
     val hints = help?.hints?.takeIf { !isExploring && stepId.isNotEmpty() } ?: return null
     val tracker = LocalEventTracker.current
     val clock = LocalClock.current
+    val ladder = restoredWork<HintLadder?>("ladder") { null }
     val model = viewModel(key = "hints:$stepId") { HintsModel(hints, stepId, help.lessonId, template, tracker, clock) }
+    remember(model) { ladder?.let(model::restore) }
+    ReportWork("ladder", model.ladder())
     VisitOf(model.visit)
 
     val helped = model.previous != null
@@ -424,3 +448,12 @@ internal fun HintNote(
         }
     }
 }
+
+@Serializable
+internal data class HintLadder(
+    val failed: Boolean,
+    val hint: ActivityHint?,
+    val previous: String? = null,
+    val solution: Boolean,
+    val written: Int,
+)

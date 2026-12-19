@@ -7,6 +7,7 @@ import com.zoonk.android.feature.activities.jsRound
 import com.zoonk.android.feature.activities.snapToStep
 import com.zoonk.api.models.TutorActivityGeometryBoardFields.Measure
 import com.zoonk.api.models.TutorActivityGeometryBoardFieldsPointsInner.Track
+import kotlinx.serialization.Serializable
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -16,6 +17,7 @@ import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.sign
 
+@Serializable
 internal data class Vec(
     val x: Double,
     val y: Double,

@@ -18,7 +18,9 @@ import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.LocalActivityNote
 import com.zoonk.android.feature.activities.LocalPracticeHelp
+import com.zoonk.android.feature.activities.LocalPracticeWork
 import com.zoonk.android.feature.activities.PracticeButton
+import com.zoonk.android.feature.activities.PracticeWork
 import com.zoonk.android.feature.activities.beforeAfterRenderer
 import com.zoonk.android.feature.activities.chartReaderRenderer
 import com.zoonk.android.feature.activities.choiceAnswer
@@ -226,7 +228,15 @@ internal fun ActivityView(
         renderer?.let {
             ActivityPanelNote(frame, it.showsData(content.content)) {
                 key(preview, solution) {
-                    CompositionLocalProvider(LocalPracticeHelp provides help) { it.canvas(props) }
+                    val work =
+                        if (practice == null || preview || solution || state.original != null || result != null) {
+                            null
+                        } else {
+                            PracticeWork(state.practiceWork) { name, value ->
+                                if (!locked) actions.editPractice(step.id, name, value)
+                            }
+                        }
+                    CompositionLocalProvider(LocalPracticeHelp provides help, LocalPracticeWork provides work) { it.canvas(props) }
                 }
             }
         }

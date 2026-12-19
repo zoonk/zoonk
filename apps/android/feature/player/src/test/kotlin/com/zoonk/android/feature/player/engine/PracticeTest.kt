@@ -30,6 +30,23 @@ class PracticeTest {
     ) = act(LessonAction.SelectAnswer(id, LessonAnswer.Activity(controlAnswer(mapOf("leisure" to leisure, "savings" to savings)))))
 
     @Test
+    fun newestUnsentFieldsSurviveReopeningButNeverReplaceFeedback() {
+        val initial = LessonPlayerState.initial("lesson", listOf(budget), 0)
+        val start = initial.act(LessonAction.Continue)
+        val old = requireNotNull(start.localPlace)
+        val edit = start.act(LessonAction.PracticeEdit(id, "state", "partial"))
+        val fresh = requireNotNull(edit.localPlace)
+        val steps = listOf(id)
+        val reopened = initial.resume(emptyList(), 1, old.withPendingPractice(fresh, steps))
+        assertEquals("partial", reopened.practiceWork["state"])
+        assertEquals(fresh, fresh.withPendingPractice(old, steps))
+        val tooLarge = edit.act(LessonAction.PracticeEdit(id, "state", "€".repeat(17000)))
+        assertEquals(fresh, tooLarge.localPlace)
+        val checked = edit.allocate(100.0, 200.0).act(LessonAction.CheckResolved(id, neutral, false)).localPlace
+        assertEquals(checked, checked.withPendingPractice(fresh, steps))
+    }
+
+    @Test
     fun restoresAnUnfinishedSplitAndHelpThenKeepsOnlyTheFirstResult() {
         val initial = LessonPlayerState.initial("lesson", listOf(budget, checkStep("after")), 0)
         val start = initial.act(LessonAction.Continue)

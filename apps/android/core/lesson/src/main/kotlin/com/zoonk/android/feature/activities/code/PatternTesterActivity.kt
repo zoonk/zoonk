@@ -73,7 +73,10 @@ import com.zoonk.android.feature.activities.ActivityHintRow
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.LineMarker
+import com.zoonk.android.feature.activities.LocalPracticeHelp
 import com.zoonk.android.feature.activities.PracticeProgress
+import com.zoonk.android.feature.activities.rememberWork
+import com.zoonk.android.feature.activities.rememberWorkText
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.answerTone
@@ -153,7 +156,10 @@ private fun PatternTesterActivity(props: ActivityProps) {
     val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
     val focus = remember { FocusRequester() }
     val value =
-        rememberTextFieldState(if (props.isExploring) regex?.solution ?: formula?.solution.orEmpty() else props.answer.pattern.orEmpty())
+        rememberWorkText(
+            "pattern",
+            if (props.isExploring) regex?.solution ?: formula?.solution.orEmpty() else props.answer.pattern.orEmpty(),
+        )
     val pattern = value.text.toString()
     val isEmpty = pattern.jsTrim().isEmpty()
     val reading = remember(formula, pattern) { if (formula == null || isEmpty) null else readFormula(pattern, names) }
@@ -162,18 +168,27 @@ private fun PatternTesterActivity(props: ActivityProps) {
             if (formula != null && reading == FormulaReading.Readable) testFormula(pattern, formula.examples, formula.tolerance) else null
         }
     val canAnswer = !props.isExploring && !props.isChecked && !props.isLocked
+    val record = LocalPracticeHelp.current?.recordPattern
     val regexResults =
         if (regex == null) {
             null
         } else {
             regexResults(regex, pattern) { tested ->
                 if (canAnswer && pattern == value.text.toString() && !isEmpty) {
-                    onAnswerChange(if (tested) patternAnswer(pattern) else null)
+                    val results = tested as? RegexTest.Tested
+                    val passing = results?.let { (it.shouldMatch + it.shouldNotMatch).all(SampleResult::passes) }
+                    if (passing != null) record?.invoke(if (passing) pattern else "")
+                    val ready = results != null || (tested == RegexTest.Unavailable && record == null)
+                    onAnswerChange(if (ready) patternAnswer(pattern) else null)
                 }
             }
         }
     val formulaPassing = formulaResults?.count(FormulaResult::passes)
-    PracticeProgress(formulaPassing ?: 0, formulaResults?.any { !it.passes } == true)
+    val samples = (regexResults as? RegexTest.Tested)?.let { it.shouldMatch + it.shouldNotMatch }
+    PracticeProgress(
+        formulaPassing ?: samples?.count(SampleResult::passes) ?: 0,
+        !isEmpty && (formulaResults?.any { !it.passes } == true || samples?.any { !it.passes } == true),
+    )
     val description =
         stringResource(
             when {
@@ -331,7 +346,7 @@ private fun PatternField(
 private fun regexResults(
     fields: RegexFields,
     pattern: String,
-    onTested: (Boolean) -> Unit,
+    onTested: (RegexTest?) -> Unit,
 ): RegexTest? {
     val report by rememberUpdatedState(onTested)
     val sandbox = LocalCodeSandbox.current
@@ -343,10 +358,10 @@ private fun regexResults(
             results = null
             return@LaunchedEffect
         }
-        report(false)
+        report(null)
         val tested = sandbox.testRegex(pattern, fields.shouldMatch, fields.shouldNotMatch)
         results = tested
-        report(tested is RegexTest.Tested || tested == RegexTest.Unavailable)
+        report(tested)
     }
     return results
 }
@@ -740,7 +755,7 @@ private fun PatternHints(
     isLocked: Boolean,
     literalNumbers: Boolean,
 ) {
-    var shown by rememberSaveable { mutableIntStateOf(0) }
+    var shown by rememberWork("shown") { mutableIntStateOf(0) }
     if (hints.isEmpty()) return
     // The hints a learner asked for stay through a check; the rest are in Explain.
     val visible = hints.take(shown.coerceIn(0, hints.size))

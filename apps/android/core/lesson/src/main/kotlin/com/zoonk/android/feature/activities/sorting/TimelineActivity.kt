@@ -89,9 +89,12 @@ import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.LIFTED_ELEVATION
+import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.detectLift
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.activities.orderIds
+import com.zoonk.android.feature.activities.rememberWork
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.feature.activities.timelineAnswer
 import com.zoonk.android.feature.activities.timelineHits
 import com.zoonk.android.feature.activities.timelinePlacements
@@ -109,6 +112,7 @@ import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheck
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerTimelinePlacementsInner as Placement
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentTimelineValue as TimelineContent
 import com.zoonk.api.models.TutorActivityTimelineFields as TimelineFields
 
@@ -172,9 +176,13 @@ private fun TimelineQuestion(props: ActivityProps) {
     val content = (props.content as TimelineContent).value
     val fields = content.fields
     val isQuestion = content.check is ChoiceCheck
-    var draft by rememberSaveable(props.stepId, stateSaver = PlacementsSaver) { mutableStateOf(emptyList<Pair<String, Long>>()) }
+    val saved = restoredWork("draft") { emptyList<Placement>() }
+    var draft by rememberSaveable(props.stepId, stateSaver = PlacementsSaver) {
+        mutableStateOf(saved.filter { e -> fields.events.any { it.id == e.id } }.distinctBy { it.id }.map { it.id to it.year })
+    }
+    ReportWork("draft", draft.map { Placement(it.first, it.second) })
     val placements = props.answer.timelinePlacements ?: draft
-    var revealed by rememberSaveable { mutableStateOf(false) }
+    var revealed by rememberWork("isRevealed") { mutableStateOf(false) }
     var dragId by remember { mutableStateOf<String?>(null) }
     var focusId by remember { mutableStateOf<String?>(null) }
     val focus = remember(fields) { fields.events.associate { it.id to FocusRequester() } }

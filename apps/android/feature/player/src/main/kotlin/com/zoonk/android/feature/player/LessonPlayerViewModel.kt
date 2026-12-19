@@ -61,6 +61,7 @@ import com.zoonk.android.feature.player.engine.revealGuess
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.showAttemptInView
 import com.zoonk.android.feature.player.engine.unplayableStepIds
+import com.zoonk.android.feature.player.engine.withPendingPractice
 import com.zoonk.android.feature.player.language.earlierReplies
 import com.zoonk.android.feature.player.language.isDictation
 import com.zoonk.android.feature.player.language.sentText
@@ -81,6 +82,7 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonFit
+import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.LessonPlaceInput
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.LessonStepCheckInput
@@ -852,7 +854,7 @@ class LessonPlayerViewModel(
             val original = state.original
             if (original != null && answer is LessonAnswer.Activity && step.content is StepContent.Activity) {
                 val expected = original.showAttemptInView().results[step.id]?.expected
-                val result = (step.content as StepContent.Activity).replay(answer.answer, expected)
+                val result = (step.content as StepContent.Activity).replay(answer.answer, expected, state.practiceWork["passingPattern"])
                 dispatch(LessonAction.CheckResolved(step.id, result, counts = false))
                 return
             }
@@ -1040,7 +1042,7 @@ class LessonPlayerViewModel(
                 val read = store.lesson(lessonId)
                 val reading = async { read.load() }
                 restoreChecks(opened)
-                owner?.let { store.places.resend(drafts, it, lessonId) }
+                val pending = owner?.let { store.places.resend(drafts, it, lessonId) }
                 val shownSaved = runStarting(lessonId)
                 val outcome = start(runId = null)
                 if (outcome !is StartOutcome.Started) reading.cancel()
@@ -1060,7 +1062,7 @@ class LessonPlayerViewModel(
                         this@LessonPlayerViewModel.lesson = lesson
                         studySessionId = outcome.run.sessionId?.toString()
                         mutableEnding.value = LessonEnding(inSession = studySessionId != null)
-                        val state = playFrom(lesson, outcome.run)
+                        val state = playFrom(lesson, outcome.run, pending?.get(runId))
                         if (sessions.current != owner) return@launch
                         replay = outcome.run.replay
                         if (!hosted) runSaved = { shownSaved(outcome.run.saved) }
@@ -1120,6 +1122,7 @@ class LessonPlayerViewModel(
     private suspend fun playFrom(
         lesson: PlayableLesson,
         run: LibraryLessonRun,
+        pending: LessonPlace? = null,
     ): LessonPlayerState {
         val started = openedAt
         val cantWrite = owner?.let { choices.isChosen(it, TodayChoice.CantWrite) } == true
@@ -1134,7 +1137,8 @@ class LessonPlayerViewModel(
         val steps = lesson.steps.associateBy(LessonStep::id)
         val held = unsaved.values.flatten().mapNotNull { it.held(steps[it.stepId]) }
         val action = run.toStartedAction(held, keepsScreen = acted)
-        state = reduce(state, action.copy(workedStepIds = workedHere.toSet(), place = run.place), started)
+        val place = run.place.withPendingPractice(pending, lesson.playedSteps.map(LessonStep::id))
+        state = reduce(state, action.copy(workedStepIds = workedHere.toSet(), place = place), started)
 
         openedAt = started
         state = reduce(state, LessonAction.PicturesRead(emptyList(), openedAt), started)

@@ -41,12 +41,14 @@ import com.zoonk.android.feature.activities.ActivityReadout
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ActivitySlider
 import com.zoonk.android.feature.activities.PLOT_RIGHT
+import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.SnapRange
 import com.zoonk.android.feature.activities.controlAnswer
 import com.zoonk.android.feature.activities.controls
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.activities.plotStart
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.ui.components.niceTicks
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
@@ -109,15 +111,25 @@ private fun FormulaModelBoard(
             ?.takeIf { props.isChecked }
             .orEmpty()
             .associate { it.name to it.`value` }
+    val saved = restoredWork("local") { emptyMap<String, ModelValues>() }
     var localSliders by rememberSaveable {
         mutableStateOf(
             startingValues(fields.variables).mapValues { (name, start) ->
-                answered[name] ?: start
+                answered[name] ?: saved["sliders"]?.get(name) ?: start
             },
         )
     }
-    var localEvents by rememberSaveable { mutableStateOf(eventsOff(fields).mapValues { (name, off) -> answered[name] ?: off }) }
+    var localEvents by rememberSaveable {
+        mutableStateOf(
+            eventsOff(fields).mapValues { (name, off) ->
+                answered[name]
+                    ?: saved["events"]?.get(name)
+                    ?: off
+            },
+        )
+    }
     val controlled = content.practice != null && numeric != null
+    if (!controlled) ReportWork("local", mapOf("sliders" to localSliders, "events" to localEvents))
     val sliders = if (controlled) startingValues(fields.variables).mapValues { (k, v) -> answered[k] ?: v } else localSliders
     val events = if (controlled) eventsOff(fields).mapValues { (k, v) -> answered[k] ?: v } else localEvents
     val view = remember(sliders, events) { modelView(fields, axis, charted, sliders, events) }

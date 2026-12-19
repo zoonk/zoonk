@@ -71,7 +71,7 @@ private fun BeforeAfterActivity(props: ActivityProps) {
     val content = (props.content as BeforeAfterContent).value
     val fields = content.fields
     val locale = currentLocale()
-    var revealed by rememberSaveable { mutableStateOf(false) }
+    var revealed by rememberWork("isRevealed") { mutableStateOf(false) }
     val showsAfter = revealed || props.isChecked
     val highlightId =
         (content.check as? NumericCheckValue)?.let {

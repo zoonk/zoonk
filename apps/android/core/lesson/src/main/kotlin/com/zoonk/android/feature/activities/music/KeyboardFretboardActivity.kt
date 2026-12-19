@@ -39,6 +39,7 @@ import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.feature.player.steps.StepWayOut
 import com.zoonk.android.ui.components.OutlinedIconButton
@@ -131,7 +132,7 @@ private fun PianoBoard(
     audio: MusicAudio,
     labels: MusicLabels,
 ) {
-    var pressed by rememberSaveable { mutableStateOf(board.initialPitches) }
+    var pressed by rememberWork("pressed") { mutableStateOf(board.initialPitches) }
     val shown = if (board.showsAnswer) board.checkedPitches(pressed) else pressed
     val marks =
         if (board.showsAnswer) {
@@ -208,8 +209,10 @@ private fun GuitarOnlyBoard(
     audio: MusicAudio,
     labels: MusicLabels,
 ) {
-    var voicing by rememberSaveable { mutableStateOf(KeyboardFretboard.voicing(board.initialPitches) ?: Guitar.unplayed) }
-    var firstFret by rememberSaveable { mutableIntStateOf(KeyboardFretboard.fretWindowStart(voicing)) }
+    var voicing by rememberWork("voicing", valid = { it.size == Guitar.unplayed.size }) {
+        mutableStateOf(KeyboardFretboard.voicing(board.initialPitches) ?: Guitar.unplayed)
+    }
+    var firstFret by rememberWork("firstFret") { mutableIntStateOf(KeyboardFretboard.fretWindowStart(voicing)) }
     val played = KeyboardFretboard.pitches(voicing)
 
     fun markOf(string: Int): NoteMarkKind {

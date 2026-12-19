@@ -62,10 +62,12 @@ import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ExplainLine
 import com.zoonk.android.feature.activities.ExplainLines
+import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.activityDraggable
 import com.zoonk.android.feature.activities.activityDropTarget
 import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.activities.rememberActivityDragDrop
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.feature.activities.seededShuffle
 import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerResult
@@ -105,8 +107,16 @@ private fun CategorizeActivity(props: ActivityProps) {
     val groups = fields.groups
     val items = remember(fields) { seededShuffle(fields.items, fields.items.joinToString(" ") { it.id }) }
     val ids = items.map { it.id }
-    var placements by rememberSaveable { mutableStateOf(props.answer.assignmentPairs.orEmpty()) }
-    var history by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val saved = restoredWork("state") { Sorting(props.answer.assignmentPairs.orEmpty(), emptyList()) }
+    var placements by rememberSaveable {
+        mutableStateOf(
+            saved.placements.filter { (id, group) ->
+                id in ids && groups.any { it.id == group }
+            },
+        )
+    }
+    var history by rememberSaveable { mutableStateOf(saved.history.filter { it in placements }.distinct()) }
+    ReportWork("state", Sorting(placements, history))
     var announcement by remember { mutableStateOf("") }
     val resources = LocalResources.current
     val expected = props.expected.assignmentPairs.takeIf { props.isChecked }
@@ -668,3 +678,9 @@ private fun CategorizeExplain(checked: ActivityChecked) {
 }
 
 private val ROW_MARK = 16.sp
+
+@kotlinx.serialization.Serializable
+private data class Sorting(
+    val placements: Map<String, String>,
+    val history: List<String>,
+)

@@ -71,7 +71,7 @@ private fun StepSolverActivity(props: ActivityProps) {
     val steps = content.fields.steps
     val solver = steps.map { step -> SolverStep(step.id, step.choices.firstOrNull { it.isCorrect }?.id) }
     val typed = props.answer as? NumericValue
-    var picks by rememberSaveable {
+    var picks by rememberWork("picks") {
         mutableStateOf(
             typed?.value?.operations ?: props.answer.assignmentPairs
                 ?.let { picksFromFirst(solver, it) }
