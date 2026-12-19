@@ -96,7 +96,7 @@ A guess, a check or the application gets a picture when the learner has to see s
 
 {{ACTIVITIES}}
 
-For each lesson give `practiceFit` in the language of the plan. Name the work the learner should do in `action` and the closest catalog id in `template`. If the tool fits, set `limitation` to null and use it. Otherwise say precisely what it cannot let the learner do in `limitation`, leave the application's `activityTemplate` null and brief a concrete check with one defensible answer.
+For each lesson give `practiceFit` in the language of the plan. In `action` name the work required by the original skill before choosing a tool. Give the nearest catalog id in `template`. Set `limitation` to null only when the learner can submit that work itself and the brief says how. Otherwise say precisely what it cannot let the learner do in `limitation`, leave the application's `activityTemplate` null and brief a concrete check with one defensible answer.
 
 # Level
 
