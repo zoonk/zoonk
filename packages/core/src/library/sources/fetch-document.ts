@@ -110,7 +110,7 @@ async function fetchPublicUrl({
   return { response, url: sourceUrl };
 }
 
-/** HTTPS first, as browsers do: some sites drop plain HTTP. A site without HTTPS keeps its address. */
+/** HTTPS first, as browsers do: some sites drop plain HTTP. A site that can't connect over HTTPS keeps its address. */
 async function fetchSecureFirst({ signal, url }: { signal: AbortSignal; url: string }) {
   const secure = new URL(url);
 
@@ -123,6 +123,10 @@ async function fetchSecureFirst({ signal, url }: { signal: AbortSignal; url: str
   const { data, error } = await safeAsync(() =>
     fetchPublicUrl({ redirects: 0, signal, url: secure.toString() }),
   );
+
+  if (error instanceof PermanentDocumentError) {
+    throw error;
+  }
 
   return error ? fetchPublicUrl({ redirects: 0, signal, url }) : data;
 }

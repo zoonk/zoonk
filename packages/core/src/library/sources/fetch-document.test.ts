@@ -99,6 +99,18 @@ describe(fetchDocument, () => {
     expect(document.url).toBe("http://old-agency.example/edital");
   });
 
+  it("doesn't retry over plain HTTP what HTTPS refused for good", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      new PageResponse(null, { headers: { location: "http://127.0.0.1/admin" }, status: 302 }),
+    );
+
+    await expect(fetchDocument("http://maps.example/")).rejects.toBeInstanceOf(
+      PermanentDocumentError,
+    );
+
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
   it("refuses a redirect to a private address", async () => {
     vi.mocked(fetch).mockResolvedValue(
       new PageResponse(null, { headers: { location: "http://127.0.0.1/admin" }, status: 302 }),
