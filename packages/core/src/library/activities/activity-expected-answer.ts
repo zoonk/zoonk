@@ -102,7 +102,19 @@ const activityExpectedAnswerSchema = z
       .meta({ id: "ActivityExpectedRows" }),
     z
       .object({
-        ids: z.array(z.string()).meta({ description: "The ids to select, in any order" }),
+        count: z
+          .int()
+          .positive()
+          .optional()
+          .meta({
+            description:
+              "Number of distinct selections required when any subset of this size is correct",
+          }),
+        ids: z
+          .array(z.string())
+          .meta({
+            description: "Accepted ids in any order. All are required when count is absent.",
+          }),
         kind: z.literal("selection"),
       })
       .meta({ id: "ActivityExpectedSelection" }),

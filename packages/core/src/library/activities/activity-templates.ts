@@ -13,13 +13,13 @@ import { geometryBoardTemplate, unitCircleTemplate } from "./templates/geometry"
 import { guessRevealTemplate } from "./templates/guess-reveal";
 import {
   causeEffectChainTemplate,
-  mapExplorerTemplate,
   sourceComparisonTemplate,
   timelineTemplate,
 } from "./templates/history-society";
 import { labeledDiagramTemplate } from "./templates/labeled-diagram";
 import { patternTableTemplate } from "./templates/languages";
 import { lineCrossingTemplate } from "./templates/line-crossing";
+import { mapExplorerTemplate } from "./templates/map-explorer";
 import { markTextTemplate } from "./templates/mark-text";
 import {
   keyboardFretboardTemplate,

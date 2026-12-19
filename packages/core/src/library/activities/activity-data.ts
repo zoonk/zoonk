@@ -7,6 +7,7 @@ import {
   findRepeatedCells,
   findTable,
   readCell,
+  readObservation,
 } from "../quality/_utils/table-cells";
 import { writtenActivityDataSchema } from "./activity-schemas";
 import { getActivityTemplate } from "./activity-templates";
@@ -46,8 +47,10 @@ function drawFromTable({
     };
   }
 
+  const readValue = template.acceptsCategories ? readObservation : readCell;
+
   const reads = binding.observations.map((id) =>
-    readCell({ id, table, what: "The activity's data" }),
+    readValue({ id, table, what: "The activity's data" }),
   );
 
   const readProblems = [
@@ -62,7 +65,8 @@ function drawFromTable({
   }
 
   const drawn = template.drawData(content.fields, {
-    cells: reads.flatMap((read) => (read.ok ? [{ ...read.observation, value: read.value }] : [])),
+    cells: reads.flatMap((read) => (read.ok ? [read.observation] : [])),
+    language: table.language,
     unit: table.unit,
   });
 

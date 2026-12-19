@@ -41222,12 +41222,19 @@
       "ActivityExpectedSelection": {
         "type": "object",
         "properties": {
+          "count": {
+            "description": "Number of distinct selections required when any subset of this size is correct",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
           "ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "The ids to select, in any order"
+            "description": "Accepted ids in any order. All are required when count is absent."
           },
           "kind": {
             "type": "string",
@@ -41319,6 +41326,9 @@
       "ActivityReadings": {
         "oneOf": [
           {
+            "$ref": "#/components/schemas/MapRegionReadings"
+          },
+          {
             "$ref": "#/components/schemas/ActivityReadingsMarkText"
           },
           {
@@ -41335,6 +41345,34 @@
           }
         ],
         "type": "object"
+      },
+      "MapRegionReadings": {
+        "type": "object",
+        "properties": {
+          "correct": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mapExplorer"
+            ]
+          },
+          "picked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "correct",
+          "kind",
+          "picked"
+        ]
       },
       "SpokenWordResult": {
         "type": "object",
@@ -73593,6 +73631,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "mapExplorer",
               "markText",
               "sheet",
               "shortWriting",
@@ -78231,7 +78270,7 @@
                 "description": "Aim for 60 characters or fewer."
               },
               "places": {
-                "minItems": 2,
+                "minItems": 0,
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -78271,6 +78310,57 @@
                   ]
                 },
                 "description": "Aim for 8 or fewer."
+              },
+              "target": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 5
+                  },
+                  "ids": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    }
+                  },
+                  "legend": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "category": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ]
+                    }
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "count",
+                  "ids"
+                ]
               }
             },
             "required": [
@@ -83770,7 +83860,7 @@
                 "description": "Aim for 60 characters or fewer."
               },
               "places": {
-                "minItems": 2,
+                "minItems": 0,
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -83810,6 +83900,57 @@
                   ]
                 },
                 "description": "Aim for 8 or fewer."
+              },
+              "target": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 5
+                  },
+                  "ids": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    }
+                  },
+                  "legend": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "category": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ]
+                    }
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "count",
+                  "ids"
+                ]
               }
             },
             "required": [
@@ -90332,7 +90473,7 @@
                 "description": "Aim for 60 characters or fewer."
               },
               "places": {
-                "minItems": 2,
+                "minItems": 0,
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -90372,6 +90513,57 @@
                   ]
                 },
                 "description": "Aim for 8 or fewer."
+              },
+              "target": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 5
+                  },
+                  "ids": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    }
+                  },
+                  "legend": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "category": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ]
+                    }
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "count",
+                  "ids"
+                ]
               }
             },
             "required": [

@@ -211,7 +211,7 @@ export const sheetTemplate = defineActivityTemplate({
   value: missingAmount,
   verify: sheetIssues,
   verifyCheck: ({ fields, check }) =>
-    check.kind === "numeric" &&
+    check?.kind === "numeric" &&
     (check.tolerance.value !== 0 ||
       check.inputs ||
       check.output ||

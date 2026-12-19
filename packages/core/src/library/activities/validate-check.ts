@@ -119,12 +119,6 @@ export function checkIssues(
     ];
   }
 
-  const issues = template.verifyCheck(content);
-
-  if (issues.length > 0) {
-    return issues;
-  }
-
   if (check.kind === "numeric") {
     return numericIssues(template, content, check);
   }

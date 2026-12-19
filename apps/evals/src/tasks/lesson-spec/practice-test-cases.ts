@@ -42,6 +42,22 @@ const PYTHON_CHAPTER = {
 } as const;
 
 export const PRACTICE_TEST_CASES: PracticeCase[] = [
+  practiceCase({
+    chapterTitle: "Território brasileiro",
+    country: null,
+    courseTitle: "Geografia do Brasil",
+    expectations:
+      "The learner taps Brazil itself on an unlabeled map of the Americas. Use mapExplorer with an interaction check, with BR as the only correct id. No pins, numbered choices or second picture.",
+    expected: { practiceTemplates: ["mapExplorer"] },
+    id: "pt-brazil-map",
+    language: "pt",
+    lessonCanDo: "Reconhecer a área do Brasil em um mapa da América do Sul.",
+    lessonDescription:
+      "Reconhecer o Brasil pelo seu contorno e distinguir os trechos que encontram o oceano daqueles que encontram outros países.",
+    lessonTitle: "O território brasileiro no mapa",
+    level: "beginner",
+    skills: ["Identificar o território brasileiro em mapas"],
+  }),
   ...WRITING_PRACTICES.map(({ chapterTitle, courseTitle, expectations, id, spec }) =>
     practiceCase({
       chapterTitle,

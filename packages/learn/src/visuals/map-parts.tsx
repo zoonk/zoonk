@@ -33,14 +33,14 @@ export type MapFigureData = {
 
 export type MapFigureState = MapFigureData & { drawing: BaseMapDrawing };
 
-function regionAtTap({
+export function regionAtTap({
   drawing,
   entries,
   point,
   svg,
 }: {
   drawing: BaseMapDrawing;
-  entries: Map<string, MapEntry>;
+  entries: Pick<ReadonlySet<string>, "has">;
   point: { x: number; y: number };
   svg: SVGSVGElement;
 }): string | null {
@@ -122,25 +122,40 @@ export function MapVisualShapes({
 }
 
 export function MapDrawing({ className, state }: { className?: string; state: MapFigureState }) {
-  const { crop } = state;
-  const tap = createMapTap(state);
+  return (
+    <MapSurface className={className} crop={state.crop} tap={createMapTap(state)}>
+      <MapVisualShapes {...state} />
+    </MapSurface>
+  );
+}
 
+export function MapSurface({
+  children,
+  className,
+  crop,
+  tap,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  crop: MapBox;
+  tap?: ReturnType<typeof createMapTap>;
+}) {
   return (
     <svg
       aria-hidden="true"
-      className={cn("block h-auto max-h-96 cursor-pointer select-none", className)}
+      className={cn("block h-auto max-h-96 select-none", tap && "cursor-pointer", className)}
       data-slot="map-drawing"
       // oxlint-disable-next-line zoonk/held-press-control -- The drawing is hidden from assistive tech and answers taps only; the legend is the keyboard's and the screen reader's way in.
-      onClick={(event) => tap(event.currentTarget, { x: event.clientX, y: event.clientY })}
+      onClick={tap && ((event) => tap(event.currentTarget, { x: event.clientX, y: event.clientY }))}
       style={{ aspectRatio: `${crop.width} / ${crop.height}` }}
       viewBox={`${crop.x} ${crop.y} ${crop.width} ${crop.height}`}
     >
-      <MapVisualShapes {...state} />
+      {children}
     </svg>
   );
 }
 
-function Swatch({ className, tone }: { className?: string; tone: MapTone | undefined }) {
+export function Swatch({ className, tone }: { className?: string; tone: MapTone | undefined }) {
   return (
     <span
       aria-hidden="true"

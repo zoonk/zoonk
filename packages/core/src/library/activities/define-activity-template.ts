@@ -47,9 +47,11 @@ type NumericCheck = Extract<ActivityCheck, { kind: "numeric" }>;
 
 export type CheckContent<TFields> = {
   fields: TFields;
-  check: ActivityCheck;
+  check?: ActivityCheck;
+  image?: unknown;
+  data?: z.output<typeof activityDataSchema>;
   practice?: z.output<typeof practiceSchema>;
-  prompt: string;
+  prompt?: string;
 };
 
 type Exploration<T> = { answerText?: string; readings: T; valid: boolean; complete: boolean };
@@ -66,7 +68,7 @@ type ActivityTemplateHooks<TFields, T> = {
   preview?: FieldsRule<TFields>;
   retry?: (fields: TFields, answer: ActivityAnswer) => ActivityAnswer | null;
   verifyCheck?: (content: CheckContent<TFields>) => ActivityIssue[];
-  readAnswer?: (fields: TFields, answer: ActivityAnswer) => Exploration<T> | null;
+  readAnswer?: (fields: TFields, answer: ActivityAnswer) => Exploration<T> | null | undefined;
   read?: (fields: TFields, inputs: Readonly<Record<string, number>>) => Exploration<T> | null;
   expected?: (fields: TFields) => ActivityExpectedAnswer | null;
   formulas?: (fields: TFields) => ActivityFormula[];
@@ -78,11 +80,14 @@ type FieldsRule<TFields> = boolean | ((fields: TFields) => boolean);
 
 /** The published cells of a confirmed table, in the order `count` lists the values they fill. */
 export type DrawnCells = {
-  cells: readonly (DataObservation & { value: number })[];
+  cells: readonly DataObservation[];
+  language: string;
   unit: string | null;
 };
 
 type DataDrawing<TFields> = {
+  acceptsCategories?: boolean;
+  instructions?: string;
   count: (fields: TFields) => number;
   fill: (fields: TFields, drawn: DrawnCells) => TFields;
   problems?: (fields: TFields, drawn: DrawnCells) => string[];
@@ -177,6 +182,7 @@ export function defineActivityTemplate<
 
   return {
     ...meta,
+    acceptsCategories: drawsData?.acceptsCategories,
     allowedChecks: (input: unknown): readonly ActivityCheckKind[] => {
       const parsed = parseFields(input);
       return parsed === null || !checksFor ? meta.checks : checksFor(parsed);
@@ -207,6 +213,7 @@ export function defineActivityTemplate<
       const parsed = cueProblem && parseFields(cues.fields);
       return parsed && cueProblem ? cueProblem({ ...cues, fields: parsed }) : null;
     },
+    dataInstructions: drawsData?.instructions,
     drawData: (input: unknown, drawn: DrawnCells): DrawnFields | null => {
       const parsed = parseFields(input);
 

@@ -1,6 +1,6 @@
 import { type CourseLevel } from "../../../generated/prisma/client";
 import { type Localized } from "../_utils/localize";
-import { type SeedLesson, type SeedSkill } from "./types";
+import { type SeedLesson, type SeedSkill, type SeedStep } from "./types";
 
 type SkillText = Pick<SeedSkill, "description" | "example" | "name" | "useCase">;
 
@@ -41,6 +41,7 @@ export function bankOption(
 export function withPractice(
   lesson: SeedLesson,
   {
+    activity,
     answer,
     correction,
     distractor,
@@ -49,6 +50,7 @@ export function withPractice(
     reason,
     takeaway,
   }: {
+    activity?: SeedStep;
     answer: Localized;
     correction: Localized;
     distractor: Localized;
@@ -62,6 +64,7 @@ export function withPractice(
     ...lesson,
     steps: [
       { content: { text: example }, kind: "explanation" },
+      ...(activity ? [activity] : []),
       {
         content: {
           basis: null,

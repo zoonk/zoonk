@@ -237,3 +237,20 @@ export const societyReasoningActivities = {
     template: "timeline",
   },
 };
+
+export const regionPractice = {
+  check: explained("Brazil occupies much of the east of South America, along the Atlantic."),
+  fields: { baseMapId: "americas", places: [], target: { count: 1, ids: ["BR"] } },
+  practice: {
+    bridge: {
+      text: "Look for the Atlantic coast. Use its shape to find a country.",
+      title: "Find your bearings.",
+    },
+    hints: [
+      { text: "Tap a country to mark it. Tap again to clear it." },
+      { text: "Follow the east coast of South America to its widest point." },
+    ],
+  },
+  prompt: "Find Brazil.",
+  template: "mapExplorer",
+};

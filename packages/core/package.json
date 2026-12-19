@@ -347,6 +347,7 @@
     "./library/activities/expression/parse-expression": "./src/library/activities/expression/parse-expression.ts",
     "./library/activities/hints/activity-hint-contract": "./src/library/activities/hints/activity-hint-contract.ts",
     "./library/activities/hints/hint-activity-step": "./src/library/activities/hints/hint-activity-step.ts",
+    "./library/activities/map-regions": "./src/library/activities/map-regions.ts",
     "./library/activities/process-icons": "./src/library/activities/process-icons.ts",
     "./library/activities/programs/code-language-contract": "./src/library/activities/programs/code-language-contract.ts",
     "./library/activities/programs/console-values": "./src/library/activities/programs/console-values.ts",

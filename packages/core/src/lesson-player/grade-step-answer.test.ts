@@ -1,4 +1,4 @@
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { activityContentFixtures, regionPractice } from "@zoonk/testing/fixtures/activity-contents";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { getActivityAnswerRules } from "../library/activities/activity-answers";
@@ -51,6 +51,26 @@ function exerciseStep(kind: PlayableLanguageStep["kind"], content: object): Play
 
 describe(gradeStepAnswer, () => {
   const check = teachingStep("check", playableStepContent.check);
+
+  it("keeps incomplete or unknown regions out of scored attempts and replays the learner's actual pick", () => {
+    const step = activityStep(regionPractice);
+
+    const grade = (...ids: string[]) =>
+      gradeStepAnswer({
+        answer: { answer: { ids, kind: "selection" }, kind: "activity" },
+        language: "en",
+        step,
+      });
+
+    expect(grade()).toBeNull();
+    expect(grade("BR-DF")).toBeNull();
+    expect(grade("BR", "AR")).toBeNull();
+
+    expect(grade("AR")).toMatchObject({
+      isCorrect: false,
+      readings: { correct: ["BR"], kind: "mapExplorer", picked: ["AR"] },
+    });
+  });
 
   it("grades replies in the target language, including reviewed orders and text without spaces", () => {
     const step = exerciseStep("reply", {

@@ -101,6 +101,14 @@ function gradeIds(expected: ExpectedOf<"order" | "selection">, answer: ActivityA
     return false;
   }
 
+  if (expected.kind === "selection" && expected.count !== undefined) {
+    return (
+      answer.ids.length === expected.count &&
+      new Set(answer.ids).size === expected.count &&
+      answer.ids.every((id) => expected.ids.includes(id))
+    );
+  }
+
   return expected.kind === "order"
     ? sameList(answer.ids, expected.ids)
     : sameSet(answer.ids, expected.ids);

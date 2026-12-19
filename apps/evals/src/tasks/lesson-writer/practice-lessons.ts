@@ -12,6 +12,102 @@ type PracticeLesson = {
 export const PRACTICE_LESSONS: PracticeLesson[] = [
   {
     expectations:
+      "The learner taps Brazil itself on an unlabeled map of the Americas. Use mapExplorer with an interaction check, with BR as the only correct id. No pins, numbered choices or second picture.",
+    id: "pt-practice-brazil-map",
+    input: {
+      chapterTitle: "Território brasileiro",
+      courseTitle: "Geografia do Brasil",
+      language: "pt",
+      level: "beginner",
+      spec: {
+        canDo: "Reconhecer a área do Brasil em um mapa da América do Sul.",
+        description:
+          "Reconhecer o Brasil pelo seu contorno e distinguir os trechos que encontram o oceano daqueles que encontram outros países.",
+        estimatedMinutes: 2,
+        screens: [
+          {
+            activityTemplate: null,
+            brief:
+              "Cauê abre uma notícia com um mapa da América do Sul, mas os nomes dos países não aparecem. Como reconhecer qual daquelas áreas é o Brasil?",
+            kind: "hook",
+            skills: [],
+            visual: null,
+            visualKind: "map",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "Como num desenho de colorir, o contorno envolve uma área inteira: essa área representa o território brasileiro, não apenas a linha. Mostrar o Brasil identificado dentro da América do Sul, sem divisões estaduais.",
+            kind: "explanation",
+            skills: [0],
+            visual: null,
+            visualKind: "map",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "Mostrar apenas o contorno isolado do Brasil e perguntar: “O que uma viagem por toda essa borda encontraria?” Opções: “Oceano em todo o percurso” e “Oceano em alguns trechos e outros países em outros”; correta: segunda; tentadora: primeira, por confundir todo contorno com encontro com o mar.",
+            kind: "guess",
+            skills: [0],
+            visual:
+              "Contorno geográfico do Brasil isolado, sem preenchimento, sem países ao redor, sem oceano identificado e sem divisões internas.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "Nem toda a borda brasileira encontra o mar: há trechos que separam o Brasil de outros países, chamados fronteiras. No mapa da América do Sul, identificar Brasil e Peru e realçar somente o limite compartilhado pelos dois.",
+            kind: "explanation",
+            skills: [0],
+            visual: null,
+            visualKind: "map",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "O trecho em que as terras brasileiras encontram o mar é o litoral. Mostrar o Brasil na América do Sul e realçar sua costa, junto ao oceano Atlântico identificado.",
+            kind: "explanation",
+            skills: [0],
+            visual: null,
+            visualKind: "map",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "No mapa da América do Sul, destacar apenas a linha externa do Brasil e marcar A no interior de Goiás, B no interior do Peru e C no Atlântico, sem nomes de países. Perguntar qual ponto está em território brasileiro; correta: A; tentadora: B, por tratar toda a América do Sul como Brasil.",
+            kind: "check",
+            skills: [0],
+            visual: null,
+            visualKind: "map",
+          },
+          {
+            activityTemplate: "mapExplorer",
+            brief:
+              "Você vai indicar o Brasil num mapa de uma notícia. Peça para tocar no território brasileiro no mapa das Américas sem nomes nem destaques. Explique como o litoral e as fronteiras ajudam a identificar a área.",
+            kind: "application",
+            skills: [0],
+            visual: null,
+            visualKind: "none",
+          },
+        ],
+        skills: [
+          {
+            description:
+              "Reconhecer a área brasileira pelo contorno que a separa dos países vizinhos e do oceano.",
+            example:
+              "Em um mapa da América do Sul sem nomes, apontar a área do Brasil entre os limites dos países.",
+            hard: false,
+            name: "Identificar o território brasileiro em mapas",
+            topic: "Território brasileiro",
+            useCase: "Localizar o Brasil nos mapas que aparecem em notícias, livros e aplicativos.",
+          },
+        ],
+        title: "O território brasileiro no mapa",
+      },
+    },
+  },
+  {
+    expectations:
       "Keep each job on one card as work progresses. Let the learner advance days and compare two limits on concurrent work. Both settings must produce different completed counts. Explain what changes when the same time is split among more jobs. Do not assume which limit the learner chose or that a smaller limit always helps.",
     id: "pt-practice-kanban-flow",
     input: {

@@ -80,6 +80,7 @@ function fieldIssues(
     ...dataIssues(template, content),
     ...formulaIssues(template, content.fields),
     ...template.verifyFields(content.fields),
+    ...template.verifyCheck(content),
     ...modelProof(content, checkTarget),
   ];
 }
