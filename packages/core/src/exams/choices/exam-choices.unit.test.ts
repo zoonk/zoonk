@@ -180,6 +180,35 @@ describe(listCountedSubjects, () => {
       "Physics I",
     ]);
   });
+
+  it("counts every elective a learner picked from a range", () => {
+    const electives = "Przedmioty dodatkowe";
+
+    const matura: ExamStructure = {
+      ...enem,
+      choiceGroups: [{ fewest: 1, name: electives, take: 6 }],
+      subjects: [
+        subject("Matematyka", 45),
+        ...["Biologia", "Chemia", "Fizyka"].map((name) =>
+          subject(name, 20, { choiceGroup: electives }),
+        ),
+      ],
+    };
+
+    const chosen = toChosenStructure({
+      picks: {
+        examChoices: [{ group: electives, subjects: ["Biologia", "Chemia"] }],
+        examSubjects: [],
+      },
+      structure: matura,
+    });
+
+    expect(listCountedSubjects(chosen).map((item) => item.name)).toStrictEqual([
+      "Matematyka",
+      "Biologia",
+      "Chemia",
+    ]);
+  });
 });
 
 const EXANI = examStructureSchema.parse(EXANI_STRUCTURE);
