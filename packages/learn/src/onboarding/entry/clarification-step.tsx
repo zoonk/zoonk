@@ -37,7 +37,7 @@ export function ClarificationStep({
 
   const field = (
     <TextField
-      label={t("In your own words")}
+      label={choices.length === 0 ? title : t("In your own words")}
       hideLabel={choices.length === 0}
       maxLength={question ? MAX_CLARIFICATION_ANSWER_LENGTH : MAX_GOAL_PROMPT_LENGTH}
       value={words}

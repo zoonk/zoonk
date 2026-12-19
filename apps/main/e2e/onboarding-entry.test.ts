@@ -242,7 +242,8 @@ test.describe("Coming back", () => {
 
     await expect(page.getByRole("heading", { name: "Which exam are you taking?" })).toBeVisible();
 
-    const words = page.getByRole("textbox", { name: "In your own words" });
+    const words = page.getByRole("textbox", { name: "Which exam are you taking?" });
+    const ownWords = page.getByRole("textbox", { name: "In your own words" });
     const send = page.getByRole("button", { name: "Continue" });
 
     await expect(words).toHaveValue("");
@@ -287,7 +288,7 @@ test.describe("Coming back", () => {
 
     await page.reload();
     await page.getByRole("radio", { name: "Something else" }).click();
-    await words.fill("IELTS Life Skills");
+    await ownWords.fill("IELTS Life Skills");
 
     await expect(send).toBeEnabled();
 
