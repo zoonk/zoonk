@@ -308,8 +308,6 @@
   "onboarding_unclear_description": "2bcbd3eba31a8b61bdc8a9a5b055901b719ad0c079354d838fdee37f099aa040",
   "onboarding_unclear_exam_description": "688a263ccfa66c0329a8bfdff4192099bbb7024c334edeadaf7e3fe46ac29656",
   "onboarding_unclear_exam_title": "a1b3085c53ff0a185eed19f554efdd355eab9c339f5106e7052ee29521d07124",
-  "onboarding_unclear_task_description": "7f045201332a94fbb0e09d1485096cc76ee6886908db528a493e966ff36ef32b",
-  "onboarding_unclear_task_title": "a2e33e5a55e896a19e23c01a04cb6a780572db1b6c9888a7c791d9ef2a9a4606",
   "onboarding_understanding_title": "17f495b82172532c25aa60ec93c74e3d93b6145e7a62ffc4f8560a68b0582fce",
   "onboarding_understood_free_account_title": "07efdc901ddb8d4d8c1bd3d2df7f7ff24c37e755fe142b076a56912895facc0d",
   "onboarding_understood_locked_line_more": "a17dc2fa4eb732c2815403876797438ee2ac6031538de041b5c804e20192598e",
@@ -461,8 +459,6 @@
     <string name="onboarding_unclear_description">Zum Beispiel „auf Reisen Französisch sprechen“ oder „die Führerscheinprüfung bestehen“.</string>
     <string name="onboarding_unclear_exam_title">Welche Prüfung legst du ab?</string>
     <string name="onboarding_unclear_exam_description">Ergänze den Namen oder das Thema, zum Beispiel „IELTS“ oder „Biologietest über Zellen“.</string>
-    <string name="onboarding_unclear_task_title">Was möchtest du selbst können?</string>
-    <string name="onboarding_unclear_task_description">Wir zeigen dir, wie du selbst einen Aufsatz schreibst oder einen Fehler im Code behebst.</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">Wir können dir %1$s noch nicht beibringen</string>
     <string name="onboarding_instrument_description">Du kannst heute mit den musikalischen Grundlagen anfangen: Noten lesen, Rhythmus üben und dein Gehör trainieren.</string>

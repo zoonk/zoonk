@@ -1272,15 +1272,6 @@ private struct UnclearOutcome: View {
           "Add its name or what it covers, like “IELTS” or “a biology test on cells”.",
           tableName: "Onboarding", comment: "What to add to an exam goal")
       )
-    case .task:
-      (
-        Text(
-          "What would you like to learn to do?", tableName: "Onboarding",
-          comment: "A request to do a task for the learner"),
-        Text(
-          "We can teach you how to do it yourself, like writing an essay or fixing a bug.",
-          tableName: "Onboarding", comment: "Turn a task into a skill to learn")
-      )
     default:
       (
         Text(

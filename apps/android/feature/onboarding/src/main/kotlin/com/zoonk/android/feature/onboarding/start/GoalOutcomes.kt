@@ -17,8 +17,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -29,9 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
-import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
 import com.zoonk.android.feature.onboarding.goalLimitMessage
-import com.zoonk.android.feature.onboarding.setup.AnswerField
 import com.zoonk.android.feature.onboarding.setup.MAX_ANSWER_LENGTH
 import com.zoonk.android.feature.onboarding.setup.PageActions
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
@@ -39,6 +40,7 @@ import com.zoonk.android.feature.onboarding.setup.StepForm
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
@@ -224,7 +226,6 @@ internal fun ColumnScope.UnclearGoal(
     val (title, description) =
         when (reason) {
             UnclearReason.EXAM -> R.string.onboarding_unclear_exam_title to R.string.onboarding_unclear_exam_description
-            UnclearReason.TASK -> R.string.onboarding_unclear_task_title to R.string.onboarding_unclear_task_description
             else -> R.string.onboarding_learn_title to R.string.onboarding_unclear_description
         }
     // Their own words stay in the field, to finish rather than retype.
@@ -232,6 +233,8 @@ internal fun ColumnScope.UnclearGoal(
     val trimmed = answer.text.toString().trim()
     val canAnswer = trimmed.isNotEmpty() && trimmed != goal.trim()
     val send = { onAnswer(trimmed) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
 
     StepForm(
         title = stringResource(title),
@@ -240,14 +243,13 @@ internal fun ColumnScope.UnclearGoal(
         canContinue = canAnswer,
         onContinue = send,
     ) {
-        AnswerField(
-            label = stringResource(title),
-            placeholder = stringResource(R.string.onboarding_your_answer),
+        // The start page's own box, as on main: "I want to" and their words, with Continue in the bar.
+        GoalBox(
             state = answer,
-            hideLabel = true,
-            maxLength = MAX_GOAL_LENGTH,
-            multiline = true,
-            onDone = { if (canAnswer) send() },
+            onSubmit = { if (canAnswer) send() },
+            focusRequester = focus,
+            buttonBeside = false,
+            pinSubmit = {},
         )
     }
 }

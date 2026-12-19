@@ -11,15 +11,6 @@ export function useClarification(reason?: UnclearReason) {
     };
   }
 
-  if (reason === "task") {
-    return {
-      description: t(
-        "We can teach you how to do it yourself, like writing an essay or fixing a bug.",
-      ),
-      title: t("What would you like to learn to do?"),
-    };
-  }
-
   return {
     description: t("Try something like “speak French on my trip” or “pass my driving test”."),
     title: t("What do you want to learn?"),

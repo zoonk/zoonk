@@ -2,6 +2,7 @@ import "server-only";
 import { type GoalUnderstanding } from "@zoonk/ai/tasks/goals/understand-goal";
 import { type OnboardingDraft, type TransactionClient, prisma } from "@zoonk/db";
 import { getLanguageCountry } from "@zoonk/utils/countries";
+import { isUnclearReason } from "@zoonk/utils/goal-clarification";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -92,12 +93,22 @@ function readStoredGoal(goal: unknown): unknown {
   };
 }
 
+function readStoredShape(value: unknown): unknown {
+  if (!isJsonObject(value)) {
+    return value;
+  }
+
+  if (value.status === "goals" && Array.isArray(value.goals)) {
+    return { ...value, goals: value.goals.map(readStoredGoal) };
+  }
+
+  const { unclearReason, ...rest } = value;
+  return isUnclearReason(unclearReason) ? value : rest;
+}
+
 /** A stored understanding is read back through its contract, so an old shape can't leak out. */
 export function parseStoredUnderstanding(value: unknown): GoalUnderstandingView | null {
-  const stored =
-    isJsonObject(value) && value.status === "goals" && Array.isArray(value.goals)
-      ? { ...value, goals: value.goals.map(readStoredGoal) }
-      : value;
+  const stored = readStoredShape(value);
 
   const parsed = goalUnderstandingViewSchema.safeParse(stored).data;
 

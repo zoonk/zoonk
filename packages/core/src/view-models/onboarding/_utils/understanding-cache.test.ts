@@ -63,6 +63,22 @@ describe(findCachedUnderstanding, () => {
     ).resolves.toBeNull();
   });
 
+  it("reads a reason the app no longer asks about as a plain unclear goal", async () => {
+    const user = await userFixture();
+    const goal = `write my essay ${randomUUID()}`;
+
+    await goalUnderstandingFixture({
+      goal,
+      result: { route: "unclear", unclearReason: "task" },
+      userId: user.id,
+    });
+
+    await expect(readCached({ goal, userId: user.id })).resolves.toStrictEqual({
+      route: "unclear",
+      unclearReason: undefined,
+    });
+  });
+
   it("reuses today's reading whatever prompt version wrote it", async () => {
     const user = await userFixture();
     const goal = `pass the enem ${randomUUID()}`;

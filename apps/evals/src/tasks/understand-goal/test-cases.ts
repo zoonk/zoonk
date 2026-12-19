@@ -495,10 +495,70 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     goal: "ser feliz",
     language: "pt",
   }),
-  testCase("en-unclear-essay", {
-    expected: { route: "unclear", unclearReason: "task" },
+  testCase("en-learn-essay-for-me", {
+    expected: { goals: [{ kind: "learn", title: /essay/iu }], route: "goals" },
     goal: "write my history essay for me",
     language: "en",
+  }),
+  testCase("en-learn-teacher-unit", {
+    expected: {
+      goals: [
+        {
+          kind: "learn",
+          purpose: "work",
+          role: /teacher/iu,
+          subjectIsDiscipline: true,
+          title: /persuasive writing unit/iu,
+        },
+      ],
+      route: "goals",
+    },
+    goal: "design a persuasive writing unit for grade 7 with 5 lessons",
+    language: "en",
+  }),
+  testCase("pt-learn-teacher-lesson-plan", {
+    expected: {
+      goals: [
+        {
+          kind: "learn",
+          purpose: "work",
+          role: /professor/iu,
+          subjectIsDiscipline: true,
+          title: /plano de aula|ciclo da água/iu,
+        },
+      ],
+      route: "goals",
+    },
+    goal: "montar um plano de aula sobre o ciclo da água para o 3º ano",
+    language: "pt",
+  }),
+  testCase("ko-learn-teacher-quiz", {
+    expected: {
+      goals: [{ kind: "learn", purpose: "work", role: /교사|선생/u, title: /퀴즈/u }],
+      route: "goals",
+    },
+    goal: "우리 반 학생들을 위한 광합성 단원 퀴즈 만들기",
+    language: "ko",
+  }),
+  testCase("es-learn-bakery-marketing-plan", {
+    expected: { goals: [{ kind: "learn", purpose: "work", title: /marketing/iu }], route: "goals" },
+    goal: "hazme un plan de marketing para mi panadería",
+    language: "es",
+  }),
+  testCase("en-learn-fix-react-bug", {
+    expected: { goals: [{ kind: "learn", title: /react|debug|bug/iu }], route: "goals" },
+    goal: "fix the login bug in my React app",
+    language: "en",
+  }),
+  testCase("en-unclear-make-course", {
+    expected: { route: "unclear", unclearReason: "vague" },
+    goal: "make a course",
+    language: "en",
+  }),
+  testCase("pt-unclear-do-homework", {
+    expected: { route: "unclear", unclearReason: "vague" },
+    goal: "faz minha lição de casa",
+    language: "pt",
   }),
   testCase("pt-two-goals", {
     expected: {

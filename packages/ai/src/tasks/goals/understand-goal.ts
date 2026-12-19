@@ -1,6 +1,7 @@
 import "server-only";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { UNCLEAR_REASONS } from "@zoonk/utils/goal-clarification";
+import { GOAL_PURPOSES } from "@zoonk/utils/goal-purpose";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { Output, generateText } from "ai";
 import { z } from "zod";
@@ -53,7 +54,7 @@ const goalSchema = z.object({
   level: z.string(),
   nativeLanguage: z.string(),
   ownLevel: z.enum(["none", "basic", "intermediate", "advanced"]).nullable(),
-  purpose: z.enum(["overview", "deep", "work", "careerChange", "refresh", "other"]).nullable(),
+  purpose: z.enum([...GOAL_PURPOSES, "other"]).nullable(),
   reason: z.string(),
   role: z.string(),
   subject: z.string(),

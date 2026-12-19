@@ -94415,11 +94415,10 @@
             "description": "Too vague to plan, or a goal the app declines"
           },
           "unclearReason": {
-            "description": "Why a goal is unclear. An exam lacks a name or subject, a task asks for work to be done, or the goal is vague. Absent on older readings and declined goals.",
+            "description": "Why a goal is unclear. An exam lacks a name or subject, or the goal is vague. Absent on older readings and declined goals.",
             "type": "string",
             "enum": [
               "exam",
-              "task",
               "vague",
               "__unknown_api_value__"
             ]
