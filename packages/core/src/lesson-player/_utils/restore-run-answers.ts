@@ -10,6 +10,7 @@ import { type LessonAnswerVerdict, gradeLessonAnswer } from "./grade-lesson-answ
 import { type ProgressAttempt } from "./lesson-runs";
 import { type LessonTake } from "./lesson-takes";
 import { type PracticeAnswer, type practiceAnswers } from "./practice-answers";
+import { withWritingFeedback } from "./writing-feedback";
 
 /** Its steps are written in `readingScript`, the learner's script for its `targetLanguage`. */
 type RestoringLesson = Pick<PlayableLibraryLesson, "language" | "steps" | "targetLanguage"> & {
@@ -149,11 +150,10 @@ function restoreLessonTake(take: LessonTake): LibraryLessonRun["answers"][number
 }
 
 function practiceResult(verdict: LessonAnswerVerdict, feedback: PracticeAnswer["writingFeedback"]) {
-  if (feedback && verdict.readings?.kind === "shortWriting") {
-    verdict.readings.feedback = feedback;
-  }
-
-  return { ...toCheckResult({ savedMistake: false, verdict }), answerText: verdict.answerText };
+  return {
+    ...toCheckResult({ savedMistake: false, verdict: withWritingFeedback(verdict, feedback) }),
+    answerText: verdict.answerText,
+  };
 }
 
 /**

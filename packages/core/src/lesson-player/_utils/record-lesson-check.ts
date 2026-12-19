@@ -179,7 +179,8 @@ export async function recordCompletion({
       answeredAt: receivedAt.toISOString(),
       id: attemptId,
       stepId: row.id,
-      ...(verdict.readings?.kind === "shortWriting" &&
+      ...(verdict.readings &&
+        "feedback" in verdict.readings &&
         verdict.readings.feedback && { writingFeedback: verdict.readings.feedback }),
     },
     userId,

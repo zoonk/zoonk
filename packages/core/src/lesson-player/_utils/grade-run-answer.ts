@@ -7,7 +7,7 @@ import { type findPlayableStepRow } from "./lesson-rows";
 import { type PracticeAnswer } from "./practice-answers";
 import { loadSentReplies } from "./sent-replies";
 import { excuseUncheckedAnswer } from "./unchecked-answers";
-import { writingFeedback } from "./writing-feedback";
+import { writingGrade } from "./writing-feedback";
 
 /**
  * A written answer or a reply no listed answer matches is graded once per attempt, claiming one of
@@ -47,28 +47,16 @@ export async function gradeRunAnswer({
       userId,
     });
 
-    if (
-      verdict?.readings?.kind === "shortWriting" &&
-      step.kind === "activity" &&
-      step.content.template === "shortWriting"
-    ) {
-      const { content } = step;
-      const { readings } = verdict;
+    const withFeedback = writingGrade({
+      attemptId,
+      completed,
+      language: row.lesson.language,
+      step,
+      userId,
+      verdict,
+    });
 
-      const withFeedback = async () => {
-        const feedback = completed
-          ? completed.writingFeedback
-          : await writingFeedback({
-              attemptId,
-              content,
-              language: row.lesson.language,
-              readings,
-              userId,
-            });
-
-        return feedback ? { ...verdict, readings: { ...readings, feedback } } : verdict;
-      };
-
+    if (withFeedback) {
       if (isRecorded) {
         return gradeAnswerOnce({
           answer,

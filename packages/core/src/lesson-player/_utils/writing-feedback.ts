@@ -8,6 +8,9 @@ import {
   type ActivityContentFor,
   type ActivityReadings,
 } from "../../library/activities/activity-templates";
+import { type PlayableLibraryStep } from "../playable-lesson";
+import { type LessonAnswerVerdict } from "./grade-lesson-answer";
+import { type PracticeAnswer } from "./practice-answers";
 
 const FEEDBACK_TIMEOUT_MS = 12_000;
 
@@ -50,7 +53,7 @@ async function assess({ content, language, readings, userId }: Input) {
   };
 }
 
-export async function writingFeedback(input: Input) {
+async function writingFeedback(input: Input) {
   const { data, error } = await safeAsync(() =>
     runMetered({
       hasResult: (feedback) => feedback !== null,
@@ -73,4 +76,43 @@ export async function writingFeedback(input: Input) {
   }
 
   return data.status === "ready" ? data.value : null;
+}
+
+export function writingGrade({
+  step,
+  verdict,
+  completed,
+  ...input
+}: Pick<Input, "attemptId" | "language" | "userId"> & {
+  step: PlayableLibraryStep;
+  verdict: LessonAnswerVerdict | null;
+  completed?: PracticeAnswer;
+}) {
+  if (
+    verdict?.readings?.kind !== "shortWriting" ||
+    step.kind !== "activity" ||
+    step.content.template !== "shortWriting"
+  ) {
+    return null;
+  }
+
+  const { content } = step;
+  const { readings } = verdict;
+
+  return async () => {
+    const feedback = completed
+      ? completed.writingFeedback
+      : await writingFeedback({ ...input, content, readings });
+
+    return withWritingFeedback(verdict, feedback);
+  };
+}
+
+export function withWritingFeedback(
+  verdict: LessonAnswerVerdict,
+  feedback: Writing["feedback"] | null,
+) {
+  return feedback && verdict.readings?.kind === "shortWriting"
+    ? { ...verdict, readings: { ...verdict.readings, feedback } }
+    : verdict;
 }
