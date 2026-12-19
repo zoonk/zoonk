@@ -1193,7 +1193,7 @@ final class LessonPlayerStore {
 
   func setRuleDraft(_ draft: SituationRuleDraft, for stepId: String) { ruleDrafts[stepId] = draft }
 
-  /// Whether this lesson has somewhere to keep the situation's runs and rules.
+  /// Whether this lesson can keep the situation's runs and rules in the learner's world.
   func canKeep(_ situation: Situation) -> Bool {
     SituationLeave.canKeep(situation, situations: lesson?.situations)
   }
@@ -1221,7 +1221,7 @@ final class LessonPlayerStore {
   private func leaveSituation() {
     guard let state, state.phase == .playing, let step = state.currentStep,
       case .simulation(let content) = step.content, let lesson,
-      let goalId = lesson.situations?.goalId, canKeep(content.situation)
+      let goalId = lesson.situations?.goalId
     else {
       return
     }
@@ -1252,7 +1252,7 @@ final class LessonPlayerStore {
         keep(back.nowChoices, of: situation, stepId: step.id, goalId: goalId)
       }
     case .rule:
-      guard let slot = content.ruleSlot,
+      guard canKeep(situation), let slot = content.ruleSlot,
         let rule = SituationLeave.rule(
           slot, draft: ruleDraft(step.id, situation: situation, slot: slot))
       else {
@@ -1278,19 +1278,23 @@ final class LessonPlayerStore {
     }
   }
 
-  /// A run that ended is kept in the learner's world and as the screen's last inputs.
+  /// A run that ended is kept as the screen's last inputs, and in the learner's world when the
+  /// situation is set in one.
   private func keep(
     _ choices: [SituationChoice], of situation: Situation, stepId: String, goalId: String
   ) {
     let context = state?.situationContexts[situation.id] ?? SituationEngine.Context()
     guard SituationEngine.run(situation, choices, context: context).isEnded else { return }
     let api = api
+    let inWorld = canKeep(situation)
 
     writeInOrder {
       _ = await self.write { token in
         try await api.saveExploration(
           goalId: goalId, stepId: stepId, choices: choices, token: token)
       }
+
+      guard inWorld else { return .done(nil) }
 
       return await self.write(invalidating: [.worlds]) { token in
         try await api.keepRun(goalId: goalId, stepId: stepId, choices: choices, token: token)

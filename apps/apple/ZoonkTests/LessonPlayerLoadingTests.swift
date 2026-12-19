@@ -8,6 +8,26 @@ import XCTest
 
 @MainActor
 final class LessonPlayerLoadingTests: XCTestCase {
+  func testARunInASituationWithoutAWorldStillReopensWhereTheLearnerLeftIt() async throws {
+    let transport = OpeningStartTransport(holds: false)
+    let store = try openingPlayer(
+      situationLesson("atomic-light", screen: .run), transport: transport)
+    await store.load()
+    let red = SituationChoice(beat: "lamp", inputs: ["level": 3], move: "red")
+
+    store.select(.simulation(choices: [red], optionId: nil))
+    store.continueLesson()
+    store.select(
+      .simulation(choices: [red, SituationChoice(beat: "look", move: "aside")], optionId: nil))
+    store.continueLesson()
+
+    try await waitForTestCondition {
+      await transport.operations.contains("saveExploration")
+    }
+    let operations = await transport.operations
+    XCTAssertFalse(operations.contains("keepSituationRun"), "it has no world to keep the run in")
+  }
+
   func testARefusedSoundChangeRestoresTheSwitchAndSaysSo() async throws {
     let store = try openingPlayer(
       markedLesson(), transport: OpeningStartTransport(holds: false, clockIds: [UUID().uuidString]))
@@ -1827,6 +1847,36 @@ private func pictureLesson(isDrawn: Bool) throws -> PlayableLesson {
   return PlayableLesson(
     id: "lesson", title: "A lesson", language: "en", targetLanguage: nil, chapterTitle: nil,
     steps: [step], summary: nil, tutorSuggestions: [])
+}
+
+/// One screen of a golden situation for a learner with a goal, then a screen to read.
+private func situationLesson(_ name: String, screen: SimulationContent.Screen) throws
+  -> PlayableLesson
+{
+  let situation = try JSONDecoder().decode(
+    Situation.self,
+    from: Data(
+      contentsOf: testSourceURL().deletingLastPathComponent().appending(
+        path: "../../../packages/core/src/library/simulations/golden/\(name).json")))
+  let after = try JSONDecoder().decode(
+    LessonStep.self,
+    from: Data(
+      """
+      {"id": "after", "position": 1, "pictureWaitStartedAt": 0, "kind": "explanation",
+       "content": {"title": null, "text": "Cells make up living things."}}
+      """.utf8))
+
+  var lesson = PlayableLesson(
+    id: "lesson", title: "A lesson", language: "en", targetLanguage: nil, chapterTitle: nil,
+    steps: [
+      LessonStep(
+        id: "situation", position: 0,
+        content: .simulation(SimulationContent(screen: screen, situation: situation))),
+      after,
+    ],
+    summary: nil, tutorSuggestions: [])
+  lesson.situations = LessonSituations(goalId: "goal")
+  return lesson
 }
 
 private func markedLesson() throws -> PlayableLesson {
