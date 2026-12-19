@@ -32,6 +32,8 @@ export type GoalSpecificitySchema = z.infer<typeof goalSpecificitySchema>;
 
 export type GoalSpecificityParams = {
   goal: string;
+  /** Answers to the questions onboarding asked about an unusual goal. */
+  followUps?: { answer: string; question: string }[];
   language: string;
   model?: string;
   useFallback?: boolean;
@@ -39,8 +41,12 @@ export type GoalSpecificityParams = {
   analytics?: AiGenerationContext;
 };
 
-function toGoalInput({ goal }: { goal: string }) {
-  return { GOAL: goal };
+function toGoalInput({
+  followUps = [],
+  goal,
+}: Pick<GoalSpecificityParams, "followUps" | "goal">): Record<string, string> {
+  const answers = followUps.map(({ answer, question }) => `${question}\n${answer}`).join("\n\n");
+  return answers ? { FOLLOW_UPS: answers, GOAL: goal } : { GOAL: goal };
 }
 
 /** Only the yes-or-no part fits a classifier; the split itself needs generation. */
@@ -58,6 +64,7 @@ export const goalSpecificityClassifier = {
 
 export async function classifyGoalSpecificity({
   analytics,
+  followUps,
   goal,
   language,
   model = defaultModel,
@@ -66,7 +73,7 @@ export async function classifyGoalSpecificity({
 }: GoalSpecificityParams) {
   const userPrompt = [
     `CONTENT_LANGUAGE: ${getPromptLanguageName({ language })}`,
-    formatUntrustedInput(toGoalInput({ goal })),
+    formatUntrustedInput(toGoalInput({ followUps, goal })),
   ].join("\n\n");
 
   const providerOptions = buildProviderOptions({

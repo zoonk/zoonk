@@ -94,4 +94,10 @@ describe(toExamIdentity, () => {
     expect(toExamIdentity({ details, exams: [{ name: "TRT-4 2026" }] })).toBe("TRT-4 2026");
     expect(toExamIdentity({ details: { targetPosition: "Analista" }, exams: [] })).toBeNull();
   });
+
+  it("never names a class's own test by what its class calls it", () => {
+    const details = { classTest: true, examName: "Prova do Prof. Lima, turma 3B" };
+
+    expect(toExamIdentity({ details, exams: [] })).toBeNull();
+  });
 });

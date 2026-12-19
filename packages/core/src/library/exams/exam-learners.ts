@@ -11,7 +11,7 @@ import {
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { isExamCountryOwed } from "../../view-models/onboarding/onboarding-steps";
 import { getReferenceSyllabusNeed } from "../curriculum/goal-curriculum-inputs";
-import { toExamIdentity, toSharedContext } from "../curriculum/shared-graph-prompt";
+import { toSharedContext } from "../curriculum/shared-graph-prompt";
 import { courseFollowersFilter } from "../products/course-release";
 import { readsProductPage } from "../products/product-pages";
 import { linkGoalSources } from "../sources/link-goal-sources";
@@ -285,7 +285,7 @@ export async function getResearchGoal(goalId: string) {
 
 /** The position decides which notice research reads; the plan's own call keeps it from providers that train. */
 function toResearchedExam({ details, title }: { details: unknown; title: string }): string {
-  const name = toExamIdentity({ details, exams: [] });
+  const name = getString(details, "examName")?.trim() || null;
   const position = getString(details, "targetPosition")?.trim();
 
   return name && position ? `${name}, ${position}` : (name ?? title);

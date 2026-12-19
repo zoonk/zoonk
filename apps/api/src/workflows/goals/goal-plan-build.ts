@@ -1,4 +1,7 @@
-import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
+import {
+  type CurriculumScope,
+  keepMaterialPrivate,
+} from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { startPairLevelTest } from "./goal-ahead";
 import { resolveGoalAudience } from "./goal-audience";
@@ -10,7 +13,7 @@ import { type GoalRunContext } from "./goal-run-context";
 import {
   classifyGoalScopeStep,
   decideGoalScopeStep,
-  keepMaterialPrivate,
+  recordFollowUpsReadStep,
 } from "./steps/goal-curriculum-steps";
 
 type BuiltPlan = {
@@ -22,15 +25,28 @@ type BuiltPlan = {
   scope: CurriculumScope;
 };
 
+/** The scope classifier reads follow-up answers, so it reads them after recording that it does. */
+function readScopeInputs(loaded: GoalCurriculumInputs): Promise<GoalCurriculumInputs | null> {
+  return loaded.followUps.length > 0
+    ? recordFollowUpsReadStep(loaded.goal.id)
+    : Promise.resolve(loaded);
+}
+
 export async function buildPlan({
   context,
-  initial,
+  initial: loaded,
   input,
 }: {
   context: GoalRunContext;
   initial: GoalCurriculumInputs;
   input: GoalContentInput;
 }): Promise<BuiltPlan | null> {
+  const initial = await readScopeInputs(loaded);
+
+  if (!initial) {
+    return null;
+  }
+
   const decided = decideBuildScope({ context, initial, input });
   const rebuild = Boolean(input.rebuild);
 

@@ -1,16 +1,16 @@
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
-import { beginGoalCurriculum } from "@zoonk/core/library/curriculum/begin-goal-curriculum";
+import {
+  beginGoalCurriculum,
+  recordFollowUpsRead,
+} from "@zoonk/core/library/curriculum/begin-goal-curriculum";
 import {
   type RunScope,
   checkGraphCoverage,
   checkGraphMembers,
   classifyGoalScope,
 } from "@zoonk/core/library/curriculum/check-goal-graph";
-import {
-  type CurriculumScope,
-  toPrivateScope,
-} from "@zoonk/core/library/curriculum/curriculum-scope";
+import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import {
   type GoalCurriculumInputs,
   loadGoalCurriculumInputs,
@@ -43,14 +43,10 @@ export async function loadGoalCurriculumStep(goalId: string): Promise<GoalCurric
   return loadGoalCurriculumInputs(goalId);
 }
 
-export function keepMaterialPrivate({
-  inputs,
-  scope,
-}: {
-  inputs: Pick<GoalCurriculumInputs, "goal" | "hasMaterial">;
-  scope: CurriculumScope;
-}): CurriculumScope {
-  return inputs.hasMaterial && !scope.ownerId ? toPrivateScope(inputs.goal) : scope;
+export async function recordFollowUpsReadStep(goalId: string) {
+  "use step";
+
+  return recordFollowUpsRead(goalId);
 }
 
 export async function classifyGoalScopeStep(input: RunScope & { inputs: GoalCurriculumInputs }) {

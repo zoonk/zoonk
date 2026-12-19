@@ -2,10 +2,11 @@ import { type SkillGraphParams } from "@zoonk/ai/tasks/curriculum/skill-graph-ca
 import { WORK_FIELDS } from "@zoonk/ai/tasks/items/work-fields";
 import { type GoalKind } from "@zoonk/db";
 import { isCountryCode } from "@zoonk/utils/countries";
-import { getString } from "@zoonk/utils/json";
+import { getString, isJsonObject } from "@zoonk/utils/json";
 import { LANGUAGE_CODE_PATTERN, getLanguageName } from "@zoonk/utils/languages";
 import { z } from "zod";
 import { type OnboardingQuestion } from "../../view-models/onboarding/onboarding-contract";
+import { isClassTest } from "../../view-models/onboarding/onboarding-steps";
 import { type CurriculumScope } from "./curriculum-scope";
 import { type GoalCurriculumInputs } from "./goal-curriculum-inputs";
 
@@ -49,7 +50,10 @@ export function toSharedContext(
   return shared.length > 0 ? JSON.stringify(Object.fromEntries(shared)) : undefined;
 }
 
-/** The exam's notice names it once one is linked; until then, the exam onboarding understood. */
+/**
+ * The exam's notice names it once one is linked; until then, the exam onboarding understood. A
+ * class's own test has only its class's name for it, so it gets none.
+ */
 export function toExamIdentity({
   details,
   exams,
@@ -57,7 +61,10 @@ export function toExamIdentity({
   details: unknown;
   exams: readonly { name: string }[];
 }): string | null {
-  return exams[0]?.name ?? (getString(details, "examName")?.trim() || null);
+  const said =
+    isJsonObject(details) && !isClassTest(details) ? getString(details, "examName") : null;
+
+  return exams[0]?.name ?? (said?.trim() || null);
 }
 
 /** A language goal's content is shared by the language it teaches, named in the learner's. */
@@ -88,6 +95,24 @@ export function toSharedGoalName({
   return goal.kind === "language" && goal.targetLanguage
     ? toLanguageGoal({ language, targetLanguage: goal.targetLanguage })
     : null;
+}
+
+type FollowUpInputs = Pick<
+  GoalCurriculumInputs,
+  "followUps" | "goal" | "hasMaterial" | "sourceCourse" | "startedCourse"
+>;
+
+/**
+ * The scope classifier reads a goal's follow-up answers, unless a started course, the language it
+ * teaches or the learner's own material decides the scope first.
+ */
+export function isScopeReadingFollowUps(inputs: FollowUpInputs): boolean {
+  return (
+    inputs.followUps.length > 0 &&
+    !inputs.hasMaterial &&
+    !(inputs.startedCourse ?? inputs.sourceCourse) &&
+    !(inputs.goal.kind === "language" && inputs.goal.targetLanguage)
+  );
 }
 
 type ScopedInputs = Pick<
@@ -128,11 +153,12 @@ export function getGraphQuestions({
       : PRIVATE_GRAPH_QUESTIONS;
   }
 
-  if (inputs.goal.kind === "language" || isSharedExamGraph({ inputs, scope })) {
-    return [];
-  }
+  const shared: OnboardingQuestion[] =
+    inputs.goal.kind === "language" || isSharedExamGraph({ inputs, scope })
+      ? []
+      : ["purpose", "level"];
 
-  return ["purpose", "level"];
+  return isScopeReadingFollowUps(inputs) ? [...shared, "followUps"] : shared;
 }
 
 /** The only answers the build waits for. Any other one it reads rebuilds the plan. */

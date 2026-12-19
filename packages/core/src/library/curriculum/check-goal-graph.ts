@@ -14,6 +14,12 @@ import { toLanguageGoal, toScopedGraphPrompt } from "./shared-graph-prompt";
 
 export type RunScope = { analytics?: ContentAnalytics; workflowRunId: string };
 
+function toAnswered(followUps: GoalCurriculumInputs["followUps"]) {
+  return followUps.flatMap(({ answer, question }) =>
+    answer?.trim() ? [{ answer: answer.trim(), question }] : [],
+  );
+}
+
 export async function classifyGoalScope({
   analytics,
   inputs,
@@ -21,6 +27,11 @@ export async function classifyGoalScope({
 }: RunScope & { inputs: GoalCurriculumInputs }): Promise<CurriculumScope> {
   const { goal } = inputs;
   const startedCourse = inputs.startedCourse ?? inputs.sourceCourse;
+
+  // Lessons from the learner's own material cite it, whatever else the goal is.
+  if (inputs.hasMaterial) {
+    return toPrivateScope(goal);
+  }
 
   const shared = {
     audience: goal.audience ?? null,
@@ -42,15 +53,11 @@ export async function classifyGoalScope({
     };
   }
 
-  // Lessons from the learner's own material cite it, a shared graph never reads the learner's
-  // answers to follow-up questions, and only a class decides what its own test covers, so none of
-  // them is shared.
-  if (inputs.hasMaterial || inputs.classTest || inputs.asksFollowUps) {
-    return toPrivateScope(goal);
-  }
-
+  // A class test or a goal narrowed by follow-up answers is shared when the classifier finds a
+  // general subject: the shared graph reads that subject, never the learner's words.
   const { data } = await classifyGoalSpecificity({
     analytics: toContentAnalytics({ analytics, scope: shared, workflowRunId }),
+    followUps: toAnswered(inputs.followUps),
     goal: goal.prompt,
     language: goal.language,
   });

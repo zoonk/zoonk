@@ -16,9 +16,8 @@ import { toIsoDate } from "../../plans/path/plan-date";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type OnboardingQuestion } from "../../view-models/onboarding/onboarding-contract";
 import {
-  getFollowUpQuestions,
+  getFollowUps,
   getMissingQuestions,
-  isClassTest,
   isPlanQuestion,
 } from "../../view-models/onboarding/onboarding-steps";
 import { getContentCountryScope } from "../content-country";
@@ -78,11 +77,9 @@ export type GoalCurriculumInputs = {
   exams: CandidateExam[];
   blueprintReference: { text: string; title: string } | null;
   references: { text: string; title: string }[];
-  /** Its reading asked the learner follow-up questions, which only a private graph reads. */
-  asksFollowUps: boolean;
+  /** Questions its reading asked about an unusual goal; the scope classifier reads the answers. */
+  followUps: { answer: string | null; question: string }[];
   hasMaterial: boolean;
-  /** A test the learner's own teacher or course sets, which only their class describes. */
-  classTest: boolean;
   hasPlanGraph: boolean;
   /** A learn goal written again keeps the courses its plan teaches in. */
   planCourses: PlanCourse[];
@@ -274,11 +271,10 @@ export async function loadGoalCurriculumInputs(
   });
 
   return {
-    asksFollowUps: getFollowUpQuestions(details).length > 0,
     blueprintReference: blueprint,
-    classTest: goal.kind === "exam" && isClassTest(details),
     examIdentity: goal.kind === "exam" ? toExamIdentity({ details, exams }) : null,
     exams,
+    followUps: getFollowUps(details),
     goal: {
       audience: goal.audience,
       contentCountry: country,

@@ -4,7 +4,7 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type CurriculumScope } from "./curriculum-scope";
 import { type GoalCurriculumInputs, loadGoalCurriculumInputs } from "./goal-curriculum-inputs";
-import { getGraphQuestions } from "./shared-graph-prompt";
+import { getGraphQuestions, isScopeReadingFollowUps } from "./shared-graph-prompt";
 
 /** Internal workflow bridge: the goal comes from its authorized run. */
 export async function beginGoalCurriculum({
@@ -32,6 +32,30 @@ export async function beginGoalCurriculum({
   });
 
   // An earlier edit is in this read; a later edit sees the recorded questions and owes a rebuild.
+  return loadGoalCurriculumInputs(goalId);
+}
+
+/**
+ * Internal workflow bridge: the goal comes from its authorized run. The scope classifier reads the
+ * follow-up answers before the build records what it read, so this records them first: an answer
+ * saved after this read sees the question recorded and owes a rebuild.
+ */
+export async function recordFollowUpsRead(goalId: string): Promise<GoalCurriculumInputs | null> {
+  const inputs = await loadGoalCurriculumInputs(goalId);
+
+  if (!inputs || !isScopeReadingFollowUps(inputs)) {
+    return inputs;
+  }
+
+  await writeLearnerChange({ userId: inputs.goal.userId }, async (tx) => {
+    const saved = await tx.goal.updateMany({
+      data: { curriculumQuestions: { push: "followUps" } },
+      where: { NOT: { curriculumQuestions: { has: "followUps" } }, id: goalId },
+    });
+
+    return saved.count > 0 ? null : unchanged(null);
+  });
+
   return loadGoalCurriculumInputs(goalId);
 }
 

@@ -243,16 +243,16 @@ describe(saveGoalOpening, () => {
 
     const saved = await Promise.all([
       saveGoalOpening({
-        country: null,
         goalId: goal.id,
         lessonId: first.id,
         opening: firstOpening,
+        scope: { country: null, ownerId: null },
       }),
       saveGoalOpening({
-        country: null,
         goalId: goal.id,
         lessonId: second.id,
         opening: secondOpening,
+        scope: { country: null, ownerId: null },
       }),
     ]);
 
@@ -263,14 +263,16 @@ describe(saveGoalOpening, () => {
 
     await expect(
       saveGoalOpening({
-        country: null,
         goalId: goal.id,
         lessonId: second.id,
         opening: secondOpening,
+        scope: { country: null, ownerId: null },
       }),
     ).resolves.toStrictEqual(kept);
 
-    await expect(readSavedGoalOpening(goal.id, null)).resolves.toStrictEqual({
+    await expect(
+      readSavedGoalOpening(goal.id, { country: null, ownerId: null }),
+    ).resolves.toStrictEqual({
       lesson: kept?.lesson,
       skill: kept?.lesson.id === first.id ? firstOpening : secondOpening,
     });
@@ -278,6 +280,34 @@ describe(saveGoalOpening, () => {
 });
 
 describe(readSavedGoalOpening, () => {
+  it("never hands a learner's private opening to a shared build, even once it started", async () => {
+    const user = await userFixture();
+
+    const [goal, lesson, course, skill] = await Promise.all([
+      goalFixture({ userId: user.id }),
+      libraryLessonFixture(),
+      courseFixture({ userId: user.id, visibility: "private" }),
+      skillFixture(),
+    ]);
+
+    await saveGoalOpening({
+      goalId: goal.id,
+      lessonId: lesson.id,
+      opening: openingFor({ course, skill }),
+      scope: { country: null, ownerId: user.id },
+    });
+
+    await prisma.goal.update({ data: { openingStartedAt: new Date() }, where: { id: goal.id } });
+
+    await expect(
+      readSavedGoalOpening(goal.id, { country: null, ownerId: user.id }),
+    ).resolves.toMatchObject({ lesson: { id: lesson.id } });
+
+    await expect(
+      readSavedGoalOpening(goal.id, { country: null, ownerId: null }),
+    ).resolves.toBeNull();
+  });
+
   it("keeps a saved opening only for its goal audience", async () => {
     const user = await userFixture();
 
@@ -289,23 +319,26 @@ describe(readSavedGoalOpening, () => {
     ]);
 
     const request = {
-      country: null,
       goalId: goal.id,
       lessonId: lesson.id,
       opening: openingFor({ course, skill }),
+      scope: { country: null, ownerId: null },
     };
 
     await saveGoalOpening(request);
     await prisma.goal.update({ data: { audience: "practitioner" }, where: { id: goal.id } });
 
-    await expect(readSavedGoalOpening(goal.id, null, "practitioner")).resolves.toBeNull();
+    await expect(
+      readSavedGoalOpening(goal.id, { audience: "practitioner", country: null, ownerId: null }),
+    ).resolves.toBeNull();
+
     await expect(saveGoalOpening(request)).resolves.toBeNull();
 
-    await saveGoalOpening({ ...request, audience: "practitioner" });
+    await saveGoalOpening({ ...request, scope: { ...request.scope, audience: "practitioner" } });
 
-    await expect(readSavedGoalOpening(goal.id, null, "practitioner")).resolves.toMatchObject({
-      lesson: { id: lesson.id },
-    });
+    await expect(
+      readSavedGoalOpening(goal.id, { audience: "practitioner", country: null, ownerId: null }),
+    ).resolves.toMatchObject({ lesson: { id: lesson.id } });
   });
 
   it("keeps a legacy opening without a country reading in its original country", async () => {
@@ -326,11 +359,13 @@ describe(readSavedGoalOpening, () => {
       where: { id: goal.id },
     });
 
-    await expect(readSavedGoalOpening(goal.id, "PT")).resolves.toBeNull();
+    await expect(
+      readSavedGoalOpening(goal.id, { country: "PT", ownerId: null }),
+    ).resolves.toBeNull();
 
-    await expect(readSavedGoalOpening(goal.id, null)).resolves.toMatchObject({
-      lesson: { id: first.id },
-    });
+    await expect(
+      readSavedGoalOpening(goal.id, { country: null, ownerId: null }),
+    ).resolves.toMatchObject({ lesson: { id: first.id } });
   });
 
   it("never reuses an opening from another country when rebuilding", async () => {
@@ -342,26 +377,28 @@ describe(readSavedGoalOpening, () => {
     ]);
 
     await saveGoalOpening({
-      country: null,
       goalId: goal.id,
       lessonId: first.id,
       opening: {
         ...openingFor({ course, skill }),
         course: { ...openingFor({ course, skill }).course, countrySpecific: true },
       },
+      scope: { country: null, ownerId: null },
     });
 
-    await expect(readSavedGoalOpening(goal.id, "PT")).resolves.toBeNull();
+    await expect(
+      readSavedGoalOpening(goal.id, { country: "PT", ownerId: null }),
+    ).resolves.toBeNull();
 
-    await expect(readSavedGoalOpening(goal.id, null)).resolves.toMatchObject({
-      lesson: { id: first.id },
-    });
+    await expect(
+      readSavedGoalOpening(goal.id, { country: null, ownerId: null }),
+    ).resolves.toMatchObject({ lesson: { id: first.id } });
 
     await prisma.course.update({ data: { country: "PT" }, where: { id: course.id } });
 
-    await expect(readSavedGoalOpening(goal.id, "PT")).resolves.toMatchObject({
-      skill: { course: { countrySpecific: true } },
-    });
+    await expect(
+      readSavedGoalOpening(goal.id, { country: "PT", ownerId: null }),
+    ).resolves.toMatchObject({ skill: { course: { countrySpecific: true } } });
   });
 });
 
