@@ -1,6 +1,7 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
+import { PRACTICE_WALKS } from "../practice-walks";
 import { type LessonSpecExpected } from "./visual-test-cases";
 
 const ACTIVITY_TEMPLATES: LessonSpecParams["activityTemplates"] = listPlannerTemplates();
@@ -40,6 +41,12 @@ const PYTHON_CHAPTER = {
 } as const;
 
 export const PRACTICE_TEST_CASES: PracticeCase[] = [
+  ...PRACTICE_WALKS.map(({ expectations, id, input, templates }): PracticeCase => ({
+    expectations: `${expectations} ${templates.length > 0 ? "Keep a real practice using the available tool." : "Keep a check and record the skill, intended action, nearest tool and its limitation."} Reject any practice solvable by surface cues alone.`,
+    expected: { practiceTemplates: templates },
+    id,
+    userInput: { ...input, activityTemplates: ACTIVITY_TEMPLATES },
+  })),
   practiceCase({
     chapterTitle: "Orçamento pessoal mensal",
     country: null,

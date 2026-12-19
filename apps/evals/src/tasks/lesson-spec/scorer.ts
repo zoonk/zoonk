@@ -102,6 +102,21 @@ function getTemplateProblem({
     : null;
 }
 
+function hasMissingTool(lesson: LessonSpec) {
+  return lesson.practiceLosses?.some(({ action, limitation, reason, screen, skill, template }) => {
+    const planned = lesson.screens[screen];
+
+    return (
+      reason === "missingTool" &&
+      planned?.kind === "application" &&
+      !planned.activityTemplate &&
+      [skill, action, template, limitation].every(
+        (value) => typeof value === "string" && value.trim().length > 0,
+      )
+    );
+  });
+}
+
 function getPracticeTemplateProblem({
   lessons,
   templates,
@@ -110,9 +125,13 @@ function getPracticeTemplateProblem({
   templates: readonly string[];
 }): string | null {
   if (templates.length === 0) {
-    return lessons.some(({ screens }) => screens.some((screen) => isPlannedActivity(screen)))
-      ? "No tool lets the learner perform this skill."
-      : null;
+    if (lessons.some(({ screens }) => screens.some((screen) => isPlannedActivity(screen)))) {
+      return "No tool lets the learner perform this skill.";
+    }
+
+    return lessons.every((lesson) => hasMissingTool(lesson))
+      ? null
+      : "A check replaced practice without recording the skill, action, nearest tool and limitation.";
   }
 
   const practiced = lessons.some((lesson) =>
