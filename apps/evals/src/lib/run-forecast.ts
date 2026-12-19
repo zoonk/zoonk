@@ -12,7 +12,7 @@ import { loadScores, outputsToScore } from "./eval-runner";
 import { evalTier } from "./eval-tier";
 import { formatDollars } from "./format";
 import { type JudgeMode, SCORING_JUDGE_MODEL_ID } from "./judge";
-import { average } from "./math";
+import { average, sum } from "./math";
 import { type ModelConfig } from "./models";
 import { runsToGenerate } from "./output-generator";
 import { getAllOutputsForTask } from "./output-loader";
@@ -80,9 +80,9 @@ function describeHistory({
 /**
  * A model's own saved runs on the task price its next ones at the tier they'll run at, with the
  * calls the eval made around them. A text model new to the task is priced at its rates on the
- * tokens the task's other models spent, a rough guide; anything else new to the task has no price
- * to go on. A run that measured $0 billed in units no output recorded (seconds of audio, say), so
- * its price is unknown too.
+ * tokens the task's other models spent in every call of a run, a rough guide; anything else new to
+ * the task has no price to go on. A run that measured $0 without recording that it made no call
+ * billed in units no output recorded (seconds of audio, say), so its price is unknown too.
  */
 function priceRun({
   model,
@@ -119,8 +119,8 @@ function priceRun({
       priceEach({
         history: own,
         planned,
-        price: (runs) =>
-          average(
+        price: (runs) => {
+          const cost = average(
             runs.map(
               (run) =>
                 getRunCost({
@@ -130,13 +130,16 @@ function priceRun({
                   run,
                 }) + getCallsCost({ calls: run.extraCalls ?? [], prices }),
             ),
-          ),
+          );
+
+          return cost > 0 || runs.every((run) => run.calls?.length === 0) ? cost : null;
+        },
       }),
     );
 
-    return usd
-      ? { basis: describeHistory({ history: own, noun: "run", planned, verb: "estimated" }), usd }
-      : null;
+    return usd === null
+      ? null
+      : { basis: describeHistory({ history: own, noun: "run", planned, verb: "estimated" }), usd };
   }
 
   const others = [...outputs.values()].flat();
@@ -149,16 +152,27 @@ function priceRun({
     priceEach({
       history: others,
       planned,
-      price: (runs) =>
-        getCallCost({
-          modelId: model.gatewayModelId,
-          prices,
-          serviceTier: tier(model.gatewayModelId),
-          usage: {
-            inputTokens: average(runs.map((run) => run.inputTokens)),
-            outputTokens: average(runs.map((run) => run.outputTokens)),
-          },
-        }),
+      price: (runs) => {
+        const usage = runs.map((run) =>
+          run.calls?.length ? run.calls.map((call) => call.usage) : [run],
+        );
+
+        return (
+          getCallCost({
+            modelId: model.gatewayModelId,
+            prices,
+            serviceTier: tier(model.gatewayModelId),
+            usage: {
+              inputTokens: average(
+                usage.map((calls) => sum(calls.map((call) => call.inputTokens))),
+              ),
+              outputTokens: average(
+                usage.map((calls) => sum(calls.map((call) => call.outputTokens))),
+              ),
+            },
+          }) + average(runs.map((run) => getCallsCost({ calls: run.extraCalls ?? [], prices })))
+        );
+      },
     }),
   );
 

@@ -498,13 +498,18 @@ async function checkPendingGeneration({
 
   const pending = runs.filter((run) => !sealed.includes(run));
 
-  const history = slotForecastCosts(
-    sealed.flatMap((run, index) =>
-      run?.challenger && !frozen.slots[index]?.challenger
-        ? [{ runId: runIdOf(run), slot: run.challenger }]
-        : [],
+  const saved = await source(options.task.id, `${frozen.challengerModel}@current`);
+
+  const history = [
+    ...slotForecastCosts(
+      sealed.flatMap((run, index) =>
+        run?.challenger && !frozen.slots[index]?.challenger
+          ? [{ runId: runIdOf(run), slot: run.challenger }]
+          : [],
+      ),
     ),
-  );
+    ...saved.forecastCosts,
+  ];
 
   const blobs = new Map(
     Object.entries(await readOutputs(dir, { controls: frozen.controls, runsCompared: runs })),
