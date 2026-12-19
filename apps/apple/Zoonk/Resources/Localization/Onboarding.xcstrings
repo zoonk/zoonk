@@ -18275,65 +18275,6 @@
         }
       }
     },
-    "This tells me which parts of the exam to put in your plan." : {
-      "comment" : "The buddy, under an exam's optional choices, such as a language section",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "So weiß ich, welche Prüfungsteile ich in deinen Plan aufnehmen soll."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esto me indica qué partes del examen incluir en tu plan."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ça me permet de savoir quelles parties de l’examen ajouter à ton plan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Così capisco quali parti dell’esame inserire nel tuo piano."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習計画にどの試験項目を入れるか、これでわかります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이걸 보면 시험의 어떤 파트를 계획에 넣을지 알 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dzięki temu wiem, które części egzaminu uwzględnić w twoim planie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Isso me diz quais partes da prova incluir no seu plano."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu, sınavın hangi bölümlerini planına ekleyeceğimi gösteriyor."
-          }
-        }
-      }
-    },
     "This tells me which situations to practice with you." : {
       "comment" : "The buddy, under the question of why the learner learns a language",
       "localizations" : {
