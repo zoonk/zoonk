@@ -81,6 +81,8 @@ export const decisionSchema = z.object({
       date: z.string(),
       deliveryByLanguage: z.record(z.string(), deliverySchema),
       losses: z.int(),
+      /** Waits measured at another tier than production's, shown but never compared. */
+      measuredLatency: z.object({ p50: z.number(), p95: z.number(), tier: z.string() }).optional(),
       missingMatches: z.int(),
       p50: z.number().nullable(),
       p95: z.number().nullable(),

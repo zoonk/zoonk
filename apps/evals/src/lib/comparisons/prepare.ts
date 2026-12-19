@@ -4,10 +4,12 @@ import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import z from "zod";
 import { getTestCaseLanguage } from "../case-languages";
 import { settleWithConcurrency } from "../concurrency";
-import { getRunCost } from "../cost";
+import { getRunCost, priceAtProductionTier } from "../cost";
+import { measuredTier } from "../eval-tier";
 import { captureEvalImages } from "../image-files";
 import { assertTakesNewRuns, supportsModel } from "../models";
 import { GENERATION_CONCURRENCY, generateComparisonRun } from "../output-generator";
+import { assertPromptsCurrent } from "../stale-prompts";
 import { type RegisteredTask } from "../types";
 import { assertControlLanguages } from "./controls";
 import { confirmForecast, forecastKeySolves, forecastReads } from "./forecast";
@@ -404,6 +406,7 @@ async function freeze(options: PrepareOptions) {
 
   if (generate) {
     assertTakesNewRuns(challenger.model);
+    await assertPromptsCurrent([task.id]);
   }
 
   const generation = generationForecast({ generate, history: challenger.forecastCosts, slots });
@@ -475,6 +478,7 @@ async function checkPendingGeneration({
   }
 
   assertTakesNewRuns(resolveModel(frozen.challengerModel));
+  await assertPromptsCurrent([options.task.id]);
 
   if (!resumed || options.confirm) {
     return;
@@ -589,8 +593,10 @@ async function generateSlot({
     throw new Error("Missing frozen case.");
   }
 
+  const model = resolveModel(frozen.challengerModel);
+
   const result = await generateComparisonRun({
-    model: resolveModel(frozen.challengerModel),
+    model,
     runNumber: run.run,
     sourceHash,
     task,
@@ -608,6 +614,7 @@ async function generateSlot({
     const costUsd = getRunCost({
       model: { gatewayModelId: entry.generation.model },
       prices: GATEWAY_PRICES,
+      projection: model.kind === "generation" ? priceAtProductionTier(task.id) : undefined,
       run: entry,
     });
 
@@ -627,6 +634,7 @@ async function generateSlot({
         costUsd,
         durationMs: entry.duration,
         hash: hash(output),
+        latencyTier: measuredTier(entry.calls),
         ...(task.output === "image" ? { mediaType: "image/webp" as const } : {}),
         reasoning: entry.generation.reasoning,
         systemPromptHash: produced.systemPromptHash,

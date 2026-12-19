@@ -1,6 +1,7 @@
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import z from "zod";
-import { getRunCost } from "../cost";
+import { getRunCost, priceAtProductionTier } from "../cost";
+import { evalTier, measuredTier } from "../eval-tier";
 import { evalImageDigest, readEvalImage } from "../image-files";
 import { DEFAULT_REASONING, getModelById } from "../models";
 import { loadModelOutputs } from "../output-loader";
@@ -196,6 +197,7 @@ async function savedArtifact({
       costUsd,
       durationMs: entry.duration,
       hash: hash(captured.output),
+      latencyTier: measuredTier(entry.calls),
       ...(image ? { mediaType: "image/webp" as const } : {}),
       reasoning: entry.generation?.reasoning,
       systemPromptHash: variant.systemPromptHash,
@@ -227,7 +229,7 @@ export async function source(taskId: RegisteredTask["id"], spec: string): Promis
         getRunCost({
           model: { gatewayModelId: run.generation?.model ?? model.gatewayModelId },
           prices: GATEWAY_PRICES,
-          projectFor: model.kind === "generation" ? taskId : undefined,
+          projection: model.kind === "generation" ? evalTier : undefined,
           run,
         }),
       ),
@@ -301,7 +303,7 @@ export async function source(taskId: RegisteredTask["id"], spec: string): Promis
       costUsd: getRunCost({
         model: { gatewayModelId: candidate.gatewayModelId },
         prices: GATEWAY_PRICES,
-        projectFor: model.kind === "generation" ? taskId : undefined,
+        projection: model.kind === "generation" ? priceAtProductionTier(taskId) : undefined,
         run: candidate.entry,
       }),
     }));

@@ -3,14 +3,14 @@ import { RUNS_PER_TEST_CASE } from "@/tasks";
 import { GatewayError } from "@ai-sdk/gateway";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type BilledCall } from "@zoonk/ai/provenance/billed-calls";
-import { taskServiceTier } from "@zoonk/ai/provider-options";
 import { logInfo, logWarning, reportFailure } from "@zoonk/utils/logger";
 import { APICallError, NoObjectGeneratedError, RetryError } from "ai";
 import { generationSourceHash } from "./comparisons/generation-source";
 import { hash, hashJson } from "./comparisons/identity";
 import { settleWithCheckpoints } from "./concurrency";
-import { getFailedRunsCost } from "./cost";
+import { getFailedRunsCost, priceAtProductionTier } from "./cost";
 import { getImageRunsToReplace } from "./eval-runner";
+import { measuredTier, productionTier, runAtProductionTier } from "./eval-tier";
 import {
   type ModelConfig,
   assertTakesNewRuns,
@@ -50,21 +50,8 @@ function getTaskRunner({ model, task }: { model: ModelConfig; task: RegisteredTa
   return task.evaluate;
 }
 
-function getTaskRunInput({
-  model,
-  task,
-  testCase,
-}: {
-  model: ModelConfig;
-  task: RegisteredTask;
-  testCase: TestCase;
-}) {
-  return {
-    ...testCase.userInput,
-    ...generationModelSettings(model),
-    ...(model.kind === "generation" && { serviceTier: taskServiceTier(task.id) }),
-    useFallback: false,
-  };
+function getTaskRunInput({ model, testCase }: { model: ModelConfig; testCase: TestCase }) {
+  return { ...testCase.userInput, ...generationModelSettings(model), useFallback: false };
 }
 
 function effectiveReasoning({
@@ -136,7 +123,7 @@ async function generateOutputForTestCase({
 
   const testCaseId = getTestCaseRunId({ runNumber, testCaseId: testCase.id });
   const runTask = getTaskRunner({ model, task });
-  const input = { ...getTaskRunInput({ model, task, testCase }), runId: testCaseId };
+  const input = { ...getTaskRunInput({ model, testCase }), runId: testCaseId };
   const billed: BilledCall[] = [];
   const calls: ModelCall[] = [];
 
@@ -278,11 +265,17 @@ function createModelOutputs({
   };
 }
 
+type GenerationOptions = {
+  /** Runs at the task's production tier, redoing saved runs measured at another one. */
+  latency?: boolean;
+  runsPerTestCase?: number;
+};
+
 /** Returns the outputs it wrote, leaving out saved ones and failed runs. */
 export async function generateOutputs(
   task: RegisteredTask,
   modelId: string,
-  { runsPerTestCase = RUNS_PER_TEST_CASE }: { runsPerTestCase?: number } = {},
+  { latency = false, runsPerTestCase = RUNS_PER_TEST_CASE }: GenerationOptions = {},
 ): Promise<OutputEntry[]> {
   const safeModelId = modelId.replaceAll(/[\r\n]/gu, "");
   const model = getModelById(modelId);
@@ -293,23 +286,53 @@ export async function generateOutputs(
 
   assertTakesNewRuns(model);
 
-  const generate = () => generateModelOutputs({ model, runsPerTestCase, safeModelId, task });
+  const generate = () =>
+    generateModelOutputs({ latency, model, runsPerTestCase, safeModelId, task });
 
-  return task.output === "image" ? withImageGeneration(task.id, modelId, generate) : generate();
+  const tiered = latency ? () => runAtProductionTier(task.id, generate) : generate;
+
+  return task.output === "image" ? withImageGeneration(task.id, modelId, tiered) : tiered();
 }
 
-/** The runs a generation would make: ones with no saved output, and saved images to redo. */
+function latencyRunsToReplace({
+  existingOutputs,
+  model,
+  taskId,
+}: {
+  existingOutputs: ModelOutputs;
+  model: ModelConfig;
+  taskId: RegisteredTask["id"];
+}): Set<string> {
+  const production = productionTier({ modelId: model.gatewayModelId, taskId }) ?? "standard";
+
+  return new Set(
+    existingOutputs.outputs
+      .filter((entry) => measuredTier(entry.calls) !== production)
+      .map((entry) => entry.testCaseId),
+  );
+}
+
+/**
+ * The runs a generation would make: ones with no saved output, saved images to redo, and for a
+ * latency sample the saved runs measured at another tier than production's.
+ */
 export async function runsToGenerate(
   task: RegisteredTask,
   modelId: string,
-  runsPerTestCase: number,
+  { latency, runsPerTestCase }: Required<GenerationOptions>,
 ): Promise<{ existingOutputs: ModelOutputs | null; runs: TestCaseRun[] }> {
   const existingOutputs = await loadModelOutputs(task.id, modelId);
+  const model = getModelById(modelId);
 
-  const replaceRuns =
+  const images =
     task.output === "image" && existingOutputs
       ? await getImageRunsToReplace(task, existingOutputs)
       : new Set<string>();
+
+  const replaceRuns =
+    latency && existingOutputs && model
+      ? images.union(latencyRunsToReplace({ existingOutputs, model, taskId: task.id }))
+      : images;
 
   const runs = collectTestCaseRuns({
     existingEntries: existingOutputs?.outputs ?? [],
@@ -322,11 +345,13 @@ export async function runsToGenerate(
 }
 
 async function generateModelOutputs({
+  latency,
   model,
   runsPerTestCase,
   safeModelId,
   task,
 }: {
+  latency: boolean;
   model: ModelConfig;
   runsPerTestCase: number;
   safeModelId: string;
@@ -339,17 +364,20 @@ async function generateModelOutputs({
     `Total test cases: ${task.testCases.length} (${task.testCases.length * runsPerTestCase} runs)`,
   );
 
-  const { existingOutputs, runs: runsToExecute } = await runsToGenerate(
-    task,
-    modelId,
+  const { existingOutputs, runs: runsToExecute } = await runsToGenerate(task, modelId, {
+    latency,
     runsPerTestCase,
-  );
+  });
 
   const existingEntries = existingOutputs?.outputs ?? [];
   const replacing = runsToExecute.filter((run) => run.replacing).length;
 
   if (replacing > 0) {
-    logInfo(`Replacing ${replacing} images without a score`);
+    logInfo(
+      latency
+        ? `Rerunning ${replacing} saved runs at the production tier`
+        : `Replacing ${replacing} images without a score`,
+    );
   }
 
   logInfo(`Generating ${runsToExecute.length} new outputs`);
@@ -433,6 +461,8 @@ export async function generateComparisonRun(args: {
       costUsd: getFailedRunsCost({
         failedRuns: [{ testCaseId: attempt.testCaseId, ...toRunCalls(attempt) }],
         prices: GATEWAY_PRICES,
+        projection:
+          args.model.kind === "generation" ? priceAtProductionTier(args.task.id) : undefined,
       }),
       message: attempt.message || undefined,
       output: null,

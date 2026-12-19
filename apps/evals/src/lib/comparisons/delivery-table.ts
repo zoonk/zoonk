@@ -1,4 +1,7 @@
-import { meetsLatencyBudget, summarizeLatency } from "../latency";
+import { TASK_WAITS } from "@zoonk/ai/task-waits";
+import { productionTier, summarizeRunLatency } from "../eval-tier";
+import { meetsLatencyBudget } from "../latency";
+import { getModelById } from "../models";
 import { checkCriteria, criterionWeight, hasBlockingCheck, hasCheckFailure } from "./check-policy";
 import { type Decision } from "./decision-schema";
 import { type caseVotes, opposite, sides, type verifiedClaims } from "./evidence";
@@ -52,12 +55,14 @@ export function deliveryTable(
       );
 
       const languagesByCase = new Map(cases.map((item) => [item.caseId, item.language]));
+      const production = sideProductionTier(comparison, subject);
 
-      const delivery = measureDelivery(
-        manifest.runsCompared,
+      const delivery = measureDelivery({
+        paired: Boolean(manifest.variants.incumbent),
+        production,
+        runs: manifest.runsCompared,
         subject,
-        Boolean(manifest.variants.incumbent),
-      );
+      });
 
       const deliveryByLanguage = Object.fromEntries(
         languages.map((language) => {
@@ -67,7 +72,12 @@ export function deliveryTable(
 
           return [
             language,
-            measureDelivery(measured, subject, Boolean(manifest.variants.incumbent)),
+            measureDelivery({
+              paired: Boolean(manifest.variants.incumbent),
+              production,
+              runs: measured,
+              subject,
+            }),
           ];
         }),
       );
@@ -125,8 +135,10 @@ export function deliveryTable(
         failures.some((failure) => failure.reason === "schema") ||
         (missing === 0 &&
           slots.length > 0 &&
-          meetsLatencyBudget({ budget: manifest.latencyBudget ?? undefined, latency: delivery }) ===
-            false);
+          meetsLatencyBudget({
+            budget: manifest.latencyBudget ?? undefined,
+            latency: delivery.latency,
+          }) === false);
 
       return {
         attempted: slots.length + failures.length,
@@ -140,6 +152,13 @@ export function deliveryTable(
         date: manifest.date,
         deliveryByLanguage,
         losses: cases.filter((item) => item.result === opposite(subject)).length,
+        ...(delivery.latency?.measuredAt && {
+          measuredLatency: {
+            p50: delivery.latency.p50,
+            p95: delivery.latency.p95,
+            tier: delivery.latency.measuredAt,
+          },
+        }),
         missingMatches: missing,
         p50: delivery.p50,
         p95: delivery.p95,
@@ -209,11 +228,32 @@ function checkFailures({
   });
 }
 
-function measureDelivery(
-  runs: Comparison["manifest"]["runsCompared"],
-  subject: (typeof sides)[number],
-  paired: boolean,
-) {
+/** The tier production runs the side's model at; unset for a model no longer listed. */
+function sideProductionTier(comparison: Comparison, subject: (typeof sides)[number]) {
+  const { taskId, variants } = comparison.manifest;
+  const model = getModelById(variants[subject]?.model ?? "");
+
+  return model && taskId in TASK_WAITS
+    ? productionTier({ modelId: model.gatewayModelId, taskId: taskId as keyof typeof TASK_WAITS })
+    : undefined;
+}
+
+/**
+ * Waits measured at another tier than production's never stand in for the learner's, so p50 and
+ * p95 stay unknown and only the budget check reads them. A slot sealed before slots named their
+ * tier ran at production's.
+ */
+function measureDelivery({
+  paired,
+  production,
+  runs,
+  subject,
+}: {
+  paired: boolean;
+  production: ReturnType<typeof sideProductionTier>;
+  runs: Comparison["manifest"]["runsCompared"];
+  subject: (typeof sides)[number];
+}) {
   const matched = runs
     .filter((run) => run.challenger && (!paired || run.incumbent))
     .flatMap((run) => (run[subject] ? [run[subject]] : []));
@@ -223,12 +263,22 @@ function measureDelivery(
     .reduce((sum, fail) => sum + fail.costUsd, 0);
 
   const cost = matched.reduce((sum, slot) => sum + slot.costUsd, failedCost);
-  const latency = summarizeLatency(matched.map((slot) => slot.durationMs));
+
+  const latency = summarizeRunLatency({
+    production,
+    runs: matched.map((slot) => ({
+      durationMs: slot.durationMs,
+      tier: slot.latencyTier ?? production ?? "standard",
+    })),
+  });
+
+  const learner = latency && !latency.measuredAt ? latency : null;
 
   return {
     costPer1000: matched.length > 0 ? (cost * 1000) / matched.length : null,
-    p50: matched.length > 0 ? latency.p50 : null,
-    p95: matched.length > 0 ? latency.p95 : null,
+    latency,
+    p50: learner?.p50 ?? null,
+    p95: learner?.p95 ?? null,
     successful: matched.length,
   };
 }

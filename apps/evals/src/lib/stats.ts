@@ -6,8 +6,9 @@ import {
   getCallsCost,
   getFailedRunsCost,
   getRunCost,
+  priceAtProductionTier,
 } from "./cost";
-import { summarizeLatency } from "./latency";
+import { type RunLatency, outputLatency, productionTier, summarizeRunLatency } from "./eval-tier";
 import { average, sum } from "./math";
 import { getModelById } from "./models";
 import { type TaskEvalResults } from "./types";
@@ -15,8 +16,8 @@ import { type TaskEvalResults } from "./types";
 export type TaskStats = {
   averageInputTokens: number;
   averageOutputTokens: number;
-  latencyP50: number | null;
-  latencyP95: number | null;
+  /** Null when the model has no runs. */
+  latency: RunLatency | null;
   costPer1000Runs: number | null;
   runCost: number;
   judgeCost: number;
@@ -57,20 +58,15 @@ export function getStatsFromResults({
     !failedRuns.some((run) => run.calls?.some((call) => call.costUsd === null));
 
   const projection =
-    model.kind === "generation"
-      ? { modelId: model.gatewayModelId, taskId: evalResults.taskId }
-      : undefined;
+    model.kind === "generation" ? priceAtProductionTier(evalResults.taskId) : undefined;
 
   const estimated = projection
     ? {
         failedCost: getFailedRunsCost({ failedRuns, prices, projection }),
-        runCosts: outputs.map((run) =>
-          getRunCost({ model, prices, projectFor: projection.taskId, run }),
-        ),
+        runCosts: outputs.map((run) => getRunCost({ model, prices, projection, run })),
       }
     : { failedCost, runCosts };
 
-  const latency = summarizeLatency(outputs.map((output) => output.duration));
   const generated = outputs.length > 0;
 
   return {
@@ -88,8 +84,10 @@ export function getStatsFromResults({
       calls: evalResults.scoringCalls ?? results.flatMap((result) => result.judge ?? []),
       prices,
     }),
-    latencyP50: generated ? latency.p50 : null,
-    latencyP95: generated ? latency.p95 : null,
+    latency: summarizeRunLatency({
+      production: productionTier({ modelId: model.gatewayModelId, taskId: evalResults.taskId }),
+      runs: outputs.map((output) => outputLatency(output)),
+    }),
     runCost: sum(runCosts) + failedCost,
   };
 }

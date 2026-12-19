@@ -135,6 +135,8 @@ const slotSchema = z.object({
   costUsd: z.number().nonnegative(),
   durationMs: z.number().nonnegative(),
   hash: digest,
+  /** The tier the wait was measured at; unset on slots sealed when evals ran at production's. */
+  latencyTier: z.enum(["flex", "priority", "standard"]).optional(),
   mediaType: z.literal("image/webp").optional(),
   reasoning: text.optional(),
   systemPromptHash: digest.optional(),

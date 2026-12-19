@@ -600,7 +600,10 @@ function eligibleChoice({
 
   const { priorities } = manifest;
   const savings = (incumbent.costPer1000 ?? 0) - (challenger.costPer1000 ?? 0);
-  const seconds = (incumbent.p95 ?? 0) - (challenger.p95 ?? 0);
+
+  const seconds =
+    incumbent.p95 === null || challenger.p95 === null ? 0 : incumbent.p95 - challenger.p95;
+
   const faster = meetsWaitTrade({ challenger, incumbent, manifest });
   const currentWins = votes.filter((vote) => vote === "incumbent").length;
   const challengerWins = votes.filter((vote) => vote === "challenger").length;
