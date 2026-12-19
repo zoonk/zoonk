@@ -7,7 +7,8 @@ import UIKit
 struct ScrollingTextField: UIViewRepresentable {
   @Binding var text: String
   @Binding var selection: TextSelection?
-  @Binding var isFocused: Bool
+  /// Without one, the field's focus is its `.focused(_:)`'s alone.
+  var isFocused: Binding<Bool>?
   let style: TypeStyle
   var returnKey = UIReturnKeyType.default
   var lines: ClosedRange<Int>?
@@ -87,13 +88,13 @@ struct ScrollingTextField: UIViewRepresentable {
       Task { @MainActor in
         guard !coordinator.isEnabled else { return }
         field.isEditable = false
-        coordinator.parent.isFocused = false
+        coordinator.parent.isFocused?.wrappedValue = false
       }
-    } else if isFocused != field.isFirstResponder {
+    } else if let isFocused, isFocused.wrappedValue != field.isFirstResponder {
       Task { @MainActor in
         if !field.isEditable {
-          coordinator.parent.isFocused = false
-        } else if coordinator.parent.isFocused {
+          coordinator.parent.isFocused?.wrappedValue = false
+        } else if coordinator.parent.isFocused?.wrappedValue == true {
           field.becomeFirstResponder()
         } else {
           field.resignFirstResponder()
@@ -263,14 +264,14 @@ struct ScrollingTextField: UIViewRepresentable {
     }
 
     func textViewDidBeginEditing(_ field: UITextView) {
-      if !parent.isFocused {
-        parent.isFocused = true
+      if parent.isFocused?.wrappedValue == false {
+        parent.isFocused?.wrappedValue = true
       }
     }
 
     func textViewDidEndEditing(_ field: UITextView) {
-      if parent.isFocused {
-        parent.isFocused = false
+      if parent.isFocused?.wrappedValue == true {
+        parent.isFocused?.wrappedValue = false
       }
     }
   }

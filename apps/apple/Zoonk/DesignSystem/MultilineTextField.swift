@@ -20,7 +20,6 @@ struct MultilineTextField: View {
   var onSubmit: (() -> Void)?
 
   @Environment(\.typeStyle) private var style
-  @State private var ownFocus = false
 
   var body: some View {
     Group {
@@ -39,7 +38,7 @@ struct MultilineTextField: View {
   private func field(text: Binding<String>, selection: Binding<TextSelection?>) -> some View {
     ZStack(alignment: .topLeading) {
       ScrollingTextField(
-        text: text, selection: selection, isFocused: isFocused ?? $ownFocus, style: style,
+        text: text, selection: selection, isFocused: isFocused, style: style,
         returnKey: returnKey, lines: lines, isReadOnly: isReadOnly, paste: paste,
         pasteImages: pasteImages, onSubmit: onSubmit
       )
