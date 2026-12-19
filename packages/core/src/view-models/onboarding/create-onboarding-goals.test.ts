@@ -460,7 +460,12 @@ describe(createPathOnboardingGoals, () => {
       const user = await userFixture();
       const photo = await uploadFixture(user.id);
       const question = "What does question 3 ask?";
-      const card = await onboardingDraftFixture({ sourceIds: [photo], userId: user.id });
+      const card = await onboardingDraftFixture({
+        prompt: question,
+        sourceIds: [photo],
+        userId: user.id,
+      });
+
       mockSession(user.id);
 
       const [goalId] = await confirm([
@@ -556,6 +561,39 @@ describe(createPathOnboardingGoals, () => {
     const goalId = created.status === "created" ? created.goals[0]?.id : undefined;
 
     await expect(findLinkedGoalIds([notes])).resolves.toStrictEqual([[goalId]]);
+  });
+
+  it("explains the question the learner's answers asked, whatever words a client sends", async () => {
+    const user = await userFixture();
+    const prompt = "Explain something";
+    const turn = {
+      answer: "Why is the sky blue?",
+      choices: [],
+      question: "What should I explain?",
+    };
+
+    const card = await onboardingDraftFixture({
+      clarifications: [turn],
+      prompt,
+      understanding: { question: "Why the sky is blue", status: "explain" },
+      userId: user.id,
+    });
+
+    mockSession(user.id);
+
+    const [goalId] = await confirm([
+      {
+        details: { onboardingId: card.id, question: prompt },
+        kind: "explain",
+        language: "en",
+        prompt,
+        title: "Why the sky is blue",
+      },
+    ]);
+
+    await expect(loadExplainGoal(goalId ?? "")).resolves.toMatchObject({
+      question: `${prompt}\n\n${turn.question}\n${turn.answer}`,
+    });
   });
 
   it("keeps an exam goal from another country's exam, as research does", async () => {
