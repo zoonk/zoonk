@@ -159,6 +159,11 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   private var enteredPractice: Set<String> = []
   public private(set) var drafts: [String: PracticeDraft] = [:]
   public private(set) var practicingAgain = false
+  private var retry: LessonPlace.Retry?
+
+  public mutating func keepRetry(from place: LessonPlace) {
+    if let saved = place.retry, saved.revision > (retry?.revision ?? 0) { retry = saved }
+  }
 
   public var practiceView: LessonPlace.PracticeView? {
     guard let step = currentStep, step.practice != nil else { return nil }
@@ -193,7 +198,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     revealed[id] = nil
     phase = .playing
     reviewing = true
-    stepStartedAt = .now
+    drafts[id] = nil
+    let saved = retry?.stepId == id && retry?.round == (isSecondTry ? 1 : 0)
+    startPractice(draft: saved ? retry?.draft : nil)
   }
 
   public mutating func replacePracticeResult(
@@ -201,9 +208,14 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   ) {
     guard let step = currentStep, step.practice != nil, phase == .feedback else { return }
     let id = step.id
+    retry = .init(
+      draft: nil, revision: (retry?.revision ?? 0) + 1, round: isSecondTry ? 1 : 0, stepId: id)
     if firstAttempts[id] != nil, isEarlierCopy(position) {
       firstAttempts[id] = Attempt(answer: answer, result: result, round: round)
     } else {
+      if result.isCorrect, let later = queue.lastIndex(of: id), later > position {
+        queue.remove(at: later)
+      }
       rounds[id] = round
       answers[id] = answer
       results[id] = result
@@ -220,7 +232,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   }
 
   public mutating func editPractice(work: [String: String]? = nil) {
-    guard practiceView == .exercise, phase == .playing, !practicingAgain, let id = currentStep?.id
+    guard practiceView == .exercise, phase == .playing, let id = currentStep?.id
     else { return }
     let prior = drafts[id]
     let answer: ActivityAnswer? = if case .activity(let value) = answers[id] { value } else { nil }
@@ -230,6 +242,11 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
         shown: revealed[id] ?? 0, work: work ?? prior?.work ?? [:])
     else { return }
     drafts[id] = draft
+    if practicingAgain {
+      retry = .init(
+        draft: draft, revision: (retry?.revision ?? 0) + 1, round: isSecondTry ? 1 : 0,
+        stepId: id)
+    }
   }
 
   public var currentStep: LessonStep? {
@@ -1453,6 +1470,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     let owed = firsts.map(\.stepId).filter { id in
       let tries = saved.filter { $0.stepId == id && $0.counts }
       return steps[id]?.isRetried == true && tries.count == 1 && tries.first?.isCorrect == false
+        && (steps[id]?.practice == nil || tries.first?.result.isCorrect != true)
         && lessonQueue.filter { $0 == id }.count == 1
     }
 
@@ -1500,6 +1518,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     let missedOnce = queue.filter { id in
       let tries = known.filter { $0.stepId == id && $0.counts }
       return steps[id]?.isRetried == true && tries.count == 1 && tries.first?.isCorrect == false
+        && (steps[id]?.practice == nil || tries.first?.result.isCorrect != true)
     }
 
     let ids = known.map(\.stepId)
@@ -1593,7 +1612,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   public func place(after previous: LessonPlace? = nil, workedStepIds: Set<String>? = nil)
     -> LessonPlace?
   {
-    guard quickCheck == nil, !practicingAgain, !isSecondTry || practiceView != nil,
+    if practicingAgain && retry?.draft == nil { return nil }
+    guard quickCheck == nil, !isSecondTry || practiceView != nil,
       phase != .completed,
       let id = phase == .map ? lessonOrder.last : currentStep?.id,
       let index = lessonOrder.firstIndex(of: id)
@@ -1605,6 +1625,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       stepId: keepPrevious ? lessonOrder[prior] : id,
       atMap: phase == .map || previous?.atMap == true,
       workedStepIds: workedStepIds)
+    place.retry = retry ?? previous?.retry
     if let previous,
       keepPrevious
         || (practiceView == .bridge && previous.stepId == id && previous.view == .exercise
@@ -1617,8 +1638,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
     if let practiceView, phase != .map {
       place.round = isSecondTry ? 1 : 0
-      place.view = practiceView
-      if practiceView == .exercise { place.draft = drafts[id] }
+      place.view = practicingAgain ? .debrief : practiceView
+      if place.view == .exercise { place.draft = drafts[id] }
     }
     return place
   }
@@ -1650,6 +1671,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
   private mutating func restoreMarks(_ place: LessonPlace?, keeping protected: Set<String> = []) {
     guard let place, steps[place.stepId] != nil else { return }
+    keepRetry(from: place)
     for guess in place.guesses where !protected.contains(guess.stepId) {
       let id = guess.stepId
       guard let step = steps[id], case .hook(let hook) = step.content, hook.asksGuess,

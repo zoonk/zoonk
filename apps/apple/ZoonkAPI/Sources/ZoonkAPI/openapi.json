@@ -28673,6 +28673,13 @@
               "$ref": "#/components/schemas/LessonPlaceMissing"
             }
           },
+          "retry": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LessonPracticeRetry"
+              }
+            ]
+          },
           "round": {
             "description": "Zero for a first visit, one for the end-of-lesson retry.",
             "type": "integer",
@@ -28888,6 +28895,40 @@
           "stepId"
         ],
         "description": "A question needed after an incomplete finish. The picture arrived late if pictureReady is true. Otherwise the answer did not save."
+      },
+      "LessonPracticeRetry": {
+        "type": "object",
+        "properties": {
+          "draft": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PracticeDraft"
+              }
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "round": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "revision",
+          "round",
+          "stepId"
+        ],
+        "description": "Voluntary retry, independent of the furthest screen. A higher revision without a draft clears submitted edits."
       },
       "LibraryLessonStartInput": {
         "type": "object",
@@ -67858,6 +67899,10 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 65536
           }
         },
         "required": [

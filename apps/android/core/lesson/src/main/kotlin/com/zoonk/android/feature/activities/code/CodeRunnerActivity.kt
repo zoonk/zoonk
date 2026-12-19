@@ -155,12 +155,15 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val isExploring = props.isExploring
     val expected = fields.expectedOutput.takeUnless { isExploring }
     val matches = props.answer.output?.let { sameOutput(it, fields.expectedOutput) } == true
-    // A right answer opened again keeps only its output, so the program that prints it is the solution, as main's
-    // is; one checked in this visit keeps the learner's own lines.
     val reopenedRight = rememberSaveable { props.isChecked && matches }
     var toggled by rememberSaveable { mutableStateOf(false) }
     val showsSolution = props.isChecked && props.answer.isRevealed != toggled
-    val original = if (isExploring || reopenedRight) fields.solution else fields.starterCode
+    val original =
+        when {
+            isExploring -> fields.solution
+            reopenedRight -> props.answer.source ?: fields.solution
+            else -> fields.starterCode
+        }
     val lines = original.lines()
     val edits = restoredWork("edits") { emptyMap<Int, String>() }
     val editors =
@@ -216,7 +219,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
         val comparable = done && source.input == activityInput
         if (comparable && sameOutput(result.output, expected)) {
             lessonId?.let { tracker.track(AnalyticsEvent.ActivitySelfChecked(it, ExerciseTemplate.CodeRunner.id)) }
-            onComplete(outputAnswer(result.output, result.runId))
+            onComplete(outputAnswer(result.output, result.runId, source.code))
             return
         }
         if (!done || comparable) practice?.progress?.invoke(0, true)

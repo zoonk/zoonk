@@ -6,11 +6,11 @@ import com.zoonk.android.feature.activities.PracticeFixtures
 import com.zoonk.android.feature.activities.math.formatModelOutput
 import com.zoonk.android.feature.activities.math.formulaModelRenderer
 import com.zoonk.android.feature.activities.math.formulaValue
-import com.zoonk.api.ApiJson
 import com.zoonk.android.feature.activities.sheetRenderer
 import com.zoonk.android.feature.player.model.NumericCheck
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.format.formatAmount
+import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ActivityExpectedFormulaTolerance
 import com.zoonk.api.models.ActivityRoundedAnswer
 import org.junit.Assert.assertEquals
@@ -32,18 +32,19 @@ class NumericAnswersTest {
 
     @Test
     fun aTypedLengthDoesNotRequireMovingTheGuide() {
-        val json = ApiJson.parseToJsonElement(
-            """
-            {"template":"formulaModel","prompt":"Measure the cell",
-            "practice":{"bridge":{"title":"Length","text":"Measure"},"hints":[{"text":"Look"}]},
-            "fields":{"outputs":[{"formula":"length * guide","id":"reading","label":"Length"}],
-            "events":[{"name":"guide","label":"Guide"}],
-            "variables":[{"control":"answer","initial":0,"label":"Length","max":30,"min":0,"name":"length","step":1}]},
-            "check":{"answer":20,"kind":"numeric","explanation":"20 microns",
-            "inputs":[{"name":"length","value":20},{"name":"guide","value":1}],"output":"reading","question":"Length?",
-            "tolerance":{"kind":"absolute","value":0}}}
-            """.trimIndent(),
-        )
+        val json =
+            ApiJson.parseToJsonElement(
+                """
+                {"template":"formulaModel","prompt":"Measure the cell",
+                "practice":{"bridge":{"title":"Length","text":"Measure"},"hints":[{"text":"Look"}]},
+                "fields":{"outputs":[{"formula":"length * guide","id":"reading","label":"Length"}],
+                "events":[{"name":"guide","label":"Guide"}],
+                "variables":[{"control":"answer","initial":0,"label":"Length","max":30,"min":0,"name":"length","step":1}]},
+                "check":{"answer":20,"kind":"numeric","explanation":"20 microns",
+                "inputs":[{"name":"length","value":20},{"name":"guide","value":1}],"output":"reading","question":"Length?",
+                "tolerance":{"kind":"absolute","value":0}}}
+                """.trimIndent(),
+            )
         val cell = ActivityFixtures.step(json, "cell").content as StepContent.Activity
         val read = checkNotNull(formulaModelRenderer.practice.numeric)
         assertEquals(20.0, read(cell.content, mapOf("length" to 20.0, "guide" to 0.0), "reading"))

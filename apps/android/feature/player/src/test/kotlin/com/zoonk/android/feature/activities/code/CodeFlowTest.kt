@@ -90,6 +90,8 @@ class CodeFlowTest {
         }
 
     /** A code runner has no Check: its bar waits as Continue until a matching run checks the screen. */
+    private fun lastProgram() = scripted.requests.last { it["type"]?.jsonPrimitive?.content == "runProgram" }.code
+
     private fun continueWaits() = rule.onNodeWithText(appString(R.string.player_action_continue)).assertIsNotEnabled()
 
     private fun line(number: Int): SemanticsNodeInteraction =
@@ -153,7 +155,7 @@ class CodeFlowTest {
         shows(appString(R.string.player_verdict_correct))
         val runs = scripted.requests.filter { it.getValue("type").jsonPrimitive.content == "runProgram" }
         assertEquals("const doubled = numbers.map((n) => n * 2);", runs.last().code.lines()[1])
-        assertEquals(listOf(outputAnswer("[ 2, 4, 6 ]\n")), graded)
+        assertEquals(listOf(outputAnswer("[ 2, 4, 6 ]\n", source = lastProgram())), graded)
     }
 
     @Test
@@ -250,7 +252,7 @@ class CodeFlowTest {
         line(2).performTextReplacement("const doubled = numbers.map((n) => n * 2);")
         line(2).requestFocus().performKeyInput { pressKey(Key.Enter) }
         shows(appString(R.string.player_verdict_correct))
-        assertEquals(listOf(outputAnswer("[ 2, 4, 6 ]\n")), graded)
+        assertEquals(listOf(outputAnswer("[ 2, 4, 6 ]\n", source = lastProgram())), graded)
     }
 
     @Test
@@ -280,7 +282,7 @@ class CodeFlowTest {
                 .first()
                 .inputLines(),
         )
-        assertEquals(listOf(outputAnswer("Product: tea\nQuantity: 3\n3 x tea\n")), graded)
+        assertEquals(listOf(outputAnswer("Product: tea\nQuantity: 3\n3 x tea\n", source = lastProgram())), graded)
     }
 
     private fun JsonObject.inputLines() = getValue("input").jsonArray.map { it.jsonPrimitive.content }

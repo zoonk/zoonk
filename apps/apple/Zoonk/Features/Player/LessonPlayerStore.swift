@@ -316,7 +316,7 @@ final class LessonPlayerStore {
       [weak self] fields in
       guard let self, state?.currentStep?.id == stepId, state?.practiceView == .exercise,
         state?.phase == .playing,
-        (state?.rounds[stepId] ?? 0) == round, originalPractice == nil
+        (state?.rounds[stepId] ?? 0) == round
       else { return }
       act()
       workedHere.insert(stepId)
@@ -1117,6 +1117,7 @@ final class LessonPlayerStore {
     guard let identity, isCurrent(identity), let state,
       let place = state.place(after: localPlace, workedStepIds: workedHere), place != localPlace
     else { return }
+    originalPractice?.keepRetry(from: place)
     localPlace = place
     if let runId = state.runId {
       placeSaves?.keep(place, runId: runId)
@@ -1320,6 +1321,7 @@ final class LessonPlayerStore {
         originalPractice?.replacePracticeResult(answer, result: result, round: replayRound)
         self.state = originalPractice
         originalPractice = nil
+        savePlace()
         return
       }
       self.state?.resolve(step.id, result: result, counts: result.checked)

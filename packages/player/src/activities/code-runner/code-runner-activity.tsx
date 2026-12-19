@@ -28,20 +28,29 @@ const editsSchema = z.record(z.string(), z.string());
 
 type CodeRunnerProps = ActivityRendererProps<"codeRunner">;
 
-/** A right answer opened again keeps only its output, so the program that prints it is the solution. */
-function baseProgram({
-  edited,
+function learnerProgram({
+  answer,
+  edits,
   fields,
   matches,
   phase,
 }: {
-  edited: boolean;
+  answer: CodeRunnerProps["answer"];
+  edits: Record<string, string>;
   fields: CodeRunnerProps["content"]["fields"];
   matches: boolean;
   phase: CodeRunnerProps["phase"];
 }): string {
-  const reopenedRight = phase === "checked" && matches && !edited;
-  return phase === "explore" || reopenedRight ? fields.solution : fields.starterCode;
+  if (phase === "checked" && answer?.kind === "output" && answer.source !== undefined) {
+    return answer.source;
+  }
+
+  const reopenedRight = phase === "checked" && matches && Object.keys(edits).length === 0;
+
+  return programWithEdits(
+    phase === "explore" || reopenedRight ? fields.solution : fields.starterCode,
+    edits,
+  );
 }
 
 /** A refused run's notice, which stays once the answer is checked. */
@@ -191,8 +200,7 @@ export function CodeRunnerActivity({
   const shownRun = isStale || showsSolution ? null : run;
   const matches = answer?.kind === "output" && sameOutput(answer.output, fields.expectedOutput);
   const edited = Object.keys(edits).length > 0;
-  const base = baseProgram({ edited, fields, matches, phase });
-  const ownProgram = programWithEdits(base, edits);
+  const ownProgram = learnerProgram({ answer, edits, fields, matches, phase });
   const program = showsSolution ? fields.solution : ownProgram;
 
   const runtimeName = PROGRAM_LANGUAGES[language].name;
@@ -232,7 +240,7 @@ export function CodeRunnerActivity({
     const next = { ...edits, [lineNumber]: value };
     hints.change("edit");
     setEdits(next);
-    codeRun.edit({ code: programWithEdits(base, next), input });
+    codeRun.edit({ code: programWithEdits(ownProgram, next), input });
   }
 
   function reset() {

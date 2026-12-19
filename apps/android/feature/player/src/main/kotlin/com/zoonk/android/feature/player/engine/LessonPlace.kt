@@ -7,6 +7,7 @@ import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.LessonPlaceExample
 import com.zoonk.api.models.LessonPlaceGuess
 import com.zoonk.api.models.LessonPlaceMissing
+import com.zoonk.api.models.LessonPracticeRetry
 import java.util.UUID
 
 private fun String.stepUuid(): UUID? = runCatching { UUID.fromString(this) }.getOrNull()
@@ -17,7 +18,38 @@ internal fun LessonPlayerState.recordPlace(
 ): LessonPlayerState {
     if (this === before || quickCheck != null || before.quickCheck != null || phase == LessonPhase.Completed) return this
     val step = currentStep ?: return this
-    if (original != null || before.original != null) return this
+    if (original != null || before.original != null) {
+        val id = step.id.stepUuid() ?: return this
+        val prior =
+            before.localPlace ?: before.resumedPlace ?: LessonPlace(
+                atMap = false,
+                examples = emptyList(),
+                guesses = emptyList(),
+                missing = emptyList(),
+                samples = emptyList(),
+                stepId = id,
+                round = practiceRound,
+                view = LessonPlace.View.DEBRIEF,
+            )
+        val revision = (prior.retry?.revision ?: 0) + 1
+        val draft =
+            when (action) {
+                is LessonAction.CheckResolved -> {
+                    if (original == null) null else return this
+                }
+
+                is LessonAction.SelectAnswer, is LessonAction.PracticeEdit, is LessonAction.PracticeHint -> {
+                    nextDraft(prior.retry?.draft) ?: return this
+                }
+
+                else -> {
+                    return copy(localPlace = before.localPlace)
+                }
+            }
+        return copy(
+            localPlace = prior.copy(retry = LessonPracticeRetry(revision = revision, round = practiceRound, stepId = id, draft = draft)),
+        )
+    }
     val entered = step.id != before.currentStep?.id
     val practice = step.practice != null
     val prior = localPlace ?: resumedPlace
@@ -67,6 +99,7 @@ internal fun LessonPlayerState.recordPlace(
     val next =
         LessonPlace(
             stepId = id,
+            retry = prior?.retry,
             view = view,
             round = ahead?.round ?: practiceRound.takeIf { practice },
             draft = ahead?.draft ?: if (view == LessonPlace.View.EXERCISE) nextDraft(previous) ?: previous else null,
@@ -152,6 +185,15 @@ internal fun LessonPlayerState.restorePlace(
 }
 
 internal fun LessonPlace?.withPendingPractice(
+    pending: LessonPlace?,
+    steps: List<String>,
+): LessonPlace? {
+    val latest = listOfNotNull(this?.retry, pending?.retry).filter { it.stepId.toString() in steps }.maxByOrNull { it.revision }
+    val place = withPendingExercise(pending, steps) ?: pending?.takeIf { latest != null }
+    return place?.copy(retry = latest)
+}
+
+private fun LessonPlace?.withPendingExercise(
     pending: LessonPlace?,
     steps: List<String>,
 ): LessonPlace? {

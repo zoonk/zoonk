@@ -8,7 +8,12 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { expectVerdict } from "../_test-utils/activity-player";
 import { render } from "../_test-utils/render";
-import { buildAdapters, lessonPlayerElement } from "../_test-utils/render-lesson-player";
+import {
+  buildAdapters,
+  lessonPlayerElement,
+  renderLessonPlayer,
+  runAnswer,
+} from "../_test-utils/render-lesson-player";
 import { type CodeRunOutcome, type RunCode } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep } from "../preview/preview-steps";
@@ -176,11 +181,35 @@ describe("a code runner in a language our servers run", () => {
     expect(adapters.checkStep).toHaveBeenCalledWith(
       expect.objectContaining({
         answer: {
-          answer: { kind: "output", output: "Hello, Java\n", runId: RUN_ID },
+          answer: {
+            kind: "output",
+            output: "Hello, Java\n",
+            runId: RUN_ID,
+            source: javaRunner.fields.solution,
+          },
           kind: "activity",
         },
       }),
     );
+  });
+
+  it("shows the submitted source when a different program printed the target", async () => {
+    const content = { ...javaRunner, practice: activityContentFixtures.sheet.practice };
+    const step = activityStep({ content });
+    const source = javaRunner.fields.solution.replace("println", "print");
+
+    const saved = runAnswer({
+      answer: {
+        answer: { kind: "output", output: "Hello, Java", runId: RUN_ID, source },
+        kind: "activity",
+      },
+      stepId: step.id,
+    });
+
+    renderLessonPlayer({ lesson: buildLesson([step]), resume: [saved] });
+
+    await expect.poll(() => document.querySelectorAll('[data-slot="code-line"]').length).toBe(5);
+    expect(lineRows(3).join("")).toContain('System.out.print("Hello, Java");');
   });
 
   it("asks again under the same request after a run broke off, and under a new one once the code changed", async () => {
@@ -279,7 +308,12 @@ describe("a code runner in a language our servers run", () => {
     expect(adapters.checkStep).toHaveBeenCalledWith(
       expect.objectContaining({
         answer: {
-          answer: { kind: "output", output: "Hello, Java\n", runId: RUN_ID },
+          answer: {
+            kind: "output",
+            output: "Hello, Java\n",
+            runId: RUN_ID,
+            source: javaRunner.fields.solution,
+          },
           kind: "activity",
         },
       }),

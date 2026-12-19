@@ -37,6 +37,10 @@ export function mergeLessonPlaces({
     return;
   }
 
+  const retry = known
+    .flatMap((place) => (place.retry && ids.has(place.retry.stepId) ? [place.retry] : []))
+    .toSorted((a, b) => b.revision - a.revision)[0];
+
   const views = ["bridge", "exercise", "debrief"];
 
   const here = current.filter((place) => place.stepId === stepId);
@@ -54,6 +58,7 @@ export function mergeLessonPlaces({
 
   return {
     ...(draft && { draft }),
+    ...(retry && { retry }),
     ...((round || view) && { round }),
     ...(view && { view }),
     atMap: known.some((place) => place.atMap),

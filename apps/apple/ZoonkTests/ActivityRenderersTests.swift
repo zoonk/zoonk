@@ -55,6 +55,27 @@ final class ActivityRenderersTests: XCTestCase {
     XCTAssertNil(returned.showingAttemptInView().currentAnswer)
   }
 
+  func testUnfinishedVoluntaryRetryReopensWithoutChangingTheFirstResult() throws {
+    let step = try lampPractice()
+    let miss = LessonAnswer.activity(.controls(["R": 20]))
+    let hit = LessonAnswer.activity(.controls(["R": 12]))
+    let first = LessonRunAnswer(
+      stepId: step.id, answeredAt: .now, answer: miss,
+      result: LessonStepResult(try XCTUnwrap(LessonGrading.grade(miss, step: step))))
+    var lesson = LessonPlayerState(lessonId: "lesson", steps: [step])
+    lesson.resume(from: [first])
+    let prior = lesson.place()
+    lesson.repeatPractice(round: -1)
+    lesson.select(hit, for: step.id)
+    lesson.editPractice(work: ["state": "changed"])
+    var reopened = LessonPlayerState(lessonId: "lesson", steps: [step])
+    reopened.resume(from: [first], place: lesson.place(after: prior))
+    XCTAssertEqual(reopened.currentAnswer, miss)
+    reopened.repeatPractice(round: -1)
+    XCTAssertEqual(reopened.currentAnswer, hit)
+    XCTAssertEqual(reopened.drafts[step.id]?.work["state"], "changed")
+  }
+
   @MainActor
   func testPartialSortSurvivesReopeningOnAnotherClientWithUndoAndNoAnswer() throws {
     let state = ActivityWork(

@@ -31,6 +31,9 @@ export function replacePracticeResult(
   return {
     ...state,
     answers: { ...state.answers, [stepId]: answer },
+    queue: result.isCorrect
+      ? state.queue.filter((id, index) => index <= position || id !== stepId)
+      : state.queue,
     results: { ...state.results, [stepId]: result },
   };
 }

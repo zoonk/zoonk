@@ -183,18 +183,21 @@ fun reduce(
             val step = state.currentStep
             if (step?.practice != null && state.phase == LessonPhase.Feedback) {
                 val id = step.id
-                val retry = step.retryAnswer(state.answers[id])
-                state.copy(
-                    original = state.original ?: state,
-                    phase = LessonPhase.Playing,
-                    answers = if (retry == null) state.answers - id else state.answers + (id to retry),
-                    results = state.results - id,
-                    revealed = state.revealed - id,
-                    reviewing = true,
-                    practiceWork = emptyMap(),
-                    rounds = state.rounds + (id to state.round(id) + 1),
-                    checkFailed = false,
-                )
+                val saved = (state.localPlace ?: state.resumedPlace)?.retry
+                val draft = saved?.takeIf { it.stepId.toString() == id && it.round == state.practiceRound }?.draft
+                val retry = if (draft == null) step.retryAnswer(state.answers[id]) else null
+                state
+                    .copy(
+                        original = state.original ?: state,
+                        phase = LessonPhase.Playing,
+                        answers = if (retry == null) state.answers - id else state.answers + (id to retry),
+                        results = state.results - id,
+                        revealed = state.revealed - id,
+                        reviewing = true,
+                        practiceWork = emptyMap(),
+                        rounds = state.rounds + (id to state.round(id) + 1),
+                        checkFailed = false,
+                    ).restorePractice(draft)
             } else {
                 state.copy(missedTry = null)
             }

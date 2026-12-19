@@ -40,7 +40,7 @@ function fitsExample(step: Screen | undefined, shown: number) {
   return example && shown <= example.steps.length;
 }
 
-function fitsView(place: LessonPlace, step: Screen | undefined) {
+function fitsView(place: Pick<LessonPlace, "draft" | "view" | "round">, step: Screen | undefined) {
   if (!step || (place.round === 1 && !isRetryStep(step))) {
     return false;
   }
@@ -65,6 +65,8 @@ function fitsLesson(place: LessonPlace, steps: Screen[]) {
 
   return (
     fitsView(place, screens.get(place.stepId)) &&
+    (!place.retry ||
+      fitsView({ ...place.retry, view: "exercise" }, screens.get(place.retry.stepId))) &&
     place.guesses.every((guess) => fitsGuess(screens.get(guess.stepId), guess.optionId)) &&
     place.examples.every(({ stepId, shown }) => fitsExample(screens.get(stepId), shown)) &&
     place.samples.every((id) => screens.get(id)?.kind === "typedAnswer") &&

@@ -180,6 +180,49 @@ export function exerciseDraft(state: LessonPlayerState, stepId: string) {
     : undefined;
 }
 
+export function replayDraft(state: LessonPlayerState, stepId: string) {
+  const retry = (state.localPlace ?? state.resumedPlace)?.retry;
+  const round = state.queue.indexOf(stepId) === state.position ? 0 : 1;
+  return retry?.stepId === stepId && retry.round === round ? retry.draft : undefined;
+}
+
+export function rememberRetry(
+  state: LessonPlayerState,
+  action: Extract<LessonPlayerAction, { type: "retryEdited" | "practiceRetried" }>,
+): LessonPlayerState {
+  const step = getCurrentStep(state);
+
+  if (!step || step.id !== action.stepId || state.quickCheck) {
+    return state;
+  }
+
+  const place = state.localPlace ?? state.resumedPlace ?? getScreenPlace(state, step, true);
+  const revision = (place.retry?.revision ?? 0) + 1;
+  const round = state.queue.indexOf(step.id) === state.position ? 0 : 1;
+  const retry = { revision, round, stepId: step.id };
+
+  if (action.type === "practiceRetried") {
+    return { ...state, localPlace: { ...place, retry } };
+  }
+
+  const { answer, shown, edit } = action;
+  const previous = replayDraft(state, step.id);
+  const selected = answer?.kind === "activity" ? answer.answer : null;
+
+  const retained = edit && previous;
+
+  const draft = practiceDraftSchema.safeParse({
+    answer: retained ? retained.answer : selected,
+    revision,
+    shown: retained ? retained.shown : shown,
+    work: edit ? { ...previous?.work, [edit.key]: edit.value } : (previous?.work ?? {}),
+  });
+
+  return draft.success
+    ? { ...state, engaged: true, localPlace: { ...place, retry: { ...retry, draft: draft.data } } }
+    : state;
+}
+
 type Edit = Extract<LessonPlayerAction, { type: "practiceEdited" }>;
 
 function withDraft(state: LessonPlayerState, place: LessonPlace, edit?: Edit): LessonPlace {

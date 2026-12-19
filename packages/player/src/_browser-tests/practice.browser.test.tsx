@@ -277,6 +277,56 @@ describe("Hands-on practice", () => {
     expect(page.getByLabelText("Answer feedback").query()).toBeNull();
   });
 
+  it("keeps an unfinished revision separate from the submitted result across visits", async () => {
+    const step = activityStep({ content: activityContentFixtures.shortWriting });
+    const lesson = buildLesson([step, teachingStep("check")]);
+    const update = vi.fn(async (_input: LessonPlaceInput) => updateLessonPlace());
+    const adapters = buildAdapters(lesson, { updateLessonPlace: update });
+    const view = renderLessonPlayer({ adapters, lesson });
+    const field = page.getByRole("textbox", { name: "Team message" });
+    const first = "Sam, do you have a minute?";
+    const revision = "Sam, could you send me the updated prices?";
+    await button(/^Start/u).click();
+    await field.fill(first);
+    await button(/^See result/u).click();
+    await button("Try again").click();
+    await field.fill(revision);
+    await button("Previous screen").click();
+
+    await expect.element(page.getByText(first)).toBeVisible();
+
+    view.unmount();
+    localStorage.clear();
+    const sent = vi.mocked(adapters.checkStep).mock.calls[0]?.[0];
+    const checked = await vi.mocked(adapters.checkStep).mock.results[0]?.value;
+
+    if (!sent || checked?.status !== "checked") {
+      throw new Error("No writing result");
+    }
+
+    const saved = runAnswer({ ...sent, isCorrect: false });
+    const resume = [{ ...saved, result: { ...saved.result, ...checked.result } }];
+    const place = update.mock.lastCall?.[0].place;
+
+    vi.mocked(adapters.startLesson).mockResolvedValue({
+      ...startedRun({ answers: resume }),
+      place,
+    });
+
+    renderLessonPlayer({ adapters, lesson, place, resume });
+
+    await expect.element(page.getByText(first)).toBeVisible();
+
+    await button("Try again").click();
+
+    await expect.element(field).toHaveValue(revision);
+
+    await button(/^See result/u).click();
+
+    await expect.element(page.getByText(revision)).toBeVisible();
+    expect(update.mock.lastCall?.[0].place.retry?.draft).toBeUndefined();
+  });
+
   it("reopens the last complete allocation without giving a grade", async () => {
     const sheet = activityContentFixtures.sheet;
 

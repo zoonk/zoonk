@@ -240,7 +240,7 @@ internal fun ActivityView(
             ActivityPanelNote(frame, it.showsData(content.content)) {
                 key(preview, solution) {
                     val work =
-                        if (practice == null || preview || solution || state.original != null || result != null) {
+                        if (practice == null || preview || solution || result != null) {
                             null
                         } else {
                             PracticeWork(state.practiceWork) { name, value ->

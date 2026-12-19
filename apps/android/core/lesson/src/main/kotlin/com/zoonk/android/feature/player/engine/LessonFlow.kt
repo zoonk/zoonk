@@ -240,6 +240,17 @@ fun LessonPlayerState.resolveCheck(
             return original.copy(firstAttempts = original.firstAttempts + (stepId to updated))
         }
         return original.copy(
+            queue =
+                if (result.isCorrect) {
+                    original.queue.filterIndexed {
+                        index,
+                        id,
+                        ->
+                        index <= original.position || id != stepId
+                    }
+                } else {
+                    original.queue
+                },
             answers = original.answers + (stepId to answer),
             results = original.results + (stepId to result),
             rounds = rounds,
