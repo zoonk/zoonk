@@ -74,11 +74,19 @@ export function getCallCost({
  * production's for what the task costs a learner, the eval's for what the next eval run costs.
  * Calls the eval made around the task, gateway fees and scoring keep their receipts.
  */
-export type Projection = (modelId: string) => ServiceTier | undefined;
+export type Projection = (call: Pick<ModelCall, "modelId" | "serviceTier">) => ServiceTier | undefined;
 
 export function priceAtProductionTier(taskId: TaskId): Projection {
-  return (modelId) => productionTier({ modelId, taskId });
+  return ({ modelId }) => productionTier({ modelId, taskId });
 }
+
+/**
+ * The eval sends a call with a deadline at standard and the rest at flex, so a saved call costs the
+ * next run the tier it ran at. One that ran at priority may have had a deadline, so it's priced at
+ * standard and the forecast stays above what the run pays.
+ */
+export const priceAtEvalTier: Projection = ({ serviceTier }) =>
+  serviceTier === "flex" ? "flex" : undefined;
 
 /**
  * A charge the gateway's credits paid holds the tokens at the served tier and any fees beside them
@@ -93,7 +101,7 @@ function projectedCallCost({
   prices: GatewayPrices;
   projection: Projection;
 }): number {
-  const serviceTier = projection(call.modelId);
+  const serviceTier = projection(call);
 
   if (!call.gatewayCharge?.coversUsage) {
     return getCallCost({ ...call, prices, serviceTier });
@@ -166,7 +174,12 @@ export function getRunCost({
 }): number {
   const modelId = model.gatewayModelId;
 
-  const reported = getCallCost({ modelId, prices, serviceTier: projection?.(modelId), usage: run });
+  const reported = getCallCost({
+    modelId,
+    prices,
+    serviceTier: projection?.({ modelId, serviceTier: undefined }),
+    usage: run,
+  });
 
   if (!run.calls) {
     return reported;

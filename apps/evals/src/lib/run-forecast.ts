@@ -6,10 +6,10 @@ import {
   getCallCost,
   getCallsCost,
   getRunCost,
+  priceAtEvalTier,
   priceAtProductionTier,
 } from "./cost";
 import { loadScores, outputsToScore } from "./eval-runner";
-import { evalTier } from "./eval-tier";
 import { formatDollars } from "./format";
 import { type JudgeMode, SCORING_JUDGE_MODEL_ID } from "./judge";
 import { average } from "./math";
@@ -93,7 +93,7 @@ function priceRun({
     getCallCost({
       modelId: model.gatewayModelId,
       prices,
-      serviceTier: tier(model.gatewayModelId),
+      serviceTier: tier({ modelId: model.gatewayModelId, serviceTier: undefined }),
       usage: {
         inputTokens: average(others.map((run) => run.inputTokens)),
         outputTokens: average(others.map((run) => run.outputTokens)),
@@ -212,7 +212,7 @@ export async function forecastTask({
                 model,
                 outputs,
                 prices,
-                tier: latency ? priceAtProductionTier(task.id) : evalTier,
+                tier: latency ? priceAtProductionTier(task.id) : priceAtEvalTier,
               }),
       };
     }),
