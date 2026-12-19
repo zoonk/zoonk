@@ -10,6 +10,8 @@ export type PlannedSkillGraph = Omit<GoalSkillGraph, "extraSkills" | "skills"> &
 type PlannedSkill = GoalSkillGraph["skills"][number] & {
   domain?: PlanGraphSkill["domain"];
   goalConnection?: string;
+  /** Named after its syllabus line until a model names it (`nameUncoveredTopicSkills`). */
+  namedFromTopic?: boolean;
   outlined?: boolean;
   topicsUnknown?: boolean;
 };

@@ -809,7 +809,7 @@ describe("a learner's own material", () => {
     expect(checked).toStrictEqual([]);
   });
 
-  it("uses only documents with a matched quote to settle a subject and keep its topics", () => {
+  it("settles a subject only from documents with a matched quote, and keeps topics any document states", () => {
     const passages = [
       { document: 1, passage: "Astronomy notes" },
       { document: 2, passage: "Class on Friday" },
@@ -841,7 +841,7 @@ describe("a learner's own material", () => {
 
     const notice = read({ ...input, material: false, supportedIds: ["subjects.0"] });
 
-    expect(notice.content.structure.subjects).toMatchObject([{ topics: [] }]);
+    expect(notice.content.structure.subjects).toMatchObject([{ topics: [topic] }]);
   });
 
   it("keeps a subject its passage names or whose topics the notes state without asking the check, which still judges the exam's details", () => {

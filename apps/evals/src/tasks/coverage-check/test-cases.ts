@@ -39,6 +39,11 @@ const EGE_SUBJECTS = {
 const CAMARA_SUBJECTS = { politics: "Ciência Política", portuguese: "Língua Portuguesa" };
 const LAW_SUBJECT = "Conhecimentos em Direito";
 
+const TOLC_SUBJECTS = {
+  math: "Matematica di base",
+  reasoning: "Ragionamento, problemi e comprensione del testo",
+};
+
 export const TEST_CASES: TestCase<CoverageCheckExpected, CoverageCheckParams>[] = [
   {
     expected: {
@@ -830,6 +835,92 @@ export const TEST_CASES: TestCase<CoverageCheckExpected, CoverageCheckParams>[] 
           key: "nucleus",
           name: "Balance nuclear reactions",
           topics: [],
+        }),
+      ],
+    },
+  },
+  {
+    expected: {
+      examWeights: [],
+      gaps: [
+        "linguaggio e notazioni per le funzioni. Grafico di una funzione. Composizione di funzioni",
+        "in una certa situazione e date certe premesse, stabilire se un’affermazione è vera o falsa",
+        "tradurre in espressioni o equazioni le informazioni che si hanno a proposito di una situazione",
+      ],
+    },
+    id: "it-tolc-s-topic-another-subject-teaches",
+    origin: "production",
+    userInput: {
+      courses: [
+        { key: "matematica", title: "Matematica" },
+        { key: "logica", title: "Logica e comprensione del testo" },
+      ],
+      examOutline: {
+        name: "TOLC-S",
+        notes: [],
+        subjects: [
+          {
+            group: null,
+            name: TOLC_SUBJECTS.math,
+            questions: 20,
+            topics: [
+              "concetto di soluzione e di “insieme delle soluzioni” di un’equazione, di una disequazione, di un sistema di equazioni e/o disequazioni. Equazioni e disequazioni algebriche di primo e secondo grado o riconducibili ad esse. Sistemi lineari",
+              "linguaggio e notazioni per le funzioni. Grafico di una funzione. Composizione di funzioni",
+              "in una certa situazione e date certe premesse, stabilire se un’affermazione è vera o falsa",
+              "formulare in termini matematici una situazione o un problema",
+            ],
+            weight: null,
+          },
+          {
+            group: null,
+            name: TOLC_SUBJECTS.reasoning,
+            questions: 10,
+            topics: [
+              "riconoscere e applicare comuni schemi di ragionamento per determinare il valore di verità di un enunciato",
+              "comprendere il linguaggio elementare delle funzioni; in particolare",
+              "tradurre in espressioni o equazioni le informazioni che si hanno a proposito di una situazione",
+            ],
+            weight: null,
+          },
+        ],
+        topicFrequency: [],
+      },
+      goal: "Superare il TOLC-S",
+      goalKind: "exam",
+      language: "it",
+      references: [],
+      skills: [
+        placed({
+          area: TOLC_SUBJECTS.math,
+          examWeight: 4,
+          key: "equazioni",
+          name: "Risolvere equazioni, disequazioni e sistemi di primo e secondo grado",
+          topics: [
+            "concetto di soluzione e di “insieme delle soluzioni” di un’equazione, di una disequazione, di un sistema di equazioni e/o disequazioni. Equazioni e disequazioni algebriche di primo e secondo grado o riconducibili ad esse. Sistemi lineari",
+          ],
+        }),
+        placed({
+          area: TOLC_SUBJECTS.math,
+          examWeight: 3,
+          key: "modelli",
+          name: "Tradurre problemi in relazioni matematiche",
+          topics: ["formulare in termini matematici una situazione o un problema"],
+        }),
+        placed({
+          area: TOLC_SUBJECTS.reasoning,
+          examWeight: 4,
+          key: "funzioni",
+          name: "Interpretare funzioni e relativi grafici",
+          topics: ["comprendere il linguaggio elementare delle funzioni; in particolare"],
+        }),
+        placed({
+          area: TOLC_SUBJECTS.reasoning,
+          examWeight: 4,
+          key: "deduzioni",
+          name: "Dedurre conclusioni dalle premesse",
+          topics: [
+            "riconoscere e applicare comuni schemi di ragionamento per determinare il valore di verità di un enunciato",
+          ],
         }),
       ],
     },

@@ -263,7 +263,11 @@ function statedTopics({ cited, topics }: { cited: ExtractionDocument[]; topics: 
   return topics.filter((topic) => stated.has(topic));
 }
 
-/** Without searchable document text, topics rely on the model's reading. */
+/**
+ * Without searchable document text, topics rely on the model's reading. A topic is found in any of
+ * the reading's documents: a syllabus PDF can cite the subject while only its web page writes the
+ * formulas whole ("equazioni del tipo f(x) = a").
+ */
 export function findStatedTopics({
   documents,
   subject,
@@ -275,7 +279,7 @@ export function findStatedTopics({
 
   return cited.some((document) => !document.text)
     ? subject.topics
-    : statedTopics({ cited, topics: subject.topics });
+    : statedTopics({ cited: documents, topics: subject.topics });
 }
 
 export function isInLearnerNotes({

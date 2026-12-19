@@ -85,6 +85,46 @@ function egePhysicsInput(name: string): SubjectTopicsEvalInput {
   };
 }
 
+const TOLC_S_SUBJECTS = [
+  "Matematica di base",
+  "Ragionamento, problemi e comprensione del testo",
+  "Biologia",
+  "Chimica",
+  "Fisica",
+  "Scienze della Terra",
+  "Inglese",
+].map((name) => ({ choiceGroup: null, group: null, name }));
+
+/**
+ * As production read them (17 Dec 2026): the syllabus PDF draws its formulas and set symbols as
+ * pictures its text leaves out, and the syllabus page writes them as text.
+ */
+function tolcSInput(name: string): SubjectTopicsEvalInput {
+  return {
+    documents: [
+      {
+        pin: {
+          format: "pdf",
+          sha256: "292c9ac1ae828875fb990d307409b7f17912170e137a170a6ae66cb55abb6b32",
+        },
+        title: "Sillabo delle conoscenze richieste TOLC-S",
+        url: "https://www.cisiaonline.it/sites/default/files/Sillabi/2026/Sillabo-TOLC-S-2026.pdf",
+      },
+      {
+        pin: {
+          format: "page",
+          sha256: "87e32dcff73d3b55e72bd119ba82447200d3c4cd1a2f39ccd21da24da6c52774",
+        },
+        title: "TOLC-S: struttura della prova e sillabo",
+        url: "https://www.cisiaonline.it/tolc/tolc-s/struttura-della-prova-e-sillabo",
+      },
+    ],
+    exam: "TOLC-S",
+    subject: TOLC_S_SUBJECTS.findIndex((subject) => subject.name === name),
+    subjects: TOLC_S_SUBJECTS,
+  };
+}
+
 function materialInput({
   exam,
   subject,
@@ -191,6 +231,29 @@ export const TEST_CASES: TopicsCase[] = [
     language: "ru",
     origin: "production",
     userInput: egePhysicsInput("Электродинамика"),
+  },
+  {
+    expected: {
+      // The PDF's copy of these items, with holes where its formulas were drawn.
+      absent: ["del tipo , funzioni", "del tipo con e costanti", "ad esempio del tipo ,"],
+      minTopics: 25,
+      present: ["1/(ax+b) con a e b costanti", "f(x) = g(x)", "teorema di pitagora"],
+    },
+    id: "it-tolc-s-formulas-drawn-in-pdf",
+    language: "it",
+    origin: "production",
+    userInput: tolcSInput("Matematica di base"),
+  },
+  {
+    expected: {
+      absent: ["i simboli , ,", "scritture come per indicare", "dato un punto , ricavare"],
+      minTopics: 15,
+      present: ["∩, ∪", "f(a) = b", "h(g(x))"],
+    },
+    id: "it-tolc-s-symbols-drawn-in-pdf",
+    language: "it",
+    origin: "production",
+    userInput: tolcSInput("Ragionamento, problemi e comprensione del testo"),
   },
   {
     expected: {

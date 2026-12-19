@@ -543,7 +543,12 @@ describe("sizing a notice topic no skill teaches", () => {
       skills.find((item) =>
         item.topics.includes("A. Leis da termodinâmica (e.g., entropia e calor)"),
       ),
-    ).toMatchObject({ area: "Física", estimatedLessons: 8, name: "Leis da termodinâmica" });
+    ).toMatchObject({
+      area: "Física",
+      estimatedLessons: 8,
+      name: "Leis da termodinâmica",
+      namedFromTopic: true,
+    });
   });
 });
 

@@ -1,3 +1,4 @@
+import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
 import { beginGoalCurriculum } from "@zoonk/core/library/curriculum/begin-goal-curriculum";
@@ -16,6 +17,7 @@ import {
   loadGoalCurriculumInputs,
 } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
+import { nameUncoveredTopicSkills } from "@zoonk/core/library/curriculum/name-topic-skills";
 import { pruneGoalNoticeGraph } from "@zoonk/core/library/curriculum/prune-goal-notice-graph";
 import { saveExamSkillGraph } from "@zoonk/core/library/curriculum/reusable-curriculum";
 import {
@@ -25,6 +27,7 @@ import {
   readSkillLevels,
   storeGoalSkills,
 } from "@zoonk/core/library/curriculum/save-goal-skills";
+import { type TopicNamedSkill } from "@zoonk/core/library/curriculum/uncovered-topic-skill";
 import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import { type CourseLevel } from "@zoonk/db";
 import { resolveIdentities } from "../../_shared/library-identity";
@@ -73,6 +76,15 @@ export async function decideGoalScopeStep({
 export async function checkGraphCoverageStep(input: Parameters<typeof checkGraphCoverage>[0]) {
   "use step";
   return checkGraphCoverage(input);
+}
+
+export async function nameTopicSkillsStep<Graph extends { skills: TopicNamedSkill[] }>(input: {
+  analytics?: AiGenerationContext;
+  graph: Graph;
+  language: string;
+}): Promise<Graph> {
+  "use step";
+  return nameUncoveredTopicSkills(input);
 }
 
 export async function checkGraphMembersStep(input: Parameters<typeof checkGraphMembers>[0]) {

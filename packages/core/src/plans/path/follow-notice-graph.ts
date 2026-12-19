@@ -79,6 +79,7 @@ export function placeFromSharedNotice(
       !shared ||
       skill.extra ||
       (skill.area === shared.area &&
+        skill.name === shared.name &&
         isDeepStrictEqual(skill.topics, shared.topics) &&
         (!shared.outcome || skill.outcome))
     ) {
@@ -87,9 +88,11 @@ export function placeFromSharedNotice(
 
     changed = true;
 
+    // The shared graph names the skill too, so a staff fix of a name reaches the plan's lessons.
     return {
       ...skill,
       area: shared.area,
+      name: shared.name,
       topics: shared.topics,
       ...(shared.outcome && { outcome: true }),
     };
