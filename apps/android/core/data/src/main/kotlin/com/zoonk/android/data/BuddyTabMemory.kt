@@ -31,9 +31,22 @@ class BuddyTabMemory(
     /** While the stored session is restored, the buddy of whoever held it last. */
     fun shown(session: SessionState): LearnerSummaryBuddy? =
         when (session) {
-            SessionState.Restoring -> owner?.buddy
-            is SessionState.SignedIn -> owner?.takeIf { it.accountId == session.account.user.id.toString() }?.buddy
-            else -> null
+            SessionState.Restoring -> {
+                owner?.buddy
+            }
+
+            is SessionState.SignedIn -> {
+                owner
+                    ?.takeIf {
+                        it.accountId ==
+                            session.account.user.id
+                                .toString()
+                    }?.buddy
+            }
+
+            else -> {
+                null
+            }
         }
 
     fun follow(
@@ -46,7 +59,9 @@ class BuddyTabMemory(
             }
 
             is SessionState.SignedIn -> {
-                val accountId = session.account.user.id.toString()
+                val accountId =
+                    session.account.user.id
+                        .toString()
                 val loaded = (summary as? LoadState.Loaded)?.value?.takeIf { it.identity.userId.toString() == accountId }
                 when {
                     loaded != null -> save(Owner(accountId, loaded.buddy))

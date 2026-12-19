@@ -16,9 +16,13 @@ class BuddyTabMemoryTest {
         }
     }
 
-    private fun signedIn(id: String) = SessionState.SignedIn(AuthenticatedSession(id, "token-$id", "local-$id"), account(id), isGuest = false)
+    private fun signedIn(id: String) =
+        SessionState.SignedIn(AuthenticatedSession(id, "token-$id", "local-$id"), account(id), isGuest = false)
 
-    private val otto = summary(readAt = 1, nextChangeAt = 2).let { it.copy(buddy = it.buddy.copy(kind = LearnerSummaryBuddy.Kind.OTTO, name = "Ott")) }
+    private val otto =
+        summary(readAt = 1, nextChangeAt = 2).let {
+            it.copy(buddy = it.buddy.copy(kind = LearnerSummaryBuddy.Kind.OTTO, name = "Ott"))
+        }
 
     @Test
     fun `a launch draws the buddy the same learner's tab drew last`() {
