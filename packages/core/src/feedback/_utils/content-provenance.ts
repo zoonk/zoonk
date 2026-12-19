@@ -1,6 +1,5 @@
-import { prisma } from "@zoonk/db";
+import { type FeedbackContentKind, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
-import { type FeedbackContentKind } from "../contract";
 
 type ContentProvenance = {
   model: string | null;
