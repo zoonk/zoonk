@@ -59,7 +59,7 @@ export function getLearnerMilestoneCopy({
   if (kind === "learningDays") {
     return {
       emptyMessage: `No learner has studied on ${threshold} or more days yet.`,
-      help: `Learners who completed lessons on at least ${threshold} different days, all time`,
+      help: `Learners who studied on at least ${threshold} different days, all time`,
       listTitle: "Learners by days studied",
       pageTitle: `${threshold}+ days studied`,
       unit: "days",

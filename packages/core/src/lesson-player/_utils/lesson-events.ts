@@ -4,10 +4,15 @@ import { after } from "next/server";
 import { type AnalyticsEvent } from "../../analytics/events";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 
-type LessonRun = Pick<LearningEvent, "goalId" | "lessonKind" | "userId">;
+type LessonRun = Pick<LearningEvent, "goalId" | "id" | "lessonKind" | "userId">;
 
 function toLessonProperties({ lessonId, run }: { lessonId: string; run: LessonRun }) {
-  return { goal_id: run.goalId, lessonKind: run.lessonKind ?? "library", lesson_id: lessonId };
+  return {
+    goal_id: run.goalId,
+    lessonKind: run.lessonKind ?? "library",
+    lesson_id: lessonId,
+    run_id: run.id,
+  };
 }
 
 export function trackLessonStarted({

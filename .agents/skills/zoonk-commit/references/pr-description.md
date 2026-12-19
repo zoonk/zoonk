@@ -9,7 +9,7 @@ Write for someone who hasn't seen the issue, conversation or diff. Read just the
 
 Pair each problem with its change when that reads better. Name the [existing piece](../../zoonk-design/SKILL.md#find-the-piece-before-you-build-one) you reused, extended or replaced, or say if none exists. Explain any departure from the issue's suggestion. For changes to stored data or a contract, say what happens to existing data and older clients.
 
-- **Proof:** keep the supporting [before and after](#show-the-change) here, including the full comparison or pictures. Show the result on the problem's case. Leave out test runs, checks and lists of edits. Omit this section when there's nothing to show.
+- **Proof:** keep the supporting [before and after](#show-the-change) here, including the performance numbers or pictures. Keep [usage and inventory totals](../../../guides/public-github.md) in chat. Show the result on the problem's case. Leave out test runs, checks and lists of edits. Omit this section when there's nothing to show.
 - **Judgment calls:** list only [choices the user might overrule](../../../../AGENTS.md#scope-and-completion) and [departures from a rule](../../../guides/exceptions.md) (the rule and what shipped instead), one line each. Don't repeat the explanation.
 - **Marketing pages:** a `feat` PR that changes no marketing page says which pages it checked and why none changed ([the pages change with the product](../../zoonk-design/references/marketing-pages.md)).
 - **Not in this change:** for work [only the user can unblock](../../../../AGENTS.md#scope-and-completion), say what's missing and what you need from them to finish it. Omit empty sections.

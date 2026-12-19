@@ -57,12 +57,8 @@ export async function UserStudyDays({ limit, userId }: { limit?: number; userId:
   ];
 
   return (
-    <AdminSection title="Recent days">
-      <AdminTableColumns
-        columns={columns}
-        emptyLabel="No study days yet."
-        isEmpty={days.length === 0}
-      >
+    <AdminSection title="Activities finished in study sessions">
+      <AdminTableColumns columns={columns} emptyLabel="None yet." isEmpty={days.length === 0}>
         {days.map((day) => (
           <StudyDayRow day={day} key={day.id} showGoal={showGoal} />
         ))}

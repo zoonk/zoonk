@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { trackedAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
+import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { getStatsDateBucketSql } from "@/data/stats/_utils/stats-date-bucket";
 import { prisma, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
@@ -16,7 +16,7 @@ export const getLearningTimeTrend = cacheAdminData(
       FROM daily_progress
       JOIN users ON users.id = daily_progress.user_id
       WHERE
-        ${trackedAnalyticsUserSql}
+        ${registeredAnalyticsUserSql}
         AND daily_progress.date >= ${start}
         AND daily_progress.date <= ${end}
       GROUP BY ${dateBucketSql}

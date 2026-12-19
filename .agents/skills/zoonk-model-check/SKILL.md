@@ -22,7 +22,7 @@ Write the list of tasks you'll check and the reason for each skip in your report
 
 ## 2. Forecast before spending
 
-Before generating anything, forecast the cost: the challenger's generation from the task's measured cost per run (never from per-token prices), the number of pair reads, and which readers run on subscription seats and which through the AI Gateway. The comparison command prints this forecast and stops for confirmation above a limit. Ask the user before a forecast that goes past the budget they gave.
+Before generating anything, forecast the cost: the challenger's generation from its measured cost per run on the selected cases (never from per-token prices), the number of pair reads, and which readers run on subscription seats and which through the AI Gateway. The comparison command prints this forecast and stops for confirmation above a limit. Ask the user before a forecast that goes past the budget they gave.
 
 ## 3. Run the comparison
 

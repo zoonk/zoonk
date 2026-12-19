@@ -1,8 +1,8 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import {
-  trackedAnalyticsUserRelationWhere,
-  trackedAnalyticsUserSql,
+  registeredAnalyticsUserRelationWhere,
+  registeredAnalyticsUserSql,
 } from "@/data/stats/_utils/analytics-user-filter";
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
 import { getZonedRange } from "@/lib/zoned-range";
@@ -31,7 +31,7 @@ export const getMasteryTrend = cacheAdminData(
       FROM learner_skills
       JOIN users ON users.id = learner_skills.user_id
       WHERE
-        ${trackedAnalyticsUserSql}
+        ${registeredAnalyticsUserSql}
         AND learner_skills.state IN ('solid', 'mastered')
         AND learner_skills.last_reviewed_at >= ${range.start}
         AND learner_skills.last_reviewed_at <= ${range.end}
@@ -46,7 +46,7 @@ export const countLearnerSkillsByState = cacheAdminData(async () => {
     _count: { state: true },
     by: ["state"],
     orderBy: { state: "asc" },
-    where: trackedAnalyticsUserRelationWhere,
+    where: registeredAnalyticsUserRelationWhere,
   });
 
   return rows.map((row) => ({ count: row._count.state, state: row.state }));

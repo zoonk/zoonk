@@ -1,43 +1,42 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
 import { type LearningEvent, prisma } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 
-type LessonKindTotals = {
-  completedLessons: number;
+type ActivityKindTotals = {
+  completedActivities: number;
   durationSampleCount: number;
   totalDurationSeconds: number;
 };
 
 export type UserLearningKindStat = {
   avgDurationSeconds: number | null;
-  completedLessons: number;
+  completedActivities: number;
   kind: string;
   totalDurationSeconds: number;
 };
 
-/** A learner's totals, counted from their days with study in them. */
 export const getUserLearningTotals = cacheAdminData(async (userId: string) => {
-  const totals = await prisma.dailyProgress.aggregate({
-    _count: { id: true },
-    _sum: { lessonsCompleted: true, timeSpentSeconds: true },
-    where: { lessonsCompleted: { gt: 0 }, userId },
-  });
+  const [totals] = await prisma.$queryRaw<
+    [{ completedLessons: number; learningDays: number; totalLearningSeconds: number }]
+  >`
+    SELECT COALESCE(SUM(lessons_completed), 0)::int AS "completedLessons",
+      COUNT(*)::int AS "learningDays",
+      COALESCE(SUM(time_spent_seconds), 0)::int AS "totalLearningSeconds"
+    FROM (${getLearnerActivityDaysSql()}) days
+    WHERE days.user_id = ${userId}::uuid
+  `;
 
-  return {
-    completedLessons: totals._sum.lessonsCompleted ?? 0,
-    learningDays: totals._count.id,
-    totalLearningSeconds: totals._sum.timeSpentSeconds ?? 0,
-  };
+  return totals;
 });
 
-/** Everything they finished counts as a lesson, reviews, practice and calls included; a study session only holds those. */
-export const listUserLessonKinds = cacheAdminData(async (userId: string) => {
-  const completedLessons = await prisma.learningEvent.findMany({
+export const listUserActivityKinds = cacheAdminData(async (userId: string) => {
+  const completedActivities = await prisma.learningEvent.findMany({
     where: { endedAt: { not: null }, kind: { not: "session" }, userId },
   });
 
-  return buildLessonKindStats(completedLessons);
+  return buildActivityKindStats(completedActivities);
 });
 
 type Finish = { kind: string; seconds: number };
@@ -64,18 +63,18 @@ function groupFinishes(rows: LearningEvent[]): Finish[] {
   return [...finishes.values()];
 }
 
-function buildLessonKindStats(rows: LearningEvent[]): UserLearningKindStat[] {
-  const grouped = new Map<string, LessonKindTotals>();
+function buildActivityKindStats(rows: LearningEvent[]): UserLearningKindStat[] {
+  const grouped = new Map<string, ActivityKindTotals>();
 
   for (const { kind, seconds } of groupFinishes(rows)) {
     const totals = grouped.get(kind) ?? {
-      completedLessons: 0,
+      completedActivities: 0,
       durationSampleCount: 0,
       totalDurationSeconds: 0,
     };
 
     grouped.set(kind, {
-      completedLessons: totals.completedLessons + 1,
+      completedActivities: totals.completedActivities + 1,
       // A completion can record zero seconds when another sitting already accounted for its time.
       durationSampleCount: totals.durationSampleCount + (seconds === 0 ? 0 : 1),
       totalDurationSeconds: totals.totalDurationSeconds + seconds,
@@ -87,11 +86,12 @@ function buildLessonKindStats(rows: LearningEvent[]): UserLearningKindStat[] {
       totals.durationSampleCount === 0
         ? null
         : Math.round(totals.totalDurationSeconds / totals.durationSampleCount),
-    completedLessons: totals.completedLessons,
+    completedActivities: totals.completedActivities,
     kind,
     totalDurationSeconds: totals.totalDurationSeconds,
   })).toSorted(
     (first, second) =>
-      second.completedLessons - first.completedLessons || first.kind.localeCompare(second.kind),
+      second.completedActivities - first.completedActivities ||
+      first.kind.localeCompare(second.kind),
   );
 }

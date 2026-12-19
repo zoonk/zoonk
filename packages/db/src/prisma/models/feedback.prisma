@@ -3,8 +3,6 @@ enum FeedbackContentKind {
   chapter
   lesson
   step
-  /// Unused: field versions are retired.
-  stepVariant       @map("step_variant")
   item
   mediaAsset        @map("media_asset")
   answerExplanation @map("answer_explanation")
