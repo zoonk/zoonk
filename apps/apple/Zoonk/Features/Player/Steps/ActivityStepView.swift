@@ -98,7 +98,7 @@ struct ActivityStepView: View {
         if let explanation, result.practiceFeedback == nil,
           !result.checked || explanation != result.feedback
         {
-          LessonRichText(explanation).typeStyle(.body)
+          LessonRichText(explanation).typeStyle(.lessonText)
         }
         if !result.checked, let retry = context.retryPractice {
           PracticeRetry(action: retry)

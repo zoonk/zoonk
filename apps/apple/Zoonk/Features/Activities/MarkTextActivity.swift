@@ -22,14 +22,14 @@ private struct MarkTextCanvas: View {
         Text(verbatim: author).typeStyle(.note).foregroundStyle(.mutedForeground)
       }
       if context.preview {
-        Text(verbatim: fields.excerpt).lineSpacing(12)
+        Text(verbatim: fields.excerpt).typeStyle(.markedPassage)
       } else {
         MarkedExcerpt(
           excerpt: fields.excerpt,
           passages: fields.passages.map {
             .init(id: $0.id, isTarget: $0.target != nil, text: $0.text, occurrence: $0.occurrence)
           }, marked: marked, checked: checked, showUnmarked: !checked, toggle: toggle
-        ).lineSpacing(12)
+        ).typeStyle(.markedPassage)
         if checked {
           VStack(alignment: .leading, spacing: 8) {
             Divider()
@@ -37,7 +37,7 @@ private struct MarkTextCanvas: View {
               row(passage)
               Divider()
             }
-          }.typeStyle(.note)
+          }
         } else if fields.targets.count > 1 {
           let count = "\(marked.count.formatted()) / \(fields.targets.count.formatted())"
           Text(verbatim: count).typeStyle(.note.monospacedDigit())
