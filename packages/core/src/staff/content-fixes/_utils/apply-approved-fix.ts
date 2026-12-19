@@ -3,7 +3,12 @@ import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient } from "@zoonk/db";
 import { writePlanInputs } from "../../../library/_utils/plan-input-write";
 import { type StoredChange, contentFixChangesSchema } from "../contract";
-import { type ContentFixMedia, readContentFixMedia } from "../media-schema";
+import { findStoredHandler } from "../handlers/registry";
+import {
+  type ContentFixMedia,
+  type ProducedContentFixMedia,
+  readContentFixMedia,
+} from "../media-schema";
 import { applyFixChanges, lockFixPlans, lockFixRows } from "./apply-content-fix";
 import { changedSince } from "./changed-since";
 import { readFixedQuestions, refreshMistakesAfterFix } from "./fixed-questions";
@@ -14,7 +19,28 @@ import { type FixUnit } from "./resolved-change";
 const STALE_CONTENT =
   "The content changed after this fix was proposed. Propose it again from what's there now.";
 
-async function staleReasonFor(
+/** The clips a reviewed change no longer needs, prepared again now; null when it changed. */
+function droppedClips(stored: StoredChange, fresh: StoredChange | undefined): string[] | null {
+  if (isDeepStrictEqual(fresh, stored)) {
+    return [];
+  }
+
+  return fresh ? findStoredHandler(stored).linkedSince(stored, fresh) : null;
+}
+
+type Prepared =
+  | {
+      changes: StoredChange[];
+      media: ContentFixMedia;
+      produced: Map<string, ProducedContentFixMedia>;
+    }
+  | { staleReason: string };
+
+/**
+ * Prepares the fix again and returns what to apply: the reviewed changes and media, or a reason
+ * it went stale. A change that now links a shared row created since applies as prepared now.
+ */
+async function prepareAgain(
   tx: TransactionClient,
   {
     fixId,
@@ -27,9 +53,9 @@ async function staleReasonFor(
     reverts: { decidedAt: Date | null } | null;
     stored: StoredChange[];
   },
-): Promise<string | null> {
+): Promise<Prepared> {
   if (reverts?.decidedAt && (await changedSince(tx, { fixId, since: reverts.decidedAt, stored }))) {
-    return STALE_CONTENT;
+    return { staleReason: STALE_CONTENT };
   }
 
   const fresh = await resolveContentFix(
@@ -38,16 +64,29 @@ async function staleReasonFor(
   );
 
   if (!fresh.ok) {
-    return fresh.problem;
+    return { staleReason: fresh.problem };
   }
 
-  const expectedMedia = new Map(fresh.fix.media.map((need) => [need.key, need]));
-  const reviewedMedia = new Map(media.map(({ need }) => [need.key, need]));
+  const dropped = stored.map((change, index) => droppedClips(change, fresh.fix.changes[index]));
 
-  return isDeepStrictEqual(fresh.fix.changes, stored) &&
-    isDeepStrictEqual(expectedMedia, reviewedMedia)
-    ? null
-    : STALE_CONTENT;
+  if (fresh.fix.changes.length !== stored.length || dropped.some((keys) => keys === null)) {
+    return { staleReason: STALE_CONTENT };
+  }
+
+  const unneeded = new Set(dropped.flat());
+  const kept = media.filter(({ need }) => !unneeded.has(need.key));
+  const expectedMedia = new Map(fresh.fix.media.map((need) => [need.key, need]));
+  const reviewedMedia = new Map(kept.map(({ need }) => [need.key, need]));
+
+  if (!isDeepStrictEqual(expectedMedia, reviewedMedia)) {
+    return { staleReason: STALE_CONTENT };
+  }
+
+  const produced = await readyFixMedia(tx, kept);
+
+  return produced
+    ? { changes: fresh.fix.changes, media: kept, produced }
+    : { staleReason: "The reviewed media changed. Propose the fix again." };
 }
 
 type Applied =
@@ -100,31 +139,39 @@ export function applyApprovedFix({
     // Fixes that waited on these locks are ordered by when they applied, not when they were claimed.
     await tx.contentFix.update({ data: { decidedAt: now }, where: { id: fixId } });
 
-    const staleReason = await staleReasonFor(tx, {
+    const prepared = await prepareAgain(tx, {
       fixId,
       media,
       reverts: fix.reverts,
       stored: changes,
     });
 
-    const produced = staleReason ? null : await readyFixMedia(tx, media);
-
-    if (!produced) {
+    if ("staleReason" in prepared) {
       await tx.contentFix.update({
-        data: {
-          staleReason: staleReason ?? "The reviewed media changed. Propose the fix again.",
-          status: "stale",
-        },
+        data: { staleReason: prepared.staleReason, status: "stale" },
         where: { id: fixId },
       });
 
       return { status: "stale" };
     }
 
-    const fixedQuestions = await readFixedQuestions(tx, changes);
-    await applyFixChanges(tx, { changes, context: { fixId, media: produced, now }, unit });
+    if (prepared.media.length !== media.length) {
+      await tx.contentFix.update({
+        data: { changes: prepared.changes, media: prepared.media },
+        where: { id: fixId },
+      });
+    }
+
+    const fixedQuestions = await readFixedQuestions(tx, prepared.changes);
+
+    await applyFixChanges(tx, {
+      changes: prepared.changes,
+      context: { fixId, media: prepared.produced, now },
+      unit,
+    });
+
     await refreshMistakesAfterFix(tx, fixedQuestions);
 
-    return { changes, status: "applied", unit };
+    return { changes: prepared.changes, status: "applied", unit };
   });
 }

@@ -481,6 +481,93 @@ describe("resources reviewed with a screen list", () => {
     });
   });
 
+  it("applies fixes that declare the same new sentence, the later ones linking the row the first created", async () => {
+    const first = await skilledLanguageLesson();
+    const second = await skilledLanguageLesson({ sentenceText: "Where is it?", wordText: "where" });
+    const organizationId = first.sentence.organizationId;
+
+    await Promise.all([
+      prisma.sentence.update({ data: { organizationId }, where: { id: second.sentence.id } }),
+      prisma.word.update({ data: { organizationId }, where: { id: second.word.id } }),
+    ]);
+
+    const declare = ({ lesson, sentence, steps }: typeof first) => ({
+      changes: [
+        {
+          id: lesson.id,
+          model: "Lesson",
+          setScreens: {
+            screens: [...steps.map(({ id }) => ({ id })), { kind: "reading", sentence: "thanks" }],
+            sentences: [
+              { id: sentence.id },
+              {
+                distractors: [],
+                explanation: "Thanks agradece.",
+                key: "thanks",
+                otherSentenceOrders: [],
+                otherTranslationOrders: [],
+                sentence: "Thanks a lot.",
+                translation: "Muito obrigado.",
+                translationDistractors: [],
+              },
+            ],
+            version: 1,
+          },
+        },
+      ],
+      reason: "Add a closing line.",
+    });
+
+    await signInProposer();
+    const fixes = [await proposeFix(declare(first)), await proposeFix(declare(second))];
+
+    mockClipVoice();
+
+    await Promise.all(
+      fixes.map(async (fix) => {
+        const [need] = await listPendingFixMedia(fix.id);
+
+        if (need?.kind !== "clip") {
+          throw new Error("Expected a pending clip");
+        }
+
+        await recordFixClip({ fixId: fix.id, need });
+      }),
+    );
+
+    const { key } = await signInApprover();
+
+    for (const fix of fixes) {
+      // oxlint-disable-next-line no-await-in-loop -- the first approval creates the shared row
+      await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
+        fix: { status: "applied" },
+      });
+    }
+
+    const rows = await prisma.lessonSentence.findMany({
+      include: { sentence: true },
+      where: { sentence: { sentence: "Thanks a lot." } },
+    });
+
+    expect(rows).toHaveLength(2);
+    expect(new Set(rows.map(({ sentenceId }) => sentenceId)).size).toBe(1);
+    expect(rows[0]?.sentence.audioUrl).toContain("blob.test");
+
+    const undo = await revertInAdmin({ fixId: fixes[1]?.id ?? "", reason: "Remove the line" });
+
+    if (undo.status !== "proposed") {
+      throw new Error(JSON.stringify(undo));
+    }
+
+    await expect(approve({ fixId: undo.fix.id, key })).resolves.toMatchObject({
+      fix: { status: "applied" },
+    });
+
+    await expect(
+      prisma.lessonSentence.count({ where: { sentence: { sentence: "Thanks a lot." } } }),
+    ).resolves.toBe(1);
+  });
+
   it("counts vocabulary declarations and new media but leaves reused recordings free", async () => {
     const { lesson, steps, word } = await languageLessonFixture();
 
