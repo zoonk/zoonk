@@ -1,9 +1,9 @@
 "use client";
 
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useExtracted } from "next-intl";
 import { useLearnRoutes } from "../learn-context";
-import { LearnLink } from "../learn-link";
 import { GoalCountryName, GoalMark } from "./goal-mark";
 import { type GoalRoom } from "./goal-room";
 
@@ -67,7 +67,7 @@ export function WaitingOption({
 
   if (goal.locked) {
     return (
-      <DropdownMenuItem render={<LearnLink href={routes.signUp} />}>{content}</DropdownMenuItem>
+      <DropdownMenuItem render={<DocumentLink href={routes.signUp} />}>{content}</DropdownMenuItem>
     );
   }
 
