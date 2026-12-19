@@ -65,34 +65,18 @@ function isFocused({
   return settings.focusAreas.includes(area) && (!part || part.skillIds.includes(skillId));
 }
 
-function getRoundEnds(graph: PlanGraph): Set<string> {
-  const lastOf = graph.skills.reduce(
-    (last, skill) => last.set(skill.round, skill.skillId),
-    new Map<number, string>(),
-  );
-
-  return new Set(lastOf.values());
-}
-
 /**
  * A skill is never studied in an earlier round than what it builds on, whatever round a graph
- * stored for it; an outcome comes forward to the round its prerequisites reach.
+ * stored for it. An outcome keeps the graph's place too: a career's job search closes the path even
+ * when its only listed prerequisite is the first project.
  */
 function getStudyRounds(input: TeachingInput): Map<string, number> {
-  const isExam = input.goal.kind === "exam";
-  const roundEnds = getRoundEnds(input.graph);
-
   // Kept prerequisites come earlier in the graph, so each one's round is already settled.
   return input.graph.skills.reduce((rounds, skill) => {
     const required = (input.prerequisites.get(skill.skillId) ?? []).filter((id) => rounds.has(id));
-    const stays = !skill.outcome || required.length === 0 || roundEnds.has(skill.skillId);
     const reached = Math.max(0, ...required.map((id) => rounds.get(id) ?? 0));
 
-    if (isExam || stays) {
-      return rounds.set(skill.skillId, Math.max(skill.round, reached));
-    }
-
-    return rounds.set(skill.skillId, reached);
+    return rounds.set(skill.skillId, Math.max(skill.round, reached));
   }, new Map<string, number>());
 }
 
@@ -166,7 +150,6 @@ function rankSkills({
 function compareByRound(a: RankedSkill, b: RankedSkill): number {
   return (
     a.round - b.round ||
-    Number(b.outcome) - Number(a.outcome) ||
     Number(b.focused) - Number(a.focused) ||
     Number(a.reduced) - Number(b.reduced) ||
     a.index - b.index

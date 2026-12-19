@@ -47,6 +47,7 @@ function reviewWrittenLesson({
   ...context
 }: LessonQualityCheckInput & ModelOptions) {
   const { screens } = checkWrittenLesson({
+    country: context.country,
     language: context.language,
     lesson,
     level: context.level,

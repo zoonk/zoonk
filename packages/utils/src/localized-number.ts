@@ -137,15 +137,39 @@ function decimalSeparator(locale: string): string {
 }
 
 const SPACES = /[\s\u00A0\u202F]/gu;
+const GROUPING_SAMPLE = 12_345_678;
+const PAIR_LENGTH = 2;
+
+function groupingParts(locale: string): Intl.NumberFormatPart[] {
+  return getNumberFormatter(locale, {}).formatToParts(GROUPING_SAMPLE);
+}
+
+/** The mark between digit groups: "," in English, a space in Polish, an apostrophe in Swiss German. */
+export function groupingMark(locale: string): string {
+  return groupingParts(locale).find((part) => part.type === "group")?.value ?? ",";
+}
+
+/** Indian English groups the digits above the thousands in pairs: 1,23,45,678. */
+function groupsInPairs(locale: string): boolean {
+  const groups = groupingParts(locale).filter((part) => part.type === "integer");
+  return groups.slice(1, -1).some((part) => part.value.length === PAIR_LENGTH);
+}
 
 const GROUPED_DIGITS = /^[+-]?[1-9]\d{0,2}(?:[.,]\d{3})+$/u;
+const PAIR_GROUPED_DIGITS = /^[+-]?[1-9]\d?(?:[.,]\d{2})*[.,]\d{3}$/u;
+
+function groupsTheLocalesWay(text: string, locale: string): boolean {
+  return GROUPED_DIGITS.test(text) || (groupsInPairs(locale) && PAIR_GROUPED_DIGITS.test(text));
+}
 
 /**
  * A lone separator is a decimal point unless it groups thousands the locale's way, like "1,000" in
  * English or "1.000" in Portuguese. "0,125" is always a decimal.
  */
 function normalizeOneSeparator(text: string, separator: string, locale: string): string {
-  const groupsThousands = decimalSeparator(locale) !== separator && GROUPED_DIGITS.test(text);
+  const groupsThousands =
+    decimalSeparator(locale) !== separator && groupsTheLocalesWay(text, locale);
+
   return groupsThousands ? text.replaceAll(separator, "") : text.replace(separator, ".");
 }
 
@@ -170,13 +194,14 @@ function normalizeSeparators(text: string, locale: string): string {
   return hasDot ? normalizeOneSeparator(text, ".", locale) : text;
 }
 
-export function parseLocalizedNumber({
+/** `fractionDigits` counts the decimals as written: "1,50" has two. */
+export function readLocalizedNumber({
   locale,
   text,
 }: {
   locale: string;
   text: string;
-}): number | null {
+}): { fractionDigits: number; value: number } | null {
   const cleaned = text.replaceAll(SPACES, "").replaceAll("\u2212", "-");
 
   if (!/^[+-]?[\d.,]+$/u.test(cleaned)) {
@@ -190,7 +215,19 @@ export function parseLocalizedNumber({
   }
 
   const value = Number(normalized);
-  return Number.isFinite(value) ? value : null;
+  const fractionDigits = normalized.split(".")[1]?.length ?? 0;
+
+  return Number.isFinite(value) ? { fractionDigits, value } : null;
+}
+
+export function parseLocalizedNumber({
+  locale,
+  text,
+}: {
+  locale: string;
+  text: string;
+}): number | null {
+  return readLocalizedNumber({ locale, text })?.value ?? null;
 }
 
 const MAX_WRITTEN_FRACTION_DIGITS = 3;

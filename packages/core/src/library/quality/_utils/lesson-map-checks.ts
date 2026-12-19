@@ -43,7 +43,15 @@ function findLabelFlaws(label: string): MapFlaw[] {
   return problems.filter((problem) => problem !== false);
 }
 
-function findIdeaFlaws({ language, map }: { language: string; map: LessonMap }): MapFlaw[] {
+function findIdeaFlaws({
+  language,
+  locale,
+  map,
+}: {
+  language: string;
+  locale: string;
+  map: LessonMap;
+}): MapFlaw[] {
   const texts = map.ideas.flatMap(({ label, text }) => [
     { flaws: findTextFlaws({ layout: "inline", text }), text },
     ...(label ? [{ flaws: findLabelFlaws(label), text: label }] : []),
@@ -54,7 +62,7 @@ function findIdeaFlaws({ language, map }: { language: string; map: LessonMap }):
 
     return [
       ...flaws,
-      ...findArithmeticErrors({ language, text: removeCodeFences(text) }).map((error) => ({
+      ...findArithmeticErrors({ locale, text: removeCodeFences(text) }).map((error) => ({
         code: "arithmetic" as const,
         problem: `Wrong arithmetic in the summary: ${error}`,
       })),
@@ -71,16 +79,19 @@ function findIdeaFlaws({ language, map }: { language: string; map: LessonMap }):
 }
 export function getLessonMapProblems({
   language,
+  locale,
   map,
 }: {
   language: string;
+  /** The locale the lesson writes its numbers in. */
+  locale: string;
   map: LessonMap;
 }): LessonCheckProblem[] {
   const parsed = lessonMapSchema.safeParse(map);
   const normalized = map.ideas.map((idea) => getLessonMapIdeaKey(idea));
 
   const problems = [
-    ...findIdeaFlaws({ language, map }),
+    ...findIdeaFlaws({ language, locale, map }),
     !parsed.success && {
       code: "summary" as const,
       problem: `The summary card is invalid: ${parsed.error?.issues.map((issue) => issue.message).join("; ")}.`,

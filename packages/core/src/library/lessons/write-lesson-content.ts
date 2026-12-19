@@ -117,7 +117,8 @@ export async function writeLessonContent({
       review,
       version: {
         lesson: repairWrittenLesson({
-          language: inputs.language,
+          country: context.country,
+          language: context.language,
           lesson: draft.data,
           spec: inputs.spec,
         }),
