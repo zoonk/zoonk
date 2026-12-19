@@ -107,7 +107,7 @@ private struct TutorConversationView<Header: View>: View {
                   .typeStyle(.note)
                   .frame(maxWidth: .infinity, alignment: .leading)
                   .listRowEdges()
-                  .barNoteInBar()
+                  .cappedBarNote()
                 }
 
                 TutorComposerBar(
