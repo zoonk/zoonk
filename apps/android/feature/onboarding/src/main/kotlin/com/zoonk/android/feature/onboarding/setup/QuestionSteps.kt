@@ -842,7 +842,11 @@ internal fun ColumnScope.ExamChoiceStep(
     pending: Boolean,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
-    var picks by rememberSaveable { mutableStateOf(choices.filter { it.subjects.isNotEmpty() }.associate { it.group to it.subjects }) }
+    // The picks start over from the choices the server sends, which research can change while it's open.
+    val saved = choices.filter { it.subjects.isNotEmpty() }.associate { it.group to it.subjects }
+    var picks by rememberSaveable(choices) { mutableStateOf(saved) }
+    // One choice that makes up the whole exam is the screen's question, with the buddy saying why.
+    val asked = choices.singleOrNull()?.takeIf { it.required }
     val answer = { picked: Map<String, List<String>> ->
         onAnswer(
             PathOnboardingAnswerInput.PathOnboardingAnswerInputExamChoiceValue(
@@ -856,8 +860,8 @@ internal fun ColumnScope.ExamChoiceStep(
     }
 
     StepForm(
-        title = stringResource(R.string.onboarding_row_subjects),
-        why = stringResource(R.string.onboarding_why_exam_choice).takeIf { LocalRequired.current },
+        title = asked?.let { examChoiceQuestion(it) } ?: stringResource(R.string.onboarding_row_subjects),
+        why = asked?.let { stringResource(R.string.onboarding_why_exam_choice) },
         subject = subject,
         canContinue = choices.all { !picks[it.group].isNullOrEmpty() },
         skipLabel = stringResource(R.string.onboarding_decide_later),
@@ -884,7 +888,7 @@ internal fun ColumnScope.ExamChoiceStep(
                     Choice(option.name, option.shortName ?: option.name)
                 }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionHeader(examChoiceQuestion(choice))
+                if (asked == null) SectionHeader(examChoiceQuestion(choice))
                 UnavailableChoice(choice)
                 if (choice.take > 1) {
                     ExamPickLimit(choice)
