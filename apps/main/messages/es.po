@@ -6799,7 +6799,7 @@ msgctxt "marketing.h8FCC4"
 msgid "The lesson complete, with the Brain Power it earned."
 msgstr "La lección terminada, con el Poder Mental que ganaste."
 
-#. A heading above a bike discount exercise. After seeing an example, the learner tries it themselves. Use the natural phrase for learning by doing.
+#. A short heading above a bike discount exercise. Invite the learner to try it themselves after an example. Aim for two short words, under 15 characters, to fit on a phone.
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.Pfxwed"
 msgid "Practice by doing."

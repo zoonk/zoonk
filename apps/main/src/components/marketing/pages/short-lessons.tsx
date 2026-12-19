@@ -121,7 +121,7 @@ export async function getShortLessonsPage(): Promise<FeaturePageContent> {
       {
         headline: t({
           description:
-            "A heading above a bike discount exercise. After seeing an example, the learner tries it themselves. Use the natural phrase for learning by doing.",
+            "A short heading above a bike discount exercise. Invite the learner to try it themselves after an example. Aim for two short words, under 15 characters, to fit on a phone.",
           message: "Practice by doing.",
         }),
         lead: t(
