@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { getCallsCost } from "@/lib/cost";
+import { routeEvalCalls } from "@/lib/eval-tier";
 import { pullSavedResults } from "@/lib/saved-results";
 import { toModelCall } from "@/lib/types";
 import {
@@ -11,7 +12,6 @@ import {
   readCalibrationKeys,
 } from "@/tasks/grade-essay/calibration-cases";
 import { gradeEssayTask } from "@/tasks/grade-essay/task";
-import { zoonkDefaultProvider } from "@zoonk/ai/gateway";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type BilledCall, meterBilledCalls } from "@zoonk/ai/provenance/billed-calls";
 import { getWritingGrader } from "@zoonk/ai/tasks/grading/grade-essay";
@@ -32,7 +32,7 @@ if (!(source && output && forecast > 0 && limit > 0 && concurrency > 0)) {
 const file = output;
 
 await pullSavedResults("written-calibration");
-globalThis.AI_SDK_DEFAULT_PROVIDER = zoonkDefaultProvider;
+routeEvalCalls();
 const grader = getWritingGrader();
 const writer = getWritingKeyWriter();
 const cohorts = await getCalibrationJobs(source, keyFile);

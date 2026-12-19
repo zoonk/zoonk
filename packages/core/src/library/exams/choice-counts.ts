@@ -12,8 +12,19 @@ function listOptions({ name, subjects }: { name: string; subjects: readonly Subj
     .join("\n");
 }
 
-function toChoiceGroup({ fixedPicks, name, take }: ChoiceGroups[number]): ChoiceGroups[number] {
-  return { ...(fixedPicks && fixedPicks.length > 0 && { fixedPicks }), name, take };
+/** A choice's counts as stored: no empty fixed picks, and `fewest` only below `take`. */
+export function toChoiceGroup({
+  fewest,
+  fixedPicks,
+  name,
+  take,
+}: ChoiceGroups[number]): ChoiceGroups[number] {
+  return {
+    ...(fewest !== undefined && fewest < take && { fewest }),
+    ...(fixedPicks && fixedPicks.length > 0 && { fixedPicks }),
+    name,
+    take,
+  };
 }
 
 function byName(groups: ExamStructure["choiceGroups"]): ChoiceGroups {

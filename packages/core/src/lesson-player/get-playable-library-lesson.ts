@@ -19,12 +19,12 @@ import { type ReaderScriptView } from "../language/reading-script/reading-script
 import { readActiveGoal } from "../learner/facts/learning-profile";
 import {
   readLastLessonFinish,
-  readLessonProgressRuns,
+  readOpenedLessonVersion,
 } from "../learner/facts/lesson-progress-runs";
 import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { appliedFigures } from "../lesson-questions/figures/applied-figures";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
-import { CURRENT_STEPS, stepsForVersion } from "../library/lessons/lesson-versions";
+import { stepsOfVersion } from "../library/lessons/lesson-versions";
 import { getSession } from "../users/get-session";
 import { withLessonMarks } from "./_utils/lesson-marks";
 import { playableStepInclude } from "./_utils/lesson-rows";
@@ -48,9 +48,10 @@ type LoadedPlayableLesson = {
   access: { ownerId: string | null; visibility: LibraryVisibility };
   result: SharedPlayableLessonResult;
   targetLanguage: string | null;
+  version: number | null;
 };
 
-function findPlayableLessonRow({ lessonId, opened }: { lessonId: string; opened: number | null }) {
+function findPlayableLessonRow(lessonId: string, version: number | null) {
   return prisma.lesson.findUnique({
     include: {
       homeChapter: { select: { id: true, title: true } },
@@ -61,10 +62,7 @@ function findPlayableLessonRow({ lessonId, opened }: { lessonId: string; opened:
       steps: {
         include: playableStepInclude,
         orderBy: { position: "asc" },
-        where:
-          opened === null
-            ? CURRENT_STEPS
-            : { lesson: { steps: { some: CURRENT_STEPS } }, ...stepsForVersion(opened) },
+        where: stepsOfVersion(version),
       },
     },
     omit: { spec: true },
@@ -74,7 +72,11 @@ function findPlayableLessonRow({ lessonId, opened }: { lessonId: string; opened:
 
 type PlayableLessonRow = NonNullable<Awaited<ReturnType<typeof findPlayableLessonRow>>>;
 
-async function toLoadedPlayableLesson(lesson: PlayableLessonRow): Promise<LoadedPlayableLesson> {
+/** A replaced version is served without the lesson map: its fix rewrote the map with its screens. */
+async function toLoadedPlayableLesson(
+  lesson: PlayableLessonRow,
+  replaced: boolean,
+): Promise<LoadedPlayableLesson> {
   const access = { ownerId: lesson.ownerId, visibility: lesson.visibility };
 
   const outline = {
@@ -85,12 +87,14 @@ async function toLoadedPlayableLesson(lesson: PlayableLessonRow): Promise<Loaded
   };
 
   const playable = await loadPlayableSteps({ lesson, rows: lesson.steps });
+  const version = lesson.steps[0]?.version ?? null;
 
   if (lesson.contentStatus !== "completed" || playable.length === 0) {
     return {
       access,
       result: { lesson: outline, status: "notGenerated" },
       targetLanguage: lesson.targetLanguage,
+      version,
     };
   }
 
@@ -99,7 +103,7 @@ async function toLoadedPlayableLesson(lesson: PlayableLessonRow): Promise<Loaded
   const { steps, summary } = await withLessonMarks({
     rows: lesson.steps,
     steps: playable,
-    summary: endsOnItsOwn ? null : lesson.summary,
+    summary: endsOnItsOwn || replaced ? null : lesson.summary,
     targetLanguage: lesson.targetLanguage,
   });
 
@@ -119,21 +123,22 @@ async function toLoadedPlayableLesson(lesson: PlayableLessonRow): Promise<Loaded
       status: "ready",
     },
     targetLanguage: lesson.targetLanguage,
+    version,
   };
 }
 
 async function getCachedPlayableLesson({
   lessonId,
-  opened,
+  version,
 }: {
   lessonId: string;
-  opened: number | null;
-  version: string;
+  saved: string;
+  version: number | null;
 }): Promise<LoadedPlayableLesson | null> {
   "use cache";
   cacheTag(getLibraryLessonCacheTag(lessonId));
 
-  const lesson = await findPlayableLessonRow({ lessonId, opened });
+  const lesson = await findPlayableLessonRow(lessonId, version);
 
   if (!lesson) {
     return null;
@@ -145,37 +150,50 @@ async function getCachedPlayableLesson({
     ),
   );
 
-  return toLoadedPlayableLesson(lesson);
+  return toLoadedPlayableLesson(lesson, version !== null);
 }
 
-async function findLessonVersion({
-  lessonId,
-  opened,
-}: {
-  lessonId: string;
-  opened: number | null;
-}): Promise<string | null> {
+async function findLessonSave(lessonId: string, version: number | null): Promise<string | null> {
   const [lesson, steps] = await Promise.all([
     prisma.lesson.findUnique({ select: { updatedAt: true }, where: { id: lessonId } }),
     prisma.step.aggregate({
       _max: { updatedAt: true },
-      where: { lessonId, ...stepsForVersion(opened) },
+      where: { lessonId, ...stepsOfVersion(version) },
     }),
   ]);
 
   return lesson ? `${lesson.updatedAt.getTime()}:${steps._max.updatedAt?.getTime() ?? 0}` : null;
 }
 
-/** Each app has separate caches, so fresh version keys must detect publication changes made elsewhere. */
-async function getSharedPlayableLesson({
-  lessonId,
-  opened = null,
+/** Each app has separate caches, so fresh save keys must detect publication changes made elsewhere. */
+async function getLoadedPlayableLesson(
+  lessonId: string,
+  version: number | null = null,
+): Promise<LoadedPlayableLesson | null> {
+  const saved = await findLessonSave(lessonId, version);
+  return saved ? getCachedPlayableLesson({ lessonId, saved, version }) : null;
+}
+
+/**
+ * A background fix can replace a lesson's screens minutes after it opens. A learner already in it
+ * keeps the version they started, so their place and answers still fit, while its screens are kept.
+ */
+async function readPlayedLesson({
+  current,
+  userId,
 }: {
-  lessonId: string;
-  opened?: number | null;
-}): Promise<LoadedPlayableLesson | null> {
-  const version = await findLessonVersion({ lessonId, opened });
-  return version ? getCachedPlayableLesson({ lessonId, opened, version }) : null;
+  current: { lesson: PlayableLibraryLesson; version: number | null };
+  userId: string;
+}): Promise<PlayableLibraryLesson> {
+  const opened = await readOpenedLessonVersion(userId, current.lesson.id);
+
+  if (opened === null || opened === current.version) {
+    return current.lesson;
+  }
+
+  const played = await getLoadedPlayableLesson(current.lesson.id, opened);
+
+  return played?.result.status === "ready" ? played.result.lesson : current.lesson;
 }
 
 function toOutline(lesson: PlayableLibraryLesson): LessonOutline {
@@ -195,7 +213,7 @@ export async function getLibraryLessonOutline({
     return null;
   }
 
-  const cached = await getSharedPlayableLesson({ lessonId: lessonId.toLowerCase() });
+  const cached = await getLoadedPlayableLesson(lessonId.toLowerCase());
 
   if (!cached || !(await canViewLibraryRow(cached.access))) {
     return null;
@@ -237,10 +255,10 @@ export async function getPlayableLibraryLesson({
     return null;
   }
 
-  const session = await getSession();
-  const id = lessonId.toLowerCase();
-  const progress = session ? await readLessonProgressRuns(session.user.id, id) : null;
-  const cached = await getSharedPlayableLesson({ lessonId: id, opened: progress?.version });
+  const [cached, session] = await Promise.all([
+    getLoadedPlayableLesson(lessonId.toLowerCase()),
+    getSession(),
+  ]);
 
   if (!cached || !(await canViewLibraryRow(cached.access))) {
     return null;
@@ -258,17 +276,17 @@ export async function getPlayableLibraryLesson({
 
   const userId = session.user.id;
 
-  const lesson = cached.result.lesson;
-
   cacheTag(getLearningProfileCacheTag(userId));
+  const current = cached.result.lesson;
 
-  const [figures, skippedActivities, finishedAt, scripts] = await Promise.all([
-    appliedFigures({ stepIds: lesson.steps.map((step) => step.id), userId }),
-    loadLessonSkippedActivities({ lesson: cached.result.lesson, userId }),
-    readLastLessonFinish(userId, cached.result.lesson.id),
+  const [lesson, skippedActivities, finishedAt, scripts] = await Promise.all([
+    readPlayedLesson({ current: { lesson: current, version: cached.version }, userId }),
+    loadLessonSkippedActivities({ lesson: current, userId }),
+    readLastLessonFinish(userId, current.id),
     readReadingScripts(userId),
   ]);
 
+  const figures = await appliedFigures({ stepIds: lesson.steps.map((step) => step.id), userId });
   const steps = filterSkippedSteps({ activities: skippedActivities ?? [], steps: lesson.steps });
 
   const reader = getReaderScriptView({

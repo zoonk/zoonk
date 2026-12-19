@@ -104,7 +104,6 @@ function useWaitSteps({
           title: reading ? noticeTitle : t("Building your plan"),
         }
       : {
-          detail: t("What to study next"),
           icon: MapIcon,
           key: "plan",
           state: wait.kind === "planReady" ? "current" : "todo",

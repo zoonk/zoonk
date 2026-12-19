@@ -1314,10 +1314,94 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
   {
     expected: {
       facts: [
+        { compulsory: true, kind: "subject", name: "Język polski" },
+        { compulsory: true, kind: "subject", name: "Matematyka" },
+        { kind: "choice", options: ["angielski", "francuski", "niemiecki"], take: 1 },
+        {
+          fewest: 1,
+          kind: "choice",
+          options: ["Biologia", "Chemia", "Fizyka", "Geografia", "Informatyka", "Historia tańca"],
+          take: 6,
+        },
+      ],
+    },
+    id: "matura-additional-subjects",
+    language: "pl",
+    origin: "production",
+    userInput: {
+      documents: [
+        {
+          title:
+            "Informacja o sposobie organizacji i przeprowadzania egzaminu maturalnego w Formule 2023 oraz w Formule 2015 obowiązująca w roku szkolnym 2026/2027",
+          url: "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/komunikaty/2026_2027/20260820%20EM%202027%20Informacja%20fin%20p1_260911.pdf",
+        },
+        {
+          title: "Informator o egzaminie maturalnym w Formule 2023. Część ogólna",
+          url: "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informatory/2026/20260820_Informator_Cz%C4%99%C5%9B%C4%87_og%C3%B3lna_EM23_wer_2027.pdf",
+        },
+      ],
+      exam: "Matura",
+    },
+  },
+  {
+    expected: {
+      facts: [
+        { compulsory: true, kind: "subject", name: "Русский язык" },
+        { kind: "subject", name: "Математика" },
+        {
+          fewest: 0,
+          kind: "choice",
+          options: [
+            "Биология",
+            "География",
+            "английск",
+            "испанск",
+            "китайск",
+            "немецк",
+            "французск",
+            "Информатика",
+            "История",
+            "Литература",
+            "Обществознание",
+            "Физика",
+            "Химия",
+          ],
+          take: 13,
+        },
+      ],
+      usable: true,
+    },
+    id: "ege-whole-exam-electives",
+    language: "ru",
+    origin: "production",
+    userInput: {
+      documents: [
+        {
+          title: "Демоверсии, спецификации, кодификаторы ЕГЭ 2027 года",
+          url: "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
+        },
+        {
+          pin: {
+            format: "pdf",
+            sha256: "7190e82d1e9b8bd50a5b390f7856d4347774370816a1a0d46b949b82477bf86c",
+          },
+          title:
+            "Порядок проведения государственной итоговой аттестации по образовательным программам среднего общего образования (Приказ Минпросвещения России и Рособрнадзора от 04.04.2023 № 233/552)",
+          url: "https://doc.fipi.ru/ege/normativno-pravovye-dokumenty/Poriadok-provedeniia-GIA-11.pdf",
+        },
+      ],
+      exam: "ЕГЭ",
+    },
+  },
+  {
+    expected: {
+      facts: [
         { compulsory: true, kind: "subject", name: "Comprensión lectora", questions: 30 },
         { compulsory: true, kind: "subject", name: "Redacción indirecta", questions: 30 },
         { compulsory: true, kind: "subject", name: "Pensamiento matemático", questions: 30 },
         { kind: "choice", options: EXANI_MODULES, take: 2 },
+        { kind: "subject", name: "Derecho", questions: 24 },
+        { kind: "subject", name: "Economía", questions: 24 },
       ],
     },
     id: "exani-ii-modules-ceneval-page",

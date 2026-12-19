@@ -1,7 +1,9 @@
+import { type UsageDecision, isRefusedUsage } from "@zoonk/core/entitlements/contract";
 import { type ConnectLanguageConversationResult } from "@zoonk/core/language/conversations/connect-language-conversation";
 import { type endLanguageConversationConnection } from "@zoonk/core/language/conversations/end-language-conversation-connection";
 import { type redeemLiveCallSdp } from "@zoonk/core/language/conversations/redeem-live-call-sdp";
 import { type StartLanguageConversationResult } from "@zoonk/core/language/conversations/start-language-conversation";
+import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import {
   createErrorResponse,
   errors,
@@ -201,4 +203,52 @@ export function languageError(status: LanguageRefusal, notFoundMessage = "Resour
     default:
       return status satisfies never;
   }
+}
+
+type SpokenAnswerRefusal =
+  | { status: "invalidAudio" | "missedStart" | "noSpeech" | "notFound" | "unauthorized" }
+  | { retryAfterSeconds: number; status: "slowDown" }
+  | Exclude<UsageDecision, { status: "allowed" }>;
+
+export function spokenAnswerRefusalError(
+  result: SpokenAnswerRefusal,
+  messages: { noSpeech: string; notFound: string },
+) {
+  if (result.status === "unauthorized") {
+    return errors.unauthorized();
+  }
+
+  if (result.status === "notFound") {
+    return errors.notFound(messages.notFound);
+  }
+
+  if (result.status === "invalidAudio") {
+    return invalidAudioError();
+  }
+
+  if (result.status === "slowDown") {
+    return slowDownError({
+      details: result,
+      message: "Too many answers at once",
+      retryAfterSeconds: result.retryAfterSeconds,
+    });
+  }
+
+  if (isRefusedUsage(result)) {
+    return usageDecisionError(result);
+  }
+
+  if (result.status === "noSpeech") {
+    return createErrorResponse({
+      code: LESSON_PLAYER_ERROR_CODES.noSpeech,
+      message: messages.noSpeech,
+      status: httpStatus.unprocessableEntity,
+    });
+  }
+
+  return createErrorResponse({
+    code: LESSON_PLAYER_ERROR_CODES.missedStart,
+    message: "We may have missed the start. Say it again.",
+    status: httpStatus.unprocessableEntity,
+  });
 }

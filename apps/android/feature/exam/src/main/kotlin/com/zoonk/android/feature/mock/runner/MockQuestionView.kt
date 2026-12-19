@@ -392,7 +392,7 @@ private fun CellLabel(
     strong: Boolean,
 ) {
     if (question.essay && writtenNumber == null) {
-        Icon(painterResource(R.drawable.ic_border_color), contentDescription = null, modifier = Modifier.size(16.dp))
+        Icon(painterResource(R.drawable.ic_pencil_line), contentDescription = null, modifier = Modifier.size(16.dp))
     } else {
         Text(
             (writtenNumber ?: question.number).toString(),

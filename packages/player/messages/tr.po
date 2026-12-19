@@ -506,6 +506,7 @@ msgstr "İki tarafı da {count} eşit gruba ayır"
 
 #: src/activities/balance/balance-controls.tsx
 #: src/activities/categorize/categorize-sorting.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
 #: src/questions/tutor-teaching-card.tsx
 msgctxt "JkS37H"
@@ -1352,6 +1353,17 @@ msgid "Guitar strings"
 msgstr "Gitar telleri"
 
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
+msgctxt "eESVxj"
+msgid "A guitar neck. Playing: {notes}."
+msgstr "Bir gitar sapı. Çalınan notalar: {notes}."
+
+#: src/activities/keyboard-fretboard/guitar-only-board.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-activity.tsx
+msgctxt "q5Op6V"
+msgid "none"
+msgstr "yok"
+
+#: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "P2wJFR"
 msgid "Lower frets"
 msgstr "Daha düşük numaralı perdeler"
@@ -1365,17 +1377,6 @@ msgstr "Perdeler: {from}–{to}"
 msgctxt "F5X1JC"
 msgid "Higher frets"
 msgstr "Daha yüksek numaralı perdeler"
-
-#: src/activities/keyboard-fretboard/guitar-only-board.tsx
-msgctxt "eESVxj"
-msgid "A guitar neck. Playing: {notes}."
-msgstr "Bir gitar sapı. Çalınan notalar: {notes}."
-
-#: src/activities/keyboard-fretboard/guitar-only-board.tsx
-#: src/activities/keyboard-fretboard/keyboard-fretboard-activity.tsx
-msgctxt "q5Op6V"
-msgid "none"
-msgstr "yok"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-activity.tsx
 msgctxt "U-Oi7a"

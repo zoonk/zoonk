@@ -14,6 +14,7 @@ import {
   getActivityTemplate,
 } from "../library/activities/activity-templates";
 import { matchActivityCredit } from "../library/activities/match-attempts";
+import { displayNoteName } from "../library/activities/templates/_utils/music";
 import { timelineOrder } from "../library/activities/templates/_utils/timeline";
 import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-schema";
 import { fillBlankSentence } from "../player/contracts/check-answer";
@@ -96,8 +97,12 @@ function gradeActivityChoice({
 
 function gradeInteraction({
   answer,
+  language,
   step,
-}: Grade<"activity"> & { step: PlayableTeachingStepOf<"activity"> }): GradedStepAnswer | null {
+}: Grade<"activity"> & {
+  step: PlayableTeachingStepOf<"activity">;
+  language: string;
+}): GradedStepAnswer | null {
   const { content } = step;
 
   if (content.check.kind !== "interaction" || answer.answer.kind === "inputs") {
@@ -111,13 +116,18 @@ function gradeInteraction({
   }
 
   const credit = matchActivityCredit(content, answer.answer);
+  const isCorrect = credit !== null || checkActivityAnswer(content, answer.answer);
+  const target = content.template === "keyboardFretboard" ? content.fields.target : null;
 
   return {
     answerText: null,
-    correctAnswer: null,
+    correctAnswer:
+      !isCorrect && target?.kind === "notes"
+        ? target.notes.map((note) => displayNoteName(note, language)).join(", ")
+        : null,
     expected: getActivityExpected(content),
     feedback: content.check.explanation,
-    isCorrect: credit !== null || checkActivityAnswer(content, answer.answer),
+    isCorrect,
     ...(state && { readings: state.readings }),
     ...(credit && { score: credit.score }),
   };
@@ -146,7 +156,7 @@ function gradeActivity({
   }
 
   if (check.kind === "interaction") {
-    return gradeInteraction({ answer, step });
+    return gradeInteraction({ answer, language, step });
   }
 
   const value = numericSubmission(step.content, answer.answer);

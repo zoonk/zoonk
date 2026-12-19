@@ -506,6 +506,7 @@ msgstr "両側をそれぞれ{count}等分する"
 
 #: src/activities/balance/balance-controls.tsx
 #: src/activities/categorize/categorize-sorting.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
 #: src/questions/tutor-teaching-card.tsx
 msgctxt "JkS37H"
@@ -1352,6 +1353,17 @@ msgid "Guitar strings"
 msgstr "ギターの弦"
 
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
+msgctxt "eESVxj"
+msgid "A guitar neck. Playing: {notes}."
+msgstr "ギターのネックです。弾いている音：{notes}。"
+
+#: src/activities/keyboard-fretboard/guitar-only-board.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-activity.tsx
+msgctxt "q5Op6V"
+msgid "none"
+msgstr "なし"
+
+#: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "P2wJFR"
 msgid "Lower frets"
 msgstr "番号の小さいフレットへ"
@@ -1365,17 +1377,6 @@ msgstr "{from}〜{to}フレット"
 msgctxt "F5X1JC"
 msgid "Higher frets"
 msgstr "番号の大きいフレットへ"
-
-#: src/activities/keyboard-fretboard/guitar-only-board.tsx
-msgctxt "eESVxj"
-msgid "A guitar neck. Playing: {notes}."
-msgstr "ギターのネックです。弾いている音：{notes}。"
-
-#: src/activities/keyboard-fretboard/guitar-only-board.tsx
-#: src/activities/keyboard-fretboard/keyboard-fretboard-activity.tsx
-msgctxt "q5Op6V"
-msgid "none"
-msgstr "なし"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-activity.tsx
 msgctxt "U-Oi7a"

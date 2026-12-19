@@ -2,6 +2,7 @@ import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type OnboardingProgress } from "@zoonk/core/analytics/onboarding-progress";
 import { type CourseContentWrite } from "@zoonk/core/cache/revalidate-course-content";
 import {
+  type OpeningScope,
   type OpeningStart,
   type SavedGoalOpening,
   findGoalOpening,
@@ -38,12 +39,11 @@ export type OpeningLesson = SavedGoalOpening["lesson"];
 
 export async function readSavedGoalOpeningStep(
   goalId: string,
-  country: string | null,
-  audience?: GoalOpeningSkill["audience"],
+  scope: OpeningScope,
 ): Promise<SavedGoalOpening | null> {
   "use step";
 
-  return readSavedGoalOpening(goalId, country, audience);
+  return readSavedGoalOpening(goalId, scope);
 }
 
 export async function findGoalOpeningStep(goalId: string): Promise<OpeningStart | null> {
@@ -163,11 +163,10 @@ async function nextOpeningPositionStep({ course, skill }: GoalOpeningSkill) {
 }
 
 export async function saveGoalOpeningStep(input: {
-  audience?: GoalOpeningSkill["audience"];
-  country: string | null;
   goalId: string;
   lessonId: string;
   opening: GoalOpeningSkill;
+  scope: OpeningScope;
 }): Promise<SavedGoalOpening | null> {
   "use step";
 

@@ -168,7 +168,7 @@ export const engineModeFixtures = {
   },
   keyboardFretboard: {
     byEar: {
-      check: explained("The sound is C and G played together."),
+      check: explained("The sound is C followed by G."),
       fields: { byEar: true, instruments: ["piano"], target: { kind: "notes", notes: ["C", "G"] } },
       prompt: "Play the sound, then find its two notes on the keys.",
       template: "keyboardFretboard",

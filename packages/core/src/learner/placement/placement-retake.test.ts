@@ -1,8 +1,8 @@
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { decidePathChange } from "../../plans/decide-plan-change";
 import { getGoalPath } from "../../plans/get-goal-plan";
+import { decidePathChange } from "../../plans/path/decide-path-change";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
 import { placementItemBank } from "../_test-utils/placement-tap-items";
 import { answerPlacementQuestion } from "./answer-placement-question";

@@ -8,6 +8,7 @@ import {
 } from "@zoonk/testing/fixtures/products";
 import {
   examBlueprintFixture,
+  goalSourceFixture,
   learnerSourceFixture,
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
@@ -230,6 +231,56 @@ describe(loadGoalCurriculumInputs, () => {
     expect(owned.context).toMatch(/Professora/u);
 
     expect(shared.ownLevel).toBe("none");
+  });
+
+  it("keeps an upload still being read out of the goal's references, which a shared plan reads", async () => {
+    const user = await userFixture();
+    const goal = await goalFixture({ kind: "exam", userId: user.id });
+
+    const upload = await sourceFixture({
+      extractedText: "Lista do Prof. Lima, turma 3B",
+      readState: "owed",
+      visibility: "private",
+    });
+
+    await goalSourceFixture({ goalId: goal.id, sourceId: upload.id });
+
+    await expect(loadGoalCurriculumInputs(goal.id)).resolves.toMatchObject({
+      hasMaterial: false,
+      references: [],
+    });
+  });
+
+  it("writes a class test's shared graph from its general subject, never the class's name for the test or the learner's answers", async () => {
+    const user = await userFixture();
+
+    const goal = await goalFixture({
+      details: {
+        classTest: true,
+        examName: "Prova do Prof. Lima, turma 3B",
+        followUps: [{ answer: "Colégio Santa Rita, em Pelotas", question: "Qual escola?" }],
+      },
+      kind: "exam",
+      language: "pt",
+      prompt: "Passar na prova de Cálculo 1 do Prof. Lima",
+      title: "Prova do Prof. Lima",
+      userId: user.id,
+    });
+
+    const inputs = await loadGoalCurriculumInputs(goal.id);
+
+    if (!inputs) {
+      throw new Error("Expected the goal's inputs");
+    }
+
+    const shared = toScopedGraphPrompt({
+      inputs,
+      scope: { generalGoal: "Cálculo 1", ownerId: null },
+    });
+
+    expect(inputs.examIdentity).toBeNull();
+    expect(shared.goal).toBe("Cálculo 1");
+    expect(JSON.stringify(shared)).not.toMatch(/Lima|3B|Santa Rita|Pelotas/u);
   });
 
   it("writes a broad learn goal's shared graph one band at a time, and a private course's whole", async () => {

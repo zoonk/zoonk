@@ -11,8 +11,8 @@ import * as replan from "./_utils/replan";
 import { changeGoalPath } from "./change-goal-plan";
 import { changeOwnLevel } from "./change-own-level";
 import { createGoalPath } from "./create-goal-plan";
-import { decidePathChange } from "./decide-plan-change";
-import { proposePathChange } from "./propose-plan-change";
+import { decidePathChange } from "./path/decide-path-change";
+import { proposePathChange } from "./path/edit-path";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 

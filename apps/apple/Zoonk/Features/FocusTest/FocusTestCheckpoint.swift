@@ -57,8 +57,6 @@ struct FocusTestCheckpoint: View {
     return proposal
   }
 
-  // MARK: - Proposal
-
   /// Main's `FocusProposal`: a question, so its answers are the screen's buttons.
   private func proposalScreen(_ proposal: TodayView.PlanChange) -> some View {
     ZoonkList {
@@ -92,8 +90,6 @@ struct FocusTestCheckpoint: View {
     .onboardingColumn()
     .environment(\.isSavingAnswer, deciding != nil)
   }
-
-  // MARK: - Result
 
   private var result: some View {
     let rows = focusTest.focusRows
@@ -291,7 +287,7 @@ struct FocusTestCheckpoint: View {
             : Text(
               "Your plan’s focus", tableName: "FocusTest",
               comment: "A row on the Focus test's result: the subjects the plan gives more time"),
-          systemImage: "target",
+          systemImage: "scope",
           tag: planFocusMark,
           isOpen: $showsFocus,
           onDismiss: leaveSheet
@@ -373,8 +369,6 @@ struct FocusTestCheckpoint: View {
       break
     }
   }
-
-  // MARK: - Saves
 
   private func decide(_ status: PlanChangeDecision, on change: TodayView.PlanChange) {
     guard deciding == nil else {

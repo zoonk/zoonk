@@ -9,6 +9,7 @@ import {
   numericCheck,
 } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
+import { parseStepContent } from "../steps/contract/step-contract";
 import {
   type ActivityTemplateId,
   activityTemplates,
@@ -204,6 +205,21 @@ describe(validateActivity, () => {
     expect(issueCodes({ ...fixtures.codeRunner, check: fixtures.notationPlayer.check })).toContain(
       "checkNotAllowed",
     );
+  });
+
+  it("marks bare solver calculations once and keeps ordinary prices and percentages readable", () => {
+    const stored = structuredClone(fixtures.stepSolver);
+    stored.fields.steps[0]!.math = "R$ 60{,}00 - 25% = R$ 45{,}00";
+    const parsed = parseStepContent("activity", stored);
+
+    expect(parsed.fields).toMatchObject({
+      steps: [
+        { math: String.raw`$$ R\$ 60{,}00 - 25\% = R\$ 45{,}00 $$` },
+        { math: "8% of $45 = $3.60" },
+      ],
+    });
+
+    expect(parseStepContent("activity", parsed)).toStrictEqual(parsed);
   });
 
   it("rejects answers written by the model that code computes differently", () => {

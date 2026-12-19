@@ -1,5 +1,5 @@
 import { safeAsync } from "@zoonk/utils/error";
-import { NoObjectGeneratedError, Output, type TextPart, generateText } from "ai";
+import { type ModelMessage, NoObjectGeneratedError, Output, type TextPart, generateText } from "ai";
 import "server-only";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
@@ -65,7 +65,31 @@ function describeSubject(subject: TopicSubject): string {
   return details.length > 0 ? `${subject.name} (${details.join("; ")})` : subject.name;
 }
 
-/** After the documents, so every subject's read of one exam shares the cached prefix. */
+/**
+ * Gemini reads from its cache only up to the end of a turn an earlier, finished call sent, so the
+ * documents end a turn of their own, before the subject: on the OAB's notice (19 Dec 2026), reads of
+ * different subjects whose subject sat in the documents' turn read nothing from the cache, even
+ * minutes after an earlier read finished. With the first subject read alone, all but the first read
+ * sent after it read the documents from the cache (OAB and Matura, 19 Dec 2026: 179,628 of 181,677
+ * tokens), and the cache lasts under two minutes.
+ */
+function toDocumentTurns({
+  documents,
+  intro,
+}: Pick<ReadSubjectTopicsParams, "documents"> & { intro: string }): ModelMessage[] {
+  return [
+    {
+      content: [
+        { text: intro, type: "text" },
+        // A syllabus sits in the annexes: the TJPB's specialties start at character 135,103.
+        ...toDocumentParts(documents, { wholeText: true }),
+      ],
+      role: "user",
+    },
+    { content: "Which subject's topics should I copy?", role: "assistant" },
+  ];
+}
+
 function toSubjectPart({
   earlierUnconfirmed,
   subject,
@@ -133,6 +157,7 @@ async function readTopics({
   useFallback = true,
 }: ReadSubjectTopicsParams) {
   const intro = `EXAM: ${exam}\nDOCUMENTS: ${documents.length}`;
+  const subjectPart = toSubjectPart({ earlierUnconfirmed, subject, subjects });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,
@@ -143,15 +168,8 @@ async function readTopics({
           model,
           output: Output.object({ schema: topicsSchema }),
           prompt: [
-            {
-              content: [
-                { text: intro, type: "text" },
-                // A syllabus sits in the annexes: the TJPB's specialties start at character 135,103.
-                ...toDocumentParts(documents, { wholeText: true }),
-                toSubjectPart({ earlierUnconfirmed, subject, subjects }),
-              ],
-              role: "user",
-            },
+            ...toDocumentTurns({ documents, intro }),
+            { content: [subjectPart], role: "user" },
           ],
           providerOptions: buildProviderOptions({
             fallbackModels,

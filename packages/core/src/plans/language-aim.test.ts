@@ -5,8 +5,8 @@ import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
-import { decidePathChange } from "./decide-plan-change";
 import { getGoalPath } from "./get-goal-plan";
+import { decidePathChange } from "./path/decide-path-change";
 import { refreshGoalPath } from "./refresh-goal-path";
 
 /** New language plans stop at their aim; plans laid out before that rule have no setting. */

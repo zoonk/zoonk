@@ -85,4 +85,16 @@ describe(findOutsideNoticeSkills, () => {
 
     expect(findOutsideNoticeSkills({ skills, subjects: withPapers })).toStrictEqual(["dance"]);
   });
+
+  it("keeps an option the notice only names, prerequisites included", () => {
+    const withModule = [...subjects, { choiceGroup: "Modules", name: "Law", topics: [] }];
+
+    const skills = [
+      { area: "Public Finance", id: "budget", topics: ["Budget laws"] },
+      { area: "Law", id: "contracts", prerequisites: ["sources"], topics: [] },
+      { area: "Law", id: "sources", topics: [] },
+    ];
+
+    expect(findOutsideNoticeSkills({ skills, subjects: withModule })).toStrictEqual([]);
+  });
 });

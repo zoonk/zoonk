@@ -44,8 +44,8 @@ describe(formatLocalizedNumber, () => {
     expect(formatLocalizedNumber({ locale: "en", value: -0.5 })).toBe("−0.5");
   });
 
-  it("shows a minus sign exactly when the number it writes reads as negative", () => {
-    assert(
+  it("shows a minus sign exactly when the number it writes reads as negative", async () => {
+    await assert(
       property(
         locales,
         double({ noDefaultInfinity: true, noNaN: true }),
@@ -86,7 +86,7 @@ describe(fractionDigitsFor, () => {
 });
 
 describe(exactFractionDigitsFor, () => {
-  it("never shows a wrong typed answer the same as the expected one", () => {
+  it("never shows a wrong typed answer the same as the expected one", async () => {
     const closeAnswers = tuple(digits, integer({ max: 1000, min: -1000 }), decimals).map(
       ([whole, miss, places]) => ({
         expected: whole / 10 ** places,
@@ -99,7 +99,7 @@ describe(exactFractionDigitsFor, () => {
       record({ kind: constant("relative" as const), value: double({ max: 0.1, min: 0 }) }),
     );
 
-    assert(
+    await assert(
       property(
         oneof(closeAnswers, record({ expected: typedNumber, value: typedNumber })),
         tolerances,
@@ -144,8 +144,8 @@ describe(exactFractionDigitsFor, () => {
 });
 
 describe(parseLocalizedNumber, () => {
-  it("reads back every number written in any language as the number it shows", () => {
-    assert(
+  it("reads back every number written in any language as the number it shows", async () => {
+    await assert(
       property(
         locales,
         typedNumber,

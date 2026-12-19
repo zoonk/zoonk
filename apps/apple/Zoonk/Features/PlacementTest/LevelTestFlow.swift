@@ -312,8 +312,6 @@ struct LevelTestFlow: View {
     }
   }
 
-  // MARK: - Reads
-
   private func open() async {
     guard phase == .loading else {
       return
@@ -387,8 +385,6 @@ struct LevelTestFlow: View {
         canStop: canStop)
     }
   }
-
-  // MARK: - Saves
 
   /// A button's save: it spins, the other waits, and a save that fails stays on screen to try again.
   private func save(_ button: FocusTestPress, _ action: @escaping () async throws -> Void) {

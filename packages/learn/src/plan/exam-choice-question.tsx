@@ -34,7 +34,7 @@ export function ExamChoiceAnswers({
   onPick: (input: { group: string; subjects: string[] }) => void;
   pending: boolean;
 }) {
-  const leftOutLine = useChoiceLeftOutLine(choice.take);
+  const leftOutLine = useChoiceLeftOutLine(choice);
   const saveVariant = useMainActionVariant();
 
   return (

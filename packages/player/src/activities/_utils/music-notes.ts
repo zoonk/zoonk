@@ -104,23 +104,6 @@ export function nameChord(
   return match ?? null;
 }
 
-function germanNoteName(name: string): string {
-  if (!name.startsWith("B")) {
-    return name;
-  }
-
-  return name.startsWith("Bb") ? `B${name.slice(2)}` : `H${name.slice(1)}`;
-}
-
-export function displayNoteName(name: string, locale: string): string {
-  const localName = locale.startsWith("de") ? germanNoteName(name) : name;
-
-  const accidental = /^(?:#{1,2}|b{1,2})/u.exec(localName.slice(1))?.[0] ?? "";
-  const signs = accidental.replaceAll("#", "♯").replaceAll("b", "♭");
-
-  return `${localName.charAt(0)}${signs}${localName.slice(1 + accidental.length)}`;
-}
-
 export function isBlackKey(pitch: number): boolean {
   return (SHARP_NAMES[mod(pitch, OCTAVE)] ?? "").length > 1;
 }

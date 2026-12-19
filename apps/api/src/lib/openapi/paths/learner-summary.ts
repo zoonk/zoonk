@@ -1,7 +1,6 @@
 import { studySessionTimeZoneInputSchema } from "@zoonk/core/sessions/contract";
 import { learnerSummaryResponseSchema } from "../schemas/learner-summary";
-import { unauthorizedResponse, validationErrorResponse } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
+import { authenticatedErrors, jsonResponse } from "../schemas/responses";
 
 export const learnerSummaryPaths = {
   "/me/summary": {
@@ -11,16 +10,10 @@ export const learnerSummaryPaths = {
       operationId: "getCurrentUserSummary",
       requestParams: { query: studySessionTimeZoneInputSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: learnerSummaryResponseSchema } },
-          description: "The learner summary",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
+        "200": jsonResponse(learnerSummaryResponseSchema, "The learner summary"),
+        ...authenticatedErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get current user's summary",
-      tags: ["Account"],
     },
   },
 };

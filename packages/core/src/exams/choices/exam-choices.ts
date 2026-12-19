@@ -236,6 +236,11 @@ export function toChosenStructure({
 
   return {
     ...structure,
+    choiceGroups: structure.choiceGroups?.map(({ fewest, ...group }) =>
+      picks.examChoices.some((choice) => choice.group === group.name)
+        ? group
+        : { ...group, ...(fewest !== undefined && { fewest }) },
+    ),
     formats:
       structure.mock?.sections.some(({ kind }) => kind === "written") &&
       !mock?.sections.some(({ kind }) => kind === "written")

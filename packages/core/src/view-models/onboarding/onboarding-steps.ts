@@ -106,7 +106,10 @@ export function isPlacementAhead(details: Record<string, unknown>): boolean {
   return !getAnsweredQuestions(details).includes("placement") && !isPlacementSkipped({ details });
 }
 
-export function getFollowUpQuestions(details: Record<string, unknown>): string[] {
+/** A skipped question keeps a null answer. */
+export function getFollowUps(
+  details: Record<string, unknown>,
+): { answer: string | null; question: string }[] {
   const followUps = details.followUps;
 
   if (!Array.isArray(followUps)) {
@@ -114,8 +117,14 @@ export function getFollowUpQuestions(details: Record<string, unknown>): string[]
   }
 
   return followUps.flatMap((item: unknown) =>
-    isJsonObject(item) && typeof item.question === "string" ? [item.question] : [],
+    isJsonObject(item) && typeof item.question === "string"
+      ? [{ answer: typeof item.answer === "string" ? item.answer : null, question: item.question }]
+      : [],
   );
+}
+
+export function getFollowUpQuestions(details: Record<string, unknown>): string[] {
+  return getFollowUps(details).map(({ question }) => question);
 }
 
 /** Course starts already choose subject/depth/order; chapter starts also choose the starting level. */

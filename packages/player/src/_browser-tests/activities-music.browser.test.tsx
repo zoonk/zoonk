@@ -13,6 +13,7 @@ import {
   focusOn,
   openActivities,
   openActivity,
+  openActivityToResume,
   press,
 } from "../_test-utils/activity-player";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
@@ -23,11 +24,8 @@ import { buildLesson } from "../preview/preview-lesson";
 import { activityStep } from "../preview/preview-steps";
 import type * as RhythmClock from "../activities/rhythm-tapper/rhythm-clock";
 
-const instrument = vi.hoisted(() => () => ({
-  ready: Promise.resolve(),
-  start: vi.fn(() => vi.fn()),
-  stop: vi.fn(),
-}));
+const start = vi.hoisted(() => vi.fn((_event: { note: number; time: number }) => vi.fn()));
+const instrument = vi.hoisted(() => () => ({ ready: Promise.resolve(), start, stop: vi.fn() }));
 
 vi.mock("smplr", () => ({ Soundfont: instrument, SplendidGrandPiano: instrument }));
 
@@ -160,12 +158,132 @@ describe("music activities", () => {
       .toBeInTheDocument();
   });
 
+  it("plays and checks a melody in order, including a repeated key after undo", async () => {
+    const notes = ["C4", "D4", "E4", "D4", "C4"];
+
+    const { reopenSaved } = openActivityToResume({
+      ...activityContentFixtures.keyboardFretboard,
+      fields: { instruments: ["piano"], target: { kind: "notes", notes } },
+      prompt: "Play C, D, E, D, C.",
+    });
+
+    await pianoKey("C").click();
+    await pianoKey("D").click();
+    await pianoKey("E").click();
+    await pianoKey("D").click();
+    await pianoKey("C").click();
+
+    await expect.element(page.getByText("C, D, E, D, C", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Undo" }).click();
+    await pianoKey("C").click();
+    start.mockClear();
+    await page.getByRole("button", { name: "Play the sound" }).click();
+
+    await expect
+      .poll(() => start.mock.calls.map(([event]) => event.note))
+      .toStrictEqual([60, 62, 64, 62, 60]);
+
+    const times = start.mock.calls.map(([event]) => event.time);
+
+    expect((times.at(-1) ?? 0) - (times[0] ?? 0)).toBeCloseTo(2.8);
+
+    await checkActivity();
+    await expectVerdict("Correct!");
+    await reopenSaved();
+
+    await expect.element(page.getByText("C, D, E, D, C", { exact: true })).toBeVisible();
+  });
+
+  it("shows and plays the marked low F in a guitar question before any fret is pressed", async () => {
+    openActivity({
+      content: {
+        check: {
+          kind: "choice",
+          options: [
+            {
+              id: "first",
+              isCorrect: true,
+              reason: "F is a half step above open E.",
+              text: "First",
+            },
+            { id: "third", isCorrect: false, reason: "The third fret gives G.", text: "Third" },
+          ],
+          question: "Which fret is marked?",
+        },
+        fields: { instruments: ["guitar"], target: { kind: "notes", notes: ["F2"] } },
+        prompt: "Look at the low E string.",
+        template: "keyboardFretboard",
+      },
+      template: "keyboardFretboard",
+    });
+
+    const low = page.getByRole("group", { name: "Low E string" });
+
+    await expect.element(low.getByText("F", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Play the sound" }).click();
+
+    await expect.poll(() => start.mock.calls.map(([event]) => event.note)).toStrictEqual([41]);
+  });
+
+  it("moves the open low E to F at the first fret without leaving E behind", async () => {
+    openActivity({
+      content: {
+        ...guitarChord,
+        fields: {
+          instruments: ["guitar"],
+          start: { kind: "notes", notes: ["E2"] },
+          target: { kind: "notes", notes: ["F2"] },
+        },
+        prompt: "Move the low E string to the first fret.",
+      },
+      template: "keyboardFretboard",
+    });
+
+    const low = page.getByRole("radiogroup", { name: "Low E string" });
+
+    await expect.element(low.getByRole("radio", { name: "Open, E" })).toBeChecked();
+
+    await pickFret({ position: "Fret 1, F", string: "Low E string" });
+    await checkActivity();
+    await expectVerdict("Correct!");
+  });
+
+  it("plays repeated frets on one guitar string in order", async () => {
+    openActivity({
+      content: {
+        ...guitarChord,
+        fields: { instruments: ["guitar"], target: { kind: "notes", notes: ["G", "F", "F", "E"] } },
+        prompt: "Play G, F, F, E.",
+      },
+      template: "keyboardFretboard",
+    });
+
+    const low = page.getByRole("group", { name: "Low E string" });
+    const mark = low.getByText("G", { exact: true });
+
+    await expect.element(mark).not.toBeInTheDocument();
+
+    await low.getByRole("button", { name: "Fret 3, G" }).click();
+    await low.getByRole("button", { name: "Fret 1, F" }).click();
+    await page.getByRole("button", { name: "Undo" }).click();
+
+    await expect.element(mark).toBeVisible();
+
+    await low.getByRole("button", { name: "Fret 1, F" }).click();
+    await low.getByRole("button", { name: "Fret 1, F" }).click();
+    await low.getByRole("button", { name: "Open, E" }).click();
+    await checkActivity();
+    await expectVerdict("Correct!");
+  });
+
   it("keyboard by ear: the sound isn't named until the notes heard are found", async () => {
     openActivity({ content: byEar, template: "keyboardFretboard" });
 
     await expect.element(page.getByText("Your notes", { exact: true })).toBeVisible();
     await expect.element(page.getByText("2 notes", { exact: true })).not.toBeInTheDocument();
-    await expect.element(pianoKey("C")).toHaveAttribute("aria-pressed", "false");
+    await expect.element(pianoKey("C")).not.toHaveAttribute("aria-pressed");
 
     await page.getByRole("button", { name: "Play the sound" }).click();
     await pianoKey("C").click();
@@ -173,7 +291,31 @@ describe("music activities", () => {
     await checkActivity();
     await expectVerdict("Correct!");
 
-    await expect.element(page.getByText("2 notes", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Your notes", { exact: true })).toBeVisible();
+  });
+
+  it("keeps the attempt playable beside the correction after a melody miss", async () => {
+    openActivity({ content: byEar, template: "keyboardFretboard" });
+    await pianoKey("G").click();
+    await pianoKey("C").click();
+    await checkActivity();
+    await expectVerdict("Not quite");
+
+    await expect.element(page.getByText("On the keys: G, C")).toBeInTheDocument();
+
+    await expect
+      .element(page.getByRole("region", { name: "Answer feedback" }).getByText("C, G"))
+      .toBeVisible();
+
+    start.mockClear();
+    await page.getByRole("button", { name: "Hear your notes" }).click();
+
+    await expect.poll(() => start.mock.calls.map(([event]) => event.note)).toStrictEqual([67, 60]);
+
+    start.mockClear();
+    await page.getByRole("button", { name: "Play the sound" }).click();
+
+    await expect.poll(() => start.mock.calls.map(([event]) => event.note)).toStrictEqual([60, 67]);
   });
 
   it("rhythm: the sound check is asked once per device and can be taken again", async () => {

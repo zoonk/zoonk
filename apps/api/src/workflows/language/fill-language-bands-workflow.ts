@@ -2,11 +2,7 @@ import { type GraphBandsFill } from "@zoonk/core/language/aims/fill-graph-bands"
 import { getWorkflowMetadata } from "workflow";
 import { startOnce } from "../_shared/run-token";
 import { prepareCurriculum } from "../goals/prepared-curriculum";
-import {
-  decideGoalScopeStep,
-  keepMaterialPrivate,
-  loadGoalCurriculumStep,
-} from "../goals/steps/goal-curriculum-steps";
+import { decideGoalScopeStep, loadGoalCurriculumStep } from "../goals/steps/goal-curriculum-steps";
 import { getSkillLevelsToken, skillLevelsWorkflow } from "./skill-levels-workflow";
 import { fillLanguageGraphBandsStep } from "./steps/fill-language-bands-steps";
 
@@ -34,8 +30,7 @@ export async function fillLanguageBandsWorkflow({
   }
 
   const context = { analytics: { distinctId: initial.goal.userId, goalId }, workflowRunId };
-  const decided = await decideGoalScopeStep({ ...context, inputs: initial });
-  const scope = keepMaterialPrivate({ inputs: initial, scope: decided });
+  const scope = await decideGoalScopeStep({ ...context, inputs: initial });
 
   const { built, reused, saved } = await prepareCurriculum({
     context,

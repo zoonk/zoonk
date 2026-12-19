@@ -28,6 +28,8 @@ Before generating anything, forecast the cost: the challenger's generation from 
 
 Run `eval:compare` for the task ([comparing two variants](../../../apps/evals/running-evals.md#comparing-two-variants)). It freezes the cases and their expectations, generates the challenger (two runs a case), reuses the incumbent's outputs whose prompts and inputs match, runs the code checks on both, and seals the outputs before anyone reads them.
 
+Quality runs on the flex tier, so its waits aren't the learner's. A comparison on a task that weighs the wait samples the challenger at the production tier itself; for a code-checked task decided on `eval:run`, take each finalist's p50 and p95 from `eval:run --latency` ([each measurement's tier](../../../apps/evals/running-evals.md#quality-cost-and-latency-each-run-at-their-own-tier)).
+
 - A writer change across model families also changes the lesson's reviewer (`packages/ai/src/tasks/quality/lesson-check-models.ts`), so compare the delivered pipeline (writer, reviewer and fixer), not the writer alone.
 - A prompt change is a new variant: compare the changed cases against the frozen outputs from before the change.
 - A verified hard failure on the challenger alone (a wrong answer key, a broken schema) ends the check for that task.

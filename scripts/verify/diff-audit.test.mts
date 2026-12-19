@@ -6,7 +6,12 @@ import { type ChangedFile, auditDiff, parseDiff, renderAudit } from "./diff-audi
 const LIVE_KEY = ["sk", "live", "4eC39HqLyjWDarjtT1zdp7dc"].join("_");
 
 function file(path: string, lines: string[], created = false): ChangedFile {
-  return { added: lines.map((text, index) => ({ line: index + 1, text })), created, path };
+  return {
+    added: lines.map((text, index) => ({ line: index + 1, text })),
+    created,
+    path,
+    removed: [],
+  };
 }
 
 function names(files: ChangedFile[], client: string[] = []) {
@@ -22,12 +27,13 @@ function weekCopies(path: string, lines: string[]) {
 }
 
 describe("reading a diff", () => {
-  it("numbers each added line and marks new files", () => {
+  it("numbers each added line, keeps removed ones and marks new files", () => {
     const diff = [
       "diff --git a/apps/main/src/a.tsx b/apps/main/src/a.tsx",
       "--- a/apps/main/src/a.tsx",
       "+++ b/apps/main/src/a.tsx",
-      "@@ -10,0 +11,2 @@ export function A() {",
+      "@@ -10 +11,2 @@ export function A() {",
+      "--- a removed line that starts with two minus signs",
       "+  useEffect(() => {",
       "+++ an added line that starts with two plus signs",
       "diff --git a/apps/main/src/b/route.ts b/apps/main/src/b/route.ts",
@@ -46,11 +52,13 @@ describe("reading a diff", () => {
         ],
         created: false,
         path: "apps/main/src/a.tsx",
+        removed: ["-- a removed line that starts with two minus signs"],
       },
       {
         added: [{ line: 1, text: "export async function GET() {}" }],
         created: true,
         path: "apps/main/src/b/route.ts",
+        removed: [],
       },
     ]);
   });

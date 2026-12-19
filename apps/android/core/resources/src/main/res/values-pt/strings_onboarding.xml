@@ -93,7 +93,6 @@
   "onboarding_guide_optional": "840428811930365cb2fdc7d1d886dbc98eca515f32ef2e8f9deff652b3cf3657",
   "onboarding_guide_personalize": "d52d1207e760aef3e741e0b92b76f3b940b2ce83c509644915f2eb8d8884b95d",
   "onboarding_guide_plan": "4acfb06c19c97836e46089e27f672e521a3c002fb4653ac146517f6d9af9c940",
-  "onboarding_guide_plan_line": "8bdd9b40cf88ce83e8dcf9e7185614a1430ac688e3f41973a31ba02155b2f957",
   "onboarding_guide_play_lesson_one": "b64789f5b5c72dbdc4dc671c252354cf1333794f3e548f186150ac2d29f0c0bb",
   "onboarding_guide_questions": "da58ae1c87486c64edec64cf2e22ea2af5fce8a2e47c7b05723ca14c747f4236",
   "onboarding_guide_questions_and_test": "8c0a7d5a56053b8a6c1b6f131905666c71bee7b5616522b43faa65ead53e59a0",
@@ -763,7 +762,6 @@
     <!-- [personalize] The button that asks the optional questions shaping the plan. Verb. -->
     <string name="onboarding_guide_personalize">Personalizar</string>
     <string name="onboarding_guide_plan">Ver seu plano</string>
-    <string name="onboarding_guide_plan_line">O que estudar em seguida</string>
     <!-- Marks the step the learner is on now, for TalkBack. -->
     <string name="onboarding_guide_now">Agora</string>
     <!-- The optional questions the learner put off for lesson 1, on the step list. -->

@@ -506,6 +506,7 @@ msgstr "양쪽을 각각 {count}묶음으로 똑같이 나누기"
 
 #: src/activities/balance/balance-controls.tsx
 #: src/activities/categorize/categorize-sorting.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
 #: src/questions/tutor-teaching-card.tsx
 msgctxt "JkS37H"
@@ -1352,6 +1353,17 @@ msgid "Guitar strings"
 msgstr "기타 줄"
 
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
+msgctxt "eESVxj"
+msgid "A guitar neck. Playing: {notes}."
+msgstr "기타 넥이에요. 연주 중인 음: {notes}."
+
+#: src/activities/keyboard-fretboard/guitar-only-board.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-activity.tsx
+msgctxt "q5Op6V"
+msgid "none"
+msgstr "없음"
+
+#: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "P2wJFR"
 msgid "Lower frets"
 msgstr "낮은 프렛"
@@ -1365,17 +1377,6 @@ msgstr "{from}~{to}프렛"
 msgctxt "F5X1JC"
 msgid "Higher frets"
 msgstr "높은 프렛"
-
-#: src/activities/keyboard-fretboard/guitar-only-board.tsx
-msgctxt "eESVxj"
-msgid "A guitar neck. Playing: {notes}."
-msgstr "기타 넥이에요. 연주 중인 음: {notes}."
-
-#: src/activities/keyboard-fretboard/guitar-only-board.tsx
-#: src/activities/keyboard-fretboard/keyboard-fretboard-activity.tsx
-msgctxt "q5Op6V"
-msgid "none"
-msgstr "없음"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-activity.tsx
 msgctxt "U-Oi7a"

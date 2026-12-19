@@ -2,6 +2,7 @@
 
 import { ReadyLessons } from "@/components/learn/ready-lessons";
 import { sendFromBrowser } from "@/lib/api/browser-api";
+import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
@@ -51,6 +52,7 @@ export function StartClient({
   header,
   initialDraft,
   keepsTitle = false,
+  learnerBuddy,
   needsAccount,
   planId,
   readyLessons,
@@ -67,6 +69,8 @@ export function StartClient({
   initialDraft: OnboardingDraftView | null;
   /** `header` has sections of its own, so the box's title keeps it apart from them. */
   keepsTitle?: boolean;
+  /** Read with the page, so its first render already draws the learner's own buddy. */
+  learnerBuddy: LearnerBuddy | null;
   needsAccount: boolean;
   planId: string | null;
   readyLessons: ReadyLessonsPage;
@@ -85,9 +89,8 @@ export function StartClient({
   };
 
   const routes = useWebOnboardingRoutes();
-  // An unknown summary leaves answers without a buddy identity until the actual one arrives.
   const learner = useLearnerSummary();
-  const buddy = learner.status === "ready" ? learner.summary.buddy : undefined;
+  const buddy = learner.status === "ready" ? learner.summary.buddy : (learnerBuddy ?? undefined);
   const menuStartsGoal = useMenuStartsGoal();
 
   const flow = (
@@ -99,6 +102,7 @@ export function StartClient({
               key={reset.key}
               actions={actions}
               buddy={buddy}
+              buddyPicked={learnerBuddy?.picked ?? false}
               canAttach={canAttach}
               confirmed={Boolean(confirmed)}
               defaultGoal={opensEmpty ? "" : defaultGoal}

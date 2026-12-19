@@ -12,22 +12,21 @@ import { useExtracted } from "next-intl";
 import { useMemo } from "react";
 
 function useLinks(): OwnMindMapLinks {
-  const locale = useAppLocale();
   const signUp = useSignUpHref();
 
   return useMemo(() => {
     const whole = (href: string) => `${globalThis.location.origin}${href}`;
-    const publicPage = (slug: string) => getPathname({ href: `/map/${slug}`, locale });
+    const publicPage = (slug: string) => `/map/${slug}`;
 
     return {
       list: "/mind-maps",
       publicPage,
-      publicUrl: (slug) => whole(`/map/${slug}`),
+      publicUrl: (slug) => whole(publicPage(slug)),
       sharedUrl: (code) => whole(`/m/${code}`),
       signUp,
       upgrade: "/subscription",
     };
-  }, [locale, signUp]);
+  }, [signUp]);
 }
 
 /**

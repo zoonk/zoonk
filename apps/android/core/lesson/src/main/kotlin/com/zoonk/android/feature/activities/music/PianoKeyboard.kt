@@ -3,6 +3,7 @@ package com.zoonk.android.feature.activities.music
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -76,7 +77,7 @@ fun PianoKeyboard(
     marks: Map<Int, NoteMarkKind>,
     nameOf: (Int) -> String,
     spokenNameOf: (Int) -> String,
-    isPressed: (Int) -> Boolean,
+    isPressed: ((Int) -> Boolean)?,
     onPress: ((Int) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -146,7 +147,7 @@ fun PianoKeyboard(
                     keys.sortedBy { it.isBlack }.forEach { key ->
                         val index = keys.indexOf(key)
                         val drawnWidth = if (key.isBlack) whiteWidth * BLACK_KEY_SHARE else whiteWidth
-                        val touchWidth = if (key.isBlack) max(drawnWidth, MIN_TARGET) else drawnWidth
+                        val touchWidth = if (key.isBlack) max(drawnWidth, min(44.dp, whiteWidth)) else drawnWidth
                         val left = if (key.isBlack) whiteWidth * key.whiteIndex - touchWidth / 2 else whiteWidth * key.whiteIndex
                         val focus =
                             onPress?.let {
@@ -161,7 +162,7 @@ fun PianoKeyboard(
                             mark = marks[key.midi],
                             name = nameOf(key.midi),
                             colors = colors,
-                            isPressed = isPressed(key.midi),
+                            isPressed = isPressed?.invoke(key.midi),
                             enabled = enabled,
                             onPress = onPress?.let { { it(key.midi) } },
                             drawnWidth = drawnWidth,
@@ -181,7 +182,7 @@ private fun Key(
     mark: NoteMarkKind?,
     name: String,
     colors: PianoColors,
-    isPressed: Boolean,
+    isPressed: Boolean?,
     enabled: Boolean,
     onPress: (() -> Unit)?,
     drawnWidth: Dp,
@@ -190,7 +191,11 @@ private fun Key(
     val interactions = remember { MutableInteractionSource() }
     val press =
         onPress?.let {
-            Modifier.toggleable(isPressed, interactions, indication = null, enabled = enabled, role = Role.Checkbox) { it() }
+            if (isPressed == null) {
+                Modifier.clickable(interactions, indication = null, enabled = enabled, role = Role.Button, onClick = it)
+            } else {
+                Modifier.toggleable(isPressed, interactions, indication = null, enabled = enabled, role = Role.Checkbox) { it() }
+            }
         } ?: Modifier
     val shape =
         if (key.isBlack) {
@@ -283,7 +288,7 @@ private fun pianoColors(colors: ColorScheme): PianoColors {
 
 private const val HALF = 0.5f
 private const val BLACK_KEY_SHARE = 0.62f
-private const val BLACK_KEY_HEIGHT = 0.6f
+private const val BLACK_KEY_HEIGHT = 0.45f
 private val KEYBOARD_HEIGHT = 144.sp
 private val MARK_RING = 2.dp
 private val MARK_INSET = 4.dp

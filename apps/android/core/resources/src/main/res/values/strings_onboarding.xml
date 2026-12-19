@@ -427,7 +427,6 @@
     <!-- [personalize] The button that asks the optional questions shaping the plan. Verb. -->
     <string name="onboarding_guide_personalize">Personalize</string>
     <string name="onboarding_guide_plan">See your plan</string>
-    <string name="onboarding_guide_plan_line">What to study next</string>
     <!-- Marks the step the learner is on now, for TalkBack. -->
     <string name="onboarding_guide_now">Now</string>
     <!-- The optional questions the learner put off for lesson 1, on the step list. -->

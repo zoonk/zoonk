@@ -1,7 +1,9 @@
 import "server-only";
-import { type CourseLevel, type Lesson, prisma } from "@zoonk/db";
+import { type Course, type CourseLevel, type Lesson, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
+import { type CurriculumScope } from "../library/curriculum/curriculum-scope";
 import { type GoalOpeningSkill, goalOpeningSkillSchema } from "../library/curriculum/opening-graph";
+import { isInRequestScope } from "../library/identity/_utils/exact-match-scope";
 import { getDefaultLessonMinutes } from "../library/lessons/lesson-minutes";
 import { findChapterStart } from "./_utils/chapter-start";
 import { isOpeningStarted } from "./_utils/ready-opening";
@@ -23,30 +25,27 @@ function toOpeningLesson(lesson: Pick<Lesson, keyof typeof OPENING_LESSON>): Ope
 
 export type SavedGoalOpening = { lesson: OpeningLesson; skill: GoalOpeningSkill };
 
-async function fitOpening({
-  audience,
-  country,
+/** The content a build writes: a shared one never starts from a learner's private opening. */
+export type OpeningScope = Pick<CurriculumScope, "audience" | "country" | "ownerId">;
+
+function fitOpening({
+  course,
   lesson,
+  scope: { audience, country },
   skill,
 }: {
-  audience?: GoalOpeningSkill["audience"];
-  country: string | null;
+  course: Pick<Course, "audience" | "country">;
   lesson: OpeningLesson;
+  scope: OpeningScope;
   skill: GoalOpeningSkill;
-}): Promise<SavedGoalOpening | null> {
-  const course = await prisma.course.findFirst({
-    select: { audience: true, country: true },
-    where: { id: skill.course.id },
-  });
-
-  const countrySpecific = Boolean(course?.country) || skill.course.countrySpecific;
-  const practitioner = course?.audience === "practitioner";
+}): SavedGoalOpening | null {
+  const countrySpecific = Boolean(course.country) || skill.course.countrySpecific;
+  const practitioner = course.audience === "practitioner";
 
   const fits =
-    course &&
     (skill.audience ?? null) === (audience ?? null) &&
     course.audience === (practitioner ? (audience ?? null) : null) &&
-    course.country === (countrySpecific ? country : null);
+    course.country === (countrySpecific ? (country ?? null) : null);
 
   return fits
     ? {
@@ -61,8 +60,7 @@ async function fitOpening({
 
 async function findSavedOpening(
   goalId: string,
-  country: string | null,
-  audience?: GoalOpeningSkill["audience"],
+  scope: OpeningScope,
 ): Promise<{ lessonId: string | null; saved: SavedGoalOpening | null }> {
   const goal = await prisma.goal.findUnique({
     select: {
@@ -70,7 +68,7 @@ async function findSavedOpening(
       openingSkill: true,
       openingStartedAt: true,
     },
-    where: { audience: audience ?? null, id: goalId },
+    where: { audience: scope.audience ?? null, id: goalId },
   });
 
   if (!goal?.openingLesson) {
@@ -82,11 +80,28 @@ async function findSavedOpening(
   // One taken from the goal's own plan, such as an exam's, has no skill.
   const skill = goal.openingSkill ? goalOpeningSkillSchema.parse(goal.openingSkill) : null;
 
-  if (!skill || isOpeningStarted(goal)) {
-    return { lessonId: lesson.id, saved: skill && { lesson, skill } };
+  if (!skill) {
+    return { lessonId: lesson.id, saved: null };
   }
 
-  return { lessonId: lesson.id, saved: await fitOpening({ audience, country, lesson, skill }) };
+  const course = await prisma.course.findUnique({
+    select: { audience: true, country: true, userId: true, visibility: true },
+    where: { id: skill.course.id },
+  });
+
+  // A started opening stays playable, but a build of other content plans without it.
+  if (
+    !course ||
+    !isInRequestScope({ ownerId: scope.ownerId, row: { ...course, ownerId: course.userId } })
+  ) {
+    return { lessonId: lesson.id, saved: null };
+  }
+
+  if (isOpeningStarted(goal)) {
+    return { lessonId: lesson.id, saved: { lesson, skill } };
+  }
+
+  return { lessonId: lesson.id, saved: fitOpening({ course, lesson, scope, skill }) };
 }
 
 /**
@@ -95,10 +110,9 @@ async function findSavedOpening(
  */
 export async function readSavedGoalOpening(
   goalId: string,
-  country: string | null,
-  audience?: GoalOpeningSkill["audience"],
+  scope: OpeningScope,
 ): Promise<SavedGoalOpening | null> {
-  const { saved } = await findSavedOpening(goalId, country, audience);
+  const { saved } = await findSavedOpening(goalId, scope);
   return saved;
 }
 
@@ -263,19 +277,18 @@ export async function findOpeningStart({
  * same ones. A run for an earlier audience cannot replace them.
  */
 export async function saveGoalOpening({
-  audience,
-  country,
   goalId,
   lessonId,
   opening,
+  scope,
 }: {
-  audience?: GoalOpeningSkill["audience"];
-  country: string | null;
   goalId: string;
   lessonId: string;
   opening: GoalOpeningSkill;
+  scope: OpeningScope;
 }): Promise<SavedGoalOpening | null> {
-  const found = await findSavedOpening(goalId, country, audience);
+  const { audience } = scope;
+  const found = await findSavedOpening(goalId, scope);
 
   if (found.saved) {
     return found.saved;
@@ -289,7 +302,7 @@ export async function saveGoalOpening({
     where: { audience: audience ?? null, id: goalId, openingLessonId: found.lessonId },
   });
 
-  const settled = await findSavedOpening(goalId, country, audience);
+  const settled = await findSavedOpening(goalId, scope);
   return settled.saved;
 }
 

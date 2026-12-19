@@ -205,28 +205,30 @@ extension OnboardingMissions.StepKey {
   /// The closest SF Symbols to main's marks.
   var symbol: String {
     switch self {
-    case .goal: "flag"
+    case .goal: "target"
     case .personalize: "slider.horizontal.3"
-    case .lesson, .courseGoal: "book"
+    case .lesson: "play"
+    case .courseGoal: "brain"
     case .plan: "map"
-    case .askBuddy: "bubble.left"
+    case .askBuddy: "questionmark.bubble"
     case .explain: "bolt"
-    case .mindMap: "point.3.connected.trianglepath.dotted"
+    case .mindMap: LearnKind.mindMap.systemImage
     case .saveLesson: "bookmark"
     case .upload: "paperclip"
-    case .editPlan: "pencil"
-    case .pathPractice: "dumbbell"
-    case .review: "arrow.counterclockwise"
-    case .mistakes: "exclamationmark.circle"
-    case .challenge: "bolt.shield"
+    case .editPlan: "pencil.line"
+    case .pathPractice: LearnKind.practice.systemImage
+    case .review: LearnKind.review.systemImage
+    case .mistakes: LearnKind.mistakes.systemImage
+    case .challenge: LearnKind.challenge.systemImage
     case .placement, .levelTest: "gauge.with.needle"
-    case .chapterTest: "checklist"
+    case .chapterTest: LearnKind.test.systemImage
     case .languageGoal: "translate"
-    case .call: "phone"
+    case .call: LearnKind.conversation.systemImage
     case .pronunciation: "mic"
-    case .examGoal, .mock: "graduationcap"
+    case .examGoal: "graduationcap"
+    case .mock: LearnKind.mock.systemImage
     case .focus: "scope"
-    case .essay: "pencil.line"
+    case .essay: LearnKind.essay.systemImage
     case .unrecognized: "circle"
     }
   }

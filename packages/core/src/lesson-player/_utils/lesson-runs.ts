@@ -8,7 +8,7 @@ import {
   prisma,
 } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
-import { LESSON_PROGRESS_WINDOW_MS, stepsForVersion } from "../../library/lessons/lesson-versions";
+import { LESSON_PROGRESS_WINDOW_MS, stepsOfVersion } from "../../library/lessons/lesson-versions";
 import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 
@@ -176,7 +176,7 @@ export function findResumableRun(
   });
 }
 
-export type ProgressRun = Pick<LearningEvent, "contentIds" | "id" | "place" | "startedAt">;
+type ProgressRun = Pick<LearningEvent, "contentIds" | "id" | "place" | "startedAt">;
 
 export function lessonRunsWhere({ lessonId, userId }: { lessonId: string; userId: string }) {
   return {
@@ -300,7 +300,7 @@ export async function loadProgressAnswers({
     where: {
       ...NOT_MISTAKE_PRACTICE,
       answeredAt: { gte: since },
-      step: { lessonId, ...stepsForVersion(version) },
+      step: { lessonId, ...stepsOfVersion(version) },
       userId,
     },
   });

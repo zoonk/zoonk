@@ -63,6 +63,8 @@
     <string name="exam_choice_left_out">Pick one so your plan includes it.</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
     <string name="exam_choice_left_out_several">Pick up to %1$d so your plan includes them.</string>
+    <!-- Under a question asking which options of an exam the learner will take, when they may take any number of them, such as the elective papers of a national exam. Until they pick, their plan has none of the options. -->
+    <string name="exam_choice_left_out_any">Your plan includes the ones you pick.</string>
     <!-- Under an exam option, such as a double-length module, that takes both places of a choice whose candidates take two options, so picking it replaces the others -->
     <string name="exam_choice_counts_as_both">Counts as both</string>
     <!-- Under an exam option that takes every place of a choice whose candidates take %1$d options, so picking it replaces the others. %1$d is 3 or more -->

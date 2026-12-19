@@ -162,7 +162,7 @@ export const SANDBOX_TOOLCHAINS: Record<SandboxLanguage, SandboxToolchain> = {
     ...defaultResources,
     compile: ["/opt/swift/usr/bin/swiftc", "-o", "main", "main.swift"],
     errorLine: /main\.swift:(?<line>\d+):/u,
-    install: `${apt("binutils binutils-gold libc6-dev libcurl4-openssl-dev libedit2 libgcc-15-dev libpython3-dev libsqlite3-0 libstdc++-15-dev libxml2-dev libncurses-dev libz3-dev pkg-config zlib1g-dev")} && mkdir -p /opt/swift && curl -fsSL ${swiftArchive} -o swift.tar.gz && echo '0e408a922a6f00955cbc61ef7a1c40cee3bdbbecb7d50b98ad9aa3b943045613  swift.tar.gz' | sha256sum -c - && tar -xzf swift.tar.gz -C /opt/swift --strip-components=1 && rm swift.tar.gz`,
+    install: `${apt("binutils binutils-gold libc6-dev libcurl4-openssl-dev libedit2 libgcc-15-dev libpython3-dev libsqlite3-0 libstdc++-15-dev libxml2-dev libncurses-dev libz3-dev pkg-config zlib1g-dev")} && mkdir -p /opt/swift && curl -fsSL ${swiftArchive} -o swift.tar.gz && echo '4d585ff0964a88f96e9fce4bda9a749b5256533d3353510f6246707099d2db57  swift.tar.gz' | sha256sum -c - && tar -xzf swift.tar.gz -C /opt/swift --strip-components=1 && rm swift.tar.gz`,
     run: nativeRun,
     smoke: {
       hello: 'print("hello")',

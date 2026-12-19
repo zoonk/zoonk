@@ -25,7 +25,7 @@ function po(entries: string[][]): string {
 }
 
 function changed(path: string): ChangedFile {
-  return { added: [], created: false, path };
+  return { added: [], created: false, path, removed: [] };
 }
 
 function audit(files: Record<string, string>, base: Record<string, string> = {}) {

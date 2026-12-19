@@ -7,7 +7,6 @@ import {
 import { useState } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { OnboardingBuddyProvider } from "./buddy-says";
-import { useBuddyKept } from "./entry/buddy-kept";
 import { DraftScreen } from "./entry/draft-screen";
 import { type GoalStart } from "./entry/draft-start";
 import { GoalStartEntry } from "./entry/goal-attachments";
@@ -93,21 +92,12 @@ function openGoal({
     );
 }
 
-/** The buddy is picked once per draft, before its first goal's overview. */
-function useDraftBuddy(state: StartState) {
-  const draft = state.kind === "draft" ? state.draft : null;
-  const buddyPick = useBuddyKept(draft?.id ?? null);
-
-  const choosingBuddy =
-    draft?.status === "understood" && Boolean(draft.guide?.firstGoal) && !buddyPick.kept;
-
-  return { buddyPick, choosingBuddy };
-}
-
 type GoalStartFlowProps = {
   actions: OnboardingActions;
   /** `null` is the resolved default buddy; `undefined` isn't known yet. */
   buddy?: LearnBuddy | null;
+  /** The learner saved a buddy before, so a first goal doesn't ask for one again. */
+  buddyPicked?: boolean;
   canAttach?: boolean;
   confirmed?: boolean;
   defaultGoal?: string;
@@ -125,6 +115,7 @@ type GoalStartFlowProps = {
 function GoalStartFlow({
   actions,
   buddy,
+  buddyPicked = false,
   canAttach = false,
   confirmed,
   defaultGoal = "",
@@ -218,10 +209,8 @@ function GoalStartFlow({
     showEntry({ words: draft.prompt });
   };
 
-  const { buddyPick, choosingBuddy } = useDraftBuddy(state);
-
-  const { bar, closeCard, editing } = useStartBar({
-    choosingBuddy,
+  const { bar, buddyPick, closeCard, editing } = useStartBar({
+    buddyPicked,
     isCreating: creation.isCreating,
     onBack: getBack({ editDraft, question: material.question, showEntry, state }),
     setState,

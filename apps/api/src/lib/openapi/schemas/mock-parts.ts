@@ -119,8 +119,8 @@ export const mockSectionSchema = z.object({
     .int()
     .min(0)
     .meta({ description: "The essays it asks: a full mock's written part" }),
-  index: z.number().int(),
-  minutes: z.number().int(),
+  index: z.int(),
+  minutes: z.int(),
   name: z.string().nullable(),
   navigation: sectionNavigationSchema
     .nullable()
@@ -128,7 +128,7 @@ export const mockSectionSchema = z.object({
       description:
         "How it's moved through, as the notice says: `forwardOnly` never goes back to a question once left (PUT answers then refuses one left behind with MOCK_ANSWER_LOCKED, but for `answerChanges` changes in the review at the section's end); `itemSeconds`, each question's own clock (move on when it runs out); `mustAnswer`, answer before moving on. Null: free movement",
     }),
-  questions: z.number().int(),
+  questions: z.int(),
   status: z.enum(["current", "done", "upcoming"]),
   tools: z
     .string()
@@ -191,7 +191,7 @@ export const mockSizeSourceSchema = z
 export const mockAdaptSchema = z
   .object({
     skip: z
-      .object({ lessons: z.number().int().min(1), topics: z.array(z.string()) })
+      .object({ lessons: z.int().min(1), topics: z.array(z.string()) })
       .meta({
         description:
           "The lessons of the topics the mock showed the learner knows (every question right), to skip",
@@ -237,7 +237,7 @@ export const mockReviewSchema = z.object({
   image: questionImageSchema,
   itemId: uuidSchema(),
   learnerAnswer: z.string().nullable(),
-  number: z.number().int().min(1).meta({ description: "The question's position in its section" }),
+  number: z.int().min(1).meta({ description: "The question's position in its section" }),
   options: z
     .array(z.string())
     .nullable()
@@ -252,8 +252,8 @@ export const mockReviewSchema = z.object({
         "`partial`: a question with several picks that earned part of its points, where the notice gives partial credit. `blank`: left unanswered",
     }),
   question: z.string(),
-  seconds: z.number().int().min(0).meta({ description: "Time spent on the question, in seconds" }),
-  section: z.number().int().min(0).optional().meta({ description: "The zero-based section index" }),
+  seconds: z.int().min(0).meta({ description: "Time spent on the question, in seconds" }),
+  section: z.int().min(0).optional().meta({ description: "The zero-based section index" }),
   set: itemSetSchema.nullable(),
   topic: z.string().nullable().meta({ description: "The topic the question tests" }),
   total: z

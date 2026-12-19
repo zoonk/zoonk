@@ -4,12 +4,12 @@ import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { readEvalAudio } from "@/lib/audio-files";
+import { routeEvalCalls } from "@/lib/eval-tier";
 import { getAllOutputsForTask } from "@/lib/output-loader";
 import { type Listening, buildListenPage } from "@/lib/read-page/listen-page";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { getBaseTestCaseId } from "@/lib/test-case-runs";
 import { TEST_CASES } from "@/tasks/language-audio/test-cases";
-import { zoonkDefaultProvider } from "@zoonk/ai/gateway";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { isSpeechModelName } from "@zoonk/ai/tasks/audio/speech-models";
 
@@ -79,7 +79,7 @@ async function freshListening(text: string): Promise<Listening> {
     throw new Error("With --text, pass --language and one --model per speech model to compare.");
   }
 
-  globalThis.AI_SDK_DEFAULT_PROVIDER = zoonkDefaultProvider;
+  routeEvalCalls();
 
   const clips = await Promise.all(
     models.map(async (model) => {

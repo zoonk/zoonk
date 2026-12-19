@@ -4,7 +4,7 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { updatePathGoal } from "./update-goal";
+import { updatePathGoal } from "./update-path-goal";
 
 async function setup() {
   const user = await userFixture();

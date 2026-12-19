@@ -55,7 +55,6 @@
     <string name="plan_goal_limit_reached">That’s as many goals as you can study at once. Pause another goal to resume this one.</string>
     <string name="plan_save_failed">That didn’t save. Try again.</string>
 
-    <string name="plan_today">Today</string>
     <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
     <string name="plan_readout_study">%1$s study progress</string>
     <string name="plan_study_progress">Study progress</string>
@@ -365,7 +364,6 @@
     <string name="plan_focus_refused">Your plan changed while this was open, so nothing was saved. Here it is now.</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Remove focus</string>
-    <string name="plan_couldnt_check_changes">We couldn’t check what changes.</string>
     <string name="plan_apply">Change my plan</string>
     <string name="plan_extra_offer_title">Study exam strategy too?</string>
     <string name="plan_not_now">Not now</string>

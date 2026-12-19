@@ -209,6 +209,26 @@ test.describe("Library lesson player", () => {
       .toStrictEqual({ correctAnswers: 2 });
   });
 
+  test("a guest can sign up from the first lesson's reminder and return to reminders in Portuguese", async ({
+    browser,
+  }) => {
+    const { context, first, page } = await createChapterGuest(browser);
+
+    try {
+      await page.goto(`/pt/learn/${first.id}`);
+      await primary(page, /^Continuar/u).click();
+
+      await expect(page.getByRole("heading", { name: "Aula concluída" })).toBeVisible();
+
+      await primary(page, /^Continuar/u).click();
+      const signUp = page.getByRole("main").getByRole("link", { name: "Criar uma conta grátis" });
+
+      await expect(signUp).toHaveAttribute("href", "/pt/login?next=%2Fpt%2Fsettings%2Freminders");
+    } finally {
+      await context.close();
+    }
+  });
+
   test("a guest's plan lesson played from its chapter, outside any session, counts for the plan and closes to the chapter", async ({
     browser,
   }) => {

@@ -14,8 +14,8 @@ import { seenQuote } from "./_test-utils/seen-quote";
 import * as planContext from "./_utils/plan-context";
 import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
-import { decidePathChange } from "./decide-plan-change";
 import * as replan from "./path/commit-path";
+import { decidePathChange } from "./path/decide-path-change";
 import { proposePathChange } from "./path/edit-path";
 import { refreshGoalPath } from "./refresh-goal-path";
 

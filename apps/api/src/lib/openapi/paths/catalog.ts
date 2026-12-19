@@ -11,9 +11,9 @@ import {
   courseResultSchema,
 } from "../schemas/courses";
 import {
+  authenticatedResourceErrors,
   badRequestResponse,
-  notFoundResponse,
-  unauthorizedResponse,
+  jsonResponse,
   validationErrorResponse,
 } from "../schemas/responses";
 import { OPTIONAL_AUTHENTICATION_SECURITY, PUBLIC_SECURITY } from "../security";
@@ -24,10 +24,7 @@ const courseSearchResponseSchema = z.object({
 });
 
 const courseSearchResponses = {
-  "200": {
-    content: { "application/json": { schema: courseSearchResponseSchema } },
-    description: "Paginated course results",
-  },
+  "200": jsonResponse(courseSearchResponseSchema, "Paginated course results"),
   "400": badRequestResponse,
 };
 
@@ -37,15 +34,11 @@ export const catalogPaths = {
       operationId: "listCourseCategoryCounts",
       requestParams: { query: courseCategoryCountsQuerySchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: courseCategoryCountsSchema } },
-          description: "Listed courses in all and per category",
-        },
+        "200": jsonResponse(courseCategoryCountsSchema, "Listed courses in all and per category"),
         "400": validationErrorResponse,
       },
       security: PUBLIC_SECURITY,
       summary: "Count published courses per category",
-      tags: ["Courses"],
     },
   },
   "/courses": {
@@ -55,7 +48,6 @@ export const catalogPaths = {
       responses: courseSearchResponses,
       security: PUBLIC_SECURITY,
       summary: "List published courses",
-      tags: ["Courses"],
     },
   },
   "/ready-lessons": {
@@ -65,17 +57,11 @@ export const catalogPaths = {
       operationId: "listReadyLessons",
       requestParams: { query: readyLessonsQuerySchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: readyLessonsResponseSchema } },
-          description: "A page of ready lessons",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(readyLessonsResponseSchema, "A page of ready lessons"),
+        ...authenticatedResourceErrors,
       },
       security: OPTIONAL_AUTHENTICATION_SECURITY,
       summary: "List lessons ready to play",
-      tags: ["Courses"],
     },
   },
 };

@@ -57,8 +57,8 @@ describe("the suggested focus", () => {
     expect(rankFocus([challenger(0.218), incumbent])[0]?.key).toBe("new");
   });
 
-  it("never replaces a positive-need incumbent for a gain smaller than the margin", () => {
-    assert(
+  it("never replaces a positive-need incumbent for a gain smaller than the margin", async () => {
+    await assert(
       property(
         double({ max: 0.4, min: 0.01, noNaN: true }),
         double({ max: 0.099, min: 0, noNaN: true }),

@@ -398,11 +398,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   /// The learner's own day, for the few dates the plan still shows (an exam's).
   var today: String { PlanDate.today() }
 
-  /// What fits is measured over the subjects the plan kept, so "everything" means only those.
-  var subjectsTakenOut: Bool {
-    areas.contains(where: \.skipped)
-  }
-
   /// What the optional study's offer says it is.
   var extraLabel: String {
     examExtraLabel(hasNotice: hasNotice ?? true, document: examDocument)
@@ -1350,13 +1345,4 @@ enum DateYear {
   case always
   case inAnotherYear
   case never
-}
-
-extension FormatStyle where Self == Date.FormatStyle {
-  /// A calendar day read in UTC, so it never shifts a day.
-  static var studyDay: Date.FormatStyle {
-    var style = Date.FormatStyle(locale: .appLanguage, timeZone: .gmt)
-    style.calendar.timeZone = .gmt
-    return style
-  }
 }

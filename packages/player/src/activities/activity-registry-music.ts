@@ -1,3 +1,4 @@
+import { isKeyboardMelody } from "@zoonk/core/library/activities/templates/_utils/music";
 import {
   type ActivityRendererMap,
   defineActivityRenderer,
@@ -16,6 +17,7 @@ export const musicRenderers: ActivityRendererMap<
         ),
       when: ({ content: { check, fields }, isCorrect }) =>
         !isCorrect &&
+        !isKeyboardMelody(fields) &&
         !fields.instruments.includes("piano") &&
         (check.kind === "interaction" || Boolean(fields.byEar)),
     },

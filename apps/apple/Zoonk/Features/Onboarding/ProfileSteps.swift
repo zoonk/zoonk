@@ -51,8 +51,6 @@ struct ProfileQuestionSections: View {
     .locksWhileSaving()
   }
 
-  // MARK: Questions
-
   @ViewBuilder private var work: some View {
     Section {
       ForEach(view.options, id: \.id) { option in
@@ -243,8 +241,6 @@ struct ProfileQuestionSections: View {
       }
     }
   }
-
-  // MARK: Parts
 
   private var chips: some View {
     FlowLayout(spacing: 8) {

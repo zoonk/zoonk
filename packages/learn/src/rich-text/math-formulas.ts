@@ -1,5 +1,5 @@
 import { removeCodeFences } from "@zoonk/utils/code-fence";
-import { toOneLine } from "@zoonk/utils/math-spans";
+import { findMath, toOneLine } from "@zoonk/utils/math-spans";
 import { type Formula } from "./math-key";
 import { type RichInlineSegment } from "./rich-inline-segments";
 import { parseRichBlocks, parseRichInline } from "./rich-text-parser";
@@ -39,7 +39,9 @@ function formulasIn(text: string): Formula[] {
 
 export function collectFormulas(value: unknown, key: string | null = null): Formula[] {
   if (typeof value === "string") {
-    return key === "math" ? [{ displayMode: true, text: value }] : formulasIn(value);
+    return key === "math" && !findMath(value)
+      ? [{ displayMode: true, text: value }]
+      : formulasIn(value);
   }
 
   if (Array.isArray(value)) {

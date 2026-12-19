@@ -60,6 +60,8 @@ struct GoalOverview: View {
   @Environment(LearnerSummaryStore.self) private var learner
 
   private var isLessonReady: Bool { guide.lesson.state == .ready }
+  /// Required questions left have no way around them: Continue asks them first.
+  private var asks: Bool { guide.asksAnything || guide.requiredLeft }
 
   var body: some View {
     ZoonkList {
@@ -82,7 +84,7 @@ struct GoalOverview: View {
       }
     }
     .bottomBar {
-      if guide.asksAnything {
+      if asks, !guide.requiredLeft {
         BusyButton(isBusy: busy == .lesson, icon: isLessonReady ? .play : nil) {
           onPress(.lesson)
         } label: {
@@ -92,10 +94,14 @@ struct GoalOverview: View {
         .disabled(isDisabled)
       }
 
-      BusyButton(isBusy: busy == (guide.asksAnything ? .personalize : .lesson)) {
-        onPress(guide.asksAnything ? .personalize : .lesson)
+      BusyButton(isBusy: busy == (asks ? .personalize : .lesson)) {
+        onPress(asks ? .personalize : .lesson)
       } label: {
-        if guide.asksAnything {
+        if guide.requiredLeft {
+          Text(
+            "Continue", tableName: "Onboarding",
+            comment: "Asks a goal's required questions, such as an exam's country, before the rest")
+        } else if asks {
           Text(OnboardingCopy.personalize)
         } else {
           Text(isLessonReady ? OnboardingCopy.playLessonOne : OnboardingCopy.waitForLessonOne)
@@ -122,15 +128,15 @@ struct GoalOverview: View {
   private var steps: [GuideStep] {
     let lesson = GuideStep.lesson(
       guide, title: isLessonReady ? guide.lesson.title : nil, state: .todo)
-    let personalize = GuideStep.personalize(guide, state: .current)
+    let personalize = GuideStep.personalize(guide, state: guide.requiredLeft ? .todo : .current)
 
     guard guide.firstGoal else {
-      return guide.asksAnything ? [personalize, lesson] : [lesson]
+      return asks ? [personalize, lesson] : [lesson]
     }
 
     return [
-      .goal(guide),
-      guide.asksAnything ? personalize : .questionsLater,
+      .goal(guide, state: guide.state(.goal)),
+      asks ? personalize : .questionsLater,
       lesson,
       .plan(),
     ]

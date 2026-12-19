@@ -506,6 +506,7 @@ msgstr "Podziel obie strony na równe grupy, po {count} na stronę"
 
 #: src/activities/balance/balance-controls.tsx
 #: src/activities/categorize/categorize-sorting.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
 #: src/questions/tutor-teaching-card.tsx
 msgctxt "JkS37H"
@@ -1352,6 +1353,17 @@ msgid "Guitar strings"
 msgstr "Struny gitary"
 
 #: src/activities/keyboard-fretboard/guitar-only-board.tsx
+msgctxt "eESVxj"
+msgid "A guitar neck. Playing: {notes}."
+msgstr "Gryf gitary. Grane dźwięki: {notes}."
+
+#: src/activities/keyboard-fretboard/guitar-only-board.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-activity.tsx
+msgctxt "q5Op6V"
+msgid "none"
+msgstr "brak"
+
+#: src/activities/keyboard-fretboard/guitar-only-board.tsx
 msgctxt "P2wJFR"
 msgid "Lower frets"
 msgstr "Pokaż niższe progi"
@@ -1365,17 +1377,6 @@ msgstr "Progi od {from} do {to}"
 msgctxt "F5X1JC"
 msgid "Higher frets"
 msgstr "Pokaż wyższe progi"
-
-#: src/activities/keyboard-fretboard/guitar-only-board.tsx
-msgctxt "eESVxj"
-msgid "A guitar neck. Playing: {notes}."
-msgstr "Gryf gitary. Grane dźwięki: {notes}."
-
-#: src/activities/keyboard-fretboard/guitar-only-board.tsx
-#: src/activities/keyboard-fretboard/keyboard-fretboard-activity.tsx
-msgctxt "q5Op6V"
-msgid "none"
-msgstr "brak"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-activity.tsx
 msgctxt "U-Oi7a"

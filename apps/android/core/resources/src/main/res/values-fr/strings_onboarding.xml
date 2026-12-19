@@ -93,7 +93,6 @@
   "onboarding_guide_optional": "d14739bd68232ae6cfb3b297dfffa0d9c99e77bcf5c8f622bc03e53a5dfce1d5",
   "onboarding_guide_personalize": "48377adbdb4055387a8039c029741dfaf308a11cd265538504977137fbddfdef",
   "onboarding_guide_plan": "4137142e08607aed3bd66ad779e42d451427544fc7a05e3d9dfb1a561153fabc",
-  "onboarding_guide_plan_line": "62277f1eaf43f4dcfeb78dc63c357e84151c963db4c4f14ef5297fbac0c06532",
   "onboarding_guide_play_lesson_one": "196c7036d00cacc10c331f59da2710b30ccc3b5b9e3bd9267b07ef5c14a1a1b8",
   "onboarding_guide_questions": "3f72015ad9a8b12a370c22a20c719dac2249fe149f848425883b24cae407f7e8",
   "onboarding_guide_questions_and_test": "86938df34e015d05f8165d65e90f3e82bde4715b85f22b00c0ba6554dbb605f5",
@@ -763,7 +762,6 @@
     <!-- [personalize] The button that asks the optional questions shaping the plan. Verb. -->
     <string name="onboarding_guide_personalize">Personnaliser</string>
     <string name="onboarding_guide_plan">Voir ton plan</string>
-    <string name="onboarding_guide_plan_line">Quoi étudier ensuite</string>
     <!-- Marks the step the learner is on now, for TalkBack. -->
     <string name="onboarding_guide_now">Maintenant</string>
     <!-- The optional questions the learner put off for lesson 1, on the step list. -->

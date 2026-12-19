@@ -6,8 +6,8 @@ import { TOPICS, enemBiologyGoal, isoDay, setClock } from "./_test-utils/enem-bi
 import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
 import { getGoalPath } from "./get-goal-plan";
+import { previewPathChange } from "./path/edit-path";
 import { type PlanOperation } from "./plan-contract";
-import { previewPathChange } from "./preview-plan-change";
 import { refreshGoalPath } from "./refresh-goal-path";
 
 async function setup(options: Parameters<typeof enemBiologyGoal>[0]) {

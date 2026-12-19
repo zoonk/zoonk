@@ -2,7 +2,6 @@ import { listExamParts } from "@zoonk/ai/tasks/research/exam-parts";
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { type ChoiceGroup, listChoiceGroups } from "../../exams/choices/choice-groups";
-import { type ReusePolicy } from "../sources/source-contract";
 import { findConfirmedChoices, toChoiceGroups } from "./blueprint-choices";
 import { type BlueprintContent, type ExamStructure, examDateSchema } from "./blueprint-contract";
 import { type FactEntry } from "./blueprint-fact-claims";
@@ -11,6 +10,7 @@ import { toTestedLanguage } from "./blueprint-language";
 import { toMock } from "./blueprint-mock-content";
 import { type ExtractionDocument } from "./blueprint-passages";
 import { findKeptGroups, toSubject } from "./blueprint-subject-content";
+import { toChoiceGroup } from "./choice-counts";
 import { keepExamParts } from "./format-sections";
 import {
   getFormatShares,
@@ -57,9 +57,9 @@ function keepRealChoices({
   const isReal = (name: string) => choices.some((choice) => choice.name === name);
 
   return {
-    choiceGroups: choiceGroups?.flatMap(({ name, take }) => {
-      const fixedPicks = choices.find((choice) => choice.name === name)?.fixedPicks ?? [];
-      return isReal(name) ? [{ ...(fixedPicks.length > 0 && { fixedPicks }), name, take }] : [];
+    choiceGroups: choiceGroups?.flatMap((group) => {
+      const fixedPicks = choices.find((choice) => choice.name === group.name)?.fixedPicks;
+      return isReal(group.name) ? [toChoiceGroup({ ...group, fixedPicks })] : [];
     }),
     subjects: subjects.map(({ choiceGroup, onlyFor, partOf, ...subject }) => {
       const options = choiceGroup ? [] : keepRealOptions({ choices, onlyFor: onlyFor ?? [] });
@@ -290,6 +290,7 @@ export function toBlueprintContent({
   };
 }
 
+/** Only the exam's documents state it: subjects may come from a curriculum, a choice of them can't. */
 function describesExam({ edition, structure }: BlueprintContent): boolean {
   return (
     structure.formats.length > 0 ||
@@ -297,6 +298,7 @@ function describesExam({ edition, structure }: BlueprintContent): boolean {
     structure.rules.length > 0 ||
     edition.dates.length > 0 ||
     edition.questionCount !== null ||
+    structure.subjects.some((subject) => subject.choiceGroup) ||
     structure.subjects.some((subject) => subject.questions !== null || subject.weight !== null)
   );
 }
@@ -314,26 +316,4 @@ export function isUsableBlueprint({
     structure.subjects.length > 0 || (structure.mock !== null && edition.dates.length > 0);
 
   return plans && (!shared || (describesExam(content) && !isObjectiveTestUnread(content)));
-}
-
-export function toReusePolicy({
-  extraction,
-  facts,
-  supportedIds,
-}: {
-  extraction: BlueprintExtraction;
-  facts: FactEntry[];
-  supportedIds: string[];
-}): { policy: ReusePolicy; sourceId: string } | null {
-  const citation = toKeptFacts({ facts, supportedIds }).get("reusePolicy")?.[0];
-  const { pastQuestions } = extraction.reusePolicy;
-
-  if (!citation || pastQuestions === "unknown") {
-    return null;
-  }
-
-  return {
-    policy: { basis: citation.passage, honorTakedowns: true, pastQuestions, termsUrl: null },
-    sourceId: citation.sourceId,
-  };
 }

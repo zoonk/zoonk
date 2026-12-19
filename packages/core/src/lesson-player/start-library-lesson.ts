@@ -12,7 +12,11 @@ import { countHeldTakes } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { trackLessonStarted } from "./_utils/lesson-events";
 import { findLessonStudySessionId, getRunHyperdrive } from "./_utils/lesson-hyperdrive";
-import { findPlayableLessonRow, findStartableLesson } from "./_utils/lesson-rows";
+import {
+  findPlayableLessonRow,
+  findSittingVersion,
+  findStartableLesson,
+} from "./_utils/lesson-rows";
 import {
   findLessonRun,
   getRunStudySessionId,
@@ -24,7 +28,6 @@ import { loadLessonTakes } from "./_utils/lesson-takes";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
 import { openLessonRun, reopenRunClock } from "./_utils/open-lesson-run";
 import { practiceAnswers } from "./_utils/practice-answers";
-import { findProgressVersion } from "./_utils/progress-version";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
 import { readPlaces, savedPlace } from "./_utils/saved-place";
 import { getLatePictureStepIds } from "./_utils/screen-pictures";
@@ -50,9 +53,8 @@ async function loadRunProgress({
   const runs = await loadProgressRuns({ lessonId, until: run.startedAt, userId });
   const since = runs[0]?.startedAt ?? run.startedAt;
   const completions = practiceAnswers(runs);
-  const stepIds = completions.map((item) => item.stepId);
-
-  const version = await findProgressVersion({ lessonId, runs, userId });
+  const places = readPlaces(runs, run);
+  const version = await findSittingVersion({ completions, lessonId, places, since, userId });
 
   const [attempts, lesson, takes, scripts] = await Promise.all([
     loadProgressAnswers({ lessonId, since, userId, version }),
@@ -65,7 +67,10 @@ async function loadRunProgress({
     return null;
   }
 
-  const answeredIds = new Set([...stepIds, ...attempts.map((attempt) => attempt.stepId)]);
+  const answeredIds = new Set([
+    ...completions.map((item) => item.stepId),
+    ...attempts.map((attempt) => attempt.stepId),
+  ]);
 
   const steps = await loadPlayableSteps({
     lesson,
@@ -96,7 +101,7 @@ async function loadRunProgress({
   ]);
 
   return {
-    ...savedPlace({ places: readPlaces(runs, run), steps: lesson.steps }),
+    ...savedPlace({ places, steps: lesson.steps }),
     answers,
     hyperdrive,
     optionalStepIds: [

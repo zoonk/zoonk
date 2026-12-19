@@ -121,7 +121,7 @@ function ManyOptionsChoice({ choice }: { choice: ExamChoiceView }) {
       <PageSectionTitle id={labelId}>{choice.group}</PageSectionTitle>
 
       <div className="flex flex-col gap-3">
-        <ExamPickLimit take={choice.take} />
+        <ExamPickLimit choice={choice} />
 
         <ExamChoicePicks
           choice={choice}

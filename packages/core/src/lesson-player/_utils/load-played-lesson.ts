@@ -1,10 +1,11 @@
-import { type LearningEvent } from "@zoonk/db";
-import { findCompletionLesson } from "./lesson-rows";
+import { type LearningEvent, prisma } from "@zoonk/db";
+import { findCompletionLesson, findSittingVersion } from "./lesson-rows";
 import { loadProgressRuns } from "./lesson-runs";
-import { findProgressVersion } from "./progress-version";
+import { practiceAnswers } from "./practice-answers";
+import { readPlaces } from "./saved-place";
 import { readUncheckedStepIds } from "./unchecked-answers";
 
-/** Skipped writing, unchecked answers and screens the app couldn't show identify the opened version when no recorded answer does. */
+/** Skipped writing, unchecked answers, screens the app couldn't show and the learner's place identify the opened version when no recorded answer does. */
 export async function loadPlayedLesson({
   lessonId,
   run,
@@ -23,14 +24,41 @@ export async function loadPlayedLesson({
   const sittings = progress.length > 0 ? progress : [run];
   const uncheckedStepIds = readUncheckedStepIds(sittings);
 
-  const version = await findProgressVersion({
-    extraStepIds: [...skippedWritingStepIds, ...readUncheckedStepIds([run]), ...unplayableStepIds],
+  // An earlier sitting's excuse may name a version a fix has since replaced.
+  const excusedStepIds = [
+    ...skippedWritingStepIds,
+    ...readUncheckedStepIds([run]),
+    ...unplayableStepIds,
+  ];
+
+  const version = await findSittingVersion({
+    completions: practiceAnswers(sittings),
+    excusedStepIds,
     lessonId,
-    runs: sittings,
+    places: readPlaces(sittings),
+    since: sittings[0]?.startedAt ?? run.startedAt,
     userId,
   });
 
-  const lesson = await findCompletionLesson({ lessonId, userId, version });
+  // An excused first answer leaves no attempt to identify the version the learner opened.
+  const retired =
+    version === null &&
+    (await prisma.step.findFirst({
+      orderBy: { retiredAt: "asc" },
+      select: { version: true },
+      where: {
+        createdAt: { lte: run.startedAt },
+        lessonId,
+        retiredAt: { gte: run.startedAt },
+        staged: false,
+      },
+    }));
+
+  const lesson = await findCompletionLesson({
+    lessonId,
+    userId,
+    version: version ?? (retired ? retired.version : null),
+  });
 
   return { lesson, sittings, skippedWritingStepIds, uncheckedStepIds };
 }

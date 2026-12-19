@@ -4866,6 +4866,8 @@
     },
     "/goals/{goalId}/alphabet-skips": {
       "post": {
+        "description": "The learner already reads the script of a language goal whose script isn't Latin: their sessions stop opening with its alphabet lesson, starting with today's if it hasn't begun. The lesson stays open as practice. Skipping again changes nothing.",
+        "operationId": "skipAlphabetIntro",
         "security": [
           {
             "bearerAuth": []
@@ -4874,12 +4876,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Skip the alphabet intro",
         "tags": [
           "Language"
         ],
-        "description": "The learner already reads the script of a language goal whose script isn't Latin: their sessions stop opening with its alphabet lesson, starting with today's if it hasn't begun. The lesson stays open as practice. Skipping again changes nothing.",
-        "operationId": "skipAlphabetIntro",
-        "summary": "Skip the alphabet intro",
         "parameters": [
           {
             "in": "path",
@@ -4953,6 +4953,8 @@
     },
     "/goals/{goalId}/language-progress": {
       "get": {
+        "description": "A language goal's Progress: each skill's CEFR level with how it moved since the learner started, the target level, \"I can\" checks from the units, and the last four weeks in words, minutes spoken and conversations. `NOT_LANGUAGE` for other goals.",
+        "operationId": "getLanguageProgress",
         "security": [
           {
             "bearerAuth": []
@@ -4961,12 +4963,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Get a language goal's progress",
         "tags": [
           "Language"
         ],
-        "description": "A language goal's Progress: each skill's CEFR level with how it moved since the learner started, the target level, \"I can\" checks from the units, and the last four weeks in words, minutes spoken and conversations. `NOT_LANGUAGE` for other goals.",
-        "operationId": "getLanguageProgress",
-        "summary": "Get a language goal's progress",
         "parameters": [
           {
             "in": "path",
@@ -5047,6 +5047,8 @@
     },
     "/goals/{goalId}/language-today": {
       "get": {
+        "description": "What Today adds for a language goal: the level across skills with the target (shown instead of preparation), the mispronounced words due to be said again, and the speaking tasks of the exam the goal names in its language, if any.",
+        "operationId": "getLanguageToday",
         "security": [
           {
             "bearerAuth": []
@@ -5055,12 +5057,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Get Today's language cards",
         "tags": [
           "Language"
         ],
-        "description": "What Today adds for a language goal: the level across skills with the target (shown instead of preparation), the mispronounced words due to be said again, and the speaking tasks of the exam the goal names in its language, if any.",
-        "operationId": "getLanguageToday",
-        "summary": "Get Today's language cards",
         "parameters": [
           {
             "in": "path",
@@ -5141,6 +5141,8 @@
     },
     "/goals/{goalId}/language-units": {
       "get": {
+        "description": "A language goal's units in teaching order, each a real situation with its own page: lessons done and whether the learner can already do it.",
+        "operationId": "getLanguageUnits",
         "security": [
           {
             "bearerAuth": []
@@ -5149,12 +5151,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "List a language goal's units",
         "tags": [
           "Language"
         ],
-        "description": "A language goal's units in teaching order, each a real situation with its own page: lessons done and whether the learner can already do it.",
-        "operationId": "getLanguageUnits",
-        "summary": "List a language goal's units",
         "parameters": [
           {
             "in": "path",
@@ -5235,6 +5235,8 @@
     },
     "/goals/{goalId}/mistake-pattern": {
       "get": {
+        "description": "The pattern the mistakes notebook offers beside a goal's mistakes: a language goal's pattern noticed in recent mistakes, not practiced or dismissed yet, or null for any other goal.",
+        "operationId": "getGoalMistakePattern",
         "security": [
           {
             "bearerAuth": []
@@ -5243,12 +5245,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Get the notebook's mistake pattern",
         "tags": [
           "Language"
         ],
-        "description": "The pattern the mistakes notebook offers beside a goal's mistakes: a language goal's pattern noticed in recent mistakes, not practiced or dismissed yet, or null for any other goal.",
-        "operationId": "getGoalMistakePattern",
-        "summary": "Get the notebook's mistake pattern",
         "parameters": [
           {
             "in": "path",
@@ -5329,6 +5329,8 @@
     },
     "/goals/{goalId}/speaking-paper": {
       "get": {
+        "description": "A language goal's speaking practice: the speaking paper of the exam it names in its language (DELE, DELF or DALF, Goethe-Zertifikat, Cambridge English), its tasks with the criteria each is rated on, and the learner's last try at each. Each task is practiced as a call (POST /v1/language-conversations with `examSpeaking`), which needs Plus while calls aren't paused (`access`). `NOT_LANGUAGE` for other goals, whose exam page has their speaking paper; 404 when it names none of them for its language.",
+        "operationId": "getSpeakingPaper",
         "security": [
           {
             "bearerAuth": []
@@ -5337,12 +5339,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Get a language goal's speaking practice",
         "tags": [
           "Language"
         ],
-        "description": "A language goal's speaking practice: the speaking paper of the exam it names in its language (DELE, DELF or DALF, Goethe-Zertifikat, Cambridge English), its tasks with the criteria each is rated on, and the learner's last try at each. Each task is practiced as a call (POST /v1/language-conversations with `examSpeaking`), which needs Plus while calls aren't paused (`access`). `NOT_LANGUAGE` for other goals, whose exam page has their speaking paper; 404 when it names none of them for its language.",
-        "operationId": "getSpeakingPaper",
-        "summary": "Get a language goal's speaking practice",
         "parameters": [
           {
             "in": "path",
@@ -5423,6 +5423,8 @@
     },
     "/goals/{goalId}/language-level-test": {
       "get": {
+        "description": "The next step in a language level test. Without an attempt id, reads onboarding progress. A preparing test waits for the shared bank to be written.",
+        "operationId": "getLanguageLevelTest",
         "security": [
           {
             "bearerAuth": []
@@ -5431,12 +5433,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Get the language level test",
         "tags": [
           "Language"
         ],
-        "description": "The next step in a language level test. Without an attempt id, reads onboarding progress. A preparing test waits for the shared bank to be written.",
-        "operationId": "getLanguageLevelTest",
-        "summary": "Get the language level test",
         "parameters": [
           {
             "in": "path",
@@ -5526,6 +5526,8 @@
     },
     "/goals/{goalId}/language-level-test/attempts": {
       "post": {
+        "description": "Opens a language level test and schedules missing questions. An attempt already open is returned with its saved progress.",
+        "operationId": "startLanguageLevelTest",
         "security": [
           {
             "bearerAuth": []
@@ -5534,12 +5536,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Open a language level test",
         "tags": [
           "Language"
         ],
-        "description": "Opens a language level test and schedules missing questions. An attempt already open is returned with its saved progress.",
-        "operationId": "startLanguageLevelTest",
-        "summary": "Open a language level test",
         "parameters": [
           {
             "in": "path",
@@ -5630,6 +5630,8 @@
     },
     "/goals/{goalId}/language-level-test/generations": {
       "post": {
+        "description": "Starts writing the language pair's level test questions in a workflow when nothing is writing them yet, such as after the run started with the goal failed. Call it from the learner's own action (starting the test, trying again), never when the test is shown. A run already writing them is joined; `ready` when they're written.",
+        "operationId": "createLanguageLevelTestGeneration",
         "security": [
           {
             "bearerAuth": []
@@ -5638,12 +5640,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Start writing the level test's questions",
         "tags": [
           "Language"
         ],
-        "description": "Starts writing the language pair's level test questions in a workflow when nothing is writing them yet, such as after the run started with the goal failed. Call it from the learner's own action (starting the test, trying again), never when the test is shown. A run already writing them is joined; `ready` when they're written.",
-        "operationId": "createLanguageLevelTestGeneration",
-        "summary": "Start writing the level test's questions",
         "parameters": [
           {
             "in": "path",
@@ -5734,6 +5734,8 @@
     },
     "/goals/{goalId}/language-level-test/answers": {
       "post": {
+        "description": "Answers the test's current question. Set audioDeferred on a listening question to finish without scoring it. `answerIndex` null means \"I don't know\". An answer to any other question, such as one sent twice or one the test no longer asks, saves nothing and returns the test as it is now.",
+        "operationId": "answerLanguageLevelTest",
         "security": [
           {
             "bearerAuth": []
@@ -5742,12 +5744,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Answer a level test question",
         "tags": [
           "Language"
         ],
-        "description": "Answers the test's current question. Set audioDeferred on a listening question to finish without scoring it. `answerIndex` null means \"I don't know\". An answer to any other question, such as one sent twice or one the test no longer asks, saves nothing and returns the test as it is now.",
-        "operationId": "answerLanguageLevelTest",
-        "summary": "Answer a level test question",
         "parameters": [
           {
             "in": "path",
@@ -5848,6 +5848,8 @@
     },
     "/goals/{goalId}/language-level-test/completions": {
       "post": {
+        "description": "Records the assessed skill ranges and applies any confirmed lesson skips. Without an attempt id, finishes the onboarding test.",
+        "operationId": "finishLanguageLevelTest",
         "security": [
           {
             "bearerAuth": []
@@ -5856,12 +5858,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Finish the language level test",
         "tags": [
           "Language"
         ],
-        "description": "Records the assessed skill ranges and applies any confirmed lesson skips. Without an attempt id, finishes the onboarding test.",
-        "operationId": "finishLanguageLevelTest",
-        "summary": "Finish the language level test",
         "parameters": [
           {
             "in": "path",
@@ -5961,6 +5961,8 @@
     },
     "/language-units/{chapterId}": {
       "get": {
+        "description": "A language unit: its \"I can\" checks and lessons, the grammar tips pinned from its lessons, its words, the learner's open mistakes on it by skill, and the conversation to practice.",
+        "operationId": "getLanguageUnit",
         "security": [
           {
             "bearerAuth": []
@@ -5969,12 +5971,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Get a language unit",
         "tags": [
           "Language"
         ],
-        "description": "A language unit: its \"I can\" checks and lessons, the grammar tips pinned from its lessons, its words, the learner's open mistakes on it by skill, and the conversation to practice.",
-        "operationId": "getLanguageUnit",
-        "summary": "Get a language unit",
         "parameters": [
           {
             "in": "path",
@@ -6066,6 +6066,8 @@
     },
     "/mistake-patterns/{patternId}": {
       "get": {
+        "description": "A pattern noticed in the learner's recent language mistakes: the rule, the mistakes that show it and a three-minute drill, or the note that they were only typos.",
+        "operationId": "getMistakePattern",
         "security": [
           {
             "bearerAuth": []
@@ -6074,12 +6076,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Get a mistake pattern",
         "tags": [
           "Language"
         ],
-        "description": "A pattern noticed in the learner's recent language mistakes: the rule, the mistakes that show it and a three-minute drill, or the note that they were only typos.",
-        "operationId": "getMistakePattern",
-        "summary": "Get a mistake pattern",
         "parameters": [
           {
             "in": "path",
@@ -6160,6 +6160,8 @@
     },
     "/mistake-patterns/{patternId}/dismissals": {
       "post": {
+        "description": "Stops offering a pattern without practicing it: a rule pattern on Today and its unit, or the note on the unit and in the mistakes notebook that recent mistakes were only typos (Today never offers that note). Dismissing it again changes nothing.",
+        "operationId": "dismissMistakePattern",
         "security": [
           {
             "bearerAuth": []
@@ -6168,12 +6170,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Dismiss a mistake pattern",
         "tags": [
           "Language"
         ],
-        "description": "Stops offering a pattern without practicing it: a rule pattern on Today and its unit, or the note on the unit and in the mistakes notebook that recent mistakes were only typos (Today never offers that note). Dismissing it again changes nothing.",
-        "operationId": "dismissMistakePattern",
-        "summary": "Dismiss a mistake pattern",
         "parameters": [
           {
             "in": "path",
@@ -6247,6 +6247,8 @@
     },
     "/mistake-patterns/{patternId}/practices": {
       "post": {
+        "description": "Finishes the pattern's drill with the option chosen for each question: pays Brain Power like any practice and counts toward today.",
+        "operationId": "practiceMistakePattern",
         "security": [
           {
             "bearerAuth": []
@@ -6255,12 +6257,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Practice a mistake pattern",
         "tags": [
           "Language"
         ],
-        "description": "Finishes the pattern's drill with the option chosen for each question: pays Brain Power like any practice and counts toward today.",
-        "operationId": "practiceMistakePattern",
-        "summary": "Practice a mistake pattern",
         "parameters": [
           {
             "in": "path",
@@ -6351,6 +6351,7 @@
     },
     "/call-page": {
       "get": {
+        "operationId": "getCallPage",
         "security": [
           {
             "bearerAuth": []
@@ -6359,11 +6360,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Read a call before starting it",
         "tags": [
           "Language"
         ],
-        "operationId": "getCallPage",
-        "summary": "Read a call before starting it",
         "parameters": [
           {
             "in": "query",
@@ -6490,6 +6490,8 @@
         }
       },
       "post": {
+        "description": "A private situation uses a learner-chosen scenarioId scoped to the language goal. Repeating that id joins the original preparation. No call time is used.",
+        "operationId": "prepareCall",
         "security": [
           {
             "bearerAuth": []
@@ -6498,12 +6500,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Prepare a call without starting it",
         "tags": [
           "Language"
         ],
-        "description": "A private situation uses a learner-chosen scenarioId scoped to the language goal. Repeating that id joins the original preparation. No call time is used.",
-        "operationId": "prepareCall",
-        "summary": "Prepare a call without starting it",
         "requestBody": {
           "required": true,
           "content": {
@@ -6640,6 +6640,7 @@
     },
     "/goals/{goalId}/calls": {
       "get": {
+        "operationId": "listCalls",
         "security": [
           {
             "bearerAuth": []
@@ -6648,11 +6649,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "List a goal's completed calls",
         "tags": [
           "Language"
         ],
-        "operationId": "listCalls",
-        "summary": "List a goal's completed calls",
         "parameters": [
           {
             "in": "path",
@@ -6742,6 +6742,7 @@
     },
     "/goals/{goalId}/unit-calls": {
       "get": {
+        "operationId": "listUnitCalls",
         "security": [
           {
             "bearerAuth": []
@@ -6750,11 +6751,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "List a language goal's current and studied unit calls",
         "tags": [
           "Language"
         ],
-        "operationId": "listUnitCalls",
-        "summary": "List a language goal's current and studied unit calls",
         "parameters": [
           {
             "in": "path",
@@ -6835,6 +6835,8 @@
     },
     "/language-conversations": {
       "post": {
+        "description": "Creates a practice call from a saved unit or private situation, opens a checkpoint or reuses a waiting speaking mock or exam card. A missing scenario returns 202 without starting a call. A previewId identifies the unit scenario the learner saw. An outdated preview returns 404. Call time is reserved at connection. A checkpoint starts its own study block. Exam tasks, checkpoints, scheduled practice and longer practice calls require Plus.",
+        "operationId": "startLanguageConversation",
         "security": [
           {
             "bearerAuth": []
@@ -6843,12 +6845,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Start a live conversation",
         "tags": [
           "Language"
         ],
-        "description": "Creates a practice call from a saved unit or private situation, opens a checkpoint or reuses a waiting speaking mock or exam card. A missing scenario returns 202 without starting a call. A previewId identifies the unit scenario the learner saw. An outdated preview returns 404. Call time is reserved at connection. A checkpoint starts its own study block. Exam tasks, checkpoints, scheduled practice and longer practice calls require Plus.",
-        "operationId": "startLanguageConversation",
-        "summary": "Start a live conversation",
         "requestBody": {
           "required": true,
           "content": {
@@ -6985,6 +6985,8 @@
     },
     "/language-conversations/{conversationId}": {
       "get": {
+        "description": "A live conversation: the character, the call's goals with the ones met and hints; after the call, the result with the feedback. The voice model's instructions stay on the server, which sends them when it creates the session.",
+        "operationId": "getLanguageConversation",
         "security": [
           {
             "bearerAuth": []
@@ -6993,12 +6995,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Get a live conversation",
         "tags": [
           "Language"
         ],
-        "description": "A live conversation: the character, the call's goals with the ones met and hints; after the call, the result with the feedback. The voice model's instructions stay on the server, which sends them when it creates the session.",
-        "operationId": "getLanguageConversation",
-        "summary": "Get a live conversation",
         "parameters": [
           {
             "in": "path",
@@ -7079,6 +7079,8 @@
     },
     "/language-conversations/{conversationId}/completions": {
       "post": {
+        "description": "Requires the originating connectionId. A durable run claims the call's review, so it takes no new connections, hangs that connection up, then finishes the call with its transcript, help used and time spoken. The goals met are those marked during the call plus any the full transcript shows; a separate model writes feedback, kept on the call before it settles so a retry never grades it again; a review that keeps failing completes the call with result.feedback null; a won checkpoint closes the unit. A run that fails anyway returns CALL_RETRYABLE (503): send the same completion again. The response also says what the call did to the day's missions (`missionMoment`, null when it completed none). Repeating it returns the same result. A takeover cannot award feedback to the old call (CALL_TAKEN_OVER). Completion from a superseded connection returns CONVERSATION_ENDED and cannot end the current connection or write feedback.",
+        "operationId": "completeLanguageConversation",
         "security": [
           {
             "bearerAuth": []
@@ -7087,12 +7089,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Finish a live conversation",
         "tags": [
           "Language"
         ],
-        "description": "Requires the originating connectionId. A durable run claims the call's review, so it takes no new connections, hangs that connection up, then finishes the call with its transcript, help used and time spoken. The goals met are those marked during the call plus any the full transcript shows; a separate model writes feedback, kept on the call before it settles so a retry never grades it again; a review that keeps failing completes the call with result.feedback null; a won checkpoint closes the unit. A run that fails anyway returns CALL_RETRYABLE (503): send the same completion again. The response also says what the call did to the day's missions (`missionMoment`, null when it completed none). Repeating it returns the same result. A takeover cannot award feedback to the old call (CALL_TAKEN_OVER). Completion from a superseded connection returns CONVERSATION_ENDED and cannot end the current connection or write feedback.",
-        "operationId": "completeLanguageConversation",
-        "summary": "Finish a live conversation",
         "parameters": [
           {
             "in": "path",
@@ -7203,6 +7203,8 @@
     },
     "/language-conversations/{conversationId}/connections": {
       "post": {
+        "description": "Reserves one live-call connection after fresh authorization and Plus checks. Holds the learner's call time and its cost, and starts the run that hangs the call up at deadlineAt (the reservation plus the talk time held and a short wrap-up for the goodbye, which never counts against the learner's call time) before returning. No provider session or credential is created here. POST the browser's SDP offer to sessionUrl within a minute; its server owns the model, instructions, voice and event permissions. `talkSeconds` is the talk time left when the server answered: start ending the call that long after the answer arrives, with the cues and timing in `script`. `seconds` is when the server hangs up, counted the same way. The learner's open connection ends first: a reservation always, a live connection of the same call as a reconnect (charged up to that moment), and another call's only with takeover. A session still being created answers PREVIOUS_CONNECTION_CLOSING; a hangup OpenAI doesn't confirm still ends the old connection. A call starts at its full length while any of the learner's call time today and this month, their daily AI budget and their monthly call budget is left; all of it counts, so the next call is refused once one is used up. Connecting again a call that already connected keeps what's left of its talk time (`continuesCall`), each connection with its own wrap-up, even when no call time or budget is left; once that talk time is over, a checkpoint has ended and other calls start over under the limits. The daily connection cap also applies.",
+        "operationId": "connectLanguageConversation",
         "security": [
           {
             "bearerAuth": []
@@ -7211,12 +7213,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Reserve a live conversation connection",
         "tags": [
           "Language"
         ],
-        "description": "Reserves one live-call connection after fresh authorization and Plus checks. Holds the learner's call time and its cost, and starts the run that hangs the call up at deadlineAt (the reservation plus the talk time held and a short wrap-up for the goodbye, which never counts against the learner's call time) before returning. No provider session or credential is created here. POST the browser's SDP offer to sessionUrl within a minute; its server owns the model, instructions, voice and event permissions. `talkSeconds` is the talk time left when the server answered: start ending the call that long after the answer arrives, with the cues and timing in `script`. `seconds` is when the server hangs up, counted the same way. The learner's open connection ends first: a reservation always, a live connection of the same call as a reconnect (charged up to that moment), and another call's only with takeover. A session still being created answers PREVIOUS_CONNECTION_CLOSING; a hangup OpenAI doesn't confirm still ends the old connection. A call starts at its full length while any of the learner's call time today and this month, their daily AI budget and their monthly call budget is left; all of it counts, so the next call is refused once one is used up. Connecting again a call that already connected keeps what's left of its talk time (`continuesCall`), each connection with its own wrap-up, even when no call time or budget is left; once that talk time is over, a checkpoint has ended and other calls start over under the limits. The daily connection cap also applies.",
-        "operationId": "connectLanguageConversation",
-        "summary": "Reserve a live conversation connection",
         "parameters": [
           {
             "in": "path",
@@ -7347,6 +7347,8 @@
     },
     "/language-conversations/{conversationId}/connections/{connectionId}/end": {
       "post": {
+        "description": "Hangs up the owned connection's session and settles the call at that moment: the learner keeps only the time it ran. Stop microphone and playback immediately; the peer closes once the session ends. No feedback or reward is written here. Repeating it is safe. A hangup OpenAI doesn't confirm still ends the call. A session still being created returns PREVIOUS_CONNECTION_CLOSING: ask again; the deadline run also ends it.",
+        "operationId": "endLanguageConversationConnection",
         "security": [
           {
             "bearerAuth": []
@@ -7355,12 +7357,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "End a live conversation connection",
         "tags": [
           "Language"
         ],
-        "description": "Hangs up the owned connection's session and settles the call at that moment: the learner keeps only the time it ran. Stop microphone and playback immediately; the peer closes once the session ends. No feedback or reward is written here. Repeating it is safe. A hangup OpenAI doesn't confirm still ends the call. A session still being created returns PREVIOUS_CONNECTION_CLOSING: ask again; the deadline run also ends it.",
-        "operationId": "endLanguageConversationConnection",
-        "summary": "End a live conversation connection",
         "parameters": [
           {
             "in": "path",
@@ -7463,6 +7463,8 @@
     },
     "/language-conversations/{conversationId}/connections/{connectionId}/sdp": {
       "post": {
+        "description": "Redeems the owned reservation once, within a minute of reserving it, for a server-created GPT-Live WebRTC session. Rechecks Plus and that calls aren't paused. A reservation past its minute, or one a newer start ended, returns CONNECTION_EXPIRED. The server owns the session's configuration: of sessionConfig it reads only `providerOptions.zoonk.turns`, the call so far, when the connection continues the call. An offer without the lines of a WebRTC audio offer is refused (400) before any provider work. When creation fails (CALL_RETRYABLE), the reservation ends: reserve again. A session that's no longer wanted when it exists (the call was ended, replaced or completed meanwhile) is hung up at once. Apply the returned SDP answer to the peer; do not send session.start. Audio uses WebRTC media tracks; the call's end shows as the data channel closing. No provider key or token is returned.",
+        "operationId": "redeemLanguageConversationSdp",
         "security": [
           {
             "bearerAuth": []
@@ -7471,12 +7473,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Exchange a live conversation SDP offer",
         "tags": [
           "Language"
         ],
-        "description": "Redeems the owned reservation once, within a minute of reserving it, for a server-created GPT-Live WebRTC session. Rechecks Plus and that calls aren't paused. A reservation past its minute, or one a newer start ended, returns CONNECTION_EXPIRED. The server owns the session's configuration: of sessionConfig it reads only `providerOptions.zoonk.turns`, the call so far, when the connection continues the call. An offer without the lines of a WebRTC audio offer is refused (400) before any provider work. When creation fails (CALL_RETRYABLE), the reservation ends: reserve again. A session that's no longer wanted when it exists (the call was ended, replaced or completed meanwhile) is hung up at once. Apply the returned SDP answer to the peer; do not send session.start. Audio uses WebRTC media tracks; the call's end shows as the data channel closing. No provider key or token is returned.",
-        "operationId": "redeemLanguageConversationSdp",
-        "summary": "Exchange a live conversation SDP offer",
         "parameters": [
           {
             "in": "path",
@@ -7609,6 +7609,8 @@
     },
     "/language-conversations/{conversationId}/objective-checks": {
       "post": {
+        "description": "Marks the call's goals while the learner talks: send what was said so far after each of the learner's turns. A separate model reads it and says which goals the learner's own words achieved; they stay met for the rest of the call. Each check reads only the turns no earlier check on the same connection read (with the exchange before them), so send the whole transcript the learner's screen holds each time, with the connection it's on: a new connection's checks read from its first turn, so a call that started over, or a screen that lost the call so far, sends only what it has. A transcript with no new turns, one sent again at once, or one past the call's live checks (about four per minute of the call) answers the goals met so far without a new check. The same check says whether the call just ended with the learner and the character saying goodbye to each other, and gives the cue that tells the character what the learner achieved. Exam tasks are never checked, and a check without open goals asks no model, so neither reports a goodbye. The call's review still checks every goal when it ends. Only while that connection is live.",
+        "operationId": "checkLanguageConversationObjectives",
         "security": [
           {
             "bearerAuth": []
@@ -7617,12 +7619,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Check a live conversation's goals",
         "tags": [
           "Language"
         ],
-        "description": "Marks the call's goals while the learner talks: send what was said so far after each of the learner's turns. A separate model reads it and says which goals the learner's own words achieved; they stay met for the rest of the call. Each check reads only the turns no earlier check on the same connection read (with the exchange before them), so send the whole transcript the learner's screen holds each time, with the connection it's on: a new connection's checks read from its first turn, so a call that started over, or a screen that lost the call so far, sends only what it has. A transcript with no new turns, one sent again at once, or one past the call's live checks (about four per minute of the call) answers the goals met so far without a new check. The same check says whether the call just ended with the learner and the character saying goodbye to each other, and gives the cue that tells the character what the learner achieved. Exam tasks are never checked, and a check without open goals asks no model, so neither reports a goodbye. The call's review still checks every goal when it ends. Only while that connection is live.",
-        "operationId": "checkLanguageConversationObjectives",
-        "summary": "Check a live conversation's goals",
         "parameters": [
           {
             "in": "path",
@@ -7723,6 +7723,8 @@
     },
     "/goals/{goalId}/pronunciation-reviews": {
       "get": {
+        "description": "Words a language goal's learner mispronounced in spoken answers that are due to be said again today, a round's worth at a time, each inside the sentence it was missed in: the sentence split around the word, a native recording of the sentence, its romanization, and the word's respelling and sound tip for the learner's language. `NOT_LANGUAGE` for other goals.",
+        "operationId": "listPronunciationReviews",
         "security": [
           {
             "bearerAuth": []
@@ -7731,12 +7733,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "List pronunciation reviews",
         "tags": [
           "Language"
         ],
-        "description": "Words a language goal's learner mispronounced in spoken answers that are due to be said again today, a round's worth at a time, each inside the sentence it was missed in: the sentence split around the word, a native recording of the sentence, its romanization, and the word's respelling and sound tip for the learner's language. `NOT_LANGUAGE` for other goals.",
-        "operationId": "listPronunciationReviews",
-        "summary": "List pronunciation reviews",
         "parameters": [
           {
             "in": "path",
@@ -7817,6 +7817,8 @@
     },
     "/pronunciation-reviews/{reviewId}/answers": {
       "post": {
+        "description": "The learner said a review's sentence. Only the review's word is graded, every time it appears: an audio model judges whether a listener would recognize it, not the accent (falling back to transcription). The answer counts as time spoken in the language, and the word comes back after 1, 3 then 7 days while it's said right, or tomorrow again when it isn't. `NO_SPEECH` when no words were heard, or only the review's word without the rest of the sentence. `MISSED_START` when `micStartupMs` shows the microphone started too late to hear the opening words and the review's word wasn't heard right. Neither outcome records or schedules anything. A wrong take is held, with its `disputeId`, until the word is said again, the round ends or an hour passes, so `POST /spoken-takes/{takeId}/dispute` can take it back. The audio is kept only if the learner disputes the take and sends it.",
+        "operationId": "answerPronunciationReview",
         "security": [
           {
             "bearerAuth": []
@@ -7825,12 +7827,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Say a review's sentence",
         "tags": [
           "Language"
         ],
-        "description": "The learner said a review's sentence. Only the review's word is graded, every time it appears: an audio model judges whether a listener would recognize it, not the accent (falling back to transcription). The answer counts as time spoken in the language, and the word comes back after 1, 3 then 7 days while it's said right, or tomorrow again when it isn't. `NO_SPEECH` when no words were heard, or only the review's word without the rest of the sentence. `MISSED_START` when `micStartupMs` shows the microphone started too late to hear the opening words and the review's word wasn't heard right. Neither outcome records or schedules anything. A wrong take is held, with its `disputeId`, until the word is said again, the round ends or an hour passes, so `POST /spoken-takes/{takeId}/dispute` can take it back. The audio is kept only if the learner disputes the take and sends it.",
-        "operationId": "answerPronunciationReview",
-        "summary": "Say a review's sentence",
         "parameters": [
           {
             "in": "path",
@@ -7951,6 +7951,8 @@
     },
     "/pronunciation-rounds/{roundId}/completions": {
       "post": {
+        "description": "Counts a finished round of pronunciation reviews like any practice: Brain Power, today's time and answers, Energy and the activity ledger, after its last held take. Repeating it returns the same result.",
+        "operationId": "completePronunciationRound",
         "security": [
           {
             "bearerAuth": []
@@ -7959,12 +7961,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Finish a pronunciation round",
         "tags": [
           "Language"
         ],
-        "description": "Counts a finished round of pronunciation reviews like any practice: Brain Power, today's time and answers, Energy and the activity ledger, after its last held take. Repeating it returns the same result.",
-        "operationId": "completePronunciationRound",
-        "summary": "Finish a pronunciation round",
         "parameters": [
           {
             "in": "path",
@@ -8165,6 +8165,8 @@
     },
     "/spoken-takes/{takeId}/dispute": {
       "post": {
+        "description": "The learner said a take right that was heard as wrong, in a lesson, a notebook replay or a pronunciation review. Takes the grade's `disputeId`. A disputed take never counts: no answer, notebook mistake, word to practice, language evidence or lower score comes from it. A due pronunciation review moves to the start of the learner's next local day and keeps its stage and last reviewed time. Help used to grade it stays used. A take counts when the learner moves on without disputing it, and a dispute that arrives after that answers `counted` and changes nothing. Repeating it answers the same. `404` for a take that isn't the learner's, was heard as right, or no longer exists.",
+        "operationId": "disputeSpokenTake",
         "security": [
           {
             "bearerAuth": []
@@ -8173,12 +8175,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Dispute a spoken take",
         "tags": [
           "Language"
         ],
-        "description": "The learner said a take right that was heard as wrong, in a lesson, a notebook replay or a pronunciation review. Takes the grade's `disputeId`. A disputed take never counts: no answer, notebook mistake, word to practice, language evidence or lower score comes from it. A due pronunciation review moves to the start of the learner's next local day and keeps its stage and last reviewed time. Help used to grade it stays used. A take counts when the learner moves on without disputing it, and a dispute that arrives after that answers `counted` and changes nothing. Repeating it answers the same. `404` for a take that isn't the learner's, was heard as right, or no longer exists.",
-        "operationId": "disputeSpokenTake",
-        "summary": "Dispute a spoken take",
         "parameters": [
           {
             "in": "path",
@@ -8249,6 +8249,8 @@
     },
     "/spoken-takes/{takeId}/recording": {
       "post": {
+        "description": "The learner agreed to send a disputed take's recording so our team can listen to it and improve how speech is checked. Only the bytes that were graded are kept, in private storage, for 90 days after the dispute or until the account is deleted, and never to train a model. At most 20 recordings are kept per learner at once. Repeating it answers the same. `INVALID_AUDIO` for a file that isn't a recording or isn't the one graded. `404` for a take that isn't the learner's, isn't disputed or is no longer kept, as when it's deleted while its recording is sent.",
+        "operationId": "shareSpokenTakeRecording",
         "security": [
           {
             "bearerAuth": []
@@ -8257,12 +8259,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Send a disputed take's recording",
         "tags": [
           "Language"
         ],
-        "description": "The learner agreed to send a disputed take's recording so our team can listen to it and improve how speech is checked. Only the bytes that were graded are kept, in private storage, for 90 days after the dispute or until the account is deleted, and never to train a model. At most 20 recordings are kept per learner at once. Repeating it answers the same. `INVALID_AUDIO` for a file that isn't a recording or isn't the one graded. `404` for a take that isn't the learner's, isn't disputed or is no longer kept, as when it's deleted while its recording is sent.",
-        "operationId": "shareSpokenTakeRecording",
-        "summary": "Send a disputed take's recording",
         "parameters": [
           {
             "in": "path",
@@ -15555,6 +15555,8 @@
     },
     "/goals/{goalId}/test-outs": {
       "post": {
+        "description": "Starts a test-out of a chapter or of a language level when the learner asks for it, or goes on with their open one of the same scope. Each topic it asks about takes one quick choice and three low-guess questions. A chapter skips the topics the answers confirm. A level needs separate confirmation in reading and listening. When questions are missing, a run writes them (shared with placement, reviews and practice; for a level, also one recording) and the response is 202 with the sitting still empty; a second request joins that run. Preparing a sitting counts as small AI help once. Existing questions are free, and resuming an admitted sitting uses the same claim.",
+        "operationId": "startTestOut",
         "security": [
           {
             "bearerAuth": []
@@ -15563,12 +15565,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Start a test-out",
         "tags": [
           "Learner"
         ],
-        "description": "Starts a test-out of a chapter or of a language level when the learner asks for it, or goes on with their open one of the same scope. Each topic it asks about takes one quick choice and three low-guess questions. A chapter skips the topics the answers confirm. A level needs separate confirmation in reading and listening. When questions are missing, a run writes them (shared with placement, reviews and practice; for a level, also one recording) and the response is 202 with the sitting still empty; a second request joins that run. Preparing a sitting counts as small AI help once. Existing questions are free, and resuming an admitted sitting uses the same claim.",
-        "operationId": "startTestOut",
-        "summary": "Start a test-out",
         "parameters": [
           {
             "in": "path",
@@ -15706,6 +15706,8 @@
     },
     "/goals/{goalId}/test-outs/{testOutId}": {
       "get": {
+        "description": "The sitting as saved: its questions and how many are answered, or its result once finished. Reading never finishes it: a sitting with every answer saved and no result waits for POST completions.",
+        "operationId": "getTestOut",
         "security": [
           {
             "bearerAuth": []
@@ -15714,12 +15716,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Get a test-out",
         "tags": [
           "Learner"
         ],
-        "description": "The sitting as saved: its questions and how many are answered, or its result once finished. Reading never finishes it: a sitting with every answer saved and no result waits for POST completions.",
-        "operationId": "getTestOut",
-        "summary": "Get a test-out",
         "parameters": [
           {
             "in": "path",
@@ -15802,6 +15802,8 @@
     },
     "/goals/{goalId}/test-outs/{testOutId}/answers": {
       "post": {
+        "description": "Saves the answer to the sitting's next question, without a verdict. The same answer sent again changes nothing.",
+        "operationId": "answerTestOut",
         "security": [
           {
             "bearerAuth": []
@@ -15810,12 +15812,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Answer a test-out question",
         "tags": [
           "Learner"
         ],
-        "description": "Saves the answer to the sitting's next question, without a verdict. The same answer sent again changes nothing.",
-        "operationId": "answerTestOut",
-        "summary": "Answer a test-out question",
         "parameters": [
           {
             "in": "path",
@@ -15918,6 +15918,8 @@
     },
     "/goals/{goalId}/test-outs/{testOutId}/completions": {
       "post": {
+        "description": "Ends the sitting with the answers it has, whether or not every question was answered: skips the lessons of each topic its answers confirm and counts it as study. Finishing again returns the same result without counting or celebrating it twice.",
+        "operationId": "finishTestOut",
         "security": [
           {
             "bearerAuth": []
@@ -15926,12 +15928,10 @@
             "cookieAuth": []
           }
         ],
+        "summary": "Finish a test-out",
         "tags": [
           "Learner"
         ],
-        "description": "Ends the sitting with the answers it has, whether or not every question was answered: skips the lessons of each topic its answers confirm and counts it as study. Finishing again returns the same result without counting or celebrating it twice.",
-        "operationId": "finishTestOut",
-        "summary": "Finish a test-out",
         "parameters": [
           {
             "in": "path",

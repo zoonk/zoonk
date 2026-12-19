@@ -14,8 +14,8 @@ import {
   UNIT_PLAN_SELECT,
   loadCertificateUnits,
 } from "../../certificates/_utils/load-certificate-units";
-import { decidePathChange } from "../../plans/decide-plan-change";
 import { getGoalPath } from "../../plans/get-goal-plan";
+import { decidePathChange } from "../../plans/path/decide-path-change";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { refreshTestedOutPlan } from "../../plans/refresh-tested-out-plan";
 import { completeLessonPlanItems } from "../../sessions/_utils/plan-items";

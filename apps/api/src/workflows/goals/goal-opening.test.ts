@@ -858,7 +858,6 @@ describe("a learn goal's opening", () => {
 
     // An earlier run saved the opening and stopped before its lesson's run started.
     await openingSteps.saveGoalOpeningStep({
-      country: null,
       goalId: goal.id,
       lessonId: picked.id,
       opening: {
@@ -873,6 +872,7 @@ describe("a learn goal's opening", () => {
           name: skill.name,
         },
       },
+      scope: { country: null, ownerId: null },
     });
 
     await goalContentWorkflow({ goalId: goal.id });
@@ -909,7 +909,6 @@ describe("a learn goal's opening", () => {
 
     // The first run saved Germany's opening and failed before its graph; then the country changed.
     await openingSteps.saveGoalOpeningStep({
-      country: "DE",
       goalId: goal.id,
       lessonId: picked.id,
       opening: {
@@ -924,6 +923,7 @@ describe("a learn goal's opening", () => {
           name: skill.name,
         },
       },
+      scope: { country: "DE", ownerId: null },
     });
 
     await prisma.goal.update({ data: { contentCountry: "PT" }, where: { id: goal.id } });

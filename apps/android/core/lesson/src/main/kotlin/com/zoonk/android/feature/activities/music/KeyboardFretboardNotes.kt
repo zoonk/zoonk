@@ -12,8 +12,13 @@ import com.zoonk.api.models.KeyboardTarget.KeyboardTargetNotesValue as NotesTarg
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerNotesValue as NotesAnswerValue
 
 sealed interface NoteTarget {
-    /** Its pitch classes, sorted, or none when a note isn't one. */
     val pitches: List<Int>
+
+    fun isMelody(start: NoteTarget?): Boolean =
+        this is Notes && (start == null || notes.size > Guitar.tuning.size || pitches.distinct().size != notes.size)
+
+    fun pitchesOf(notes: List<String>): List<Int>? =
+        if (this is Notes) notes.map { MusicNotes.pitchClass(it) ?: return null } else MusicNotes.pitchClasses(notes)
 
     /** Its notes as written, without octaves: a chord spelled from its root (Eb in C minor). */
     val spelling: List<String>
@@ -29,7 +34,7 @@ sealed interface NoteTarget {
     data class Notes(
         val notes: List<String>,
     ) : NoteTarget {
-        override val pitches: List<Int> get() = MusicNotes.pitchClasses(notes).orEmpty()
+        override val pitches: List<Int> get() = pitchesOf(notes).orEmpty()
         override val spelling: List<String> get() = notes.map(MusicNotes::withoutOctave)
     }
 
@@ -59,6 +64,7 @@ enum class NoteMarkKind { Correct, Heard, Kept, Missed, New, Removed, Wrong }
 
 /** Mirrors main's `keyboard-fretboard-notes.ts`. The keyboard shows one octave from middle C: every note has one key. */
 object KeyboardFretboard {
+    const val MAXIMUM_NOTES = 200
     const val KEYBOARD_FROM = 60
     const val KEYBOARD_TO = 71
     const val CHORD_GAP = 0.03
@@ -104,7 +110,19 @@ object KeyboardFretboard {
         MusicNotes.nameChord(pitches)?.let { MusicNotes.pitchClass(it.first) } ?: pitches.firstOrNull() ?: 0
 
     /** A guitar shape for the notes, or null when one hand can't play them. */
-    fun voicing(pitches: List<Int>): GuitarVoicing? = if (pitches.isEmpty()) null else Guitar.voicing(bass(pitches), pitches)
+    fun voicing(
+        pitches: List<Int>,
+        single: String? = null,
+    ): GuitarVoicing? {
+        val midi = single?.let { MusicNotes.noteToMidi(it) }
+        if (pitches.size == 1 && midi != null) {
+            val string = Guitar.tuning.indexOfLast { it <= midi }
+            if (string >= 0 && midi - Guitar.tuning[string] <= MusicNotes.OCTAVE) {
+                return Guitar.tuning.mapIndexed { index, open -> (midi - open).takeIf { index == string } }
+            }
+        }
+        return if (pitches.isEmpty()) null else Guitar.voicing(bass(pitches), pitches)
+    }
 
     fun pitches(voicing: GuitarVoicing): List<Int> = midis(voicing).map { it % MusicNotes.OCTAVE }.distinct().sorted()
 
@@ -142,29 +160,36 @@ object KeyboardFretboard {
         target: NoteTarget,
         isExploring: Boolean = false,
     ): List<Int> {
-        answer.notes?.let { notes -> MusicNotes.pitchClasses(notes)?.let { return it } }
-
-        if (isExploring) return target.pitches
-
         val showsTarget = !byEar && !isInteraction
-        return (start ?: target.takeIf { showsTarget })?.pitches.orEmpty()
+        val initial = if (isExploring) target else start ?: target.takeIf { showsTarget }
+        val pitches = answer.notes?.let { target.pitchesOf(it) } ?: initial?.pitches.orEmpty()
+        return if (target.isMelody(start)) pitches else pitches.distinct().sorted()
     }
 
-    /** A chord is struck together; notes sound one after the other, each above the one before, so an interval is heard as a leap up. */
-    fun targetSound(target: NoteTarget): List<MusicSound> =
+    fun melody(midis: List<Int>): List<MusicSound> =
+        midis.mapIndexed { index, midi -> MusicSound(index * MELODY_GAP, midi, duration = MELODY_GAP) }
+
+    fun targetSound(
+        target: NoteTarget,
+        byEar: Boolean = false,
+    ): List<MusicSound> =
         when (target) {
             is NoteTarget.Chord -> {
                 MusicSound.together(MusicNotes.chordMidis(target.root, target.quality), gap = CHORD_GAP)
             }
 
             is NoteTarget.Notes -> {
-                val midis =
-                    target.notes.fold(listOf<Int>()) { played, note ->
-                        val midi = MusicNotes.noteToMidi(note) ?: KEYBOARD_FROM
-                        val previous = played.lastOrNull()
-                        played + if (previous == null || midi > previous) midi else midi + MusicNotes.OCTAVE
+                val midis = mutableListOf<Int>()
+                for (note in target.notes) {
+                    val midi = MusicNotes.noteToMidi(note) ?: continue
+                    val previous = midis.lastOrNull()
+                    if (byEar && previous != null && note.lastOrNull()?.isDigit() != true) {
+                        midis.add(previous + (midi - previous).mod(MusicNotes.OCTAVE))
+                    } else {
+                        midis.add(midi)
                     }
-                MusicSound.together(midis, gap = MELODY_GAP)
+                }
+                melody(midis)
             }
         }
 }

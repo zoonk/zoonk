@@ -120,12 +120,13 @@ async function TodayFirstGoal({
   ]);
 
   const history = places && (places.lessons || places.readyMistakes > 0);
-  const { allowance, canAttach, draft, goalLimit, needsAccount } = start;
+  const { allowance, buddy, canAttach, draft, goalLimit, needsAccount } = start;
   const Client = draft?.status === "understood" ? LazyStartClientOnRead : LazyStartClient;
 
   return (
     <Client
       allowance={allowance}
+      learnerBuddy={buddy}
       canAttach={canAttach}
       defaultGoal=""
       embedded

@@ -38,4 +38,37 @@ describe(toReadableTopics, () => {
 
     expect(read.topicHeadings[0]?.firstTopic).toBe(read.topics[0]);
   });
+
+  it("keeps an item and its first sub-item apart when they were read as one topic", () => {
+    const read = toReadableTopics({
+      matrix: [],
+      topicHeadings: [
+        {
+          firstTopic: "1. Administração Pública: 1.1 Conceito, organização e princípios",
+          name: "Direito Administrativo",
+        },
+      ],
+      topics: [
+        "1. Administração Pública: 1.1 Conceito, organização e princípios",
+        "5 Poder Legislativo: 5.1 Processo legislativo: 5.1.1 Comissões",
+        "2. Código Penal - Parte Especial. 2.1 Crimes contra a pessoa",
+        "1.2 Princípios: legalidade, moralidade e publicidade",
+        "3 Lei 8.112: 3.2 Regime disciplinar",
+      ],
+    });
+
+    expect(read.topics).toStrictEqual([
+      "1. Administração Pública",
+      "1.1 Conceito, organização e princípios",
+      "5 Poder Legislativo",
+      "5.1 Processo legislativo",
+      "5.1.1 Comissões",
+      "2. Código Penal - Parte Especial",
+      "2.1 Crimes contra a pessoa",
+      "1.2 Princípios: legalidade, moralidade e publicidade",
+      "3 Lei 8.112: 3.2 Regime disciplinar",
+    ]);
+
+    expect(read.topicHeadings[0]?.firstTopic).toBe("1. Administração Pública");
+  });
 });

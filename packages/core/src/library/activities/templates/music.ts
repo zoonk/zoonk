@@ -6,9 +6,11 @@ import {
   CHORD_QUALITIES,
   NOTE_PATTERN,
   chordPitchClasses,
+  isKeyboardMelody,
   notesPitchClasses,
   rhythmHitSteps,
   rhythmTapTimes,
+  sortedUnique,
 } from "./_utils/music";
 import { issue } from "./_utils/template-helpers";
 
@@ -48,15 +50,27 @@ function targetPitchClasses(target: KeyboardTarget): number[] | null {
 }
 
 function samePitchClasses(first: KeyboardTarget, second: KeyboardTarget): boolean {
-  return JSON.stringify(targetPitchClasses(first)) === JSON.stringify(targetPitchClasses(second));
+  const start = targetPitchClasses(first);
+  const target = targetPitchClasses(second);
+
+  if (!start || !target) {
+    return false;
+  }
+
+  const ordered = isKeyboardMelody({ start: first, target: second });
+
+  return ordered
+    ? JSON.stringify(start) === JSON.stringify(target)
+    : JSON.stringify(sortedUnique(start)) === JSON.stringify(sortedUnique(target));
 }
 
 export const keyboardFretboardTemplate = defineActivityTemplate({
   checks: ["interaction", "choice"],
   description:
-    'Select notes on a piano keyboard or guitar fretboard to hear them. Only the final set of notes is checked. A second press deselects a note, so never ask for a sequence or repeated notes. Code draws the keys and frets, computes a chord\'s notes from its root and quality, and plays the sound. Notes are letters with "#" or "b" (C, Eb, F#). With `byEar` the target is played, not named, until the learner answers: ear training, like a perfect fifth (two notes, played one after the other) or a minor chord (played together); the learner finds it on the keys (interaction) or names what they heard (choice, with the names as options). Fills: the notes or chord to find (`target`), optionally the notes or chord already pressed at the start (`start`, for "change one note" tasks), which instruments to show, whether it\'s by ear and, for a choice check, the question about what the learner hears or sees.',
+    'Press notes on a piano keyboard or guitar fretboard and see where they sit on both, like turning C major into C minor. Code draws the keys and frets, computes a chord\'s notes from its root and quality, and plays the sound. A notes target is played in order, including repeats. For a change to notes already pressed, give a start and up to six distinct target pitches, edited as a set. Omit the start for a melody. A chord target is played together. By ear, bare note names go up to the next pitch or repeat the same one. Give octaves for descents. Notes are letters with "#" or "b" (C, Eb, F#). With `byEar` the target is played, not named, until the learner answers: ear training, like a perfect fifth (two notes, played one after the other) or a minor chord (played together); the learner finds it on the keys (interaction) or names what they heard (choice, with the names as options). Fills: the notes or chord to find (`target`), optionally the notes or chord already pressed at the start (`start`, for "change one note" tasks), which instruments to show, whether it\'s by ear and, for a choice check, the question about what the learner hears or sees.',
   expected: (fields) => {
-    const pitchClasses = targetPitchClasses(fields.target);
+    const pitches = targetPitchClasses(fields.target);
+    const pitchClasses = pitches && !isKeyboardMelody(fields) ? sortedUnique(pitches) : pitches;
     return pitchClasses ? { kind: "pitchClasses", pitchClasses } : null;
   },
   fields: z

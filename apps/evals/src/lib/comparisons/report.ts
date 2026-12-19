@@ -26,6 +26,15 @@ export function readerVotes(item: Decision["cases"][number]) {
   );
 }
 
+function formatWait(row: Decision["rows"][number]) {
+  if (row.measuredLatency) {
+    const { p50, p95, tier } = row.measuredLatency;
+    return `not measured at the production tier (${tier}: ${p50.toFixed(2)} / ${p95.toFixed(2)})`;
+  }
+
+  return `${row.p50?.toFixed(2) ?? "unknown"} / ${row.p95?.toFixed(2) ?? "unknown"}`;
+}
+
 export function formatDecision(decision: Decision, comparison: Comparison) {
   const { manifest } = comparison;
   const showRun = manifest.runs > 1;
@@ -36,7 +45,7 @@ export function formatDecision(decision: Decision, comparison: Comparison) {
     "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ...decision.rows.map(
       (row) =>
-        `| ${DIRECTION_LABELS[row.side]} · ${manifest.variants[row.side]?.model} | ${JSON.stringify(row.casesByLanguage)} | ${row.succeeded} / ${row.attempted} | ${row.missingMatches} | ${row.wins} / ${row.losses} / ${row.ties} / ${row.unresolved} | ${JSON.stringify(row.weightedMajorsByLanguage)} | ${row.costPer1000?.toFixed(4) ?? "unknown"} | ${row.p50?.toFixed(2) ?? "unknown"} / ${row.p95?.toFixed(2) ?? "unknown"} | ${row.status} |`,
+        `| ${DIRECTION_LABELS[row.side]} · ${manifest.variants[row.side]?.model} | ${JSON.stringify(row.casesByLanguage)} | ${row.succeeded} / ${row.attempted} | ${row.missingMatches} | ${row.wins} / ${row.losses} / ${row.ties} / ${row.unresolved} | ${JSON.stringify(row.weightedMajorsByLanguage)} | ${row.costPer1000?.toFixed(4) ?? "unknown"} | ${formatWait(row)} | ${row.status} |`,
     ),
     ...(decision.preferences.length > 0 ? ["", "### Readers preferred"] : []),
     ...decision.preferences.flatMap((row) => [

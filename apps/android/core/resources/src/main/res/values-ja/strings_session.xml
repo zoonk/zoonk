@@ -37,8 +37,7 @@
   "session_stop_mock_number": "a701b5a276de08f00c7a79267c2df31eb71315395d95a94f7df136dd9918b2f9",
   "session_stop_real_paper": "b9eaa377b29638639dd9175a2aaaeff119efc3aa0316c289e12745d521004e79",
   "session_stop_test": "16613edcddd23bca5bf3e1522d7bfcb60c7ebe20225a51f0b1adbc5416f93b54",
-  "session_stop_test_every_topic": "c52e74cd4a3812772104ef23b0ae7bea54f108156895369e30d9e6a0c0e297e2",
-  "session_summary_tomorrow": "cb3e610d0b67c4244b1a74a93e41808a7dc61b56011c65f2605996d46f77dbba"
+  "session_stop_test_every_topic": "c52e74cd4a3812772104ef23b0ae7bea54f108156895369e30d9e6a0c0e297e2"
 }
 -->
 <resources>
@@ -70,7 +69,6 @@
     </plurals>
     <string name="session_opening_slow">次のステップを開いています…</string>
     <string name="session_opening_very_slow">通常より時間がかかっています。自動で開きます。</string>
-    <string name="session_summary_tomorrow">明日</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">始める</string>
     <string name="session_next_continue">続ける</string>

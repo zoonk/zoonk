@@ -379,8 +379,6 @@ extension OwnMindMapRow {
   }
 }
 
-// MARK: - Chapters
-
 private struct MindMapChaptersTab: View {
   let goalId: String
   let maps: GoalMindMaps
@@ -661,8 +659,6 @@ private struct MindMapCreateSection: View {
   }
 }
 
-// MARK: - Lessons
-
 private struct MindMapLessonsTab: View {
   let goalId: String
   let maps: GoalMindMaps
@@ -730,8 +726,6 @@ private struct LessonGroupRow: View {
     ]
   }
 }
-
-// MARK: - Saved
 
 private struct MindMapSavedTab: View {
   @Environment(MindMapsStore.self) private var store
@@ -925,8 +919,6 @@ private struct EmptyTab<Title: View, Description: View>: View {
     }
   }
 }
-
-// MARK: - Index
 
 /// Main's bounded index: sections stay open while there are 12 maps or fewer, past that each
 /// subject folds to its header; without subjects, the first 8 and "Show all".

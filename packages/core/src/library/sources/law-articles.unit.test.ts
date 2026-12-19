@@ -173,8 +173,8 @@ describe(splitLawArticlePieces, () => {
     expect(splitLawArticlePieces("Art. 1º Só um.\nArt. 2º E outro.")).toBeNull();
   });
 
-  it("keeps every line of every article in exactly one piece, whatever the text", () => {
-    assert(
+  it("keeps every line of every article in exactly one piece, whatever the text", async () => {
+    await assert(
       property(string({ unit: "grapheme" }), string({ unit: "grapheme" }), (first, second) => {
         const text = `Art. 1º ${first}\nArt. 2º ${second}\nArt. 3º Fim.`;
 

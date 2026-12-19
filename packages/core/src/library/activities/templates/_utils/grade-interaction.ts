@@ -2,7 +2,7 @@ import { normalizeProgramOutput } from "@zoonk/utils/program-output";
 import { type ActivityAnswer } from "../../activity-answer-schema";
 import { type ActivityCell, type ActivityExpectedAnswer } from "../../activity-expected-answer";
 import { isCompleteMolecule } from "./chemistry";
-import { notesPitchClasses, rhythmTapOffsets } from "./music";
+import { notesPitchClasses, rhythmTapOffsets, sortedUnique } from "./music";
 import { formulaPassesExamples, regexPassesExamples } from "./pattern-checks";
 import { characters } from "./template-helpers";
 import { timelineHits } from "./timeline";
@@ -12,7 +12,7 @@ type ExpectedOf<TKind extends ActivityExpectedAnswer["kind"]> = Extract<
   { kind: TKind }
 >;
 
-function sameList(first: readonly string[], second: readonly string[]): boolean {
+function sameList<T>(first: readonly T[], second: readonly T[]): boolean {
   return first.length === second.length && first.every((item, index) => item === second[index]);
 }
 
@@ -91,9 +91,16 @@ function gradeRhythm(expected: ExpectedOf<"rhythm">, answer: ActivityAnswer): bo
   return offsets !== null && offsets.every((offset) => Math.abs(offset) <= expected.toleranceMs);
 }
 
-function gradeNotes(expected: ExpectedOf<"pitchClasses">, answer: ActivityAnswer): boolean {
+function gradeNotes(
+  expected: ExpectedOf<"pitchClasses">,
+  answer: ActivityAnswer,
+  ordered: boolean,
+): boolean {
   const played = answer.kind === "notes" ? notesPitchClasses(answer.notes) : null;
-  return played !== null && sameList(played.map(String), expected.pitchClasses.map(String));
+
+  return (
+    played !== null && sameList(ordered ? played : sortedUnique(played), expected.pitchClasses)
+  );
 }
 
 function gradeIds(expected: ExpectedOf<"order" | "selection">, answer: ActivityAnswer): boolean {
@@ -139,6 +146,7 @@ function gradePattern(expected: ExpectedOf<"formula" | "regex">, answer: Activit
 export function matchesExpectedAnswer(
   expected: ActivityExpectedAnswer,
   answer: ActivityAnswer,
+  ordered = false,
 ): boolean {
   switch (expected.kind) {
     case "timeline":
@@ -167,7 +175,7 @@ export function matchesExpectedAnswer(
     case "output":
       return gradeOutput(expected, answer);
     case "pitchClasses":
-      return gradeNotes(expected, answer);
+      return gradeNotes(expected, answer, ordered);
     case "rhythm":
       return gradeRhythm(expected, answer);
     case "rows":

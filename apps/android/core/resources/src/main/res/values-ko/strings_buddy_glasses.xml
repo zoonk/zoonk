@@ -40,10 +40,7 @@
   "buddy_glasses_worn_retro": "483c5b21f643eb870a391e28b895275cccbe4843022a89f714378c33f6d465eb",
   "buddy_glasses_worn_round": "12d9fb5d0308bef51b8dcf474fdb79306c32aeb0531933f34d3b1ba17393e304",
   "buddy_glasses_worn_shutter": "8c5bfcaedf8b40c617328d2ea984f1cb2bc2918ab0869ab94f8864ebe077c02f",
-  "buddy_glasses_worn_star": "791122d19253ed9f8470285f97d54a65cf06c28418b201386c3d106112bd29d8",
-  "buddy_stage_adult": "c50fb9a02e59191b7841edf1631363be4cffd960f4a44e1d0c786bab32276382",
-  "buddy_stage_baby": "4045a51e3ca70d98373b47097791a57fa3228dd1a930e310e0734b7876b20c0a",
-  "buddy_stage_young": "477134089059e02cbbc8ece09c123c27e5440d35b40ecd69396338bfa59bc9aa"
+  "buddy_glasses_worn_star": "791122d19253ed9f8470285f97d54a65cf06c28418b201386c3d106112bd29d8"
 }
 -->
 <resources>
@@ -91,7 +88,4 @@
     <string name="buddy_glasses_earn_goggles">첫 모의고사 완료하기</string>
     <string name="buddy_glasses_earn_hexagon">첫 마인드맵 저장하기</string>
     <string name="buddy_glasses_earn_flip_up">전에 틀린 문제를 다른 날에 맞히기</string>
-    <string name="buddy_stage_baby">아기</string>
-    <string name="buddy_stage_young">어린이</string>
-    <string name="buddy_stage_adult">어른</string>
 </resources>

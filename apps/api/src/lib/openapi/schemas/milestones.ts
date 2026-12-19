@@ -10,7 +10,7 @@ import { logicalDateSchema } from "./study-sessions";
 
 export { milestoneWinsResponseSchema } from "@zoonk/core/milestones/collection-contract";
 
-const countSchema = z.number().int().min(0);
+const countSchema = z.int().min(0);
 
 const glassesSchema = z.enum(BuddyGlasses);
 
@@ -45,11 +45,7 @@ export const weeklyRecapResponseSchema = z
       description:
         "Every challenge won by the week's end, so the week shows the Challenge wins trophy's tier it had then",
     }),
-    comparison: z.object({
-      days: z.number().int(),
-      minutes: z.number().int(),
-      questions: z.number().int(),
-    }),
+    comparison: z.object({ days: z.int(), minutes: z.int(), questions: z.int() }),
     days: z.array(studiedDaySchema),
     lastWeek: weekNumbersSchema,
     nextFocus: z.object({ title: z.string() }).nullable(),

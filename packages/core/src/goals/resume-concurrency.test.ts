@@ -6,7 +6,7 @@ import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/p
 import { createGoalPath } from "../plans/create-goal-plan";
 import { getSession } from "../users/get-session";
 import * as goalStatus from "./_utils/goal-status";
-import { updatePathGoal } from "./update-goal";
+import { updatePathGoal } from "./update-path-goal";
 
 const POOL_SIZE = 10;
 

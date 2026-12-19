@@ -155,7 +155,7 @@ export const placementCompletionResponseSchema = z
       }),
     heldUntilTomorrow: placementResultSchema.shape.heldUntilTomorrow,
     knownSkillIds: z.array(skillIdSchema),
-    lessonsSkipped: z.number().int().nonnegative(),
+    lessonsSkipped: z.int().nonnegative(),
     onboardingMissions: onboardingMissionsSchema.nullable(),
     result: placementResultSchema.nullable().optional(),
     testedOutPlanItemIds: z.array(uuidSchema()),

@@ -3,11 +3,18 @@ import { type ActivityExpected } from "@zoonk/core/library/activities/activity-e
 import {
   type ChordQuality,
   chordPitchClasses,
+  isKeyboardMelody,
   notesPitchClasses,
+  sortedUnique,
 } from "@zoonk/core/library/activities/templates/_utils/music";
 import { type NoteMarkKind } from "../_components/note-mark";
 import { expectedInteraction } from "../_utils/activity-expected";
-import { type GuitarVoicing, findGuitarVoicing, stringNoteMidi } from "../_utils/guitar-voicing";
+import {
+  GUITAR_TUNING,
+  type GuitarVoicing,
+  findGuitarVoicing,
+  stringNoteMidi,
+} from "../_utils/guitar-voicing";
 import {
   chordMidis,
   midiToNote,
@@ -79,12 +86,8 @@ export function pitchSpelling(targets: readonly (NoteTarget | undefined)[]) {
   return (pitch: number): string => spelled.get(pitch % OCTAVE) ?? pitchClassName(pitch);
 }
 
-function pitchSet(pitches: readonly number[]): string {
-  return pitches.toSorted((x, y) => x - y).join(",");
-}
-
-function samePitches(a: readonly number[], b: readonly number[]): boolean {
-  return pitchSet(a) === pitchSet(b);
+export function samePitches(a: readonly number[], b: readonly number[]): boolean {
+  return a.length === b.length && a.every((pitch, index) => pitch === b[index]);
 }
 
 export type KeyboardHeading = "byEar" | "start" | "target" | "yours";
@@ -109,6 +112,10 @@ export function keyboardHeading({
 
   if (fields.byEar && isAnswering) {
     return "byEar";
+  }
+
+  if (phase !== "explore" && check.kind === "interaction" && isKeyboardMelody(fields)) {
+    return "yours";
   }
 
   const isBuilding = isAnswering && check.kind === "interaction";
@@ -174,7 +181,20 @@ function bassOf(pitches: readonly number[]): number {
   return root ?? pitches[0] ?? 0;
 }
 
-export function voicingFor(pitches: readonly number[]): GuitarVoicing | null {
+export function voicingFor(pitches: readonly number[], single?: string): GuitarVoicing | null {
+  if (single && pitches.length === 1) {
+    const midi = noteToMidi(single);
+
+    if (midi !== null) {
+      const string = GUITAR_TUNING.findLastIndex((open) => open <= midi);
+      const open = GUITAR_TUNING[string];
+
+      if (open !== undefined && midi - open <= OCTAVE) {
+        return GUITAR_TUNING.map((_, index) => (index === string ? midi - open : null));
+      }
+    }
+  }
+
   return pitches.length === 0
     ? null
     : findGuitarVoicing({ bass: bassOf(pitches), pitchClasses: pitches });
@@ -221,7 +241,7 @@ export function initialPitches({
   const answered = answer?.kind === "notes" ? notesPitchClasses(answer.notes) : null;
 
   if (answered) {
-    return answered;
+    return isKeyboardMelody(content.fields) ? answered : sortedUnique(answered);
   }
 
   const { check, fields } = content;
@@ -233,24 +253,34 @@ export function initialPitches({
 
   const showsTarget = !fields.byEar && check.kind !== "interaction";
 
-  return targetPitches(fields.start ?? (showsTarget ? fields.target : undefined));
+  const initial = targetPitches(fields.start ?? (showsTarget ? fields.target : undefined));
+  return isKeyboardMelody(fields) ? initial : sortedUnique(initial);
 }
 
 const MELODY_GAP = 0.7;
 const CHORD_GAP = 0.03;
 
-export function targetSound(target: NoteTarget): SoundEvent[] {
+export function targetSound(target: NoteTarget, byEar = false): SoundEvent[] {
   if (target.kind === "chord") {
     return together(chordMidis(target.root, target.quality), { gap: CHORD_GAP });
   }
 
-  const midis = target.notes.reduce<number[]>((played, note) => {
+  const midis: number[] = [];
+
+  for (const note of target.notes) {
     const midi = noteToMidi(note) ?? KEYBOARD_FROM;
-    const previous = played.at(-1);
-    played.push(previous === undefined || midi > previous ? midi : midi + OCTAVE);
+    const previous = midis.at(-1);
 
-    return played;
-  }, []);
+    midis.push(
+      byEar && previous !== undefined && !/\d$/u.test(note)
+        ? previous + ((((midi - previous) % OCTAVE) + OCTAVE) % OCTAVE)
+        : midi,
+    );
+  }
 
-  return oneByOne(midis, MELODY_GAP);
+  return melodySound(midis);
+}
+
+export function melodySound(midis: readonly number[]): SoundEvent[] {
+  return oneByOne(midis, MELODY_GAP).map((event) => ({ ...event, duration: MELODY_GAP }));
 }

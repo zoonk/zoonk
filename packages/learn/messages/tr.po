@@ -273,7 +273,6 @@ msgstr "Çalışıldı"
 #: src/onboarding/entry/goal-outcomes.tsx
 #: src/onboarding/guest-lesson-ending.tsx
 #: src/reminders/reminders-screen.tsx
-#: src/session/story/story-bar.tsx
 #: src/tools/tool-attachments.tsx
 msgctxt "d82w2J"
 msgid "Create a free account"
@@ -327,6 +326,7 @@ msgstr "{days, plural, other {Yaklaşık # gün kaldı}}"
 #: src/mock/mock-result-actions.tsx
 #: src/mock/mock-screen.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
+#: src/onboarding/goal-overview.tsx
 #: src/onboarding/onboarding-skeletons.tsx
 #: src/onboarding/steps/reveal-body.tsx
 #: src/onboarding/steps/step-form.tsx
@@ -1636,6 +1636,12 @@ msgstr "Siyah kuşak"
 msgctxt "belts.E1okmE"
 msgid "White belt"
 msgstr "Beyaz kuşak"
+
+#. Under a question asking which options of an exam the learner will take, when they may take any number of them, such as the elective papers of a national exam. Until they pick, their plan has none of the options.
+#: src/_utils/use-choice-left-out.ts
+msgctxt "_ZpiVk"
+msgid "Your plan includes the ones you pick."
+msgstr "Planında seçtiklerin yer alır."
 
 #. Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. {take} is how many they can pick, always 2 or more.
 #: src/_utils/use-choice-left-out.ts
@@ -9704,12 +9710,6 @@ msgstr "Bir hedef belirle · {answers}"
 msgctxt "-Hh-eG"
 msgid "Lesson 1"
 msgstr "1. ders"
-
-#: src/onboarding/goal-overview.tsx
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "yp1cB1"
-msgid "What to study next"
-msgstr "Sırada ne çalışacağın"
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "nk547p"

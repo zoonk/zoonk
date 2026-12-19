@@ -5,12 +5,7 @@ import {
   planChangedWhileSavingResponse,
   planDateChangeInvalidResponse,
 } from "../schemas/plan-errors";
-import {
-  notFoundResponse,
-  unauthorizedResponse,
-  validationErrorResponse,
-} from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
+import { authenticatedResourceErrors, jsonBody, jsonResponse } from "../schemas/responses";
 
 export const planPreviewPaths = {
   "/goals/{goalId}/plan/change-previews": {
@@ -18,25 +13,15 @@ export const planPreviewPaths = {
       description:
         "Returns the lessons added and removed and the affected topics for a proposed content or exam-date edit. Nothing is saved.",
       operationId: "previewPlanChange",
-      requestBody: {
-        content: { "application/json": { schema: pathChangeInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(pathChangeInputSchema),
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: pathChangePreviewSchema } },
-          description: "What the change would do",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(pathChangePreviewSchema, "What the change would do"),
+        ...authenticatedResourceErrors,
         "409": planChangedWhileSavingResponse,
         "422": planDateChangeInvalidResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Preview a plan change",
-      tags: ["Plans"],
     },
   },
 };

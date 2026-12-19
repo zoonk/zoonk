@@ -67,6 +67,22 @@ describe(listMissingNoticeSubjects, () => {
 
     expect(listMissingNoticeSubjects({ graph: GRAPH, outline })).toStrictEqual(["S2", "S3", "S4"]);
   });
+
+  it("asks for an option the notice only names, since a learner who picks it sits it", () => {
+    const named = { group: null, questions: null, topics: [], weight: null };
+
+    const outline: ExamOutline = {
+      ...OUTLINE,
+      subjects: [
+        ...OUTLINE.subjects.slice(0, 1),
+        { ...named, choiceGroup: "Modules", name: "Law" },
+        { ...named, name: "Moot court", onlyFor: ["Law"] },
+        { ...named, name: "History of dance" },
+      ],
+    };
+
+    expect(listMissingNoticeSubjects({ graph: GRAPH, outline })).toStrictEqual(["S2", "S3"]);
+  });
 });
 
 describe(placeNoticeSkills, () => {

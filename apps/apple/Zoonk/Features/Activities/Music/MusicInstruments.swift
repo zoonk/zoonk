@@ -199,10 +199,10 @@ struct PianoKeyboard: View {
         let whitesBefore = whiteKeys.filter { $0 < midi }.count
         let blackWidth = whiteWidth * Self.blackKeyShare
 
-        let target = onPress == nil ? blackWidth : max(Self.minimumTarget, blackWidth)
+        let target = onPress == nil ? blackWidth : max(min(44, whiteWidth), blackWidth)
 
         key(midi, isBlack: true, markRoom: blackWidth, drawnWidth: blackWidth)
-          .frame(width: target, height: height * 0.6)
+          .frame(width: target, height: height * 0.45)
           .offset(x: CGFloat(whitesBefore) * whiteWidth - target / 2)
       }
     }
@@ -303,6 +303,7 @@ struct GuitarFretboard: View {
   var onChange: ((Int, Int?) -> Void)?
   /// A checked neck keeps its pickers' room, as played, but takes no more picks.
   var isLocked = false
+  var isMelody = false
 
   /// How tab and chord charts mark a string that isn't played.
   private static let mutedMark = "×"
@@ -310,7 +311,7 @@ struct GuitarFretboard: View {
   private var frets: [Int] { Array(firstFret..<(firstFret + Guitar.fretboardSpan)) }
 
   /// Muted and open each get a column when picking, one shared column when only showing.
-  private var leadingWidth: CGFloat { onChange == nil ? 32 : 88 }
+  private var leadingWidth: CGFloat { onChange == nil ? 32 : (isMelody ? 44 : 88) }
 
   var body: some View {
     VStack(spacing: 0) {
@@ -367,7 +368,36 @@ struct GuitarFretboard: View {
     }
   }
 
+  @ViewBuilder
   private func picker(string: Int, onChange: @escaping (Int, Int?) -> Void) -> some View {
+    if isMelody {
+      ForEach([0] + frets, id: \.self) { fret in
+        Button {
+          onChange(string, fret)
+        } label: {
+          if fret == 0 {
+            Circle().strokeBorder(voicing[string] == 0 ? Color.primary : .secondary, lineWidth: 2)
+              .frame(width: 14, height: 14)
+              .frame(width: 44, height: rowHeight)
+              .contentShape(.rect)
+          } else {
+            fretCell(string: string, fret: fret, height: rowHeight)
+              .contentShape(.rect)
+          }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(MusicLabels.string(string))
+        .accessibilityValue(
+          MusicLabels.position(fret: fret, midi: Guitar.noteMidi(string: string, fret: fret))
+        )
+        .disabled(isLocked)
+      }
+    } else {
+      chordPicker(string: string, onChange: onChange)
+    }
+  }
+
+  private func chordPicker(string: Int, onChange: @escaping (Int, Int?) -> Void) -> some View {
     let current = voicing[string]
     let options: [Int?] = [nil, 0] + frets.map { Optional($0) }
 

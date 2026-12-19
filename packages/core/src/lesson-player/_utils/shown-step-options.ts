@@ -2,7 +2,7 @@ import { withLearnerVisual } from "../../library/quality/learner-visual";
 import { hideMatchPairs } from "../../player/contracts/match-order";
 import { withTileWords } from "../../player/contracts/prepare-lesson-data";
 import { hideAnswerOrder } from "../../player/contracts/word-bank-order";
-import { showChoices } from "../../sessions/_utils/choice-order";
+import { showChoices, showLessonChoices } from "../../sessions/_utils/choice-order";
 import { showInOrder } from "../../sessions/_utils/shown-order";
 import {
   type PlayableActivityStep,
@@ -38,7 +38,11 @@ function showExercise({
       "options" in content
         ? {
             ...content,
-            options: showChoices({ items: content.options, language, seed: `${seed}:options` }),
+            options: showLessonChoices({
+              items: content.options,
+              language,
+              seed: `${seed}:options`,
+            }),
           }
         : content,
     fillBlankOptions: showChoices({
@@ -77,7 +81,7 @@ function showActivity({
           ...step.content,
           check: {
             ...check,
-            options: showChoices({ items: check.options, language, seed: `${seed}:check` }),
+            options: showLessonChoices({ items: check.options, language, seed: `${seed}:check` }),
           },
         }
       : step.content;
@@ -105,8 +109,8 @@ function showScreen({ lesson, opener = false, seed, step }: Showing) {
     };
   }
 
-  function showOptions<T extends { text: string }>(items: readonly T[]) {
-    return showChoices({ items, language, seed: opener ? undefined : seed });
+  function showOptions<T extends { id: string; text: string }>(items: readonly T[]) {
+    return showLessonChoices({ items, language, seed: opener ? undefined : seed });
   }
 
   if (step.kind === "check") {

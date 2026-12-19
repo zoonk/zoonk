@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import { codeLineText, highlightCode } from "./highlight-code";
 
 describe(highlightCode, () => {
-  it("keeps every source character through incomplete edits", () => {
-    assert(
+  it("keeps every source character through incomplete edits", async () => {
+    await assert(
       property(string(), (code) => {
         const lines = highlightCode(code, "js");
 

@@ -266,6 +266,37 @@ describe("public PDF readings", () => {
     expect(kept).toMatchObject({ extractedText, readVersion: 2 });
   });
 
+  it("reads an older all-scan file that was never read, since it has no text to keep", async () => {
+    const mixed = await pdf();
+
+    const scan = Buffer.from(
+      mixed
+        .toString("latin1")
+        .replaceAll(/BT .*? ET/gu, (match) =>
+          "q 32 0 0 32 15 15 cm /Im1 Do Q".padEnd(match.length),
+        ),
+      "latin1",
+    );
+
+    const source = await sourceFixture({
+      contentHash: createHash("sha256").update("\f\f").digest("hex"),
+      extractedText: null,
+      mimeType: PDF_CONTENT_TYPE,
+      readVersion: 1,
+      structure: { images: 0, pages: 3, topic: "exam" },
+      url: notice().url,
+      visibility: "public",
+    });
+
+    keepPrivateBlobsInMemory();
+    serve(amend(scan));
+    const readScan = vi.fn(async () => [{ index: 0, text: "Annex" }]);
+    await refreshOlderExamPdfs([source.id], readScan);
+    const [document] = await loadSourceDocuments([source.id]);
+
+    expect(document?.text?.split("\f")[0]).toBe("Annex");
+  });
+
   it("keeps the exact scan behind a learner's octet-stream link for the private reading", async () => {
     keepPrivateBlobsInMemory();
     const user = await userFixture();

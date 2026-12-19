@@ -6,7 +6,7 @@ import {
 } from "@zoonk/core/learner/placement/focus-test-contract";
 import { Badge } from "@zoonk/ui/components/badge";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
-import { ListPlusIcon, TargetIcon } from "lucide-react";
+import { CrosshairIcon, ListPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ListRowIcon } from "../_components/list-group";
 import { SheetRow } from "../_components/sheet-row";
@@ -59,7 +59,7 @@ export function PlanFocusRow({
     <SheetRow
       icon={
         <ListRowIcon>
-          <TargetIcon />
+          <CrosshairIcon />
         </ListRowIcon>
       }
       title={focus.currentSubjects?.length ? t("Change focus") : t("Your plan’s focus")}

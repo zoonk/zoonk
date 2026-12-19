@@ -158,8 +158,6 @@ final class TodayStoreTests: XCTestCase {
     let store = TodayStore(api: api, cache: signedInCache())
     await store.today.load()
 
-    let viewed = await store.startNext()
-    XCTAssertEqual(viewed.destination, .upNext(request))
     _ = await store.deferMock(request, day: nil)
     let starts = await api.started
     let skips = await api.skipped

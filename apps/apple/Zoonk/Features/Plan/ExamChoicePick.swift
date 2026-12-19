@@ -1,23 +1,5 @@
 import SwiftUI
 
-extension GoalPlan.ExamChoice {
-  var pickedNames: String? {
-    let names = options.filter { subjects.contains($0.name) }.map { $0.shortName ?? $0.name }
-    return names.isEmpty ? nil : names.formatted(.list(type: .and))
-  }
-
-  /// Main's `PlanChoiceLines`: "Foreign language: Spanish".
-  var followingLine: String? {
-    pickedNames.map { names in
-      String(
-        localized: "\(group): \(names)", table: "Plan",
-        comment:
-          "An exam's choice, such as its foreign language, then the options the learner's plan studies, listed as the exam's notice names them"
-      )
-    }
-  }
-}
-
 /// Main's `toggleExamOption` for a choice whose candidates take several options: up to `take`
 /// that combine, or one fixed pick whole, which a tap swaps for the rest; kept in the notice's
 /// order.
@@ -86,8 +68,16 @@ extension Text {
           "Asks which option of an exam's choice, like its foreign language, the learner takes")
   }
 
-  static func examChoiceDescription(take: Int) -> Text {
-    take > 1
+  static func examChoiceDescription(take: Int, options: Int) -> Text {
+    if takesAnyOption(take: take, options: options) {
+      return Text(
+        "Your plan includes the ones you pick.", tableName: "Plan",
+        comment:
+          "Under a question asking which options of an exam the learner will take, when they may take any number of them, such as the elective papers of a national exam. Until they pick, their plan has none of the options."
+      )
+    }
+
+    return take > 1
       ? Text(
         "Pick up to \(take) so your plan includes them.", tableName: "Plan",
         comment:
@@ -101,6 +91,12 @@ extension Text {
   }
 }
 
+/// Main's `takesAny`: candidates may take every option, so a pick has no limit worth saying.
+func takesAnyOption(take: Int, options: Int) -> Bool {
+  take > 1 && take >= options
+}
+
+/// Main's `ExamPickLimit`: shown only where a pick has a limit, so callers check `takesAnyOption`.
 struct ExamPickLimit: View {
   let take: Int
 
@@ -209,7 +205,7 @@ struct ExamChoiceAnswers: View {
   var body: some View {
     UnavailableChoice(group: group, names: unavailable)
     if take > 1 || unavailable?.isEmpty != false {
-      SuggestionDescription(Text.examChoiceDescription(take: take))
+      SuggestionDescription(Text.examChoiceDescription(take: take, options: options.count))
     }
     if take > 1 {
       DividedRows {

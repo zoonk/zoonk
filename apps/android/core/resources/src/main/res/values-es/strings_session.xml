@@ -37,8 +37,7 @@
   "session_stop_mock_number": "33a363c7b68c95d2bb2d9869e46a159d262a32c17ad8709bb05213b83ccd2b9e",
   "session_stop_real_paper": "45d258943bbfe51efac01efb707bc0ace16d9879b7aec27035309731ffbc5901",
   "session_stop_test": "5ec4225569a5480864300918dd2baaf21a459682bbc81d53d33c69b2c060a3b4",
-  "session_stop_test_every_topic": "99dc98f868461653354b96918def97ead6d2dc81fde5dd5862bfa5543b8d24b9",
-  "session_summary_tomorrow": "c5243c03faac18ea255ac3a6101abd7fea2af629c9773a6223c2d0d74d91e9cb"
+  "session_stop_test_every_topic": "99dc98f868461653354b96918def97ead6d2dc81fde5dd5862bfa5543b8d24b9"
 }
 -->
 <resources>
@@ -74,7 +73,6 @@
     </plurals>
     <string name="session_opening_slow">Abriendo tu siguiente paso…</string>
     <string name="session_opening_very_slow">Esto está tardando más de lo normal. Se abrirá automáticamente.</string>
-    <string name="session_summary_tomorrow">Mañana</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Empezar</string>
     <string name="session_next_continue">Continuar</string>

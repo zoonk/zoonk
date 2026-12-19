@@ -1,7 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
-import { decidePathChange } from "../../plans/decide-plan-change";
+import { decidePathChange } from "../../plans/path/decide-path-change";
 import { parsePlanSettings } from "../../plans/path/plan-state";
 import { PLAN_SHOWN, shortPlanExamGoalFixture, startSitting } from "../_test-utils/exam-test-goal";
 import { answerPlacementQuestion } from "./answer-placement-question";

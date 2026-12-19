@@ -176,15 +176,6 @@ final class TodayStore {
     }
   }
 
-  func startNext() async -> MutationResult<StudyDestination> {
-    guard let view, let stop = view.next.upNext else {
-      return .done(.today)
-    }
-
-    if stop.needsIntro { return .done(.upNext(StopPlace(goalID: view.goal.id, stopKey: stop.key))) }
-    return await start(StopPlace(stop, goalID: view.goal.id))
-  }
-
   func deferMock(_ request: StopPlace, day: Int?) async -> MutationResult<GoalNext> {
     let result = await saves.save { [api, cache] in
       await cache.mutate(invalidating: Self.stopDomains) { identity in

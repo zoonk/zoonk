@@ -24,7 +24,7 @@ import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/p
 import { loadPlanChangeView } from "../plans/_utils/owned-plan";
 import { changeGoalPath } from "../plans/change-goal-plan";
 import { createGoalPath } from "../plans/create-goal-plan";
-import { decidePathChange } from "../plans/decide-plan-change";
+import { decidePathChange } from "../plans/path/decide-path-change";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { planRequest } from "./_test-utils/plan-request";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";

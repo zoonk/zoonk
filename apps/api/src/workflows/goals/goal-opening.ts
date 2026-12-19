@@ -90,11 +90,10 @@ async function saveOpeningLesson({
 
   return openingStart
     ? saveGoalOpeningStep({
-        audience: scope.audience,
-        country: scope.country ?? null,
         goalId,
         lessonId: openingStart.lessonId,
         opening: openingStart.opening,
+        scope,
       })
     : null;
 }
@@ -172,7 +171,7 @@ export function openGoal({
   scope: CurriculumScope;
 }): GoalOpening {
   const { goal } = inputs;
-  const known = readSavedGoalOpeningStep(goal.id, scope.country ?? null, scope.audience);
+  const known = readSavedGoalOpeningStep(goal.id, scope);
 
   const reportOpeningFailure = async (error: unknown) => {
     await Promise.all([
@@ -238,8 +237,7 @@ export async function readOwnOpening({
 }): Promise<GoalOpeningSkill | null> {
   await opening?.skill;
 
-  const country = scope.country ?? null;
-  const saved = await readSavedGoalOpeningStep(goalId, country, scope.audience);
+  const saved = await readSavedGoalOpeningStep(goalId, scope);
 
   return saved?.skill ?? null;
 }

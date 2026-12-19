@@ -11,30 +11,43 @@ type NoticeSkill = {
 };
 
 type NoticeSubject = {
+  choiceGroup?: string | null;
   name: string;
+  onlyFor?: readonly string[];
   questions?: number | null;
   shortName?: string | null;
   topics: readonly string[];
   weight?: number | null;
 };
 
-/** A subject the notice scores is asked even when it lists no syllabus, such as a language paper. */
-export function isScoredSubject({
+/**
+ * A subject is asked even when the notice lists no syllabus for it when the notice scores it, such as
+ * a language paper, or when it's an option, which the learners who pick it sit.
+ */
+export function isAskedSubject({
+  choiceGroup,
+  onlyFor,
   questions,
   weight,
-}: Pick<NoticeSubject, "questions" | "weight">) {
-  return (questions ?? 0) > 0 || (weight ?? 0) > 0;
+}: Pick<NoticeSubject, "choiceGroup" | "onlyFor" | "questions" | "weight">) {
+  return (
+    (questions ?? 0) > 0 || (weight ?? 0) > 0 || Boolean(choiceGroup) || Boolean(onlyFor?.length)
+  );
 }
 
 export function noticeSubjects(structure: ExamStructure | null): readonly NoticeSubject[] {
   return (
-    structure?.subjects.map(({ name, questions, shortName, topics, weight }) => ({
-      name,
-      questions,
-      shortName: shortName ?? null,
-      topics,
-      weight,
-    })) ?? []
+    structure?.subjects.map(
+      ({ choiceGroup, name, onlyFor, questions, shortName, topics, weight }) => ({
+        choiceGroup,
+        name,
+        onlyFor,
+        questions,
+        shortName: shortName ?? null,
+        topics,
+        weight,
+      }),
+    ) ?? []
   );
 }
 
@@ -66,7 +79,7 @@ export function findOutsideNoticeSkills({
 
     return (
       subject !== undefined &&
-      (skill.topics?.length !== 0 || (subject.topics.length === 0 && isScoredSubject(subject)))
+      (skill.topics?.length !== 0 || (subject.topics.length === 0 && isAskedSubject(subject)))
     );
   };
 

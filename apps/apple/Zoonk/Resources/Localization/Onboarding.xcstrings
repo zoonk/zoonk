@@ -3916,7 +3916,7 @@
       }
     },
     "Continue" : {
-      "comment" : "Opens the plan's next lesson once its first one is under way\nSaves an onboarding answer\nSends the typed goal, or material to study or ask about",
+      "comment" : "Asks a goal's required questions, such as an exam's country, before the rest\nOpens the plan's next lesson once its first one is under way\nSaves an onboarding answer\nSends the typed goal, or material to study or ask about",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21657,65 +21657,6 @@
         }
       }
     },
-    "What to study next" : {
-      "comment" : "Under See your plan: what the plan shows",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was du als Nächstes lernst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qué estudiar después"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quoi étudier ensuite"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cosa studiare dopo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次に学ぶこと"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음에 공부할 내용"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czego uczyć się dalej"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que estudar em seguida"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sırada ne çalışacağın"
-          }
-        }
-      }
-    },
     "What would you like to learn to do?" : {
       "comment" : "A request to do a task for the learner",
       "localizations" : {
@@ -23419,122 +23360,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sorularını hazırlıyoruz"
-          }
-        }
-      }
-    },
-    "You already know it. It stays in your practice." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du kennst die Lektion schon. Sie bleibt Teil deiner Wiederholungen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ya conocías la lección. Se queda en tus repasos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu la connais déjà. Elle reste dans tes révisions."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La conosci già. Resta nei tuoi ripassi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "もう知っています。練習でも引き続き復習できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이미 알고 있는 레슨이에요. 계속 복습에 포함돼요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Już to znasz. Nadal będzie w twoich powtórkach."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você já sabia dessa aula. Ela continua na sua prática."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bunu zaten biliyorsun. Tekrar çalışmalarında kalmaya devam eder."
-          }
-        }
-      }
-    },
-    "You already know them. They stay in your practice." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du kennst die Lektionen schon. Sie bleiben Teil deiner Wiederholungen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ya conocías las lecciones. Se quedan en tus repasos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu les connais déjà. Elles restent dans tes révisions."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le conosci già. Restano nei tuoi ripassi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "どれもすでに知っている内容です。練習でも引き続き復習できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이미 알고 있는 레슨들이에요. 계속 복습에 포함돼요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Już je znasz. Nadal będą w twoich powtórkach."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você já sabia dessas aulas. Elas continuam na sua prática."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bunları zaten biliyorsun. Tekrar çalışmalarında kalmaya devam eder."
           }
         }
       }

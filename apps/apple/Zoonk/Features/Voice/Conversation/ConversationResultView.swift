@@ -30,8 +30,6 @@ struct ConversationResultView: View {
     }
   }
 
-  // MARK: - Steps
-
   /// Main's `ConversationResult`, `SpeakingMockResult` or `ExamSpeakingResult`, by the call's kind.
   private var steps: [ResultStep] {
     guard let result = conversation.result else { return [] }

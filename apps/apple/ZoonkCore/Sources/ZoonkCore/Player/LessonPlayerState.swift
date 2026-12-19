@@ -1751,13 +1751,6 @@ extension LessonStep {
       return false
     }
   }
-
-  public func isServerGraded(_ answer: LessonAnswer) -> Bool {
-    switch answer {
-    case .typedAnswer, .spokenAnswer: true
-    default: false
-    }
-  }
 }
 
 extension TypedAnswerContent {

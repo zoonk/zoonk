@@ -93,7 +93,6 @@
   "onboarding_guide_optional": "c3442544989fbdc27fcbf1f6518dfad83b361386500258cc678c91b71134ad35",
   "onboarding_guide_personalize": "58608891b8f78ab9b4621f1073fefd468395a8e57ce4baefafe9882d59066011",
   "onboarding_guide_plan": "c18d0ad80d5f38018c3731d6386cdcb5fc3997d5d9b68af209a6ba32e4e62c29",
-  "onboarding_guide_plan_line": "81a5826c07afd03c880942ed25c213dade73221f99f9b0145e6965242fff0a38",
   "onboarding_guide_play_lesson_one": "09f9ffeae7c2f8e0ecf874f24ac172913678b564601dffb42292d8654328c97d",
   "onboarding_guide_questions": "272c0d09a3fe2f89ccf6277f9f8b65f38f59e62bd124f40874e93afdf53c71c3",
   "onboarding_guide_questions_and_test": "9ded366e2beba110e63680d1e1437cc1afa42a192d9534c6f1ba533382165fee",
@@ -747,7 +746,6 @@
     <!-- [personalize] The button that asks the optional questions shaping the plan. Verb. -->
     <string name="onboarding_guide_personalize">カスタマイズ</string>
     <string name="onboarding_guide_plan">学習計画を見る</string>
-    <string name="onboarding_guide_plan_line">次に学ぶこと</string>
     <!-- Marks the step the learner is on now, for TalkBack. -->
     <string name="onboarding_guide_now">現在</string>
     <!-- The optional questions the learner put off for lesson 1, on the step list. -->

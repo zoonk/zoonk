@@ -19,8 +19,11 @@ import {
 import { preferDocumentText } from "./research-documents";
 import { applySubjectTopics, isTopicsCorrection, listTopicSubjects } from "./subject-topics";
 
-/** Each subject's topics, by its index; one that fails fails the reading, as the API's step does. */
-function readAllSubjectTopics({
+/**
+ * Each subject's topics, by its index; one that fails fails the reading, as the API's step does. The
+ * first is read alone so the rest read the documents from its cache, as `readBlueprintSections` does.
+ */
+async function readAllSubjectTopics({
   extraction,
   params,
 }: {
@@ -30,24 +33,29 @@ function readAllSubjectTopics({
   const { analytics, corrections = [], documents, exam, serviceTier, useFallback } = params;
   const subjects = listTopicSubjects(extraction);
 
-  return Promise.all(
-    subjects.map(async ({ name }, subject) => {
-      const read = await readSubjectTopics({
-        analytics,
-        documents: preferDocumentText(documents),
-        earlierUnconfirmed: corrections.some(
-          (correction) => isTopicsCorrection(correction) && correction.subject === name,
-        ),
-        exam,
-        serviceTier,
-        subject,
-        subjects,
-        useFallback,
-      });
+  const [first, ...rest] = subjects.map(({ name }, subject) => async () => {
+    const read = await readSubjectTopics({
+      analytics,
+      documents: preferDocumentText(documents),
+      earlierUnconfirmed: corrections.some(
+        (correction) => isTopicsCorrection(correction) && correction.subject === name,
+      ),
+      exam,
+      serviceTier,
+      subject,
+      subjects,
+      useFallback,
+    });
 
-      return read.data;
-    }),
-  );
+    return read.data;
+  });
+
+  if (!first) {
+    return [];
+  }
+
+  const firstTopics = await first();
+  return [firstTopics, ...(await Promise.all(rest.map((read) => read())))];
 }
 
 /**

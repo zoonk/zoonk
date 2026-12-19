@@ -40,10 +40,7 @@
   "buddy_glasses_worn_retro": "f1bdbef00657c06d94d26344089df777ef9ad41c591dd007ae959adaa456e7de",
   "buddy_glasses_worn_round": "161c6e55c0cb21b8cf71fc0bc7f29b1882ec04d3a9d6aa559db1ef9d275d9654",
   "buddy_glasses_worn_shutter": "cfc3a2aa6ba012aeed0ced0928c89e6ce688f849f11b57530fe545be4b6a3ae5",
-  "buddy_glasses_worn_star": "1542870c558a19cc6f05fed60963cbf7fbf40acecfc3a6accd1ca34ea3bb0428",
-  "buddy_stage_adult": "b734fd968c945c3ed8808b5f6d3a24468ed2fc709490125577061ba7454b3538",
-  "buddy_stage_baby": "5ea7211bcfc25eb6e5331a73514ce72c1a26803f6c4b31e1bb9328f4bf6e3a93",
-  "buddy_stage_young": "0f3453a43489452b9b52506edf4e31f93ee92331fd83d07b798241ddf8948686"
+  "buddy_glasses_worn_star": "1542870c558a19cc6f05fed60963cbf7fbf40acecfc3a6accd1ca34ea3bb0428"
 }
 -->
 <resources>
@@ -91,7 +88,4 @@
     <string name="buddy_glasses_earn_goggles">Schließ deine erste Probeprüfung ab</string>
     <string name="buddy_glasses_earn_hexagon">Speichere deine erste Mindmap</string>
     <string name="buddy_glasses_earn_flip_up">Beantworte einen früheren Fehler an einem späteren Tag richtig</string>
-    <string name="buddy_stage_baby">Baby</string>
-    <string name="buddy_stage_young">Jung</string>
-    <string name="buddy_stage_adult">Erwachsen</string>
 </resources>

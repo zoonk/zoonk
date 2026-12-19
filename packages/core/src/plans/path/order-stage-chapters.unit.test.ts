@@ -43,8 +43,8 @@ function runs(items: ChapterLesson[]) {
 describe(orderStageChapters, () => {
   it.each(["learn", "exam", "language"] as const)(
     "keeps the %s path intact and in prerequisite order",
-    (kind) => {
-      fc.assert(
+    async (kind) => {
+      await fc.assert(
         fc.property(
           fc.array(fc.constantFrom("A", "B", "C", null), { maxLength: 40, minLength: 1 }),
           (ids) => {

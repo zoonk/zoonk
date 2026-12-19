@@ -15,7 +15,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -23,11 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ModalBottomSheet
-import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.api.models.LanguageAimChoicesInner
@@ -55,49 +50,6 @@ fun languageAimNameResource(aim: String): Int? =
         "C1" -> R.string.onboarding_aim_fluent
         else -> null
     }
-
-@Composable
-fun LanguageAimRow(
-    aim: String,
-    /** The aim as the rest of the plan names it ("B1+"), which its row and choice show. */
-    label: String?,
-    /** The goal's language, which names the row: "English level to reach". */
-    targetLanguage: String?,
-    choices: List<LanguageAimChoicesInner>,
-    open: Boolean,
-    onOpenChange: (Boolean) -> Unit,
-    onPick: (String, () -> Unit) -> Unit,
-    modifier: Modifier = Modifier,
-    pending: Boolean = false,
-    failed: Boolean = false,
-    description: String? = null,
-    note: String? = null,
-) {
-    if (choices.isEmpty()) return
-    ListRow(
-        headline = { Text(languageAimTitle(LocalResources.current, targetLanguage, currentLocale())) },
-        supporting = {
-            Text(listOfNotNull(label ?: aim, languageAimName(aim)).factsLine())
-            note?.let { Text(it) }
-        },
-        trailing = { Text(stringResource(R.string.onboarding_aim_change), style = MaterialTheme.typography.labelMedium) },
-        chevron = false,
-        onClick = { onOpenChange(true) },
-        modifier = modifier.bleed(LIST_ITEM_INSET),
-    )
-    if (open) {
-        LanguageAimSheet(
-            aim,
-            choices,
-            onDismiss = { onOpenChange(false) },
-            onPick = { onPick(it) { onOpenChange(false) } },
-            pending,
-            failed,
-            description,
-            label = label,
-        )
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

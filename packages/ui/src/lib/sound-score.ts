@@ -7,7 +7,7 @@
 
 type Voice = "bell" | "crack" | "knock" | "mallet" | "pluck" | "shards" | "tap" | "wood";
 
-export type SoundNote = {
+type SoundNote = {
   at: number;
   decay: number;
   gain?: number;
@@ -30,8 +30,6 @@ export type Sound = {
   /** Each play shifts its pitch by up to this share, so a sound heard fifty times never wears. */
   variation?: number;
 };
-
-export const SOUND_SAMPLE_RATE = 44_100;
 
 export const SOUNDS = {
   crack: {

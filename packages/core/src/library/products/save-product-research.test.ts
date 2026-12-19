@@ -215,7 +215,7 @@ describe(saveProductResearch, () => {
     await expect(countActiveSourceGoals(docs.id)).resolves.toBe(1);
 
     await expect(
-      listGoalReferences({ goalId: randomUUID(), productId: saved.product.id }),
+      listGoalReferences({ goalId: randomUUID(), ownMaterial: false, productId: saved.product.id }),
     ).resolves.toStrictEqual([{ text: docs.extractedText, title: "Brand docs" }]);
 
     const course = await courseFixture({

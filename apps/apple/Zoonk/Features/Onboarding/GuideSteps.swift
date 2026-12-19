@@ -150,6 +150,7 @@ private struct GuideStepMark: View {
         .foregroundStyle(.successText)
         .frame(width: size, height: size)
         .background(Color.success.opacity(0.1), in: .circle)
+        .background(Color(.systemBackground), in: .circle)
         .overlay { Circle().strokeBorder(Color.success, lineWidth: 2) }
         .background { Circle().strokeBorder(Color.success.opacity(0.15), lineWidth: 8).padding(-8) }
     case .working:
@@ -202,7 +203,7 @@ extension GuideStep {
           comment: "The first step of the first mission, with what the learner picked for it")
       }
 
-    return GuideStep(id: "goal", state: state, symbol: "flag", title: title)
+    return GuideStep(id: "goal", state: state, symbol: "target", title: title)
   }
 
   /// Personalize, with what it asks: "2 questions · Optional".
@@ -286,12 +287,7 @@ extension GuideStep {
       id: "plan", state: state, symbol: "map",
       title: Text(
         "See your plan", tableName: "Onboarding",
-        comment: "The last step of the first mission: the learner's plan"),
-      detail: state == .done
-        ? nil
-        : Text(
-          "What to study next", tableName: "Onboarding",
-          comment: "Under See your plan: what the plan shows"))
+        comment: "The last step of the first mission: the learner's plan"))
   }
 }
 
@@ -312,6 +308,9 @@ extension OnboardingGuide {
   {
     steps.first { $0.key == key }.map { GuideStep.State($0.state) } ?? .todo
   }
+
+  /// The goal's required questions are still ahead, such as an exam's country or version.
+  var requiredLeft: Bool { state(.goal) != .done }
 
   /// Personalize has something to ask: the plan's questions, About you or a level test.
   var asksAnything: Bool {

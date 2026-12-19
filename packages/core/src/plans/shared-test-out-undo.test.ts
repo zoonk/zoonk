@@ -8,7 +8,7 @@ import { markPlanItemsTestedOut, markSkillsKnown } from "../learner/_utils/known
 import { NEW_SKILL_MEMORY } from "../learner/fsrs-scheduler";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
-import { decidePathChange } from "./decide-plan-change";
+import { decidePathChange } from "./path/decide-path-change";
 
 async function readPlan(planId: string) {
   const items = await prisma.planItem.findMany({

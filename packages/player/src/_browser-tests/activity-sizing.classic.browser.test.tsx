@@ -155,7 +155,7 @@ describe("lesson drawings with classic scrollbars", () => {
     );
   });
 
-  it.each([320, 375])(
+  it.each([320, 360, 375, 390])(
     "lets a learner tap the full octave with a scrollbar at %i px",
     async (width) => {
       await page.viewport(width, 812);
@@ -175,7 +175,10 @@ describe("lesson drawings with classic scrollbars", () => {
 
       for (const key of keys) {
         key.scrollIntoView({ block: "center", inline: "center" });
-        const { left, width: keyWidth, bottom } = key.getBoundingClientRect();
+        const { left, width: keyWidth, bottom, top } = key.getBoundingClientRect();
+        const center = document.elementFromPoint(left + keyWidth / 2, (top + bottom) / 2);
+
+        expect(center?.closest("button")).toBe(key);
 
         for (const offset of [-20, 20]) {
           const hit = document.elementFromPoint(left + keyWidth / 2 + offset, bottom - 12);
