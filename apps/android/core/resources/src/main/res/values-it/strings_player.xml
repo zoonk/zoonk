@@ -16,6 +16,12 @@
   "player_back": "493b7efe26d63034774660bc140b9a2a595ee31f499962b4dbb5cf1b80ca1483",
   "player_back_to_chapter": "f964db94616c6670171d0529811130addf16d4d5eb60894414343044c88d6e1b",
   "player_back_to_unit": "bd93f47cb19f5321922d104652de566f46ae03b95176d5b0ea177626c7f533f2",
+  "player_board_advance": "54af79590f7d82b201b200506bb2f0652c31d4437ea3e6048b8e7e1a3aabe0d2",
+  "player_board_cap": "0a24da9af13f4df50c88b9137570972e5cbbc501d7a73b75f7b93d8ce9afd413",
+  "player_board_day": "449e86e70f68a6137b423804e022a2d293963b590ddef593b1f521212b8bca71",
+  "player_board_finished": "141aa05de70544df0e72701d6fb05a04ac9dbbbc9efc90a6ae8fac0b52a67f50",
+  "player_board_limit": "df6390368561d223b37422147917925bebd927f329fac5eeeac65c9093a3532c",
+  "player_board_unlimited": "22227a9d05e01d2f692b56f25e4c5d207480c36cd3781dbb90d0cbf7652a1071",
   "player_build_my_plan": "c72375776e67c2f6295a5e3e81db9c6447db9ccd14c6b75f7e975a6c25da7643",
   "player_can_listen_now": "007cd6cd774797ec4d3c26d05bb1824cb8ac4e0070d07cc401fc15632243e519",
   "player_can_talk_now": "688a0ad44a2b3dd5cd2acd514e7309e9f7bf9c79d609feeeb55273176eb817d5",
@@ -353,4 +359,14 @@ Marks the learner's answer as wrong. -->
     <string name="player_remaining">Resta da distribuire %1$s.</string>
     <string name="player_over">Hai superato il totale di %1$s.</string>
     <string name="player_full">Hai distribuito tutto il totale.</string>
+    <string name="player_board_unlimited">Nessun limite</string>
+    <string name="player_board_limit">Limite di %1$d</string>
+    <string name="player_board_day">Giorno %1$d di %2$d</string>
+    <string name="player_board_cap">Limite in “%1$s”</string>
+    <string name="player_board_advance">Avanza di un giorno</string>
+    <plurals name="player_board_finished">
+        <item quantity="one">Completato in %1$d giorno</item>
+        <item quantity="many">Completato in %1$d giorni</item>
+        <item quantity="other">Completato in %1$d giorni</item>
+    </plurals>
 </resources>

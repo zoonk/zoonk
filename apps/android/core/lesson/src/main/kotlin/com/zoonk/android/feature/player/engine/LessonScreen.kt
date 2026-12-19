@@ -1,12 +1,14 @@
 package com.zoonk.android.feature.player.engine
 
 import androidx.compose.runtime.Immutable
+import com.zoonk.android.feature.activities.PracticeTurn
 import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.writtenText
+import com.zoonk.android.feature.player.steps.renderer
 import com.zoonk.android.ui.components.TaskSegment
 
 enum class PrimaryLabel { Start, SeeResult, Check, Continue, NextStep, SeeAnswer, Send, TryAgain }
@@ -19,6 +21,7 @@ data class PrimaryAction(
     val busy: Boolean = false,
     val enabled: Boolean = true,
     val reveals: Boolean = false,
+    val turn: PracticeTurn? = null,
 )
 
 /**
@@ -77,9 +80,22 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     if (step.isReadStep) return PrimaryAction(isCheck = false, label = readLabel(step))
 
     if (step.practice != null) {
+        val task = step.content as StepContent.Activity
+        val given = (answers[step.id] as? LessonAnswer.Activity)?.answer
+        val turn =
+            if (given.isRevealed) {
+                null
+            } else {
+                task.frame.renderer
+                    ?.practice
+                    ?.read
+                    ?.invoke(task, given)
+                    ?.turn
+            }
+        if (turn != null) return PrimaryAction(false, PrimaryLabel.SeeResult, enabled = !step.isRequiredPictureDrawing, turn = turn)
         return PrimaryAction(
             true,
-            if (step.exploration) PrimaryLabel.SeeResult else PrimaryLabel.Check,
+            if (step.exploration && !notebook) PrimaryLabel.SeeResult else PrimaryLabel.Check,
             enabled = !step.isRequiredPictureDrawing && step.practiceReady(answers[step.id]),
         )
     }

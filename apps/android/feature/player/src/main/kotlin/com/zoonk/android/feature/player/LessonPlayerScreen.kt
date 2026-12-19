@@ -308,6 +308,7 @@ fun LessonPlayer(
                     val primary = screen.primary?.takeIf { it.enabled } ?: return
 
                     when {
+                        primary.turn != null -> select(LessonAnswer.Activity(requireNotNull(primary.turn).answer))
                         primary.reveals -> screen.step?.let { dontKnow(it.id) }
                         primary.isCheck -> viewModel.check()
                         primary.label == PrimaryLabel.TryAgain -> viewModel.dispatch(LessonAction.TryAgain)
@@ -1098,7 +1099,7 @@ private fun ActionBar(
                     modifier = width.focusMoveTarget(primaryFocus),
                     enabled = primary.enabled,
                     trailingIcon = if (barKeys != null) enterHint() else null,
-                ) { Text(stringResource(primary.label.actionLabel())) }
+                ) { Text(stringResource(primary.turn?.label ?: primary.label.actionLabel())) }
             }
         }
     }

@@ -165,6 +165,7 @@ internal fun MistakeLessonQuestion(
                     current.run.stage == DrillStage.Ideas -> viewModel.startDrill()
                     current.run.phase is RunPhase.Checked -> viewModel.next(current.read.questions)
                     primary?.enabled != true -> Unit
+                    primary.turn != null -> select(LessonAnswer.Activity(requireNotNull(primary.turn).answer))
                     else -> viewModel.checkLesson()
                 }
             }
@@ -193,7 +194,7 @@ internal fun MistakeLessonQuestion(
     val saveReport = rememberSaveFailureReport(app, "mistake-practice")
     val checked = state.run.phase is RunPhase.Checked
     val primary = screen.primary
-    val primaryLabel = primary?.label?.actionLabel() ?: R.string.practice_continue
+    val primaryLabel = primary?.turn?.label ?: primary?.label?.actionLabel() ?: R.string.practice_continue
     val skipping = (state.run.phase as? RunPhase.Checking)?.sender == AnswerSender.NotSure
     val offer =
         notSureOffer(

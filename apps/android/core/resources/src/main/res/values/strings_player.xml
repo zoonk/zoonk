@@ -206,4 +206,13 @@ Marks the learner's answer as wrong. -->
     <string name="player_remaining">%1$s left to allocate.</string>
     <string name="player_over">You’re %1$s over the total.</string>
     <string name="player_full">You’ve allocated the full amount.</string>
+    <string name="player_board_unlimited">No limit</string>
+    <string name="player_board_limit">Limit of %1$d</string>
+    <string name="player_board_day">Day %1$d of %2$d</string>
+    <string name="player_board_cap">Limit in “%1$s”</string>
+    <string name="player_board_advance">Advance one day</string>
+    <plurals name="player_board_finished">
+        <item quantity="one">Finished in %1$d day</item>
+        <item quantity="other">Finished in %1$d days</item>
+    </plurals>
 </resources>

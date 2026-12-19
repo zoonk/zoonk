@@ -22,6 +22,7 @@ import com.zoonk.android.feature.activities.LocalPracticeWork
 import com.zoonk.android.feature.activities.PracticeButton
 import com.zoonk.android.feature.activities.PracticeWork
 import com.zoonk.android.feature.activities.beforeAfterRenderer
+import com.zoonk.android.feature.activities.boardRenderer
 import com.zoonk.android.feature.activities.chartReaderRenderer
 import com.zoonk.android.feature.activities.choiceAnswer
 import com.zoonk.android.feature.activities.choiceId
@@ -113,6 +114,7 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "argumentBuilder" to argumentBuilderRenderer,
         "balance" to balanceRenderer,
         "beforeAfter" to beforeAfterRenderer,
+        "board" to boardRenderer,
         "categorize" to categorizeRenderer,
         "causeEffectChain" to causeEffectChainRenderer,
         "chartReader" to chartReaderRenderer,

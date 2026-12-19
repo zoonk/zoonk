@@ -119,4 +119,10 @@ class PracticeTool(
 data class PracticeReading(
     val ready: Boolean,
     val distance: Double,
+    val turn: PracticeTurn? = null,
+)
+
+data class PracticeTurn(
+    @StringRes val label: Int,
+    val answer: ActivityAnswer,
 )

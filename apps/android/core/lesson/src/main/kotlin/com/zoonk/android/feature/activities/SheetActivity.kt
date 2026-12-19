@@ -133,6 +133,36 @@ private fun Amount(
     locked: Boolean = false,
     change: (Double) -> Unit = {},
 ) {
+    val edit = row?.edit
+    ActivityStepper(
+        label,
+        formatted,
+        muted,
+        showControls = edit != null,
+        decrease =
+            if (edit != null && !locked && value > edit.min) {
+                { change((value.cents - edit.step.cents) / 100.0) }
+            } else {
+                null
+            },
+        increase =
+            if (edit != null && !locked && value < edit.max) {
+                { change((value.cents + edit.step.cents) / 100.0) }
+            } else {
+                null
+            },
+    )
+}
+
+@Composable
+internal fun ActivityStepper(
+    label: String,
+    formatted: String,
+    muted: Boolean = false,
+    showControls: Boolean = true,
+    decrease: (() -> Unit)?,
+    increase: (() -> Unit)?,
+) {
     val colors = MaterialTheme.colorScheme
     val color = if (muted) colors.onSurfaceVariant else colors.onSurface
     val style = MaterialTheme.typography.bodyLarge.withTabularFigures()
@@ -143,15 +173,14 @@ private fun Amount(
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, Modifier.weight(1f, fill = false).padding(end = 12.dp), color, style = style)
-        val edit = row?.edit
-        if (edit == null) {
+        if (!showControls) {
             Text(formatted, color = color, style = style)
         } else {
             Row(
                 Modifier.border(1.dp, colors.outlineVariant, RoundedCornerShape(ZoonkRadius.xl)),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = { change((value.cents - edit.step.cents) / 100.0) }, enabled = !locked && value > edit.min) {
+                IconButton(onClick = { decrease?.invoke() }, enabled = decrease != null) {
                     Icon(painterResource(R.drawable.ic_remove), stringResource(R.string.player_decrease, label))
                 }
                 Text(
@@ -162,7 +191,7 @@ private fun Amount(
                     textAlign = TextAlign.Center,
                     style = style,
                 )
-                IconButton(onClick = { change((value.cents + edit.step.cents) / 100.0) }, enabled = !locked && value < edit.max) {
+                IconButton(onClick = { increase?.invoke() }, enabled = increase != null) {
                     Icon(painterResource(R.drawable.ic_add), stringResource(R.string.player_increase, label))
                 }
             }

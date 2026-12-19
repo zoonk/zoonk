@@ -16,6 +16,12 @@
   "player_back": "7157cc67ac44404dfae096579bbf486c31cb4c065e0e3750aefdabe0e159486a",
   "player_back_to_chapter": "6b262dcf3a0d8ac1818bb6fe1c0cf3702faf3ad8fd2906eb1af04c04e6391c79",
   "player_back_to_unit": "6c0324d78a636ce18b9932fe50d6fb5b6828bc7675fa3015e600f4b90262d19b",
+  "player_board_advance": "020f535e8997e1027731d6762df2a2b32a5bed3d7216c99e23de50f7d8bc489c",
+  "player_board_cap": "14f40791ef9269b3c6754363fed846444c7f1be6d119b51d419552300dfbe0d0",
+  "player_board_day": "5b59d01cf4b99aa804917f31d64e1cc0da6a50f9d3cd68c4e1341d8cfa791bb4",
+  "player_board_finished": "f80b017599f33dc0c957be51e1d6f73b5a007407a438275f24e4a1445a64278b",
+  "player_board_limit": "6371f7696c9a69d8806bfd17503e7c157ac7c5a90265b096f23928b40382d3e4",
+  "player_board_unlimited": "79dd19580c69843af2f4d862d7767542458f5303302a75ab5d03ee087156c8dd",
   "player_build_my_plan": "70dbb68360874584dc2cc31eb201fc64ead40d2a2887cac4e5348cdcf33488c7",
   "player_can_listen_now": "904870b345d656c36c1d6d39a95e9d74cec266588637b185874f05aabb6bdb10",
   "player_can_talk_now": "7a36d91ce0bcdec53a6aff39d9e3cd32b33ac8ab6c0e09d437d013ec4dcb7713",
@@ -341,4 +347,12 @@ Marks the learner's answer as wrong. -->
     <string name="player_remaining">아직 %1$s 남았어요.</string>
     <string name="player_over">총액을 %1$s 초과했어요.</string>
     <string name="player_full">전부 나눴어요.</string>
+    <string name="player_board_unlimited">제한 없음</string>
+    <string name="player_board_limit">최대 %1$d개</string>
+    <string name="player_board_day">총 %2$d일 중 %1$d일째</string>
+    <string name="player_board_cap">‘%1$s’ 한도</string>
+    <string name="player_board_advance">하루 진행하기</string>
+    <plurals name="player_board_finished">
+        <item quantity="other">%1$d일 동안 완료한 작업</item>
+    </plurals>
 </resources>
