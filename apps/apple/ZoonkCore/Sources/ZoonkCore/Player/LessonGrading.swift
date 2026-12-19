@@ -121,11 +121,9 @@ public enum LessonGrading {
 
       let isCorrect =
         if controlValue != nil {
-          content.tool?.explores == true
-            ? value == expected
-            : ([tolerance] + [content.minTolerance].compactMap { $0 }).contains {
-              isWithin(value, of: expected, tolerance: $0)
-            }
+          ([tolerance] + [content.minTolerance].compactMap { $0 }).contains {
+            isWithin(value, of: expected, tolerance: $0)
+          }
         } else {
           isNumericAnswerRight(
             value, expected: expected, tolerance: tolerance, minTolerance: content.minTolerance)

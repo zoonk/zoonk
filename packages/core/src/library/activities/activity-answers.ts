@@ -63,10 +63,6 @@ export function checkActivityAnswer(content: ActivityStepContent, answer: Activi
       return false;
     }
 
-    if (template?.controls?.exact) {
-      return value === check.answer;
-    }
-
     const tolerances = [check.tolerance, template?.minTolerance].filter(
       (item) => item !== undefined,
     );

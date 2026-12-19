@@ -133,27 +133,18 @@ describe("practice controls", () => {
     expect(validateActivity({ ...sheet, fields: { ...sheet.fields, total: 2425 } }).ok).toBe(false);
   });
 
-  it("grades the missing amount in cents and refuses a single target for a free split", () => {
-    const check = { ...target, answer: 0.2, inputs: undefined };
+  it("refuses to grade a leisure budget even with only one editable row", () => {
+    const fields = { ...sheet.fields, derived: [], rows: sheet.fields.rows.slice(0, 3) };
 
-    const fields = {
-      rows: [
-        { id: "a", initial: 0.1, label: "A" },
-        { edit: { max: 1, min: 0, step: 0.1 }, id: "b", initial: 0, label: "B" },
-      ],
-      total: 0.3,
-      unit: "number",
+    const check = {
+      ...target,
+      answer: 300,
+      inputs: undefined,
+      question: "How much do you want for leisure?",
     };
 
-    const content = activityContentSchema.parse({ ...sheet, check, fields });
-
-    const grade = (value: number) =>
-      checkActivityAnswer(content, { inputs: [{ name: "b", value }], kind: "inputs" });
-
-    expect(validateActivity({ ...sheet, check }).ok).toBe(false);
-    expect(validateActivity(content).ok).toBe(true);
-    expect(grade(0.2)).toBe(true);
-    expect(grade(0.3)).toBe(false);
+    expect(validateActivity({ ...sheet, check, fields }).ok).toBe(false);
+    expect(validateActivity({ ...sheet, fields }).ok).toBe(false);
   });
 });
 

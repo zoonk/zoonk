@@ -54,7 +54,6 @@ val sheetRenderer =
                     val inputs = answer.controls
                     PracticeReading(inputs != null && fields.complete(inputs), abs(fields.remaining(inputs.orEmpty()).toDouble()))
                 },
-                numeric = { _, inputs, _ -> inputs.values.singleOrNull() },
                 title = { stringResource(R.string.player_full) },
             ),
     )

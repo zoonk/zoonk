@@ -3,10 +3,6 @@ import SwiftUI
 extension ActivityRenderer {
   static let sheet = ActivityRenderer(
     template: SheetFields.template, answersOnCanvas: true, preview: { _ in true }, panel: false,
-    reading: { content, answer in
-      guard let answer, content.tool?.complete(answer) == true else { return nil }
-      return answer.positions?.values.first
-    },
     resultTitle: { _, _ in
       String(
         localized: "You’ve allocated the full amount.", table: "Activities",
@@ -25,9 +21,6 @@ private struct SheetCanvas: View {
   private var checked: Bool { if case .checked = context.phase { true } else { false } }
 
   private var inputs: [String: Double] {
-    if context.answer?.kind == "revealed", let answer = context.check?.numericAnswer {
-      return fields.initial.mapValues { _ in answer }
-    }
     if let positions = context.answer?.positions, fields.remainder(positions) != nil {
       return positions
     }
