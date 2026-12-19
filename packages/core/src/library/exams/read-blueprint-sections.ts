@@ -8,26 +8,31 @@ import {
 
 type TopicRead = { earlierUnconfirmed: boolean; subject: number; subjects: TopicSubject[] };
 
+/**
+ * Gemini never reads a cache that a call sent at the same time writes, so the first subject is read
+ * alone and the rest read the documents from its cache (`readSubjectTopics`).
+ */
 async function readAllTopics({
   readTopics,
   subjects,
   unconfirmedTopics,
-  warmTopics,
 }: {
   readTopics: (input: TopicRead) => Promise<SubjectTopics>;
   subjects: TopicSubject[];
   unconfirmedTopics: string[];
-  warmTopics: () => Promise<void>;
 }) {
-  if (subjects.length > 1) {
-    await warmTopics();
+  const [first, ...rest] = subjects.map(
+    ({ name }, subject) =>
+      () =>
+        readTopics({ earlierUnconfirmed: unconfirmedTopics.includes(name), subject, subjects }),
+  );
+
+  if (!first) {
+    return [];
   }
 
-  return Promise.all(
-    subjects.map(({ name }, subject) =>
-      readTopics({ earlierUnconfirmed: unconfirmedTopics.includes(name), subject, subjects }),
-    ),
-  );
+  const firstTopics = await first();
+  return [firstTopics, ...(await Promise.all(rest.map((read) => read())))];
 }
 
 export async function readBlueprintSections({
@@ -35,18 +40,16 @@ export async function readBlueprintSections({
   readFormats,
   readTopics,
   unconfirmedTopics,
-  warmTopics,
 }: {
   extraction: BlueprintExtraction;
   readFormats: (draft: BlueprintExtraction) => Promise<BlueprintExtraction>;
   readTopics: (input: TopicRead) => Promise<SubjectTopics>;
   unconfirmedTopics: string[];
-  warmTopics: () => Promise<void>;
 }) {
   const subjects = listTopicSubjects(extraction);
 
   const [topics, formatted] = await Promise.all([
-    readAllTopics({ readTopics, subjects, unconfirmedTopics, warmTopics }),
+    readAllTopics({ readTopics, subjects, unconfirmedTopics }),
     readFormats(extraction),
   ]);
 
