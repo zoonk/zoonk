@@ -142,6 +142,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/research/read-product-pages": { readProductPages: vi.fn() },
   "@zoonk/ai/tasks/research/read-subject-topics": {
     readSubjectTopics: vi.fn(readMockedSubjectTopics),
+    warmSubjectTopics: vi.fn(),
   },
   "@zoonk/ai/tasks/research/read-written-grading": { readWrittenGrading: vi.fn() },
   "@zoonk/ai/tasks/research/research-plan": { generateExamResearchPlan: vi.fn() },

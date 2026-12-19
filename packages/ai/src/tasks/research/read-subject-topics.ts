@@ -1,5 +1,5 @@
 import { safeAsync } from "@zoonk/utils/error";
-import { NoObjectGeneratedError, Output, type TextPart, generateText } from "ai";
+import { type ModelMessage, NoObjectGeneratedError, Output, type TextPart, generateText } from "ai";
 import "server-only";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
@@ -32,6 +32,8 @@ const defaultReasoning: Reasoning = "low";
  * the five-minute wait for response headers an answer that doesn't stream has.
  */
 const TIMEOUT_MS = 290_000;
+/** A warm-up took 3 seconds on a 42k-token notice and 12 on a 181k one; past this, reads go uncached. */
+const WARM_UP_TIMEOUT_MS = 30_000;
 
 const topicsSchema = z.object({
   matrix: z.array(z.string()),
@@ -65,7 +67,33 @@ function describeSubject(subject: TopicSubject): string {
   return details.length > 0 ? `${subject.name} (${details.join("; ")})` : subject.name;
 }
 
-/** After the documents, so every subject's read of one exam shares the cached prefix. */
+function toIntro({ documents, exam }: Pick<ReadSubjectTopicsParams, "documents" | "exam">) {
+  return `EXAM: ${exam}\nDOCUMENTS: ${documents.length}`;
+}
+
+/**
+ * Gemini reads from its cache only up to the end of a turn an earlier call sent, so the documents end
+ * a turn of their own, before the subject: on the OAB's notice (19 Dec 2026), reads of different
+ * subjects whose subject sat in the documents' turn read nothing from the cache, even minutes after
+ * an earlier read finished.
+ */
+function toDocumentTurns({
+  documents,
+  intro,
+}: Pick<ReadSubjectTopicsParams, "documents"> & { intro: string }): ModelMessage[] {
+  return [
+    {
+      content: [
+        { text: intro, type: "text" },
+        // A syllabus sits in the annexes: the TJPB's specialties start at character 135,103.
+        ...toDocumentParts(documents, { wholeText: true }),
+      ],
+      role: "user",
+    },
+    { content: "Which subject's topics should I copy?", role: "assistant" },
+  ];
+}
+
 function toSubjectPart({
   earlierUnconfirmed,
   subject,
@@ -132,7 +160,8 @@ async function readTopics({
   subjects,
   useFallback = true,
 }: ReadSubjectTopicsParams) {
-  const intro = `EXAM: ${exam}\nDOCUMENTS: ${documents.length}`;
+  const intro = toIntro({ documents, exam });
+  const subjectPart = toSubjectPart({ earlierUnconfirmed, subject, subjects });
 
   const { provenance, result } = await runTaskGeneration({
     analytics,
@@ -143,15 +172,8 @@ async function readTopics({
           model,
           output: Output.object({ schema: topicsSchema }),
           prompt: [
-            {
-              content: [
-                { text: intro, type: "text" },
-                // A syllabus sits in the annexes: the TJPB's specialties start at character 135,103.
-                ...toDocumentParts(documents, { wholeText: true }),
-                toSubjectPart({ earlierUnconfirmed, subject, subjects }),
-              ],
-              role: "user",
-            },
+            ...toDocumentTurns({ documents, intro }),
+            { content: [subjectPart], role: "user" },
           ],
           providerOptions: buildProviderOptions({
             fallbackModels,
@@ -171,4 +193,46 @@ async function readTopics({
   failFilteredAnswer(result);
   const data: SubjectTopics = toReadableTopics(result.output);
   return { data, provenance, systemPrompt: taskPrompt, usage: result.usage, userPrompt: intro };
+}
+
+/**
+ * Calls sent at once never read each other's cache, so before a notice's subjects are read at once,
+ * one quick read that answers nothing writes the documents' turn to it. It sends the same schema,
+ * which Gemini puts before the documents: without it, the reads after it read nothing. On the OAB's
+ * notice (19 Dec 2026) it took 3.4 seconds, and the 5 reads after it each read 40,050 of their 42,733
+ * tokens from the cache; 4 reads sent at once without it read none. The cache lasts under two
+ * minutes, so it's written just before the reads. A warm-up that fails or runs late only loses the cache.
+ */
+export async function warmSubjectTopics({
+  analytics,
+  documents,
+  exam,
+  serviceTier,
+}: Pick<ReadSubjectTopicsParams, "analytics" | "documents" | "exam" | "serviceTier">) {
+  await safeAsync(() =>
+    runTaskGeneration({
+      analytics,
+      generate: () =>
+        generateText({
+          instructions: taskPrompt,
+          model: defaultModel,
+          output: Output.object({ schema: topicsSchema }),
+          prompt: [
+            ...toDocumentTurns({ documents, intro: toIntro({ documents, exam }) }),
+            { content: "None of them: answer with empty lists.", role: "user" },
+          ],
+          providerOptions: buildProviderOptions({
+            fallbackModels: [],
+            model: defaultModel,
+            serviceTier,
+            useFallback: false,
+          }),
+          reasoning: "minimal",
+          timeout: { totalMs: WARM_UP_TIMEOUT_MS },
+        }),
+      libraryInput: true,
+      systemPrompt: taskPrompt,
+      task: "read-subject-topics",
+    }),
+  );
 }

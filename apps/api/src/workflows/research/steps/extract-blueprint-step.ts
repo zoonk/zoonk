@@ -11,7 +11,7 @@ import { checkSourceFacts } from "@zoonk/core/library/sources/check-source-facts
 import { FatalError } from "workflow";
 import { reportFromWorkflow } from "../../_shared/workflow-report";
 import { readBlueprintFormatsStep } from "./blueprint-formats-step";
-import { readSubjectTopicsStep } from "./subject-topics-step";
+import { readSubjectTopicsStep, warmSubjectTopicsStep } from "./subject-topics-step";
 import { readWrittenGradingStep } from "./written-grading-step";
 import { readWrittenTaskSubjectsStep } from "./written-task-subjects-step";
 
@@ -99,6 +99,7 @@ export async function extractBlueprint({
     readFormats: (extraction) => readBlueprintFormatsStep({ ...reads, extraction }),
     readTopics: (input) => readSubjectTopicsStep({ ...reads, ...input }),
     unconfirmedTopics,
+    warmTopics: () => warmSubjectTopicsStep(reads),
   });
 
   const [withSubjects, gradings] = await Promise.all([

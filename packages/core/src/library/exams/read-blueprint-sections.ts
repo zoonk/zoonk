@@ -8,25 +8,45 @@ import {
 
 type TopicRead = { earlierUnconfirmed: boolean; subject: number; subjects: TopicSubject[] };
 
+async function readAllTopics({
+  readTopics,
+  subjects,
+  unconfirmedTopics,
+  warmTopics,
+}: {
+  readTopics: (input: TopicRead) => Promise<SubjectTopics>;
+  subjects: TopicSubject[];
+  unconfirmedTopics: string[];
+  warmTopics: () => Promise<void>;
+}) {
+  if (subjects.length > 1) {
+    await warmTopics();
+  }
+
+  return Promise.all(
+    subjects.map(({ name }, subject) =>
+      readTopics({ earlierUnconfirmed: unconfirmedTopics.includes(name), subject, subjects }),
+    ),
+  );
+}
+
 export async function readBlueprintSections({
   extraction,
   readFormats,
   readTopics,
   unconfirmedTopics,
+  warmTopics,
 }: {
   extraction: BlueprintExtraction;
   readFormats: (draft: BlueprintExtraction) => Promise<BlueprintExtraction>;
   readTopics: (input: TopicRead) => Promise<SubjectTopics>;
   unconfirmedTopics: string[];
+  warmTopics: () => Promise<void>;
 }) {
   const subjects = listTopicSubjects(extraction);
 
   const [topics, formatted] = await Promise.all([
-    Promise.all(
-      subjects.map(({ name }, subject) =>
-        readTopics({ earlierUnconfirmed: unconfirmedTopics.includes(name), subject, subjects }),
-      ),
-    ),
+    readAllTopics({ readTopics, subjects, unconfirmedTopics, warmTopics }),
     readFormats(extraction),
   ]);
 

@@ -44,6 +44,7 @@ vi.mock("@zoonk/ai/tasks/research/find-written-task-subjects", async (importOrig
 vi.mock("@zoonk/ai/tasks/research/read-subject-topics", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   readSubjectTopics: vi.fn(),
+  warmSubjectTopics: vi.fn(),
 }));
 
 vi.mock("@zoonk/ai/tasks/research/check-exam-reading", async (importOriginal) => ({
