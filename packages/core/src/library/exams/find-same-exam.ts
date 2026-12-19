@@ -47,8 +47,48 @@ async function searchExamBlueprints({
   });
 
   const blueprints = await prisma.examBlueprint.findMany({ where: { id: { in: ids } } });
+  const ranked = orderByIds(ids, blueprints);
 
-  return orderByIds(ids, blueprints);
+  return acrossLanguages ? inLanguageWhereStored({ blueprints: ranked, language }) : ranked;
+}
+
+/**
+ * The same exam stored in several languages is one candidate, in the learner's language when it's
+ * stored in it: research links the goal to that one, and a screen drawn from another would send
+ * names the goal's exam doesn't have.
+ */
+async function inLanguageWhereStored({
+  blueprints,
+  language,
+}: {
+  blueprints: ExamBlueprint[];
+  language: string;
+}): Promise<ExamBlueprint[]> {
+  const elsewhere = blueprints.filter(
+    (blueprint) => blueprint.language !== language && !blueprint.ownerId,
+  );
+
+  const own =
+    elsewhere.length > 0
+      ? await prisma.examBlueprint.findMany({
+          where: {
+            identityKey: { in: elsewhere.map((blueprint) => blueprint.identityKey) },
+            language,
+            ownerId: null,
+            visibility: "public",
+          },
+        })
+      : [];
+
+  const picked = blueprints.map(
+    (blueprint) =>
+      (!blueprint.ownerId && own.find((item) => item.identityKey === blueprint.identityKey)) ||
+      blueprint,
+  );
+
+  return picked.filter(
+    (blueprint, index) => picked.findIndex((item) => item.id === blueprint.id) === index,
+  );
 }
 
 export type ExamRequest = Omit<ExamIdentity, "country"> & { country: string | null };
@@ -92,7 +132,7 @@ export async function searchSameExam({
           lower(trim(coalesce(w.words ->> b.name, b.name)))=lower(trim(${request.name}::text))
           AND lower(trim(coalesce(w.words ->> b.role, b.role, '')))=lower(trim(${request.role ?? ""}::text))
         ))
-      ORDER BY b.updated_at DESC, b.id LIMIT 1`;
+      ORDER BY b.language=${request.language} DESC, b.updated_at DESC, b.id LIMIT 1`;
 
     if (match) {
       const blueprint = await prisma.examBlueprint.findUnique({ where: { id: match.id } });

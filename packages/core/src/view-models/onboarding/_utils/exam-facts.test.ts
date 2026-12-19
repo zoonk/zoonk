@@ -292,6 +292,38 @@ describe(searchStoredExam, () => {
     });
   });
 
+  it("finds the learner's language's notice of an exam also stored in others, as research does", async () => {
+    const name = `ENEM${randomUUID().replaceAll("-", "")}`;
+    const { blueprint: english } = await storedExam({ days: ["2027-11-14"], name, year: 2027 });
+
+    const { blueprint: portuguese } = await storedExam({
+      days: ["2027-11-14"],
+      language: "pt",
+      name,
+      year: 2027,
+    });
+
+    expect(english.identityKey).toBe(portuguese.identityKey);
+
+    const unplaced = await searchStoredExam({
+      language: "pt",
+      lookup: lookupFor({ examName: name }, "pt"),
+    });
+
+    const ids =
+      unplaced.status === "undecided" ? unplaced.candidates.map(({ id }) => id) : unplaced;
+
+    expect(ids).toContain(portuguese.id);
+    expect(ids).not.toContain(english.id);
+
+    await expect(
+      findStoredExam({
+        language: "pt",
+        lookup: lookupFor({ examName: name, ...placed("BR") }, "pt"),
+      }),
+    ).resolves.toMatchObject({ blueprintId: portuguese.id });
+  });
+
   it("finds only the notice of the country the learner gave for their exam", async () => {
     const { blueprint, examName } = await storedExam({ days: ["2026-11-14"], year: 2026 });
 
