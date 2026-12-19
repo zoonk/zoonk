@@ -4,7 +4,7 @@ import SwiftUI
 struct ProfileScreenContext {
   /// What helps: rows were checked for the conditions just picked.
   var prechecked = false
-  /// Work: the job came from the goal's current-role answer.
+  /// Work: the job came from the goal's role.
   var jobFromEarlierAnswer = false
   /// Onboarding's Skip declines the question, so the screen has no row that declines it.
   var skipDeclines = false

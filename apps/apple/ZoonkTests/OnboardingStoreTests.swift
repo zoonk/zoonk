@@ -370,6 +370,24 @@ final class OnboardingStoreTests: XCTestCase {
     XCTAssertEqual(fixed.sentMaterial.intent, .exam)
   }
 
+  /// An answer to a draft's question names that draft and the earlier question it changes, so the
+  /// server reads the goal again with the answer, its words and material taken from the draft,
+  /// instead of reading the words as a new goal that asks the same question again.
+  func testAnAnswerNamesTheDraftAndTheQuestionItChanges() async throws {
+    let server = DraftServer(Self.draft(prompt: "support engineering at RevenueCat", goalsLeft: 2))
+    let store = makeStore(transport: server)
+    let answer = Components.Schemas.GoalClarificationAnswer(
+      answer: "A job interview", draftId: Self.draftID, turn: 0)
+
+    _ = try await store.understand(
+      goal: "support engineering at RevenueCat", material: SentMaterial(), answering: answer)
+    let starts = await server.starts
+    let start = try XCTUnwrap(starts.first)
+
+    XCTAssertEqual(start.answering?.value1, answer)
+    XCTAssertNil(start.sourceIds, "The server takes the material from the answered draft")
+  }
+
   /// A question sent with material, from the box or as new words on a draft ("Read it again"), is
   /// asked about that material in its words; without material it opens its explanation.
   func testAQuestionWithMaterialIsAskedAboutItWhateverSentIt() {
@@ -384,7 +402,8 @@ final class OnboardingStoreTests: XCTestCase {
     XCTAssertEqual(draft.materialQuestion, "Why does mitosis need checkpoints?")
 
     draft.understanding = .init(
-      value1: .PathGoalUnderstandingStatus(.init(status: .unclear)))
+      value1: .PathGoalUnderstandingUnclear(
+        .init(choices: [], question: "Which part of mitosis?", status: .unclear)))
     XCTAssertNil(draft.materialQuestion, "only a question is asked about the material")
   }
 
@@ -561,7 +580,7 @@ final class OnboardingStoreTests: XCTestCase {
       GoalOnboarding.self,
       from: Data(
         #"""
-        {"profile":{"memoryEnabled":true,"questions":[]},"bookedExam":false,"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"decidesWhatFollows":[],"examChoices":[],"examDays":null,"examSubjects":[],"firstLesson":null,"followUps":[],"generationId":"follower-run","goal":{"contentCountry":null,"countryDependent":false,"createdAt":"2026-11-08T00:00:00Z","dailyMinutes":15,"details":{},"examBlueprintId":null,"examCountry":null,"examplesCountry":null,"id":"00000000-0000-0000-0000-000000000001","isActive":true,"kind":"learn","language":"en","languageCountry":{"code":"US","name":"United States"},"languageFlag":null,"plan":null,"primaryCourseId":null,"prompt":"Vaccines","readingScript":null,"rebuild":"none","regionChoices":[],"scriptChoices":[],"status":"active","studyDays":[],"suggested":[],"studyTime":null,"targetDate":null,"targetLanguage":null,"targetRegion":null,"timezone":null,"title":"Vaccines","displayName":"Vaccines"},"goalIds":[],"languageAim":null,"planReadiness":{"readingNotice":false,"ready":false},"planRevealed":false,"guide":{"aboutYouQuestions":0,"firstGoal":true,"goalAnswers":[],"lesson":{"preparationMinutes":null,"state":"ready","title":null},"planQuestions":0,"questionsLater":false,"steps":[{"key":"goal","state":"done"},{"key":"personalize","state":"done"},{"key":"lesson","state":"current"},{"key":"plan","state":"todo"}],"testMinutes":null},"required":[],"quickTestMinutes":0,"recommendedMinutes":15,"startsOnRecommended":false,"steps":[],"timeChoices":[],"canTailor":false}
+        {"profile":{"memoryEnabled":true,"questions":[]},"bookedExam":false,"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"decidesWhatFollows":[],"examChoices":[],"examDays":null,"examSubjects":[],"firstLesson":null,"generationId":"follower-run","goal":{"contentCountry":null,"countryDependent":false,"createdAt":"2026-11-08T00:00:00Z","dailyMinutes":15,"details":{},"examBlueprintId":null,"examCountry":null,"examplesCountry":null,"id":"00000000-0000-0000-0000-000000000001","isActive":true,"kind":"learn","language":"en","languageCountry":{"code":"US","name":"United States"},"languageFlag":null,"plan":null,"primaryCourseId":null,"prompt":"Vaccines","readingScript":null,"rebuild":"none","regionChoices":[],"scriptChoices":[],"status":"active","studyDays":[],"suggested":[],"studyTime":null,"targetDate":null,"targetLanguage":null,"targetRegion":null,"timezone":null,"title":"Vaccines","displayName":"Vaccines"},"goalIds":[],"languageAim":null,"planReadiness":{"readingNotice":false,"ready":false},"planRevealed":false,"guide":{"aboutYouQuestions":0,"firstGoal":true,"goalAnswers":[],"lesson":{"preparationMinutes":null,"state":"ready","title":null},"planQuestions":0,"questionsLater":false,"steps":[{"key":"goal","state":"done"},{"key":"personalize","state":"done"},{"key":"lesson","state":"current"},{"key":"plan","state":"todo"}],"testMinutes":null},"required":[],"quickTestMinutes":0,"recommendedMinutes":15,"startsOnRecommended":false,"steps":[],"timeChoices":[],"canTailor":false}
         """#.utf8))
   }
 }

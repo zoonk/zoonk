@@ -65,16 +65,15 @@ const OWNERS: Record<string, string> = {
     "The mock report holds the export above its steps and split until the report closes.",
   "Features/Mock/MockScreen.swift: closing":
     "The learner's own close of the mock, held above its panes.",
+  "Features/Onboarding/ChoicesSheet.swift: request":
+    "A fact's choices sheet itself: closing it is leaving, and the pick saves anyway.",
   "Features/Onboarding/CourseStartScreen.swift: startTask": "A course's start has no split.",
   "Features/Onboarding/GoalSetupScreen.swift: flow, startingOver":
     "GoalSteps owns the pending dismissal and restart above the step screens that can relayout.",
-  "Features/Onboarding/GoalStartScreen.swift: composer, sending": "The start flow has no split.",
+  "Features/Onboarding/GoalStartScreen.swift: answering, composer, sending":
+    "The start flow has no split.",
   "Features/Onboarding/GoalStartScreen.swift: creation":
     "The draft's visit (DraftCreation): leaving it is the end its create waits for.",
-  "Features/Onboarding/LanguageAim.swift: request":
-    "The aim's sheet itself: closing it is leaving, and the pick saves anyway.",
-  "Features/Onboarding/LanguageFocus.swift: request":
-    "The focus's sheet itself: closing it is leaving, and the pick saves anyway.",
   "Features/Onboarding/LessonOneEnd.swift: seeing":
     "Lesson 1's last page, inside the lesson task; leaving the lesson ends See plan's outcome.",
   "Features/Onboarding/PlacementStep.swift: tasks":
