@@ -41326,6 +41326,9 @@
       "ActivityReadings": {
         "oneOf": [
           {
+            "$ref": "#/components/schemas/ActivityReadingsBoard"
+          },
+          {
             "$ref": "#/components/schemas/MapRegionReadings"
           },
           {
@@ -41336,9 +41339,6 @@
           },
           {
             "$ref": "#/components/schemas/ActivityReadingsShortWriting"
-          },
-          {
-            "$ref": "#/components/schemas/ActivityReadingsBoard"
           },
           {
             "$ref": "#/components/schemas/ActivityReadingsUnknown"
@@ -73424,6 +73424,67 @@
         ],
         "type": "object"
       },
+      "ActivityReadingsBoard": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "board"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "progress": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Fraction completed per card in queue order. Zero means waiting, one means done."
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "done": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "description": "Zero-based indexes of finished cards in queue order."
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "done",
+                "limit"
+              ]
+            }
+          }
+        },
+        "required": [
+          "day",
+          "kind",
+          "limit",
+          "progress",
+          "runs"
+        ]
+      },
       "ActivityReadingsMarkText": {
         "type": "object",
         "properties": {
@@ -73566,76 +73627,15 @@
           "parts"
         ]
       },
-      "ActivityReadingsBoard": {
-        "type": "object",
-        "properties": {
-          "day": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "board"
-            ]
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "progress": {
-            "type": "array",
-            "items": {
-              "type": "number"
-            },
-            "description": "Fraction completed per card in queue order. Zero means waiting, one means done."
-          },
-          "runs": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "done": {
-                  "type": "array",
-                  "items": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
-                  "description": "Zero-based indexes of finished cards in queue order."
-                },
-                "limit": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                }
-              },
-              "required": [
-                "done",
-                "limit"
-              ]
-            }
-          }
-        },
-        "required": [
-          "day",
-          "kind",
-          "limit",
-          "progress",
-          "runs"
-        ]
-      },
       "ActivityReadingsUnknown": {
         "properties": {
           "kind": {
             "enum": [
+              "board",
               "mapExplorer",
               "markText",
               "sheet",
               "shortWriting",
-              "board",
               "__unknown_api_union_tag__"
             ],
             "type": "string"
