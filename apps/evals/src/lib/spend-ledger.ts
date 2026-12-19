@@ -38,7 +38,9 @@ function currentBranch(): Promise<string> {
 }
 
 async function readEntries(): Promise<Entry[]> {
-  const text = await readFile(await ledgerFile(), "utf8").catch(() => "");
+  const text = await ledgerFile()
+    .then((file) => readFile(file, "utf8"))
+    .catch(() => "");
 
   return text
     .split("\n")
