@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { localizeObject } from "../../../../../db/src/prisma/seed/_utils/localize";
 import { enemCourse } from "../../../../../db/src/prisma/seed/library/enem/enem-course";
+import { censoLiteracyTable } from "../../../../../db/src/prisma/seed/library/enem/enem-data-tables";
 import { englishCourse } from "../../../../../db/src/prisma/seed/library/english/english-course";
 import { physicsCourse } from "../../../../../db/src/prisma/seed/library/physics/physics-course";
 import { serbianCourse } from "../../../../../db/src/prisma/seed/library/serbian/serbian-course";
@@ -33,11 +34,14 @@ describe("seeded lesson steps", () => {
     expect(issues).toStrictEqual([]);
   });
 
-  it("never credit an official table for seeded activity values", () => {
+  it("credit only confirmed lesson cells for seeded activity values", () => {
     const issues = seededSteps
       .filter(({ kind }) => kind === "activity")
       .flatMap(({ content, name }) =>
-        checkDrawnActivityData({ content, tables: [] }).map((problem) => `${name}: ${problem}`),
+        checkDrawnActivityData({
+          content,
+          tables: name.startsWith("enem/reading-charts ") ? [censoLiteracyTable] : [],
+        }).map((problem) => `${name}: ${problem}`),
       );
 
     expect(issues).toStrictEqual([]);

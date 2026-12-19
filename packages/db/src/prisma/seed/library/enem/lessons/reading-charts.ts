@@ -2,6 +2,7 @@ import { t } from "../../../_utils/localize";
 import { option } from "../../content";
 import { type SeedLesson } from "../../types";
 import { censoLiteracyTable } from "../enem-data-tables";
+import { literacyMap } from "./region-practices";
 
 /** IBGE's table 10091 as published, for the five regions. */
 const literacyChart = {
@@ -84,6 +85,7 @@ export const readingChartsLesson: SeedLesson = {
       },
       kind: "explanation",
     },
+    literacyMap,
     {
       content: {
         basis: null,
