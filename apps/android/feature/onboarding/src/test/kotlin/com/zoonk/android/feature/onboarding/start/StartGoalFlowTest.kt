@@ -18,6 +18,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -1090,6 +1091,14 @@ class StartGoalFlowTest {
         next.performClick()
         rule.waitForIdle()
         assertEquals(GoalClarificationAnswer("A promotion", secondId, turn = 0), api.understandCalls.last().answering)
+    }
+
+    @Test
+    fun aQuestionWithNoChoicesNamesItsFieldByTheQuestion() {
+        api.draft = understoodDraft(understanding = clarifyingUnderstanding("What work do you do?"))
+        show(AppRoute.StartGoal(draftId = DRAFT_ID))
+
+        rule.onNode(hasContentDescription("What work do you do?") and hasSetTextAction()).assertIsFocused()
     }
 
     @Test
