@@ -128,35 +128,66 @@ async function requestTable() {
   const goal = await goalWithEmptyPlan(user.id);
   mockSession(user.id);
   const step = stepOfKind(steps, "explanation");
-  const question = "Show a table";
 
-  const { claim, questionId } = await askAndClaim({
-    context: { kind: "step", stepId: step.id, stepNumber: 2 },
-    question,
-    target: { kind: "lesson", lessonId: lesson.id },
-  });
+  const request = async (question: string) => {
+    const { claim, questionId } = await askAndClaim({
+      context: { kind: "step", stepId: step.id, stepNumber: 2 },
+      question,
+      target: { kind: "lesson", lessonId: lesson.id },
+    });
 
-  const proposal = await proposeTeachingChange({
-    questionId,
-    revision: claim.revision,
-    teaching: { form: "table", sentence: question },
-  });
+    const proposal = await proposeTeachingChange({
+      questionId,
+      revision: claim.revision,
+      teaching: { form: "table", sentence: "Show a table" },
+    });
 
-  assert(proposal.status === "proposed");
-  const { change, figure } = proposal.card;
+    assert(proposal.status === "proposed");
+    const { change, figure } = proposal.card;
 
-  const decide = (status: "applied" | "undone") =>
-    decideTeachingChange({ changeId: change.id, decision: { status } });
+    const decide = (status: "applied" | "undone") =>
+      decideTeachingChange({ changeId: change.id, decision: { status } });
+
+    return {
+      change,
+      decide,
+      figureId: figure.id,
+      finish: () =>
+        completeLessonQuestionAnswer({ ...ANSWER_RUN, questionId, revision: claim.revision }),
+    };
+  };
 
   return {
-    change,
-    decide,
-    figureId: figure.id,
+    ...(await request("Show a table")),
+    again: () => request("Show a table with different values"),
     goalId: goal.id,
     lessonId: lesson.id,
     stepId: step.id,
     userId: user.id,
   };
+}
+
+async function finishTable(figureId: string) {
+  const content = {
+    fields: { headings: ["A", "B"], rows: [["1", "2"]] },
+    template: "table" as const,
+  };
+
+  await finishTutorFigure({
+    figureId,
+    result: {
+      content,
+      provenance: {
+        generatedAt: ANSWER_RUN.generatedAt,
+        model: MODEL,
+        promptVersion: ANSWER_RUN.promptVersion,
+        runId: ANSWER_RUN.runId,
+      },
+      status: "valid",
+    },
+  });
+
+  return content;
 }
 
 describe("the buddy on a screen inside a goal", () => {
@@ -175,24 +206,7 @@ describe("the buddy on a screen inside a goal", () => {
     expect(change.canApply).toBe(false);
     await expect(decide("applied")).resolves.toMatchObject({ status: "drawing" });
 
-    const content = {
-      fields: { headings: ["A", "B"], rows: [["1", "2"]] },
-      template: "table" as const,
-    };
-
-    await finishTutorFigure({
-      figureId,
-      result: {
-        content,
-        provenance: {
-          generatedAt: ANSWER_RUN.generatedAt,
-          model: MODEL,
-          promptVersion: ANSWER_RUN.promptVersion,
-          runId: ANSWER_RUN.runId,
-        },
-        status: "valid",
-      },
-    });
+    const content = await finishTable(figureId);
 
     const reload = async () => {
       const result = await getPlayableLibraryLesson({ lessonId });
@@ -225,6 +239,33 @@ describe("the buddy on a screen inside a goal", () => {
     await expect(
       prisma.teachingChange.findUniqueOrThrow({ where: { id: change.id } }),
     ).resolves.toMatchObject({ status: "undone" });
+  });
+
+  it("draws repeated requests independently and keeps one sentence until the last Undo", async () => {
+    const first = await requestTable();
+    await first.finish();
+    await finishTable(first.figureId);
+    await first.decide("applied");
+    const second = await first.again();
+    await finishTable(second.figureId);
+    await second.decide("applied");
+
+    const count = () =>
+      prisma.learnerSaying.count({ where: { removedAt: null, userId: first.userId } });
+
+    await expect(count()).resolves.toBe(1);
+
+    await first.decide("undone");
+
+    await expect(count()).resolves.toBe(1);
+
+    await expect(
+      prisma.teachingChange.findUniqueOrThrow({ where: { id: second.change.id } }),
+    ).resolves.toMatchObject({ status: "applied" });
+
+    await second.decide("undone");
+
+    await expect(count()).resolves.toBe(0);
   });
 
   it("does not keep a request when the picture fails", async () => {

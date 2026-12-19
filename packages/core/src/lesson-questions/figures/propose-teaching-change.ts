@@ -11,7 +11,7 @@ import { toTeachingChangeView, toTutorFigureView } from "./teaching-change-view"
 
 type Proposal =
   | { status: "proposed"; card: TeachingChangeAnswerView }
-  | { status: "notPossible" | "notQuoted" | "alreadySaid" };
+  | { status: "notPossible" | "notQuoted" };
 
 export async function proposeTeachingChange({
   questionId,
@@ -70,19 +70,6 @@ export async function proposeTeachingChange({
     if (existing && current.teachingChange) {
       const change = toTeachingChangeView({ change: current.teachingChange, figure: existing });
       return unchanged({ card: { change, figure: existing }, status: "proposed" as const });
-    }
-
-    const said = await tx.learnerSaying.findFirst({
-      where: {
-        OR: [{ goalId: null }, { goalId }],
-        removedAt: null,
-        text: { equals: text, mode: "insensitive" },
-        userId,
-      },
-    });
-
-    if (said) {
-      return unchanged({ status: "alreadySaid" as const });
     }
 
     const saved = await tx.teachingChange.create({ data: { goalId, questionId, text, userId } });

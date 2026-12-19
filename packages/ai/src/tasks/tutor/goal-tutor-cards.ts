@@ -15,7 +15,7 @@ import {
 export type ProposeTeachingChange = (input: {
   form: DrawnForm;
   sentence: string;
-}) => Promise<{ status: "proposed" | "alreadySaid" | "notPossible" | "notQuoted" }>;
+}) => Promise<{ status: "proposed" | "notPossible" | "notQuoted" }>;
 
 const MAX_CHANGES = 10;
 

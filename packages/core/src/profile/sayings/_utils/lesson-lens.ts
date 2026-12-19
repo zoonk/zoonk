@@ -16,7 +16,9 @@ export async function readLessonPreferences({
     orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
     select: {
       teachingChanges: {
-        select: { question: { select: { figure: { select: { form: true } } } }, text: true },
+        orderBy: [{ decidedAt: "desc" }, { id: "desc" }],
+        select: { question: { select: { figure: { select: { form: true } } } } },
+        take: 1,
         where: { status: "applied", userId },
       },
       text: true,
@@ -26,10 +28,10 @@ export async function readLessonPreferences({
   });
 
   return sayings
-    .map(({ teachingChanges, text }) => {
-      const accepted = teachingChanges.find((change) => change.text === text);
-      return { form: accepted?.question.figure?.form ?? null, text };
-    })
+    .map(({ teachingChanges, text }) => ({
+      form: teachingChanges[0]?.question.figure?.form ?? null,
+      text,
+    }))
     .toReversed();
 }
 

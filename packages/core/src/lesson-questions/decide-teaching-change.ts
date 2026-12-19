@@ -80,13 +80,21 @@ export async function decideTeachingChange({
         return unchanged({ status: "conflict" as const });
       }
 
-      const saying = await writeSaying(tx, {
-        goalId,
-        source: "buddy",
-        sourceRef: questionId,
-        text,
-        userId,
+      const existing = await tx.learnerSaying.findFirst({
+        select: { id: true },
+        where: {
+          goalId,
+          removedAt: null,
+          source: "buddy",
+          teachingChanges: { some: { status: "applied" } },
+          text,
+          userId,
+        },
       });
+
+      const saying =
+        existing ??
+        (await writeSaying(tx, { goalId, source: "buddy", sourceRef: questionId, text, userId }));
 
       await tx.teachingChange.update({
         data: { decidedAt: new Date(), sayingId: saying.id, status: "applied" },
@@ -97,7 +105,19 @@ export async function decideTeachingChange({
         return unchanged({ status: "conflict" as const });
       }
 
-      await changeSaying(tx, { id: sayingId, text: null, userId });
+      const another = await tx.teachingChange.findFirst({
+        select: { id: true },
+        where: { id: { not: changeId }, sayingId, status: "applied", userId },
+      });
+
+      if (another) {
+        await tx.teachingChange.update({
+          data: { decidedAt: new Date(), status: "undone" },
+          where: { id: changeId },
+        });
+      } else {
+        await changeSaying(tx, { id: sayingId, text: null, userId });
+      }
     }
 
     return { change: { ...change, status: decision.status }, figure, status: "updated" };
