@@ -7,7 +7,10 @@ export const classicalSkills = [
       "Find current from voltage and resistance.",
       "Calcular a corrente a partir da tensão e da resistência.",
     ),
-    name: t("Apply Ohm’s law", "Aplicar a lei de Ohm"),
+    name: t(
+      "Set resistance for a target current",
+      "Ajustar a resistência para atingir uma corrente",
+    ),
   }),
   skill(
     "derivative",
