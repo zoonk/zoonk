@@ -71,7 +71,11 @@ function findNamedOptions({
   );
 
   const names = named.map((option) => option.name);
-  return isPossiblePick({ group, names: new Set(names), whole: true }) ? names : null;
+
+  // A choice candidates may take none of is a whole pick with no option, which says nothing.
+  return names.length > 0 && isPossiblePick({ group, names: new Set(names), whole: true })
+    ? names
+    : null;
 }
 
 /**

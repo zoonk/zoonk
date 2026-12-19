@@ -150,6 +150,22 @@ describe(findNamedChoices, () => {
     ).toStrictEqual([{ group: foreign, subjects: ["Język łaciński"] }]);
   });
 
+  it("picks nothing for a choice candidates may take none of when the learner names no option", () => {
+    const electives = "Electives";
+
+    const exam: ExamStructure = {
+      ...ENEM,
+      choiceGroups: [{ fewest: 0, name: electives, take: 2 }],
+      subjects: [
+        subject("Russian"),
+        subject("Biology", { choiceGroup: electives }),
+        subject("Physics", { choiceGroup: electives }),
+      ],
+    };
+
+    expect(named({ followUps: [{ answer: "Russian", question: "?" }] }, exam)).toStrictEqual([]);
+  });
+
   it("asks when a typed answer says more than an option, such as a refusal or a doubt", () => {
     expect(named({ targetPosition: "Ainda não sei, mas não quero Auditoria" })).toStrictEqual([]);
     expect(named({ targetPosition: "Possivelmente Auditoria" })).toStrictEqual([]);

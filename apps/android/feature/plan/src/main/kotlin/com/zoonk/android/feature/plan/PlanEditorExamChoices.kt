@@ -65,7 +65,7 @@ internal fun ExamChoiceSection(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(choice.group)
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            ExamPickLimit(choice.take)
+            ExamPickLimit(choice)
             ExamChoicePicks(
                 choice,
                 saving = asked != null,

@@ -2,11 +2,8 @@ import {
   type ProductReading,
   type ProductReleaseClaim,
 } from "@zoonk/ai/tasks/research/read-product-pages";
-import {
-  findNamesInDocument,
-  findPassageLines,
-  isPassageExactlyInDocument,
-} from "../exams/passage-check";
+import { findNamesInDocument, isPassageExactlyInDocument } from "../exams/passage-check";
+import { findPassageLines } from "../exams/passage-lines";
 import { namesAnyProduct, toNameKey } from "./product-keys";
 import {
   hasVersionToken,

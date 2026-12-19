@@ -7,7 +7,7 @@ import {
   toPartPassages,
   uniquePassages,
 } from "./blueprint-passages";
-import { findPassageLines } from "./passage-check";
+import { findPassageLines } from "./passage-lines";
 
 type Extraction = BlueprintExtraction;
 type Subject = Extraction["subjects"][number];
@@ -34,9 +34,10 @@ const MAX_LINE_LENGTH = 1500;
 
 /**
  * A count quoted from inside a sentence ("must pick two according to the degree") can lose what it
- * counts, so the check reads it in the whole line the page holds it in.
+ * counts, and an option's quote of a long list can elide its own name, so the check reads each in
+ * the whole line the page holds it in.
  */
-function toWholeLines({
+export function toWholeLines({
   documents,
   passages,
 }: {
@@ -85,18 +86,42 @@ function toFixedPickPassages({
 }
 
 /**
- * The least a candidate takes when they choose how many; null when each takes `take`. An option
- * that fills every place alone is a fixed pick, never a smaller count: EXANI-II's Premedicina
- * doesn't let a candidate take one ordinary module.
+ * The least a candidate takes when they choose how many, 0 when they may take none; null when each
+ * takes `take`. An option that fills every place alone is a fixed pick, never a smaller count:
+ * EXANI-II's Premedicina doesn't let a candidate take one ordinary module.
  */
 function toFewest({ fewest, fixedPicks, take }: Extraction["choiceGroups"][number]): number | null {
   const isLone = fixedPicks.some((pick) => pick.options.length < take);
-  return !isLone && fewest !== null && fewest >= 1 && fewest < take ? fewest : null;
+  return !isLone && fewest !== null && fewest >= 0 && fewest < take ? fewest : null;
 }
 
-function describeCount(group: Extraction["choiceGroups"][number]): string {
+/**
+ * How many options each candidate takes. When they may take every option, the claim names no
+ * number: documents that let candidates take any of a list rarely count it, and each option's own
+ * claim already says it's on the list.
+ */
+function describeCount({
+  extraction,
+  group,
+}: {
+  extraction: Extraction;
+  group: Extraction["choiceGroups"][number];
+}): string {
   const fewest = toFewest(group);
-  return fewest ? `from ${fewest} to ${group.take}` : String(group.take);
+  const options = extraction.subjects.filter((subject) => subject.choiceGroup === group.name);
+  const name = `the options of "${group.name}"`;
+
+  if (fewest === null) {
+    return `Each candidate takes ${group.take} of ${name}`;
+  }
+
+  if (group.take < options.length) {
+    return `Each candidate takes from ${fewest} to ${group.take} of ${name}`;
+  }
+
+  return fewest === 0
+    ? `Candidates choose which of ${name} they take, if any`
+    : `Each candidate takes at least ${fewest} of ${name}, as many as they choose`;
 }
 
 /**
@@ -122,7 +147,7 @@ function countFacts({
   const statement =
     lone.length > 0
       ? `Each candidate's test has ${group.take} places for the options of "${group.name}", which an option can fill alone`
-      : `Each candidate takes ${describeCount(group)} of the options of "${group.name}"`;
+      : describeCount({ extraction, group });
 
   return toFacts({
     claims: [{ id: `choiceGroups.${index}`, statement }],

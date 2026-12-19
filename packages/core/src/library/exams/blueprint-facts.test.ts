@@ -50,6 +50,30 @@ describe(listBlueprintFacts, () => {
     expect(toCitedFacts(facts).find((fact) => fact.id === "choiceGroups.0")?.passage).toBe(line);
   });
 
+  it("checks an option in the whole line that lists it, when its quote elides its name", () => {
+    const line =
+      "Candidates may also sit any of these subjects: Biology, Geography, Physics, Chemistry (together, the elective subjects).";
+
+    const base = blueprintExtraction();
+    const [, math] = base.subjects;
+    const passages = [{ document: 1, passage: "any of these subjects: Biology, … Chemistry" }];
+
+    const facts = listBlueprintFacts({
+      documents: [{ sourceId: "notice", text: `Subjects\n${line}\nRules` }],
+      extraction: blueprintExtraction({
+        choiceGroups: [{ fewest: 0, fixedPicks: [], name: "Electives", passages, take: 4 }],
+        subjects: ["Biology", "Geography", "Physics", "Chemistry"].map((name) => ({
+          ...math!,
+          choiceGroup: "Electives",
+          name,
+          passages,
+        })),
+      }),
+    });
+
+    expect(toCitedFacts(facts).find((fact) => fact.id === "subjects.2")?.passage).toBe(line);
+  });
+
   it("marks facts whose passage isn't in the cited document, or cite a missing one", () => {
     const facts = listBlueprintFacts({ documents: DOCUMENTS, extraction: blueprintExtraction() });
     const found = Object.fromEntries(facts.map((fact) => [fact.id, fact.found]));

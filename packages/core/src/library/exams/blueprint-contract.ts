@@ -243,8 +243,8 @@ export const examStructureSchema = z.object({
   choiceGroups: z
     .array(
       z.object({
-        /** The least a candidate takes when candidates choose how many, up to `take`. */
-        fewest: z.number().int().min(1).optional(),
+        /** The least a candidate takes when candidates choose how many, up to `take`; 0 when they may take none. */
+        fewest: z.number().int().min(0).optional(),
         fixedPicks: fixedPicksSchema,
         name: z.string(),
         take: z.number().int().min(2),

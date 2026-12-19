@@ -48,6 +48,7 @@ function listFixedPicks({
   });
 }
 
+/** The choices a candidate still makes: one stays a choice while they may take fewer than all its options. */
 export function listChoiceGroups<T extends Pick<Subject, "choiceGroup" | "name">>(
   { choiceGroups, subjects }: ChoiceSubjects<T>,
   answered: readonly ExamChoice[] = [],

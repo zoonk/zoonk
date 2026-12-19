@@ -1429,9 +1429,11 @@ private struct ExamChoiceQuestion: View {
         UnavailableChoice(group: choice.group, names: choice.unavailable)
         if choice.take > 1 {
           Section {
-            ExamPickLimit(take: choice.take)
-              .listRowSeparator(.hidden)
-              .layoutSectionText()
+            if !takesAnyOption(take: choice.take, options: choice.options.count) {
+              ExamPickLimit(take: choice.take)
+                .listRowSeparator(.hidden)
+                .layoutSectionText()
+            }
 
             ExamOptionChecks(
               options: options, take: choice.take,
