@@ -160,17 +160,23 @@ msgctxt "dgQ_kd"
 msgid "Don’t play this string"
 msgstr "Bu teli çalma"
 
-#: src/activities/_sandbox/sandbox-hints.tsx
+#: src/activities/_sandbox/hint-surface.tsx
 msgctxt "_FQ6v7"
 msgid "We couldn’t get a hint. Try again in a moment."
 msgstr "İpucu alamadık. Birazdan tekrar dene."
 
-#: src/activities/_sandbox/sandbox-hints.tsx
+#: src/activities/_sandbox/hint-surface.tsx
 msgctxt "n6WpC1"
 msgid "Hint"
 msgstr "İpucu"
 
-#: src/activities/_sandbox/sandbox-hints.tsx
+#: src/activities/_sandbox/hint-surface.tsx
+msgctxt "Uof99R"
+msgid "Show solution"
+msgstr "Çözümü göster"
+
+#: src/activities/_sandbox/hint-surface.tsx
+#: src/lesson/steps/practice-view.tsx
 msgctxt "-37-LF"
 msgid "Solution"
 msgstr "Çözüm"
@@ -227,6 +233,8 @@ msgstr "Çalışan kodu göster"
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/access/lesson-access-screen.tsx
+#: src/lesson/lesson-action-bar.tsx
+#: src/lesson/steps/practice-view.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
 msgctxt "FazwRl"
@@ -2577,6 +2585,47 @@ msgctxt "eP7OeM"
 msgid "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hits}, over a click on every beat."
 msgstr "{length} adımlık ritimde her {perBeat} adımda bir vuruş var. Her vuruşta duyulan tık sesi eşliğinde şu adımlarda dokun: {hits}."
 
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "O4g91c"
+msgid "Decrease {label}"
+msgstr "{label} değerini azalt"
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "6G5ylH"
+msgid "Increase {label}"
+msgstr "{label} değerini artır"
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "PTTmrC"
+msgid "{used} of {total} allocated"
+msgstr "Toplam {total} içinden {used} ayrıldı"
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "giB_R7"
+msgid "You’re {amount} over the total."
+msgstr "Toplamı {amount} aştın."
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "3rHLKj"
+msgid "{amount} left to allocate."
+msgstr "Dağıtılacak {amount} kaldı."
+
+#: src/activities/sheet/sheet-activity.tsx
+#: src/lesson/steps/practice-view.tsx
+msgctxt "0_RRxd"
+msgid "You’ve allocated the full amount."
+msgstr "Tamamını dağıttın."
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "MJ2jZQ"
+msgid "Total"
+msgstr "Toplam"
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "l17CED"
+msgid "Left to allocate"
+msgstr "Kalan"
+
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "Kl2YjL"
 msgid "What to mark: {passages}."
@@ -3535,6 +3584,11 @@ msgstr "Sadece bir tahmin, puanlanmaz"
 msgctxt "YAXwBl"
 msgid "Write your answer"
 msgstr "Cevabını yaz"
+
+#: src/lesson/steps/practice-view.tsx
+msgctxt "m3JTpF"
+msgid "In practice"
+msgstr "Uygulama"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx

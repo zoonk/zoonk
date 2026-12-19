@@ -170,6 +170,11 @@ export const activityRenderers: {
       ),
     template: "randomSimulation",
   }),
+  sheet: defineActivityRenderer({
+    answersOnCanvas: true,
+    load: () => import("./sheet/sheet-activity").then((module) => module.SheetActivity),
+    template: "sheet",
+  }),
   sqlPlayground: defineActivityRenderer({
     explain: {
       load: () =>

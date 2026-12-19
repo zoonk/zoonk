@@ -1,5 +1,4 @@
 "use client";
-
 import { getActivityRoundedAnswer } from "@zoonk/core/library/activities/activity-answers";
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
@@ -13,6 +12,7 @@ import {
 } from "../_components/activity-canvas";
 import { ActivityPlot, ActivityPlotArea, ActivityPlotLine } from "../_components/activity-plot";
 import { computeActivityValue } from "../_utils/compute-activity-value";
+import { controlAnswer, controlPositions } from "../_utils/practice-controls";
 import { type ActivityRendererProps } from "../activity-renderer";
 import {
   type Interval,
@@ -80,7 +80,13 @@ export function DistributionExplorerActivity({
   const format = useFormatNumber();
   const { check, fields } = content;
   const { distribution } = fields;
-  const [handles, setHandles] = useState(() => startingHandles(content, answer));
+  const [localHandles, setLocalHandles] = useState(() => startingHandles(content, answer));
+
+  const handles =
+    content.practice && check.kind === "numeric"
+      ? { ...fields.handles, ...controlPositions(answer) }
+      : localHandles;
+
   const isChecked = phase === "checked";
   const rawDomain = distributionDomain(fields);
   const step = handleStep({ ...fields, domain: rawDomain });
@@ -108,7 +114,12 @@ export function DistributionExplorerActivity({
   const space = useSentenceSpace();
 
   function handleChange(next: Interval) {
-    setHandles(next);
+    if (content.practice && check.kind === "numeric") {
+      onAnswerChange(controlAnswer({ ...next }));
+      return;
+    }
+
+    setLocalHandles(next);
 
     if (check.kind === "numeric") {
       onAnswerChange({ kind: "numeric", value: percentBetween(content, next) });

@@ -199,7 +199,13 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
       return;
     }
 
-    hints.finish({ error: run.status !== "done", matches: [] });
+    if (
+      !content.practice ||
+      run.status !== "done" ||
+      !checkActivityAnswer(content, { ...run.result, kind: "rows" })
+    ) {
+      hints.finish({ error: run.status !== "done", matches: [] });
+    }
 
     if (run.status === "done") {
       setState(run);

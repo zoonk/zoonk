@@ -160,17 +160,23 @@ msgctxt "dgQ_kd"
 msgid "Don’t play this string"
 msgstr "Nie graj na tej strunie"
 
-#: src/activities/_sandbox/sandbox-hints.tsx
+#: src/activities/_sandbox/hint-surface.tsx
 msgctxt "_FQ6v7"
 msgid "We couldn’t get a hint. Try again in a moment."
 msgstr "Nie udało się uzyskać wskazówki. Spróbuj ponownie za chwilę."
 
-#: src/activities/_sandbox/sandbox-hints.tsx
+#: src/activities/_sandbox/hint-surface.tsx
 msgctxt "n6WpC1"
 msgid "Hint"
 msgstr "Wskazówka"
 
-#: src/activities/_sandbox/sandbox-hints.tsx
+#: src/activities/_sandbox/hint-surface.tsx
+msgctxt "Uof99R"
+msgid "Show solution"
+msgstr "Pokaż rozwiązanie"
+
+#: src/activities/_sandbox/hint-surface.tsx
+#: src/lesson/steps/practice-view.tsx
 msgctxt "-37-LF"
 msgid "Solution"
 msgstr "Rozwiązanie"
@@ -227,6 +233,8 @@ msgstr "Pokaż działający kod"
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/access/lesson-access-screen.tsx
+#: src/lesson/lesson-action-bar.tsx
+#: src/lesson/steps/practice-view.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
 msgctxt "FazwRl"
@@ -2577,6 +2585,47 @@ msgctxt "eP7OeM"
 msgid "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hits}, over a click on every beat."
 msgstr "Rytm ma {length} kroków, a miara przypada co {perBeat}. Stukaj w krokach {hits}; przy każdej miarze słychać kliknięcie."
 
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "O4g91c"
+msgid "Decrease {label}"
+msgstr "Zmniejsz {label}"
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "6G5ylH"
+msgid "Increase {label}"
+msgstr "Zwiększ {label}"
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "PTTmrC"
+msgid "{used} of {total} allocated"
+msgstr "Rozdzielono {used} z {total}"
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "giB_R7"
+msgid "You’re {amount} over the total."
+msgstr "Przekraczasz sumę o {amount}."
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "3rHLKj"
+msgid "{amount} left to allocate."
+msgstr "Do rozdzielenia pozostało {amount}."
+
+#: src/activities/sheet/sheet-activity.tsx
+#: src/lesson/steps/practice-view.tsx
+msgctxt "0_RRxd"
+msgid "You’ve allocated the full amount."
+msgstr "Całość rozdzielona."
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "MJ2jZQ"
+msgid "Total"
+msgstr "Suma"
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "l17CED"
+msgid "Left to allocate"
+msgstr "Do rozdzielenia"
+
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "Kl2YjL"
 msgid "What to mark: {passages}."
@@ -3535,6 +3584,11 @@ msgstr "To tylko strzał, nie wpływa na wynik"
 msgctxt "YAXwBl"
 msgid "Write your answer"
 msgstr "Napisz odpowiedź"
+
+#: src/lesson/steps/practice-view.tsx
+msgctxt "m3JTpF"
+msgid "In practice"
+msgstr "W praktyce"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx

@@ -9,7 +9,7 @@ import {
   skipSteps,
   startQuickCheck,
 } from "./_utils/lesson-flow";
-import { rememberPlace } from "./_utils/lesson-place";
+import { markHelped, rememberPlace, restorePractice } from "./_utils/lesson-place";
 import { isReadStep } from "./_utils/lesson-steps";
 import { rewriteSteps } from "./_utils/rewritten-steps";
 import { placeUnsent, restartChanged, resyncRun, startRun } from "./_utils/run-placement";
@@ -240,13 +240,9 @@ function markActedOn({
   return { ...next, actedOn: [...next.actedOn, stepId] };
 }
 
-function markHelped(state: LessonPlayerState, stepId: string) {
-  return state.helped.includes(stepId) ? state : { ...state, helped: [...state.helped, stepId] };
-}
-
 function reduceLearnerAction(
   state: LessonPlayerState,
-  action: Exclude<LessonPlayerAction, ServerAction | { type: "engaged" }>,
+  action: Exclude<LessonPlayerAction, ServerAction | { type: "engaged" | "practiceRestored" }>,
 ): LessonPlayerState {
   switch (action.type) {
     case "selectAnswer":
@@ -268,7 +264,7 @@ function reduceLearnerAction(
     case "explainFirst":
       return explainFirst(state);
     case "hintShown":
-      return markHelped(state, action.stepId);
+      return markHelped(state, action.stepId, action.shown);
     case "knowThis":
       return startQuickCheck(state);
     case "checkStarted":
@@ -296,6 +292,10 @@ export function lessonPlayerReducer(
 ): LessonPlayerState {
   if (isServerAction(action)) {
     return reduceServerAction(state, action);
+  }
+
+  if (action.type === "practiceRestored") {
+    return restorePractice(state, action);
   }
 
   if (action.type === "engaged") {

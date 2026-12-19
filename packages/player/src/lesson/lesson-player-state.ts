@@ -1,5 +1,6 @@
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { type LessonPicture } from "@zoonk/core/lesson-player/playable-lesson";
+import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import {
@@ -164,10 +165,11 @@ export type LessonPlayerAction =
   | { type: "completionFailed" }
   | { type: "completionRetried" }
   | { type: "practiceStarted" }
+  | { type: "practiceRestored"; stepId: string; shown: number; answer: ActivityAnswer | null }
   | { type: "continue" }
   | { type: "engaged" }
   | { type: "explainFirst" }
-  | { stepId: string; type: "hintShown" }
+  | { stepId: string; shown?: number; type: "hintShown" }
   | { type: "knowThis" }
   | { type: "recordingStarted" }
   | { type: "runStarting" }

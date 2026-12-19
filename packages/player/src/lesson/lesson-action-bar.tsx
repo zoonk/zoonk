@@ -11,6 +11,7 @@ import {
   QuestionBack,
   QuestionDontKnow,
   QuestionMainAction,
+  QuestionSecondAction,
 } from "@zoonk/learn/_components/question-actions";
 import { TaskActionBar } from "@zoonk/learn/_components/task-layout";
 import {
@@ -53,7 +54,9 @@ export function useRunPrimary(): () => void {
 
     setExplaining(false);
 
-    if (primary?.action === "check") {
+    if (primary?.action === "startPractice") {
+      actions.startPractice();
+    } else if (primary?.action === "check") {
       actions.check();
     } else if (primary?.action === "tryAgain") {
       actions.tryAgain();
@@ -135,7 +138,15 @@ function useLessonCheckNote(): React.ReactNode {
  * closes Explain, and every control keeps its place.
  */
 function LessonActions({ sheet = false }: { sheet?: boolean }) {
-  const { actions, screen } = useLessonPlayer();
+  const t = useExtracted();
+  const { actions, screen, state } = useLessonPlayer();
+
+  const retry =
+    !sheet &&
+    screen.practice?.view === "debrief" &&
+    screen.step &&
+    state.results[screen.step.id]?.checked;
+
   const explain = useVerdictExplain();
   const primary = useLessonPrimary();
   const press = useRunPrimary();
@@ -156,7 +167,15 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
           }
         />
       }
-      secondary={<DontKnow />}
+      secondary={
+        retry ? (
+          <QuestionSecondAction onClick={(event) => pressKeepingFocus(event, actions.tryAgain)}>
+            {t("Try again")}
+          </QuestionSecondAction>
+        ) : (
+          <DontKnow />
+        )
+      }
     >
       <PromptAudio />
 

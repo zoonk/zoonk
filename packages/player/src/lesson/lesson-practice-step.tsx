@@ -199,7 +199,17 @@ export function LessonPracticeStep(props: Props) {
     revealed: { [step.id]: shown },
   };
 
-  const screen = { ...getLessonScreen(state), canExplainFirst: false };
+  const original = getLessonScreen(state);
+
+  const screen = {
+    ...original,
+    canExplainFirst: false,
+    notebook: true,
+    practice: original.practice && {
+      ...original.practice,
+      view: graded ? ("debrief" as const) : ("exercise" as const),
+    },
+  };
 
   const actions: LessonPlayerActions = {
     check: () => {
@@ -219,7 +229,13 @@ export function LessonPracticeStep(props: Props) {
     engage: idle,
     explainFirst: idle,
     goBack: idle,
-    hintShown: idle,
+    hintShown: (_, count) => {
+      props.onHintShown?.();
+
+      if (count) {
+        setShown(count);
+      }
+    },
     knowThis: idle,
     restoreSkipped: idle,
     retryCompletion: idle,

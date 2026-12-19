@@ -1,9 +1,9 @@
 "use client";
-
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { NotQuite } from "../../components/not-quite";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
+import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { BalanceEquation } from "./balance-equation";
 
 type SymbolicStep = { equation: string; move: string };
@@ -42,6 +42,8 @@ export function BalanceSymbolic({
   const [hint, setHint] = useState<string | null>(null);
   const current = steps[reached - 1]?.equation ?? start;
   const next = steps[reached];
+
+  usePracticeProgress(reached, Boolean(hint));
 
   function handlePick(move: string) {
     if (!next) {
