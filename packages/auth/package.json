@@ -57,20 +57,20 @@
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
-    "@better-auth/oauth-provider": "1.7.30",
+    "@better-auth/oauth-provider": "1.7.31",
     "@better-auth/passkey": "1.7.29",
-    "@better-auth/prisma-adapter": "1.7.30",
-    "@better-auth/stripe": "1.7.30",
-    "@simplewebauthn/browser": "13.3.0",
-    "@simplewebauthn/server": "14.2.0",
-    "@vercel/blob": "2.9.0",
+    "@better-auth/prisma-adapter": "1.7.31",
+    "@better-auth/stripe": "1.7.31",
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
+    "@vercel/blob": "3.0.0",
     "@zoonk/db": "workspace:*",
     "@zoonk/mailer": "workspace:*",
     "@zoonk/utils": "workspace:*",
-    "better-auth": "1.7.30",
+    "better-auth": "1.7.31",
     "jose": "catalog:",
     "mailchecker": "6.0.21",
-    "stripe": "23.3.0",
+    "stripe": "23.4.0",
     "zod": "catalog:"
   },
   "devDependencies": {
