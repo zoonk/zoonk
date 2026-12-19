@@ -11,28 +11,21 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -47,19 +40,16 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.AlertDialog
-import com.zoonk.android.ui.components.ButtonEdge
-import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.iconButtonEdge
+import com.zoonk.android.ui.components.TextItemRow
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMomentDay
@@ -208,54 +198,18 @@ private fun FactRow(
     onDelete: () -> Unit,
     onEditProfile: (() -> Unit)? = null,
 ) {
-    var isMenuOpen by rememberSaveable { mutableStateOf(false) }
-
     val day = factDate(fact)
     val source = sourceName(fact)
 
     // Main's row: a mark for how Zoonk learned it, the note, and its source inside the menu.
-    ListRow(
-        headline = { Text(fact.statement, color = if (isUsed) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant) },
+    TextItemRow(
+        fact.statement,
+        onEdit = onEditProfile ?: onEdit,
+        onDelete = onDelete,
+        muted = !isUsed,
+        menuNote = if (source == null) day else stringResource(R.string.memory_fact_source, source, day),
         leading = {
             PlaceMark(if (fact.origin == MemoryFact.Origin.NOTICED) R.drawable.ic_visibility else R.drawable.ic_chat_bubble)
-        },
-        trailing = {
-            Box(Modifier.iconButtonEdge(ButtonEdge.End)) {
-                MoreButton(
-                    onClick = { isMenuOpen = true },
-                    contentDescription = stringResource(R.string.memory_fact_options, fact.statement),
-                    quiet = true,
-                )
-                DropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
-                    Text(
-                        text = if (source == null) day else stringResource(R.string.memory_fact_source, source, day),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.memory_edit)) },
-                        leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
-                        onClick = {
-                            isMenuOpen = false
-                            if (onEditProfile != null) onEditProfile() else onEdit()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.memory_delete)) },
-                        leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
-                        colors =
-                            MenuDefaults.itemColors(
-                                textColor = MaterialTheme.colorScheme.error,
-                                leadingIconColor = MaterialTheme.colorScheme.error,
-                            ),
-                        onClick = {
-                            isMenuOpen = false
-                            onDelete()
-                        },
-                    )
-                }
-            }
         },
     )
 }

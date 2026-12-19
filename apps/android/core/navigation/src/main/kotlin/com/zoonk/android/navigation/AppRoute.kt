@@ -117,6 +117,9 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data object AboutYou : AppRoute
 
+    @Serializable
+    data object HowYouLearn : AppRoute
+
     /** [fromToday]: asked by Today's row, so it offers Skip and its answer leads back there. */
     @Serializable
     data class ProfileQuestionEdit(
@@ -532,6 +535,7 @@ val AppRoute.presentation: Presentation
             -> Presentation.Push
 
             AppRoute.Settings, AppRoute.Preferences, AppRoute.Memory, AppRoute.Reminders, AppRoute.Profile, AppRoute.AboutYou,
+            AppRoute.HowYouLearn,
             is AppRoute.ProfileQuestionEdit, AppRoute.PrivacySettings,
             AppRoute.Subscription, AppRoute.Help, AppRoute.Licenses,
             -> Presentation.Section(AppSection.Settings)
@@ -576,7 +580,7 @@ val AppRoute.requirement: Requirement
             is AppRoute.Plan, is AppRoute.MindMaps, is AppRoute.OwnMindMap,
             is AppRoute.Buddy, AppRoute.Collection, AppRoute.Memory, AppRoute.PrivacySettings,
             AppRoute.Reminders, AppRoute.Profile,
-            AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit, AppRoute.Statistics,
+            AppRoute.AboutYou, AppRoute.HowYouLearn, is AppRoute.ProfileQuestionEdit, AppRoute.Statistics,
             AppRoute.StatsLevel, AppRoute.StatsEnergy, AppRoute.StatsActivity, AppRoute.StatsScore,
             AppRoute.StatsPatterns, is AppRoute.GoalSetup,
             is AppRoute.Session, is AppRoute.QuestionBlock, AppRoute.Logbook,

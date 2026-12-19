@@ -20,8 +20,10 @@
   "settings_download": "9fd2f0a0197558430ae7367386bc0eaabd9413ff6e173bc78f85d15a2555766c",
   "settings_download_data": "de4ed0ee85a18ab8cc639dd403477c017c2f295f1e7ca71640e92789ccbeff68",
   "settings_download_failed": "05e3a3fc5cb59976bc9cbffd0e81a650bc98803dbbfe0e6856cf951701565e09",
+  "settings_edit_saying": "6d9db0048a1736203c0ec377b9c2b3d5fdb0795c0beea4dc6d03b7fe07d371fa",
   "settings_home_country": "d90137e6f137725f0ee937fdd125f16d4fc2b0934177541d13c58e694b56879d",
   "settings_home_country_none": "e4ea66d5ab54a62011513c2f5c52a5906badb0f52f8a4d61fad78cc5ab411f74",
+  "settings_how_you_learn": "6b5bc872dbc627446b5293c8affc1e9d788783c32fa70b60d2a8359b1ada6925",
   "settings_licenses": "88faf8ac61a4bca320672d1aa30b601cd42f6d7997b1c16860f8bc5d71e9e192",
   "settings_licenses_read": "05b805a7c999c8caa32345d0b590b2d7d06f9e8d8fd1c8f780a36893218105a8",
   "settings_licenses_website": "c52688637b890e701c6d750072b8f001b40e8d0ad84535bb5a235b973b5f82c5",
@@ -43,6 +45,7 @@
   "settings_reminders_off": "5610905d31dbcfa3e77ee60007445b67fb88038e4e0e88e018547d696f65aea2",
   "settings_save": "b9ab5944cece2671e669cac4b45ea853d6580313f57916ad0f9545e2324113b0",
   "settings_saved": "2358a573b1ccc9a979d1795a99bb25cc5dd1a5e96e88751e27f4faaf8243b0f4",
+  "settings_saying_example": "f7f266bb0f9bea6377e0b97fb274ba2ab9ee8cad6dc74a64a14bb5e601ab6dd5",
   "settings_your_account": "0145cb409865a53ca6938f0841766636da313c256bbed23d34725d81a72e9943",
   "settings_your_data": "86660be01fc723ff57a1b15bc9aa3f0eae47b00bfa557e32983e00bed388bb0a"
 }
@@ -103,4 +106,7 @@
     <string name="settings_home_country_none">Nicht angegeben</string>
     <!-- Beside the About you row in Settings: how many of its questions the learner answered, such as “4 of 10”. -->
     <string name="settings_about_you_value">%1$s von %2$s</string>
+    <string name="settings_how_you_learn">Wie du lernst</string>
+    <string name="settings_edit_saying">Bearbeiten</string>
+    <string name="settings_saying_example">Erklärungen mit Fußballbeispielen</string>
 </resources>
