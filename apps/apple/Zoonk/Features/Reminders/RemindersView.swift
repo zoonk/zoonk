@@ -26,7 +26,7 @@ struct RemindersView: View {
             "Reminders", table: "Reminders", comment: "Title of the reminders settings page"))
       }
 
-      if let reminder = reminders.reminder.value, newsletterSettled {
+      if case .loaded(let reminder) = pageState {
         Section {
           emailRow(reminder)
           pushRows(reminder)
@@ -94,7 +94,7 @@ struct RemindersView: View {
         }
       }
     }
-    .loads(reminders.reminder, reminders.newsletter)
+    .loads(reminders.reminder, reminders.newsletter, retriesAFailure: true)
     .task(id: scenePhase) {
       if scenePhase == .active {
         notificationsOff = await reminders.notificationsDenied()
@@ -108,21 +108,18 @@ struct RemindersView: View {
     }
   }
 
-  /// The newsletter's switch comes with the page, never after it; a guest's empty answer or a
-  /// failed read leaves it out.
-  private var newsletterSettled: Bool {
-    switch reminders.newsletter.state {
-    case .idle, .loading: false
-    case .loaded, .empty, .failed: true
-    }
-  }
-
+  /// The newsletter's switch comes with the page, never after it; only a guest's or an unverified
+  /// account's empty answer leaves it out.
   private var pageState: LoadState<StudyReminder> {
-    if case .loaded = reminders.reminder.state, !newsletterSettled {
-      return .loading
+    guard case .loaded = reminders.reminder.state else {
+      return reminders.reminder.state
     }
 
-    return reminders.reminder.state
+    switch reminders.newsletter.state {
+    case .idle, .loading: return .loading
+    case .failed(let error): return .failed(error)
+    case .loaded, .empty: return reminders.reminder.state
+    }
   }
 
   @ViewBuilder
