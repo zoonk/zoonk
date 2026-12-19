@@ -22,6 +22,6 @@ export const POST = withApiErrorBoundary(
     }
 
     const { status: _status, ...body } = result;
-    return NextResponse.json(body);
+    return NextResponse.json({ ...body, next: null });
   },
 );

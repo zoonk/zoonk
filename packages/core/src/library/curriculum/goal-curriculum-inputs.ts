@@ -223,6 +223,20 @@ function toSourceCourse(
   );
 }
 
+async function loadMaterialAndReferences({
+  goalId,
+  productId,
+}: {
+  goalId: string;
+  productId: string | null;
+}) {
+  const material = await loadGoalMaterial(goalId);
+  const ownMaterial = material.length > 0;
+  const references = await listGoalReferences({ goalId, ownMaterial, productId });
+
+  return { material, references };
+}
+
 export async function loadGoalCurriculumInputs(
   goalId: string,
 ): Promise<GoalCurriculumInputs | null> {
@@ -236,9 +250,8 @@ export async function loadGoalCurriculumInputs(
 
   const planGraph = parsePlanGraph(goal.plan?.graph);
 
-  const [references, material, details, planCourses] = await Promise.all([
-    listGoalReferences({ goalId, productId: goal.productId }),
-    loadGoalMaterial(goalId),
+  const [{ material, references }, details, planCourses] = await Promise.all([
+    loadMaterialAndReferences({ goalId, productId: goal.productId }),
     loadGoalLevelDetails(goal),
     loadPlanCourses({ goal, graph: planGraph }),
   ]);

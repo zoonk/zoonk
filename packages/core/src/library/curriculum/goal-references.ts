@@ -7,7 +7,9 @@ const MAX_REFERENCES = 3;
 
 const REFERENCE_SELECT = { extractedText: true, title: true } as const;
 
-async function loadSources({ goalId, productId }: { goalId: string; productId: string | null }) {
+type ReferenceRequest = { goalId: string; ownMaterial: boolean; productId: string | null };
+
+async function loadSources({ goalId, ownMaterial, productId }: ReferenceRequest) {
   if (productId) {
     const pageIds = await listProductPageIds({ id: productId });
 
@@ -24,16 +26,22 @@ async function loadSources({ goalId, productId }: { goalId: string; productId: s
       orderBy: { createdAt: "asc" },
       select: { source: { select: REFERENCE_SELECT } },
       take: MAX_REFERENCES,
-      where: { goalId, source: { extractedText: { not: null } } },
+      where: {
+        goalId,
+        source: { extractedText: { not: null }, ...(!ownMaterial && { visibility: "public" }) },
+      },
     })
     .then((linked) => linked.map(({ source }) => source));
 }
 
-/** A product goal's references are its product's official pages, which no learner row links. */
-export async function listGoalReferences(input: {
-  goalId: string;
-  productId: string | null;
-}): Promise<{ text: string; title: string }[]> {
+/**
+ * A product goal's references are its product's official pages, which no learner row links. The
+ * learner's uploads are references only once they make the goal's content private (`ownMaterial`):
+ * one still being read would otherwise reach a shared plan's prompts.
+ */
+export async function listGoalReferences(
+  input: ReferenceRequest,
+): Promise<{ text: string; title: string }[]> {
   const sources = await loadSources(input);
 
   return sources.flatMap((source) =>

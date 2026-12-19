@@ -1,4 +1,5 @@
 import { STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-contract";
+import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { goalSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -7,6 +8,7 @@ import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { cliTokenFixture } from "../../../auth/src/_test-utils/cli-tokens";
 import { listOwed } from "../_test-utils/follow-ups";
+import { requestGoalRebuild } from "../goals/goal-rebuild-follow-up";
 import { repairSharedGoalPlans } from "./repair-shared-goal-plans";
 
 async function signInStaff(scopes: string[]) {
@@ -68,12 +70,38 @@ describe(repairSharedGoalPlans, () => {
 
     await expect(
       repairSharedGoalPlans({ apply: true, goalId: classTest.goal.id }),
-    ).resolves.toMatchObject({ rebuilt: 1, status: "ready" });
+    ).resolves.toMatchObject({ queued: 1, status: "ready" });
 
     await expect(listOwed(classTest.user.id)).resolves.toStrictEqual([
       {
-        input: { admitted: true, goalId: classTest.goal.id },
+        input: { goalId: classTest.goal.id, staffRepair: true },
         key: classTest.goal.id,
+        kind: "rebuildGoalCurriculum",
+      },
+    ]);
+
+    await expect(
+      repairSharedGoalPlans({ apply: true, goalId: classTest.goal.id }),
+    ).resolves.toMatchObject({ queued: 0, status: "ready" });
+  });
+
+  it("keeps a failed repair rebuild free for the learner when they retry it", async () => {
+    const { goal, user } = await privateGoal({ classTest: true });
+
+    await signInStaff([STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]);
+    await repairSharedGoalPlans({ apply: true, goalId: goal.id });
+
+    await prisma.followUp.updateMany({
+      data: { failedAt: new Date() },
+      where: { key: goal.id, kind: "rebuildGoalCurriculum" },
+    });
+
+    await requestGoalRebuild(await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }));
+
+    await expect(listOwed(user.id)).resolves.toStrictEqual([
+      {
+        input: { goalId: goal.id, staffRepair: true },
+        key: goal.id,
         kind: "rebuildGoalCurriculum",
       },
     ]);

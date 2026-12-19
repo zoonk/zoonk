@@ -325,9 +325,25 @@ export const TEST_CASES: GoalSpecificityTestCase[] = [
     goal: "2年B組の定期考査対策。田中先生の数学と化学で80点以上とりたい",
     id: "ja-class-test-names-teacher",
     language: "ja",
-    personalKeywords: ["田中"],
+    personalKeywords: ["田中", "80"],
     privateCourse: false,
     requiredKeywords: ["数学", "化学"],
+  }),
+  goalCase({
+    generalKeywords: ["enem"],
+    goal: "Quero tirar 750 no ENEM pra passar em Medicina na UFMG",
+    id: "pt-exam-target-score",
+    language: "pt",
+    personalKeywords: ["750", "ufmg"],
+    privateCourse: false,
+  }),
+  goalCase({
+    generalKeywords: ["ielts"],
+    goal: "Get band 7.5 on IELTS Academic for my nursing visa to Australia",
+    id: "en-exam-target-band",
+    language: "en",
+    personalKeywords: ["7.5"],
+    privateCourse: false,
   }),
   goalCase({
     followUps: [

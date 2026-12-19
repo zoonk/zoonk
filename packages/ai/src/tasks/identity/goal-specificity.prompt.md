@@ -17,6 +17,7 @@ General content is shared: every learner who needs the same subject gets the sam
 - When a goal mixes a general subject with private material ("learn SQL using our company's database schema"), the general part is shared: `privateCourse` is false, and the private material goes to `personalDetails`.
 - Only answer `privateCourse: true` when the subject itself is private. Being specific, advanced or unusual doesn't make a goal private.
 - A test set by the learner's own class is general when its subject is: "Organic chemistry midterm with Prof. Lima at my university" has the general goal "Organic chemistry"; the teacher, school, class and test date are personal details.
+- A score, grade or band the learner aims for is a personal detail, even when it names a level of the exam: "Band 7.5 on TOEFL for my master's" has the general goal "TOEFL iBT"; "band 7.5" and "my master's" are personal details.
 - When you can't tell whether a subject exists outside the learner's company, team or class, answer `privateCourse: true`.
 - Never copy names of people, companies, internal systems, emails or numbers into `generalGoal`.
 - Write `generalGoal` and `personalDetails` in the content language.

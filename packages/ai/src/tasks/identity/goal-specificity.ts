@@ -13,14 +13,17 @@ import systemPrompt from "./goal-specificity.prompt.md";
  * every case at 0.91 s p50 for $0.13/1k; Haiku 5.5 scored 9.90 (it invented an occupation) at
  * 1.63 s for $0.08/1k, and a blind GPT-6.1 Sol read found 2 Ember wins and 19 ties. Ember's
  * provider refuses some hostile course requests, but Ember answered all 8 legitimate goals a filter
- * might misread, such as pentesting or lethal doses; Haiku and Luna (9.71) fall back. Jev decided
+ * might misread, such as pentesting or lethal doses; Luna (9.71) falls back. Jev decided
  * all 21 at half Haiku's cost but can't write the shareable goal and the personal details apart.
  * Muse Ember 1.1 replaced 1.0 on 9 Dec 2026: on 35 cases it labeled 100% (1.0 98.6%) at 1.1 s
  * against 1.7 s p50 for $0.09 against $0.14/1k at list price.
+ * On 19 Dec 2026 class tests and follow-up answers joined the cases (45, 3 runs each): Ember and
+ * Luna split every one cleanly, while Haiku kept a learner's "80 points or more" target in a shared
+ * Japanese goal and dropped the subject a follow-up answer named, so Luna is the only fallback.
  */
 const defaultModel = "meta/muse-ember-1.1";
 const defaultReasoning: Reasoning = "none";
-const fallbackModels = ["anthropic/claude-haiku-5.5", "openai/gpt-6-luna"] as const;
+const fallbackModels = ["openai/gpt-6-luna"] as const;
 
 export const goalSpecificitySchema = z.object({
   generalGoal: z.string().nullable(),

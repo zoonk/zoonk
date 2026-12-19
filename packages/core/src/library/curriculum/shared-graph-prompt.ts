@@ -6,7 +6,7 @@ import { getString, isJsonObject } from "@zoonk/utils/json";
 import { LANGUAGE_CODE_PATTERN, getLanguageName } from "@zoonk/utils/languages";
 import { z } from "zod";
 import { type OnboardingQuestion } from "../../view-models/onboarding/onboarding-contract";
-import { isClassTest } from "../../view-models/onboarding/onboarding-steps";
+import { getFollowUps, isClassTest } from "../../view-models/onboarding/onboarding-steps";
 import { type CurriculumScope } from "./curriculum-scope";
 import { type GoalCurriculumInputs } from "./goal-curriculum-inputs";
 
@@ -51,8 +51,9 @@ export function toSharedContext(
 }
 
 /**
- * The exam's notice names it once one is linked; until then, the exam onboarding understood. A
- * class's own test has only its class's name for it, so it gets none.
+ * The exam's notice names it once one is linked; until then, the exam onboarding understood
+ * without asking about it. A class's own test, or a goal its follow-up answers narrowed, may have
+ * only its class's name for it, so it gets none and its classifier's subject names it.
  */
 export function toExamIdentity({
   details,
@@ -61,8 +62,10 @@ export function toExamIdentity({
   details: unknown;
   exams: readonly { name: string }[];
 }): string | null {
-  const said =
-    isJsonObject(details) && !isClassTest(details) ? getString(details, "examName") : null;
+  const understood =
+    isJsonObject(details) && !isClassTest(details) && getFollowUps(details).length === 0;
+
+  const said = understood ? getString(details, "examName") : null;
 
   return exams[0]?.name ?? (said?.trim() || null);
 }

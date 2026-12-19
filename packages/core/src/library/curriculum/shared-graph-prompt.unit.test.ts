@@ -95,9 +95,11 @@ describe(toExamIdentity, () => {
     expect(toExamIdentity({ details: { targetPosition: "Analista" }, exams: [] })).toBeNull();
   });
 
-  it("never names a class's own test by what its class calls it", () => {
-    const details = { classTest: true, examName: "Prova do Prof. Lima, turma 3B" };
+  it("never names a class's own test, or one follow-up answers narrowed, by what its class calls it", () => {
+    const examName = "Prova do Prof. Lima, turma 3B";
+    const followUps = [{ answer: "Cálculo", question: "Qual matéria?" }];
 
-    expect(toExamIdentity({ details, exams: [] })).toBeNull();
+    expect(toExamIdentity({ details: { classTest: true, examName }, exams: [] })).toBeNull();
+    expect(toExamIdentity({ details: { examName, followUps }, exams: [] })).toBeNull();
   });
 });

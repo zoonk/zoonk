@@ -8,6 +8,7 @@ import {
 } from "@zoonk/testing/fixtures/products";
 import {
   examBlueprintFixture,
+  goalSourceFixture,
   learnerSourceFixture,
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
@@ -230,6 +231,24 @@ describe(loadGoalCurriculumInputs, () => {
     expect(owned.context).toMatch(/Professora/u);
 
     expect(shared.ownLevel).toBe("none");
+  });
+
+  it("keeps an upload still being read out of the goal's references, which a shared plan reads", async () => {
+    const user = await userFixture();
+    const goal = await goalFixture({ kind: "exam", userId: user.id });
+
+    const upload = await sourceFixture({
+      extractedText: "Lista do Prof. Lima, turma 3B",
+      readState: "owed",
+      visibility: "private",
+    });
+
+    await goalSourceFixture({ goalId: goal.id, sourceId: upload.id });
+
+    await expect(loadGoalCurriculumInputs(goal.id)).resolves.toMatchObject({
+      hasMaterial: false,
+      references: [],
+    });
   });
 
   it("writes a class test's shared graph from its general subject, never the class's name for the test or the learner's answers", async () => {

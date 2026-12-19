@@ -2,7 +2,8 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
-import { writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { parsePlanGraph } from "../plans/path/plan-state";
 import { getFollowUps, isClassTest } from "../view-models/onboarding/onboarding-steps";
 import { getRepairActor } from "./_utils/repair-actor";
 
@@ -12,17 +13,38 @@ export type SharedGoalPlansRepair =
       status: "ready";
       /** Each goal whose plan only a class test or follow-up answers made private. */
       goals: { goalId: string; privateSkills: number }[];
-      rebuilt: number;
+      /** Rebuilds this call asked for; a goal already waiting on one isn't asked again. */
+      queued: number;
     };
 
 /**
  * Class tests and goals with follow-up answers used to make every skill, lesson and course of
  * their plan private. This lists those goals with no material of the learner's own, or the one of
  * `goalId`. Applying needs the repair scope and rebuilds each plan under the release's scope rule,
- * as admitted work: it takes nothing from the learner's allowance. A rebuilt plan teaches in shared
- * courses, so running it again finds nothing left. The old private rows stay the learner's, with
- * the answers they hold.
+ * as staff work: no run or retry of it takes from the learner's allowance. A rebuilt plan whose
+ * subject is general teaches in shared courses and isn't listed again; one the classifier still
+ * finds private stays listed. The old private rows stay the learner's, with the answers they hold.
  */
+function askRebuild({ id, userId }: { id: string; userId: string }): Promise<boolean> {
+  return writeLearnerChange({ userId }, async (tx) => {
+    const pending = await tx.followUp.count({
+      where: { failedAt: null, key: id, kind: "rebuildGoalCurriculum", userId },
+    });
+
+    if (pending > 0) {
+      return unchanged(false);
+    }
+
+    await oweFollowUps({
+      db: tx,
+      followUps: [{ input: { goalId: id, staffRepair: true }, kind: "rebuildGoalCurriculum" }],
+      userId,
+    });
+
+    return true;
+  });
+}
+
 export async function repairSharedGoalPlans({
   apply,
   goalId,
@@ -43,7 +65,7 @@ export async function repairSharedGoalPlans({
 
   const candidates = await prisma.goal.findMany({
     orderBy: { id: "asc" },
-    select: { details: true, id: true, userId: true },
+    select: { details: true, id: true, plan: { select: { graph: true } }, userId: true },
     where: {
       goalSources: { none: { origin: "upload" } },
       id: goalId,
@@ -60,26 +82,19 @@ export async function repairSharedGoalPlans({
   const goals = await Promise.all(
     owed.map(async (goal) => ({
       goalId: goal.id,
-      privateSkills: await prisma.skill.count({ where: { ownerId: goal.userId } }),
+      privateSkills: await prisma.skill.count({
+        where: {
+          id: { in: parsePlanGraph(goal.plan?.graph).skills.map(({ skillId }) => skillId) },
+          visibility: "private",
+        },
+      }),
     })),
   );
 
-  if (apply) {
-    await Promise.all(
-      owed.map(({ id, userId }) =>
-        writeLearnerChange({ userId }, (tx) =>
-          oweFollowUps({
-            db: tx,
-            followUps: [{ input: { admitted: true, goalId: id }, kind: "rebuildGoalCurriculum" }],
-            userId,
-          }),
-        ),
-      ),
-    );
-  }
+  const asked = apply ? await Promise.all(owed.map((goal) => askRebuild(goal))) : [];
+  const queued = asked.filter(Boolean).length;
 
-  const rebuilt = apply ? owed.length : 0;
-  audit({ apply, goals: goals.length, rebuilt, status: "ready" });
+  audit({ apply, goals: goals.length, queued, status: "ready" });
 
-  return { goals, rebuilt, status: "ready" };
+  return { goals, queued, status: "ready" };
 }
