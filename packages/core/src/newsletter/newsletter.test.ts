@@ -68,6 +68,39 @@ describe("newsletter", () => {
     });
   });
 
+  it("keeps an account's off even when its address was never on, so a typed signup can't turn it on", async () => {
+    const user = await userFixture();
+    mockAccountSession({ user });
+
+    await setNewsletter({ locale: "ko", subscribed: false });
+
+    await subscribeEmailToNewsletter({
+      email: user.email.toLowerCase(),
+      locale: "ko",
+      source: "blog",
+    });
+
+    await expect(getNewsletter()).resolves.toMatchObject({ newsletter: { subscribed: false } });
+  });
+
+  it("keeps when an address first subscribed when the account turns on an address that's already on", async () => {
+    const user = await userFixture();
+    mockAccountSession({ user });
+    const email = user.email.toLowerCase();
+
+    await subscribeEmailToNewsletter({ email, locale: "pt", source: "blog" });
+    const before = await findRow(email);
+
+    await setNewsletter({ locale: "it", subscribed: true });
+
+    await expect(findRow(email)).resolves.toMatchObject({
+      locale: "it",
+      source: "blog",
+      subscribedAt: before?.subscribedAt,
+      userId: user.id,
+    });
+  });
+
   it("is deleted with the account that turned it on", async () => {
     const user = await userFixture();
     mockAccountSession({ user });
