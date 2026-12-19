@@ -14,7 +14,7 @@
   "tutor_about_subject": "2849f9c0e3f78a2fa6e30739dd89fd2db9ef6115e09ca6ed16dedff27d08f0c6",
   "tutor_about_task": "dda5cc27b23d4d1c7827e2a42e36c66b8e6a3079b3ef5650461b91b278111038",
   "tutor_answer_failed": "490ac0131fa7c01580e0102dcbd6979faa6c115a58459a145965df2c821dae10",
-  "tutor_apply_here_lessons": "34177b5816373c4157e7a2d1690828758b6a2747bbcd0b5d877ced6ba000632c",
+  "tutor_apply_here_lessons": "f3969c2b46dbdf7ce28613dcbe689c86500f6bd27a760a47439102345c038fe8",
   "tutor_ask": "fd4b6c4dbd47900348e273c5558fcdbd747e22ba9c8d4b7ba2de42b85b77e437",
   "tutor_ask_answer": "1dcf7827014f35556abe72d5450edcdbfc55d0a35dde598e0770d2f21667df81",
   "tutor_ask_call": "bc0ac18f217498043e5f40dd67a078f6aa691311cf572a60dd5b986d926e0798",
@@ -151,7 +151,7 @@
   "tutor_suggest_walk_through": "6bcaa8d67d49819e18624a1f210759b4e99d2ac74609dee230d0a502b2983123",
   "tutor_suggest_why": "4878881b5362962c8b98325b1958428cc4b2d519b0a0b00024e0ad46c4703271",
   "tutor_tables": "fca9fe62f7a6a077629164b221db8375a156ab450dbc222525233b040eb81661",
-  "tutor_teaching_undone": "aae65f0ce6238a794f5eb82a4f4459fb1bcd78e5be8695a437a38a979ed59ea5",
+  "tutor_teaching_undone": "377592b97ad955ddf6f1f2be9b13e0d7dea8b353e24cc44dd4d0188931c13e8e",
   "tutor_thinking": "440c86e572aa0f8afa029ac45b76656883eeaa6b696eb5c995a22ef74eea1acb",
   "tutor_timelines": "d7e986e876438b9af1125ffb9c89c5f62968e57efa46bb04c2559f00c37d9768",
   "tutor_today": "4c2b31c701b0e07eeb7058fad13e323a87610e39e9bd3463f63fecc47d2f4ae6",
@@ -359,6 +359,6 @@
     <string name="tutor_charts">Grafici</string>
     <string name="tutor_timelines">Linee del tempo</string>
     <string name="tutor_worked_steps">Passaggi svolti</string>
-    <string name="tutor_apply_here_lessons">Applica a questa lezione e alle successive</string>
-    <string name="tutor_teaching_undone">Modifica annullata. Le tue lezioni restano come prima.</string>
+    <string name="tutor_apply_here_lessons">Usa nelle mie lezioni</string>
+    <string name="tutor_teaching_undone">Operazione annullata.</string>
 </resources>

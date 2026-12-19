@@ -14,7 +14,7 @@
   "tutor_about_subject": "fa83858fdbca3d33575f9998b42e263853c0e0449d748d382974dc78890fbbf6",
   "tutor_about_task": "b76e6722812774922de3af53ea64a81a09f6018765cfdaf572bcaf67b7bd2615",
   "tutor_answer_failed": "c8839843388b828607b7a8bbff89bfc918bd6aa31d7dd88dd8930abd61c296b4",
-  "tutor_apply_here_lessons": "7a905fdfe050689a5399f28ee1d28f0ff0f6f49a565c518000593ccda1f95d46",
+  "tutor_apply_here_lessons": "9927f092e7636221b5f8cad76d294794f26af7aa978fa60802a189f5fd071899",
   "tutor_ask": "b1b5edd397e4e1089b1d391323ce5274d3a372bab8d444e2d8fd99185541fc1f",
   "tutor_ask_answer": "98508c95925c63609a0e2e085c69956cc9014e17c3649aa283b3d9d22c21fe30",
   "tutor_ask_call": "cf29f44d237fe7fa350d5ae760beb54320d6997ccbbe7f0b707775cf7e5cd8d5",
@@ -151,7 +151,7 @@
   "tutor_suggest_walk_through": "6229df574dc44af3d1e305d59d5ff0a9b0320c161facfe79ba48476848572789",
   "tutor_suggest_why": "e251a81868f081b16f3d0bb6de2f2950d04b54254f425a8b409939c097735ba3",
   "tutor_tables": "e6ae3013bbb3a218a4c0e0daf511a4cfd12eae4f8eaba6faf85b960cee8d65dc",
-  "tutor_teaching_undone": "40fbf84591f3e52f5bc2a31a06fc58c936beed655336900369ca3df847e957ec",
+  "tutor_teaching_undone": "0e0ad53d1234fa9fbf94e5947db7549233c7b5352f5d88f88ed83a3ffbfa1f9c",
   "tutor_thinking": "6198d274bddaa35b31ee434756765afdcf75cfb7a0e0178857c2c871290c332e",
   "tutor_timelines": "2af7a495184da1a014b02f4293614089f656b99eda146d1dfccd2ae69e20e4f7",
   "tutor_today": "b035bf1c59b5b2f95d6af2cb0feb76cee50e2a3149aac8bd539da400d0fa0d55",
@@ -359,6 +359,6 @@
     <string name="tutor_charts">Graphiques</string>
     <string name="tutor_timelines">Frises chronologiques</string>
     <string name="tutor_worked_steps">Étapes de résolution</string>
-    <string name="tutor_apply_here_lessons">Appliquer ici et aux prochaines leçons</string>
-    <string name="tutor_teaching_undone">Annulé. Tes leçons restent comme avant.</string>
+    <string name="tutor_apply_here_lessons">Utiliser dans mes leçons</string>
+    <string name="tutor_teaching_undone">Action annulée.</string>
 </resources>

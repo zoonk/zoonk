@@ -14,7 +14,7 @@
   "tutor_about_subject": "a86ce092ed4634ee3014b877079c50b4234d815ab2bfb14c424b77abfe820a1b",
   "tutor_about_task": "6a748431b91c27f33300c4f368cdac33dd63deac173fba9d71bd0effa83e925e",
   "tutor_answer_failed": "4183c5542cc12ebd5c0a778759e1bc94d764d22029ffce5cbd9af29b0596d060",
-  "tutor_apply_here_lessons": "38e0ef9165949e48d81381db046c5e0deebeae1d40753711af4ae819245ce039",
+  "tutor_apply_here_lessons": "f3bef0e558d75af04c3111c9c172708a43cd374668cba703da869f304a69ba06",
   "tutor_ask": "409b6d27868c89adfdf58e8d9d85000d760d246771514abf4bd021d2d354ad0e",
   "tutor_ask_answer": "4911c1da5e05664d8bd0a51608a3acfb42f0ed29fa2615931176b6afccd44b17",
   "tutor_ask_call": "73ffd4eea7ded429b5f25f1035f11d07b08808e15e423f8423798117336ec098",
@@ -151,7 +151,7 @@
   "tutor_suggest_walk_through": "0894aa14fb0bcc3693ffc758f19838387b43c28d21be265fc6a7e66d2b51b774",
   "tutor_suggest_why": "67be807eaa8e9dca478750be0de8ae78ea06d234973460fbee706f672c3271b9",
   "tutor_tables": "5be8c44a4d56f6cd203e834e005e1214564df78661e1df3e6d1292dec8b45e44",
-  "tutor_teaching_undone": "72954939db002da3b854ac08fb4c51b25446ce2a734ba1242b6624f5c8b13ac0",
+  "tutor_teaching_undone": "3a5856e19d6b68ac77a1a7c2779877ce69d2d03d03bf82b80fd40f9baa87fcc9",
   "tutor_thinking": "8d539ef13e07a301b1da74bf592babb7f5e6eb09861d9d12c953dc00b38d5563",
   "tutor_timelines": "505861530296c8c63233bd38fbe569f8eb0f0957d704d272c9b90bf2f1590876",
   "tutor_today": "746857dc2294d8fb6e0f474c6724eb4b8a671317805fe4d62a89246b36ab5095",
@@ -353,6 +353,6 @@
     <string name="tutor_charts">Grafikler</string>
     <string name="tutor_timelines">Zaman çizelgeleri</string>
     <string name="tutor_worked_steps">Çözüm adımları</string>
-    <string name="tutor_apply_here_lessons">Bu derse ve sonraki derslere uygula</string>
-    <string name="tutor_teaching_undone">Geri alındı. Derslerin değişmeden kaldı.</string>
+    <string name="tutor_apply_here_lessons">Derslerimde kullan</string>
+    <string name="tutor_teaching_undone">Geri alındı.</string>
 </resources>

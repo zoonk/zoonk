@@ -14,7 +14,7 @@
   "tutor_about_subject": "587b7312696a553a886d54e402f886f8c5b17573168124e6d43eb6f2ce9dfa36",
   "tutor_about_task": "67cbe5e12e0b36b362d9c51ecf5ea3396691b8a75ba356b9cf0f982b91d09942",
   "tutor_answer_failed": "63078231bac972e0c8e2d182f2071b7a6ae9995cd5f655d6e247c85e6fe7c55e",
-  "tutor_apply_here_lessons": "847b6b8123aa459a87ddb1c479c9503429c2533ef3e4b0bb464ec1a295d84840",
+  "tutor_apply_here_lessons": "37ecf3424821cfc55c17891a8176029f5713f97f756a01491e66490f65b19bd5",
   "tutor_ask": "59535619a20b04f59e18d7ebeaad5657a6a1cb16e5c80cef157140047f9d36a2",
   "tutor_ask_answer": "55870d00a3b434efdded72900fdab4c4b55ef25736d8b5bd633672d44a5497b6",
   "tutor_ask_call": "4134775ba773a4ba3c23955c6d3fddf61ae4b2602f6ceda2995407fee3ed6de6",
@@ -151,7 +151,7 @@
   "tutor_suggest_walk_through": "4e291482ee5ccc313e837137f9313f0a281e310a14b5635c4aeedc73ea665036",
   "tutor_suggest_why": "d83f6b1ed7be5b8ce1a3ce44f493496267994d30059f90e63e0a47306e55d7ad",
   "tutor_tables": "e6022974d273e18e749b8cdb16f808ab818f5d519f50aa6546ca7034c4bfc6b3",
-  "tutor_teaching_undone": "6f2bf1247716483a7ff2bedee6c12ff773c43eec62a9b8b8bab0e17c7eec6570",
+  "tutor_teaching_undone": "77ad4c6c5ac487723dc2186ad15416fb1ab437f277fe8f515172287f599cc1b2",
   "tutor_thinking": "480234a0ce4b39601f69d3aafd9059c29d2372d05b8307e99c89d96702df3c33",
   "tutor_timelines": "45728949c27cda444f22a137fe31bd027bd89f0f000e47500dc76b6f70fa5bed",
   "tutor_today": "6a6c5b8872b324a27155c2a5e1531309a2dbf44fbec67f4630a4198cd2445108",
@@ -359,6 +359,6 @@
     <string name="tutor_charts">Gráficas</string>
     <string name="tutor_timelines">Líneas de tiempo</string>
     <string name="tutor_worked_steps">Pasos resueltos</string>
-    <string name="tutor_apply_here_lessons">Aplicar aquí y a las próximas lecciones</string>
-    <string name="tutor_teaching_undone">Se deshizo el cambio. Tus lecciones siguen igual.</string>
+    <string name="tutor_apply_here_lessons">Usar en mis lecciones</string>
+    <string name="tutor_teaching_undone">Se deshizo el cambio.</string>
 </resources>

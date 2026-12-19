@@ -14,7 +14,7 @@
   "tutor_about_subject": "19314fd258a430bda7cee32cd36a46c9f852bcdbddee06af521f00226e404c45",
   "tutor_about_task": "87fb63da58fc7bcc70fd422467a9553f360ca521e833c8e8038164da17d31073",
   "tutor_answer_failed": "6446ec3d9408314cde04027b378f4d2fa59a29843fe1928a3af51daed06780b5",
-  "tutor_apply_here_lessons": "a3ec1caa97a8b4b4409efe857558739a837569b476d3c1981475d86b0976e312",
+  "tutor_apply_here_lessons": "be53022ae984eec3deefce605ec3e1da83e9c62a235ad4763cf15ba901ba9395",
   "tutor_ask": "edc82a240b72e8258056355d5efbd1224bb709d7507fed75b2153e5be81e4851",
   "tutor_ask_answer": "d5da4c1615cd67f0b316446eaf055fb44ffb0cdd53099724df175af894653695",
   "tutor_ask_call": "bf0a006893418e339f08824151157e721ba2a076c8cda553f635401b285a61bc",
@@ -151,7 +151,7 @@
   "tutor_suggest_walk_through": "ea02058ee9ece5620469bf76ecb17de70a22e48a88787b95f7573567574f070c",
   "tutor_suggest_why": "bd0c2dea826c4458ebf9dcc3cc81d20bdea2a47300e28817feca707223b49ce6",
   "tutor_tables": "9202cbf1e6278fe6e15dc9785acc1dcfa542ac69711a39b595ff4fc6985540d3",
-  "tutor_teaching_undone": "19893b95bcc62c66f1138666abe21b71a1af3d0f5b8395841f5e52dc40f4a12c",
+  "tutor_teaching_undone": "b1ea97a9de93d081c7c97d853a96c23b8d427477341d3f0c07d64088998b6508",
   "tutor_thinking": "1b8b6e7640387b4d4ef5030e2cc200bbdce00d8dc1cf72473b673367e602314d",
   "tutor_timelines": "4f34e35b7f57aba5da284d4c76e2ad544f5ad9e4a40e3a61c2818b0569a864df",
   "tutor_today": "87a1601ee66715300d3e762951f42d2f899b41077ad37106e3fed71c6ebafb5b",
@@ -353,6 +353,6 @@
     <string name="tutor_charts">Schaubilder</string>
     <string name="tutor_timelines">Zeitleisten</string>
     <string name="tutor_worked_steps">Vorgerechnete Schritte</string>
-    <string name="tutor_apply_here_lessons">Hier und auf kommende Lektionen anwenden</string>
-    <string name="tutor_teaching_undone">Rückgängig gemacht. Deine Lektionen bleiben, wie sie waren.</string>
+    <string name="tutor_apply_here_lessons">In meinen Lektionen verwenden</string>
+    <string name="tutor_teaching_undone">Rückgängig gemacht.</string>
 </resources>

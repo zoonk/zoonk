@@ -14,7 +14,7 @@
   "tutor_about_subject": "d085ae4a9b6934572af19810037a48aa35cec0d11a83041cb820918f899b4456",
   "tutor_about_task": "e95bc457a947c75567c9aba6da040f20303870f76e6f09c8245e72884bf3e14c",
   "tutor_answer_failed": "cfe9899ddfc674d22c35666189602182fae9eab5bede3225930aa61f14c71139",
-  "tutor_apply_here_lessons": "3a10209a33daea34cb7f9f2e1bd3f667d77f17ec0fe1074ad67e5ecee6dff7b3",
+  "tutor_apply_here_lessons": "dcd276e5d091b3eeedd07c840e7db3d28c0e91dfdbddd58cf09d297f4f7f94b2",
   "tutor_ask": "03c7eb043ecb7fa940943a12956f44e715dfddff43b0f99ea52fe5de679613fe",
   "tutor_ask_answer": "207cfc9be0c05764002dcec3228746689cd6d09e2917a240c4cfc158a583f156",
   "tutor_ask_call": "c065d984a7b0c17cd09d13fd2c4772471e2347394935917c58187c3958b91ad9",
@@ -151,7 +151,7 @@
   "tutor_suggest_walk_through": "d5f25c855ef2268b5d0833ea8bf765af9805088e3f39469ffa68ecd143934c75",
   "tutor_suggest_why": "9934aa39cc99dc99212a4a191f00256c3d2d66e1e509e336b1669eecb57c11a8",
   "tutor_tables": "95336921a0b4ef44c6600dafc0601a321ccf0f6a9bae0baa0883629de2a93cb9",
-  "tutor_teaching_undone": "385cb32409d6059f8b8dd14b695450c5235c21df9d7fa6bdc7adde125164ac48",
+  "tutor_teaching_undone": "4ccaf5c34dd3bec46ec5115d4f17cc888ac47b7299ced01ac3a36f8f8aaa4ca8",
   "tutor_thinking": "d99d23f778f97db05f53c1369cc8cdd428d7ad7baf90e9970146be0fecf1e3e6",
   "tutor_timelines": "16f0f5f1bbc5491643eefe414d3db97d77a419c08cc9a2a551f898f785a8cbf0",
   "tutor_today": "542dc0015f5e52338b132b63741f0c5afaf4fd56fd51065416d6be54012576a9",
@@ -347,6 +347,6 @@
     <string name="tutor_charts">차트</string>
     <string name="tutor_timelines">타임라인</string>
     <string name="tutor_worked_steps">풀이 과정</string>
-    <string name="tutor_apply_here_lessons">여기와 다음 레슨에 적용</string>
-    <string name="tutor_teaching_undone">되돌렸어요. 레슨은 이전 상태 그대로예요.</string>
+    <string name="tutor_apply_here_lessons">내 레슨에 적용하기</string>
+    <string name="tutor_teaching_undone">되돌렸어요.</string>
 </resources>

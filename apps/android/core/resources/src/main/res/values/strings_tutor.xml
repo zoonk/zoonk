@@ -203,6 +203,6 @@
     <string name="tutor_charts">Charts</string>
     <string name="tutor_timelines">Timelines</string>
     <string name="tutor_worked_steps">Worked steps</string>
-    <string name="tutor_apply_here_lessons">Prefer for explanations</string>
+    <string name="tutor_apply_here_lessons">Use in my lessons</string>
     <string name="tutor_teaching_undone">Undone.</string>
 </resources>

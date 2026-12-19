@@ -70,7 +70,7 @@ export function TutorTeachingCard({
   const cardRef = useRef<HTMLElement>(null);
   const t = useExtracted();
   const formName = useFormName();
-  const applyLabel = t("Prefer for explanations");
+  const applyLabel = t("Use in my lessons");
   const undoLabel = t("Undo");
   const statusLine = useStatusLine(change.status);
 

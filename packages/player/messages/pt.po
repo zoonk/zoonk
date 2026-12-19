@@ -4337,9 +4337,9 @@ msgid "Worked steps"
 msgstr "Resolução passo a passo"
 
 #: src/questions/tutor-teaching-card.tsx
-msgctxt "pPo9Xq"
-msgid "Prefer for explanations"
-msgstr ""
+msgctxt "8HOISU"
+msgid "Use in my lessons"
+msgstr "Usar nas minhas aulas"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

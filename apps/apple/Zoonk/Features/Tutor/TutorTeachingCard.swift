@@ -44,7 +44,7 @@ struct TutorTeachingCard: View {
             answer(.applied)
           } label: {
             Text(
-              "Prefer for explanations", tableName: "Tutor",
+              "Use in my lessons", tableName: "Tutor",
               comment: "Keeps this drawing on this lesson screen and the request for the goal.")
           }
           .buttonStyle(primaryAction?.changeStyle ?? .mainAction)

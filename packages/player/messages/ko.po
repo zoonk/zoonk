@@ -4337,9 +4337,9 @@ msgid "Worked steps"
 msgstr "풀이 과정"
 
 #: src/questions/tutor-teaching-card.tsx
-msgctxt "pPo9Xq"
-msgid "Prefer for explanations"
-msgstr ""
+msgctxt "8HOISU"
+msgid "Use in my lessons"
+msgstr "내 레슨에 적용하기"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"
