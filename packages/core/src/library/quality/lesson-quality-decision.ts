@@ -15,7 +15,7 @@ export async function recordLessonQualityDecision({
   blocking?: Problem[];
   lessonId: string;
   minor?: Problem[];
-  phase: LessonQualityPhase;
+  phase: Exclude<LessonQualityPhase, "practiceLoss">;
   reviewerRunId?: string | null;
   writerRunId?: string;
 }): Promise<void> {
@@ -41,6 +41,40 @@ export async function recordLessonQualityDecision({
       phase,
       reviewerRunId,
       writerRunId,
+    },
+    skipDuplicates: true,
+  });
+}
+
+type PracticeLoss = {
+  screen: number;
+  template: string;
+  reason: string;
+  stage: "plan" | "repair" | "retrofit";
+  part?: number;
+};
+
+export async function recordPracticeLosses({
+  lessonId,
+  losses,
+  runId,
+}: {
+  lessonId: string;
+  losses: PracticeLoss[];
+  runId: string;
+}): Promise<void> {
+  if (losses.length === 0) {
+    return;
+  }
+
+  await prisma.lessonQualityDecision.createMany({
+    data: {
+      blocking: losses,
+      lessonId,
+      minor: [],
+      outcome: "needsFix",
+      phase: "practiceLoss",
+      writerRunId: runId,
     },
     skipDuplicates: true,
   });

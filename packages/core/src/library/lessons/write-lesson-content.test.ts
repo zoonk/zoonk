@@ -252,6 +252,53 @@ describe(writeLessonContent, () => {
     );
   });
 
+  it("repairs a private practice before falling back to a check and recording the lost tool", async () => {
+    const user = await userFixture();
+    const { lesson, workflowRunId } = await createClaimedLesson({ ownerId: user.id });
+    const written = writtenTemperatureLesson();
+    const check = written.screens[7];
+
+    if (check?.kind !== "check") {
+      throw new Error("The application must be a check");
+    }
+
+    const broken = withScreen(written, 5, {
+      content: "{}",
+      kind: "activity",
+      template: "numberLine",
+    });
+
+    const fallback = withScreen(written, 5, {
+      ...check,
+      basis: { quote: "First climb to zero: that takes 3 degrees.", screen: 3 },
+      question: "Where does the dot stop after the rise?",
+    });
+
+    mockDraft(broken);
+    mockFix({ changedScreens: [], lesson: broken });
+    const fixed = mockFix({ changedScreens: [5], lesson: fallback });
+
+    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
+      { status: "published" },
+    );
+
+    const steps = await listSteps(lesson.id);
+
+    expect(steps[5]).toMatchObject({ kind: "check", runId: fixed.runId });
+
+    await expect(
+      prisma.lessonQualityDecision.findMany({ where: { lessonId: lesson.id } }),
+    ).resolves.toMatchObject([
+      {
+        blocking: [
+          { reason: "invalidContent", screen: 5, stage: "repair", template: "numberLine" },
+        ],
+        phase: "practiceLoss",
+        writerRunId: fixed.runId,
+      },
+    ]);
+  });
+
   it("holds back a lesson that still fails after its fix pass", async () => {
     const { lesson, workflowRunId } = await createClaimedLesson();
 

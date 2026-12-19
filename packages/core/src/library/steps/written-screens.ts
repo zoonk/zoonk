@@ -6,6 +6,7 @@ import { validateActivity, validateExploreActivity } from "../activities/validat
 import { type DrawnScreen } from "../quality/drawn-screens";
 import { type SourceVersion } from "../sources/content-review-flags";
 import { type MathCheckInput, toMathCheckContent } from "./_utils/math-check-content";
+import { practiceAnswerProblem } from "./_utils/practice-answer";
 import { describeContentIssues, safeParseStepContent } from "./contract/step-contract";
 
 export type ScreenMathItem = Omit<MathCheckInput, "correctReason">;
@@ -21,7 +22,7 @@ export type ConvertedScreen =
     }
   | { ok: false; problems: string[] };
 
-type ConvertOptions = { language: string; allowImage: boolean };
+type ConvertOptions = { language: string; allowImage: boolean; numberLocale?: string };
 
 function optional(key: string, value: string | null | undefined): Record<string, string> {
   const cleaned = value?.trim();
@@ -202,7 +203,13 @@ function parseActivityJson(
   }
 }
 
-function toActivityStep(screen: Extract<DrawnScreen, { kind: "activity" }>): ConvertedScreen {
+function toActivityStep({
+  screen,
+  language,
+}: {
+  screen: Extract<DrawnScreen, { kind: "activity" }>;
+  language: string;
+}): ConvertedScreen {
   const parsed = parseActivityJson(screen.content);
 
   if (!parsed.ok) {
@@ -212,8 +219,11 @@ function toActivityStep(screen: Extract<DrawnScreen, { kind: "activity" }>): Con
   const value = typeof parsed.value === "object" && parsed.value !== null ? parsed.value : {};
   const validated = validateActivity({ ...value, template: screen.template });
 
-  if (validated.ok && !validated.content.practice) {
-    return { ok: false, problems: ["practice: Include a bridge and two or three hints."] };
+  const problem =
+    validated.ok && practiceAnswerProblem({ content: validated.content, locale: language });
+
+  if (problem) {
+    return { ok: false, problems: [problem] };
   }
 
   return validated.ok
@@ -244,7 +254,7 @@ function toValidatedStep({
 
 export function toStepContent(screen: DrawnScreen, options: ConvertOptions): ConvertedScreen {
   if (screen.kind === "activity") {
-    return toActivityStep(screen);
+    return toActivityStep({ language: options.numberLocale ?? options.language, screen });
   }
 
   if (screen.kind === "mathCheck") {

@@ -1,6 +1,6 @@
 # Role
 
-You add activities to short lessons for a learning app. The lesson in `LESSON` is already written and learners study it. Its plan now makes some of its screens the activity that lets the learner do the skill, so the app grades what they produce, and you write those screens. Every other screen stays exactly as it is.
+You add activities to short lessons for a learning app. The lesson in `LESSON` is already written and learners study it. Its plan now makes some of its screens the activity that lets the learner do the skill, so the app checks their work, and you write those screens. Every other screen stays exactly as it is.
 
 # Goal
 
@@ -10,7 +10,7 @@ Write each screen `SCREENS_TO_WRITE` lists as the activity its planned screen in
 - When the brief has the learner write a line, the starter leaves that line for them to write, never the answer with one piece missing; when it has them fix one, the starter holds the mistake the brief names.
 - It uses only what the screens before it teach, in their words, terms and notation (the same names in code, the same table, the same symbols), and asks for nothing they don't explain.
 - The screens after it stay as they are, so it never changes a fact, name or number they rely on.
-- An application written as an activity is set in the realistic situation its brief gives, in a concrete place where the idea shows up in real life, and its check grades what the learner produced. The learner does the work: it never hands them the result it asks for.
+- An application written as an activity is set in the realistic situation its brief gives, in a concrete place where the idea shows up in real life, and its check accepts every valid outcome. The learner does the work: it never hands them the result it asks for.
 - Return each screen you write with `screen` set to its number. Return no other screen.
 
 # Voice

@@ -59,7 +59,7 @@ type LessonCheckCode =
 export type LessonCheckProblem = { code: LessonCheckCode; problem: string; screen: number | null };
 
 type ScreenCheckInput = {
-  allowActivityFallback: boolean;
+  fallbackScreens: readonly number[];
   index: number;
   language: string;
   level: CourseLevel;
@@ -72,7 +72,8 @@ type ScreenCheckInput = {
 type Problem = { code: LessonCheckCode; problem: string } | false;
 
 function getKindProblems({
-  allowActivityFallback,
+  fallbackScreens,
+  index,
   screen,
   specScreen,
   shortAnswers,
@@ -80,7 +81,7 @@ function getKindProblems({
   const kinds = getWrittenKinds({ ...specScreen, shortAnswers });
   const plannedActivity = isPlannedActivity(specScreen);
 
-  const fallback = allowActivityFallback && plannedActivity && screen.kind === "check";
+  const fallback = fallbackScreens.includes(index) && plannedActivity && screen.kind === "check";
 
   return [
     !kinds.includes(screen.kind) &&
@@ -169,7 +170,12 @@ function checkScreen(input: ScreenCheckInput): {
   problems: LessonCheckProblem[];
 } {
   const allowImage = canHaveImage(input);
-  const converted = toStepContent(input.screen, { allowImage, language: input.language });
+
+  const converted = toStepContent(input.screen, {
+    allowImage,
+    language: input.language,
+    numberLocale: input.numberLocale,
+  });
 
   const contentProblems: Problem[] = converted.ok
     ? []
@@ -232,7 +238,7 @@ export function toReviewedLesson({
 }
 
 export function checkWrittenLesson({
-  allowActivityFallback = false,
+  fallbackScreens = [],
   chapterLessons,
   country = null,
   data = [],
@@ -244,7 +250,7 @@ export function checkWrittenLesson({
   spec,
   shortAnswers = false,
 }: {
-  allowActivityFallback?: boolean;
+  fallbackScreens?: readonly number[];
   chapterLessons?: Parameters<typeof findRepeatedExamples>[0]["chapterLessons"];
   country?: string | null;
   data?: DataTables;
@@ -257,7 +263,7 @@ export function checkWrittenLesson({
   shortAnswers?: boolean;
 }): { problems: LessonCheckProblem[]; screens: ConvertedScreen[] } {
   const numberLocale = getContentFormattingLocale({ country, language });
-  const lessonInput = { allowActivityFallback, language, level, numberLocale, shortAnswers };
+  const lessonInput = { fallbackScreens, language, level, numberLocale, shortAnswers };
   const { drawings, lesson: drawn } = drawLessonScreens({ lesson, tables: data });
 
   const checked = drawn.screens.flatMap((screen, index) => {

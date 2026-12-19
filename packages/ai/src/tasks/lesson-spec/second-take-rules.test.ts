@@ -131,6 +131,16 @@ describe(getSecondTakeIssues, () => {
     ]);
   });
 
+  it("requires retrieval before the application even when another check follows it", () => {
+    const late = spec({
+      kinds: ["hook", "guess", "explanation", "workedExample", "application", "check"],
+    });
+
+    expect(getSecondTakeIssues({ secondTake: SECOND_TAKE, spec: late })).toStrictEqual([
+      expect.objectContaining({ code: "uncheckedTeaching" }),
+    ]);
+  });
+
   it("flags a plan whose only practice is the application", () => {
     const unchecked = spec({
       kinds: ["hook", "guess", "explanation", "explanation", "workedExample", "application"],

@@ -347,6 +347,29 @@ describe(advanceLessonActivitiesDraft, () => {
     });
   });
 
+  it("counts the practice lost when a second program still fails and the live check stays", async () => {
+    const { lesson } = await publishLesson();
+    mockPlan();
+    mockWrite(runner("8"));
+    mockWrite(runner("8"));
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toMatchObject({
+      status: "skipped",
+    });
+
+    await expect(
+      prisma.lessonQualityDecision.findMany({
+        where: { lessonId: lesson.id, phase: "practiceLoss" },
+      }),
+    ).resolves.toMatchObject([
+      {
+        blocking: [
+          { reason: "invalidContent", screen: PRACTICE, stage: "retrofit", template: "codeRunner" },
+        ],
+      },
+    ]);
+  });
+
   it("drafts a lesson once and replays the draft until the lesson changes", async () => {
     const { lesson } = await publishLesson();
     mockPlan();

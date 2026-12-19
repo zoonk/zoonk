@@ -15,6 +15,7 @@ import {
   checkFixedLesson,
   fixVersionDraft,
   getLessonDocuments,
+  practiceFallback,
   readLessonSources,
   toScreensToSave,
 } from "./_utils/checked-version";
@@ -47,14 +48,18 @@ export type LessonDraftState = {
   cite: boolean;
   gate: LessonGate;
   inputs: LessonWritingInputs;
-  previous: { first: GateResult; lesson: WrittenLesson } | null;
-  remainingFixes: number;
+  attempted: (number | null)[] | null;
   review: boolean;
   version: WrittenVersion;
   writerRunId?: string;
 };
 
-export type LessonDraftToFix = { draft: LessonDraftState; first: GateResult; status: "needsFix" };
+export type LessonDraftToFix = {
+  lessonId: string;
+  draft: LessonDraftState;
+  first: GateResult;
+  status: "needsFix";
+};
 
 /**
  * Internal workflow bridge: the caller must hold the lesson's content claim, report the lesson
@@ -109,11 +114,10 @@ export async function writeLessonContent({
 
   return {
     draft: {
+      attempted: null,
       cite,
       gate: { analytics: taskAnalytics, context, serviceTier, sources, writerModel },
       inputs,
-      previous: null,
-      remainingFixes: 1,
       review,
       version: {
         lesson: repairWrittenLesson({
@@ -130,19 +134,20 @@ export async function writeLessonContent({
   };
 }
 
-/** Internal workflow bridge; one fix call, with the previous draft carried by its step result. */
+/** Internal workflow bridge; one fix call, with the attempted draft carried by its step result. */
 export async function fixLessonContent({
   draft,
   first,
+  lessonId,
 }: LessonDraftToFix): Promise<LessonDraftState> {
-  const version = await fixVersionDraft({ draft: draft.version, first, gate: draft.gate });
+  const version = await fixVersionDraft({
+    draft: draft.version,
+    first,
+    gate: draft.gate,
+    lessonId,
+  });
 
-  return {
-    ...draft,
-    previous: { first, lesson: draft.version.lesson },
-    remainingFixes: draft.remainingFixes - 1,
-    version,
-  };
+  return { ...draft, attempted: first.blocking.map((problem) => problem.screen), version };
 }
 
 /** Internal workflow bridge; checks and persistence are separate from the paid model calls. */
@@ -155,15 +160,15 @@ export async function checkLessonContent({
   lessonId: string;
   workflowRunId: string;
 }): Promise<LessonContentOutcome | LessonDraftToFix> {
-  const { cite, gate, inputs, previous, review, version: written } = draft;
+  const { cite, gate, inputs, attempted, review, version: written } = draft;
 
-  const checked = previous
+  const checked = attempted
     ? await checkFixedLesson({ fixed: written.lesson, gate, review: false })
     : await runLessonQualityGate({ ...gate, lesson: written.lesson, review: false });
 
   const writerRunId = draft.writerRunId ?? written.provenanceByScreen[0]?.runId;
 
-  if (!previous) {
+  if (!attempted) {
     await recordLessonQualityDecision({
       blocking: checked.blocking,
       lessonId,
@@ -174,8 +179,12 @@ export async function checkLessonContent({
   }
 
   if (checked.blocking.length > 0) {
-    if (draft.remainingFixes > 0) {
-      return { draft, first: checked, status: "needsFix" };
+    const nextGate = attempted
+      ? practiceFallback({ attempted, blocking: checked.blocking, gate })
+      : gate;
+
+    if (nextGate) {
+      return { draft: { ...draft, gate: nextGate }, first: checked, lessonId, status: "needsFix" };
     }
 
     logWarning(`[lessons] Lesson ${lessonId} held back after its fix pass:`, checked.blocking);
@@ -217,7 +226,7 @@ export async function checkLessonContent({
           writerModel: gate.writerModel,
           writerRunId,
         },
-        fixed: previous !== null,
+        fixed: attempted !== null,
         status: "published",
         stepCount: screens.length,
       };

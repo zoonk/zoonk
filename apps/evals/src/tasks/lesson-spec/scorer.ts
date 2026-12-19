@@ -109,10 +109,16 @@ function getPracticeTemplateProblem({
   lessons: LessonSpec[];
   templates: readonly string[];
 }): string | null {
+  if (templates.length === 0) {
+    return lessons.some(({ screens }) => screens.some((screen) => isPlannedActivity(screen)))
+      ? "No tool lets the learner perform this skill."
+      : null;
+  }
+
   const practiced = lessons.some((lesson) =>
     lesson.screens.some(
       (screen) =>
-        isPlannedActivity(screen) &&
+        screen.kind === "application" &&
         screen.skills.length > 0 &&
         screen.activityTemplate !== null &&
         templates.includes(screen.activityTemplate),
@@ -243,7 +249,7 @@ function checkExpected({
     (expected?.avoidTemplates?.length ?? 0) > 0
       ? getTemplateProblem({ expected, lessons })
       : undefined,
-    expected?.practiceTemplates?.length
+    expected?.practiceTemplates
       ? getPracticeTemplateProblem({ lessons, templates: expected.practiceTemplates })
       : undefined,
     expected?.questionPicture ? getQuestionPictureProblem(lessons) : undefined,

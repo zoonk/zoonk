@@ -1,3 +1,4 @@
+import { activityContentFixtures as fixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
 import { numberLineActivity } from "../quality/_test-utils/number-line-activity";
 import {
@@ -27,6 +28,57 @@ describe(toStepContent, () => {
     expect(
       toStepContent(drawnScreen(activity), { allowImage: false, language: "en" }),
     ).toMatchObject({ ok: false });
+  });
+
+  it("allows a stated output target but keeps the control setting out of the bridge and hints", () => {
+    const check = {
+      answer: 0.5,
+      explanation: "A corrente cai quando a resistência sobe.",
+      inputs: [{ name: "R", value: 12 }],
+      kind: "numeric",
+      question: "Ajuste a corrente.",
+      tolerance: { kind: "absolute", value: 0 },
+    };
+
+    const fields = {
+      outputs: [{ formula: "6/R", id: "i", label: "Corrente" }],
+      variables: [{ initial: 30, label: "Resistência", max: 30, min: 10, name: "R", step: 2 }],
+    };
+
+    function convert(text: string) {
+      const practice = {
+        ...numberLineActivity.practice,
+        hints: [{ text: "Mova o controle." }, { text }],
+      };
+
+      const content = JSON.stringify({
+        ...fixtures.formulaModel,
+        check,
+        fields,
+        practice,
+        prompt: "Chegue a 0,5 A.",
+      });
+
+      return toStepContent(drawnScreen({ content, kind: "activity", template: "formulaModel" }), {
+        allowImage: false,
+        language: "pt",
+      });
+    }
+
+    expect(convert("Compare com a meta de 0,5 A.").ok).toBe(true);
+    expect(convert("Pare em 12,0 Ω.").ok).toBe(false);
+  });
+
+  it("keeps the correct choice out of the invitation", () => {
+    const practice = {
+      ...numberLineActivity.practice,
+      bridge: { text: "It moves BY STEPS. Listen for the change.", title: "Listen to the tune" },
+    };
+
+    const content = JSON.stringify({ ...fixtures.notationPlayer, practice });
+    const activity = drawnScreen({ content, kind: "activity", template: "notationPlayer" });
+
+    expect(toStepContent(activity, { allowImage: false, language: "en" }).ok).toBe(false);
   });
 
   it("turns a calculation into a check whose options code computed, in increasing order", () => {

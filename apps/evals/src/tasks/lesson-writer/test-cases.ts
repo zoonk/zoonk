@@ -26,6 +26,7 @@ import { MOBILITY_LESSON } from "./mobility-lesson-spec";
 import { NOVICE_LESSON_SPECS } from "./novice-lesson-specs";
 import { RECORDED_POWERS_OF_TEN_SPEC, SCIENTIFIC_NOTATION_SPEC } from "./number-lesson-spec";
 import { PORTUGAL_PAYSLIP_SPEC } from "./portugal-lesson-spec";
+import { PRACTICE_LESSONS } from "./practice-lessons";
 import { PRACTITIONER_LESSON_SPECS } from "./practitioner-lesson-specs";
 import { SHARED_COMMERCIAL_EMAIL_SPEC } from "./shared-course-lesson-spec";
 import { SOURCED_LESSONS } from "./sourced-lesson-specs";
@@ -170,6 +171,11 @@ const MAP_CASES: TestCase<never, LessonWriterInput>[] = [
 ];
 
 export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
+  ...PRACTICE_LESSONS.map(({ expectations, id, input }) => ({
+    expectations: `${expectations}\n${SHARED_EXPECTATIONS}`,
+    id,
+    userInput: toInput(input),
+  })),
   ...MAP_CASES,
   {
     expectations: `

@@ -33,7 +33,7 @@ const processStepSchema = z
 export const processOrderTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description:
-    "Arrange the steps of a process in order, like photosynthesis, and learn why each needs the one before. Steps are written in their true order; the player shuffles them. Fills: the steps, an icon for each from the allowed Lucide names and why each step comes after the previous one.",
+    "Rebuild a process from shuffled steps when each depends on the preceding step and only one order works. Steps are written in their true order; the player shuffles them. Fills: the steps, an icon for each from the allowed Lucide names and why each step comes after the previous one.",
   expected: (fields) => ({ ids: fields.steps.map((step) => step.id), kind: "order" }),
   fields: z
     .object({

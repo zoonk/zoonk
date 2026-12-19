@@ -1,6 +1,7 @@
 enum LessonQualityPhase {
   codeCheck
   firstReview
+  practiceLoss
 }
 
 enum LessonQualityOutcome {
