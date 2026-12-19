@@ -291,6 +291,7 @@ describe(conversationReviewWorkflow, () => {
         objectives: [{ description: "Answer questions about yourself", label: "Part 1" }],
       }),
     );
+
     vi.mocked(scoreSpeaking).mockRejectedValue(new Error(BLOCKED_TEST_CALL));
 
     await prepareSpeakingMock({ goalId: goal.id, userId: user.id });

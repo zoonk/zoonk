@@ -9,6 +9,7 @@ import { isCefrLevel } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type ReadingScript } from "@zoonk/utils/reading-script";
 import { isUuid } from "@zoonk/utils/uuid";
+import { z } from "zod";
 import { type CheckpointKind } from "../../../sessions/brain-power";
 import { type ExamTaskSnapshot, type ExamTaskView } from "../../exam-speaking/speaking-contract";
 import { getSpeakingFormat, getSpeakingTask } from "../../exam-speaking/speaking-formats";
@@ -94,6 +95,37 @@ export function getCheckpointOutcome({
   return { kind: checkpointKind, passed: checkpointKind === "weekly" || unitEvidence };
 }
 
+const legacyReview = z.object({
+  encouragement: z.string(),
+  improve: z.object({ better: z.string(), said: z.string(), why: z.string() }).nullable(),
+  kind: z.literal("call"),
+});
+
+/**
+ * A review the release before open-topic calls saved while this one deployed, in its own shape, as
+ * the migration converts the ones before it. Required once released: the follow-up converts these
+ * rows and drops this read.
+ */
+function readLegacyReview(feedback: unknown): unknown {
+  const legacy = legacyReview.safeParse(feedback).data;
+
+  if (!legacy) {
+    return feedback;
+  }
+
+  const { encouragement, improve } = legacy;
+
+  return {
+    communication: encouragement,
+    corrections: improve
+      ? [{ occurrences: [{ better: improve.better, said: improve.said }], why: improve.why }]
+      : [],
+    kind: "call",
+    pronunciation: [],
+    strength: null,
+  };
+}
+
 /** A grade whose criterion the task doesn't rate has no level mark to stand against, so it's left out. */
 function toFeedbackView({
   examTask,
@@ -145,7 +177,7 @@ function toResult({
 
   const outcome = readCallOutcome(row);
   const checkpoint = getCheckpointOutcome({ checkpointKind, kind: row.kind, ...outcome });
-  const feedback = conversationFeedbackSchema.safeParse(row.feedback);
+  const feedback = conversationFeedbackSchema.safeParse(readLegacyReview(row.feedback));
 
   return {
     brainPower:
