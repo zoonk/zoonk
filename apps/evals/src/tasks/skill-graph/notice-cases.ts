@@ -102,6 +102,78 @@ const tolcGraph: PlannedSkillGraph = {
   })),
 };
 
+const EXANI_MODULES = "Módulos de conocimientos disciplinares";
+
+/** The modules production's EXANI-II reading names without a syllabus or a count. */
+const exaniNamedModules = [
+  "Administración",
+  "Aritmética",
+  "Biología",
+  "Cálculo diferencial e integral",
+  "Ciencias de la salud",
+  "Derecho",
+  "Economía",
+  "Filosofía",
+  "Física",
+  "Historia",
+  "Literatura",
+  "Matemáticas financieras",
+  "Premedicina",
+  "Probabilidad y estadística",
+  "Psicología",
+  "Química",
+  "Ciencias sociales",
+];
+
+const exaniCore = [
+  {
+    name: "Comprensión lectora",
+    topics: ["Localizar información en un texto", "Interpretar la postura de un autor"],
+  },
+  { name: "Redacción indirecta", topics: ["Registro lingüístico", "Género textual: ensayo"] },
+  { name: "Pensamiento matemático", topics: ["Inecuaciones lineales", "Razones trigonométricas"] },
+  {
+    name: "Inglés como lengua extranjera",
+    topics: ["Identificación de las ideas principales de un texto"],
+  },
+].map((subject) => ({ ...subject, group: null, questions: 30, weight: null }));
+
+const exaniExperimental = {
+  choiceGroup: EXANI_MODULES,
+  choiceTake: 2,
+  group: null,
+  name: "Ciencias experimentales",
+  questions: null,
+  topics: ["Tipos de reacciones y ecuaciones químicas"],
+  weight: null,
+};
+
+const exaniGraph: PlannedSkillGraph = {
+  courses: [
+    { countrySpecific: false, key: "es", levels: ["intermediate"], title: "Español" },
+    { countrySpecific: false, key: "mat", levels: ["intermediate"], title: "Matemáticas" },
+    { countrySpecific: false, key: "en", levels: ["intermediate"], title: "Inglés" },
+    { countrySpecific: false, key: "chem", levels: ["intermediate"], title: "Química" },
+  ],
+  estimatedHours: 2,
+  phases: [{ estimatedHours: 2, milestone: "Resolver reactivos de cada área", title: "Bases" }],
+  skills: [...exaniCore, exaniExperimental].flatMap((subject, index) =>
+    subject.topics.map((topic, place) => ({
+      area: subject.name,
+      course: ["es", "es", "mat", "en", "chem"][index] ?? "es",
+      description: topic,
+      estimatedLessons: 4,
+      examWeight: 3,
+      key: `exani-${index + 1}-${place + 1}`,
+      level: "intermediate" as const,
+      name: topic,
+      phase: 1,
+      prerequisites: [],
+      topics: [topic],
+    })),
+  ),
+};
+
 export const NOTICE_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   {
     expectations:
@@ -171,6 +243,38 @@ export const NOTICE_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       goalKind: "exam",
       language: "it",
       repairFrom: tolcGraph,
+    },
+  },
+  {
+    expectations:
+      "Candidates take two of the modules, and the notice names most of them without a syllabus. Each named module gets skills of its own at the level of a Mexican university entrance exam, since the learners who pick it sit it. Keep the existing skills as they are.",
+    expected: { taughtAreas: exaniNamedModules },
+    id: "es-exani-modules-without-syllabus",
+    userInput: {
+      examBlueprint: {
+        name: "EXANI-II",
+        notes: [
+          "Cada sustentante presenta los cuatro módulos de las áreas transversales y dos módulos de conocimientos disciplinares que fija la institución.",
+        ],
+        subjects: [
+          ...exaniCore,
+          ...exaniNamedModules.map((name) => ({
+            choiceGroup: EXANI_MODULES,
+            choiceTake: 2,
+            group: null,
+            name,
+            questions: null,
+            topics: [],
+            weight: null,
+          })),
+          exaniExperimental,
+        ],
+        topicFrequency: [],
+      },
+      goal: "Prepararme para el EXANI-II",
+      goalKind: "exam",
+      language: "es",
+      repairFrom: exaniGraph,
     },
   },
 ];

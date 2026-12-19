@@ -1314,10 +1314,44 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
   {
     expected: {
       facts: [
+        { compulsory: true, kind: "subject", name: "Język polski" },
+        { compulsory: true, kind: "subject", name: "Matematyka" },
+        { kind: "choice", options: ["angielski", "francuski", "niemiecki"], take: 1 },
+        {
+          fewest: 1,
+          kind: "choice",
+          options: ["Biologia", "Chemia", "Fizyka", "Geografia", "Informatyka", "Historia tańca"],
+          take: 6,
+        },
+      ],
+    },
+    id: "matura-additional-subjects",
+    language: "pl",
+    origin: "production",
+    userInput: {
+      documents: [
+        {
+          title:
+            "Informacja o sposobie organizacji i przeprowadzania egzaminu maturalnego w Formule 2023 oraz w Formule 2015 obowiązująca w roku szkolnym 2026/2027",
+          url: "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/komunikaty/2026_2027/20260820%20EM%202027%20Informacja%20fin%20p1_260911.pdf",
+        },
+        {
+          title: "Informator o egzaminie maturalnym w Formule 2023. Część ogólna",
+          url: "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informatory/2026/20260820_Informator_Cz%C4%99%C5%9B%C4%87_og%C3%B3lna_EM23_wer_2027.pdf",
+        },
+      ],
+      exam: "Matura",
+    },
+  },
+  {
+    expected: {
+      facts: [
         { compulsory: true, kind: "subject", name: "Comprensión lectora", questions: 30 },
         { compulsory: true, kind: "subject", name: "Redacción indirecta", questions: 30 },
         { compulsory: true, kind: "subject", name: "Pensamiento matemático", questions: 30 },
         { kind: "choice", options: EXANI_MODULES, take: 2 },
+        { kind: "subject", name: "Derecho", questions: 24 },
+        { kind: "subject", name: "Economía", questions: 24 },
       ],
     },
     id: "exani-ii-modules-ceneval-page",

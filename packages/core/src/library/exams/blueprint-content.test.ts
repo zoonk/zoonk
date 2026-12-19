@@ -538,6 +538,48 @@ describe(toBlueprintContent, () => {
     ).toStrictEqual([null, null, null, null, null]);
   });
 
+  it("keeps the range of electives candidates choose from, claimed as a range", () => {
+    const base = blueprintExtraction();
+    const [languages, math] = base.subjects;
+    const passages = languages!.passages;
+    const electives = ["Biologia", "Chemia", "Fizyka", "Geografia"];
+
+    const extraction = blueprintExtraction({
+      choiceGroups: [{ fewest: 1, fixedPicks: [], name: "Dodatkowe", passages, take: 3 }],
+      subjects: [
+        languages!,
+        ...electives.map((name) => ({ ...math!, choiceGroup: "Dodatkowe", name, passages })),
+      ],
+    });
+
+    const claim = listBlueprintFacts({ documents: DOCUMENTS, extraction }).find(
+      (fact) => fact.id === "choiceGroups.0",
+    );
+
+    expect(claim?.statement).toBe('Each candidate takes from 1 to 3 of the options of "Dodatkowe"');
+
+    expect(readWith({ extraction, keep: () => true }).structure.choiceGroups).toStrictEqual([
+      { fewest: 1, name: "Dodatkowe", take: 3 },
+    ]);
+
+    const lone = blueprintExtraction({
+      ...extraction,
+      choiceGroups: [
+        {
+          fewest: 1,
+          fixedPicks: [{ options: ["Biologia"], passages }],
+          name: "Dodatkowe",
+          passages,
+          take: 2,
+        },
+      ],
+    });
+
+    expect(readWith({ extraction: lone, keep: () => true }).structure.choiceGroups).toStrictEqual([
+      { fixedPicks: [["Biologia"]], name: "Dodatkowe", take: 2 },
+    ]);
+  });
+
   it("keeps how many options candidates take only when its claim was kept and the choice is real, with every option", () => {
     const base = blueprintExtraction();
     const [languages, math] = base.subjects;
@@ -560,7 +602,7 @@ describe(toBlueprintContent, () => {
     }) =>
       readWith({
         extraction: blueprintExtraction({
-          choiceGroups: [{ fixedPicks: [], name: "Módulos", passages, take: 2 }],
+          choiceGroups: [{ fewest: null, fixedPicks: [], name: "Módulos", passages, take: 2 }],
           subjects: [languages!, ...modules.map((name) => option(name))],
         }),
         keep,
@@ -616,6 +658,7 @@ describe(toBlueprintContent, () => {
         extraction: blueprintExtraction({
           choiceGroups: [
             {
+              fewest: null,
               fixedPicks: fixedPicks.map((options) => ({ options, passages })),
               name: "Módulos",
               passages,

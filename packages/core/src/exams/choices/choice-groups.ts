@@ -4,6 +4,8 @@ import { type ExamChoice } from "./exam-choices";
 type Subject = ExamStructure["subjects"][number];
 
 export type ChoiceGroup<T extends Pick<Subject, "choiceGroup" | "name">> = {
+  /** The least a candidate takes: `take` unless candidates choose how many. */
+  fewest: number;
   /** Options taken only as a whole pick, each in the notice's order: no option is in two. */
   fixedPicks: string[][];
   name: string;
@@ -61,6 +63,7 @@ export function listChoiceGroups<T extends Pick<Subject, "choiceGroup" | "name">
       const take = stated?.take ?? 1;
 
       return {
+        fewest: Math.min(stated?.fewest ?? take, take),
         fixedPicks: listFixedPicks({
           fixedPicks: stated?.fixedPicks,
           options: options.map((option) => option.name),
@@ -74,6 +77,7 @@ export function listChoiceGroups<T extends Pick<Subject, "choiceGroup" | "name">
     .filter(
       (group) =>
         answered.some((choice) => choice.group === group.name) ||
+        group.fewest < Math.min(group.take, group.options.length) ||
         !isPossiblePick({ group, names: new Set(group.options.map((option) => option.name)) }),
     );
 }
@@ -91,7 +95,7 @@ export function findFixedPick({
 
 /**
  * The options a candidate who takes the choice's first option sits: its fixed pick, or the first
- * `take` options that combine.
+ * `fewest` options that combine.
  */
 export function listFirstPick<T extends Pick<Subject, "choiceGroup" | "name">>(
   group: ChoiceGroup<T>,
@@ -103,19 +107,19 @@ export function listFirstPick<T extends Pick<Subject, "choiceGroup" | "name">>(
     ? group.options.filter((option) => fixed.includes(option.name))
     : group.options
         .filter((option) => !findFixedPick({ group, name: option.name }))
-        .slice(0, group.take);
+        .slice(0, group.fewest);
 }
 
 /**
  * A pick candidates can make, `whole` when it fills every place: one fixed pick, or options that
- * combine, up to `take` of them (exactly `take` when whole).
+ * combine, up to `take` of them (at least `fewest` when whole).
  */
 export function isPossiblePick({
   group,
   names,
   whole = false,
 }: {
-  group: Pick<ChoiceGroup<Subject>, "fixedPicks" | "take">;
+  group: Pick<ChoiceGroup<Subject>, "fewest" | "fixedPicks" | "take">;
   names: ReadonlySet<string>;
   whole?: boolean;
 }): boolean {
@@ -125,7 +129,7 @@ export function isPossiblePick({
     return fixed.length === names.size && fixed.every((name) => names.has(name));
   }
 
-  return names.size > 0 && (whole ? names.size === group.take : names.size <= group.take);
+  return names.size >= (whole ? group.fewest : 1) && names.size <= group.take;
 }
 
 /**

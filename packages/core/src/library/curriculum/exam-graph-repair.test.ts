@@ -12,6 +12,7 @@ import {
   SPANISH,
   choiceBlueprintFixture,
 } from "../../exams/choices/_test-utils/choice-blueprint";
+import { chooseExamOptionSkills } from "../../plans/_utils/exam-option-skills";
 import { repairNoticePlan } from "../../plans/notice-plan-change";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { examStructureSchema } from "../exams/blueprint-contract";
@@ -411,6 +412,91 @@ describe(saveReconciledExamGraph, () => {
     expect(saved.skills.map((skill) => skill.lessons)).toStrictEqual(
       results[0] ? [7, 7] : [13, 13],
     );
+  });
+
+  it("teaches an option the notice only names to the learners who pick it", async () => {
+    const { blueprint, graph } = await writtenGraph();
+    const citation = { passage: "El sustentante presenta dos módulos", sourceId: "notice" };
+    const structure = examStructureSchema.parse(blueprint.structure);
+    const modules = ["Derecho", "Economía", "Psicología"];
+
+    await prisma.examBlueprint.update({
+      data: {
+        structure: {
+          ...structure,
+          choiceGroups: [{ name: "Módulos", take: 2 }],
+          subjects: [
+            ...structure.subjects,
+            ...modules.map((name) => ({
+              choiceGroup: "Módulos",
+              citation,
+              name,
+              questions: null,
+              topics: [],
+              weight: null,
+            })),
+          ],
+        },
+      },
+      where: { id: blueprint.id },
+    });
+
+    const key = { examBlueprintId: blueprint.id, language: blueprint.language };
+    const snapshot = await loadExamGraphReconcile(key);
+
+    if (!snapshot) {
+      throw new Error("Expected a draft to reconcile.");
+    }
+
+    const [contracts, sources] = await Promise.all([
+      skillFixture({ language: "pt", name: `Interpretar contratos ${uniqueWord()}` }),
+      skillFixture({ language: "pt", name: `Identificar fontes do direito ${uniqueWord()}` }),
+    ]);
+
+    const [base] = graph.skills;
+
+    if (!base) {
+      throw new Error("The graph needs a skill.");
+    }
+
+    const law = [contracts, sources].map((skill) => ({
+      ...base,
+      area: "Derecho",
+      name: skill.name,
+      skillId: skill.id,
+      topics: [],
+    }));
+
+    await expect(
+      saveReconciledExamGraph({
+        ...key,
+        graph: { ...graph, skills: [...graph.skills, ...law] },
+        storedGraph: snapshot.storedGraph,
+        structure: snapshot.structure,
+      }),
+    ).resolves.toBe(true);
+
+    const goal = { examBlueprintId: blueprint.id, kind: "exam" as const, language: "pt" };
+
+    const studied = await Promise.all(
+      [
+        ["Derecho", "Economía"],
+        ["Economía", "Psicología"],
+      ].map(async (subjects) => {
+        const chosen = await chooseExamOptionSkills({
+          goal,
+          graph: { skills: graph.skills },
+          picks: { examChoices: [{ group: "Módulos", subjects }], examSubjects: [] },
+        });
+
+        return chosen.skills.map((skill) => skill.skillId);
+      }),
+    );
+
+    expect(studied).toStrictEqual([
+      [...graph.skills.map((skill) => skill.skillId), contracts.id, sources.id],
+      graph.skills.map((skill) => skill.skillId),
+    ]);
   });
 
   it("asks no model when the graph already teaches every topic", async () => {

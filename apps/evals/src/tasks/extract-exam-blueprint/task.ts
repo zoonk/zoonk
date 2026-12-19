@@ -52,7 +52,15 @@ type ExpectedFact =
    */
   | { kind: "domains"; domains: string[]; part: string }
   /** `fixedPicks`: picks candidates take only whole, each option matched by part of its name. */
-  | { kind: "choice"; fixedPicks?: string[][]; options: string[]; partOf?: string; take?: number }
+  | {
+      kind: "choice";
+      /** The least a candidate takes when candidates choose how many, up to `take`. */
+      fewest?: number;
+      fixedPicks?: string[][];
+      options: string[];
+      partOf?: string;
+      take?: number;
+    }
   /** Every candidate sits every subject: no subject is an option of a choice. */
   | { kind: "noChoice" }
   | { kind: "section"; day?: number; minutes?: number; name?: string; questions?: number }
@@ -115,7 +123,7 @@ export type ExtractionExpected = {
 };
 
 type Reading = {
-  choiceGroups?: { fixedPicks?: string[][]; name: string; take: number }[];
+  choiceGroups?: { fewest?: number | null; fixedPicks?: string[][]; name: string; take: number }[];
   dates: Pick<ExtractionEvalOutput["dates"][number], "date" | "kind">[];
   formats: (Pick<ExtractionEvalOutput["formats"][number], "kind"> & {
     entry?: NumericEntry | null;
@@ -390,6 +398,7 @@ function hasChoice({
     groups.size === 1 &&
     options.every((option) => isInside(option)) &&
     (fact.take === undefined || take === fact.take) &&
+    (fact.fewest === undefined || stated?.fewest === fact.fewest) &&
     (fact.fixedPicks ?? []).every((pick) => hasFixedPick(pick))
   );
 }

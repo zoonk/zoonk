@@ -80,7 +80,9 @@ function subjectFacts({ documents, extraction, found, material }: FactSource): F
         { id, settled: material && isInLearnerNotes({ documents, subject }), statement: name },
         subject.questions !== null && {
           id: `${id}.questions`,
-          statement: `${name} has ${subject.questions} questions`,
+          statement: subject.choiceGroup
+            ? `${name}, one of the options of "${subject.choiceGroup}", has ${subject.questions} questions when a candidate takes it`
+            : `${name} has ${subject.questions} questions`,
         },
         subject.weight !== null && {
           id: `${id}.weight`,
