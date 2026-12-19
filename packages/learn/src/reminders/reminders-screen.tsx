@@ -56,7 +56,7 @@ function NewsletterSetting({ onChange, subscribed }: NewsletterProps) {
   const { run } = useOptimisticSave();
 
   return (
-    <ListGroup className="border-border border-t pt-4">
+    <ListGroup>
       <SwitchSettingRow
         checked={shown}
         label={t("Newsletter")}
