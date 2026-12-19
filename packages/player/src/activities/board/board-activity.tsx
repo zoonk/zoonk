@@ -1,9 +1,6 @@
 "use client";
-
-import {
-  type ActivityReadings,
-  getActivityTemplate,
-} from "@zoonk/core/library/activities/activity-templates";
+import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
+import { getActivityTemplate } from "@zoonk/core/library/activities/activity-templates";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { ProgressIndicator, ProgressRoot, ProgressTrack } from "@zoonk/ui/components/progress";

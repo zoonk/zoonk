@@ -1,10 +1,4 @@
-import { submittedControls } from "@zoonk/core/library/activities/activity-answer-schema";
-import {
-  type ActivityTemplateId,
-  getActivityTemplate,
-} from "@zoonk/core/library/activities/activity-templates";
-import { readMarks } from "@zoonk/core/library/activities/excerpt-passages";
-import { readWriting } from "@zoonk/core/library/activities/templates/short-writing";
+import { type ActivityTemplateId } from "@zoonk/core/library/activities/activity-templates";
 import {
   type ActivityRendererEntry,
   defineActivityRenderer,
@@ -13,9 +7,6 @@ import { languageRenderers } from "./activity-registry-languages";
 import { musicRenderers } from "./activity-registry-music";
 import { scienceRenderers } from "./activity-registry-science";
 import { societyMoneyRenderers } from "./activity-registry-society-money";
-import { boardResult } from "./board/board-result";
-import { sheetResult } from "./sheet/sheet-result";
-import { writingResult } from "./short-writing/writing-result";
 
 export const activityRenderers: {
   [TId in ActivityTemplateId]: ActivityRendererEntry<TId>;
@@ -54,12 +45,8 @@ export const activityRenderers: {
     template: "beforeAfter",
   }),
   board: defineActivityRenderer({
-    distance: ({ fields }, answer) => {
-      const { day, previous } = submittedControls(answer) ?? {};
-      return fields.days * (previous === undefined ? 2 : 1) - (day ?? 0);
-    },
     load: () => import("./board/board-activity").then((module) => module.BoardActivity),
-    result: boardResult,
+    practice: () => import("./board/board-result").then((module) => module.practice),
     template: "board",
   }),
   categorize: defineActivityRenderer({
@@ -150,15 +137,8 @@ export const activityRenderers: {
     template: "guessReveal",
   }),
   markText: defineActivityRenderer({
-    distance: ({ fields }, answer) => {
-      const { missed, wrong } = readMarks(
-        fields,
-        answer?.kind === "selection" ? answer.ids : [],
-      ).readings;
-
-      return missed.length + wrong.length;
-    },
     load: () => import("./mark-text/mark-text-activity").then((module) => module.MarkTextActivity),
+    practice: () => import("./mark-text/mark-text-practice").then((module) => module.practice),
     template: "markText",
   }),
   matchPairs: defineActivityRenderer({
@@ -211,31 +191,18 @@ export const activityRenderers: {
   }),
   sheet: defineActivityRenderer({
     answersOnCanvas: true,
-    distance: ({ fields }, answer) => {
-      const initial = Object.fromEntries(
-        fields.rows.filter((row) => row.edit).map((row) => [row.id, row.initial]),
-      );
-
-      const state = getActivityTemplate("sheet")?.read(fields, {
-        ...initial,
-        ...submittedControls(answer),
-      });
-
-      return state?.readings.kind === "sheet" ? Math.abs(state.readings.remainder) : Infinity;
-    },
     load: () => import("./sheet/sheet-activity").then((module) => module.SheetActivity),
+    practice: () => import("./sheet/sheet-result").then((module) => module.practice),
     restoreOnServer: true,
-    result: sheetResult,
     template: "sheet",
   }),
   shortWriting: defineActivityRenderer({
     answersOnCanvas: true,
-    distance: ({ fields }, answer) => readWriting(fields, answer).remaining,
     load: () =>
       import("./short-writing/short-writing-activity").then(
         (module) => module.ShortWritingActivity,
       ),
-    result: writingResult,
+    practice: () => import("./short-writing/writing-result").then((module) => module.practice),
     template: "shortWriting",
   }),
   sqlPlayground: defineActivityRenderer({

@@ -73,12 +73,6 @@ export const markTextTemplate = defineActivityTemplate({
   preview: true,
   readAnswer: (input, answer) =>
     answer.kind === "selection" ? readMarks(input, answer.ids) : null,
-  readings: z.strictObject({
-    found: z.array(idSchema),
-    kind: z.literal("markText"),
-    missed: z.array(idSchema),
-    wrong: z.array(idSchema),
-  }),
   requiresPractice: true,
   verify: ({ excerpt, passages }) => {
     const problem = passageProblem(excerpt, passages);

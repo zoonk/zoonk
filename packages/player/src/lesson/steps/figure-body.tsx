@@ -1,11 +1,26 @@
 import { type FigureContent } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { RichTable } from "@zoonk/learn/_components/rich-table";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useExtracted } from "next-intl";
 import { keyedByPosition } from "../../activities/_utils/position-keys";
-import { ActivityExplore } from "../../activities/activity-explore";
+import { type ActivityExplore } from "../../activities/activity-explore";
 
-export function FigureBody({ content, labelId }: { content: FigureContent; labelId: string }) {
+const explore = createOnDemand(() => import("../../activities/activity-explore"));
+
+function FigureActivity(props: React.ComponentProps<typeof ActivityExplore>) {
+  const { ActivityExplore } = explore.useRequiredModule();
+  return <ActivityExplore {...props} />;
+}
+
+export function FigureBody({
+  content,
+  ...props
+}: {
+  content: FigureContent;
+  fallback?: React.ReactNode;
+  labelId: string;
+}) {
   const t = useExtracted();
 
   if (content.template === "table") {
@@ -32,5 +47,5 @@ export function FigureBody({ content, labelId }: { content: FigureContent; label
     );
   }
 
-  return <ActivityExplore content={content} labelId={labelId} />;
+  return <FigureActivity content={content} {...props} />;
 }

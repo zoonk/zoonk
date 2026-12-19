@@ -9,10 +9,8 @@ import {
 } from "../library/activities/activity-answers";
 import { getActivityExpected } from "../library/activities/activity-expected";
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
-import {
-  type ActivityReadings,
-  getActivityTemplate,
-} from "../library/activities/activity-templates";
+import { type ActivityReadings } from "../library/activities/activity-readings";
+import { getActivityTemplate } from "../library/activities/activity-templates";
 import { matchActivityCredit } from "../library/activities/match-attempts";
 import { displayNoteName } from "../library/activities/templates/_utils/music";
 import { timelineOrder } from "../library/activities/templates/_utils/timeline";

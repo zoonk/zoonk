@@ -1,57 +1,18 @@
 "use client";
 
-import { getActivityTemplate } from "@zoonk/core/library/activities/activity-templates";
-import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { Button } from "@zoonk/ui/components/button";
 import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useLayoutEffect } from "react";
 import { PracticeHintsContext, usePracticeHints } from "../../activities/_sandbox/practice-hints";
 import { PracticeWorkContext } from "../../activities/_utils/use-practice-state";
 import { activityRenderers } from "../../activities/activity-registry";
 import { type ActivityStepProps } from "../../activities/activity-renderer";
 import { ActivityStep } from "../../activities/activity-step";
-import { BrowserCanvas, CanvasBoundary } from "../../activities/browser-canvas";
-import { InteractiveStepLayout } from "../../components/step-layouts";
-import { LessonBody, LessonContext, LessonQuestion } from "../_components/lesson-step-text";
-import { LESSON_CONTENT_ID } from "../_utils/lesson-focus";
+import { LessonBody, LessonContext } from "../_components/lesson-step-text";
 import { exerciseDraft } from "../_utils/lesson-place";
 import { useLessonPlayer } from "../lesson-player-context";
 
 type Props = ActivityStepProps & { stepId: string };
-
-function PracticeBridge({ content }: { content: Props["content"] }) {
-  const t = useExtracted();
-  const labelId = useId();
-  const bridge = content.practice?.bridge;
-
-  if (!bridge) {
-    return null;
-  }
-
-  return (
-    <InteractiveStepLayout>
-      <div className="flex flex-col gap-2">
-        <Eyebrow>{t("In practice")}</Eyebrow>
-        <LessonQuestion id={labelId}>{bridge.title}</LessonQuestion>
-      </div>
-      <LessonBody>{bridge.text}</LessonBody>
-      {getActivityTemplate(content.template)?.preview(content.fields) && (
-        <CanvasBoundary>
-          <BrowserCanvas
-            preview
-            labelId={labelId}
-            answer={null}
-            expected={null}
-            content={content}
-            phase="answering"
-            onAnswerChange={() => null}
-          />
-        </CanvasBoundary>
-      )}
-    </InteractiveStepLayout>
-  );
-}
 
 function Debrief({
   content,
@@ -99,16 +60,25 @@ function practiceTitle(content: Props["content"], fallback: Props["title"]) {
     : fallback;
 }
 
-function PracticeTask(props: Props) {
+export function PracticeView(props: Props) {
   const t = useExtracted();
   const { actions, screen, state } = useLessonPlayer();
   const { answer, content, stepId, phase } = props;
-  const hints = usePracticeHints({ answer, content, locked: Boolean(props.isLocked), stepId });
   const renderer = activityRenderers[content.template];
+  const practice = renderer.usePractice(content);
+
+  const hints = usePracticeHints({
+    answer,
+    content,
+    distance: practice.distance,
+    locked: Boolean(props.isLocked),
+    stepId,
+  });
+
   const checked = phase === "checked";
   const solution = checked && answer?.kind === "revealed";
 
-  const result = checked ? renderer.result(content, state.results[stepId]?.readings) : undefined;
+  const result = checked ? practice.result(state.results[stepId]?.readings) : undefined;
 
   const after = checked ? (
     <Debrief {...props} feedback={result?.feedback} />
@@ -146,21 +116,4 @@ function PracticeTask(props: Props) {
       </PracticeHintsContext>
     </PracticeWorkContext>
   );
-}
-
-export function PracticeView(props: Props) {
-  const { screen } = useLessonPlayer();
-  const view = screen.step?.id === props.stepId ? screen.practice?.view : null;
-
-  useLayoutEffect(() => {
-    if (view) {
-      document.querySelector(`#${LESSON_CONTENT_ID}`)?.scrollTo({ top: 0 });
-    }
-  }, [view]);
-
-  if (view === "bridge") {
-    return <PracticeBridge content={props.content} />;
-  }
-
-  return <PracticeTask {...props} key={screen.practicingAgain ? props.phase : "original"} />;
 }

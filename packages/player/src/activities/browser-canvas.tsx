@@ -14,9 +14,11 @@ function InBrowser({ children }: { children: React.ReactNode }) {
 
 export function CanvasBoundary({
   children,
+  fallback,
   restored,
 }: {
   children: React.ReactNode;
+  fallback?: React.ReactNode;
   restored?: boolean;
 }) {
   if (restored) {
@@ -24,7 +26,7 @@ export function CanvasBoundary({
   }
 
   return (
-    <Suspense fallback={<ActivityCanvasSkeleton />}>
+    <Suspense fallback={fallback ?? <ActivityCanvasSkeleton />}>
       <InBrowser>{children}</InBrowser>
     </Suspense>
   );

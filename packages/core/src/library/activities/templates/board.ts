@@ -99,21 +99,6 @@ function boardIssues(fields: Fields) {
   ].filter((item) => item !== false);
 }
 
-const boardReadings = z.strictObject({
-  day: z.int(),
-  kind: z.literal("board"),
-  limit: z.int(),
-  progress: z
-    .array(z.number())
-    .describe("Fraction completed per card in queue order. Zero means waiting, one means done."),
-  runs: z.array(
-    z.strictObject({
-      done: z.array(z.int()).describe("Zero-based indexes of finished cards in queue order."),
-      limit: z.int(),
-    }),
-  ),
-});
-
 export const boardTemplate = defineActivityTemplate({
   checks: ["explore"],
   description:
@@ -157,7 +142,6 @@ export const boardTemplate = defineActivityTemplate({
       valid: true,
     };
   },
-  readings: boardReadings,
   retry: ({ limits: { high, low } }, answer) => {
     const cap = submittedControls(answer)?.limit;
 

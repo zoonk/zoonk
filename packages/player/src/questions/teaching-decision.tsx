@@ -4,7 +4,7 @@ import { type LessonQuestionResource } from "@zoonk/core/lesson-questions/contra
 import { type TeachingChangeView } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { useTutorActionVariant } from "@zoonk/learn/conversation/tutor-offer-card";
-import { Button } from "@zoonk/ui/components/button";
+import { Button, ButtonSkeleton } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { Undo2Icon } from "lucide-react";
 import { useState, useTransition } from "react";
@@ -62,6 +62,7 @@ export function TeachingDecision({
 
   return (
     <>
+      {question.figure?.status === "drawing" && <ButtonSkeleton className="w-full" />}
       {change.status !== "applied" && change.canApply && (
         <Button
           className="w-full"

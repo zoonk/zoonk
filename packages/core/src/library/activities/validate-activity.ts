@@ -5,13 +5,13 @@ import {
   type ActivityTemplate,
   type ExploreActivityContent,
   activityContentSchema,
-  exploreActivitySchema,
   exploresSolved,
   getActivityTemplate,
   isExploreTemplate,
   showsActivityData,
 } from "./activity-templates";
 import { type ActivityIssue } from "./define-activity-template";
+import { exploreActivitySchema } from "./explore-activity-schema";
 import { sampleExpression } from "./expression/sample-expression";
 import { runnerLanguageProblem } from "./runner-languages";
 import { issue } from "./templates/_utils/template-helpers";

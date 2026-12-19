@@ -1,9 +1,79 @@
 "use client";
 
+import { getActivityTemplate } from "@zoonk/core/library/activities/activity-templates";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
+import { useExtracted } from "next-intl";
+import { Suspense, useId, useLayoutEffect } from "react";
+import { ActivityCanvasSkeleton } from "../../activities/_components/activity-canvas";
 import { ActivityStep } from "../../activities/activity-step";
+import { BrowserCanvas, CanvasBoundary } from "../../activities/browser-canvas";
+import { InteractiveStepLayout } from "../../components/step-layouts";
 import { LessonStepPicture, useIsRequiredPictureDrawing } from "../_components/lesson-pictures";
+import { LessonBody, LessonQuestion } from "../_components/lesson-step-text";
+import { LESSON_CONTENT_ID } from "../_utils/lesson-focus";
+import { useLessonPlayer } from "../lesson-player-context";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
-import { PracticeView } from "./practice-view";
+import { type PracticeView } from "./practice-view";
+
+export const practiceView = createOnDemand(() => import("./practice-view"));
+
+type Props = React.ComponentProps<typeof PracticeView>;
+
+function PracticeBridge({ content }: { content: Props["content"] }) {
+  const t = useExtracted();
+  const labelId = useId();
+  const bridge = content.practice?.bridge;
+
+  if (!bridge) {
+    return null;
+  }
+
+  return (
+    <InteractiveStepLayout>
+      <div className="flex flex-col gap-2">
+        <Eyebrow>{t("In practice")}</Eyebrow>
+        <LessonQuestion id={labelId}>{bridge.title}</LessonQuestion>
+      </div>
+      <LessonBody>{bridge.text}</LessonBody>
+      {getActivityTemplate(content.template)?.preview(content.fields) && (
+        <CanvasBoundary>
+          <BrowserCanvas
+            preview
+            labelId={labelId}
+            answer={null}
+            expected={null}
+            content={content}
+            phase="answering"
+            onAnswerChange={() => null}
+          />
+        </CanvasBoundary>
+      )}
+    </InteractiveStepLayout>
+  );
+}
+
+function Practice(props: Props) {
+  const { screen } = useLessonPlayer();
+  const view = screen.step?.id === props.stepId ? screen.practice?.view : null;
+
+  useLayoutEffect(() => {
+    if (view) {
+      document.querySelector(`#${LESSON_CONTENT_ID}`)?.scrollTo({ top: 0 });
+    }
+  }, [view]);
+
+  if (view === "bridge") {
+    return <PracticeBridge content={props.content} />;
+  }
+
+  return <PracticeBody {...props} key={screen.practicingAgain ? props.phase : "original"} />;
+}
+
+function PracticeBody(props: Props) {
+  const { PracticeView: View } = practiceView.useRequiredModule();
+  return <View {...props} />;
+}
 
 export function ActivityStepView({
   answer,
@@ -14,22 +84,25 @@ export function ActivityStepView({
 }: LessonStepViewProps<StepOf<"activity">>) {
   const isRequiredPictureDrawing = useIsRequiredPictureDrawing(step);
 
-  const View = step.content.practice ? PracticeView : ActivityStep;
+  const View = step.content.practice ? Practice : ActivityStep;
 
   return (
-    <View
-      stepId={step.id}
-      answer={answer?.kind === "activity" ? answer.answer : null}
-      content={step.content}
-      isCorrect={result ? result.isCorrect : null}
-      isLocked={isRequiredPictureDrawing}
-      onAnswerChange={(value) => {
-        if (!isLocked) {
-          onAnswer(value ? { answer: value, kind: "activity" } : null);
-        }
-      }}
-      phase={result ? "checked" : "answering"}
-      picture={<LessonStepPicture asks step={step} />}
-    />
+    <Suspense fallback={<ActivityCanvasSkeleton />}>
+      <View
+        key={step.content.template}
+        stepId={step.id}
+        answer={answer?.kind === "activity" ? answer.answer : null}
+        content={step.content}
+        isCorrect={result ? result.isCorrect : null}
+        isLocked={isRequiredPictureDrawing}
+        onAnswerChange={(value) => {
+          if (!isLocked) {
+            onAnswer(value ? { answer: value, kind: "activity" } : null);
+          }
+        }}
+        phase={result ? "checked" : "answering"}
+        picture={<LessonStepPicture asks step={step} />}
+      />
+    </Suspense>
   );
 }

@@ -15,14 +15,19 @@ import {
 } from "@zoonk/ui/components/message";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { Suspense, lazy } from "react";
 import { QuestionAnswer, Thinking } from "./lesson-question-answer";
 import { type LessonQuestionContext, isSameTopic } from "./lesson-question-context";
 import { useLessonQuestionNavigation } from "./lesson-question-navigation";
 import { useLessonQuestionController } from "./lesson-question-provider";
 import { isLessonQuestionAnswerInProgress, showsTutorCards } from "./lesson-question-status";
 import { useModuleSubject } from "./module-subject";
-import { TutorTeachingCard } from "./tutor-teaching-card";
+import { PendingTeachingCard } from "./teaching-drawing";
 import { type LessonQuestionController } from "./use-lesson-questions";
+
+const TutorTeachingCard = lazy(() =>
+  import("./tutor-teaching-card").then((module) => ({ default: module.TutorTeachingCard })),
+);
 
 function QuestionContextLabel({
   context,
@@ -220,7 +225,13 @@ export function QuestionTurn({
         <>
           <TutorActionVariant value={question === latestOffer ? "default" : "outline"}>
             {question.teachingChange && (
-              <TutorTeachingCard change={question.teachingChange} question={question} />
+              <Suspense
+                fallback={
+                  <PendingTeachingCard change={question.teachingChange} figure={question.figure} />
+                }
+              >
+                <TutorTeachingCard change={question.teachingChange} question={question} />
+              </Suspense>
             )}
             {planChange}
           </TutorActionVariant>

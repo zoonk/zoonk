@@ -13,6 +13,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { writtenFractionDigits } from "@zoonk/utils/localized-number";
 import { useExtracted } from "next-intl";
 import { ActivityCanvas } from "../_components/activity-canvas";
+import { type ActivityPractice } from "../_utils/define-activity-renderer";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { useBaseMapLabels } from "./use-base-map-words";
 
@@ -274,3 +275,10 @@ export function RegionPractice({
     </ActivityCanvas>
   );
 }
+
+export const practice: ActivityPractice<"mapExplorer"> = {
+  distance: ({ fields }, answer) =>
+    fields.target
+      ? fields.target.count - (answer?.kind === "selection" ? answer.ids.length : 0)
+      : undefined,
+};

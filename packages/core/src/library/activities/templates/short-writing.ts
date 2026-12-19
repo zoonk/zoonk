@@ -9,11 +9,6 @@ import { type ActivityAnswer } from "../activity-answer-schema";
 import { type CheckContent, defineActivityTemplate } from "../define-activity-template";
 import { issue } from "./_utils/template-helpers";
 
-export const writingFeedbackSchema = z.strictObject({
-  observation: z.string().nullable(),
-  suggestion: z.string(),
-});
-
 export const WRITING_LIMIT = 240;
 const MAX_CRITERIA = 4;
 
@@ -122,11 +117,6 @@ export const shortWritingTemplate = defineActivityTemplate({
     const state = readWriting(fields, answer);
     return { ...state, answerText: state.readings.parts.map(({ text }) => text).join("\n") };
   },
-  readings: z.strictObject({
-    feedback: writingFeedbackSchema.optional(),
-    kind: z.literal("shortWriting"),
-    parts: z.array(z.strictObject({ id: z.string(), text: z.string() })),
-  }),
   retry: (_, answer) => answer,
   verify: (fields) => {
     const { parts, criteria } = fields;

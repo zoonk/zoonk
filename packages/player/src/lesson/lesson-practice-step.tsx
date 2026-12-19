@@ -31,9 +31,14 @@ import { LessonPrompt } from "./lesson-prompt";
 import { LessonStepView } from "./steps/lesson-step-view";
 import { NO_EXAMPLE_LINES } from "./use-example-lines";
 import { useNotebookWork } from "./use-notebook-work";
+import { preloadActivityCanvas } from "./use-preload-activity-canvases";
 
 type Props = Parameters<LessonPracticeRenderer>[0] &
   Pick<LessonPlayerAdapters, "runCode"> & { sayItAudio?: Blob };
+
+export function preloadLessonPractice(lesson: Props["lesson"]) {
+  preloadActivityCanvas(lesson.step);
+}
 
 function idle() {
   return null;

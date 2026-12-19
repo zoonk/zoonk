@@ -3612,6 +3612,11 @@ msgctxt "JfMPi0"
 msgid "I already know this"
 msgstr "I already know this"
 
+#: src/lesson/steps/activity-step-view.tsx
+msgctxt "m3JTpF"
+msgid "In practice"
+msgstr "In practice"
+
 #: src/lesson/steps/example-line.tsx
 msgctxt "ziwOEf"
 msgid "Your example"
@@ -3637,11 +3642,6 @@ msgstr "Just a guess, it doesn’t count"
 msgctxt "YAXwBl"
 msgid "Write your answer"
 msgstr "Write your answer"
-
-#: src/lesson/steps/practice-view.tsx
-msgctxt "m3JTpF"
-msgid "In practice"
-msgstr "In practice"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
@@ -4180,6 +4180,11 @@ msgctxt "LIVM_k"
 msgid "Your question"
 msgstr "Your question"
 
+#: src/questions/teaching-drawing.tsx
+msgctxt "BMtZzB"
+msgid "Drawing it…"
+msgstr "Drawing it…"
+
 #: src/questions/tutor-conversation-parts.tsx
 msgctxt "6dIxDP"
 msgid "Yesterday"
@@ -4334,11 +4339,6 @@ msgstr "Timelines"
 msgctxt "wb21Cr"
 msgid "Worked steps"
 msgstr "Worked steps"
-
-#: src/questions/tutor-teaching-card.tsx
-msgctxt "BMtZzB"
-msgid "Drawing it…"
-msgstr "Drawing it…"
 
 #: src/questions/tutor-teaching-card.tsx
 msgctxt "lDAxhf"
