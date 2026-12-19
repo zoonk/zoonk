@@ -37,6 +37,7 @@
     ".agents/skills/next-cache-components-optimizer",
     ".agents/skills/next-dev-loop",
     ".agents/skills/next-partial-prefetching-optimizer",
+    ".agents/skills/nextjs-app-architecture",
     ".agents/skills/seo-audit",
     ".agents/skills/vercel-composition-patterns",
     ".agents/skills/vercel-optimize",

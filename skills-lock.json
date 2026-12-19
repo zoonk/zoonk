@@ -70,6 +70,13 @@
       "source": "vercel/next.js",
       "sourceType": "github"
     },
+    "nextjs-app-architecture": {
+      "commit": "d64e4f8e643183c9dea20a3084fec12191dbe9d0",
+      "computedHash": "97763b8c477b577ebf10fb9513e2059c707822e9f450814616850ff2f1048b74",
+      "skillPath": "SKILL.md",
+      "source": "aurorascharff/nextjs-app-architecture-skill",
+      "sourceType": "github"
+    },
     "seo-audit": {
       "commit": "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1",
       "computedHash": "387228e77445bde085ab9ed4041283af5209c412ad7e594f6b49cef4084d68ea",
