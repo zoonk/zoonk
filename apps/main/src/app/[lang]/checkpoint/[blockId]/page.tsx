@@ -9,7 +9,10 @@ import { readBlockSkip } from "@/lib/session/read-stop-skip";
 import { getSessionBlockReturn } from "@/lib/session/session-block-return";
 import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getCheckpoint } from "@zoonk/core/checkpoints/get-checkpoint";
-import { openLanguageCheckpointCall } from "@zoonk/core/language/conversations/start-language-conversation";
+import {
+  type OpenLanguageCheckpointCallResult,
+  openLanguageCheckpointCall,
+} from "@zoonk/core/language/conversations/start-language-conversation";
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getSession } from "@zoonk/core/users/get-session";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
@@ -41,15 +44,24 @@ async function loadCheckpoint(blockId: string) {
   return getCheckpoint(blockId);
 }
 
+/** A call opens on its own screen, so the checkpoint's questions aren't read for it. */
+function isCallScreen(status: OpenLanguageCheckpointCallResult["status"]) {
+  return status === "ready" || status === "notStarted" || status === "preparing";
+}
+
 async function CheckpointContent({ params, searchParams }: Props) {
   const [{ blockId, lang }, query] = await Promise.all([params, searchParams]);
 
   // Its read is cached for the learner's browser, so a link's prefetch draws the call.
-  const [call, tutor, session, skip] = await Promise.all([
-    openLanguageCheckpointCall(blockId),
+  const callRead = openLanguageCheckpointCall(blockId);
+
+  const [call, tutor, session, skip, profile, checkpointRead] = await Promise.all([
+    callRead,
     getTutorAsker(),
     getSession(),
     readBlockSkip(blockId),
+    getLearningProfile(),
+    callRead.then((opened) => (isCallScreen(opened.status) ? null : loadCheckpoint(blockId))),
   ]);
 
   if (call.status === "ready") {
@@ -77,7 +89,7 @@ async function CheckpointContent({ params, searchParams }: Props) {
     );
   }
 
-  const [result, profile] = await Promise.all([loadCheckpoint(blockId), getLearningProfile()]);
+  const result = checkpointRead ?? (await loadCheckpoint(blockId));
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next={{ pathname: `/checkpoint/${blockId}`, query }} />;
