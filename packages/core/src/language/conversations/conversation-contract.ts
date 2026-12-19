@@ -140,7 +140,7 @@ export const languageConversationCompletionInputSchema = z
     spokenSeconds: z.int().min(0).max(MAX_SPOKEN_SECONDS),
     timeZone: answerTimeZoneSchema,
     turns: conversationTurnsSchema,
-    usedHelp: z.boolean().optional().meta({ deprecated: true, description: "Ignored" }),
+    usedHelp: z.boolean().optional().meta({ description: "Ignored" }),
   })
   .meta({ id: "LanguageConversationCompletionInput" });
 

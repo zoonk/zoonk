@@ -115,7 +115,7 @@ const OWNERS: Record<string, string> = {
     "Mistake practice is a task with no split; closing it is leaving the run.",
   "Features/Practice/Mistakes/MistakesScreen.swift: lesson":
     "The notebook owns lesson navigation above both lists and their panes.",
-  "Features/Reminders/RemindersView.swift: emailSave, pushSetup, timeSave":
+  "Features/Reminders/RemindersView.swift: emailSave, newsletterSave, pushSetup, timeSave":
     "Reminders, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Saving/SaveControls.swift: visit":
     "A screen's save visit (lessonSaveVisit, mindMapSaveVisit), attached where each screen holds its split or has none; the write itself goes on in Saves.",

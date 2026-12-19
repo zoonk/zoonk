@@ -11,12 +11,11 @@ export const examChoicePickSchema = z
   .object({
     group: z
       .string()
-      .trim()
       .min(1)
       .max(MAX_NAME_LENGTH)
       .meta({ description: "The notice's name for the choice group, such as Foreign language" }),
     subjects: z
-      .array(z.string().trim().min(1).max(MAX_NAME_LENGTH))
+      .array(z.string().min(1).max(MAX_NAME_LENGTH))
       .min(1)
       .max(MAX_PICKED_OPTIONS)
       .meta({

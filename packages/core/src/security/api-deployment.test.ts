@@ -1,6 +1,6 @@
 import { getVercelOidcToken } from "@vercel/oidc";
+import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getApiDeploymentHeaders } from "./api-deployment";
 
 describe("API deployment authentication", () => {
   beforeEach(() => {

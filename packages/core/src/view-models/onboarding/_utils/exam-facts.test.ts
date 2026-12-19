@@ -292,6 +292,34 @@ describe(searchStoredExam, () => {
     });
   });
 
+  it.each(["pt", "pt-BR"])(
+    "finds one notice per exam, the learner's language's when it's stored in it (%s)",
+    async (language) => {
+      const name = `ENEM${randomUUID().replaceAll("-", "")}`;
+      const { blueprint: english } = await storedExam({ days: ["2027-11-14"], name, year: 2027 });
+
+      const { blueprint: portuguese } = await storedExam({
+        days: ["2027-11-14"],
+        language: "pt",
+        name,
+        year: 2027,
+      });
+
+      expect(english.identityKey).toBe(portuguese.identityKey);
+
+      const unplaced = await searchStoredExam({
+        language,
+        lookup: lookupFor({ examName: name }, language),
+      });
+
+      const ids =
+        unplaced.status === "undecided" ? unplaced.candidates.map(({ id }) => id) : unplaced;
+
+      expect(ids).toContain(portuguese.id);
+      expect(ids).not.toContain(english.id);
+    },
+  );
+
   it("finds only the notice of the country the learner gave for their exam", async () => {
     const { blueprint, examName } = await storedExam({ days: ["2026-11-14"], year: 2026 });
 

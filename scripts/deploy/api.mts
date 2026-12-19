@@ -56,6 +56,14 @@ export function vercel({
   return request({ body, method, token: requiredEnv("VERCEL_TOKEN"), url });
 }
 
+export async function getTeamSlug(): Promise<string> {
+  const team = z
+    .object({ slug: z.string() })
+    .parse(await vercel({ path: `/v2/teams/${requiredEnv("VERCEL_ORG_ID")}` }));
+
+  return team.slug;
+}
+
 export function github(path: string): Promise<unknown> {
   return request({
     token: requiredEnv("GH_TOKEN"),

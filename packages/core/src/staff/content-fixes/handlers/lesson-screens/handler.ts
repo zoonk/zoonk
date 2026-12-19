@@ -8,6 +8,7 @@ import { defineFixHandler, idSchema } from "../fix-handler";
 import { applyLessonScreens } from "./apply";
 import { buildScreens } from "./build";
 import { resolvePublishedScreens } from "./link-media";
+import { sharedRowsLinkedSince } from "./linked-since";
 import { checkProposedMedia } from "./media";
 import { changedRows, checkScreenReferences, screenItemIds } from "./references";
 import {
@@ -142,6 +143,7 @@ const proposal = z.strictObject({
 });
 export const lessonSetScreens = defineFixHandler({
   apply: applyLessonScreens,
+  linkedSince: sharedRowsLinkedSince,
   model: "Lesson",
   op: "setScreens",
   planRoots: ({ id, before, after, newItems }) => {

@@ -93,6 +93,7 @@ const NOT_FIXED: Record<string, string> = {
   MockExamAnswer: ONE_LEARNERS,
   MockItemUse: ONE_LEARNERS,
   ModelGrade: BOOKKEEPING,
+  NewsletterSubscriber: "One person's newsletter address and language, never shared content.",
   OauthAccessToken: SIGN_IN,
   OauthClient: SIGN_IN,
   OauthClientAssertion: SIGN_IN,

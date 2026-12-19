@@ -32,10 +32,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.hasContent
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.newsletter.NewsletterStore
 import com.zoonk.android.feature.reminders.StudyReminderStore
 import com.zoonk.android.feature.reminders.nearestQuarterHour
 import com.zoonk.android.feature.reminders.openNotificationSettings
@@ -72,6 +75,7 @@ import java.time.ZoneId
 /** A switch shows what it was flipped to while the change saves, and turns back if it doesn't. */
 class RemindersViewModel(
     private val reminders: StudyReminderStore,
+    private val newsletter: NewsletterStore,
 ) : ViewModel() {
     val visit = Visit()
 
@@ -127,6 +131,11 @@ class RemindersViewModel(
         blocked = true
     }
 
+    fun setNewsletter(on: Boolean) {
+        val started = visit.number
+        viewModelScope.launch { if (!newsletter.set(on)) saveFailed.send(started, Unit) }
+    }
+
     private fun save(
         settle: () -> Unit,
         write: suspend () -> MutationResult<*>,
@@ -140,8 +149,9 @@ class RemindersViewModel(
 }
 
 /**
- * Main's Settings > Reminders: the time in the learner's zone, email and push to one phone. Android's notification permission and the reminders channel are read
- * live, so a phone that can't show them says so.
+ * Main's Settings > Reminders: the time in the learner's zone, email and push to one phone, then the newsletter for an account
+ * with a verified address. Android's notification permission and the reminders channel are read live, so a phone that can't
+ * show them says so.
  */
 @Composable
 fun RemindersScreen(
@@ -149,15 +159,19 @@ fun RemindersScreen(
     navigator: AppNavigator,
 ) {
     val state by app.reminders.reminder.collectShown()
-    val viewModel = viewModel { RemindersViewModel(app.reminders) }
+    val newsletter by app.newsletter.subscribed.collectShown()
+    val viewModel = viewModel { RemindersViewModel(app.reminders, app.newsletter) }
     VisitOf(viewModel.visit)
     ActOn(viewModel.saveFailed) { app.snackbars.show(R.string.reminders_save_failed) }
     val scope = rememberCoroutineScope()
 
     ResourceScaffold(
-        state = state,
+        state = pageState(state, newsletter),
         onBack = { navigator.back() },
-        onRetry = { scope.launch { app.reminders.reminder.refresh() } },
+        onRetry = {
+            scope.launch { app.reminders.reminder.refresh() }
+            scope.launch { app.newsletter.subscribed.refresh() }
+        },
         onGoHome = { navigator.showRoot(AppTab.Today) },
     ) { value ->
         PageScaffold(onBack = {
@@ -178,11 +192,32 @@ fun RemindersScreen(
                 ) {
                     PageTitleRow(stringResource(R.string.reminders_title), Modifier.padding(horizontal = LIST_ITEM_INSET))
                     ReminderSettings(value, app.reminders.isThisPhone(value), viewModel, navigator)
+                    newsletter.value?.let { subscribed ->
+                        SwitchRow(
+                            title = stringResource(R.string.reminders_newsletter),
+                            description = value.email.address,
+                            checked = subscribed,
+                            onCheckedChange = viewModel::setNewsletter,
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+/** The newsletter's switch comes with the page, never after it; only a guest's or an unverified account's empty answer leaves it out. */
+private fun pageState(
+    reminder: LoadState<StudyReminder>,
+    newsletter: LoadState<Boolean>,
+): LoadState<StudyReminder> =
+    if (reminder !is LoadState.Loaded || newsletter.hasContent) {
+        reminder
+    } else if (newsletter is LoadState.Failed) {
+        newsletter
+    } else {
+        LoadState.Loading
+    }
 
 @Composable
 private fun ReminderSettings(
@@ -226,7 +261,10 @@ private fun ReminderSettings(
     }
 }
 
-/** Main's `ReminderTimeReadout`: the time large and Change; the zone under it only when it isn't the phone's own. */
+/**
+ * Main's `ReminderTimeReadout`: the time large and Change; the zone under it only when it isn't the phone's own and a reminder
+ * has somewhere to go, since nothing goes to a guest without a phone.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TimeReadout(
@@ -268,7 +306,8 @@ private fun TimeReadout(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )
-        reminder.timeZone.takeUnless { it == ZoneId.systemDefault().id }?.let { zone ->
+        val namesZone = reminder.email.address != null || reminder.push.phone != null
+        reminder.timeZone.takeIf { namesZone && it != ZoneId.systemDefault().id }?.let { zone ->
             Text(reminderZone(zone), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
     }

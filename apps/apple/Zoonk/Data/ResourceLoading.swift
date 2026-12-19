@@ -3,8 +3,9 @@ import SwiftUI
 extension View {
   /// Frame data that isn't a screen's content passes `refreshable: false`, so pull to refresh stays
   /// with the screens.
-  /// `retriesAFailure` is for a screen whose failure shows nothing to retry: each visit asks again
-  /// after a failed read instead of waiting for the foreground or an invalidation.
+  /// `retriesAFailure` is for a screen whose failure shows nothing to retry, or that one read's
+  /// failure takes over (Reminders' newsletter): each visit asks again after a failed read instead
+  /// of waiting for the foreground or an invalidation.
   func loads(
     _ resources: any CachedResource..., refreshable: Bool = true, retriesAFailure: Bool = false
   ) -> some View {

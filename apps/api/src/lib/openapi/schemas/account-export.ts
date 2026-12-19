@@ -1,5 +1,5 @@
 import { profileQuestionSchema } from "@zoonk/core/profile/questions/profile-question-contract";
-import { AddressForm, LearnerConditionKind } from "@zoonk/db/enums";
+import { AddressForm, LearnerConditionKind, NewsletterSource } from "@zoonk/db/enums";
 import { z } from "zod";
 import { learningProfileSchema } from "./learning-profile";
 import { memoryExportSchema } from "./memory";
@@ -83,6 +83,22 @@ export const accountDataExportSchema = z
       })
       .meta({ description: "Skill states, the mistakes notebook, milestones and certificates" }),
     memory: memoryExportSchema,
+    newsletter: z
+      .object({
+        locale: z.string().meta({ description: "The app language the newsletter is written in" }),
+        source: z.enum(NewsletterSource).meta({ description: "Where the address was first given" }),
+        subscribedAt: z.iso.datetime(),
+        unsubscribedAt: z.iso
+          .datetime()
+          .nullable()
+          .meta({
+            description: "When it was turned off; kept so a typed signup can't turn it back on",
+          }),
+      })
+      .nullable()
+      .meta({
+        description: "The account address's newsletter subscription; null when it never had one",
+      }),
     profile: learningProfileSchema,
     profileAnswers: z
       .array(

@@ -279,7 +279,7 @@ describe("persona command", () => {
       const held = uses + admissions.flatMap(({ itemIds }) => itemIds).length;
       const before = await countTestLeftovers();
 
-      await removeTestLearner({ email, id: userId, name: "Ana" });
+      await removeTestLearner({ email, emailVerified: true, id: userId, name: "Ana" });
       const after = await countTestLeftovers();
 
       expect(admissions).not.toHaveLength(0);
@@ -463,7 +463,12 @@ describe("persona command", () => {
       const clone = await clonePersona({ from: source.email });
       const before = await loadPlan(source.userId);
 
-      await removeTestLearner({ email: clone.email, id: clone.userId, name: "Clone" });
+      await removeTestLearner({
+        email: clone.email,
+        emailVerified: true,
+        id: clone.userId,
+        name: "Clone",
+      });
 
       const [after, sourceLesson, cloneRows] = await Promise.all([
         loadPlan(source.userId),
