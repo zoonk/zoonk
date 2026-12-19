@@ -730,14 +730,14 @@ function generationForecast({
   }
 
   const production = mean(history.production);
-  const flex = mean(history.eval) ?? production;
+  const atEvalTier = mean(history.eval) ?? production;
 
-  if (production === null || flex === null) {
+  if (production === null || atEvalTier === null) {
     return null;
   }
 
   return missing.reduce(
-    (sum, slot) => sum + (isLatencySample({ frozen: plan, run: slot }) ? production : flex),
+    (sum, slot) => sum + (isLatencySample({ frozen: plan, run: slot }) ? production : atEvalTier),
     0,
   );
 }

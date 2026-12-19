@@ -1,8 +1,8 @@
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type TaskId } from "@zoonk/ai/provider-options";
 import z from "zod";
-import { type Projection, getRunCost, priceAtProductionTier } from "../cost";
-import { evalTier, isProductionWait, outputWait } from "../eval-tier";
+import { type Projection, getRunCost, priceAtEvalTier, priceAtProductionTier } from "../cost";
+import { isProductionWait, outputWait } from "../eval-tier";
 import { evalImageDigest, readEvalImage } from "../image-files";
 import { DEFAULT_REASONING, getModelById } from "../models";
 import { loadModelOutputs } from "../output-loader";
@@ -159,7 +159,7 @@ function savedForecastCosts({
       }),
     );
 
-  return { eval: price(evalTier), production: price(priceAtProductionTier(taskId)) };
+  return { eval: price(priceAtEvalTier), production: price(priceAtProductionTier(taskId)) };
 }
 
 /** A sealed slot keeps its production price and what it paid, which is the eval tier's unless it sampled the wait. */

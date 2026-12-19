@@ -743,7 +743,7 @@ async function checkForecast({
 
   process.stdout.write(
     [
-      `\nForecast (${judge}, ${args.latency ? "a latency sample at the production tier" : "flex where the model offers it"}):`,
+      `\nForecast (${judge}, ${args.latency ? "a latency sample at the production tier" : "flex, standard for a call with a deadline"}):`,
       ...forecasts.map((item) => formatForecast(item.taskId, item.forecasts)),
       `Total: ${total.unknown ? "at least " : ""}${formatDollars(total.usd)} (limit ${formatDollars(args.limitUsd)}).`,
       ...spentSoFar,
