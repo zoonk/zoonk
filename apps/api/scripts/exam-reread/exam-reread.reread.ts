@@ -1,12 +1,15 @@
 /* oxlint-disable no-console -- This tool reports what each re-read would save. */
 import { spawnSync } from "node:child_process";
 import { writeFile } from "node:fs/promises";
+import { type get as getBlob } from "@vercel/blob";
+import { type toBlueprintContent } from "@zoonk/core/library/exams/blueprint-content";
 import { readBlueprintContent } from "@zoonk/core/library/exams/save-exam-blueprint";
 import { type ExamBlueprint, type Source, prisma } from "@zoonk/db";
 import { expect, test, vi } from "vitest";
 import { start } from "workflow/api";
 import { z } from "zod";
 import { readNoticeAgainWorkflow } from "../../src/workflows/freshness/read-notice-again-workflow";
+import { compareGraphs, copyGraphs, readProductionGraphs } from "./graph-copy";
 import { compareReading } from "./reading-changes";
 
 type BlueprintWords = Awaited<ReturnType<typeof prisma.examBlueprintWords.findFirstOrThrow>>;
@@ -20,27 +23,72 @@ vi.mock("@zoonk/ai/provenance/ai-generation-sink", async (importOriginal) => ({
   },
 }));
 
+const dropped = vi.hoisted(() => [] as string[]);
+
+/** What the fact check refused of each reading, which a lost fact usually traces to. */
+vi.mock("@zoonk/core/library/exams/blueprint-content", async (importOriginal) => {
+  const content = await importOriginal<{ toBlueprintContent: typeof toBlueprintContent }>();
+
+  return {
+    ...content,
+    toBlueprintContent: (input: Parameters<typeof toBlueprintContent>[0]) => {
+      const kept = new Set(input.supportedIds);
+
+      dropped.push(
+        ...input.facts.flatMap(({ id, statement }) =>
+          kept.has(id) ? [] : [`  dropped ${id}: ${statement}`],
+        ),
+      );
+
+      return content.toBlueprintContent(input);
+    },
+  };
+});
+
+const written = vi.hoisted(() => new Map<string, { bytes: Buffer; contentType: string }>());
+
 /**
  * The API's environment can name a shared Blob store, and a re-read copies public files there under
- * production's source ids, so writes stay in this process. Reads still reach the stored copies.
+ * production's source ids, so writes stay in this process, where later steps read them back, as a
+ * scanned PDF's pages are. Reads of production's stored copies still reach the store.
  */
-vi.mock("@vercel/blob", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  del: async () => null,
-  put: async (pathname: string) => {
-    const url = `https://exam-reread.invalid/${pathname}`;
+vi.mock("@vercel/blob", async (importOriginal) => {
+  const blob = await importOriginal<{ get: typeof getBlob }>();
+  const { Readable } = await import("node:stream");
 
-    return {
-      contentDisposition: "inline",
-      contentType: "",
-      downloadUrl: url,
-      etag: "",
-      pathname,
-      url,
-    };
-  },
-  setTtl: async () => null,
-}));
+  return {
+    ...blob,
+    del: async () => null,
+    get: async (...input: Parameters<typeof getBlob>) => {
+      const [urlOrPathname] = input;
+      const file = written.get(urlOrPathname);
+
+      return file
+        ? {
+            blob: { contentType: file.contentType, size: file.bytes.length, url: urlOrPathname },
+            headers: new Headers(),
+            statusCode: 200,
+            stream: Readable.toWeb(Readable.from([file.bytes])),
+          }
+        : blob.get(...input);
+    },
+    put: async (pathname: string, bytes: Buffer, options?: { contentType?: string }) => {
+      const url = `https://exam-reread.invalid/${pathname}`;
+      const contentType = options?.contentType ?? "";
+      written.set(url, { bytes, contentType });
+
+      return {
+        contentDisposition: "inline",
+        contentType,
+        downloadUrl: url,
+        etag: "",
+        pathname,
+        url,
+      };
+    },
+    setTtl: async () => null,
+  };
+});
 
 const REPO_ROOT = new URL("../../../../", import.meta.url).pathname;
 const STAFF_OUTPUT_MIB = 256;
@@ -108,7 +156,13 @@ function readProduction() {
     schema: z.object({ records: z.array(z.custom<BlueprintWords>()) }),
   });
 
-  return { blueprint, content, sources, words };
+  return {
+    blueprint,
+    content,
+    graphs: readProductionGraphs({ examBlueprintId, staff }),
+    sources,
+    words,
+  };
 }
 
 type Production = ReturnType<typeof readProduction>;
@@ -147,10 +201,13 @@ async function resetBlueprint(production: Production) {
   await prisma.examBlueprintWords.createMany({
     data: words.map((row) => ({ ...row, words: row.words ?? {} })),
   });
+
+  await copyGraphs(production.graphs);
 }
 
 async function readAgain(production: Production) {
   await resetBlueprint(production);
+  dropped.length = 0;
   const before = spend.usd;
   const run = await start(readNoticeAgainWorkflow, [{ examBlueprintId }]);
   const { status } = await run.returnValue;
@@ -160,6 +217,12 @@ async function readAgain(production: Production) {
   return {
     content,
     costUsd: spend.usd - before,
+    dropped: [...dropped],
+    graph: await compareGraphs({
+      examBlueprintId,
+      graphs: production.graphs.graphs,
+      structure: content.structure,
+    }),
     status,
     ...compareReading({ saved: content, stored: production.content }),
   };
@@ -176,6 +239,8 @@ function describeResult({
     `Re-read ${index + 1}: $${result.costUsd.toFixed(2)}, ${result.status}`,
     ...result.changed.map((line) => `  changed ${line}`),
     ...result.gained.map((line) => `  gained ${line}`),
+    ...result.graph,
+    ...result.dropped,
   ].join("\n");
 }
 
