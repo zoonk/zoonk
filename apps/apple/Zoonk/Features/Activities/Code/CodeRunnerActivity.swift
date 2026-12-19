@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let codeRunner = ActivityRenderer(
-    template: "codeRunner",
+    template: "codeRunner", personalHints: true, continuesAfterCheck: true,
     grade: CodeRunnerFields.grade
   ) { context, fields in
     CodeRunnerCanvas(context: context, fields: fields)

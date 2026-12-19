@@ -4,6 +4,7 @@ import SwiftUI
 /// reports changes with `setAnswer`.
 struct ActivityCanvasContext {
   var preview = false
+  var result: LessonStepResult?
   var isPractice: Bool { payload["practice"] != nil }
   let template: String
   let payload: JSONValue
@@ -47,6 +48,14 @@ struct ActivityChecked {
 /// while it isn't an answer yet).
 struct ActivityRenderer: Sendable {
   let template: String
+  let preview: @Sendable (ActivityStepContent) -> Bool
+  let personalHints: Bool
+  let continuesAfterCheck: Bool
+  let checksEachPair: Bool
+  let showsSortedBoard: Bool
+  let numeric: @MainActor @Sendable (Double, ActivityWork) -> ActivityAnswer
+  let reading: (@Sendable (ActivityStepContent, ActivityAnswer?) -> Double?)?
+  let resultTitle: @MainActor @Sendable (ActivityStepContent, LessonStepResult) -> String?
   /// Mirrors main's `badge`: none for most templates.
   let badge: ActivityBadge.Rule?
   /// Mirrors main's `checkFirst`.
@@ -69,6 +78,17 @@ struct ActivityRenderer: Sendable {
     badge: ActivityBadge.Rule? = nil,
     showsCheckFirst: @escaping @Sendable (ActivityStepContent) -> Bool = { _ in false },
     answersOnCanvas: Bool = false,
+    preview: @escaping @Sendable (ActivityStepContent) -> Bool = { _ in false },
+    panel: Bool = true,
+    personalHints: Bool = false,
+    continuesAfterCheck: Bool = false,
+    checksEachPair: Bool = false,
+    showsSortedBoard: Bool = false,
+    numeric: @escaping @MainActor @Sendable (Double, ActivityWork) -> ActivityAnswer = { value, _ in
+      .numeric(value)
+    },
+    reading: (@Sendable (ActivityStepContent, ActivityAnswer?) -> Double?)? = nil,
+    resultTitle: (@MainActor @Sendable (Fields, LessonStepResult) -> String?)? = nil,
     expected: (@Sendable (Fields) -> ActivityExpectedAnswer?)? = nil,
     grade: (@Sendable (ActivityStepContent, ActivityAnswer) -> Bool)? = nil,
     canAnswer: @escaping @Sendable (Fields) -> Bool = { _ in true },
@@ -76,6 +96,17 @@ struct ActivityRenderer: Sendable {
     @ViewBuilder canvas: @escaping @MainActor @Sendable (ActivityCanvasContext, Fields) -> Canvas
   ) {
     self.template = template
+    self.preview = preview
+    self.personalHints = personalHints
+    self.continuesAfterCheck = continuesAfterCheck
+    self.checksEachPair = checksEachPair
+    self.showsSortedBoard = showsSortedBoard
+    self.numeric = numeric
+    self.reading = reading
+    self.resultTitle = { content, result in
+      guard let resultTitle, let fields = try? content.fields(as: Fields.self) else { return nil }
+      return resultTitle(fields, result)
+    }
     self.badge = badge
     self.showsCheckFirst = showsCheckFirst
     self.answersOnCanvas = answersOnCanvas
@@ -103,7 +134,7 @@ struct ActivityRenderer: Sendable {
         ActivityDataNote(data: context.data)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-      return template == "sheet" ? AnyView(body) : AnyView(body.activityPanel())
+      return panel ? AnyView(body.activityPanel()) : AnyView(body)
     }
   }
 }
@@ -132,7 +163,7 @@ struct ActivityRendererRegistry: Sendable {
     let renderer = renderer(for: content.template)
     switch content.check {
     case .explore:
-      return content.practice == nil || content.template != "sheet"
+      return content.tool?.explores != true
         || renderer?.canAnswer(content) != true
     case .interaction:
       return renderer?.canAnswer(content) != true

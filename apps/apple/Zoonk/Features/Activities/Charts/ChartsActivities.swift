@@ -5,7 +5,9 @@ enum ChartsActivities {
     ActivityRenderer(template: "chartReader") { context, fields in
       ChartReaderCanvas(context: context, fields: fields)
     },
-    ActivityRenderer(template: "distributionExplorer") { context, fields in
+    ActivityRenderer(
+      template: "distributionExplorer", reading: PracticeControls.distributionExplorer
+    ) { context, fields in
       DistributionExplorerCanvas(context: context, fields: fields)
     },
     ActivityRenderer(
@@ -50,9 +52,11 @@ enum ChartsActivities {
         LineCrossingCanvas(context: context, fields: fields)
       }
     ),
-    ActivityRenderer(template: "formulaModel") { context, fields in
-      FormulaModelCanvas(context: context, fields: fields)
-    },
+    ActivityRenderer(
+      template: "formulaModel", preview: { _ in true }, reading: PracticeControls.formulaModel,
+      canvas: { context, fields in
+        FormulaModelCanvas(context: context, fields: fields)
+      }),
     ActivityRenderer(
       template: "patternTable",
       expected: { .assignment($0.expected) },
@@ -84,7 +88,9 @@ enum ChartsActivities {
         BalanceCanvas(context: context, fields: fields)
       }
     ),
-    ActivityRenderer(template: "unitCircle", badge: .always(.turnIt)) { context, fields in
+    ActivityRenderer(
+      template: "unitCircle", badge: .always(.turnIt), reading: PracticeControls.unitCircle
+    ) { context, fields in
       UnitCircleCanvas(context: context, fields: fields)
     },
     ActivityRenderer(

@@ -180,9 +180,15 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
   public mutating func repeatPractice(round: Int) {
     guard let id = currentStep?.id, practiceView == .debrief else { return }
+    var initial: ActivityAnswer?
+    if case .activity(let content) = currentStep?.content,
+      case .activity(let previous) = showingAttemptInView().currentAnswer
+    {
+      initial = content.tool?.retry(previous)
+    }
     practicingAgain = true
     rounds[id] = round
-    answers[id] = nil
+    answers[id] = initial.map(LessonAnswer.activity)
     results[id] = nil
     revealed[id] = nil
     phase = .playing

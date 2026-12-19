@@ -1225,7 +1225,7 @@ final class LessonPlayerStore {
       UsageAnalytics.track(.hookAnswered(lessonID: state.lessonId))
     }
 
-    if !state.practicingAgain,
+    if !state.practicingAgain, !step.requestsFeedback,
       let grade = LessonGrading.grade(answer, step: step, gradeActivity: gradeActivity)
     {
       if case .activity(let content) = step.content {

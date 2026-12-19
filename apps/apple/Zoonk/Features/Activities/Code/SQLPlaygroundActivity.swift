@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let sqlPlayground = ActivityRenderer(
-    template: "sqlPlayground",
+    template: "sqlPlayground", personalHints: true,
     grade: SQLPlaygroundFields.grade,
     explain: { (checked: ActivityChecked, fields: SQLPlaygroundFields) in
       AnyView(

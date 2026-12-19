@@ -13,7 +13,7 @@ extension LessonPlayerState {
 
   var personalHints: Bool {
     guard !practicingAgain, let step = currentStep, case .activity(let content) = step.content,
-      ["codeRunner", "sqlPlayground"].contains(content.template)
+      content.renderer?.personalHints == true
     else { return false }
     return (revealed[step.id] ?? 0) >= (step.practice?.hints.count ?? 0)
   }
@@ -94,9 +94,7 @@ struct PracticeHintAction: View {
 
 extension ActivityStepContent {
   func distance(_ answer: ActivityAnswer?) -> Double {
-    if template == "sheet", let fields = try? fields(as: SheetFields.self) {
-      return abs(fields.remainder(answer?.positions ?? fields.initial) ?? .infinity)
-    }
+    if let tool { return tool.distance(answer) }
     guard let target = check.numericAnswer,
       let value = usesControls ? reading(answer) : answer?.number
     else { return .infinity }

@@ -3,6 +3,7 @@ import SwiftUI
 extension ActivityRenderer {
   static let stepSolver = ActivityRenderer(
     template: "stepSolver", badge: .always(.stepByStep),
+    numeric: { value, work in StepSolver.numeric(value, picks: work.value("picks")) },
     expected: { $0.expected },
     canvas: { context, fields in
       StepSolverCanvas(fields: fields, context: context)

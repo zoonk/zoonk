@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let categorize = ActivityRenderer(
-    template: "categorize",
+    template: "categorize", showsSortedBoard: true,
     expected: { $0.expected },
     explain: { (checked: ActivityChecked, fields: CategorizeFields) in
       guard !checked.isCorrect, case .assignment(let expected) = fields.expected else {

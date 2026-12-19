@@ -623,6 +623,7 @@ struct LessonPlayerAPI: Sendable {
 /// A live check's result and a saved answer's restored one share these fields, so both read into
 /// the player's result the same way.
 protocol CheckResultPayload {
+  var activityReadings: Components.Schemas.ActivityReadings? { get }
   var checked: Bool { get }
   var correctAnswer: String? { get }
   var feedback: String? { get }
@@ -635,6 +636,7 @@ protocol CheckResultPayload {
 }
 
 extension Components.Schemas.LessonStepCheckResult: CheckResultPayload {
+  var activityReadings: Components.Schemas.ActivityReadings? { readings?.value1 }
   var resultCorrections: [LessonStepResult.Correction] {
     corrections.map { .init(wrong: $0.wrong, right: $0.right) }
   }
@@ -645,6 +647,7 @@ extension Components.Schemas.LessonStepCheckResult: CheckResultPayload {
 }
 
 extension Components.Schemas.LessonRunAnswerResult: CheckResultPayload {
+  var activityReadings: Components.Schemas.ActivityReadings? { readings?.value1 }
   var resultCorrections: [LessonStepResult.Correction] {
     corrections.map { .init(wrong: $0.wrong, right: $0.right) }
   }
@@ -659,6 +662,11 @@ extension LessonStepResult {
     self.init(
       isCorrect: payload.isCorrect, answerText: answerText, correctAnswer: payload.correctAnswer,
       feedback: payload.feedback)
+    if case .ActivityReadingsShortWriting(let result) = payload.activityReadings,
+      let note = result.feedback
+    {
+      practiceFeedback = .init(observation: note.observation, suggestion: note.suggestion)
+    }
     checked = payload.checked
     corrections = payload.resultCorrections
     keyPoints = payload.resultKeyPoints
