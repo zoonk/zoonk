@@ -5,7 +5,9 @@ enum CourseLevel {
   advanced
 }
 
-/// Private content is built for one learner's too-specific goal. It is never indexed, listed or reused.
+/// Private content is built from one learner's own material or for a subject private all the way
+/// through (`classifyGoalScope` in core). A class test or a goal narrowed by follow-up answers is
+/// shared by its general subject. Private content is never indexed, listed or reused.
 enum LibraryVisibility {
   public
   private

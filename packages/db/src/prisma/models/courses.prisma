@@ -1,5 +1,5 @@
-/// A private course is built for one learner's too-specific goal: `userId` is its owner, and it is
-/// never indexed or reused.
+/// A private course is built from one learner's own material or for a private subject: `userId` is
+/// its owner, and it is never indexed or reused.
 enum ContentAudience {
   practitioner
 }
