@@ -3188,7 +3188,7 @@ msgstr "Pełne pytanie brzmi naturalniej, a „proszę” jest uprzejme w rozm
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.EsN4gR"
 msgid "You’re calling the landlord about a flat for rent."
-msgstr "Dzwonisz do właściciela mieszkania w sprawie wynajmu."
+msgstr "Dzwonisz do właściciela mieszkania w sprawie wynajmu."
 
 #. The title of an example practice call on a public page.
 #: src/components/demo/demo-call-story.ts

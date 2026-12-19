@@ -219,6 +219,7 @@ test.describe("Language goal API", () => {
             level: "B2",
             task: "p1",
           },
+          objectives: [{ description: "Answer the examiner's questions", label: "Part 1" }],
         },
         targetLanguage: "en",
         titleSnapshot: "Part 1: Interview",

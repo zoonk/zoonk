@@ -139,7 +139,7 @@
   "conversation_rating": "c934bac23ab955969132da425b9a17de0b5a6a9846f89bb2d06b582d85c824ea",
   "conversation_rating_slow": "72e533ccfc7afa91c1d6a17527e9f3632937b019de1469a1db0aa6284fb0c16a",
   "conversation_reconnecting": "9d52b00d75f79522ecb8325860f3cce162e654fa7e828307b8d7045d41e7872f",
-  "conversation_review": "0b748ee586064d0a9ab710562aa8b628ccd919ec405cb4d32f14aa8d0a8d521d",
+  "conversation_review": "9d65fdab6b49ee819f50907cfc89a56c3c7a3bba062f2674de4f813188029211",
   "conversation_role_examiner": "860066327056571698d7aa07699ef9aaf172632c6ab951f6926fc0604952489e",
   "conversation_role_examiner_label": "1c93116506c8acc94482538286ab5afe0ee55047b5f309bb0582ff657412f7a2",
   "conversation_role_partner": "2cdcf6120043c39ed010c39c2ad9685f0547d6b0d773c9a38595ef9676011422",
@@ -278,7 +278,8 @@
     <!-- A week's live voice call in the language being learned, a lesson with no pass mark.
 The name of a study step: the week's live voice call in the language being learned. -->
     <string name="conversation_weekly">Rozmowa</string>
-    <string name="conversation_review">Przejrzyj</string>
+    <!-- [noun] A kind of study step: the review of the call, with every correction -->
+    <string name="conversation_review">Powtórka</string>
     <string name="conversation_went_well">Co poszło dobrze</string>
     <string name="conversation_words_to_practice">Słowa do ćwiczenia wymowy</string>
     <!-- [correction-label] Labels of a correction: what the learner said, then a better way to say it. -->

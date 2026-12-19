@@ -139,7 +139,7 @@
   "conversation_rating": "e69f60598874d123f0355a397fcf2434b9c51317331d9a5d214e5a7ad81e89a9",
   "conversation_rating_slow": "3f3f4519d7782c142084b53a241eb3d9c842672c45ad69fd6c94367231f87b16",
   "conversation_reconnecting": "a02613e9a9e9ee04a2200f1aca6bfb82506dc2e304884f58a3866f7dd326c738",
-  "conversation_review": "0d620f94e523da97d9a65b6c855a573a43c0fd3a0af708d2baf69bc7753c9b74",
+  "conversation_review": "bac2d1160647a9984604b2bd695e541b661b16243955a6eeca88badd55f2099d",
   "conversation_role_examiner": "cad6a33e66a259dfd09386bd7bb2976fee977b92ea13a0b3ab8d8c7b8eaf4436",
   "conversation_role_examiner_label": "9ed8ce9cc8b18e96bb9ea7f9271b09f9bbec8bb33386bce9ef11901b20c115b9",
   "conversation_role_partner": "ae0923ee11e1438bb622e89f91470acb975cc7991c33fbe468c81874327a468f",
@@ -278,7 +278,8 @@
     <!-- A week's live voice call in the language being learned, a lesson with no pass mark.
 The name of a study step: the week's live voice call in the language being learned. -->
     <string name="conversation_weekly">Sohbet</string>
-    <string name="conversation_review">Gözden geçir</string>
+    <!-- [noun] A kind of study step: the review of the call, with every correction -->
+    <string name="conversation_review">Tekrar</string>
     <string name="conversation_went_well">İyi gidenler</string>
     <string name="conversation_words_to_practice">Sesli söyleyerek çalışacağın kelimeler</string>
     <!-- [correction-label] Labels of a correction: what the learner said, then a better way to say it. -->

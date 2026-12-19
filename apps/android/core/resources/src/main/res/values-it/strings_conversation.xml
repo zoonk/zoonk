@@ -139,7 +139,7 @@
   "conversation_rating": "b8ce3ecadbcf346dc03b8dd4b568eeaa17e4be38a9fe1faee5ecc02cc33c5cba",
   "conversation_rating_slow": "32c57b6682d4c3fa2331a3807686c8934414640147b555796ec07643f1402904",
   "conversation_reconnecting": "019cbd1472cd648020f9532c2fc4f074b62c493ea7f3310d457f4eea9161ee92",
-  "conversation_review": "a1d0d5a462c5af5787afd3e6e1c782cb7887f2df664e6d91b33d7ff08b68374e",
+  "conversation_review": "45e0daf5fbb1109a06ead449acd2455646eb457d9a385b7572a39688e30a4bdf",
   "conversation_role_examiner": "8b113680cac027c04326496b9d94ac1a1f393f9f3ec8e33ae5c4286a0b674e2a",
   "conversation_role_examiner_label": "04b4c4ae50dc6e458e510fff92b2a2d65b201ba1bb2e709617b1f34359422635",
   "conversation_role_partner": "b433140b5f2444f9ab7c014dd4a2177ce534fe6ade5e7224a4ba4a7d2fb73714",
@@ -278,7 +278,8 @@
     <!-- A week's live voice call in the language being learned, a lesson with no pass mark.
 The name of a study step: the week's live voice call in the language being learned. -->
     <string name="conversation_weekly">Conversazione</string>
-    <string name="conversation_review">Rivedi</string>
+    <!-- [noun] A kind of study step: the review of the call, with every correction -->
+    <string name="conversation_review">Ripasso</string>
     <string name="conversation_went_well">Cos’è andato bene</string>
     <string name="conversation_words_to_practice">Parole su cui esercitare la pronuncia</string>
     <!-- [correction-label] Labels of a correction: what the learner said, then a better way to say it. -->

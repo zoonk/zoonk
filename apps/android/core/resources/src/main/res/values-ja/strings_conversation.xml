@@ -139,7 +139,7 @@
   "conversation_rating": "ce64d6b60e0b0f99b93caf369a8e54b70698585afc826018833faa9e97956d1c",
   "conversation_rating_slow": "8b899e3b0edd66ef72d27e208ef5ab035c19fd52267af2e6a37955360f2750f9",
   "conversation_reconnecting": "e68afb07f90e537b691b91ddcbb578a51d5d05a473ea5c55528fe29bb0ebc08a",
-  "conversation_review": "c6d10e4c96fc53f1c196c6cf57359c609da872a4637b4d4f27bc705c627d89e5",
+  "conversation_review": "f84bc2f3c8420fa39bc6ac128d9a9d90f5f66ec95b6c028d16dc33699e9ec229",
   "conversation_role_examiner": "ebe1fa2039a296c9876bb3b49058a1f19e955ffff7862476bf41bbc3143f7c12",
   "conversation_role_examiner_label": "8623e13979d3916f53f1b4f290a8d5fadb692f9b12213a5bc23bb98f932d3874",
   "conversation_role_partner": "e7debfae48258bb53cee468fb4a5d412c7c0ff242dba5df7813b215f4a0fe1b0",
@@ -278,7 +278,8 @@
     <!-- A week's live voice call in the language being learned, a lesson with no pass mark.
 The name of a study step: the week's live voice call in the language being learned. -->
     <string name="conversation_weekly">会話</string>
-    <string name="conversation_review">振り返り</string>
+    <!-- [noun] A kind of study step: the review of the call, with every correction -->
+    <string name="conversation_review">復習</string>
     <string name="conversation_went_well">よかったところ</string>
     <string name="conversation_words_to_practice">声に出して練習する単語</string>
     <!-- [correction-label] Labels of a correction: what the learner said, then a better way to say it. -->
