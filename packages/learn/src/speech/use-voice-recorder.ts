@@ -2,6 +2,7 @@
 
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { safeAsync } from "@zoonk/utils/error";
+import { holdReload } from "@zoonk/utils/release";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type MicrophoneLevel, listenToLevel } from "./microphone-level";
 
@@ -284,6 +285,8 @@ export function useVoiceRecorder({ onRecorded }: { onRecorded: (recording: Recor
   }, [open, release]);
 
   const readLevel = () => takeRef.current?.active?.level?.read() ?? 0;
+
+  useEffect(() => (status === "recording" ? holdReload() : undefined), [status]);
 
   useEffect(() => {
     if (status !== "recording") {

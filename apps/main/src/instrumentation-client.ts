@@ -1,10 +1,12 @@
 import { openRenamedEntriesOnReturn } from "@/app/[lang]/(app)/(onboarding)/start/renamed-entries";
+import { getBrowserApiUrl } from "@/lib/browser-api-url";
 import { noteAppWritesSent } from "@/lib/http/app-write-ledger";
 import { noteRouterTransition } from "@/lib/http/refresh-stale-pages";
 import { noteStudyNavigation, trackUserActivation } from "@/lib/lessons/wait-for-user-activation";
 import { waitForSharedProperties } from "@zoonk/core/analytics/posthog-browser";
 import { startSentryAfterPageLoad } from "@zoonk/core/analytics/sentry-browser";
 import { noteNavigationStart } from "@zoonk/utils/page-visit";
+import { watchRelease } from "@zoonk/utils/release";
 import { initBotId } from "botid/client/core";
 import { type RouterTransitionType } from "next";
 import { installTranslationResilience } from "translation-resilience";
@@ -35,6 +37,7 @@ if (process.env.NEXT_PUBLIC_VERCEL_ENV) {
 
 /** Before any page's first write. */
 noteAppWritesSent();
+watchRelease({ apiUrl: getBrowserApiUrl() });
 
 openRenamedEntriesOnReturn();
 
