@@ -1,3 +1,4 @@
+import { type ActivityAnswer } from "./activity-answer-schema";
 import { type ActivityExpected } from "./activity-expected-answer";
 import {
   type ActivityStepContent,
@@ -6,7 +7,20 @@ import {
   getActivityTemplate,
 } from "./activity-templates";
 
-export function getActivityExpected(content: ActivityStepContent): ActivityExpected | null {
+export function solutionInputs(content: ActivityStepContent, purpose: "hints" | "reveal") {
+  const { check, fields, template } = content;
+
+  if (!content.practice || check.kind !== "numeric") {
+    return;
+  }
+
+  return getActivityTemplate(template)?.controls?.solution(fields, check, purpose);
+}
+
+export function getActivityExpected(
+  content: ActivityStepContent,
+  submitted?: ActivityAnswer,
+): ActivityExpected | null {
   const { check } = content;
 
   if (check.kind === "choice") {
@@ -15,10 +29,16 @@ export function getActivityExpected(content: ActivityStepContent): ActivityExpec
   }
 
   if (check.kind === "numeric") {
-    return { kind: "numeric", value: check.answer };
+    const inputs = solutionInputs(content, "reveal");
+    return { ...(inputs && { inputs }), kind: "numeric", value: check.answer };
   }
 
-  const answer = getActivityTemplate(content.template)?.computeExpected(content.fields) ?? null;
+  if (check.kind === "explore") {
+    return null;
+  }
+
+  const answer =
+    getActivityTemplate(content.template)?.computeExpected(content.fields, submitted) ?? null;
 
   return answer ? { answer, kind: "interaction" } : null;
 }

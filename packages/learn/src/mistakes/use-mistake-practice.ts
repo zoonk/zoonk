@@ -1,5 +1,6 @@
 "use client";
 
+import { type MistakePlaceInput } from "@zoonk/core/mistakes/contract";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { type Dispatch, useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
@@ -31,6 +32,9 @@ export type MistakePracticeActions = {
   record?: RecordMistakeAction;
   /** "I said it right" on a wrong spoken replay, and sending that take. */
   spokenTakes?: SpokenTakeRequests;
+  savePlace?: (
+    input: Pick<MistakePlaceInput, "draft" | "mistakeId" | "roundId">,
+  ) => Promise<unknown>;
   acknowledgeIdeas: (input: { mistakeId: string; roundId: string }) => Promise<unknown>;
   again: () => Promise<PracticeBatch | null>;
   answer: (answer: MistakePracticeAnswer) => Promise<MistakePracticeFeedback | "stale">;
@@ -126,15 +130,7 @@ function usePracticeFinish({
 
 type Attempt = { answer: string; id: string; index: number };
 
-function practiceAttempt({
-  answer,
-  index,
-  previous,
-}: {
-  answer: PracticeAnswer;
-  index: number;
-  previous: Attempt | null;
-}): Attempt {
+function practiceAttempt(previous: Attempt | null, index: number, answer: PracticeAnswer): Attempt {
   const value = JSON.stringify(answer);
 
   return previous?.index === index && previous.answer === value
@@ -172,6 +168,19 @@ function usePracticeRefresh({
   };
 }
 
+function practicePlace(
+  actions: MistakePracticeActions,
+  step: ReturnType<typeof createPracticeState>["steps"][number] | undefined,
+  roundId: string,
+) {
+  return (draft: MistakePlaceInput["draft"]) => {
+    if (step?.lesson?.step.kind === "activity" && step.lesson.step.content.practice) {
+      const place = { draft, mistakeId: step.entry.mistakeId, roundId };
+      void actions.savePlace?.(place).catch(() => null);
+    }
+  };
+}
+
 /** A day's block (`dayBlock`) is over only once its finish is acknowledged: it completes Today's row. */
 export function useMistakePractice({
   actions,
@@ -184,6 +193,7 @@ export function useMistakePractice({
 }) {
   const [state, dispatch] = useReducer(practiceReducer, batch, createPracticeState);
   const { steps, roundId } = state;
+  const practiceRetry = state.verdicts.length > state.index;
   const step = steps[state.index];
   const clock = useQuestionClock();
   const disputes = useSpokenDisputes();
@@ -202,9 +212,13 @@ export function useMistakePractice({
   });
 
   const attempt = useRef<Attempt | null>(null);
+  const helped = useRef(Boolean(step?.entry.draft?.shown));
+
+  const savePlace = practicePlace(actions, step, roundId);
 
   function replaceBatch(next: PracticeBatch) {
     attempt.current = null;
+    helped.current = false;
     staleRef.current = false;
     recording.reset();
     clock.restart();
@@ -225,7 +239,7 @@ export function useMistakePractice({
       return;
     }
 
-    const sent = practiceAttempt({ answer, index: state.index, previous: attempt.current });
+    const sent = practiceAttempt(attempt.current, state.index, answer);
     attempt.current = sent;
     await disputes.settled();
 
@@ -237,6 +251,8 @@ export function useMistakePractice({
           durationMs,
           roundId,
           runAnswerIds: state.answerIds,
+          ...(practiceRetry && { practiceRetry: true }),
+          ...(helped.current && { usedHelp: true }),
           step,
         }),
       )
@@ -252,6 +268,7 @@ export function useMistakePractice({
       return;
     }
 
+    attempt.current = null;
     dispatch({ feedback, type: "answered" });
   };
 
@@ -295,14 +312,21 @@ export function useMistakePractice({
     check: (answer: PracticeAnswer) => check(answer, "check"),
     dispute,
     end: () => dispatch({ type: "end" }),
+    hintShown: () => {
+      helped.current = true;
+    },
     next: () => {
+      savePlace(null);
+      helped.current = false;
       recording.reset();
       clock.restart();
       dispatch({ type: "next" });
     },
     notSure: () => check(NOT_SURE, "notSure"),
+    practiceRetry,
     record: recording.record,
     recordIssue: recording.recordIssue,
+
     retry: () => {
       if (state.phase.kind === "answerFailed") {
         dispatch({ type: "retry" });
@@ -312,6 +336,7 @@ export function useMistakePractice({
         }
       }
     },
+    savePlace,
     select: (answer: PracticeAnswer | null) => {
       recording.reset();
       dispatch({ answer, type: "select" });
@@ -322,10 +347,8 @@ export function useMistakePractice({
       dispatch({ type: "start" });
 
       if (step) {
-        // A failed acknowledgment can only bring the ideas back on the next visit.
-        void actions
-          .acknowledgeIdeas({ mistakeId: step.entry.mistakeId, roundId })
-          .catch(() => null);
+        const input = { mistakeId: step.entry.mistakeId, roundId };
+        void actions.acknowledgeIdeas(input).catch(() => null);
       }
     },
     state,

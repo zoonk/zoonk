@@ -1,18 +1,24 @@
 import "server-only";
+import { isDeepStrictEqual } from "node:util";
 import { type CallReuse, type ServedSpeed, type ServiceTier } from "@zoonk/ai/provider-options";
+import { isPlannedActivity } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { logWarning } from "@zoonk/utils/logger";
 import { holdBackLessonDraft } from "../generation/hold-back-lesson";
-import { recordLessonQualityDecision } from "../quality/lesson-quality-decision";
-import { type LessonGateProblem, runLessonQualityGate } from "../quality/lesson-quality-gate";
+import {
+  recordDraftChecks,
+  recordPracticeLosses,
+  writtenPracticeLosses,
+} from "../quality/lesson-quality-decision";
+import { type LessonGateProblem } from "../quality/lesson-quality-gate";
 import { repairWrittenLesson } from "../quality/lesson-repairs";
+import { checkPracticeDraft } from "./_utils/check-practice-draft";
 import {
   type GateResult,
   type LessonAnalytics,
   type LessonGate,
   type WrittenVersion,
-  checkFixedLesson,
   fixVersionDraft,
   getLessonDocuments,
   readLessonSources,
@@ -25,6 +31,7 @@ import {
   loadLessonWritingInputs,
   toWritingContext,
 } from "./_utils/lesson-writing-inputs";
+import { playedSpec, withPracticeQuestion } from "./_utils/practice-question";
 import { saveLessonContent } from "./_utils/save-lesson-content";
 
 export type LessonCheckPlan = {
@@ -47,14 +54,18 @@ export type LessonDraftState = {
   cite: boolean;
   gate: LessonGate;
   inputs: LessonWritingInputs;
-  previous: { first: GateResult; lesson: WrittenLesson } | null;
-  remainingFixes: number;
+  unchanged: LessonGateProblem[] | null;
   review: boolean;
   version: WrittenVersion;
   writerRunId?: string;
 };
 
-export type LessonDraftToFix = { draft: LessonDraftState; first: GateResult; status: "needsFix" };
+export type LessonDraftToFix = {
+  lessonId: string;
+  draft: LessonDraftState;
+  first: GateResult;
+  status: "needsFix";
+};
 
 /**
  * Internal workflow bridge: the caller must hold the lesson's content claim, report the lesson
@@ -86,7 +97,7 @@ export async function writeLessonContent({
   }
 
   const { inputs } = state;
-  const context = toWritingContext(inputs);
+  const context = toWritingContext({ ...inputs, spec: withPracticeQuestion(inputs.spec) });
   const taskAnalytics = { contentScope: "shared" as const, traceId: workflowRunId, ...analytics };
 
   const writer = pickDraftWriter({ heldBackDrafts: inputs.heldBackDrafts, reuse });
@@ -100,27 +111,30 @@ export async function writeLessonContent({
     speed,
   });
 
+  await recordPracticeLosses({
+    lessonId,
+    losses: writtenPracticeLosses({ lesson: draft.data, spec: context.spec, stage: "write" }),
+    runId: draft.provenance.runId,
+  });
+
   const writerModel = draft.provenance.model;
   const sources = readLessonSources(inputs);
   const cite = getLessonDocuments(inputs).length > 0;
-  const reusable = inputs.ownerId === null;
-
-  const review = reusable;
+  const review = inputs.ownerId === null;
 
   return {
     draft: {
       cite,
       gate: { analytics: taskAnalytics, context, serviceTier, sources, writerModel },
       inputs,
-      previous: null,
-      remainingFixes: 1,
       review,
+      unchanged: null,
       version: {
         lesson: repairWrittenLesson({
           country: context.country,
           language: context.language,
           lesson: draft.data,
-          spec: inputs.spec,
+          spec: context.spec,
         }),
         provenanceByScreen: draft.data.screens.map(() => ({ ...draft.provenance, sources })),
       },
@@ -130,22 +144,37 @@ export async function writeLessonContent({
   };
 }
 
-/** Internal workflow bridge; one fix call, with the previous draft carried by its step result. */
+/** Internal workflow bridge; one fix call, with the attempted draft carried by its step result. */
 export async function fixLessonContent({
   draft,
   first,
+  lessonId,
 }: LessonDraftToFix): Promise<LessonDraftState> {
-  const version = await fixVersionDraft({ draft: draft.version, first, gate: draft.gate });
+  const version = await fixVersionDraft({
+    draft: draft.version,
+    first,
+    gate: draft.gate,
+    lessonId,
+  });
 
-  return {
-    ...draft,
-    previous: { first, lesson: draft.version.lesson },
-    remainingFixes: draft.remainingFixes - 1,
-    version,
-  };
+  const unchanged = first.blocking.filter(({ source, screen }) => {
+    if (source !== "review" || screen === null) {
+      return false;
+    }
+
+    const plan = draft.gate.context.spec.screens[screen];
+
+    return (
+      plan &&
+      isPlannedActivity(plan) &&
+      isDeepStrictEqual(draft.version.lesson.screens[screen], version.lesson.screens[screen])
+    );
+  });
+
+  return { ...draft, unchanged, version };
 }
 
-/** Internal workflow bridge; checks and persistence are separate from the paid model calls. */
+/** Internal workflow bridge; one review call for a playable practice, including a repaired draft. */
 export async function checkLessonContent({
   draft,
   lessonId,
@@ -155,27 +184,35 @@ export async function checkLessonContent({
   lessonId: string;
   workflowRunId: string;
 }): Promise<LessonContentOutcome | LessonDraftToFix> {
-  const { cite, gate, inputs, previous, review, version: written } = draft;
-
-  const checked = previous
-    ? await checkFixedLesson({ fixed: written.lesson, gate, review: false })
-    : await runLessonQualityGate({ ...gate, lesson: written.lesson, review: false });
-
+  const { cite, gate, inputs, unchanged, review } = draft;
+  const result = await checkPracticeDraft(draft);
+  const { checked, version: written, reviewed, lost } = result;
   const writerRunId = draft.writerRunId ?? written.provenanceByScreen[0]?.runId;
 
-  if (!previous) {
-    await recordLessonQualityDecision({
-      blocking: checked.blocking,
+  await recordDraftChecks({
+    checked: reviewed,
+    fixed: Boolean(unchanged),
+    lessonId,
+    writerRunId: written.fixRunId ?? writerRunId,
+  });
+
+  if (lost.length > 0 && written.fixRunId) {
+    await recordPracticeLosses({
       lessonId,
-      minor: checked.minor,
-      phase: "codeCheck",
-      writerRunId,
+      losses: writtenPracticeLosses({
+        blocking: result.blocking,
+        fallbackScreens: lost,
+        lesson: draft.version.lesson,
+        spec: gate.context.spec,
+        stage: "repair",
+      }),
+      runId: written.fixRunId,
     });
   }
 
   if (checked.blocking.length > 0) {
-    if (draft.remainingFixes > 0) {
-      return { draft, first: checked, status: "needsFix" };
+    if (!unchanged) {
+      return { draft, first: checked, lessonId, status: "needsFix" };
     }
 
     logWarning(`[lessons] Lesson ${lessonId} held back after its fix pass:`, checked.blocking);
@@ -190,9 +227,11 @@ export async function checkLessonContent({
     return { problems: checked.blocking, status: "heldBack" };
   }
 
+  const spec = playedSpec({ converted: checked.screens, spec: result.spec, version: written });
+
   const screens = toScreensToSave({
     citations: [],
-    inputs,
+    inputs: { ...inputs, spec },
     screens: checked.screens,
     version: written,
   });
@@ -201,6 +240,7 @@ export async function checkLessonContent({
     language: inputs.language,
     lessonId,
     screens,
+    spec: isDeepStrictEqual(spec, inputs.spec) ? undefined : spec,
     summary: written.lesson.summary,
     workflowRunId,
   });
@@ -212,12 +252,12 @@ export async function checkLessonContent({
           cite,
           lesson: written.lesson,
           repairBase: review ? await readLessonRepairBase({ lessonId, version }) : null,
-          review,
+          review: review && !checked.reviewerRunId,
           version,
           writerModel: gate.writerModel,
           writerRunId,
         },
-        fixed: previous !== null,
+        fixed: unchanged !== null,
         status: "published",
         stepCount: screens.length,
       };

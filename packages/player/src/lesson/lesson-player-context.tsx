@@ -27,7 +27,7 @@ export type LessonPlayerActions = {
   engage: () => void;
   explainFirst: () => void;
   goBack: () => void;
-  hintShown: (stepId: string) => void;
+  hintShown: (stepId: string, shown?: number) => void;
   knowThis: () => void;
   /** Undoes the skip the notice names and turns that kind of question back on for today. */
   restoreSkipped: () => void;
@@ -39,6 +39,8 @@ export type LessonPlayerActions = {
   /** Leaves out speaking screens the learner can't answer while they can't talk, with a way to undo it. */
   skipSpeaking: (stepIds: string[], options: { opening: boolean }) => void;
   skipSteps: (stepIds: string[]) => void;
+  editPractice?: (stepId: string, key: string, value: string) => void;
+  startPractice: () => void;
   startRecording: () => void;
   /** Hands back a missed answer the learner fixes themselves, its verdict put away. */
   tryAgain: () => void;

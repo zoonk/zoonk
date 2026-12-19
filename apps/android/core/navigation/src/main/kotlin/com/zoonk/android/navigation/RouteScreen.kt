@@ -35,7 +35,7 @@ val AppRoute.screen: String
             is AppRoute.Speaking -> "speaking"
 
             AppRoute.Settings, AppRoute.Preferences, AppRoute.Memory, AppRoute.PrivacySettings, AppRoute.Reminders,
-            AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit,
+            AppRoute.AboutYou, AppRoute.HowYouLearn, is AppRoute.ProfileQuestionEdit,
             -> "settings"
 
             AppRoute.Profile -> "profile"

@@ -38,6 +38,29 @@ const templateIds = new Set(["slider-graph", "number-line", "find-error"]);
 const exploreIds = new Set(["slider-graph", "number-line"]);
 
 describe(normalizeLessonSpec, () => {
+  it("keeps a check and its missing tool even if the planner also named that tool on the screen", () => {
+    const practiceFit = {
+      action: "Enter the percentage",
+      limitation: "The line only shows a position",
+      template: "number-line",
+    };
+
+    const spec = normalizeLessonSpec({
+      exploreIds,
+      raw: {
+        ...rawSpec([rawScreen({ activityTemplate: "number-line", kind: "application" })]),
+        practiceFit,
+      },
+      templateIds,
+    });
+
+    expect(spec.screens[0]).toMatchObject({ activityTemplate: null, kind: "application" });
+
+    expect(spec.practiceLosses).toStrictEqual([
+      { ...practiceFit, reason: "missingTool", screen: 0, skill: "Calculate a percent change" },
+    ]);
+  });
+
   it("trims text, falls back to the skill name as its topic and computes minutes", () => {
     const spec = normalizeLessonSpec({
       exploreIds,
@@ -118,10 +141,39 @@ describe(normalizeLessonSpec, () => {
       templateIds,
     });
 
+    expect(spec.practiceLosses).toStrictEqual([
+      { reason: "unknownTemplate", screen: 1, template: "made-up-chart" },
+      { reason: "wrongKind", screen: 2, template: "number-line" },
+    ]);
+
     expect(spec.screens.map((screen) => [screen.kind, screen.activityTemplate])).toStrictEqual([
       ["activity", "slider-graph"],
       ["check", null],
       ["check", null],
+    ]);
+  });
+
+  it("keeps one practice when the planner repeats the application and records the extra tool", () => {
+    const spec = normalizeLessonSpec({
+      exploreIds,
+      raw: rawSpec([
+        rawScreen({ activityTemplate: "number-line", kind: "application" }),
+        rawScreen({ activityTemplate: "slider-graph", kind: "application" }),
+        rawScreen({ kind: "check" }),
+      ]),
+      templateIds,
+    });
+
+    expect(
+      spec.screens.map(({ kind, activityTemplate }) => [kind, activityTemplate]),
+    ).toStrictEqual([
+      ["check", null],
+      ["application", "slider-graph"],
+      ["check", null],
+    ]);
+
+    expect(spec.practiceLosses).toStrictEqual([
+      { reason: "extraApplication", screen: 0, template: "number-line" },
     ]);
   });
 

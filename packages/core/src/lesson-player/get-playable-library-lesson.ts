@@ -2,7 +2,11 @@ import "server-only";
 import { type LibraryVisibility, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
-import { getLibraryLessonCacheTag, getMediaAssetCacheTag } from "../cache/tags";
+import {
+  getLearningProfileCacheTag,
+  getLibraryLessonCacheTag,
+  getMediaAssetCacheTag,
+} from "../cache/tags";
 import { filterSkippedSteps } from "../language/activities/language-activities";
 import { loadSkippedActivities } from "../language/activities/skipped-activities";
 import { inReaderScript } from "../language/reading-script/_utils/in-reader-script";
@@ -18,6 +22,7 @@ import {
   readOpenedLessonVersion,
 } from "../learner/facts/lesson-progress-runs";
 import { readReadingScripts } from "../learner/facts/reading-scripts";
+import { appliedFigures } from "../lesson-questions/figures/applied-figures";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
 import { stepsOfVersion } from "../library/lessons/lesson-versions";
 import { getSession } from "../users/get-session";
@@ -271,6 +276,7 @@ export async function getPlayableLibraryLesson({
 
   const userId = session.user.id;
 
+  cacheTag(getLearningProfileCacheTag(userId));
   const current = cached.result.lesson;
 
   const [lesson, skippedActivities, finishedAt, scripts] = await Promise.all([
@@ -280,6 +286,7 @@ export async function getPlayableLibraryLesson({
     readReadingScripts(userId),
   ]);
 
+  const figures = await appliedFigures({ stepIds: lesson.steps.map((step) => step.id), userId });
   const steps = filterSkippedSteps({ activities: skippedActivities ?? [], steps: lesson.steps });
 
   const reader = getReaderScriptView({
@@ -302,6 +309,7 @@ export async function getPlayableLibraryLesson({
     lesson: {
       ...inReaderScript(shown, { language: lesson.targetLanguage, script: reader.readingScript }),
       ...reader,
+      ...(figures.length > 0 && { appliedFigures: figures }),
     },
     status: "ready",
   };

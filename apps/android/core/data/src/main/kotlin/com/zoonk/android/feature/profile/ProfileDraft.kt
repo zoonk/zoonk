@@ -17,6 +17,8 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
+const val SAYING_LIMIT = 300
+
 val PathOnboardingStep.profileQuestion: ProfileQuestion?
     get() = ProfileQuestion.entries.find { it != ProfileQuestion.UNKNOWN_DEFAULT_OPEN_API && it.value == value }
 
@@ -32,12 +34,13 @@ data class ProfileDraft(
     val declined: Boolean = false,
     val typed: List<String> = emptyList(),
 ) {
-    fun valid(
-        question: ProfileQuestion,
-        memoryEnabled: Boolean = true,
-    ): Boolean =
+    fun valid(question: ProfileQuestion): Boolean =
         (declined && question != ProfileQuestion.CONDITIONS) ||
             when (question) {
+                ProfileQuestion.LEARNING_SUPPORT -> {
+                    text.isNotBlank()
+                }
+
                 ProfileQuestion.WORK, ProfileQuestion.ADDRESS_FORM -> {
                     picks.isNotEmpty()
                 }
@@ -57,7 +60,7 @@ data class ProfileDraft(
 
                 else -> {
                     picks.isNotEmpty() || typed.isNotEmpty() ||
-                        (text.isNotBlank() && (question != ProfileQuestion.LEARNING_SUPPORT || memoryEnabled))
+                        text.isNotBlank()
                 }
             }
 
@@ -122,10 +125,7 @@ data class ProfileDraft(
     fun submitted(question: ProfileQuestionView): ProfileDraft =
         if (question.id == ProfileQuestion.TOOLS && text.isNotBlank()) added(question.options) else this
 
-    fun empty(
-        question: ProfileQuestion,
-        memoryEnabled: Boolean,
-    ): Boolean =
+    fun empty(question: ProfileQuestion): Boolean =
         when (question) {
             ProfileQuestion.WORK, ProfileQuestion.STUDIES, ProfileQuestion.CONDITIONS, ProfileQuestion.ADDRESS_FORM -> {
                 picks.isEmpty()
@@ -133,30 +133,21 @@ data class ProfileDraft(
 
             else -> {
                 picks.isEmpty() && typed.isEmpty() &&
-                    (text.isBlank() || (question == ProfileQuestion.LEARNING_SUPPORT && !memoryEnabled))
+                    text.isBlank()
             }
         }
 
-    fun input(
-        question: ProfileQuestion,
-        memoryEnabled: Boolean,
-    ): ProfileAnswerInput = ApiJson.decodeFromJsonElement(body(question, memoryEnabled))
+    fun input(question: ProfileQuestion): ProfileAnswerInput = ApiJson.decodeFromJsonElement(body(question))
 
-    fun onboardingInput(
-        question: ProfileQuestion,
-        memoryEnabled: Boolean,
-    ): PathOnboardingAnswerInput = ApiJson.decodeFromJsonElement(body(question, memoryEnabled))
+    fun onboardingInput(question: ProfileQuestion): PathOnboardingAnswerInput = ApiJson.decodeFromJsonElement(body(question))
 
-    fun body(
-        question: ProfileQuestion,
-        memoryEnabled: Boolean,
-    ): JsonObject =
+    fun body(question: ProfileQuestion): JsonObject =
         buildJsonObject {
             put("question", question.value)
             putJsonObject("answer") {
                 val decline = declined || (question == ProfileQuestion.CONDITIONS && picks.isEmpty())
                 put("declined", decline)
-                if (question == ProfileQuestion.LEARNING_SUPPORT) put("soundEffects", "noSoundEffects" !in picks)
+                if (question == ProfileQuestion.LEARNING_SUPPORT) put("text", text.trim().takeUnless { decline || it.isEmpty() })
                 if (question == ProfileQuestion.ADDRESS_FORM) put("form", picks.firstOrNull()?.takeUnless { decline })
                 if (!decline) {
                     when (question) {
@@ -192,12 +183,7 @@ data class ProfileDraft(
                             }
                         }
 
-                        ProfileQuestion.LEARNING_SUPPORT -> {
-                            put("needs", buildJsonArray { picks.filterNot { it == "noSoundEffects" }.forEach { add(JsonPrimitive(it)) } })
-                            if (memoryEnabled) put("note", text.trim().ifEmpty { null })
-                        }
-
-                        ProfileQuestion.ADDRESS_FORM -> {}
+                        ProfileQuestion.LEARNING_SUPPORT, ProfileQuestion.ADDRESS_FORM -> {}
 
                         else -> {
                             put("picks", buildJsonArray { picks.forEach { add(JsonPrimitive(it)) } })
@@ -253,18 +239,6 @@ fun splitProfileFavorites(text: String): List<String> =
         .distinctBy { it.lowercase() }
 
 fun profileJobPrefill(role: String?): String? = role?.trim()?.take(80)?.ifEmpty { null }
-
-fun suggestedSupports(conditions: List<String>): List<String> =
-    conditions
-        .flatMap {
-            when (it) {
-                "adhd" -> listOf("stepByStep", "shortAnswers")
-                "autism" -> listOf("plainWords", "stepByStep", "noSoundEffects")
-                "dyslexia" -> listOf("shortAnswers")
-                "dyscalculia" -> listOf("stepByStep", "examplesFirst")
-                else -> emptyList()
-            }
-        }.distinct()
 
 fun profileSkipAll(forever: Boolean): PathOnboardingAnswerInput =
     ApiJson.decodeFromJsonElement(

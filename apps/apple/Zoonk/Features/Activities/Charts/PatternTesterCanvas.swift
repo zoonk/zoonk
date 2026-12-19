@@ -21,7 +21,8 @@ struct PatternTesterCanvas: View {
 
     let answered = context.answer.flatMap { try? $0.decode(as: PatternTesterAnswer.self) }?.pattern
     _pattern = ActivityState(
-      wrappedValue: context.phase == .explore ? fields.solution : answered ?? "", "pattern")
+      wrappedValue: context.phase == .explore || context.answer?.kind == "revealed"
+        ? fields.solution : answered ?? "", "pattern")
   }
 
   private var isChecked: Bool {
@@ -50,6 +51,10 @@ struct PatternTesterCanvas: View {
       reading == .readable ? formula.map { PatternFormula.test(pattern, formula: $0) } : nil
     let status = reading.map { isEmpty ? .empty : formulaFeedback($0, results: results) }
     let regexResults = pattern.isEmpty ? nil : regexOutcome?.results
+    let checks =
+      results?.map(\.passes) ?? regexResults.map {
+        ($0.shouldMatch + $0.shouldNotMatch).map(\.passes)
+      } ?? []
     let regexSummary = regexResults.map {
       let all = $0.shouldMatch + $0.shouldNotMatch
       return Feedback.passing(all.filter(\.passes).count, of: all.count).line
@@ -89,6 +94,7 @@ struct PatternTesterCanvas: View {
         hints
       }
     }.announcesStatus(status?.line ?? regexSummary)
+      .practiceProgress(checks.filter { $0 }.count, failed: !isEmpty && checks.contains(false))
       .task(id: pattern) {
         guard case .regex(let regex) = fields else {
           return

@@ -2,16 +2,44 @@ import { type LessonStepCheckResult } from "@zoonk/core/lesson-player/contract";
 import { type GradedStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { type SpokenAnswerGrade } from "@zoonk/core/library/language/spoken-answer-contract";
 import { openSpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
+import { type LessonPlayerAction, type LessonPlayerState } from "../lesson-player-state";
 import {
   type LessonRunAnswers,
   type LessonStepResult,
   type PlayableLibraryStep,
 } from "../lesson-player-types";
 
+export function replacePracticeResult(
+  state: LessonPlayerState,
+  action: Extract<LessonPlayerAction, { type: "practiceRetried" }>,
+) {
+  const { answer, result, stepId, position } = action;
+
+  if (state.queue[position] !== stepId) {
+    return state;
+  }
+
+  const first = state.firstAttempts[stepId];
+
+  if (first && state.queue.indexOf(stepId) === position) {
+    return {
+      ...state,
+      firstAttempts: { ...state.firstAttempts, [stepId]: { ...first, answer, result } },
+    };
+  }
+
+  return {
+    ...state,
+    answers: { ...state.answers, [stepId]: answer },
+    results: { ...state.results, [stepId]: result },
+  };
+}
+
 export function fromLocalGrade(graded: GradedStepAnswer): LessonStepResult {
   return {
     answerText: graded.answerText,
-    checked: true,
+    ...(graded.readings && { readings: graded.readings }),
+    checked: graded.checked ?? true,
     correctAnswer: graded.correctAnswer,
     corrections: [],
     expected: graded.expected,

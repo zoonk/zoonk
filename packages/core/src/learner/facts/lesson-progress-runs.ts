@@ -1,6 +1,6 @@
-import "server-only";
 import { cacheTag } from "next/cache";
-import { getUserProgressCacheTag } from "../../cache/tags";
+import "server-only";
+import { getLibraryLessonCacheTag, getUserProgressCacheTag } from "../../cache/tags";
 import { findSittingVersion } from "../../lesson-player/_utils/lesson-rows";
 import {
   findLastLessonFinish,
@@ -8,6 +8,7 @@ import {
   loadVisitRuns,
 } from "../../lesson-player/_utils/lesson-runs";
 import { loadLessonTakes } from "../../lesson-player/_utils/lesson-takes";
+import { practiceAnswers } from "../../lesson-player/_utils/practice-answers";
 import { readPlaces } from "../../lesson-player/_utils/saved-place";
 import { readUncheckedStepIds } from "../../lesson-player/_utils/unchecked-answers";
 import { getRequestInstant } from "./request-instant";
@@ -23,27 +24,28 @@ export async function readLastLessonFinish(userId: string, lessonId: string) {
 async function readLessonProgressRuns(userId: string, lessonId: string) {
   "use cache: private";
 
-  cacheTag(getUserProgressCacheTag(userId));
+  cacheTag(getUserProgressCacheTag(userId), getLibraryLessonCacheTag(lessonId));
 
   const [finishedAt, until] = await Promise.all([
     readLastLessonFinish(userId, lessonId),
     getRequestInstant(),
   ]);
 
-  return loadVisitRuns({ finishedAt, lessonId, until, userId });
+  const { guestRuns, runs } = await loadVisitRuns({ finishedAt, lessonId, until, userId });
+  return { completions: practiceAnswers(runs), guestRuns, places: readPlaces(runs), runs };
 }
 
 /** The lesson version the learner's unfinished sittings play; null plays the current one. */
 export async function readOpenedLessonVersion(userId: string, lessonId: string) {
   "use cache: private";
 
-  cacheTag(getUserProgressCacheTag(userId));
+  cacheTag(getUserProgressCacheTag(userId), getLibraryLessonCacheTag(lessonId));
 
-  const { runs } = await readLessonProgressRuns(userId, lessonId);
+  const { completions, places, runs } = await readLessonProgressRuns(userId, lessonId);
   const [first] = runs;
 
   return first
-    ? findSittingVersion({ lessonId, places: readPlaces(runs), since: first.startedAt, userId })
+    ? findSittingVersion({ completions, lessonId, places, since: first.startedAt, userId })
     : null;
 }
 
@@ -51,9 +53,9 @@ export async function readOpenedLessonVersion(userId: string, lessonId: string) 
 export async function readLessonProgressAnswers(userId: string, lessonId: string) {
   "use cache: private";
 
-  cacheTag(getUserProgressCacheTag(userId));
+  cacheTag(getUserProgressCacheTag(userId), getLibraryLessonCacheTag(lessonId));
 
-  const [{ guestRuns, runs }, version] = await Promise.all([
+  const [{ completions, guestRuns, places, runs }, version] = await Promise.all([
     readLessonProgressRuns(userId, lessonId),
     readOpenedLessonVersion(userId, lessonId),
   ]);
@@ -61,7 +63,14 @@ export async function readLessonProgressAnswers(userId: string, lessonId: string
   const [first] = runs;
 
   if (!first) {
-    return { attempts: [], guestRuns, places: [], takes: [], uncheckedStepIds: [] };
+    return {
+      attempts: [],
+      completions: [],
+      guestRuns,
+      places: [],
+      takes: [],
+      uncheckedStepIds: [],
+    };
   }
 
   const progress = { lessonId, since: first.startedAt, userId, version };
@@ -74,8 +83,9 @@ export async function readLessonProgressAnswers(userId: string, lessonId: string
 
   return {
     attempts,
+    completions,
     guestRuns,
-    places: readPlaces(runs),
+    places,
     takes: takes.filter((take) => !countedIds.has(take.id)),
     uncheckedStepIds: readUncheckedStepIds(runs),
   };

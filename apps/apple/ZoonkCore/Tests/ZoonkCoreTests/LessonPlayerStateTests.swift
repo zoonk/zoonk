@@ -3,6 +3,60 @@ import XCTest
 @testable import ZoonkCore
 
 final class LessonPlayerStateTests: XCTestCase {
+  func testBudgetRestoresUnfinishedWorkAndCompletesWithoutAMissOrRetry() throws {
+    let json = """
+      [{"kind":"activity","position":0,"id":"old","content":{"template":"codeRunner",
+        "prompt":"Run","fields":{},"check":{"kind":"interaction","explanation":"Output"}}},
+       {"kind":"activity","position":1,"id":"new","content":{"template":"sheet",
+        "prompt":"Split","fields":{"total":300,"unit":"BRL","rows":[
+          {"id":"save","label":"Savings","initial":0,"edit":{"min":0,"max":600,"step":50}},
+          {"id":"spend","label":"Leisure","initial":0,"edit":{"min":0,"max":600,"step":50}}]},"check":{"kind":"explore","explanation":"Total"},
+        "practice":{"bridge":{"title":"Try","text":"Budget"},"hints":[{"text":"A"},{"text":"B"}]}}},
+       {"kind":"activity","position":2,"id":"future","content":{"template":"codeRunner",
+        "prompt":"Run","fields":{},"check":{"kind":"future","explanation":"Output"}}}]
+      """
+    let steps = try JSONDecoder().decode([LessonStep].self, from: Data(json.utf8))
+    XCTAssertEqual(steps.map(\.kind), [.activity, .activity, .unsupported])
+    XCTAssertEqual(steps.map(\.id), ["old", "new", "future"])
+    var state = LessonPlayerState(lessonId: "lesson", steps: [steps[1]])
+    XCTAssertEqual(state.segments, [.current, .ahead, .ahead])
+    state.continueLesson()
+    state.nextHint()
+    state.editPractice(work: ["state": "partial"])
+    let place = try XCTUnwrap(state.place())
+    XCTAssertEqual(place.draft?.revision, 2)
+    var restored = LessonPlayerState(lessonId: "lesson", steps: [steps[1]])
+    restored.resume(
+      from: [], place: try JSONDecoder().decode(LessonPlace.self, from: JSONEncoder().encode(place))
+    )
+    XCTAssertEqual(restored.segments, [.done, .current, .ahead])
+    XCTAssertTrue(restored.helped.contains("new"))
+    XCTAssertEqual(restored.drafts["new"]?.work["state"], "partial")
+    for values in [
+      ["save": 300.0], ["save": 125, "spend": 175], ["save": 300, "spend": 50],
+      ["save": 100, "spend": 50],
+    ] {
+      XCTAssertNil(
+        LessonGrading.grade(.activity(.controls(values)), step: steps[1], locale: .current))
+    }
+    let answer = LessonAnswer.activity(.controls(["save": 200, "spend": 100]))
+    restored.select(answer, for: "new")
+    let grade = try XCTUnwrap(LessonGrading.grade(answer, step: steps[1], locale: .current))
+    let result = LessonStepResult(grade)
+    XCTAssertFalse(result.checked)
+    restored.resolve("new", result: result, counts: false)
+    XCTAssertNil(restored.place()?.draft)
+    XCTAssertEqual(restored.segments, [.done, .done, .current])
+    state.startRun(
+      runId: "a",
+      answers: [LessonRunAnswer(stepId: "new", answeredAt: .now, answer: answer, result: result)],
+      place: place)
+    XCTAssertEqual(state.practiceView, .debrief)
+    XCTAssertTrue(state.firstVerdicts.isEmpty)
+    XCTAssertEqual(state.queue, ["new"])
+    XCTAssertNil(state.place()?.draft)
+  }
+
   func testALateRunsFirstMissSurvivesCheckingAPreservedCorrectDraft() throws {
     var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
     state.continueLesson()

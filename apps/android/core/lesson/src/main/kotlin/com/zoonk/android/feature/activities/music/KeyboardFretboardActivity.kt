@@ -15,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,13 +42,14 @@ import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.feature.player.steps.StepWayOut
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.api.models.PlayableLibraryStepActivityContentKeyboardFretboardFields
+import com.zoonk.api.models.TutorActivityKeyboardFretboardFields
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheck
 import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as InteractionCheckValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentKeyboardFretboardValue as KeyboardFretboardContent
@@ -65,7 +65,7 @@ val keyboardFretboardRenderer =
                 val content = (checked.content as KeyboardFretboardContent).value
                 !checked.isCorrect &&
                     NoteTarget.of(content.fields.target)?.isMelody(content.fields.start?.let(NoteTarget::of)) == false &&
-                    PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.PIANO !in content.fields.instruments &&
+                    TutorActivityKeyboardFretboardFields.Instruments.PIANO !in content.fields.instruments &&
                     (content.check is InteractionCheckValue || content.fields.byEar == true)
             }) { KeyboardFretboardExplain(it) },
     )
@@ -82,8 +82,8 @@ private class Board(
     val start = fields.start?.let(NoteTarget::of)
     val isMelody = target.isMelody(start)
     val byEar = fields.byEar == true
-    val showsGuitar = PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.GUITAR in fields.instruments
-    val showsPiano = PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.PIANO in fields.instruments
+    val showsGuitar = TutorActivityKeyboardFretboardFields.Instruments.GUITAR in fields.instruments
+    val showsPiano = TutorActivityKeyboardFretboardFields.Instruments.PIANO in fields.instruments
     val isInteraction = (props.content as KeyboardFretboardContent).value.check is InteractionCheckValue
     private val isChoice = (props.content as KeyboardFretboardContent).value.check is ChoiceCheck
 
@@ -154,7 +154,7 @@ private fun PianoBoard(
     audio: MusicAudio,
     labels: MusicLabels,
 ) {
-    var pressed by rememberSaveable { mutableStateOf(board.initialPitches) }
+    var pressed by rememberWork("pressed") { mutableStateOf(board.initialPitches) }
     val shown = if (board.showsAnswer) board.checkedPitches(pressed) else pressed
     val marks =
         if (board.showsAnswer) {
@@ -260,13 +260,13 @@ private fun GuitarOnlyBoard(
     val source = if (props.isExploring) board.target else board.start ?: board.target
     val written = (source as? NoteTarget.Notes)?.notes?.takeIf { board.initialPitches.isNotEmpty() }
     val notes = props.answer.notes ?: written
-    var melody by rememberSaveable {
+    var melody by rememberWork("melody") {
         mutableStateOf(
             notes?.mapNotNull { MusicNotes.noteToMidi(it) }
                 ?: board.initialPitches.map { KeyboardFretboard.KEYBOARD_FROM + it },
         )
     }
-    var voicing by rememberSaveable {
+    var voicing by rememberWork("voicing", valid = { it.size == Guitar.unplayed.size }) {
         mutableStateOf(
             if (board.isMelody && props.answer.notes != null) {
                 lastFret(melody)
@@ -276,7 +276,7 @@ private fun GuitarOnlyBoard(
             },
         )
     }
-    var firstFret by rememberSaveable { mutableIntStateOf(KeyboardFretboard.fretWindowStart(voicing)) }
+    var firstFret by rememberWork("firstFret") { mutableIntStateOf(KeyboardFretboard.fretWindowStart(voicing)) }
     val played = if (board.isMelody) melody.map { it % MusicNotes.OCTAVE } else KeyboardFretboard.pitches(voicing)
 
     fun update(next: List<Int>) {

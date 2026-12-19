@@ -1,5 +1,4 @@
 "use client";
-
 import { type AnalyticsEvent } from "@zoonk/core/analytics/events";
 import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { disputeSpokenTake } from "@zoonk/learn/speech/spoken-dispute";
@@ -133,19 +132,31 @@ function useCompletionSave({
   });
 }
 
-export function useLessonPlayerActions({
-  adapters,
-  dispatch,
-  lesson,
-  learnerId,
-  state,
-  track,
-  writeExampleLines,
-}: ActionsInput) {
+function practiceActions(
+  dispatch: Dispatch<LessonPlayerAction>,
+  ensureRun: () => unknown,
+): Pick<LessonPlayerActions, "editPractice" | "hintShown"> {
+  return {
+    editPractice: (stepId, key, value) => {
+      void ensureRun();
+      dispatch({ key, stepId, type: "practiceEdited", value });
+    },
+    hintShown: (stepId, shown) => {
+      if (shown) {
+        void ensureRun();
+      }
+
+      dispatch({ shown, stepId, type: "hintShown" });
+    },
+  };
+}
+
+export function useLessonPlayerActions(options: ActionsInput) {
+  const { adapters, dispatch, lesson, learnerId, state, track, writeExampleLines } = options;
   const lessonRun = useLessonRun({ adapters, dispatch, learnerId, lesson, state });
   const { ensureRun, keepDispute, resendUnsaved } = lessonRun;
 
-  const { gradeOnServer, recordInBackground, submitSpokenAnswer } = useStepGrading({
+  const { gradeOnServer, recordInBackground, submitRetry, submitSpokenAnswer } = useStepGrading({
     ...lessonRun,
     adapters,
     dispatch,
@@ -179,6 +190,10 @@ export function useLessonPlayerActions({
 
     const graded = gradeStepAnswer({ answer, language: lesson.language, step });
 
+    if (step.kind === "activity" && step.content.practice && !graded) {
+      return;
+    }
+
     if (isServerGradedAnswer({ answer, isCorrect: graded?.isCorrect, step })) {
       void gradeOnServer({ answer, answerText: graded?.answerText, step });
       return;
@@ -197,7 +212,7 @@ export function useLessonPlayerActions({
     const attemptId = crypto.randomUUID();
 
     dispatch({
-      counts: true,
+      counts: graded.checked ?? true,
       result: { ...fromLocalGrade(graded), attemptId, savePending: true },
       stepId: step.id,
       type: "checkResolved",
@@ -245,14 +260,13 @@ export function useLessonPlayerActions({
       dontKnow: (stepId) => {
         writeExampleLines();
 
-        if (revealWithoutGuess({ dispatch, step: state.steps[stepId] })) {
-          void ensureRun();
-          return;
-        }
-
         void ensureRun();
-        dispatch({ stepId, type: "skipWriting" });
+
+        if (!revealWithoutGuess({ dispatch, step: state.steps[stepId] })) {
+          dispatch({ stepId, type: "skipWriting" });
+        }
       },
+      ...practiceActions(dispatch, ensureRun),
       engage: () => {
         dispatch({ type: "engaged" });
 
@@ -265,7 +279,6 @@ export function useLessonPlayerActions({
         writeExampleLines();
         dispatch({ direction: "prev", type: "navigate" });
       },
-      hintShown: (stepId) => dispatch({ stepId, type: "hintShown" }),
       knowThis: () => dispatch({ type: "knowThis" }),
       restoreSkipped: () => {
         const choice = state.notice === "speakingSkipped" ? CANT_TALK_TODAY : CANT_WRITE_TODAY;
@@ -284,6 +297,10 @@ export function useLessonPlayerActions({
         setChosenToday(CANT_WRITE_TODAY, true);
         dispatch({ type: "skipWriting" });
       },
+      startPractice: () => {
+        void ensureRun();
+        dispatch({ type: "practiceStarted" });
+      },
       startRecording: () => dispatch({ type: "recordingStarted" }),
       submitSpokenAnswer: (input) => void submitSpokenAnswer(input),
       tryAgain: () => dispatch({ type: "tryAgain" }),
@@ -297,6 +314,7 @@ export function useLessonPlayerActions({
       resendUnsaved,
       state.results,
       state.run.status,
+
       state.notice,
       state.steps,
       submitSpokenAnswer,
@@ -304,5 +322,5 @@ export function useLessonPlayerActions({
     ],
   );
 
-  return { actions, reopen: lessonRun.reopen, replayPlaces: lessonRun.replayPlaces };
+  return { actions, reopen: lessonRun.reopen, replayPlaces: lessonRun.replayPlaces, submitRetry };
 }

@@ -35,7 +35,7 @@ const categorizeFields = z
 export const categorizeTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description:
-    "Sort examples into groups to learn the rule that separates them, like chemical versus physical change. Fills: group names and rules, items with their right group and why each belongs.",
+    "Sort short text cards (no pictures or cutouts) into named groups, including two contrasting types or the different roles parts play in one example. For decisions, sort whole cases by the action each calls for. Give evidence without naming the group. For a visual distinction, show one shared picture and identify its parts on the cards by position alone so the learner must look. Each item belongs unambiguously to one group. Fills: group names and rules, items with their right group and why each belongs.",
   expected: (fields) => ({
     kind: "assignment",
     pairs: Object.fromEntries(fields.items.map((item) => [item.id, item.groupId])),
@@ -214,7 +214,7 @@ function findErrorIssues(fields: FindErrorFields) {
 export const findErrorTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description:
-    'Spot the wrong step in a worked answer, like a price change that looks symmetric but isn\'t. Steps with math give an expression and the result they claim; code finds the one whose result is wrong. Set author to "ai" for "Spot the AI\'s mistake": the steps are an AI assistant\'s answer to the problem, with one plausible mistake to catch. The wrong step is never the last one: later steps build on it, so the conclusion comes out wrong because of it. Fills: the worked steps, which one is wrong, why and the corrected step.',
+    'Mark the first faulty step in a chain of reasoning, like a price change that looks symmetric but isn\'t. Steps with math give an expression and the result they claim; code finds the one whose result is wrong. Set author to "ai" for "Spot the AI\'s mistake": the steps are an AI assistant\'s answer to the problem, with one plausible mistake to catch. The wrong step is never the last one: later steps build on it, so the conclusion comes out wrong because of it. Fills: the worked steps, which one is wrong, why and the corrected step.',
   expected: (fields) => ({ ids: [fields.errorStepId], kind: "selection" }),
   fields: findErrorFields,
   id: "findError",

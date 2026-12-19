@@ -95,7 +95,7 @@ extension ActivityAnswer {
 /// Mirrors main's `timeline-scale`. Years are whole numbers with negative ones BCE, and there was no
 /// year 0.
 public enum TimelineScale {
-  public struct Placement: Decodable, Hashable, Sendable {
+  public struct Placement: Codable, Hashable, Sendable {
     public let id: String
     public var year: Int
 

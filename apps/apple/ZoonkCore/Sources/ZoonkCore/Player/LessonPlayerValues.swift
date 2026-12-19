@@ -21,6 +21,15 @@ public struct LessonStepResult: Hashable, Sendable {
     }
   }
 
+  public struct PracticeFeedback: Hashable, Sendable {
+    public let observation: String?
+    public let suggestion: String
+    public init(observation: String?, suggestion: String) {
+      self.observation = observation
+      self.suggestion = suggestion
+    }
+  }
+  public var practiceFeedback: PracticeFeedback?
   public var isCorrect: Bool
   public var answerText: String?
   public var correctAnswer: String?
@@ -46,6 +55,7 @@ public struct LessonStepResult: Hashable, Sendable {
   public var isDisputed = false
 
   public init(_ grade: LocalGrade, attemptId: String? = nil) {
+    checked = grade.unscored != true
     isCorrect = grade.isCorrect
     answerText = grade.answerText
     correctAnswer = grade.correctAnswer
@@ -106,17 +116,19 @@ public struct LessonRunAnswer: Hashable, Sendable {
   public let result: LessonStepResult
 
   public init(
-    stepId: String, answeredAt: Date, answer: LessonAnswer?, result: LessonStepResult
+    stepId: String, answeredAt: Date, answer: LessonAnswer?, result: LessonStepResult,
+    isCorrect: Bool? = nil, counted: Bool? = nil
   ) {
     self.stepId = stepId
     self.answeredAt = answeredAt
     self.answer = answer
     self.result = result
+    self.isCorrect = isCorrect ?? result.isCorrect
+    counts = (counted ?? result.checked) && !result.isDisputed
   }
 
-  public var isCorrect: Bool { result.isCorrect }
-  /// False for a take "I said it right" took back.
-  public var counts: Bool { !result.isDisputed }
+  public let isCorrect: Bool
+  public let counts: Bool
 }
 
 public enum LessonRunRefusal: Hashable, Sendable, Error {

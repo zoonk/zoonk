@@ -1,115 +1,25 @@
 "use client";
 
-import { splitExcerpt } from "@zoonk/core/library/activities/excerpt-passages";
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { cn } from "@zoonk/ui/lib/utils";
-import { BookOpenText, CheckIcon, ScrollText, XIcon } from "lucide-react";
+import { BookOpenText, ScrollText } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import {
   ACTIVITY_CARD_CLASS,
   ActivityCanvas,
   ActivityCanvasLabel,
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
+import { MarkedExcerpt, toggleMark } from "../_components/marked-excerpt";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
+
+const learnerMarksSchema = z.array(z.string());
 
 type SourceComparisonProps = ActivityRendererProps<"sourceComparison">;
 type Source = SourceComparisonProps["content"]["fields"]["sources"][number];
-type PassageState = "correct" | "incorrect" | "missed" | "marked" | "unmarked";
-
 const SOURCE_ICONS = [ScrollText, BookOpenText] as const;
-
-function passageState({
-  isChecked,
-  isMarked,
-  isTarget,
-}: {
-  isChecked: boolean;
-  isMarked: boolean;
-  isTarget: boolean;
-}): PassageState {
-  if (!isChecked) {
-    return isMarked ? "marked" : "unmarked";
-  }
-
-  if (isTarget) {
-    return isMarked ? "correct" : "missed";
-  }
-
-  return isMarked ? "incorrect" : "unmarked";
-}
-
-const PASSAGE_CLASS: Record<PassageState, string> = {
-  correct: "bg-success/15 text-foreground",
-  incorrect: "bg-destructive/15 text-foreground",
-  marked: "bg-selected-tint text-foreground",
-  missed: "decoration-success-text underline decoration-2 decoration-dashed underline-offset-4",
-  unmarked:
-    "decoration-viz-accent/60 hover:bg-accent underline decoration-dotted decoration-2 underline-offset-4",
-};
-
-/** A mark on the phrase's last corner takes no room in the line, so a check never rewraps a source. */
-function PassageMark({ isRight }: { isRight: boolean }) {
-  const Mark = isRight ? CheckIcon : XIcon;
-
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "text-background absolute -inset-e-1.5 -bottom-2 flex size-3 items-center justify-center rounded-full",
-        isRight ? "bg-success" : "bg-destructive",
-      )}
-    >
-      <Mark
-        className={cn("in-data-arrives:animate-draw size-2", isRight && "[--draw-from:-24]")}
-        strokeWidth={3}
-      />
-    </span>
-  );
-}
-
-function Passage({
-  disabled,
-  onToggle,
-  state,
-  text,
-}: {
-  disabled: boolean;
-  onToggle: () => void;
-  state: PassageState;
-  text: string;
-}) {
-  const isChecked = state === "marked" || state === "correct" || state === "incorrect";
-
-  return (
-    <span
-      aria-checked={isChecked}
-      aria-disabled={disabled || undefined}
-      className={cn(
-        "focus-visible:ring-ring/50 data-[held=checked]:bg-selected-tint data-[held=checked]:text-foreground relative rounded-sm [box-decoration-break:clone] py-0.5 outline-none focus-visible:ring-[3px] data-[held=unchecked]:bg-transparent! motion-safe:transition-colors",
-        !disabled && "cursor-pointer",
-        PASSAGE_CLASS[state],
-      )}
-      data-slot="source-passage"
-      onClick={disabled ? undefined : onToggle}
-      onKeyDown={(event) => {
-        if (!disabled && (event.key === " " || event.key === "Enter")) {
-          event.preventDefault();
-          event.stopPropagation();
-          onToggle();
-        }
-      }}
-      role="checkbox"
-      tabIndex={disabled ? -1 : 0}
-    >
-      {text}
-      {(state === "correct" || state === "incorrect") && (
-        <PassageMark isRight={state === "correct"} />
-      )}
-    </span>
-  );
-}
 
 function SourceCard({
   index,
@@ -144,26 +54,13 @@ function SourceCard({
       </header>
 
       <blockquote className="text-reading">
-        {splitExcerpt(source.excerpt, source.passages).map((segment, segmentIndex) => {
-          const passage = source.passages.find((item) => item.id === segment.passageId);
-
-          return passage ? (
-            <Passage
-              disabled={isChecked}
-              key={passage.id}
-              onToggle={() => onToggle(passage.id)}
-              state={passageState({
-                isChecked,
-                isMarked: marked.includes(passage.id),
-                isTarget: passage.isTarget,
-              })}
-              text={segment.text}
-            />
-          ) : (
-            // oxlint-disable-next-line react/no-array-index-key -- The text between passages is fixed and has no ID, so its place is its identity.
-            <span key={segmentIndex}>{segment.text}</span>
-          );
-        })}
+        <MarkedExcerpt
+          excerpt={source.excerpt}
+          passages={source.passages}
+          isChecked={isChecked}
+          marked={marked}
+          onToggle={onToggle}
+        />
       </blockquote>
 
       <p className="text-muted-foreground text-xs">
@@ -202,7 +99,10 @@ export function SourceComparisonActivity({
   const space = useSentenceSpace();
   const { check, fields } = content;
 
-  const [learnerMarks, setLearnerMarks] = useState(() => startingMarks({ answer, phase }));
+  const [learnerMarks, setLearnerMarks] = usePracticeState("learnerMarks", learnerMarksSchema, () =>
+    startingMarks({ answer, phase }),
+  );
+
   const isChecked = phase === "checked";
   const passages = fields.sources.flatMap((source) => source.passages);
 
@@ -210,7 +110,7 @@ export function SourceComparisonActivity({
     learnerMarks ?? passages.filter((passage) => passage.isTarget).map((passage) => passage.id);
 
   function toggle(id: string) {
-    const next = marked.includes(id) ? marked.filter((item) => item !== id) : [...marked, id];
+    const next = toggleMark(marked, id);
     setLearnerMarks(next);
 
     if (check.kind === "interaction") {

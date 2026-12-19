@@ -34,10 +34,14 @@ async function learners() {
 
   await Promise.all([
     prisma.userLearningProfile.create({
-      data: { learningNeeds: ["stepByStep"], memoryEnabled: false, soundsEnabled: true, userId },
+      data: { memoryEnabled: false, soundsEnabled: true, userId },
     }),
-    prisma.userLearningProfile.create({
-      data: { learningNeeds: ["plainWords"], soundsEnabled: false, userId: guestUserId },
+    prisma.userLearningProfile.create({ data: { soundsEnabled: false, userId: guestUserId } }),
+    prisma.learnerSaying.create({
+      data: { source: "settings", text: "Explain things step by step.", userId },
+    }),
+    prisma.learnerSaying.create({
+      data: { source: "onboarding", text: "Let me try it first.", userId: guestUserId },
     }),
     answer(guestUserId, "learningSupport"),
   ]);
@@ -46,40 +50,25 @@ async function learners() {
 }
 
 describe("guest profile linking", () => {
-  it.each(["answered"] as const)(
-    "keeps account support settings together when %s",
-    async (outcome) => {
-      const { userId, guestUserId } = await learners();
-      await answer(userId, "learningSupport", outcome);
-      await linkGuestAccount({ account: { id: userId }, guestUserId });
-
-      await expect(
-        prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } }),
-      ).resolves.toMatchObject({
-        learningNeeds: ["stepByStep"],
-        memoryEnabled: false,
-        soundsEnabled: true,
-      });
-
-      await expect(
-        prisma.profileAnswer.findUniqueOrThrow({
-          where: { userId_question: { question: "learningSupport", userId } },
-        }),
-      ).resolves.toMatchObject({ outcome });
-    },
-  );
-
-  it("takes guest needs and disabled sounds when the account profile has no support answer", async () => {
+  it("keeps the account's settings and joins the guest's sayings to its own", async () => {
     const { userId, guestUserId } = await learners();
+    await answer(userId, "learningSupport", "answered");
     await linkGuestAccount({ account: { id: userId }, guestUserId });
 
     await expect(
       prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } }),
-    ).resolves.toMatchObject({
-      learningNeeds: ["plainWords"],
-      memoryEnabled: false,
-      soundsEnabled: false,
-    });
+    ).resolves.toMatchObject({ memoryEnabled: false, soundsEnabled: true });
+
+    await expect(
+      prisma.learnerSaying.findMany({
+        orderBy: { text: "asc" },
+        select: { text: true },
+        where: { userId },
+      }),
+    ).resolves.toStrictEqual([
+      { text: "Explain things step by step." },
+      { text: "Let me try it first." },
+    ]);
   });
 
   it.each([

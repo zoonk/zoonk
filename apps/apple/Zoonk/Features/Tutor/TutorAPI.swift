@@ -1,7 +1,11 @@
 import Foundation
 import OpenAPIRuntime
 
+typealias TeachingDecision = Components.Schemas.TeachingChangeDecisionInput.StatusPayload
+
 protocol TutorAPIClient: Sendable {
+  func decideTeachingChange(id: String, status: TeachingDecision, token: String) async throws
+    -> Components.Schemas.TeachingChangeDecision
   func thread(_ scope: TutorScope, cursor: String?, token: String) async throws -> TutorThreadPage
   func ask(
     _ scope: TutorScope, question: String, suggestion: String?, requestId: String, token: String
@@ -120,6 +124,21 @@ struct TutorAPI: TutorAPIClient {
 
       continuation.onTermination = { _ in
         task.cancel()
+      }
+    }
+  }
+
+  func decideTeachingChange(id: String, status: TeachingDecision, token: String) async throws
+    -> Components.Schemas.TeachingChangeDecision
+  {
+    try await clients.perform(token: token) { client in
+      switch try await client.decideTeachingChange(
+        path: .init(changeId: id), body: .json(.init(status: status)))
+      {
+      case .ok(let response): return try response.body.json
+      case .unauthorized: throw APIError.unauthorized
+      case .notFound: throw APIError.notFound
+      case .badRequest, .conflict, .internalServerError, .undocumented: throw APIError.unavailable
       }
     }
   }
@@ -521,7 +540,8 @@ extension TutorTurn {
       about: About(question.context),
       step: Step(question.context),
       planChange: question.planChange?.value1,
-      toolOffer: question.toolOffer?.value1)
+      toolOffer: question.toolOffer?.value1,
+      teachingChange: question.teachingChange?.value1, figure: question.figure?.value1)
   }
 
   fileprivate init(_ question: Components.Schemas.CreatedLessonQuestion) {
@@ -534,7 +554,8 @@ extension TutorTurn {
       about: About(question.context),
       step: Step(question.context),
       planChange: question.planChange?.value1,
-      toolOffer: question.toolOffer?.value1)
+      toolOffer: question.toolOffer?.value1,
+      teachingChange: question.teachingChange?.value1, figure: question.figure?.value1)
   }
 }
 
@@ -640,6 +661,10 @@ struct TutorAnswerChunk: Decodable, Hashable, Sendable {
       return decode(Components.Schemas.PlanChange.self).map(TutorAnswerEvent.planChange)
     case "data-plan-changes-replaced":
       return decode(ReplacedChanges.self).map { .planChangesReplaced($0.ids) }
+    case "data-teaching-change":
+      return decode(Components.Schemas.TeachingChange.self).map(TutorAnswerEvent.teachingChange)
+    case "data-figure":
+      return decode(Components.Schemas.TutorFigure.self).map(TutorAnswerEvent.figure)
     case "data-tool-offer":
       return decode(Components.Schemas.TutorToolOffer.self).map(TutorAnswerEvent.toolOffer)
     case "data-memory":

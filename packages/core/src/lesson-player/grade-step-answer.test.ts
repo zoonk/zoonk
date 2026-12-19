@@ -1,4 +1,4 @@
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { activityContentFixtures, regionPractice } from "@zoonk/testing/fixtures/activity-contents";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { getActivityAnswerRules } from "../library/activities/activity-answers";
@@ -51,6 +51,26 @@ function exerciseStep(kind: PlayableLanguageStep["kind"], content: object): Play
 
 describe(gradeStepAnswer, () => {
   const check = teachingStep("check", playableStepContent.check);
+
+  it("keeps incomplete or unknown regions out of scored attempts and replays the learner's actual pick", () => {
+    const step = activityStep(regionPractice);
+
+    const grade = (...ids: string[]) =>
+      gradeStepAnswer({
+        answer: { answer: { ids, kind: "selection" }, kind: "activity" },
+        language: "en",
+        step,
+      });
+
+    expect(grade()).toBeNull();
+    expect(grade("BR-DF")).toBeNull();
+    expect(grade("BR", "AR")).toBeNull();
+
+    expect(grade("AR")).toMatchObject({
+      isCorrect: false,
+      readings: { correct: ["BR"], kind: "mapExplorer", picked: ["AR"] },
+    });
+  });
 
   it("grades replies in the target language, including reviewed orders and text without spaces", () => {
     const step = exerciseStep("reply", {
@@ -212,6 +232,74 @@ describe(gradeStepAnswer, () => {
         step: check,
       }),
     ).toBeNull();
+  });
+
+  it("grades a complete set of marks in any order and refuses partial or invented selections", () => {
+    const step = activityStep(activityContentFixtures.markText);
+
+    const grade = (ids: string[]) =>
+      gradeStepAnswer({
+        answer: { answer: { ids, kind: "selection" }, kind: "activity" },
+        language: "en",
+        step,
+      });
+
+    expect(grade(["a"])).toBeNull();
+    expect(grade(["a", "a"])).toBeNull();
+    expect(grade(["a", "missing"])).toBeNull();
+    expect(grade(["a", "c", "d"])).toBeNull();
+    expect(grade(["c", "a"])).toMatchObject({ isCorrect: true });
+
+    expect(grade(["b", "c"])).toMatchObject({
+      isCorrect: false,
+      readings: { found: ["c"], kind: "markText", missed: ["a"], wrong: ["b"] },
+    });
+  });
+
+  it("gives the lamp states in words on a miss while keeping the numeric solution", () => {
+    const states = [
+      { label: "Off", value: 0 },
+      { label: "On", value: 1 },
+    ];
+
+    const step = activityStep({
+      check: {
+        answer: 1,
+        explanation: "Connect the wire.",
+        inputs: [{ name: "wire", value: 1 }],
+        kind: "numeric",
+        output: "lamp",
+        question: "Light the lamp",
+        tolerance: { kind: "absolute", value: 0 },
+      },
+      fields: {
+        outputs: [{ formula: "wire", id: "lamp", label: "Lamp", states }],
+        shapes: {
+          alt: "A lamp",
+          items: [{ kind: "ellipse", rx: "10+wire", ry: "10", x: "80", y: "80" }],
+        },
+        variables: [{ initial: 0, label: "Wire", max: 1, min: 0, name: "wire", step: 1 }],
+      },
+      practice: activityContentFixtures.sheet.practice,
+      prompt: "Light the lamp",
+      template: "formulaModel",
+    });
+
+    expect(
+      gradeStepAnswer({
+        answer: {
+          answer: { inputs: [{ name: "wire", value: 0 }], kind: "inputs" },
+          kind: "activity",
+        },
+        language: "en",
+        step,
+      }),
+    ).toMatchObject({
+      answerText: "Off",
+      correctAnswer: "On",
+      expected: { kind: "numeric", value: 1 },
+      isCorrect: false,
+    });
   });
 
   it("grades a numeric activity within its tolerance with the check's explanation", () => {

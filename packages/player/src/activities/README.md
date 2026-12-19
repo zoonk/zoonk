@@ -58,7 +58,7 @@ type ActivityExpected =
 
 `expected` comes from the same values `checkActivityAnswer` grades with (the correct option, the check's answer that the validator recomputed, or the end state core computes from the fields), never from model-written text. Once checked, the canvas is read-only and draws the expected end state next to the learner's.
 
-A renderer draws the canvas only. It reads `content.check.kind` to know whether it produces the answer, keeps view state (a slider's position) in local state, and keeps the answer controlled through `answer`/`onAnswerChange`.
+A renderer draws the canvas only. It reads `content.check.kind` to know whether it produces the answer, uses `usePracticeState` for work outside the answer (a slider position, partial picks, editor text) so the player's lesson place can restore it, keeps transient effects such as playback local, and keeps the answer controlled through `answer`/`onAnswerChange`.
 
 ## Adding a renderer
 

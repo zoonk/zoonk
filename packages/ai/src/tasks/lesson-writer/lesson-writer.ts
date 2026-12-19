@@ -97,6 +97,7 @@ export type WriteLessonDraftParams = LessonWritingContext & {
 };
 
 export const FIND_ERROR_TEMPLATE = "findError";
+export const SHORT_WRITING_TEMPLATE = "shortWriting";
 
 function buildSystemPrompt(params: WriteLessonDraftParams): string {
   const rules = selectPromptVariants({
@@ -109,6 +110,9 @@ function buildSystemPrompt(params: WriteLessonDraftParams): string {
       noData: !params.data?.length,
       practitioner: Boolean(params.practitioner),
       shortAnswers: Boolean(params.shortAnswers),
+      shortWriting: params.spec.screens.some(
+        (screen) => screen.activityTemplate === SHORT_WRITING_TEMPLATE,
+      ),
       sources: Boolean(params.sources),
       spotAiMistake: params.spec.screens.some(
         (screen) => screen.activityTemplate === FIND_ERROR_TEMPLATE,
@@ -174,7 +178,7 @@ export async function writeLessonDraft(params: WriteLessonDraftParams) {
         providerOptions,
         reasoning,
       }),
-    libraryInput: true,
+    libraryInput: !params.lens?.length,
     systemPrompt: instructions,
     task: "lesson-writer",
   });

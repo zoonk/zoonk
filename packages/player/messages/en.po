@@ -114,11 +114,6 @@ msgctxt "8RsqoE"
 msgid "No guess yet"
 msgstr "No guess yet"
 
-#: src/activities/_components/activity-model-sliders.tsx
-msgctxt "9uS9GA"
-msgid "{input}. {output}: {value}"
-msgstr "{input}. {output}: {value}"
-
 #: src/activities/_components/activity-output-readouts.tsx
 msgctxt "4fjyo8"
 msgid "{output}: {value}, {note}."
@@ -144,6 +139,16 @@ msgctxt "5nJ3sB"
 msgid "The sound couldn’t load. You can still see every note."
 msgstr "The sound couldn’t load. You can still see every note."
 
+#: src/activities/_components/activity-stepper.tsx
+msgctxt "O4g91c"
+msgid "Decrease {label}"
+msgstr "Decrease {label}"
+
+#: src/activities/_components/activity-stepper.tsx
+msgctxt "6G5ylH"
+msgid "Increase {label}"
+msgstr "Increase {label}"
+
 #. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
 #: src/activities/_components/guess-format.ts
 msgctxt "da0cNH"
@@ -160,17 +165,23 @@ msgctxt "dgQ_kd"
 msgid "Don’t play this string"
 msgstr "Don’t play this string"
 
-#: src/activities/_sandbox/sandbox-hints.tsx
+#: src/activities/_sandbox/hint-surface.tsx
 msgctxt "_FQ6v7"
 msgid "We couldn’t get a hint. Try again in a moment."
 msgstr "We couldn’t get a hint. Try again in a moment."
 
-#: src/activities/_sandbox/sandbox-hints.tsx
+#: src/activities/_sandbox/hint-surface.tsx
 msgctxt "n6WpC1"
 msgid "Hint"
 msgstr "Hint"
 
-#: src/activities/_sandbox/sandbox-hints.tsx
+#: src/activities/_sandbox/hint-surface.tsx
+msgctxt "Uof99R"
+msgid "Show solution"
+msgstr "Show solution"
+
+#: src/activities/_sandbox/hint-surface.tsx
+#: src/lesson/steps/practice-view.tsx
 msgctxt "-37-LF"
 msgid "Solution"
 msgstr "Solution"
@@ -227,6 +238,8 @@ msgstr "Show working code"
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/access/lesson-access-screen.tsx
+#: src/lesson/lesson-action-bar.tsx
+#: src/lesson/steps/practice-view.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
 msgctxt "FazwRl"
@@ -490,6 +503,7 @@ msgstr "Split both sides into {count} equal groups"
 #: src/activities/categorize/categorize-sorting.tsx
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "Undo"
@@ -543,6 +557,52 @@ msgstr "{times} times less"
 msgctxt "8JMvOf"
 msgid "{times} times more"
 msgstr "{times} times more"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "PfW4AI"
+msgid "No limit"
+msgstr "No limit"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "zu7dh5"
+msgid "Limit of {count}"
+msgstr "Limit of {count}"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "oqurXX"
+msgid "Day {day} of {days}"
+msgstr "Day {day} of {days}"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "vILjId"
+msgid "Limit in “{column}”"
+msgstr "Limit in “{column}”"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "cLnYrE"
+msgid "Advance one day"
+msgstr "Advance one day"
+
+#: src/activities/board/board-columns.tsx
+#: src/activities/map-explorer/region-practice.tsx
+#: src/activities/mark-text/mark-text-activity.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "mhiTW7"
+msgid "Correct answer"
+msgstr "Correct answer"
+
+#: src/activities/board/board-columns.tsx
+#: src/activities/timeline/timeline-event-card.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/components/fill-blank-step.tsx
+msgctxt "Ypr9T5"
+msgid "Incorrect"
+msgstr "Incorrect"
+
+#: src/activities/board/board-result.tsx
+msgctxt "FBHA1h"
+msgid "Finished in {days, plural, one {# day} other {# days}}"
+msgstr "Finished in {days, plural, one {# day} other {# days}}"
 
 #: src/activities/categorize/categorize-activity.tsx
 msgctxt "COrd83"
@@ -736,6 +796,7 @@ msgstr "{count, plural, one {Edit line {lines}} other {Edit lines {lines}}}"
 
 #: src/activities/code-runner/code-runner-editor.tsx
 #: src/activities/code-tracer/tracer-parts.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "Code"
@@ -1139,6 +1200,11 @@ msgctxt "BxvAfy"
 msgid "The wrong step is step {number}."
 msgstr "The wrong step is step {number}."
 
+#: src/activities/formula-model/activity-model-sliders.tsx
+msgctxt "9uS9GA"
+msgid "{input}. {output}: {value}"
+msgstr "{input}. {output}: {value}"
+
 #: src/activities/formula-model/formula-model-activity.tsx
 msgctxt "erkNmC"
 msgid "{output} at {input}: {value}"
@@ -1176,6 +1242,7 @@ msgstr "Now"
 
 #: src/activities/formula-model/formula-model-events.tsx
 #: src/activities/line-crossing/line-crossing-chart.tsx
+#: src/activities/short-writing/short-writing-activity.tsx
 msgctxt "VWGEKN"
 msgid "Before"
 msgstr "Before"
@@ -1560,6 +1627,16 @@ msgctxt "cvHifG"
 msgid "This map can’t be shown. Continue to the next screen."
 msgstr "This map can’t be shown. Continue to the next screen."
 
+#: src/activities/map-explorer/region-practice.tsx
+#: src/activities/short-writing/short-writing-activity.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+#: src/lesson/feedback/lesson-spoken-words.tsx
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "Your answer"
+
 #. A place labeled on a map: use its usual name in your language.
 #: src/activities/map-explorer/use-base-map-words.ts
 msgctxt "VH7A0a"
@@ -1750,6 +1827,20 @@ msgstr "Borders are simplified."
 msgctxt "yfivzh"
 msgid "Simplified street plan, after John Snow’s 1854 map."
 msgstr "Simplified street plan, after John Snow’s 1854 map."
+
+#. Legend entry: a passage the learner marked by mistake.
+#: src/activities/mark-text/mark-text-activity.tsx
+#: src/activities/source-comparison/source-comparison-activity.tsx
+msgctxt "zR6-ei"
+msgid "Wrong mark"
+msgstr "Wrong mark"
+
+#. [unmarked-passage] A passage the learner should have marked during source comparison.
+#: src/activities/mark-text/mark-text-activity.tsx
+#: src/activities/source-comparison/source-comparison-activity.tsx
+msgctxt "3-2MvO"
+msgid "Missed"
+msgstr "Missed"
 
 #: src/activities/match-pairs/match-pairs-activity.tsx
 msgctxt "nuMsTW"
@@ -2578,6 +2669,57 @@ msgctxt "eP7OeM"
 msgid "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hits}, over a click on every beat."
 msgstr "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hits}, over a click on every beat."
 
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "PTTmrC"
+msgid "{used} of {total} allocated"
+msgstr "{used} of {total} allocated"
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "giB_R7"
+msgid "You’re {amount} over the total."
+msgstr "You’re {amount} over the total."
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "3rHLKj"
+msgid "{amount} left to allocate."
+msgstr "{amount} left to allocate."
+
+#: src/activities/sheet/sheet-activity.tsx
+#: src/activities/sheet/sheet-result.tsx
+msgctxt "0_RRxd"
+msgid "You’ve allocated the full amount."
+msgstr "You’ve allocated the full amount."
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "MJ2jZQ"
+msgid "Total"
+msgstr "Total"
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "l17CED"
+msgid "Left to allocate"
+msgstr "Left to allocate"
+
+#: src/activities/short-writing/short-writing-activity.tsx
+#: src/lesson/steps/typed-answer-step.tsx
+msgctxt "lZZnLn"
+msgid "In your own words"
+msgstr "In your own words"
+
+#: src/activities/short-writing/writing-result.tsx
+#: src/lesson/lesson-aside.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "ZpQ6us"
+msgid "Result"
+msgstr "Result"
+
+#. Label on the dashed frame around the sentences of a lesson screen that give an example.
+#: src/activities/short-writing/writing-result.tsx
+#: src/lesson/_components/marked-text.tsx
+msgctxt "xrCRnH"
+msgid "Example"
+msgstr "Example"
+
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "Kl2YjL"
 msgid "What to mark: {passages}."
@@ -2597,18 +2739,6 @@ msgstr "Nothing marked yet."
 msgctxt "8bxX7Z"
 msgid "What to mark"
 msgstr "What to mark"
-
-#. [unmarked-passage] A passage the learner should have marked during source comparison.
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "3-2MvO"
-msgid "Missed"
-msgstr "Missed"
-
-#. Legend entry: a passage the learner marked by mistake.
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "zR6-ei"
-msgid "Wrong mark"
-msgstr "Wrong mark"
 
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "4O8gKs"
@@ -2756,13 +2886,6 @@ msgid "Correct"
 msgstr "Correct"
 
 #: src/activities/timeline/timeline-event-card.tsx
-#: src/components/arrange-words-answer-area.tsx
-#: src/components/fill-blank-step.tsx
-msgctxt "Ypr9T5"
-msgid "Incorrect"
-msgstr "Incorrect"
-
-#: src/activities/timeline/timeline-event-card.tsx
 msgctxt "fTQI64"
 msgid "Your guess: {guess}"
 msgstr "Your guess: {guess}"
@@ -2894,14 +3017,6 @@ msgstr "{item}. {result}."
 msgctxt "fju8oS"
 msgid "Position {position}: {item}. Remove."
 msgstr "Position {position}: {item}. Remove."
-
-#: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-#: src/lesson/feedback/lesson-spoken-words.tsx
-#: src/lesson/steps/lesson-answer-field.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "Your answer"
 
 #: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"
@@ -3073,12 +3188,6 @@ msgstr "Each level sits inside the next one."
 msgctxt "ct0jk_"
 msgid "Drawing the picture…"
 msgstr "Drawing the picture…"
-
-#. Label on the dashed frame around the sentences of a lesson screen that give an example.
-#: src/lesson/_components/marked-text.tsx
-msgctxt "xrCRnH"
-msgid "Example"
-msgstr "Example"
 
 #. Above a lesson screen: which of the lesson map's ideas the screen teaches, such as 'Idea 2 of 4'.
 #: src/lesson/_components/opening-map.tsx
@@ -3305,11 +3414,6 @@ msgctxt "7-wGfI"
 msgid "We couldn’t explain it right now. Try again in a moment."
 msgstr "We couldn’t explain it right now. Try again in a moment."
 
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "mhiTW7"
-msgid "Correct answer"
-msgstr "Correct answer"
-
 #: src/lesson/feedback/lesson-key-points.tsx
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
@@ -3374,12 +3478,6 @@ msgstr "Listen again"
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "Change your answer, then check it again."
-
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "ZpQ6us"
-msgid "Result"
-msgstr "Result"
 
 #. Heading of the panel that recaps the lesson, not a button.
 #: src/lesson/lesson-aside.tsx
@@ -3516,6 +3614,11 @@ msgctxt "JfMPi0"
 msgid "I already know this"
 msgstr "I already know this"
 
+#: src/lesson/steps/activity-step-view.tsx
+msgctxt "m3JTpF"
+msgid "In practice"
+msgstr "In practice"
+
 #: src/lesson/steps/example-line.tsx
 msgctxt "ziwOEf"
 msgid "Your example"
@@ -3525,6 +3628,11 @@ msgstr "Your example"
 msgctxt "gybrDm"
 msgid "Everyday example"
 msgstr "Everyday example"
+
+#: src/lesson/steps/figure-body.tsx
+msgctxt "IeBejt"
+msgid "Table"
+msgstr "Table"
 
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
@@ -3578,11 +3686,6 @@ msgstr "Summary"
 msgctxt "-LUe1w"
 msgid "{count, plural, one {# idea to take from this lesson} other {# ideas to take from this lesson}}"
 msgstr "{count, plural, one {# idea to take from this lesson} other {# ideas to take from this lesson}}"
-
-#: src/lesson/steps/typed-answer-step.tsx
-msgctxt "lZZnLn"
-msgid "In your own words"
-msgstr "In your own words"
 
 #: src/lesson/steps/word-hints.tsx
 msgctxt "YgghdL"
@@ -3913,6 +4016,7 @@ msgid "We couldn’t send this question. Try again."
 msgstr "We couldn’t send this question. Try again."
 
 #: src/questions/lesson-question-errors.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "3kJE8G"
 msgid "Something went wrong. Try again."
 msgstr "Something went wrong. Try again."
@@ -4078,6 +4182,11 @@ msgctxt "LIVM_k"
 msgid "Your question"
 msgstr "Your question"
 
+#: src/questions/teaching-drawing.tsx
+msgctxt "BMtZzB"
+msgid "Drawing it…"
+msgstr "Drawing it…"
+
 #: src/questions/tutor-conversation-parts.tsx
 msgctxt "6dIxDP"
 msgid "Yesterday"
@@ -4207,6 +4316,41 @@ msgstr "Why am I studying this?"
 msgctxt "8ToTqX"
 msgid "Suggested questions"
 msgstr "Suggested questions"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "7-XI7z"
+msgid "Diagrams"
+msgstr "Diagrams"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "b7YdZ_"
+msgid "Tables"
+msgstr "Tables"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "KlQHun"
+msgid "Charts"
+msgstr "Charts"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "wqCmQm"
+msgid "Timelines"
+msgstr "Timelines"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "wb21Cr"
+msgid "Worked steps"
+msgstr "Worked steps"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "lDAxhf"
+msgid "Undone. Your lessons stay as they were."
+msgstr "Undone. Your lessons stay as they were."
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "M5LSLS"
+msgid "Apply here and to next lessons"
+msgstr "Apply here and to next lessons"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

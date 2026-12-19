@@ -24,6 +24,7 @@ import callScreenPrompt from "./goal-tutor-call.prompt.md";
 import {
   type OfferGoalAppTool,
   type ProposeGoalPlanChange,
+  type ProposeTeachingChange,
   createCardTools,
 } from "./goal-tutor-cards";
 import chapterScreenPrompt from "./goal-tutor-chapter.prompt.md";
@@ -82,6 +83,7 @@ type GoalTutorInput = {
   offerAppTool: OfferGoalAppTool;
   priorTurns: readonly LessonQuestionPriorTurn[];
   proposePlanChange: ProposeGoalPlanChange;
+  proposeTeachingChange?: ProposeTeachingChange;
   question: string;
 };
 
@@ -91,19 +93,12 @@ export type GenerateGoalTutorAnswerParams = GoalTutorInput & {
   useFallback?: boolean;
 };
 
-function createTools({
-  analytics,
-  contextSnapshot,
-  learnerMemory,
-  learnerNames,
-  links,
-  lookUp,
-  offerAppTool,
-  proposePlanChange,
-}: GoalTutorInput) {
+function createTools(input: GoalTutorInput) {
+  const { analytics, contextSnapshot, learnerMemory, learnerNames, links, lookUp } = input;
+
   return {
     [SEARCH_TOOL]: createSearchWebTool({ analytics, contextSnapshot, learnerMemory, learnerNames }),
-    ...createCardTools({ offerAppTool, proposePlanChange }),
+    ...createCardTools(input),
     [LOOKUP_TOOL]: createLookUpTool({ links, lookUp }),
   };
 }

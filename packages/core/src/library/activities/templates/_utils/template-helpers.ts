@@ -11,7 +11,7 @@ import { evaluateFormula } from "../../expression/evaluate-expression";
 const FLOAT_SLACK = 1e-9;
 
 /** Sliders with more positions than this can't be moved precisely on a phone. */
-const MAX_SLIDER_POSITIONS = 1000;
+export const MAX_SLIDER_POSITIONS = 1000;
 
 export function issue(code: ActivityIssueCode, path: string, message: string): ActivityIssue {
   return { code, message, path };
@@ -87,14 +87,22 @@ export function guessScaleIssues(params: {
   ].filter((item) => item !== false);
 }
 
+export function onGrid(range: { min: number; max: number; step: number }, value: number) {
+  const ticks = (value - range.min) / range.step;
+
+  return (
+    value >= range.min && value <= range.max && Math.abs(ticks - Math.round(ticks)) <= FLOAT_SLACK
+  );
+}
+
 export function variableIssues(variable: ActivityVariable, path: string): ActivityIssue[] {
   const positions = (variable.max - variable.min) / variable.step;
 
   return [
     variable.max <= variable.min &&
       issue("missingInteraction", path, `Slider "${variable.name}" has nothing to move`),
-    (variable.initial < variable.min || variable.initial > variable.max) &&
-      issue("inconsistentFields", path, `Slider "${variable.name}" starts outside its range`),
+    !onGrid(variable, variable.initial) &&
+      issue("inconsistentFields", path, `Slider "${variable.name}" must start on a reachable step`),
     variable.max > variable.min &&
       positions < 1 &&
       issue("missingInteraction", path, `Slider "${variable.name}" step is larger than its range`),
@@ -111,7 +119,7 @@ export function resolveSliderValues(
 
   const isReachable = Object.entries(target.inputs).every(([name, value]) => {
     const variable = byName.get(name);
-    return variable !== undefined && value >= variable.min && value <= variable.max;
+    return variable !== undefined && onGrid(variable, value);
   });
 
   if (!isReachable) {

@@ -7,11 +7,11 @@ import {
 } from "@zoonk/core/library/activities/activity-expected";
 import {
   activityContentSchema,
-  exploreActivitySchema,
   getActivityTemplate,
   isExploreTemplate,
 } from "@zoonk/core/library/activities/activity-templates";
 import { getBaseMapView } from "@zoonk/core/library/activities/base-maps/base-map-view";
+import { exploreActivitySchema } from "@zoonk/core/library/activities/explore-activity-schema";
 import { missedActivity } from "@zoonk/player/preview/activity-answers";
 import {
   activityContentFixtures,
@@ -109,5 +109,7 @@ export async function activityFixtures() {
     ),
   );
 
-  return Object.fromEntries(entries);
+  return Object.fromEntries(
+    entries.filter(([, fixture]) => fixture.content.check.kind !== "explore"),
+  );
 }

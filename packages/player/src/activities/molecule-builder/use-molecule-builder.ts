@@ -1,7 +1,8 @@
 "use client";
 
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
-import { useState } from "react";
+import { z } from "zod";
+import { usePracticeState } from "../_utils/use-practice-state";
 import {
   LAYOUT_SIZE,
   type Layout,
@@ -17,6 +18,17 @@ import {
   removeAtom,
   stepBond,
 } from "./molecule-model";
+
+const stateSchema = z.object({
+  build: z.object({
+    atoms: z.array(z.object({ element: z.string(), id: z.string() })),
+    bonds: z.array(z.object({ from: z.string(), order: z.number(), to: z.string() })),
+  }),
+  layout: z.record(z.string(), z.object({ x: z.number(), y: z.number() })),
+  selectedId: z.string().nullable(),
+});
+
+const historySchema = z.array(stateSchema);
 
 type BuilderState = { build: Build; layout: Layout; selectedId: string | null };
 
@@ -46,8 +58,8 @@ export function useMoleculeBuilder({
   answer: ActivityAnswer | null;
   onBuildChange: (change: { next: Build; previous: Build; what: BuilderChange }) => void;
 }) {
-  const [state, setState] = useState(() => initialState(answer));
-  const [history, setHistory] = useState<BuilderState[]>([]);
+  const [state, setState] = usePracticeState("state", stateSchema, () => initialState(answer));
+  const [history, setHistory] = usePracticeState<BuilderState[]>("history", historySchema, []);
 
   function commit(next: BuilderState, change: BuilderChange) {
     setHistory([...history, state]);

@@ -17,33 +17,59 @@ internal fun LessonPlayerState.recordPlace(
 ): LessonPlayerState {
     if (this === before || quickCheck != null || before.quickCheck != null || phase == LessonPhase.Completed) return this
     val step = currentStep ?: return this
+    if (original != null || before.original != null) return this
     val entered = step.id != before.currentStep?.id
+    val practice = step.practice != null
+    val prior = localPlace ?: resumedPlace
+    val retry = practice && practiceRound == 1L
     val changed =
         when (action) {
-            is LessonAction.CheckResolved -> step.content is StepContent.Guess
+            is LessonAction.CheckResolved -> step.content is StepContent.Guess || practice
             is LessonAction.DontKnow, is LessonAction.RunResynced -> true
-            LessonAction.Continue -> entered || revealed != before.revealed
+            is LessonAction.SelectAnswer, is LessonAction.PracticeEdit, is LessonAction.PracticeHint -> practice
+            LessonAction.Continue -> entered || before.bridge || revealed != before.revealed
             LessonAction.ExplainFirst -> entered
             is LessonAction.SkipSkill -> entered && !action.opening
             else -> false
         }
-    if (!changed || queue.indexOf(step.id) != position) return this
+    if (!changed || (!retry && queue.indexOf(step.id) != position)) return this
 
-    val atMap = step.id == LESSON_MAP_STEP_ID || localPlace?.atMap == true
+    val atMap = step.id == LESSON_MAP_STEP_ID || prior?.atMap == true
     val authored = lessonStepIds
-    val last = authored.indexOf(localPlace?.stepId?.toString())
-    val reached = if (atMap) authored.lastIndex else maxOf(last, authored.indexOf(step.id))
+    val last = authored.indexOf(prior?.stepId?.toString())
+    if (prior?.round == 1L && !retry && step.id != LESSON_MAP_STEP_ID) return this
+    val reached =
+        if (retry) {
+            authored.indexOf(step.id)
+        } else if (atMap) {
+            authored.lastIndex
+        } else {
+            maxOf(last, authored.indexOf(step.id))
+        }
     val id = authored.getOrNull(reached)?.stepUuid() ?: return this
     val stepId = step.id.stepUuid()
     val guess = step.content is StepContent.Guess && step.id in results && step.id !in before.results
     val option = (answers[step.id] as? LessonAnswer.Hook)?.optionId
     val sample = action is LessonAction.DontKnow && step.id in skippedWritingStepIds
-    val guesses = localPlace?.guesses.orEmpty()
-    val examples = localPlace?.examples.orEmpty()
-    val samples = localPlace?.samples.orEmpty()
+    val guesses = prior?.guesses.orEmpty()
+    val examples = prior?.examples.orEmpty()
+    val samples = prior?.samples.orEmpty()
+    if (practice && id != stepId) return this
+    val ahead = prior?.takeIf { !atMap && id != stepId && it.stepId == id }
+    val view =
+        when {
+            !practice -> ahead?.view
+            phase == LessonPhase.Feedback -> LessonPlace.View.DEBRIEF
+            bridge -> LessonPlace.View.BRIDGE
+            else -> LessonPlace.View.EXERCISE
+        }
+    val previous = prior?.takeIf { it.stepId == id && it.round == practiceRound }?.draft
     val next =
         LessonPlace(
             stepId = id,
+            view = view,
+            round = ahead?.round ?: practiceRound.takeIf { practice },
+            draft = ahead?.draft ?: if (view == LessonPlace.View.EXERCISE) nextDraft(previous) ?: previous else null,
             atMap = atMap,
             guesses =
                 if (guess && stepId != null) {
@@ -123,4 +149,19 @@ internal fun LessonPlayerState.restorePlace(
         skippedWritingStepIds = skipped.toList(),
         resumedPlace = saved,
     )
+}
+
+internal fun LessonPlace?.withPendingPractice(
+    pending: LessonPlace?,
+    steps: List<String>,
+): LessonPlace? {
+    if (pending?.draft == null || pending.view != LessonPlace.View.EXERCISE || pending.stepId.toString() !in steps) return this
+    if (this == null) return pending
+    if (atMap) return this
+    val localRound = pending.round ?: 0
+    val remoteRound = round ?: 0
+    if (localRound != remoteRound) return if (localRound > remoteRound) pending else this
+    if (stepId != pending.stepId) return if (steps.indexOf(pending.stepId.toString()) > steps.indexOf(stepId.toString())) pending else this
+    if (view == LessonPlace.View.DEBRIEF || (draft?.revision ?: 0) >= (pending.draft?.revision ?: 0)) return this
+    return copy(view = pending.view, round = pending.round, draft = pending.draft)
 }

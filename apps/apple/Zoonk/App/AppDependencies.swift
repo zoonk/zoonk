@@ -127,7 +127,8 @@ struct AppDependencies {
       api: StudyRemindersAPI(clients: clients), cache: cache, push: PushNotifications.shared)
     self.subscriptionStore = subscriptionStore
     tutorStore = TutorStore(
-      api: tutorAPI ?? TutorAPI(clients: clients), cache: cache, moments: moments)
+      api: tutorAPI ?? TutorAPI(clients: clients), cache: cache, moments: moments,
+      onDecision: lessonPlayer.apply)
     voice = VoiceServices(clients: clients, cache: cache)
     readyLessonsStore = ReadyLessonsStore(api: ReadyLessonsAPI(clients: clients), cache: cache)
   }

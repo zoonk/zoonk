@@ -46,7 +46,15 @@ extension LessonGrading {
     step: LessonStep,
     gradeActivity: ((ActivityStepContent, ActivityAnswer) -> Bool)? = nil
   ) -> LocalGrade? {
-    grade(answer, step: step, locale: .appLanguage, gradeActivity: gradeActivity)
+    if case .activity(let content) = step.content, case .activity(let activity) = answer,
+      content.usesControls, let value = content.reading(activity)
+    {
+      return grade(
+        answer, step: step, locale: .appLanguage, controlValue: value,
+        readingText: content.renderer?.readingText?(content, activity, value),
+        gradeActivity: gradeActivity)
+    }
+    return grade(answer, step: step, locale: .appLanguage, gradeActivity: gradeActivity)
   }
 }
 

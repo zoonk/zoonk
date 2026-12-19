@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.zoonk.api.ApiJson
 import com.zoonk.api.encodeWithKnownEnums
 import com.zoonk.api.models.ActivityExpected
+import com.zoonk.api.models.ActivityReadings
 import com.zoonk.api.models.LessonRunAnswerResult
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.LessonStepAnswerActivity
@@ -269,6 +270,7 @@ data class StepResult(
     val corrections: List<AnswerCorrection> = emptyList(),
     val keyPoints: List<AnswerKeyPoint>? = null,
     val expected: ActivityExpected? = null,
+    val readings: ActivityReadings? = null,
     val savedMistake: Boolean = false,
     val score: Double? = null,
     val spelling: String? = null,
@@ -292,6 +294,7 @@ fun LessonStepCheckResult.toStepResult(answerText: String?): StepResult =
         corrections = corrections,
         keyPoints = keyPoints,
         expected = expected,
+        readings = readings,
         savedMistake = savedMistake,
         score = score,
         spelling = spelling,
@@ -307,6 +310,7 @@ fun LessonRunAnswerResult.toStepResult(isRecording: Boolean): StepResult =
         correctAnswer = correctAnswer,
         corrections = corrections,
         expected = expected,
+        readings = readings,
         feedback = feedback,
         isCorrect = isCorrect,
         keyPoints = keyPoints,

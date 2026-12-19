@@ -45,17 +45,22 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.RunAnswer
 import com.zoonk.android.feature.player.engine.abandonEvent
+import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.engine.enterPosition
 import com.zoonk.android.feature.player.engine.gradeOnDevice
 import com.zoonk.android.feature.player.engine.hasExampleLineSlot
 import com.zoonk.android.feature.player.engine.isWaitingForPicture
 import com.zoonk.android.feature.player.engine.playedSteps
+import com.zoonk.android.feature.player.engine.practice
+import com.zoonk.android.feature.player.engine.practiceReady
+import com.zoonk.android.feature.player.engine.practiceRound
 import com.zoonk.android.feature.player.engine.recordPlace
 import com.zoonk.android.feature.player.engine.reduce
 import com.zoonk.android.feature.player.engine.resume
 import com.zoonk.android.feature.player.engine.revealGuess
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.unplayableStepIds
+import com.zoonk.android.feature.player.engine.withPendingPractice
 import com.zoonk.android.feature.player.language.earlierReplies
 import com.zoonk.android.feature.player.language.isDictation
 import com.zoonk.android.feature.player.language.sentText
@@ -76,6 +81,7 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonFit
+import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.LessonPlaceInput
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.LessonStepCheckInput
@@ -162,7 +168,7 @@ private data class HeldDeviceVerdict(
     fun inRun(runId: UUID) =
         PendingCheck(
             stepId,
-            LessonStepCheckInput(answer, durationMs, runId, attemptId, timeZone, usedHelp),
+            LessonStepCheckInput(answer, durationMs, runId, attemptId, timeZone = timeZone, usedHelp = usedHelp),
             isCorrect,
             answeredAt,
         )
@@ -573,6 +579,8 @@ class LessonPlayerViewModel(
 
             is LessonAction.SelectAnswer -> activate()
 
+            is LessonAction.PracticeEdit, is LessonAction.PracticeHint -> act()
+
             else -> Unit
         }
         if (action is LessonAction.SelectAnswer) {
@@ -594,7 +602,7 @@ class LessonPlayerViewModel(
         if (after.localPlace != before?.localPlace) savePlace(after)
         heldTake?.let { held -> if (after.currentStep?.id != held.stepId || after.phase != LessonPhase.Feedback) heldTake = null }
         if (after.completion?.status == CompletionStatus.Saving && before?.completion?.status != CompletionStatus.Saving) saveCompletion()
-        keepWork(after)
+        keepWork(after.original ?: after)
     }
 
     private fun savePlace(state: LessonPlayerState) {
@@ -842,6 +850,7 @@ class LessonPlayerViewModel(
 
         // A switch resumes from the server's answers, which a check still grading isn't among yet.
         if (state.phase != LessonPhase.Playing || scriptAsked != null) return
+        if (step.practice != null && (state.bridge || !step.practiceReady(answer))) return
         firstAnswer()
 
         writeExampleLines()
@@ -856,7 +865,7 @@ class LessonPlayerViewModel(
         val attemptId = unverdicted[step.id]?.takeIf { it.first == answer }?.second ?: UUID.randomUUID()
         val durationMs = state.answerDurationMs()
         val answeredAt = Instant.fromEpochMilliseconds(now())
-        val local = gradeOnDevice(step, answer)
+        val local = if (state.original == null) gradeOnDevice(step, answer) else null
         if (local != null) {
             countActivity(step)
             dispatch(LessonAction.CheckResolved(step.id, local.copy(attemptId = attemptId.toString()), counts = true))
@@ -897,6 +906,7 @@ class LessonPlayerViewModel(
                     LessonStepCheckInput(
                         answer = apiAnswer,
                         durationMs = durationMs,
+                        retryRound = state.original?.practiceRound,
                         runId = UUID.fromString(run.runId),
                         attemptId = attemptId,
                         timeZone = timeZone(),
@@ -1025,7 +1035,7 @@ class LessonPlayerViewModel(
                 val read = store.lesson(lessonId)
                 val reading = async { read.load() }
                 restoreChecks(opened)
-                owner?.let { store.places.resend(drafts, it, lessonId) }
+                val pending = owner?.let { store.places.resend(drafts, it, lessonId) }
                 val shownSaved = runStarting(lessonId)
                 val outcome = start(runId = null)
                 if (outcome !is StartOutcome.Started) reading.cancel()
@@ -1045,7 +1055,7 @@ class LessonPlayerViewModel(
                         this@LessonPlayerViewModel.lesson = lesson
                         studySessionId = outcome.run.sessionId?.toString()
                         mutableEnding.value = LessonEnding(inSession = studySessionId != null)
-                        val state = playFrom(lesson, outcome.run)
+                        val state = playFrom(lesson, outcome.run, pending?.get(runId))
                         if (sessions.current != owner) return@launch
                         replay = outcome.run.replay
                         if (!hosted) runSaved = { shownSaved(outcome.run.saved) }
@@ -1105,6 +1115,7 @@ class LessonPlayerViewModel(
     private suspend fun playFrom(
         lesson: PlayableLesson,
         run: LibraryLessonRun,
+        pending: LessonPlace? = null,
     ): LessonPlayerState {
         val started = openedAt
         val cantWrite = owner?.let { choices.isChosen(it, TodayChoice.CantWrite) } == true
@@ -1119,7 +1130,8 @@ class LessonPlayerViewModel(
         val steps = lesson.steps.associateBy(LessonStep::id)
         val held = unsaved.values.flatten().mapNotNull { it.held(steps[it.stepId]) }
         val action = run.toStartedAction(held, keepsScreen = acted)
-        state = reduce(state, action.copy(workedStepIds = workedHere.toSet(), place = run.place), started)
+        val place = run.place.withPendingPractice(pending, lesson.playedSteps.map(LessonStep::id))
+        state = reduce(state, action.copy(workedStepIds = workedHere.toSet(), place = place), started)
 
         openedAt = started
         state = reduce(state, LessonAction.PicturesRead(emptyList(), openedAt), started)
@@ -1146,11 +1158,12 @@ class LessonPlayerViewModel(
         val shown = revealed.filterKeys(unanswered)
         val edited = resumed.currentStep?.id?.let { it in answers && answers[it] != resumed.answers[it] } == true
         val runAnswered = resumed.results.keys - workedHere
+        val savedRounds = rounds.filterKeys { id -> id != resumed.currentStep?.id || resumed.practiceWork.isEmpty() }
         return resumed.copy(
             answers = resumed.answers + answers.filterKeys(unanswered),
             missedTry = resumed.missedTry.takeUnless { edited },
             revealed = shown + resumed.revealed,
-            rounds = resumed.rounds + rounds + runAnswered.associateWith { (rounds[it] ?: 0) + 1 },
+            rounds = resumed.rounds + savedRounds + runAnswered.associateWith { (rounds[it] ?: 0) + 1 },
         )
     }
 
@@ -1208,7 +1221,10 @@ class LessonPlayerViewModel(
                     val result = outcome.result.toStepResult(answerText)
                     unverdicted.remove(step.id)
                     countActivity(step)
-                    dispatch(LessonAction.CheckResolved(step.id, result, counts = outcome.result.checked))
+                    if (pending.input.retryRound != null && mutableState.value?.original == null) return@launch
+                    dispatch(
+                        LessonAction.CheckResolved(step.id, result, counts = pending.input.retryRound == null && outcome.result.checked),
+                    )
                     resendUnsaved()
                 }
 
@@ -1593,7 +1609,14 @@ private fun LibraryLessonRun.toStartedAction(
 
 /** A recording saves no answer; one this build can't read keeps its verdict without the pick. */
 private fun LibraryLessonRunAnswer.toRunAnswer() =
-    RunAnswer(stepId.toString(), isCorrect, answeredAt, answer?.toLessonAnswer(), result.toStepResult(isRecording = answer == null))
+    RunAnswer(
+        stepId.toString(),
+        isCorrect,
+        answeredAt,
+        answer?.toLessonAnswer(),
+        result.toStepResult(isRecording = answer == null),
+        counted,
+    )
 
 private fun List<LessonStep>.pictures(): Map<String, StepImage> = mapNotNull { step -> step.image?.let { step.id to it } }.toMap()
 

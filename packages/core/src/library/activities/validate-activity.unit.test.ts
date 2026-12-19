@@ -10,11 +10,8 @@ import {
 } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
 import { parseStepContent } from "../steps/contract/step-contract";
-import {
-  type ActivityTemplateId,
-  activityTemplates,
-  exploreActivitySchema,
-} from "./activity-templates";
+import { type ActivityTemplateId, activityTemplates } from "./activity-templates";
+import { exploreActivitySchema } from "./explore-activity-schema";
 import { DEFAULT_PROCESS_ICON } from "./process-icons";
 import { validateActivity, validateExploreActivity } from "./validate-activity";
 
@@ -48,7 +45,135 @@ function processOf(count: number) {
   return longProcess;
 }
 
+const draw = (width: string) =>
+  validateExploreActivity({
+    fields: {
+      outputs: [{ formula: "x*3+1", id: "y", label: "Result" }],
+      shapes: {
+        alt: "A bar for the result",
+        items: [{ height: "20", kind: "rectangle", width, x: "10", y: "50" }],
+      },
+      variables: [{ initial: 0, label: "Input", max: 2, min: 0, name: "x", step: 1 }],
+    },
+    template: "formulaModel",
+  });
+
 describe(validateActivity, () => {
+  it("requires a drawing that moves and stays in the frame even at intermediate slider stops", () => {
+    expect(draw("20*(x*3+1)")).toMatchObject({ ok: true });
+    expect(draw("20")).toMatchObject({ issues: [{ code: "missingInteraction" }], ok: false });
+    expect(draw("20+300*x*(2-x)")).toMatchObject({ issues: [{ code: "formulaFails" }], ok: false });
+  });
+
+  it("requires names for every position and every state the drawing can reach", () => {
+    const names = [
+      { label: "Open", value: 2 },
+      { label: "Closed", value: 0 },
+    ];
+
+    const both = [...names, { label: "Half", value: 1 }];
+
+    const model = (choices: typeof names, states: typeof names) =>
+      validateExploreActivity({
+        fields: {
+          outputs: [{ formula: "x", id: "gate", label: "Gate", states }],
+          shapes: {
+            alt: "A sliding gate",
+            items: [{ kind: "line", x: "10", x2: "20+x*30", y: "20", y2: "20" }],
+          },
+          variables: [{ choices, initial: 0, label: "Lever", max: 2, min: 0, name: "x", step: 1 }],
+        },
+        template: "formulaModel",
+      });
+
+    expect(model(both, both).ok).toBe(true);
+    expect(model(names, both).ok).toBe(false);
+    expect(model(both, names).ok).toBe(false);
+    expect(model([...names, { label: "Half", value: 2 }], both).ok).toBe(false);
+  });
+
+  it("requires a visible measuring guide and a goal that needs a control move", () => {
+    const check = numericCheck(2, {
+      inputs: [
+        { name: "length", value: 2 },
+        { name: "guide", value: 1 },
+      ],
+    });
+
+    const measure = (opacity: string) => ({
+      check,
+      fields: {
+        events: [{ label: "Show guide", name: "guide" }],
+        outputs: [{ formula: "length", id: "reading", label: "Length" }],
+        shapes: {
+          alt: "A line beside a guide",
+          items: [
+            { kind: "line", x: "10", x2: "10+30*length", y: "30", y2: "30" },
+            {
+              kind: "line",
+              opacity,
+              when: { name: "guide", values: [1] },
+              x: "10",
+              x2: "40",
+              y: "40",
+              y2: "40",
+            },
+          ],
+        },
+        variables: [{ initial: 1, label: "Length", max: 3, min: 1, name: "length", step: 1 }],
+      },
+      practice: fixtures.sheet.practice,
+      prompt: "Measure the line.",
+      template: "formulaModel",
+    });
+
+    const model = measure("1");
+
+    expect(issueCodes(model)).toStrictEqual([]);
+
+    const typed = {
+      ...model,
+      fields: {
+        ...model.fields,
+        shapes: {
+          ...model.fields.shapes,
+          items: [{ kind: "line", x: "10", x2: "20+guide*20", y: "30", y2: "30" }],
+        },
+        variables: model.fields.variables.map((variable) => ({ ...variable, control: "answer" })),
+      },
+    };
+
+    expect(issueCodes(typed)).toStrictEqual([]);
+
+    expect(
+      issueCodes({ ...typed, check: { ...check, inputs: [{ name: "guide", value: 1 }] } }),
+    ).toContain("answerMismatch");
+
+    expect(
+      issueCodes({ ...typed, check: { ...check, inputs: [{ name: "length", value: 2.5 }] } }),
+    ).toContain("answerMismatch");
+
+    expect(
+      issueCodes({ ...typed, fields: { ...typed.fields, shapes: model.fields.shapes } }),
+    ).toContain("formulaFails");
+
+    expect(issueCodes(measure("0"))).toStrictEqual(["missingInteraction"]);
+
+    expect(
+      issueCodes({ ...model, check: { ...check, tolerance: { kind: "absolute", value: 1 } } }),
+    ).toContain("answerMismatch");
+
+    expect(
+      issueCodes({
+        ...model,
+        check: choiceCheck("Which length?", [
+          ["Two", true],
+          ["Three", false],
+        ]),
+      }),
+    ).toContain("checkNotAllowed");
+  });
+
   it.each(activityTemplates.map((template) => template.id))("accepts the %s fixture", (id) => {
     const result = validateActivity(asWritten(fixtures[id]));
 

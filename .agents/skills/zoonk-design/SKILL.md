@@ -74,7 +74,7 @@ The landing page, the catalog, public course, chapter and lesson pages, pricing,
 - **Kind motivation.** Rewards come from learning, and what earns one shows where it's earned (a mission's row, a fight's pass mark). Nothing is random or sold, mistakes cost nothing, and nothing creates guilt or streak anxiety.
 - **Finished moments.** A task ends with one screen for each thing it earned, including the block or stage it finished ([the story](references/study-loop.md#a-tasks-end-is-a-story)).
 - **Learning is light; tests are tests.** In lessons, practice and review, the verdict comes at the smallest step the learner takes, and after a miss they try again at once. A verdict held until the end, an exam-hard question and a clock belong only on a screen that says it's a test, and a mock's clock is the real exam's.
-- **Interaction is learning.** An interactive activity is the learning action: the person moves, predicts, or builds something, and a question checks what they saw. Never add one that only decorates.
+- **Explain, then do.** A lesson explains, then the learner does the skill itself, with help when stuck and the result explained ([practice](references/practice.md)). An activity never decorates.
 - **Readable everywhere.** Neutral text (titles, body, muted lines) meets WCAG AA on every surface it sits on, in light and dark. Colored marks, icons, tints and colored words stay soft in the regular theme and turn strict only under `prefers-contrast: more`; color is never the only cue (a word, an icon, a shape or the mark's place in an order says the same, and a legend is added only when none of them does). Theme, contrast and reduced motion follow the device, and every animation has a calm reduced-motion version.
 
 ## Zoonk's visual language

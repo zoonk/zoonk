@@ -9,22 +9,18 @@ import {
   promptSchema,
   uniqueIdsSchema,
 } from "../../steps/contract/content-schemas";
-import { aimForItems, slugSchema } from "../activity-schemas";
-import { describeBaseMaps, getActivityBaseMap, isOnBaseMap } from "../base-maps";
-import { type ActivityIssue, defineActivityTemplate } from "../define-activity-template";
-import { hasOverlappingPassages } from "../excerpt-passages";
+import { aimForItems } from "../activity-schemas";
+import { defineActivityTemplate } from "../define-activity-template";
+import { passageProblem } from "../excerpt-passages";
 import { answerCapacityIssues, duplicateIssues, issue } from "./_utils/template-helpers";
 import { timelineTargets } from "./_utils/timeline";
 
 const ANCHORS_TARGET = 4;
 const EVENTS_TARGET = 6;
-const PLACES_TARGET = 8;
 const NODES_TARGET = 8;
 const LINKS_TARGET = 8;
 const PASSAGES_TARGET = 4;
 const EXCERPT_TARGET = 600;
-const MAX_LATITUDE = 90;
-const MAX_LONGITUDE = 180;
 
 const datedSchema = z
   .object({ id: idSchema, label: optionTextSchema, year: z.number().int() })
@@ -72,51 +68,6 @@ export const timelineTemplate = defineActivityTemplate({
   id: "timeline",
   needsData: false,
   verify: (fields) => timelineIssues(fields),
-});
-
-const placeSchema = z
-  .object({
-    id: idSchema,
-    label: labelSchema,
-    latitude: z.number().min(-MAX_LATITUDE).max(MAX_LATITUDE),
-    longitude: z.number().min(-MAX_LONGITUDE).max(MAX_LONGITUDE),
-    reveals: explanationSchema,
-  })
-  .strict();
-
-type MapExplorerFields = { baseMapId: string; places: z.output<typeof placeSchema>[] };
-
-function mapExplorerIssues(fields: MapExplorerFields): ActivityIssue[] {
-  const map = getActivityBaseMap(fields.baseMapId);
-
-  if (!map) {
-    return [issue("unknownAsset", "fields.baseMapId", `No base map "${fields.baseMapId}"`)];
-  }
-
-  return fields.places
-    .map((place, index) => ({ index, place }))
-    .filter(({ place }) => !isOnBaseMap(map, place))
-    .map(({ index, place }) =>
-      issue(
-        "inconsistentFields",
-        `fields.places.${index}`,
-        `"${place.label}" is outside the "${map.id}" base map`,
-      ),
-    );
-}
-
-export const mapExplorerTemplate = defineActivityTemplate({
-  checks: ["choice"],
-  description: `Tap places on a map to uncover evidence, like John Snow tracing the 1854 cholera outbreak to one pump. Pick a base map and give each place real coordinates inside it (latitude north positive, longitude east positive). Base maps: ${describeBaseMaps()}. Fills: the base map, places with coordinates, what each tap reveals and the check question.`,
-  fields: z
-    .object({
-      baseMapId: slugSchema,
-      places: uniqueIdsSchema(placeSchema, { min: 2 }).describe(aimForItems(PLACES_TARGET)),
-    })
-    .strict(),
-  id: "mapExplorer",
-  needsData: true,
-  verify: (fields) => mapExplorerIssues(fields),
 });
 
 const causeEffectFields = z
@@ -230,26 +181,10 @@ function passageIssues(fields: SourceComparisonFields) {
       "fields.sources",
       "Passage",
     ),
-    ...fields.sources.flatMap((source, index) =>
-      source.passages
-        .filter((passage) => !source.excerpt.includes(passage.text))
-        .map(() =>
-          issue(
-            "inconsistentFields",
-            `fields.sources.${index}.passages`,
-            "A passage isn't quoted from its excerpt",
-          ),
-        ),
-    ),
-    ...fields.sources
-      .filter((source) => hasOverlappingPassages(source.excerpt, source.passages))
-      .map(() =>
-        issue(
-          "inconsistentFields",
-          "fields.sources",
-          "Two passages share words, so each passage must be a separate part of the excerpt",
-        ),
-      ),
+    ...fields.sources.flatMap((source) => {
+      const problem = passageProblem(source.excerpt, source.passages);
+      return problem ? [issue("inconsistentFields", "fields.sources", problem)] : [];
+    }),
     ...(passages.some((passage) => passage.isTarget)
       ? []
       : [issue("missingInteraction", "fields.sources", "No passage is there to find")]),

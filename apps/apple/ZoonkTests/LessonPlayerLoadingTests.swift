@@ -649,6 +649,79 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(checks, ["one in run"])
   }
 
+  func testWritingGetsOneNotePerSubmissionAndRetainsTheWordsForRevision() async throws {
+    let data = Data(
+      #"""
+      {"id":"message","position":0,"kind":"activity","content":{"template":"shortWriting",
+      "prompt":"Rewrite the request.","fields":{"parts":[{"id":"message","label":"Team message",
+      "original":"Anyone free?","sample":"Sam, could you send me the price list?"}],
+      "situation":"Sam has the price list you need for a customer."},
+      "check":{"kind":"explore","explanation":"Name the person."},
+      "practice":{"bridge":{"title":"Let’s ask the team.","text":"You need a file."},"hints":[]}}}
+      """#.utf8)
+    let step = try JSONDecoder().decode(LessonStep.self, from: data)
+    let lesson = PlayableLesson(
+      id: "lesson", title: "Team", language: "en", targetLanguage: nil, chapterTitle: nil,
+      steps: [step], summary: nil, tutorSuggestions: [])
+    let transport = OpeningStartTransport(holds: false)
+    let store = openingPlayer(lesson, transport: transport)
+    await store.load()
+    store.continueLesson()
+    for invalid in ["Ａnyone FREE!", "123a", String(repeating: "😀", count: 120) + "Sam"] {
+      let copy = LessonAnswer.activity(.assignment(["message": invalid]))
+      XCTAssertFalse(step.canCheck(copy, openedAt: .now))
+    }
+    let sent = LessonAnswer.activity(.assignment(["message": "Sam, can you help?"]))
+    store.select(sent)
+    let before = await transport.checks
+    XCTAssertTrue(before.isEmpty)
+    await store.check()
+    XCTAssertEqual(
+      store.state?.currentResult?.practiceFeedback?.suggestion, "Ask for the price list by name.")
+    XCTAssertEqual(store.state?.currentResult?.checked, false)
+    store.repeatPractice()
+    XCTAssertEqual(store.state?.currentAnswer, sent)
+    store.select(.activity(.assignment(["message": "Sam, please send prices."])))
+    await store.check()
+    let checks = await transport.checks
+    XCTAssertEqual(checks, ["message in run", "message in run"])
+    XCTAssertNil(store.state?.currentResult?.practiceFeedback)
+    XCTAssertEqual(store.state?.practiceView, .debrief)
+    XCTAssertEqual(store.state?.currentResult?.checked, false)
+  }
+
+  func testReopensTheLastPracticeResultWithTheOriginalMiss() async throws {
+    let step = try lampPractice()
+    let lesson = PlayableLesson(
+      id: "lesson", title: "Lamp", language: "en", targetLanguage: nil, chapterTitle: nil,
+      steps: [step], summary: nil, tutorSuggestions: [])
+    let transport = OpeningStartTransport(holds: false)
+    let store = openingPlayer(lesson, transport: transport)
+    await store.load()
+    store.continueLesson()
+    store.select(.activity(.controls(["R": 20])))
+    await store.check()
+    await waitUntil { store.held.isEmpty }
+    store.repeatPractice()
+    let hit = LessonAnswer.activity(.controls(["R": 12]))
+    store.select(hit)
+    await store.check()
+    let sent = await transport.lastPractice
+    let saved = try XCTUnwrap(sent)
+    let answers = """
+      [{"stepId":"lamp","isCorrect":false,"answeredAt":"2026-11-07T08:00:00.000Z","answer":\(saved),
+        "result":{"answerText":null,"checked":true,"correctAnswer":null,"corrections":[],
+          "expected":null,"feedback":null,"isCorrect":true,"keyPoints":null,
+          "savedMistake":false,"score":1,"spelling":null}}]
+      """
+    let reopened = openingPlayer(
+      lesson, transport: OpeningStartTransport(holds: false, runAnswers: answers))
+    await reopened.load()
+    XCTAssertEqual(reopened.state?.currentAnswer, hit)
+    XCTAssertEqual(reopened.state?.currentResult?.isCorrect, true)
+    XCTAssertEqual(reopened.state?.firstVerdicts[step.id], false)
+  }
+
   func testRetryingStartKeepsAndSavesLocallyCheckedAnswersOnce() async throws {
     let transport = OpeningStartTransport(holds: true, failingStarts: [1])
     let store = try openingPlayer(checkLesson(["one", "two", "three"]), transport: transport)
@@ -1032,6 +1105,33 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
     XCTAssertEqual(
       store.work(for: "one", round: 0).value("pairs") as [String: String]?, ["left": "right"])
+  }
+
+  func testReopenedLessonShowsTheSavedDrawingOnlyOnItsOwnStep() async {
+    let dependencies = AppDependencies.hosted(
+      transport: JSONTransport(
+        body: #"""
+          {"status":"ready","tutorSuggestions":[],"lesson":{
+            "id":"lesson","title":"Functions","language":"en","description":"","canDo":null,
+            "chapter":null,"level":"beginner","skills":[],"summary":null,
+            "targetLanguage":null,"readingScript":null,"scriptChoices":[],
+            "appliedFigures":[{"changeId":"change","stepId":"rule","content":{
+              "template":"table","fields":{"headings":["x","y"],"rows":[["2","7"]]}}}],
+            "steps":[{"id":"rule","position":1,"kind":"explanation",
+              "content":{"title":"A function","text":"Multiply by three and add one."}}]}}
+          """#))
+    let playerDependencies = dependencies.lessonPlayer
+    let content = playerDependencies.lesson(id: "lesson")
+    await content.load()
+    let opened = player(cache: playerDependencies.cache, content: content)
+    XCTAssertEqual(opened.appliedFigure(for: "rule")?.content.template, "table")
+    XCTAssertNil(opened.appliedFigure(for: "other"))
+    guard case .ready(let lesson) = content.value else { return XCTFail("Expected the lesson") }
+    let host = LessonHost(title: "How do functions work?", steps: lesson.steps)
+    let explanation = playerDependencies.lesson(id: "lesson", hostedAs: host)
+    await explanation.load()
+    let hosted = player(cache: playerDependencies.cache, content: explanation)
+    XCTAssertEqual(hosted.appliedFigure(for: "rule")?.changeId, "change")
   }
 
   func testReopeningALessonReusesItsFreshContent() async {
@@ -2170,6 +2270,7 @@ private actor OpeningStartTransport: ClientTransport {
   private(set) var inputs: [String] = []
   private(set) var clocks: [ClockInput] = []
   private(set) var operations: [String] = []
+  private(set) var lastPractice: String?
   /// Each check as "step in run".
   private(set) var checks: [String] = []
 
@@ -2275,13 +2376,27 @@ private actor OpeningStartTransport: ClientTransport {
   private func check(_ request: HTTPRequest, body: HTTPBody?) async throws -> (
     HTTPResponse, HTTPBody?
   ) {
-    struct Input: Decodable { let runId: String }
-    let input = try JSONDecoder().decode(
-      Input.self, from: try await Data(collecting: try XCTUnwrap(body), upTo: 1 << 20))
+    let data = try await Data(collecting: try XCTUnwrap(body), upTo: 1 << 20)
+    let input = try JSONDecoder().decode(Components.Schemas.LessonStepCheckInput.self, from: data)
+    if input.retryRound == 0 {
+      lastPractice = String(decoding: try JSONEncoder().encode(input.answer), as: UTF8.self)
+    }
     let stepId = try XCTUnwrap(request.path?.split(separator: "/").dropLast().last)
     checks.append("\(stepId) in \(input.runId)")
     var headers = HTTPFields()
     headers[.contentType] = "application/json"
+    if stepId == "message" {
+      let note =
+        input.retryRound == nil
+        ? #","feedback":{"observation":"You address Sam directly.","suggestion":"Ask for the price list by name."}"#
+        : ""
+      return (
+        HTTPResponse(status: .ok, headerFields: headers),
+        HTTPBody(
+          #"{"checked":false,"isCorrect":false,"savedMistake":false,"corrections":[],"readings":{"kind":"shortWriting","parts":[]\#(note)}}"#
+        )
+      )
+    }
     return (
       HTTPResponse(status: .ok, headerFields: headers),
       HTTPBody(

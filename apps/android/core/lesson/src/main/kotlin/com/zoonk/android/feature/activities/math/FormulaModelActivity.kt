@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -39,14 +40,27 @@ import com.zoonk.android.feature.activities.ActivityPlot
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityReadout
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.ActivitySelectGrid
 import com.zoonk.android.feature.activities.ActivitySlider
+import com.zoonk.android.feature.activities.ActivityStepper
+import com.zoonk.android.feature.activities.ActivityTile
 import com.zoonk.android.feature.activities.PLOT_RIGHT
+import com.zoonk.android.feature.activities.PracticeTool
+import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.SnapRange
+import com.zoonk.android.feature.activities.controlAnswer
+import com.zoonk.android.feature.activities.controls
+import com.zoonk.android.feature.activities.isMultiple
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.activities.plotStart
+import com.zoonk.android.feature.activities.restoredWork
+import com.zoonk.android.feature.questions.Answer
+import com.zoonk.android.feature.questions.NumericAnswerField
+import com.zoonk.android.feature.questions.NumericUnit
 import com.zoonk.android.ui.components.niceTicks
 import com.zoonk.android.ui.components.reservesRoom
+import com.zoonk.android.ui.components.unitBeforeNumber
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.formatList
@@ -55,14 +69,36 @@ import com.zoonk.android.ui.theme.TOGGLE_SHAPE
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModel
+import com.zoonk.api.models.TutorActivityFormulaModelFieldsVariablesInner.Control
 import java.util.Locale
 import kotlin.math.abs
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentFormulaModelValue as FormulaModelContent
 
+private val FormulaFields.entry get() = variables.firstOrNull { it.control == Control.ANSWER }
+
+private fun ModelVariable.accepts(value: Double) = value in min..max && isMultiple(value - min, step)
+
 val formulaModelRenderer =
     ActivityRenderer(
+        practice =
+            PracticeTool(
+                preview = { true },
+                numeric = { content, inputs, output ->
+                    val fields = (content as FormulaModelContent).value.fields
+                    val names = fields.variables.map { it.name } + fields.events.orEmpty().map { it.name }
+                    val entry = fields.entry
+                    if (inputs.isNotEmpty() &&
+                        (inputs.keys != names.toSet() || (entry != null && !entry.accepts(inputs.getValue(entry.name))))
+                    ) {
+                        null
+                    } else {
+                        formulaValue(fields, inputs, output)
+                    }
+                },
+            ),
+        numericQuestionAsTitle = { (it as FormulaModelContent).value.fields.entry != null },
         badge = { null },
         canvas = { FormulaModelActivity(it) },
         showsData = { true },
@@ -102,34 +138,64 @@ private fun FormulaModelBoard(
     // A checked model with nothing kept starts at the check's inputs, which puts the expected point on the drawn curve
     // (main's `startingModel`). Before Check it never does: those inputs would read out the expected value.
     val answered =
-        numeric
+        props.answer.controls ?: numeric
             ?.inputs
             ?.takeIf { props.isChecked }
             .orEmpty()
             .associate { it.name to it.`value` }
-    var sliders by rememberSaveable {
+    val saved = restoredWork("local") { emptyMap<String, ModelValues>() }
+    var localSliders by rememberSaveable {
         mutableStateOf(
             startingValues(fields.variables).mapValues { (name, start) ->
-                answered[name] ?: start
+                answered[name] ?: saved["sliders"]?.get(name) ?: start
             },
         )
     }
-    var events by rememberSaveable { mutableStateOf(eventsOff(fields).mapValues { (name, off) -> answered[name] ?: off }) }
+    var localEvents by rememberSaveable {
+        mutableStateOf(
+            eventsOff(fields).mapValues { (name, off) ->
+                answered[name]
+                    ?: saved["events"]?.get(name)
+                    ?: off
+            },
+        )
+    }
+    val controlled = content.practice != null && numeric != null
+    if (!controlled) ReportWork("local", mapOf("sliders" to localSliders, "events" to localEvents))
+    val entry = fields.entry
+    val sliders =
+        if (controlled) {
+            startingValues(fields.variables).mapValues { (k, v) -> if (k == entry?.name) v else answered[k] ?: v }
+        } else {
+            localSliders
+        }
+    val events = if (controlled) eventsOff(fields).mapValues { (k, v) -> answered[k] ?: v } else localEvents
     val view = remember(sliders, events) { modelView(fields, axis, charted, sliders, events) }
     val askedOutput = numeric?.let { askedOutputId(fields, it.output) }
     val places = props.roundedAnswer?.places?.toInt()
     val formatOutput = { output: ModelOutput, value: Double? ->
-        value?.let { formatModelOutput(it, locale, output.unit, places.takeIf { output.id == askedOutput }) }.orEmpty()
+        output.states?.firstOrNull { it.`value` == value }?.label
+            ?: value
+                ?.let {
+                    formatModelOutput(it, locale, output.unit, places.takeIf { output.id == askedOutput })
+                }.orEmpty()
     }
     val formatX = { value: Double -> formatAmount(value, locale, axis.unit) }
-    val readouts = readouts(charted, view, formatOutput)
+    val readouts = readouts(charted, view, formatOutput).filterNot { entry != null && it.isPrimary }
     val update = { nextSliders: ModelValues, nextEvents: ModelValues ->
-        sliders = nextSliders
-        events = nextEvents
-        if (numeric != null) props.onAnswerChange(formulaValue(fields, nextSliders + nextEvents, numeric.output)?.let(::numericAnswer))
+        localSliders = nextSliders
+        localEvents = nextEvents
+        if (numeric != null && content.practice != null) {
+            val inputs = nextSliders + nextEvents
+            val positions = if (entry == null) inputs else (inputs - entry.name) + answered.filterKeys { it == entry.name }
+            props.onAnswerChange(controlAnswer(positions))
+        } else if (numeric != null) {
+            props.onAnswerChange(formulaValue(fields, nextSliders + nextEvents, numeric.output)?.let(::numericAnswer))
+        }
     }
     val compared = view.compared?.let { (x, y) -> formatX(x) to formatOutput(charted, y) }
 
+    val shapes = fields.shapes
     ActivityCanvas(description = description(fields, axis, charted, view, readouts, compared)) {
         fields.title?.let { ActivityCanvasLabel(it) }
         if (!fields.events.isNullOrEmpty()) {
@@ -137,50 +203,103 @@ private fun FormulaModelBoard(
                 update(sliders, events + (name to if (events[name] == 1.0) 0.0 else 1.0))
             }
         }
-        OutputReadouts(readouts)
-        // At the compared input this line would repeat the readout, so it keeps its room and says nothing.
-        compared?.let { (x, y) ->
-            Text(
-                stringResource(R.string.activities_math_formula_compared, charted.label, x, y),
-                if (view.compared.first == view.x) Modifier.reservesRoom() else Modifier.clearAndSetSemantics {},
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-            )
-        }
-        val ticks = niceTicks(view.yDomain, Y_TICKS)
-        val short = ticks.any { formatAmount(it, locale, charted.unit).length > 8 }
-        val formatY = { tick: Double -> formatAmount(tick, locale, charted.unit, compact = short) }
-        val left = plotStart(ticks.map(formatY))
-        FormulaChart(
-            ticks = ticks,
-            formatY = formatY,
-            axis = axis,
-            charted = charted,
-            view = view,
-            expected =
-                numeric?.let { check ->
-                    props.expected.numericValue?.takeIf { props.isChecked }?.let { y ->
-                        AnswerPoint(
-                            x = answerX(check.inputs, axis),
-                            y = y,
-                            label = formatModelOutput(y, locale, charted.unit ?: check.unit, places),
-                        )
-                    }
-                },
-            formatX = formatX,
-        )
-        view.baseline?.let { ModelLegend(it.kind, view.activeLabels) }
+        if (readouts.isNotEmpty()) OutputReadouts(readouts)
+        val left =
+            if (shapes != null) {
+                ModelShapes(shapes.items, sliders + events)
+                null
+            } else {
+                // At the compared input this line would repeat the readout, so it keeps its room and says nothing.
+                compared?.let { (x, y) ->
+                    Text(
+                        stringResource(R.string.activities_math_formula_compared, charted.label, x, y),
+                        if (view.compared.first == view.x) Modifier.reservesRoom() else Modifier.clearAndSetSemantics {},
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+                    )
+                }
+                val ticks = niceTicks(view.yDomain, Y_TICKS)
+                val short = ticks.any { formatAmount(it, locale, charted.unit).length > 8 }
+                val formatY = { tick: Double -> formatAmount(tick, locale, charted.unit, compact = short) }
+                val inset = plotStart(ticks.map(formatY))
+                FormulaChart(
+                    practice = controlled,
+                    ticks = ticks,
+                    formatY = formatY,
+                    axis = axis,
+                    charted = charted,
+                    view = view,
+                    expected =
+                        numeric?.let { check ->
+                            props.expected.numericValue?.takeIf { props.isChecked && !controlled }?.let { y ->
+                                AnswerPoint(
+                                    x = answerX(check.inputs, axis),
+                                    y = y,
+                                    label = formatModelOutput(y, locale, charted.unit ?: check.unit, places),
+                                )
+                            }
+                        },
+                    formatX = formatX,
+                )
+                view.baseline?.let { ModelLegend(it.kind, view.activeLabels) }
+                inset
+            }
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             val drives = formatOutput(charted, view.chartedNow)
             fields.variables.forEach { variable ->
                 val value = sliders[variable.name] ?: variable.initial
                 val formatInput = { input: Double -> formatAmount(input, locale, variable.unit) }
+                val choices = variable.choices
+                val change = { next: Double -> update(sliders + (variable.name to next), events) }
+                if (choices != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(variable.label, style = MaterialTheme.typography.titleSmall)
+                        ActivitySelectGrid(choices, label = variable.label, columns = if (choices.size == 3) 3 else 2) { choice ->
+                            ActivityTile(
+                                picked = choice.`value` == value,
+                                result = null,
+                                onClick = { change(choice.`value`) },
+                                enabled = !props.isLocked && !props.preview,
+                                role = Role.RadioButton,
+                            ) { Text(choice.label) }
+                        }
+                    }
+                    return@forEach
+                }
+                if (variable.control == Control.ANSWER) return@forEach
+                if (variable.control == Control.STEPPER) {
+                    val enabled = !props.isLocked && !props.preview
+                    FlowRow(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(variable.label, style = MaterialTheme.typography.titleSmall)
+                        ActivityStepper(
+                            variable.label,
+                            formatInput(value),
+                            decrease =
+                                if (enabled && value > variable.min) {
+                                    { change(value - variable.step) }
+                                } else {
+                                    null
+                                },
+                            increase =
+                                if (enabled && value < variable.max) {
+                                    { change(value + variable.step) }
+                                } else {
+                                    null
+                                },
+                        )
+                    }
+                    return@forEach
+                }
                 val start = formatInput(view.readoutBaseline?.values?.get(variable.name) ?: value)
                 val current = formatInput(value)
                 val reading = if (start == current) current else "$start → $current"
                 ActivitySlider(
                     trackModifier =
-                        if (variable.name == axis.name) {
+                        if (left != null && variable.name == axis.name) {
                             Modifier.absolutePadding(
                                 left = left - 2.dp,
                                 right = PLOT_RIGHT - 2.dp,
@@ -192,16 +311,61 @@ private fun FormulaModelBoard(
                     range = SnapRange(variable.min, variable.max, variable.step),
                     value = value,
                     valueLabel = reading,
-                    valueText = stringResource(R.string.activities_math_formula_slider_value, reading, charted.label, drives),
-                    onValueChange = { update(sliders + (variable.name to it), events) },
+                    valueText =
+                        if (entry == null) {
+                            stringResource(R.string.activities_math_formula_slider_value, reading, charted.label, drives)
+                        } else {
+                            reading
+                        },
+                    onValueChange = change,
                     disabled = props.isLocked,
                 ) {
-                    if (variable.name != axis.name) {
+                    if (left == null || variable.name != axis.name) {
                         Row(Modifier.fillMaxWidth()) {
                             SliderEnd(formatInput(variable.min))
                             Spacer(Modifier.weight(1f))
                             SliderEnd(formatInput(variable.max))
                         }
+                    }
+                }
+            }
+            if (entry != null) {
+                val other = (sliders + events) - entry.name
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(entry.label, style = MaterialTheme.typography.titleSmall)
+                    NumericAnswerField(
+                        entry = null,
+                        unit =
+                            entry.unit?.let {
+                                val before = unitBeforeNumber(it, locale)
+                                val position = if (before) NumericUnit.Position.Prefix else NumericUnit.Position.Suffix
+                                NumericUnit(position, it)
+                            },
+                        question = entry.label,
+                        initialValue = answered[entry.name],
+                        enabled = !props.isLocked && !props.preview,
+                        mark = null,
+                        onAnswer = { typed ->
+                            val value = (typed as? Answer.Numeric)?.value
+                            props.onAnswerChange(controlAnswer(if (value == null) other else other + (entry.name to value)))
+                        },
+                        onSubmit = { typed ->
+                            val value = (typed as Answer.Numeric).value
+                            if (entry.accepts(value)) {
+                                props.onComplete(controlAnswer(other + (entry.name to value)))
+                            }
+                        },
+                    )
+                    val typed = answered[entry.name]
+                    if (typed != null && !entry.accepts(typed)) {
+                        val from = formatAmount(entry.min, locale)
+                        val next = formatAmount(entry.min + entry.step, locale)
+                        val to = formatAmount(entry.max, locale)
+                        Text(
+                            "$from, $next, …, $to",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
                     }
                 }
             }
@@ -219,7 +383,7 @@ private fun readouts(
     return view.readouts.map { (output, value, before, change) ->
         val note =
             when {
-                change == null -> {
+                change == null || output.states != null -> {
                     null
                 }
 
@@ -254,7 +418,7 @@ private fun description(
     compared: Pair<String, String>?,
 ): String =
     listOfNotNull(
-        stringResource(R.string.activities_math_formula_description, charted.label, axis.label),
+        fields.shapes?.alt ?: stringResource(R.string.activities_math_formula_description, charted.label, axis.label),
         when {
             fields.events.isNullOrEmpty() -> null
             view.activeLabels.isEmpty() -> stringResource(R.string.activities_math_formula_no_what_ifs)
@@ -339,12 +503,14 @@ private fun OutputReadouts(readouts: List<Readout>) {
                             readout.value,
                             color = if (readout.isPrimary) MaterialTheme.zoonk.vizAccent else MaterialTheme.colorScheme.onSurface,
                         )
-                        // The note's line is there before a slider adds one, so nothing under it moves.
-                        Text(
-                            readout.note ?: "\u00A0",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-                        )
+                        if (readout.output.states == null) {
+                            // The note's line is there before a slider adds one, so nothing under it moves.
+                            Text(
+                                readout.note ?: "\u00A0",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+                            )
+                        }
                     }
                 }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
@@ -362,6 +528,7 @@ private data class AnswerPoint(
 /** Main's `ActivityFormulaChart`: the plotted output across the axis slider, with its start or before curve dashed and the change between them. */
 @Composable
 private fun FormulaChart(
+    practice: Boolean,
     ticks: List<Double>,
     formatY: (Double) -> String,
     axis: ModelVariable,
@@ -390,7 +557,7 @@ private fun FormulaChart(
         xTicks = listOf(axis.min, axis.max),
         formatY = formatY,
         formatX = formatX,
-        area = CHART_AREA * density.fontScale.coerceIn(1f, MAX_CHART_GROWTH),
+        area = (if (practice) 62.dp else CHART_AREA) * density.fontScale.coerceIn(1f, MAX_CHART_GROWTH),
     ) {
         // The earlier curve stays in sight over the filled area under the current one.
         if (view.yDomain.start >= 0) area(view.current, soft)

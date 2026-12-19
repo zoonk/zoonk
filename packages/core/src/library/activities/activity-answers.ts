@@ -5,13 +5,43 @@ import {
   parseLocalizedNumber,
 } from "@zoonk/utils/localized-number";
 import { countDecimalPlaces, isRoundedAnswer } from "@zoonk/utils/rounded-answer";
-import { type ActivityAnswer } from "./activity-answer-schema";
+import { type ActivityAnswer, submittedControls } from "./activity-answer-schema";
 import { type ActivityTolerance } from "./activity-schemas";
 import { type ActivityStepContent, getActivityTemplate } from "./activity-templates";
 import { matchActivityCredit } from "./match-attempts";
 import { matchesExpectedAnswer } from "./templates/_utils/grade-interaction";
 import { isKeyboardMelody } from "./templates/_utils/music";
 import { withinTolerance } from "./templates/_utils/pattern-checks";
+import { onGrid } from "./templates/_utils/template-helpers";
+
+/** Control-driven practices submit positions, never a claimed output. */
+export function numericSubmission(
+  content: ActivityStepContent,
+  answer: ActivityAnswer,
+): number | null {
+  const { check, fields, template } = content;
+
+  if (check.kind !== "numeric") {
+    return null;
+  }
+
+  const controls = content.practice && getActivityTemplate(template)?.controls;
+
+  if (controls) {
+    const inputs = submittedControls(answer);
+    return inputs ? controls.submit(fields, inputs, check) : null;
+  }
+
+  if (answer.kind !== "numeric") {
+    return null;
+  }
+
+  if (content.practice && template === "numberLine" && !onGrid(fields, answer.value)) {
+    return null;
+  }
+
+  return answer.value;
+}
 
 /** Uses the same computed answer as publishing; numeric answers also accept rounding to the typed precision. */
 export function checkActivityAnswer(content: ActivityStepContent, answer: ActivityAnswer): boolean {
@@ -27,24 +57,37 @@ export function checkActivityAnswer(content: ActivityStepContent, answer: Activi
   const template = getActivityTemplate(content.template);
 
   if (check.kind === "numeric") {
+    const value = numericSubmission(content, answer);
+
+    if (value === null) {
+      return false;
+    }
+
+    if (template?.controls?.exact) {
+      return value === check.answer;
+    }
+
     const tolerances = [check.tolerance, template?.minTolerance].filter(
       (item) => item !== undefined,
     );
 
     return (
-      answer.kind === "numeric" &&
-      (tolerances.some((tolerance) =>
-        withinTolerance({ expected: check.answer, tolerance, value: answer.value }),
+      tolerances.some((tolerance) =>
+        withinTolerance({ expected: check.answer, tolerance, value }),
       ) ||
-        isRoundedAnswer({ expected: check.answer, value: answer.value }))
+      (answer.kind === "numeric" && isRoundedAnswer({ expected: check.answer, value }))
     );
+  }
+
+  if (check.kind === "explore") {
+    return false;
   }
 
   if (content.template === "matchPairs" && answer.kind === "links") {
     return matchActivityCredit(content, answer) !== null;
   }
 
-  const expected = template?.computeExpected(content.fields) ?? null;
+  const expected = template?.computeExpected(content.fields, answer) ?? null;
 
   const ordered = content.template === "keyboardFretboard" && isKeyboardMelody(content.fields);
 

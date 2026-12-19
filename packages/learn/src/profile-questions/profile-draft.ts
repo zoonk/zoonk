@@ -31,16 +31,6 @@ export type ProfileDraft = {
 
 const JOB_STATUSES = new Set(["work", "workAndStudy"]);
 
-const NO_SOUND_EFFECTS = "noSoundEffects";
-
-/** Which supports often help with each condition, checked when the supports screen follows. */
-const PRECHECKS: Partial<Record<string, string[]>> = {
-  adhd: ["stepByStep", "shortAnswers"],
-  autism: ["plainWords", "stepByStep", NO_SOUND_EFFECTS],
-  dyscalculia: ["stepByStep", "examplesFirst"],
-  dyslexia: ["shortAnswers"],
-};
-
 function getDeclineExclusive(question: ProfileQuestion): ProfileExclusive | null {
   switch (question) {
     case "work":
@@ -86,20 +76,6 @@ export function toProfileDraft(view: ProfileQuestionView): ProfileDraft {
     text: view.id === "tools" ? "" : view.saved.text,
     typed,
   };
-}
-
-export function getPrecheckedSupports(conditions: readonly string[]): string[] {
-  return [...new Set(conditions.flatMap((condition) => PRECHECKS[condition] ?? []))];
-}
-
-export function withPrecheckedSupports({
-  conditions,
-  draft,
-}: {
-  conditions: readonly string[];
-  draft: ProfileDraft;
-}): ProfileDraft {
-  return { ...draft, picks: [...new Set([...draft.picks, ...getPrecheckedSupports(conditions)])] };
 }
 
 export function toggleProfilePick({
@@ -165,6 +141,7 @@ function hasContent({
     case "tools":
       return draft.picks.length > 0 || draft.typed.length > 0;
     case "learningSupport":
+      return draft.text.trim() !== "";
     case "watch":
     case "listen":
     case "play":
@@ -246,11 +223,7 @@ function toAnswer({
     case "addressForm":
       return { form: draft.picks[0] ?? null };
     case "learningSupport":
-      return {
-        needs: draft.picks.filter((pick) => pick !== NO_SOUND_EFFECTS),
-        note: text || null,
-        soundEffects: !draft.picks.includes(NO_SOUND_EFFECTS),
-      };
+      return { text: text || null };
     case "tools":
       return { favorites: draft.typed.join(TYPED_SEPARATOR), picks: draft.picks };
     case "watch":
@@ -272,23 +245,13 @@ export function declineProfileQuestion(question: ProfileQuestion): ProfileAnswer
 /** An empty or exclusive screen declines. */
 function toProfileAnswer({
   draft,
-  memoryEnabled,
   question,
 }: {
   draft: ProfileDraft;
-  memoryEnabled: boolean;
   question: ProfileQuestion;
 }): ProfileAnswerInput | null {
-  // The note field is hidden while memory is off, so a note saved before stays as it is.
-  if (question === "learningSupport" && !memoryEnabled) {
-    return toProfileAnswer({ draft: { ...draft, text: "" }, memoryEnabled: true, question });
-  }
-
   const declined = !hasContent({ draft, question }) || draft.exclusive !== null;
-
-  const answer = declined
-    ? { declined: true, ...(question === "learningSupport" ? { soundEffects: true } : {}) }
-    : toAnswer({ draft, question });
+  const answer = declined ? { declined: true } : toAnswer({ draft, question });
 
   const parsed = profileAnswerInputSchema.safeParse({ answer, question });
   return parsed.success ? parsed.data : null;
@@ -309,12 +272,10 @@ export function toSentDraft({
 export function toProfileInput({
   draft,
   from,
-  memoryEnabled,
   question,
 }: {
   draft: ProfileDraft;
   from: ProfileQuestionPlace;
-  memoryEnabled: boolean;
   question: ProfileQuestionView;
 }): ProfileAnswerInput | null {
   const sent = toSentDraft({ draft, question });
@@ -325,6 +286,6 @@ export function toProfileInput({
     question: question.id,
     savedStatus: question.status,
   })
-    ? toProfileAnswer({ draft: sent, memoryEnabled, question: question.id })
+    ? toProfileAnswer({ draft: sent, question: question.id })
     : null;
 }

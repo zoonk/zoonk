@@ -65,7 +65,7 @@ export const guessRevealTemplate = defineActivityTemplate({
   drawsData: {
     count: (fields) => (fields.truth.kind === "cited" ? 1 : 0),
     fill: (fields, { cells: [cell], unit }) =>
-      cell
+      cell && cell.value !== null
         ? {
             ...fields,
             truth: { kind: "cited" as const, value: cell.value },

@@ -156,6 +156,82 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     stepStartedAt = now
   }
 
+  private var enteredPractice: Set<String> = []
+  public private(set) var drafts: [String: PracticeDraft] = [:]
+  public private(set) var practicingAgain = false
+
+  public var practiceView: LessonPlace.PracticeView? {
+    guard let step = currentStep, step.practice != nil else { return nil }
+    if phase == .feedback { return .debrief }
+    return practicingAgain || isSecondTry || enteredPractice.contains(step.id) ? .exercise : .bridge
+  }
+
+  public mutating func startPractice(draft: PracticeDraft? = nil, now: Date = .now) {
+    guard let step = currentStep, let practice = step.practice, phase == .playing else { return }
+    enteredPractice.insert(step.id)
+    stepStartedAt = now
+    if let draft {
+      drafts[step.id] = draft
+      answers[step.id] = draft.answer.map(LessonAnswer.activity)
+      revealed[step.id] = min(practice.hints.count, draft.shown)
+      if draft.shown > 0 { usedHint(on: step.id) }
+    }
+  }
+
+  public mutating func repeatPractice(round: Int) {
+    guard let id = currentStep?.id, practiceView == .debrief else { return }
+    var initial: ActivityAnswer?
+    if case .activity(let content) = currentStep?.content,
+      case .activity(let previous) = showingAttemptInView().currentAnswer
+    {
+      initial = content.tool?.retry(previous)
+    }
+    practicingAgain = true
+    rounds[id] = round
+    answers[id] = initial.map(LessonAnswer.activity)
+    results[id] = nil
+    revealed[id] = nil
+    phase = .playing
+    reviewing = true
+    stepStartedAt = .now
+  }
+
+  public mutating func replacePracticeResult(
+    _ answer: LessonAnswer, result: LessonStepResult, round: Int
+  ) {
+    guard let step = currentStep, step.practice != nil, phase == .feedback else { return }
+    let id = step.id
+    if firstAttempts[id] != nil, isEarlierCopy(position) {
+      firstAttempts[id] = Attempt(answer: answer, result: result, round: round)
+    } else {
+      rounds[id] = round
+      answers[id] = answer
+      results[id] = result
+    }
+  }
+
+  public mutating func nextHint() {
+    guard let step = currentStep, let practice = step.practice, practiceView == .exercise,
+      phase == .playing, revealed[step.id, default: 0] < practice.hints.count
+    else { return }
+    revealed[step.id, default: 0] += 1
+    usedHint(on: step.id)
+    editPractice()
+  }
+
+  public mutating func editPractice(work: [String: String]? = nil) {
+    guard practiceView == .exercise, phase == .playing, !practicingAgain, let id = currentStep?.id
+    else { return }
+    let prior = drafts[id]
+    let answer: ActivityAnswer? = if case .activity(let value) = answers[id] { value } else { nil }
+    guard answer?.kind != "revealed",
+      let draft = PracticeDraft(
+        answer: answer, revision: (prior?.revision ?? 0) + 1,
+        shown: revealed[id] ?? 0, work: work ?? prior?.work ?? [:])
+    else { return }
+    drafts[id] = draft
+  }
+
   public var currentStep: LessonStep? {
     position < queue.count ? steps[queue[position]] : nil
   }
@@ -228,6 +304,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       return false
     }
 
+    if practicingAgain || (practiceView == .exercise && !isSecondTry) { return true }
     return position > 0 && (hasAttempt(at: position - 1) || !isEarlierCopy(position - 1))
   }
 
@@ -299,7 +376,17 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       }
     }
 
-    return endsWithMap ? screens + [mapSegment] : screens
+    let expanded = screens.enumerated().flatMap { index, segment -> [TaskSegment] in
+      let id = queue[index]
+      guard steps[id]?.practice != nil, queue.firstIndex(of: id) == index else { return [segment] }
+      switch segment {
+      case .ahead: return [.ahead, .ahead, .ahead]
+      case .current:
+        return practiceView == .bridge ? [.current, .ahead, .ahead] : [.done, .current, .ahead]
+      default: return [.done, segment, index == position && phase == .feedback ? .current : .done]
+      }
+    }
+    return endsWithMap ? expanded + [mapSegment] : expanded
   }
 
   /// A retry or a quick check starts its screen over, so only a first copy keeps the run's answer.
@@ -456,6 +543,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
 
     answers[stepId] = answer
+    editPractice()
   }
 
   public mutating func pickFirst(_ optionId: String) {
@@ -509,6 +597,10 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       return
     }
 
+    if practiceView == .bridge {
+      startPractice(now: now)
+      return
+    }
     if step.isRead {
       continueReading(step, now: now)
     }
@@ -524,6 +616,10 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     checkFailed = false
     notice = nil
     isSelfCorrecting = false
+    if practiceView == .exercise && !isSecondTry, let id = currentStep?.id {
+      enteredPractice.remove(id)
+      return
+    }
     reviewing = hasAttempt(at: position - 1)
     phase = reviewing ? .feedback : .playing
     position -= 1
@@ -719,6 +815,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       return
     }
 
+    drafts[stepId] = nil
     let isFirst = counts && firstVerdicts[stepId] == nil
     let isMiss = counts && !result.isCorrect
     recovery?[stepId] = nil
@@ -889,7 +986,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     // A skip made as the lesson opened is made again where the run places the learner, so "Turn
     // back on" still puts its screens back.
     let skipped = known.isEmpty && place == nil ? nil : takeBackSkip()
-    if position != 0 || !results.isEmpty || !revealed.isEmpty || skipped != nil || recovery != nil {
+    if position != 0 || !results.isEmpty || !revealed.isEmpty || !enteredPractice.isEmpty
+      || skipped != nil || recovery != nil
+    {
       resetForResume()
     }
     resume(from: known, place: place)
@@ -1090,6 +1189,11 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     answers[stepId] = nil
     results[stepId] = nil
     rounds[stepId, default: 0] += 1
+    if steps[stepId]?.practice != nil {
+      revealed[stepId] = nil
+      helped.remove(stepId)
+      drafts[stepId] = nil
+    }
   }
 
   private func isEarlierCopy(_ index: Int) -> Bool {
@@ -1109,7 +1213,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
   /// The state the screen in view shows: an earlier copy of a question shows its own attempt.
   public func showingAttemptInView() -> Self {
-    guard position < queue.count, let first = firstAttempts[queue[position]],
+    guard !practicingAgain, position < queue.count, let first = firstAttempts[queue[position]],
       isEarlierCopy(position)
     else {
       return self
@@ -1305,6 +1409,12 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     selfCorrected = []
     missedTries = [:]
     revealed = [:]
+    for id in enteredPractice {
+      helped.remove(id)
+      rounds[id] = nil
+    }
+    enteredPractice = []
+    drafts = [:]
     misses = []
     quickCheck = nil
     skipRestore = nil
@@ -1443,31 +1553,74 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       let afterScore =
         last.map { index in
           let id = queue[index]
-          return results[id]?.isSampleAnswer == true ? index : index + 1
+          return results[id]?.isSampleAnswer == true || steps[id]?.practice != nil
+            ? index : index + 1
         } ?? 0
       target = min(open, max(reached, afterScore))
     }
 
-    if target < queue.count {
+    let retryId = place?.round == 1 ? place?.stepId : known.last?.stepId
+    if let id = retryId, steps[id]?.practice != nil, place?.atMap != true, recovery == nil,
+      place?.round == 1 || answeredMoreThanOnce.contains(id)
+    {
+      if let index = queue.lastIndex(of: id), index >= lessonLength {
+        enter(index, now: .now)
+      } else if answeredMoreThanOnce.contains(id), known.last?.stepId == id,
+        let first = known.first(where: { $0.stepId == id })
+      {
+        firstAttempts[id] = Attempt(answer: first.answer, result: first.result, round: 0)
+        queue.insert(id, at: lessonLength)
+        rounds[id] = 1
+        enter(lessonLength, now: .now)
+      } else if target < queue.count {
+        enter(target, now: .now)
+      } else {
+        end(.ready, now: .now)
+      }
+    } else if target < queue.count {
       enter(target, now: .now)
     } else {
       position = max(queue.count - 1, 0)
       end(.ready, now: .now)
+    }
+    if let place, place.stepId == currentStep?.id, place.view == .exercise,
+      (place.round ?? 0) == (isSecondTry ? 1 : 0)
+    {
+      startPractice(draft: place.draft)
     }
   }
 
   public func place(after previous: LessonPlace? = nil, workedStepIds: Set<String>? = nil)
     -> LessonPlace?
   {
-    guard quickCheck == nil, !isSecondTry, phase != .completed,
+    guard quickCheck == nil, !practicingAgain, !isSecondTry || practiceView != nil,
+      phase != .completed,
       let id = phase == .map ? lessonOrder.last : currentStep?.id,
       let index = lessonOrder.firstIndex(of: id)
     else { return nil }
 
     let prior = previous.flatMap { lessonOrder.firstIndex(of: $0.stepId) } ?? 0
-    return snapshot(
-      stepId: lessonOrder[max(index, prior)], atMap: phase == .map || previous?.atMap == true,
+    let keepPrevious = phase != .map && !isSecondTry && (previous?.round == 1 || prior > index)
+    var place = snapshot(
+      stepId: keepPrevious ? lessonOrder[prior] : id,
+      atMap: phase == .map || previous?.atMap == true,
       workedStepIds: workedStepIds)
+    if let previous,
+      keepPrevious
+        || (practiceView == .bridge && previous.stepId == id && previous.view == .exercise
+          && phase != .map)
+    {
+      place.view = previous.view
+      place.round = previous.round
+      place.draft = previous.draft
+      return place
+    }
+    if let practiceView, phase != .map {
+      place.round = isSecondTry ? 1 : 0
+      place.view = practiceView
+      if practiceView == .exercise { place.draft = drafts[id] }
+    }
+    return place
   }
 
   private func snapshot(stepId: String, atMap: Bool, workedStepIds: Set<String>? = nil)
@@ -1539,6 +1692,10 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 }
 
 extension LessonStep {
+  public var practice: ActivityStepContent.Practice? {
+    if case .activity(let content) = content { content.practice } else { nil }
+  }
+
   public func isRequiredPictureDrawing(openedAt: Date, now: Date = .now) -> Bool {
     picture?.required == true && isWaitingForPicture(openedAt: openedAt, now: now)
   }

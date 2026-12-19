@@ -9,12 +9,19 @@
   "player_action_try_again": "4afbbf57f0e45e35c710db836f11324725a21de20048f47bf97da68710c93d2a",
   "player_again": "eeb2efab6ae7edd9675d233fd59c508906fa9ae4f2a7d6f0cdf401e13d79c016",
   "player_ai_note": "efcda00e03b6fc0dbca0214704ce6f47c9be2cc11e2fad15d4fe11fcc8e12370",
+  "player_allocated": "7fbee960a60f0d2b62ac6c23af2a68f00ba79bc618787269eeeb7813d3301a6b",
   "player_already_knew": "f142c6d391c6fc096fa88dafe3ed474c61f832f6ec34623804a3a8023e9ae987",
   "player_also_correct_label": "f30517b1d103c3fbe992f84de1787ed6d16386dd8f1283b4166a3a217219734a",
   "player_answer_options": "850a65a3a2725ba3c9549dba9cb45167b93e3040c7c94aff173dbb838f3599ee",
   "player_back": "e41cf53e62380fc5754ee556a5cc0586d1901e889e3a664685013d6b1b1af0d6",
   "player_back_to_chapter": "ec9f48a5b38c6a34925fe89567ba0721e152eeb13f29433e6a7657d9b4e8873a",
   "player_back_to_unit": "ebac770e2f0714d112888393ab4b442ab07f74ba9cf27303fcf9b99a05508737",
+  "player_board_advance": "c41fde5d9f9055990b9110a5ed0d7c70fedae4ba11bbef4c907e11e4ec51c559",
+  "player_board_cap": "082c7d376d8e2acff2dfc63f569b4a41603858605b32819081968d64469aabae",
+  "player_board_day": "08bb856d4790b3bbb7c1a43a62cc15d8a7e1d8523659ea52741a27729d79d134",
+  "player_board_finished": "a9b202863132c13400cc5a8a825c00f353f7d387e427949dd6cfe28ec719e718",
+  "player_board_limit": "a9df0eb1c66bfa15718523528838f97ba3631d6fc62b745eeb5fe73dd78b68e4",
+  "player_board_unlimited": "c10dcf44659cc4aa0331a37e2357d09078eb2207aab9715ddcd88f0f2e11dde5",
   "player_build_my_plan": "ad4d4b904d1a8e4f1f326475a4ef8ee46a1839aaff6af55aaebd76f4248cb106",
   "player_can_listen_now": "dd2a11e673de0395cfc834f542410009b379f9b5b3762bd6bc2cdb6200d2ce62",
   "player_can_talk_now": "8cc1670232c87805e42fb7afe88799271c69612826a4d3c7432eab3d7e99985f",
@@ -29,6 +36,7 @@
   "player_correction_yours": "bde590d8176b81a15e76d7eb54cf1a0422512af677e4aff7181138a9d12e5844",
   "player_course_size": "99d988022416294ae4312ce93a150b23f834e55449dc8a831d0ba24116b443f4",
   "player_create_account_to_save": "7152875babbda21a5f4c831a0a7d167a2a077402c5e318b62168b0cf1749bee4",
+  "player_decrease": "a2dd99295f6682f6f6aef10115ad92d680d9365c863b24814bc2714c70943133",
   "player_didnt_get_it": "ecf14b9e1a9cbcff9ae0bf60c67892a133af3eed6518a05a317e6bccdbcac393",
   "player_done": "6cae236c3f8b5671934e5d6bf39e1e4b0923d62405eb2e9d5366d831b544ea92",
   "player_drawing_picture": "b42a7f87cbf8073658d7c7e8f91bb8bef0fa168b199c56c4692e7585383c3561",
@@ -42,6 +50,7 @@
   "player_finish": "2dcd842590fba095a2a6d99452f5ea9f53de796a5cc9a31318998a078c7d4af7",
   "player_first_try": "48e0eb9cb4e3bcbdc92cf643b307e9a1c3593041139789d6de90114253c7c49c",
   "player_from_the_lesson": "3a565fff4028299241ec98cd4cc8f88e8adc36240969dd8144f2646531fd8198",
+  "player_full": "bb6f13544025065fc98bff198d9c959727f3f482ef627e8c8274ca731ec410bf",
   "player_generation_done": "b8394de26835895a8b94ff4120219995aa438af9528655449892f9ffa131adc2",
   "player_get_it_ready": "ac2848363591cd90cc2c950dafb914ce7a5a1b9b5b14b18de4a4d0437b645d8f",
   "player_getting_lesson_ready": "4575c7ebc017613b6407b52971a981b84c218dd973b9af75248465634f309bc3",
@@ -49,7 +58,9 @@
   "player_guest_limit_description": "c90a1e7a604a685176b4f1df66e1933674d3afe1bd443028fa2b852070f15ce5",
   "player_how_to_say": "71767af9e3a422de3d1db9f02a67a82f45f0f00663655ed76601adbef5cfeae5",
   "player_idea_position": "8048d10b6828334ac92ef96538cfd14364dbe3ad83244a03b700d28e961f653a",
+  "player_in_practice": "5424e1c8a4fe0db276968bb3790b0e58b5482bcd4d775de6cf8e1cbabb9728bd",
   "player_in_your_own_words": "4b60b6eb30a812614024f8d680d883919cd4ee00db65d3faaefc582250597be8",
+  "player_increase": "f37622ec68559ff8849ed97b6993b57694ca32f384342701b7c66777759b2263",
   "player_keep_writing": "4f3bb6df4bacda09f22c79f8582b7e21111ea8966e7e2426bfc81de38bea10cc",
   "player_key_points": "5b2f71193d25c91998eb5e18d182189363d0d1f159ae5d0cdc68620e147c5a2d",
   "player_know_this": "e1b550c37c4833ceefd3744aaaca3c8e5f8c5968c68a8c999a2c53c85a834b67",
@@ -57,6 +68,7 @@
   "player_learn_something_else": "71d82731843f0bc6cf2e46ea8e689af76716339de1b9e6d072f03280de869798",
   "player_leave_description": "58fa14a4b35366a4b3152a618237c7f03367cec3afa8358e8d82a009e0fb4b12",
   "player_leave_title": "2aa0ef8a8445cb691776cb9a757499a66ee6d2da3a984af84b8f847a13c7a4ad",
+  "player_left": "f1f3c831109f3bf509140b8d3ae27cce4b00462e3488e526fde15262402bd958",
   "player_lesson_complete": "4b10cdcd36bcdac8adc3c1768f57b2988580986c75d56e4f8b71b011b6cf5c35",
   "player_lesson_map": "c6a52ad0d2855c486b4c118ee57b372398ba8c938286f7e397d3866b326a5180",
   "player_lesson_map_nested": "68aa00c9aae7eecd4009d87cff29772d9541e4598abfb6dda2e447f025d71b81",
@@ -80,6 +92,7 @@
   "player_open_failed": "89728a65e76c7797417c6592a235091e8ded9500014f573ea6bf9829eb92fe4b",
   "player_opening_lesson": "b02985bdf5b120bc5495c7f9f2d8a545150cb7a1225087b0b2a8204cac14be50",
   "player_opening_map_title": "3c7407b816bffc24ec204e3043251290cdcb6862793c697fea102e3af249541d",
+  "player_over": "cd3eeb8333a9f0f5ec43e1b37066239577549ea4bdcb03b9d33d65b60d62ca3d",
   "player_part_of": "74c6c4e4470b2dea6a28070d05c9142d4e2174412eacd2c941dc09852e6616e0",
   "player_phase_draw": "7dc325b76503a3639b329655a1775ea8e86e31fc8c9abf7aba72d3686b735db1",
   "player_phase_mark": "ba46504198c9ce9fb67d0a7a3865d76ae1e2dd5e20d86508a7ca58559f041e10",
@@ -89,11 +102,14 @@
   "player_progress": "c7c701cb0fc1246ce5fa71ac0e004d893d5320b7ee720e617760cabfe38cfc7b",
   "player_quick_check": "725c6b6637efa6458230fa95a7fd79726cbc47e19a0174c791a9f4db68c6e243",
   "player_ready_now": "5b1ab32cfdbfb9fa56fff78274e6d69e6e22beb42545303e224b8a648b363a45",
+  "player_remaining": "b33aae2536753cf812cb9434d02f46d93a4ebaa330d067992fc066dd5b30ece5",
   "player_review_ideas": "95f51093d563556ad1127b3b16cda75c03a044d09de036aad3468b2f63ff444f",
   "player_saving_progress": "dccc838f81370befa1da6bc7c2e4ac0a9af990bdfb01c3a7566bebdc0913df18",
   "player_screen_options": "e48d8267d45e80aea7d46a217467585e919b1a203208627e7d6ecad445d030fc",
+  "player_see_result": "2ca210f4bc870632495104300a3de6d19cecc0f6259e3bcb0f2043bc90f6d571",
   "player_set_aside_description": "229bf4d5f76fdf2351ea9786af24dda7534c7b68be98a54e8e96a06f193bf758",
   "player_set_aside_title": "f4206140e4836018d137e086b3602e22f63e4f5f68e3aacd509e53255fb52256",
+  "player_show_solution": "7507e503fe3cb90b7829141b8a382d9ebd3bc7c4db3ecfc22e35b8178b591b8c",
   "player_slow_down_description": "100ca1cdac638016e08fd12b6dc1db92c01eaf694a088b635f742e03caa97623",
   "player_slow_down_title": "8e543cff28110f6aa9b2c43c381faf457857ef34a41a949414abec1c0ff35b86",
   "player_slowly": "47b323074e9abee3fe38d9cad0ab57b184a4ed33544c82b3d3d7d05210e30cc1",
@@ -107,6 +123,7 @@
   "player_stated": "1b2afdd1ab323565dec608189535a44f549d723eec8e6c7bd84d74715c90618d",
   "player_summary": "c19889e42e7b2bb93a74ebd4138a7b21f36e5e7e698bd55beb6a807c2a294c6d",
   "player_summary_ideas": "5c954731b1a7d4d8f964c312e71f99eecb0d20fd636b67ec66c3352500a14d25",
+  "player_total": "5a7a155aa9c83443e85b58a38458875fc7e022941fcd54b8d090b6fb90d3322d",
   "player_try_again": "fecaf6b86d0dac15f2c6ea0881dd5ba94753fd631c8242571e1f8beff3d701a7",
   "player_turn_back_on": "3bb30a17412e0890710d91b5eb415eb367cdda8db17e375b3fbf86edf0484c70",
   "player_unchecked_already_checked": "e34ee7a985c167ded68edaeee49abf3dd89700b31d20dc96efd9e804fb0893ee",
@@ -331,4 +348,25 @@ Marks the learner's answer as wrong. -->
     <string name="player_not_found_description">El enlace puede estar desactualizado o mal escrito.</string>
     <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
     <string name="player_latin_letters">Letras latinas</string>
+    <string name="player_in_practice">En la práctica</string>
+    <string name="player_see_result">Ver resultado</string>
+    <string name="player_show_solution">Ver solución</string>
+    <string name="player_decrease">Reducir %1$s</string>
+    <string name="player_increase">Aumentar %1$s</string>
+    <string name="player_total">Total</string>
+    <string name="player_left">Por asignar</string>
+    <string name="player_allocated">Has asignado %1$s de %2$s</string>
+    <string name="player_remaining">Quedan %1$s por asignar.</string>
+    <string name="player_over">Te pasaste del total por %1$s.</string>
+    <string name="player_full">Has repartido todo el importe.</string>
+    <string name="player_board_unlimited">Sin límite</string>
+    <string name="player_board_limit">Límite de %1$d</string>
+    <string name="player_board_day">Día %1$d de %2$d</string>
+    <string name="player_board_cap">Límite en «%1$s»</string>
+    <string name="player_board_advance">Avanzar un día</string>
+    <plurals name="player_board_finished">
+        <item quantity="one">Completado en %1$d día</item>
+        <item quantity="many">Completado en %1$d días</item>
+        <item quantity="other">Completado en %1$d días</item>
+    </plurals>
 </resources>

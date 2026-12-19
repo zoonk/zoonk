@@ -8,6 +8,14 @@ class ExcerptPassagesTest {
     private val excerpt = "On our coming near them they fired one or two shots, upon which our men rushed in."
 
     @Test
+    fun onlyTheRequestedOccurrenceCanBeMarked() {
+        assertEquals(
+            listOf(ExcerptSegment(null, "a chuva e a "), ExcerptSegment("second", "chuva")),
+            splitExcerpt("a chuva e a chuva", listOf(ExcerptPassage("second", "chuva", 2))),
+        )
+    }
+
+    @Test
     fun splitsAnExcerptIntoPlainTextAndPassagesInReadingOrder() {
         val segments =
             splitExcerpt(

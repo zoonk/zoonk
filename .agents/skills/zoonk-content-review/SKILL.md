@@ -24,6 +24,7 @@ What a learner builds on comes first, because one wrong blueprint or plan spread
    - questions most learners got wrong in `Attempt` (often a wrong answer key);
    - a sample across kinds (language, exam, general, code), languages and courses, weighted toward what learners opened.
 4. **Missing work:** content that should exist by now and doesn't, such as a goal without plan items, a plan item without its lesson, a lesson without screens, a media asset never made, or a `FollowUp` with `failedAt` set or long overdue.
+5. **Practice:** a lesson explains, then has the learner do the skill on a real case with a hands-on tool (an activity with `practice`: a bridge, hints, an explained result). Count the window's lessons with one, with none, and each `LessonQualityDecision` of phase `practiceLoss` by its reason and tool. Then read a sample of each, as a learner: before looking at the screen, name what a person does with that skill; a practice that asks for something else (sorting obvious cards where the skill is to write, measure, build or play) is a quiz in disguise, and a lesson left with only questions is missing a tool. `missingTool` records name the nearest tool and why it didn't fit.
 
 Take model and field names from `staff models`, never from memory or the code: production may run another schema.
 
@@ -34,6 +35,7 @@ Take model and field names from `staff models`, never from memory or the code: p
 - **Inconsistent:** a title that doesn't match its content, totals that don't add up, one fact told two ways.
 - **Wrong for the learner:** the wrong level, language, country or exam edition. A course with no country is shared by learners of every country, so one country's law, tax or agency taught as the rule there is wrong, unless the course is about that country's system (`LOCAL_CONTEXT`'s `Readers` line).
 - **Reads badly:** leaked prompt text, placeholders, raw markup, a screen repeated, the wrong language mid-lesson, a picture or clip missing or not matching its text.
+- **Trips the learner up:** a practice that marks a legitimate choice wrong, sets a target its controls can't reach, gives its answer away in the bridge or a hint, or can be finished without the lesson's idea.
 - **Personal data in shared content:** a learner's own details in a shared lesson, skill or course.
 
 Judge against the source, not your memory: the official notice, law or document the content cites (`Source`, `LessonSource`, `StepSource`) or the current official page. A claim you can't confirm is a question, not a finding.
@@ -64,6 +66,7 @@ End with a short report:
 - each finding, grouped by cause, with what a learner saw and how many rows it touched;
 - the fix batch's `reviewUrl`, for a staff person to approve in Admin;
 - each fix thread started, and each existing issue, PR or thread a finding joined;
+- the hands-on tools the library lacks, most lessons affected first: for each, what learners should have been doing and in which subjects, from the `missingTool` records and the lessons you read (a new tool is a product decision: report it, and start a thread only for a tool that exists and wasn't reached);
 - what you couldn't check, and why.
 
 A week with nothing wrong reports the counts and what was read, then says so in one line.

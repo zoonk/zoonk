@@ -16,9 +16,17 @@ public struct CodeHintProgress: Sendable {
   public private(set) var visible: String?
   public var usedHelp: Bool { previous != nil }
   private var stale = false
-  private var failedOnce = false
+  public private(set) var failedOnce = false
 
   public init() {}
+
+  public init(written: Int, solution: Bool, failed: Bool, previous: String?, visible: String?) {
+    self.written = min(2, max(0, written))
+    self.solution = solution
+    failedOnce = failed
+    self.previous = previous
+    self.visible = visible
+  }
 
   public mutating func elapsed(_ time: Duration) {
     remaining -= time

@@ -14,13 +14,13 @@ export async function loadLessonTakes({
   onlyDisputed = false,
   since,
   userId,
-  version = null,
+  version,
 }: {
   lessonId: string;
   onlyDisputed?: boolean;
   since: Date;
   userId: string;
-  version?: number | null;
+  version: number | null;
 }): Promise<LessonTake[]> {
   const takes = await prisma.spokenTake.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],

@@ -73,7 +73,12 @@ import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.LocalPracticeHelp
+import com.zoonk.android.feature.activities.PracticeTool
+import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.jsonSaver
+import com.zoonk.android.feature.activities.rememberWorkText
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.code.CodeFrame
@@ -109,13 +114,14 @@ import com.zoonk.api.models.ActivityHintRequestWork
 import com.zoonk.api.models.ActivityHintRequestWorkCode
 import com.zoonk.api.models.ActivityHintRequestWorkCodeEditsInner
 import com.zoonk.api.models.ActivityHintRequestWorkCodeRun
-import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeRunnerFields
+import com.zoonk.api.models.TutorActivityCodeRunnerFields
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCodeRunnerValue as CodeRunnerContent
 
 val codeRunnerRenderer =
     ActivityRenderer(
+        practice = PracticeTool(sandbox = true),
         badge = { null },
         canvas = { CodeRunnerActivity(it) },
     )
@@ -156,18 +162,20 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val showsSolution = props.isChecked && props.answer.isRevealed != toggled
     val original = if (isExploring || reopenedRight) fields.solution else fields.starterCode
     val lines = original.lines()
+    val edits = restoredWork("edits") { emptyMap<Int, String>() }
     val editors =
         fields.editableLines.map(Long::toInt).filter { it in 1..lines.size }.associateWith { number ->
-            rememberTextFieldState(lines[number - 1])
+            rememberTextFieldState(edits[number] ?: lines[number - 1])
         }
     // The working code's lines in the learner's fields' place, read-only, so they keep the fields' room.
+    ReportWork("edits", editors.mapValues { it.value.text.toString() }.filter { (number, text) -> text != lines[number - 1] })
     val solutionLines = fields.solution.lines()
     val solutionEditors =
         fields.editableLines.map(Long::toInt).filter { it in 1..solutionLines.size }.associateWith { number ->
             rememberTextFieldState(solutionLines[number - 1])
         }
     val activityInput = fields.input.orEmpty()
-    val inputField = rememberTextFieldState(activityInput.joinToString("\n"))
+    val inputField = rememberWorkText("text", activityInput.joinToString("\n"))
     val solutionInput = rememberTextFieldState(activityInput.joinToString("\n"))
     var run by rememberSaveable(stateSaver = RunSaver) { mutableStateOf(props.answer.output?.let(ProgramRun::printed)) }
     // What the shown run ran; null for an answer opened again, which ran the activity's own input.
@@ -192,6 +200,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val isRunning = server?.isRunning ?: editorRun.isRunning
     val hints =
         rememberSandboxHints(props.stepId, ExerciseTemplate.CodeRunner, isExploring, props.isChecked, props.isCorrect, isRunning)
+    val practice by rememberUpdatedState(LocalPracticeHelp.current)
     val currentHints by rememberUpdatedState(hints)
     val shownRun = run.takeUnless { editorRun.isStale || showsSolution }
 
@@ -210,6 +219,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             onComplete(outputAnswer(result.output, result.runId))
             return
         }
+        if (!done || comparable) practice?.progress?.invoke(0, true)
         currentHints?.finish(error = !done, matches = if (comparable) matchingLines(expected, result.output) else emptySet())
     }
 
@@ -543,7 +553,7 @@ private val FOCUS_BAR = 3.dp
 
 @Composable
 private fun CodePanel(
-    fields: PlayableLibraryStepActivityContentCodeRunnerFields,
+    fields: TutorActivityCodeRunnerFields,
     language: ProgramLanguage,
     program: String,
     ownProgram: String,

@@ -26,6 +26,7 @@ import { ActivityBadge } from "./_components/activity-badge";
 import { ActivityCheckQuestion } from "./_components/activity-check-question";
 import { ActivityChoiceCheck } from "./_components/activity-choice-check";
 import { CanvasKeysContext, CanvasQuestionContext } from "./_utils/canvas-question";
+import { answerOnCanvas } from "./_utils/practice-controls";
 import { activityRenderers } from "./activity-registry";
 import { type ActivityStepProps } from "./activity-renderer";
 import { BrowserCanvas, CanvasBoundary } from "./browser-canvas";
@@ -178,18 +179,61 @@ const CHART_PARTS = [
   '[data-slot="activity-plot"] :is(p, text)',
 ].join(", ");
 
+function chartArrives(content: ActivityStepProps["content"]) {
+  return (
+    !content.practice &&
+    (content.template === "lineCrossing" || content.template === "formulaModel")
+  );
+}
+
+function expectedInputs(content: ActivityStepProps["content"]) {
+  if (!content.practice || content.check.kind !== "numeric") {
+    return false;
+  }
+
+  const expected = getActivityExpected(content);
+  return expected?.kind === "numeric" && expected.inputs !== undefined;
+}
+
+function canvasKey(content: ActivityStepProps["content"], answer: ActivityStepProps["answer"]) {
+  return answer?.kind === "revealed" &&
+    content.practice &&
+    !activityRenderers[content.template].sandbox
+    ? "solution"
+    : "task";
+}
+
+function renderer(content: ActivityStepProps["content"]) {
+  const tool = activityRenderers[content.template];
+  return content.practice ? { ...tool, badge: () => null } : tool;
+}
+
+function ActivityTitle({
+  title,
+  id,
+}: {
+  title: NonNullable<ActivityStepProps["title"]>;
+  id: string;
+}) {
+  return typeof title === "string" ? <LessonQuestion id={id}>{title}</LessonQuestion> : title(id);
+}
+
 export function ActivityStep({
+  before,
+  after,
   answer,
   content,
+  title = content.prompt,
   isCorrect,
   isLocked = false,
   onAnswerChange,
   phase,
   picture,
-}: ActivityStepProps) {
+  restored,
+}: ActivityStepProps & { restored?: boolean }) {
   const labelId = useId();
   const { arrives } = useAnswerFeel();
-  const { answersOnCanvas, badge, loadExplain } = activityRenderers[content.template];
+  const { answersOnCanvas, badge, loadExplain } = renderer(content);
   const display = getActivityRoundedAnswer(content);
   const places = display?.places ?? null;
   const expected = phase === "checked" ? getActivityExpected(content) : null;
@@ -228,8 +272,8 @@ export function ActivityStep({
 
   const shownAnswer = phase === "checked" ? displayedAnswer(answer, maximumFractionDigits) : answer;
 
-  // The formula chart uses the submitted number to format its label, just like feedback.
-  const canvasAnswer = content.template === "formulaModel" ? shownAnswer : answer;
+  const canvasAnswer = answerOnCanvas({ answer, content, expected, shownAnswer });
+  const onCanvas = answersOnCanvas || expectedInputs(content);
 
   function changeCanvasAnswer(next: ActivityStepProps["answer"]) {
     setTypedValue(undefined);
@@ -248,12 +292,13 @@ export function ActivityStep({
         data-bar-anchor={answer?.kind === "revealed" ? "" : undefined}
       >
         {badgeKind && <ActivityBadge kind={badgeKind} over={[content.prompt]} />}
-        <LessonQuestion id={labelId}>{content.prompt}</LessonQuestion>
+        <ActivityTitle title={title} id={labelId} />
+        {before}
       </div>
 
       {picture}
 
-      <CanvasBoundary>
+      <CanvasBoundary restored={restored}>
         <ActivityBoard
           arrives={arrives && phase === "checked"}
           isLocked={isLocked}
@@ -261,6 +306,7 @@ export function ActivityStep({
           setCanvasHasKeys={setCanvasHasKeys}
         >
           <BrowserCanvas
+            key={canvasKey(content, answer)}
             answer={canvasAnswer}
             content={content}
             expected={expected}
@@ -270,7 +316,7 @@ export function ActivityStep({
           />
         </ActivityBoard>
 
-        {!canvasAsks && !answersOnCanvas && (
+        {!canvasAsks && !onCanvas && (
           <QuestionKeys paused={canvasHasKeys}>
             <ActivityCheckArea
               isCorrect={isCorrect}
@@ -284,12 +330,11 @@ export function ActivityStep({
             />
           </QuestionKeys>
         )}
+        {after}
       </CanvasBoundary>
-      {arrives &&
-        phase === "checked" &&
-        (content.template === "lineCrossing" || content.template === "formulaModel") && (
-          <RevealWhenShown keepWhole={CHART_PARTS} />
-        )}
+      {arrives && phase === "checked" && chartArrives(content) && (
+        <RevealWhenShown keepWhole={CHART_PARTS} />
+      )}
     </InteractiveStepLayout>
   );
 }

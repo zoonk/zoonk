@@ -8,6 +8,8 @@ const LESSON_STAGE = "[data-slot=lesson-stage]";
 const RESULT = "[data-slot=stage-object] > *, [data-slot=stage-title], [data-slot=stage-readouts]";
 const CHALLENGE_QUESTION = "[data-slot=checkpoint-question]";
 const CERTIFICATE = "[data-slot=certificate-drawing]";
+const CONVERSATION_HEIGHT = 1280;
+export const PRACTICE = "[data-slot=activity-step] > *";
 
 /** Each half of a hero pair (384px), a hero's lone piece and a See also cell: four columns. */
 const PAIR = 368;
@@ -66,7 +68,7 @@ export const FEATURE_PLATES = {
   askAlsoTutor: rowPlate("tutor-why"),
   askDone: rowPlate("lesson-done", { part: RESULT }),
   askPlan: plate("plan-learn-anything-1", SCENE),
-  askTry: plate("lesson-try", SCENE, { through: LESSON_STAGE }),
+  askTry: plate("lesson-try", SCENE, { part: PRACTICE }),
   askWorked: rowPlate("lesson-worked", { through: LESSON_STAGE }),
   callHeroCall: rowPlate("call", { narrow: CALL_CUT }),
   callHeroFeedback: rowPlate("call-feedback", { narrow: TALL }),
@@ -114,6 +116,13 @@ export const FEATURE_PLATES = {
   tutorHeroWhy: rowPlate("tutor-why"),
   tutorMemory: plate("tutor-memory", SCENE),
   tutorPractice: plate("tutor-practice", SCENE),
+  tutorWay: {
+    laptop: { height: CONVERSATION_HEIGHT, width: SCENE },
+    part: "section[data-status] > *",
+    phone: { height: CONVERSATION_HEIGHT, width: PHONE },
+    screen: "tutor-way",
+    tablet: { height: CONVERSATION_HEIGHT, width: TABLET },
+  },
   writingArguments: plate("writing-arguments", SCENE),
   writingHeroResult: plate("writing-result", PAIR, {
     through: "[data-slot=writing-result] > [data-slot=step-card]",

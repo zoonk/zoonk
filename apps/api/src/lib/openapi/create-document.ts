@@ -26,6 +26,7 @@ import { accountPaths } from "./paths/account";
 import { activityHintPaths } from "./paths/activity-hints";
 import { appAttestPaths } from "./paths/app-attest";
 import { baseMapPaths } from "./paths/base-maps";
+import { buddyTeachingPaths } from "./paths/buddy-teaching";
 import { catalogPaths } from "./paths/catalog";
 import { catalogResourcePaths } from "./paths/catalog-resources";
 import { certificatePaths } from "./paths/certificates";
@@ -47,6 +48,7 @@ import { goalMapPaths } from "./paths/goal-maps";
 import { goalNextPaths } from "./paths/goal-next";
 import { goalPaths } from "./paths/goals";
 import { guestPaths } from "./paths/guests";
+import { howYouLearnPaths } from "./paths/how-you-learn";
 import { instrumentWaitlistPaths } from "./paths/instrument-waitlist";
 import { languagePaths } from "./paths/language";
 import { languageConversationPaths } from "./paths/language-conversations";
@@ -179,12 +181,14 @@ const paths = withOperationDefaultsForPaths({
   ...tagPaths("Language", speechClipPaths),
   ...tagPaths("Language", spokenTakePaths),
   ...tagPaths("Account", learnerProfilePaths),
+  ...tagPaths("Profile", howYouLearnPaths),
   ...tagPaths("Account", learnerSummaryPaths),
   ...tagPaths("Library lessons", libraryLessonPaths),
   ...tagPaths("Library lessons", activityHintPaths),
   ...tagPaths("Library lessons", lessonRegenerationPaths),
   ...tagPaths("Library lessons", reviewFlagPaths),
   ...lessonQuestionPaths,
+  ...tagPaths("Lessons", buddyTeachingPaths),
   ...tagPaths("Progress", currentUserProgressPaths),
   ...tagPaths("Users", usernamePaths),
   ...tagPaths("Feedback", feedbackPaths),

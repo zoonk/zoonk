@@ -1,4 +1,5 @@
 import "server-only";
+import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type LessonMap } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { DbNull, type StepKind, type TransactionClient } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
@@ -132,12 +133,14 @@ export async function saveLessonContent({
   language,
   lessonId,
   screens,
+  spec,
   summary,
   workflowRunId,
 }: {
   language: string;
   lessonId: string;
   screens: LessonScreenToSave[];
+  spec?: LessonSpec;
   summary: LessonMap;
   workflowRunId: string;
 }): Promise<number | null> {
@@ -154,7 +157,7 @@ export async function saveLessonContent({
     const prepared = await lockPreparedScreens(tx, { lessonId, screens });
 
     const claimed = await tx.lesson.updateMany({
-      data: { heldBackDrafts: [], summary },
+      data: { heldBackDrafts: [], spec, summary },
       where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
     });
 

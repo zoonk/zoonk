@@ -221,7 +221,7 @@ model Step {
   /// A problem found after publishing publishes a new version; the replaced screens stay, retired,
   /// so learners finish the version they opened.
   version            Int                 @default(1) @db.SmallInt
-  /// Null for current screens, the only ones lessons read. Retired screens are deleted a day later.
+  /// Cleanup deletes replaced screens after the seven-day lesson progress window.
   retiredAt          DateTime?           @map("retired_at")
   /// A fixed version waits unread until its marks and pictures settle, then replaces the current one.
   staged             Boolean             @default(false)
@@ -271,6 +271,7 @@ model Step {
   mistakes           Mistake[]
   questions          LessonQuestion[]
   sharedTutorAnswers TutorSharedAnswer[]
+  tutorFigures       TutorFigure[]
   sources            StepSource[]
 
   @@unique([lessonId, version, position], name: "lessonVersionPosition")

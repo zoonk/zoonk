@@ -1,5 +1,7 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import { describeActivityTemplates } from "@zoonk/core/library/activities/writer-templates";
+import { PRACTICE_WALKS } from "../practice-walks";
 import fixtures from "./real-lessons.json";
 import { type LessonQualityCheckExpected } from "./test-cases";
 
@@ -24,11 +26,42 @@ const EXPECTED: LessonQualityCheckExpected[] = [
   { screen: 2, verdict: "fail" },
 ];
 
-export const REAL_REVIEW_CASES: TestCase<LessonQualityCheckExpected, RealReviewInput>[] =
-  fixtures.map((recorded, index) => ({
+export const REAL_REVIEW_CASES: TestCase<LessonQualityCheckExpected, RealReviewInput>[] = [
+  ...PRACTICE_WALKS.map(
+    ({
+      id,
+      input,
+      lesson,
+      question,
+      spec,
+      templates,
+    }): TestCase<LessonQualityCheckExpected, RealReviewInput> => ({
+      expected: {
+        practice: question,
+        screen: lesson.screens.findIndex((screen) => screen.kind === "activity") + 1,
+        verdict: question === "grading" || templates.length === 0 ? "fail" : "pass",
+      },
+      id,
+      language: input.language,
+      userInput: {
+        recorded: {
+          context: {
+            ...input,
+            activityTemplates: describeActivityTemplates(
+              spec.screens.flatMap((screen) => screen.activityTemplate ?? []),
+            ),
+            spec,
+          },
+          lesson,
+        },
+      },
+    }),
+  ),
+  ...fixtures.map((recorded, index): TestCase<LessonQualityCheckExpected, RealReviewInput> => ({
     expected: EXPECTED[index],
     id: `real-${index + 1}`,
     language: "pt",
     origin: "production",
     userInput: { recorded: recorded as RealReviewInput["recorded"] },
-  }));
+  })),
+];

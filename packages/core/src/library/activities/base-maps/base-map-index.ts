@@ -1,4 +1,4 @@
-import generated from "./generated/index.json";
+import generated from "./generated/index.json" with { type: "json" };
 
 export type BaseMapRegionIndex = {
   id: string;

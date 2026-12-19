@@ -57,7 +57,9 @@ export const toleranceSchema = z
   .object({ kind: z.enum(["absolute", "relative"]), value: z.number().nonnegative() })
   .strict();
 
-export const namedValueSchema = z.object({ name: identifierSchema, value: z.number() }).strict();
+export const namedValueSchema = z
+  .strictObject({ name: identifierSchema, value: z.number() })
+  .meta({ id: "ActivityNamedValue" });
 
 /** The confirmed table and cells an activity's values were drawn from, in the template's order. */
 const activityDrawnFromSchema = z
@@ -81,6 +83,23 @@ export const writtenActivityDataSchema = z.union([
   z.object({ isExample: z.literal(true) }).strict(),
   z.object({ observations: z.array(z.string()).min(1), table: z.string() }).strict(),
 ]);
+
+const MAX_HINTS = 3;
+export const practiceSchema = z
+  .strictObject({
+    bridge: z.strictObject({
+      text: explanationSchema.trim().min(1),
+      title: labelSchema
+        .trim()
+        .min(1)
+        .regex(/^[^\r\n]+$/u),
+    }),
+    hints: z
+      .array(z.strictObject({ text: promptSchema.trim().min(1) }))
+      .min(2)
+      .max(MAX_HINTS),
+  })
+  .meta({ id: "ActivityPractice" });
 
 const checkTargetShape = {
   inputs: z.array(namedValueSchema).optional(),
@@ -116,8 +135,17 @@ const interactionCheckSchema = z
   .object({ explanation: explanationSchema, kind: z.literal("interaction") })
   .strict();
 
+const exploreCheckSchema = z.strictObject({
+  explanation: explanationSchema,
+  kind: z.literal("explore"),
+});
 export const activityCheckSchema = z
-  .discriminatedUnion("kind", [choiceCheckSchema, interactionCheckSchema, numericCheckSchema])
+  .discriminatedUnion("kind", [
+    choiceCheckSchema,
+    exploreCheckSchema,
+    interactionCheckSchema,
+    numericCheckSchema,
+  ])
   .meta({ id: "ActivityCheck" });
 
 export type ActivityCheck = z.infer<typeof activityCheckSchema>;

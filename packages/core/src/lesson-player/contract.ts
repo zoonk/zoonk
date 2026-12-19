@@ -3,6 +3,7 @@ import { z } from "zod";
 import { answerDurationSchema, answerTimeZoneSchema } from "../learner/contract";
 import { activityAnswerSchema } from "../library/activities/activity-answer-schema";
 import { activityExpectedSchema } from "../library/activities/activity-expected-answer";
+import { activityReadingsSchema } from "../library/activities/activity-readings";
 import { MAX_STEP_ID_LENGTH } from "../library/steps/contract/content-schemas";
 import { onboardingMissionsSchema } from "../onboarding-missions/onboarding-missions-contract";
 import { selectedAnswerSchema } from "../player/contracts/_utils/selected-answer-schema";
@@ -39,14 +40,20 @@ export const lessonStepCheckInputSchema = z
       .optional()
       .describe("Your id for this answer: sent again with it (a retry), it's recorded once"),
     durationMs: answerDurationSchema,
+    retryRound: z
+      .int()
+      .min(0)
+      .max(1)
+      .optional()
+      .describe(
+        "A voluntary retry of a submitted practice. Zero identifies the initial exercise and one the end-of-lesson exercise. Only the displayed work changes.",
+      ),
     runId: lessonRunIdSchema,
     timeZone: answerTimeZoneSchema,
     usedHelp: z
       .boolean()
       .optional()
-      .meta({
-        description: 'The learner saw the explanation first ("Explain first") before answering',
-      }),
+      .meta({ description: "The learner saw a hint or explanation before answering" }),
   })
   .strict()
   .meta({ id: "LessonStepCheckInput" });
@@ -83,7 +90,7 @@ export const lessonStepCheckResultSchema = z
       .boolean()
       .meta({
         description:
-          "False when no answer was graded. In mistake practice an explicit reveal counts as a practice step with an answerId. A typed answer past the grading limit (with a sample answer) or an answer to a screen corrected during the run (without a sample answer) is not recorded.",
+          "False when no answer was graded. A completed exploration or revealed practice is saved without a score. In mistake practice an explicit reveal counts as a practice step with an answerId. A typed answer past the grading limit (with a sample answer) or an answer to a screen corrected during the run (without a sample answer) is not recorded.",
       }),
     correctAnswer: z
       .string()
@@ -124,6 +131,7 @@ export const lessonStepCheckResultSchema = z
         description:
           "Each key point of a typed answer and whether the answer stated it, judged by meaning",
       }),
+    readings: activityReadingsSchema.optional(),
     savedMistake: z.boolean().meta({ description: "A wrong answer went to the mistakes notebook" }),
     score: z
       .number()
@@ -156,7 +164,7 @@ const restoredCheckResultSchema = lessonStepCheckResultSchema
   })
   .meta({
     description:
-      "The saved answer's result, built again from what was saved, so a resumed run needs no new check. Its `isCorrect` and `score` are the saved verdict. `savedMistake` is false, and a typed answer has no model feedback, key points or corrections, since those aren't saved",
+      "The saved answer's result, built again from what was saved, so a resumed run needs no new check. After a voluntary practice retry, this describes the latest work. The enclosing answer keeps its original grade. `savedMistake` is false, and a typed answer has no model feedback, key points or corrections, since those aren't saved",
     id: "LessonRunAnswerResult",
   });
 
@@ -172,7 +180,15 @@ const lessonRunAnswerSchema = z
     answeredAt: z.iso
       .datetime()
       .meta({ description: "Before the run's `startedAt` for an answer from an earlier sitting" }),
-    isCorrect: z.boolean(),
+    counted: z
+      .boolean()
+      .optional()
+      .describe(
+        "Whether the original submission was graded, when a voluntary practice retry replaces the displayed work.",
+      ),
+    isCorrect: z
+      .boolean()
+      .describe("The original verdict for scoring, independent of a voluntary retry."),
     result: restoredCheckResultSchema,
     stepId: uuidSchema(),
   })

@@ -1,0 +1,141 @@
+package com.zoonk.android.feature.activities
+
+import com.zoonk.api.ApiJson
+
+object PracticeFixtures {
+    val juneBudget =
+        ApiJson.parseToJsonElement(
+            """
+            {
+              "check": {
+                "explanation": "Cada real tem um destino. A cada R$ 50 a mais por mês para o lazer, a reserva fica R$ 300 menor em seis meses. Você decide quanto aproveitar agora e quanto guardar para depois.",
+                "kind": "explore"
+              },
+              "fields": {
+                "derived": [
+                  {
+                    "label": "Reserva em 6 meses se repetir a divisão",
+                    "periods": 6,
+                    "row": "savings"
+                  }
+                ],
+                "rows": [
+                  {
+                    "id": "essentials",
+                    "initial": 1800,
+                    "label": "Contas essenciais"
+                  },
+                  {
+                    "id": "course",
+                    "initial": 300,
+                    "label": "Curso"
+                  },
+                  {
+                    "edit": {
+                      "max": 600,
+                      "min": 0,
+                      "step": 50
+                    },
+                    "id": "leisure",
+                    "initial": 0,
+                    "label": "Lazer"
+                  },
+                  {
+                    "edit": {
+                      "max": 600,
+                      "min": 0,
+                      "step": 50
+                    },
+                    "id": "savings",
+                    "initial": 0,
+                    "label": "Reserva"
+                  }
+                ],
+                "total": 2400,
+                "unit": "BRL"
+              },
+              "practice": {
+                "bridge": {
+                  "text": "É junho. As contas essenciais e o curso já têm destino.\n\nVocê decide para onde vão os R$ 300 que sobram. Não existe uma única resposta certa. Veja como a sua escolha muda a reserva em seis meses.",
+                  "title": "Agora vamos montar um orçamento de verdade."
+                },
+                "hints": [
+                  {
+                    "text": "Toque em + ao lado de Lazer ou de Reserva. A parte tracejada da barra mostra quanto ainda falta."
+                  },
+                  {
+                    "text": "Experimente separar R$ 100 para o lazer. Use + ou − para ajustar a reserva até preencher a barra."
+                  }
+                ]
+              },
+              "prompt": "Dê um destino aos R$ 300 que sobram.",
+              "template": "sheet"
+            }
+            """.trimIndent(),
+        )
+    val ohmsLaw =
+        ApiJson.parseToJsonElement(
+            """
+            {
+              "check": {
+                "answer": 0.5,
+                "explanation": "Com 12 Ω, a corrente é 6 V ÷ 12 Ω = 0,5 A. Ao reduzir a resistência de 30 Ω para 12 Ω, passa mais corrente pela lâmpada.",
+                "inputs": [
+                  {
+                    "name": "R",
+                    "value": 12
+                  }
+                ],
+                "kind": "numeric",
+                "output": "current",
+                "question": "Qual é a corrente na lâmpada?",
+                "tolerance": {
+                  "kind": "absolute",
+                  "value": 0
+                },
+                "unit": "A"
+              },
+              "data": {
+                "isExample": true
+              },
+              "fields": {
+                "outputs": [
+                  {
+                    "formula": "6 / R",
+                    "id": "current",
+                    "label": "Corrente",
+                    "unit": "A"
+                  }
+                ],
+                "variables": [
+                  {
+                    "initial": 30,
+                    "label": "Resistência total",
+                    "max": 30,
+                    "min": 6,
+                    "name": "R",
+                    "step": 2,
+                    "unit": "Ω"
+                  }
+                ]
+              },
+              "practice": {
+                "bridge": {
+                  "text": "Uma bateria de 6 V alimenta uma lâmpada. Mude a resistência total do circuito e observe a corrente. Quanto mais corrente passa por essa lâmpada, mais forte ela brilha.",
+                  "title": "Vamos ajustar o brilho de uma lâmpada."
+                },
+                "hints": [
+                  {
+                    "text": "Mova o controle e observe a leitura em amperes acima do gráfico."
+                  },
+                  {
+                    "text": "Se a corrente estiver baixa demais, reduza a resistência. Se passar do alvo, aumente a resistência."
+                  }
+                ]
+              },
+              "prompt": "Ajuste a resistência até a corrente chegar a 0,5 A.",
+              "template": "formulaModel"
+            }
+            """.trimIndent(),
+        )
+}

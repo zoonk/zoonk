@@ -49,12 +49,10 @@ export async function mergeLearningProfile({
   userId,
   sessionId,
   takeGuestAddressForm = false,
-  takeGuestSupport = false,
   takeGuestTools = true,
 }: GuestLinkContext & {
   sessionId?: string;
   takeGuestAddressForm?: boolean;
-  takeGuestSupport?: boolean;
   takeGuestTools?: boolean;
 }) {
   // The session hook saves the sign-in's country before Better Auth links the guest, in a row
@@ -80,11 +78,11 @@ export async function mergeLearningProfile({
       RETURNING *
     )
     INSERT INTO user_learning_profiles (
-      id, user_id, learning_needs, address_form, buddy_kind, buddy_name, buddy_glasses,
+      id, user_id, address_form, buddy_kind, buddy_name, buddy_glasses,
       active_goal_id, memory_enabled, sounds_enabled, share_usage_data, home_country,
       suggested_tools, created_at, updated_at
     )
-    SELECT id, ${userId}::uuid, learning_needs,
+    SELECT id, ${userId}::uuid,
       CASE WHEN ${takeGuestAddressForm} THEN address_form END,
       buddy_kind, buddy_name, buddy_glasses,
       active_goal_id, memory_enabled, sounds_enabled, share_usage_data,
@@ -94,8 +92,6 @@ export async function mergeLearningProfile({
     FROM guest_profile
     ON CONFLICT (user_id) DO UPDATE SET
       active_goal_id = COALESCE(EXCLUDED.active_goal_id, user_learning_profiles.active_goal_id),
-      learning_needs = CASE WHEN ${takeGuestSupport} THEN EXCLUDED.learning_needs ELSE user_learning_profiles.learning_needs END,
-      sounds_enabled = CASE WHEN ${takeGuestSupport} THEN EXCLUDED.sounds_enabled ELSE user_learning_profiles.sounds_enabled END,
       address_form = CASE WHEN ${takeGuestAddressForm} THEN EXCLUDED.address_form ELSE user_learning_profiles.address_form END,
       share_usage_data = COALESCE(user_learning_profiles.share_usage_data, EXCLUDED.share_usage_data),
       home_country = COALESCE(user_learning_profiles.home_country, EXCLUDED.home_country),

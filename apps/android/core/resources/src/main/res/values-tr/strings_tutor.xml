@@ -14,6 +14,7 @@
   "tutor_about_subject": "a86ce092ed4634ee3014b877079c50b4234d815ab2bfb14c424b77abfe820a1b",
   "tutor_about_task": "6a748431b91c27f33300c4f368cdac33dd63deac173fba9d71bd0effa83e925e",
   "tutor_answer_failed": "4183c5542cc12ebd5c0a778759e1bc94d764d22029ffce5cbd9af29b0596d060",
+  "tutor_apply_here_lessons": "38e0ef9165949e48d81381db046c5e0deebeae1d40753711af4ae819245ce039",
   "tutor_ask": "409b6d27868c89adfdf58e8d9d85000d760d246771514abf4bd021d2d354ad0e",
   "tutor_ask_answer": "4911c1da5e05664d8bd0a51608a3acfb42f0ed29fa2615931176b6afccd44b17",
   "tutor_ask_call": "73ffd4eea7ded429b5f25f1035f11d07b08808e15e423f8423798117336ec098",
@@ -27,6 +28,7 @@
   "tutor_ask_speaking_mock": "e67c77eee76a893a214cfbab7c42d2bf025a66ec1d66804b0a0c8ef8125a8f80",
   "tutor_ask_subject": "fc5d447377858aae104b01221e32091618f4e26f9bc9a42a97234b838066373b",
   "tutor_ask_task": "1a6a14a33e47b0ba197b8452f36313a22d10892a5581561a3bdd54b48d76a721",
+  "tutor_charts": "734f4e70470d4ec481d54f275d27d87b3ee5a1c892e99249e20a53384dcf4537",
   "tutor_check_again": "f97e1a5c3148294521fda85d6d5457db4f4cb8191e90d5ccdc7e1e98c8ce1aee",
   "tutor_close": "65e6c8aa4ff596718d13b0647cb26e38d232374594c01124b172b5acd7b826ae",
   "tutor_deepen_added": "786274ea5f00c28f4de7b724f2c89c89e081caaab48bab9716d06093d1da5788",
@@ -51,6 +53,8 @@
   "tutor_description_step": "b7cf82f64115fc91d7f9214a974d1b5914893b20357f6a2c5f43f61138a1bd5c",
   "tutor_description_subject": "e80fa32d3737e79cffc7ebf55c1cac8fd977d5ceb9dd51d97fce637514476b87",
   "tutor_description_task": "ea41452ccb1e745c2ebdafa43a354a32cf97952a766e420b154748bc3d1b781b",
+  "tutor_diagrams": "ce7e382074a10efb1e480e902caaea853dba3379f4b7ebb1c1d5cf6a101efc6e",
+  "tutor_drawing": "038264904218e91bacac82a29e22c70872904cde5652201cb86593fb4c1dd590",
   "tutor_empty_ai": "82b106140f639845fc0efb7cb133c199b8ed1bb8a86e2dc280e81ba46f7ee253",
   "tutor_error_failed": "ece9f17ab86ac5dd44f29d7f467c50fe7133aa30dd02d97c9aebb44541749aef",
   "tutor_error_gone": "16e530ff0a4271f68b4f303867eec9c84bb18f94183a1956ef71685f728bac2b",
@@ -147,9 +151,13 @@
   "tutor_suggest_subject_left": "7818a326c8d5b0d0023452565eaa3a9ae80d4642e54e492548f52f7457d831ee",
   "tutor_suggest_walk_through": "0894aa14fb0bcc3693ffc758f19838387b43c28d21be265fc6a7e66d2b51b774",
   "tutor_suggest_why": "67be807eaa8e9dca478750be0de8ae78ea06d234973460fbee706f672c3271b9",
+  "tutor_tables": "5be8c44a4d56f6cd203e834e005e1214564df78661e1df3e6d1292dec8b45e44",
+  "tutor_teaching_undone": "72954939db002da3b854ac08fb4c51b25446ce2a734ba1242b6624f5c8b13ac0",
   "tutor_thinking": "8d539ef13e07a301b1da74bf592babb7f5e6eb09861d9d12c953dc00b38d5563",
+  "tutor_timelines": "505861530296c8c63233bd38fbe569f8eb0f0957d704d272c9b90bf2f1590876",
   "tutor_today": "746857dc2294d8fb6e0f474c6724eb4b8a671317805fe4d62a89246b36ab5095",
   "tutor_try_again": "2a18a7e1a6cd6259e52d8733ed819291c7da31985a252168d381f9d14a98d28e",
+  "tutor_worked_steps": "6bfaca569252149736def7ccf54e248584fb8aefa9a56453bb5655a93a81385d",
   "tutor_yesterday": "b66d95d5224e586ed665004819b2e7d51f4fe148a7e8595af46039b6573590c5",
   "tutor_your_buddy": "eea6dd0872aa26f6a018218c7910df223554e1bef7291a916c9df07694464426"
 }
@@ -342,4 +350,12 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Kaydedildi. Yeni planını hazırlıyoruz, bu sırada çalışmaya devam edebilirsin.</string>
     <string name="tutor_offer_home_country_saved">Kaydedildi. Tercihler bölümünden değiştirebilirsin.</string>
+    <string name="tutor_drawing">Çiziliyor…</string>
+    <string name="tutor_diagrams">Diyagramlar</string>
+    <string name="tutor_tables">Tablolar</string>
+    <string name="tutor_charts">Grafikler</string>
+    <string name="tutor_timelines">Zaman çizelgeleri</string>
+    <string name="tutor_worked_steps">Çözüm adımları</string>
+    <string name="tutor_apply_here_lessons">Bu derse ve sonraki derslere uygula</string>
+    <string name="tutor_teaching_undone">Geri alındı. Derslerin değişmeden kaldı.</string>
 </resources>

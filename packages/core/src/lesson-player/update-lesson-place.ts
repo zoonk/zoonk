@@ -1,5 +1,5 @@
-import "server-only";
 import { type Step } from "@zoonk/db";
+import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../cache/tags";
@@ -9,6 +9,7 @@ import { safeParseStepContent } from "../library/steps/contract/step-contract";
 import { getSession } from "../users/get-session";
 import { findSittingVersion } from "./_utils/lesson-rows";
 import { loadProgressRuns } from "./_utils/lesson-runs";
+import { practiceAnswers } from "./_utils/practice-answers";
 import { readPlaces } from "./_utils/saved-place";
 import { mergeLessonPlaces } from "./lesson-place";
 import {
@@ -16,7 +17,7 @@ import {
   type LessonPlaceInput,
   lessonPlaceInputSchema,
 } from "./lesson-place-contract";
-import { isAnswerableStep } from "./lesson-run";
+import { isAnswerableStep, isRetryStep } from "./lesson-run";
 
 export type LessonPlaceOutcome = { status: "updated" | "ignored" | "unauthorized" | "notFound" };
 
@@ -39,11 +40,31 @@ function fitsExample(step: Screen | undefined, shown: number) {
   return example && shown <= example.steps.length;
 }
 
+function fitsView(place: LessonPlace, step: Screen | undefined) {
+  if (!step || (place.round === 1 && !isRetryStep(step))) {
+    return false;
+  }
+
+  if (place.draft && (place.view !== "exercise" || place.draft.answer?.kind === "revealed")) {
+    return false;
+  }
+
+  if (!place.view) {
+    return true;
+  }
+
+  const activity = step.kind === "activity" && safeParseStepContent("activity", step.content).data;
+
+  return Boolean(
+    activity && activity.practice && (place.round !== 1 || activity.check.kind !== "explore"),
+  );
+}
+
 function fitsLesson(place: LessonPlace, steps: Screen[]) {
   const screens = new Map(steps.map((step) => [step.id, step]));
 
   return (
-    screens.has(place.stepId) &&
+    fitsView(place, screens.get(place.stepId)) &&
     place.guesses.every((guess) => fitsGuess(screens.get(guess.stepId), guess.optionId)) &&
     place.examples.every(({ stepId, shown }) => fitsExample(screens.get(stepId), shown)) &&
     place.samples.every((id) => screens.get(id)?.kind === "typedAnswer") &&
@@ -94,6 +115,7 @@ export async function updateLessonPlace({
       }),
       findSittingVersion({
         client: tx,
+        completions: practiceAnswers(runs),
         lessonId,
         places,
         since: runs[0]?.startedAt ?? run.startedAt,

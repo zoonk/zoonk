@@ -30,9 +30,15 @@ import {
 import { LessonPrompt } from "./lesson-prompt";
 import { LessonStepView } from "./steps/lesson-step-view";
 import { NO_EXAMPLE_LINES } from "./use-example-lines";
+import { useNotebookWork } from "./use-notebook-work";
+import { preloadActivityCanvas } from "./use-preload-activity-canvases";
 
 type Props = Parameters<LessonPracticeRenderer>[0] &
   Pick<LessonPlayerAdapters, "runCode"> & { sayItAudio?: Blob };
+
+export function preloadLessonPractice(lesson: Props["lesson"]) {
+  preloadActivityCanvas(lesson.step);
+}
 
 function idle() {
   return null;
@@ -168,7 +174,6 @@ export function LessonPracticeStep(props: Props) {
     explainBar,
     lesson,
     notes,
-    onAnswer,
     onDispute,
     onDontKnow,
     onCheck,
@@ -180,7 +185,8 @@ export function LessonPracticeStep(props: Props) {
   } = props;
 
   const { step } = lesson;
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useState(props.draft?.shown ?? 0);
+  const work = useNotebookWork(props);
   const selected = answer && "kind" in answer ? answer : undefined;
 
   const graded = getPracticeResult(props);
@@ -196,10 +202,21 @@ export function LessonPracticeStep(props: Props) {
     checkIssue: recordIssue,
     phase: getPhase({ disabled, graded: graded !== null }),
     results: graded ? { [step.id]: graded } : {},
+    resumedPlace: work.resumedPlace,
     revealed: { [step.id]: shown },
   };
 
-  const screen = { ...getLessonScreen(state), canExplainFirst: false };
+  const original = getLessonScreen(state);
+
+  const screen = {
+    ...original,
+    canExplainFirst: false,
+    notebook: true,
+    practice: original.practice && {
+      ...original.practice,
+      view: graded ? ("debrief" as const) : ("exercise" as const),
+    },
+  };
 
   const actions: LessonPlayerActions = {
     check: () => {
@@ -216,32 +233,31 @@ export function LessonPracticeStep(props: Props) {
     },
     disputeSpokenAnswer: onDispute,
     dontKnow: onDontKnow,
+    editPractice: work.editPractice,
     engage: idle,
     explainFirst: idle,
     goBack: idle,
-    hintShown: idle,
+    hintShown: (_, count) => {
+      props.onHintShown?.();
+
+      if (count) {
+        work.hint(count);
+        setShown(count);
+      }
+    },
     knowThis: idle,
     restoreSkipped: idle,
     retryCompletion: idle,
     retryStart: idle,
-    selectAnswer: (_id, next) => {
-      if (!next || next.kind !== "hook") {
-        onAnswer(next);
-      }
-    },
+    selectAnswer: (_id, next) => work.select(next),
     skipSpeaking: idle,
     skipSteps: idle,
     skipWriting: onDontKnow,
+    startPractice: idle,
     startRecording: idle,
     submitSpokenAnswer: onRecord ?? idle,
     tryAgain: idle,
   };
-
-  function select(next: LessonPlayerAnswer | null) {
-    if (!next || next.kind !== "hook") {
-      onAnswer(next);
-    }
-  }
 
   return (
     <LessonPlayerConfigContext
@@ -288,7 +304,7 @@ export function LessonPracticeStep(props: Props) {
                 disabled={disabled}
                 graded={graded}
                 notebook={{ explainBar, notes, verdictEnd }}
-                onAnswer={select}
+                onAnswer={work.select}
                 selected={selected}
                 sayItAudio={props.sayItAudio}
                 step={step}

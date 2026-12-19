@@ -14,7 +14,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
@@ -107,7 +107,21 @@ function listSteps(lessonId: string) {
   });
 }
 
+function review(issues: { screen: number; problem: string; fix: string }[] = []) {
+  return {
+    data: { issues },
+    provenance: provenance("reviewer"),
+    systemPrompt: "",
+    usage: {} as never,
+    userPrompt: "",
+  };
+}
+
 describe(writeLessonContent, () => {
+  beforeEach(() => {
+    vi.mocked(checkLessonQuality).mockResolvedValue(review());
+  });
+
   it("writes nothing for a run that doesn't hold the content claim", async () => {
     const lesson = await libraryLessonFixture({ spec: temperatureSpec() });
 
@@ -118,7 +132,7 @@ describe(writeLessonContent, () => {
     expect(writeLessonDraft).not.toHaveBeenCalled();
   });
 
-  it("saves a lesson as soon as its code checks pass, leaving its readiness to the workflow and the reviewer to the check after it", async () => {
+  it("reviews practice before saving and leaves no duplicate background review", async () => {
     const { lesson, skill, workflowRunId } = await createClaimedLesson();
     const written = writtenTemperatureLesson();
     const draft = mockDraft(written);
@@ -130,7 +144,7 @@ describe(writeLessonContent, () => {
         cite: false,
         lesson: written,
         repairBase: expect.any(String),
-        review: true,
+        review: false,
         version: 1,
         writerModel: draft.model,
         writerRunId: draft.runId,
@@ -140,12 +154,21 @@ describe(writeLessonContent, () => {
       stepCount: 8,
     });
 
-    expect(checkLessonQuality).not.toHaveBeenCalled();
+    expect(checkLessonQuality).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.lessonQualityDecision.findMany({ where: { lessonId: lesson.id } }),
+      prisma.lessonQualityDecision.findMany({
+        orderBy: { id: "asc" },
+        where: { lessonId: lesson.id },
+      }),
     ).resolves.toMatchObject([
       { outcome: "passed", phase: "codeCheck", reviewerRunId: null, writerRunId: draft.runId },
+      {
+        outcome: "passed",
+        phase: "firstReview",
+        reviewerRunId: expect.any(String),
+        writerRunId: draft.runId,
+      },
     ]);
 
     const [steps, stored] = await Promise.all([
@@ -239,7 +262,7 @@ describe(writeLessonContent, () => {
     const result = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
 
     expect(result).toMatchObject({ check: { lesson: written }, fixed: true, status: "published" });
-    expect(checkLessonQuality).not.toHaveBeenCalled();
+    expect(checkLessonQuality).toHaveBeenCalledOnce();
 
     expect(vi.mocked(fixLessonDraft).mock.calls[0]?.[0].problems).toStrictEqual([
       expect.objectContaining({ screen: 1, source: "check" }),
@@ -250,6 +273,57 @@ describe(writeLessonContent, () => {
     expect(steps.map((step) => step.runId)).toStrictEqual(
       steps.map((step) => (step.position === 1 ? fix.runId : draft.runId)),
     );
+  });
+
+  it("repairs a private practice before falling back to a check and recording the lost tool", async () => {
+    const user = await userFixture();
+    const { lesson, workflowRunId } = await createClaimedLesson({ ownerId: user.id });
+    const written = writtenTemperatureLesson();
+
+    const broken = withScreen(written, 5, {
+      content: "{}",
+      kind: "activity",
+      template: "numberLine",
+    });
+
+    const draft = mockDraft(broken);
+    const fixed = mockFix({ changedScreens: [], lesson: broken });
+
+    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
+      { check: { review: false }, status: "published", stepCount: 7 },
+    );
+
+    expect(fixLessonDraft).toHaveBeenCalledOnce();
+    expect(checkLessonQuality).toHaveBeenCalledOnce();
+
+    const steps = await listSteps(lesson.id);
+
+    expect(steps[5]).toMatchObject({
+      content: { question: "Why is −3 °C plus 5 degrees equal to 2 °C?" },
+      kind: "check",
+      runId: draft.runId,
+    });
+
+    const stored = await prisma.lesson.findUniqueOrThrow({
+      select: { spec: true },
+      where: { id: lesson.id },
+    });
+
+    expect(stored.spec).toMatchObject({
+      screens: temperatureSpec().screens.filter((_, index) => index !== 5),
+    });
+
+    await expect(
+      prisma.lessonQualityDecision.findMany({ where: { lessonId: lesson.id } }),
+    ).resolves.toMatchObject([
+      {
+        blocking: [
+          { reason: "invalidContent", screen: 5, stage: "repair", template: "numberLine" },
+        ],
+        phase: "practiceLoss",
+        writerRunId: fixed.runId,
+      },
+    ]);
   });
 
   it("holds back a lesson that still fails after its fix pass", async () => {
@@ -330,7 +404,7 @@ describe(writeLessonContent, () => {
     ).resolves.toBe(0);
   });
 
-  it("never reviews a private lesson, even one with math that a rewrite asks to review", async () => {
+  it("reviews private practice before publication without scheduling a second review", async () => {
     const user = await userFixture();
     const { lesson, workflowRunId } = await createClaimedLesson({ ownerId: user.id });
     mockDraft(writtenTemperatureLesson());
@@ -338,26 +412,265 @@ describe(writeLessonContent, () => {
     await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
       { check: { cite: false, review: false }, status: "published" },
     );
+
+    expect(checkLessonQuality).toHaveBeenCalledOnce();
   });
 
-  it("publishes advisory sentence length without a fix", async () => {
+  it("publishes a check and records what the writer could not ask the learner to do", async () => {
+    const { lesson, workflowRunId } = await createClaimedLesson();
+    const written = writtenTemperatureLesson();
+    const check = written.screens[7];
+
+    if (check?.kind !== "check") {
+      throw new Error("Expected a check");
+    }
+
+    const practiceGap = {
+      action: "Read the temperature on a dial",
+      limitation: "The line only moves a dot.",
+    };
+
+    mockDraft(
+      withScreen(written, 5, {
+        ...check,
+        practiceGap,
+        question: "What temperature follows the rise?",
+      }),
+    );
+
+    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
+      { check: { review: false }, status: "published" },
+    );
+
+    expect(fixLessonDraft).not.toHaveBeenCalled();
+    expect(checkLessonQuality).toHaveBeenCalledOnce();
+
+    const stored = await prisma.lesson.findUniqueOrThrow({
+      select: { spec: true },
+      where: { id: lesson.id },
+    });
+
+    expect(stored.spec).toMatchObject({
+      screens: expect.arrayContaining([
+        expect.objectContaining({
+          activityTemplate: null,
+          brief: "What temperature follows the rise?",
+          kind: "check",
+          visualKind: "none",
+        }),
+      ]),
+    });
+
+    await expect(
+      prisma.lessonQualityDecision.findFirst({
+        where: { lessonId: lesson.id, phase: "practiceLoss" },
+      }),
+    ).resolves.toMatchObject({
+      blocking: [
+        {
+          ...practiceGap,
+          reason: "missingTool",
+          screen: 5,
+          skill: expect.any(String),
+          stage: "write",
+          template: "numberLine",
+        },
+      ],
+    });
+  });
+
+  it("never saves a rejected practice even when the fixer returns it unchanged", async () => {
+    const { lesson, workflowRunId } = await createClaimedLesson();
+    const written = writtenTemperatureLesson();
+
+    mockDraft(written);
+
+    vi.mocked(checkLessonQuality).mockResolvedValueOnce(
+      review([{ fix: "Accept either direction", problem: "Rejects a valid move", screen: 5 }]),
+    );
+
+    mockFix({ changedScreens: [], lesson: written });
+
+    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
+      { check: { review: false }, status: "published" },
+    );
+
+    expect(fixLessonDraft).toHaveBeenCalledOnce();
+    expect(checkLessonQuality).toHaveBeenCalledTimes(2);
+
+    const steps = await listSteps(lesson.id);
+
+    expect(steps[5]?.kind).toBe("check");
+    expect(steps).toHaveLength(7);
+  });
+
+  it("keeps a question for the skill when the plan only gave it an activity and the reviewer rejects the repair", async () => {
+    const { lesson, workflowRunId } = await createClaimedLesson();
+    const spec = temperatureSpec();
+    const written = writtenTemperatureLesson();
+
+    spec.screens = spec.screens
+      .filter((_, index) => [0, 1, 2, 4, 5].includes(index))
+      .map((screen) => (screen.kind === "activity" ? { ...screen, kind: "application" } : screen));
+
+    await prisma.lesson.update({ data: { spec }, where: { id: lesson.id } });
+
+    const draft = {
+      ...written,
+      screens: written.screens.filter((_, index) => [0, 1, 2, 4, 5, 7].includes(index)),
+    };
+
+    const practice = draft.screens[4];
+
+    if (practice?.kind !== "activity") {
+      throw new Error("Expected the practice.");
+    }
+
+    mockDraft(draft);
+
+    mockFix({
+      changedScreens: [4],
+      lesson: withScreen(draft, 4, {
+        ...practice,
+        content: practice.content.replace("Show the rise", "Track the rise"),
+      }),
+    });
+
+    vi.mocked(checkLessonQuality).mockResolvedValue(
+      review([{ fix: "Change the case", problem: "The tool gives away the result", screen: 4 }]),
+    );
+
+    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
+      { check: { review: false }, status: "published", stepCount: 5 },
+    );
+
+    expect(vi.mocked(writeLessonDraft).mock.calls[0]?.[0].spec.screens.at(-1)).toMatchObject({
+      activityTemplate: null,
+      kind: "check",
+      skills: [0],
+    });
+
+    expect(fixLessonDraft).toHaveBeenCalledOnce();
+    expect(checkLessonQuality).toHaveBeenCalledTimes(2);
+
+    const steps = await listSteps(lesson.id);
+
+    expect(steps.at(-1)).toMatchObject({
+      content: { question: "What will the thermometer show?" },
+      kind: "check",
+    });
+
+    await expect(
+      prisma.lessonQualityDecision.findFirst({
+        where: { lessonId: lesson.id, phase: "practiceLoss" },
+      }),
+    ).resolves.toMatchObject({
+      blocking: [expect.objectContaining({ reason: "review", screen: 4 })],
+    });
+  });
+
+  it("repairs an instruction for a discarded diagram in the same call as the broken practice", async () => {
+    const { lesson, workflowRunId } = await createClaimedLesson();
+    const spec = temperatureSpec();
+
+    spec.screens = spec.screens.map((screen, index) =>
+      index === 4
+        ? { ...screen, activityTemplate: "processOrder", visualKind: "template" }
+        : screen,
+    );
+
+    await prisma.lesson.update({ data: { spec }, where: { id: lesson.id } });
+
+    const written = writtenTemperatureLesson();
+
+    const diagram = {
+      ...explanation("Rearrange the steps."),
+      explore: { content: JSON.stringify({ fields: { steps: [] } }), template: "processOrder" },
+    } as WrittenScreen;
+
+    mockDraft(
+      withScreen(withScreen(written, 4, diagram), 5, {
+        content: "{}",
+        kind: "activity",
+        template: "numberLine",
+      }),
+    );
+
+    mockFix({ changedScreens: [4, 5], lesson: written });
+
+    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
+      { status: "published" },
+    );
+
+    expect(fixLessonDraft).toHaveBeenCalledOnce();
+
+    expect(vi.mocked(fixLessonDraft).mock.calls[0]?.[0].problems).toStrictEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ problem: expect.stringContaining("fields.steps"), screen: 4 }),
+        expect.objectContaining({ screen: 5 }),
+      ]),
+    );
+
+    const stored = await prisma.lesson.findUniqueOrThrow({
+      select: { spec: true },
+      where: { id: lesson.id },
+    });
+
+    expect(stored.spec).toMatchObject({
+      screens: expect.arrayContaining([
+        expect.objectContaining({
+          activityTemplate: null,
+          brief: expect.stringContaining("Zero is just"),
+          visualKind: "none",
+        }),
+      ]),
+    });
+  });
+
+  it("blocks a dangling instruction found while reviewing the remaining lesson", async () => {
+    const { lesson, workflowRunId } = await createClaimedLesson();
+
+    const broken = withScreen(
+      withScreen(writtenTemperatureLesson(), 4, explanation("Move the dot to zero.")),
+      5,
+      { content: "{}", kind: "activity", template: "numberLine" },
+    );
+
+    mockDraft(broken);
+    mockFix({ changedScreens: [], lesson: broken });
+
+    vi.mocked(checkLessonQuality).mockResolvedValueOnce(
+      review([{ fix: "Explain without the dot", problem: "No dot to move", screen: 4 }]),
+    );
+
+    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
+      { status: "heldBack" },
+    );
+
+    expect(fixLessonDraft).toHaveBeenCalledOnce();
+    await expect(listSteps(lesson.id)).resolves.toStrictEqual([]);
+  });
+
+  it("sends a long sentence to one fix and publishes the lesson even when the fix keeps it", async () => {
     const { lesson, workflowRunId } = await createClaimedLesson();
     const long = `A rise ${"always moves the mark up the thermometer ".repeat(5)}even below zero.`;
     const draft = withScreen(writtenTemperatureLesson(), 1, explanation(long));
 
     mockDraft(draft);
+    mockFix({ changedScreens: [], lesson: draft });
 
     await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
-      { fixed: false, status: "published" },
+      { fixed: true, status: "published" },
     );
 
+    expect(fixLessonDraft).toHaveBeenCalledOnce();
+
     await expect(
-      prisma.lessonQualityDecision.findFirstOrThrow({ where: { lessonId: lesson.id } }),
+      prisma.lessonQualityDecision.findFirstOrThrow({
+        where: { lessonId: lesson.id, phase: "codeCheck" },
+      }),
     ).resolves.toMatchObject({
-      blocking: [],
-      minor: expect.arrayContaining([
-        expect.objectContaining({ code: "readingLevel", source: "code" }),
-      ]),
+      blocking: [expect.objectContaining({ code: "longSentence", source: "code" })],
     });
   });
 
@@ -379,12 +692,33 @@ describe(writeLessonContent, () => {
       planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0, stage: 1 }),
     ]);
 
+    const other = await goalFixture({ userId: user.id });
+
+    await prisma.learnerSaying.createMany({
+      data: [
+        { source: "settings", text: "Use football examples", userId: user.id },
+        { goalId: goal.id, source: "settings", text: "Use tables", userId: user.id },
+        { goalId: other.id, source: "settings", text: "Use charts", userId: user.id },
+        {
+          removedAt: new Date(),
+          source: "settings",
+          text: "Use cooking examples",
+          userId: user.id,
+        },
+      ],
+    });
+
     await learnerSourceFixture({ goalId: goal.id, sourceId: slides.id, userId: user.id });
     mockDraft(writtenTemperatureLesson());
 
     await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
       { check: { cite: true, review: false }, status: "published" },
     );
+
+    expect(vi.mocked(writeLessonDraft).mock.calls.at(-1)?.[0].lens).toStrictEqual([
+      { form: null, text: "Use football examples" },
+      { form: null, text: "Use tables" },
+    ]);
 
     expect(vi.mocked(writeLessonDraft).mock.calls.at(-1)?.[0].material).toContain(
       '<page ref="S1:2" of="Class 3, slide 2">',

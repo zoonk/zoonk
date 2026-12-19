@@ -5,7 +5,7 @@ import { isKeyboardMelody } from "@zoonk/core/library/activities/templates/_util
 import { Button } from "@zoonk/ui/components/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivitySoundNote } from "../_components/activity-sound-button";
 import { FRETBOARD_SPAN, GuitarFretboard } from "../_components/guitar-fretboard";
@@ -15,6 +15,7 @@ import { together } from "../_utils/sound-events";
 import { useFretboardLabels } from "../_utils/use-fretboard-labels";
 import { useInstrument } from "../_utils/use-instrument";
 import { useNoteNames } from "../_utils/use-music-labels";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { KeyboardFretboardHeader } from "./keyboard-fretboard-header";
 import {
@@ -33,6 +34,10 @@ import {
   voicingPitches,
 } from "./keyboard-fretboard-notes";
 import { useKeyboardListening } from "./use-keyboard-listening";
+
+const melodySchema = z.array(z.int()).max(MAX_ANSWER_ITEMS);
+const voicingSchema = z.array(z.number().nullable());
+const firstFretSchema = z.int().nonnegative();
 
 const OCTAVE = 12;
 const STRUM_GAP = 0.04;
@@ -74,19 +79,22 @@ export function GuitarOnlyBoard({
   const written = source.kind === "notes" && initial.length > 0 ? source.notes : [];
   const notes = answer?.kind === "notes" ? answer.notes : written;
 
-  const [melody, setMelody] = useState(() =>
+  const [melody, setMelody] = usePracticeState("melody", melodySchema, () =>
     notes.length > 0
       ? notes.map((note) => noteToMidi(note) ?? KEYBOARD_FROM)
       : initial.map((pitch) => KEYBOARD_FROM + pitch),
   );
 
-  const [voicing, setVoicing] = useState<GuitarVoicing>(() =>
+  const [voicing, setVoicing] = usePracticeState<GuitarVoicing>("voicing", voicingSchema, () =>
     isMelody && answer?.kind === "notes"
       ? lastFret(melody)
       : (voicingFor(initial, notes[0]) ?? (isMelody ? lastFret(melody) : NO_STRINGS)),
   );
 
-  const [firstFret, setFirstFret] = useState(() => fretWindowStart(voicing, FRETBOARD_SPAN));
+  const [firstFret, setFirstFret] = usePracticeState("firstFret", firstFretSchema, () =>
+    fretWindowStart(voicing, FRETBOARD_SPAN),
+  );
+
   const played = isMelody ? melody.map((midi) => midi % OCTAVE) : voicingPitches(voicing);
   const expectedSet = expectedPitches(expected, targetPitches(fields.target));
   const showAnswer = isChecked && (check.kind === "interaction" || Boolean(fields.byEar));

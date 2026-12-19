@@ -15,11 +15,48 @@ final class CodeHints {
   let lessonID: String
   let template: String
   private let onShown: () -> Void
+  private let work: ActivityWork?
+  var isPractice: Bool { work != nil }
 
-  init(lessonID: String, template: String, onShown: @escaping () -> Void) {
+  private struct Ladder: Codable, Equatable {
+    let failed: Bool
+    let hint: Components.Schemas.ActivityHint?
+    let previous: String?
+    let solution: Bool
+    let written: Int
+
+    func encode(to encoder: Encoder) throws {
+      var values = encoder.container(keyedBy: CodingKeys.self)
+      try values.encode(failed, forKey: .failed)
+      try values.encode(hint, forKey: .hint)
+      try values.encodeIfPresent(previous, forKey: .previous)
+      try values.encode(solution, forKey: .solution)
+      try values.encode(written, forKey: .written)
+    }
+  }
+
+  private func save() {
+    let hint = progress.visible.map {
+      Components.Schemas.ActivityHint(focus: focus.map { .init(value1: $0) }, text: $0)
+    }
+    work?.set(
+      Ladder(
+        failed: progress.failedOnce, hint: hint, previous: progress.previous,
+        solution: progress.solution, written: progress.written), for: "ladder")
+  }
+
+  init(lessonID: String, template: String, work: ActivityWork? = nil, onShown: @escaping () -> Void)
+  {
     self.onShown = onShown
     self.lessonID = lessonID
     self.template = template
+    self.work = work
+    if let ladder: Ladder = work?.value("ladder") {
+      progress = CodeHintProgress(
+        written: ladder.written, solution: ladder.solution, failed: ladder.failed,
+        previous: ladder.previous, visible: ladder.hint?.text)
+      focus = ladder.hint?.focus?.value1
+    }
   }
 
   func focused(_ kind: Components.Schemas.ActivityHintFocus.KindPayload) -> Int? {
@@ -30,6 +67,7 @@ final class CodeHints {
     progress.change()
     problem = nil
     focus = nil
+    if progress.asked { save() }
   }
 
   func rerun() {
@@ -57,6 +95,7 @@ final class CodeHints {
 
   func resolve(_ result: CodeHintOutcome?) {
     request = nil
+    defer { save() }
     switch result {
     case .hinted(let hint):
       if progress.receive(hint.text) {
@@ -83,27 +122,30 @@ final class CodeHints {
 /// The visit owns a tap through a change of panes. Only the lesson player installs this adapter.
 struct LessonCodeHints: ViewModifier {
   @State private var hints: CodeHints?
+  let personal: Bool
   let result: LessonStepResult?
   let load: (CodeHintRequest) async -> CodeHintOutcome?
 
   init(
-    state: LessonPlayerState, step: LessonStep, onShown: @escaping () -> Void,
+    state: LessonPlayerState, step: LessonStep, work: ActivityWork, onShown: @escaping () -> Void,
     load: @escaping (CodeHintRequest) async -> CodeHintOutcome?
   ) {
+    personal = step.practice == nil || state.personalHints
     self.load = load
     result = state.currentResult
     if state.quickCheck == nil, case .activity(let activity) = step.content,
-      activity.template == "codeRunner" || activity.template == "sqlPlayground"
+      activity.renderer?.personalHints == true
     {
       _hints = State(
         initialValue: CodeHints(
-          lessonID: state.lessonId, template: activity.template, onShown: onShown))
+          lessonID: state.lessonId, template: activity.template,
+          work: step.practice == nil ? nil : work, onShown: onShown))
     }
   }
 
   func body(content: Content) -> some View {
     content
-      .environment(hints)
+      .environment(personal ? hints : nil)
       .task(id: result == nil ? hints?.request?.id : nil) {
         guard let hints, let request = hints.request, result == nil else { return }
         let outcome = await load(request)
@@ -129,15 +171,24 @@ struct CodeHintButton: View {
   var body: some View {
     let progress = hints.progress
     let waiting =
-      !checked && !running && !progress.asked && !progress.offered && scenePhase == .active
+      !hints.isPractice && !checked && !running && !progress.asked && !progress.offered
+      && scenePhase == .active
     BusyButton(isBusy: progress.pending && !checked, icon: progress.solution ? .code : .explain) {
       hints.ask(work: work, complete: complete)
     } label: {
       ZStack {
         Text("Hint", tableName: "ActivitiesCode", comment: "Ask for a hint on this program")
           .opacity(progress.solution ? 0 : 1).accessibilityHidden(progress.solution)
-        Text("Solution", tableName: "ActivitiesCode", comment: "Reveal the working code")
-          .opacity(progress.solution ? 1 : 0).accessibilityHidden(!progress.solution)
+        Group {
+          if hints.isPractice {
+            Text(
+              "Show solution", tableName: "Player",
+              comment: "Finish a practice without a score and show how it works")
+          } else {
+            Text("Solution", tableName: "ActivitiesCode", comment: "Reveal the working code")
+          }
+        }
+        .opacity(progress.solution ? 1 : 0).accessibilityHidden(!progress.solution)
       }
     }
     .buttonStyle(.outline)
@@ -160,13 +211,16 @@ struct CodeHintButton: View {
 }
 
 struct ActivityHintRow<Content: View>: View {
+  @Environment(LearnerSummaryStore.self) private var summary: LearnerSummaryStore?
   @ViewBuilder let content: Content
 
   var body: some View {
     Label {
       content.typeStyle(.body)
     } icon: {
-      Image(systemName: "lightbulb").foregroundStyle(.vizHighlight)
+      let buddy = summary?.summary.value?.buddy ?? BuddyLook()
+      BuddyFace(kind: buddy.kind, glasses: buddy.glasses).frame(width: 24, height: 24)
+        .accessibilityHidden(true)
     }
   }
 }
@@ -184,6 +238,7 @@ struct CodeHintNote: View {
   @Environment(CodeHints.self) private var hints: CodeHints?
   let checked: Bool
   var authored: String?
+  var inBar = false
   @State private var noteHeight: CGFloat = 40
   static let id = "code-hint"
 
@@ -216,7 +271,7 @@ struct CodeHintNote: View {
       .accessibilityHidden(checked || empty)
       .id(Self.id)
       .background {
-        if !checked, let message = problem == nil ? text : "problem" {
+        if !inBar, !checked, let message = problem == nil ? text : "problem" {
           Color.clear.preference(key: HintNoteShown.self, value: HintNoteShown(text: message))
         }
       }

@@ -2,7 +2,6 @@ import { DemoCall } from "@/components/demo/demo-call";
 import { DemoCertificatePage } from "@/components/demo/demo-certificate";
 import { DemoDuel } from "@/components/demo/demo-duel";
 import { DemoHost, OnDevice } from "@/components/demo/demo-host";
-import { DemoLesson } from "@/components/demo/demo-lesson";
 import { DemoMindMaps } from "@/components/demo/demo-mind-maps";
 import { DemoPlan } from "@/components/demo/demo-plan";
 import { DemoPlanPath } from "@/components/demo/demo-plan-path";
@@ -17,6 +16,7 @@ import {
   DemoWritingCriterion,
   DemoWritingResult,
 } from "@/components/demo/demo-writing";
+import { DemoLesson } from "@/components/demo/lazy-demo-lesson";
 import { NotFoundPage, getNotFoundMetadata } from "@/components/errors/not-found-page";
 import { getMarketingName } from "@/components/marketing/marketing-names";
 import { PublicNotFound } from "@/components/public/public-not-found";

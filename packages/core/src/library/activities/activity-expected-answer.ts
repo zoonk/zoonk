@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { toleranceSchema } from "./activity-schemas";
+import { namedValueSchema, toleranceSchema } from "./activity-schemas";
 
 const cellSchema = z.union([z.string(), z.number(), z.null()]);
 
@@ -102,7 +102,19 @@ const activityExpectedAnswerSchema = z
       .meta({ id: "ActivityExpectedRows" }),
     z
       .object({
-        ids: z.array(z.string()).meta({ description: "The ids to select, in any order" }),
+        count: z
+          .int()
+          .positive()
+          .optional()
+          .meta({
+            description:
+              "Number of distinct selections required when any subset of this size is correct",
+          }),
+        ids: z
+          .array(z.string())
+          .meta({
+            description: "Accepted ids in any order. All are required when count is absent.",
+          }),
         kind: z.literal("selection"),
       })
       .meta({ id: "ActivityExpectedSelection" }),
@@ -140,7 +152,11 @@ export const activityExpectedSchema = z
       .object({ answer: activityExpectedAnswerSchema, kind: z.literal("interaction") })
       .meta({ id: "ActivityExpectedInteraction" }),
     z
-      .object({ kind: z.literal("numeric"), value: z.number() })
+      .object({
+        inputs: z.array(namedValueSchema).optional(),
+        kind: z.literal("numeric"),
+        value: z.number(),
+      })
       .meta({ id: "ActivityExpectedNumeric" }),
   ])
   .meta({ id: "ActivityExpected" });

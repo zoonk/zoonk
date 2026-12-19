@@ -445,6 +445,7 @@ object AppLink {
             "privacy" -> AppRoute.PrivacySettings
             "reminders" -> AppRoute.Reminders
             "about-you" -> AppRoute.AboutYou
+            "how-you-learn" -> AppRoute.HowYouLearn
             else -> null
         }
 

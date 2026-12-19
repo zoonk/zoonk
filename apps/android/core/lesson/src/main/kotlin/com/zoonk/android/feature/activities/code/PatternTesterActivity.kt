@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +29,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,7 +70,10 @@ import com.zoonk.android.feature.activities.ActivityExpression
 import com.zoonk.android.feature.activities.ActivityHintRow
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
-import com.zoonk.android.feature.activities.LineMarker
+import com.zoonk.android.feature.activities.PracticeProgress
+import com.zoonk.android.feature.activities.PracticeTool
+import com.zoonk.android.feature.activities.rememberWork
+import com.zoonk.android.feature.activities.rememberWorkText
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.answerTone
@@ -92,10 +93,18 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterField
 import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFields.PlayableLibraryStepActivityContentPatternTesterFieldsRegexValue as RegexFieldsValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFieldsFormula as FormulaFields
 import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFieldsRegex as RegexFields
-import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFieldsRegexHintsInner as PatternHint
+import com.zoonk.api.models.TutorActivityPatternTesterFieldsRegexHintsInner as PatternHint
 
 val patternTesterRenderer =
     ActivityRenderer(
+        practice =
+            PracticeTool(solution = { content ->
+                when (val fields = (content as PatternTesterContent).value.fields) {
+                    is FormulaFieldsValue -> patternAnswer(fields.value.solution)
+                    is RegexFieldsValue -> patternAnswer(fields.value.solution)
+                    else -> null
+                }
+            }),
         badge = { null },
         canvas = { PatternTesterActivity(it) },
         explain = ActivityExplain({ !it.isCorrect }) { PatternTesterExplain(it) },
@@ -144,7 +153,8 @@ private fun formulaPlaceholder(
 
 @Composable
 private fun PatternTesterActivity(props: ActivityProps) {
-    val fields = (props.content as PatternTesterContent).value.fields
+    val content = (props.content as PatternTesterContent).value
+    val fields = content.fields
     val regex = (fields as? RegexFieldsValue)?.value
     val formula = (fields as? FormulaFieldsValue)?.value
     val names = formulaInputNames(formula?.examples.orEmpty())
@@ -152,7 +162,10 @@ private fun PatternTesterActivity(props: ActivityProps) {
     val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
     val focus = remember { FocusRequester() }
     val value =
-        rememberTextFieldState(if (props.isExploring) regex?.solution ?: formula?.solution.orEmpty() else props.answer.pattern.orEmpty())
+        rememberWorkText(
+            "pattern",
+            if (props.isExploring) regex?.solution ?: formula?.solution.orEmpty() else props.answer.pattern.orEmpty(),
+        )
     val pattern = value.text.toString()
     val isEmpty = pattern.jsTrim().isEmpty()
     val reading = remember(formula, pattern) { if (formula == null || isEmpty) null else readFormula(pattern, names) }
@@ -167,11 +180,17 @@ private fun PatternTesterActivity(props: ActivityProps) {
         } else {
             regexResults(regex, pattern) { tested ->
                 if (canAnswer && pattern == value.text.toString() && !isEmpty) {
-                    onAnswerChange(if (tested) patternAnswer(pattern) else null)
+                    val ready = tested is RegexTest.Tested || tested == RegexTest.Unavailable
+                    onAnswerChange(if (ready) patternAnswer(pattern) else null)
                 }
             }
         }
     val formulaPassing = formulaResults?.count(FormulaResult::passes)
+    val samples = (regexResults as? RegexTest.Tested)?.let { it.shouldMatch + it.shouldNotMatch }
+    PracticeProgress(
+        formulaPassing ?: samples?.count(SampleResult::passes) ?: 0,
+        !isEmpty && (formulaResults?.any { !it.passes } == true || samples?.any { !it.passes } == true),
+    )
     val description =
         stringResource(
             when {
@@ -222,7 +241,7 @@ private fun PatternTesterActivity(props: ActivityProps) {
                 FormulaExamples(formula, names, formulaResults)
             }
         }
-        if (!props.isExploring) {
+        if (!props.isExploring && content.practice == null) {
             PatternHints(
                 regex?.hints ?: formula?.hints.orEmpty(),
                 props.isChecked,
@@ -329,7 +348,7 @@ private fun PatternField(
 private fun regexResults(
     fields: RegexFields,
     pattern: String,
-    onTested: (Boolean) -> Unit,
+    onTested: (RegexTest?) -> Unit,
 ): RegexTest? {
     val report by rememberUpdatedState(onTested)
     val sandbox = LocalCodeSandbox.current
@@ -341,10 +360,10 @@ private fun regexResults(
             results = null
             return@LaunchedEffect
         }
-        report(false)
+        report(null)
         val tested = sandbox.testRegex(pattern, fields.shouldMatch, fields.shouldNotMatch)
         results = tested
-        report(tested is RegexTest.Tested || tested == RegexTest.Unavailable)
+        report(tested)
     }
     return results
 }
@@ -738,7 +757,7 @@ private fun PatternHints(
     isLocked: Boolean,
     literalNumbers: Boolean,
 ) {
-    var shown by rememberSaveable { mutableIntStateOf(0) }
+    var shown by rememberWork("shown") { mutableIntStateOf(0) }
     if (hints.isEmpty()) return
     // The hints a learner asked for stay through a check; the rest are in Explain.
     val visible = hints.take(shown.coerceIn(0, hints.size))

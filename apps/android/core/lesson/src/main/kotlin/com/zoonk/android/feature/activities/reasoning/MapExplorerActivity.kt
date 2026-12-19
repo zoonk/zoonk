@@ -58,6 +58,7 @@ import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.maps.BaseMap
 import com.zoonk.android.feature.maps.BaseMapDrawing
 import com.zoonk.android.feature.maps.BaseMapLegendItem
@@ -75,7 +76,7 @@ import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ActivityBaseMapPlacesInner
-import com.zoonk.api.models.PlayableLibraryStepActivityContentMapExplorerFieldsPlacesInner
+import com.zoonk.api.models.TutorActivityMapExplorerFieldsPlacesInner
 import kotlin.math.floor
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMapExplorerValue as MapExplorerContent
 
@@ -83,10 +84,11 @@ val mapExplorerRenderer =
     ActivityRenderer(
         badge = { null },
         canvas = { MapExplorerActivity(it) },
+        practice = regionPractice,
         showsData = { true },
     )
 
-private typealias Place = PlayableLibraryStepActivityContentMapExplorerFieldsPlacesInner
+private typealias Place = TutorActivityMapExplorerFieldsPlacesInner
 internal typealias ProjectedPlace = ActivityBaseMapPlacesInner
 
 @Composable
@@ -112,8 +114,12 @@ private fun MapExplorerActivity(props: ActivityProps) {
     val baseMap = props.baseMap
     val map = remember(maps, baseMap?.baseMapId) { baseMap?.let { maps?.drawn(it.baseMapId) } }
 
+    if (map == null && maps != null && baseMap != null) LaunchedEffect(baseMap.baseMapId) { maps.prepare(listOf(baseMap.baseMapId)) }
+    fields.target?.let {
+        RegionPractice(props, fields.baseMapId, it, map)
+        return
+    }
     if (map == null || baseMap == null) {
-        if (maps != null && baseMap != null) LaunchedEffect(baseMap.baseMapId) { maps.prepare(listOf(baseMap.baseMapId)) }
         ActivityCanvas {
             Text(
                 stringResource(R.string.activities_reasoning_map_unavailable),
@@ -124,8 +130,8 @@ private fun MapExplorerActivity(props: ActivityProps) {
         return
     }
 
-    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
-    var visited by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var selectedId by rememberWork("selectedId") { mutableStateOf<String?>(null) }
+    var visited by rememberWork("visited") { mutableStateOf(listOf<String>()) }
     val places = fields.places
     val name = baseMapName(fields.baseMapId)?.let { stringResource(it) }.orEmpty()
     val note = baseMapNote(fields.baseMapId)?.let { stringResource(it) }

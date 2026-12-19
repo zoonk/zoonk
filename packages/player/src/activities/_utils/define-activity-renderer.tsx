@@ -1,3 +1,4 @@
+import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import {
   type ActivityContentFor,
   type ActivityStepContent,
@@ -9,12 +10,41 @@ import { type ActivityBadgeKind } from "../_components/activity-badge";
 import {
   type ActivityCheckedProps,
   type ActivityRenderer,
+  type ActivityStepProps,
   type AnyActivityCheckedProps,
   type AnyActivityRendererProps,
 } from "../activity-renderer";
 
+type Answer = ActivityStepProps["answer"];
+
+type ResultPresentation = {
+  title: (id: string) => React.ReactNode;
+  feedback?: (explanation: React.ReactNode) => React.ReactNode;
+};
+
+export type ActivityPractice<TId extends ActivityTemplateId> = {
+  distance?: (content: ActivityContentFor<TId>, answer: Answer) => number | undefined;
+  result?: (
+    content: ActivityContentFor<TId>,
+    readings?: ActivityReadings,
+  ) => ResultPresentation | undefined;
+};
+
 export type ActivityRendererEntry<TId extends ActivityTemplateId> = {
   answersOnCanvas: boolean;
+  sandbox: boolean;
+  restoreOnServer: boolean;
+  usePractice: (content: ActivityStepContent) => {
+    distance: (answer: Answer) => number | undefined;
+    result: (readings?: ActivityReadings) => ResultPresentation | undefined;
+  };
+  loadPractice: () => void;
+  numericQuestionAsTitle: (content: ActivityStepContent) => boolean;
+  canvasAnswer: (
+    content: ActivityStepContent,
+    answer: Answer,
+    shownAnswer: Answer,
+  ) => Answer | undefined;
   badge: (content: ActivityStepContent) => ActivityBadgeKind | null;
   Canvas: (props: AnyActivityRendererProps) => React.ReactNode;
   Explain: (props: AnyActivityCheckedProps) => React.ReactNode;
@@ -50,12 +80,26 @@ function isTemplate<TId extends ActivityTemplateId>(
  */
 export function defineActivityRenderer<TId extends ActivityTemplateId>({
   answersOnCanvas = false,
+  sandbox = false,
+  restoreOnServer = false,
+  numericQuestionAsTitle,
+  practice,
+  canvasAnswer,
   badge,
   explain,
   load,
   template,
 }: {
   answersOnCanvas?: boolean;
+  sandbox?: boolean;
+  restoreOnServer?: boolean;
+  numericQuestionAsTitle?: (content: ActivityContentFor<TId>) => boolean;
+  practice?: () => Promise<ActivityPractice<TId>>;
+  canvasAnswer?: (
+    content: ActivityContentFor<TId>,
+    answer: Answer,
+    shownAnswer: Answer,
+  ) => Answer | undefined;
   badge?: ActivityBadgeKind | ((content: ActivityContentFor<TId>) => ActivityBadgeKind | null);
   explain?: {
     load: () => Promise<ComponentType<ActivityCheckedProps<TId>>>;
@@ -76,6 +120,19 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
     }
 
     return <Renderer {...props} content={content} />;
+  }
+
+  const practicePiece = practice ? createOnDemand(practice) : null;
+
+  function usePractice(content: ActivityStepContent) {
+    const piece = practicePiece?.useRequiredModule();
+
+    return {
+      distance: (answer: Answer) =>
+        isTemplate(content, template) ? piece?.distance?.(content, answer) : undefined,
+      result: (readings?: ActivityReadings) =>
+        isTemplate(content, template) ? piece?.result?.(content, readings) : undefined,
+    };
   }
 
   const explainPiece = explain ? createOnDemand(explain.load) : null;
@@ -109,9 +166,17 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
     Explain,
     answersOnCanvas,
     badge: badgeFor,
+    canvasAnswer: (content, answer, shownAnswer) =>
+      isTemplate(content, template) ? canvasAnswer?.(content, answer, shownAnswer) : undefined,
     explains,
     load: renderer.load,
     loadExplain: () => void explainPiece?.load(),
+    loadPractice: () => void practicePiece?.load(),
+    numericQuestionAsTitle: (content) =>
+      isTemplate(content, template) && numericQuestionAsTitle?.(content) === true,
+    restoreOnServer,
+    sandbox,
     template,
+    usePractice,
   };
 }

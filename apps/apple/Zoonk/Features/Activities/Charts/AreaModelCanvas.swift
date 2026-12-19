@@ -21,7 +21,7 @@ struct AreaModelFields: Decodable, Hashable, Sendable {
 }
 
 /// Mirrors main's `area-model-cuts.ts`.
-struct AreaModelSide: Hashable, Sendable {
+struct AreaModelSide: Codable, Hashable, Sendable {
   var cuts: [Double]
   let step: Double
   let total: Double
@@ -69,7 +69,9 @@ struct AreaModelCanvas: View {
   init(context: ActivityCanvasContext, fields: AreaModelFields) {
     self.context = context
     self.fields = fields
-    _sides = ActivityState(wrappedValue: fields.sides.map(AreaModelSide.init), "sides")
+    _sides = ActivityState(
+      wrappedValue: fields.sides.map(AreaModelSide.init), "sides",
+      accepts: { $0.count == fields.sides.count })
   }
 
   private var isChecked: Bool {

@@ -31,15 +31,7 @@ async function boundedGrade<T>(ms: number, request: () => Promise<T>): Promise<T
   return settled?.status === "settled" ? settled.value : null;
 }
 
-export function useStepGrading({
-  adapters,
-  dispatch,
-  ensureRun,
-  hold,
-  keepGrade,
-  resendUnsaved,
-  state,
-}: {
+type Grading = {
   adapters: LessonPlayerAdapters;
   dispatch: Dispatch<LessonPlayerAction>;
   ensureRun: () => Promise<{ runId: string } | null>;
@@ -47,7 +39,40 @@ export function useStepGrading({
   keepGrade: <T>(grade: { request: Promise<T>; stepId: string }) => Promise<T>;
   resendUnsaved: () => Promise<boolean>;
   state: LessonPlayerState;
-}) {
+};
+
+function retryPractice({ adapters, dispatch, ensureRun, resendUnsaved, state }: Grading) {
+  return async function submitRetry({ answer, step }: CheckContext) {
+    const run = await ensureRun();
+
+    if (!run || !(await resendUnsaved())) {
+      return false;
+    }
+
+    const { position } = state;
+
+    const outcome = await adapters.checkStep({
+      answer,
+      attemptId: crypto.randomUUID(),
+      durationMs: 0,
+      retryRound: state.queue.indexOf(step.id) === position ? 0 : 1,
+      runId: run.runId,
+      stepId: step.id,
+      usedHelp: false,
+    });
+
+    if (outcome.status !== "checked") {
+      return false;
+    }
+
+    const result = fromServerCheck({ answerText: null, result: outcome.result });
+    dispatch({ answer, position, result, stepId: step.id, type: "practiceRetried" });
+    return true;
+  };
+}
+
+export function useStepGrading(options: Grading) {
+  const { adapters, dispatch, ensureRun, hold, keepGrade, resendUnsaved, state } = options;
   const pendingRef = useRef(new Map<string, PendingAttempt>());
 
   const recordInBackground = useCallback(
@@ -199,5 +224,10 @@ export function useStepGrading({
     [adapters, dispatch, ensureRun, keepGrade, resendUnsaved, state.phase, state.steps],
   );
 
-  return { gradeOnServer, recordInBackground, submitSpokenAnswer };
+  return {
+    gradeOnServer,
+    recordInBackground,
+    submitRetry: retryPractice(options),
+    submitSpokenAnswer,
+  };
 }

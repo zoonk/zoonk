@@ -143,6 +143,55 @@ describe(fixLessonDraft, () => {
     });
   });
 
+  it("keeps the explanation and summary intact when only the practice failed", async () => {
+    const plan = spec(3);
+    const activity = { content: "{}", kind: "activity", template: "numberLine" } as const;
+    const repaired = { ...activity, content: '{"prompt":"Move the point"}' };
+
+    plan.screens[1] = {
+      activityTemplate: "numberLine",
+      brief: "Move the point.",
+      kind: "activity",
+      skills: [0],
+      visual: null,
+      visualKind: "template",
+    };
+
+    vi.mocked(generateText).mockResolvedValueOnce(
+      createGenerateTextResult({
+        screens: [
+          { ...explanation("Look at the point"), screen: 1 },
+          { ...repaired, screen: 2 },
+        ],
+        summary: { ideas: [{ label: "Point", text: "Use the slider." }], shape: "hub" },
+      }),
+    );
+
+    const { data, userPrompt } = await fixLessonDraft({
+      activityTemplates: [],
+      chapterTitle: "Chapter",
+      country: null,
+      courseTitle: "Course",
+      language: "en",
+      lesson: {
+        ...lesson,
+        screens: [explanation("Independent fact"), activity, explanation("Another fact")],
+      },
+      level: "beginner",
+      model: "anthropic/claude-opus-5.5",
+      problems: [{ problem: "Missing fields", screen: 1, source: "check" }],
+      spec: plan,
+    });
+
+    expect(userPrompt).not.toContain("Independent fact");
+    expect(data.changedScreens).toStrictEqual([1]);
+
+    expect(data.lesson).toStrictEqual({
+      screens: [explanation("Independent fact"), repaired, explanation("Another fact")],
+      summary: lesson.summary,
+    });
+  });
+
   it("fills a planned screen the draft left out and takes a new summary, repaired", async () => {
     vi.mocked(generateText).mockResolvedValueOnce(
       createGenerateTextResult({

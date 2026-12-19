@@ -58,6 +58,10 @@ function interactionAnswer({
 export function activityAnswer(content: ActivityStepContent): ActivityAnswer | null {
   const expected = getActivityExpected(content);
 
+  if (expected?.kind === "numeric" && expected.inputs) {
+    return { inputs: expected.inputs, kind: "inputs" };
+  }
+
   return expected?.kind === "interaction"
     ? interactionAnswer({ content, expected: expected.answer })
     : expected;
@@ -117,6 +121,7 @@ function missedInteraction(answer: ActivityAnswer): ActivityAnswer | null {
     case "molecule":
       return weakerMolecule(answer);
     case "choice":
+    case "inputs":
     case "revealed":
       return null;
     default:
@@ -126,6 +131,15 @@ function missedInteraction(answer: ActivityAnswer): ActivityAnswer | null {
 
 /** A template whose answer is one pick has no part to drop: its miss is another pick. */
 function missedPick(content: ActivityStepContent): ActivityAnswer | null {
+  if (content.template === "markText") {
+    const other = content.fields.passages.find((item) => !item.target);
+    const right = activityAnswer(content);
+
+    return other && right?.kind === "selection"
+      ? { ids: [other.id, ...right.ids.slice(1)], kind: "selection" }
+      : null;
+  }
+
   if (content.template === "argumentBuilder") {
     const weak = content.fields.evidence.find((item) => !item.isStrong);
     const strong = content.fields.reasoning.find((item) => item.isStrong);

@@ -3,6 +3,7 @@ import Foundation
 /// Mirrors core's `gradeStepAnswer`, so feedback is instant. When the server's verdict differs,
 /// it replaces this one (`LessonPlayerState.confirm`).
 public struct LocalGrade: Codable, Hashable, Sendable {
+  public var unscored: Bool?
   public let isCorrect: Bool
   public let answerText: String?
   public let correctAnswer: String?
@@ -25,6 +26,8 @@ public enum LessonGrading {
     _ answer: LessonAnswer,
     step: LessonStep,
     locale: Locale,
+    controlValue: Double? = nil,
+    readingText: (answer: String?, correct: String?)? = nil,
     gradeActivity: ((ActivityStepContent, ActivityAnswer) -> Bool)? = nil
   ) -> LocalGrade? {
     switch (step.content, answer) {
@@ -35,7 +38,8 @@ public enum LessonGrading {
         content.options.map { ($0.id, $0.text, $0.isCorrect, $0.reason) }, optionId: optionId)
     case (.activity(let content), .activity(let activityAnswer)):
       return gradeActivityAnswer(
-        content, answer: activityAnswer, locale: locale, gradeInteraction: gradeActivity)
+        content, answer: activityAnswer, locale: locale, controlValue: controlValue,
+        readingText: readingText, gradeInteraction: gradeActivity)
     case (.spokenAnswer(_, let listening?), .listening):
       return gradeExercise(listening, answer: answer)
     case (.language(let exercise, _), _):
@@ -87,9 +91,22 @@ public enum LessonGrading {
     _ content: ActivityStepContent,
     answer: ActivityAnswer,
     locale: Locale,
+    controlValue: Double?,
+    readingText: (answer: String?, correct: String?)?,
     gradeInteraction: ((ActivityStepContent, ActivityAnswer) -> Bool)?
   ) -> LocalGrade? {
+    if content.practice != nil && (answer.kind == "revealed" || content.check.isExplore) {
+      if content.check.isExplore {
+        guard let tool = content.tool, tool.explores, tool.complete(answer)
+        else { return nil }
+      }
+      var grade = LocalGrade(
+        isCorrect: false, answerText: nil, correctAnswer: nil, feedback: content.check.explanation)
+      grade.unscored = true
+      return grade
+    }
     switch content.check {
+    case .explore: return nil
     case .choice(_, let options, _, _):
       guard answer.kind == "choice", let optionId = answer.optionId else {
         return nil
@@ -98,12 +115,26 @@ public enum LessonGrading {
       return gradeOptions(
         options.map { ($0.id, $0.text, $0.isCorrect, $0.reason) }, optionId: optionId)
     case .numeric(_, let expected, let tolerance, let unit, let explanation, _, _):
-      guard let value = answer.number else {
+      guard let value = controlValue ?? answer.number else {
         return nil
       }
 
-      let isCorrect = isNumericAnswerRight(
-        value, expected: expected, tolerance: tolerance, minTolerance: content.minTolerance)
+      let isCorrect =
+        if controlValue != nil {
+          content.tool?.explores == true
+            ? value == expected
+            : ([tolerance] + [content.minTolerance].compactMap { $0 }).contains {
+              isWithin(value, of: expected, tolerance: $0)
+            }
+        } else {
+          isNumericAnswerRight(
+            value, expected: expected, tolerance: tolerance, minTolerance: content.minTolerance)
+        }
+      if let readingText {
+        return LocalGrade(
+          isCorrect: isCorrect, answerText: readingText.answer,
+          correctAnswer: isCorrect ? nil : readingText.correct, feedback: explanation)
+      }
       let checked = checkedNumber(value, in: content, isCorrect: isCorrect)
       let right = content.roundedAnswer ?? ActivityRoundedAnswer(places: nil, value: expected)
       let rightDigits =

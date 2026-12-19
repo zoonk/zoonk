@@ -46,12 +46,24 @@ export function isPlannedActivity({
   return kind === "activity" || (kind === "application" && Boolean(activityTemplate));
 }
 
+export function asRetrievalCheck(screen: LessonScreen): LessonScreen {
+  return { ...screen, activityTemplate: null, kind: "check", visual: null, visualKind: "none" };
+}
+
 export type LessonSpec = {
   title: string;
   description: string;
   canDo: string;
   skills: LessonSpecSkill[];
   screens: LessonScreen[];
+  practiceLosses?: {
+    screen: number;
+    template: string;
+    reason: "extraApplication" | "unknownTemplate" | "wrongKind" | "missingTool";
+    action?: string;
+    limitation?: string;
+    skill?: string;
+  }[];
   /** Computed from the screen plan, never written by a model. */
   estimatedMinutes: number;
   /** A second take's opening wrong answer: its number in the list the plan was given, from 1. */
@@ -119,15 +131,17 @@ function getShapeIssues(spec: LessonSpec) {
   const { screens } = spec;
   const hooks = screens.filter((screen) => screen.kind === "hook").length;
   const applications = screens.filter((screen) => screen.kind === "application").length;
+  const application = screens.findIndex((screen) => screen.kind === "application");
 
   return [
     (screens[0]?.kind !== "hook" || hooks !== 1) && {
       code: "hook" as const,
       detail: "The lesson must open with exactly one hook screen.",
     },
-    (applications !== 1 || screens.at(-1)?.kind !== "application") && {
+    (applications !== 1 ||
+      screens.slice(application + 1).some((screen) => screen.kind !== "check")) && {
       code: "application" as const,
-      detail: `Has ${applications} application screens; a lesson ends with exactly one.`,
+      detail: `Has ${applications} application screens; plan exactly one followed only by retrieval checks.`,
     },
     screens.some((screen) => screen.kind === "activity" && !screen.activityTemplate) && {
       code: "activityTemplate" as const,

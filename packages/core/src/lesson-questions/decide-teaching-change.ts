@@ -1,0 +1,131 @@
+import "server-only";
+import { isUuid } from "@zoonk/utils/uuid";
+import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
+import { getLearningProfileCacheTag } from "../cache/tags";
+import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
+import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
+import { changeSaying, writeSaying } from "../profile/sayings/_utils/saying-writes";
+import { getSession } from "../users/get-session";
+import { toTeachingChangeView, toTutorFigureView } from "./figures/teaching-change-view";
+import {
+  type TeachingChangeAnswerView,
+  type TeachingChangeDecision,
+} from "./teaching-change-contract";
+
+type Outcome =
+  | ({ status: "updated" } & TeachingChangeAnswerView)
+  | { status: "notFound" | "unauthorized" | "conflict" | "drawing" };
+
+export async function decideTeachingChange({
+  changeId,
+  decision,
+}: {
+  changeId: string;
+  decision: TeachingChangeDecision;
+}): Promise<Outcome> {
+  const session = await getSession();
+
+  if (!session) {
+    return { status: "unauthorized" };
+  }
+
+  if (!isUuid(changeId)) {
+    return { status: "notFound" };
+  }
+
+  const userId = session.user.id;
+
+  const result = await writeLearnerChange<Outcome>({ userId }, async (tx) => {
+    const found = await tx.teachingChange.findFirst({
+      include: { question: { select: { figure: true } } },
+      where: { goal: { userId }, id: changeId, question: { thread: { userId } }, userId },
+    });
+
+    const figure = toTutorFigureView(found?.question.figure ?? null);
+
+    if (!found || !figure) {
+      return unchanged({ status: "notFound" as const });
+    }
+
+    const change = toTeachingChangeView({ change: found, figure });
+
+    if (change.status === decision.status) {
+      return unchanged({ change, figure, status: "updated" as const });
+    }
+
+    const { goalId, sayingId, text, questionId } = found;
+
+    if (decision.status === "applied") {
+      if (figure.status === "drawing") {
+        return unchanged({ status: "drawing" as const });
+      }
+
+      const stepId = found.question.figure?.stepId;
+
+      if (!stepId || !change.canApply) {
+        return unchanged({ status: "conflict" as const });
+      }
+
+      const step = await tx.step.findFirst({
+        select: { id: true },
+        where: {
+          ...CURRENT_STEPS,
+          id: stepId,
+          lesson: { ...libraryRowsVisibleTo(userId), contentStatus: "completed" },
+        },
+      });
+
+      if (!step) {
+        return unchanged({ status: "conflict" as const });
+      }
+
+      const existing = await tx.learnerSaying.findFirst({
+        select: { id: true },
+        where: {
+          goalId,
+          removedAt: null,
+          source: "buddy",
+          teachingChanges: { some: { status: "applied" } },
+          text,
+          userId,
+        },
+      });
+
+      const saying =
+        existing ??
+        (await writeSaying(tx, { goalId, source: "buddy", sourceRef: questionId, text, userId }));
+
+      await tx.teachingChange.update({
+        data: { decidedAt: new Date(), sayingId: saying.id, status: "applied" },
+        where: { id: changeId },
+      });
+    } else {
+      if (change.status !== "applied" || !sayingId) {
+        return unchanged({ status: "conflict" as const });
+      }
+
+      const another = await tx.teachingChange.findFirst({
+        select: { id: true },
+        where: { id: { not: changeId }, sayingId, status: "applied", userId },
+      });
+
+      if (another) {
+        await tx.teachingChange.update({
+          data: { decidedAt: new Date(), status: "undone" },
+          where: { id: changeId },
+        });
+      } else {
+        await changeSaying(tx, { id: sayingId, text: null, userId });
+      }
+    }
+
+    return { change: { ...change, status: decision.status }, figure, status: "updated" };
+  });
+
+  if (result.status === "updated") {
+    revalidateCacheTags([getLearningProfileCacheTag(userId)]);
+  }
+
+  return result;
+}

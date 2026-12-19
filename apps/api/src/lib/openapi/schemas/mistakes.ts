@@ -1,3 +1,5 @@
+import { practiceDraftSchema } from "@zoonk/core/lesson-player/lesson-place-contract";
+import { activityAnswerSchema } from "@zoonk/core/library/activities/activity-answer-schema";
 import { trueFalseLabelsSchema } from "@zoonk/core/library/exams/true-false-labels";
 import {
   mistakeAvailabilitySchema,
@@ -5,6 +7,7 @@ import {
   mistakePracticeProgressSchema,
 } from "@zoonk/core/mistakes/contract";
 import { mistakeSnapshotSchema } from "@zoonk/core/mistakes/mistake-snapshot";
+import { mistakePracticeFeedbackSchema as feedbackSchema } from "@zoonk/core/mistakes/practice-feedback";
 import {
   activityBrainPowerSchema,
   activityMissionsShape,
@@ -124,6 +127,7 @@ export const mistakePracticeResponseSchema = z
     practice: z.array(
       z.object({
         cause: mistakeCauseSchema.nullable(),
+        draft: practiceDraftSchema.optional(),
         drill: mistakeDrillSchema,
         ideasFirst: z
           .boolean()
@@ -140,6 +144,12 @@ export const mistakePracticeResponseSchema = z
               "The order this entry laid out its options in. Send it back unchanged with an answer to its question",
           }),
         snapshot: mistakeSnapshotSchema,
+        submitted: z
+          .object({ answer: activityAnswerSchema, feedback: feedbackSchema })
+          .optional()
+          .describe(
+            "The last answered activity, already counted in progress and still on its result",
+          ),
         tutorAvailable: z.boolean(),
       }),
     ),
@@ -151,8 +161,6 @@ export const mistakePracticeResponseSchema = z
     }),
   })
   .meta({ id: "MistakePractice" });
-
-export { mistakePracticeFeedbackSchema } from "@zoonk/core/mistakes/practice-feedback";
 
 export const mistakePracticeCompletionSchema = z
   .object({
@@ -172,3 +180,5 @@ export const mistakePracticeCompletionSchema = z
     total: z.int().min(0).meta({ description: "Answers the run counted" }),
   })
   .meta({ id: "MistakePracticeCompletion" });
+
+export { mistakePracticeFeedbackSchema } from "@zoonk/core/mistakes/practice-feedback";

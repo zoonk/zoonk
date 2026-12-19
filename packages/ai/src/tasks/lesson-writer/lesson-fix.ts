@@ -8,6 +8,8 @@ import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../pr
 import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getOptionCharacterTarget, getScreenCharacterTarget } from "../_utils/screen-length";
+import { asRetrievalCheck, isPlannedActivity } from "../lesson-spec/lesson-spec-rules";
+import activityRules from "./activity.prompt.md";
 import {
   type LessonProblem,
   type LessonWritingContext,
@@ -16,7 +18,12 @@ import {
 } from "./format-lesson-plan";
 import fixPrompt from "./lesson-fix.prompt.md";
 import { normalizeLessonMap } from "./lesson-map";
-import { WRITER_MODELS, getWrittenLessonScope } from "./lesson-writer";
+import {
+  FIND_ERROR_TEMPLATE,
+  SHORT_WRITING_TEMPLATE,
+  WRITER_MODELS,
+  getWrittenLessonScope,
+} from "./lesson-writer";
 import { fitWrittenBounds } from "./written-lesson-bounds";
 import {
   type WrittenLesson,
@@ -40,6 +47,7 @@ function fixSchemaOf(scope: WrittenLessonScope) {
 export type FixLessonDraftParams = LessonWritingContext & {
   lesson: WrittenLesson;
   problems: LessonProblem[];
+  checkInstead?: readonly number[];
   model: string;
   serviceTier?: ServiceTier;
   useFallback?: boolean;
@@ -47,8 +55,34 @@ export type FixLessonDraftParams = LessonWritingContext & {
   analytics?: AiGenerationContext;
 };
 
-function formatLesson(lesson: WrittenLesson): string {
+function practiceIndexes({ lesson, problems, spec }: FixLessonDraftParams) {
+  const indexes = new Set<number>();
+
+  for (const { screen } of problems) {
+    const plan = screen === null ? undefined : spec.screens[screen];
+
+    if (
+      screen === null ||
+      !plan ||
+      !isPlannedActivity(plan) ||
+      lesson.screens[screen]?.kind !== "activity"
+    ) {
+      return null;
+    }
+
+    indexes.add(screen);
+  }
+
+  return indexes.size > 0 ? indexes : null;
+}
+
+function formatLesson(lesson: WrittenLesson, only: ReadonlySet<number> | null): string {
   const screens = lesson.screens.map((screen, index) => ({ screen: index + 1, ...screen }));
+
+  if (only) {
+    return JSON.stringify({ screens: screens.filter((_, index) => only.has(index)) });
+  }
+
   return JSON.stringify({ screens, summary: lesson.summary }, null, 1);
 }
 
@@ -98,15 +132,30 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
     useFallback,
   });
 
+  const checkInstead = params.checkInstead ?? [];
+  const only = practiceIndexes(params);
+
   const rules = selectPromptVariants({
-    template: fixPrompt,
+    template: fixPrompt.replace("{{ACTIVITY}}", () => activityRules.trimEnd()),
     variants: {
       ...getNoviceVariants(params),
       data: Boolean(params.data?.length),
+      fallback: checkInstead.length > 0,
       noData: !params.data?.length,
+      practice:
+        checkInstead.length === 0 &&
+        params.spec.screens.some((screen) => isPlannedActivity(screen)),
+      practiceOnly: Boolean(only),
       practitioner: Boolean(params.practitioner),
       shortAnswers: Boolean(params.shortAnswers),
+      shortWriting: params.spec.screens.some(
+        (screen) => screen.activityTemplate === SHORT_WRITING_TEMPLATE,
+      ),
+      spotAiMistake: params.spec.screens.some(
+        (screen) => screen.activityTemplate === FIND_ERROR_TEMPLATE,
+      ),
       usedSituations: Boolean(params.usedSituations?.length),
+      writesTemplate: true,
     },
   })
     .replaceAll("{{SCREEN_CHARACTERS}}", String(getScreenCharacterTarget(params.language)))
@@ -118,9 +167,23 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
 
   const systemPrompt = `${rules}\n\n${fixOutput.outputRules}`;
 
-  const userPrompt = `${formatLessonPlan(params)}
+  const plan = {
+    ...params.spec,
+    screens: params.spec.screens.map((screen, index) =>
+      checkInstead.includes(index) ? asRetrievalCheck(screen) : screen,
+    ),
+  };
+
+  const activityTemplates = only
+    ? params.activityTemplates.filter(({ id }) =>
+        plan.screens.some((screen, index) => only.has(index) && screen.activityTemplate === id),
+      )
+    : params.activityTemplates;
+
+  const userPrompt = `${formatLessonPlan({ ...params, activityTemplates, spec: plan })}
+${checkInstead.length > 0 ? `CHECK_INSTEAD: ${checkInstead.map((index) => index + 1).join(", ")}` : ""}
 LESSON:
-${formatLesson(lesson)}
+${formatLesson(lesson, only)}
 
 PROBLEMS:
 ${formatLessonProblems(params.problems)}
@@ -137,13 +200,18 @@ ${formatLessonProblems(params.problems)}
         providerOptions,
         reasoning,
       }),
-    libraryInput: true,
+    libraryInput: !params.lens?.length,
     systemPrompt,
     task: "lesson-fix",
   });
 
   const data = applyLessonFixes({
-    fixes: result.output,
+    fixes: only
+      ? {
+          screens: result.output.screens.filter(({ screen }) => only.has(screen - 1)),
+          summary: null,
+        }
+      : result.output,
     lesson,
     screenCount: params.spec.screens.length,
   });

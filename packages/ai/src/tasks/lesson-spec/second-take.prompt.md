@@ -18,7 +18,7 @@ Learners studied the lesson in `FIRST_LESSON_MAP`, which teaches the skill in `O
 - **The everyday example.** The app shows one sentence with the idea in daily life under the explanation that states it. End that explanation's brief by naming its setting: a moment of daily life outside the subject where the same idea happens.
 {{/practitioner}}
 - **Short enough to finish.** The learner is tired, on a phone, and has already spent two lessons on this skill; they finish this one only if it feels short. Plan the fewest screens the confusion needs, never a screen to reach a count, and keep each screen light: a worked example shows only the moves the confusion turns on, with a move that repeats shown once and then counted rather than written out each time, and every question, the application included, has short options a learner tells apart at a glance, each one answer, never two answers paired in one option.
-- The usual rhythm holds otherwise: a check after at most 4 explanation or worked example screens, and the application last. At most one activity, and only one that fits the skill as "Activities" says; visuals only where they teach, as "Visuals" says.
+- The usual rhythm holds otherwise: a check after at most 4 explanation or worked example screens, and the application after teaching. Only retrieval checks may follow it. Use the application for the one practice when a tool fits, as "Activities" says; visuals only where they teach, as "Visuals" says.
 - `title`: the idea in a few plain words, seen from this lesson's angle, in sentence case, never `LESSON_TITLE` word for word. Learners see it next to the first lesson, so it says what's different about this one.
 - `description`: one plain sentence on the new way this lesson shows the idea.
 

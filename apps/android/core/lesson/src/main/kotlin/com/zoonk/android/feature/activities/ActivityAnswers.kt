@@ -1,11 +1,16 @@
 package com.zoonk.android.feature.activities
 
 import com.zoonk.android.feature.player.model.ActivityAnswer
+import com.zoonk.android.feature.player.model.ActivityFrame
+import com.zoonk.android.feature.player.steps.renderer
+import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityExpectedAnswer
+import com.zoonk.api.models.ActivityNamedValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerAssignment
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerChoice
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerGrid
+import com.zoonk.api.models.LessonStepAnswerActivityAnswerInputs
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerLinks
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerLinksLinksInner
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerNumeric
@@ -17,6 +22,7 @@ import com.zoonk.api.models.TimelineTarget
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerAssignmentValue as AssignmentAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerChoiceValue as ChoiceAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerGridValue as GridAnswerValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerInputsValue as InputsValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerLinksValue as LinksAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerNumericValue as NumericAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerOrderValue as OrderAnswerValue
@@ -28,8 +34,17 @@ fun choiceAnswer(optionId: String): ActivityAnswer =
 
 val ActivityAnswer?.choiceId: String? get() = (this as? ChoiceAnswerValue)?.value?.optionId
 
-fun numericAnswer(value: Double): ActivityAnswer =
-    NumericAnswerValue(LessonStepAnswerActivityAnswerNumeric(LessonStepAnswerActivityAnswerNumeric.Kind.NUMERIC, value))
+fun numericAnswer(
+    value: Double,
+    previous: ActivityAnswer? = null,
+): ActivityAnswer =
+    NumericAnswerValue(
+        LessonStepAnswerActivityAnswerNumeric(
+            LessonStepAnswerActivityAnswerNumeric.Kind.NUMERIC,
+            value,
+            operations = (previous as? NumericAnswerValue)?.value?.operations,
+        ),
+    )
 
 val ActivityAnswer?.numericValue: Double? get() = (this as? NumericAnswerValue)?.value?.`value`
 
@@ -102,3 +117,21 @@ fun linksAnswer(links: List<Pair<String, String>>): ActivityAnswer =
     )
 
 val ActivityAnswer?.links: List<Pair<String, String>>? get() = (this as? LinksAnswerValue)?.value?.links?.map { it.from to it.to }
+
+val ActivityFrame.usesControls: Boolean get() =
+    practice != null && check is ActivityCheck.ActivityCheckNumericValue && renderer?.practice?.numeric != null
+
+fun controlAnswer(values: Map<String, Double>): ActivityAnswer =
+    InputsValue(
+        LessonStepAnswerActivityAnswerInputs(
+            values.map {
+                ActivityNamedValue(it.key, it.value)
+            },
+            LessonStepAnswerActivityAnswerInputs.Kind.INPUTS,
+        ),
+    )
+
+val ActivityAnswer?.controls: Map<String, Double>? get() =
+    (this as? InputsValue)?.value?.inputs?.let { list ->
+        list.associate { it.name to it.value }.takeIf { it.size == list.size }
+    }

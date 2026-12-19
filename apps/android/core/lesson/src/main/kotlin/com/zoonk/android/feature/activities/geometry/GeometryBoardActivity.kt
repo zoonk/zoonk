@@ -56,8 +56,10 @@ import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ActivityTakeaway
 import com.zoonk.android.feature.activities.AskedTotal
+import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.activityReadoutStyle
 import com.zoonk.android.feature.activities.hidesAskedTotal
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
@@ -65,8 +67,8 @@ import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepActivityContentGeometryBoardFields.Measure
-import com.zoonk.api.models.PlayableLibraryStepActivityContentGeometryBoardFieldsPointsInner.Track
+import com.zoonk.api.models.TutorActivityGeometryBoardFields.Measure
+import com.zoonk.api.models.TutorActivityGeometryBoardFieldsPointsInner.Track
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -92,7 +94,11 @@ private fun GeometryBoardActivity(props: ActivityProps) {
     val fields = content.fields
     val start = fields.points.map { Vec(it.x, it.y) }
     val corners = fields.points.map { BoardCorner(it.movable, it.track) }
-    var points by rememberSaveable(stateSaver = positionsSaver) { mutableStateOf(start) }
+    val saved = restoredWork("points") { fields.points }
+    var points by rememberSaveable(stateSaver = positionsSaver) {
+        mutableStateOf(if (saved.map { it.id } == fields.points.map { it.id }) saved.map { Vec(it.x, it.y) } else start)
+    }
+    ReportWork("points", fields.points.zip(points) { field, point -> field.copy(x = point.x, y = point.y) })
     val step = BoardGeometry.gridStep(start)
     val bounds = BoardGeometry.bounds(fields.measure, start, step)
     val hideTotal = hidesAskedTotal(content.check, props.phase)

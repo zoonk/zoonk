@@ -7,7 +7,9 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
+import com.zoonk.android.data.Replacement
 import com.zoonk.android.data.perform
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
@@ -16,6 +18,7 @@ import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.toLessonLoad
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.models.AnswerExplanationRequest
+import com.zoonk.api.models.AppliedFigure
 import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonFit
@@ -29,6 +32,8 @@ import com.zoonk.api.models.LibraryLessonCompletionInput
 import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.LibraryLessonStartInput
 import com.zoonk.api.models.SpokenAnswerGrade
+import com.zoonk.api.models.TeachingChange
+import com.zoonk.api.models.TeachingChangeDecision
 import kotlinx.serialization.json.decodeFromJsonElement
 import java.time.ZoneId
 import java.util.UUID
@@ -296,6 +301,26 @@ class LessonPlayerStore(
         }
 
     fun lesson(id: String) = lessons[id]
+
+    fun replacingDrawing(
+        lessonId: String,
+        stepId: String,
+        decision: TeachingChangeDecision,
+    ): Replacement? {
+        val resource = lesson(lessonId)
+        val current = resource.state.value.value as? LessonLoad.Ready ?: return null
+        val lesson = current.lesson
+        val change = decision.change
+        val kept = lesson.appliedFigures.filterNot { it.changeId == change.id }
+        val figures =
+            if (change.status == TeachingChange.Status.APPLIED) {
+                val applied = AppliedFigure(change.id, decision.figure.content ?: return null, UUID.fromString(stepId))
+                listOf(applied) + kept
+            } else {
+                kept
+            }
+        return resource.replacing(current.copy(lesson = lesson.copy(appliedFigures = figures)))
+    }
 
     /** The learner's own example on an explanation screen; empty when none fits or none is written yet. */
     fun exampleLine(stepId: String) = exampleLines[stepId]

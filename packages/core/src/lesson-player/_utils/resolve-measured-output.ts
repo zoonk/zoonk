@@ -18,7 +18,6 @@ function runsOnServer(step: PlayableLibraryStep): step is CodeRunnerStep {
   );
 }
 
-/** Asking for the working code needs no run: it's graded as a miss. */
 function isRevealed(answer: LessonStepAnswer): boolean {
   return answer.kind === "activity" && answer.answer.kind === "revealed";
 }

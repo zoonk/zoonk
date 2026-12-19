@@ -7,10 +7,12 @@ function questionResource(status: LessonQuestionResource["status"]): LessonQuest
     answer: null,
     context: { kind: "lesson" },
     createdAt: "2026-08-21T12:00:00.000Z",
+    figure: null,
     id: "0198ca70-9c50-7000-8000-000000000001",
     planChange: null,
     question: "How does this work?",
     status,
+    teachingChange: null,
     toolOffer: null,
     updatedAt: "2026-08-21T12:00:00.000Z",
   };

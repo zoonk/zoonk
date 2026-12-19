@@ -1,5 +1,5 @@
-import "server-only";
 import { Output, generateText } from "ai";
+import "server-only";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -12,6 +12,7 @@ import { formatLocalContext } from "../_utils/language-context";
 import { formatDataTables } from "../_utils/lesson-data";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
+import { type LessonLens, formatLessonLens } from "../_utils/lesson-lens";
 import { getNoviceVariants } from "../_utils/novice-rules";
 import { type PromptProduct, formatProduct } from "../_utils/product";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
@@ -29,6 +30,7 @@ import {
 import specTemplate from "./lesson-spec.prompt.md";
 import { LESSON_VISUAL_KINDS } from "./lesson-visuals";
 import { normalizeLessonSpec } from "./normalize-lesson-spec";
+import { missingToolSchema } from "./practice-gap";
 import quickLessonPrompt from "./quick-lesson.prompt.md";
 import {
   SECOND_TAKE_SCREENS,
@@ -75,7 +77,7 @@ const skillSchema = z.object({
 const screenSchema = z.object({
   activityTemplate: z.string().nullable(),
   brief: z.string(),
-  kind: z.enum(LESSON_SCREEN_KINDS),
+  kind: z.enum(LESSON_SCREEN_KINDS.filter((kind) => kind !== "activity")),
   skills: z.array(z.number().int()),
   visual: z.string().nullable(),
   visualKind: z.enum(LESSON_VISUAL_KINDS),
@@ -84,6 +86,9 @@ const screenSchema = z.object({
 const lessonSchema = z.object({
   canDo: z.string(),
   description: z.string(),
+  practiceFit: missingToolSchema.extend({
+    limitation: missingToolSchema.shape.limitation.nullable(),
+  }),
   screens: z.array(screenSchema),
   skills: z.array(skillSchema),
   title: z.string(),
@@ -127,6 +132,7 @@ export type LessonSpecParams = {
   product?: PromptProduct | null;
   /** Built for one learner's own goal and never shared, so its pictures aren't reused. */
   isPrivate?: boolean;
+  lens?: LessonLens;
   /** Otherwise the lesson plans only checks learners answer by picking. */
   shortAnswers?: boolean;
   /** One short lesson summing up a skill's core ideas, which is never split. */
@@ -204,7 +210,7 @@ ${formatLocalContext({ ...place, shared: !params.isPrivate && !params.material }
     LEVEL: ${params.level}
     COURSE_TITLE: ${params.courseTitle}${params.product ? `\n    ${formatProduct(params.product)}` : ""}
     CHAPTER_TITLE: ${params.chapterTitle}
-    LESSON_TITLE: ${params.lessonTitle}
+${formatLessonLens(params.lens)}    LESSON_TITLE: ${params.lessonTitle}
     LESSON_DESCRIPTION: ${params.lessonDescription}
     LESSON_CAN_DO: ${params.lessonCanDo ?? "none"}
     ${formatLessonExams(params.exams)}
@@ -247,7 +253,7 @@ async function planLesson(params: LessonSpecParams) {
         providerOptions,
         reasoning,
       }),
-    libraryInput: !params.deepening,
+    libraryInput: !params.deepening && !params.lens?.length,
     systemPrompt: instructions,
     task: "lesson-spec",
   });

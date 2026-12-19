@@ -72,6 +72,7 @@ import com.zoonk.android.feature.activities.ActivityTile
 import com.zoonk.android.feature.activities.gridAnswer
 import com.zoonk.android.feature.activities.gridCells
 import com.zoonk.android.feature.activities.numericAnswer
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.components.OptionKey
 import com.zoonk.android.ui.components.optionKeysShown
@@ -99,10 +100,10 @@ private fun CombinationGridActivity(props: ActivityProps) {
     val check = content.check
     val output = checkOutput(check, grid)
     val isReadOnly = props.isExploring || !grid.isFillable
-    var fill by rememberSaveable(stateSaver = FillSaver) {
+    var fill by rememberWork("fill", valid = { it.size == grid.cells.size }, stateSaver = FillSaver) {
         mutableStateOf(if (isReadOnly) grid.cells else initialFill(props.answer, grid.cells.size))
     }
-    var activeCell by rememberSaveable { mutableStateOf(nextEmptyCell(fill, null)) }
+    var activeCell by rememberWork("activeCell", valid = { it == null || it in fill.indices }) { mutableStateOf(nextEmptyCell(fill, null)) }
     val editable = !props.isLocked && !isReadOnly
     val right = props.expected.gridCells ?: grid.cells
     val counts = countedCells(check, output, right)

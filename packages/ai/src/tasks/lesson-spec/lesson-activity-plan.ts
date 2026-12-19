@@ -15,6 +15,7 @@ import {
   estimateLessonMinutes,
   isPlannedActivity,
 } from "./lesson-spec-rules";
+import { missingToolSchema } from "./practice-gap";
 
 const systemPrompt = promptTemplate.replace("{{ACTIVITIES}}", () => activityRules.trimEnd());
 
@@ -28,6 +29,7 @@ const defaultModel = "openai/gpt-6.1-sol";
 const fallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-opus-5.5"] as const;
 
 const schema = z.object({
+  missingTool: missingToolSchema.nullable(),
   screens: z.array(
     z.object({
       activityTemplate: z.string(),
@@ -222,10 +224,19 @@ export async function planLessonActivities(params: LessonActivityPlanParams) {
   });
 
   const data = applyLessonActivityPlan({
-    proposed: result.output.screens,
+    proposed: result.output.missingTool ? [] : result.output.screens,
     spec: params.spec,
     templateIds: new Set(params.activityTemplates.map((template) => template.id)),
   });
+
+  const gap = result.output.missingTool;
+  const screen = params.spec.screens.findIndex((entry) => entry.kind === "application");
+
+  if (gap && screen !== -1) {
+    data.spec.practiceLosses = [
+      { ...gap, reason: "missingTool", screen, skill: params.spec.canDo },
+    ];
+  }
 
   return { data, provenance, systemPrompt, usage: result.usage, userPrompt };
 }

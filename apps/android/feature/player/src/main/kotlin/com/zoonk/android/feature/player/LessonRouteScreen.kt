@@ -298,7 +298,7 @@ internal fun PlayingLesson(
         result?.attemptId ?: active?.let { shown -> shown.currentStep?.id?.let { Triple(it, shown.round(it), missedTry != null) } }
     // The Solution a learner asked for is no miss to hear, though it counts as one.
     val revealed = (active?.currentStep?.id?.let(active.answers::get) as? LessonAnswer.Activity)?.answer.isRevealed
-    val pickSound = rememberAnswerSounds(result?.isCorrect?.takeUnless { revealed }, checkKey)
+    val pickSound = rememberAnswerSounds(result?.isCorrect?.takeUnless { revealed || !result.checked }, checkKey)
     CompositionLocalProvider(
         LocalTutorResources provides resources,
         LocalLessonSpeech provides app.speech,

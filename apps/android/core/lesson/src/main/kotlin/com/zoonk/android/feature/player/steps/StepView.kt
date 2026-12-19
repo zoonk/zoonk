@@ -20,6 +20,7 @@ import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.engine.isOwnPictureDrawing
 import com.zoonk.android.feature.player.engine.isRequiredPictureDrawing
 import com.zoonk.android.feature.player.engine.lessonMap
+import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.LanguageStepView
 import com.zoonk.android.feature.player.language.LessonLanguage
@@ -76,6 +77,16 @@ val LocalAskSimpler = compositionLocalOf<AskSimpler?> { null }
 interface StepActions {
     fun engage() = Unit
 
+    fun hint(stepId: String) = Unit
+
+    fun editPractice(
+        stepId: String,
+        key: String,
+        value: String,
+    ) = Unit
+
+    fun replay() = Unit
+
     fun select(answer: LessonAnswer?)
 
     fun restoreAnswer(answer: LessonAnswer) = select(answer)
@@ -131,7 +142,7 @@ fun StepView(
     val marking = if (language.languages.isLanguageLesson) null else LessonMarking(state.lessonMap?.map)
 
     val checked = state.phase == LessonPhase.Feedback
-    CompositionLocalProvider(LocalStepChecked provides checked) {
+    CompositionLocalProvider(LocalStepChecked provides (checked && step.practice == null)) {
         when (val content = step.content) {
             is StepContent.Guess -> {
                 GuessHookView(step, content, answer, result, locked, actions, part, marking)

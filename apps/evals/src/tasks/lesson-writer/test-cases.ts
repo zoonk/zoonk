@@ -10,6 +10,8 @@ import {
   UNNUMBERED_PLAN,
   WRONG_PARAGRAPH_PLAN,
 } from "../lesson-fix/wrong-paragraph-plan";
+import { PRACTICE_PLANS } from "../practice-walks";
+import { WRITING_PRACTICES } from "../writing-practices";
 import { ACTIVITY_LESSON_SPECS } from "./activity-lesson-specs";
 import { BROAD_LESSONS } from "./broad-lesson-specs";
 import { BUDGET_LESSON_SPECS } from "./budget-lesson-specs";
@@ -26,6 +28,7 @@ import { MOBILITY_LESSON } from "./mobility-lesson-spec";
 import { NOVICE_LESSON_SPECS } from "./novice-lesson-specs";
 import { RECORDED_POWERS_OF_TEN_SPEC, SCIENTIFIC_NOTATION_SPEC } from "./number-lesson-spec";
 import { PORTUGAL_PAYSLIP_SPEC } from "./portugal-lesson-spec";
+import { PRACTICE_LESSONS } from "./practice-lessons";
 import { PRACTITIONER_LESSON_SPECS } from "./practitioner-lesson-specs";
 import { SHARED_COMMERCIAL_EMAIL_SPEC } from "./shared-course-lesson-spec";
 import { SOURCED_LESSONS } from "./sourced-lesson-specs";
@@ -41,6 +44,9 @@ type LessonWriterInput = Omit<
 function toInput(input: Omit<LessonWriterInput, "activityTemplates">): LessonWriterInput {
   return {
     ...input,
+    ...(input.spec.screens.some((screen) => screen.activityTemplate === "mapExplorer") && {
+      thematicMaps: formatThematicMapIds(),
+    }),
     activityTemplates: describeActivityTemplates(
       input.spec.screens.flatMap((screen) => screen.activityTemplate ?? []),
     ),
@@ -170,6 +176,21 @@ const MAP_CASES: TestCase<never, LessonWriterInput>[] = [
 ];
 
 export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
+  ...WRITING_PRACTICES.map(({ chapterTitle, courseTitle, expectations, id, spec }) => ({
+    expectations: `${expectations} Accept original attempts without a score. Each observation and revision suggestion must follow from the case. Keep the sample out of the case and hints.\n${SHARED_EXPECTATIONS}`,
+    id,
+    userInput: toInput({ chapterTitle, courseTitle, language: "pt", level: "beginner", spec }),
+  })),
+  ...PRACTICE_PLANS.map(({ expectations, id, input, spec, templates }) => ({
+    expectations: `${expectations} ${templates.length > 0 ? "Preserve the hands-on task." : "Decline the unsuitable tool with a check and a specific practiceGap naming the action and limitation."}\n${SHARED_EXPECTATIONS}`,
+    id,
+    userInput: toInput({ ...input, spec }),
+  })),
+  ...PRACTICE_LESSONS.map(({ expectations, id, input }) => ({
+    expectations: `${expectations}\n${SHARED_EXPECTATIONS}`,
+    id,
+    userInput: toInput(input),
+  })),
   ...MAP_CASES,
   {
     expectations: `

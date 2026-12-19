@@ -129,12 +129,12 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
       }),
     },
     "short-lessons": {
-      line: t("A few minutes, with something to do on every screen"),
+      line: t("A short explanation, then you try it yourself"),
       name: t("Short lessons"),
       short: t({
         description:
-          "Short lessons' one line in the Features menu, where it must fit one line: each screen of a lesson asks the learner to do something.",
-        message: "Something to do on every screen",
+          "Short lessons' one line in the Features menu, where it must fit one line: the learner tries the skill just explained.",
+        message: "Practice by doing",
       }),
     },
     "skip-what-you-know": {

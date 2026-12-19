@@ -124,7 +124,7 @@ private fun AboutYouRows(
             SectionHeader(stringResource(title), Modifier.padding(horizontal = LIST_ITEM_INSET))
             questions.forEachIndexed { index, question ->
                 if (index > 0) ListDivider()
-                QuestionRow(question, editable = view.memoryEnabled || question.id in HOW_YOU_LEARN) {
+                QuestionRow(question, editable = view.memoryEnabled || question.id in EDITABLE_WITHOUT_MEMORY) {
                     navigator.open(AppRoute.ProfileQuestionEdit(question.id.value))
                 }
             }
@@ -221,14 +221,16 @@ private const val FAINT = 0.6f
 private const val ANSWERED_ALPHA = 0.6f
 private val SUMMARY_WIDTH = 180.dp
 
-private val HOW_YOU_LEARN = listOf(ProfileQuestion.ADDRESS_FORM, ProfileQuestion.CONDITIONS, ProfileQuestion.LEARNING_SUPPORT)
+private val YOUR_NEEDS = listOf(ProfileQuestion.ADDRESS_FORM, ProfileQuestion.CONDITIONS)
+
+private val EDITABLE_WITHOUT_MEMORY = YOUR_NEEDS + ProfileQuestion.LEARNING_SUPPORT
 
 private val ABOUT_YOU_GROUPS =
     listOf(
         R.string.profile_questions_your_day to listOf(ProfileQuestion.WORK, ProfileQuestion.STUDIES, ProfileQuestion.TOOLS),
         R.string.profile_questions_for_fun to
             listOf(ProfileQuestion.WATCH, ProfileQuestion.LISTEN, ProfileQuestion.PLAY, ProfileQuestion.READ, ProfileQuestion.ACTIVITIES),
-        R.string.profile_questions_how_learn to HOW_YOU_LEARN,
+        R.string.profile_questions_how_learn to YOUR_NEEDS,
     )
 
 @Composable
@@ -300,7 +302,7 @@ fun ProfileQuestionScreen(
         navigator.celebrate(it.missions)
     }
     val memoryEnabled = loaded?.memoryEnabled == true
-    val canEdit = memoryEnabled || question?.id in HOW_YOU_LEARN
+    val canEdit = memoryEnabled || question?.id in EDITABLE_WITHOUT_MEMORY
     ProfilePage(
         navigator,
         stringResource(R.string.profile_questions_title),
@@ -318,16 +320,16 @@ fun ProfileQuestionScreen(
                         if (fromToday) {
                             // As in the setup, Skip is the answer that declines.
                             TextButton(
-                                onClick = { editor.skip(question.id, memoryEnabled) },
+                                onClick = { editor.skip(question.id) },
                                 busy = editor.saving && editor.skipping,
                                 enabled = !editor.saving && editor.source == question,
                             ) { Text(stringResource(R.string.onboarding_skip)) }
                         }
                         Button(
-                            onClick = { editor.save(question.id, memoryEnabled) },
+                            onClick = { editor.save(question.id) },
                             busy = editor.saving && !editor.skipping,
                             enabled =
-                                canEdit && editor.canSave(memoryEnabled) && !editor.saving &&
+                                canEdit && editor.canSave() && !editor.saving &&
                                     editor.source == question,
                             modifier = main,
                         ) {
@@ -357,9 +359,7 @@ fun ProfileQuestionScreen(
                             editor.draft,
                             editor::change,
                             enabled = canEdit && !editor.saving && editor.source == question,
-                            memoryEnabled = memoryEnabled,
                             declineAsSkip = fromToday,
-                            inSettings = !fromToday,
                         )
                     }
                 }
@@ -414,12 +414,9 @@ internal class ProfileQuestionViewModel(
         private set
 
     /** Declines the question, so Today doesn't ask it again. */
-    fun skip(
-        question: ProfileQuestion,
-        memoryEnabled: Boolean,
-    ) {
+    fun skip(question: ProfileQuestion) {
         if (saving || source?.id != question) return
-        send(ProfileDraft(declined = true), question, memoryEnabled, skip = true)
+        send(ProfileDraft(declined = true), question, skip = true)
     }
 
     /** This visit to the question: what its save leads to shows only on it. */
@@ -444,31 +441,25 @@ internal class ProfileQuestionViewModel(
         if (source?.id != ProfileQuestion.CONDITIONS) saved = value
     }
 
-    fun canSave(memoryEnabled: Boolean): Boolean {
+    fun canSave(): Boolean {
         val question = source ?: return false
         val sent = draft.submitted(question)
-        if (!sent.empty(question.id, memoryEnabled)) return sent.valid(question.id, memoryEnabled)
+        if (!sent.empty(question.id)) return sent.valid(question.id)
         return question.status == ProfileQuestionView.Status.ANSWERED ||
             (sent.declined && (question.id == ProfileQuestion.WORK || question.id == ProfileQuestion.ADDRESS_FORM))
     }
 
-    fun save(
-        question: ProfileQuestion,
-        memoryEnabled: Boolean,
-    ) {
+    fun save(question: ProfileQuestion) {
         val source = source
-        if (saving || source?.id != question || !canSave(memoryEnabled)) return
-        saving = true
-        failure.clear()
+        if (saving || source?.id != question || !canSave()) return
         val submitted = draft.submitted(source)
-        val answer = if (submitted.empty(question, memoryEnabled)) submitted.copy(declined = true) else submitted
-        send(answer, question, memoryEnabled, skip = false)
+        val answer = if (submitted.empty(question)) submitted.copy(declined = true) else submitted
+        send(answer, question, skip = false)
     }
 
     private fun send(
         answer: ProfileDraft,
         question: ProfileQuestion,
-        memoryEnabled: Boolean,
         skip: Boolean,
     ) {
         saving = true
@@ -476,7 +467,7 @@ internal class ProfileQuestionViewModel(
         failure.clear()
         val started = visit.number
         viewModelScope.launch {
-            when (val result = store.answer(answer.input(question, memoryEnabled))) {
+            when (val result = store.answer(answer.input(question))) {
                 is MutationResult.Done -> answered.send(started, Answered(result.value.onboardingMissions))
                 MutationResult.Obsolete -> Unit
                 is MutationResult.Failed -> failure.send(started, Unit)
@@ -487,7 +478,7 @@ internal class ProfileQuestionViewModel(
 }
 
 @Composable
-private fun ProfilePage(
+internal fun ProfilePage(
     navigator: AppNavigator,
     title: String,
     bar: (@Composable ColumnScope.() -> Unit)? = null,

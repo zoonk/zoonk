@@ -1,5 +1,7 @@
 import "server-only";
+import { isJsonObject } from "@zoonk/utils/json";
 import { Output, generateText } from "ai";
+import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
@@ -31,6 +33,49 @@ function formatLesson(lesson: ReviewedLesson): string {
   return JSON.stringify({ screens, summary: lesson.summary }, null, 1);
 }
 
+const practiceReview = z.object({
+  advice: z.string().trim().min(1).nullable(),
+  grading: z.string().trim().min(1).nullable(),
+  instructions: z.string().trim().min(1).nullable(),
+  screen: z.number().int(),
+  work: z.string().trim().min(1).nullable(),
+});
+
+const withPractices = lessonIssuesSchema.extend({ practices: z.array(practiceReview) });
+
+function practiceIssues({
+  lesson,
+  practices,
+}: {
+  lesson: ReviewedLesson;
+  practices: z.infer<typeof practiceReview>[];
+}) {
+  return lesson.screens.flatMap(({ kind }, screen) => {
+    if (kind !== "activity") {
+      return [];
+    }
+
+    const matches = practices.filter((entry) => entry.screen === screen + 1);
+    const [review] = matches;
+
+    if (!review || matches.length !== 1) {
+      return [
+        { fix: "Review the practice once.", problem: "The practice has no unique review.", screen },
+      ];
+    }
+
+    const questions = ["work", "instructions", "advice", "grading"] as const;
+
+    return questions.flatMap((question) => {
+      const problem = review[question];
+
+      return problem
+        ? [{ fix: "Resolve the practice finding.", practice: question, problem, screen }]
+        : [];
+    });
+  });
+}
+
 export async function checkLessonQuality(params: CheckLessonQualityParams) {
   const { analytics, lesson, reasoning, serviceTier, useFallback = true } = params;
 
@@ -48,11 +93,22 @@ export async function checkLessonQuality(params: CheckLessonQualityParams) {
     useFallback,
   });
 
+  const practice = lesson.screens.some((screen) => screen.kind === "activity");
+
   const systemPrompt = selectPromptVariants({
     template: promptTemplate,
     variants: {
       alphabet: Boolean(params.alphabet),
       data: Boolean(params.data?.length),
+      drawnPractice: lesson.screens.some(
+        ({ kind, content }) =>
+          kind === "activity" &&
+          isJsonObject(content) &&
+          content.template === "formulaModel" &&
+          isJsonObject(content.fields) &&
+          Boolean(content.fields.shapes),
+      ),
+      practice,
       practitioner: Boolean(params.practitioner),
     },
   });
@@ -68,12 +124,12 @@ ${formatLesson(lesson)}
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object({ schema: lessonIssuesSchema }),
+        output: Output.object({ schema: practice ? withPractices : lessonIssuesSchema }),
         prompt: userPrompt,
         providerOptions,
         reasoning,
       }),
-    libraryInput: true,
+    libraryInput: !params.lens?.length && !params.material,
     systemPrompt,
     task: "lesson-quality-check",
   });
@@ -81,6 +137,11 @@ ${formatLesson(lesson)}
   const issues = result.output.issues.map((issue) =>
     toLessonIssue({ issue, screenCount: lesson.screens.length }),
   );
+
+  if (practice) {
+    const { practices } = withPractices.parse(result.output);
+    issues.push(...practiceIssues({ lesson, practices }));
+  }
 
   return { data: { issues }, provenance, systemPrompt, usage: result.usage, userPrompt };
 }

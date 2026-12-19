@@ -28,6 +28,7 @@ import { typedGrade } from "./_test-utils/typed-grade";
 import { checkLessonStep } from "./check-lesson-step";
 import { type LessonStepAnswer } from "./contract";
 import { getLessonVisit } from "./get-lesson-progress";
+import { startLibraryLesson } from "./start-library-lesson";
 import type * as SkillLevelRules from "../language/levels/skill-level-rules";
 
 vi.mock("../language/levels/skill-level-rules", async (importOriginal) => {
@@ -1379,3 +1380,218 @@ describe(checkLessonStep, () => {
     ).resolves.toStrictEqual({ status: "notFound" });
   });
 });
+
+describe("short writing feedback", () => {
+  const content = activityContentFixtures.shortWriting;
+  const steps = [{ content, kind: "activity" as const }];
+
+  it.each([
+    "Durante a manutenção dos computadores, vamos conseguir acessar as pastas compartilhadas?",
+    "O acesso às pastas compartilhadas continuará disponível durante a manutenção?",
+  ])("acknowledges the completed revision without assigning it again: %s", async (message) => {
+    const criteria = [
+      { observed: "Você diz qual informação precisa.", suggestion: "Diga qual informação falta." },
+      { observed: "Você liga a dúvida à manutenção.", suggestion: "Mencione a manutenção." },
+    ];
+
+    const stretch =
+      "Experimente escrever a mesma dúvida como uma pergunta direta e compare as duas versões.";
+
+    const writing = { ...content, fields: { ...content.fields, criteria, stretch } };
+    const setup = await setupRun({ steps: [{ content: writing, kind: "activity" }] });
+    const stepId = stepOfKind(setup.steps, "activity").id;
+    const grade = typedGrade({ feedback: "", isCorrect: true, score: 1 });
+
+    vi.mocked(gradeTypedAnswer).mockImplementationOnce(async ({ keyPoints }) => ({
+      ...grade,
+      data: { ...grade.data, keyPoints: keyPoints.map((text) => ({ met: true, text })) },
+    }));
+
+    await expect(
+      check({
+        answer: writtenMessage(message),
+        attemptId: randomUUID(),
+        runId: setup.run.id,
+        stepId,
+      }),
+    ).resolves.toMatchObject({
+      result: {
+        readings: {
+          feedback: { observation: criteria[0]?.observed, suggestion: criteria[1]?.observed },
+        },
+      },
+      status: "checked",
+    });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        keyPoints: expect.arrayContaining([expect.stringContaining(stretch)]),
+      }),
+    );
+  });
+
+  it("admits original work once, ignores the model’s verdict and wording, and reopens the same unscored result", async () => {
+    const setup = await setupRun({ steps });
+    const stepId = stepOfKind(setup.steps, "activity").id;
+    const runId = setup.run.id;
+    const input = { attemptId: randomUUID(), runId, stepId };
+
+    const invalid = ["  ", "...", "Anyone free?!", content.fields.situation];
+
+    await Promise.all(
+      invalid.map((text) =>
+        expect(check({ ...input, answer: writtenMessage(text) })).resolves.toStrictEqual({
+          status: "invalid",
+        }),
+      ),
+    );
+
+    expect(gradeTypedAnswer).not.toHaveBeenCalled();
+
+    const grade = typedGrade({
+      feedback: "Replace your message with something else.",
+      isCorrect: false,
+      score: 0,
+    });
+
+    grade.data.keyPoints = [
+      { met: true, text: "untrusted" },
+      { met: false, text: "untrusted" },
+    ];
+
+    const entered = Promise.withResolvers<null>();
+    const release = Promise.withResolvers<null>();
+
+    vi.mocked(gradeTypedAnswer).mockImplementationOnce(async () => {
+      entered.resolve(null);
+      await release.promise;
+      return grade;
+    });
+
+    const message = "Sam, can you help?";
+    const send = () => check({ ...input, answer: writtenMessage(message) });
+
+    const result = {
+      checked: false,
+      keyPoints: null,
+      readings: {
+        feedback: {
+          observation: "You address Sam directly.",
+          suggestion: "Ask for the price list by name.",
+        },
+        kind: "shortWriting",
+        parts: [{ id: "message", text: message }],
+      },
+      savedMistake: false,
+      score: null,
+    };
+
+    const first = send();
+    await entered.promise;
+    const duplicate = await send();
+    release.resolve(null);
+
+    await expect(first).resolves.toMatchObject({ result, status: "checked" });
+    expect(duplicate).toStrictEqual({ status: "retryable" });
+
+    await expect(send()).resolves.toMatchObject({ result, status: "checked" });
+
+    await expect(
+      startLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId: setup.lesson.id }),
+    ).resolves.toMatchObject({ run: { answers: [{ result }] } });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
+
+    const userId = setup.user.id;
+
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } }),
+    ).resolves.toBe(1);
+
+    await expect(prisma.attempt.count({ where: { stepId, userId } })).resolves.toBe(0);
+
+    const revised = "Sam, can you send me the price list today?";
+
+    grade.data.keyPoints = [
+      ...grade.data.keyPoints.map((point) => ({ ...point, met: true })),
+      { met: false, text: content.fields.stretch },
+    ];
+
+    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(grade);
+
+    const retry = {
+      answer: writtenMessage(revised),
+      attemptId: randomUUID(),
+      durationMs: 0,
+      retryRound: 0,
+      runId,
+      timeZone: "UTC",
+    };
+
+    const revisedResult = {
+      ...result,
+      readings: {
+        ...result.readings,
+        feedback: { ...result.readings.feedback, suggestion: content.fields.stretch },
+        parts: [{ id: "message", text: revised }],
+      },
+    };
+
+    await expect(checkLessonStep({ input: retry, stepId })).resolves.toMatchObject({
+      result: revisedResult,
+      status: "checked",
+    });
+
+    await expect(
+      startLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId: setup.lesson.id }),
+    ).resolves.toMatchObject({ run: { answers: [{ result: revisedResult }] } });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(["limit", "failure"])(
+    "completes without a verdict or charged assist on %s",
+    async (reason) => {
+      const setup = await setupRun({ guest: true, steps });
+      const userId = setup.user.id;
+      const stepId = stepOfKind(setup.steps, "activity").id;
+
+      const count =
+        reason === "limit" ? (getUsageRule({ kind: "assist", tier: "guest" }).day ?? 0) : 0;
+
+      if (count) {
+        await usageRecordsFixture({ count, createdAt: new Date(), kind: "assist", userId });
+      } else {
+        vi.mocked(gradeTypedAnswer).mockRejectedValueOnce(new Error("Unavailable"));
+      }
+
+      const runId = setup.run.id;
+
+      const response = await check({
+        answer: writtenMessage("Could I get the prices today?"),
+        attemptId: randomUUID(),
+        runId,
+        stepId,
+      });
+
+      expect(response).toMatchObject({
+        result: { checked: false, feedback: content.check.explanation, score: null },
+        status: "checked",
+      });
+
+      expect(gradeTypedAnswer).toHaveBeenCalledTimes(count ? 0 : 1);
+
+      await expect(
+        prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } }),
+      ).resolves.toBe(count);
+
+      await expect(
+        startLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId: setup.lesson.id }),
+      ).resolves.toMatchObject({ run: { answers: [{ stepId }] } });
+    },
+  );
+});
+
+function writtenMessage(message: string): LessonStepAnswer {
+  return { answer: { kind: "assignment", pairs: { message } }, kind: "activity" };
+}

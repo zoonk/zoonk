@@ -18,7 +18,12 @@ import {
 } from "./format-lesson-plan";
 import formattingRules from "./formatting.prompt.md";
 import promptTemplate from "./lesson-activities.prompt.md";
-import { FIND_ERROR_TEMPLATE, WRITER_MODELS, getLessonWriterModel } from "./lesson-writer";
+import {
+  FIND_ERROR_TEMPLATE,
+  SHORT_WRITING_TEMPLATE,
+  WRITER_MODELS,
+  getLessonWriterModel,
+} from "./lesson-writer";
 import voiceRules from "./voice.prompt.md";
 import { WRITTEN_SCREEN_SCHEMAS } from "./written-lesson-schema";
 
@@ -54,6 +59,9 @@ function buildSystemPrompt(params: WriteLessonActivitiesParams): string {
     variants: {
       ...getNoviceVariants(params),
       practitioner: Boolean(params.practitioner),
+      shortWriting: params.indexes.some(
+        (index) => params.spec.screens[index]?.activityTemplate === SHORT_WRITING_TEMPLATE,
+      ),
       spotAiMistake: params.indexes.some(
         (index) => params.spec.screens[index]?.activityTemplate === FIND_ERROR_TEMPLATE,
       ),
@@ -116,7 +124,7 @@ export async function writeLessonActivities(params: WriteLessonActivitiesParams)
         providerOptions,
         reasoning,
       }),
-    libraryInput: true,
+    libraryInput: !params.lens?.length,
     systemPrompt: instructions,
     task: "lesson-activities",
   });

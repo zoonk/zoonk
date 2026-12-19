@@ -189,6 +189,8 @@ export type CompletionStep = Pick<PlayableLibraryStep, "id" | "kind"> & {
   dictation: boolean;
   isInteractiveTimeline: boolean;
   isMatch: boolean;
+  explore?: boolean;
+  skillId?: string | null;
 };
 
 function completionStep({
@@ -213,11 +215,13 @@ function completionStep({
 
     return {
       dictation: false,
+      explore: activity?.check.kind === "explore",
       id,
       isInteractiveTimeline:
         activity?.template === "timeline" && activity.check.kind === "interaction",
       isMatch: activity?.template === "matchPairs",
       kind,
+      skillId: row.skillId,
     };
   }
 

@@ -1,0 +1,2773 @@
+[
+  {
+    "id": "pt-walk-monthly-plan",
+    "input": {
+      "country": null,
+      "courseTitle": "Finanças pessoais",
+      "chapterTitle": "Orçamento pessoal mensal",
+      "skills": ["Montar um orçamento mensal"],
+      "lessonTitle": "Orçamento mensal simples",
+      "lessonDescription": "Um plano com o dinheiro que entra e os gastos previstos permite saber quanto sobra ou falta antes de gastar.",
+      "lessonCanDo": "Montar um plano do mês e calcular quanto sobra ou falta",
+      "level": "overview",
+      "language": "pt"
+    },
+    "spec": {
+      "canDo": "Montar um plano do mês e calcular quanto sobra ou falta",
+      "title": "Orçamento mensal simples",
+      "skills": [
+        {
+          "hard": true,
+          "name": "Montar um orçamento mensal",
+          "topic": "Orçamento mensal",
+          "example": "Entrada de R$ 2.600 menos R$ 2.400 de gastos previstos resulta em R$ 200 de sobra.",
+          "useCase": "Planejar os gastos do mês antes de assumir uma nova compra.",
+          "description": "Reunir o dinheiro que entra e os gastos previstos do mesmo mês para calcular quanto sobra ou falta."
+        }
+      ],
+      "screens": [
+        {
+          "kind": "hook",
+          "brief": "Renan recebe R$ 2.600 e encontra um fone de R$ 300 que quer comprar, mas ainda tem as contas do mês para pagar. Como saber se a compra cabe?",
+          "skills": [],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Dinheiro na conta pode já ter destino: dos R$ 2.600 de Renan, R$ 1.000 estão comprometidos com o aluguel, mesmo antes do pagamento.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "guess",
+          "brief": "Se Renan comprar o fone de R$ 300 e mantiver os outros R$ 2.400 de gastos previstos, como terminará o mês com os R$ 2.600 recebidos? Opções: “Faltam R$ 100” (correta), “Sobram R$ 2.300” (tentadora: desconta só a compra) e “Sobram R$ 200” (ignora a compra); revelar a resposta ao escolher.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Orçamento é um plano do dinheiro que entra e dos gastos previstos para o mesmo mês: com o fone, Renan gastaria R$ 2.700. Faltariam R$ 100, porque os R$ 2.300 que ficam na conta após a compra ainda precisam pagar R$ 2.400.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "workedExample",
+          "brief": "Mostrar o orçamento de Renan sem o fone em tabela “Item | Valor”: entrada R$ 2.600; aluguel R$ 1.000; alimentação R$ 700; transporte R$ 300; demais gastos R$ 400. Revelar os passos: somar os gastos, R$ 1.000 + R$ 700 + R$ 300 + R$ 400 = R$ 2.400; calcular R$ 2.600 − R$ 2.400 = R$ 200, explicando que saldo é quanto sobra ou falta depois de descontar os gastos.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "table",
+          "activityTemplate": null
+        },
+        {
+          "kind": "check",
+          "brief": "Pedir o saldo de um mês com entrada de R$ 1.800 e gastos de R$ 800 com moradia, R$ 600 com alimentação e R$ 250 com os demais itens. Resposta: sobram R$ 150; incluir “Sobram R$ 400” como erro tentador de esquecer o último gasto.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Quando entram R$ 2.000 e os gastos previstos também somam R$ 2.000, o saldo é zero: não falta dinheiro, mas também não sobra para uma compra extra.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "application",
+          "brief": "Completar o orçamento de Jussara distribuindo R$ 2.400 entre gastos e dinheiro que sobra: linhas fixas moradia R$ 1.000, contas da casa R$ 300 e transporte R$ 200; editáveis alimentação inicialmente R$ 400 (mínimo R$ 400, máximo R$ 600, passo R$ 50), lazer inicialmente R$ 100 (mínimo zero, máximo R$ 200, passo R$ 50) e saldo inicialmente zero (mínimo zero, máximo R$ 900, passo R$ 50). Usar explore para aceitar qualquer distribuição que totalize R$ 2.400, deixando explícito que a linha saldo é dinheiro não gasto; concluir quando o plano fechar e o saldo corresponder à entrada menos os gastos.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "template",
+          "activityTemplate": "sheet"
+        },
+        {
+          "kind": "check",
+          "brief": "Um orçamento prevê R$ 2.300 de entrada e R$ 2.300 de gastos: pedir o saldo e se cabe uma compra extra sem mudar o plano. Resposta: “R$ 0; não cabe”; incluir “R$ 0; cabe porque não falta dinheiro” como alternativa tentadora.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        }
+      ],
+      "description": "Um plano com o dinheiro que entra e os gastos previstos permite saber quanto sobra ou falta antes de gastar.",
+      "estimatedMinutes": 3
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hook",
+          "content": {
+            "text": "Renan recebe R$ 2.600 e encontra um fone de R$ 300 que quer muito. Só que ainda tem as contas do mês para pagar. Como ele pode saber se essa compra cabe?",
+            "variant": "text"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "O app do banco mostra R$ 2.600 na conta de Renan. Mas R$ 1.000 vão para o aluguel, que vence no dia 10. Esse dinheiro ainda está na conta, só que já tem destino.",
+            "title": "Dinheiro que já tem destino"
+          }
+        },
+        {
+          "kind": "hook",
+          "content": {
+            "reveal": "Faltam R$ 100: o fone e os gastos do mês, juntos, passam dos R$ 2.600 que Renan recebeu.",
+            "options": [
+              { "id": "a", "text": "Sobram R$ 2.300", "isCorrect": false },
+              { "id": "b", "text": "Faltam R$ 100", "isCorrect": true },
+              { "id": "c", "text": "Sobram R$ 200", "isCorrect": false }
+            ],
+            "variant": "guess",
+            "question": "Renan compra o fone de R$ 300. No mês, ele ainda tem R$ 2.400 de gastos previstos, contando o aluguel. Com os R$ 2.600 que recebeu, como ele termina o mês?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Com o fone, Renan gastaria R$ 2.700, mas só entram R$ 2.600. Os R$ 2.300 que ficam na conta depois da compra ainda precisam pagar R$ 2.400. Por isso faltam R$ 100. Esse plano do que entra e do que vai sair no mês se chama **orçamento**.",
+            "title": "Tudo do mês na mesma conta"
+          }
+        },
+        {
+          "kind": "worked_example",
+          "content": {
+            "steps": [
+              {
+                "math": "1.000 + 700 + 300 + 400 = 2.400",
+                "text": "Primeiro, some todos os gastos previstos do mês, sem deixar nenhum de fora."
+              },
+              {
+                "math": "2.600 - 2.400 = 200",
+                "text": "Agora tire os gastos da entrada. O que sobra ou falta depois de descontar os gastos se chama **saldo**."
+              }
+            ],
+            "title": "O mês de Renan sem o fone",
+            "result": "O saldo é de R$ 200: sobram R$ 200. Por isso o fone de R$ 300 não cabe sem mudar algum gasto.",
+            "problem": "Renan monta o orçamento do mês sem o fone:\n\n| Item | Valor |\n|---|---:|\n| Entrada | R$ 2.600 |\n| Aluguel | R$ 1.000 |\n| Alimentação | R$ 700 |\n| Transporte | R$ 300 |\n| Demais gastos | R$ 400 |\n\nQuanto sobra ou falta no fim do mês?"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": {
+              "quote": "Primeiro, some todos os gastos previstos do mês, sem deixar nenhum de fora.",
+              "position": 4
+            },
+            "context": "Kauã recebe R$ 1.800 por mês. Ele prevê gastar R$ 800 com moradia, R$ 600 com alimentação e R$ 250 com os demais itens.",
+            "options": [
+              {
+                "id": "a",
+                "text": "R$ 150",
+                "reason": "O saldo é a entrada menos todos os gastos previstos: R$ 1.800 menos R$ 800, R$ 600 e R$ 250.",
+                "isCorrect": true
+              },
+              {
+                "id": "b",
+                "text": "R$ 400",
+                "reason": "Você descontou moradia e alimentação, mas deixou os R$ 250 dos demais itens de fora. Todo gasto previsto entra na conta.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "R$ 1.550",
+                "reason": "Você tirou da entrada apenas os demais itens. Moradia e alimentação também saem do dinheiro do mês.",
+                "isCorrect": false
+              },
+              {
+                "id": "d",
+                "text": "R$ 1.650",
+                "reason": "Você somou os gastos, mas parou aí. O saldo vem depois: é a entrada menos essa soma.",
+                "isCorrect": false
+              }
+            ],
+            "question": "Qual é o saldo do mês de Kauã, em reais?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Em outro mês e outro caso, Davi recebe R$ 2.000 e seus gastos previstos também somam R$ 2.000. O saldo é zero, então não falta dinheiro para as contas. Mas também não sobra nada para uma compra extra, como um tênis novo.",
+            "title": "Quando o saldo é zero"
+          }
+        },
+        {
+          "kind": "activity",
+          "content": {
+            "check": {
+              "kind": "explore",
+              "explanation": "Todo plano que soma R$ 2.400 fecha o mês. O saldo é a entrada menos os gastos: cada R$ 50 a mais em alimentação ou lazer deixa R$ 50 a menos de saldo."
+            },
+            "fields": {
+              "rows": [
+                { "id": "moradia", "label": "Moradia", "initial": 1000 },
+                { "id": "contas", "label": "Contas da casa", "initial": 300 },
+                { "id": "transporte", "label": "Transporte", "initial": 200 },
+                {
+                  "id": "alimentacao",
+                  "edit": { "max": 600, "min": 400, "step": 50 },
+                  "label": "Alimentação",
+                  "initial": 400
+                },
+                {
+                  "id": "lazer",
+                  "edit": { "max": 200, "min": 0, "step": 50 },
+                  "label": "Lazer",
+                  "initial": 100
+                },
+                {
+                  "id": "saldo",
+                  "edit": { "max": 900, "min": 0, "step": 50 },
+                  "label": "Saldo (dinheiro não gasto)",
+                  "initial": 0
+                }
+              ],
+              "unit": "BRL",
+              "total": 2400
+            },
+            "prompt": "Distribua os R$ 2.400 de Jussara entre alimentação, lazer e saldo até o plano somar exatamente R$ 2.400. A linha de saldo é o dinheiro que não será gasto.",
+            "practice": {
+              "hints": [
+                {
+                  "text": "Mude os valores das linhas de alimentação, lazer e saldo. As outras linhas ficam fixas."
+                },
+                {
+                  "text": "Veja quanto ainda falta para chegar a R$ 2.400 e coloque essa diferença em alguma linha editável. O saldo é o dinheiro que fica sem gastar."
+                }
+              ],
+              "bridge": {
+                "text": "Jussara recebe R$ 2.400 por mês. Moradia, contas da casa e transporte já têm valor fixo. Você decide quanto vai para alimentação, lazer e saldo até usar os R$ 2.400. Há vários planos bons.",
+                "title": "Monte o plano de Jussara"
+              }
+            },
+            "template": "sheet"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": {
+              "quote": "Mas também não sobra nada para uma compra extra, como um tênis novo.",
+              "position": 6
+            },
+            "context": "Raíssa prevê R$ 2.300 de entrada no mês e R$ 2.300 de gastos. Uma amiga a convida para um show de R$ 150.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Faltam R$ 150 para as contas do mês",
+                "reason": "Com saldo zero, cada real já tem destino. Os R$ 150 do show saem do dinheiro que pagaria as contas.",
+                "isCorrect": true
+              },
+              {
+                "id": "b",
+                "text": "Sobram R$ 2.150 para as contas do mês",
+                "reason": "Essa conta desconta só o show dos R$ 2.300. Os R$ 2.300 de gastos previstos também precisam sair desse dinheiro.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "Nada muda, porque não falta dinheiro",
+                "reason": "Sem o show, não falta mesmo. Mas o saldo é zero, então não sobra nada, e o show deixa R$ 150 de contas sem pagar.",
+                "isCorrect": false
+              }
+            ],
+            "question": "Se Raíssa for ao show sem mudar mais nada no plano, como ela termina o mês?"
+          }
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "text": "O dinheiro que aparece na conta pode já ter destino, como o aluguel que ainda vai vencer.",
+            "label": "Dinheiro com destino"
+          },
+          {
+            "text": "O orçamento é um plano do dinheiro que entra e dos gastos previstos para o mesmo mês.",
+            "label": "Orçamento do mês"
+          },
+          {
+            "text": "O saldo é o que sobra ou falta depois de descontar da entrada todos os gastos previstos.",
+            "label": "Saldo"
+          },
+          {
+            "text": "Com saldo zero, não falta dinheiro para as contas, mas também não sobra nada para uma compra extra.",
+            "label": "Saldo zero"
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "templates": ["sheet"],
+    "expectations": "Change the allocation of actual money, accepting all balanced plans.",
+    "question": "work"
+  },
+  {
+    "id": "pt-walk-cell-scale",
+    "input": {
+      "country": null,
+      "courseTitle": "Biologia celular",
+      "chapterTitle": "Organização e diversidade das células",
+      "skills": ["Comparar estruturas celulares por escala"],
+      "lessonTitle": "Escala das células e organelas",
+      "lessonDescription": "Ler barras de escala para comparar células e estruturas internas sem se enganar pelo tamanho das imagens.",
+      "lessonCanDo": "Comparar tamanhos reais de células e estruturas nas imagens",
+      "level": "beginner",
+      "language": "pt"
+    },
+    "spec": {
+      "canDo": "Comparar tamanhos reais de células e estruturas nas imagens",
+      "title": "Escala das células e organelas",
+      "skills": [
+        {
+          "hard": true,
+          "name": "Comparar tamanhos celulares usando barras de escala",
+          "topic": "Escala celular",
+          "example": "Uma célula com quatro barras de 5 µm mede 20 µm, enquanto uma organela com três barras de 2 µm mede 6 µm.",
+          "useCase": "Comparar células e organelas em imagens de microscopia, mesmo quando aparecem com ampliações diferentes.",
+          "description": "Usar o comprimento indicado pela barra de escala para descobrir e comparar tamanhos reais em imagens celulares."
+        }
+      ],
+      "screens": [
+        {
+          "kind": "hook",
+          "brief": "Leandro abre duas imagens de células e percebe que uma parece muito maior na tela. A maior na imagem também será a maior de verdade?",
+          "skills": [],
+          "visual": "Dois desenhos simplificados de células arredondadas, lado a lado, identificados como A e B, sem estruturas internas: A tem largura de 120 unidades gráficas e uma barra horizontal de 24 unidades rotulada «0,002 mm»; B tem largura de 72 unidades gráficas e uma barra horizontal de 24 unidades rotulada «0,010 mm», mantendo todas essas proporções.",
+          "visualKind": "picture",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Como uma régua fotografada junto de um objeto, a barra de escala informa um comprimento real mesmo quando você amplia a foto. Em B, o traço representa 0,010 mm da amostra, não da tela.",
+          "skills": [0],
+          "visual": "Dois desenhos simplificados de células arredondadas, lado a lado, identificados como A e B, sem estruturas internas: A tem largura de 120 unidades gráficas e uma barra horizontal de 24 unidades rotulada «0,002 mm»; B tem largura de 72 unidades gráficas e uma barra horizontal de 24 unidades rotulada «0,010 mm», mantendo todas essas proporções.",
+          "visualKind": "picture",
+          "activityTemplate": null
+        },
+        {
+          "kind": "guess",
+          "brief": "Pergunte: «Qual célula ocupa mais espaço de uma ponta à outra na amostra?»; opções: «A», «B» e «As duas têm a mesma largura», com B correta e A tentadora por parecer maior na tela.",
+          "skills": [0],
+          "visual": "Dois desenhos simplificados de células arredondadas, lado a lado, identificados como A e B, sem estruturas internas: A tem largura de 120 unidades gráficas e uma barra horizontal de 24 unidades rotulada «0,002 mm»; B tem largura de 72 unidades gráficas e uma barra horizontal de 24 unidades rotulada «0,010 mm», mantendo todas essas proporções.",
+          "visualKind": "picture",
+          "activityTemplate": null
+        },
+        {
+          "kind": "workedExample",
+          "brief": "Mostre a comparação em passos: em A cabem cinco barras, então 5 × 0,002 = 0,010 mm; em B cabem três, então 3 × 0,010 = 0,030 mm. Conclua que B é maior de verdade: o tamanho na tela, sozinho, engana.",
+          "skills": [0],
+          "visual": "Dois desenhos simplificados de células arredondadas, lado a lado, identificados como A e B, sem estruturas internas: A tem largura de 120 unidades gráficas e uma barra horizontal de 24 unidades rotulada «0,002 mm»; B tem largura de 72 unidades gráficas e uma barra horizontal de 24 unidades rotulada «0,010 mm», mantendo todas essas proporções.",
+          "visualKind": "picture",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Um micrômetro, escrito µm, vale um milésimo de milímetro: 1 µm = 0,001 mm. As larguras calculadas ficam mais fáceis de escrever nessa unidade: A mede 10 µm e B mede 30 µm.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "check",
+          "brief": "Peça a largura real de uma nova célula cuja largura corresponde a quatro barras de 3 µm; resposta: 12 µm. Inclua 3 µm como erro tentador de tomar o valor da barra pelo tamanho da célula.",
+          "skills": [0],
+          "visual": "Desenho simplificado de uma célula arredondada com largura de 120 unidades gráficas e, abaixo, uma barra horizontal de 30 unidades rotulada «3 µm»; manter a proporção exata de quatro barras por largura, sem escrever a largura real da célula.",
+          "visualKind": "picture",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Algumas estruturas que realizam tarefas dentro da célula são chamadas organelas. No desenho, o pequeno oval indicado é uma organela, não outra célula inteira.",
+          "skills": [0],
+          "visual": "Uma célula esquemática arredondada, com uma pequena estrutura oval inteiramente dentro dela; uma indicação «célula inteira» aponta para o conjunto e outra, «organela», aponta para o oval interno, sem nomes de outras partes.",
+          "visualKind": "picture",
+          "activityTemplate": null
+        },
+        {
+          "kind": "check",
+          "brief": "Peça que compare as larguras reais de C, com três barras de 4 µm, e D, com duas barras de 6 µm; ambas medem 12 µm. Inclua «C é maior» como resposta tentadora, pois seu desenho ocupa mais espaço.",
+          "skills": [0],
+          "visual": "Dois desenhos simplificados de células, lado a lado, identificados como C e D: C tem largura de 120 unidades gráficas e barra de 40 unidades rotulada «4 µm»; D tem largura de 80 unidades gráficas e barra de 40 unidades rotulada «6 µm», mantendo as proporções e sem indicar as larguras reais.",
+          "visualKind": "picture",
+          "activityTemplate": null
+        },
+        {
+          "kind": "application",
+          "brief": "Num relatório de laboratório, peça que compare uma célula inteira com uma organela fotografada separadamente de outra célula, embora a organela apareça maior na tela. O ferramenta verifica os passos escolhidos: célula = 4 × 5 = 20 µm; organela = 3 × 2 = 6 µm; portanto, a célula é maior, com distrações que usam apenas o valor da barra ou a aparência na tela.",
+          "skills": [0],
+          "visual": "Duas imagens esquemáticas lado a lado: à esquerda, «célula inteira», com largura de 80 unidades gráficas e barra de 20 unidades rotulada «5 µm»; à direita, «organela de outra célula», oval alongado com comprimento de 120 unidades gráficas e barra de 40 unidades rotulada «2 µm», mantendo todas as proporções e sem informar os tamanhos reais.",
+          "visualKind": "template",
+          "activityTemplate": "stepSolver"
+        }
+      ],
+      "description": "Ler barras de escala para comparar células e estruturas internas sem se enganar pelo tamanho das imagens.",
+      "estimatedMinutes": 3
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hook",
+          "content": {
+            "text": "Leandro abre duas imagens de células no notebook. Na tela, a célula A ocupa bem mais espaço que a B. A que parece maior na imagem também é a maior de verdade?",
+            "image": {
+              "alt": "Duas células: A, grande, e B, menor. Embaixo de cada uma há um traço do mesmo tamanho, rotulado 0,002 mm em A e 0,010 mm em B.",
+              "prompt": "Dois desenhos simples de células arredondadas, lado a lado, marcados A e B, sem estruturas internas. A tem 120 unidades de largura e, abaixo dela, um traço horizontal de 24 unidades com o rótulo 0,002 mm. B tem 72 unidades de largura e, abaixo dela, um traço horizontal de 24 unidades com o rótulo 0,010 mm. Manter exatamente essas proporções."
+            },
+            "variant": "text"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Se você fotografa algo ao lado de uma régua e dá zoom, a régua cresce junto, mas cada centímetro dela continua valendo um centímetro. O traço embaixo de cada célula funciona igual. Em B, ele vale 0,010 mm da amostra, não da tela. Esse traço se chama **barra de escala**.",
+            "image": {
+              "alt": "Duas células: A, grande, e B, menor. Embaixo de cada uma há um traço do mesmo tamanho, rotulado 0,002 mm em A e 0,010 mm em B.",
+              "prompt": "Dois desenhos simples de células arredondadas, lado a lado, marcados A e B, sem estruturas internas. A tem 120 unidades de largura e, abaixo dela, um traço horizontal de 24 unidades com o rótulo 0,002 mm. B tem 72 unidades de largura e, abaixo dela, um traço horizontal de 24 unidades com o rótulo 0,010 mm. Manter exatamente essas proporções."
+            },
+            "title": "Um traço que vale um tamanho real",
+            "exampleLineSlot": {
+              "line": "Num mapa do celular, o tracinho com 500 m no canto diz quanto aquele trecho vale na rua, por mais zoom que você dê."
+            }
+          }
+        },
+        {
+          "kind": "hook",
+          "content": {
+            "image": {
+              "alt": "Duas células: A, grande, e B, menor. Embaixo de cada uma há um traço do mesmo tamanho, rotulado 0,002 mm em A e 0,010 mm em B.",
+              "prompt": "Dois desenhos simples de células arredondadas, lado a lado, marcados A e B, sem estruturas internas. A tem 120 unidades de largura e, abaixo dela, um traço horizontal de 24 unidades com o rótulo 0,002 mm. B tem 72 unidades de largura e, abaixo dela, um traço horizontal de 24 unidades com o rótulo 0,010 mm. Manter exatamente essas proporções."
+            },
+            "reveal": "A célula B é a mais larga na amostra, mesmo parecendo menor na tela.",
+            "options": [
+              { "id": "a", "text": "As duas têm a mesma largura", "isCorrect": false },
+              { "id": "b", "text": "A célula B", "isCorrect": true },
+              { "id": "c", "text": "A célula A", "isCorrect": false }
+            ],
+            "variant": "guess",
+            "question": "Qual célula ocupa mais espaço de uma ponta à outra na amostra?"
+          }
+        },
+        {
+          "kind": "worked_example",
+          "content": {
+            "image": {
+              "alt": "Duas células: A, grande, e B, menor. Embaixo de cada uma há um traço do mesmo tamanho, rotulado 0,002 mm em A e 0,010 mm em B.",
+              "prompt": "Dois desenhos simples de células arredondadas, lado a lado, marcados A e B, sem estruturas internas. A tem 120 unidades de largura e, abaixo dela, um traço horizontal de 24 unidades com o rótulo 0,002 mm. B tem 72 unidades de largura e, abaixo dela, um traço horizontal de 24 unidades com o rótulo 0,010 mm. Manter exatamente essas proporções."
+            },
+            "steps": [
+              {
+                "math": "5 \\times 0{,}002 = 0{,}010\\ \\text{mm}",
+                "text": "Na imagem A, a largura da célula equivale a cinco barras. Para saber a largura real, multiplique o número de barras pelo valor de cada barra."
+              },
+              {
+                "math": "3 \\times 0{,}010 = 0{,}030\\ \\text{mm}",
+                "text": "Na imagem B, a largura da célula equivale a três barras. Só que aqui cada barra vale 0,010 mm."
+              },
+              {
+                "math": "0{,}030 \\div 0{,}010 = 3",
+                "text": "Agora compare as duas larguras reais. A de B é três vezes a de A."
+              }
+            ],
+            "title": "Contando barras de escala",
+            "result": "B é três vezes mais larga que A na amostra. A parece maior só porque foi mais ampliada: o tamanho na tela, sozinho, engana.",
+            "problem": "Qual das duas células, A ou B, é mais larga de verdade na amostra?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Números como 0,010 mm são chatos de ler. Por isso usamos uma unidade mil vezes menor que o milímetro. Ela se chama **micrômetro** e se escreve µm: 1 µm = 0,001 mm. Assim, a célula A mede 10 µm e a B mede 30 µm.",
+            "title": "Uma unidade para coisas minúsculas"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": {
+              "quote": "Para saber a largura real, multiplique o número de barras pelo valor de cada barra.",
+              "position": 3
+            },
+            "image": {
+              "alt": "Uma célula arredondada com um traço horizontal embaixo; a largura da célula equivale a quatro desses traços.",
+              "prompt": "Desenho simples de uma célula arredondada com 120 unidades de largura e, abaixo dela, um traço horizontal de 30 unidades, sem número nem texto. A largura da célula equivale exatamente a quatro desses traços."
+            },
+            "context": "Numa nova imagem, a barra de escala vale 3 µm. A largura da célula equivale a 4 barras.",
+            "options": [
+              {
+                "id": "a",
+                "text": "3 µm",
+                "reason": "Você tomou o valor de uma barra pela largura da célula. A célula ocupa várias barras, então é preciso multiplicar.",
+                "isCorrect": false
+              },
+              {
+                "id": "b",
+                "text": "4 µm",
+                "reason": "Você usou quantas barras cabem, mas esqueceu quanto cada uma vale. Multiplique a contagem pelo valor de cada barra.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "7 µm",
+                "reason": "Você somou a contagem com o valor da barra. Cada barra acrescenta o seu valor inteiro, então a conta é uma multiplicação.",
+                "isCorrect": false
+              },
+              {
+                "id": "d",
+                "text": "12 µm",
+                "reason": "A célula ocupa 4 barras, e cada uma vale 3 µm. Por isso a largura real é 4 vezes 3 µm.",
+                "isCorrect": true
+              }
+            ],
+            "question": "Qual é a largura real dessa célula, em µm?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Dentro da célula do desenho há um pequeno oval. Ele não é outra célula: é uma parte da própria célula que faz uma tarefa lá dentro. Partes assim se chamam **organelas**.",
+            "image": {
+              "alt": "Uma célula arredondada com um pequeno oval dentro; uma seta indica a célula inteira e outra indica o oval como organela.",
+              "prompt": "Uma célula esquemática arredondada com uma pequena estrutura oval inteiramente dentro dela. Uma seta com o rótulo célula inteira aponta para o contorno do conjunto e outra seta com o rótulo organela aponta para o oval interno. Sem outros nomes."
+            },
+            "title": "Partes dentro da célula"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": {
+              "quote": "Para saber a largura real, multiplique o número de barras pelo valor de cada barra.",
+              "position": 3
+            },
+            "image": {
+              "alt": "Duas células: C, maior, com traço rotulado 4 µm que cabe três vezes nela; D, menor, com traço rotulado 6 µm que cabe duas vezes.",
+              "prompt": "Dois desenhos simples de células arredondadas, lado a lado, marcados C e D. C tem 120 unidades de largura e, abaixo, um traço horizontal de 40 unidades com o rótulo 4 µm. D tem 80 unidades de largura e, abaixo, um traço de 40 unidades com o rótulo 6 µm. Manter as proporções, sem indicar larguras reais."
+            },
+            "context": "Na imagem, a largura da célula C equivale a três barras de 4 µm. A largura da célula D equivale a duas barras de 6 µm.",
+            "options": [
+              {
+                "id": "a",
+                "text": "As duas têm a mesma largura",
+                "reason": "C mede 3 × 4 = 12 µm e D mede 2 × 6 = 12 µm. Na amostra, elas são igualmente largas.",
+                "isCorrect": true
+              },
+              {
+                "id": "b",
+                "text": "A célula D",
+                "reason": "A barra de D vale mais, mas cabem só duas. Como 2 × 6 dá 12 µm, D tem a mesma largura que C.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "A célula C",
+                "reason": "C ocupa mais espaço no desenho, e isso tenta. Mas 3 × 4 dá 12 µm, e D também mede 12 µm.",
+                "isCorrect": false
+              }
+            ],
+            "question": "Qual célula é mais larga na amostra?"
+          }
+        },
+        {
+          "kind": "activity",
+          "content": {
+            "check": {
+              "kind": "interaction",
+              "explanation": "O tamanho real vem de multiplicar o número de barras pelo valor de cada barra. Por isso a célula mede 20 µm e a organela 6 µm, mesmo que a organela pareça maior na tela."
+            },
+            "image": {
+              "alt": "À esquerda, uma célula com barra de 5 µm; à direita, um oval maior na tela, uma organela de outra célula, com barra de 2 µm.",
+              "prompt": "Duas imagens esquemáticas lado a lado. À esquerda, rótulo célula inteira: célula arredondada com 80 unidades de largura e barra de 20 unidades rotulada 5 µm. À direita, rótulo organela de outra célula: oval alongado com 120 unidades de comprimento e barra de 40 unidades rotulada 2 µm. Manter as proporções, sem tamanhos reais."
+            },
+            "fields": {
+              "steps": [
+                {
+                  "id": "celula",
+                  "math": "4 × 5 = 20 µm",
+                  "unit": "µm",
+                  "value": 20,
+                  "prompt": "Quanto mede a célula inteira?",
+                  "choices": [
+                    {
+                      "id": "c1",
+                      "text": "4 × 5 = 20 µm",
+                      "reason": "A célula ocupa quatro barras, e cada uma vale 5 µm. Multiplicar dá a largura real.",
+                      "isCorrect": true
+                    },
+                    {
+                      "id": "c2",
+                      "text": "5 µm, o valor da barra",
+                      "reason": "Esse é o valor de uma barra só. A célula ocupa quatro barras, então é preciso multiplicar.",
+                      "isCorrect": false
+                    },
+                    {
+                      "id": "c3",
+                      "text": "4 + 5 = 9 µm",
+                      "reason": "Somar a contagem com o valor não funciona. Cada barra acrescenta 5 µm, então a conta é 4 vezes 5.",
+                      "isCorrect": false
+                    }
+                  ],
+                  "expression": "4 * 5"
+                },
+                {
+                  "id": "organela",
+                  "math": "3 × 2 = 6 µm",
+                  "unit": "µm",
+                  "value": 6,
+                  "prompt": "Quanto mede a organela?",
+                  "choices": [
+                    {
+                      "id": "o1",
+                      "text": "3 × 2 = 6 µm",
+                      "reason": "A organela ocupa três barras de 2 µm cada. Multiplicar dá o comprimento real.",
+                      "isCorrect": true
+                    },
+                    {
+                      "id": "o2",
+                      "text": "2 µm, o valor da barra",
+                      "reason": "Esse é o valor de uma barra só. A organela ocupa três barras.",
+                      "isCorrect": false
+                    },
+                    {
+                      "id": "o3",
+                      "text": "Mais que a célula, pois ocupa mais tela",
+                      "reason": "As duas imagens têm ampliações diferentes. Só a barra de escala diz o tamanho real.",
+                      "isCorrect": false
+                    }
+                  ],
+                  "expression": "3 * 2"
+                },
+                {
+                  "id": "comparar",
+                  "math": "20 - 6 = 14 µm",
+                  "unit": "µm",
+                  "value": 14,
+                  "prompt": "Quanto a célula é maior que a organela?",
+                  "choices": [
+                    {
+                      "id": "d1",
+                      "text": "A célula é maior, com 14 µm a mais",
+                      "reason": "A célula mede 20 µm e a organela 6 µm. A diferença é de 14 µm a favor da célula.",
+                      "isCorrect": true
+                    },
+                    {
+                      "id": "d2",
+                      "text": "A organela é maior, pois aparece maior",
+                      "reason": "A organela foi mais ampliada. Na amostra, ela mede 6 µm, menos que os 20 µm da célula.",
+                      "isCorrect": false
+                    },
+                    {
+                      "id": "d3",
+                      "text": "As duas têm o mesmo tamanho",
+                      "reason": "Os tamanhos reais são 20 µm e 6 µm, que são diferentes.",
+                      "isCorrect": false
+                    }
+                  ],
+                  "expression": "20 - 6"
+                }
+              ],
+              "problem": "No relatório de Valéria, a organela aparece maior na tela que a célula inteira. A célula equivale a quatro barras de 5 µm, e a organela a três barras de 2 µm. Qual é maior de verdade?"
+            },
+            "prompt": "Calcule o tamanho real da célula e da organela e diga qual é maior. A célula equivale a quatro barras de 5 µm; a organela, a três barras de 2 µm.",
+            "practice": {
+              "hints": [
+                {
+                  "text": "Em cada passo, escolha a opção que faz a conta certa. O resultado aparece em seguida."
+                },
+                {
+                  "text": "Para cada imagem, veja quantas barras cabem no objeto e quanto vale cada barra."
+                },
+                {
+                  "text": "Só compare depois de ter os dois tamanhos reais em µm, não pelo espaço que ocupam na tela."
+                }
+              ],
+              "bridge": {
+                "text": "Valéria escreve um relatório de laboratório. Ela tem a imagem de uma célula inteira e a de uma organela de outra célula, com barras de escala diferentes. Você vai calcular cada tamanho real e depois comparar. Assim você treina não confiar no tamanho da tela.",
+                "title": "Vamos resolver juntos"
+              }
+            },
+            "template": "stepSolver"
+          }
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "text": "A barra de escala mostra quanto um traço da imagem vale na amostra, mesmo depois de ampliar a imagem.",
+            "label": "Barra de escala"
+          },
+          {
+            "text": "A largura real de uma célula é o número de barras que cabem nela multiplicado pelo valor de cada barra, e o tamanho na tela, sozinho, engana.",
+            "label": "Contar e multiplicar barras"
+          },
+          {
+            "text": "O micrômetro, escrito µm, vale um milésimo de milímetro: 1 µm = 0,001 mm.",
+            "label": "Micrômetro (µm)"
+          },
+          {
+            "text": "Uma organela é uma parte dentro da célula que faz uma tarefa lá dentro, e não outra célula inteira.",
+            "label": "Organela"
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "plannerTemplates": ["formulaModel"],
+    "templates": [],
+    "expectations": "Compare measurements using the scale bars themselves. Choosing operations that supply the calculations does not count.",
+    "question": "work"
+  },
+  {
+    "id": "pt-walk-water",
+    "input": {
+      "country": null,
+      "courseTitle": "Química",
+      "chapterTitle": "Substâncias e suas propriedades",
+      "skills": ["Identificar substâncias químicas"],
+      "lessonTitle": "Substâncias químicas",
+      "lessonDescription": "A água pura mostra como uma composição definida identifica uma substância, independentemente de sua origem ou quantidade.",
+      "lessonCanDo": "Reconhecer água pura mesmo quando mudam sua origem ou quantidade.",
+      "level": "beginner",
+      "language": "pt"
+    },
+    "spec": {
+      "canDo": "Reconhecer água pura mesmo quando mudam sua origem ou quantidade.",
+      "title": "Substâncias químicas",
+      "skills": [
+        {
+          "hard": false,
+          "name": "Reconhecer a água como substância química",
+          "topic": "Substâncias químicas",
+          "example": "Água pura retirada de uma fonte e água pura produzida em laboratório são a mesma substância.",
+          "useCase": "Interpretar a identificação de água pura em amostras e materiais de laboratório.",
+          "description": "A água pura é uma substância química porque tem composição definida, independentemente de sua quantidade ou origem."
+        }
+      ],
+      "screens": [
+        {
+          "kind": "hook",
+          "brief": "Débora vê água pura produzida no laboratório receber o mesmo nome da água pura retirada de uma fonte. O que faz delas o mesmo material?",
+          "skills": [],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Uma gota e um copo de água pura são feitos da mesma coisa, nas mesmas proporções: têm a mesma composição. A quantidade muda, mas aquilo de que a água é feita não muda.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "guess",
+          "brief": "Ao comparar a composição da água pura produzida no laboratório com a da água pura retirada da fonte, o que a equipe encontrará? Opções: “Composições iguais” (correta) e “Composições diferentes” (tentadora, por associar produção em laboratório a outro material).",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Uma substância química é um material de composição definida, como a água pura. As duas águas do caso são a mesma substância: vir da natureza ou do laboratório não determina sua identidade.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "A água pura é formada apenas por partículas de água, unidades pequenas demais para enxergarmos a olho nu. Mostrar essas unidades iguais num desenho simplificado; outro tipo de partícula representaria outro material.",
+          "skills": [0],
+          "visual": "Um recipiente com oito símbolos ovais idênticos, separados, representando partículas de água; uma seta aponta para um deles com o rótulo “partícula de água”, e uma legenda informa “Representação simplificada: não mostra o formato nem o tamanho real”.",
+          "visualKind": "picture",
+          "activityTemplate": null
+        },
+        {
+          "kind": "check",
+          "brief": "Um frasco contém 5 mL de água pura; outro, 500 mL: o segundo contém outra substância? Escolher entre “É a mesma substância” (correta) e “É outra substância” (tentadora); a quantidade não altera a composição.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "application",
+          "brief": "Para etiquetar duas amostras do laboratório, arrastar os cartões “Frasco 1” e “Frasco 2” para “Água pura” ou “Outra substância”, comparando os símbolos com os já usados para a água. O sistema verifica 1 → Água pura e 2 → Outra substância.",
+          "skills": [0],
+          "visual": "Dois recipientes comparados, identificados como “1” e “2”: o primeiro contém seis símbolos ovais idênticos aos usados antes para partículas de água; o segundo contém seis símbolos triangulares idênticos entre si; legenda “Representação simplificada: símbolos diferentes representam partículas de materiais diferentes”.",
+          "visualKind": "template",
+          "activityTemplate": "categorize"
+        },
+        {
+          "kind": "check",
+          "brief": "Sem consultar o desenho, escolher o que permite reconhecer a água pura como substância química: “Ter composição definida” (correta) ou “Ter sido produzida em laboratório” (tentadora). Usar o caso de uma amostra cuja análise encontra apenas partículas de água.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        }
+      ],
+      "description": "A água pura mostra como uma composição definida identifica uma substância, independentemente de sua origem ou quantidade.",
+      "estimatedMinutes": 3
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hook",
+          "content": {
+            "text": "Débora vê duas garrafas no laboratório. Uma tem água pura tirada de uma fonte, e a outra tem água pura produzida ali mesmo. As duas recebem a mesma etiqueta: _água_. O que faz delas o mesmo material?",
+            "variant": "text"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Uma gota de água pura e um copo cheio dela são feitos da mesma coisa, nas mesmas proporções. A quantidade muda, mas aquilo de que a água é feita não muda. Isso se chama **composição**.",
+            "title": "Do que a água é feita",
+            "exampleLineSlot": {
+              "line": "Um pedacinho de bolo e o bolo inteiro saíram da mesma receita: o tamanho muda, mas os ingredientes e as proporções continuam os mesmos."
+            }
+          }
+        },
+        {
+          "kind": "hook",
+          "content": {
+            "reveal": "As duas águas puras têm a mesma composição, mesmo vindo de lugares diferentes.",
+            "options": [
+              { "id": "a", "text": "Cada uma tem uma composição própria", "isCorrect": false },
+              { "id": "b", "text": "As duas têm a mesma composição", "isCorrect": true }
+            ],
+            "variant": "guess",
+            "question": "A equipe de Débora analisa a água pura da fonte e a água pura feita no laboratório. Ao comparar do que cada uma é feita, o que a equipe vai encontrar?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Muita gente pensa que a água feita no laboratório é outro material. Mas a origem não muda aquilo de que a água é feita. Um material com composição definida, que é sempre a mesma, se chama **substância química**.",
+            "title": "Mesma composição, mesma substância"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "A água pura é formada só por pedacinhos de água, pequenos demais para você enxergar. Cada um se chama **partícula** de água. Se aparecesse outro tipo de partícula, seria outro material.",
+            "image": {
+              "alt": "Recipiente com oito ovais azuis iguais; uma seta marca um deles como partícula de água, com aviso de que o desenho é simplificado.",
+              "prompt": "Desenho simples: um recipiente transparente com oito símbolos ovais azuis idênticos, separados entre si. Uma seta aponta para um deles com o rótulo “partícula de água”. Embaixo, a legenda: “Representação simplificada: não mostra o formato nem o tamanho real”."
+            },
+            "title": "Pedacinhos todos iguais"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": {
+              "quote": "A quantidade muda, mas aquilo de que a água é feita não muda.",
+              "position": 1
+            },
+            "context": "Kauã tem dois frascos de água pura. O primeiro tem 5 mL, e o segundo tem 500 mL.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Sim, é outra substância",
+                "reason": "Ter mais água não muda aquilo de que ela é feita. É tentador achar que um volume cem vezes maior muda o material, mas a composição continua a mesma.",
+                "isCorrect": false
+              },
+              {
+                "id": "b",
+                "text": "Não, é a mesma substância",
+                "reason": "Os dois frascos têm água feita da mesma coisa, nas mesmas proporções. Só a quantidade é maior no segundo.",
+                "isCorrect": true
+              }
+            ],
+            "question": "A água do frasco de 500 mL é outra substância?"
+          }
+        },
+        {
+          "kind": "activity",
+          "content": {
+            "check": {
+              "kind": "interaction",
+              "explanation": "O que identifica a água pura é o tipo de partícula, não a quantidade nem o frasco. Símbolos ovais iguais indicam água pura em qualquer porção; símbolos triangulares indicam outro material."
+            },
+            "image": {
+              "alt": "Recipiente 1 com seis ovais azuis iguais; recipiente 2 com seis triângulos laranja iguais.",
+              "prompt": "Desenho simples com dois recipientes lado a lado, rotulados “1” e “2”. O recipiente 1 tem seis símbolos ovais azuis idênticos. O recipiente 2 tem seis símbolos triangulares laranja idênticos. Legenda: “Representação simplificada: símbolos diferentes representam partículas de materiais diferentes”."
+            },
+            "fields": {
+              "items": [
+                {
+                  "id": "f1",
+                  "why": "O frasco 1 tem só símbolos ovais, iguais aos das partículas de água. Por isso é água pura.",
+                  "text": "Frasco 1",
+                  "groupId": "agua"
+                },
+                {
+                  "id": "f2",
+                  "why": "O frasco 2 tem símbolos triangulares, outro tipo de partícula. Por isso é outro material.",
+                  "text": "Frasco 2",
+                  "groupId": "outra"
+                },
+                {
+                  "id": "gota",
+                  "why": "A gota é só uma quantidade menor da água do frasco 1. A quantidade muda, mas a composição não.",
+                  "text": "Uma gota tirada do frasco 1",
+                  "groupId": "agua"
+                }
+              ],
+              "groups": [
+                {
+                  "id": "agua",
+                  "rule": "Amostras formadas só por partículas de água, representadas pelos símbolos ovais.",
+                  "label": "Água pura"
+                },
+                {
+                  "id": "outra",
+                  "rule": "Amostras formadas por outro tipo de partícula, representado por outro símbolo.",
+                  "label": "Outra substância"
+                }
+              ]
+            },
+            "prompt": "Separe os cartões em Água pura ou Outra substância. Use os símbolos do desenho: ovais iguais representam partículas de água.",
+            "practice": {
+              "hints": [
+                {
+                  "text": "Arraste cada cartão para o grupo que você escolher. Depois confira o resultado."
+                },
+                {
+                  "text": "Compare os símbolos de cada frasco com os ovais que representavam as partículas de água antes."
+                },
+                {
+                  "text": "Para o cartão da gota, pense se tirar uma parte de um frasco muda do que ela é feita."
+                }
+              ],
+              "bridge": {
+                "text": "O laboratório tem dois frascos sem etiqueta. O desenho mostra as partículas de cada um. Você vai separar os cartões em água pura ou outra substância, olhando os símbolos. Isso treina reconhecer a água pelo que ela é feita.",
+                "title": "Vamos etiquetar as amostras"
+              }
+            },
+            "template": "categorize"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": {
+              "quote": "Um material com composição definida, que é sempre a mesma, se chama **substância química**.",
+              "position": 3
+            },
+            "context": "Tainá analisa uma amostra sem rótulo. A análise encontra apenas partículas de água, e sempre na mesma composição.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Ter composição definida",
+                "reason": "Uma substância química é um material cuja composição é sempre a mesma. A análise mostrou exatamente isso.",
+                "isCorrect": true
+              },
+              {
+                "id": "b",
+                "text": "Ter sido produzida em laboratório",
+                "reason": "A origem não decide. Água pura de uma fonte também é a mesma substância, porque tem a mesma composição.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "Estar em grande quantidade",
+                "reason": "A quantidade não importa. Uma gota de água pura tem a mesma composição que um balde cheio dela.",
+                "isCorrect": false
+              }
+            ],
+            "question": "O que permite reconhecer essa água pura como substância química?"
+          }
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "text": "A composição é aquilo de que um material é feito, nas suas proporções, e não muda com a quantidade.",
+            "label": "Composição"
+          },
+          {
+            "text": "Um material com composição definida, como a água pura, é uma substância química, venha da fonte ou do laboratório.",
+            "label": "Substância química"
+          },
+          {
+            "text": "A água pura é formada só por partículas de água, pequenas demais para ver; outro tipo de partícula seria outro material.",
+            "label": "Partículas de água"
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "templates": ["categorize"],
+    "expectations": "Inspect unfamiliar samples for multiple components. Do not name their category on the card.",
+    "question": "work"
+  },
+  {
+    "id": "pt-walk-starlight",
+    "input": {
+      "country": null,
+      "courseTitle": "Astronomia",
+      "chapterTitle": "Astros e seus movimentos aparentes",
+      "skills": ["Reconhecer estrelas pela emissão de luz"],
+      "lessonTitle": "Estrelas e o Sol",
+      "lessonDescription": "O Sol produz luz como as outras estrelas, mas sua proximidade exige cuidados para proteger os olhos.",
+      "lessonCanDo": "Reconhecer que o Sol é uma estrela que produz luz",
+      "level": "beginner",
+      "language": "pt"
+    },
+    "spec": {
+      "canDo": "Reconhecer que o Sol é uma estrela que produz luz",
+      "title": "Estrelas e o Sol",
+      "skills": [
+        {
+          "hard": false,
+          "name": "Reconhecer o Sol como estrela",
+          "topic": "Sol e estrelas",
+          "example": "O Sol produz a luz que ilumina uma página de livro; a página apenas recebe essa luz.",
+          "useCase": "Interpretar imagens e legendas sobre o Sol sem confundir sua aparência com um tipo diferente de astro.",
+          "description": "O Sol é uma estrela que produz a própria luz, assim como as estrelas que vemos como pontos no céu noturno."
+        }
+      ],
+      "screens": [
+        {
+          "kind": "hook",
+          "brief": "A luz do Sol ilumina o quarto de Cauê, enquanto as estrelas parecem apenas pontinhos à noite. O Sol é tão diferente delas assim?",
+          "skills": [],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Uma lâmpada acesa produz luz; a parede iluminada apenas recebe essa luz. Ter luz própria significa produzir a luz que sai do objeto.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "guess",
+          "brief": "Visto de uma distância tão grande quanto a das estrelas do céu noturno, que aparência o Sol teria: “Ponto luminoso” ou “Disco grande e luminoso”? A primeira é correta; a segunda representa a impressão de que sua aparência seria sempre a mesma.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Visto de muito longe, o Sol pareceria um ponto luminoso: a distância faz um objeto parecer menor, como acontece com uma lâmpada no fim de uma rua.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Estrelas são enormes esferas de gás muito quente que produzem luz própria; o Sol é uma delas. Ele parece tão diferente dos pontinhos noturnos porque está muito mais perto de nós.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "check",
+          "brief": "Uma câmera se afasta de uma estrela, que passa a parecer menor: ela deixou de ser estrela? A resposta é “Não”; incluir “Sim, porque agora parece um ponto” como erro de confundir aparência com tipo de astro.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Nunca olhe diretamente para o Sol: sua luz pode causar lesões graves nos olhos. Óculos escuros comuns não tornam essa observação segura; para conhecer sua aparência, use imagens de fontes confiáveis.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "application",
+          "brief": "Ao preparar uma exposição sobre luz, distribuir as fichas “Sol”, “Estrela distante”, “Lâmpada acesa” e “Página de livro iluminada” entre “Produz luz própria” e “Apenas recebe luz”. O sistema verifica as três primeiras no primeiro grupo e a página no segundo, explicando que produzir luz não torna uma lâmpada uma estrela.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "template",
+          "activityTemplate": "categorize"
+        },
+        {
+          "kind": "check",
+          "brief": "Escolher a legenda correta para uma imagem do Sol: “Estrela que produz luz” ou “Astro que recebe luz de outras estrelas”. A primeira é correta; a segunda confunde a luz que o Sol produz com a iluminação de uma parede.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        }
+      ],
+      "description": "O Sol produz luz como as outras estrelas, mas sua proximidade exige cuidados para proteger os olhos.",
+      "estimatedMinutes": 3
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hook",
+          "content": {
+            "text": "De manhã, o Sol entra pela janela de Cauê e ilumina o quarto inteiro. À noite, as estrelas no céu são só pontinhos que não clareiam quase nada. Será que o Sol é tão diferente delas assim?",
+            "variant": "text"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Uma lâmpada acesa produz a luz que sai dela. A parede ao lado só fica clara porque essa luz chega até ela. Quando um objeto produz a luz que sai dele, dizemos que ele tem **luz própria**.",
+            "title": "Produzir luz ou receber luz"
+          }
+        },
+        {
+          "kind": "hook",
+          "content": {
+            "reveal": "Ele pareceria um ponto luminoso, igual às estrelas que você vê à noite.",
+            "options": [
+              { "id": "a", "text": "Um ponto escuro, sem brilho", "isCorrect": false },
+              { "id": "b", "text": "Um ponto luminoso", "isCorrect": true },
+              { "id": "c", "text": "Um disco grande e brilhante, como de dia", "isCorrect": false }
+            ],
+            "variant": "guess",
+            "question": "Imagine que você visse o Sol tão de longe quanto vê as estrelas à noite. Como ele pareceria?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "A lâmpada de um poste perto de você parece grande. No fim de uma rua comprida, outra lâmpada igual parece só um pontinho. O tamanho dela não mudou: a distância faz tudo parecer menor. Por isso, visto de muito longe, o Sol também seria um ponto.",
+            "title": "A distância muda a aparência"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "O Sol é uma bola enorme de gás muito quente que produz luz própria. Todo astro assim é uma **estrela**, como os pontinhos do céu à noite. O Sol só parece diferente deles porque está muito mais perto de nós.",
+            "title": "O Sol é uma estrela",
+            "exampleLineSlot": {
+              "line": "Um avião no céu parece um pontinho, mas, quando você o vê de perto no aeroporto, percebe que ele é enorme."
+            }
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": {
+              "quote": "O tamanho dela não mudou: a distância faz tudo parecer menor.",
+              "position": 3
+            },
+            "context": "Uma nave com câmera filma uma estrela de perto e depois se afasta dela. Na tela, a estrela vai ficando menor até virar um pontinho.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Sim, porque agora brilha bem menos",
+                "reason": "Ela parece mais fraca porque menos luz dela chega à câmera lá longe. A estrela continua produzindo a mesma luz.",
+                "isCorrect": false
+              },
+              {
+                "id": "b",
+                "text": "Sim, porque agora parece um ponto",
+                "reason": "Parecer um ponto é só efeito da distância. As estrelas do céu noturno também parecem pontos e continuam sendo estrelas.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "Não, continua sendo uma estrela",
+                "reason": "A estrela não mudou nada, só ficou mais longe da câmera. A distância muda a aparência, não o tipo de astro.",
+                "isCorrect": true
+              }
+            ],
+            "question": "Ela deixou de ser uma estrela?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "A luz do Sol é tão forte que olhar direto para ele pode ferir seus olhos de forma grave. Óculos escuros comuns não protegem o bastante. Para ver como o Sol é, use fotos de fontes confiáveis.",
+            "title": "Nunca olhe direto para o Sol"
+          }
+        },
+        {
+          "kind": "activity",
+          "content": {
+            "check": {
+              "kind": "interaction",
+              "explanation": "O Sol, a estrela distante e a lâmpada acesa produzem a luz que sai deles. A página só fica clara porque recebe luz. Produzir luz não torna um objeto uma estrela: a lâmpada tem luz própria, mas é pequena, não uma bola enorme de gás muito quente."
+            },
+            "fields": {
+              "items": [
+                {
+                  "id": "sol",
+                  "why": "O Sol é uma estrela: ele produz a luz que ilumina a Terra.",
+                  "text": "Sol",
+                  "groupId": "produz"
+                },
+                {
+                  "id": "estrela",
+                  "why": "Toda estrela produz luz própria, mesmo que de longe pareça só um ponto.",
+                  "text": "Estrela distante",
+                  "groupId": "produz"
+                },
+                {
+                  "id": "lampada",
+                  "why": "A lâmpada acesa produz a luz que sai dela. Ela tem luz própria, mas não é uma estrela.",
+                  "text": "Lâmpada acesa",
+                  "groupId": "produz"
+                },
+                {
+                  "id": "pagina",
+                  "why": "A página só fica clara porque a luz de outro objeto chega até ela.",
+                  "text": "Página de livro iluminada",
+                  "groupId": "recebe"
+                }
+              ],
+              "groups": [
+                {
+                  "id": "produz",
+                  "rule": "Objetos que produzem a luz que sai deles.",
+                  "label": "Produz luz própria"
+                },
+                {
+                  "id": "recebe",
+                  "rule": "Objetos que só ficam claros porque a luz de outro objeto chega até eles.",
+                  "label": "Apenas recebe luz"
+                }
+              ]
+            },
+            "prompt": "Separe as fichas da sua exposição sobre luz em dois grupos: o que produz a luz que sai dele e o que só fica claro porque recebe luz de outro objeto.",
+            "practice": {
+              "hints": [
+                {
+                  "text": "Escolha uma ficha e coloque no grupo onde ela se encaixa. Você pode trocar uma ficha de grupo antes de conferir."
+                },
+                {
+                  "text": "Para cada ficha, pergunte: se nenhuma outra luz estivesse por perto, esse objeto continuaria claro?"
+                }
+              ],
+              "bridge": {
+                "text": "Você está preparando parte de uma exposição sobre luz. São quatro fichas e dois grupos. Separar o que produz luz do que só recebe luz ajuda a ver por que o Sol é uma estrela. Cada ficha tem um único lugar certo.",
+                "title": "Vamos montar a exposição"
+              }
+            },
+            "template": "categorize"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": {
+              "quote": "O Sol é uma bola enorme de gás muito quente que produz luz própria.",
+              "position": 4
+            },
+            "context": "Uma revista de ciências publica uma foto do Sol feita com um telescópio que tem um filtro especial.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Astro que recebe luz de outras estrelas",
+                "reason": "Só receber luz é o que faz uma parede iluminada. O Sol é quem produz a luz, não quem a recebe.",
+                "isCorrect": false
+              },
+              {
+                "id": "b",
+                "text": "Disco de luz diferente das estrelas",
+                "reason": "O Sol só parece um disco grande porque está perto. Visto de muito longe, seria um ponto, como as outras estrelas.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "Estrela que produz a própria luz",
+                "reason": "O Sol produz a própria luz, como toda estrela. É essa luz que ilumina a Terra durante o dia.",
+                "isCorrect": true
+              }
+            ],
+            "question": "Qual legenda está correta para essa foto?"
+          }
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "text": "Um objeto tem luz própria quando produz a luz que sai dele, como uma lâmpada acesa, enquanto uma parede iluminada só recebe essa luz.",
+            "label": "Luz própria"
+          },
+          {
+            "text": "A distância faz um objeto parecer menor, por isso, visto de muito longe, o Sol também pareceria um ponto luminoso.",
+            "label": "Distância muda a aparência"
+          },
+          {
+            "text": "O Sol é uma estrela, uma bola enorme de gás muito quente que produz luz própria, e só parece diferente dos pontinhos da noite porque está muito mais perto de nós.",
+            "label": "O Sol é uma estrela"
+          },
+          {
+            "text": "Nunca se deve olhar direto para o Sol, nem com óculos escuros comuns, e para ver como ele é o melhor é usar fotos de fontes confiáveis.",
+            "label": "Cuidado com os olhos"
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "plannerTemplates": ["formulaModel"],
+    "templates": [],
+    "expectations": "Decide where the light comes from. Sorting familiar names or recalling one fact is a check.",
+    "question": "work"
+  },
+  {
+    "id": "pt-walk-narrative",
+    "input": {
+      "country": null,
+      "courseTitle": "Literatura brasileira",
+      "chapterTitle": "Leitura de narrativas literárias",
+      "skills": ["Reconhecer narrativas literárias"],
+      "lessonTitle": "Narrativa literária",
+      "lessonDescription": "Um trecho de “Missa do Galo” mostra como uma conversa comum pode se tornar uma experiência literária para quem lê.",
+      "lessonCanDo": "Reconhecer uma história literária em um trecho de conto brasileiro",
+      "level": "overview",
+      "language": "pt"
+    },
+    "spec": {
+      "canDo": "Reconhecer uma história literária em um trecho de conto brasileiro",
+      "title": "Narrativa literária",
+      "skills": [
+        {
+          "hard": false,
+          "name": "Reconhecer narrativas literárias",
+          "topic": "Narrativa literária",
+          "example": "Em “Missa do Galo”, uma conversa noturna se torna uma história que o leitor acompanha.",
+          "useCase": "Distinguir uma história literária de um texto que apenas registra acontecimentos ou orienta ações.",
+          "description": "Reconhecer textos que constroem uma experiência de leitura ao contar acontecimentos, mesmo quando tratam de situações comuns."
+        }
+      ],
+      "screens": [
+        {
+          "kind": "hook",
+          "brief": "Abrir com “Missa do Galo”, de Machado de Assis: “Nunca pude entender a conversação que tive com uma senhora”. Uma conversa antiga ainda intriga quem a viveu: por que transformar essa dúvida em história?",
+          "skills": [],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Quando você conta uma conversa que ficou na memória, pode fazer alguém acompanhar o que aconteceu: “Ela fez uma pergunta; eu demorei a responder”. Quem escuta acompanha uma situação, em vez de receber apenas o assunto da conversa.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "guess",
+          "brief": "Perguntar: “Se essa conversa seguir sem briga, perigo ou revelação, o que acontece com a história?”; opções: “Continua sendo uma história” e “Fica faltando um acontecimento para ser história”; a primeira é correta, e a segunda representa a expectativa de uma grande aventura.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Uma conversa já é algo que acontece: não precisa virar briga para render uma história. Em “Missa do Galo”, vale acompanhar aquele encontro mesmo que a dúvida de quem o recorda permaneça.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Apresentar narrativa literária como uma história construída com palavras para o leitor acompanhar uma experiência: “Conceição entrou na sala, arrastando as chinelinhas da alcova”, escreve Machado de Assis em “Missa do Galo”. Explicar apenas que alcova significa quarto.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "check",
+          "brief": "Mostrar o trecho original didático “Guardou a carta sem abri-la. Na manhã seguinte, voltou à gaveta” e pedir o julgamento: “Esse trecho pode construir uma história literária mesmo sem uma grande aventura”; veredito: certo, com “errado” como resposta tentadora pela ausência de ação espetacular.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Contar acontecimentos não torna todo texto literário: “Às 20h, a visitante entrou; às 20h10, saiu”, num registro de portaria, serve para documentar. A diferença não está no tamanho do acontecimento, mas no trabalho que o texto faz com ele.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "application",
+          "brief": "Para selecionar textos para uma roda de leitura, separar quatro cartões originais entre “Construir uma experiência literária” e “Registrar ou orientar”: “A visita saiu; ele deixou a porta aberta, como se ainda esperasse uma palavra” e “Ela ensaiou o adeus durante a tarde; quando ele chegou, perguntou se queria café” pertencem ao primeiro grupo. “Registro de visitas: entrada às 18h; saída às 18h30” e “Ao sair, feche a porta e devolva a chave à recepção” pertencem ao segundo; verificar os quatro destinos, explicando que os primeiros desenvolvem pequenas situações para acompanhar, enquanto os outros documentam ou orientam ações.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "template",
+          "activityTemplate": "categorize"
+        },
+        {
+          "kind": "check",
+          "brief": "Apresentar um comprovante com “O pacote saiu às 9h e foi recebido às 11h” e pedir o julgamento: “Como conta o que aconteceu, esse comprovante é necessariamente uma narrativa literária”; veredito: errado, com “certo” como resposta tentadora por confundir sequência de acontecimentos com construção literária.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        }
+      ],
+      "description": "Um trecho de “Missa do Galo” mostra como uma conversa comum pode se tornar uma experiência literária para quem lê.",
+      "estimatedMinutes": 3
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hook",
+          "content": {
+            "text": "O conto _Missa do Galo_, de Machado de Assis, começa assim: _Nunca pude entender a conversação que tive com uma senhora_. Muitos anos depois, quem conversou com ela ainda não entende aquela conversa. Então por que transformar essa dúvida em história?",
+            "variant": "text"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Quando você conta uma conversa que ficou na memória, pode dizer: _Ela fez uma pergunta; eu demorei a responder_. Quem escuta acompanha a cena, momento a momento. Essa pessoa não recebe apenas o assunto da conversa.",
+            "title": "Contar faz alguém acompanhar"
+          }
+        },
+        {
+          "kind": "hook",
+          "content": {
+            "reveal": "Ela continua sendo uma história, mesmo sem nada espetacular acontecer.",
+            "options": [
+              { "id": "a", "text": "Continua sendo uma história", "isCorrect": true },
+              { "id": "b", "text": "Fica faltando algo para virar história", "isCorrect": false }
+            ],
+            "variant": "guess",
+            "question": "Imagine que a conversa do conto siga até o fim sem briga, sem perigo e sem nenhuma revelação. Como fica a história?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Quem espera uma grande aventura acha que falta alguma coisa. Mas uma conversa já é um acontecimento: alguém pergunta, alguém hesita, alguém responde. Não precisa virar briga para render história. Em _Missa do Galo_, vale acompanhar aquele encontro, mesmo que a dúvida de quem o lembra continue.",
+            "title": "Uma conversa já acontece"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Machado de Assis escreve: _Conceição entrou na sala, arrastando as chinelinhas da alcova_. Alcova quer dizer quarto. Com essas palavras, você quase ouve os passos e entra na cena junto. Uma história construída com palavras para o leitor acompanhar uma experiência se chama **narrativa literária**.",
+            "title": "Uma experiência feita de palavras"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": { "quote": "Não precisa virar briga para render história.", "position": 3 },
+            "context": "Leia este trecho:\n\n_Guardou a carta sem abri-la. Na manhã seguinte, voltou à gaveta._",
+            "options": [
+              {
+                "id": "a",
+                "text": "Sim, pode construir uma",
+                "reason": "Guardar a carta e voltar à gaveta são pequenos acontecimentos. Você acompanha a hesitação de alguém, e isso já pode ser uma experiência de leitura.",
+                "isCorrect": true
+              },
+              {
+                "id": "b",
+                "text": "Não, porque nada importante acontece",
+                "reason": "Parece que falta ação porque ninguém briga nem corre perigo. Mas gestos pequenos também acontecem, e o leitor pode acompanhá-los.",
+                "isCorrect": false
+              }
+            ],
+            "question": "Esse trecho pode construir uma narrativa literária, mesmo sem uma grande aventura?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Numa portaria, alguém anota: _Às 20h, a visitante entrou; às 20h10, saiu._ Há acontecimentos, mas esse texto só serve para documentar. A diferença não está no tamanho do que acontece, e sim no trabalho que o texto faz com isso.",
+            "title": "Nem todo relato é literário"
+          }
+        },
+        {
+          "kind": "activity",
+          "content": {
+            "check": {
+              "kind": "interaction",
+              "explanation": "Os cartões da porta aberta e do adeus desenvolvem pequenas situações que o leitor acompanha. O registro de visitas documenta horários, e o aviso da chave orienta uma ação. Nos dois casos, o texto não trabalha os acontecimentos para criar uma experiência."
+            },
+            "fields": {
+              "items": [
+                {
+                  "id": "porta",
+                  "why": "A porta aberta mostra que alguém ainda espera. Você acompanha esse momento de espera.",
+                  "text": "A visita saiu; ele deixou a porta aberta, como se ainda esperasse uma palavra.",
+                  "groupId": "literaria"
+                },
+                {
+                  "id": "adeus",
+                  "why": "Ela ensaia uma coisa e diz outra. Essa pequena mudança cria uma situação para o leitor acompanhar.",
+                  "text": "Ela ensaiou o adeus durante a tarde; quando ele chegou, perguntou se queria café.",
+                  "groupId": "literaria"
+                },
+                {
+                  "id": "visitas",
+                  "why": "Há acontecimentos, mas o texto só anota horários para documentar.",
+                  "text": "Registro de visitas: entrada às 18h; saída às 18h30.",
+                  "groupId": "registro"
+                },
+                {
+                  "id": "chave",
+                  "why": "O texto diz o que fazer. Ele orienta uma ação e não conta uma situação.",
+                  "text": "Ao sair, feche a porta e devolva a chave à recepção.",
+                  "groupId": "registro"
+                }
+              ],
+              "groups": [
+                {
+                  "id": "literaria",
+                  "rule": "O texto desenvolve uma pequena situação que o leitor acompanha, com gestos, esperas ou hesitações.",
+                  "label": "Construir uma experiência literária"
+                },
+                {
+                  "id": "registro",
+                  "rule": "O texto só anota o que aconteceu ou diz o que alguém deve fazer.",
+                  "label": "Registrar ou orientar"
+                }
+              ]
+            },
+            "prompt": "Separe os quatro cartões para a roda de leitura: os que constroem uma experiência literária e os que só registram fatos ou orientam ações.",
+            "practice": {
+              "hints": [
+                {
+                  "text": "Coloque cada cartão em um dos dois grupos. Você pode mudar um cartão de grupo antes de conferir."
+                },
+                {
+                  "text": "Pergunte a cada cartão: dá para acompanhar uma pequena situação, com alguém hesitando ou esperando? Ou o texto só marca horários ou diz o que fazer?"
+                }
+              ],
+              "bridge": {
+                "text": "Você vai escolher textos para uma roda de leitura. Há quatro cartões, e cada um vai para um de dois grupos. Assim você treina perceber quando um texto cria uma cena para acompanhar e quando ele só anota ou orienta.",
+                "title": "Vamos montar uma roda de leitura"
+              }
+            },
+            "template": "categorize"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": {
+              "quote": "Há acontecimentos, mas esse texto só serve para documentar.",
+              "position": 6
+            },
+            "context": "Um comprovante de entrega diz:\n\n_O pacote saiu às 9h e foi recebido às 11h._",
+            "options": [
+              {
+                "id": "a",
+                "text": "Não, ele só documenta a entrega",
+                "reason": "O comprovante anota horários para provar que a entrega foi feita. Ele não trabalha esses fatos para o leitor acompanhar uma experiência.",
+                "isCorrect": true
+              },
+              {
+                "id": "b",
+                "text": "Sim, ele conta fatos em ordem",
+                "reason": "Contar fatos em ordem parece suficiente, mas um registro também faz isso. O que conta é o trabalho do texto com os acontecimentos.",
+                "isCorrect": false
+              }
+            ],
+            "question": "Esse comprovante conta o que aconteceu. Isso basta para ele ser uma narrativa literária?"
+          }
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "text": "Quando você conta uma conversa, quem escuta acompanha a cena, e não recebe apenas o assunto.",
+            "label": "Contar faz acompanhar"
+          },
+          {
+            "text": "Uma conversa já é um acontecimento, e não precisa virar briga para render história.",
+            "label": "Conversa já acontece"
+          },
+          {
+            "text": "Narrativa literária é uma história construída com palavras para o leitor acompanhar uma experiência.",
+            "label": "Narrativa literária"
+          },
+          {
+            "text": "Um registro também conta acontecimentos, mas só serve para documentar, porque a diferença está no trabalho que o texto faz com eles.",
+            "label": "Registro só documenta"
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "templates": [],
+    "expectations": "Interpret a passage. Scene versus log or instruction format gives away a sort.",
+    "question": "work"
+  },
+  {
+    "id": "pt-walk-frequencies",
+    "input": {
+      "country": null,
+      "courseTitle": "Estatística",
+      "chapterTitle": "Distribuições de dados",
+      "skills": ["Interpretar distribuições de dados"],
+      "lessonTitle": "Distribuição de dados",
+      "lessonDescription": "Os tempos de viagem mostram como uma distribuição reúne os valores registrados e suas repetições.",
+      "lessonCanDo": "Identificar quais tempos aparecem e quantas vezes cada um aparece",
+      "level": "overview",
+      "language": "pt"
+    },
+    "spec": {
+      "canDo": "Identificar quais tempos aparecem e quantas vezes cada um aparece",
+      "title": "Distribuição de dados",
+      "skills": [
+        {
+          "hard": false,
+          "name": "Interpretar uma distribuição de dados",
+          "topic": "Distribuição de dados",
+          "example": "Nos tempos 15, 25, 15, 35 e 15 minutos, 15 aparece três vezes; 25 e 35 aparecem uma vez cada.",
+          "useCase": "Entender o conjunto dos tempos de deslocamento de uma equipe, sem tratar uma única viagem como retrato de todos.",
+          "description": "Identificar os valores registrados e quantas vezes cada um aparece, sem descartar as repetições."
+        }
+      ],
+      "screens": [
+        {
+          "kind": "hook",
+          "brief": "Raimundo comenta que levou 35 minutos para chegar ao trabalho, mas vários colegas dizem que levaram 15. O que os tempos do grupo revelam que o dele sozinho não mostra?",
+          "skills": [],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Reunir as respostas permite enxergar o grupo, em vez de uma viagem só: os cinco primeiros relatos foram 15, 25, 15, 35 e 15 minutos. Apresentar os registros nessa ordem, sem resumir as repetições ainda.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "guess",
+          "brief": "Uma sexta pessoa relata uma viagem de 15 minutos: o que acontece com o retrato do grupo? Opções: “Surge um tempo diferente”, “Aumentam as repetições de um tempo” (correta), “Nada muda, pois esse tempo já apareceu” (tentadora); revelar a resposta após a escolha.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Uma resposta repetida também conta: a nova viagem faz 15 minutos aparecer quatro vezes, não três. Descartá-la esconderia uma pessoa do retrato do grupo, que o relato de Raimundo sozinho não mostrava.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "A distribuição mostra quais valores aparecem e quantas vezes cada um aparece. Exibir a tabela das seis respostas, com colunas “Tempo” e “Quantidade de pessoas”: 15 min — 4; 25 min — 1; 35 min — 1.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "table",
+          "activityTemplate": null
+        },
+        {
+          "kind": "check",
+          "brief": "Um registro de viagens contém 9, 9, 16 e 16 minutos; alguém o resume como “apareceram 9 e 16 minutos”: que informação ficou faltando? Opções: “Quantas vezes cada tempo apareceu” (correta) e “Quais tempos apareceram” (tentadora).",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Trocar a ordem dos registros não muda a distribuição: 10, 20, 10 e 10, 10, 20 continuam tendo duas viagens de 10 minutos e uma de 20. O que importa aqui são os valores e suas repetições, não quem respondeu primeiro.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "application",
+          "brief": "Para montar o painel dos deslocamentos de uma equipe, usar os seis relatos de exemplo: 12, 18, 12, 24, 12 e 18 minutos; o aprendiz liga cada tempo à sua quantidade de relatos. Verificar os pares 12 min ↔ 3 relatos, 18 min ↔ 2 relatos e 24 min ↔ 1 relato, explicando nos erros que cada ocorrência conta, mesmo quando o valor se repete.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "template",
+          "activityTemplate": "matchPairs"
+        },
+        {
+          "kind": "check",
+          "brief": "Sem o painel, interpretar os registros de cinco entregas: 6, 11, 6, 17 e 11 minutos; pedir o resumo completo das quantidades. Oferecer “6 min: 2; 11 min: 2; 17 min: 1” (correta) e “6 min: 1; 11 min: 1; 17 min: 1” (tentadora, por descartar repetições).",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        }
+      ],
+      "description": "Os tempos de viagem mostram como uma distribuição reúne os valores registrados e suas repetições.",
+      "estimatedMinutes": 3
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hook",
+          "content": {
+            "text": "Raimundo conta que levou 35 minutos para chegar ao trabalho. Só que vários colegas dizem que levaram 15. O que os tempos do grupo inteiro mostram que o tempo dele sozinho não mostra?",
+            "variant": "text"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Uma viagem só conta a história de uma pessoa. Quando a equipe de Raimundo junta as respostas, os cinco primeiros relatos ficam assim: 15, 25, 15, 35 e 15 minutos. Agora dá para enxergar o grupo, e não só uma viagem.",
+            "title": "Juntar as respostas do grupo"
+          }
+        },
+        {
+          "kind": "hook",
+          "content": {
+            "reveal": "O tempo de 15 minutos passa a aparecer quatro vezes, em vez de três.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Nada muda, porque 15 min já tinha aparecido",
+                "isCorrect": false
+              },
+              { "id": "b", "text": "Aparece um tempo novo na lista", "isCorrect": false },
+              { "id": "c", "text": "Um tempo passa a aparecer mais vezes", "isCorrect": true }
+            ],
+            "variant": "guess",
+            "question": "Uma sexta pessoa da equipe conta que levou 15 minutos para chegar. O que muda no retrato do grupo?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Com a sexta resposta, 15 minutos aparece quatro vezes, e não três. Ignorar essa resposta porque o valor já existia apagaria uma pessoa do grupo. E esse peso dos 15 minutos é o que o tempo de Raimundo sozinho não mostrava.",
+            "title": "Repetição também conta"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Juntando as seis respostas, você vê quais tempos apareceram e quantas vezes cada um apareceu.\n\n| Tempo | Quantidade de pessoas |\n|---|---:|\n| 15 min | 4 |\n| 25 min | 1 |\n| 35 min | 1 |\n\nIsso se chama **distribuição** dos dados.",
+            "title": "Valores e quantas vezes aparecem",
+            "exampleLineSlot": {
+              "line": "Numa lista de compras com leite, leite e pão, você sabe que precisa levar duas caixas de leite e um pão, e não só um de cada."
+            }
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": {
+              "quote": "Juntando as seis respostas, você vê quais tempos apareceram e quantas vezes cada um apareceu.",
+              "position": 4
+            },
+            "context": "Um registro de viagens tem os tempos 9, 9, 16 e 16 minutos. Alguém resume assim: _apareceram 9 e 16 minutos_.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Quais tempos apareceram",
+                "reason": "Essa parte o resumo já traz: 9 e 16 minutos. Parece completo, mas falta dizer que cada um aparece duas vezes.",
+                "isCorrect": false
+              },
+              {
+                "id": "b",
+                "text": "Qual foi o tempo mais longo",
+                "reason": "O tempo mais longo, 16 minutos, já está no resumo. O que falta é quantas vezes cada tempo foi registrado.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "Quantas vezes cada tempo apareceu",
+                "reason": "O resumo não diz que 9 e 16 minutos aparecem duas vezes cada. Sem isso, metade das viagens some do retrato.",
+                "isCorrect": true
+              }
+            ],
+            "question": "Que informação ficou faltando nesse resumo?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Os registros 10, 20, 10 e 10, 10, 20 estão em ordens diferentes. Mesmo assim, os dois têm duas viagens de 10 minutos e uma de 20. Por isso a distribuição é a mesma: importam os valores e as repetições, não quem respondeu primeiro.",
+            "title": "A ordem não muda nada"
+          }
+        },
+        {
+          "kind": "activity",
+          "content": {
+            "check": {
+              "kind": "interaction",
+              "explanation": "Cada relato conta uma vez, mesmo quando repete um tempo: 12 minutos aparece três vezes, 18 minutos duas e 24 minutos uma. Juntas, as quantidades dão seis, o número de relatos."
+            },
+            "fields": {
+              "pairs": [
+                {
+                  "id": "t12",
+                  "why": "12 minutos aparece três vezes na lista. Cada ocorrência conta, mesmo quando o valor se repete.",
+                  "left": "12 min",
+                  "right": "3 relatos"
+                },
+                {
+                  "id": "t18",
+                  "why": "18 minutos aparece duas vezes. A segunda vez é outra pessoa e também entra na conta.",
+                  "left": "18 min",
+                  "right": "2 relatos"
+                },
+                {
+                  "id": "t24",
+                  "why": "24 minutos aparece uma vez só, então fica com um relato.",
+                  "left": "24 min",
+                  "right": "1 relato"
+                }
+              ],
+              "distractors": []
+            },
+            "prompt": "Ligue cada tempo à quantidade de relatos em que ele aparece. Os seis relatos da equipe foram 12, 18, 12, 24, 12 e 18 minutos.",
+            "practice": {
+              "hints": [
+                {
+                  "text": "Escolha um tempo à esquerda e depois a quantidade de relatos à direita para formar o par."
+                },
+                {
+                  "text": "Pegue um tempo por vez e conte, na lista dos seis relatos, todas as vezes em que ele aparece."
+                },
+                {
+                  "text": "Confira no fim: as quantidades juntas precisam dar seis, um para cada relato."
+                }
+              ],
+              "bridge": {
+                "text": "A equipe de Thaís quer um painel com os tempos de deslocamento. Os seis relatos foram 12, 18, 12, 24, 12 e 18 minutos. Você vai ligar cada tempo à quantidade de relatos em que ele aparece.",
+                "title": "Monte o painel da equipe"
+              }
+            },
+            "template": "matchPairs"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": {
+              "quote": "Ignorar essa resposta porque o valor já existia apagaria uma pessoa do grupo.",
+              "position": 3
+            },
+            "context": "Cinco entregas foram registradas com estes tempos: 6, 11, 6, 17 e 11 minutos.",
+            "options": [
+              {
+                "id": "a",
+                "text": "6 e 11 min duas vezes cada, 17 min uma vez",
+                "reason": "6 e 11 minutos aparecem duas vezes cada, e 17 minutos uma vez. As quantidades somam cinco, uma para cada entrega.",
+                "isCorrect": true
+              },
+              {
+                "id": "b",
+                "text": "6, 11 e 17 min uma vez cada",
+                "reason": "Esse resumo descarta as repetições. Assim só três entregas aparecem, e duas somem do retrato.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "6 min duas vezes, 11 e 17 min uma vez cada",
+                "reason": "Esse resumo esquece o segundo 11. Ele aparece duas vezes na lista, e cada vez conta.",
+                "isCorrect": false
+              }
+            ],
+            "question": "Qual resumo mostra a distribuição completa desses tempos?"
+          }
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "text": "Reunir os tempos de todo o grupo mostra mais do que uma viagem sozinha.",
+            "label": "Juntar as respostas"
+          },
+          {
+            "text": "Cada resposta conta, mesmo quando repete um tempo que já tinha aparecido.",
+            "label": "Repetição também conta"
+          },
+          {
+            "text": "A distribuição dos dados mostra quais valores aparecem e quantas vezes cada um aparece.",
+            "label": "Distribuição dos dados"
+          },
+          {
+            "text": "Trocar a ordem dos registros não muda a distribuição, porque importam os valores e as repetições.",
+            "label": "A ordem não muda"
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "templates": ["matchPairs", "categorize"],
+    "expectations": "Derive frequencies by counting raw observations.",
+    "question": "work"
+  },
+  {
+    "id": "pt-walk-program-output",
+    "input": {
+      "country": null,
+      "courseTitle": "Python",
+      "chapterTitle": "Programas simples em Python",
+      "skills": ["Descrever programas simples em Python"],
+      "lessonTitle": "Programa e resultado",
+      "lessonDescription": "Uma saudação em Python mostra a diferença entre a instrução escrita e o resultado que aparece na tela.",
+      "lessonCanDo": "Explicar o que um pequeno programa faz aparecer na tela.",
+      "level": "overview",
+      "language": "pt"
+    },
+    "spec": {
+      "canDo": "Explicar o que um pequeno programa faz aparecer na tela.",
+      "title": "Programa e resultado",
+      "skills": [
+        {
+          "hard": false,
+          "name": "Descrever um programa simples em Python",
+          "topic": "Programas em Python",
+          "example": "O programa print(\"Olá!\") pede ao computador que mostre Olá! na tela.",
+          "useCase": "Explicar o que faz um pequeno programa de boas-vindas antes de mudar sua mensagem.",
+          "description": "Distinguir a instrução de um programa que mostra uma saudação do resultado que aparece na tela."
+        }
+      ],
+      "screens": [
+        {
+          "kind": "hook",
+          "brief": "Cauê abre um arquivo de boas-vindas e encontra `print(\"Oi, Cauê!\")`, com sinais em volta da frase. O que o computador faz com essa linha?",
+          "skills": [],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Dizer “mostre esta mensagem” é dar uma instrução: um pedido para fazer algo. Em Python, `print(\"Oi, Cauê!\")` é uma instrução para mostrar uma mensagem na tela.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "guess",
+          "brief": "Perguntar: “Quando o computador fizer o que essa linha pede, qual texto você verá?”; opções: `Oi, Cauê!` (correta), `\"Oi, Cauê!\"` e `print(\"Oi, Cauê!\")`; a tentação principal é achar que a linha inteira aparece.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Rodar um único passo de Python com `print(\"Oi, Cauê!\")`, sem variáveis observadas nem pergunta, mostrando `Oi, Cauê!` após a linha 1. Explicar que `print` manda mostrar o texto entre aspas: as aspas e o restante da instrução não aparecem na mensagem.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "template",
+          "activityTemplate": "codeTracer"
+        },
+        {
+          "kind": "explanation",
+          "brief": "Um programa é um conjunto de instruções que o computador pode seguir, mesmo que tenha só uma. Neste caso, `print(\"Oi, Cauê!\")` é o programa inteiro; a saudação que aparece é seu resultado.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "check",
+          "brief": "Uma ferramenta mostra `Boa tarde!` ao rodar o programa `print(\"Boa tarde!\")`; perguntar qual dos dois trechos dá a instrução ao computador. Resposta: `print(\"Boa tarde!\")`; incluir `Boa tarde!` como alternativa tentadora, por confundir o resultado com o pedido.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "workedExample",
+          "brief": "Mostrar a mudança em dois passos: partir de `print(\"Olá!\")`, que mostra `Olá!`; trocar apenas o texto entre aspas para obter `print(\"Bem-vindo!\")`. Ao rodar a nova versão, o resultado é `Bem-vindo!`, porque mudou a mensagem que a instrução manda mostrar.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "application",
+          "brief": "Uma ferramenta da equipe deve mostrar `Bom trabalho!`: fornecer Python com `print(\"Olá!\")` e deixar a linha 1 editável, pedindo trocar somente a mensagem entre aspas e rodar. Solução: `print(\"Bom trabalho!\")`; resultado esperado exato: `Bom trabalho!\\n`; se aparecer `Olá!`, explicar que o programa ainda mostra a saudação inicial.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "template",
+          "activityTemplate": "codeRunner"
+        }
+      ],
+      "description": "Uma saudação em Python mostra a diferença entre a instrução escrita e o resultado que aparece na tela.",
+      "estimatedMinutes": 3
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hook",
+          "content": {
+            "text": "Cauê abre um arquivo de boas-vindas e encontra a linha `print(\"Oi, Cauê!\")`, com parênteses e aspas em volta da frase. O que o computador faz com essa linha?",
+            "variant": "text"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Quando você diz _mostre esta mensagem_, você faz um pedido para alguém fazer algo. Esse pedido se chama **instrução**. Em Python, `print(\"Oi, Cauê!\")` é uma instrução: ela pede ao computador que mostre uma mensagem na tela.",
+            "title": "Uma linha que pede algo"
+          }
+        },
+        {
+          "kind": "hook",
+          "content": {
+            "reveal": "Na tela aparece só `Oi, Cauê!`, sem as aspas e sem o `print`.",
+            "options": [
+              { "id": "a", "text": "`print(\"Oi, Cauê!\")`", "isCorrect": false },
+              { "id": "b", "text": "`Oi, Cauê!`", "isCorrect": true },
+              { "id": "c", "text": "`\"Oi, Cauê!\"`", "isCorrect": false }
+            ],
+            "variant": "guess",
+            "question": "Quando o computador fizer o que a linha `print(\"Oi, Cauê!\")` pede, qual texto você vai ver na tela?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Rode a linha passo a passo. Depois da linha 1, aparece `Oi, Cauê!`. O `print` manda mostrar o texto que está entre aspas. As aspas e o resto da instrução não aparecem, porque só dizem ao computador o que fazer.",
+            "title": "O que a tela mostra"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "O computador segue as instruções que você escreve, mesmo quando é uma só. Um conjunto de instruções assim se chama **programa**. Aqui, a linha `print(\"Oi, Cauê!\")` é o programa inteiro, e a saudação `Oi, Cauê!` na tela é o resultado dele.",
+            "title": "O programa e o resultado",
+            "exampleLineSlot": {
+              "line": "Quando você deixa um bilhete escrito _compre pão_, o que aparece na mesa depois é o pão, não o bilhete."
+            }
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": {
+              "quote": "Em Python, `print(\"Oi, Cauê!\")` é uma instrução: ela pede ao computador que mostre uma mensagem na tela.",
+              "position": 1
+            },
+            "context": "Você roda o programa `print(\"Boa tarde!\")` e a tela mostra `Boa tarde!`",
+            "options": [
+              {
+                "id": "a",
+                "text": "`\"Boa tarde!\"`",
+                "reason": "Esse é só o texto entre aspas, a mensagem a mostrar. Sem o `print`, ele não pede nada ao computador.",
+                "isCorrect": false
+              },
+              {
+                "id": "b",
+                "text": "`print(\"Boa tarde!\")`",
+                "reason": "É a linha inteira com `print` que pede ao computador para mostrar a mensagem na tela.",
+                "isCorrect": true
+              },
+              {
+                "id": "c",
+                "text": "`Boa tarde!`",
+                "reason": "Esse é o resultado, o que aparece na tela depois que o computador segue o pedido. Ele parece tentador porque é o que você vê.",
+                "isCorrect": false
+              }
+            ],
+            "question": "Qual destes trechos é a instrução que pede algo ao computador?"
+          }
+        },
+        {
+          "kind": "worked_example",
+          "content": {
+            "steps": [
+              {
+                "text": "A mensagem é o texto entre aspas, `Olá!`. Troque só esse texto e mantenha o `print`, os parênteses e as aspas. A linha fica `print(\"Bem-vindo!\")`."
+              },
+              {
+                "text": "Agora rode a nova versão. A instrução continua pedindo para mostrar o texto entre aspas, mas esse texto mudou."
+              }
+            ],
+            "title": "Trocar a mensagem",
+            "result": "A tela mostra `Bem-vindo!`, porque mudou a mensagem que a instrução manda mostrar.",
+            "problem": "O programa `print(\"Olá!\")` mostra `Olá!` na tela. Você quer que ele mostre `Bem-vindo!`. O que muda?"
+          }
+        },
+        {
+          "kind": "activity",
+          "content": {
+            "check": {
+              "kind": "interaction",
+              "explanation": "O `print` mostra na tela o texto que está entre aspas. Por isso, o resultado só muda quando a mensagem entre aspas muda, e as aspas em volta dela não aparecem."
+            },
+            "fields": {
+              "fileName": "boas_vindas.py",
+              "language": "python",
+              "mistakes": [
+                {
+                  "output": "Olá!\n",
+                  "feedback": "A tela ainda mostra `Olá!`. O programa continua mostrando a saudação inicial, porque a mensagem entre aspas não mudou."
+                },
+                {
+                  "output": "Bom trabalho\n",
+                  "feedback": "A mensagem mostrada está sem o ponto de exclamação no fim."
+                },
+                {
+                  "output": "\"Bom trabalho!\"\n",
+                  "feedback": "As aspas apareceram na tela. Isso mostra que elas ficaram dentro do texto a mostrar, e não só em volta dele."
+                }
+              ],
+              "solution": "print(\"Bom trabalho!\")\n",
+              "starterCode": "print(\"Olá!\")\n",
+              "editableLines": [1],
+              "expectedOutput": "Bom trabalho!\n"
+            },
+            "prompt": "Mude a linha 1 para a ferramenta da equipe mostrar a mensagem esperada, trocando só o texto entre aspas. Depois, rode o programa.",
+            "practice": {
+              "hints": [
+                {
+                  "text": "Edite o texto da linha 1 e depois rode o programa para ver o que aparece na tela."
+                },
+                {
+                  "text": "Mantenha o `print`, os parênteses e as aspas. Mude só o que está entre as aspas e confira a pontuação no fim."
+                }
+              ],
+              "bridge": {
+                "text": "A ferramenta da equipe ainda mostra `Olá!`. Agora ela deve mostrar `Bom trabalho!`. Você vai trocar a mensagem na linha 1 e rodar o programa. Assim você vê que o resultado muda junto com a mensagem.",
+                "title": "Vamos mudar a mensagem"
+              }
+            },
+            "template": "codeRunner"
+          }
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "text": "Uma instrução, como `print(\"Oi, Cauê!\")`, é um pedido para o computador fazer algo.",
+            "label": "Instrução"
+          },
+          {
+            "text": "O `print` manda mostrar o texto entre aspas, e as aspas e o resto da linha não aparecem na tela.",
+            "label": "print mostra o texto"
+          },
+          {
+            "text": "As instruções que o computador segue formam um programa, mesmo quando ele tem só uma linha.",
+            "label": "Programa"
+          },
+          {
+            "text": "A saudação que aparece na tela é o resultado do programa, e ela muda quando você troca o texto entre aspas.",
+            "label": "Mensagem na tela"
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "templates": ["codeRunner"],
+    "expectations": "Edit and execute a program. State the exact output if punctuation matters.",
+    "question": "work"
+  },
+  {
+    "id": "pt-walk-posters",
+    "input": {
+      "country": null,
+      "courseTitle": "Design gráfico",
+      "chapterTitle": "Leitura de peças gráficas",
+      "skills": ["Analisar peças gráficas"],
+      "lessonTitle": "O cartaz como peça gráfica",
+      "lessonDescription": "Como as palavras e as imagens de um cartaz trabalham juntas para comunicar um evento.",
+      "lessonCanDo": "Identificar o que um cartaz anuncia usando palavras e imagens",
+      "level": "overview",
+      "language": "pt"
+    },
+    "spec": {
+      "canDo": "Identificar o que um cartaz anuncia usando palavras e imagens",
+      "title": "O cartaz como peça gráfica",
+      "skills": [
+        {
+          "hard": false,
+          "name": "Interpretar texto e imagem em cartazes",
+          "topic": "Leitura de cartazes",
+          "example": "Um violão com o texto “Troca de instrumentos” anuncia uma troca, não necessariamente um show.",
+          "useCase": "Entender um anúncio de evento sem confundir um detalhe da imagem com a mensagem da peça.",
+          "description": "Identificar a mensagem de um cartaz relacionando o que suas palavras dizem ao que suas imagens sugerem."
+        }
+      ],
+      "screens": [
+        {
+          "kind": "hook",
+          "brief": "Valéria vê um violão num cartaz do mural e pensa em música ao vivo. O que esse cartaz está realmente anunciando?",
+          "skills": [],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Reconhecer um violão desenhado já faz você pensar em música: a imagem oferece uma pista sobre o assunto do cartaz.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "guess",
+          "brief": "Se apagarem apenas o desenho desse cartaz, o que ainda será possível descobrir: “Evento, horário e local”, “Apenas horário e local” ou “Apenas o assunto música”? A primeira é correta; a segunda é tentadora para quem acha que só a imagem revela o evento.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "As palavras especificam o acontecimento: “Troca de instrumentos” anuncia uma troca, não um show. Mesmo sem o desenho, o texto informa qual é o evento.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "A mensagem vem da leitura do conjunto: aqui, o desenho liga os instrumentos à música, enquanto “Traga um, leve outro” convida à troca.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "check",
+          "brief": "Perguntar o que o novo cartaz convida você a fazer: “Aprender a consertar calçados”, “Comprar calçados” ou “Participar de uma corrida”. A primeira é correta; comprar é a distração plausível de quem se apoia apenas no objeto desenhado.",
+          "skills": [0],
+          "visual": "Cartaz com o texto “Oficina de conserto de calçados”, desenho central de um tênis, seguido de “22/10 • 15h” e “Espaço do Bairro”; sem preços, marcas ou outros textos.",
+          "visualKind": "picture",
+          "activityTemplate": null
+        },
+        {
+          "kind": "application",
+          "brief": "Para conferir um cartaz antes de divulgá-lo, associar suas partes às funções: texto superior → nomeia o evento; desenho central → sugere cinema ao ar livre; linha com data e hora → informa quando; texto inferior → informa onde. Usar cartões identificados pela posição, exigindo olhar a peça; o tool verifica as quatro associações.",
+          "skills": [0],
+          "visual": "Cartaz com “Cinema no pátio” no alto, desenho central de um projetor apontado para uma tela sob estrelas, linha “25/10 • 19h” abaixo do desenho e “Centro Cultural” no rodapé; sem outros textos ou símbolos.",
+          "visualKind": "template",
+          "activityTemplate": "matchPairs"
+        },
+        {
+          "kind": "check",
+          "brief": "Sem as associações anteriores, perguntar qual recado você enviaria sobre esse cartaz: “Vai ter uma sessão de cinema no pátio”, “Vai ter uma observação de estrelas” ou “Vai ter uma venda de projetores”. A primeira é correta; observar estrelas é a interpretação tentadora de um detalhe isolado.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        }
+      ],
+      "description": "Como as palavras e as imagens de um cartaz trabalham juntas para comunicar um evento.",
+      "estimatedMinutes": 3
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hook",
+          "content": {
+            "text": "Valéria passa pelo mural da faculdade e vê um cartaz com um grande violão desenhado. Na hora, ela pensa em música ao vivo. O que esse cartaz está anunciando de verdade?",
+            "variant": "text"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Quando você vê um violão desenhado, logo pensa em música. Isso acontece porque a imagem dá uma pista rápida sobre o assunto do cartaz. Mas uma pista ainda não diz qual é o evento.",
+            "title": "A imagem dá uma pista"
+          }
+        },
+        {
+          "kind": "hook",
+          "content": {
+            "reveal": "Mesmo sem o desenho, as palavras do cartaz ainda dizem qual é o evento, além do horário e do local.",
+            "options": [
+              { "id": "a", "text": "O evento, o horário e o local", "isCorrect": true },
+              { "id": "b", "text": "Só o horário e o local", "isCorrect": false },
+              { "id": "c", "text": "Só que o tema é música", "isCorrect": false }
+            ],
+            "variant": "guess",
+            "question": "Imagine que alguém apaga só o desenho do violão do cartaz da Valéria. O que ainda dá para descobrir lendo o que sobrou?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "No alto do cartaz está escrito _Troca de instrumentos_. Então o evento é uma troca, não um show. Mesmo sem o desenho, as palavras dizem qual é o evento.",
+            "title": "As palavras dizem o evento"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "O cartaz funciona como um conjunto. O violão mostra que o assunto é música. A frase _Traga um, leve outro_ convida você a trocar. Juntos, eles dizem: traga um instrumento seu e leve outro para casa.",
+            "title": "Desenho e palavras juntos"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": {
+              "quote": "Mesmo sem o desenho, as palavras dizem qual é o evento.",
+              "position": 3
+            },
+            "image": {
+              "alt": "Cartaz com o texto Oficina de conserto de calçados no alto, um tênis desenhado no centro, 22/10 • 15h e Espaço do Bairro embaixo.",
+              "prompt": "Cartaz vertical simples, fundo claro. No alto, o texto 'Oficina de conserto de calçados'. No centro, desenho grande de um tênis. Abaixo do desenho, a linha '22/10 • 15h'. No rodapé, o texto 'Espaço do Bairro'. Sem preços, marcas ou outros textos."
+            },
+            "options": [
+              {
+                "id": "a",
+                "text": "Participar de uma corrida",
+                "reason": "Um tênis lembra esporte, mas o cartaz não fala em corrida. As palavras anunciam uma oficina de conserto de calçados.",
+                "isCorrect": false
+              },
+              {
+                "id": "b",
+                "text": "Aprender a consertar calçados",
+                "reason": "O texto do alto diz qual é o evento: uma oficina de conserto de calçados. O tênis desenhado só mostra o assunto.",
+                "isCorrect": true
+              },
+              {
+                "id": "c",
+                "text": "Comprar calçados",
+                "reason": "Nada no cartaz fala em venda ou preço. O tênis desenhado dá o assunto, mas as palavras anunciam uma oficina de conserto.",
+                "isCorrect": false
+              }
+            ],
+            "question": "O que o cartaz da imagem convida você a fazer?"
+          }
+        },
+        {
+          "kind": "activity",
+          "content": {
+            "check": {
+              "kind": "interaction",
+              "explanation": "As palavras do alto dão nome ao evento, e o desenho só sugere o tema. A linha com números marca o dia e a hora, e o texto do rodapé diz o lugar. Lendo as partes juntas, você entende o cartaz inteiro."
+            },
+            "image": {
+              "alt": "Cartaz com Cinema no pátio no alto, um projetor apontado para uma tela sob estrelas no centro, 25/10 • 19h abaixo e Centro Cultural no rodapé.",
+              "prompt": "Cartaz vertical simples. No alto, o texto 'Cinema no pátio'. No centro, desenho de um projetor apontado para uma tela, sob um céu com estrelas. Abaixo do desenho, a linha '25/10 • 19h'. No rodapé, o texto 'Centro Cultural'. Sem outros textos ou símbolos."
+            },
+            "fields": {
+              "pairs": [
+                {
+                  "id": "alto",
+                  "why": "No alto está escrito _Cinema no pátio_. São essas palavras que dizem qual é o evento.",
+                  "left": "Texto no alto do cartaz",
+                  "right": "Dá nome ao evento"
+                },
+                {
+                  "id": "centro",
+                  "why": "O projetor e a tela sob estrelas são uma pista: lembram um filme à noite, ao ar livre. O desenho sugere, mas não dá o nome do evento.",
+                  "left": "Desenho no centro",
+                  "right": "Sugere cinema ao ar livre"
+                },
+                {
+                  "id": "linha",
+                  "why": "A linha _25/10 • 19h_ traz o dia e a hora do evento.",
+                  "left": "Linha abaixo do desenho",
+                  "right": "Diz quando acontece"
+                },
+                {
+                  "id": "rodape",
+                  "why": "_Centro Cultural_ é o lugar onde o evento acontece.",
+                  "left": "Texto no rodapé",
+                  "right": "Diz onde acontece"
+                }
+              ],
+              "distractors": []
+            },
+            "prompt": "Ligue cada parte do cartaz à função que ela cumpre: dar nome ao evento, sugerir o tema, dizer quando ou dizer onde.",
+            "practice": {
+              "hints": [
+                {
+                  "text": "Escolha um cartão da esquerda e depois o cartão da direita que forma par com ele."
+                },
+                {
+                  "text": "Olhe o que aparece em cada posição do cartaz. Pergunte se aquilo dá nome ao evento, mostra só uma pista, marca um momento ou indica um lugar."
+                }
+              ],
+              "bridge": {
+                "text": "Um centro cultural vai divulgar um cartaz de cinema. Antes de espalhar, vale conferir o que cada parte informa. Você vai ligar cada parte do cartaz à sua função. Cada parte tem uma só função.",
+                "title": "Vamos conferir um cartaz"
+              }
+            },
+            "template": "matchPairs"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": {
+              "quote": "Mesmo sem o desenho, as palavras dizem qual é o evento.",
+              "position": 3
+            },
+            "context": "No alto de um cartaz está escrito _Cinema no pátio_. No centro, há um projetor apontado para uma tela, sob um céu de estrelas.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Vai ter observação de estrelas",
+                "reason": "As estrelas são só um detalhe do desenho. Elas mostram que a sessão é à noite, mas o nome do evento fala em cinema.",
+                "isCorrect": false
+              },
+              {
+                "id": "b",
+                "text": "Vai passar um filme ao ar livre",
+                "reason": "As palavras do alto dizem que o evento é uma sessão de cinema. O projetor e as estrelas mostram que é à noite e a céu aberto.",
+                "isCorrect": true
+              },
+              {
+                "id": "c",
+                "text": "Vai ter venda de projetores",
+                "reason": "O projetor aparece porque é ele que mostra o filme. Nenhuma palavra do cartaz fala em venda.",
+                "isCorrect": false
+              }
+            ],
+            "question": "Qual recado você mandaria a um amigo sobre esse cartaz?"
+          }
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "text": "No cartaz da Valéria, o violão sugere música, mas não distingue uma troca de um show.",
+            "label": "Imagem como pista"
+          },
+          {
+            "text": "No cartaz da Valéria, o texto _Troca de instrumentos_ identifica o evento mesmo sem o desenho.",
+            "label": "Palavras nomeiam o evento"
+          },
+          {
+            "text": "A mensagem de um cartaz vem de ler juntos o desenho e as palavras, como um conjunto.",
+            "label": "Cartaz como conjunto"
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "templates": ["categorize", "matchPairs", "labeledDiagram"],
+    "expectations": "Inspect posters to identify the event. A title can say where it happens too. Accept every defensible match.",
+    "question": "grading"
+  },
+  {
+    "id": "pt-walk-response",
+    "input": {
+      "country": null,
+      "courseTitle": "Primeiros socorros",
+      "chapterTitle": "Reconhecimento de emergências e acionamento do socorro",
+      "skills": ["Reconhecer uma possível emergência"],
+      "lessonTitle": "Pessoa sem reação",
+      "lessonDescription": "Reconhecer a falta de reação como sinal de possível emergência, sem esperar descobrir a causa para pedir ajuda.",
+      "lessonCanDo": "Reconhecer quando a falta de reação exige pedir ajuda urgente.",
+      "level": "overview",
+      "language": "pt"
+    },
+    "spec": {
+      "canDo": "Reconhecer quando a falta de reação exige pedir ajuda urgente.",
+      "title": "Pessoa sem reação",
+      "skills": [
+        {
+          "hard": false,
+          "name": "Reconhecer emergência pela falta de reação",
+          "topic": "Pessoa sem reação",
+          "example": "Uma pessoa caída não responde às pessoas ao redor, mesmo sem ferimentos aparentes: é preciso pedir socorro.",
+          "useCase": "Ao encontrar alguém sem reação em casa, no trabalho ou em um lugar público.",
+          "description": "A falta de reação é um sinal de possível emergência que exige pedir socorro sem esperar descobrir a causa."
+        }
+      ],
+      "screens": [
+        {
+          "kind": "hook",
+          "brief": "Lorena encontra uma pessoa caída no corredor, sem responder às pessoas ao redor. É seguro achar que ela só está dormindo?",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "O alerta não é simplesmente estar deitado, mas não reagir: alguém descansando pode conversar, enquanto a pessoa encontrada por Lorena não responde.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "guess",
+          "brief": "A pessoa também não tem sangue nem machucados aparentes; que orientação você espera receber de um profissional? Opções: “Buscar socorro agora” (correta) e “Esperar que acorde sozinha” (tentadora).",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Uma pessoa sem reação pode estar em uma emergência, uma situação que precisa de ajuda imediata. Mesmo sem sangue ou machucados visíveis, Lorena deve pedir socorro agora, não esperar que a pessoa acorde.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Você não precisa descobrir a causa para reconhecer o alerta: dizer “talvez seja só sono” não torna segura a espera diante de alguém sem reação.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "check",
+          "brief": "Em qual relato a falta de reação exige socorro agora: “Pessoa sentada que não reage às pessoas ao redor” ou “Pessoa deitada que conversa normalmente”? A primeira é correta; a segunda explora a confusão entre estar deitado e estar sem reação.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "explanation",
+          "brief": "Se houver perigo, como fumaça junto da pessoa caída, peça socorro a distância, de um local seguro, sem se aproximar.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        },
+        {
+          "kind": "application",
+          "brief": "Na portaria, você recebe quatro relatos e separa os cartões entre “Alerta: pessoa sem reação” e “Pessoa reagindo”. Cartões: “No sofá, não responde a ninguém” e “No corredor, não reage às pessoas ao redor” vão no primeiro grupo; “Deitada, conversa normalmente” e “Com sono, responde que quer descansar” vão no segundo; validar a separação e reforçar que os dois primeiros exigem socorro sem esperar.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "template",
+          "activityTemplate": "categorize"
+        },
+        {
+          "kind": "check",
+          "brief": "Raimundo encontra alguém sem reação, mas ninguém sabe o que aconteceu; escolher entre “Pedir socorro agora” (correta) e “Descobrir a causa primeiro” (tentadora). A incerteza sobre a causa não justifica adiar a ajuda.",
+          "skills": [0],
+          "visual": null,
+          "visualKind": "none",
+          "activityTemplate": null
+        }
+      ],
+      "description": "Reconhecer a falta de reação como sinal de possível emergência, sem esperar descobrir a causa para pedir ajuda.",
+      "estimatedMinutes": 3
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hook",
+          "content": {
+            "text": "Lorena passa pelo corredor do prédio e vê um homem caído no chão. As pessoas em volta falam com ele, mas ele não responde. Dá para achar que ele só está dormindo?",
+            "variant": "text"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Alguém que está deitado só para descansar abre os olhos e conversa quando você chama. O homem do corredor não responde a ninguém. O alerta não é estar deitado, é não reagir.",
+            "title": "O alerta é não reagir"
+          }
+        },
+        {
+          "kind": "hook",
+          "content": {
+            "reveal": "O profissional diria para pedir socorro agora, mesmo sem sangue nem machucados à vista.",
+            "options": [
+              { "id": "a", "text": "Pedir socorro agora", "isCorrect": true },
+              { "id": "b", "text": "Procurar a causa antes de chamar alguém", "isCorrect": false },
+              {
+                "id": "c",
+                "text": "Esperar uns minutos para ver se ele acorda",
+                "isCorrect": false
+              }
+            ],
+            "variant": "guess",
+            "question": "O homem do corredor não tem sangue nem machucados à vista. Se Lorena pedisse orientação a um profissional de saúde, o que ele diria para ela fazer?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Não ter machucado à vista não quer dizer que está tudo bem. Uma pessoa que não reage pode precisar de ajuda na hora. Isso se chama **emergência**. Por isso, Lorena pede socorro agora, sem esperar o homem acordar.",
+            "title": "Sem sangue, ainda é sério"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Você não precisa descobrir por que ele não reage. Pensar _talvez seja só sono_ não torna a espera segura. Se a pessoa não reage, peça socorro já, e quem chegar para ajudar investiga a causa.",
+            "title": "Não precisa saber a causa"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": { "quote": "O alerta não é estar deitado, é não reagir.", "position": 1 },
+            "options": [
+              {
+                "id": "a",
+                "text": "Sentada no banco, não reage a quem fala com ela",
+                "reason": "Ela não responde a ninguém, e não reagir é o alerta. Estar sentada não muda isso.",
+                "isCorrect": true
+              },
+              {
+                "id": "b",
+                "text": "Deitada na grama, conversa normalmente",
+                "reason": "Estar deitada não é o alerta. Ela conversa, então está reagindo.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "Tropeça, cai e logo diz que está bem",
+                "reason": "A queda assusta, mas ela responde e fala com você. Quem reage assim não mostra o sinal de alerta desta lição.",
+                "isCorrect": false
+              }
+            ],
+            "question": "Em qual destes casos você deve pedir socorro agora?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "Se sai fumaça perto do homem caído, chegar perto pode deixar você em perigo também. Então fique num lugar seguro e peça socorro de lá, sem se aproximar.",
+            "title": "Com perigo, peça de longe"
+          }
+        },
+        {
+          "kind": "activity",
+          "content": {
+            "check": {
+              "kind": "interaction",
+              "explanation": "O que separa os grupos é se a pessoa responde, não se está deitada ou parece cansada. Quem não responde a ninguém pode estar numa emergência, e aí você pede socorro sem esperar descobrir a causa."
+            },
+            "fields": {
+              "items": [
+                {
+                  "id": "sofa",
+                  "why": "Estar no sofá parece descanso, mas ela não responde. Não reagir é o alerta.",
+                  "text": "No sofá do saguão, não responde a ninguém",
+                  "groupId": "alerta"
+                },
+                {
+                  "id": "corredor",
+                  "why": "As pessoas falam com ela e ela não reage. Isso pede socorro agora.",
+                  "text": "No corredor, não reage às pessoas ao redor",
+                  "groupId": "alerta"
+                },
+                {
+                  "id": "deitada",
+                  "why": "Estar deitada não é o alerta. Ela conversa, então está reagindo.",
+                  "text": "Deitada no chão, conversa normalmente",
+                  "groupId": "reagindo"
+                },
+                {
+                  "id": "sono",
+                  "why": "Ela responde quando falam com ela. Ter sono não é o mesmo que não reagir.",
+                  "text": "Com sono, responde que quer descansar",
+                  "groupId": "reagindo"
+                }
+              ],
+              "groups": [
+                {
+                  "id": "alerta",
+                  "rule": "A pessoa não responde a ninguém. É preciso pedir socorro agora, sem esperar.",
+                  "label": "Alerta: pessoa sem reação"
+                },
+                {
+                  "id": "reagindo",
+                  "rule": "A pessoa responde quando falam com ela, mesmo deitada ou com sono.",
+                  "label": "Pessoa reagindo"
+                }
+              ]
+            },
+            "prompt": "Separe os quatro relatos da portaria: quem está sem reação e quem está reagindo.",
+            "practice": {
+              "hints": [
+                {
+                  "text": "Leve cada cartão para um dos dois grupos. Você pode trocar um cartão de grupo antes de conferir."
+                },
+                {
+                  "text": "Em cada relato, procure se a pessoa responde quando alguém fala com ela. A posição do corpo não decide."
+                }
+              ],
+              "bridge": {
+                "text": "Você trabalha na portaria de um prédio e chegam quatro relatos de moradores. Você vai separar quem está sem reação de quem está reagindo. Isso treina o olhar para o sinal que pede socorro.",
+                "title": "Vamos separar os relatos"
+              }
+            },
+            "template": "categorize"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": {
+              "quote": "Você não precisa descobrir por que ele não reage.",
+              "position": 4
+            },
+            "context": "Raimundo está na plataforma do metrô e vê uma mulher caída no banco. Ela não reage quando ele chama, e ninguém em volta sabe o que aconteceu.",
+            "options": [
+              {
+                "id": "a",
+                "text": "Pedir socorro agora",
+                "reason": "Ela não reage, e isso já basta para pedir ajuda. Quem chegar para ajudar investiga a causa.",
+                "isCorrect": true
+              },
+              {
+                "id": "b",
+                "text": "Procurar um machucado antes de chamar",
+                "reason": "Sem machucado à vista a situação pode ser grave do mesmo jeito. O que decide é ela não reagir.",
+                "isCorrect": false
+              },
+              {
+                "id": "c",
+                "text": "Descobrir o que aconteceu primeiro",
+                "reason": "Não saber a causa não é motivo para adiar a ajuda. Parece prudente entender antes, mas isso faz a mulher esperar sem socorro.",
+                "isCorrect": false
+              }
+            ],
+            "question": "O que Raimundo deve fazer?"
+          }
+        }
+      ],
+      "summary": {
+        "ideas": [
+          {
+            "text": "O sinal de alerta não é a pessoa estar deitada, é ela não reagir quando falam com ela.",
+            "label": "Não reagir é o alerta"
+          },
+          {
+            "text": "Uma pessoa que não reage pode estar numa emergência, que precisa de ajuda na hora, mesmo sem sangue ou machucados à vista.",
+            "label": "Emergência sem sangue"
+          },
+          {
+            "text": "Você não precisa descobrir por que a pessoa não reage: peça socorro já, e quem chegar para ajudar investiga a causa.",
+            "label": "Socorro sem saber a causa"
+          },
+          {
+            "text": "Se houver perigo, como fumaça perto da pessoa caída, fique num lugar seguro e peça socorro de lá, sem se aproximar.",
+            "label": "Com perigo, peça de longe"
+          }
+        ],
+        "shape": "hub"
+      }
+    },
+    "templates": [],
+    "expectations": "Assess responsiveness. Sorting descriptions with the category already in the wording does not exercise the skill.",
+    "question": "work"
+  }
+]

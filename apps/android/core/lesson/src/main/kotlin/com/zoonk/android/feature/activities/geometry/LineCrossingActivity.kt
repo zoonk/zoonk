@@ -54,11 +54,13 @@ import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ExplainLine
 import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.PlaceOrientation
+import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.axisTitle
 import com.zoonk.android.feature.activities.drawPlotAxes
 import com.zoonk.android.feature.activities.fittedTicks
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.components.LinearScale
 import com.zoonk.android.ui.components.TICK_LABEL_GAP
@@ -69,9 +71,9 @@ import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerCurveShift
-import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFields
-import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFieldsLinesInner
-import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFieldsShift.Direction
+import com.zoonk.api.models.TutorActivityLineCrossingFields
+import com.zoonk.api.models.TutorActivityLineCrossingFieldsLinesInner
+import com.zoonk.api.models.TutorActivityLineCrossingFieldsShift.Direction
 import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as InteractionCheckValue
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerCurveShiftValue as CurveShiftAnswerValue
@@ -85,8 +87,8 @@ val lineCrossingRenderer =
         explain = ActivityExplain({ !it.isCorrect }) { LineCrossingExplain(it) },
     )
 
-private typealias LineCrossingFields = PlayableLibraryStepActivityContentLineCrossingFields
-private typealias FieldLine = PlayableLibraryStepActivityContentLineCrossingFieldsLinesInner
+private typealias LineCrossingFields = TutorActivityLineCrossingFields
+private typealias FieldLine = TutorActivityLineCrossingFieldsLinesInner
 
 private fun curveShiftAnswer(
     curve: String,
@@ -118,16 +120,18 @@ private fun LineCrossingActivity(props: ActivityProps) {
             fields,
         ) { LineCrossingModel.slides(fields.shift.amount, axis, fields.lines.map { it.line() }, fields.lines.map(realOffsetOf)) }
     val given = props.answer.curveShift
-    var movedId by rememberSaveable { mutableStateOf(given?.curve) }
+    val offsets = restoredWork("offsets") { emptyMap<String, Double>() }
+    var movedId by rememberSaveable { mutableStateOf(offsets.keys.firstOrNull() ?: given?.curve) }
     var movedBy by rememberSaveable {
         mutableDoubleStateOf(
-            given?.let { answer ->
+            offsets.values.firstOrNull() ?: given?.let { answer ->
                 chart.slides.getOrNull(fields.lines.indexOfFirst { it.id == answer.curve })?.let {
                     LineCrossingModel.restoredOffset(fields.shift.amount, Direction.valueOf(answer.direction.name), it.range)
                 }
             } ?: 0.0,
         )
     }
+    ReportWork("offsets", movedId?.let { mapOf(it to movedBy) }.orEmpty())
     val offsetOf = { line: FieldLine -> if (line.id == movedId) movedBy else 0.0 }
     val crossingWith = { offset: (FieldLine) -> Double ->
         LineCrossingModel.crossing(

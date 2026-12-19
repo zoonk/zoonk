@@ -20,6 +20,7 @@ struct PlayableLesson: Hashable, Sendable {
   /// The learner's goal asks one narrow question and this lesson settles part of it, so its tutor
   /// also offers to say why they're studying it.
   var tutorAsksWhy = false
+  var appliedFigures: [Components.Schemas.AppliedFigure] = []
 }
 
 private func lessonRunAnswer(_ answer: Components.Schemas.LibraryLessonRunAnswer) -> LessonRunAnswer
@@ -32,7 +33,8 @@ private func lessonRunAnswer(_ answer: Components.Schemas.LibraryLessonRunAnswer
 
   return LessonRunAnswer(
     stepId: answer.stepId, answeredAt: answer.answeredAt,
-    answer: answer.answer?.value1 == .unsupported ? nil : answer.answer?.value1, result: result)
+    answer: answer.answer?.value1 == .unsupported ? nil : answer.answer?.value1, result: result,
+    isCorrect: answer.isCorrect, counted: answer.counted)
 }
 
 struct LessonOutline: Hashable, Sendable {
@@ -46,6 +48,18 @@ enum LessonLoad: Hashable, Sendable {
   case notGenerated(LessonOutline)
   /// A visitor: the screens load only with a session, a guest's included.
   case sessionRequired(LessonOutline)
+}
+
+extension LessonLoad {
+  func applying(_ answer: Components.Schemas.TeachingChangeDecision, to stepId: String) -> Self {
+    guard case .ready(var lesson) = self else { return self }
+    let id = answer.change.id
+    lesson.appliedFigures.removeAll { $0.changeId == id }
+    if answer.change.status == .applied, let content = answer.figure.content?.value1 {
+      lesson.appliedFigures.insert(.init(changeId: id, content: content, stepId: stepId), at: 0)
+    }
+    return .ready(lesson)
+  }
 }
 
 enum LessonStartOutcome: Sendable {
@@ -148,7 +162,7 @@ struct LessonPlayerAPI: Sendable {
             scripts: ReadingScripts(
               language: lesson.targetLanguage, current: lesson.readingScript?.value1,
               choices: lesson.scriptChoices),
-            tutorAsksWhy: ready.goalConnection != nil))
+            tutorAsksWhy: ready.goalConnection != nil, appliedFigures: lesson.appliedFigures ?? []))
       case .PlayableLibraryLessonResponseNotGenerated(let outline):
         let lesson = outline.lesson
         return .notGenerated(
@@ -250,10 +264,12 @@ struct LessonPlayerAPI: Sendable {
     durationMs: Int,
     runId: String,
     usedHelp: Bool,
+    retryRound: Int? = nil,
     token: String
   ) async throws -> LessonCheckOutcome {
     let body = Components.Schemas.LessonStepCheckInput(
-      answer: answer, attemptId: attemptId, durationMs: min(durationMs, 3_600_000), runId: runId,
+      answer: answer, attemptId: attemptId, durationMs: min(durationMs, 3_600_000),
+      retryRound: retryRound, runId: runId,
       timeZone: TimeZone.current.identifier, usedHelp: usedHelp)
 
     let output = try await clients.perform(
@@ -607,6 +623,7 @@ struct LessonPlayerAPI: Sendable {
 /// A live check's result and a saved answer's restored one share these fields, so both read into
 /// the player's result the same way.
 protocol CheckResultPayload {
+  var activityReadings: Components.Schemas.ActivityReadings? { get }
   var checked: Bool { get }
   var correctAnswer: String? { get }
   var feedback: String? { get }
@@ -619,6 +636,7 @@ protocol CheckResultPayload {
 }
 
 extension Components.Schemas.LessonStepCheckResult: CheckResultPayload {
+  var activityReadings: Components.Schemas.ActivityReadings? { readings?.value1 }
   var resultCorrections: [LessonStepResult.Correction] {
     corrections.map { .init(wrong: $0.wrong, right: $0.right) }
   }
@@ -629,6 +647,7 @@ extension Components.Schemas.LessonStepCheckResult: CheckResultPayload {
 }
 
 extension Components.Schemas.LessonRunAnswerResult: CheckResultPayload {
+  var activityReadings: Components.Schemas.ActivityReadings? { readings?.value1 }
   var resultCorrections: [LessonStepResult.Correction] {
     corrections.map { .init(wrong: $0.wrong, right: $0.right) }
   }
@@ -643,6 +662,11 @@ extension LessonStepResult {
     self.init(
       isCorrect: payload.isCorrect, answerText: answerText, correctAnswer: payload.correctAnswer,
       feedback: payload.feedback)
+    if case .ActivityReadingsShortWriting(let result) = payload.activityReadings,
+      let note = result.feedback
+    {
+      practiceFeedback = .init(observation: note.observation, suggestion: note.suggestion)
+    }
     checked = payload.checked
     corrections = payload.resultCorrections
     keyPoints = payload.resultKeyPoints

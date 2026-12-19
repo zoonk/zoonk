@@ -30,7 +30,9 @@ export function addHeldAnswers(
 
 /** A take the learner disputed is answered, but counts neither way: it sets no first verdict. */
 export function getRunVerdicts(answers: LessonRunAnswers): Record<string, boolean> {
-  const counted = answers.filter((answer) => !answer.result.disputed);
+  const counted = answers.filter(
+    (answer) => (answer.counted ?? answer.result.checked) && !answer.result.disputed,
+  );
 
   return Object.fromEntries(
     counted
@@ -54,7 +56,13 @@ function getMissedOnce({
     const step = steps[stepId];
     const tries = answers.filter((answer) => answer.stepId === stepId);
 
-    return step && isRetryStep(step) && tries.length === 1 && tries[0]?.isCorrect === false;
+    return (
+      step &&
+      isRetryStep(step) &&
+      tries.length === 1 &&
+      (tries[0]?.counted ?? tries[0]?.result.checked) &&
+      !tries[0].isCorrect
+    );
   });
 }
 
@@ -79,16 +87,24 @@ function getResumePosition(state: LessonPlayerState, lessonLength: number): numb
   );
 
   const limit = open === -1 ? queue.length : open;
+
   const reached = resumedPlace ? queue.indexOf(resumedPlace.stepId) : -1;
 
-  if (Object.keys(state.missing).length > 0 || (resumedPlace?.atMap && state.hasMap)) {
+  if (
+    resumedPlace?.round === 1 ||
+    Object.keys(state.missing).length > 0 ||
+    (resumedPlace?.atMap && state.hasMap)
+  ) {
     return limit;
   }
 
   const last = queue.slice(0, limit).findLastIndex((id) => isAnswerable(id));
   const previous = steps[queue[last] ?? ""];
 
-  const keepFeedback = previous && state.skippedWritingStepIds.includes(previous.id);
+  const keepFeedback =
+    previous &&
+    (state.skippedWritingStepIds.includes(previous.id) ||
+      (previous.kind === "activity" && previous.content.practice));
 
   const afterScore = keepFeedback ? last : last + 1;
   return Math.min(limit, Math.max(reached, afterScore));
@@ -226,6 +242,50 @@ export function mergeUntouched(
   return losesResult ? enterPosition(merged, state.position) : merged;
 }
 
+function resumePracticeRetry(state: LessonPlayerState, answers: LessonRunAnswers, length: number) {
+  const place = state.resumedPlace;
+
+  const marked = place?.round === 1;
+  const last = answers.at(-1)?.stepId;
+  const id = marked ? place.stepId : last;
+
+  if (place?.atMap || !id || (!marked && !getRetried(answers).includes(id))) {
+    return;
+  }
+
+  const step = state.steps[id];
+
+  if (step?.kind !== "activity" || !step.content.practice) {
+    return;
+  }
+
+  const retry = state.queue.lastIndexOf(id);
+
+  if (retry >= length) {
+    return enterPosition(state, retry);
+  }
+
+  const tries = answers.filter((item) => item.stepId === id);
+  const first = tries[0];
+
+  if (!first || tries.length < 2 || last !== id) {
+    return;
+  }
+
+  const queue = state.queue.toSpliced(length, 0, id);
+
+  const firstAttempts = {
+    ...state.firstAttempts,
+    [id]: {
+      answer: first.answer ?? undefined,
+      result: fromRunAnswer({ answer: first, step }),
+      round: 0,
+    },
+  };
+
+  return enterPosition({ ...state, firstAttempts, queue }, length);
+}
+
 export function resumeLesson(
   state: LessonPlayerState,
   answers: LessonRunAnswers,
@@ -251,7 +311,7 @@ export function resumeLesson(
     step &&
     index >= 0 &&
     !last.isCorrect &&
-    last.result.checked &&
+    (last.counted ?? last.result.checked) &&
     !last.result.disputed &&
     !resumed.retried.includes(last.stepId) &&
     canSelfCorrect({ answer: last.answer, step })
@@ -264,6 +324,12 @@ export function resumeLesson(
   }
 
   const position = getResumePosition(resumed, state.queue.length);
+
+  const retry = resumePracticeRetry(resumed, known, state.queue.length);
+
+  if (retry) {
+    return retry;
+  }
 
   if (position >= resumed.queue.length) {
     return finishScreens({ ...resumed, position: resumed.queue.length - 1 }, "ready");

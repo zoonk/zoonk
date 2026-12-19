@@ -1,0 +1,265 @@
+import { type ActivityCheckTarget, type CheckContent } from "../../define-activity-template";
+import { evaluateExpression } from "../../expression/evaluate-expression";
+import { parseExpression } from "../../expression/parse-expression";
+import { checkTarget } from "../../validate-check";
+import { type FormulaModelFields as Fields } from "../formula-model";
+import { drawShapes, findLabelClash } from "../shapes";
+import { combinations, inactiveControls } from "./combinations";
+import { controlIssues, positions } from "./model-controls";
+import { withinTolerance } from "./pattern-checks";
+import { issue } from "./template-helpers";
+
+type NumericCheck = Extract<CheckContent<Fields>["check"], { kind: "numeric" }>;
+
+const DISPLAY_PRECISION = 6;
+
+export function modelProof({ fields, check, practice: bridge }: CheckContent<Fields>) {
+  const problems = controlIssues({ check, fields, practice: bridge });
+
+  if (problems.length > 0 || !fields.shapes) {
+    return problems;
+  }
+
+  const practice = bridge ? check : undefined;
+
+  if (practice && practice.kind !== "numeric") {
+    return [
+      issue(
+        "checkNotAllowed",
+        "check.kind",
+        "Grade the drawing's controls with a numeric target, not a choice.",
+      ),
+    ];
+  }
+
+  const target =
+    check?.kind === "choice" || check?.kind === "numeric" ? checkTarget(check) : undefined;
+
+  const variables = fields.variables.map((variable) => ({
+    ...variable,
+    values: positions(variable),
+  }));
+
+  const events = (fields.events ?? []).map(({ name }) => ({ initial: 0, name, values: [0, 1] }));
+  const controls = [...variables, ...events];
+
+  const reachable = ({ name, initial, values }: (typeof controls)[number]) =>
+    values.includes(initial) && values.includes(target?.inputs[name] ?? initial);
+
+  if (
+    !controls.every((control) => reachable(control)) ||
+    Object.keys(target?.inputs ?? {}).some((name) => !controls.some((item) => item.name === name))
+  ) {
+    return [
+      issue(
+        "answerMismatch",
+        "fields.variables",
+        "Initial and check values must be reachable steps on named controls",
+      ),
+    ];
+  }
+
+  if (
+    fields.shapes?.items.some(
+      ({ when }) =>
+        when &&
+        !when.values.every((value) =>
+          controls.find((item) => item.name === when.name)?.values.includes(value),
+        ),
+    )
+  ) {
+    return [
+      issue("inconsistentFields", "fields.shapes", "Show shapes only at reachable control values"),
+    ];
+  }
+
+  const rows = combinations(
+    controls.map(({ values, name }) => values.map((value) => [name, value] as const)),
+  );
+
+  if (!rows) {
+    return [
+      issue("inconsistentFields", "fields.variables", "Use at most 4096 stepped combinations"),
+    ];
+  }
+
+  return compareResults({
+    controls,
+    fields,
+    initial: Object.fromEntries(controls.map(({ name, initial: value }) => [name, value])),
+    practice,
+    rows,
+    target,
+  });
+}
+
+function visibleProperty(key: string, value: unknown) {
+  if (key === "description") {
+    return;
+  }
+
+  return typeof value === "number" ? value.toPrecision(DISPLAY_PRECISION) : value;
+}
+
+function predictionInputs(
+  fields: Fields,
+  initial: Record<string, number>,
+  target: ActivityCheckTarget | undefined,
+  practice: boolean,
+) {
+  const events = fields.events ?? [];
+
+  const checked = { ...initial, ...target?.inputs };
+
+  const comparison =
+    !practice && events.some(({ name }) => checked[name] === 1)
+      ? { ...checked, ...Object.fromEntries(events.map(({ name }) => [name, 0])) }
+      : initial;
+
+  const asked = target?.output ?? fields.plot?.y ?? fields.outputs[0]?.id;
+  const index = fields.outputs.findIndex((output) => output.id === asked);
+
+  return { checked, comparison, index };
+}
+
+function meetsTarget(check: NumericCheck | undefined, value: number) {
+  return check && withinTolerance({ expected: check.answer, tolerance: check.tolerance, value });
+}
+
+function drawingIssues(
+  drawing: NonNullable<ReturnType<typeof drawShapes>>,
+  unnamed: number,
+  values: Record<string, number>,
+) {
+  if (unnamed !== -1) {
+    return [
+      issue(
+        "inconsistentFields",
+        `fields.outputs.${unnamed}.states`,
+        `Name the state reached at ${JSON.stringify(values)}`,
+      ),
+    ];
+  }
+
+  const clash = findLabelClash(drawing);
+
+  if (clash) {
+    return [
+      issue(
+        "inconsistentFields",
+        "fields.shapes",
+        `${clash[1]} covers ${clash[0]} at ${JSON.stringify(values)}: move one apart`,
+      ),
+    ];
+  }
+
+  return [];
+}
+
+function compareResults({
+  fields,
+  practice,
+  rows,
+  target,
+  initial,
+  controls,
+}: {
+  fields: Fields;
+  practice: NumericCheck | undefined;
+  rows: (readonly [string, number])[][];
+  target: ActivityCheckTarget | undefined;
+  initial: Record<string, number>;
+  controls: { name: string; values: number[] }[];
+}) {
+  const formulas = fields.outputs.map((output) => parseExpression(output.formula));
+  const drawings = new Set<string>();
+  const results: string[] = [];
+
+  const { checked, comparison, index } = predictionInputs(
+    fields,
+    initial,
+    target,
+    Boolean(practice),
+  );
+
+  const predictions = new Set<string>();
+  const entry = fields.variables.find(({ control }) => control === "answer");
+
+  const states = fields.outputs.map(
+    ({ states: names }) => names && new Set(names.map(({ value }) => value)),
+  );
+
+  for (const row of rows) {
+    const values = Object.fromEntries(row);
+
+    const drawingValues = entry
+      ? Object.fromEntries(row.filter(([name]) => name !== entry.name))
+      : values;
+
+    const drawing = fields.shapes ? drawShapes(fields.shapes, drawingValues) : [];
+
+    const outputs = formulas.map((formula) =>
+      formula.ok ? evaluateExpression(formula.expression, values) : null,
+    );
+
+    if (!drawing || outputs.some((result) => !result?.ok)) {
+      return [
+        issue(
+          "formulaFails",
+          "fields",
+          `Undefined output or drawing outside 320 × 200 at ${JSON.stringify(values)}`,
+        ),
+      ];
+    }
+
+    const problems = drawingIssues(
+      drawing,
+      outputs.findIndex((result, i) => result?.ok && states[i]?.has(result.value) === false),
+      values,
+    );
+
+    if (problems.length > 0) {
+      return problems;
+    }
+
+    const image = JSON.stringify(drawing, visibleProperty);
+    drawings.add(image);
+
+    const result = JSON.stringify([
+      image,
+      outputs.map((out) => (out?.ok ? out.value.toPrecision(DISPLAY_PRECISION) : null)),
+    ]);
+
+    results.push(result);
+
+    const start = row.every(([name, value]) => comparison[name] === value);
+    const answer = outputs[index];
+
+    if (answer?.ok) {
+      if (start && meetsTarget(practice, answer.value)) {
+        return [
+          issue("answerMismatch", "check.inputs", "The starting controls already meet the target."),
+        ];
+      }
+
+      if (start || row.every(([name, value]) => checked[name] === value)) {
+        predictions.add(answer.value.toPrecision(DISPLAY_PRECISION));
+      }
+    }
+  }
+
+  return [
+    ...inactiveControls(controls, results),
+    fields.shapes !== undefined &&
+      drawings.size < 2 &&
+      issue("missingInteraction", "fields", "The controls must change the result and any drawing"),
+    target !== undefined &&
+      Object.keys(target.inputs).length > 0 &&
+      predictions.size < 2 &&
+      issue(
+        "answerMismatch",
+        "check.inputs",
+        "The starting prediction and check must show different results",
+      ),
+  ].filter((item) => item !== false);
+}

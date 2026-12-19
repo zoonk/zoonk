@@ -61,6 +61,7 @@ export function StepSolverStep({
   isChecked,
   onPick,
   picks,
+  showWork,
   status,
   step,
 }: {
@@ -68,6 +69,7 @@ export function StepSolverStep({
   isChecked: boolean;
   onPick: (choiceId: string) => void;
   picks: readonly string[];
+  showWork: boolean;
   status: StepStatus;
   step: SolverStep;
 }) {
@@ -128,7 +130,7 @@ export function StepSolverStep({
 
         {status === "done" && correct && (
           <>
-            <StepWork step={step} />
+            {showWork && <StepWork step={step} />}
             <p className="text-sm leading-snug">
               <FeedbackLine kind="right" labelClassName="text-success-text font-semibold">
                 <LessonRichText text={correct.reason} />

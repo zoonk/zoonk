@@ -58,7 +58,7 @@ final class LessonPlayerStore {
   private var acted = false
   private var workedHere: Set<String> = []
   private var starting: Task<Void, Never>?
-  private var isVisible = true
+  private(set) var isVisible = true
   private var hasLeft = false
   private var clock: (input: Components.Schemas.LessonClockInput, send: ClockSend)?
   /// Every clock change on its way, with the restart an ignored one waits for.
@@ -197,6 +197,8 @@ final class LessonPlayerStore {
   private var heldOnDevice: HeldLessonAnswers?
   private var placeSaves: LessonPlaceSaves?
   private var localPlace: LessonPlace?
+  private var originalPractice: LessonPlayerState?
+  private var replayRound = 0
   private var sendFailed = false
   /// Each screen's held answers being sent now, so finishing waits for them.
   private var saving: [String: Task<Void, Never>] = [:]
@@ -273,6 +275,11 @@ final class LessonPlayerStore {
     }
   }
 
+  func appliedFigure(for stepId: String) -> Components.Schemas.AppliedFigure? {
+    guard case .ready(let current) = lessonResource.value else { return nil }
+    return current.appliedFigures.first { $0.stepId == stepId }
+  }
+
   func work(for stepId: String, round: Int) -> ActivityWork {
     let key = WorkKey(stepId: stepId, round: round)
 
@@ -280,7 +287,21 @@ final class LessonPlayerStore {
       return kept
     }
 
-    let work = ActivityWork()
+    let template: String? =
+      if case .activity(let content) = state?.steps[stepId]?.content, content.practice != nil {
+        content.template
+      } else { nil }
+    let work = ActivityWork(template: template, fields: state?.drafts[stepId]?.work ?? [:]) {
+      [weak self] fields in
+      guard let self, state?.currentStep?.id == stepId, state?.practiceView == .exercise,
+        state?.phase == .playing,
+        (state?.rounds[stepId] ?? 0) == round, originalPractice == nil
+      else { return }
+      act()
+      workedHere.insert(stepId)
+      state?.editPractice(work: fields)
+      savePlace()
+    }
     works[key] = work
     return work
   }
@@ -410,13 +431,20 @@ final class LessonPlayerStore {
   private func showLesson(_ lesson: PlayableLesson) {
     if screen != .playing { openedAt = .now }
     self.lesson = lesson
+    originalPractice = nil
     heldForRun = []
     var state = LessonPlayerState(
       lessonId: lesson.id, steps: lesson.steps.map(playable), hasMap: lesson.summary != nil)
     leaveOutDictation(&state)
     localPlace = nil
     let known = lesson.resume.filter { state.steps[$0.stepId] != nil }
-    state.resume(from: known, place: lesson.place)
+    placeSaves = session.authenticatedSession.flatMap {
+      LessonPlaceSaves(
+        lessonId: lesson.id, identity: $0, cache: cache, api: api, defaults: defaults)
+    }
+    state.resume(
+      from: known,
+      place: placeSaves?.restoring(lesson.place, order: state.lessonOrder) ?? lesson.place)
     enteredReply = activated && known.isEmpty && lesson.place == nil ? state.currentStep?.id : nil
     workedHere = []
     if let firstAnswer, state.results.isEmpty {
@@ -610,8 +638,10 @@ final class LessonPlayerStore {
         learnerId: $0.user.id, lessonId: lesson.id, defaults: defaults, guestRuns: lesson.guestRuns)
     }
     held = heldOnDevice?.read() ?? []
-    placeSaves = LessonPlaceSaves(
-      lessonId: lesson.id, identity: identity, cache: cache, api: api, defaults: defaults)
+    if placeSaves == nil {
+      placeSaves = LessonPlaceSaves(
+        lessonId: lesson.id, identity: identity, cache: cache, api: api, defaults: defaults)
+    }
     sendUnsaved()
     await heldAnswersSent()
     await placeSaves?.sending?.value
@@ -640,10 +670,21 @@ final class LessonPlayerStore {
       runStarted(run.saved)
       startClock(run)
       self.studySessionId = run.sessionId
-      self.state?.startRun(
-        runId: run.runId, answers: run.answers, place: run.place, held: held.map(\.runAnswer),
-        startedAt: run.startedAt, hyperdrive: run.hyperdrive, optionalStepIds: run.optionalStepIds,
-        keepsScreen: acted, workedStepIds: workedHere)
+      let drafts = state?.drafts ?? [:]
+      let place = placeSaves?.restoring(run.place, order: lesson.steps.map(\.id)) ?? run.place
+      func start(_ player: inout LessonPlayerState?) {
+        player?.startRun(
+          runId: run.runId, answers: run.answers,
+          place: place, held: held.map(\.runAnswer),
+          startedAt: run.startedAt, hyperdrive: run.hyperdrive,
+          optionalStepIds: run.optionalStepIds,
+          keepsScreen: acted, workedStepIds: workedHere)
+      }
+      start(&state)
+      if originalPractice != nil { start(&originalPractice) }
+      if !acted {
+        works = works.filter { key, _ in drafts[key.stepId] == state?.drafts[key.stepId] }
+      }
       for answer in heldForRun {
         hold(answer(run.runId))
       }
@@ -913,7 +954,27 @@ final class LessonPlayerStore {
       Sounds.shared.play(.select, silent: !soundsEnabled)
     }
 
+    if case .activity(let submitted) = answer, submitted.kind == "revealed" {
+      state?.usedHint(on: stepId)
+    }
     state?.select(answer, for: stepId)
+    if state?.practiceView == .exercise { savePlace() }
+  }
+
+  func repeatPractice() {
+    guard state?.practiceView == .debrief else { return }
+    act()
+    if originalPractice == nil { originalPractice = state }
+    replayRound -= 1
+    state?.repeatPractice(round: replayRound)
+  }
+
+  func showPracticeHint() {
+    guard let step = state?.currentStep, state?.practiceView == .exercise else { return }
+    act()
+    workedHere.insert(step.id)
+    state?.nextHint()
+    savePlace()
   }
 
   func tryAgain() {
@@ -1042,6 +1103,10 @@ final class LessonPlayerStore {
   }
 
   func continueLesson() {
+    if let originalPractice {
+      state = originalPractice
+      self.originalPractice = nil
+    }
     act()
     explaining = nil
     writeExampleLinesOnce()
@@ -1058,6 +1123,11 @@ final class LessonPlayerStore {
   }
 
   func goBack() {
+    if let originalPractice {
+      state = originalPractice
+      self.originalPractice = nil
+      return
+    }
     act()
     explaining = nil
     leaveSpokenTake()
@@ -1155,11 +1225,13 @@ final class LessonPlayerStore {
       UsageAnalytics.track(.hookAnswered(lessonID: state.lessonId))
     }
 
-    if let grade = LessonGrading.grade(answer, step: step, gradeActivity: gradeActivity) {
-      if case .activity(let content) = step.content {
-        UsageAnalytics.track(.activityUsed(lessonID: state.lessonId, template: content.template))
-      }
+    if !state.practicingAgain, case .activity(let content) = step.content {
+      UsageAnalytics.track(.activityUsed(lessonID: state.lessonId, template: content.template))
+    }
 
+    if !state.practicingAgain, !step.requestsFeedback,
+      let grade = LessonGrading.grade(answer, step: step, gradeActivity: gradeActivity)
+    {
       let attemptId = UUID().uuidString.lowercased()
 
       // Held before anything moves on, so finishing waits for it.
@@ -1180,8 +1252,9 @@ final class LessonPlayerStore {
       }
 
       self.state?.resolve(
-        step.id, result: LessonStepResult(grade, attemptId: attemptId), counts: answer.isRecorded)
-      if step.kind == .hook { savePlace() }
+        step.id, result: LessonStepResult(grade, attemptId: attemptId),
+        counts: answer.isRecorded && grade.unscored != true)
+      if step.kind == .hook || step.practice != nil { savePlace() }
       sendUnsaved()
       finishIfCompleted()
       return
@@ -1193,8 +1266,14 @@ final class LessonPlayerStore {
 
     let identity = identity
     let canAnswer = await ensureRunForAnswer()
+    if state.practicingAgain {
+      sendUnsaved()
+      await heldAnswersSent()
+    }
     guard isCurrent(identity) else { return }
-    guard canAnswer, let runId = self.state?.runId else {
+    guard canAnswer, let runId = self.state?.runId,
+      !state.practicingAgain || !held.contains(where: { $0.stepId == step.id })
+    else {
       self.state?.failChecking()
       return
     }
@@ -1206,13 +1285,24 @@ final class LessonPlayerStore {
     let checked = await write(invalidating: [.lessonProgress(lessonId)]) { token in
       try await api.checkStep(
         stepId: step.id, answer: answer, attemptId: attemptId, durationMs: durationMs, runId: runId,
-        usedHelp: usedHelp, token: token)
+        usedHelp: usedHelp, retryRound: state.practicingAgain ? (state.isSecondTry ? 1 : 0) : nil,
+        token: token)
     }
 
+    guard self.state?.currentStep?.id == step.id,
+      self.state?.rounds[step.id] == state.rounds[step.id]
+    else { return }
     switch checked {
     case .done(.checked(var result)):
       result.answerText = answer.text
+      if state.practicingAgain {
+        originalPractice?.replacePracticeResult(answer, result: result, round: replayRound)
+        self.state = originalPractice
+        originalPractice = nil
+        return
+      }
       self.state?.resolve(step.id, result: result, counts: result.checked)
+      if step.practice != nil { savePlace() }
       sendUnsaved()
     case .done(.failed), .done(.refused), .failed:
       self.state?.failChecking()
@@ -1310,6 +1400,8 @@ final class LessonPlayerStore {
     case .done(.checked(let verdict)):
       refusedSteps.remove(answer.stepId)
       release(answer)
+      originalPractice?.confirm(
+        answer.stepId, attemptId: answer.attemptId, answer: answer.answer, verdict: verdict)
       state?.confirm(
         answer.stepId, attemptId: answer.attemptId, answer: answer.answer, verdict: verdict)
       return true

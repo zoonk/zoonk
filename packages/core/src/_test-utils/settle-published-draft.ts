@@ -33,5 +33,9 @@ export async function settlePublishedDraft(
     state: fixed.state,
   });
 
+  if (rechecked.status === "needsFix") {
+    return settlePublishedDraft(rechecked);
+  }
+
   return rechecked.status === "checked" ? stagePublishedDraft(rechecked) : rechecked;
 }

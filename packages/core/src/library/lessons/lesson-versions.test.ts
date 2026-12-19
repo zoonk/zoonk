@@ -4,7 +4,7 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { deleteRetiredSteps } from "./lesson-versions";
 
@@ -13,7 +13,7 @@ function readRetirement(id: string) {
 }
 
 describe(deleteRetiredSteps, () => {
-  it("deletes screens a fixed version replaced more than a day ago, keeping the answers given to them", async () => {
+  it("deletes screens a fixed version replaced outside the resume week, keeping the answers given to them", async () => {
     const [lesson, user] = await Promise.all([libraryLessonFixture(), userFixture()]);
     const now = new Date();
 
@@ -21,13 +21,13 @@ describe(deleteRetiredSteps, () => {
       libraryStepFixture({
         lessonId: lesson.id,
         position: 0,
-        retiredAt: new Date(now.getTime() - 2 * MS_PER_DAY),
+        retiredAt: new Date(now.getTime() - MS_PER_WEEK - MS_PER_DAY),
         version: 1,
       }),
       libraryStepFixture({
         lessonId: lesson.id,
         position: 0,
-        retiredAt: new Date(now.getTime() - MS_PER_DAY / 2),
+        retiredAt: new Date(now.getTime() - MS_PER_WEEK + MS_PER_DAY),
         version: 2,
       }),
       libraryStepFixture({ lessonId: lesson.id, position: 0, version: 3 }),
@@ -52,7 +52,7 @@ describe(deleteRetiredSteps, () => {
   it("retires the questions only the deleted screens still asked, such as a regeneration that never finished", async () => {
     const [lesson, skill] = await Promise.all([libraryLessonFixture(), skillFixture()]);
     const now = new Date();
-    const retiredAt = new Date(now.getTime() - 2 * MS_PER_DAY);
+    const retiredAt = new Date(now.getTime() - MS_PER_WEEK - MS_PER_DAY);
 
     const [abandoned, kept] = await Promise.all([
       itemFixture({ skillId: skill.id }),

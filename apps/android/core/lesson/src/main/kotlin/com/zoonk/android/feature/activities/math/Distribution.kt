@@ -4,7 +4,7 @@ import com.zoonk.android.feature.activities.isMultiple
 import com.zoonk.android.ui.components.niceTicks
 import com.zoonk.api.models.PlayableLibraryStepActivityContentDistributionExplorerFields
 import com.zoonk.api.models.PlayableLibraryStepActivityContentDistributionExplorerFieldsDistribution
-import com.zoonk.api.models.PlayableLibraryStepActivityContentDistributionExplorerFieldsHandles
+import com.zoonk.api.models.TutorActivityDistributionExplorerFieldsHandles
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -19,7 +19,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentDistributionExplor
 
 internal typealias DistributionFields = PlayableLibraryStepActivityContentDistributionExplorerFields
 internal typealias Distribution = PlayableLibraryStepActivityContentDistributionExplorerFieldsDistribution
-internal typealias Interval = PlayableLibraryStepActivityContentDistributionExplorerFieldsHandles
+internal typealias Interval = TutorActivityDistributionExplorerFieldsHandles
 
 internal fun percentBetween(
     distribution: Distribution,

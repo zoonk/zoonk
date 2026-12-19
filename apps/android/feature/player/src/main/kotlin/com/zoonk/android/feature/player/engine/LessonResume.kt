@@ -5,17 +5,17 @@ import com.zoonk.api.models.LessonPlace
 
 /** Each screen's first answer, oldest first; a take the learner disputed counts neither way, so it's none, nor a break in a streak. */
 internal fun runVerdicts(answers: List<RunAnswer>): Map<String, Boolean> =
-    answers.filterNot { it.result.disputed }.distinctBy(RunAnswer::stepId).associate { it.stepId to it.isCorrect }
+    answers.filterNot { it.result.disputed || !it.counted }.distinctBy(RunAnswer::stepId).associate { it.stepId to it.isCorrect }
 
 private fun LessonPlayerState.missedOnce(answers: List<RunAnswer>): List<String> =
     queue.filter { stepId ->
         val step = steps[stepId]
         val tries = answers.filter { it.stepId == stepId }
-        step != null && step.isRetryStep && tries.size == 1 && !tries.first().isCorrect
+        step != null && step.isRetryStep && tries.size == 1 && tries.first().counted && !tries.first().isCorrect
     }
 
 private fun retriedIn(answers: List<RunAnswer>): List<String> {
-    val stepIds = answers.filterNot { it.result.disputed }.map(RunAnswer::stepId)
+    val stepIds = answers.filterNot { it.result.disputed || !it.counted }.map(RunAnswer::stepId)
     return stepIds.filterIndexed { index, id -> stepIds.indexOf(id) != index }.distinct()
 }
 
@@ -28,7 +28,7 @@ private fun LessonPlayerState.resumePosition(lessonLength: Int): Int {
     if (resumedPlace?.atMap == true && LESSON_MAP_STEP_ID in steps) return bound
     val last = queue.take(bound).indexOfLast { steps[it]?.isAnswerable == true }
     val id = queue.getOrNull(last)
-    val keepFeedback = id != null && id in skippedWritingStepIds
+    val keepFeedback = id != null && (id in skippedWritingStepIds || steps[id]?.practice != null)
     val afterScore = if (keepFeedback) last else last + 1
     return minOf(bound, maxOf(reached, afterScore))
 }
@@ -62,17 +62,38 @@ internal fun LessonPlayerState.resume(
             .restorePlace(place)
     val last = known.lastOrNull()
     val index = resumedQueue.indexOf(last?.stepId)
-    if (index >= 0 && last?.answer != null && !last.isCorrect && last.result.checked && !last.result.disputed &&
+    if (index >= 0 && last?.answer != null && !last.isCorrect && last.counted && !last.result.disputed &&
         last.stepId !in resumed.retried && steps[last.stepId]?.canSelfCorrect(last.answer) == true
     ) {
         return resumed.copy(results = resumed.results - last.stepId).enterPosition(index, now).copy(missedTry = last.result)
     }
 
+    val retryId = if (place?.round == 1L) place.stepId.toString() else last?.stepId?.takeIf { it in retriedIn(known) }
+    if (place?.atMap != true && retryId != null && steps[retryId]?.practice != null) {
+        val indexOfRetry = resumedQueue.lastIndexOf(retryId)
+        if (indexOfRetry >= queue.size) return resumed.enterPosition(indexOfRetry, now).restoreExercise()
+        val tries = known.filter { it.stepId == retryId }
+        if (tries.size > 1 && last?.stepId == retryId) {
+            val first = tries.first()
+            return resumed
+                .copy(
+                    queue = queue + retryId + missed,
+                    firstAttempts = mapOf(retryId to LessonAttempt(first.answer, first.result, null, 0)),
+                    rounds = rounds + (retryId to 1),
+                ).enterPosition(queue.size, now)
+        }
+    }
     val position = resumed.resumePosition(queue.size)
 
     if (position >= resumedQueue.size) return resumed.copy(position = resumedQueue.size - 1).finish(CompletionStatus.Ready, now)
 
-    return resumed.enterPosition(position, now)
+    return resumed.enterPosition(position, now).restoreExercise()
+}
+
+private fun LessonPlayerState.restoreExercise(): LessonPlayerState {
+    val place = resumedPlace ?: return this
+    if (place.stepId.toString() != currentStep?.id || place.round != practiceRound || place.view != LessonPlace.View.EXERCISE) return this
+    return restorePractice(place.draft)
 }
 
 /**
@@ -99,8 +120,10 @@ internal fun LessonPlayerState.fillUntouched(
     val owed =
         saved
             .groupBy(RunAnswer::stepId)
-            .filter { (id, tries) -> steps[id]?.isRetryStep == true && tries.size == 1 && !tries.first().isCorrect }
-            .keys
+            .filter { (id, tries) ->
+                steps[id]?.isRetryStep == true && tries.size == 1 && tries.first().counted &&
+                    !tries.first().isCorrect
+            }.keys
             .filter { id -> lessonQueue.count { it == id } == 1 }
     val filled = saved.map(RunAnswer::stepId).toSet()
 

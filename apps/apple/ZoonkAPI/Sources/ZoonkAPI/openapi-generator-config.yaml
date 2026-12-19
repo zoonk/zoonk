@@ -22,11 +22,14 @@ typeOverrides:
     LessonPlaceExample: ZoonkWire.LessonPlace.Example
     LessonPlaceGuess: ZoonkWire.LessonPlace.Guess
     LessonPlaceMissing: ZoonkWire.LessonPlace.Missing
+    PracticeDraft: ZoonkWire.PracticeDraft
+    MistakePlaceInput: ZoonkWire.JSONValue
     LessonStepAnswer: ZoonkWire.LessonAnswer
     LessonStepAnswerOutput: ZoonkWire.LessonAnswer
     # A visual of a kind this build doesn't know draws nothing instead of failing the response.
     LessonVisual: ZoonkWire.LessonVisual
     PlayableLibraryStep: ZoonkWire.LessonStep
+    TutorFigureContent: ZoonkWire.ActivityExploreContent
     StudyCheckpoint: "ZoonkWire.CheckpointResponse<Components.Schemas.StudyCheckpointMock, Components.Schemas.StudyCheckpointLesson>"
 filter:
   operations:
@@ -88,6 +91,7 @@ filter:
     - createPlanChange
     - createPlanExamChoice
     - createResearch
+    - createSaying
     - createSkillOutlineGeneration
     - createSpokenAnswer
     - createStepAnswerExplanation
@@ -101,12 +105,14 @@ filter:
     - createUploadToken
     - createWritingBlock
     - decidePlanChange
+    - decideTeachingChange
     - deferGoalMock
     - deleteBuddyConversation
     - deleteCurrentSession
     - deleteCurrentUser
     - deleteMemoryFact
     - deleteOwnMindMap
+    - deleteSaying
     - dismissGoalUploadRequest
     - dismissMistakePattern
     - disputeSpokenTake
@@ -160,6 +166,7 @@ filter:
     - getGoalProgress
     - getGoalSyllabus
     - getGoalUnderstanding
+    - getHowYouLearn
     - getItemQuestionThread
     - getLanguageCheckpointCall
     - getLanguageConversation
@@ -279,5 +286,7 @@ filter:
     - updateGoalFocusTest
     - updateLibraryLessonClock
     - updateLibraryLessonPlace
+    - updateMistakePracticePlace
     - updateMemoryFact
     - updateOwnLevel
+    - updateSaying

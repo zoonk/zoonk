@@ -6,9 +6,7 @@ import type * as Ai from "ai";
 
 vi.mock("server-only", () => ({}));
 
-vi.mock("./example-lines.prompt.md", () => ({
-  default: "Example rules.{{#plainWords}} Literal words.{{/plainWords}}",
-}));
+vi.mock("./example-lines.prompt.md", () => ({ default: "Example rules." }));
 
 vi.mock("ai", async (original) => ({ ...(await original<typeof Ai>()), generateText: vi.fn() }));
 

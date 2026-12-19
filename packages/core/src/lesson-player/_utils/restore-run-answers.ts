@@ -9,6 +9,8 @@ import { NOT_CHECKED, toCheckResult, toSavedVerdict } from "./check-results";
 import { type LessonAnswerVerdict, gradeLessonAnswer } from "./grade-lesson-answer";
 import { type ProgressAttempt } from "./lesson-runs";
 import { type LessonTake } from "./lesson-takes";
+import { type PracticeAnswer, type practiceAnswers } from "./practice-answers";
+import { withWritingFeedback } from "./writing-feedback";
 
 /** Its steps are written in `readingScript`, the learner's script for its `targetLanguage`. */
 type RestoringLesson = Pick<PlayableLibraryLesson, "language" | "steps" | "targetLanguage"> & {
@@ -147,6 +149,13 @@ function restoreLessonTake(take: LessonTake): LibraryLessonRun["answers"][number
   };
 }
 
+function practiceResult(verdict: LessonAnswerVerdict, feedback: PracticeAnswer["writingFeedback"]) {
+  return {
+    ...toCheckResult({ savedMistake: false, verdict: withWritingFeedback(verdict, feedback) }),
+    answerText: verdict.answerText,
+  };
+}
+
 /**
  * Rebuilds each answer's result from what was saved, by code alone: no model call and no writes.
  * Saved tile text is stored in the language's stored script, so it's read in the lesson's script
@@ -154,20 +163,108 @@ function restoreLessonTake(take: LessonTake): LibraryLessonRun["answers"][number
  */
 export async function restoreRunAnswers({
   attempts,
+  completions = [],
   lesson,
   takes,
   userId,
 }: {
-  attempts: readonly ProgressAttempt[];
+  attempts: readonly (ProgressAttempt & { id?: string })[];
+  completions?: ReturnType<typeof practiceAnswers>;
   lesson: RestoringLesson | null;
   takes: readonly LessonTake[];
   userId: string;
 }): Promise<LibraryLessonRun["answers"]> {
-  const answers = await Promise.all(
-    attempts.map((attempt) => restoreRunAnswer({ attempt, lesson, userId })),
+  const retries = new Map(
+    completions.filter((item) => item.retryOf).map((item) => [item.retryOf, item]),
   );
 
-  return [...answers, ...takes.map((take) => restoreLessonTake(take))].toSorted((a, b) =>
-    a.answeredAt.localeCompare(b.answeredAt),
-  );
+  async function retried(
+    id: string | undefined,
+    original: Pick<LibraryLessonRun["answers"][number], "answeredAt" | "isCorrect" | "stepId">,
+    counted: boolean,
+  ) {
+    const retry = retries.get(id);
+    const step = retry && lesson?.steps.find((item) => item.id === original.stepId);
+
+    if (!retry || !lesson || step?.kind !== "activity" || !step.content.practice) {
+      return null;
+    }
+
+    const answer = inReaderScript(retry.answer, {
+      language: lesson.targetLanguage,
+      learnerText,
+      script: lesson.readingScript,
+    });
+
+    const verdict = await gradeLessonAnswer({ answer, lesson, step, useModel: false, userId });
+
+    return (
+      verdict && {
+        ...original,
+        answer,
+        counted,
+        result: practiceResult(verdict, retry.writingFeedback),
+      }
+    );
+  }
+
+  const [answers, unscored] = await Promise.all([
+    Promise.all(
+      attempts.map(
+        async (attempt) =>
+          (await retried(
+            attempt.id,
+            {
+              answeredAt: attempt.answeredAt.toISOString(),
+              isCorrect: attempt.isCorrect,
+              stepId: attempt.stepId,
+            },
+            true,
+          )) ?? restoreRunAnswer({ attempt, lesson, userId }),
+      ),
+    ),
+    Promise.all(
+      completions
+        .filter((item) => !item.retryOf)
+        .map(async ({ answer, answeredAt, id, stepId, writingFeedback }) => {
+          const latest = await retried(id, { answeredAt, isCorrect: false, stepId }, false);
+
+          if (latest) {
+            return latest;
+          }
+
+          const step = lesson?.steps.find((item) => item.id === stepId);
+
+          if (step?.kind !== "activity" || !lesson) {
+            return null;
+          }
+
+          const verdict = await gradeLessonAnswer({
+            answer,
+            lesson,
+            step,
+            useModel: false,
+            userId,
+          });
+
+          if (!verdict || verdict.checked) {
+            return null;
+          }
+
+          return {
+            answer,
+            answeredAt,
+            isCorrect: false,
+            result: practiceResult(verdict, writingFeedback),
+            stepId,
+          };
+        }),
+    ),
+  ]);
+
+  return [
+    ...answers,
+    ...unscored.filter((item) => item !== null),
+    ...takes.map((take) => restoreLessonTake(take)),
+  ].toSorted((a, b) => a.answeredAt.localeCompare(b.answeredAt));
 }

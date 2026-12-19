@@ -3,12 +3,15 @@ import SwiftUI
 /// The answer lives in the player's state, never in the canvas: the canvas shows `answer` and
 /// reports changes with `setAnswer`.
 struct ActivityCanvasContext {
+  var preview = false
+  var result: LessonStepResult?
+  var isPractice: Bool { payload["practice"] != nil }
   let template: String
   let payload: JSONValue
   /// Nil while exploring.
   let check: ActivityCheck?
   let phase: ActivityPhase
-  let answer: ActivityAnswer?
+  var answer: ActivityAnswer?
   let setAnswer: @MainActor (ActivityAnswer?) -> Void
   /// Sets a finished answer and checks it once, for a canvas whose last move ends it (a match
   /// board's last pair), so there's no Check to press.
@@ -40,11 +43,25 @@ struct ActivityChecked {
   let work: ActivityWork?
 }
 
-/// A renderer draws the canvas only; the player owns the prompt, the check and the feedback. An
-/// `interaction` check's answer is the canvas's end state: the canvas calls `setAnswer` with it (nil
-/// while it isn't an answer yet).
 struct ActivityRenderer: Sendable {
   let template: String
+  let preview: @Sendable (ActivityStepContent) -> Bool
+  let advanceTitle: LocalizedStringResource?
+  let personalHints: Bool
+  let continuesAfterCheck: Bool
+  let checksEachPair: Bool
+  let showsSortedBoard: Bool
+  let firstTry: Bool
+  let count: (@Sendable (ActivityStepContent, ActivityAnswer) -> VerdictCount?)?
+  let mistakeReason: (@Sendable (ActivityStepContent, ActivityAnswer) -> String?)?
+  let misses: (@MainActor @Sendable (ActivityStepContent, LessonAnswer?) -> MatchMisses?)?
+  let numeric: @MainActor @Sendable (Double, ActivityWork) -> ActivityAnswer
+  let reading: (@Sendable (ActivityStepContent, ActivityAnswer?) -> Double?)?
+  let numericQuestionAsTitle: @Sendable (ActivityStepContent) -> Bool
+  let readingText: ReadingText?
+  typealias ReadingText =
+    @Sendable (ActivityStepContent, ActivityAnswer, Double) -> (answer: String?, correct: String?)?
+  let resultTitle: @MainActor @Sendable (ActivityStepContent, LessonStepResult) -> String?
   /// Mirrors main's `badge`: none for most templates.
   let badge: ActivityBadge.Rule?
   /// Mirrors main's `checkFirst`.
@@ -67,16 +84,58 @@ struct ActivityRenderer: Sendable {
     badge: ActivityBadge.Rule? = nil,
     showsCheckFirst: @escaping @Sendable (ActivityStepContent) -> Bool = { _ in false },
     answersOnCanvas: Bool = false,
+    preview: @escaping @Sendable (ActivityStepContent) -> Bool = { _ in false },
+    panel: Bool = true,
+    advanceTitle: LocalizedStringResource? = nil,
+    personalHints: Bool = false,
+    continuesAfterCheck: Bool = false,
+    checksEachPair: Bool = false,
+    showsSortedBoard: Bool = false,
+    firstTry: Bool = false,
+    count: (@Sendable (ActivityStepContent, ActivityAnswer) -> VerdictCount?)? = nil,
+    mistakeReason: (@Sendable (ActivityStepContent, ActivityAnswer) -> String?)? = nil,
+    misses: (@MainActor @Sendable (ActivityStepContent, LessonAnswer?) -> MatchMisses?)? = nil,
+    numeric: @escaping @MainActor @Sendable (Double, ActivityWork) -> ActivityAnswer = { value, _ in
+      .numeric(value)
+    },
+    reading: (@Sendable (ActivityStepContent, ActivityAnswer?) -> Double?)? = nil,
+    numericQuestionAsTitle: (@Sendable (Fields) -> Bool)? = nil,
+    readingText: ReadingText? = nil,
+    resultTitle: (@MainActor @Sendable (Fields, LessonStepResult) -> String?)? = nil,
+    expected: (@Sendable (Fields) -> ActivityExpectedAnswer?)? = nil,
     grade: (@Sendable (ActivityStepContent, ActivityAnswer) -> Bool)? = nil,
     canAnswer: @escaping @Sendable (Fields) -> Bool = { _ in true },
     explain: (@MainActor @Sendable (ActivityChecked, Fields) -> AnyView?)? = nil,
     @ViewBuilder canvas: @escaping @MainActor @Sendable (ActivityCanvasContext, Fields) -> Canvas
   ) {
     self.template = template
+    self.preview = preview
+    self.advanceTitle = advanceTitle
+    self.personalHints = personalHints
+    self.continuesAfterCheck = continuesAfterCheck
+    self.checksEachPair = checksEachPair
+    self.showsSortedBoard = showsSortedBoard
+    self.firstTry = firstTry
+    self.count = count
+    self.mistakeReason = mistakeReason
+    self.misses = misses
+    self.numeric = numeric
+    self.reading = reading
+    self.numericQuestionAsTitle = { content in
+      guard let numericQuestionAsTitle, let fields = try? content.fields(as: Fields.self) else {
+        return false
+      }
+      return numericQuestionAsTitle(fields)
+    }
+    self.readingText = readingText
+    self.resultTitle = { content, result in
+      guard let resultTitle, let fields = try? content.fields(as: Fields.self) else { return nil }
+      return resultTitle(fields, result)
+    }
     self.badge = badge
     self.showsCheckFirst = showsCheckFirst
     self.answersOnCanvas = answersOnCanvas
-    self.grade = grade
+    self.grade = grade ?? expected.map { ActivityExpectedAnswer.grader(Fields.self, expected: $0) }
     self.canAnswer = { content in
       (try? content.fields(as: Fields.self)).map(canAnswer) ?? false
     }
@@ -89,13 +148,18 @@ struct ActivityRenderer: Sendable {
     }
     self.canvas = { context in
       guard let fields = try? context.fields(as: Fields.self) else { return AnyView(EmptyView()) }
-      return AnyView(
-        VStack(alignment: .leading, spacing: 12) {
-          canvas(context, fields)
-          ActivityDataNote(data: context.data)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .activityPanel())
+      var context = context
+      if context.isPractice, context.answer?.kind == "revealed", case .interaction = context.check,
+        let solution = expected?(fields)
+      {
+        context.answer = solution.answer
+      }
+      let body = VStack(alignment: .leading, spacing: 12) {
+        canvas(context, fields)
+        ActivityDataNote(data: context.data)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      return panel ? AnyView(body.activityPanel()) : AnyView(body)
     }
   }
 }
@@ -123,6 +187,9 @@ struct ActivityRendererRegistry: Sendable {
     guard case .activity(let content) = step.content else { return false }
     let renderer = renderer(for: content.template)
     switch content.check {
+    case .explore:
+      return content.tool?.explores != true
+        || renderer?.canAnswer(content) != true
     case .interaction:
       return renderer?.canAnswer(content) != true
     case .numeric where renderer?.answersOnCanvas == true:

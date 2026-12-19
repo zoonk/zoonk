@@ -102,11 +102,13 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.PrimaryLabel
+import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.engine.hasWordBank
 import com.zoonk.android.feature.player.engine.isMatchBoard
 import com.zoonk.android.feature.player.engine.isNumberAnswer
 import com.zoonk.android.feature.player.engine.isReadStep
 import com.zoonk.android.feature.player.engine.lessonMap
+import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.engine.shownStep
@@ -122,6 +124,7 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.AskSimpler
 import com.zoonk.android.feature.player.steps.FillingColumn
 import com.zoonk.android.feature.player.steps.LessonMapView
+import com.zoonk.android.feature.player.steps.LocalAppliedFigures
 import com.zoonk.android.feature.player.steps.LocalAskSimpler
 import com.zoonk.android.feature.player.steps.LocalBoardMisses
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
@@ -166,6 +169,7 @@ import com.zoonk.android.ui.components.LocalRevealPage
 import com.zoonk.android.ui.components.LocalTaskBarKeys
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MoreButton
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.RevealPage
@@ -278,6 +282,16 @@ fun LessonPlayer(
             object : StepActions {
                 override fun engage() = viewModel.act()
 
+                override fun hint(stepId: String) = viewModel.dispatch(LessonAction.PracticeHint(stepId))
+
+                override fun editPractice(
+                    stepId: String,
+                    key: String,
+                    value: String,
+                ) = viewModel.dispatch(LessonAction.PracticeEdit(stepId, key, value))
+
+                override fun replay() = viewModel.dispatch(LessonAction.TryAgain)
+
                 override fun select(answer: LessonAnswer?) {
                     engage()
                     viewModel.select(answer)
@@ -294,6 +308,7 @@ fun LessonPlayer(
                     val primary = screen.primary?.takeIf { it.enabled } ?: return
 
                     when {
+                        primary.turn != null -> select(LessonAnswer.Activity(requireNotNull(primary.turn).answer))
                         primary.reveals -> screen.step?.let { dontKnow(it.id) }
                         primary.isCheck -> viewModel.check()
                         primary.label == PrimaryLabel.TryAgain -> viewModel.dispatch(LessonAction.TryAgain)
@@ -547,6 +562,7 @@ fun LessonPlayer(
                     if (screen.showProgress) Segments(screen.segments, state)
                     // The player's number keys pick a screen's options (`handleKey`), so its options show their keys.
                     CompositionLocalProvider(
+                        LocalAppliedFigures provides lesson.appliedFigures,
                         LocalAnswerArrives provides !state.reviewing,
                         LocalPrimaryFocus provides primaryFocus,
                         LocalAskSimpler provides
@@ -750,7 +766,7 @@ private fun Content(
 
             // A new screen starts at its top; the same one recreated (the book folding, a rotation) stays where it was.
             var scrolledTo by rememberSaveable { mutableStateOf<String?>(null) }
-            val screenKey = "${step.id}:${state.position}"
+            val screenKey = "${step.id}:${state.position}:${state.bridge}:${step.practice != null && state.phase == LessonPhase.Feedback}"
             // A screen arrives when Continue moves the lesson on to one not answered yet; a reopened lesson, Back or a
             // recreation shows it still.
             var furthest by rememberSaveable { mutableIntStateOf(state.position) }
@@ -766,7 +782,13 @@ private fun Content(
                         if (it) openRecaps + round else openRecaps - round
                 }
             }
-            val work = rememberScreenWork(canvasWork, step.id, state.round(step.id), state.firstAttempts[step.id]?.round)
+            val work =
+                rememberScreenWork(
+                    canvasWork,
+                    step.id,
+                    state.round(step.id),
+                    state.original?.round(step.id) ?: state.firstAttempts[step.id]?.round,
+                )
 
             LaunchedEffect(screenKey) {
                 if (scrolledTo != screenKey) {
@@ -1058,7 +1080,9 @@ private fun ActionBar(
     // The bar's sound and Record take P and Enter from the frame while they show.
     CompositionLocalProvider(LocalTaskBarKeys provides barKeys) {
         TaskActions(back, ask = ask) { width ->
-            if (dontKnow) {
+            if (step?.practice != null && state.phase == LessonPhase.Feedback && state.results[step.id]?.checked == true) {
+                OutlinedButton(onClick = actions::replay) { Text(stringResource(R.string.player_action_try_again)) }
+            } else if (dontKnow) {
                 NotSureButton(onClick = { step?.let { actions.dontKnow(it.id) } }, dontKnowYet = true)
             } else if (step?.isUnsupported == true) {
                 UpdateAppButton(Modifier)
@@ -1073,7 +1097,7 @@ private fun ActionBar(
                     modifier = width.focusMoveTarget(primaryFocus),
                     enabled = primary.enabled,
                     trailingIcon = if (barKeys != null) enterHint() else null,
-                ) { Text(stringResource(primary.label.actionLabel())) }
+                ) { Text(stringResource(primary.turn?.label ?: primary.label.actionLabel())) }
             }
         }
     }

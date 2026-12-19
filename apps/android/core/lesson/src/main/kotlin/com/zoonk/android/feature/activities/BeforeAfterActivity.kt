@@ -49,20 +49,21 @@ import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepActivityContentBeforeAfterFields
-import com.zoonk.api.models.PlayableLibraryStepActivityContentBeforeAfterFieldsAfter
-import com.zoonk.api.models.PlayableLibraryStepActivityContentBeforeAfterFieldsAfterFactsInner
+import com.zoonk.api.models.TutorActivityBeforeAfterFields
+import com.zoonk.api.models.TutorActivityBeforeAfterFieldsAfter
+import com.zoonk.api.models.TutorActivityBeforeAfterFieldsAfterFactsInner
 import java.util.Locale
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentBeforeAfterValue as BeforeAfterContent
 
-private typealias BeforeAfterState = PlayableLibraryStepActivityContentBeforeAfterFieldsAfter
-private typealias Fact = PlayableLibraryStepActivityContentBeforeAfterFieldsAfterFactsInner
+private typealias BeforeAfterState = TutorActivityBeforeAfterFieldsAfter
+private typealias Fact = TutorActivityBeforeAfterFieldsAfterFactsInner
 
 val beforeAfterRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_badge_before_after, R.drawable.ic_compare_arrows) },
         canvas = { BeforeAfterActivity(it) },
+        numericQuestionAsTitle = { (it as BeforeAfterContent).value.practice == null },
         showsData = { true },
     )
 
@@ -71,7 +72,7 @@ private fun BeforeAfterActivity(props: ActivityProps) {
     val content = (props.content as BeforeAfterContent).value
     val fields = content.fields
     val locale = currentLocale()
-    var revealed by rememberSaveable { mutableStateOf(false) }
+    var revealed by rememberWork("isRevealed") { mutableStateOf(false) }
     val showsAfter = revealed || props.isChecked
     val highlightId =
         (content.check as? NumericCheckValue)?.let {
@@ -273,7 +274,7 @@ private fun changeLabel(
 
 /** Core's `changeRatio`: a fact's after value over its before value. */
 internal fun changeRatio(
-    fields: PlayableLibraryStepActivityContentBeforeAfterFields,
+    fields: TutorActivityBeforeAfterFields,
     factId: String,
 ): Double? {
     val before =

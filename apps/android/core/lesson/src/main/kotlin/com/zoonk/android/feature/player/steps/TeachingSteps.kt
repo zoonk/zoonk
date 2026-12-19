@@ -86,6 +86,7 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.ActivityAnnouncement
+import com.zoonk.android.feature.activities.practiceNote
 import com.zoonk.android.feature.audio.SpeakCue
 import com.zoonk.android.feature.audio.VoiceAnswerButton
 import com.zoonk.android.feature.audio.VoiceAnswerLimit
@@ -109,6 +110,7 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.feature.player.model.lessonDrawing
 import com.zoonk.android.feature.questions.ChoiceRows
 import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.navigation.AppNavigator
@@ -438,10 +440,18 @@ internal fun ExplanationView(
     marking: LessonMarking?,
 ) {
     val explanation = content.content
+    val applied = LocalAppliedFigures.current.firstOrNull { it.stepId.toString() == step.id }
+    val drawing = remember(applied) { applied?.let { lessonDrawing(it.content) } }
 
     ReadScene {
         if (part.showsScreen && marking != null) IdeaStrip(marking.map, step.marks)
-        if (part.showsTurn) StepPicture(step, PictureFrame.Hero)
+        if (part.showsTurn) {
+            if (drawing != null && applied != null) {
+                key(applied.changeId) { LessonFigure(drawing, applied.changeId.toString(), navigator) }
+            } else {
+                StepPicture(step, PictureFrame.Hero)
+            }
+        }
         val tip = explanation.tip
         if (part.showsScreen && tip != null) {
             Column {
@@ -457,7 +467,7 @@ internal fun ExplanationView(
                     marking != null,
             )
         }
-        if (part.showsTurn) {
+        if (part.showsTurn && drawing == null) {
             LessonStepVisual(explanation.visual)
             content.explore?.takeUnless { step.isExploredPictureLost }?.let {
                 ExploredActivityCanvas(
@@ -854,6 +864,7 @@ fun lessonBarNote(
 ): (@Composable () -> Unit)? {
     val answering = state.phase == LessonPhase.Playing || state.phase == LessonPhase.Checking
     if (step == null || !answering) return null
+    state.practiceNote()?.let { return it }
     if (step.content is StepContent.SpokenAnswer) {
         val note = recordNote(spokenVoice(step, actions))
         if (recordsInBar(step, state, actions)) return note

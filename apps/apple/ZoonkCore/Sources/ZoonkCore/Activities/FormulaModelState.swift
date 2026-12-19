@@ -1,9 +1,20 @@
 import Foundation
 
 public struct FormulaModelFields: Decodable, Hashable, Sendable {
+  public struct Position: Decodable, Hashable, Sendable {
+    public let label: String
+    public let value: Double
+  }
+
+  public enum Control: String, Decodable, Hashable, Sendable {
+    case stepper, answer
+  }
+
   public struct Variable: Decodable, Hashable, Sendable {
     public let name: String
     public let label: String
+    public let choices: [Position]?
+    public let control: Control?
     public let initial: Double
     public let min: Double
     public let max: Double
@@ -14,6 +25,7 @@ public struct FormulaModelFields: Decodable, Hashable, Sendable {
   public struct Output: Decodable, Hashable, Sendable, Identifiable {
     public let id: String
     public let label: String
+    public let states: [Position]?
     public let formula: String
     public let unit: String?
   }
@@ -34,6 +46,7 @@ public struct FormulaModelFields: Decodable, Hashable, Sendable {
   public let plot: Plot?
   public let compareAt: Double?
   public let title: String?
+  public let shapes: ModelShapes?
 
   public var startingValues: [String: Double] {
     Dictionary(uniqueKeysWithValues: variables.map { ($0.name, $0.initial) })

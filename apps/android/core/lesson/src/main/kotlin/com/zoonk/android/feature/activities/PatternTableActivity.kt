@@ -74,8 +74,8 @@ val patternTableRenderer =
 private fun PatternTableActivity(props: ActivityProps) {
     val fields = (props.content as PatternTableContent).value.fields
     val blanks = fields.rows.indices.filter { fields.rows[it].blank }
-    var filled by rememberSaveable { mutableStateOf(props.answer.assignmentPairs.orEmpty()) }
-    var active by rememberSaveable { mutableStateOf(nextOpenBlank(blanks, null, filled)) }
+    var filled by rememberWork("filled") { mutableStateOf(props.answer.assignmentPairs.orEmpty()) }
+    var active by rememberWork("active") { mutableStateOf(nextOpenBlank(blanks, null, filled)) }
     val activeRow = active?.let(fields.rows::getOrNull)
     val modelStem = commonStem(fields.rows.map { it.model })
     val newStem = commonStem(fields.rows.map { it.answer })

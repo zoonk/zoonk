@@ -14,6 +14,9 @@ struct ShownVerdict: Equatable {
     if state.phase == .playing, state.isSelfCorrecting {
       self.init(step: step, answer: state.currentAnswer, result: nil, fixing: true)
     } else if state.phase == .feedback, let result = state.currentResult {
+      if case .activity(let content) = step.content, content.practice != nil, !result.checked {
+        return nil
+      }
       self.init(step: step, answer: state.currentAnswer, result: result, fixing: false)
     } else {
       return nil
@@ -138,32 +141,13 @@ extension ShownVerdict {
       "First try", table: "Player",
       comment: "Label beside the fraction of pairs or steps correct before any corrections.")
     guard case .activity(let content) = step.content else { return nil }
-    return [ActivityRenderer.matchPairs.template, ActivityRenderer.stepSolver.template]
-      .contains(content.template) ? label : nil
+    return content.renderer?.firstTry == true ? label : nil
   }
 
   var count: VerdictCount? {
     guard !fixing, let result, result.checked, !result.isCorrect else { return nil }
     if case .activity(let content) = step.content, case .activity(let answer) = answer {
-      if content.template == ActivityRenderer.matchPairs.template {
-        return MatchPairs.firstTryCount(content, answer: answer)
-      }
-      if content.template == ActivityRenderer.stepSolver.template,
-        let fields = try? content.fields(as: StepSolverFields.self),
-        let picks = answer.pairs, fields.steps.allSatisfy({ picks[$0.id] != nil })
-      {
-        let right = fields.steps.count { picks[$0.id] == $0.correct?.id }
-        let total = fields.steps.count
-        return total > 1 && right < total ? (right, total) : nil
-      }
-    }
-    if case .activity(let content) = step.content,
-      content.template == ActivityRenderer.timeline.template,
-      case .activity(let answer) = answer, answer.kind == "timeline" || answer.kind == "order",
-      let fields = try? content.fields(as: TimelineFields.self)
-    {
-      let events = fields.trackEvents(placements: [], answer: answer, isChecked: true)
-      return (events.filter { $0.isRight == true }.count, events.count)
+      if let count = content.renderer?.count { return count(content, answer) }
     }
     guard let points = result.keyPoints else { return nil }
     let right = points.filter(\.met).count
@@ -245,13 +229,10 @@ extension ShownVerdict {
     // The lesson's reason explains its own reply; beside another right one it reads in Explain.
     if step.kind == .reply, result.isCorrect, result.correctAnswer != nil { return (nil, false) }
     if result.checked, !result.isCorrect, case .activity(let content) = step.content,
-      content.template == ActivityRenderer.categorize.template,
-      let fields = try? content.fields(as: CategorizeFields.self),
-      case .assignment(let expected) = fields.expected, case .activity(let answer) = answer,
-      let pairs = answer.pairs,
-      let missed = fields.items.first(where: { pairs[$0.id] != expected[$0.id] })
+      case .activity(let answer) = answer,
+      let reason = content.renderer?.mistakeReason?(content, answer)
     {
-      return VerdictReason.of(missed.why, language: language)
+      return VerdictReason.of(reason, language: language)
     }
     return VerdictReason.of(rightReason ?? result.feedback, language: language)
   }
@@ -616,8 +597,8 @@ struct LessonExplainView: View {
     switch shown.step.content {
     case .language(let exercise, _) where exercise.kind == .matchColumns:
       MatchColumnsMisses.view(exercise, work: work)
-    case .activity(let content) where content.template == ActivityRenderer.matchPairs.template:
-      MatchPairs.misses(content, answer: shown.answer)
+    case .activity(let content):
+      content.renderer?.misses?(content, shown.answer)
     default:
       nil
     }

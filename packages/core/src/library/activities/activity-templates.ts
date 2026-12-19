@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { type ActivityTemplate } from "./define-activity-template";
+import { exploreActivitySchema } from "./explore-activity-schema";
 import { beforeAfterTemplate } from "./templates/any-subject";
 import { balanceTemplate } from "./templates/balance";
+import { boardTemplate } from "./templates/board";
 import { combinationGridTemplate } from "./templates/combination-grid";
 import {
   codeRunnerTemplate,
@@ -13,13 +14,14 @@ import { geometryBoardTemplate, unitCircleTemplate } from "./templates/geometry"
 import { guessRevealTemplate } from "./templates/guess-reveal";
 import {
   causeEffectChainTemplate,
-  mapExplorerTemplate,
   sourceComparisonTemplate,
   timelineTemplate,
 } from "./templates/history-society";
 import { labeledDiagramTemplate } from "./templates/labeled-diagram";
 import { patternTableTemplate } from "./templates/languages";
 import { lineCrossingTemplate } from "./templates/line-crossing";
+import { mapExplorerTemplate } from "./templates/map-explorer";
+import { markTextTemplate } from "./templates/mark-text";
 import {
   keyboardFretboardTemplate,
   notationPlayerTemplate,
@@ -40,6 +42,8 @@ import {
   matchPairsTemplate,
 } from "./templates/reasoning-writing";
 import { moleculeBuilderTemplate, processOrderTemplate } from "./templates/science";
+import { sheetTemplate } from "./templates/sheet";
+import { shortWritingTemplate } from "./templates/short-writing";
 
 export const activityTemplates = [
   formulaModelTemplate,
@@ -67,6 +71,7 @@ export const activityTemplates = [
   mapExplorerTemplate,
   causeEffectChainTemplate,
   sourceComparisonTemplate,
+  markTextTemplate,
   categorizeTemplate,
   matchPairsTemplate,
   argumentBuilderTemplate,
@@ -75,79 +80,32 @@ export const activityTemplates = [
   notationPlayerTemplate,
   rhythmTapperTemplate,
   beforeAfterTemplate,
+  sheetTemplate,
+  shortWritingTemplate,
+  boardTemplate,
 ] as const;
 
-export type ActivityTemplateId = (typeof activityTemplates)[number]["id"];
+export type ActivityTemplate = (typeof activityTemplates)[number];
+export type ActivityTemplateId = ActivityTemplate["id"];
 
-export const activityContentSchema = z.discriminatedUnion("template", [
-  formulaModelTemplate.content,
-  numberLineTemplate.content,
-  areaModelTemplate.content,
-  balanceTemplate.content,
-  stepSolverTemplate.content,
-  guessRevealTemplate.content,
-  geometryBoardTemplate.content,
-  unitCircleTemplate.content,
-  randomSimulationTemplate.content,
-  distributionExplorerTemplate.content,
-  chartReaderTemplate.content,
-  labeledDiagramTemplate.content,
-  processOrderTemplate.content,
-  moleculeBuilderTemplate.content,
-  combinationGridTemplate.content,
-  lineCrossingTemplate.content,
-  codeRunnerTemplate.content,
-  codeTracerTemplate.content,
-  sqlPlaygroundTemplate.content,
-  patternTesterTemplate.content,
-  patternTableTemplate.content,
-  timelineTemplate.content,
-  mapExplorerTemplate.content,
-  causeEffectChainTemplate.content,
-  sourceComparisonTemplate.content,
-  categorizeTemplate.content,
-  matchPairsTemplate.content,
-  argumentBuilderTemplate.content,
-  findErrorTemplate.content,
-  keyboardFretboardTemplate.content,
-  notationPlayerTemplate.content,
-  rhythmTapperTemplate.content,
-  beforeAfterTemplate.content,
-]);
+function nonempty<T>([first, ...rest]: T[]): [T, ...T[]] {
+  if (!first) {
+    throw new Error("An activity registry needs at least one schema");
+  }
 
+  return [first, ...rest];
+}
+
+export const activityContentSchema = z.discriminatedUnion(
+  "template",
+  nonempty(activityTemplates.map((template) => template.content)),
+);
 export type ActivityStepContent = z.infer<typeof activityContentSchema>;
 
 export type ActivityContentFor<TId extends ActivityTemplateId> = Extract<
   ActivityStepContent,
   { template: TId }
 >;
-
-export const exploreActivitySchema = z.discriminatedUnion("template", [
-  formulaModelTemplate.explore,
-  numberLineTemplate.explore,
-  areaModelTemplate.explore,
-  balanceTemplate.explore,
-  geometryBoardTemplate.explore,
-  unitCircleTemplate.explore,
-  randomSimulationTemplate.explore,
-  distributionExplorerTemplate.explore,
-  chartReaderTemplate.explore,
-  labeledDiagramTemplate.explore,
-  processOrderTemplate.explore,
-  moleculeBuilderTemplate.explore,
-  combinationGridTemplate.explore,
-  lineCrossingTemplate.explore,
-  codeRunnerTemplate.explore,
-  codeTracerTemplate.explore,
-  sqlPlaygroundTemplate.explore,
-  patternTesterTemplate.explore,
-  timelineTemplate.explore,
-  mapExplorerTemplate.explore,
-  causeEffectChainTemplate.explore,
-  keyboardFretboardTemplate.explore,
-  notationPlayerTemplate.explore,
-  beforeAfterTemplate.explore,
-]);
 
 export type ExploreActivityContent = z.infer<typeof exploreActivitySchema>;
 

@@ -140,6 +140,38 @@ export const societyReasoningActivities = {
     prompt: "Tap the map to find clues.",
     template: "mapExplorer",
   },
+  markText: {
+    check: explained("The two places sound different even though the birds are the same."),
+    fields: {
+      excerpt: "Here the birds whisper.\nThere the birds sing.",
+      passages: [
+        {
+          id: "a",
+          target: { reason: "The birds are quiet nearby.", side: "Nearby" },
+          text: "Here",
+        },
+        { id: "b", text: "whisper" },
+        {
+          id: "c",
+          target: { reason: "Far away their voices carry.", side: "Far away" },
+          text: "There",
+        },
+        { id: "d", text: "sing" },
+      ],
+    },
+    practice: {
+      bridge: {
+        text: "The speaker compares two places. Find the words that tell you where each sound comes from.",
+        title: "Listen to the birds.",
+      },
+      hints: [
+        { text: "Tap a word to mark it. Tap again to undo." },
+        { text: "Look for a word in each line that tells you where." },
+      ],
+    },
+    prompt: "Mark the two words that point to places.",
+    template: "markText",
+  },
   matchPairs: {
     check: explained(
       "Embarazada, éxito and librería look like embarrassed, exit and library, but they mean pregnant, success and bookstore.",
@@ -204,4 +236,21 @@ export const societyReasoningActivities = {
     prompt: "Place each event on the timeline.",
     template: "timeline",
   },
+};
+
+export const regionPractice = {
+  check: explained("Brazil occupies much of the east of South America, along the Atlantic."),
+  fields: { baseMapId: "americas", places: [], target: { count: 1, ids: ["BR"] } },
+  practice: {
+    bridge: {
+      text: "Look for the Atlantic coast. Use its shape to find a country.",
+      title: "Find your bearings.",
+    },
+    hints: [
+      { text: "Tap a country to mark it. Tap again to clear it." },
+      { text: "Follow the east coast of South America to its widest point." },
+    ],
+  },
+  prompt: "Find Brazil.",
+  template: "mapExplorer",
 };

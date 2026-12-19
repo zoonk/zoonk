@@ -7,5 +7,10 @@ export function useShowsMiss(): boolean {
   const { step } = screen;
   const result = step ? state.results[step.id] : undefined;
 
-  return state.phase === "feedback" && result?.isCorrect === false && step?.kind !== "hook";
+  return (
+    state.phase === "feedback" &&
+    result?.isCorrect === false &&
+    (!screen.practice || result.checked) &&
+    step?.kind !== "hook"
+  );
 }

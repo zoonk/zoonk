@@ -1,9 +1,13 @@
 import "server-only";
 import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
-import { getString } from "@zoonk/utils/json";
+import { getString, isJsonObject } from "@zoonk/utils/json";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { getUserProgressCacheTag } from "../../cache/tags";
 import { findSavedAttempt, getAnswerAttemptId } from "../../learner/_utils/answer-once";
+import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
-import { loadProgressSince } from "./lesson-runs";
+import { loadProgressRuns, lockOpenRun } from "./lesson-runs";
+import { type PracticeAnswer, practiceAnswers } from "./practice-answers";
 
 /** Misses on the first answer, a self-correction and the end-of-lesson retry; a right answer after them still counts. */
 const MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW = 3;
@@ -26,7 +30,14 @@ export async function findClosingAnswer({
   until: Date;
   userId: string;
 }): Promise<string | null> {
-  const since = await loadProgressSince({ client, lessonId, until, userId });
+  const runs = await loadProgressRuns({ client, lessonId, until, userId });
+  const completion = practiceAnswers(runs).find((item) => !item.retryOf && item.stepId === stepId);
+
+  if (completion) {
+    return completion.id;
+  }
+
+  const since = runs[0]?.startedAt ?? until;
 
   const answers = await client.attempt.findMany({
     orderBy: [{ isCorrect: "desc" }, { answeredAt: "desc" }, { id: "desc" }],
@@ -72,4 +83,142 @@ export async function findRunAttempt({
   });
 
   return { attemptId, saved: key ? await findSavedAttempt({ attemptId, userId }) : null };
+}
+
+export async function finishPractice(
+  client: TransactionClient,
+  {
+    lessonId,
+    run,
+    stepId,
+    userId,
+  }: { lessonId: string; run: Pick<LearningEvent, "startedAt">; stepId: string; userId: string },
+) {
+  const runs = await loadProgressRuns({ client, lessonId, until: run.startedAt, userId });
+
+  const ids = runs.map(({ id }) => id);
+
+  await client.$executeRaw`
+    UPDATE learning_events
+       SET place = (place - 'draft') || '{"view":"debrief"}'::jsonb
+     WHERE id = ANY(${ids}::uuid[])
+       AND place->>'stepId' = ${stepId}
+       AND place->>'view' = 'exercise'
+  `;
+}
+
+async function retryTarget(
+  tx: TransactionClient,
+  {
+    lessonId,
+    run,
+    stepId,
+    userId,
+    round,
+  }: {
+    lessonId: string;
+    run: Pick<LearningEvent, "startedAt">;
+    stepId: string;
+    userId: string;
+    round: number;
+  },
+) {
+  const runs = await loadProgressRuns({ client: tx, lessonId, until: run.startedAt, userId });
+  const since = runs[0]?.startedAt;
+
+  if (!since) {
+    return null;
+  }
+
+  const answers = practiceAnswers(runs).filter((item) => item.stepId === stepId);
+
+  const attempts = await tx.attempt.findMany({
+    orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
+    select: { id: true },
+    take: 2,
+    where: { ...NOT_MISTAKE_PRACTICE, answeredAt: { gte: since }, stepId, userId },
+  });
+
+  const original = [...attempts, ...answers.filter((item) => !item.retryOf)][round];
+
+  if (!original) {
+    return null;
+  }
+
+  return { id: original.id, previous: answers.findLast((item) => item.retryOf === original.id) };
+}
+
+export async function savePracticeAnswer({
+  lessonId,
+  run,
+  submission,
+  retryRound,
+  userId,
+}: {
+  retryRound?: number;
+  lessonId: string;
+  run: Pick<LearningEvent, "id" | "startedAt">;
+  submission: PracticeAnswer;
+  userId: string;
+}) {
+  const status = await writeLearnerChange({ userId }, async (tx) => {
+    if (!(await lockOpenRun(tx, run.id))) {
+      return unchanged("runEnded");
+    }
+
+    const scope = { lessonId, stepId: submission.stepId, userId };
+    let retryOf: string | undefined;
+
+    if (retryRound === undefined) {
+      const closing = await findClosingAnswer({ ...scope, client: tx, until: run.startedAt });
+
+      if (closing) {
+        return unchanged("closed");
+      }
+
+      await finishPractice(tx, { ...scope, run });
+    } else {
+      const target = await retryTarget(tx, { ...scope, round: retryRound, run });
+
+      if (!target || target.id === submission.id) {
+        return unchanged("invalid");
+      }
+
+      if (
+        target.previous &&
+        (target.previous.id === submission.id || target.previous.answeredAt > submission.answeredAt)
+      ) {
+        return unchanged("closed");
+      }
+
+      retryOf = target.id;
+    }
+
+    const current = await tx.learningEvent.findUniqueOrThrow({
+      select: { contentIds: true },
+      where: { id: run.id },
+    });
+
+    const ids = isJsonObject(current.contentIds) ? current.contentIds : {};
+
+    const kept = practiceAnswers([current]).filter((item) => !retryOf || item.retryOf !== retryOf);
+
+    await tx.learningEvent.update({
+      data: {
+        contentIds: {
+          ...ids,
+          practiceAnswers: [...kept, retryOf ? { ...submission, retryOf } : submission],
+        },
+      },
+      where: { id: run.id },
+    });
+
+    return "saved" as const;
+  });
+
+  if (status === "saved") {
+    revalidateCacheTags([getUserProgressCacheTag(userId)]);
+  }
+
+  return status;
 }

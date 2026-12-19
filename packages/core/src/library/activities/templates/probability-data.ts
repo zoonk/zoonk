@@ -3,6 +3,7 @@ import { cellLabelNumbers } from "../../quality/_utils/table-cells";
 import { idSchema, labelSchema, uniqueIdsSchema } from "../../steps/contract/content-schemas";
 import { aimForItems, unitSchema } from "../activity-schemas";
 import { type DrawnCells, defineActivityTemplate } from "../define-activity-template";
+import { canSetInterval } from "../distribution-controls";
 import { normalCdf } from "./_utils/probability";
 import { issue } from "./_utils/template-helpers";
 
@@ -17,7 +18,8 @@ const distributionSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("uniform"), max: z.number(), min: z.number() }).strict(),
 ]);
 
-type Distribution = z.output<typeof distributionSchema>;
+export type Distribution = z.output<typeof distributionSchema>;
+export type Interval = z.output<typeof intervalSchema>;
 
 function cumulative(distribution: Distribution, value: number): number {
   if (distribution.kind === "normal") {
@@ -29,8 +31,27 @@ function cumulative(distribution: Distribution, value: number): number {
   return Math.min(Math.max(share, 0), 1);
 }
 
+function intervalValue(distribution: Distribution, { from, to }: Interval) {
+  return (cumulative(distribution, to) - cumulative(distribution, from)) * PERCENT;
+}
 export const distributionExplorerTemplate = defineActivityTemplate({
   checks: ["choice", "numeric"],
+  controls: {
+    solution: ({ target }) => [
+      { name: "from", value: target.from },
+      { name: "to", value: target.to },
+    ],
+    submit: (fields, inputs) => {
+      const { from, to } = inputs;
+
+      return Object.keys(inputs).length === 2 &&
+        from !== undefined &&
+        to !== undefined &&
+        canSetInterval(fields, { from, to })
+        ? intervalValue(fields.distribution, { from, to })
+        : null;
+    },
+  },
   description:
     "Drag two handles along a distribution and read the percent of values between them, with the tails outside. Code computes the percent (0 to 100) inside `target`; a numeric check's answer is that percent, and the handles start away from the target so the learner moves them there. Fills: the distribution and its parameters, units and source, the starting handles, the target range and the check question.",
   fields: z
@@ -44,14 +65,13 @@ export const distributionExplorerTemplate = defineActivityTemplate({
     .strict(),
   id: "distributionExplorer",
   needsData: true,
-  value: (fields) =>
-    (cumulative(fields.distribution, fields.target.to) -
-      cumulative(fields.distribution, fields.target.from)) *
-    PERCENT,
+  value: ({ distribution, target }) => intervalValue(distribution, target),
   verify: (fields) =>
     [
       fields.handles.from >= fields.handles.to &&
         issue("inconsistentFields", "fields.handles", "The handles must go from low to high"),
+      !canSetInterval(fields, fields.target) &&
+        issue("answerMismatch", "fields.target", "The handles must reach both ends of the target"),
       fields.target.from >= fields.target.to &&
         issue("inconsistentFields", "fields.target", "The target must go from low to high"),
       fields.distribution.kind === "uniform" &&

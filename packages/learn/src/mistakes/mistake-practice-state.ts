@@ -27,6 +27,8 @@ export type MistakePracticeAnswer = {
   mistakeId: string;
   roundId: string;
   runAnswerIds: string[];
+  practiceRetry?: boolean;
+  usedHelp?: boolean;
 } & ({ itemId: string; showing: string } | { stepId: string });
 
 export type MistakePracticeFeedback =
@@ -138,6 +140,26 @@ function getOpeningPhase(step: PracticeStep | null | undefined): PracticePhase {
     return { kind: "ending" };
   }
 
+  const { submitted, draft } = step.entry;
+
+  if (submitted) {
+    return {
+      answer: { answer: submitted.answer, kind: "activity" },
+      dispute: null,
+      durationMs: 0,
+      feedback: submitted.feedback,
+      kind: "feedback",
+      sender: "check",
+    };
+  }
+
+  if (draft) {
+    return {
+      kind: "answering",
+      selected: draft.answer ? { answer: draft.answer, kind: "activity" } : null,
+    };
+  }
+
   return step.firstOfEntry && step.entry.ideasFirst && isIdeaFirst(step.entry.drill)
     ? { kind: "idea" }
     : { kind: "answering", selected: null };
@@ -146,6 +168,7 @@ function getOpeningPhase(step: PracticeStep | null | undefined): PracticePhase {
 /** An empty run still ends through its finish, so a day's block with nothing left completes. */
 export function createPracticeState({ practice, progress, roundId }: PracticeBatch): PracticeState {
   const steps = toPracticeSteps(practice);
+  const index = steps[0]?.entry.submitted ? progress.length - 1 : progress.length;
   const answerIds = progress.flatMap(({ answerId }) => answerId ?? []);
 
   return {
@@ -155,10 +178,10 @@ export function createPracticeState({ practice, progress, roundId }: PracticeBat
     ),
     failures: 0,
     fixed: progress.reduce((count, step) => count + step.fixed, 0),
-    index: progress.length,
+    index,
     phase: getOpeningPhase(steps[0]),
     roundId,
-    steps: [...progress.map(() => null), ...steps],
+    steps: [...progress.slice(0, index).map(() => null), ...steps],
     verdicts: progress.map(({ disputed, verdict }) => (disputed ? "read" : verdict)),
   };
 }
@@ -185,13 +208,9 @@ function answered(state: PracticeState, action: Extract<PracticeAction, { type: 
     return state;
   }
 
-  return {
+  const checked: PracticeState = {
     ...state,
-    answerIds: action.feedback.answerId
-      ? [...state.answerIds, action.feedback.answerId]
-      : state.answerIds,
     failures: 0,
-    fixed: state.fixed + action.feedback.fixedMistakeIds.length,
     phase: {
       ...phase,
       answer: action.spoken
@@ -205,13 +224,23 @@ function answered(state: PracticeState, action: Extract<PracticeAction, { type: 
       kind: "feedback" as const,
       spoken: action.spoken,
     },
-    verdicts: [
-      ...state.verdicts,
-      action.feedback.lessonResult?.checked === false
-        ? "read"
-        : getPracticeVerdict({ ...phase, isCorrect: action.feedback.isCorrect }),
-    ],
   };
+
+  return state.index < state.verdicts.length
+    ? checked
+    : {
+        ...checked,
+        answerIds: action.feedback.answerId
+          ? [...state.answerIds, action.feedback.answerId]
+          : state.answerIds,
+        fixed: state.fixed + action.feedback.fixedMistakeIds.length,
+        verdicts: [
+          ...state.verdicts,
+          action.feedback.lessonResult?.checked === false
+            ? "read"
+            : getPracticeVerdict({ ...phase, isCorrect: action.feedback.isCorrect }),
+        ],
+      };
 }
 
 /**
@@ -305,11 +334,7 @@ export function canPracticeAgain(state: PracticeState): boolean {
 }
 
 /** The run's own score, from its answers: a batch whose answers earn nothing new still has one. */
-export function getPracticeScore(state: PracticeState): {
-  answered: number;
-  correct: number;
-  fixed: number;
-} {
+export function getPracticeScore(state: PracticeState) {
   return {
     answered: state.answerIds.filter((id) => !state.disputedIds.includes(id)).length,
     correct: state.verdicts.filter((verdict) => verdict === "right").length,

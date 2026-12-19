@@ -5,9 +5,12 @@ import {
   checkActivityAnswer,
   getActivityRoundedAnswer,
   getCheckedAnswerDigits,
+  numericSubmission,
 } from "../library/activities/activity-answers";
 import { getActivityExpected } from "../library/activities/activity-expected";
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
+import { type ActivityReadings } from "../library/activities/activity-readings";
+import { getActivityTemplate } from "../library/activities/activity-templates";
 import { matchActivityCredit } from "../library/activities/match-attempts";
 import { displayNoteName } from "../library/activities/templates/_utils/music";
 import { timelineOrder } from "../library/activities/templates/_utils/timeline";
@@ -15,6 +18,7 @@ import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-
 import { fillBlankSentence } from "../player/contracts/check-answer";
 import { checkStepAnswer } from "../player/contracts/check-step-answer";
 import { type SerializedStep } from "../player/contracts/prepare-lesson-data";
+import { gradeExploration, revealPractice } from "./_utils/grade-practice";
 import { type LessonStepAnswer } from "./contract";
 import {
   type PlayableLanguageStep,
@@ -27,6 +31,8 @@ export { getStepSampleAnswer } from "./_utils/step-sample-answer";
 
 export type GradedStepAnswer = {
   score?: number;
+  checked?: false;
+  readings?: ActivityReadings;
   answerText: string | null;
   /** The lesson's answer on a miss or another correct word-bank answer; null for its own order. */
   correctAnswer: string | null;
@@ -87,6 +93,44 @@ function gradeActivityChoice({
   };
 }
 
+function gradeInteraction({
+  answer,
+  language,
+  step,
+}: Grade<"activity"> & {
+  step: PlayableTeachingStepOf<"activity">;
+  language: string;
+}): GradedStepAnswer | null {
+  const { content } = step;
+
+  if (content.check.kind !== "interaction" || answer.answer.kind === "inputs") {
+    return null;
+  }
+
+  const state = getActivityTemplate(content.template)?.readAnswer(content.fields, answer.answer);
+
+  if (state !== undefined && (!state?.valid || !state.complete)) {
+    return null;
+  }
+
+  const credit = matchActivityCredit(content, answer.answer);
+  const isCorrect = credit !== null || checkActivityAnswer(content, answer.answer);
+  const target = content.template === "keyboardFretboard" ? content.fields.target : null;
+
+  return {
+    answerText: null,
+    correctAnswer:
+      !isCorrect && target?.kind === "notes"
+        ? target.notes.map((note) => displayNoteName(note, language)).join(", ")
+        : null,
+    expected: getActivityExpected(content, answer.answer),
+    feedback: content.check.explanation,
+    isCorrect,
+    ...(state && { readings: state.readings }),
+    ...(credit && { score: credit.score }),
+  };
+}
+
 function gradeActivity({
   answer,
   language,
@@ -97,35 +141,29 @@ function gradeActivity({
 }): GradedStepAnswer | null {
   const { check } = step.content;
 
+  if (check.kind === "explore") {
+    return gradeExploration({ answer, step });
+  }
+
+  if (step.content.practice && answer.answer.kind === "revealed") {
+    return revealPractice(step);
+  }
+
   if (check.kind === "choice") {
     return gradeActivityChoice({ answer, step });
   }
 
-  if (check.kind === "numeric" && answer.answer.kind !== "numeric") {
+  if (check.kind === "interaction") {
+    return gradeInteraction({ answer, language, step });
+  }
+
+  const value = numericSubmission(step.content, answer.answer);
+
+  if (value === null) {
     return null;
   }
 
-  const credit = matchActivityCredit(step.content, answer.answer);
-  const isCorrect = credit !== null || checkActivityAnswer(step.content, answer.answer);
-
-  if (check.kind !== "numeric" || answer.answer.kind !== "numeric") {
-    const target =
-      step.content.template === "keyboardFretboard" ? step.content.fields.target : null;
-
-    return {
-      answerText: null,
-      correctAnswer:
-        !isCorrect && target?.kind === "notes"
-          ? target.notes.map((note) => displayNoteName(note, language)).join(", ")
-          : null,
-      expected: getActivityExpected(step.content),
-      feedback: check.explanation,
-      isCorrect,
-      ...(credit && { score: credit.score }),
-    };
-  }
-
-  const { value } = answer.answer;
+  const isCorrect = checkActivityAnswer(step.content, answer.answer);
   const rounded = getActivityRoundedAnswer(step.content);
 
   const exactDigits = exactFractionDigitsFor({
@@ -142,9 +180,17 @@ function gradeActivity({
       value: number,
     });
 
-  return {
+  const reading = getActivityTemplate(step.content.template)?.controls?.formatReading(
+    step.content.fields,
+    { answer: answer.answer, check, language, value },
+  ) ?? {
     answerText: write(value, getCheckedAnswerDigits({ content: step.content, isCorrect, value })),
-    correctAnswer: isCorrect ? null : write(rounded?.value ?? check.answer, rounded?.places),
+    correctAnswer: write(rounded?.value ?? check.answer, rounded?.places),
+  };
+
+  return {
+    answerText: reading.answerText,
+    correctAnswer: isCorrect ? null : reading.correctAnswer,
     expected: getActivityExpected(step.content),
     feedback: check.explanation,
     isCorrect,

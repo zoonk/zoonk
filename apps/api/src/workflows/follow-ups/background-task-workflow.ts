@@ -18,6 +18,7 @@ import {
   updateLessonsShowingStep,
   writeDailyInsightStep,
 } from "./steps/background-task-steps";
+import { checkedFigure, finishTutorFigureStep } from "./steps/draw-tutor-figure-steps";
 import { endFollowUpStep } from "./steps/follow-up-steps";
 import {
   finishProfileToolSuggestionsStep,
@@ -133,6 +134,11 @@ async function runTask(task: BackgroundTask): Promise<void> {
       return checkMistakePatternStep({ ...task.input, userId });
     case "rememberOnboarding":
       return rememberProposedMemory(await proposeOnboardingMemoryStep({ ...task.input, userId }));
+    case "drawTutorFigure": {
+      const { figureId } = task.input;
+      const result = await checkedFigure({ figureId });
+      return finishTutorFigureStep({ figureId, result });
+    }
     case "suggestProfileTools":
       return suggestProfileTools(task);
     case "checkDailyInsight":

@@ -20,6 +20,7 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.feature.activities.PracticeFixtures
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
@@ -28,6 +29,7 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.MistakePracticeAnswerInput
 import com.zoonk.api.models.MistakePracticeFeedback
+import com.zoonk.api.models.PracticeDraft
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -63,9 +65,9 @@ class MistakeLessonMatchTest {
             """.trimIndent(),
         )
 
-    private fun matchPairs(): JsonElement {
+    private fun activity(name: String): JsonElement {
         val fixtures = ApiJson.parseToJsonElement(checkNotNull(javaClass.getResource("/activity-fixtures.json")).readText()).jsonObject
-        val content = fixtures.getValue("matchPairs").jsonObject.getValue("content")
+        val content = fixtures.getValue(name).jsonObject.getValue("content")
         return ApiJson.parseToJsonElement(
             """
             {"id":"4b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b","kind":"activity","position":2,"skillId":"5b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
@@ -77,11 +79,13 @@ class MistakeLessonMatchTest {
 
     private fun replay(
         step: JsonElement,
+        draft: PracticeDraft? = null,
         answer: suspend (MistakePracticeAnswerInput) -> MistakePracticeFeedback = { practiceFeedback() },
     ): FakeMistakesApi {
         val entry = fixture("mistake-practice-lesson-entry")
         val lesson = JsonObject(entry.getValue("lesson").jsonObject + ("step" to step))
-        val api = FakeMistakesApi(practice(JsonObject(entry + ("lesson" to lesson))), answer = answer)
+        val read = practice(JsonObject(entry + ("lesson" to lesson)))
+        val api = FakeMistakesApi(read.copy(practice = listOf(read.practice.single().copy(draft = draft))), answer = answer)
         val viewModel = practiceViewModel(cache, api)
         viewModel.started()
         rule.setContent {
@@ -97,6 +101,24 @@ class MistakeLessonMatchTest {
     private fun tap(text: String) {
         rule.onNode(hasClickAction() and hasText(text)).performScrollTo().performClick()
         rule.waitForIdle()
+    }
+
+    @Test
+    fun theFirstSortedCardCanBeUndoneAfterOpeningAnotherDevicesDraft() {
+        val step = activity("categorize").jsonObject
+        val practice = PracticeFixtures.juneBudget.jsonObject.getValue("practice")
+        val canvas = JsonObject(step.getValue("content").jsonObject + ("practice" to practice))
+        val placed = """{"placements":{"i1":"chemical"},"history":["i1"]}"""
+        val draft = PracticeDraft(null, 7, 0, mapOf("state" to placed))
+        val api = replay(JsonObject(step + ("content" to canvas)), draft)
+        assertEquals(0, api.places.size)
+        tap(appString(R.string.activities_sorting_undo))
+        val edited = requireNotNull(api.places.single().draft)
+        assertEquals(8L, edited.revision)
+        val saved = ApiJson.parseToJsonElement(edited.work.getValue("state")).jsonObject
+        assertEquals("{}", saved.getValue("placements").toString())
+        assertEquals("[]", saved.getValue("history").toString())
+        assertEquals(null, edited.answer)
     }
 
     @Test
@@ -141,7 +163,7 @@ class MistakeLessonMatchTest {
 
     @Test
     fun theLastPairOfAMatchPairsActivityChecksItOnce() {
-        val api = replay(matchPairs())
+        val api = replay(activity("matchPairs"))
 
         tap("embarazada")
         tap("pregnant")

@@ -11,7 +11,7 @@ import {
 } from "../../steps/contract/content-schemas";
 import { aimForItems, expressionSchema, unitSchema } from "../activity-schemas";
 import { defineActivityTemplate } from "../define-activity-template";
-import { evaluateOrNull, isClose, issue } from "./_utils/template-helpers";
+import { evaluateOrNull, isClose, issue, onGrid } from "./_utils/template-helpers";
 
 const MOVES_TARGET = 5;
 const MAX_TICKS = 40;
@@ -56,9 +56,8 @@ export const numberLineTemplate = defineActivityTemplate({
         issue("missingInteraction", "fields", "The number line has no range"),
       (fields.max - fields.min) / fields.step > MAX_TICKS &&
         issue("inconsistentFields", "fields.step", "The number line has too many ticks to read"),
-      numberLinePositions(fields).some(
-        (position) => position < fields.min || position > fields.max,
-      ) && issue("inconsistentFields", "fields.moves", "A jump lands outside the number line"),
+      numberLinePositions(fields).some((position) => !onGrid(fields, position)) &&
+        issue("inconsistentFields", "fields.moves", "Start and land on ticks of the number line"),
       fields.moves.some((move) => move.by === 0) &&
         issue("missingInteraction", "fields.moves", "A move of zero has nothing to show"),
     ].filter((item) => item !== false),
@@ -145,7 +144,7 @@ const solverStepSchema = z
 export const stepSolverTemplate = defineActivityTemplate({
   checks: ["interaction", "numeric"],
   description:
-    "Solve a problem one step at a time: the learner picks each next move and sees it as a picture and as math. Each step's value is computed from its expression. A numeric check reads the last step, or the step named in `output`. Fills: the problem, each step's math and expression, the choice at each step and the why for each answer.",
+    "Choose the next operation, then see the math. Only for choosing operations. No measuring or number entry: the tool computes every result itself. Use interaction, never numeric, for practice. Do not supply completed calculations. Each step needs math, an expression, choices and feedback.",
   expected: (fields) => ({
     kind: "assignment",
     pairs: Object.fromEntries(

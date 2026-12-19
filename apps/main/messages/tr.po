@@ -845,6 +845,13 @@ msgctxt "95pnlV"
 msgid "Your account"
 msgstr "Hesabın"
 
+#. A page inside Settings with the learner's own sentences about how they learn.
+#: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
+#: src/app/[lang]/(app)/(settings)/settings/how-you-learn/page.tsx
+msgctxt "MtgfzO"
+msgid "How you learn"
+msgstr "Öğrenme şeklin"
+
 #. [privacy-settings] The page inside Settings for usage data, a copy of the learner's data and deleting the account; not the privacy policy.
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/settings/privacy/page.tsx
@@ -2878,15 +2885,14 @@ msgid "<b>No two people start a subject alike.</b> So this course’s lessons ar
 msgstr "<b>Herkes bir konuya farklı bir yerden başlar.</b> Bu yüzden bu kurstaki dersler, planını oluşturduğunda <b>tam da bulunduğun seviyeye göre hazırlanır.</b>"
 
 #: src/components/catalog-site/course-scenes.tsx
-#: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.7aA1aM"
-msgid "Something to do on every screen."
-msgstr "Her ekranda yapabileceğin bir şey."
+msgctxt "marketing.Ax0-5J"
+msgid "Practice as you learn."
+msgstr "Öğrenirken pratik yap."
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.dLr30Z"
-msgid "A lesson takes a few minutes: a short explanation, then you try it. A question you miss comes back on another day, until you get it right."
-msgstr "Bir ders birkaç dakika sürer: önce kısa bir açıklama, ardından sen denersin. Yanlış cevapladığın bir soru, doğru cevaplayana kadar başka bir gün yeniden karşına çıkar."
+msgctxt "marketing.JxYmSB"
+msgid "Each lesson takes a few minutes. We explain an idea, you try it, then we walk through your result. Questions you miss come back another day."
+msgstr "Her ders birkaç dakika sürer. Bir kavramı açıklarız, sen denersin, sonra sonucuna birlikte bakarız. Yanlış cevapladığın sorular başka bir gün yeniden karşına çıkar."
 
 #. An idea's label on the Exam prep page.
 #. An idea's label on the Grow your business page.
@@ -2930,9 +2936,9 @@ msgid "Stuck? Ask about it."
 msgstr "Takıldın mı? Sor."
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.35rlGP"
-msgid "Your personal tutor sees the question you’re on, so the answer is about that exact question."
-msgstr "Kişisel öğretmenin hangi soruda olduğunu görür, böylece cevabı tam da o soruyla ilgili olur."
+msgctxt "marketing.Gz1Rv-"
+msgid "Your personal tutor sees the question you’re on. Ask for a diagram or a table and keep that change for your next lessons."
+msgstr "Kişisel öğretmenin hangi soruda olduğunu görür. Bir diyagram ya da tablo iste, bu değişikliği sonraki derslerinde de kullan."
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.rA9kfi"
@@ -3695,11 +3701,100 @@ msgstr "Bir ürünün fiyatı önce {up} artıyor, sonra {down} düşüyor. Son 
 
 #. An example lesson's title on a public page.
 #. A topic of an example exam's study plan, on a public page.
+#. An output's label in an example drawing on a public page.
 #: src/components/demo/demo-exam-lesson.ts
 #: src/components/demo/demo-study-story.ts
+#: src/components/demo/demo-tutor-way.ts
 msgctxt "marketing.qQiWb2"
 msgid "Percent change"
 msgstr "Yüzde değişimi"
+
+#: src/components/demo/demo-lesson-practice.ts
+msgctxt "marketing.qHPEq3"
+msgid "Set the discount so the bike costs {price}."
+msgstr "Bisikletin fiyatını {price} yapacak indirimi ayarla."
+
+#: src/components/demo/demo-lesson-practice.ts
+msgctxt "marketing.ZS6c9x"
+msgid "A 30% discount takes 60 off the original price of 200, leaving 140."
+msgstr "%30 indirim, 200 olan ilk fiyattan 60 düşürür ve fiyatı 140’a indirir."
+
+#: src/components/demo/demo-lesson-practice.ts
+msgctxt "marketing.HAyFhM"
+msgid "Sale price"
+msgstr "İndirimli fiyat"
+
+#: src/components/demo/demo-lesson-practice.ts
+msgctxt "marketing.28C0Aj"
+msgid "Discount"
+msgstr "İndirim"
+
+#: src/components/demo/demo-lesson-practice.ts
+msgctxt "marketing.DetRyc"
+msgid "The bike normally costs 200. You have 140. Find the discount that brings the price down to your budget."
+msgstr "Bisikletin normal fiyatı 200. Elinde 140 var. Fiyatı bütçene indirecek indirimi bul."
+
+#: src/components/demo/demo-lesson-practice.ts
+msgctxt "marketing.-aAMFG"
+msgid "Your turn at the bike shop"
+msgstr "Bisikletçide sıra sende"
+
+#: src/components/demo/demo-lesson-practice.ts
+msgctxt "marketing.2fRQ76"
+msgid "Move the slider to change the discount."
+msgstr "İndirimi değiştirmek için kaydırıcıyı hareket ettir."
+
+#: src/components/demo/demo-lesson-practice.ts
+msgctxt "marketing.ds2A8V"
+msgid "If the bike still costs too much, try a bigger discount."
+msgstr "Bisiklet hâlâ çok pahalıysa daha fazla indirim yapmayı dene."
+
+#: src/components/demo/demo-lesson-practice.ts
+msgctxt "marketing.IX6GrX"
+msgid "A bigger stall gives you more room to show your cakes. Spending more on ads can bring more people to your stall."
+msgstr "Daha büyük bir tezgâhta pastalarını sergilemek için daha fazla yer olur. Reklama daha çok para harcamak da tezgâhına daha fazla müşteri getirebilir."
+
+#: src/components/demo/demo-lesson-practice.ts
+msgctxt "marketing.PJlBdl"
+msgid "Market stall"
+msgstr "Pazar tezgâhı"
+
+#: src/components/demo/demo-lesson-practice.ts
+msgctxt "marketing.Pl8TKp"
+msgid "Ads"
+msgstr "Reklam"
+
+#: src/components/demo/demo-lesson-practice.ts
+msgctxt "marketing.G5ZPRH"
+msgid "You’re selling cakes at a local fair. Decide how much to spend on a stall and how much to spend on ads. There’s no single right answer."
+msgstr "Yerel bir panayırda pasta satıyorsun. Tezgâha ve reklama ne kadar harcayacağına karar ver. Tek bir doğru cevap yok."
+
+#: src/components/demo/demo-lesson-practice.ts
+msgctxt "marketing.2LGIbJ"
+msgid "Your first market stall"
+msgstr "İlk pazar tezgâhın"
+
+#: src/components/demo/demo-lesson-practice.ts
+msgctxt "marketing.NcH4lH"
+msgid "Use plus and minus to change either amount."
+msgstr "Tutarları değiştirmek için artı ve eksiyi kullan."
+
+#: src/components/demo/demo-lesson-practice.ts
+msgctxt "marketing.4UGVce"
+msgid "The gap in the bar shows how much you have left to spend."
+msgstr "Çubuktaki boşluk, harcayabileceğin ne kadar para kaldığını gösterir."
+
+#: src/components/demo/demo-lesson-practice.ts
+msgctxt "marketing.j1HQ_m"
+msgid "Split {total} between a stall and ads."
+msgstr "{total} tutarı tezgâh ve reklam arasında bölüştür."
+
+#. A lesson's title in an example study plan on a public page.
+#: src/components/demo/demo-lesson-practice.ts
+#: src/components/demo/demo-plan-story.ts
+msgctxt "marketing.rm8nic"
+msgid "Finding your first customers"
+msgstr "İlk müşterilerini bulmak"
 
 #. A short lesson's explanation on a public page, before an SQL query that joins two tables and its result. Keep `JOIN` as written.
 #: src/components/demo/demo-lesson-stories.ts
@@ -4077,12 +4172,6 @@ msgstr "Bir tabloyu kendisiyle birleştirme"
 msgctxt "marketing.bGqTr9"
 msgid "Your first offer"
 msgstr "İlk teklifin"
-
-#. A lesson's title in an example study plan on a public page.
-#: src/components/demo/demo-plan-story.ts
-msgctxt "marketing.rm8nic"
-msgid "Finding your first customers"
-msgstr "İlk müşterilerini bulmak"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plan-story.ts
@@ -4767,6 +4856,61 @@ msgctxt "marketing.5Psvu-"
 msgid "Likes examples about money and shopping"
 msgstr "Para ve alışverişle ilgili örnekleri seviyor"
 
+#. A slider's label in an example drawing on a public page: how many people a town had before it grew.
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.VWGEKN"
+msgid "Before"
+msgstr "Öncesi"
+
+#. A slider's label in an example drawing on a public page: how many people the town has now.
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.tgvES0"
+msgid "Now"
+msgstr "Şu an"
+
+#. The unit of a slider in an example drawing on a public page, as in 40,000 people.
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.JcjKNA"
+msgid "people"
+msgstr "kişi"
+
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.M71rWt"
+msgid "The town drawn as two bars: its people before and now. The part of the second bar above the first is the change."
+msgstr "İki çubukla gösterilen kasaba: nüfusu önce ve şimdi. İkinci çubuğun ilk çubuğu aşan kısmı değişimi gösterir."
+
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.ENib_y"
+msgid "The town before: its height is the Before slider."
+msgstr "Kasabanın önceki hâli: yüksekliği Önce kaydırıcısıyla belirlenir."
+
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.14L_14"
+msgid "The town now: its height is the Now slider."
+msgstr "Kasabanın şimdiki hâli: yüksekliği Şimdi kaydırıcısıyla belirlenir."
+
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.nIuGJ5"
+msgid "Where the town started, carried over to the second bar."
+msgstr "Kasabanın başlangıç noktasının ikinci çubuğa aktarılmış hâli."
+
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.dqypJA"
+msgid "The change: from where the town started to where it is now."
+msgstr "Değişim: kasabanın başlangıç noktasından şimdiki hâline kadar."
+
+#. An example question a learner asks the study buddy on a public page: to be taught with drawings from now on.
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.VGPz7N"
+msgid "Can you draw it? I learn better with pictures."
+msgstr "Çizerek anlatabilir misin? Resimlerle daha iyi öğreniyorum."
+
+#. An example answer from the study buddy on a public page, above its drawing of a town's people before and now as two bars, with an arrow for the change. Markdown is allowed.
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.yXrraE"
+msgid "Here’s the town as two bars. The arrow is the change."
+msgstr "İşte kasaba iki çubukla gösteriliyor. Ok, değişimi gösteriyor."
+
 #. A criterion an example essay is graded on, on a public page.
 #: src/components/demo/demo-writing-story.ts
 msgctxt "marketing.Gb0Yh-"
@@ -5019,9 +5163,10 @@ msgid "Lessons you’ll actually finish."
 msgstr "Gerçekten tamamlayacağın dersler."
 
 #: src/components/marketing/features-index.tsx
-msgctxt "marketing.CHZlqF"
-msgid "A lesson’s question with three answers."
-msgstr "Bir ders sorusu ve üç cevap."
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.WNQ21J"
+msgid "A slider changes the discount and shows the bike’s new price."
+msgstr "Kaydırıcı indirimi değiştirir ve bisikletin yeni fiyatını gösterir."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions-index.tsx
@@ -5144,9 +5289,9 @@ msgid "A lesson’s question with three answers to pick from."
 msgstr "Bir derste seçebileceğin üç cevaplı bir soru."
 
 #: src/components/marketing/home-chapters.tsx
-msgctxt "J7OovC"
-msgid "The personal tutor answering a question about that same exercise."
-msgstr "Kişisel öğretmenin aynı alıştırmayla ilgili bir soruyu cevaplarken."
+msgctxt "09PbFV"
+msgid "The tutor draws the town’s growth as two bars and offers to use drawings in future lessons."
+msgstr "Öğretmen kasabanın büyümesini iki çubukla gösterir ve sonraki derslerde de çizim kullanmayı önerir."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "Lwp2hg"
@@ -5154,9 +5299,9 @@ msgid "Lessons you’ll actually finish."
 msgstr "Gerçekten tamamlayacağın dersler."
 
 #: src/components/marketing/home-chapters.tsx
-msgctxt "QHZcuY"
-msgid "Each one takes a few minutes and gives you something to do on every screen. Stuck? Ask about the question you’re on."
-msgstr "Her biri birkaç dakika sürer ve her ekranda yapabileceğin bir şey sunar. Takıldın mı? Karşındaki soruyu sor."
+msgctxt "xw3Csd"
+msgid "We explain an idea, then you try it. Split a budget or fix a line of code. Prefer pictures? Ask your tutor to draw it."
+msgstr "Bir kavramı açıklarız, sonra sen denersin. Bütçe bölüştür ya da bir kod satırını düzelt. Resimlerle öğrenmeyi mi tercih ediyorsun? Öğretmeninden çizmesini iste."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "8oDYVp"
@@ -5582,20 +5727,20 @@ msgid "Personal tutor"
 msgstr "Kişisel öğretmen"
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.re1yrk"
-msgid "A few minutes, with something to do on every screen"
-msgstr "Birkaç dakikada, her ekranda yapacak bir şey"
+msgctxt "marketing.wKew_m"
+msgid "A short explanation, then you try it yourself"
+msgstr "Kısa bir açıklama, sonra kendin dene"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.KML7BU"
 msgid "Short lessons"
 msgstr "Kısa dersler"
 
-#. Short lessons' one line in the Features menu, where it must fit one line: each screen of a lesson asks the learner to do something.
+#. Short lessons' one line in the Features menu, where it must fit one line: the learner tries the skill just explained.
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.Sn7tku"
-msgid "Something to do on every screen"
-msgstr "Her ekranda yapılacak bir şey"
+msgctxt "marketing.eZ2wp5"
+msgid "Practice by doing"
+msgstr "Yaparak pratik yap"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.VfZo1_"
@@ -6429,9 +6574,9 @@ msgid "get better at math"
 msgstr "matematikte daha iyi olmak"
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.4_Lx57"
-msgid "Ask Zoonk’s personal tutor about the exercise you’re on, any time. It answers from your lesson and your plan, and remembers what helps you. Start free."
-msgstr "Üzerinde çalıştığın alıştırmayla ilgili istediğin zaman Zoonk’ın kişisel öğretmenine sor. Dersinden ve planından yararlanarak cevap verir, sana yardımcı olan şeyleri hatırlar. Ücretsiz başla."
+msgctxt "marketing.MgPGZs"
+msgid "Zoonk’s personal tutor can explain your exercise with a diagram or a table. Keep that change for your next lessons. Start free."
+msgstr "Zoonk’ın kişisel öğretmeni alıştırmanı bir diyagramla ya da tabloyla açıklayabilir. Bu değişikliği sonraki derslerinde de kullan. Ücretsiz başla."
 
 #. The Personal tutor page's headline: in a lesson, you can ask about the exercise on screen. <em> marks the highlighted phrase.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -6459,6 +6604,27 @@ msgstr "Başka bir örnek, daha basit bir açıklama ya da sonraki adımı iste.
 msgctxt "marketing.h_H1j9"
 msgid "A learner asks for another example, and the tutor gives one with a class of students."
 msgstr "Bir öğrenci başka bir örnek istiyor, öğretmen de sınıftaki öğrenciler üzerinden bir örnek veriyor."
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.xyi5Cj"
+msgid "Tell it how you learn. Your lessons change."
+msgstr "Nasıl öğrendiğini anlat. Derslerin değişsin."
+
+#. The word beside an idea's number: asking the tutor to teach the learner's way, such as with drawings.
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.2MNocR"
+msgid "Your way"
+msgstr "Senin yöntemin"
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.Rhc0OI"
+msgid "Ask for a diagram or a table. If it helps, keep it here and in your next lessons. You can undo the change."
+msgstr "Bir diyagram ya da tablo iste. İşine yararsa burada ve sonraki derslerinde de kullan. Değişikliği geri alabilirsin."
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.09PbFV"
+msgid "The tutor draws the town’s growth as two bars and offers to use drawings in future lessons."
+msgstr "Öğretmen kasabanın büyümesini iki çubukla gösterir ve sonraki derslerde de çizim kullanmayı önerir."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.BjxPYZ"
@@ -6516,6 +6682,21 @@ msgctxt "marketing.XNDwp1"
 msgid "Can I take back what it remembers?"
 msgstr "Hatırladıklarını geri alabilir miyim?"
 
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.Ofjsk1"
+msgid "Yes. Ask during a lesson, or open “{setting}” in settings and write what helps you, like “Use examples from astronomy.” You can edit or remove it."
+msgstr "Evet. Ders sırasında sorabilir ya da ayarlarda “{setting}” bölümünü açıp işine yarayacak şeyleri yazabilirsin; örneğin “Astronomiden örnekler kullan.” Bunları düzenleyebilir veya silebilirsin."
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.MtgfzO"
+msgid "How you learn"
+msgstr "Öğrenme şeklin"
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.DPuGQm"
+msgid "Can I tell it how I like to learn?"
+msgstr "Nasıl öğrenmeyi sevdiğimi söyleyebilir miyim?"
+
 #. The Personal tutor page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.kyoGNe"
@@ -6569,9 +6750,9 @@ msgid "understand how the stock market works"
 msgstr "borsanın nasıl işlediğini anlamak"
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.g-4kKT"
-msgid "Ask any question, or send a photo of a page, and get it explained in a short lesson with something to do on every screen. No account needed."
-msgstr "Aklına takılanı sor ya da bir sayfanın fotoğrafını gönder; her ekranda yapabileceğin bir şeyin olduğu kısa bir dersle açıklayalım. Hesap gerekmez."
+msgctxt "marketing.NxTf4p"
+msgid "Ask a question or send a photo of a page. Get a short lesson that explains it step by step, then try it yourself. No account needed."
+msgstr "Bir soru sor ya da bir sayfanın fotoğrafını gönder. Sayfayı adım adım açıklayan kısa bir ders al, sonra kendin dene. Hesap gerekmez."
 
 #. The Ask a question page's headline: a question becomes a short lesson. <em> marks the highlighted phrase.
 #: src/components/marketing/pages/short-lessons.tsx
@@ -6618,15 +6799,16 @@ msgctxt "marketing.h8FCC4"
 msgid "The lesson complete, with the Brain Power it earned."
 msgstr "Tamamlanan ders ve kazandığı Beyin Gücü."
 
+#. A short heading above a bike discount exercise. Invite the learner to try it themselves after an example. Aim for two short words, under 15 characters, to fit on a phone.
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.RbY1tz"
-msgid "Questions to answer, examples worked out step by step, and charts to read."
-msgstr "Cevaplanacak sorular, adım adım çözümlü örnekler ve okunacak grafikler."
+msgctxt "marketing.Pfxwed"
+msgid "Practice by doing."
+msgstr "Yaparak pratik yap."
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.b1xGlj"
-msgid "A short lesson’s question on percent change, with three answers to choose from."
-msgstr "Yüzde değişimi konulu kısa bir derste, seçebileceğin üç cevaplı bir soru."
+msgctxt "marketing.dzszI2"
+msgid "After the example, it’s your turn. Change the discount and watch the price of the bike change. If you get stuck, a hint appears."
+msgstr "Örnekten sonra sıra sende. İndirimi değiştir ve bisikletin fiyatının nasıl değiştiğini gör. Takılırsan bir ipucu belirir."
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.k_FY0E"
@@ -7330,7 +7512,6 @@ msgid "Everything on your exam in one plan, and a mock exam that shows what to g
 msgstr "Sınavındaki her şey tek bir planda; neleri tekrar etmen gerektiğini gösteren bir deneme sınavı."
 
 #: src/components/marketing/solutions-index.tsx
-#: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.8epieL"
 msgid "A lesson step with a chart of where a business’s first customers came from."
 msgstr "Bir işletmenin ilk müşterilerini nereden bulduğunu gösteren grafiğin yer aldığı ders adımı."
@@ -7760,14 +7941,19 @@ msgid "Today’s lessons in a plan to find a business’s first customers."
 msgstr "Bir işletmenin ilk müşterilerini bulmaya yönelik plandaki bugünün dersleri."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.beN_6c"
-msgid "Situations your business will meet."
-msgstr "İşletmeni bekleyen durumlar."
+msgctxt "marketing.j1VO_Q"
+msgid "Plan what to spend at a fair."
+msgstr "Panayırda ne kadar harcayacağını planla."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.ivDVml"
-msgid "Lessons work through what a business like yours runs into, like where its first customers come from."
-msgstr "Derslerde, seninki gibi bir işletmenin karşılaşabileceği durumları ele alıyoruz; örneğin ilk müşterilerinin nereden geldiğini."
+msgctxt "marketing.tcSHiH"
+msgid "How much would you spend on a stall at a local fair? Try a few amounts and see what’s left for ads."
+msgstr "Yerel bir panayırda tezgâha ne kadar harcardın? Birkaç farklı tutar dene ve reklama ne kadar kaldığını gör."
+
+#: src/components/marketing/solutions/grow-your-business.tsx
+msgctxt "marketing.-D-UU-"
+msgid "A budget with amounts you can change for a market stall and ads."
+msgstr "Tutarlarını değiştirebileceğin bir pazar tezgâhı ve reklam bütçesi."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.18D3RN"

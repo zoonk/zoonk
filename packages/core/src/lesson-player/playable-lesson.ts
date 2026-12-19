@@ -1,4 +1,5 @@
 import { type CourseLevel } from "@zoonk/db";
+import { type AppliedFigure } from "../lesson-questions/teaching-change-contract";
 import { type ActivityRoundedAnswer } from "../library/activities/activity-answers";
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
 import { type ActivityTolerance } from "../library/activities/activity-schemas";
@@ -100,6 +101,7 @@ export function isDictation(step: PlayableLibraryStep): boolean {
 }
 
 export type PlayableLibraryLesson = {
+  appliedFigures?: AppliedFigure[];
   canDo: string | null;
   chapter: { id: string; title: string } | null;
   description: string;

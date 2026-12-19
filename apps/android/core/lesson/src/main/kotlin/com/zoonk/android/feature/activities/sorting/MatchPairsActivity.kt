@@ -29,6 +29,9 @@ import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.LineMarker
+import com.zoonk.android.feature.activities.PracticeProgress
+import com.zoonk.android.feature.activities.ReportWork
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.steps.FocusPrimaryOnceChecked
 import com.zoonk.android.feature.questions.Announcement
@@ -40,6 +43,7 @@ import com.zoonk.android.feature.questions.MatchNumberKeys
 import com.zoonk.android.feature.questions.MatchSide
 import com.zoonk.android.feature.questions.MatchSpot
 import com.zoonk.android.feature.questions.MatchTry
+import com.zoonk.android.feature.questions.MatchWork
 import com.zoonk.android.feature.questions.itemLine
 import com.zoonk.android.feature.questions.rememberMatchBoardState
 import com.zoonk.android.ui.components.revealWhenShown
@@ -64,6 +68,7 @@ val matchPairsRenderer =
 private fun MatchPairsActivity(props: ActivityProps) {
     val fields = (props.content as MatchPairsContent).value.fields
     val (left, right) = remember(fields) { arrangeMatchColumns(fields) }
+    val saved = restoredWork<BoardDraft?>("board") { null }
     val board =
         rememberMatchBoardState(
             count = left.size,
@@ -71,9 +76,30 @@ private fun MatchPairsActivity(props: ActivityProps) {
             name = { spot -> (if (spot.side == MatchSide.Left) left else right)[spot.index].text },
             fields,
             why = { miss, _ -> right[miss.right].why ?: left[miss.left].why },
-            initial = { workFromAnswer(left, right, props.answer) },
+            initial = {
+                if (props.isChecked || saved == null || saved.pairs.size != left.size) {
+                    workFromAnswer(left, right, props.answer)
+                } else {
+                    MatchWork(
+                        pairs =
+                            saved.pairs
+                                .mapIndexedNotNull { l, r ->
+                                    if (r in right.indices &&
+                                        left[l].id == right[r].id
+                                    ) {
+                                        l to r
+                                    } else {
+                                        null
+                                    }
+                                }.toMap(),
+                        misses = saved.misses.filter { it.left in left.indices && it.right in right.indices },
+                    )
+                }
+            },
         )
     val work = board.work
+    ReportWork("board", BoardDraft(left.indices.map { work.pairs[it] ?: -1 }, work.misses))
+    PracticeProgress(work.pairs.size, work.missed != null)
     val ended = board.isComplete || props.isChecked
     val solved = if (ended) solvedRows(left, right) else null
 
@@ -168,3 +194,9 @@ private fun MatchPairsMisses(
         itemLine((if (side == MatchSide.Left) left else right)[index].text)
     }
 }
+
+@kotlinx.serialization.Serializable
+private data class BoardDraft(
+    val pairs: List<Int>,
+    val misses: List<MatchTry> = emptyList(),
+)

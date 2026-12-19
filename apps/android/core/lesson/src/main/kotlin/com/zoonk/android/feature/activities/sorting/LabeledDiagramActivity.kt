@@ -66,6 +66,7 @@ import com.zoonk.android.feature.activities.activityDraggable
 import com.zoonk.android.feature.activities.activityDropTarget
 import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.activities.rememberActivityDragDrop
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.activities.seededShuffle
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.WholeWordsText
@@ -119,8 +120,8 @@ private fun DiagramBoard(props: ActivityProps) {
     val slots = remember(fields) { diagramSlots(fields.parts.map { it.label }) }
     val names =
         remember(fields) { seededShuffle(fields.parts.map { it.label } + fields.distractors, fields.parts.joinToString(",") { it.part }) }
-    var placements by rememberSaveable { mutableStateOf(props.answer.assignmentPairs.orEmpty()) }
-    var activeKey by rememberSaveable { mutableStateOf(nextEmptySlot(slots, null, placements)) }
+    var placements by rememberWork("placements") { mutableStateOf(props.answer.assignmentPairs.orEmpty()) }
+    var activeKey by rememberWork("activeKey") { mutableStateOf(nextEmptySlot(slots, null, placements)) }
     var announcement by remember { mutableStateOf("") }
     val focus = remember(names) { names.associateWith { FocusRequester() } }
     val resources = LocalResources.current

@@ -5,11 +5,30 @@ import com.zoonk.api.ApiJson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.zoonk.api.models.ActivityNamedValue as CheckInput
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentFormulaModelValue as FormulaModelContent
-import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFieldsFormulaExamplesInnerInputsInner as CheckInput
+import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemRectangleValue as Bar
+import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemRectangle as Rectangle
+import com.zoonk.api.models.TutorActivityFormulaModelFieldsShapesItemsItemLineWhen as Condition
 
 /** Expected values are what main's `formula-model-view.ts` and core's `computeValue` return for main's fixtures. */
 class FormulaModelTest {
+    @Test
+    fun theBarFollowsTheInputAndNeverShowsAnImpossibleResult() {
+        val bar = Bar(Rectangle("40", "10", "20", Rectangle.Kind.RECTANGLE, "3*x+1", `when` = Condition("on", listOf(1.0))))
+
+        fun draw(
+            x: Double,
+            on: Double = 1.0,
+        ) = drawShapes(listOf(bar), mapOf("x" to x, "on" to on))
+
+        fun width(x: Double) = (draw(x)!!.single().geometry as Geometry.Rectangle).size.width
+        assertEquals(7f, width(2.0))
+        assertEquals(10f, width(3.0))
+        assertNull(draw(3.0, 0.0))
+        assertNull(draw(100.0))
+    }
+
     private fun fields(fixture: String) = (ActivityFixtures.content(fixture) as FormulaModelContent).value.fields
 
     private fun view(

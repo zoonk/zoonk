@@ -68,8 +68,11 @@ import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ExplainLine
 import com.zoonk.android.feature.activities.ExplainLines
+import com.zoonk.android.feature.activities.LocalPracticeHelp
+import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.activities.jsonSaver
+import com.zoonk.android.feature.activities.rememberWorkText
 import com.zoonk.android.ui.code.CodeListing
 import com.zoonk.android.ui.code.rememberCodeScanner
 import com.zoonk.android.ui.components.arrowKeyScroll
@@ -95,10 +98,11 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 import java.math.RoundingMode
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSqlPlaygroundValue as SqlPlaygroundContent
-import com.zoonk.api.models.PlayableLibraryStepActivityContentSqlPlaygroundFields as SqlFields
+import com.zoonk.api.models.TutorActivitySqlPlaygroundFields as SqlFields
 
 val sqlPlaygroundRenderer =
     ActivityRenderer(
+        practice = PracticeTool(sandbox = true),
         badge = { null },
         canvas = { SqlPlaygroundActivity(it) },
         showsData = { true },
@@ -126,7 +130,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
     val isLocked by rememberUpdatedState(props.isLocked)
     val focus = remember { FocusRequester() }
     val opensToAnswer = rememberSaveable { !props.isChecked }
-    val query = rememberTextFieldState(if (props.isExploring) fields.solution else props.answer.query.orEmpty())
+    val query = rememberWorkText("query", if (props.isExploring) fields.solution else props.answer.query.orEmpty())
     val solutionQuery = rememberTextFieldState(fields.solution)
     var run by rememberSaveable(stateSaver = RunSaver) { mutableStateOf<QueryRun?>(props.answer.rows?.let(QueryRun::Done)) }
     val expected = (props.expected.interaction as? ActivityExpectedAnswer.ActivityExpectedRowsValue)?.value
@@ -143,6 +147,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
             props.isCorrect,
             editorRun.isRunning,
         )
+    val practice by rememberUpdatedState(LocalPracticeHelp.current)
     val currentHints by rememberUpdatedState(hints)
 
     fun settle(current: Boolean) {
@@ -167,7 +172,16 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
             val next = sandbox.runQuery(text, fields.tables)
             editorRun.finish()
             if (isLocked) return@launch
-            currentHints?.finish(error = next !is QueryRun.Done, matches = emptySet())
+            if (text == query.text.toString()) {
+                val target = fields.expected
+                val matched =
+                    practice != null && next is QueryRun.Done &&
+                        returnsRows(next.result, target.columns, target.rows.map { row -> row.map { it.primitive() } }, target.orderMatters)
+                if (!matched) {
+                    practice?.progress?.invoke(0, true)
+                    currentHints?.finish(error = next !is QueryRun.Done, matches = emptySet())
+                }
+            }
             run = next
             settle(editorRun.showResult(text, query.text.toString()))
         }

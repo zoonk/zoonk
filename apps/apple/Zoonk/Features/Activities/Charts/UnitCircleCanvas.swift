@@ -84,7 +84,10 @@ struct UnitCircleCanvas: View {
     self.context = context
     self.fields = fields
     let target = Self.target(context.check, fields: fields)
-    let start = fields.degrees(fields.startAngle)
+    let angle = context.answer?.positions?["angle"] ?? fields.startAngle
+    let start =
+      context.answer?.kind == "revealed"
+      ? target?.degrees ?? fields.degrees(angle) : fields.degrees(angle)
     let step = UnitCircleAngle.step(target.map { [start, $0.degrees] } ?? [start])
     _degrees = ActivityState(wrappedValue: UnitCircleAngle.snap(start, step: step), "degrees")
   }
@@ -250,6 +253,11 @@ struct UnitCircleCanvas: View {
     degrees = next
 
     if let target {
+      if context.isPractice {
+        context.setAnswer(
+          .controls(["angle": fields.angleUnit == .degrees ? next : next * .pi / 180]))
+        return
+      }
       context.setAnswer(fields.value(target.output, degrees: next).map { .numeric($0) })
     }
   }

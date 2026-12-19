@@ -54,13 +54,19 @@ function eventsOff(fields: Fields): Record<string, number> {
  * sits on the drawn curve. Before Check it opens at its own starting values even with an answer,
  * since the check's inputs would read out the expected value.
  */
-export function startingModel({ content, phase }: Pick<FormulaModelProps, "content" | "phase">): {
+export function startingModel({
+  content,
+  phase,
+  positions,
+}: Pick<FormulaModelProps, "content" | "phase"> & { positions?: ModelValues }): {
   events: ModelValues;
   sliders: ModelValues;
 } {
   const { check, fields } = content;
   const inputs = phase === "checked" && check.kind === "numeric" ? (check.inputs ?? []) : [];
-  const given: ModelValues = Object.fromEntries(inputs.map((input) => [input.name, input.value]));
+
+  const given: ModelValues =
+    positions ?? Object.fromEntries(inputs.map((input) => [input.name, input.value]));
 
   return {
     events: Object.fromEntries(
@@ -225,7 +231,7 @@ export function useModelReadouts({
   const format = useFormatNumber();
 
   function changeNote({ before, change, output }: Readout) {
-    if (!change) {
+    if (!change || output.states) {
       return null;
     }
 

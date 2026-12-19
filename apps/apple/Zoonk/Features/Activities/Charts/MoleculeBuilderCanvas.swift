@@ -7,10 +7,38 @@ struct MoleculeBuilderCanvas: View {
   let context: ActivityCanvasContext
   let fields: MoleculeBuilderFields
 
-  private struct Snapshot: Hashable, Sendable {
+  private struct Snapshot: Codable, Hashable, Sendable {
     var build: MoleculeBuild
     var layout: [String: MoleculeModel.Point]
     var selectedId: String?
+
+    private enum CodingKeys: CodingKey { case build, layout, selectedId }
+    private enum Parts: CodingKey { case atoms, bonds }
+
+    init(build: MoleculeBuild, layout: [String: MoleculeModel.Point], selectedId: String?) {
+      self.build = build
+      self.layout = layout
+      self.selectedId = selectedId
+    }
+
+    init(from decoder: any Decoder) throws {
+      let values = try decoder.container(keyedBy: CodingKeys.self)
+      let parts = try values.nestedContainer(keyedBy: Parts.self, forKey: .build)
+      build = .empty
+      build.atoms = try parts.decode([MoleculeBuild.Atom].self, forKey: .atoms)
+      build.bonds = try parts.decode([MoleculeBuild.Bond].self, forKey: .bonds)
+      layout = try values.decode([String: MoleculeModel.Point].self, forKey: .layout)
+      selectedId = try values.decodeIfPresent(String.self, forKey: .selectedId)
+    }
+
+    func encode(to encoder: any Encoder) throws {
+      var values = encoder.container(keyedBy: CodingKeys.self)
+      var parts = values.nestedContainer(keyedBy: Parts.self, forKey: .build)
+      try parts.encode(build.atoms, forKey: .atoms)
+      try parts.encode(build.bonds, forKey: .bonds)
+      try values.encode(layout, forKey: .layout)
+      try values.encode(selectedId, forKey: .selectedId)
+    }
   }
 
   @ActivityState private var state: Snapshot
@@ -21,7 +49,10 @@ struct MoleculeBuilderCanvas: View {
     self.fields = fields
 
     let answered = context.answer.flatMap { try? $0.decode(as: MoleculeBuild.self) }
-    let build = answered.flatMap { $0.kind == "molecule" ? $0 : nil } ?? .empty
+    let build =
+      context.answer?.kind == "revealed"
+      ? MoleculeModel.parse(fields.formula).flatMap(MoleculeModel.findStructure) ?? .empty
+      : answered.flatMap { $0.kind == "molecule" ? $0 : nil } ?? .empty
     _state = ActivityState(
       wrappedValue: Snapshot(build: build, layout: MoleculeModel.layout(build), selectedId: nil),
       "state")
