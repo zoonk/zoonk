@@ -55,17 +55,6 @@ export const readingChartsLesson: SeedLesson = {
     {
       content: {
         text: t(
-          "Before comparing bars, read what frames them:\n\n- The **title** says what was measured: the share of people aged 15 or older who can read and write\n- The **unit** says how: a percentage of each region's people, not a count\n- The **source** says who measured it and when: IBGE's 2022 census\n\nOnly then compare: Nordeste (the Northeast) is lowest, at 85.79%.",
-          "Antes de comparar as barras, leia o que está em volta delas:\n\n- O **título** diz o que foi medido: a parcela das pessoas de 15 anos ou mais que sabem ler e escrever\n- A **unidade** diz como: uma porcentagem das pessoas de cada região, não uma contagem\n- A **fonte** diz quem mediu e quando: o Censo 2022 do IBGE\n\nSó então compare: o Nordeste tem a menor taxa, 85,79%.",
-        ),
-        title: t("Read the frame before the bars", "Leia a moldura antes das barras"),
-        visual: literacyChart,
-      },
-      kind: "explanation",
-    },
-    {
-      content: {
-        text: t(
           "The axis starts at 70. That makes Class C's bar look much taller than Class A's, even though the scores are only 5 points apart: 83 − 78 = 5.\n\nWhen the axis is cut, compare the numbers, not the bar heights.",
           "O eixo começa em 70. Isso faz a barra da turma C parecer bem mais alta que a da turma A, embora as notas tenham só 5 pontos de diferença: 83 − 78 = 5.\n\nQuando o eixo é cortado, compare os números, não a altura das barras.",
         ),
@@ -82,6 +71,17 @@ export const readingChartsLesson: SeedLesson = {
           unit: null,
           valueLabel: t("Average score", "Nota média"),
         },
+      },
+      kind: "explanation",
+    },
+    {
+      content: {
+        text: t(
+          "Before comparing bars, read what frames them:\n\n- The **title** says what was measured: the share of people aged 15 or older who can read and write\n- The **unit** says how: a percentage of each region's people, not a count\n- The **source** says who measured it and when: IBGE's 2022 census\n\nOnly then compare: Nordeste (the Northeast) is lowest, at 85.79%.",
+          "Antes de comparar as barras, leia o que está em volta delas:\n\n- O **título** diz o que foi medido: a parcela das pessoas de 15 anos ou mais que sabem ler e escrever\n- A **unidade** diz como: uma porcentagem das pessoas de cada região, não uma contagem\n- A **fonte** diz quem mediu e quando: o Censo 2022 do IBGE\n\nSó então compare: o Nordeste tem a menor taxa, 85,79%.",
+        ),
+        title: t("Read the frame before the bars", "Leia a moldura antes das barras"),
+        visual: literacyChart,
       },
       kind: "explanation",
     },

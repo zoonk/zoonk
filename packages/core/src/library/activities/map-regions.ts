@@ -34,12 +34,12 @@ export function mapRegions(baseMapId: string) {
 }
 
 const localNames: Readonly<Record<string, string>> = {
-  "BR-CO": "Centro-Oeste",
-  "BR-DF": "Distrito Federal",
-  "BR-N": "Norte",
-  "BR-NE": "Nordeste",
-  "BR-S": "Sul",
-  "BR-SE": "Sudeste",
+  "Central-West": "Centro-Oeste",
+  "Federal District": "Distrito Federal",
+  North: "Norte",
+  Northeast: "Nordeste",
+  South: "Sul",
+  Southeast: "Sudeste",
 };
 
 export function regionName(region: BaseMapRegionIndex, names: Intl.DisplayNames) {
@@ -48,7 +48,7 @@ export function regionName(region: BaseMapRegionIndex, names: Intl.DisplayNames)
   }
 
   if (names.resolvedOptions().locale.startsWith("pt")) {
-    return localNames[region.id] ?? region.name;
+    return localNames[region.name] ?? region.name;
   }
 
   return region.name;

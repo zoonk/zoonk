@@ -4,6 +4,7 @@ import { censoLiteracyTable } from "../../quality/_test-utils/data-tables";
 import { checkActivityAnswer } from "../activity-answers";
 import { checkDrawnActivityData, drawActivityData } from "../activity-data";
 import { activityContentSchema } from "../activity-templates";
+import { mapRegions, regionName } from "../map-regions";
 import { validateActivity, validateExploreActivity } from "../validate-activity";
 
 const fields = regionPractice.fields;
@@ -16,6 +17,18 @@ const valid = (ids: string[], count = 1) =>
   }).ok;
 
 describe("selecting map regions", () => {
+  it("names BR-SE in Portuguese by the map the learner sees", () => {
+    const names = new Intl.DisplayNames(["pt"], { type: "region" });
+
+    const label = (map: string) =>
+      mapRegions(map).flatMap((region) =>
+        region.id === "BR-SE" ? [regionName(region, names)] : [],
+      );
+
+    expect(label("brazil-states")).toStrictEqual(["Sergipe"]);
+    expect(label("brazil-regions")).toStrictEqual(["Sudeste"]);
+  });
+
   it("accepts any requested number of distinct correct regions, even out of order", () => {
     const content = activityContentSchema.parse({
       ...regionPractice,
