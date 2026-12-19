@@ -120,14 +120,6 @@ describe("answers that change the questions ahead", () => {
     expect(askRequired({ required: ["examChoice"], state: onQuestion }).current).toBe("level");
   });
 
-  it("asks the role a work purpose adds, at the first move after its reply lists it", () => {
-    const work = { purpose: "work", question: "purpose" } as const;
-    const onLevel = answer(start(["purpose", "level", "targetDate", "plan"]), work);
-    const saved = saveNext(onLevel, ["level", "role", "targetDate", "plan"]);
-
-    expect(answer(saved, level).current).toBe("role");
-  });
-
   it("keeps a gate waiting while answers before it are on their way, then opens where the steps say", () => {
     const onPlacement = answer(start(["level", "placement", "plan"]), {
       level: "none",
@@ -255,26 +247,29 @@ describe("a save that doesn't land", () => {
   });
 
   it("asks a refused question again after Back, and sends nothing after it until it's answered", () => {
-    const overview = { purpose: "overview", question: "purpose" } as const;
+    const country = { country: "BR", question: "contentCountry" } as const;
 
-    const onBuddy = answer(answer(start(["purpose", "level", "buddy", "plan"]), overview), level);
+    const onBuddy = answer(
+      answer(start(["contentCountry", "level", "buddy", "plan"]), country),
+      level,
+    );
 
-    const savedPurpose = saveNext(onBuddy, ["level", "buddy", "plan"]);
-    const sent = findAnswerToSend(savedPurpose.queue);
+    const savedCountry = saveNext(onBuddy, ["level", "buddy", "plan"]);
+    const sent = findAnswerToSend(savedCountry.queue);
 
     const refused = refuseAnswer({
       id: sent?.id ?? 0,
-      state: markSending({ id: sent?.id ?? 0, state: savedPurpose }),
+      state: markSending({ id: sent?.id ?? 0, state: savedCountry }),
     });
 
     expect(refused.current).toBe("level");
 
-    const purposeAgain = answer(goBack(refused), overview);
+    const countryAgain = answer(goBack(refused), country);
 
-    expect(purposeAgain.current).toBe("level");
-    expect(findAnswerToSend(purposeAgain.queue)).toBeNull();
+    expect(countryAgain.current).toBe("level");
+    expect(findAnswerToSend(countryAgain.queue)).toBeNull();
 
-    const levelAgain = answer(purposeAgain, level);
+    const levelAgain = answer(countryAgain, level);
 
     expect(levelAgain.current).toBe("buddy");
     expect(findAnswerToSend(levelAgain.queue)?.step).toBe("level");
@@ -307,12 +302,12 @@ describe("going back", () => {
   });
 
   it("reopens a saved question on the learner's latest answer, until setup moves to another goal", () => {
-    const purpose = { purpose: "overview", question: "purpose" } as const;
-    const waiting = answer(start(["purpose", "level"]), purpose, true);
+    const country = { country: "BR", question: "contentCountry" } as const;
+    const waiting = answer(start(["contentCountry", "level"]), country, true);
     const onLevel = saveNext(waiting, ["level"]);
 
     expect(onLevel.current).toBe("level");
-    expect(findGivenAnswer(goBack(onLevel).queue.given, "purpose")).toStrictEqual(purpose);
+    expect(findGivenAnswer(goBack(onLevel).queue.given, "contentCountry")).toStrictEqual(country);
 
     const moved = saveNext(answer(onLevel, level), ["level"], "other-goal");
 

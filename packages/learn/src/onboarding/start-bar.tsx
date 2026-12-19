@@ -16,6 +16,18 @@ function useDraftBuddy({ buddyPicked, state }: { buddyPicked: boolean; state: St
   return { buddyPick: { keep: () => setPickedHere(true), kept }, choosingBuddy };
 }
 
+function previousAnswer(state: StartState) {
+  const history =
+    state.kind === "draft" && !state.draft.goalId && state.draft.status === "understood"
+      ? state.draft.clarifications
+      : undefined;
+
+  const previous = (state.kind === "draft" ? state.turn : undefined) ?? history?.length ?? 0;
+  const backQuestion = history?.[previous - 1];
+
+  return { backQuestion, previous };
+}
+
 export function useStartBar({
   buddyPicked,
   isCreating,
@@ -31,7 +43,21 @@ export function useStartBar({
 }) {
   const t = useExtracted();
   const { buddyPick, choosingBuddy } = useDraftBuddy({ buddyPicked, state });
-  const draft = state.kind === "draft" && offersChoice(state.draft) ? state.draft : null;
+
+  const draft =
+    state.kind === "draft" && state.turn === undefined && offersChoice(state.draft)
+      ? state.draft
+      : null;
+
+  const { backQuestion, previous } = previousAnswer(state);
+
+  const back = backQuestion
+    ? () =>
+        setState((current) =>
+          current.kind === "draft" ? { ...current, editing: false, turn: previous - 1 } : current,
+        )
+    : onBack;
+
   const editing = state.kind === "draft" && Boolean(state.editing);
 
   const setEditing = (next: boolean) =>
@@ -42,7 +68,7 @@ export function useStartBar({
 
   const bar: OnboardingBar = {
     backDisabled: isCreating,
-    backLabel: closesCard ? undefined : t("What do you want to learn?"),
+    backLabel: closesCard ? undefined : backQuestion?.question || t("What do you want to learn?"),
     // The buddy's step has nothing of the goal to edit.
     end: draft && !editing && !choosingBuddy && (
       <Button
@@ -55,7 +81,7 @@ export function useStartBar({
         {t("Edit")}
       </Button>
     ),
-    onBack: closesCard ? closeCard : onBack,
+    onBack: closesCard ? closeCard : back,
   };
 
   return { bar, buddyPick, closeCard, editing };

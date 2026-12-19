@@ -27,7 +27,6 @@ async function findDraft(prompt: string) {
 }
 
 const QUANTUM: Understanding = {
-  followUps: [],
   goals: [
     {
       countryDependent: false,
@@ -220,10 +219,11 @@ test.describe("Coming back", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Quantum physics" })).toBeVisible();
   });
 
-  test("a goal that can't be read keeps the learner's words to finish, and reads them again", async ({
+  test("an answer travels with the original goal and replaces the pending question", async ({
     page,
   }) => {
     const goal = uniqueWords("help me prepare for my exam on December 10");
+    await stopRuns({ page });
     await sendGoal(page, goal);
 
     await expect(page).toHaveURL(DRAFT_URL);
@@ -231,7 +231,10 @@ test.describe("Coming back", () => {
     const draft = await findDraft(goal);
 
     await prisma.onboardingDraft.update({
-      data: { status: "understood", understanding: { status: "unclear", unclearReason: "exam" } },
+      data: {
+        status: "understood",
+        understanding: { choices: [], question: "Which exam are you taking?", status: "unclear" },
+      },
       where: { id: draft.id },
     });
 
@@ -239,19 +242,64 @@ test.describe("Coming back", () => {
 
     await expect(page.getByRole("heading", { name: "Which exam are you taking?" })).toBeVisible();
 
-    const words = page.getByRole("textbox", { name: "I want to" });
+    const words = page.getByRole("textbox", { name: "In your own words" });
     const send = page.getByRole("button", { name: "Continue" });
 
-    await expect(words).toHaveValue(goal);
+    await expect(words).toHaveValue("");
     await expect(send).toBeDisabled();
 
-    await words.pressSequentially(", the IELTS");
+    await words.fill("IELTS");
     await send.click();
 
-    const finished = `${goal}, the IELTS`;
+    await expect
+      .poll(() => findDraft(goal))
+      .toMatchObject({
+        clarifications: [{ answer: "IELTS", choices: [], question: "Which exam are you taking?" }],
+      });
 
-    await expect(page.getByText(finished)).toBeVisible();
-    await expect.poll(() => prisma.onboardingDraft.count({ where: { prompt: finished } })).toBe(1);
+    await expect(prisma.onboardingDraft.count({ where: { id: draft.id } })).resolves.toBe(0);
+
+    const next = await findDraft(goal);
+
+    await expect(page).toHaveURL(`/start?draft=${next.id}`);
+    await expect(page.getByText(FAILED_READ)).toBeVisible();
+
+    await prisma.onboardingDraft.update({
+      data: {
+        status: "understood",
+        understanding: {
+          choices: ["Academic", "General Training"],
+          question: "Which IELTS test?",
+          status: "unclear",
+        },
+      },
+      where: { id: next.id },
+    });
+
+    await page.reload();
+    await page.getByRole("radio", { name: "Something else" }).click();
+    await words.fill("IELTS Life Skills");
+
+    await expect(send).toBeEnabled();
+
+    await page.getByRole("button", { name: "Back to Which exam are you taking?" }).click();
+
+    await expect(words).toHaveValue("IELTS");
+
+    await send.click();
+
+    await expect(page.getByRole("heading", { name: "Which IELTS test?" })).toBeVisible();
+    await expect(page).toHaveURL(`/start?draft=${next.id}`);
+
+    await page.getByRole("button", { name: "Back to Which exam are you taking?" }).click();
+    await words.fill("TOEFL");
+    await send.click();
+
+    await expect
+      .poll(() => findDraft(goal))
+      .toMatchObject({
+        clarifications: [{ answer: "TOEFL", choices: [], question: "Which exam are you taking?" }],
+      });
   });
 
   test("a start that failed offers to try again, which moves on once the words can be read, and a refresh follows a read to the card", async ({

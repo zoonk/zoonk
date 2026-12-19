@@ -9,6 +9,7 @@ import {
   createMappedGoal,
   mapGoalSkills,
   planReveal,
+  reachProfileQuestion,
   testQuestion,
 } from "./onboarding-fixtures";
 
@@ -29,9 +30,8 @@ async function createGoalBeingMapped({
 }) {
   return goalFixture({
     details: { answered, subject: "algebra", ...(askedForTest && { placementRequested: true }) },
-    // A test is only part of setup before the learner has seen the plan.
-    ...(askedForTest && { planRevealedAt: null }),
     generationRunId: runId,
+    planRevealedAt: null,
     prompt: `learn algebra ${randomUUID()}`,
     title: "Learn algebra",
     userId,
@@ -73,15 +73,13 @@ test.describe("Refreshing mid-onboarding", () => {
 
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-    const purpose = page.getByRole("heading", { name: "What do you want from it?" });
-
-    await expect(purpose).toBeVisible();
+    await reachProfileQuestion(page, "Do you work or study?");
 
     await answerSaved;
 
     await page.reload();
 
-    await expect(purpose).toBeVisible();
+    await reachProfileQuestion(page, "Do you work or study?");
 
     await page.getByRole("button", { name: "More" }).click();
     await page.getByRole("menuitem", { name: /^Start over/u }).click();

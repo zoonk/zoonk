@@ -1,5 +1,5 @@
 import { type Goal, type ProfileQuestion } from "@zoonk/db";
-import { isJsonObject, readStringArray } from "@zoonk/utils/json";
+import { readStringArray } from "@zoonk/utils/json";
 import { type CourseStart, readCourseStart } from "../../goals/course-start-details";
 import { readLanguageAim } from "../../language/aims/language-aims";
 import { isPlacementSkipped } from "../../learner/placement/placement-contract";
@@ -93,23 +93,6 @@ export function isCourseDateSkipped(goal: Pick<StepGoal, "details" | "targetDate
 
 export function isPlacementAhead(details: Record<string, unknown>): boolean {
   return !getAnsweredQuestions(details).includes("placement") && !isPlacementSkipped({ details });
-}
-
-/** A skipped question keeps a null answer. */
-export function getFollowUps(
-  details: Record<string, unknown>,
-): { answer: string | null; question: string }[] {
-  const followUps = details.followUps;
-
-  if (!Array.isArray(followUps)) {
-    return [];
-  }
-
-  return followUps.flatMap((item: unknown) =>
-    isJsonObject(item) && typeof item.question === "string"
-      ? [{ answer: typeof item.answer === "string" ? item.answer : null, question: item.question }]
-      : [],
-  );
 }
 
 /** Course starts already choose subject/depth/order; chapter starts also choose the starting level. */

@@ -9,7 +9,13 @@ export type StartState =
   | { firstQuestion?: string; kind: "questions" }
   | { attemptId?: string; goal: string; kind: "sending"; sentAt: number; words: string }
   /** `editing`: the learner opened what was read of their goal, over the choice of how to start. */
-  | { draft: OnboardingDraftView; editing?: boolean; kind: "draft"; sentAt?: number };
+  | {
+      draft: OnboardingDraftView;
+      editing?: boolean;
+      turn?: number;
+      kind: "draft";
+      sentAt?: number;
+    };
 
 function hasUnreadMaterial({ materialMissing, sources }: OnboardingDraftView): boolean {
   return materialMissing || sources.some((source) => source.readStatus === "unreadable");
@@ -92,7 +98,7 @@ export function getScreenKey({
   state: StartState;
 }): string {
   if (state.kind === "draft") {
-    const shown = state.editing ? "card" : "read";
+    const shown = state.editing ? "card" : (state.turn ?? "read");
     return readShown && state.draft.status === "understood" ? `${state.draft.id}:${shown}` : "wait";
   }
 

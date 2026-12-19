@@ -52,6 +52,7 @@ function useGoalRows({
   timeZone: string;
 }) {
   return useUnderstoodRows(timeZone)({
+    breadth: goal.breadth,
     contentCountry: goal.contentCountry,
     countryAsked,
     cutoff: goal.cutoff,

@@ -112,6 +112,34 @@ type GoalStartFlowProps = {
   unsent?: MaterialStorage;
 };
 
+function draftCreation({
+  busy,
+  creation,
+  draft,
+  draftActions,
+  navigation,
+  startExplanation,
+}: {
+  busy: boolean;
+  creation: ReturnType<typeof useGoalCreation>;
+  draft: OnboardingDraftView;
+  draftActions: ReturnType<typeof useDraftActions>;
+  navigation: OnboardingNavigation;
+  startExplanation: ReturnType<typeof useExplanationStart>["startExplanation"];
+}): React.ComponentProps<typeof DraftScreen>["creation"] {
+  return {
+    error: creation.error,
+    isCreating: busy,
+    run: (run, start) =>
+      creation.create({
+        onCreated: openGoal({ draft, navigation, start }),
+        onLimit: () => void draftActions.loadRead(),
+        run,
+      }),
+    startExplanation,
+  };
+}
+
 function GoalStartFlow({
   actions,
   buddy,
@@ -130,9 +158,8 @@ function GoalStartFlow({
 }: GoalStartFlowProps) {
   const creation = useGoalCreation();
 
-  const [state, setState] = useState<StartState>(() =>
-    getInitialState({ defaultGoal, initialDraft, takesHandedOffGoal }),
-  );
+  const initial = { defaultGoal, initialDraft, takesHandedOffGoal };
+  const [state, setState] = useState<StartState>(() => getInitialState(initial));
 
   const material = useStartMaterial({
     restore: state.kind === "entry",
@@ -169,6 +196,7 @@ function GoalStartFlow({
 
   const submission = useSubmitUnderstanding({
     draftId: state.kind === "draft" ? state.draft.id : null,
+    onAnswerError: creation.setError,
     onDraft: (draft) => {
       material.clear();
       card.showDraft(draft);
@@ -179,9 +207,9 @@ function GoalStartFlow({
       material.markMissing(sourceIds);
       showEntry({ words });
     },
-    onSending: ({ attemptId, goal, sentAt, words }) => {
+    onSending: (sent) => {
       draftActions.cancel();
-      setState({ attemptId, goal, kind: "sending", sentAt, words });
+      setState({ ...sent, kind: "sending" });
     },
     understanding: actions.understanding,
   });
@@ -209,9 +237,11 @@ function GoalStartFlow({
     showEntry({ words: draft.prompt });
   };
 
+  const busy = creation.isCreating || submission.isAnswering;
+
   const { bar, buddyPick, closeCard, editing } = useStartBar({
     buddyPicked,
-    isCreating: creation.isCreating,
+    isCreating: busy,
     onBack: getBack({ editDraft, question: material.question, showEntry, state }),
     setState,
     state,
@@ -250,17 +280,14 @@ function GoalStartFlow({
         {state.kind === "draft" && (
           <DraftScreen
             actions={actions}
-            creation={{
-              error: creation.error,
-              isCreating: creation.isCreating || submission.isSubmitting,
-              run: (run, start) =>
-                creation.create({
-                  onCreated: openGoal({ draft: state.draft, navigation, start }),
-                  onLimit: () => void draftActions.loadRead(),
-                  run,
-                }),
+            creation={draftCreation({
+              busy,
+              creation,
+              draft: state.draft,
+              draftActions,
+              navigation,
               startExplanation,
-            }}
+            })}
             buddy={buddyPick}
             draft={state.draft}
             draftActions={draftActions}
@@ -268,6 +295,8 @@ function GoalStartFlow({
             goalLimit={goalLimit}
             hasAccount={canAttach}
             onBack={() => editDraft(state.draft)}
+            turn={state.turn}
+            onClarify={(answer) => card.clarify(answer, submission.send)}
             onCloseCard={closeCard}
             onReplace={(sources) => goalSend.replace(state.draft, sources)}
             onRewrite={(goal) => goalSend.rewrite({ draft: state.draft, goal })}
