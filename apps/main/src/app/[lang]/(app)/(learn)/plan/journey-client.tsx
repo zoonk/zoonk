@@ -68,8 +68,6 @@ function useGoalStatus({
 
       if (outcome === "saved" && next === "archived") {
         router.push("/today");
-      } else if (outcome === "saved") {
-        router.refresh();
       }
 
       return outcome;
