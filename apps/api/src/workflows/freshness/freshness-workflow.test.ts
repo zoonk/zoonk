@@ -1016,7 +1016,7 @@ describe(freshnessWorkflow, () => {
     }
   });
 
-  it("bounds course search calls while saving the admitted notice sections", async () => {
+  it("teaches every subject a notice adds, with one course search per new course", async () => {
     const subjects = [
       "Anatomy",
       "Botany",
@@ -1122,7 +1122,7 @@ describe(freshnessWorkflow, () => {
       .mocked(generateSearchTerms)
       .mock.calls.filter(([input]) => input.subjects.some(({ kind }) => kind === "course"));
 
-    expect(courseSearches).toHaveLength(6);
+    expect(courseSearches).toHaveLength(subjects.length);
 
     const stored = await prisma.examSkillGraph.findFirstOrThrow({
       where: { examBlueprintId: blueprint.id },
@@ -1137,14 +1137,10 @@ describe(freshnessWorkflow, () => {
     const written = skills.filter(({ name }) => name.startsWith("Apply "));
 
     expect(
-      written.map(({ area, courseIds, lessons }) => ({
-        area,
-        courses: courseIds?.length,
-        lessons,
-      })),
-    ).toStrictEqual(
-      subjects.slice(0, 6).map(({ name }) => ({ area: name, courses: 1, lessons: 10 })),
-    );
+      written
+        .map(({ area, courseIds, lessons }) => ({ area, courses: courseIds?.length, lessons }))
+        .toSorted((first, second) => (first.area ?? "").localeCompare(second.area ?? "")),
+    ).toStrictEqual(subjects.map(({ name }) => ({ area: name, courses: 1, lessons: 10 })));
   });
 
   it("reads an exam's stored notice again on an admin's request, though nothing changed", async () => {

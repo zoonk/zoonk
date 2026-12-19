@@ -1398,6 +1398,8 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
         { compulsory: true, kind: "subject", name: "Redacción indirecta", questions: 30 },
         { compulsory: true, kind: "subject", name: "Pensamiento matemático", questions: 30 },
         { kind: "choice", options: EXANI_MODULES, take: 2 },
+        { kind: "subject", name: "Derecho", questions: 24 },
+        { kind: "subject", name: "Economía", questions: 24 },
       ],
     },
     id: "exani-ii-modules-ceneval-page",

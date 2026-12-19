@@ -561,6 +561,23 @@ describe(toBlueprintContent, () => {
     expect(readWith({ extraction, keep: () => true }).structure.choiceGroups).toStrictEqual([
       { fewest: 1, name: "Dodatkowe", take: 3 },
     ]);
+
+    const lone = blueprintExtraction({
+      ...extraction,
+      choiceGroups: [
+        {
+          fewest: 1,
+          fixedPicks: [{ options: ["Biologia"], passages }],
+          name: "Dodatkowe",
+          passages,
+          take: 2,
+        },
+      ],
+    });
+
+    expect(readWith({ extraction: lone, keep: () => true }).structure.choiceGroups).toStrictEqual([
+      { fixedPicks: [["Biologia"]], name: "Dodatkowe", take: 2 },
+    ]);
   });
 
   it("keeps electives candidates may take any of, or none, claimed without a count", () => {
