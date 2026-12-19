@@ -112,6 +112,12 @@ export const shortWritingTemplate = defineActivityTemplate({
   fields: fieldsSchema,
   id: "shortWriting",
   needsData: false,
+  presentation: {
+    exercise:
+      "Situation, labels and optional originals. Each text box starts empty. The learner must compose their own text.",
+    result:
+      "Submitted writing with feedback selected using criteria and stretch, or the sample and explanation when feedback is unavailable. Samples and criteria are never visible before submission.",
+  },
   preview: true,
   readAnswer: (fields, answer) => {
     const state = readWriting(fields, answer);

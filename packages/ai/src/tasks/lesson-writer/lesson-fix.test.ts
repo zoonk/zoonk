@@ -183,7 +183,7 @@ describe(fixLessonDraft, () => {
       spec: plan,
     });
 
-    expect(userPrompt).not.toContain("Independent fact");
+    expect(userPrompt).toContain("Independent fact");
     expect(data.changedScreens).toStrictEqual([1]);
 
     expect(data.lesson).toStrictEqual({

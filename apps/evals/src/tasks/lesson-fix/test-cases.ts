@@ -6,6 +6,7 @@ import {
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { describeActivityTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { BASE_LESSONS } from "../lesson-quality-check/base-lessons";
+import writing from "../lesson-quality-check/writing.json";
 import { GUITAR_FRETS_LESSON } from "../lesson-writer/guitar-frets-lesson-spec";
 import { GUITAR_FRETS_FIRST_DRAFT, GUITAR_FRETS_FIRST_REVIEW } from "./guitar-frets-case";
 import realLessons from "./real-lessons.json";
@@ -78,6 +79,27 @@ const REAL_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = realLessons.ma
 
 export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
   ...REAL_CASES,
+  {
+    expectations:
+      "Require a count for each time without reassigning earlier commuters to different times.",
+    expected: { screens: [6] },
+    id: "pt-repair-commutes",
+    userInput: {
+      ...(writing.find(({ id }) => id === "pt-writing-times")?.userInput as Omit<
+        LessonFixInput,
+        "activityTemplates" | "problems"
+      >),
+      activityTemplates: describeActivityTemplates(["shortWriting"]),
+      problems: [
+        {
+          problem:
+            "The learner can copy “10, 20, 20, 35 e 35 minutos” directly from the situation and satisfy every criterion without interpreting the repetitions. The bridge explicitly accepts this shortcut: “Há vários jeitos certos: uma lista ou uma frase em palavras.” Instead, show five separately labeled, unordered observations and ask for a message stating how many colleagues have each travel time, without copying the individual records. This requires the learner to account for repetitions while still allowing different wording. Fix: Resolve the practice finding.",
+          screen: 6,
+          source: "review",
+        },
+      ],
+    },
+  },
   {
     expected: { screens: [1, 4] },
     id: "en-temperature-code-problems",

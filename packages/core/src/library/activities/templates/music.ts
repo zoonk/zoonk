@@ -86,6 +86,10 @@ export const keyboardFretboardTemplate = defineActivityTemplate({
     .strict(),
   id: "keyboardFretboard",
   needsData: false,
+  presentation: {
+    exercise: "Instrument starts at start. By-ear tasks play audio without showing the answer.",
+    result: "Target pitches and feedback.",
+  },
   verify: (fields) =>
     [
       new Set(fields.instruments).size !== fields.instruments.length &&
@@ -109,6 +113,10 @@ export const notationPlayerTemplate = defineActivityTemplate({
     .strict(),
   id: "notationPlayer",
   needsData: false,
+  presentation: {
+    exercise: "Rendered staff or tab with playback controls.",
+    result: "Choice feedback.",
+  },
   verify: (fields) =>
     /^K:/mu.test(fields.notation) && /^K:.*\n\s*\S/mu.test(fields.notation)
       ? []
@@ -147,6 +155,10 @@ export const rhythmTapperTemplate = defineActivityTemplate({
   fields: rhythmFields,
   id: "rhythmTapper",
   needsData: false,
+  presentation: {
+    exercise: "Rhythm pattern and timed tapping at the given tempo.",
+    result: "Timing feedback.",
+  },
   verify: (fields) =>
     [
       rhythmHitSteps(fields.pattern).length < 2 &&

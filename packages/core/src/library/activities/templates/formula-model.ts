@@ -185,6 +185,11 @@ export const formulaModelTemplate = defineActivityTemplate({
     }),
   id: "formulaModel",
   needsData: (fields) => !fields.shapes,
+  presentation: {
+    exercise:
+      "Variables at initial, events off. Live drawing or plot and readings. An answer box starts empty and hides its graded output.",
+    result: "Submitted settings and reading. Solution inputs are for reveal only.",
+  },
   preview: true,
   value: modelValue,
   verify: (fields) => [

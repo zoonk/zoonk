@@ -179,3 +179,9 @@ ACTIVITY_TEMPLATES:
 ${formatTemplates(context.activityTemplates)}
 ${formatThematicMaps(context.thematicMaps)}${formatLessonDocuments({ data: formatDataTables(context.data ?? []), material: context.material, sources: context.sources })}`;
 }
+
+export function formatLesson(lesson: { screens: readonly object[]; summary: unknown }): string {
+  const screens = lesson.screens.map((screen, index) => ({ screen: index + 1, ...screen }));
+
+  return JSON.stringify({ screens, summary: lesson.summary }, null, 1);
+}

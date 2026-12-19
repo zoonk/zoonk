@@ -49,6 +49,10 @@ export const numberLineTemplate = defineActivityTemplate({
   fields: numberLineFields,
   id: "numberLine",
   needsData: false,
+  presentation: {
+    exercise: "Dot at start. Learner makes jumps within the range.",
+    result: "Authored moves and landing.",
+  },
   value: (fields) => numberLinePositions(fields).at(-1) ?? null,
   verify: (fields) =>
     [
@@ -94,6 +98,10 @@ export const areaModelTemplate = defineActivityTemplate({
   fields: areaModelFields,
   id: "areaModel",
   needsData: false,
+  presentation: {
+    exercise: "Dimensions and partitioned rectangle or bar.",
+    result: "Computed area or share.",
+  },
   value: (fields) =>
     fields.model === "area" ? fields.width.total * fields.height.total : fields.bar.total,
   verify: (fields) => [
@@ -170,6 +178,11 @@ export const stepSolverTemplate = defineActivityTemplate({
     })),
   id: "stepSolver",
   needsData: false,
+  presentation: {
+    exercise:
+      "Problem then each prompt and its choices. Math is revealed as the learner steps through.",
+    result: "Correct moves and reasoning.",
+  },
   value: (fields, target) => {
     const step = target.output
       ? fields.steps.find((item) => item.id === target.output)

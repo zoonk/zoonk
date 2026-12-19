@@ -114,6 +114,7 @@ type ActivityTemplateDefinition<
   TId extends string,
   TFields extends z.ZodType,
 > = ActivityTemplateHooks<z.output<TFields>, ReadingsFor<TId>> & {
+  presentation: { exercise: string; result: string };
   requiresPractice?: boolean;
   checks: readonly ActivityCheckKind[];
   checksFor?: (fields: z.output<TFields>) => readonly ActivityCheckKind[];

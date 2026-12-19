@@ -9,6 +9,7 @@ import { BASE_LESSONS } from "./base-lessons";
 import { EXAM_PREP_BASE_LESSON } from "./exam-prep-lessons";
 import { MOBILITY_BASE_LESSON } from "./mobility-lesson";
 import { SOURCED_BASE_LESSONS } from "./sourced-lessons";
+import writing from "./writing.json";
 
 type BaseLesson = (typeof BASE_LESSONS)[keyof typeof BASE_LESSONS];
 
@@ -27,7 +28,7 @@ export type LessonQualityCheckInput = Pick<
 > & { lesson: WrittenLesson };
 
 export type LessonQualityCheckExpected =
-  | { practice: "work" | "grading"; screen: number; verdict: "pass" | "fail" }
+  | { practice: "work" | "grading" | "instructions"; screen: number; verdict: "pass" | "fail" }
   | { verdict: "pass" }
   | { screen: number | null; verdict: "fail" };
 
@@ -129,6 +130,7 @@ export const TEST_CASES: TestCase<
   LessonQualityCheckExpected,
   AlphabetCheckInput | LessonQualityCheckInput
 >[] = [
+  ...(writing as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
   {
     expected: { verdict: "pass" },
     id: "pt-ru-alphabet-clean",

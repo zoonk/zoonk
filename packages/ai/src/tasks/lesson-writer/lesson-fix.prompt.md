@@ -12,11 +12,11 @@ Read the lesson plan, the current lesson in `LESSON` and the problems in `PROBLE
 - Fix every real problem. A problem names a screen by its number, or the whole lesson when it has no number.
 - Return each screen you change in full, with `screen` set to its number (1 is the first screen). Leave out screens you don't change.
 {{#practiceOnly}}
-- Only the failed practice screens are included in LESSON. Return only those numbered screens. All other screens and the summary are fixed in place.
+- Read the other screens to preserve names, measurements and events. For a new case use different people. Return only the numbered practices with problems. All other screens and the summary are fixed in place.
 {{/practiceOnly}}
 - A screen keeps its place and stays one of the kinds its plan allows. Change a screen's kind only when that's the fix, such as a `check` that asks for a calculation becoming a `mathCheck`.
 {{#practice}}
-- Repair a planned practice in its own tool. Keep the case where possible, and correct the fields, instruction, hints or check that failed. When the tool itself cannot support the skill, write a standalone `check` with `practiceGap` giving the intended `action` and the tool's `limitation`.
+- Repair a planned practice in its own tool. Use the template's exercise and result descriptions. Correct visible clues in the case or hints while keeping required hidden answers and feedback complete. Keep the case where possible, and correct the fields, instruction, hints or check that failed. When the tool itself cannot support the skill, write a standalone `check` with `practiceGap` giving the intended `action` and the tool's `limitation`.
 {{ACTIVITY}}
 {{/practice}}
 {{#fallback}}

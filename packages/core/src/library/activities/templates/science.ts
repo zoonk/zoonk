@@ -42,6 +42,10 @@ export const processOrderTemplate = defineActivityTemplate({
     .strict(),
   id: "processOrder",
   needsData: false,
+  presentation: {
+    exercise: "Shuffled pieces with text and icons.",
+    result: "Correct sequence and comparison with submitted order.",
+  },
   verify: (fields) =>
     fields.steps
       .slice(1)
@@ -117,6 +121,10 @@ export const moleculeBuilderTemplate = defineActivityTemplate({
   fields: moleculeFields,
   id: "moleculeBuilder",
   needsData: false,
+  presentation: {
+    exercise: "Formula and loose atoms to bond.",
+    result: "Bond completion and result.",
+  },
   value: (fields) => {
     const counts = parseMolecularFormula(fields.formula);
     return counts ? countBonds(counts) : null;
