@@ -38,6 +38,8 @@ function useActiveTab(): LearnTab | null {
 
 type TabsProps = { buddy?: LearnBuddy | null; missions?: LearnTabMissions };
 
+type FrameTabsProps = { activeTab: LearnTab | null; learner: LearnerSummaryState };
+
 function getSummaryTabs(learner: LearnerSummaryState) {
   if (learner.status === "ready") {
     const { buddy, missions, readAt } = learner.summary;
@@ -58,41 +60,13 @@ function useFrameTabs(learner: LearnerSummaryState): TabsProps {
 
 const UNREAD: LearnerSummaryState = { status: "not-loaded" };
 
-function CurrentSideTabs({ buddy, missions }: TabsProps) {
-  return <LearnSideNavigation activeTab={useActiveTab()} buddy={buddy} missions={missions} />;
-}
-
-/** Onboarding has no tab bar: until the plan exists the tabs would only lead to a half-made one. */
-function CurrentBottomTabs({ buddy, missions }: TabsProps) {
-  const activeTab = getPhoneTab(usePathname());
-
-  if (useIsOnboarding()) {
-    return null;
-  }
-
-  return (
-    <LearnBottomNavigation
-      activeTab={activeTab}
-      buddy={buddy}
-      missions={missions}
-      onSearch={openCommandPalette}
-    />
-  );
-}
-
 /** `contents` keeps the bar sticky to the frame. */
 const ONBOARDING_FIRST_PAINT_CLASS =
   "contents [[data-slot=learn-shell-content]:has([data-onboarding-bar])_&]:hidden";
 
-/** A page with its own id has a path only known once it's open, so the tabs are unmarked until then. */
-function LearnerSideTabs({ learner }: { learner: LearnerSummaryState }) {
+function LearnerSideTabs({ activeTab, learner }: FrameTabsProps) {
   const { buddy, missions } = useFrameTabs(learner);
-
-  return (
-    <Suspense fallback={<LearnSideNavigation activeTab={null} buddy={buddy} missions={missions} />}>
-      <CurrentSideTabs buddy={buddy} missions={missions} />
-    </Suspense>
-  );
+  return <LearnSideNavigation activeTab={activeTab} buddy={buddy} missions={missions} />;
 }
 
 /**
@@ -100,7 +74,7 @@ function LearnerSideTabs({ learner }: { learner: LearnerSummaryState }) {
  * wall, so they get the catalog and the prices instead. Until the learner is read, the page's
  * signed-in mark picks which to draw.
  */
-function SideTabs({ learner }: { learner: LearnerSummaryState }) {
+function SideTabs({ activeTab, learner }: FrameTabsProps) {
   if (learner.status === "visitor") {
     return <VisitorSideLinks />;
   }
@@ -112,50 +86,54 @@ function SideTabs({ learner }: { learner: LearnerSummaryState }) {
           <VisitorSideLinks />
         </VisitorLook>
         <div className="signed-in:contents hidden">
-          <LearnerSideTabs learner={learner} />
+          <LearnerSideTabs activeTab={activeTab} learner={learner} />
         </div>
       </>
     );
   }
 
-  return <LearnerSideTabs learner={learner} />;
+  return <LearnerSideTabs activeTab={activeTab} learner={learner} />;
 }
 
-function FrameSideTabs() {
-  return <SideTabs learner={useFrameLearner()} />;
+function FrameSideTabs({ activeTab }: Pick<FrameTabsProps, "activeTab">) {
+  return <SideTabs activeTab={activeTab} learner={useFrameLearner()} />;
 }
 
-export function LearnSideTabs() {
+/** The learner is read under the path, so their tabs arriving never takes the current one's mark away. */
+function CurrentSideTabs() {
+  const activeTab = useActiveTab();
+
   return (
-    <Suspense fallback={<SideTabs learner={UNREAD} />}>
-      <FrameSideTabs />
+    <Suspense fallback={<SideTabs activeTab={activeTab} learner={UNREAD} />}>
+      <FrameSideTabs activeTab={activeTab} />
     </Suspense>
   );
 }
 
-function LearnerBottomTabs({ learner }: { learner: LearnerSummaryState }) {
+/** A page with its own id has a path only known once it's open, so the tabs are unmarked until then. */
+export function LearnSideTabs() {
+  return (
+    <Suspense fallback={<SideTabs activeTab={null} learner={UNREAD} />}>
+      <CurrentSideTabs />
+    </Suspense>
+  );
+}
+
+function LearnerBottomTabs({ activeTab, learner }: FrameTabsProps) {
   const { buddy, missions } = useFrameTabs(learner);
 
   return (
-    <Suspense
-      fallback={
-        <div className={ONBOARDING_FIRST_PAINT_CLASS}>
-          <LearnBottomNavigation
-            activeTab={null}
-            buddy={buddy}
-            missions={missions}
-            onSearch={openCommandPalette}
-          />
-        </div>
-      }
-    >
-      <CurrentBottomTabs buddy={buddy} missions={missions} />
-    </Suspense>
+    <LearnBottomNavigation
+      activeTab={activeTab}
+      buddy={buddy}
+      missions={missions}
+      onSearch={openCommandPalette}
+    />
   );
 }
 
 /** No tab bar for someone without a session: the top bar holds what they can use. */
-function BottomTabs({ learner }: { learner: LearnerSummaryState }) {
+function BottomTabs({ activeTab, learner }: FrameTabsProps) {
   if (learner.status === "visitor") {
     return null;
   }
@@ -163,22 +141,43 @@ function BottomTabs({ learner }: { learner: LearnerSummaryState }) {
   if (learner.status !== "ready") {
     return (
       <div className="signed-in:contents hidden">
-        <LearnerBottomTabs learner={learner} />
+        <LearnerBottomTabs activeTab={activeTab} learner={learner} />
       </div>
     );
   }
 
-  return <LearnerBottomTabs learner={learner} />;
+  return <LearnerBottomTabs activeTab={activeTab} learner={learner} />;
 }
 
-function FrameBottomTabs() {
-  return <BottomTabs learner={useFrameLearner()} />;
+function FrameBottomTabs({ activeTab }: Pick<FrameTabsProps, "activeTab">) {
+  return <BottomTabs activeTab={activeTab} learner={useFrameLearner()} />;
+}
+
+/** Onboarding has no tab bar: until the plan exists the tabs would only lead to a half-made one. */
+function CurrentBottomTabs() {
+  const activeTab = getPhoneTab(usePathname());
+
+  if (useIsOnboarding()) {
+    return null;
+  }
+
+  return (
+    <Suspense fallback={<BottomTabs activeTab={activeTab} learner={UNREAD} />}>
+      <FrameBottomTabs activeTab={activeTab} />
+    </Suspense>
+  );
 }
 
 export function LearnBottomTabs() {
   return (
-    <Suspense fallback={<BottomTabs learner={UNREAD} />}>
-      <FrameBottomTabs />
+    <Suspense
+      fallback={
+        <div className={ONBOARDING_FIRST_PAINT_CLASS}>
+          <BottomTabs activeTab={null} learner={UNREAD} />
+        </div>
+      }
+    >
+      <CurrentBottomTabs />
     </Suspense>
   );
 }
