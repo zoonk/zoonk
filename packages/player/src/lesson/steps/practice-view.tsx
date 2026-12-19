@@ -34,7 +34,9 @@ function PracticeBridge({ content }: { content: Props["content"] }) {
         <LessonQuestion id={labelId}>{bridge.title}</LessonQuestion>
       </div>
       <LessonBody>{bridge.text}</LessonBody>
-      {(content.template === "sheet" || content.template === "formulaModel") && (
+      {(content.template === "sheet" ||
+        content.template === "formulaModel" ||
+        (content.template === "mapExplorer" && content.fields.target)) && (
         <CanvasBoundary>
           <BrowserCanvas
             preview

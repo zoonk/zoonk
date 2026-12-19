@@ -1569,6 +1569,21 @@ msgctxt "cvHifG"
 msgid "This map can’t be shown. Continue to the next screen."
 msgstr "Bu harita gösterilemiyor. Sonraki ekrana geç."
 
+#: src/activities/map-explorer/region-practice.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+#: src/lesson/feedback/lesson-spoken-words.tsx
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "Cevabın"
+
+#: src/activities/map-explorer/region-practice.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "mhiTW7"
+msgid "Correct answer"
+msgstr "Doğru cevap"
+
 #. A place labeled on a map: use its usual name in your language.
 #: src/activities/map-explorer/use-base-map-words.ts
 msgctxt "VH7A0a"
@@ -2946,14 +2961,6 @@ msgid "Position {position}: {item}. Remove."
 msgstr "Sıra {position}: {item}. Kaldır."
 
 #: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-#: src/lesson/feedback/lesson-spoken-words.tsx
-#: src/lesson/steps/lesson-answer-field.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "Cevabın"
-
-#: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"
 msgid "Pick words to build your answer"
 msgstr "Cevabını oluşturmak için kelimeleri seç"
@@ -3354,11 +3361,6 @@ msgstr "Cevabımı açıkla"
 msgctxt "7-wGfI"
 msgid "We couldn’t explain it right now. Try again in a moment."
 msgstr "Şu anda açıklayamadık. Biraz sonra tekrar dene."
-
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "mhiTW7"
-msgid "Correct answer"
-msgstr "Doğru cevap"
 
 #: src/lesson/feedback/lesson-key-points.tsx
 msgctxt "YO_0e_"

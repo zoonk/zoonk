@@ -8,6 +8,7 @@ import {
   type ActivityStepContent,
   getActivityTemplate,
 } from "@zoonk/core/library/activities/activity-templates";
+import { readRegions } from "@zoonk/core/library/activities/map-regions";
 import { type ActivityStepProps } from "../activity-renderer";
 
 export function controlAnswer(values: Record<string, number>): ActivityAnswer {
@@ -28,6 +29,14 @@ export function practiceReady(content: ActivityStepContent, answer: ActivityAnsw
     return true;
   }
 
+  if (content.template === "mapExplorer" && content.fields.target) {
+    return readRegions({
+      answer,
+      baseMapId: content.fields.baseMapId,
+      target: content.fields.target,
+    }).complete;
+  }
+
   if (content.template === "sheet") {
     const state = getActivityTemplate(content.template)?.read(
       content.fields,
@@ -41,6 +50,10 @@ export function practiceReady(content: ActivityStepContent, answer: ActivityAnsw
 }
 
 export function distanceToGoal(content: ActivityStepContent, answer: ActivityAnswer | null) {
+  if (content.template === "mapExplorer" && content.fields.target) {
+    return content.fields.target.count - (answer?.kind === "selection" ? answer.ids.length : 0);
+  }
+
   if (content.template === "sheet") {
     const initial = Object.fromEntries(
       content.fields.rows.filter((row) => row.edit).map((row) => [row.id, row.initial]),
@@ -94,6 +107,10 @@ export function answerOnCanvas({
   ) {
     if (content.template === "patternTester") {
       return { kind: "pattern" as const, pattern: content.fields.solution };
+    }
+
+    if (content.template === "mapExplorer" && content.fields.target) {
+      return answer;
     }
 
     const solution = activityAnswerSchema.safeParse(expected.answer);

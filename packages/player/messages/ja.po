@@ -1569,6 +1569,21 @@ msgctxt "cvHifG"
 msgid "This map can’t be shown. Continue to the next screen."
 msgstr "この地図は表示できません。次の画面に進んでください。"
 
+#: src/activities/map-explorer/region-practice.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+#: src/lesson/feedback/lesson-spoken-words.tsx
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "答え"
+
+#: src/activities/map-explorer/region-practice.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "mhiTW7"
+msgid "Correct answer"
+msgstr "正解"
+
 #. A place labeled on a map: use its usual name in your language.
 #: src/activities/map-explorer/use-base-map-words.ts
 msgctxt "VH7A0a"
@@ -2946,14 +2961,6 @@ msgid "Position {position}: {item}. Remove."
 msgstr "配置{position}：{item}。削除"
 
 #: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-#: src/lesson/feedback/lesson-spoken-words.tsx
-#: src/lesson/steps/lesson-answer-field.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "答え"
-
-#: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"
 msgid "Pick words to build your answer"
 msgstr "単語を選んで答えを作ってください"
@@ -3354,11 +3361,6 @@ msgstr "自分の答えの解説を見る"
 msgctxt "7-wGfI"
 msgid "We couldn’t explain it right now. Try again in a moment."
 msgstr "解説を作成できませんでした。少し待ってからもう一度試してください。"
-
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "mhiTW7"
-msgid "Correct answer"
-msgstr "正解"
 
 #: src/lesson/feedback/lesson-key-points.tsx
 msgctxt "YO_0e_"

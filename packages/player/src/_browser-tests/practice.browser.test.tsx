@@ -1,5 +1,5 @@
 import { type LessonPlaceInput } from "@zoonk/core/lesson-player/lesson-place-contract";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { activityContentFixtures, regionPractice } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { sortCard, valueInput } from "../_test-utils/activity-player";
@@ -19,6 +19,35 @@ function button(name: string | RegExp) {
 }
 
 describe("Hands-on practice", () => {
+  it("allows a tiny district by name, keeps a partial map ungraded and shows both picks on a miss", async () => {
+    const content = {
+      ...regionPractice,
+      fields: {
+        baseMapId: "brazil-states",
+        places: [],
+        target: { count: 2, ids: ["BR-SP", "BR-MG"] },
+      },
+      prompt: "Mark São Paulo and Minas Gerais.",
+    };
+
+    renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
+    await button(/^Start/u).click();
+    const first = page.getByRole("combobox", { name: "Your answer 1/2" });
+    const second = page.getByRole("combobox", { name: "Your answer 2/2" });
+    await first.selectOptions("BR-DF");
+
+    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
+
+    await second.selectOptions("BR-SP");
+    await button(/^Check/u).click();
+
+    await expect.element(page.getByText("Federal District and São Paulo")).toBeVisible();
+
+    await expect
+      .element(page.getByText("São Paulo and Minas Gerais", { exact: true }))
+      .toBeVisible();
+  });
+
   it("waits for a valid allocation and lets a learner explore another split without a verdict or another save", async () => {
     const sheet = activityContentFixtures.sheet;
 

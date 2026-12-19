@@ -21,6 +21,7 @@ import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { BaseMapView, MapFrame, type MapPin } from "./base-map-view";
 import { spreadPins } from "./map-viewport";
+import { RegionPractice } from "./region-practice";
 import { useBaseMapLabels, useBaseMapName, useBaseMapNote } from "./use-base-map-words";
 
 const selectedIdSchema = z.string().nullable();
@@ -245,8 +246,13 @@ function MapUnavailable({ labelId }: { labelId: string }) {
   );
 }
 
-export function MapExplorerActivity({ content, labelId }: MapExplorerProps) {
+export function MapExplorerActivity(props: MapExplorerProps) {
+  const { content, labelId } = props;
   const drawing = useBaseMap(content.fields.baseMapId);
+
+  if (content.fields.target) {
+    return <RegionPractice {...props} drawing={drawing} target={content.fields.target} />;
+  }
 
   return drawing ? (
     <MapCanvas content={content} drawing={drawing} labelId={labelId} />
