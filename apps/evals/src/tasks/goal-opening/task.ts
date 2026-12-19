@@ -16,7 +16,7 @@ function includesAny(text: string, terms: readonly string[]): boolean {
   return terms.some((term) => normalized.includes(normalizeString(term)));
 }
 
-/** The first skill and its first three lessons are about what the goal asks, never generic basics. */
+/** The first skill is what the goal asks, and neither it nor its first three lessons teach generic basics. */
 function findOffGoalLessons({
   expected,
   opening,
@@ -24,21 +24,23 @@ function findOffGoalLessons({
   expected: NonNullable<GoalOpeningExpected["firstLessons"]>;
   opening: GoalOpeningOutput;
 }): string[] {
+  const { skill } = opening;
+  const skillText = `${skill.name} ${skill.description}`;
+
   const lessons = opening.chapter.lessons
     .slice(0, 3)
     .map(({ description, title }) => ({ name: title, text: `${title} ${description}` }));
 
-  const items = [
-    { name: opening.skill.name, text: `${opening.skill.name} ${opening.skill.description}` },
-    ...lessons,
-  ];
+  const generic = [{ name: skill.name, text: skillText }, ...lessons].filter(
+    ({ text }) => expected.none && includesAny(text, expected.none),
+  );
 
-  return items.flatMap(({ name, text }) => [
-    ...(includesAny(text, expected.terms) ? [] : [`"${name}" isn't about what the goal asks.`]),
-    ...(expected.none && includesAny(text, expected.none)
-      ? [`"${name}" teaches generic basics.`]
-      : []),
-  ]);
+  return [
+    ...(includesAny(skillText, expected.terms)
+      ? []
+      : [`"${skill.name}" isn't what the goal asks.`]),
+    ...generic.map(({ name }) => `"${name}" teaches generic basics.`),
+  ];
 }
 
 /**

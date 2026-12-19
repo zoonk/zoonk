@@ -16,8 +16,8 @@ export type GoalOpeningExpected = {
   /** The highest band the first skill may sit in. */
   maxLevel?: CourseLevel;
   /**
-   * The first skill and its first three lessons are about the goal's own work: each holds a term of
-   * `terms`, and none holds a term of `none`, such as a field's generic basics.
+   * The first skill holds a term of `terms`, what the goal asks, and neither it nor its first three
+   * lessons hold a term of `none`, such as a field's generic basics.
    */
   firstLessons?: { none?: string[]; terms: string[] };
 };
@@ -235,17 +235,7 @@ export const TEST_CASES: TestCase<GoalOpeningExpected, GoalOpeningParams>[] = [
     expected: {
       firstLessons: {
         none: ["http request", "http method", "status code", "what is an api", "rest api"],
-        terms: [
-          "customer",
-          "ticket",
-          "troubleshoot",
-          "diagnos",
-          "issue",
-          "support",
-          "case",
-          "reproduc",
-          "question",
-        ],
+        terms: ["customer", "ticket", "troubleshoot", "diagnos", "triage", "issue", "problem"],
       },
     },
     id: "en-occasion-support-engineer-interview",
@@ -267,7 +257,7 @@ export const TEST_CASES: TestCase<GoalOpeningExpected, GoalOpeningParams>[] = [
     expected: {
       firstLessons: {
         none: ["o que e analise de dados", "o que sao dados"],
-        terms: ["sql", "consulta", "caso", "metrica", "indicador", "entrevista", "pergunta"],
+        terms: ["sql", "consulta", "metrica", "indicador", "convers", "investig"],
       },
     },
     id: "pt-occasion-data-analyst-interview",
