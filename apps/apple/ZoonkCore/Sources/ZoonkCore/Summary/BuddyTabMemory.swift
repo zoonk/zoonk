@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// What the buddy's tab drew last: its name and the look its face is drawn from, by their raw values.
@@ -45,10 +46,16 @@ public struct BuddyTabMemory {
     owner?["account"] == accountID ? last : nil
   }
 
-  public func remember(_ tab: RememberedBuddyTab, accountID: String) {
+  /// Before the session is checked, only a credential saved with this tab names its learner: one
+  /// iCloud synchronized from another account's sign-in doesn't.
+  public func tab(forSessionToken token: String) -> RememberedBuddyTab? {
+    owner?["session"] == Self.fingerprint(token) ? last : nil
+  }
+
+  public func remember(_ tab: RememberedBuddyTab, accountID: String, sessionToken: String) {
     var owner = [
-      "account": accountID, "name": tab.name, "kind": tab.kind, "glasses": tab.glasses,
-      "belt": tab.belt,
+      "account": accountID, "session": Self.fingerprint(sessionToken), "name": tab.name,
+      "kind": tab.kind, "glasses": tab.glasses, "belt": tab.belt,
     ]
     owner["energy"] = tab.energy.map { String($0) }
     defaults.set(owner, forKey: key)
@@ -62,5 +69,9 @@ public struct BuddyTabMemory {
 
   public func clear() {
     defaults.removeObject(forKey: key)
+  }
+
+  private static func fingerprint(_ token: String) -> String {
+    SHA256.hash(data: Data(token.utf8)).map { String(format: "%02x", $0) }.joined()
   }
 }

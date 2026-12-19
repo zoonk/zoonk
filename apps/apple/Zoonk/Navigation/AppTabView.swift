@@ -231,9 +231,7 @@ private struct TabLabel: View {
     Label {
       Text(tab.title)
     } icon: {
-      if tab == .stats(.level), let belt = learner.summary.value?.level?.belt,
-        let image = levelImage(belt)
-      {
+      if tab == .stats(.level), let image = levelImage {
         Image(uiImage: image)
       } else {
         Image(systemName: tab.systemImage)
@@ -241,9 +239,18 @@ private struct TabLabel: View {
     }
   }
 
-  private func levelImage(_ belt: ProgressBelt) -> UIImage? {
-    let renderer = ImageRenderer(
-      content: Belt(belt: belt).frame(width: 22).environment(\.colorScheme, colorScheme))
+  /// The belt once the summary says it; a placeholder until then, as main draws it.
+  private var levelImage: UIImage? {
+    guard let summary = learner.summary.value else {
+      return rendered(
+        Image(systemName: tab.systemImage).redacted(reason: .placeholder).frame(width: 22))
+    }
+
+    return summary.level.flatMap { rendered(Belt(belt: $0.belt).frame(width: 22)) }
+  }
+
+  private func rendered(_ content: some View) -> UIImage? {
+    let renderer = ImageRenderer(content: content.environment(\.colorScheme, colorScheme))
     renderer.scale = displayScale
     return renderer.uiImage?.withRenderingMode(.alwaysOriginal)
   }

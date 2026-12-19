@@ -10,7 +10,7 @@ final class SessionStoreTests: XCTestCase {
     defer { try? FileManager.default.removeItem(atPath: suite + ".plist") }
     let memory = BuddyTabMemory(defaults: defaults)
     let milo = buddyTab("Milo", kind: "otto", energy: 82)
-    memory.remember(milo, accountID: "learner")
+    memory.remember(milo, accountID: "learner", sessionToken: "stored-session")
 
     let api = SessionStoreAPIStub(
       currentAccountResult: .success(makeAccount(userID: "learner")),
@@ -41,6 +41,22 @@ final class SessionStoreTests: XCTestCase {
     XCTAssertNil(session.rememberedBuddyTab)
     XCTAssertNil(memory.last)
     XCTAssertNil(credentials.token)
+  }
+
+  @MainActor
+  func testBuddyTabWaitsForTheSessionWhenTheStoredCredentialIsAnotherSignIn() throws {
+    let suite = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString).path
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { try? FileManager.default.removeItem(atPath: suite + ".plist") }
+    let memory = BuddyTabMemory(defaults: defaults)
+    memory.remember(buddyTab("Milo"), accountID: "learner", sessionToken: "learner-session")
+
+    let session = SessionStore(
+      api: SessionStoreAPIStub(currentAccountResult: .success(makeAccount(userID: "other"))),
+      credentialStore: SessionCredentialStoreSpy(token: "synced-other-session"),
+      googleAuthentication: GoogleAuthenticationSpy(), buddyTabMemory: memory)
+
+    XCTAssertNil(session.rememberedBuddyTab)
   }
 
   private func buddyTab(_ name: String, kind: String = "zu", energy: Double? = nil)

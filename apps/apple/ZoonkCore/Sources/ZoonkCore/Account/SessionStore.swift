@@ -43,7 +43,7 @@ public final class SessionStore {
   private let credentialStore: any SessionCredentialStoring
   public let googleAuthentication: any GoogleAuthenticating
   private let buddyTabMemory: BuddyTabMemory?
-  private let hadStoredSessionAtLaunch: Bool
+  private let launchToken: String?
   private let skipsCredentialReconciliation: Bool
   private var interactiveOperationRevision = UUID()
   private var accountRefreshRevision = UUID()
@@ -80,7 +80,7 @@ public final class SessionStore {
     self.googleAuthentication = googleAuthentication
     self.skipsCredentialReconciliation = skipsCredentialReconciliation
     self.buddyTabMemory = buddyTabMemory
-    hadStoredSessionAtLaunch = buddyTabMemory != nil && (try? credentialStore.read()) != nil
+    launchToken = buddyTabMemory == nil ? nil : try? credentialStore.read()
   }
 
   public var account: CurrentAccount? {
@@ -92,13 +92,17 @@ public final class SessionStore {
       return buddyTabMemory?.tab(for: id)
     }
 
-    let restoresStoredSession = restoringToken != nil || (!didRestore && hadStoredSessionAtLaunch)
-    return state == .restoring && restoresStoredSession ? buddyTabMemory?.last : nil
+    guard state == .restoring, let stored = restoringToken ?? (didRestore ? nil : launchToken)
+    else {
+      return nil
+    }
+
+    return buddyTabMemory?.tab(forSessionToken: stored)
   }
 
   public func rememberBuddyTab(_ tab: RememberedBuddyTab, accountID: String) {
-    guard account?.user.id == accountID else { return }
-    buddyTabMemory?.remember(tab, accountID: accountID)
+    guard account?.user.id == accountID, let token else { return }
+    buddyTabMemory?.remember(tab, accountID: accountID, sessionToken: token)
   }
 
   public var authenticatedSession: AuthenticatedSession? {
