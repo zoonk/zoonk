@@ -3,10 +3,11 @@ import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import { NotQuite } from "../../components/not-quite";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { usePracticeProgress } from "../_sandbox/practice-hints";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { BalanceControls } from "./balance-controls";
 import { BalanceEquation } from "./balance-equation";
@@ -26,6 +27,12 @@ import { BalanceScale } from "./balance-scale";
 import { BalanceSteps } from "./balance-steps";
 import { BalanceSymbolic } from "./balance-symbolic";
 import { useBalanceSteps, useEquationText } from "./use-balance-steps";
+
+const panSchema = z.object({ units: z.number(), x: z.number() });
+const balanceSchema = z.object({ left: panSchema, right: panSchema });
+const currentSchema = balanceSchema;
+const historySchema = z.array(balanceSchema);
+const wrongMovesSchema = z.int().nonnegative();
 
 type BalanceProps = ActivityRendererProps<"balance">;
 type Fields = BalanceProps["content"]["fields"];
@@ -62,9 +69,9 @@ function BlockBalance({
   const objects = balanceObjects(fields);
   const toText = useEquationText(objects.unknown.symbol);
   const space = useSentenceSpace();
-  const [history, setHistory] = useState<BalanceState[]>([]);
-  const [current, setCurrent] = useState(start);
-  const [wrongMoves, setWrongMoves] = useState(0);
+  const [history, setHistory] = usePracticeState<BalanceState[]>("history", historySchema, []);
+  const [current, setCurrent] = usePracticeState("current", currentSchema, start);
+  const [wrongMoves, setWrongMoves] = usePracticeState("wrongMoves", wrongMovesSchema, 0);
   const tilt = tiltDegrees(current, solution);
   const sides = toText(current);
 

@@ -1,10 +1,14 @@
 "use client";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import { NotQuite } from "../../components/not-quite";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
 import { usePracticeProgress } from "../_sandbox/practice-hints";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { BalanceEquation } from "./balance-equation";
+
+const reachedSchema = z.int().nonnegative();
+const hintSchema = z.string().nullable();
 
 type SymbolicStep = { equation: string; move: string };
 type WrongMove = { hint: string; move: string };
@@ -38,8 +42,8 @@ export function BalanceSymbolic({
   wrongMoves: readonly WrongMove[];
 }) {
   const t = useExtracted();
-  const [reached, setReached] = useState(0);
-  const [hint, setHint] = useState<string | null>(null);
+  const [reached, setReached] = usePracticeState("reached", reachedSchema, 0);
+  const [hint, setHint] = usePracticeState<string | null>("hint", hintSchema, null);
   const current = steps[reached - 1]?.equation ?? start;
   const next = steps[reached];
 

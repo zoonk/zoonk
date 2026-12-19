@@ -3,7 +3,7 @@ import { getActivityRoundedAnswer } from "@zoonk/core/library/activities/activit
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import {
   ActivityCanvas,
   ActivityCanvasLabel,
@@ -13,6 +13,7 @@ import {
 import { ActivityPlot, ActivityPlotArea, ActivityPlotLine } from "../_components/activity-plot";
 import { computeActivityValue } from "../_utils/compute-activity-value";
 import { controlAnswer, controlPositions } from "../_utils/practice-controls";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import {
   type Interval,
@@ -30,6 +31,8 @@ import {
   DistributionTarget,
   DistributionTicks,
 } from "./distribution-marks";
+
+const localHandlesSchema = z.object({ from: z.number(), to: z.number() });
 
 type DistributionExplorerProps = ActivityRendererProps<"distributionExplorer">;
 type Content = DistributionExplorerProps["content"];
@@ -80,7 +83,10 @@ export function DistributionExplorerActivity({
   const format = useFormatNumber();
   const { check, fields } = content;
   const { distribution } = fields;
-  const [localHandles, setLocalHandles] = useState(() => startingHandles(content, answer));
+
+  const [localHandles, setLocalHandles] = usePracticeState("localHandles", localHandlesSchema, () =>
+    startingHandles(content, answer),
+  );
 
   const handles =
     content.practice && check.kind === "numeric"

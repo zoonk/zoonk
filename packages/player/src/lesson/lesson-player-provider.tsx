@@ -35,7 +35,6 @@ import { useFirstSceneClock } from "./use-first-scene-clock";
 import { useLessonPlayerActions } from "./use-lesson-player-actions";
 import { useLessonSounds } from "./use-lesson-sounds";
 import { usePageLifecycle } from "./use-page-lifecycle";
-import { usePracticeDraft } from "./use-practice-draft";
 import { usePracticeReplay } from "./use-practice-replay";
 import { usePreloadActivityCanvases } from "./use-preload-activity-canvases";
 import { CANT_WRITE_TODAY, isChosenToday } from "./use-today-choice";
@@ -203,9 +202,6 @@ export function LessonPlayerProvider({
   usePreloadBaseMaps(lesson.steps);
   const shown = useMemo(() => showAttemptInView(state), [state]);
   const screen = useMemo(() => getLessonScreen(shown), [shown]);
-
-  const learnerId = adapters.updateLessonPlace ? viewer.learnerId : null;
-  usePracticeDraft({ dispatch, learnerId, screen, state: shown });
 
   const pictureSteps = useMemo(() => Object.values(state.steps), [state.steps]);
 

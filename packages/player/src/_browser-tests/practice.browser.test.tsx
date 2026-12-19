@@ -1,6 +1,8 @@
+import { type LessonPlaceInput } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
+import { sortCard } from "../_test-utils/activity-player";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep, teachingStep } from "../preview/preview-steps";
@@ -55,12 +57,38 @@ describe("Hands-on practice", () => {
     );
   });
 
+  it("resumes unfinished sorting from the last sync on another device", async () => {
+    const content = {
+      ...activityContentFixtures.categorize,
+      practice: activityContentFixtures.sheet.practice,
+    };
+
+    const lesson = buildLesson([activityStep({ content })]);
+    const update = vi.fn(async (_input: LessonPlaceInput) => updateLessonPlace());
+    const adapters = buildAdapters(lesson, { updateLessonPlace: update });
+    const first = renderLessonPlayer({ adapters, lesson });
+    await button(/^Start/u).click();
+    await sortCard({ group: "Same substance", item: "Melting ice" });
+    await button("Hint").click();
+    first.unmount();
+    localStorage.clear();
+    renderLessonPlayer({ adapters, lesson, place: update.mock.lastCall?.[0].place });
+
+    await expect.element(page.getByText("1 of 3 sorted", { exact: true })).toBeVisible();
+
+    await expect
+      .element(page.getByText("Use plus and minus to adjust either amount."))
+      .toBeVisible();
+
+    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
+  });
+
   it("reopens the same allocation and hint without starting another visit on load", async () => {
     const step = activityStep({ content: activityContentFixtures.sheet });
     const lesson = buildLesson([step]);
 
     const first = renderLessonPlayer({
-      adapters: buildAdapters(lesson, { updateLessonPlace }),
+      adapters: buildAdapters(lesson, { updateLessonPlace: async () => null }),
       lesson,
     });
 

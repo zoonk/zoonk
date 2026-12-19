@@ -3,8 +3,10 @@
 import { seededShuffle } from "@zoonk/utils/seeded-random";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { z } from "zod";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivityDragDrop } from "../_components/activity-drag-drop";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { DiagramSlots } from "./diagram-slots";
 import {
@@ -18,6 +20,9 @@ import {
 } from "./labeled-diagram-model";
 import { NameBank } from "./name-bank";
 import { SpotNumber } from "./spot-number";
+
+const placementsSchema = z.record(z.string(), z.string());
+const activeKeySchema = z.string().nullable();
 
 type LabeledDiagramProps = ActivityRendererProps<"labeledDiagram">;
 type Fields = LabeledDiagramProps["content"]["fields"];
@@ -41,9 +46,12 @@ function DiagramBoard({
 }) {
   const t = useExtracted();
   const slots = diagramSlots(fields.parts);
-  const [placements, setPlacements] = useState(() => initialPlacements(answer));
 
-  const [activeKey, setActiveKey] = useState(() =>
+  const [placements, setPlacements] = usePracticeState("placements", placementsSchema, () =>
+    initialPlacements(answer),
+  );
+
+  const [activeKey, setActiveKey] = usePracticeState("activeKey", activeKeySchema, () =>
     nextEmptySlot({ after: null, placements, slots }),
   );
 

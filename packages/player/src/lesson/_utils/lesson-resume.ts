@@ -4,7 +4,7 @@ import { type LessonPlayerState } from "../lesson-player-state";
 import { type LessonRunAnswers, type PlayableLibraryStep } from "../lesson-player-types";
 import { finishScreens, isAtEnd } from "./lesson-end";
 import { enterPosition } from "./lesson-flow";
-import { restorePlace } from "./lesson-place";
+import { restorePlace, restorePractice } from "./lesson-place";
 import { fromRunAnswer } from "./lesson-results";
 import { canSelfCorrect } from "./lesson-steps";
 import { omitKeys, pickKeys } from "./records";
@@ -326,12 +326,12 @@ export function resumeLesson(
   const retry = resumePracticeRetry(resumed, known, state.queue.length);
 
   if (retry) {
-    return retry;
+    return restorePractice(retry);
   }
 
   if (position >= resumed.queue.length) {
     return finishScreens({ ...resumed, position: resumed.queue.length - 1 }, "ready");
   }
 
-  return enterPosition(resumed, position);
+  return restorePractice(enterPosition(resumed, position));
 }

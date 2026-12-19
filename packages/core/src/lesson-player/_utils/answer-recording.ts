@@ -6,6 +6,7 @@ import { getUserProgressCacheTag } from "../../cache/tags";
 import { findSavedAttempt, getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
+import { lessonPlaceSchema } from "../lesson-place-contract";
 import { loadProgressRuns, lockOpenRun } from "./lesson-runs";
 import { type PracticeAnswer, practiceAnswers } from "./practice-answers";
 
@@ -85,6 +86,35 @@ export async function findRunAttempt({
   return { attemptId, saved: key ? await findSavedAttempt({ attemptId, userId }) : null };
 }
 
+export async function finishPractice(
+  client: TransactionClient,
+  {
+    lessonId,
+    run,
+    stepId,
+    userId,
+  }: { lessonId: string; run: Pick<LearningEvent, "startedAt">; stepId: string; userId: string },
+) {
+  const runs = await loadProgressRuns({ client, lessonId, until: run.startedAt, userId });
+
+  await Promise.all(
+    runs.map(async (sitting) => {
+      const place = lessonPlaceSchema.safeParse(sitting.place).data;
+
+      if (place?.stepId !== stepId || place.view !== "exercise") {
+        return;
+      }
+
+      const { draft: _, ...rest } = place;
+
+      await client.learningEvent.update({
+        data: { place: { ...rest, view: "debrief" } },
+        where: { id: sitting.id },
+      });
+    }),
+  );
+}
+
 export async function savePracticeAnswer({
   lessonId,
   run,
@@ -112,6 +142,8 @@ export async function savePracticeAnswer({
     if (closing) {
       return unchanged("closed");
     }
+
+    await finishPractice(tx, { lessonId, run, stepId: submission.stepId, userId });
 
     const current = await tx.learningEvent.findUniqueOrThrow({
       select: { contentIds: true },

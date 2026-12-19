@@ -42,6 +42,10 @@ function fitsView(place: LessonPlace, step: Screen | undefined) {
     return false;
   }
 
+  if (place.draft && (place.view !== "exercise" || place.draft.answer?.kind === "revealed")) {
+    return false;
+  }
+
   if (!place.view) {
     return true;
   }

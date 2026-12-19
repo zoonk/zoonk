@@ -4,6 +4,7 @@ import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { z } from "zod";
 import {
   ACTIVITY_CARD_CLASS,
   ACTIVITY_PRESS_CLASS,
@@ -11,11 +12,15 @@ import {
   ActivityCanvasLabel,
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { ARC_GUTTER, CauseEffectArcs } from "./cause-effect-arcs";
 import { CauseEffectLinkList } from "./cause-effect-link-list";
 import { type Link, compareLinks, hasLink, orderNodes, toggleLink } from "./cause-effect-links";
 import { useCardCenters } from "./use-card-centers";
+
+const learnerLinksSchema = z.array(z.object({ from: z.string(), to: z.string() }));
+const causeIdSchema = z.string().nullable();
 
 type CauseEffectProps = ActivityRendererProps<"causeEffectChain">;
 type ChainNode = CauseEffectProps["content"]["fields"]["nodes"][number];
@@ -115,10 +120,14 @@ export function CauseEffectChainActivity({
   const nodes = orderNodes(fields.nodes);
   const order = nodes.map((node) => node.id);
   const isExploring = phase === "explore";
-  const [learnerLinks, setLearnerLinks] = useState(() => startingLinks({ answer, phase }));
+
+  const [learnerLinks, setLearnerLinks] = usePracticeState("learnerLinks", learnerLinksSchema, () =>
+    startingLinks({ answer, phase }),
+  );
+
   const isLessonChain = learnerLinks === null;
   const links = learnerLinks ?? fields.links;
-  const [causeId, setCauseId] = useState<string | null>(null);
+  const [causeId, setCauseId] = usePracticeState<string | null>("causeId", causeIdSchema, null);
   const [notice, setNotice] = useState("");
   const { centers, containerRef, register } = useCardCenters();
   const isChecked = phase === "checked";

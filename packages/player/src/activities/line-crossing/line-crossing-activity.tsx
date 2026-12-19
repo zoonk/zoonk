@@ -3,9 +3,10 @@
 import { useAppLocale, useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { toSentence } from "@zoonk/utils/locale";
-import { useState } from "react";
+import { z } from "zod";
 import { ActivityCanvas } from "../_components/activity-canvas";
 import { computeActivityValue } from "../_utils/compute-activity-value";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { LineCrossingChart } from "./line-crossing-chart";
 import {
@@ -27,6 +28,8 @@ import {
   useLineWords,
 } from "./line-crossing-parts";
 import { shiftOffset } from "./line-crossing-shift";
+
+const offsetsSchema = z.record(z.string(), z.number());
 
 type LineCrossingProps = ActivityRendererProps<"lineCrossing">;
 type Content = LineCrossingProps["content"];
@@ -105,7 +108,11 @@ export function LineCrossingActivity({
   const space = useSentenceSpace();
   const locale = useAppLocale();
   const { check, fields } = content;
-  const [offsets, setOffsets] = useState(() => restoredOffsets(content, answer));
+
+  const [offsets, setOffsets] = usePracticeState("offsets", offsetsSchema, () =>
+    restoredOffsets(content, answer),
+  );
+
   const isChecked = phase === "checked";
   const axis = shiftAxis(fields.shift.direction);
   const [first, second] = fields.lines;

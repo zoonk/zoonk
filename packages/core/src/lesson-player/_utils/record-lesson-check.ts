@@ -9,7 +9,7 @@ import { recordLessonWindowAnswer } from "../../sessions/_utils/record-lesson-wi
 import { type LessonStepCheckOutcome } from "../check-lesson-step";
 import { type LessonStepCheckInput } from "../contract";
 import { type PlayableLibraryStep } from "../playable-lesson";
-import { findClosingAnswer, savePracticeAnswer } from "./answer-recording";
+import { findClosingAnswer, finishPractice, savePracticeAnswer } from "./answer-recording";
 import { checkSaved, toCheckResult } from "./check-results";
 import { type LessonAnswerVerdict } from "./grade-lesson-answer";
 import { getAnsweredKind, lessonMistakeSnapshot } from "./lesson-mistake-snapshot";
@@ -116,6 +116,10 @@ export async function recordCheck({
       return overtaken ? "overtaken" : null;
     },
     withAnswer: async (transaction, attempt) => {
+      if (step.kind === "activity" && step.content.practice) {
+        await finishPractice(transaction, { lessonId: row.lessonId, run, stepId: row.id, userId });
+      }
+
       if (evidence) {
         await writeLanguageStepEvidence(transaction, evidence);
       }

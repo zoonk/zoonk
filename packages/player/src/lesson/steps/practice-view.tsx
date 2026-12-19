@@ -6,12 +6,14 @@ import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useLayoutEffect } from "react";
 import { PracticeHintsContext, usePracticeHints } from "../../activities/_sandbox/practice-hints";
+import { PracticeWorkContext } from "../../activities/_utils/use-practice-state";
 import { type ActivityStepProps } from "../../activities/activity-renderer";
 import { ActivityStep } from "../../activities/activity-step";
 import { BrowserCanvas, CanvasBoundary } from "../../activities/browser-canvas";
 import { InteractiveStepLayout } from "../../components/step-layouts";
 import { LessonBody, LessonContext, LessonQuestion } from "../_components/lesson-step-text";
 import { LESSON_CONTENT_ID } from "../_utils/lesson-focus";
+import { exerciseDraft } from "../_utils/lesson-place";
 import { useLessonPlayer } from "../lesson-player-context";
 
 type Props = ActivityStepProps & { stepId: string };
@@ -83,7 +85,7 @@ function Debrief({ content, stepId }: Props) {
 
 function PracticeTask(props: Props) {
   const t = useExtracted();
-  const { screen, state } = useLessonPlayer();
+  const { actions, screen, state } = useLessonPlayer();
   const { answer, content, stepId, phase } = props;
   const hints = usePracticeHints({ answer, content, locked: Boolean(props.isLocked), stepId });
   const sandbox = content.template === "codeRunner" || content.template === "sqlPlayground";
@@ -116,19 +118,29 @@ function PracticeTask(props: Props) {
     )
   );
 
+  const work =
+    checked || screen.notebook || screen.practicingAgain
+      ? null
+      : {
+          edit: (key: string, value: string) => actions.editPractice?.(stepId, key, value),
+          work: exerciseDraft(state, stepId)?.work,
+        };
+
   return (
-    <PracticeHintsContext value={checked ? null : hints}>
-      <ActivityStep
-        {...props}
-        isLocked={props.isLocked || state.phase === "checking"}
-        title={title()}
-        before={
-          screen.notebook &&
-          !checked && <LessonContext>{content.practice?.bridge.text}</LessonContext>
-        }
-        after={after}
-      />
-    </PracticeHintsContext>
+    <PracticeWorkContext value={work}>
+      <PracticeHintsContext value={checked ? null : hints}>
+        <ActivityStep
+          {...props}
+          isLocked={props.isLocked || state.phase === "checking"}
+          title={title()}
+          before={
+            screen.notebook &&
+            !checked && <LessonContext>{content.practice?.bridge.text}</LessonContext>
+          }
+          after={after}
+        />
+      </PracticeHintsContext>
+    </PracticeWorkContext>
   );
 }
 

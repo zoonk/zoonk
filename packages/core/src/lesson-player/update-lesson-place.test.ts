@@ -15,6 +15,13 @@ import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
 import { startLibraryLesson } from "./start-library-lesson";
 import { updateLessonPlace } from "./update-lesson-place";
 
+const draft = (revision: number) => ({
+  answer: null,
+  revision,
+  shown: 1,
+  work: { selection: String(revision) },
+});
+
 describe(updateLessonPlace, () => {
   it("reopens the submitted practice after publication replaces every step", async () => {
     const content = {
@@ -35,14 +42,27 @@ describe(updateLessonPlace, () => {
       kind: "activity",
     } as const;
 
+    const exercise = {
+      ...lessonPlace(stepId),
+      draft: draft(1),
+      round: 0,
+      view: "exercise" as const,
+    };
+
+    await updateLessonPlace({ input: { place: exercise, runId }, lessonId });
+
     await expect(
       checkLessonStep({ input: { answer, durationMs: 5000, runId, timeZone: "UTC" }, stepId }),
     ).resolves.toMatchObject({ result: { isCorrect: false }, status: "checked" });
 
     await prisma.step.updateMany({ data: { retiredAt: new Date() }, where: { lessonId } });
+
+    await expect(
+      updateLessonPlace({ input: { place: { ...exercise, draft: draft(2) }, runId }, lessonId }),
+    ).resolves.toStrictEqual({ status: "ignored" });
+
     await libraryStepFixture({ lessonId, position: 0, version: 2 });
     const place = { ...lessonPlace(stepId), round: 0, view: "debrief" as const };
-    await updateLessonPlace({ input: { place, runId }, lessonId });
 
     await expect(getLessonVisit({ lessonId })).resolves.toMatchObject({
       place,
@@ -63,20 +83,35 @@ describe(updateLessonPlace, () => {
     const { id: runId } = await lessonRunFixture({ lessonId, userId: user.id });
     const stepId = stepOfKind(steps, "activity").id;
 
-    const save = (view: "exercise" | "bridge" | "debrief") =>
+    const save = (view: "exercise" | "bridge" | "debrief", revision?: number) =>
       updateLessonPlace({
-        input: { place: { ...lessonPlace(stepId), round: 0, view }, runId },
+        input: {
+          place: {
+            ...lessonPlace(stepId),
+            round: 0,
+            view,
+            ...(revision && { draft: draft(revision) }),
+          },
+          runId,
+        },
         lessonId,
       });
 
-    await Promise.all([save("exercise"), save("bridge")]);
+    await Promise.all([save("exercise", 2), save("exercise", 3), save("bridge")]);
+
+    await expect(save("exercise", 1)).resolves.toStrictEqual({ status: "ignored" });
 
     await expect(getLessonVisit({ lessonId })).resolves.toMatchObject({
-      place: { round: 0, stepId, view: "exercise" },
+      place: { draft: draft(3), round: 0, stepId, view: "exercise" },
       resume: [],
     });
 
     await save("debrief");
+    await save("exercise", 4);
+
+    const visit = await getLessonVisit({ lessonId });
+
+    expect(visit.place?.draft).toBeUndefined();
 
     await expect(
       completeLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId }),

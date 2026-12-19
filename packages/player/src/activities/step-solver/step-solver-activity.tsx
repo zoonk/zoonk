@@ -1,10 +1,11 @@
 "use client";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { computeActivityValue } from "../_utils/compute-activity-value";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import {
   type SolverPicks,
@@ -14,6 +15,8 @@ import {
   picksFromFirst,
 } from "./step-solver-progress";
 import { StepSolverStep, type StepStatus } from "./step-solver-step";
+
+const picksSchema = z.record(z.string(), z.array(z.string()));
 
 type StepSolverProps = ActivityRendererProps<"stepSolver">;
 
@@ -35,7 +38,7 @@ export function StepSolverActivity({
   const t = useExtracted();
   const { check, fields } = content;
 
-  const [picks, setPicks] = useState<SolverPicks>(() =>
+  const [picks, setPicks] = usePracticeState<SolverPicks>("picks", picksSchema, () =>
     answer?.kind === "assignment" ? picksFromFirst(fields.steps, answer.pairs) : {},
   );
 

@@ -9,7 +9,7 @@ import {
   skipSteps,
   startQuickCheck,
 } from "./_utils/lesson-flow";
-import { markHelped, rememberPlace, restorePractice } from "./_utils/lesson-place";
+import { markHelped, rememberPlace } from "./_utils/lesson-place";
 import { isReadStep } from "./_utils/lesson-steps";
 import { rewriteSteps } from "./_utils/rewritten-steps";
 import { placeUnsent, restartChanged, resyncRun, startRun } from "./_utils/run-placement";
@@ -242,7 +242,7 @@ function markActedOn({
 
 function reduceLearnerAction(
   state: LessonPlayerState,
-  action: Exclude<LessonPlayerAction, ServerAction | { type: "engaged" | "practiceRestored" }>,
+  action: Exclude<LessonPlayerAction, ServerAction | { type: "engaged" | "practiceEdited" }>,
 ): LessonPlayerState {
   switch (action.type) {
     case "selectAnswer":
@@ -294,8 +294,13 @@ export function lessonPlayerReducer(
     return reduceServerAction(state, action);
   }
 
-  if (action.type === "practiceRestored") {
-    return restorePractice(state, action);
+  if (action.type === "practiceEdited") {
+    if (state.phase !== "playing" || getCurrentStep(state)?.id !== action.stepId) {
+      return state;
+    }
+
+    const changed = markActedOn({ action, next: { ...state, engaged: true }, state });
+    return rememberPlace(state, changed, false, action);
   }
 
   if (action.type === "engaged") {
