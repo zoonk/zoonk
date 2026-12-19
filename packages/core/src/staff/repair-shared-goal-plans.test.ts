@@ -2,6 +2,7 @@ import { STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE } from "@zoonk/auth/cli-login-cont
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { goalSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
@@ -22,13 +23,18 @@ async function signInStaff(scopes: string[]) {
   vi.mocked(headers).mockResolvedValue(new Headers({ authorization: `Bearer ${accessToken}` }));
 }
 
-async function privateGoal(details: Record<string, unknown>) {
+async function privateGoal(
+  details: Record<string, unknown>,
+  clarifications: { answer: string; choices: string[]; question: string }[] = [],
+) {
   const user = await userFixture();
   const course = await courseFixture({ userId: user.id, visibility: "private" });
+  const draft = await onboardingDraftFixture({ clarifications, userId: user.id });
 
   const goal = await goalFixture({
     details,
     kind: "exam",
+    onboardingDraftId: draft.id,
     primaryCourseId: course.id,
     userId: user.id,
   });
@@ -37,10 +43,10 @@ async function privateGoal(details: Record<string, unknown>) {
 }
 
 describe(repairSharedGoalPlans, () => {
-  it("rebuilds, free for the learner, only the plans a class test or follow-up answers made private", async () => {
+  it("rebuilds, free for the learner, only the plans a class test or answered questions made private", async () => {
     const [classTest, followedUp, classified, withMaterial] = await Promise.all([
       privateGoal({ classTest: true }),
-      privateGoal({ followUps: [{ answer: "Chemistry", question: "Which subjects?" }] }),
+      privateGoal({}, [{ answer: "Chemistry", choices: [], question: "Which subjects?" }]),
       privateGoal({}),
       privateGoal({ classTest: true }),
     ]);

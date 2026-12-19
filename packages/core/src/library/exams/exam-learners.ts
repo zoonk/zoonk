@@ -3,6 +3,8 @@ import { type GoalKind, type ProductWhereInput, prisma } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { inWaves } from "@zoonk/utils/waves";
 import { saveNamedChoices } from "../../exams/choices/save-linked-choices";
+import { findGoalClarifications } from "../../goals/find-goal-clarifications";
+import { type GoalClarification, composeGoalWords } from "../../goals/goal-clarifications";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import {
   refreshGoalTestSummary,
@@ -260,8 +262,8 @@ export async function getResearchGoal(goalId: string) {
       id: true,
       kind: true,
       language: true,
+      onboardingDraftId: true,
       prompt: true,
-      targetDate: true,
       title: true,
       userId: true,
     },
@@ -272,12 +274,13 @@ export async function getResearchGoal(goalId: string) {
     return null;
   }
 
-  const { goalSources, targetDate: _targetDate, ...rest } = goal;
+  const { goalSources, onboardingDraftId: _draftId, ...rest } = goal;
   const details = isJsonObject(goal.details) ? goal.details : {};
 
   return {
     ...rest,
     awaitingCountry: isExamCountryOwed({ details, kind: goal.kind }),
+    clarifications: await findGoalClarifications(goal),
     referenceSyllabi: getReferenceSyllabusNeed(goal),
     uploadIds: goalSources.map((link) => link.sourceId),
   };
@@ -291,12 +294,17 @@ function toResearchedExam({ details, title }: { details: unknown; title: string 
   return name && position ? `${name}, ${position}` : (name ?? title);
 }
 
-/** What the learner typed, after the title onboarding gave it. */
-export function toLearnerWords(goal: { prompt: string; title: string }): string {
-  return `${goal.title}\n${goal.prompt}`;
+/** What the learner typed and answered, after the title onboarding gave it. */
+export function toLearnerWords(goal: {
+  clarifications: readonly GoalClarification[];
+  prompt: string;
+  title: string;
+}): string {
+  return `${goal.title}\n${composeGoalWords(goal)}`;
 }
 
 export function toResearchPlanInput(goal: {
+  clarifications: readonly GoalClarification[];
   contentCountry: string | null;
   details: unknown;
   kind: GoalKind;
