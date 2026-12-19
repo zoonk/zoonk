@@ -103,6 +103,8 @@ data class StartFlowState(
 
 enum class WaitlistOutcome { Joined, SignInRequired, Failed }
 
+private val ANSWERED_DRAFT = setOf(PathOnboardingDraft.Status.UNDERSTANDING, PathOnboardingDraft.Status.UNDERSTOOD)
+
 /**
  * What a goal made from a draft opens: its setup ([Setup], the overview once its required questions are answered), its
  * questions at once ([Personalize], the overview passed), lesson 1 first ([LessonFirst], made with the questions put
@@ -695,13 +697,16 @@ class StartGoalViewModel(
         }
     }
 
-    /** Main's start bar: Back reopens the question answered before this one, with its answer, then the learner's words. */
+    /**
+     * Main's start bar: Back reopens the question answered before this one, with its answer, then the learner's words;
+     * while the next question is read too.
+     */
     fun backFrom(draft: PathOnboardingDraft) {
         val screen = flow.screen as? StartScreen.Draft
         val history =
             draft.clarifications
                 .orEmpty()
-                .takeIf { draft.goalId == null && draft.status == PathOnboardingDraft.Status.UNDERSTOOD }
+                .takeIf { draft.goalId == null && draft.status in ANSWERED_DRAFT }
                 .orEmpty()
         val previous = screen?.turn ?: history.size
         if (screen != null && previous > 0 && previous <= history.size) {
