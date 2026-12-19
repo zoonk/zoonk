@@ -19,7 +19,6 @@ import { levelTestBankWorkflow } from "../language/level-test-bank-workflow";
 import { goalUnderstandingWorkflow } from "./goal-understanding-workflow";
 
 const LEARN: GoalUnderstanding = {
-  followUps: [],
   goals: [
     {
       countryDependent: false,
@@ -87,7 +86,6 @@ async function spanishCertificate() {
 
   mockModels({
     understanding: {
-      followUps: [],
       goals: [
         {
           countryDependent: false,
@@ -171,7 +169,6 @@ describe(goalUnderstandingWorkflow, () => {
   it("checks the exam's dates only for words that name an exam", async () => {
     mockModels({
       understanding: {
-        followUps: [],
         goals: [
           {
             countryDependent: false,
@@ -210,7 +207,6 @@ describe(goalUnderstandingWorkflow, () => {
       goalUnderstandingFixture({
         goal: prompt,
         result: {
-          followUps: [],
           goals: [
             {
               countryDependent: false,
@@ -329,7 +325,6 @@ describe(goalUnderstandingWorkflow, () => {
   it("starts writing a language goal's level test once the card is ready", async () => {
     mockModels({
       understanding: {
-        followUps: [],
         goals: [
           {
             countryDependent: false,
@@ -366,7 +361,6 @@ describe(goalUnderstandingWorkflow, () => {
 
     mockModels({
       understanding: {
-        followUps: [],
         goals: [
           {
             countryDependent: false,

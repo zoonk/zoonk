@@ -274,7 +274,7 @@ describe("onboarding an exam with a choice", () => {
 
   it("never picks for a learner who chose to decide later", async () => {
     const { goal, plan } = await specialtyGoal("passar no concurso da CGU", {
-      followUps: [{ question: "Qual área?" }],
+      examTarget: "position",
     });
 
     await answerPathOnboardingQuestion({
@@ -284,7 +284,7 @@ describe("onboarding an exam with a choice", () => {
 
     await answerPathOnboardingQuestion({
       goalId: goal.id,
-      input: { answers: ["Desenvolvimento de Sistemas"], question: "followUps" },
+      input: { question: "target", target: "Desenvolvimento de Sistemas" },
     });
 
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([]);

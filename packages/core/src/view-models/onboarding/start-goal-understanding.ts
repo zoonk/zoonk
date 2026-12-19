@@ -1,6 +1,5 @@
 import "server-only";
 import { type OnboardingDraft, type TransactionClient } from "@zoonk/db";
-import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getOnboardingDraftsCacheTag } from "../../cache/tags";
 import {
@@ -10,13 +9,23 @@ import {
 import { claimAssistInWrite } from "../../entitlements/claim-usage";
 import { type RefusedUsage, type UsageDecision } from "../../entitlements/contract";
 import { findGuestGoalLimit } from "../../entitlements/find-guest-goal-limit";
+import {
+  type GoalClarification,
+  MAX_CLARIFICATION_ANSWER_LENGTH,
+  readClarifications,
+} from "../../goals/goal-clarifications";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { findOwnSources } from "../../library/sources/own-sources";
 import { getSession } from "../../users/get-session";
-import { completeDraft, toDraftView } from "./_utils/onboarding-draft";
+import {
+  completeDraft,
+  findOwnedDraft,
+  parseStoredUnderstanding,
+  toDraftView,
+} from "./_utils/onboarding-draft";
 import { toPathDraftView } from "./_utils/path-draft-view";
 import { invalidateReleasedSetup, releaseInWrite } from "./_utils/release-setup";
-import { findCompletableUnderstanding } from "./_utils/understanding-cache";
+import { findCompletableUnderstanding, readingKey } from "./_utils/understanding-cache";
 import { type GoalUnderstandingInput, type OnboardingDraftView } from "./onboarding-contract";
 
 export type StartGoalUnderstandingResult =
@@ -31,6 +40,59 @@ type ReadingStart =
   | Exclude<UsageDecision, { status: "allowed" }>
   | { draft: OnboardingDraft; status: "cached" | "claimed" | "followed" };
 
+type ReadingInput = GoalUnderstandingInput & {
+  clarifications: GoalClarification[];
+  answeredAt?: Date;
+};
+
+async function readInput({
+  input,
+  userId,
+}: {
+  input: GoalUnderstandingInput;
+  userId: string;
+}): Promise<ReadingInput | null> {
+  const { answering } = input;
+
+  if (!answering) {
+    return { ...input, clarifications: [] };
+  }
+
+  const answer = answering.answer.trim();
+
+  if (!answer || answer.length > MAX_CLARIFICATION_ANSWER_LENGTH || input.replacing) {
+    return null;
+  }
+
+  const draft = await findOwnedDraft({ draftId: answering.draftId, userId });
+
+  if (!draft || draft.status !== "understood") {
+    return null;
+  }
+
+  const turns = readClarifications(draft.clarifications);
+  const view = parseStoredUnderstanding(draft.understanding);
+  const pending = view?.status === "unclear" ? view : null;
+  const previous = answering.turn === undefined ? pending : turns[answering.turn];
+
+  if (!previous) {
+    return null;
+  }
+
+  const { question, choices } = previous;
+
+  return {
+    answeredAt: draft.updatedAt,
+    answering,
+    clarifications: [...turns.slice(0, answering.turn), { answer, choices, question }],
+    goal: draft.prompt,
+    language: input.language,
+    materialIntent: draft.materialIntent ?? undefined,
+    sourceIds: draft.sourceIds,
+    timeZone: input.timeZone ?? draft.timeZone,
+  };
+}
+
 type SentMaterial = Pick<OnboardingDraft, "materialIntent" | "sourceIds">;
 
 function toDraftData({
@@ -38,12 +100,13 @@ function toDraftData({
   material,
   userId,
 }: {
-  input: GoalUnderstandingInput;
+  input: ReadingInput;
   material: SentMaterial;
   userId: string;
 }) {
   return {
     ...material,
+    clarifications: input.clarifications,
     language: input.language,
     prompt: input.goal,
     timeZone: input.timeZone ?? "UTC",
@@ -64,7 +127,7 @@ async function findDraftBeingRead({
   tx,
   userId,
 }: {
-  input: GoalUnderstandingInput;
+  input: ReadingInput;
   material: SentMaterial;
   tx: TransactionClient;
   userId: string;
@@ -73,12 +136,10 @@ async function findDraftBeingRead({
     where: { language: input.language, status: "understanding", userId },
   });
 
-  const words = normalizeString(input.goal);
+  const words = readingKey({ clarifications: input.clarifications, prompt: input.goal });
 
   return (
-    drafts.find(
-      (draft) => normalizeString(draft.prompt) === words && isSameMaterial(draft, material),
-    ) ?? null
+    drafts.find((draft) => readingKey(draft) === words && isSameMaterial(draft, material)) ?? null
   );
 }
 
@@ -94,7 +155,7 @@ async function startReading({
   cached,
 }: {
   cached: boolean;
-  input: GoalUnderstandingInput;
+  input: ReadingInput;
   material: SentMaterial;
   userId: string;
   viewer: EntitlementViewer | null;
@@ -102,6 +163,22 @@ async function startReading({
   const started = await writeLearnerChange<ReadingStart>(
     { planInputs: Boolean(input.replacing), userId },
     async (tx) => {
+      if (input.answering) {
+        const released = await tx.onboardingDraft.deleteMany({
+          where: {
+            goals: { none: {} },
+            id: input.answering.draftId,
+            status: "understood",
+            updatedAt: input.answeredAt,
+            userId,
+          },
+        });
+
+        if (!released.count) {
+          return unchanged({ status: "conflict" });
+        }
+      }
+
       if (input.replacing && viewer) {
         const release = await releaseInWrite(tx, viewer, input.replacing, "rewrite");
 
@@ -114,7 +191,7 @@ async function startReading({
 
       if (beingRead) {
         const followed = { draft: beingRead, status: "followed" } as const;
-        return input.replacing ? followed : unchanged(followed);
+        return input.replacing || input.answering ? followed : unchanged(followed);
       }
 
       const usage =
@@ -132,7 +209,7 @@ async function startReading({
     },
   );
 
-  if (started.status === "cached" || started.status === "claimed") {
+  if ("draft" in started && (started.status !== "followed" || input.answering)) {
     revalidateCacheTags([
       ...(started.status === "claimed" ? [getAllowanceCacheTag(userId)] : []),
       getOnboardingDraftsCacheTag(userId),
@@ -154,12 +231,18 @@ async function startReading({
  * claim.
  */
 export async function startGoalUnderstanding(
-  input: GoalUnderstandingInput,
+  request: GoalUnderstandingInput,
 ): Promise<StartGoalUnderstandingResult> {
   const session = await getSession();
 
   if (!session) {
     return { status: "unauthorized" };
+  }
+
+  const input = await readInput({ input: request, userId: session.user.id });
+
+  if (!input) {
+    return { status: "conflict" };
   }
 
   const guestLimit = input.replacing ? null : await findGuestGoalLimit();
@@ -189,7 +272,10 @@ export async function startGoalUnderstanding(
       ? null
       : await findCompletableUnderstanding({
           language: input.language,
-          normalizedPrompt: normalizeString(input.goal),
+          normalizedPrompt: readingKey({
+            clarifications: input.clarifications,
+            prompt: input.goal,
+          }),
           now: new Date(),
           userId: session.user.id,
         });

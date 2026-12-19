@@ -1,12 +1,14 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { type GoalUnderstanding, type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { UNCLEAR_REASONS, isUnclearReason } from "@zoonk/utils/goal-clarification";
+import { GOAL_PURPOSES } from "@zoonk/utils/goal-purpose";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
+import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
+import { composeGoalWords, readClarifications } from "../../../goals/goal-clarifications";
 import { ownLevelSchema } from "../../../learner/placement/placement-contract";
-import { ONBOARDING_PURPOSES } from "../onboarding-contract";
 import { isNamedExam } from "./exam-facts";
 
 /** Every field the reading keeps, so a reused reading loses none of them. */
@@ -31,7 +33,7 @@ const understoodGoalFields = {
   level: z.string().optional(),
   nativeLanguage: z.string().optional(),
   ownLevel: ownLevelSchema.optional(),
-  purpose: z.enum(ONBOARDING_PURPOSES).optional(),
+  purpose: z.enum(GOAL_PURPOSES).optional(),
   reason: z.string().optional(),
   role: z.string().optional(),
   subject: z.string(),
@@ -50,21 +52,26 @@ const understoodGoalSchema = z.object(understoodGoalFields);
 const storedUnderstandingSchema = z.discriminatedUnion("route", [
   z.object({ question: z.string(), route: z.literal("explain") }),
   z.object({ instrument: z.string(), route: z.literal("instrument") }),
-  z.object({
-    route: z.literal("unclear"),
-    unclearReason: z.preprocess(
-      (reason) => (isUnclearReason(reason) ? reason : undefined),
-      z.enum(UNCLEAR_REASONS).optional(),
-    ),
-  }),
+  z.object({ choices: z.array(z.string()), question: z.string(), route: z.literal("unclear") }),
   z.object({ route: z.literal("unsafe") }),
-  z.object({
-    followUps: z.array(z.string()),
-    goals: z.array(understoodGoalSchema).min(1),
-    route: z.literal("goals"),
-  }),
+  z.strictObject({ goals: z.array(understoodGoalSchema).min(1), route: z.literal("goals") }),
 ]) satisfies z.ZodType<GoalUnderstanding>;
 
+/** A conversation has no turn limit and can outgrow the database's unique index. */
+export function readingKey({
+  prompt,
+  clarifications: value,
+}: {
+  prompt: string;
+  clarifications: unknown;
+}) {
+  const clarifications = readClarifications(value);
+  const words = normalizeString(composeGoalWords({ clarifications, prompt }));
+
+  return clarifications.length > 0
+    ? `answers:${createHash("sha256").update(words).digest("hex")}`
+    : words;
+}
 type CacheKey = { language: string; normalizedPrompt: string; userId: string };
 
 /** Learner-private reuse lasts one day regardless of prompt version; deployments must not reread stored words automatically. */

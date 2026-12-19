@@ -416,10 +416,7 @@ describe(createPathOnboardingGoals, () => {
 
       expect(again).toStrictEqual([goalId]);
 
-      await expect(findDetails(goalId)).resolves.toMatchObject({
-        materialIntent: "understand",
-        purpose: "other",
-      });
+      await expect(findDetails(goalId)).resolves.toMatchObject({ materialIntent: "understand" });
 
       await expect(findLinkedGoalIds(sourceIds)).resolves.toStrictEqual([[goalId], [goalId]]);
     });

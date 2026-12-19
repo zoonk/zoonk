@@ -40,7 +40,6 @@ async function uploadFixture({
 }
 
 const CACHED_READING = {
-  followUps: [],
   goals: [
     {
       countryDependent: false,
@@ -58,6 +57,80 @@ function countDrafts(userId: string) {
 }
 
 describe(startGoalUnderstanding, () => {
+  it("accepts only one answer to an owned question and carries the original material into the new draft", async () => {
+    const [user, other] = await Promise.all([userFixture(), userFixture()]);
+    const source = await uploadFixture({ title: "My notes", userId: user.id });
+    const pending = { choices: ["Cells", "Genetics"], question: "Which topic?" };
+
+    const draft = await onboardingDraftFixture({
+      materialIntent: "understand",
+      prompt: "My class",
+      sourceIds: [source.id],
+      understanding: { ...pending, status: "unclear" },
+      userId: user.id,
+    });
+
+    const request = {
+      answering: { answer: " Cells ", draftId: draft.id },
+      goal: "Different words",
+      language: "en",
+    };
+
+    mockGuestSession(other.id);
+
+    await expect(startGoalUnderstanding(request)).resolves.toStrictEqual({ status: "conflict" });
+
+    mockGuestSession(user.id);
+
+    const results = await Promise.all([
+      startGoalUnderstanding(request),
+      startGoalUnderstanding(request),
+    ]);
+
+    expect(results.map((result) => result.status).toSorted()).toStrictEqual([
+      "conflict",
+      "understanding",
+    ]);
+
+    await expect(countAssists(user.id)).resolves.toBe(1);
+
+    await expect(
+      prisma.onboardingDraft.findMany({ where: { userId: user.id } }),
+    ).resolves.toMatchObject([
+      {
+        clarifications: [{ ...pending, answer: "Cells" }],
+        materialIntent: "understand",
+        prompt: draft.prompt,
+        sourceIds: [source.id],
+      },
+    ]);
+  });
+
+  it("keeps a question open until its answer is admitted", async () => {
+    const guest = await useGuestOutOfHelp();
+    const pending = { choices: [], question: "What work do you do?" };
+
+    const draft = await onboardingDraftFixture({
+      understanding: { ...pending, status: "unclear" },
+      userId: guest.id,
+    });
+
+    const request = {
+      answering: { answer: "Nurse", draftId: draft.id },
+      goal: draft.prompt,
+      language: "en",
+    };
+
+    await expect(startGoalUnderstanding(request)).resolves.toStrictEqual(GUEST_OUT_OF_HELP);
+
+    await prisma.usageRecord.deleteMany({ where: { kind: "assist", userId: guest.id } });
+
+    await expect(startGoalUnderstanding(request)).resolves.toMatchObject({
+      draft: { clarifications: [{ ...pending, answer: "Nurse" }] },
+      status: "understanding",
+    });
+  });
+
   it("keeps a confirmed setup when a new reading is refused and releases it on admission", async () => {
     const guest = await useGuestOutOfHelp();
     const userId = guest.id;
@@ -102,8 +175,6 @@ describe(startGoalUnderstanding, () => {
     await goalUnderstandingFixture({
       goal,
       result: {
-        dailyMinutes: 20,
-        followUps: ["Which part of your job uses it?"],
         goals: [
           {
             countryDependent: false,
@@ -166,7 +237,6 @@ describe(startGoalUnderstanding, () => {
 
     expect(understanding.goals[0]?.draft.details).toStrictEqual({
       answered: [],
-      followUps: [{ answer: null, question: "Which part of your job uses it?" }],
       level: "intermediate",
       levelNote: "I studied it in college",
       onboardingId: draft?.id,
@@ -188,21 +258,20 @@ describe(startGoalUnderstanding, () => {
     });
   });
 
-  it("starts a path draft with no schedule even when the learner's words included one", async () => {
+  it("reads the goal again when a cached card predates clarification", async () => {
     const user = await userFixture();
     mockSession(user.id);
     const goal = uniqueGoal("Learn biology with twenty minutes after work");
 
     await goalUnderstandingFixture({
       goal,
-      result: { ...CACHED_READING, dailyMinutes: 20, studyTimeNote: "After work" },
+      result: { ...CACHED_READING, followUps: [] },
       userId: user.id,
     });
 
     const result = await startPathGoalUnderstanding({ goal, language: "en" });
 
-    expect(result.status).toBe("understood");
-    expect("draft" in result && result.draft.understanding).not.toHaveProperty("schedule");
+    expect(result.status).toBe("understanding");
   });
 
   it("keeps what an unnamed exam needs when reopening a cached reading", async () => {
@@ -212,12 +281,14 @@ describe(startGoalUnderstanding, () => {
 
     await goalUnderstandingFixture({
       goal,
-      result: { route: "unclear", unclearReason: "exam" },
+      result: { choices: [], question: "Which exam are you taking?", route: "unclear" },
       userId: user.id,
     });
 
     await expect(startPathGoalUnderstanding({ goal, language: "en" })).resolves.toMatchObject({
-      draft: { understanding: { status: "unclear", unclearReason: "exam" } },
+      draft: {
+        understanding: { choices: [], question: "Which exam are you taking?", status: "unclear" },
+      },
       status: "understood",
     });
 
@@ -237,7 +308,6 @@ describe(startGoalUnderstanding, () => {
         goalUnderstandingFixture({
           goal: words[index] ?? "",
           result: {
-            followUps: [],
             goals: [
               {
                 countryDependent: false,
@@ -280,7 +350,6 @@ describe(startGoalUnderstanding, () => {
     await goalUnderstandingFixture({
       goal,
       result: {
-        followUps: [],
         goals: [
           {
             countryDependent: false,
@@ -359,7 +428,6 @@ describe(startGoalUnderstanding, () => {
     await goalUnderstandingFixture({
       goal: known,
       result: {
-        followUps: [],
         goals: [
           {
             countryDependent: false,
@@ -542,7 +610,6 @@ describe(startGoalUnderstanding, () => {
     await goalUnderstandingFixture({
       goal: known,
       result: {
-        followUps: [],
         goals: [
           {
             countryDependent: false,
@@ -612,7 +679,6 @@ describe(startGoalUnderstanding, () => {
       await goalUnderstandingFixture({
         goal,
         result: {
-          followUps: [],
           goals: [
             {
               countryDependent: false,

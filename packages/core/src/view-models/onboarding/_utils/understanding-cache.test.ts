@@ -7,7 +7,6 @@ import { describe, expect, it } from "vitest";
 import { findCachedUnderstanding } from "./understanding-cache";
 
 const RESULT = {
-  followUps: [],
   goals: [
     {
       countryDependent: false,
@@ -37,7 +36,6 @@ describe(findCachedUnderstanding, () => {
     await goalUnderstandingFixture({
       goal,
       result: {
-        followUps: [],
         goals: [
           { countryDependent: false, kind: "learn", subject: "Civil engineering", title: goal },
         ],
@@ -63,7 +61,7 @@ describe(findCachedUnderstanding, () => {
     ).resolves.toBeNull();
   });
 
-  it("reads a reason the app no longer asks about as a plain unclear goal", async () => {
+  it("ignores a cached reading with no question", async () => {
     const user = await userFixture();
     const goal = `write my essay ${randomUUID()}`;
 
@@ -73,10 +71,7 @@ describe(findCachedUnderstanding, () => {
       userId: user.id,
     });
 
-    await expect(readCached({ goal, userId: user.id })).resolves.toStrictEqual({
-      route: "unclear",
-      unclearReason: undefined,
-    });
+    await expect(readCached({ goal, userId: user.id })).resolves.toBeNull();
   });
 
   it("reuses today's reading whatever prompt version wrote it", async () => {

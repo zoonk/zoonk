@@ -229,9 +229,7 @@ function withCardMaterialIntent({
   }
 
   const withIntent = { ...details, materialIntent: material.materialIntent };
-  const needsPurpose = material.materialIntent === "understand" && !details.purpose;
-
-  return { ...draft, details: needsPurpose ? { ...withIntent, purpose: "other" } : withIntent };
+  return { ...draft, details: withIntent };
 }
 
 /** What resolves is linked: material that no longer names one of the learner's uploads is left out. */

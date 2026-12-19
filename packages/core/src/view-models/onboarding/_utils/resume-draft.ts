@@ -27,11 +27,10 @@ export async function findResumeDraft(userId: string): Promise<ResumeDraft | nul
     LIMIT ${RECENT_DRAFTS}`;
 
   // An understood draft routed elsewhere, such as to an explanation, already has its answer.
-  const open = drafts.find(
-    (draft) =>
-      draft.status !== "understood" ||
-      parseStoredUnderstanding(draft.understanding)?.status === "goals",
-  );
+  const open = drafts.find((draft) => {
+    const view = parseStoredUnderstanding(draft.understanding);
+    return draft.status !== "understood" || view?.status === "goals" || view?.status === "unclear";
+  });
 
   return open ? { draftId: open.id, prompt: open.prompt } : null;
 }

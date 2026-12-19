@@ -1,6 +1,5 @@
 import "server-only";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
-import { UNCLEAR_REASONS } from "@zoonk/utils/goal-clarification";
 import { GOAL_PURPOSES } from "@zoonk/utils/goal-purpose";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { Output, generateText } from "ai";
@@ -47,14 +46,13 @@ const goalSchema = z.object({
   examSubjects: z.array(z.string()),
   examTarget: z.enum(["admission", "score", "position"]).nullable(),
   examYear: z.number().nullable(),
-  followUps: z.array(z.string()),
   institution: z.string(),
   kind: z.enum(["learn", "exam", "language"]),
   languageFocus: z.enum(LANGUAGE_FOCUSES).nullable(),
   level: z.string(),
   nativeLanguage: z.string(),
   ownLevel: z.enum(["none", "basic", "intermediate", "advanced"]).nullable(),
-  purpose: z.enum([...GOAL_PURPOSES, "other"]).nullable(),
+  purpose: z.enum(GOAL_PURPOSES).nullable(),
   reason: z.string(),
   role: z.string(),
   subject: z.string(),
@@ -67,11 +65,17 @@ const goalSchema = z.object({
   title: z.string(),
 });
 
+// oxlint-disable-next-line eslint/sort-keys -- The model decides whether to ask before writing any goals.
 const materialSchema = z.object({
-  goals: z.array(goalSchema),
-  instrument: z.string(),
+  route: z
+    .enum(["goals", "explain", "instrument", "unsafe", "unclear"])
+    .describe(
+      "A subject alone, including music, is goals. Keep a clear goal even beside unnamed finals. A job at a specific company is unclear unless they say which occasion. Studying for a role never implies an interview.",
+    ),
   question: z.string(),
-  route: z.enum(["goals", "explain", "instrument", "unsafe", "unclear"]),
+  choices: z.array(z.string()),
+  instrument: z.string(),
+  goals: z.array(goalSchema),
 }) satisfies z.ZodType<RawGoalUnderstanding>;
 
 /**
@@ -80,7 +84,6 @@ const materialSchema = z.object({
  */
 const wordsSchema = materialSchema.extend({
   goals: z.array(goalSchema.extend({ classTest: z.boolean() })),
-  unclearReason: z.enum(UNCLEAR_REASONS).nullable(),
 }) satisfies z.ZodType<RawGoalUnderstanding>;
 
 type GoalMaterial = {
@@ -94,6 +97,7 @@ type GoalMaterial = {
 };
 
 export type UnderstandGoalInput = {
+  clarifications?: string;
   goal: string;
   language: string;
   material?: GoalMaterial | null;
@@ -143,7 +147,12 @@ function getSystemPrompt({
 
 function toUntrustedFields(input: UnderstandGoalInput): Record<string, string> {
   const overview = getMaterialPrompt(input.material)?.overview;
-  return overview ? { GOAL: input.goal, MATERIAL: overview } : { GOAL: input.goal };
+
+  return {
+    GOAL: input.goal,
+    ...(input.clarifications && { CLARIFICATIONS: input.clarifications }),
+    ...(overview && { MATERIAL: overview }),
+  };
 }
 
 const WEEKDAY = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long" });
@@ -230,7 +239,7 @@ export const goalRouteClassifier = {
     explain: "A one-off question about how or why something works or what something means.",
     goals: "Something to study for: an exam, a language, a subject, a skill or a project.",
     instrument: "Learning to play a musical instrument or to sing.",
-    unclear: "Doesn't say what to learn, or asks for something other than learning.",
+    unclear: "The subject is missing or different readings would materially change the plan.",
     unsafe: "A harmful goal, gambling or cheating.",
   } satisfies Record<RawGoalUnderstanding["route"], string>,
   toInput: toUntrustedFields,

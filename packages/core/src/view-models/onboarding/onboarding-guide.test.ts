@@ -48,7 +48,7 @@ describe("the onboarding guide", () => {
     const goal = await createGoal();
     const first = await readOnboarding(goal.id);
 
-    expect(first.steps.slice(0, 3)).toStrictEqual(["buddy", "level", "purpose"]);
+    expect(first.steps.slice(0, 2)).toStrictEqual(["buddy", "level"]);
 
     expect(first.guide).toMatchObject({
       firstGoal: true,
@@ -62,7 +62,7 @@ describe("the onboarding guide", () => {
       ],
     });
 
-    expect(first.guide.planQuestions).toBeGreaterThan(1);
+    expect(first.guide.planQuestions).toBe(1);
     expect(first.guide.aboutYouQuestions).toBeGreaterThan(1);
 
     const second = await createGoal();

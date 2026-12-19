@@ -3,7 +3,7 @@ import { z } from "zod";
 /** A typed answer to one question: room for a sentence or two, well inside a goal's details. */
 export const MAX_CLARIFICATION_ANSWER_LENGTH = 500;
 
-const goalClarificationSchema = z.object({
+export const goalClarificationSchema = z.object({
   answer: z.string(),
   choices: z.array(z.string()),
   question: z.string(),

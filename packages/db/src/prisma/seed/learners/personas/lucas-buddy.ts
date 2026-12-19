@@ -68,7 +68,7 @@ export const lucasBuddy: SeedLearner = {
     course: physicsCourse,
     createdDay: -18,
     details: {
-      answered: ["purpose", "targetDate", "level", "buddy", "placement"],
+      answered: ["level", "buddy", "placement"],
       level: "none",
       levelNote: t("nothing yet", "nada ainda"),
       purpose: "overview",

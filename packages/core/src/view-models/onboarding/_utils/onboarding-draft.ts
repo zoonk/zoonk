@@ -2,7 +2,7 @@ import "server-only";
 import { type GoalUnderstanding } from "@zoonk/ai/tasks/goals/understand-goal";
 import { type OnboardingDraft, type TransactionClient, prisma } from "@zoonk/db";
 import { getLanguageCountry } from "@zoonk/utils/countries";
-import { isUnclearReason } from "@zoonk/utils/goal-clarification";
+import { readGoalPurpose } from "@zoonk/utils/goal-purpose";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -20,6 +20,7 @@ import {
   loadRecentCountries,
 } from "../../../goals/_utils/country-suggestions";
 import { defaultDisplayName } from "../../../goals/_utils/goal-display-name";
+import { readClarifications } from "../../../goals/goal-clarifications";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { getRequestInstant } from "../../../learner/facts/request-instant";
 import { toIsoDate } from "../../../plans/path/plan-date";
@@ -86,6 +87,12 @@ function readStoredGoal(goal: unknown): unknown {
 
   const { dailyMinutes: _dailyMinutes, targetDate, ...fields } = goal.draft;
 
+  if (isJsonObject(fields.details)) {
+    const { followUps: _questions, purpose, ...details } = fields.details;
+    const kept = readGoalPurpose(purpose);
+    fields.details = kept ? { ...details, purpose: kept } : details;
+  }
+
   return {
     ...goal,
     draft: { ...fields, ...(fields.kind === "exam" && { targetDate }) },
@@ -94,23 +101,18 @@ function readStoredGoal(goal: unknown): unknown {
 }
 
 function readStoredShape(value: unknown): unknown {
-  if (!isJsonObject(value)) {
-    return value;
-  }
-
-  if (value.status === "goals" && Array.isArray(value.goals)) {
+  if (isJsonObject(value) && value.status === "goals" && Array.isArray(value.goals)) {
     return { ...value, goals: value.goals.map(readStoredGoal) };
   }
 
-  const { unclearReason, ...rest } = value;
-  return isUnclearReason(unclearReason) ? value : rest;
+  return isJsonObject(value) && value.status === "unclear" && !value.question
+    ? { choices: [], question: "", status: "unclear" }
+    : value;
 }
 
 /** A stored understanding is read back through its contract, so an old shape can't leak out. */
 export function parseStoredUnderstanding(value: unknown): GoalUnderstandingView | null {
-  const stored = readStoredShape(value);
-
-  const parsed = goalUnderstandingViewSchema.safeParse(stored).data;
+  const parsed = goalUnderstandingViewSchema.safeParse(readStoredShape(value)).data;
 
   if (!parsed || parsed.status !== "goals") {
     return parsed ?? null;
@@ -241,8 +243,11 @@ export async function toDraftView({
     readDraftOpening({ draft, goalId, understanding }),
   ]);
 
+  const clarifications = readClarifications(draft.clarifications);
+
   return {
     ...opening,
+    ...(clarifications.length > 0 && { clarifications }),
     activeGoalsLeft,
     generationId: draft.runId,
     goalId,

@@ -6,12 +6,21 @@ import { normalizeString } from "@zoonk/utils/string";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getOnboardingDraftsCacheTag } from "../../cache/tags";
+import {
+  type GoalClarification,
+  composeGoalWords,
+  readClarifications,
+} from "../../goals/goal-clarifications";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { isUnsafePrompt } from "../../library/identity/course-intent";
 import { loadDraftMaterial } from "./_utils/draft-material";
 import { type ExamLookup, type FoundExam, listExamLookups } from "./_utils/exam-facts";
 import { completeDraft, parseStoredUnderstanding } from "./_utils/onboarding-draft";
-import { findCachedUnderstanding, saveUnderstanding } from "./_utils/understanding-cache";
+import {
+  findCachedUnderstanding,
+  readingKey,
+  saveUnderstanding,
+} from "./_utils/understanding-cache";
 import { getLearnerToday } from "./_utils/understanding-view";
 import { type MaterialIntent } from "./onboarding-contract";
 import { formatReadingMaterial } from "./reading-material";
@@ -32,6 +41,7 @@ export { readWordedExam } from "./_utils/worded-exam";
 
 /** System-workflow input only, after prepareGoalUnderstandingRun authorized the learner; does not read a session. */
 export type UnderstandingRunDraft = {
+  clarifications: GoalClarification[];
   id: string;
   language: string;
   materialIntent: MaterialIntent | null;
@@ -56,8 +66,9 @@ const SERVICE_TIER = chooseServiceTier({ wait: "learner" });
 export async function loadUnderstandingDraft(
   draftId: string,
 ): Promise<UnderstandingRunDraft | null> {
-  return prisma.onboardingDraft.findUnique({
+  const draft = await prisma.onboardingDraft.findUnique({
     select: {
+      clarifications: true,
       id: true,
       language: true,
       materialIntent: true,
@@ -69,6 +80,8 @@ export async function loadUnderstandingDraft(
     },
     where: { id: draftId },
   });
+
+  return draft && { ...draft, clarifications: readClarifications(draft.clarifications) };
 }
 
 /** Retain the run identity so refreshes follow it without starting another. */
@@ -118,7 +131,7 @@ function toReading({
     language: draft.language,
     today: getLearnerToday(draft.timeZone),
     understanding: result,
-    words: draft.prompt,
+    words: composeGoalWords(draft),
   });
 
   if (!hasMaterial(draft)) {
@@ -126,7 +139,7 @@ function toReading({
   }
 
   // A test on the learner's own material has no public dates, but a public exam they name does.
-  const words = normalizeString(draft.prompt);
+  const words = normalizeString(composeGoalWords(draft));
 
   return {
     exams: exams.map((lookup) =>
@@ -147,7 +160,7 @@ export async function findKeptReading(draft: UnderstandingRunDraft): Promise<Goa
 
   const cached = await findCachedUnderstanding({
     language: draft.language,
-    normalizedPrompt: normalizeString(draft.prompt),
+    normalizedPrompt: readingKey(draft),
     now: new Date(),
     userId: draft.userId,
   });
@@ -164,6 +177,8 @@ async function readMaterial(draft: UnderstandingRunDraft) {
 export async function understandGoalWords(draft: UnderstandingRunDraft): Promise<UnderstoodWords> {
   const understood = await understandGoal({
     analytics: { contentScope: "personal", distinctId: draft.userId },
+    clarifications:
+      composeGoalWords({ clarifications: draft.clarifications, prompt: "" }).trim() || undefined,
     goal: draft.prompt,
     language: draft.language,
     material: hasMaterial(draft) ? await readMaterial(draft) : null,
@@ -177,7 +192,7 @@ export async function understandGoalWords(draft: UnderstandingRunDraft): Promise
 }
 
 export async function isUnsafeGoal(draft: UnderstandingRunDraft): Promise<boolean> {
-  return isUnsafePrompt({ prompt: draft.prompt, userId: draft.userId });
+  return isUnsafePrompt({ prompt: composeGoalWords(draft), userId: draft.userId });
 }
 
 /** A declined unsafe intent overrides the understanding route; a reading of the words alone is kept for the learner's same words today. */
@@ -195,7 +210,7 @@ export async function saveGoalReading({
   if (!hasMaterial(draft)) {
     await saveUnderstanding({
       language: draft.language,
-      normalizedPrompt: normalizeString(draft.prompt),
+      normalizedPrompt: readingKey(draft),
       provenance: words.provenance,
       result,
       userId: draft.userId,

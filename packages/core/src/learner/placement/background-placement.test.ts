@@ -72,7 +72,6 @@ async function answer(
 }
 
 async function answerAsNurseUpToTheLastScreen(goalId: string, kind: "exam" | "learn" = "exam") {
-  await answer(goalId, { purpose: "deep", question: "purpose" });
   await answer(goalId, { level: "none", question: "level" });
 
   if (kind === "exam") {
@@ -173,7 +172,6 @@ describe("a background in the goal's field", () => {
     mockVerdict(true);
     const { goalId } = await startGoal();
 
-    await answer(goalId, { purpose: "deep", question: "purpose" });
     await answer(goalId, { level: "none", question: "level" });
 
     await answer(goalId, {
@@ -264,7 +262,6 @@ describe("a background in the goal's field", () => {
     mockVerdict(true);
     const { goalId } = await startGoal();
 
-    await answer(goalId, { purpose: "deep", question: "purpose" });
     await answer(goalId, { level: "none", question: "level" });
 
     await answer(goalId, {
@@ -299,7 +296,7 @@ describe("a background in the goal's field", () => {
     vi.mocked(judgeBackgroundPlacement).mockClear();
 
     const next = await createPathOnboardingGoals({
-      goals: [draft({ answered: ["purpose", "level"], level: "none", purpose: "deep" })],
+      goals: [draft({ answered: ["level"], level: "none", purpose: "deep" })],
     });
 
     const nextId = next.status === "created" ? (next.goals[0]?.id ?? "") : "";
@@ -357,10 +354,10 @@ describe("the work answer a goal already gave", () => {
   });
 
   it("saves a work goal's current role as the learner's job", async () => {
-    const { goalId, user } = await startGoal();
-
-    await answer(goalId, { purpose: "work", question: "purpose" });
-    await answer(goalId, { question: "role", role: "  ICU nurse ", tasks: "read lab trends" });
+    const { user } = await startGoal(
+      { purpose: "work", role: "  ICU nurse ", tasks: "read lab trends" },
+      "learn",
+    );
 
     const fact = await prisma.memoryFact.findFirstOrThrow({
       where: { sourceRef: { equals: "work", path: ["id"] }, status: "active", userId: user.id },
@@ -388,10 +385,10 @@ describe("the work answer a goal already gave", () => {
   });
 
   it("leaves a career change's current role to the learner, since it may be what they study", async () => {
-    const { goalId, user } = await startGoal();
-
-    await answer(goalId, { purpose: "careerChange", question: "purpose" });
-    await answer(goalId, { question: "role", role: "student", targetPosition: "Nurse" });
+    const { user } = await startGoal(
+      { purpose: "careerChange", role: "student", targetPosition: "Nurse" },
+      "learn",
+    );
 
     await expect(prisma.profileAnswer.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
@@ -404,8 +401,9 @@ describe("the work answer a goal already gave", () => {
       question: "work",
     });
 
-    await answer(own.goalId, { purpose: "work", question: "purpose" });
-    await answer(own.goalId, { question: "role", role: "Pharmacist" });
+    await createPathOnboardingGoals({
+      goals: [draft({ purpose: "work", role: "Pharmacist" }, "learn")],
+    });
 
     await expect(
       prisma.memoryFact.findFirst({

@@ -56,10 +56,10 @@ describe(getOnboardingResume, () => {
     },
   );
 
-  it("doesn't bring back a declined or unclear goal", async () => {
+  it("doesn't bring back a declined goal", async () => {
     const user = await signedInGuest();
 
-    await onboardingDraftFixture({ understanding: { status: "unclear" }, userId: user.id });
+    await onboardingDraftFixture({ understanding: { status: "unsafe" }, userId: user.id });
 
     await expect(getOnboardingResume()).resolves.toStrictEqual({ resume: null, status: "ready" });
   });

@@ -1,10 +1,10 @@
-import { UNCLEAR_REASONS } from "@zoonk/utils/goal-clarification";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { targetCutoffSchema } from "../../exams/cutoffs/target-cutoff-contract";
 import { goalContentCountrySchema, suggestedCountriesSchema } from "../../goals/country-contract";
 import { GOAL_BREADTHS } from "../../goals/goal-breadth";
+import { goalClarificationSchema } from "../../goals/goal-clarifications";
 import { goalDraftSchema, regionChoiceSchema } from "../../goals/goal-contract";
 import { pathGoalDraftSchema } from "../../goals/goal-path-contract";
 import { languageAimViewSchema } from "../../language/aims/language-aim-schemas";
@@ -59,7 +59,7 @@ const understoodGoalSchema = z
       .optional()
       .meta({
         description:
-          "Learn goals only: whether the words ask for a whole subject (`field`) or one bounded thing inside one (`bounded`). The goal takes it from the stored card, never from a request",
+          "Learn goals only: whether the words ask for a whole subject (`field`) or one bounded topic or occasion (`bounded`). The goal takes it from the stored card, never from a request",
       }),
     contentCountry: goalContentCountrySchema.nullable().optional(),
     countryDependent: z.boolean().optional(),
@@ -140,17 +140,18 @@ export const goalUnderstandingViewSchema = z
       status: z.literal("instrument"),
     }),
     z.object({
-      status: z
-        .enum(["unclear", "unsafe"])
-        .meta({ description: "Too vague to plan, or a goal the app declines" }),
-      unclearReason: z
-        .enum(UNCLEAR_REASONS)
-        .optional()
+      choices: z
+        .array(z.string())
+        .meta({ description: "Suggested answers. Empty for a free-text answer." }),
+      question: z
+        .string()
         .meta({
           description:
-            "Why a goal is unclear. An exam lacks a name or subject, or the goal is vague. Absent on older readings and declined goals.",
+            "The next question in the learner’s language. Empty for an older draft that needs the learner’s words again.",
         }),
+      status: z.literal("unclear"),
     }),
+    z.object({ status: z.literal("unsafe") }),
   ])
   .meta({ id: "GoalUnderstanding" }) satisfies z.ZodType<GoalUnderstandingView>;
 
@@ -184,6 +185,12 @@ export const onboardingDraftViewSchema = z
       .meta({
         description:
           "How many more goals the learner's plan follows now: its cap less the active goals they follow, read with this response; null on Plus. Only this many of the card's first goals can start now, so send only those; the card still returns the rest, which need Plus, and they stay on the draft to start from the learner's goals once one of the card's goals has started and another fits. At 0, the plan follows no more goals. When `goalId` is set, the draft already started that goal.",
+      }),
+    clarifications: z
+      .array(goalClarificationSchema.meta({ id: "GoalClarification" }))
+      .optional()
+      .meta({
+        description: "Questions already answered in order, when the learner clarified their goal.",
       }),
     generationId: z
       .string()
@@ -269,6 +276,7 @@ const pathGoalUnderstandingViewSchema = z
     goalUnderstandingViewSchema.options[1],
     goalUnderstandingViewSchema.options[2],
     goalUnderstandingViewSchema.options[3],
+    goalUnderstandingViewSchema.options[4],
   ])
   .meta({ id: "PathGoalUnderstanding" });
 
