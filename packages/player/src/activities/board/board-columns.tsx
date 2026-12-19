@@ -1,5 +1,6 @@
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ProgressIndicator, ProgressRoot, ProgressTrack } from "@zoonk/ui/components/progress";
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, XIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
@@ -95,46 +96,58 @@ export function Cards({ cards }: { cards: Card[] }) {
 
 type Group = { label: string; items: Card[]; place?: () => void };
 
-export function Columns({ groups, height }: { groups: Group[]; height?: string }) {
+function BoardColumn({ group, height }: { group: Group; height?: string }) {
   const format = useFormatter();
+  const { label, items, place } = group;
+
+  const cardsHeight: CSSPropertiesWithVariables | undefined = height
+    ? { "--cards-height": height }
+    : undefined;
+
+  const heading = (
+    <>
+      {label}
+      <span className="text-foreground font-mono">{format.number(items.length)}</span>
+    </>
+  );
+
+  const style = "flex w-full items-center justify-between gap-1 text-sm wrap-anywhere";
 
   return (
-    <dl className="grid grid-cols-3 grid-rows-[auto_1fr] gap-2">
-      {groups.map(({ label, items, place }) => {
-        const heading = (
-          <>
-            {label}
-            <span className="text-foreground font-mono">{format.number(items.length)}</span>
-          </>
-        );
+    <div className="row-span-2 grid grid-rows-subgrid @max-[19em]:flex @max-[19em]:flex-col @max-[19em]:gap-2">
+      <dt className="text-muted-foreground flex items-end border-b pb-2">
+        {place ? (
+          <button
+            type="button"
+            onClick={place}
+            className={cn(
+              style,
+              ACTIVITY_PRESS_CLASS,
+              "border-viz-accent bg-viz-accent-soft text-foreground cursor-pointer rounded-xl border border-dashed px-2 font-medium",
+            )}
+          >
+            {heading}
+          </button>
+        ) : (
+          <div className={cn(style, !height && "min-h-11 px-2")}>{heading}</div>
+        )}
+      </dt>
+      <dd className="min-h-(--cards-height) @max-[19em]:min-h-0" style={cardsHeight}>
+        <Cards cards={items} />
+      </dd>
+    </div>
+  );
+}
 
-        const style = "flex w-full items-center justify-between gap-1 text-sm wrap-anywhere";
-
-        return (
-          <div className="row-span-2 grid grid-rows-subgrid" key={label}>
-            <dt className="text-muted-foreground flex items-end border-b pb-2">
-              {place ? (
-                <button
-                  type="button"
-                  onClick={place}
-                  className={cn(
-                    style,
-                    ACTIVITY_PRESS_CLASS,
-                    "border-viz-accent bg-viz-accent-soft text-foreground cursor-pointer rounded-xl border border-dashed px-2 font-medium",
-                  )}
-                >
-                  {heading}
-                </button>
-              ) : (
-                <div className={cn(style, !height && "min-h-11 px-2")}>{heading}</div>
-              )}
-            </dt>
-            <dd style={{ minHeight: height }}>
-              <Cards cards={items} />
-            </dd>
-          </div>
-        );
-      })}
-    </dl>
+/** A column narrower than about 6em of its cards' text breaks their words, so the columns stack below that. */
+export function Columns({ groups, height }: { groups: Group[]; height?: string }) {
+  return (
+    <div className="@container text-sm">
+      <dl className="grid grid-cols-3 grid-rows-[auto_1fr] gap-2 @max-[19em]:flex @max-[19em]:flex-col @max-[19em]:gap-4">
+        {groups.map((group) => (
+          <BoardColumn group={group} height={height} key={group.label} />
+        ))}
+      </dl>
+    </div>
   );
 }

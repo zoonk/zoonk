@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -167,21 +169,29 @@ private fun RunBoard(
     val locale = currentLocale()
     val unlimited = stringResource(R.string.player_board_unlimited)
     if (props.isChecked) {
+        val runs = listOfNotNull(run.previous, run.limit)
+        val outcome: @Composable (Long, Modifier) -> Unit = { limit, modifier ->
+            val finished = fields.progress(fields.days, limit)
+            val done = finished.indices.filter { finished[it] == 1.0 }
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val title =
+                    if (limit == fields.cards.size.toLong()) unlimited else stringResource(R.string.player_board_limit, limit)
+                Text(title, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                Text(formatNumber(done.size.toDouble(), locale), style = MaterialTheme.typography.displaySmall)
+                Cards(fields, done, finished)
+            }
+        }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             HorizontalDivider()
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                listOfNotNull(run.previous, run.limit).forEach { limit ->
-                    val finished = fields.progress(fields.days, limit)
-                    val done = finished.indices.filter { finished[it] == 1.0 }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val title =
-                            if (limit == fields.cards.size.toLong()) unlimited else stringResource(R.string.player_board_limit, limit)
-                        Text(title, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                        Text(formatNumber(done.size.toDouble(), locale), style = MaterialTheme.typography.displaySmall)
-                        Cards(fields, done, finished)
+            FitColumns(count = 2, gap = 12.dp) { stacked ->
+                if (stacked) {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { runs.forEach { outcome(it, Modifier) } }
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        runs.forEach { outcome(it, Modifier.weight(1f)) }
+                        if (run.previous == null) Spacer(Modifier.weight(1f))
                     }
                 }
-                if (run.previous == null) Spacer(Modifier.weight(1f))
             }
         }
         return
@@ -307,36 +317,78 @@ private fun Columns(
     move: ((Int) -> Unit)? = null,
     cards: @Composable (List<Int>) -> Unit,
 ) {
-    val locale = currentLocale()
-    val shape = RoundedCornerShape(ZoonkRadius.xl)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-            groups.forEachIndexed { index, (label, jobs) ->
-                val target =
-                    if (move == null) {
-                        Modifier
-                    } else {
-                        Modifier
-                            .background(MaterialTheme.zoonk.vizAccentSoft, shape)
-                            .dashedBorder(1.dp, MaterialTheme.zoonk.vizAccent, shape)
-                            .clickable(role = Role.Button) { move(index) }
+    val heading: @Composable (Int, Modifier) -> Unit = { index, modifier ->
+        val (label, jobs) = groups[index]
+        ColumnHeading(label, jobs.size, modifier, padded = height == null, move = move?.let { { it(index) } })
+    }
+    FitColumns(count = groups.size, gap = 8.dp) { stacked ->
+        if (stacked) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                groups.forEachIndexed { index, (_, jobs) ->
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        heading(index, Modifier.fillMaxWidth())
+                        HorizontalDivider()
+                        cards(jobs)
                     }
-                val heading = if (height == null) Modifier.heightIn(min = 44.dp).padding(horizontal = 8.dp) else Modifier
-                val color = if (move == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
-                Row(
-                    Modifier.weight(1f).then(target).then(heading),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(label, Modifier.weight(1f), color = color, style = MaterialTheme.typography.bodyMedium)
-                    Text(formatNumber(jobs.size.toDouble(), locale), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                    groups.indices.forEach { heading(it, Modifier.weight(1f)) }
+                }
+                HorizontalDivider()
+                Row(Modifier.heightIn(min = height ?: 0.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    groups.forEach { (_, jobs) -> Column(Modifier.weight(1f)) { cards(jobs) } }
                 }
             }
         }
-        HorizontalDivider()
-        Row(Modifier.heightIn(min = height ?: 0.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            groups.forEach { (_, jobs) -> Column(Modifier.weight(1f)) { cards(jobs) } }
+    }
+}
+
+/** A column narrower than about 6em of its cards' text breaks their words, so the columns stack below that. */
+@Composable
+private fun FitColumns(
+    count: Int,
+    gap: Dp,
+    content: @Composable (stacked: Boolean) -> Unit,
+) {
+    BoxWithConstraints {
+        val em =
+            with(LocalDensity.current) {
+                MaterialTheme.typography.bodyMedium.fontSize
+                    .toDp()
+            }
+        content((maxWidth - gap * (count - 1)) / count < em * 6)
+    }
+}
+
+@Composable
+private fun ColumnHeading(
+    label: String,
+    count: Int,
+    modifier: Modifier,
+    padded: Boolean,
+    move: (() -> Unit)?,
+) {
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
+    val target =
+        if (move == null) {
+            Modifier
+        } else {
+            Modifier
+                .background(MaterialTheme.zoonk.vizAccentSoft, shape)
+                .dashedBorder(1.dp, MaterialTheme.zoonk.vizAccent, shape)
+                .clickable(role = Role.Button, onClick = move)
         }
+    val color = if (move == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+    Row(
+        modifier.then(target).then(if (padded) Modifier.heightIn(min = 44.dp).padding(horizontal = 8.dp) else Modifier),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, Modifier.weight(1f), color = color, style = MaterialTheme.typography.bodyMedium)
+        Text(formatNumber(count.toDouble(), currentLocale()), style = MaterialTheme.typography.bodyMedium)
     }
 }
 

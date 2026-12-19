@@ -2,6 +2,7 @@ package com.zoonk.android.feature.player.steps
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -89,10 +90,12 @@ import com.zoonk.android.feature.questions.NumericEntry
 import com.zoonk.android.feature.questions.NumericUnit
 import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DataNote
 import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PictureFrame
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.unitBeforeNumber
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.exactFractionDigitsFor
@@ -311,7 +314,12 @@ internal fun ActivityView(
                         renderer?.practice?.feedback?.invoke(props, explanation) ?: explanation()
                     }
                     if (!state.notebook && !result.checked) {
-                        OutlinedButton(onClick = actions::replay) { Text(stringResource(R.string.player_action_try_again)) }
+                        TextButton(
+                            onClick = actions::replay,
+                            size = ButtonSize.Small,
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+                            leadingIcon = { ButtonIcon(R.drawable.ic_replay) },
+                        ) { Text(stringResource(R.string.player_action_try_again)) }
                     }
                 }
             }
