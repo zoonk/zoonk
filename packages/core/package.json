@@ -900,6 +900,7 @@
     "./staff/repair-exam-reading": "./src/staff/repair-exam-reading.ts",
     "./staff/repair-language-plan-bands": "./src/staff/repair-language-plan-bands.ts",
     "./staff/repair-language-plan-sizes": "./src/staff/repair-language-plan-sizes.ts",
+    "./staff/repair-shared-goal-plans": "./src/staff/repair-shared-goal-plans.ts",
     "./staff/seed-example-mind-maps": "./src/staff/seed-example-mind-maps.ts",
     "./staff/staff-write-approval": "./src/staff/staff-write-approval.ts",
     "./staff/staff-write-hold": "./src/staff/staff-write-hold.ts",

@@ -15,6 +15,7 @@ import { POST as getRecord } from "./records/get/route";
 import { POST as groupRecords } from "./records/groups/route";
 import { POST as listRecords } from "./records/list/route";
 import { POST as previewSampleOpenings } from "./sample-openings/route";
+import { POST as repairSharedGoalPlans } from "./shared-goal-plans-repair/route";
 import { POST as findUser } from "./users/find/route";
 import { POST as searchUsers } from "./users/search/route";
 
@@ -53,6 +54,14 @@ const routes = [
         }),
       ),
     path: "/staff/language-plan-bands-repair",
+  },
+  {
+    // A goal no one has, so it lists nothing.
+    call: () =>
+      repairSharedGoalPlans(
+        staffRequest({ body: { goalId: randomUUID() }, path: "/staff/shared-goal-plans-repair" }),
+      ),
+    path: "/staff/shared-goal-plans-repair",
   },
   {
     // After the last possible id, so the page reads no plan.

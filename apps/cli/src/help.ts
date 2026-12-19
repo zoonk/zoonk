@@ -60,6 +60,13 @@ Release repairs
                                            skill graph a goal with the same answers replaced:
                                            size it from the graph you name, the one that replaced
                                            it. A graph sharing no situation leaves it unverified.
+  staff repair-shared-goal-plans [goalId] [--apply]
+                                           List the class tests and goals with follow-up answers
+                                           whose plan was made private only for that, or only that
+                                           goal; with --apply, rebuild each plan under this
+                                           release's rule, free for the learner, so its general
+                                           subjects go to shared courses. Spends about $1 to $2 a
+                                           goal. Running it again finds nothing left.
 
 Lessons to try
   staff write-sample-openings              Per app language, the openings the lessons to try would
