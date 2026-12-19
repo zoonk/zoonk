@@ -118,21 +118,23 @@ function Result({ fields, runs }: { fields: Simulation; runs: Reading["runs"] })
   const format = useFormatter();
 
   return (
-    <dl className="grid grid-cols-2 gap-3 border-t pt-3">
-      {runs.map(({ limit, done }) => (
-        <div key={limit} className="flex flex-col gap-2">
-          <dt className="text-muted-foreground text-sm wrap-anywhere">
-            {limit === fields.cards.length
-              ? t("No limit")
-              : t("Limit of {count}", { count: format.number(limit) })}
-          </dt>
-          <dd className="flex flex-col gap-3">
-            <BigQuantity>{format.number(done.length)}</BigQuantity>
-            <Cards cards={fields.cards.filter((_, index) => done.includes(index))} />
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <div className="@container border-t pt-3 text-sm">
+      <dl className="grid grid-cols-2 gap-3 @max-[13em]:grid-cols-1 @max-[13em]:gap-4">
+        {runs.map(({ limit, done }) => (
+          <div key={limit} className="flex flex-col gap-2">
+            <dt className="text-muted-foreground text-sm wrap-anywhere">
+              {limit === fields.cards.length
+                ? t("No limit")
+                : t("Limit of {count}", { count: format.number(limit) })}
+            </dt>
+            <dd className="flex flex-col gap-3">
+              <BigQuantity>{format.number(done.length)}</BigQuantity>
+              <Cards cards={fields.cards.filter((_, index) => done.includes(index))} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 
