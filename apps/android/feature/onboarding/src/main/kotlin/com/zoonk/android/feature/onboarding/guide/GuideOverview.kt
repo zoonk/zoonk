@@ -80,7 +80,7 @@ internal fun guideSteps(
                     GuideStep(
                         "goal",
                         mark,
-                        R.drawable.ic_flag,
+                        R.drawable.ic_target,
                         (listOf(stringResource(R.string.onboarding_guide_goal)) + guide.goalAnswers).factsLine(),
                     )
                 }

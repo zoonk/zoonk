@@ -202,7 +202,7 @@ extension GuideStep {
           comment: "The first step of the first mission, with what the learner picked for it")
       }
 
-    return GuideStep(id: "goal", state: state, symbol: "flag", title: title)
+    return GuideStep(id: "goal", state: state, symbol: "scope", title: title)
   }
 
   /// Personalize, with what it asks: "2 questions · Optional".
