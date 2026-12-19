@@ -1131,7 +1131,13 @@ final class LessonPlayerStore {
     state.select(.simulation(choices: last, optionId: nil), for: step.id)
   }
 
-  func continueLesson() {
+  func continueLesson() { goOn(savingRule: true) }
+
+  /// "Not now" on a rule screen: it goes on without saving the rule the screen shows, touched or
+  /// not. Coming back to the screen saves it again.
+  func skipRule() { goOn(savingRule: false) }
+
+  private func goOn(savingRule: Bool) {
     act()
     explaining = nil
     writeExampleLinesOnce()
@@ -1141,7 +1147,7 @@ final class LessonPlayerStore {
     if let step = state?.currentStep, step.kind == .challenge || step.kind == .workedExample {
       workedHere.insert(step.id)
     }
-    leaveSituation()
+    leaveSituation(savingRule: savingRule)
     state?.continueLesson()
     enteredReply = state?.currentStep?.id
     if !quick { savePlace() }
@@ -1205,20 +1211,10 @@ final class LessonPlayerStore {
       ?? lesson?.situations?.worlds.first { $0.worldId == id }
   }
 
-  /// "Not now" on a rule screen: it goes on without saving the rule the screen shows, touched or not.
-  func skipRule(_ shown: SituationRuleDraft) {
-    if let stepId = state?.currentStep?.id {
-      var draft = shown
-      draft.skip = true
-      ruleDrafts[stepId] = draft
-    }
-    continueLesson()
-  }
-
   /// What leaving a situation screen forward keeps, from the learner's own press: the run they
   /// ended on unless it's the decision the world already kept, the way back as it shows, or their
   /// rule unless "Not now".
-  private func leaveSituation() {
+  private func leaveSituation(savingRule: Bool) {
     guard let state, state.phase == .playing, let step = state.currentStep,
       case .simulation(let content) = step.content, let lesson,
       let goalId = lesson.situations?.goalId
@@ -1252,7 +1248,7 @@ final class LessonPlayerStore {
         keep(back.nowChoices, of: situation, stepId: step.id, goalId: goalId)
       }
     case .rule:
-      guard canKeep(situation), let slot = content.ruleSlot,
+      guard savingRule, canKeep(situation), let slot = content.ruleSlot,
         let rule = SituationLeave.rule(
           slot, draft: ruleDraft(step.id, situation: situation, slot: slot))
       else {

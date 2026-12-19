@@ -203,6 +203,23 @@ describe("situation screens", () => {
     );
   });
 
+  it("save the rule a learner comes back to after Not now", async () => {
+    const { adapters, rule } = openSituation();
+
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Not now" }).click();
+
+    await expect.element(page.getByText("A parcela sai todo mês.")).toBeVisible();
+    expect(adapters.saveRule).not.toHaveBeenCalled();
+
+    await pressOnPage("ArrowLeft");
+    await page.getByRole("button", { name: "Save rule" }).click();
+
+    expect(adapters.saveRule).toHaveBeenCalledWith(
+      expect.objectContaining({ slot: "reserveRule", stepId: rule.id }),
+    );
+  });
+
   it("continue past a rule with nowhere to save it", async () => {
     renderLessonPlayer({
       lesson: buildLesson([situationScreen({ kind: "rule", slot: "reserveRule" })]),

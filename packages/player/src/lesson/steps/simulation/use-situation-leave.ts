@@ -59,7 +59,7 @@ function saveRule(host: Host, step: SimulationStep, failed: () => void) {
   const draft = ruleDraftFor(host, step, slot);
   const action = slot?.actions.find((item) => item.id === draft.action) ?? slot?.actions[0];
 
-  if (!host.adapters || !canKeep(host, situation) || !slot || !action || draft.skip) {
+  if (!host.adapters || !canKeep(host, situation) || !slot || !action) {
     return;
   }
 

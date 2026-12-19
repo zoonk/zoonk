@@ -28,6 +28,24 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertFalse(operations.contains("keepSituationRun"), "it has no world to keep the run in")
   }
 
+  func testComingBackAfterNotNowSavesTheRule() async throws {
+    let transport = OpeningStartTransport(holds: false)
+    let store = try openingPlayer(
+      situationLesson("parcelamento", screen: .rule(slot: "reserveRule")), transport: transport)
+    await store.load()
+
+    store.skipRule()
+    XCTAssertEqual(store.state?.currentStep?.id, "after")
+    store.goBack()
+    store.continueLesson()
+
+    try await waitForTestCondition {
+      await transport.operations.contains("saveSituationRule")
+    }
+    let operations = await transport.operations
+    XCTAssertEqual(operations.filter { $0 == "saveSituationRule" }.count, 1)
+  }
+
   func testARefusedSoundChangeRestoresTheSwitchAndSaysSo() async throws {
     let store = try openingPlayer(
       markedLesson(), transport: OpeningStartTransport(holds: false, clockIds: [UUID().uuidString]))

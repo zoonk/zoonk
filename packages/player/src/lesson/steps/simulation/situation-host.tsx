@@ -11,7 +11,7 @@ import { type SituationContexts } from "../../lesson-player-state";
 import { type PlayableLibraryStep, type SituationAdapters } from "../../lesson-player-types";
 import { isSimulationStep } from "./simulation-progress";
 
-export type RuleDraft = { action: string; skip: boolean; trigger: string; value: number };
+export type RuleDraft = { action: string; trigger: string; value: number };
 
 type KeptWorld = { href: string; world: SituationWorld };
 
@@ -115,7 +115,7 @@ function savedDraft(world: SituationWorld | undefined, slot: RuleSlot): RuleDraf
   }
 
   const fits = saved.value >= action.input.min && saved.value <= action.input.max;
-  return fits ? { action: action.id, skip: false, trigger: trigger.id, value: saved.value } : null;
+  return fits ? { action: action.id, trigger: trigger.id, value: saved.value } : null;
 }
 
 /** The learner's edits, else the rule they saved for this slot, else its first chips at their start. */
@@ -130,7 +130,6 @@ export function ruleDraftFor(
     host.ruleDraft(step.id) ??
     (slot && savedDraft(world, slot)) ?? {
       action: slot?.actions[0]?.id ?? "",
-      skip: false,
       trigger: slot?.triggers[0]?.id ?? "",
       value: slot?.actions[0]?.input.start ?? 0,
     }

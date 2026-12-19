@@ -76,14 +76,9 @@ export function SimulationRuleView({ isLocked, step }: LessonStepViewProps<Simul
   const action = slot.actions.find((item) => item.id === draft.action) ?? slot.actions[0];
 
   function update(next: Partial<RuleDraft>) {
-    const merged = { ...draft, ...next, skip: false };
+    const merged = { ...draft, ...next };
     host.setRuleDraft(step.id, merged);
     setDraft(merged);
-  }
-
-  function skip() {
-    host.setRuleDraft(step.id, { ...draft, skip: true });
-    actions.continue();
   }
 
   const rule = { action: draft.action, slot: slot.id, trigger: draft.trigger, value: draft.value };
@@ -147,7 +142,7 @@ export function SimulationRuleView({ isLocked, step }: LessonStepViewProps<Simul
         )}
       </div>
 
-      {canKeep(host, situation) && <RuleNotNow onClick={skip} />}
+      {canKeep(host, situation) && <RuleNotNow onClick={actions.continue} />}
     </PlayerChoiceScene>
   );
 }

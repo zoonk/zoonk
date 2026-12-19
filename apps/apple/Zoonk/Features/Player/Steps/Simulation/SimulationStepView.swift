@@ -5,7 +5,6 @@ struct SituationRuleDraft: Hashable, Sendable {
   var action: String
   var trigger: String
   var value: Double
-  var skip = false
 }
 
 /// Main's `simulation-progress.ts`, `situation-host.tsx` and `use-situation-leave.ts`.
@@ -36,8 +35,7 @@ enum SituationLeave {
   }
 
   static func rule(_ slot: Situation.RuleSlot, draft: SituationRuleDraft) -> SituationEngine.Rule? {
-    guard !draft.skip,
-      let action = slot.actions.first(where: { $0.id == draft.action }) ?? slot.actions.first
+    guard let action = slot.actions.first(where: { $0.id == draft.action }) ?? slot.actions.first
     else {
       return nil
     }
@@ -548,7 +546,6 @@ private struct SimulationRuleView: View {
     let update = { (change: (inout SituationRuleDraft) -> Void) in
       var next = draft
       change(&next)
-      next.skip = false
       store.setRuleDraft(next, for: step.id)
     }
 
@@ -620,7 +617,7 @@ private struct SimulationRuleView: View {
       .typeStyle(.lessonText)
 
       if store.canKeep(content.situation) {
-        RuleNotNow { store.skipRule(draft) }
+        RuleNotNow { store.skipRule() }
       }
     }
   }
