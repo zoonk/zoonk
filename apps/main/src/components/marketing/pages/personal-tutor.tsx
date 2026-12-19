@@ -102,7 +102,7 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
   return {
     closing: example,
     description: t(
-      "Ask Zoonk’s personal tutor about the exercise you’re on, any time. It answers from your lesson and your plan, and remembers what helps you. Start free.",
+      "Ask Zoonk’s personal tutor about the exercise you’re on, any time. It answers from your lesson and your plan, teaches your way when you ask, and remembers what helps you. Start free.",
     ),
     example,
     headline: t.rich({
@@ -126,6 +126,25 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
               "A learner asks for another example, and the tutor gives one with a class of students.",
             )}
             name="tutorAnother"
+          />
+        ),
+      },
+      {
+        headline: t("Tell it how you learn. Your lessons change."),
+        label: t({
+          description:
+            "The word beside an idea's number: asking the tutor to teach the learner's way, such as with drawings.",
+          message: "Your way",
+        }),
+        lead: t(
+          "Ask for drawings, tables or worked steps, and see this screen that way. Apply it here and to your next lessons, or undo it any time.",
+        ),
+        scene: (
+          <IdeaPlate
+            alt={t(
+              "A learner asks to be taught with drawings, and the tutor draws the percent change as two bars with sliders, with a button to apply it here and to the next lessons.",
+            )}
+            name="tutorWay"
           />
         ),
       },
@@ -176,6 +195,13 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
         answer: t("Yes. You see what it remembers, undo any of it, or turn memory off."),
         id: "memory",
         question: t("Can I take back what it remembers?"),
+      },
+      {
+        answer: t(
+          "Yes. Ask in any lesson, like “show me with drawings”, or write it in your settings. Change it or take it back any time.",
+        ),
+        id: "way",
+        question: t("Can I tell it how I like to learn?"),
       },
       freeQuestion,
     ],

@@ -8,6 +8,8 @@ const LESSON_STAGE = "[data-slot=lesson-stage]";
 const RESULT = "[data-slot=stage-object] > *, [data-slot=stage-title], [data-slot=stage-readouts]";
 const CHALLENGE_QUESTION = "[data-slot=checkpoint-question]";
 const CERTIFICATE = "[data-slot=certificate-drawing]";
+/** The buddy's teaching change ends with its drawing, above its sliders and the message box. */
+const TEACHING_DRAWING = "section[data-status] svg[viewBox='0 0 320 200']";
 
 /** Each half of a hero pair (384px), a hero's lone piece and a See also cell: four columns. */
 const PAIR = 368;
@@ -114,6 +116,7 @@ export const FEATURE_PLATES = {
   tutorHeroWhy: rowPlate("tutor-why"),
   tutorMemory: plate("tutor-memory", SCENE),
   tutorPractice: plate("tutor-practice", SCENE),
+  tutorWay: plate("tutor-way", SCENE, { through: TEACHING_DRAWING }),
   writingArguments: plate("writing-arguments", SCENE),
   writingHeroResult: plate("writing-result", PAIR, {
     through: "[data-slot=writing-result] > [data-slot=step-card]",

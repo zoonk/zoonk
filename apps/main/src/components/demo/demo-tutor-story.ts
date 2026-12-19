@@ -1,6 +1,10 @@
 import "server-only";
 import { getAppLocale } from "@/i18n/locale";
 import { type LessonTutorSuggestion } from "@zoonk/core/lesson-questions/contract";
+import {
+  type TeachingChangeView,
+  type TutorFigureView,
+} from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { type MemoryView } from "@zoonk/core/memory/memory-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { type ExampleTutorAnswers } from "@zoonk/player/questions/example-tutor";
@@ -8,21 +12,29 @@ import { wordTutorSuggestions } from "@zoonk/player/questions/tutor-suggestion-w
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { type DemoTutorAnswers } from "./demo-exam-lesson";
+import { TOWN, getWayTurn } from "./demo-tutor-way";
 
 /** A finished question and answer in the buddy's conversation; a proposed change rides on an answer. */
-type DemoTutorTurn = { answer: string; planChange: PlanChangeView | null; question: string };
+type DemoTutorTurn = {
+  answer: string;
+  figure?: TutorFigureView;
+  planChange: PlanChangeView | null;
+  question: string;
+  teachingChange?: TeachingChangeView;
+};
 
 export type DemoTutorStory = { greeting: string; turns: readonly DemoTutorTurn[] };
 
 const ASKED_AT = "2026-11-18T18:30:00.000Z";
 
-const NUMBERS = { added: 5, class: 20, grown: 10_000, start: 40_000 };
+const NUMBERS = { added: 5, class: 20, ...TOWN };
 
-type Asked = "another" | "customers" | "light" | "practice" | "rows" | "sql" | "why";
+type Asked = "another" | "customers" | "light" | "practice" | "rows" | "sql" | "way" | "why";
 
 /**
- * One learner on their percent change lesson (why it works, another example, more practice), one
- * on a lesson about light, one on row reduction, one on SQL and one starting a business.
+ * One learner on their percent change lesson (why it works, another example, more practice, a
+ * drawing instead), one on a lesson about light, one on row reduction, one on SQL and one starting
+ * a business.
  */
 export async function getTutorStory(asked: Asked): Promise<DemoTutorStory> {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
@@ -147,6 +159,7 @@ export async function getTutorStory(asked: Asked): Promise<DemoTutorStory> {
         message: "Can you give me another example?",
       }),
     },
+    way: { ...(await getWayTurn()), planChange: null },
     why: {
       answer: t({
         description:

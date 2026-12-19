@@ -228,6 +228,7 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "tutor-practice": async () => ({ kind: "tutor", tutor: await getTutorStory("practice") }),
   "tutor-school": async () => ({ kind: "tutor", tutor: await getTutorStory("rows") }),
   "tutor-sql": async () => ({ kind: "tutor", tutor: await getTutorStory("sql") }),
+  "tutor-way": async () => ({ kind: "tutor", tutor: await getTutorStory("way") }),
   "tutor-why": async () => ({ kind: "tutor", tutor: await getTutorStory("why") }),
   "understood-biology": async () => ({
     kind: "understood",

@@ -23545,6 +23545,368 @@
       }
     }
   },
+  "tutor-way": {
+    "de": {
+      "dark": {
+        "w470": {
+          "height": 1152,
+          "src": "/marketing/stills/tutor-way/de-dark-w470-408d3883.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/de-dark-w624-3c3e9965.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1064,
+          "src": "/marketing/stills/tutor-way/de-dark-w334-18092492.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 1152,
+          "src": "/marketing/stills/tutor-way/de-light-w470-d73601c5.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/de-light-w624-38dc0002.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1064,
+          "src": "/marketing/stills/tutor-way/de-light-w334-5aab60ce.webp",
+          "width": 668
+        }
+      }
+    },
+    "en": {
+      "dark": {
+        "w470": {
+          "height": 1306,
+          "src": "/marketing/stills/tutor-way/en-dark-w470-e3da94b9.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1274,
+          "src": "/marketing/stills/tutor-way/en-dark-w624-e8e45c53.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1230,
+          "src": "/marketing/stills/tutor-way/en-dark-w334-c08ab241.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 1306,
+          "src": "/marketing/stills/tutor-way/en-light-w470-6181f22b.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1274,
+          "src": "/marketing/stills/tutor-way/en-light-w624-268bd3b3.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1230,
+          "src": "/marketing/stills/tutor-way/en-light-w334-e2cfc866.webp",
+          "width": 668
+        }
+      }
+    },
+    "es": {
+      "dark": {
+        "w470": {
+          "height": 1152,
+          "src": "/marketing/stills/tutor-way/es-dark-w470-b59f2964.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/es-dark-w624-c83de186.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1064,
+          "src": "/marketing/stills/tutor-way/es-dark-w334-b321d149.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 1152,
+          "src": "/marketing/stills/tutor-way/es-light-w470-61067c7d.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/es-light-w624-339039a4.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1064,
+          "src": "/marketing/stills/tutor-way/es-light-w334-97290ebf.webp",
+          "width": 668
+        }
+      }
+    },
+    "fr": {
+      "dark": {
+        "w470": {
+          "height": 1152,
+          "src": "/marketing/stills/tutor-way/fr-dark-w470-cec0dae3.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/fr-dark-w624-d201acd5.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1064,
+          "src": "/marketing/stills/tutor-way/fr-dark-w334-553553b6.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 1152,
+          "src": "/marketing/stills/tutor-way/fr-light-w470-0abaf93a.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/fr-light-w624-3b82740f.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1064,
+          "src": "/marketing/stills/tutor-way/fr-light-w334-ebef0908.webp",
+          "width": 668
+        }
+      }
+    },
+    "it": {
+      "dark": {
+        "w470": {
+          "height": 1152,
+          "src": "/marketing/stills/tutor-way/it-dark-w470-1ee84437.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/it-dark-w624-f6382664.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1064,
+          "src": "/marketing/stills/tutor-way/it-dark-w334-45f92072.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 1152,
+          "src": "/marketing/stills/tutor-way/it-light-w470-20ec2e40.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/it-light-w624-55b98cbc.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1064,
+          "src": "/marketing/stills/tutor-way/it-light-w334-9aca9e7b.webp",
+          "width": 668
+        }
+      }
+    },
+    "ja": {
+      "dark": {
+        "w470": {
+          "height": 1152,
+          "src": "/marketing/stills/tutor-way/ja-dark-w470-816a775c.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/ja-dark-w624-c35aebf5.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1028,
+          "src": "/marketing/stills/tutor-way/ja-dark-w334-1ec37956.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 1152,
+          "src": "/marketing/stills/tutor-way/ja-light-w470-be903e34.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/ja-light-w624-1b2fd6e5.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1028,
+          "src": "/marketing/stills/tutor-way/ja-light-w334-01d389ce.webp",
+          "width": 668
+        }
+      }
+    },
+    "ko": {
+      "dark": {
+        "w470": {
+          "height": 1152,
+          "src": "/marketing/stills/tutor-way/ko-dark-w470-adcb6d50.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/ko-dark-w624-dcc47fb7.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 982,
+          "src": "/marketing/stills/tutor-way/ko-dark-w334-81444e5a.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 1152,
+          "src": "/marketing/stills/tutor-way/ko-light-w470-eee0b096.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/ko-light-w624-d49f91e4.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 982,
+          "src": "/marketing/stills/tutor-way/ko-light-w334-9855a2bb.webp",
+          "width": 668
+        }
+      }
+    },
+    "pl": {
+      "dark": {
+        "w470": {
+          "height": 1152,
+          "src": "/marketing/stills/tutor-way/pl-dark-w470-30aa9d4e.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/pl-dark-w624-b4649c49.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1028,
+          "src": "/marketing/stills/tutor-way/pl-dark-w334-0000980b.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 1152,
+          "src": "/marketing/stills/tutor-way/pl-light-w470-fa3630b3.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/pl-light-w624-96fc46d0.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1028,
+          "src": "/marketing/stills/tutor-way/pl-light-w334-d3a8e190.webp",
+          "width": 668
+        }
+      }
+    },
+    "pt": {
+      "dark": {
+        "w470": {
+          "height": 1198,
+          "src": "/marketing/stills/tutor-way/pt-dark-w470-e44992ed.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/pt-dark-w624-a9d424fd.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1028,
+          "src": "/marketing/stills/tutor-way/pt-dark-w334-cd4a3c06.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 1198,
+          "src": "/marketing/stills/tutor-way/pt-light-w470-2d8f3b14.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/pt-light-w624-614bc196.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1028,
+          "src": "/marketing/stills/tutor-way/pt-light-w334-8bc1d5b2.webp",
+          "width": 668
+        }
+      }
+    },
+    "tr": {
+      "dark": {
+        "w470": {
+          "height": 1152,
+          "src": "/marketing/stills/tutor-way/tr-dark-w470-3667049f.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/tr-dark-w624-24f57115.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1028,
+          "src": "/marketing/stills/tutor-way/tr-dark-w334-96e2d983.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 1152,
+          "src": "/marketing/stills/tutor-way/tr-light-w470-7d4617c3.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 1164,
+          "src": "/marketing/stills/tutor-way/tr-light-w624-96691178.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 1028,
+          "src": "/marketing/stills/tutor-way/tr-light-w334-3606f213.webp",
+          "width": 668
+        }
+      }
+    }
+  },
   "tutor-why": {
     "de": {
       "dark": {

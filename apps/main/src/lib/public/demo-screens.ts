@@ -59,6 +59,7 @@ export const DEMO_SCREENS = {
   "tutor-practice": "personal-tutor",
   "tutor-school": "school-and-college",
   "tutor-sql": "career-change",
+  "tutor-way": "personal-tutor",
   "tutor-why": "personal-tutor",
   "understood-biology": "your-own-material",
   "understood-marketing": "your-own-material",
