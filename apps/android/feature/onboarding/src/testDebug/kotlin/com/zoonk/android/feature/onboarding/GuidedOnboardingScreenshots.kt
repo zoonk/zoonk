@@ -99,6 +99,12 @@ class GuidedOnboardingScreenshots {
     fun overviewCourse() = shot("05-overview-course") { Start(drafted(courseDraft())) }
 
     @Test
+    fun overviewRequired() =
+        shot("05-overview-required") {
+            Start(drafted(understoodDraft(understanding = COURSE, guide = draftGuide(steps = listOf("current", "todo", "todo", "todo")))))
+        }
+
+    @Test
     @Config(qualifiers = LAPTOP)
     fun laptopOverview() = shot("23-laptop-overview") { Start(drafted(courseDraft())) }
 

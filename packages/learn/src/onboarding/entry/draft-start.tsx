@@ -86,7 +86,8 @@ export function DraftStart({
     return null;
   }
 
-  if (guide.firstGoal && !buddy.kept) {
+  // A goal made at the buddy's Continue keeps its step until it opens, or until its error shows on the overview.
+  if (guide.firstGoal && (!buddy.kept || (isCreating && pressed === "overview"))) {
     return (
       <BuddyStep
         failures={buddyFailures}
@@ -106,13 +107,11 @@ export function DraftStart({
           }
 
           setBuddyFailures(0);
+          buddy.keep();
 
           if (isGoalLeft(guide)) {
             start("overview");
-            return;
           }
-
-          buddy.keep();
         }}
         pending={savingBuddy || (isCreating && pressed === "overview")}
       />

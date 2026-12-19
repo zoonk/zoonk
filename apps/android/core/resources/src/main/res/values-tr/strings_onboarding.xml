@@ -93,7 +93,6 @@
   "onboarding_guide_optional": "d502e1fe3440e46ca376301fda8c2c42b98e7863d65056c91d5b5ae9c9415c30",
   "onboarding_guide_personalize": "84b578f5ba30a690055f3fb1c9306d862b9fb7951e9640351992f67ee6fe7319",
   "onboarding_guide_plan": "24e8b8d16372318a7e161099ef7016cbe5ebc7878e08f15c904b76219ff3f54d",
-  "onboarding_guide_plan_line": "74ecb2272a4c23fb4a188a5ebef1e7530b4c1c247e1905fee2ae68f712e3e2db",
   "onboarding_guide_play_lesson_one": "ecc6770b24c39f167270eefc3643e242d6d12f7d237f951e3cc83928778dbc3b",
   "onboarding_guide_questions": "f223656dd3cd8c58895e97d739d0c2d7e84ef1b0b2f22e265c65444c44bb13c9",
   "onboarding_guide_questions_and_test": "045cef5140a0846acd47044d451f162b4b590ea0551ff3d6f9dcb355e586fc57",
@@ -755,7 +754,6 @@
     <!-- [personalize] The button that asks the optional questions shaping the plan. Verb. -->
     <string name="onboarding_guide_personalize">Kişiselleştir</string>
     <string name="onboarding_guide_plan">Planını gör</string>
-    <string name="onboarding_guide_plan_line">Sırada ne çalışacağın</string>
     <!-- Marks the step the learner is on now, for TalkBack. -->
     <string name="onboarding_guide_now">Şu an</string>
     <!-- The optional questions the learner put off for lesson 1, on the step list. -->

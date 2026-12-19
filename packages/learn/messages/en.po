@@ -327,6 +327,7 @@ msgstr "{days, plural, one {About # day left} other {About # days left}}"
 #: src/mock/mock-result-actions.tsx
 #: src/mock/mock-screen.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
+#: src/onboarding/goal-overview.tsx
 #: src/onboarding/onboarding-skeletons.tsx
 #: src/onboarding/steps/reveal-body.tsx
 #: src/onboarding/steps/step-form.tsx
@@ -9681,12 +9682,6 @@ msgstr "Set a goal · {answers}"
 msgctxt "-Hh-eG"
 msgid "Lesson 1"
 msgstr "Lesson 1"
-
-#: src/onboarding/goal-overview.tsx
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "yp1cB1"
-msgid "What to study next"
-msgstr "What to study next"
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "nk547p"
