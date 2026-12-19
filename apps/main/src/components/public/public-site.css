@@ -2288,7 +2288,7 @@
 
 .st-newsletter {
   --background: var(--st-band);
-  --input: var(--st-muted);
+  --input: var(--st-line);
   --ring: #fff;
   --foreground: #fff;
   --muted: var(--st-line);
