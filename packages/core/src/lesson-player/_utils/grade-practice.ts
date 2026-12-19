@@ -1,8 +1,23 @@
+import { type ActivityAnswer } from "../../library/activities/activity-answer-schema";
+import { submittedControls } from "../../library/activities/activity-answers";
 import { getActivityExpected } from "../../library/activities/activity-expected";
-import { getActivityTemplate } from "../../library/activities/activity-templates";
+import {
+  type ActivityStepContent,
+  getActivityTemplate,
+} from "../../library/activities/activity-templates";
+import { readWriting } from "../../library/activities/templates/short-writing";
 import { type LessonStepAnswer } from "../contract";
 import { type GradedStepAnswer } from "../grade-step-answer";
 import { type PlayableTeachingStepOf } from "../playable-lesson";
+
+function readExploration(content: ActivityStepContent, answer: ActivityAnswer) {
+  if (content.template === "shortWriting") {
+    return readWriting(content.fields, answer);
+  }
+
+  const inputs = submittedControls(answer);
+  return inputs ? getActivityTemplate(content.template)?.read(content.fields, inputs) : null;
+}
 
 export function gradeExploration({
   answer,
@@ -14,24 +29,21 @@ export function gradeExploration({
   const { content } = step;
   const { check } = content;
 
-  if (check.kind !== "explore" || answer.answer.kind !== "inputs" || !content.practice) {
+  if (check.kind !== "explore" || !content.practice) {
     return null;
   }
 
-  const inputs = Object.fromEntries(answer.answer.inputs.map(({ name, value }) => [name, value]));
-
-  if (Object.keys(inputs).length !== answer.answer.inputs.length) {
-    return null;
-  }
-
-  const state = getActivityTemplate(content.template)?.read(content.fields, inputs);
+  const state = readExploration(content, answer.answer);
 
   if (!state?.valid || !state.complete) {
     return null;
   }
 
   return {
-    answerText: null,
+    answerText:
+      state.readings.kind === "shortWriting"
+        ? state.readings.parts.map(({ text }) => text).join("\n")
+        : null,
     checked: false,
     correctAnswer: null,
     expected: null,

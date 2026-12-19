@@ -2,6 +2,20 @@ import { t } from "../../_utils/localize";
 import { skill } from "../content";
 
 export const stockMarketSkills = [
+  skill("write-request", "overview", {
+    description: t(
+      "Request a report with a clear subject and opening.",
+      "Pedir um relatório com assunto e abertura claros.",
+    ),
+    name: t("Write a request", "Escrever um pedido"),
+  }),
+  skill("write-notice", "overview", {
+    description: t(
+      "Tell a group what changed and what to do.",
+      "Dizer ao grupo o que mudou e o que fazer.",
+    ),
+    name: t("Draft an announcement", "Preparar um aviso"),
+  }),
   skill("monthly-budget", "overview", {
     description: t(
       "Split monthly income between expenses and savings.",

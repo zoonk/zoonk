@@ -2,6 +2,7 @@ import "server-only";
 import { type LearningEvent } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
+import { writingFeedbackSchema } from "../../library/activities/activity-schemas";
 import { lessonStepAnswerSchema } from "../contract";
 
 const completion = z.strictObject({
@@ -9,6 +10,7 @@ const completion = z.strictObject({
   answeredAt: z.iso.datetime(),
   id: z.string(),
   stepId: z.string(),
+  writingFeedback: writingFeedbackSchema.optional(),
 });
 
 export type PracticeAnswer = z.infer<typeof completion>;

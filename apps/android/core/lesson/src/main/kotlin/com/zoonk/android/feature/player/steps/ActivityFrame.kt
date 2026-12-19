@@ -147,9 +147,9 @@ val activityRenderers: Map<String, ActivityRenderer> =
 internal val ActivityFrame.renderer: ActivityRenderer?
     get() = if (hasSupportedCanvas) activityRenderers[template] else null
 
-/** Apple's rule: a choice or number check can be answered from the frame alone; an interaction needs its canvas. */
+/** Apple's rule: a choice or number check can be answered from the frame alone; interactions and explorations need their canvas. */
 val StepContent.Activity.isPlayable: Boolean
-    get() = frame.check !is InteractionCheckValue || frame.renderer != null
+    get() = frame.check is ChoiceCheckValue || frame.check is NumericCheckValue || frame.renderer != null
 
 /** Main's `ActivityStep`: the badge and prompt, the picture, the check and the template's canvas, then its own feedback. */
 @Composable

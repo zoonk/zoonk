@@ -132,6 +132,43 @@ export const computingLanguagesActivities = {
     prompt: "Write the pattern.",
     template: "patternTester",
   },
+  shortWriting: {
+    check: {
+      explanation: "A name tells the team who should act. A verb tells that person what to do.",
+      kind: "explore",
+    },
+    fields: {
+      criteria: [
+        {
+          observed: "You address Sam directly.",
+          suggestion: "Name Sam so the team knows who should act.",
+        },
+        { observed: "You ask for the price list.", suggestion: "Ask for the price list by name." },
+      ],
+      parts: [
+        {
+          id: "message",
+          label: "Team message",
+          original: "Anyone free?",
+          sample: "Sam, could you send me the price list?",
+        },
+      ],
+      situation: "Sam has the price list you need for a customer.",
+      stretch: "Try putting the request before the reason.",
+    },
+    practice: {
+      bridge: {
+        text: "You need a file from a colleague. Write a message that makes it clear who can help. There are many ways to ask.",
+        title: "Let’s ask the team.",
+      },
+      hints: [
+        { text: "Write a new message in the box." },
+        { text: "Whose name could you start with?" },
+      ],
+    },
+    prompt: "Rewrite the request.",
+    template: "shortWriting",
+  },
   sqlPlayground: {
     check: explained(
       "WHERE keeps the rows that pass both tests, in Asia and over 200 million: India, China and Indonesia.",

@@ -8,6 +8,7 @@ import {
 } from "./define-activity-template";
 import { withinTolerance } from "./templates/_utils/pattern-checks";
 import { answerCapacityIssues, issue } from "./templates/_utils/template-helpers";
+import { writingIssues } from "./templates/short-writing";
 
 const CHOICE_VALUE_TOLERANCE = 0.2;
 const MIN_CHOICE_GAP = 1e-9;
@@ -148,9 +149,11 @@ export function checkIssues(
   }
 
   if (check.kind === "explore") {
-    return content.practice
-      ? []
-      : [issue("invalidSchema", "practice", "An exploration needs its bridge and hints")];
+    if (!content.practice) {
+      return [issue("invalidSchema", "practice", "An exploration needs its bridge and hints")];
+    }
+
+    return content.template === "shortWriting" ? writingIssues(content) : [];
   }
 
   const expected = template.computeExpected(content.fields);

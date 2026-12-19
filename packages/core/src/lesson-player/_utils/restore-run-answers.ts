@@ -169,7 +169,7 @@ export async function restoreRunAnswers({
   const [answers, unscored] = await Promise.all([
     Promise.all(attempts.map((attempt) => restoreRunAnswer({ attempt, lesson, userId }))),
     Promise.all(
-      completions.map(async ({ answer, answeredAt, stepId }) => {
+      completions.map(async ({ answer, answeredAt, stepId, writingFeedback }) => {
         const step = lesson?.steps.find((item) => item.id === stepId);
 
         if (step?.kind !== "activity" || !lesson) {
@@ -180,6 +180,10 @@ export async function restoreRunAnswers({
 
         if (!verdict || verdict.checked) {
           return null;
+        }
+
+        if (writingFeedback && verdict.readings?.kind === "shortWriting") {
+          verdict.readings.feedback = writingFeedback;
         }
 
         return {

@@ -34,7 +34,9 @@ function PracticeBridge({ content }: { content: Props["content"] }) {
         <LessonQuestion id={labelId}>{bridge.title}</LessonQuestion>
       </div>
       <LessonBody>{bridge.text}</LessonBody>
-      {(content.template === "sheet" || content.template === "formulaModel") && (
+      {(content.template === "shortWriting" ||
+        content.template === "sheet" ||
+        content.template === "formulaModel") && (
         <CanvasBoundary>
           <BrowserCanvas
             preview
@@ -58,6 +60,8 @@ function Debrief({ content, stepId }: Props) {
 
   const result = state.results[stepId];
 
+  const feedback = result?.readings?.kind === "shortWriting" && result.readings.feedback;
+
   const explanation =
     check.kind === "choice"
       ? check.options.find((option) => option.isCorrect)?.reason
@@ -65,7 +69,16 @@ function Debrief({ content, stepId }: Props) {
 
   return (
     <>
-      {explanation && (!result?.checked || result.feedback !== explanation) && (
+      {feedback && <LessonBody>{feedback.suggestion}</LessonBody>}
+      {content.template === "shortWriting" && !feedback && (
+        <div className="flex flex-col gap-1 wrap-anywhere">
+          <p className="text-muted-foreground text-sm">{t("Example")}</p>
+          {content.fields.parts.map(({ id, sample }) => (
+            <p key={id}>{sample}</p>
+          ))}
+        </div>
+      )}
+      {!feedback && explanation && (!result?.checked || result.feedback !== explanation) && (
         <LessonBody>{explanation}</LessonBody>
       )}
       {!screen.notebook && !result?.checked && (
@@ -98,6 +111,12 @@ function PracticeTask(props: Props) {
 
     if (answer?.kind === "revealed") {
       return t("Solution");
+    }
+
+    if (content.template === "shortWriting") {
+      const readings = state.results[stepId]?.readings;
+
+      return (readings?.kind === "shortWriting" && readings.feedback?.observation) || t("Result");
     }
 
     if (content.check.kind === "explore") {

@@ -4,8 +4,10 @@ import { type PlayableLibraryStep } from "../playable-lesson";
 import { type OnceGrade, gradeAnswerOnce } from "./grade-answer-once";
 import { asksModel, gradeLessonAnswer, isUnlistedReply } from "./grade-lesson-answer";
 import { type findPlayableStepRow } from "./lesson-rows";
+import { type PracticeAnswer } from "./practice-answers";
 import { loadSentReplies } from "./sent-replies";
 import { excuseUncheckedAnswer } from "./unchecked-answers";
+import { writingFeedback } from "./writing-feedback";
 
 /**
  * A written answer or a reply no listed answer matches is graded once per attempt, claiming one of
@@ -15,6 +17,7 @@ import { excuseUncheckedAnswer } from "./unchecked-answers";
 export async function gradeRunAnswer({
   answer,
   attemptId,
+  completed,
   durationMs,
   isRecorded,
   row,
@@ -25,6 +28,7 @@ export async function gradeRunAnswer({
 }: {
   answer: LessonStepAnswer;
   attemptId: string;
+  completed?: PracticeAnswer;
   durationMs: number;
   isRecorded: boolean;
   row: NonNullable<Awaited<ReturnType<typeof findPlayableStepRow>>>;
@@ -42,6 +46,44 @@ export async function gradeRunAnswer({
       useModel: false,
       userId,
     });
+
+    if (
+      verdict?.readings?.kind === "shortWriting" &&
+      step.kind === "activity" &&
+      step.content.template === "shortWriting"
+    ) {
+      const { content } = step;
+      const { readings } = verdict;
+
+      const withFeedback = async () => {
+        const feedback = completed
+          ? completed.writingFeedback
+          : await writingFeedback({
+              attemptId,
+              content,
+              language: row.lesson.language,
+              readings,
+              userId,
+            });
+
+        return feedback ? { ...verdict, readings: { ...readings, feedback } } : verdict;
+      };
+
+      if (isRecorded) {
+        return gradeAnswerOnce({
+          answer,
+          attemptId,
+          durationMs,
+          grade: withFeedback,
+          // Claim the attempt, not a typed grade. Feedback spends one assist through runMetered.
+          mayUseModel: false,
+          stepId: step.id,
+          userId,
+        });
+      }
+
+      return { grade: { answer, durationMs, verdict: await withFeedback() }, status: "ready" };
+    }
 
     return verdict
       ? { grade: { answer, durationMs, verdict }, status: "ready" }

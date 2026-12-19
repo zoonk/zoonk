@@ -41,6 +41,7 @@ import {
 } from "./templates/reasoning-writing";
 import { moleculeBuilderTemplate, processOrderTemplate } from "./templates/science";
 import { sheetTemplate } from "./templates/sheet";
+import { shortWritingTemplate } from "./templates/short-writing";
 
 export const activityTemplates = [
   formulaModelTemplate,
@@ -77,6 +78,7 @@ export const activityTemplates = [
   rhythmTapperTemplate,
   beforeAfterTemplate,
   sheetTemplate,
+  shortWritingTemplate,
 ] as const;
 
 export type ActivityTemplateId = (typeof activityTemplates)[number]["id"];
@@ -116,6 +118,7 @@ export const activityContentSchema = z.discriminatedUnion("template", [
   rhythmTapperTemplate.content,
   beforeAfterTemplate.content,
   sheetTemplate.content,
+  shortWritingTemplate.content,
 ]);
 
 export type ActivityStepContent = z.infer<typeof activityContentSchema>;

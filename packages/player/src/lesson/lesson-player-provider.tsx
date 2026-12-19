@@ -302,7 +302,7 @@ export function LessonPlayerProvider({
     [actions, screen, shown, state],
   );
 
-  const presented = usePracticeReplay({ language: lesson.language, runtime });
+  const presented = usePracticeReplay({ adapters, language: lesson.language, runtime });
 
   return (
     <LessonPlayerConfigContext value={config}>

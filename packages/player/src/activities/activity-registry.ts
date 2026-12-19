@@ -175,6 +175,14 @@ export const activityRenderers: {
     load: () => import("./sheet/sheet-activity").then((module) => module.SheetActivity),
     template: "sheet",
   }),
+  shortWriting: defineActivityRenderer({
+    answersOnCanvas: true,
+    load: () =>
+      import("./short-writing/short-writing-activity").then(
+        (module) => module.ShortWritingActivity,
+      ),
+    template: "shortWriting",
+  }),
   sqlPlayground: defineActivityRenderer({
     explain: {
       load: () =>
