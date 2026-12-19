@@ -4,8 +4,8 @@ import { type OwnMindMapView } from "@zoonk/core/mind-maps/own-map-contract";
 import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
+import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useExtracted } from "next-intl";
-import { LearnLink } from "../learn-link";
 import { MindMapPictureButton } from "./mind-map-viewer";
 
 type Step = "drawing" | "reading" | "writing";
@@ -115,9 +115,9 @@ export function GuestKeep({ signUp }: { signUp: string }) {
 
   return (
     <p className="text-muted-foreground text-sm">
-      <LearnLink className="text-foreground soft-link font-medium" href={signUp}>
+      <PendingLink className="text-foreground soft-link font-medium" href={signUp}>
         {t("Create a free account")}
-      </LearnLink>{" "}
+      </PendingLink>{" "}
       {t({
         description:
           "After the link “Create a free account”, under a mind map a visitor made without one.",
