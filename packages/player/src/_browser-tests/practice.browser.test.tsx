@@ -94,7 +94,14 @@ describe("Hands-on practice", () => {
   });
 
   it("shows the first authored hint after active time without a new best allocation", async () => {
-    const content = activityContentFixtures.sheet;
+    await page.viewport(390, 650);
+
+    const content = {
+      ...activityContentFixtures.sheet,
+      prompt:
+        "Rent and food are already covered. You still have R$300 for the month. Choose how much to set aside for later and how much to spend on leisure. Can you split the money so that every real has a job?",
+    };
+
     vi.useFakeTimers({ shouldAdvanceTime: true });
 
     try {
@@ -108,9 +115,20 @@ describe("Hands-on practice", () => {
 
       expect(cue.query()).toBeNull();
 
+      const top = button("Increase Savings").element().getBoundingClientRect().top;
       await vi.advanceTimersByTimeAsync(31_000);
 
       await expect.element(cue).toBeVisible();
+
+      await vi.advanceTimersByTimeAsync(1000);
+
+      expect(button("Increase Savings").element().getBoundingClientRect().top).toBe(top);
+
+      expect(cue.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        button(/^See result/u)
+          .element()
+          .getBoundingClientRect().top,
+      );
     } finally {
       vi.useRealTimers();
     }
