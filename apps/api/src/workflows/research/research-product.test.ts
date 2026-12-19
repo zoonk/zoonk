@@ -152,7 +152,6 @@ const READING: ProductReading = {
     description: "A software company.",
     document: 1,
     name: "Lumen Works",
-    passage: "Orbit Notes is made by Lumen Works.",
     steward: false,
   },
   learnerRelease: null,
@@ -161,7 +160,6 @@ const READING: ProductReading = {
     description: "A note-taking app for teams.",
     document: 2,
     name: "Orbit Notes",
-    passage: "Orbit Notes is the note app for teams.",
   },
   releases: [
     {

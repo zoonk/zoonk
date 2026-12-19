@@ -29,7 +29,6 @@ const PRODUCT = {
   description: "A note-taking app.",
   document: 1,
   name: "Orbit Notes",
-  passage: "Orbit Notes is made by Lumen Works.",
 };
 
 function reading(overrides: Partial<ProductReading> = {}): ProductReading {
@@ -38,7 +37,6 @@ function reading(overrides: Partial<ProductReading> = {}): ProductReading {
       description: "A software company.",
       document: 1,
       name: "Lumen Works",
-      passage: "Orbit Notes is made by Lumen Works.",
       steward: false,
     },
     learnerRelease: null,
@@ -115,30 +113,34 @@ describe(checkProductReading, () => {
     expect(checked.releases[0]?.releasedAt).toStrictEqual(new Date(Date.UTC(2025, 9, 21)));
   });
 
-  it("drops a brand or product the cited page doesn't hold, or a page that doesn't exist", () => {
+  it("drops a brand or product the cited page doesn't name, or a page that doesn't exist", () => {
     const checked = checkProductReading({
       pages,
       productName: "Orbit Notes",
       reading: reading({
-        brand: {
-          description: "",
-          document: 1,
-          name: "Lumen Works",
-          passage: "Made by Lumen Works Inc.",
-          steward: false,
-        },
-        product: {
-          aliases: [],
-          description: "",
-          document: 2,
-          name: "Orbit Notes",
-          passage: "Orbit Notes is made by Lumen Works.",
-        },
+        brand: { description: "", document: 1, name: "Lumen Labs", steward: false },
+        product: { ...PRODUCT, document: 2 },
       }),
     });
 
     expect(checked.brand).toBeNull();
     expect(checked.product).toBeNull();
+  });
+
+  it("keeps a brand and product the page writes into a dash or a hyphenated word", () => {
+    const text = "Welcome to lumenworks—the studio behind Orbit-powered notes for every team.";
+
+    const checked = checkProductReading({
+      pages: [{ language: "en", text }],
+      productName: "Orbit",
+      reading: reading({
+        brand: { description: "", document: 1, name: "lumenworks", steward: false },
+        product: { ...PRODUCT, name: "Orbit" },
+      }),
+    });
+
+    expect(checked.brand?.name).toBe("lumenworks");
+    expect(checked.product?.name).toBe("Orbit");
   });
 
   it("drops a brand that only stewards the product", () => {

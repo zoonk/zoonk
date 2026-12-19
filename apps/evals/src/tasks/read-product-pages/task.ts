@@ -109,7 +109,7 @@ function listChecks({
                 : isSameName(checked.learnerRelease, expected.learnerRelease),
           },
         ]),
-    { label: "every claim's passage found", passed: reading.releases.length === kept.length },
+    { label: "every release's passage found", passed: reading.releases.length === kept.length },
   ];
 }
 
@@ -142,7 +142,7 @@ export const readProductPagesTask: Task<
   ReadProductPagesExpected
 > = {
   description:
-    "Read a product maker's official pages into its brand, product and releases, each with a passage the page states word for word",
+    "Read a product maker's official pages into its brand and product, named on a cited page, and its releases, each with a passage the page states word for word",
   generate,
   id: "read-product-pages",
   name: "Read product pages",

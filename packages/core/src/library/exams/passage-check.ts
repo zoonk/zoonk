@@ -79,8 +79,20 @@ function joinHyphenatedWords(text: string): string {
   return normalizeLines(text).replaceAll(/(?<=\p{L})- ?(?=\p{L})/gu, "");
 }
 
-function toWordLine(text: string): string {
-  return ` ${toWords(joinHyphenatedWords(text)).join(" ")} `;
+function toWordLine(normalized: string): string {
+  return ` ${toWords(normalized).join(" ")} `;
+}
+
+/**
+ * The text's words as written, and with hyphens joined: a dash or hyphen between two words
+ * ("Lumen—the", "Orbit-powered") keeps both words, and a word a PDF wrapped after its hyphen
+ * ("Prob- lem") is whole again.
+ */
+function toWordLines(text: string): { joined: string; written: string } {
+  return {
+    joined: toWordLine(joinHyphenatedWords(text)),
+    written: toWordLine(normalizeLines(text)),
+  };
 }
 
 export function findNamesInDocument({
@@ -90,12 +102,16 @@ export function findNamesInDocument({
   names: readonly string[];
   text: string;
 }): Set<string> {
-  const document = toWordLine(text);
+  const document = toWordLines(text);
 
   return new Set(
     names.filter((name) => {
-      const words = toWordLine(name);
-      return words.trim().length > 0 && document.includes(words);
+      const words = toWordLines(name);
+
+      return (
+        words.written.trim().length > 0 &&
+        (document.written.includes(words.written) || document.joined.includes(words.joined))
+      );
     }),
   );
 }
