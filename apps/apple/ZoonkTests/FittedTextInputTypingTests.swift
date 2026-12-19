@@ -77,10 +77,44 @@ final class FittedTextInputTypingTests: XCTestCase {
     try await waitForTestCondition { field.isFirstResponder }
 
     field.insertText("b")
-    field.insertText("\n")
+    // The keyboard asks the field before it types Return, which is where Return submits;
+    // `insertText` skips the question.
+    let end = NSRange(location: field.text.utf16.count, length: 0)
+    XCTAssertEqual(
+      field.delegate?.textView?(field, shouldChangeTextIn: end, replacementText: "\n"), false)
 
     try await waitForTestCondition("Field holds \(field.text.utf16.count)") { field.text.isEmpty }
     XCTAssertEqual(draft.text, "")
+  }
+
+  /// A lesson draws in two passes: the field gets the answer from before a key, then the one with
+  /// it. Taking the first lost letters and put others out of order.
+  func testWordsFromBeforeAKeyDoNotUndoIt() async throws {
+    try XCTSkipIf(
+      ProcessInfo.processInfo.isMacCatalystApp,
+      "Exercises native iOS text input in the iPhone suite.")
+
+    let words = LateWords()
+    let window = try show(LateWordsHost(words: words))
+    try await waitForLayout(in: window)
+    let field = try XCTUnwrap(requestViews(UITextView.self, in: window).first)
+    XCTAssertTrue(field.becomeFirstResponder())
+    try await waitForTestCondition { field.isFirstResponder }
+
+    for end in 1...3 {
+      field.insertText("a")
+      words.passes += 1
+      window.layoutIfNeeded()
+      XCTAssertEqual(field.text.count, end, "The pass from before the key undid it")
+      words.shown = words.typed
+      window.layoutIfNeeded()
+      XCTAssertEqual(field.text.count, end)
+    }
+
+    // A key its owner never takes still leaves the field.
+    field.insertText("b")
+    words.passes += 1
+    try await waitForTestCondition("Field holds \(field.text ?? "")") { field.text == "aaa" }
   }
 
   /// Keys typed past a full field, at a typist's pace and faster, as the keyboard sends them. About
@@ -142,6 +176,25 @@ private final class TypingDraft {
 
   init(text: String) {
     self.text = text
+  }
+}
+
+/// Words handed back to their field only when the test says so.
+@Observable
+private final class LateWords {
+  var shown = ""
+  var typed = ""
+  /// Drawn, so a change draws the field again with the words it was last handed.
+  var passes = 1
+}
+
+private struct LateWordsHost: View {
+  let words: LateWords
+
+  var body: some View {
+    MultilineTextField(
+      text: Binding(get: { words.shown }, set: { words.typed = $0 }), lines: 1...words.passes,
+      label: Text(verbatim: "Answer"))
   }
 }
 

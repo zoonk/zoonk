@@ -122,10 +122,9 @@ private struct EditTextSheet: View {
   private var field: some View {
     if editing.multiline {
       MultilineTextField(
-        text: $editing.text, limit: editing.limit, label: editing.label, opensWithCaretAtEnd: true,
+        text: $editing.text, limit: editing.limit, lines: 3...8, label: editing.label,
         onSubmit: save
       )
-      .lineLimit(3...8)
     } else {
       FittedTextInput(text: $editing.text, limit: editing.limit) { text, selection in
         LabeledTextField(text: text, selection: selection) {

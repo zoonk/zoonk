@@ -225,11 +225,11 @@ private struct SQLPlaygroundCanvas: View {
         .accessibilityHidden(true)
 
       // A checked query stays as it was run, in the same field, as main's does, so nothing moves.
-      MultilineTextField(
+      LabeledTextField(
         text: Binding(
           get: { showsSolution ? fields.solution : query }, set: { if !isChecked { query = $0 } }),
-        selection: $selection, prompt: Text(verbatim: "SELECT"), label: editorLabel
-      )
+        selection: $selection, prompt: Text(verbatim: "SELECT"), axis: .vertical
+      ) { editorLabel }
       .codeColors(showsSolution ? fields.solution : query, language: "sql")
       .lineLimit(1...)
       .typeStyle(.code)

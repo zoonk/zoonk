@@ -1,16 +1,17 @@
 import SwiftUI
 import UIKit
 
-/// A multiline editor that fills the available height, grows to a line cap, or grows with its words
+/// A multiline editor that fills the available height, grows through `lines`, or grows with its words
 /// in a page that scrolls. When it scrolls its words, the fade follows both a drag and a caret moved
 /// by the keyboard.
 struct ScrollingTextField: UIViewRepresentable {
   @Binding var text: String
   @Binding var selection: TextSelection?
-  @Binding var isFocused: Bool
+  /// Without one, the field's focus is its `.focused(_:)`'s alone.
+  var isFocused: Binding<Bool>?
   let style: TypeStyle
   var returnKey = UIReturnKeyType.default
-  var maxLines: Int?
+  var lines: ClosedRange<Int>?
   /// In a page that scrolls: the field grows with its words from this height instead of scrolling
   /// them, so the page is the one thing that scrolls and UIKit keeps the caret above the keyboard
   /// and the bar.
@@ -46,6 +47,7 @@ struct ScrollingTextField: UIViewRepresentable {
     field.typingAttributes = attributes
     field.tintColor = UIColor(resource: .foreground)
     field.returnKeyType = returnKey
+    field.autocorrectionType = context.environment.autocorrectionDisabled ? .no : .default
     field.isScrollEnabled = growsFrom == nil
     // Read-only refuses each change instead of turning editing off, which would drop the focus. A
     // focused field turns editing off after this update, since that drops the focus too.
@@ -63,21 +65,19 @@ struct ScrollingTextField: UIViewRepresentable {
     field.onPasteImages = pasteImages
 
     let look = Look(
-      size: context.environment.dynamicTypeSize, legibility: context.environment.legibilityWeight)
-    let replaced = field.text != text || coordinator.shownLook != look
-    if replaced {
-      // Set from outside, such as text put back or an example picked: the caret goes after it.
-      field.attributedText = NSAttributedString(string: text, attributes: attributes)
-      coordinator.shownLook = look
-      field.invalidateIntrinsicContentSize()
+      style: style, size: context.environment.dynamicTypeSize,
+      legibility: context.environment.legibilityWeight)
+    if field.text == text {
+      coordinator.isAhead = false
     }
-
-    // Only with words set from outside, such as typing cut to the limit, and only a caret set from
-    // outside too: the field's own last caret belongs to the words it replaced.
-    if replaced, let range = selection.flatMap({ Self.range($0, in: text) }),
-      range != coordinator.reported
-    {
-      field.selectedRange = range
+    if coordinator.isAhead {
+      coordinator.settle(field)
+    }
+    if coordinator.shownLook != look {
+      coordinator.shownLook = look
+      show(coordinator.isAhead ? field.text : text, in: field, coordinator)
+    } else if !coordinator.isAhead, field.text != text {
+      show(text, in: field, coordinator)
     }
 
     // After this update: changing the first responder during it loops SwiftUI's graph. A tap can
@@ -88,18 +88,30 @@ struct ScrollingTextField: UIViewRepresentable {
       Task { @MainActor in
         guard !coordinator.isEnabled else { return }
         field.isEditable = false
-        coordinator.parent.isFocused = false
+        coordinator.parent.isFocused?.wrappedValue = false
       }
-    } else if isFocused != field.isFirstResponder {
+    } else if let isFocused, isFocused.wrappedValue != field.isFirstResponder {
       Task { @MainActor in
         if !field.isEditable {
-          coordinator.parent.isFocused = false
-        } else if coordinator.parent.isFocused {
+          coordinator.parent.isFocused?.wrappedValue = false
+        } else if coordinator.parent.isFocused?.wrappedValue == true {
           field.becomeFirstResponder()
         } else {
           field.resignFirstResponder()
         }
       }
+    }
+  }
+
+  /// Words set from outside, such as text put back, an example picked or typing cut to the limit:
+  /// the caret goes after them, or where it was set from outside too. The field's own last caret
+  /// belongs to the words they replace.
+  private func show(_ words: String, in field: PastingTextView, _ coordinator: Coordinator) {
+    field.attributedText = NSAttributedString(string: words, attributes: coordinator.attributes)
+    field.invalidateIntrinsicContentSize()
+
+    if let range = selection.flatMap({ Self.range($0, in: words) }), range != coordinator.reported {
+      field.selectedRange = range
     }
   }
 
@@ -116,10 +128,11 @@ struct ScrollingTextField: UIViewRepresentable {
     let line = font.lineHeight + gap
     let available = proposal.height ?? .infinity
     let rows = max(1, floor((available + gap) / line))
-    if let maxLines {
+    if let lines {
       let height = field.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
-      let cap = min(rows, CGFloat(maxLines)) * line - gap
-      return CGSize(width: width, height: ceil(min(height, cap)))
+      let least = CGFloat(lines.lowerBound) * line - gap
+      let most = min(rows, CGFloat(lines.upperBound)) * line - gap
+      return CGSize(width: width, height: ceil(min(max(height, least), most)))
     }
     guard available.isFinite else { return nil }
     return CGSize(width: width, height: min(available, ceil(rows * line - gap)))
@@ -147,6 +160,7 @@ struct ScrollingTextField: UIViewRepresentable {
 
   /// What the words are drawn at, to draw them again when it changes.
   struct Look: Equatable {
+    let style: TypeStyle
     let size: DynamicTypeSize
     let legibility: LegibilityWeight?
   }
@@ -162,9 +176,27 @@ struct ScrollingTextField: UIViewRepresentable {
     var reported: NSRange?
     /// Between a change's start and its text being reported: its caret is reported after it.
     var isChanging = false
+    /// The field holds an edit SwiftUI hasn't handed back yet.
+    var isAhead = false
+    private var edits = 0
 
     init(_ parent: ScrollingTextField) {
       self.parent = parent
+    }
+
+    /// A screen that draws in several passes, such as one inside a `GeometryReader`, hands the field
+    /// the words from before an edit and then the edit. Taking the first would undo what was typed,
+    /// so words that differ are taken only if they still do once the passes end.
+    func settle(_ field: PastingTextView) {
+      let edit = edits
+      Task { @MainActor [weak self, weak field] in
+        guard let self, let field, isAhead, edits == edit else { return }
+        isAhead = false
+        guard field.text != parent.text else { return }
+        isUpdating = true
+        defer { isUpdating = false }
+        parent.show(parent.text, in: field, self)
+      }
     }
 
     /// What the paste would make of the words: the range it replaces and what it holds.
@@ -203,6 +235,8 @@ struct ScrollingTextField: UIViewRepresentable {
     /// The text first, then its caret, so the caret is never read against the text before it.
     func textViewDidChange(_ field: UITextView) {
       isChanging = false
+      isAhead = true
+      edits += 1
       parent.text = field.text
       report(field)
       field.invalidateIntrinsicContentSize()
@@ -230,14 +264,14 @@ struct ScrollingTextField: UIViewRepresentable {
     }
 
     func textViewDidBeginEditing(_ field: UITextView) {
-      if !parent.isFocused {
-        parent.isFocused = true
+      if parent.isFocused?.wrappedValue == false {
+        parent.isFocused?.wrappedValue = true
       }
     }
 
     func textViewDidEndEditing(_ field: UITextView) {
-      if parent.isFocused {
-        parent.isFocused = false
+      if parent.isFocused?.wrappedValue == true {
+        parent.isFocused?.wrappedValue = false
       }
     }
   }
@@ -278,16 +312,22 @@ final class PastingTextView: UITextView {
     CATransaction.commit()
   }
 
-  /// A field that grows instead of scrolling takes its new height a layout after the edit that
-  /// asked for it, while UIKit brought the caret into view with the old one: a new last line would
-  /// stay under the bar until the next keystroke.
+  /// A field takes its new height a layout after the edit that asked for it, while UIKit brought the
+  /// caret into view with the old one: a new last line would stay under the bar or the keyboard
+  /// until the next keystroke. One that also scrolls its own words never asks the page to scroll.
   private func keepCaretInViewAsItGrows() {
-    guard !isScrollEnabled else { return }
     defer { grownHeight = bounds.height }
     guard bounds.height > grownHeight, grownHeight > 0, isFirstResponder,
       let caret = selectedTextRange?.end
     else { return }
-    scrollRectToVisible(caretRect(for: caret), animated: false)
+    let line = caretRect(for: caret)
+    guard isScrollEnabled else { return scrollRectToVisible(line, animated: false) }
+
+    var above = superview
+    while let view = above, !(view is UIScrollView) { above = view.superview }
+    // With the box's edge under its last line.
+    (above as? UIScrollView)?.scrollRectToVisible(
+      convert(line.insetBy(dx: 0, dy: -16), to: above), animated: false)
   }
 
   private static let edits: Set<Selector> = [

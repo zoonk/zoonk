@@ -222,7 +222,7 @@ private struct FeedbackForm: View {
             isFocused: focusedField == .message
           ) {
             MultilineTextField(
-              text: $store.message, limit: 5000,
+              text: $store.message, limit: 5000, lines: 5...10,
               prompt: store.topic?.prompt
                 ?? Text(
                   "How can we help you?",
@@ -232,7 +232,6 @@ private struct FeedbackForm: View {
                 tableName: "Feedback")
             )
             .focused($focusedField, equals: .message)
-            .lineLimit(5...10)
           }
 
           if store.attachesScreen {

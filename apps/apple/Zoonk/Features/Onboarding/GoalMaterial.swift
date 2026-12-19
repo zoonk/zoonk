@@ -195,12 +195,12 @@ struct MaterialBox<Send: View>: View {
   }
 
   private var wordsField: some View {
-    MaterialWords(
-      text: $words, isFocused: $isFocused, limit: limit, prompt: prompt ?? documentPrompt,
-      label: label,
-      style: style, returnKey: returnKey, isReadOnly: isReadOnly, paste: takes,
+    MultilineTextField(
+      text: $words, limit: limit, lines: 1...6, prompt: prompt ?? documentPrompt, label: label,
+      isFocused: $isFocused, returnKey: returnKey, isReadOnly: isReadOnly, paste: takes,
       pasteImages: takesImages, onSubmit: onSubmit
     )
+    .environment(\.typeStyle, style)
     .accessibilityFocused($voiceOver, equals: .words)
   }
 

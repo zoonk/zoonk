@@ -85,12 +85,10 @@ struct MaterialQuestionsView: View {
           "Your question", tableName: "Onboarding",
           comment: "The box for a question about the learner's material")
         MultilineTextField(
-          text: question, limit: Self.maxLength, prompt: questionLabel, label: questionLabel,
-          onSubmit: ask
+          text: question, limit: Self.maxLength, lines: 1...5, prompt: questionLabel,
+          label: questionLabel, returnKey: .send, onSubmit: ask
         )
-        .lineLimit(1...5)
         .focused($isFocused)
-        .submitLabel(.send)
         .padding(.vertical, 10)
         .padding(.leading, 10)
 

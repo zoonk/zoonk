@@ -490,10 +490,9 @@ struct LessonAnswerField: View {
       }
     } else {
       MultilineTextField(
-        text: answer, limit: Self.answerLimit, prompt: prompt, label: label ?? prompt,
-        onSubmit: submit
+        text: answer, limit: Self.answerLimit, lines: 4...8, prompt: prompt,
+        label: label ?? prompt, returnKey: .done, onSubmit: submit
       )
-      .lineLimit(4...8)
     }
   }
 

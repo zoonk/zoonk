@@ -1,57 +1,56 @@
 import SwiftUI
+import UIKit
 
-/// A vertical field’s Return key types a new line and never runs `.onSubmit`, so pass
-/// `onSubmit` here instead: Return then submits, while pasted text keeps its lines.
+/// Words that wrap: a field that grows with them through `lines`, then scrolls them under a fade,
+/// in the type role around it. The prompt sits over the words while they're empty and takes its own
+/// lines, so a long example wraps as main's does instead of being cut off at the field's one line.
+/// With `onSubmit`, Return runs it instead of typing a new line, and pasted text keeps its lines.
 struct MultilineTextField: View {
   @Binding var text: String
   var limit: Int?
-  var selection: Binding<TextSelection?>?
+  var lines = 1...Int.max
   var prompt: Text?
   let label: Text
-  var opensWithCaretAtEnd = false
-  var onSubmit: (@MainActor () -> Void)?
+  var isFocused: Binding<Bool>?
+  var returnKey = UIReturnKeyType.default
+  /// Still read and focused, but neither typed nor pasted into.
+  var isReadOnly = false
+  var paste: ((TextEdit) -> Bool)?
+  var pasteImages: (([NSItemProvider]) -> Bool)?
+  var onSubmit: (() -> Void)?
+
+  @Environment(\.typeStyle) private var style
 
   var body: some View {
-    if let limit {
-      FittedTextInput(
-        text: $text, limit: limit, axis: .vertical, growsWithText: true,
-        opensWithCaretAtEnd: opensWithCaretAtEnd
-      ) { text, selection in
-        LabeledTextField(
-          text: submitting(text), selection: selection, prompt: prompt,
-          axis: .vertical
-        ) {
-          label
+    Group {
+      if let limit {
+        FittedTextInput(text: $text, limit: limit, axis: .vertical, growsWithText: true) {
+          text, selection in
+          field(text: text, selection: selection)
         }
-      }
-    } else {
-      LabeledTextField(
-        text: submitting($text), selection: selection, prompt: prompt, axis: .vertical
-      ) { label }
-    }
-  }
-
-  private func submitting(_ input: Binding<String>) -> Binding<String> {
-    guard let onSubmit else {
-      return input
-    }
-
-    return Binding {
-      input.wrappedValue
-    } set: { typed in
-      if Self.isReturn(from: input.wrappedValue, to: typed) {
-        onSubmit()
       } else {
-        input.wrappedValue = typed
+        field(text: $text, selection: .constant(nil))
       }
     }
+    .accessibilityLabel(label)
   }
 
-  /// Return typed at the caret, over a selection or not, rather than a paste that happens to hold
-  /// a new line.
-  nonisolated static func isReturn(from text: String, to typed: String) -> Bool {
-    let inserted = TextEdit(from: text, to: typed).inserted
+  private func field(text: Binding<String>, selection: Binding<TextSelection?>) -> some View {
+    ZStack(alignment: .topLeading) {
+      ScrollingTextField(
+        text: text, selection: selection, isFocused: isFocused, style: style,
+        returnKey: returnKey, lines: lines, isReadOnly: isReadOnly, paste: paste,
+        pasteImages: pasteImages, onSubmit: onSubmit
+      )
 
-    return inserted.count == 1 && inserted.first?.isNewline == true
+      if let prompt, text.wrappedValue.isEmpty {
+        prompt
+          .typeStyle(style)
+          .foregroundStyle(.mutedForeground)
+          .fixedSize(horizontal: false, vertical: true)
+          .allowsHitTesting(false)
+          .accessibilityHidden(true)
+      }
+    }
   }
 }

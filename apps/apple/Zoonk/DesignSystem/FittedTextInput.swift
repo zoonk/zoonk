@@ -33,26 +33,17 @@ struct FittedTextInput<Content: View>: View {
   var showsCount = true
   var axis: Axis = .horizontal
   var growsWithText = false
-  var opensWithCaretAtEnd = false
   @ViewBuilder let content: (Binding<String>, Binding<TextSelection?>) -> Content
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibility
   @State private var selection: TextSelection?
-  @State private var placedOpeningCaret = false
   @State private var refused: RefusedEdit?
   @State private var countLayout: CountLayout = .opening
 
   var body: some View {
     let _ = correctOnceDrawn()
     let field = content(typed, $selection)
-      .onChange(of: selection) { _, next in
-        guard opensWithCaretAtEnd, !placedOpeningCaret, next?.isInsertion == true else { return }
-
-        // A growing field publishes its own caret as it takes focus, replacing an earlier one.
-        placedOpeningCaret = true
-        selection = TextSelection(insertionPoint: text.endIndex)
-      }
 
     if digitsOnly || !showsCount {
       field

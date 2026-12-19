@@ -694,11 +694,9 @@ private struct RewritableWords: View {
     if rewriting {
       Section {
         MultilineTextField(
-          text: $value, limit: SentGoal.promptLimit,
-          label: label, opensWithCaretAtEnd: true, onSubmit: rewrite
+          text: $value, limit: SentGoal.promptLimit, lines: 1...8, label: label,
+          returnKey: .go, onSubmit: rewrite
         )
-        .lineLimit(1...8)
-        .submitLabel(.go)
         .focused($isFocused)
         .onAppear {
           value = words

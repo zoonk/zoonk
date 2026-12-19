@@ -517,10 +517,9 @@
 
       FormField(title: Text(verbatim: "Message")) {
         MultilineTextField(
-          text: $message, prompt: Text(verbatim: "What happened?"),
+          text: $message, lines: 3...5, prompt: Text(verbatim: "What happened?"),
           label: Text(verbatim: "Message")
         )
-        .lineLimit(3...5)
       }
     }
   }

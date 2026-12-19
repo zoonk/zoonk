@@ -110,11 +110,9 @@ struct ProgramInputField: View {
 
   var body: some View {
     GroupBox {
-      MultilineTextField(
-        text: $text,
-        label: Text(
-          "Input", tableName: "ActivitiesCode", comment: "Label over the lines a program reads")
-      )
+      LabeledTextField(text: $text, axis: .vertical) {
+        Text("Input", tableName: "ActivitiesCode", comment: "Label over the lines a program reads")
+      }
       .focused(isFocused)
       .typeStyle(.code)
       .textInputAutocapitalization(.never)
