@@ -42,10 +42,6 @@ export function getCardPlace(
   return draftId === null || place === null ? undefined : { draftId, place };
 }
 
-function toCardColumns(card?: CardPlace) {
-  return { onboardingDraftId: card?.draftId ?? null, onboardingPlace: card?.place ?? null };
-}
-
 type GoalRecord = {
   card?: CardPlace;
   courseStart?: CourseGoalOrigin;
@@ -72,7 +68,8 @@ type GoalInsert = GoalRecord & {
   hasMaterial?: boolean;
   /** The learner reaches this goal's plan without a reveal, so none is owed. */
   planShown?: boolean;
-  replacesGoal?: Pick<Goal, "audience" | "audienceChoice" | "id">;
+  /** A goal that replaces another keeps its card's answers, though not its place on the card. */
+  replacesGoal?: Pick<Goal, "audience" | "audienceChoice" | "id" | "onboardingDraftId">;
 };
 
 /** Runs in the caller's learner write, so a goal can be created atomically with other writes. */
@@ -101,7 +98,7 @@ export async function insertGoalRecords(
   }: GoalInsert,
 ): Promise<void> {
   const { examSubjects, ...details } = draft.details ?? {};
-  const { audience, audienceChoice, id: replacesGoalId } = replacesGoal ?? {};
+  const { audience, audienceChoice, id: replacesGoalId, onboardingDraftId } = replacesGoal ?? {};
   const reading = { card, draft, tx, userId };
   const exam = await resolveNewGoalExamName({ ...reading, examName });
   const country = await resolveNewGoalCountry({ ...reading, courseCountry: courseStart?.country });
@@ -150,7 +147,8 @@ export async function insertGoalRecords(
       displayName: draft.displayName ?? defaultDisplayName({ ...draft, details: start.details }),
       examBlueprintId,
       id,
-      ...toCardColumns(card),
+      onboardingDraftId: card?.draftId ?? onboardingDraftId ?? null,
+      onboardingPlace: card?.place ?? null,
       planRevealedAt: planShown ? new Date() : null,
       prompt: draft.prompt,
       replacesGoalId,
