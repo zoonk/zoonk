@@ -15,8 +15,11 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.SerializationException
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.IOException
@@ -53,9 +56,44 @@ class ShownFailuresTest {
     @Test
     fun anAnswerThisAppCouldNotReadIsReportedAsWhatTheLearnerSaw() =
         runTest {
-            cache().mutate(shows = ShownFailure.AnswersNotSent) { throw SerializationException("unexpected field") }
+            cache().mutate(shows = ShownFailure.AnswersNotSent) {
+                throw SerializationException("Expected a number, but had 'Ana' instead at path: $.score")
+            }
 
-            assertEquals(listOf(ShownFailureReport("answers that didn't go through", "plan")), sent)
+            assertEquals(
+                listOf(
+                    ShownFailureReport(
+                        "answers that didn't go through",
+                        "plan",
+                        cause = "SerializationException",
+                    ),
+                ),
+                sent,
+            )
+        }
+
+    @Test
+    fun anAnswerMissingAFieldTheAppRequiresNamesTheRequestTheFieldAndNoneOfTheAnswer() =
+        runTest {
+            MockWebServer().use { server ->
+                server.startOnLoopback()
+                server.enqueue(
+                    MockResponse
+                        .Builder()
+                        .addHeader("Content-Type", "application/json")
+                        .body("""{"summary":{"name":"Ana's private note"}}""")
+                        .build(),
+                )
+                val api = ApiClients(server.url("/v1/"), apiHttpClient())
+
+                cache().mutate { perform { api.clients(it).account.getCurrentUserSummary(timeZone = "UTC") } }
+
+                val report = sent.single()
+                assertEquals("GET /v1/me/summary", report.operation)
+                assertEquals("MissingFieldException", report.cause)
+                assertTrue(report.reason, report.reason.orEmpty().startsWith("missing "))
+                assertTrue(report.reason, "Ana" !in report.reason.orEmpty())
+            }
         }
 
     @Test

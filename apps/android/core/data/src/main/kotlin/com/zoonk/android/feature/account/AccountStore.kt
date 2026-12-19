@@ -36,7 +36,7 @@ class AccountStore(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            accountFailure(e.toApiError(), (e as? ApiException)?.code, (e as? ApiException)?.status)
+            accountFailure(e.toApiError(), (e as? ApiException)?.code, cause = e)
         }
 
     suspend fun signInWithEmailCode(
@@ -177,7 +177,7 @@ class AccountStore(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            accountFailure(e.toApiError(), (e as? ApiException)?.code, (e as? ApiException)?.status, ShownFailure.ChangeNotSaved)
+            accountFailure(e.toApiError(), (e as? ApiException)?.code, shows = ShownFailure.ChangeNotSaved, cause = e)
         }
 
     /** After deletion: the session belonged to an account that no longer exists. */
@@ -224,22 +224,56 @@ enum class AccountFailure {
     Delete,
 }
 
-/** The generic failure is reported as [shows], once per failed request, so call it once per answer. */
+/**
+ * The generic failure is reported as [shows], once per failed request, so call it once per answer; [cause], when the
+ * caller has it, lets the report name the request and why.
+ */
 fun accountFailure(
     error: ApiError,
     code: String?,
-    status: Int? = null,
     shows: ShownFailure = ShownFailure.SignInFailed,
+    cause: Throwable? = null,
 ): AccountFailure =
     when {
-        error == ApiError.Network -> AccountFailure.Network
-        code == "VALIDATION_ERROR" -> AccountFailure.InvalidEmail
-        code == "DISPOSABLE_EMAIL_NOT_ALLOWED" -> AccountFailure.DisposableEmail
-        code == "RATE_LIMIT_EXCEEDED" -> AccountFailure.RateLimited
-        code == "EMAIL_SIGN_IN_CODE_INVALID" -> AccountFailure.WrongCode
-        code == "EMAIL_SIGN_IN_CODE_EXPIRED" -> AccountFailure.CodeExpired
-        code == "EMAIL_SIGN_IN_CODE_LOCKED" -> AccountFailure.CodeLocked
-        else -> AccountFailure.SignIn.also { ShownFailures.report(shows, error, status, code) }
+        error == ApiError.Network -> {
+            AccountFailure.Network
+        }
+
+        code == "VALIDATION_ERROR" -> {
+            AccountFailure.InvalidEmail
+        }
+
+        code == "DISPOSABLE_EMAIL_NOT_ALLOWED" -> {
+            AccountFailure.DisposableEmail
+        }
+
+        code == "RATE_LIMIT_EXCEEDED" -> {
+            AccountFailure.RateLimited
+        }
+
+        code == "EMAIL_SIGN_IN_CODE_INVALID" -> {
+            AccountFailure.WrongCode
+        }
+
+        code == "EMAIL_SIGN_IN_CODE_EXPIRED" -> {
+            AccountFailure.CodeExpired
+        }
+
+        code == "EMAIL_SIGN_IN_CODE_LOCKED" -> {
+            AccountFailure.CodeLocked
+        }
+
+        else -> {
+            AccountFailure.SignIn.also {
+                if (cause !=
+                    null
+                ) {
+                    ShownFailures.report(shows, cause)
+                } else {
+                    ShownFailures.report(shows, error, code = code)
+                }
+            }
+        }
     }
 
 private const val USERNAME_TAKEN = "CONFLICT"

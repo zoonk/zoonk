@@ -52,6 +52,12 @@ import retrofit2.Converter
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.create
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.HTTP
+import retrofit2.http.PATCH
+import retrofit2.http.POST
+import retrofit2.http.PUT
 import java.lang.reflect.Type
 
 /** [baseUrl] is the API's versioned root, ending in `/v1/`. */
@@ -64,6 +70,7 @@ class ApiServices(
             .Builder()
             .baseUrl(baseUrl)
             .client(client)
+            .addConverterFactory(Operations)
             .addConverterFactory(NullBody)
             .addConverterFactory(SerialNames)
             .addConverterFactory(FormFields)
@@ -103,6 +110,51 @@ class ApiServices(
     val subscriptions: SubscriptionsApi by lazy { retrofit.create() }
     val users: UsersApi by lazy { retrofit.create() }
     val workflows: WorkflowsApi by lazy { retrofit.create() }
+}
+
+/** The answer to [operation] doesn't match this app's contract, such as a field it requires that wasn't sent. */
+class UnreadableAnswer(
+    val operation: String?,
+    cause: Throwable,
+) : SerializationException(cause.message, cause)
+
+/**
+ * The method and path the contract declares, ids left as placeholders (`GET /v1/goals/{goalId}`), so it names the operation
+ * without the learner's ids.
+ */
+fun Array<out Annotation>.operation(): String? =
+    firstNotNullOfOrNull {
+        when (it) {
+            is GET -> "GET" to it.value
+            is POST -> "POST" to it.value
+            is PUT -> "PUT" to it.value
+            is PATCH -> "PATCH" to it.value
+            is DELETE -> "DELETE" to it.value
+            is HTTP -> it.method to it.path
+            else -> null
+        }
+    }?.let { (method, path) -> "$method /v1/${path.removePrefix("/")}" }
+
+/** An answer this app can't read arrives as an [UnreadableAnswer] naming its operation. */
+private object Operations : Converter.Factory() {
+    override fun responseBodyConverter(
+        type: Type,
+        annotations: Array<out Annotation>,
+        retrofit: Retrofit,
+    ): Converter<ResponseBody, *> {
+        val next = retrofit.nextResponseBodyConverter<Any>(this, type, annotations)
+        val operation = annotations.operation()
+        return Converter<ResponseBody, Any?> { body ->
+            try {
+                next.convert(body)
+            } catch (e: SerializationException) {
+                throw UnreadableAnswer(operation, e)
+            } catch (e: IllegalArgumentException) {
+                // A field's own serializer, such as a UUID's, rejects a malformed value with this.
+                throw UnreadableAnswer(operation, e)
+            }
+        }
+    }
 }
 
 /** Request bodies are written with [ApiRequestJson] and responses read with [ApiJson]. */

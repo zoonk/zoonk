@@ -40,6 +40,9 @@ internal fun ShownFailureReport.event(): SentryEvent =
         setTag("failure.route", "/$screen")
         status?.let { setTag("failure.status", it.toString()) }
         code?.let { setTag("failure.code", it) }
+        operation?.let { setTag("failure.operation", it) }
+        cause?.let { setTag("failure.cause", it) }
+        reason?.let { setExtra("failure.reason", it) }
     }
 
 private fun Context.isOnline(): Boolean {

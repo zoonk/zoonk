@@ -125,7 +125,7 @@ class AppCache(
             } else {
                 val refusal = e as? ApiException
                 MutationResult.Failed(error, refusal?.code, refusal?.status, refusal?.details).also { failed ->
-                    if (shows != null && !explained(failed)) ShownFailures.report(shows, error, failed.status, failed.code)
+                    if (shows != null && !explained(failed)) ShownFailures.report(shows, e)
                 }
             }
         }
