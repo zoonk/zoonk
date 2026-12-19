@@ -17,8 +17,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -230,6 +233,8 @@ internal fun ColumnScope.UnclearGoal(
     val trimmed = answer.text.toString().trim()
     val canAnswer = trimmed.isNotEmpty() && trimmed != goal.trim()
     val send = { onAnswer(trimmed) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
 
     StepForm(
         title = stringResource(title),
@@ -242,6 +247,7 @@ internal fun ColumnScope.UnclearGoal(
         GoalBox(
             state = answer,
             onSubmit = { if (canAnswer) send() },
+            focusRequester = focus,
             buttonBeside = false,
             pinSubmit = {},
         )
