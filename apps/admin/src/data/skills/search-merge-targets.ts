@@ -2,6 +2,7 @@ import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { prisma } from "@zoonk/db";
+import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 
 const TARGETS_PER_SEARCH = 6;
@@ -31,7 +32,7 @@ export const searchSkillMergeTargets = cacheAdminData(
         ...duplicate,
         id: { not: duplicateId },
         mergedIntoId: null,
-        normalizedName: { contains: normalizeString(query) },
+        normalizedName: { contains: escapeLike(normalizeString(query)) },
       },
     });
 

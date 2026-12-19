@@ -1,5 +1,6 @@
 import "server-only";
 import { getListedCourseWhere, prisma } from "@zoonk/db";
+import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 
 type ChapterFindManyArgs = NonNullable<Parameters<typeof prisma.chapter.findMany>[0]>;
@@ -32,7 +33,9 @@ function getDescriptionWhere({
   const terms = [...new Set([query.trim(), normalizedSearch].filter(Boolean))];
 
   return {
-    OR: terms.map((term) => ({ description: { contains: term, mode: "insensitive" as const } })),
+    OR: terms.map((term) => ({
+      description: { contains: escapeLike(term), mode: "insensitive" as const },
+    })),
   };
 }
 
@@ -67,7 +70,10 @@ export async function searchLibraryChapters({
     findMatches({ limit, where: { ...baseWhere, normalizedTitle: normalizedSearch } }),
     findMatches({
       limit,
-      where: { ...baseWhere, normalizedTitle: { contains: normalizedSearch, mode: "insensitive" } },
+      where: {
+        ...baseWhere,
+        normalizedTitle: { contains: escapeLike(normalizedSearch), mode: "insensitive" },
+      },
     }),
     findMatches({
       limit,
