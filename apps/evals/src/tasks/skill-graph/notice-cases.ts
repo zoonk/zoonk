@@ -7,6 +7,7 @@ import {
   generateSkillGraphFrame,
   generateSkillGraphSection,
 } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
+import { type PlannedSkillGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import {
   addNoticeSections,
   buildNoticeFramePrompt,
@@ -32,6 +33,74 @@ const report = {
 };
 
 const goal = "Prepare for the field survey certificate";
+
+const surveyGraph: PlannedSkillGraph = {
+  courses: [
+    { countrySpecific: false, key: "stats", levels: ["beginner" as const], title: "Statistics" },
+  ],
+  estimatedHours: 0.8,
+  phases: [
+    { estimatedHours: 0.4, milestone: "Draw a sample", title: "Sampling" },
+    { estimatedHours: 0.4, milestone: "Spot bias", title: "Checking a survey" },
+  ],
+  skills: survey.topics.map((topic, index) => ({
+    area: survey.name,
+    course: "stats",
+    description: index ? "Spot who a poll leaves out." : "Choose a random sample.",
+    estimatedLessons: 4,
+    examWeight: 3,
+    key: index ? "bias" : "sample",
+    level: "beginner" as const,
+    name: index ? "Detect selection bias" : "Draw random samples",
+    phase: index + 1,
+    prerequisites: index ? ["sample"] : [],
+    topics: [topic],
+  })),
+};
+
+const tolcMath = {
+  group: null,
+  name: "Matematica di base",
+  questions: 20,
+  topics: [
+    "stime e approssimazioni. Percentuali. Calcolo e trasformazione di semplici espressioni",
+    "elevamento a potenza intera di un numero e proprietà delle potenze",
+  ],
+  weight: null,
+};
+
+const tolcBiology = {
+  group: null,
+  name: "Biologia",
+  questions: 5,
+  topics: ["l’acqua e le sue caratteristiche, sostanze idrofile e idrofobe"],
+  weight: null,
+};
+
+const tolcGraph: PlannedSkillGraph = {
+  courses: [
+    { countrySpecific: false, key: "math", levels: ["intermediate"], title: "Matematica" },
+    { countrySpecific: false, key: "bio", levels: ["intermediate"], title: "Biologia" },
+  ],
+  estimatedHours: 1.5,
+  phases: [{ estimatedHours: 1.5, milestone: "Risolvere i quesiti di base", title: "Primi passi" }],
+  skills: [...tolcMath.topics, ...tolcBiology.topics].map((topic, index) => ({
+    area: index < tolcMath.topics.length ? tolcMath.name : tolcBiology.name,
+    course: index < tolcMath.topics.length ? "math" : "bio",
+    description: topic,
+    estimatedLessons: 4,
+    examWeight: 3,
+    key: `skill-${index + 1}`,
+    level: "intermediate" as const,
+    name:
+      ["Calcolare percentuali e stime", "Usare le potenze", "Spiegare le proprietà dell’acqua"][
+        index
+      ] ?? topic,
+    phase: 1,
+    prerequisites: [],
+    topics: [topic],
+  })),
+};
 
 export const NOTICE_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   {
@@ -77,42 +146,44 @@ export const NOTICE_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       goal,
       goalKind: "exam",
       language: "en",
-      repairSurvey: true,
+      repairFrom: surveyGraph,
+    },
+  },
+  {
+    expectations:
+      "The notice scores Inglese (30 of its questions) but lists no syllabus for it. Inglese gets skills of its own: reading short English texts and the grammar and vocabulary an entrance test for a science degree asks, at about B1. Keep the existing skills as they are.",
+    expected: { teachesEverySubject: true },
+    id: "it-tolc-english-without-syllabus",
+    userInput: {
+      examBlueprint: {
+        name: "TOLC-S",
+        notes: [
+          "Inglese: in base al risultato ottenuto nella sezione di inglese, una tabella dà un’indicazione sul livello di preparazione iniziale e suggerisce eventuali corsi di lingua da frequentare.",
+        ],
+        subjects: [
+          tolcMath,
+          tolcBiology,
+          { group: null, name: "Inglese", questions: 30, topics: [], weight: null },
+        ],
+        topicFrequency: [],
+      },
+      goal: "Prepararmi al TOLC-S",
+      goalKind: "exam",
+      language: "it",
+      repairFrom: tolcGraph,
     },
   },
 ];
 
-export async function repairSurveyNotice({
+export async function repairNotice({
+  graph,
   params,
   outline,
 }: {
+  graph: PlannedSkillGraph;
   params: SkillGraphParams;
   outline: ExamOutline;
 }) {
-  const graph = {
-    courses: [
-      { countrySpecific: false, key: "stats", levels: ["beginner" as const], title: "Statistics" },
-    ],
-    estimatedHours: 0.8,
-    phases: [
-      { estimatedHours: 0.4, milestone: "Draw a sample", title: "Sampling" },
-      { estimatedHours: 0.4, milestone: "Spot bias", title: "Checking a survey" },
-    ],
-    skills: survey.topics.map((topic, index) => ({
-      area: survey.name,
-      course: "stats",
-      description: index ? "Spot who a poll leaves out." : "Choose a random sample.",
-      estimatedLessons: 4,
-      examWeight: 3,
-      key: index ? "bias" : "sample",
-      level: "beginner" as const,
-      name: index ? "Detect selection bias" : "Draw random samples",
-      phase: index + 1,
-      prerequisites: index ? ["sample"] : [],
-      topics: [topic],
-    })),
-  };
-
   const draft = await generateSkillGraphFrame(buildNoticeFramePrompt({ graph, outline, params }));
 
   const frame = extendNoticeFrame({
