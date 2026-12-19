@@ -27,6 +27,7 @@ import {
   formatKeyFlaws,
 } from "@/lib/eval-summary";
 import { LATENCY_SAMPLE, routeEvalCalls } from "@/lib/eval-tier";
+import { failedCaseIds } from "@/lib/failed-cases";
 import {
   formatDollars,
   formatLatencyBudget,
@@ -162,6 +163,7 @@ function parseCliArgs() {
     options: {
       case: { multiple: true, type: "string" },
       confirm: { default: false, type: "boolean" },
+      failed: { default: false, type: "boolean" },
       fresh: { default: false, type: "boolean" },
       language: { multiple: true, type: "string" },
       latency: { default: false, type: "boolean" },
@@ -216,7 +218,8 @@ function parseCliArgs() {
   return {
     caseIds: values.case ?? [],
     confirm: values.confirm,
-    fresh: values.fresh,
+    failed: values.failed,
+    fresh: values.fresh || (values.failed && !values.saved),
     judging,
     languages: values.language ?? [],
     latency: values.latency,
@@ -657,8 +660,30 @@ async function runTask({
   });
 }
 
+/** With `--failed`, only the cases a saved run of these models failed, run again from scratch. */
+async function casesToRun({
+  failed,
+  modelIds,
+  runs,
+  task,
+}: {
+  failed: boolean;
+  modelIds: string[];
+  runs: number;
+  task: RegisteredTask;
+}): Promise<TestCase[]> {
+  if (!failed) {
+    return task.testCases;
+  }
+
+  const ids = await failedCaseIds({ modelIds, runsPerTestCase: runs, task });
+  process.stdout.write(`${task.id}: ${plural(ids.size, "case")} failed on a saved run.\n`);
+  return task.testCases.filter((testCase) => ids.has(testCase.id));
+}
+
 async function planTasks({
   caseIds,
+  failed,
   languages,
   limit,
   modelIds,
@@ -669,16 +694,12 @@ async function planTasks({
 
   return Promise.all(
     tasks.map(async (task) => {
-      const sampled = {
-        ...task,
-        testCases: sampleTestCases({ filters, limit, testCases: task.testCases }),
-      };
+      const models = modelIds.length > 0 ? modelIds : await savedModelIds(task.id);
+      const testCases = await casesToRun({ failed, modelIds: models, runs, task });
 
-      return {
-        modelIds: modelIds.length > 0 ? modelIds : await savedModelIds(task.id),
-        runIds: getRunIds(sampled.testCases, runs),
-        task: sampled,
-      };
+      const sampled = { ...task, testCases: sampleTestCases({ filters, limit, testCases }) };
+
+      return { modelIds: models, runIds: getRunIds(sampled.testCases, runs), task: sampled };
     }),
   );
 }
