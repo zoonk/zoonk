@@ -31,12 +31,12 @@ enum class LearnKind(
     Conversation(R.drawable.ic_forum),
 
     /** lucide PenLine, SF pencil.line. */
-    Essay(R.drawable.ic_border_color),
+    Essay(R.drawable.ic_pencil_line),
 
     /** lucide BookOpen, SF book. */
     Lesson(R.drawable.ic_menu_book),
 
-    /** lucide Network, SF point.3.connected.trianglepath.dotted. */
+    /** lucide Network, SF flowchart. */
     MindMap(R.drawable.ic_lan),
 
     /** lucide NotebookPen, SF square.and.pencil. */

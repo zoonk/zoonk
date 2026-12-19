@@ -12,7 +12,7 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CrosshairIcon, TargetIcon } from "lucide-react";
+import { CrosshairIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { EnterButton } from "../_components/enter-button";
@@ -303,7 +303,7 @@ export function FocusRow() {
       <ListRowButton aria-haspopup="dialog" onClick={() => setOpen(true)}>
         <ListRowLeading>
           <ListRowIcon>
-            <TargetIcon />
+            <CrosshairIcon />
           </ListRowIcon>
         </ListRowLeading>
         <ListRowBody>

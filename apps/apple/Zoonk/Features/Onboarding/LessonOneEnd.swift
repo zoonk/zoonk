@@ -70,7 +70,7 @@ struct LessonOneEnd: View {
   /// Main's `useLessonOneSteps`: the plan next, or Personalize while its questions wait.
   private var steps: [GuideStep] {
     [
-      GuideStep(id: "goal", state: .done, symbol: "flag", title: Text(verbatim: lead.goalTitle)),
+      GuideStep(id: "goal", state: .done, symbol: "target", title: Text(verbatim: lead.goalTitle)),
       .personalize(
         questions: lead.planQuestions, testMinutes: lead.testMinutes,
         state: lead.questionsLater ? .current : .done),

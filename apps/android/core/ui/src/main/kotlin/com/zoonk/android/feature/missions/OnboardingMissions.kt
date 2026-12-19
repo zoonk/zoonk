@@ -52,6 +52,7 @@ import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.BusyContent
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DropdownMenu
+import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.ModalBottomSheet
@@ -143,28 +144,30 @@ fun onboardingStepName(
 @DrawableRes
 private fun stepIcon(key: String): Int =
     when (key) {
-        "goal" -> R.drawable.ic_flag
+        "goal" -> R.drawable.ic_target
         "personalize" -> R.drawable.ic_tune
-        "lesson", "courseGoal" -> R.drawable.ic_menu_book
+        "lesson" -> R.drawable.ic_play_arrow
+        "courseGoal" -> R.drawable.ic_neurology
         "plan" -> R.drawable.ic_map
-        "askBuddy" -> R.drawable.ic_chat_bubble
+        "askBuddy" -> R.drawable.ic_contact_support
         "explain" -> R.drawable.ic_bolt
-        "mindMap" -> R.drawable.ic_flowchart
+        "mindMap" -> LearnKind.MindMap.icon
         "saveLesson" -> R.drawable.ic_bookmark
         "upload" -> R.drawable.ic_attach_file
-        "editPlan" -> R.drawable.ic_edit
-        "pathPractice" -> R.drawable.ic_fitness_center
-        "review" -> R.drawable.ic_replay
-        "mistakes" -> R.drawable.ic_undo
-        "challenge" -> R.drawable.ic_swords
+        "editPlan" -> R.drawable.ic_pencil_line
+        "pathPractice" -> LearnKind.Practice.icon
+        "review" -> LearnKind.Review.icon
+        "mistakes" -> LearnKind.Mistakes.icon
+        "challenge" -> LearnKind.Challenge.icon
         "placement", "levelTest" -> R.drawable.ic_speed
-        "chapterTest" -> R.drawable.ic_checklist
+        "chapterTest" -> LearnKind.Test.icon
         "languageGoal" -> R.drawable.ic_translate
-        "call" -> R.drawable.ic_call
+        "call" -> LearnKind.Conversation.icon
         "pronunciation" -> R.drawable.ic_mic
         "examGoal" -> R.drawable.ic_school
-        "focus" -> R.drawable.ic_target
-        "mock" -> R.drawable.ic_timer
+        "focus" -> R.drawable.ic_my_location
+        "mock" -> LearnKind.Mock.icon
+        "essay" -> LearnKind.Essay.icon
         else -> R.drawable.ic_edit_square
     }
 

@@ -14,7 +14,7 @@ struct PlanFocusRow: View {
       Button {
         isOpen = true
       } label: {
-        SettingRowLabel(title: title, systemImage: "target", value: Text(verbatim: names))
+        SettingRowLabel(title: title, systemImage: "scope", value: Text(verbatim: names))
           .disclosureChevron()
       }
       .sheet(isPresented: $isOpen) {

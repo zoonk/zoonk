@@ -109,7 +109,7 @@ internal fun TutorOffer(
             OfferCard(
                 title = stringResource(R.string.tutor_offer_choose_focus),
                 description = stringResource(R.string.tutor_offer_choose_focus_description),
-                tile = { OfferIcon(R.drawable.ic_target) },
+                tile = { OfferIcon(R.drawable.ic_my_location) },
                 modifier = modifier,
             ) {
                 OfferButton(stringResource(R.string.tutor_offer_open)) {
