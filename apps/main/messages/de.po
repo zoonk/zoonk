@@ -2394,6 +2394,7 @@ msgstr "Dieser Plan"
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 #: src/components/pricing/plus-plan.tsx
 #: src/components/public/course-start-failure.tsx
+#: src/components/public/public-footer.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "Abonnieren"
@@ -8396,6 +8397,27 @@ msgstr "Nach {words} suchen"
 msgctxt "asqGnV"
 msgid "Solutions"
 msgstr "Lösungen"
+
+#: src/components/public/public-footer.tsx
+msgctxt "cowXuh"
+msgid "Thanks for subscribing."
+msgstr "Danke für deine Anmeldung."
+
+#: src/components/public/public-footer.tsx
+msgctxt "gbmq_x"
+msgid "Couldn’t subscribe. Try again."
+msgstr "Anmeldung fehlgeschlagen. Versuch es noch einmal."
+
+#. Above the email field in the site's footer: signing up for Zoonk's newsletter.
+#: src/components/public/public-footer.tsx
+msgctxt "qu34d4"
+msgid "News and offers"
+msgstr "Neuigkeiten und Angebote"
+
+#: src/components/public/public-footer.tsx
+msgctxt "sy-pv5"
+msgid "Email"
+msgstr "E-Mail"
 
 #: src/components/public/public-footer.tsx
 msgctxt "k7JNE3"

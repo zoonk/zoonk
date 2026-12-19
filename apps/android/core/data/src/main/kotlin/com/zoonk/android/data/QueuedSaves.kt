@@ -14,7 +14,7 @@ internal class QueuedSaves<T : Any>(
     private val cache: AppCache,
     domain: DataDomain,
     private val reread: Boolean = false,
-    fetch: suspend (AuthenticatedSession) -> T,
+    fetch: suspend (AuthenticatedSession) -> T?,
 ) {
     private class Batch<T : Any>(
         val session: AuthenticatedSession,

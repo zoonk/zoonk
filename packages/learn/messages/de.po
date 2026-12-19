@@ -12031,6 +12031,12 @@ msgctxt "QacXkK"
 msgid "Email reminders"
 msgstr "E-Mail-Erinnerungen"
 
+#. A switch on the Reminders page: Zoonk's newsletter, emailed to the address shown under it.
+#: src/reminders/reminders-screen.tsx
+msgctxt "qu34d4"
+msgid "News and offers"
+msgstr "Neuigkeiten und Angebote"
+
 #: src/reminders/reminders-screen.tsx
 msgctxt "Awq32I"
 msgid "Push notifications"

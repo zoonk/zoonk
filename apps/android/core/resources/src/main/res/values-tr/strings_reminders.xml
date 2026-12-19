@@ -8,6 +8,7 @@
   "reminders_email": "8d9a99a8c15b98d03e475959b19bcd379ee8dfbe83af35cc54aaf8d16ef52d90",
   "reminders_email_needs_account": "fcc99fe0add9f8a76ac2a6ce2919c9f3c3693d8d1a6679ec38ec1246190f55f4",
   "reminders_every_day": "9dae4ffb8dff49dcef930821371533e5733895df49727a5e92c59bc509fcb4dd",
+  "reminders_newsletter": "24edec4bc77b43b0b102ad58a6c77e7447d77e985cf45d4ec470178129d20cf4",
   "reminders_not_now": "0f17a6094c722f37597c4be7b52e874fab30b4009bbaca0d450a1c2179f4017c",
   "reminders_notifications_off": "e8bba6c0ad80bb494c0e4c7069b083c107e257b27a73a56709926f8bf493e055",
   "reminders_open_settings": "2f613a29ae32c31b61d124d5003ed3eb1d87c4ba5b20d38d681c0f9c170f454f",
@@ -60,6 +61,8 @@
     <!-- Push reminders go to another of the learner's devices; this one can take over. -->
     <string name="reminders_use_this_device">Bu cihazı kullan</string>
     <string name="reminders_quiet">Ara verdiğin için duraklatıldı. Çalışmaya dönünce yeniden açılır.</string>
+    <!-- A switch on the Reminders page: Zoonk's newsletter, emailed to the address shown under it. -->
+    <string name="reminders_newsletter">Haberler ve fırsatlar</string>
     <string name="reminders_save_failed">Kaydedilemedi. Tekrar dene.</string>
     <!-- Under the time a study reminder goes out: how often it does. -->
     <string name="reminders_every_day">Her gün</string>

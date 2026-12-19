@@ -13,6 +13,8 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.feature.newsletter.FakeNewsletterApi
+import com.zoonk.android.feature.newsletter.NewsletterStore
 import com.zoonk.android.feature.reminders.PushAddress
 import com.zoonk.android.feature.reminders.StudyReminderApi
 import com.zoonk.android.feature.reminders.StudyReminderStore
@@ -94,7 +96,9 @@ class RemindersWindowTest {
 
                 override suspend fun save(token: String) = Unit
             }
-        RemindersTest.model = RemindersViewModel(StudyReminderStore(api, AppCache(session, scope), push, session) { "en" })
+        val cache = AppCache(session, scope)
+        RemindersTest.model =
+            RemindersViewModel(StudyReminderStore(api, cache, push, session) { "en" }, NewsletterStore(FakeNewsletterApi(), cache) { "en" })
         RemindersTest.shown.value = true
         RemindersTest.said = 0
         val scenario = ActivityScenario.launch(RemindersTestActivity::class.java)

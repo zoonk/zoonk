@@ -2286,13 +2286,26 @@
   }
 }
 
+.st-newsletter {
+  --background: var(--st-band);
+  --input: var(--st-line);
+  --ring: #fff;
+  --foreground: #fff;
+  --muted: var(--st-line);
+  --muted-foreground: var(--st-muted);
+  --destructive-text: var(--color-red-300);
+  grid-column: 1 / -1;
+  column-span: all;
+  margin-top: 48px;
+}
+
 .st-legal {
   grid-column: 1 / -1;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 24px;
-  margin-top: 64px;
+  margin-top: 32px;
   padding-top: 24px;
   border-top: 1px solid var(--st-line);
   color: var(--st-muted);
@@ -2328,7 +2341,6 @@
     flex-direction: column-reverse;
     align-items: flex-start;
     gap: 20px;
-    margin-top: 48px;
 
     & > nav {
       gap: 12px 24px;

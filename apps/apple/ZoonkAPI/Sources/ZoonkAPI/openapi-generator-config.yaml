@@ -137,6 +137,7 @@ filter:
     - getCurrentUserLevel
     - getCurrentUserMemory
     - getCurrentUserMistakePractice
+    - getCurrentUserNewsletter
     - getCurrentUserProfileQuestions
     - getCurrentUserScore
     - getCurrentUserScorePatterns
@@ -273,6 +274,7 @@ filter:
     - updateCurrentUser
     - updateCurrentUserLearningProfile
     - updateCurrentUserMemorySettings
+    - updateCurrentUserNewsletter
     - updateCurrentUserStudyReminder
     - updateGoal
     - setCurrentUserReadingScript

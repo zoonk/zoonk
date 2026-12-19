@@ -30,7 +30,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * The Reminders page's study days, whose row opens the Plan. Its review screenshots are written only on demand:
+ * The Reminders page, with the newsletter switch an account gets. Its review screenshots are written only on demand:
  * `--tests '*RemindersScreenshots*' --rerun -Pzoonk.shots=<folder>`.
  */
 @RunWith(AndroidJUnit4::class)
@@ -60,6 +60,14 @@ class RemindersScreenshots {
     fun phoneDark() = capture("reminders-phone-dark")
 
     @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun quietWithNewsletterOn() = capture("reminders-quiet-newsletter-on") { reminderWithPlan(on = true, quiet = true, newsletter = true) }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun noVerifiedAddress() = capture("reminders-no-newsletter") { reminderWithPlan(on = true, newsletter = null) }
+
+    @Test
     @Config(qualifiers = "de-w360dp-h800dp-xxhdpi")
     fun smallPhoneGerman() = capture("reminders-small-phone-de")
 
@@ -67,11 +75,14 @@ class RemindersScreenshots {
     @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun tabletLandscape() = capture("reminders-tablet-land")
 
-    private fun show(onNavigator: (AppNavigator) -> Unit = {}) {
+    private fun show(
+        onNavigator: (AppNavigator) -> Unit = {},
+        reminder: AppContainer.() -> Unit = { reminderWithPlan(on = true) },
+    ) {
         val app = AppContainer.preview(compose.activity, account = account(ANA))
         app.scope.launch { app.sessions.restore() }
         compose.waitFor { app.sessions.state.value is SessionState.SignedIn }
-        app.reminderWithPlan(on = true)
+        app.reminder()
         compose.setContent {
             val navigator = rememberAppNavigator()
             onNavigator(navigator)
@@ -80,9 +91,12 @@ class RemindersScreenshots {
         compose.waitForIdle()
     }
 
-    private fun capture(name: String) {
+    private fun capture(
+        name: String,
+        reminder: AppContainer.() -> Unit = { reminderWithPlan(on = true) },
+    ) {
         assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
-        show()
+        show(reminder = reminder)
         val bitmap = compose.onRoot().captureRender().asAndroidBitmap()
         val file = File(folder, "$name.png").apply { parentFile?.mkdirs() }
         writeRender(file, bitmap)

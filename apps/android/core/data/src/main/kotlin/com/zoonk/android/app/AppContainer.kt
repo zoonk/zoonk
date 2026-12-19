@@ -120,6 +120,8 @@ import com.zoonk.android.feature.mock.chooser.LiveMockStartApi
 import com.zoonk.android.feature.mock.chooser.MockStarter
 import com.zoonk.android.feature.mock.runner.LiveMockRunApi
 import com.zoonk.android.feature.mock.runner.MockRunStore
+import com.zoonk.android.feature.newsletter.LiveNewsletterApi
+import com.zoonk.android.feature.newsletter.NewsletterStore
 import com.zoonk.android.feature.onboarding.FileHeldTexts
 import com.zoonk.android.feature.onboarding.LiveOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
@@ -258,6 +260,12 @@ class AppContainer private constructor(
     val push = FirebasePush(context)
     val reminders =
         StudyReminderStore(LiveStudyReminderApi(api), cache, push, sessions) {
+            context.resources.configuration
+                .shownLocale()
+                .language
+        }
+    val newsletter =
+        NewsletterStore(LiveNewsletterApi(api), cache) {
             context.resources.configuration
                 .shownLocale()
                 .language

@@ -2394,6 +2394,7 @@ msgstr "Bu plan"
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 #: src/components/pricing/plus-plan.tsx
 #: src/components/public/course-start-failure.tsx
+#: src/components/public/public-footer.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "Abone ol"
@@ -8396,6 +8397,27 @@ msgstr "{words} için ara"
 msgctxt "asqGnV"
 msgid "Solutions"
 msgstr "Çözümler"
+
+#: src/components/public/public-footer.tsx
+msgctxt "cowXuh"
+msgid "Thanks for subscribing."
+msgstr "Abone olduğun için teşekkürler."
+
+#: src/components/public/public-footer.tsx
+msgctxt "gbmq_x"
+msgid "Couldn’t subscribe. Try again."
+msgstr "Abone olunamadı. Tekrar dene."
+
+#. Above the email field in the site's footer: signing up for Zoonk's newsletter.
+#: src/components/public/public-footer.tsx
+msgctxt "qu34d4"
+msgid "News and offers"
+msgstr "Haberler ve fırsatlar"
+
+#: src/components/public/public-footer.tsx
+msgctxt "sy-pv5"
+msgid "Email"
+msgstr "E-posta"
 
 #: src/components/public/public-footer.tsx
 msgctxt "k7JNE3"
