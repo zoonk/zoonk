@@ -2923,7 +2923,7 @@ msgstr "Na każdym ekranie coś do zrobienia."
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.sHIQay"
 msgid "A lesson takes a few minutes. Many start with a real situation: you decide, see what happens, then learn why. A question you miss comes back on another day, until you get it right."
-msgstr "Lekcja trwa kilka minut. Wiele lekcji zaczyna się od prawdziwej sytuacji: podejmujesz decyzję, widzisz, co się dzieje, a potem dowiadujesz się dlaczego. Pytanie, na które odpowiesz błędnie, wraca kolejnego dnia, aż odpowiesz poprawnie."
+msgstr "Lekcja trwa kilka minut. Wiele lekcji zaczyna się od prawdziwej sytuacji: podejmujesz decyzję, widzisz, co się dzieje, a potem dowiadujesz się dlaczego. Pytanie, na które odpowiesz błędnie, wraca kolejnego dnia, aż odpowiesz poprawnie."
 
 #. An idea's label on the Exam prep page.
 #. An idea's label on the Grow your business page.
@@ -4863,7 +4863,7 @@ msgstr "osób"
 #: src/components/demo/demo-tutor-way.ts
 msgctxt "marketing.M71rWt"
 msgid "The town drawn as two bars: its people before and now. The part of the second bar above the first is the change."
-msgstr "Miejscowość przedstawiona jako dwa słupki: liczba mieszkańców dawniej i dziś. Część drugiego słupka wystająca ponad pierwszy pokazuje zmianę."
+msgstr "Miejscowość przedstawiona jako dwa słupki: liczba mieszkańców dawniej i dziś. Część drugiego słupka wystająca ponad pierwszy pokazuje zmianę."
 
 #: src/components/demo/demo-tutor-way.ts
 msgctxt "marketing.ENib_y"
@@ -4889,7 +4889,7 @@ msgstr "Zmiana: od punktu wyjścia miejscowości do jej obecnego stanu."
 #: src/components/demo/demo-tutor-way.ts
 msgctxt "marketing.SOUfeS"
 msgid "I get it faster with drawings. Can you show it that way?"
-msgstr "Szybciej rozumiem dzięki rysunkom. Możesz pokazać to w ten sposób?"
+msgstr "Szybciej rozumiem dzięki rysunkom. Możesz pokazać to w ten sposób?"
 
 #. An example answer from the study buddy on a public page, above its drawing of a town's people before and now as two bars, with an arrow for the change. Markdown is allowed.
 #: src/components/demo/demo-tutor-way.ts
@@ -5286,7 +5286,7 @@ msgstr "Lekcje, które naprawdę ukończysz."
 #: src/components/marketing/home-chapters.tsx
 msgctxt "XT7Z2h"
 msgid "Each one takes a few minutes, with something to do on every screen. Many put you in a real situation: you decide and see what happens. Stuck? Ask about the question you’re on."
-msgstr "Każda lekcja trwa kilka minut, a na każdym ekranie czeka coś do zrobienia. Wiele z nich stawia cię w prawdziwej sytuacji: podejmujesz decyzję i widzisz, co się dzieje. Nie wiesz, co zrobić? Zapytaj o pytanie, nad którym pracujesz."
+msgstr "Każda lekcja trwa kilka minut, a na każdym ekranie czeka coś do zrobienia. Wiele z nich stawia cię w prawdziwej sytuacji: podejmujesz decyzję i widzisz, co się dzieje. Nie wiesz, co zrobić? Zapytaj o pytanie, nad którym pracujesz."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "8oDYVp"
@@ -6561,7 +6561,7 @@ msgstr "lepiej opanować matematykę"
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.MaOfHo"
 msgid "Ask Zoonk’s personal tutor about the exercise you’re on, any time. It answers from your lesson and your plan, teaches your way when you ask, and remembers what helps you. Start free."
-msgstr "W każdej chwili możesz zapytać osobistego korepetytora Zoonku o ćwiczenie, nad którym pracujesz. Odpowiada na podstawie lekcji i planu, uczy tak, jak chcesz, i pamięta, co ci pomaga. Zacznij za darmo."
+msgstr "W każdej chwili możesz zapytać osobistego korepetytora Zoonku o ćwiczenie, nad którym pracujesz. Odpowiada na podstawie lekcji i planu, uczy tak, jak chcesz, i pamięta, co ci pomaga. Zacznij za darmo."
 
 #. The Personal tutor page's headline: in a lesson, you can ask about the exercise on screen. <em> marks the highlighted phrase.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -6604,12 +6604,12 @@ msgstr "Po twojemu"
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.B-fGrQ"
 msgid "Ask for drawings, tables or worked steps, and see this screen that way. Apply it here and to your next lessons, or undo it any time."
-msgstr "Poproś o rysunki, tabele lub rozwiązanie krok po kroku i zobacz ten ekran w takiej formie. Zastosuj ją tutaj i na kolejnych lekcjach albo cofnij zmianę w dowolnym momencie."
+msgstr "Poproś o rysunki, tabele lub rozwiązanie krok po kroku i zobacz ten ekran w takiej formie. Zastosuj ją tutaj i na kolejnych lekcjach albo cofnij zmianę w dowolnym momencie."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.C0gLjt"
 msgid "A learner asks to be taught with drawings, and the tutor draws the percent change as two bars with sliders, with a button to apply it here and to the next lessons."
-msgstr "Uczeń prosi o wyjaśnienie za pomocą rysunków, a korepetytor przedstawia zmianę procentową jako dwa słupki z suwakami. Dodaje też przycisk, który pozwala zastosować tę zmianę tutaj i na kolejnych lekcjach."
+msgstr "Uczeń prosi o wyjaśnienie za pomocą rysunków, a korepetytor przedstawia zmianę procentową jako dwa słupki z suwakami. Dodaje też przycisk, który pozwala zastosować tę zmianę tutaj i na kolejnych lekcjach."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.BjxPYZ"
@@ -6670,7 +6670,7 @@ msgstr "Czy mogę cofnąć to, co pamięta?"
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.QgGms0"
 msgid "Yes. Ask in any lesson, like “show me with drawings”, or write it in your settings. Change it or take it back any time."
-msgstr "Tak. Poproś o to na dowolnej lekcji, na przykład „pokaż mi to na rysunkach”, albo wpisz taką prośbę w ustawieniach. Możesz ją zmienić lub cofnąć w dowolnym momencie."
+msgstr "Tak. Poproś o to na dowolnej lekcji, na przykład „pokaż mi to na rysunkach”, albo wpisz taką prośbę w ustawieniach. Możesz ją zmienić lub cofnąć w dowolnym momencie."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.DPuGQm"
@@ -6782,7 +6782,7 @@ msgstr "Ukończona lekcja i zdobyta Moc Umysłu."
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.MxVown"
 msgid "Real situations where you decide and see what happens, questions to answer and examples worked out step by step."
-msgstr "Prawdziwe sytuacje, w których podejmujesz decyzje i widzisz, co się dzieje, pytania do rozwiązania i przykłady omówione krok po kroku."
+msgstr "Prawdziwe sytuacje, w których podejmujesz decyzje i widzisz, co się dzieje, pytania do rozwiązania i przykłady omówione krok po kroku."
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.b1xGlj"
@@ -7928,7 +7928,7 @@ msgstr "Sytuacje, z którymi spotka się twoja firma."
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.2ZSI-i"
 msgid "Lessons work through what a business like yours runs into, like where its first customers come from. In many, you decide and see what happens."
-msgstr "Na lekcjach poznajesz wyzwania, z którymi mierzą się firmy podobne do twojej, na przykład skąd wziąć pierwszych klientów. W wielu lekcjach podejmujesz decyzję i widzisz, co się dzieje."
+msgstr "Na lekcjach poznajesz wyzwania, z którymi mierzą się firmy podobne do twojej, na przykład skąd wziąć pierwszych klientów. W wielu lekcjach podejmujesz decyzję i widzisz, co się dzieje."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.18D3RN"
