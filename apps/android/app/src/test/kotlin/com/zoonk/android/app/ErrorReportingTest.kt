@@ -23,32 +23,35 @@ class ErrorReportingTest {
     private val options = SentryOptions().apply { configureReporting(apiBaseUrl = "https://api.zoonk.com") }
 
     @Test
-    fun breadcrumbsKeepThePathWithoutTheQueryOrFragment() {
-        val request = Breadcrumb.http("https://api.zoonk.com/v1/search?q=fractions&token=secret#top", "GET", 200)
-        assertEquals(mapOf("url" to "https://api.zoonk.com/v1/search", "method" to "GET", "status_code" to 200), sent(request)?.data)
+    fun breadcrumbsKeepOnlyTheOrigin() {
+        val request = Breadcrumb.http("https://api.zoonk.com/v1/usernames/ana_typed/availability?q=1#top", "GET", 200)
+        assertEquals(mapOf("url" to "https://api.zoonk.com", "method" to "GET", "status_code" to 200), sent(request)?.data)
 
         val clip = Breadcrumb().apply { setData("url", "https://files.example.com/clip.mp3?signature=secret#t=1") }
-        assertEquals(mapOf("url" to "https://files.example.com/clip.mp3"), sent(clip)?.data)
+        assertEquals(mapOf("url" to "https://files.example.com"), sent(clip)?.data)
     }
 
     @Test
-    fun spansKeepThePathWithoutTheQueryOrFragment() {
+    fun spansKeepOnlyTheOrigin() {
         val request =
             span(
-                "url" to "https://api.zoonk.com/v1/search",
+                "GET https://api.zoonk.com/v1/usernames/ana_typed/availability",
+                "url" to "https://api.zoonk.com/v1/usernames/ana_typed/availability",
                 "http.query" to "q=fractions&token=secret",
                 "http.fragment" to "top",
                 "http.response.status_code" to 200,
             )
-        val clip = span("url" to "https://files.example.com/clip.mp3?signature=secret#t=1")
+        val clip = span(null, "url" to "https://files.example.com/clip.mp3?signature=secret#t=1")
         val transaction = SentryTransaction("MainActivity", 0.0, 1.0, listOf(request, clip), mutableMapOf(), TransactionInfo("component"))
+        val spans = sent(transaction)?.spans
 
+        assertEquals(listOf("GET https://api.zoonk.com", null), spans?.map { it.description })
         assertEquals(
             listOf(
-                mapOf("url" to "https://api.zoonk.com/v1/search", "http.response.status_code" to 200),
-                mapOf("url" to "https://files.example.com/clip.mp3"),
+                mapOf("url" to "https://api.zoonk.com", "http.response.status_code" to 200),
+                mapOf("url" to "https://files.example.com"),
             ),
-            sent(transaction)?.spans?.map { it.data },
+            spans?.map { it.data },
         )
     }
 
@@ -126,19 +129,21 @@ class ErrorReportingTest {
     private fun sent(transaction: SentryTransaction) =
         options.beforeSendTransaction.let { if (it == null) transaction else it.execute(transaction, Hint()) }
 
-    private fun span(vararg data: Pair<String, Any>) =
-        SentrySpan(
-            0.0,
-            1.0,
-            SentryId(),
-            SpanId(),
-            null,
-            "http.client",
-            null,
-            SpanStatus.OK,
-            null,
-            mutableMapOf(),
-            mutableMapOf(),
-            mutableMapOf(*data),
-        )
+    private fun span(
+        description: String?,
+        vararg data: Pair<String, Any>,
+    ) = SentrySpan(
+        0.0,
+        1.0,
+        SentryId(),
+        SpanId(),
+        null,
+        "http.client",
+        description,
+        SpanStatus.OK,
+        null,
+        mutableMapOf(),
+        mutableMapOf(),
+        mutableMapOf(*data),
+    )
 }

@@ -27,15 +27,23 @@ enum ErrorReporting {
       // File paths can name a learner's attachment.
       options.enableCaptureFailedRequests = false
       options.enableFileIOTracing = false
-      // Query strings carry upload credentials and what learners search for.
+      // As on the web, a request keeps only its origin: a query carries upload credentials and
+      // searches, and a path can carry what a learner typed, such as a username being checked.
       options.beforeBreadcrumb = { breadcrumb in
         breadcrumb.setData(value: nil, key: "http.query")
         breadcrumb.setData(value: nil, key: "http.fragment")
+        for (key, value) in breadcrumb.data ?? [:] {
+          if let text = value as? String { breadcrumb.setData(value: origins(in: text), key: key) }
+        }
         return breadcrumb
       }
       options.beforeSendSpan = { span in
         span.removeData(key: "http.query")
         span.removeData(key: "http.fragment")
+        for (key, value) in span.data {
+          if let text = value as? String { span.setData(value: origins(in: text), key: key) }
+        }
+        span.spanDescription = span.spanDescription.map { origins(in: $0) }
         return span
       }
       // As on the web, a report names its account by the opaque id alone.
@@ -70,6 +78,11 @@ enum ErrorReporting {
         request.reason.map { scope.setExtra(value: $0, key: "failure.reason") }
       }
     }
+  }
+
+  /// Each URL in the text cut to its scheme and host.
+  static func origins(in text: String) -> String {
+    text.replacing(/(https?:\/\/[^\/?#\s]+)\S*/) { String($0.output.1) }
   }
 
   private static func apiRequests() -> NSRegularExpression {

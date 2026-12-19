@@ -79,23 +79,39 @@ internal fun SentryOptions.configureReporting(apiBaseUrl: String) {
     // The SDK sends trace headers to a URL that contains a target or matches it whole as a regex,
     // so this one is a regex for the API's URLs only.
     setTracePropagationTargets(listOf("^${Pattern.quote(apiBaseUrl)}/.*"))
-    // Query strings carry upload credentials, signatures and what learners search for.
-    beforeBreadcrumb = SentryOptions.BeforeBreadcrumbCallback { breadcrumb, _ -> breadcrumb.apply { dropQuery() } }
+    // As on the web, a request keeps only its origin: a query carries upload credentials, signatures and searches,
+    // and a path can carry what a learner typed, such as a username being checked.
+    beforeBreadcrumb = SentryOptions.BeforeBreadcrumbCallback { breadcrumb, _ -> breadcrumb.apply { keepOrigins() } }
     beforeSendTransaction =
-        SentryOptions.BeforeSendTransactionCallback { transaction, _ -> transaction.apply { spans.forEach { it.dropQuery() } } }
+        SentryOptions.BeforeSendTransactionCallback { transaction, _ -> transaction.apply { spans.replaceAll { it.withOrigins() } } }
 }
 
 private val queryKeys = listOf(SpanDataConvention.HTTP_QUERY_KEY, SpanDataConvention.HTTP_FRAGMENT_KEY)
 
-private fun Breadcrumb.dropQuery() {
+private fun Breadcrumb.keepOrigins() {
     queryKeys.forEach(::removeData)
-    (getData(URL_KEY) as? String)?.let { setData(URL_KEY, it.withoutQuery()) }
+    (getData(URL_KEY) as? String)?.let { setData(URL_KEY, it.toOrigins()) }
 }
 
-private fun SentrySpan.dropQuery() {
-    data = data?.minus(queryKeys)?.mapValues { (key, value) -> if (key == URL_KEY && value is String) value.withoutQuery() else value }
-}
+/** A span's description can't be changed in place, such as OkHttp's "GET <url>". */
+private fun SentrySpan.withOrigins() =
+    SentrySpan(
+        startTimestamp,
+        timestamp,
+        traceId,
+        spanId,
+        parentSpanId,
+        op,
+        description?.toOrigins(),
+        status,
+        origin,
+        tags,
+        measurements,
+        data?.minus(queryKeys)?.mapValues { (_, value) -> if (value is String) value.toOrigins() else value },
+    ).also { it.unknown = unknown }
 
-private fun String.withoutQuery() = substringBefore('#').substringBefore('?')
+private val URL_PATTERN = Regex("""(https?://[^/?#\s]+)\S*""")
+
+private fun String.toOrigins() = replace(URL_PATTERN, "$1")
 
 private const val URL_KEY = "url"
