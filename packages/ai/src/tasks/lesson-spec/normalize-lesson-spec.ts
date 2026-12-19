@@ -23,6 +23,7 @@ type RawLessonScreen = {
 export type RawLessonSpec = {
   canDo: string;
   description: string;
+  practiceFit?: { action: string; limitation: string | null; template: string };
   screens: RawLessonScreen[];
   skills: LessonSpecSkill[];
   title: string;
@@ -161,7 +162,15 @@ export function normalizeLessonSpec({
   const skills = raw.skills.map((skill) => cleanSkill(skill));
 
   const normalized = raw.screens.map((screen) =>
-    normalizeScreen({ exploreIds, screen, skillCount: skills.length, templateIds }),
+    normalizeScreen({
+      exploreIds,
+      screen:
+        screen.kind === "application" && raw.practiceFit?.limitation
+          ? { ...screen, activityTemplate: null }
+          : screen,
+      skillCount: skills.length,
+      templateIds,
+    }),
   );
 
   const practice = normalized.findLast(
@@ -176,6 +185,22 @@ export function normalizeLessonSpec({
 
   const practiceLosses = raw.screens.flatMap<NonNullable<LessonSpec["practiceLosses"]>[number]>(
     (screen, index) => {
+      const fit = raw.practiceFit;
+
+      if (screen.kind === "application" && fit?.limitation) {
+        return [
+          {
+            action: fit.action,
+            limitation: fit.limitation,
+            reason: "missingTool",
+            screen: index,
+            skill:
+              screens[index]?.skills.flatMap((i) => skills[i]?.name ?? []).join(", ") || raw.canDo,
+            template: fit.template,
+          },
+        ];
+      }
+
       const template = screen.activityTemplate?.trim();
 
       if (!template || screen.kind === "explanation" || screens[index]?.activityTemplate) {

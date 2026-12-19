@@ -14,7 +14,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
@@ -107,7 +107,21 @@ function listSteps(lessonId: string) {
   });
 }
 
+function review(issues: { screen: number; problem: string; fix: string }[] = []) {
+  return {
+    data: { issues },
+    provenance: provenance("reviewer"),
+    systemPrompt: "",
+    usage: {} as never,
+    userPrompt: "",
+  };
+}
+
 describe(writeLessonContent, () => {
+  beforeEach(() => {
+    vi.mocked(checkLessonQuality).mockResolvedValue(review());
+  });
+
   it("writes nothing for a run that doesn't hold the content claim", async () => {
     const lesson = await libraryLessonFixture({ spec: temperatureSpec() });
 
@@ -118,7 +132,7 @@ describe(writeLessonContent, () => {
     expect(writeLessonDraft).not.toHaveBeenCalled();
   });
 
-  it("saves a lesson as soon as its code checks pass, leaving its readiness to the workflow and the reviewer to the check after it", async () => {
+  it("reviews practice before saving and leaves no duplicate background review", async () => {
     const { lesson, skill, workflowRunId } = await createClaimedLesson();
     const written = writtenTemperatureLesson();
     const draft = mockDraft(written);
@@ -130,7 +144,7 @@ describe(writeLessonContent, () => {
         cite: false,
         lesson: written,
         repairBase: expect.any(String),
-        review: true,
+        review: false,
         version: 1,
         writerModel: draft.model,
         writerRunId: draft.runId,
@@ -140,12 +154,21 @@ describe(writeLessonContent, () => {
       stepCount: 8,
     });
 
-    expect(checkLessonQuality).not.toHaveBeenCalled();
+    expect(checkLessonQuality).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.lessonQualityDecision.findMany({ where: { lessonId: lesson.id } }),
+      prisma.lessonQualityDecision.findMany({
+        orderBy: { id: "asc" },
+        where: { lessonId: lesson.id },
+      }),
     ).resolves.toMatchObject([
       { outcome: "passed", phase: "codeCheck", reviewerRunId: null, writerRunId: draft.runId },
+      {
+        outcome: "passed",
+        phase: "firstReview",
+        reviewerRunId: expect.any(String),
+        writerRunId: draft.runId,
+      },
     ]);
 
     const [steps, stored] = await Promise.all([
@@ -239,7 +262,7 @@ describe(writeLessonContent, () => {
     const result = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
 
     expect(result).toMatchObject({ check: { lesson: written }, fixed: true, status: "published" });
-    expect(checkLessonQuality).not.toHaveBeenCalled();
+    expect(checkLessonQuality).toHaveBeenCalledOnce();
 
     expect(vi.mocked(fixLessonDraft).mock.calls[0]?.[0].problems).toStrictEqual([
       expect.objectContaining({ screen: 1, source: "check" }),
@@ -377,7 +400,7 @@ describe(writeLessonContent, () => {
     ).resolves.toBe(0);
   });
 
-  it("never reviews a private lesson, even one with math that a rewrite asks to review", async () => {
+  it("reviews private practice before publication without scheduling a second review", async () => {
     const user = await userFixture();
     const { lesson, workflowRunId } = await createClaimedLesson({ ownerId: user.id });
     mockDraft(writtenTemperatureLesson());
@@ -385,6 +408,94 @@ describe(writeLessonContent, () => {
     await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
       { check: { cite: false, review: false }, status: "published" },
     );
+
+    expect(checkLessonQuality).toHaveBeenCalledOnce();
+  });
+
+  it("publishes a check and records what the writer could not ask the learner to do", async () => {
+    const { lesson, workflowRunId } = await createClaimedLesson();
+    const written = writtenTemperatureLesson();
+    const check = written.screens[7];
+
+    if (check?.kind !== "check") {
+      throw new Error("Expected a check");
+    }
+
+    const practiceGap = {
+      action: "Read the temperature on a dial",
+      limitation: "The line only moves a dot.",
+    };
+
+    mockDraft(
+      withScreen(written, 5, {
+        ...check,
+        practiceGap,
+        question: "Where does the dot stop after the rise?",
+      }),
+    );
+
+    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
+      { check: { review: true }, status: "published" },
+    );
+
+    expect(fixLessonDraft).not.toHaveBeenCalled();
+
+    await expect(
+      prisma.lessonQualityDecision.findFirst({
+        where: { lessonId: lesson.id, phase: "practiceLoss" },
+      }),
+    ).resolves.toMatchObject({
+      blocking: [
+        {
+          ...practiceGap,
+          reason: "missingTool",
+          screen: 5,
+          skill: expect.any(String),
+          stage: "write",
+          template: "numberLine",
+        },
+      ],
+    });
+  });
+
+  it("never saves a rejected practice even when the fixer returns it unchanged", async () => {
+    const { lesson, workflowRunId } = await createClaimedLesson();
+    const written = writtenTemperatureLesson();
+    const check = written.screens[7];
+
+    if (check?.kind !== "check") {
+      throw new Error("Expected a check");
+    }
+
+    mockDraft(written);
+
+    vi.mocked(checkLessonQuality).mockImplementation(async () => {
+      await expect(listSteps(lesson.id)).resolves.toStrictEqual([]);
+
+      return review([
+        { fix: "Accept either direction", problem: "Rejects a valid move", screen: 5 },
+      ]);
+    });
+
+    mockFix({ changedScreens: [], lesson: written });
+
+    mockFix({
+      changedScreens: [5],
+      lesson: withScreen(written, 5, {
+        ...check,
+        question: "Where does the dot stop after the rise?",
+      }),
+    });
+
+    await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
+      { check: { review: true }, status: "published" },
+    );
+
+    expect(checkLessonQuality).toHaveBeenCalledTimes(2);
+
+    const steps = await listSteps(lesson.id);
+
+    expect(steps[5]?.kind).toBe("check");
   });
 
   it("sends a long sentence to one fix and publishes the lesson even when the fix keeps it", async () => {

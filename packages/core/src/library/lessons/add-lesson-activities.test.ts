@@ -164,6 +164,7 @@ async function publishLesson() {
     userPrompt: "",
   });
 
+  mockReview();
   const result = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
 
   if (result.status !== "published") {

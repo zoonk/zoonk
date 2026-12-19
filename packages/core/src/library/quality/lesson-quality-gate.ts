@@ -104,7 +104,7 @@ export async function runLessonQualityGate({
   analytics?: AiAnalytics;
   context: LessonWritingContext;
   lesson: WrittenLesson;
-  review: boolean;
+  review: boolean | "practice";
   serviceTier?: ServiceTier;
   writerModel: string;
 }): Promise<LessonGateResult> {
@@ -124,17 +124,6 @@ export async function runLessonQualityGate({
 
   const programProblems = await checkLessonPrograms(checked.screens);
 
-  const reviewer = review
-    ? await reviewLesson({
-        analytics,
-        context,
-        lesson,
-        screens: checked.screens,
-        serviceTier,
-        writerModel,
-      })
-    : null;
-
   const codeProblems = [...checked.problems, ...programProblems].map((problem) => ({
     isMinor:
       ADVISORY_CODES.has(problem.code) ||
@@ -146,6 +135,23 @@ export async function runLessonQualityGate({
       source: "code" as const,
     },
   }));
+
+  const needsReview =
+    review === true ||
+    (review === "practice" &&
+      checked.screens.some((screen) => screen.ok && screen.kind === "activity") &&
+      codeProblems.every((entry) => entry.isMinor));
+
+  const reviewer = needsReview
+    ? await reviewLesson({
+        analytics,
+        context,
+        lesson,
+        screens: checked.screens,
+        serviceTier,
+        writerModel,
+      })
+    : null;
 
   return {
     blocking: [

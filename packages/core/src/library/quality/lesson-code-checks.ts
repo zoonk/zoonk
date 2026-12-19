@@ -81,7 +81,10 @@ function getKindProblems({
   const kinds = getWrittenKinds({ ...specScreen, shortAnswers });
   const plannedActivity = isPlannedActivity(specScreen);
 
-  const fallback = fallbackScreens.includes(index) && plannedActivity && screen.kind === "check";
+  const fallback =
+    plannedActivity &&
+    screen.kind === "check" &&
+    (fallbackScreens.includes(index) || Boolean(screen.practiceGap));
 
   return [
     !kinds.includes(screen.kind) &&

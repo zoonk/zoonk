@@ -29,7 +29,12 @@ import {
 } from "./_utils/published-versions";
 import { stageFixedVersion } from "./_utils/stage-fixed-version";
 import { toReviewedLesson } from "./lesson-code-checks";
-import { recordLessonQualityDecision } from "./lesson-quality-decision";
+import {
+  recordDraftChecks,
+  recordLessonQualityDecision,
+  recordPracticeLosses,
+  writtenPracticeLosses,
+} from "./lesson-quality-decision";
 import { runLessonQualityGate } from "./lesson-quality-gate";
 import { repairWrittenLesson } from "./lesson-repairs";
 import { wasFlagged } from "./lesson-review-problems";
@@ -177,22 +182,7 @@ export async function checkPublishedDraft({
   const writerRunId = state.writerRunId ?? state.version.provenanceByScreen[0]?.runId;
   const { lessonId } = state.context;
 
-  await Promise.all([
-    recordLessonQualityDecision({
-      blocking: checked.blocking.filter((problem) => problem.source === "code"),
-      lessonId,
-      minor: checked.minor,
-      phase: "codeCheck",
-      writerRunId,
-    }),
-    recordLessonQualityDecision({
-      blocking: checked.blocking.filter((problem) => problem.source === "review"),
-      lessonId,
-      phase: "firstReview",
-      reviewerRunId: checked.reviewerRunId,
-      writerRunId,
-    }),
-  ]);
+  await recordDraftChecks({ checked, lessonId, writerRunId });
 
   return checked.blocking.length > 0
     ? { first: checked, state, status: "needsFix" }
@@ -218,7 +208,7 @@ export async function recheckPublishedDraft({
   const checked = await checkFixedLesson({
     fixed: state.version.lesson,
     gate: state.gate,
-    review: before !== null,
+    review: before === null ? "practice" : true,
   });
 
   const after = toReviewedLesson({
@@ -230,6 +220,7 @@ export async function recheckPublishedDraft({
     (problem) =>
       problem.source === "code" ||
       problem.screen === null ||
+      after[problem.screen]?.kind === "activity" ||
       !before ||
       !wasFlagged({ after, before, flaggedScreens, screen: problem.screen }),
   );
@@ -311,6 +302,12 @@ export async function redraftPublishedLesson({
     heldBackProblems: writer.heldBackProblems,
     model: writer.model,
     serviceTier: BACKGROUND_TIER,
+  });
+
+  await recordPracticeLosses({
+    lessonId: context.lessonId,
+    losses: writtenPracticeLosses({ lesson: draft.data, spec: inputs.spec, stage: "write" }),
+    runId: draft.provenance.runId,
   });
 
   return {

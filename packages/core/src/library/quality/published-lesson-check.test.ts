@@ -170,6 +170,7 @@ async function publishLesson({
   ]);
 
   const draft = mockDraft(written);
+  const firstReviewer = mockReview();
   const result = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
 
   if (result.status !== "published") {
@@ -178,7 +179,8 @@ async function publishLesson({
 
   await completeLessonContent({ lessonId: lesson.id, workflowRunId });
 
-  return { draft, lesson, plan: result.check };
+  vi.mocked(checkLessonQuality).mockClear();
+  return { draft, firstReviewer, lesson, plan: result.check };
 }
 
 function listSteps(lessonId: string) {
@@ -479,8 +481,8 @@ describe(checkPublishedLesson, () => {
   });
 
   it("leaves a version the reviewer passes as it is, reviewing it at flex", async () => {
-    const { draft, lesson, plan } = await publishLesson();
-    const reviewer = mockReview();
+    const { draft, firstReviewer, lesson, plan } = await publishLesson();
+    mockReview();
     mockReview();
 
     await expect(
@@ -502,7 +504,12 @@ describe(checkPublishedLesson, () => {
         where: { lessonId: lesson.id, phase: "firstReview" },
       }),
     ).resolves.toMatchObject([
-      { blocking: [], outcome: "passed", reviewerRunId: reviewer.runId, writerRunId: draft.runId },
+      {
+        blocking: [],
+        outcome: "passed",
+        reviewerRunId: firstReviewer.runId,
+        writerRunId: draft.runId,
+      },
     ]);
 
     const steps = await listSteps(lesson.id);
@@ -621,11 +628,12 @@ describe(checkPublishedLesson, () => {
 });
 
 describe(redraftPublishedLesson, () => {
-  it("skips the review of an unchanged fix of a redraft", async () => {
+  it("reviews a redrafted practice even when the fix made no changes", async () => {
     const { lesson, plan } = await publishLesson();
     mockDraft(writtenWrong());
     mockReview([wrongRise]);
     mockFix({ changedScreens: [], lesson: writtenWrong() });
+    mockReview();
 
     await expect(
       redraftPublishedLesson({
@@ -636,7 +644,7 @@ describe(redraftPublishedLesson, () => {
       }),
     ).resolves.toMatchObject({ status: "republished" });
 
-    expect(checkLessonQuality).toHaveBeenCalledOnce();
+    expect(checkLessonQuality).toHaveBeenCalledTimes(2);
   });
 
   it("replaces a version no fix put right with a fresh draft, told what held the first back", async () => {

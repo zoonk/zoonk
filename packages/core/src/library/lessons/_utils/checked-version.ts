@@ -7,7 +7,7 @@ import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson
 import { type CitedDocuments, citeMaterial } from "@zoonk/ai/tasks/material/cite-material";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { recordPracticeLosses } from "../../quality/lesson-quality-decision";
+import { recordPracticeLosses, writtenPracticeLosses } from "../../quality/lesson-quality-decision";
 import { type LessonWritingContext, runLessonQualityGate } from "../../quality/lesson-quality-gate";
 import { repairWrittenLesson } from "../../quality/lesson-repairs";
 import { type SourceVersion, toSourceVersions } from "../../sources/content-review-flags";
@@ -20,7 +20,11 @@ import { type ScreenCitation, describeWrittenScreen, toScreenCitations } from ".
 
 export type LessonAnalytics = Parameters<typeof writeLessonDraft>[0]["analytics"];
 
-export type WrittenVersion = { lesson: WrittenLesson; provenanceByScreen: ScreenProvenance[] };
+export type WrittenVersion = {
+  fixRunId?: string;
+  lesson: WrittenLesson;
+  provenanceByScreen: ScreenProvenance[];
+};
 
 export type GateResult = Awaited<ReturnType<typeof runLessonQualityGate>>;
 
@@ -171,7 +175,7 @@ export async function checkFixedLesson({
 }: {
   fixed: WrittenLesson;
   gate: LessonGate;
-  review: boolean;
+  review: boolean | "practice";
 }): Promise<GateResult> {
   return runLessonQualityGate({
     ...gate,
@@ -238,20 +242,18 @@ export async function fixVersionDraft({
 
   const fixed = { ...fix.provenance, sources: gate.sources };
 
-  const losses = (gate.fallbackScreens ?? []).flatMap((screen) => {
-    const template = gate.context.spec.screens[screen]?.activityTemplate;
-    const failure = first.blocking.find((problem) => problem.screen === screen);
-
-    if (!template || repaired.screens[screen]?.kind !== "check") {
-      return [];
-    }
-
-    return [{ reason: failure?.code ?? "review", screen, stage: "repair" as const, template }];
+  const losses = writtenPracticeLosses({
+    blocking: first.blocking,
+    fallbackScreens: gate.fallbackScreens,
+    lesson: repaired,
+    spec: gate.context.spec,
+    stage: "repair",
   });
 
   await recordPracticeLosses({ lessonId, losses, runId: fix.provenance.runId });
 
   return {
+    fixRunId: fix.provenance.runId,
     lesson: repaired,
     provenanceByScreen: fix.data.lesson.screens.map(
       (_, index) => (changed.has(index) ? fixed : draft.provenanceByScreen[index]) ?? fixed,

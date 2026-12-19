@@ -69,6 +69,58 @@ describe(toStepContent, () => {
     expect(convert("Pare em 12,0 Ω.").ok).toBe(false);
   });
 
+  it("rejects cards naming their destination and solver choices supplying the target", () => {
+    const practice = numberLineActivity.practice;
+    const groups = fixtures.categorize.fields;
+    const solver = fixtures.stepSolver.fields;
+
+    const cases = [
+      {
+        ...fixtures.categorize,
+        fields: {
+          ...groups,
+          items: groups.items.map((item) => ({
+            ...item,
+            text: item.groupId === "chemical" ? "A NEW substance forms." : item.text,
+          })),
+        },
+        practice,
+      },
+      {
+        ...fixtures.stepSolver,
+        check: { ...numberLineActivity.check, answer: solver.steps.at(-1)?.value },
+        practice,
+      },
+      {
+        ...fixtures.stepSolver,
+        fields: {
+          ...solver,
+          steps: solver.steps.map((step) => ({
+            ...step,
+            choices: step.choices.map((choice) => ({
+              ...choice,
+              text: choice.isCorrect ? `${step.expression} = ${step.value}` : choice.text,
+            })),
+          })),
+        },
+        practice,
+      },
+    ];
+
+    for (const content of cases) {
+      const activity = drawnScreen({
+        content: JSON.stringify(content),
+        kind: "activity",
+        template: content.template,
+      });
+
+      expect(toStepContent(activity, { allowImage: false, language: "en" })).toMatchObject({
+        ok: false,
+        problems: [expect.stringContaining("practice:")],
+      });
+    }
+  });
+
   it("keeps the correct choice out of the invitation", () => {
     const practice = {
       ...numberLineActivity.practice,

@@ -23,6 +23,43 @@ function words(text: string) {
   );
 }
 
+function choiceProblem(content: ActivityStepContent, locale: string): string | null {
+  const { check } = content;
+
+  if (content.template === "categorize") {
+    const groups = new Map(content.fields.groups.map(({ id, label }) => [id, words(label)]));
+
+    for (const item of content.fields.items) {
+      const label = groups.get(item.groupId);
+
+      if (label && ` ${words(item.text)} `.includes(` ${label} `)) {
+        return "practice: Give evidence without repeating the correct group label on its card.";
+      }
+    }
+  }
+
+  if (content.template === "stepSolver") {
+    if (check.kind === "numeric") {
+      return "practice: This tool computes its own numeric answer. Use interaction for choosing operations or a check for calculation.";
+    }
+
+    for (const step of content.fields.steps) {
+      if (
+        step.choices.some(
+          (choice) =>
+            choice.isCorrect &&
+            choice.text.includes("=") &&
+            numbers(choice.text, locale).includes(step.value),
+        )
+      ) {
+        return "practice: Offer operations without giving the calculated answer.";
+      }
+    }
+  }
+
+  return null;
+}
+
 export function practiceAnswerProblem({
   content,
   locale,
@@ -34,6 +71,12 @@ export function practiceAnswerProblem({
 
   if (!practice) {
     return "practice: Include a bridge and two or three hints.";
+  }
+
+  const problem = choiceProblem(content, locale);
+
+  if (problem) {
+    return problem;
   }
 
   const lines = [
