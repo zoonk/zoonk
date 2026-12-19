@@ -14,6 +14,7 @@
   "tutor_about_subject": "19314fd258a430bda7cee32cd36a46c9f852bcdbddee06af521f00226e404c45",
   "tutor_about_task": "87fb63da58fc7bcc70fd422467a9553f360ca521e833c8e8038164da17d31073",
   "tutor_answer_failed": "6446ec3d9408314cde04027b378f4d2fa59a29843fe1928a3af51daed06780b5",
+  "tutor_apply_here_lessons": "a3ec1caa97a8b4b4409efe857558739a837569b476d3c1981475d86b0976e312",
   "tutor_ask": "edc82a240b72e8258056355d5efbd1224bb709d7507fed75b2153e5be81e4851",
   "tutor_ask_answer": "d5da4c1615cd67f0b316446eaf055fb44ffb0cdd53099724df175af894653695",
   "tutor_ask_call": "bf0a006893418e339f08824151157e721ba2a076c8cda553f635401b285a61bc",
@@ -27,6 +28,7 @@
   "tutor_ask_speaking_mock": "45d9e93cd833693290e6dcfbf6704ef22c29d9be1bde2517be8123e94d0cd16b",
   "tutor_ask_subject": "4c236b2d7dda7c88bf1960179e2887f10796f80d42e42a0368dff16a415fabaf",
   "tutor_ask_task": "7b66930ab92b1db06c804c404ee89acd7b939facf862d816b58ed77808503f68",
+  "tutor_charts": "8e20450af01dc19b593539241d0466017b56d3fa4efa5b813ab14f6b84cc81ba",
   "tutor_check_again": "2d7f8a5b89dc8d94e699d34d71cc64398145d90d1d29e4f74ca09f53756593d4",
   "tutor_close": "f0369ef5cc9a3c0e27f8ae5c94eba49b8b2168154eb3c8669881b7920a4def7a",
   "tutor_deepen_added": "96f6606fbec6755f2b6e958aecc0a30deb01947f4d040accfc445d90bb642382",
@@ -51,6 +53,8 @@
   "tutor_description_step": "bad2449be532c62f948c0cde7c8f1a21b23feba1e19aa18eab21f094e368f939",
   "tutor_description_subject": "4fc38dd53501fbfcdeeabe43a4eab54783cd868390823987840fffd59e031417",
   "tutor_description_task": "8585b667dee5a0c0a332dad2e39649f20ce00d9a82f454939b2bea7a3ca794df",
+  "tutor_diagrams": "0881cb73889a7928490a2797db090ab3f74822086ca80e2a80ba0c142e7a43e0",
+  "tutor_drawing": "c392ecaf5df83db8098080dc97066e15c0ffea06b6f4ccf51652ad1856500600",
   "tutor_empty_ai": "692d183dcb10ba9f8fb1855ed28d81cdb5094b684a5c4644b559237a19817070",
   "tutor_error_failed": "d80fc4360b1718820b15b2db6921d8a281db7bd04143d507261a23c5833cb405",
   "tutor_error_gone": "eb619591e2e878dd0adaf51fad199b641b55b868aa600b949e06a5e725b05680",
@@ -147,9 +151,13 @@
   "tutor_suggest_subject_left": "832d33d431bcdc13099e647983d230e6f11a7301979d250ec74c40187071d8a9",
   "tutor_suggest_walk_through": "ea02058ee9ece5620469bf76ecb17de70a22e48a88787b95f7573567574f070c",
   "tutor_suggest_why": "bd0c2dea826c4458ebf9dcc3cc81d20bdea2a47300e28817feca707223b49ce6",
+  "tutor_tables": "9202cbf1e6278fe6e15dc9785acc1dcfa542ac69711a39b595ff4fc6985540d3",
+  "tutor_teaching_undone": "19893b95bcc62c66f1138666abe21b71a1af3d0f5b8395841f5e52dc40f4a12c",
   "tutor_thinking": "1b8b6e7640387b4d4ef5030e2cc200bbdce00d8dc1cf72473b673367e602314d",
+  "tutor_timelines": "4f34e35b7f57aba5da284d4c76e2ad544f5ad9e4a40e3a61c2818b0569a864df",
   "tutor_today": "87a1601ee66715300d3e762951f42d2f899b41077ad37106e3fed71c6ebafb5b",
   "tutor_try_again": "be71def06be76635836bd8b2436b5ff5c60b2f798360b9d310235c9d0027c81a",
+  "tutor_worked_steps": "f7655cc4c8fb362454e90c294afedafc841dbb366d081ad2b724be8c393c60f7",
   "tutor_yesterday": "cd308c023b1ea105a9a361303309790e6e27db43e2f9bd8f8a76b2ef8a7b4457",
   "tutor_your_buddy": "4c3ba579d216467470cf66db8c3b9e671040d6e443f63dbff394d9d90716f9f8"
 }
@@ -342,4 +350,12 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Gespeichert. Wir erstellen deinen neuen Plan. Du kannst weiterlernen.</string>
     <string name="tutor_offer_home_country_saved">Gespeichert. Du kannst das in den Einstellungen ändern.</string>
+    <string name="tutor_drawing">Wir zeichnen …</string>
+    <string name="tutor_diagrams">Diagramme</string>
+    <string name="tutor_tables">Tabellen</string>
+    <string name="tutor_charts">Schaubilder</string>
+    <string name="tutor_timelines">Zeitleisten</string>
+    <string name="tutor_worked_steps">Vorgerechnete Schritte</string>
+    <string name="tutor_apply_here_lessons">Hier und auf kommende Lektionen anwenden</string>
+    <string name="tutor_teaching_undone">Rückgängig gemacht. Deine Lektionen bleiben, wie sie waren.</string>
 </resources>

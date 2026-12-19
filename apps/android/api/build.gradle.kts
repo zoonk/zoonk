@@ -67,6 +67,8 @@ val openApiGenerate =
                 "SpokenAnswerRequest",
                 "__schema0",
                 "__schema1",
+                // TutorActivity accepts unknown templates, including the table and worked steps alongside it. Read the tag first.
+                "TutorFigureContent",
                 // The app reads a visual itself, so a kind it doesn't know yet draws nothing instead of failing the response.
                 "LessonVisual",
                 *inlineVisuals.values.toTypedArray(),

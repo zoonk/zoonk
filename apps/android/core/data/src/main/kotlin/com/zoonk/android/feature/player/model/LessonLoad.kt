@@ -10,6 +10,7 @@ import com.zoonk.api.encodeWithKnownEnums
 import com.zoonk.api.models.ActivityBaseMap
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityExpected
+import com.zoonk.api.models.AppliedFigure
 import com.zoonk.api.models.ExplanationLesson
 import com.zoonk.api.models.LessonExercise
 import com.zoonk.api.models.LessonMap
@@ -30,8 +31,11 @@ import com.zoonk.api.models.ScreenPicture
 import com.zoonk.api.models.ScriptChoice
 import com.zoonk.api.models.StepMarks
 import com.zoonk.api.models.TutorActivityKeyboardFretboardFields.Instruments
+import com.zoonk.api.models.TutorFigureContentTableFields
+import com.zoonk.api.models.TutorFigureContentWorkedStepsFields
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -89,6 +93,7 @@ data class PlayableLesson(
      * Set when the signed-up learner's goal asks one narrow question and this lesson settles part of it: its tutor then
      * also offers to say why they're studying it. The lesson's screens never show it.
      */
+    val appliedFigures: List<AppliedFigure> = emptyList(),
     val goalConnection: String? = null,
     val place: LessonPlace? = null,
 )
@@ -110,6 +115,7 @@ fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
                     targetLanguage = lesson.targetLanguage,
                     chapterId = lesson.chapter?.id?.toString(),
                     steps = lesson.steps.toLessonSteps(),
+                    appliedFigures = lesson.appliedFigures.orEmpty(),
                     map = lesson.summary.withIdeas(),
                     tutorSuggestions = value.tutorSuggestions,
                     resume = value.resume.orEmpty(),
@@ -142,6 +148,7 @@ fun ExplanationLesson.toPlayableLesson(): PlayableLesson =
         targetLanguage = targetLanguage,
         chapterId = chapter?.id?.toString(),
         steps = steps.toLessonSteps(),
+        appliedFigures = appliedFigures.orEmpty(),
         map = summary.withIdeas(),
         tutorSuggestions = tutorSuggestions,
     )
@@ -413,6 +420,53 @@ private fun exploredActivity(
     codeLanguage: CodeLanguageDescriptor?,
 ): ExploredActivity? {
     val written = ApiJson.encodeToJsonElement(PlayableLibraryStepExplanationContentExplore.serializer(), explore).jsonObject
+    return exploredActivity(written, expected, baseMap, codeLanguage)
+}
+
+sealed interface LessonDrawing {
+    data class Table(
+        val fields: TutorFigureContentTableFields,
+    ) : LessonDrawing
+
+    data class Worked(
+        val fields: TutorFigureContentWorkedStepsFields,
+    ) : LessonDrawing
+
+    data class Activity(
+        val explore: ExploredActivity,
+    ) : LessonDrawing
+}
+
+fun lessonDrawing(content: JsonElement): LessonDrawing? {
+    val written = content as? JsonObject ?: return null
+    val fields = written["fields"] ?: return null
+    return try {
+        when ((written["template"] as? JsonPrimitive)?.content) {
+            "table" -> {
+                val table = ApiJson.decodeFromJsonElement(TutorFigureContentTableFields.serializer(), fields)
+                if (table.headings.size < 2 || table.rows.any { it.size != table.headings.size }) return null
+                LessonDrawing.Table(table)
+            }
+
+            "workedSteps" -> {
+                LessonDrawing.Worked(ApiJson.decodeFromJsonElement(TutorFigureContentWorkedStepsFields.serializer(), fields))
+            }
+
+            else -> {
+                exploredActivity(written, null, null, null)?.let { LessonDrawing.Activity(it) }
+            }
+        }
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+}
+
+private fun exploredActivity(
+    written: JsonObject,
+    expected: PlayableLibraryStepExplanationExploreExpected?,
+    baseMap: ActivityBaseMap?,
+    codeLanguage: CodeLanguageDescriptor?,
+): ExploredActivity? {
     val content = ApiJson.decodeFromJsonElement(ActivityStepContent.serializer(), JsonObject(written + NOTHING_TO_ASK))
     return ExploredActivity(
         content,

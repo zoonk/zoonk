@@ -28,6 +28,9 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.PlanChange
+import com.zoonk.api.models.TeachingChange
+import com.zoonk.api.models.TeachingChangeDecision
+import com.zoonk.api.models.TutorFigure
 import com.zoonk.api.models.TutorToolOffer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -104,6 +107,59 @@ internal abstract class TutorFixture {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class TutorViewModelTest : TutorFixture() {
+    @Test
+    fun aRequestedDrawingOnlyChangesTheLessonAfterASuccessfulDecision() =
+        runTest(dispatcher) {
+            val pending = TutorFigure(null, TutorFigure.Form.TABLE, UUID.randomUUID(), TutorFigure.Status.DRAWING)
+            val request = TeachingChange(false, UUID.randomUUID(), TeachingChange.Status.PROPOSED, "Use tables")
+            val asked =
+                turn("q", TutorTurn.Status.Completed, "Here.", about = TutorTurn.About.Step)
+                    .copy(figure = pending, teachingChange = request)
+            api.thread = TutorThread.Empty.copy(turns = listOf(asked))
+            val vm = conversation(TutorScope.Step(GOAL, OTHER_CHANGE, 1))
+            val table = Json.parseToJsonElement("""{"template":"table","fields":{"headings":["x","y"],"rows":[["2","7"]]}}""")
+            val ready = pending.copy(content = table, status = TutorFigure.Status.READY)
+            val proposal = request.copy(canApply = true)
+            api.question = { asked.copy(figure = ready, teachingChange = proposal) }
+            var writes = 0
+            api.teachingDecision = { id, input ->
+                writes++
+                if (writes == 1) throw ApiException(ApiError.Network)
+                TeachingChangeDecision(proposal.copy(id = id, status = TeachingChange.Status.valueOf(input.status.name)), ready)
+            }
+
+            vm.decideTeachingChange(asked)
+            vm.followFigure(asked.id, pending)
+            assertEquals(0, writes)
+            val card = vm.turns.single()
+            assertEquals(ready, card.figure)
+            vm.decideTeachingChange(card)
+            vm.decideTeachingChange(card)
+            advanceUntilIdle()
+            assertEquals(1, writes)
+            assertEquals(proposal, vm.turns.single().teachingChange)
+            assertTrue(request.id in vm.state.value.failedDecisions)
+
+            vm.decideTeachingChange(card)
+            advanceUntilIdle()
+            assertEquals(
+                TeachingChange.Status.APPLIED,
+                vm.turns
+                    .single()
+                    .teachingChange
+                    ?.status,
+            )
+            vm.decideTeachingChange(vm.turns.single())
+            advanceUntilIdle()
+            assertEquals(
+                TeachingChange.Status.UNDONE,
+                vm.turns
+                    .single()
+                    .teachingChange
+                    ?.status,
+            )
+        }
+
     @Test
     fun aStepLinkOpensOneAtATimeAndSaysWhyWhenItDidnt() =
         runTest(dispatcher) {

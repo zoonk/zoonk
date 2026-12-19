@@ -296,6 +296,7 @@ class AppContainer private constructor(
             isForeground = isForeground,
         )
 
+    val lessonPlayer = LessonPlayerStore(LiveLessonPlayerApi(api, baseMaps), cache)
     val tutor =
         TutorStore(
             LiveTutorApi(api, missionMoments),
@@ -305,6 +306,7 @@ class AppContainer private constructor(
             plans::setRegion,
             plans::setContentCountry,
             learningProfile::setHomeCountry,
+            lessonPlayer,
             plans::decideChange,
         )
 
@@ -324,7 +326,6 @@ class AppContainer private constructor(
     val sounds = Sounds(context, speech)
 
     // Lesson player (L4).
-    val lessonPlayer = LessonPlayerStore(LiveLessonPlayerApi(api, baseMaps), cache)
     val todayChoices = TodayChoices(drafts)
     val explain = ExplainStore(LiveExplainApi(api, baseMaps), cache)
 
