@@ -1764,7 +1764,6 @@ msgstr "더 보기"
 
 #. The list of the learner's separate conversations with their buddy, and the button that opens it.
 #: src/buddies/buddy-conversations.tsx
-#: src/buddies/buddy-screen-skeleton.tsx
 #: src/buddies/buddy-screen.tsx
 msgctxt "1udzha"
 msgid "Conversations"
