@@ -6,7 +6,7 @@ import { revokeStoredAppleAuthorization } from "./providers/apple-revocation";
 import { reviewIdentifier } from "./store-review";
 import { stripeClient } from "./stripe/client";
 
-type DeletedUser = { email: string; id: string };
+type DeletedUser = { email: string; emailVerified: boolean; id: string };
 
 type AccountDeletionCleanup = {
   reportAppleAuthorizationRevocation: (revoked: boolean | null) => void;
@@ -71,12 +71,23 @@ function getEmailOTPIdentifiers(email: string) {
 
 /**
  * What the learner's study teaches everyone is kept anonymously, and their feedback without their
- * email. The newsletter row goes by address too, since one typed on the blog has no account link. Idempotent, so a later Better Auth failure can be retried.
+ * email. A verified address's newsletter row goes too, since one typed on the blog has no account
+ * link; an unverified address may be someone else's. Idempotent, so a later Better Auth failure can be retried.
  */
-async function deleteLocalUserDependencies({ email, userId }: { email: string; userId: string }) {
+async function deleteLocalUserDependencies({
+  email,
+  emailVerified,
+  userId,
+}: {
+  email: string;
+  emailVerified: boolean;
+  userId: string;
+}) {
   await Promise.all([
     prisma.subscription.deleteMany({ where: { referenceId: userId } }),
-    prisma.newsletterSubscriber.deleteMany({ where: { email: normalizeEmailAddress(email) } }),
+    prisma.newsletterSubscriber.deleteMany({
+      where: emailVerified ? { email: normalizeEmailAddress(email) } : { userId },
+    }),
     prisma.verification.deleteMany({
       where: { identifier: { in: getEmailOTPIdentifiers(email) } },
     }),
@@ -125,5 +136,10 @@ export async function deleteUserDependenciesBeforeAuthDelete(user: DeletedUser) 
   cleanup?.reportAppleAuthorizationRevocation(appleAuthorizationRevoked);
 
   await cancelStripeSubscriptions(user.id);
-  await deleteLocalUserDependencies({ email: user.email, userId: user.id });
+
+  await deleteLocalUserDependencies({
+    email: user.email,
+    emailVerified: user.emailVerified,
+    userId: user.id,
+  });
 }

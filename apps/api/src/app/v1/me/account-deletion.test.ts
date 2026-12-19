@@ -288,7 +288,11 @@ async function logEvaluationRuns({ goalId, userId }: { goalId: string; userId: s
 }
 
 async function learnerWithSharedContent() {
-  const learner = await userFixture();
+  const created = await userFixture();
+
+  // Signing in with an emailed code verifies the address, so its newsletter row is theirs to delete.
+  await prisma.user.update({ data: { emailVerified: true }, where: { id: created.id } });
+  const learner = { ...created, emailVerified: true };
   const userId = learner.id;
 
   const [catalog, skill, prerequisite, organization] = await Promise.all([

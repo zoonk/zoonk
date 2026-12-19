@@ -87,7 +87,14 @@ export async function exportCurrentUserData() {
     learningProfile,
   ] = await Promise.all([
     prisma.user.findUniqueOrThrow({
-      select: { createdAt: true, email: true, image: true, name: true, username: true },
+      select: {
+        createdAt: true,
+        email: true,
+        emailVerified: true,
+        image: true,
+        name: true,
+        username: true,
+      },
       where: { id: userId },
     }),
     findLearningProfileView({
@@ -111,13 +118,16 @@ export async function exportCurrentUserData() {
     readLearningProfile(userId),
   ]);
 
-  const newsletter = await prisma.newsletterSubscriber.findUnique({
+  const { emailVerified, ...accountFields } = account;
+
+  // An unverified address may be someone else's, so only the account's own switch shows.
+  const newsletter = await prisma.newsletterSubscriber.findFirst({
     select: { locale: true, source: true, subscribedAt: true, unsubscribedAt: true },
-    where: { email: normalizeEmailAddress(account.email) },
+    where: emailVerified ? { email: normalizeEmailAddress(account.email) } : { userId },
   });
 
   return {
-    account,
+    account: accountFields,
     addressForm: learningProfile?.addressForm ?? null,
     answers: { attempts },
     buddy,
