@@ -27542,7 +27542,6 @@
             "description": "What was said so far, in order, as the voice model transcribed it"
           },
           "usedHelp": {
-            "deprecated": true,
             "description": "Ignored",
             "type": "boolean"
           }
