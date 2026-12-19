@@ -70,7 +70,7 @@ const materialSchema = z.object({
   route: z
     .enum(["goals", "explain", "instrument", "unsafe", "unclear"])
     .describe(
-      "A subject alone, including music, is goals. Keep a clear goal even beside unnamed finals. A job at a specific company is unclear unless they say which occasion. Studying for a role never implies an interview.",
+      "A subject alone, a clear goal alongside unnamed finals, a licence, or a public-service exam or vacancy (concurso) is goals, even without a country or specialty. A job at a specific private company is unclear unless they say which occasion. Studying for a role never implies an interview.",
     ),
   question: z.string(),
   choices: z.array(z.string()),
