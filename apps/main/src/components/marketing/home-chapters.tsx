@@ -72,12 +72,14 @@ async function LearnChapter({ names }: { names: Names }) {
         <Scene>
           <Plate
             alt={t("A lesson’s question with three answers to pick from.")}
-            name="homeQuestion"
+            name="examQuestion"
           />
           <Stem />
           <Plate
-            alt={t("The personal tutor answering a question about that same exercise.")}
-            name="homeTutor"
+            alt={t(
+              "The tutor draws the town’s growth as two bars and offers to use drawings in future lessons.",
+            )}
+            name="tutorWay"
           />
         </Scene>
       }
@@ -86,7 +88,7 @@ async function LearnChapter({ names }: { names: Names }) {
       <h2 className="st-h2 st-trim">{t("Lessons you’ll actually finish.")}</h2>
       <p className="st-lead st-trim">
         {t(
-          "Each one takes a few minutes and gives you something to do on every screen. Stuck? Ask about the question you’re on.",
+          "We explain an idea, then you try it. Split a budget or fix a line of code. Prefer pictures? Ask your tutor to draw it.",
         )}
       </p>
       <FeatureRows

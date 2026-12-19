@@ -70,19 +70,19 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
       },
       {
         feature: "short-lessons",
-        headline: t("Situations your business will meet."),
+        headline: t("Plan what to spend at a fair."),
         label: t({
           description: "An idea's label on the Grow your business page.",
           message: "The lessons",
         }),
         lead: t(
-          "Lessons work through what a business like yours runs into, like where its first customers come from.",
+          "How much would you spend on a stall at a local fair? Try a few amounts and see what’s left for ads.",
         ),
         scene: (
           <Scene>
             <Plate
-              alt={t("A lesson step with a chart of where a business’s first customers came from.")}
-              name="businessCustomers"
+              alt={t("A budget with amounts you can change for a market stall and ads.")}
+              name="businessBudget"
             />
           </Scene>
         ),

@@ -159,7 +159,10 @@ async function LearnGroup({ names, word }: { names: Names; word: string }) {
         what={names["short-lessons"].line}
       >
         <SplitPlate
-          first={{ alt: t("A lesson’s question with three answers."), name: "featuresLessonTry" }}
+          first={{
+            alt: t("A slider changes the discount and shows the bike’s new price."),
+            name: "featuresLessonTry",
+          }}
           second={{
             alt: t("A finished lesson, with the Brain Power it earned."),
             name: "featuresLessonDone",

@@ -89,9 +89,9 @@ async function getScenes({
   const t = await getExtracted("marketing");
 
   const lessons: SceneContent = {
-    headline: t("Something to do on every screen."),
+    headline: t("Practice as you learn."),
     lead: t(
-      "A lesson takes a few minutes: a short explanation, then you try it. A question you miss comes back on another day, until you get it right.",
+      "Each lesson takes a few minutes. We explain an idea, you try it, then we walk through your result. Questions you miss come back another day.",
     ),
     name: t("The lessons"),
     picture: "lesson",
@@ -114,7 +114,7 @@ async function getScenes({
       {
         headline: t("Stuck? Ask about it."),
         lead: t(
-          "Your personal tutor sees the question you’re on, so the answer is about that exact question.",
+          "Your personal tutor sees the question you’re on. Ask for a diagram or a table and keep that change for your next lessons.",
         ),
         name: t("Your tutor"),
         picture: null,

@@ -7,6 +7,7 @@ import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
+import { type PlateSpec } from "../../apps/main/src/lib/public/plate-stills.ts";
 import { waitForNetworkIdle, watchNetwork } from "../verify/network-quiet.mts";
 
 export const MAIN = resolve(import.meta.dirname, "../../apps/main");
@@ -79,7 +80,7 @@ async function pressThrough(page: Page) {
   }
 }
 
-export type Size = { cut?: number; width: number };
+export type Size = PlateSpec["laptop"];
 
 /** Opens a screen at its plate's width, drawn on the plate's surface when dark. */
 export async function openScreen({
@@ -104,7 +105,7 @@ export async function openScreen({
     hasTouch: true,
     isMobile: true,
     reducedMotion: "reduce",
-    viewport: { height: MAX_HEIGHT, width: size.width },
+    viewport: { height: size.height ?? MAX_HEIGHT, width: size.width },
   });
 
   const page = await context.newPage();
