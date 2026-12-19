@@ -33,14 +33,54 @@ function mergeTopics(copies: readonly PlanGraphSkill[]): string[] | undefined {
   return copies.every((copy) => copy.topics) ? [] : undefined;
 }
 
-function mergeDuplicateSkills(skills: readonly PlanGraphSkill[]): PlanGraphSkill[] {
-  return skills
-    .filter(
-      (skill, index) => skills.findIndex((other) => other.skillId === skill.skillId) === index,
-    )
-    .map(({ outlined: _outlined, topics: _topics, ...skill }) => {
-      const same = skills.filter((other) => other.skillId === skill.skillId);
-      const courseIds = same.flatMap((other) => other.courseIds ?? []);
+type SkillCopy = PlanGraphSkill & { prerequisiteIds: string[] };
+
+/**
+ * Graph skills the Library resolved to one skill are taught at the copy that keeps the most of their
+ * links in teaching order, the first on a tie, so a case study waits for the projects it builds on.
+ */
+function placeCopies(copies: readonly SkillCopy[]): SkillCopy[] {
+  const bySkill = Map.groupBy(
+    copies.map((copy, index) => ({ copy, index })),
+    ({ copy }) => copy.skillId,
+  );
+
+  const placed = new Map(
+    [...bySkill].map(([skillId, same]) => [skillId, Math.min(...same.map(({ index }) => index))]),
+  );
+
+  [...bySkill]
+    .filter(([, same]) => same.length > 1)
+    .forEach(([skillId, same]) => {
+      const needs = new Set(same.flatMap(({ copy }) => copy.prerequisiteIds));
+      needs.delete(skillId);
+
+      const neededBy = new Set(
+        copies
+          .filter((copy) => copy.skillId !== skillId && copy.prerequisiteIds.includes(skillId))
+          .map((copy) => copy.skillId),
+      );
+
+      const keeps = (at: number) =>
+        [...needs].filter((id) => (placed.get(id) ?? Infinity) < at).length +
+        [...neededBy].filter((id) => (placed.get(id) ?? -Infinity) > at).length;
+
+      const first = placed.get(skillId) ?? 0;
+
+      placed.set(
+        skillId,
+        same.reduce((best, { index }) => (keeps(index) > keeps(best) ? index : best), first),
+      );
+    });
+
+  return [...placed.values()].toSorted((a, b) => a - b).flatMap((index) => copies[index] ?? []);
+}
+
+function mergeDuplicateSkills(copies: readonly SkillCopy[]): PlanGraphSkill[] {
+  return placeCopies(copies).map(
+    ({ outlined: _outlined, prerequisiteIds: _prerequisiteIds, topics: _topics, ...skill }) => {
+      const same = copies.filter((other) => other.skillId === skill.skillId);
+      const courseIds = [skill, ...same].flatMap((other) => other.courseIds ?? []);
       const topics = mergeTopics(same);
       const outcome = same.some((other) => other.outcome);
       const outlined = same.every((other) => other.outlined);
@@ -52,7 +92,8 @@ function mergeDuplicateSkills(skills: readonly PlanGraphSkill[]): PlanGraphSkill
         ...(outlined ? { outlined } : {}),
         ...(topics ? { topics } : {}),
       };
-    });
+    },
+  );
 }
 
 export function toGoalPlanGraph({
@@ -85,6 +126,7 @@ export function toGoalPlanGraph({
           name: skill.name,
           ...(skill.outcome ? { outcome: true } : {}),
           ...(skill.outlined ? { outlined: true } : {}),
+          prerequisiteIds: skill.prerequisites.flatMap((key) => idsByKey[key] ?? []),
           round: Math.max(0, skill.phase - 1),
           skillId,
           ...(skill.subject && { subject: skill.subject }),

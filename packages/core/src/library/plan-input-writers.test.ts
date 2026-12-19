@@ -11,7 +11,7 @@ import { mockAdminSession } from "../_test-utils/mock-session";
 import { approvalFor } from "../_test-utils/staff-approval";
 import { buildExamIdentityKey } from "./exams/exam-identity";
 import { readBlueprintContent, saveExamBlueprint } from "./exams/save-exam-blueprint";
-import { setSkillsPrerequisites } from "./skills/create-skill";
+import { addSkillsPrerequisites } from "./skills/create-skill";
 import { mergeSkillForAdmin } from "./skills/merge-skill";
 
 const WRITERS = [
@@ -95,11 +95,7 @@ async function fixture(writer: Writer) {
         tx.$queryRaw`SELECT id FROM skills WHERE id = ${duplicate.id}::uuid FOR UPDATE`,
       plans: plans.map(({ plan }) => plan),
       read: () => prisma.skillPrerequisite.findMany({ where: { skillId: duplicate.id } }),
-      write: () =>
-        setSkillsPrerequisites({
-          among: new Set([survivor.id]),
-          prerequisitesBySkill: new Map([[duplicate.id, [survivor.id]]]),
-        }),
+      write: () => addSkillsPrerequisites(new Map([[duplicate.id, [survivor.id]]])),
     };
   }
 
