@@ -88,6 +88,7 @@ filter:
     - createPlanChange
     - createPlanExamChoice
     - createResearch
+    - createSaying
     - createSkillOutlineGeneration
     - createSpokenAnswer
     - createStepAnswerExplanation
@@ -107,6 +108,7 @@ filter:
     - deleteCurrentUser
     - deleteMemoryFact
     - deleteOwnMindMap
+    - deleteSaying
     - dismissGoalUploadRequest
     - dismissMistakePattern
     - disputeSpokenTake
@@ -160,6 +162,7 @@ filter:
     - getGoalProgress
     - getGoalSyllabus
     - getGoalUnderstanding
+    - getHowYouLearn
     - getItemQuestionThread
     - getLanguageCheckpointCall
     - getLanguageConversation
@@ -281,3 +284,4 @@ filter:
     - updateLibraryLessonPlace
     - updateMemoryFact
     - updateOwnLevel
+    - updateSaying
