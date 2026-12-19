@@ -26,17 +26,19 @@ struct HowYouLearnView: View {
             .disabled(saying.id.hasPrefix("new-") || removal.isRunning)
           }
 
-          Button {
-            editing = Self.editor(for: nil, store: store)
-          } label: {
-            Label {
-              Text(
-                "Add", tableName: "Settings",
-                comment:
-                  "Opens a field where the learner writes, in their own words, how they learn best."
-              )
-            } icon: {
-              Image(systemName: "plus")
+          if sayings.count < 30 {
+            Button {
+              editing = Self.editor(for: nil, store: store)
+            } label: {
+              Label {
+                Text(
+                  "Add", tableName: "Settings",
+                  comment:
+                    "Opens a field where the learner writes, in their own words, how they learn best."
+                )
+              } icon: {
+                Image(systemName: "plus")
+              }
             }
           }
         }

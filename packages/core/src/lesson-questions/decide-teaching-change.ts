@@ -5,7 +5,7 @@ import { getLearningProfileCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
-import { changeSaying, writeSaying } from "../profile/sayings/_utils/saying-writes";
+import { changeSaying, hasSayingRoom, writeSaying } from "../profile/sayings/_utils/saying-writes";
 import { getSession } from "../users/get-session";
 import { toTeachingChangeView, toTutorFigureView } from "./figures/teaching-change-view";
 import {
@@ -83,18 +83,33 @@ export async function decideTeachingChange({
       const existing = await tx.learnerSaying.findFirst({
         select: { id: true },
         where: {
+          OR: [{ text }, ...(sayingId ? [{ id: sayingId }] : [])],
           goalId,
           removedAt: null,
           source: "buddy",
           teachingChanges: { some: { status: "applied" } },
-          text,
           userId,
         },
       });
 
+      if (!existing && !(await hasSayingRoom(tx, userId))) {
+        return unchanged({ status: "conflict" as const });
+      }
+
       const saying =
         existing ??
-        (await writeSaying(tx, { goalId, source: "buddy", sourceRef: questionId, text, userId }));
+        (sayingId
+          ? await tx.learnerSaying.update({
+              data: { removedAt: null },
+              where: { id: sayingId, userId },
+            })
+          : await writeSaying(tx, {
+              goalId,
+              source: "buddy",
+              sourceRef: questionId,
+              text,
+              userId,
+            }));
 
       await tx.teachingChange.update({
         data: { decidedAt: new Date(), sayingId: saying.id, status: "applied" },

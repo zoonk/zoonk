@@ -1,7 +1,7 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { lessonGoalsFilter } from "../../../library/sources/goal-material";
-import { MAX_SAYINGS_IN_PROMPT } from "../saying-contract";
+import { MAX_SAYINGS } from "../saying-contract";
 
 export async function readLessonPreferences({
   client = prisma,
@@ -23,7 +23,7 @@ export async function readLessonPreferences({
       },
       text: true,
     },
-    take: MAX_SAYINGS_IN_PROMPT,
+    take: MAX_SAYINGS,
     where: { OR: [{ goalId: null }, ...(goalId ? [{ goalId }] : [])], removedAt: null, userId },
   });
 

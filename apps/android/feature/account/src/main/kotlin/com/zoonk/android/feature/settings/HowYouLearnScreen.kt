@@ -116,16 +116,18 @@ internal fun HowYouLearnScreen(
                         ListDivider()
                     }
                 }
-                ListRow(
-                    headline = { Text(stringResource(R.string.profile_questions_add)) },
-                    leading = { ListRowPlus() },
-                    chevron = false,
-                    onClick = {
-                        editing = null
-                        original = ""
-                    },
-                    enabled = !vm.saving,
-                )
+                if (view.sayings.size < MAX_SAYINGS) {
+                    ListRow(
+                        headline = { Text(stringResource(R.string.profile_questions_add)) },
+                        leading = { ListRowPlus() },
+                        chevron = false,
+                        onClick = {
+                            editing = null
+                            original = ""
+                        },
+                        enabled = !vm.saving,
+                    )
+                }
             }
         }
     }
@@ -165,3 +167,5 @@ internal fun HowYouLearnScreen(
         }
     }
 }
+
+private const val MAX_SAYINGS = 30

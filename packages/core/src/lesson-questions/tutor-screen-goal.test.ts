@@ -15,7 +15,7 @@ import {
 import { getPlayableLibraryLesson } from "../lesson-player/get-playable-library-lesson";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
-import { removeSaying } from "../profile/sayings/change-saying";
+import { editSaying, removeSaying } from "../profile/sayings/change-saying";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { planRequest } from "./_test-utils/plan-request";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
@@ -232,6 +232,13 @@ describe("the buddy on a screen inside a goal", () => {
     await decide("applied");
     const [saying] = await sayings();
     assert(saying);
+
+    await expect(prisma.learnerSaying.count({ where: { userId } })).resolves.toBe(1);
+
+    await editSaying({ id: saying.id, input: { text: "Please use tables" } });
+
+    await expect(reload()).resolves.toStrictEqual([{ changeId: change.id, content, stepId }]);
+
     await removeSaying({ id: saying.id });
 
     await expect(reload()).resolves.toStrictEqual([]);

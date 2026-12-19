@@ -2,6 +2,7 @@
 
 import {
   type HowYouLearnView,
+  MAX_SAYINGS,
   MAX_SAYING_LENGTH,
   type SayingView,
 } from "@zoonk/core/profile/sayings/saying-contract";
@@ -167,11 +168,13 @@ export function HowYouLearnScreen({
           />
         ))}
 
-        <li className="contents">
-          <AddSayingRow
-            onAdd={(text) => saveFromSheet({ kind: "add", text }, () => actions.addSaying(text))}
-          />
-        </li>
+        {view.sayings.length < MAX_SAYINGS && (
+          <li className="contents">
+            <AddSayingRow
+              onAdd={(text) => saveFromSheet({ kind: "add", text }, () => actions.addSaying(text))}
+            />
+          </li>
+        )}
       </ListGroup>
     </div>
   );

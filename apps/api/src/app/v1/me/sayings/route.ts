@@ -9,6 +9,10 @@ async function createSaying(request: NextRequest) {
   const body = await readBody(request, sayingInputSchema);
   const result = await addSaying(body);
 
+  if (result.status === "full") {
+    return errors.badRequest("Remove a saying before adding another");
+  }
+
   if (result.status !== "saved") {
     return result.status === "unauthorized" ? errors.unauthorized() : errors.notFound();
   }

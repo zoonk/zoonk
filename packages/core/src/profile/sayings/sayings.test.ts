@@ -22,6 +22,24 @@ async function learner() {
 }
 
 describe("a learner's sayings", () => {
+  it("admits only one last sentence when saves race", async () => {
+    const { user } = await learner();
+
+    await prisma.learnerSaying.createMany({
+      data: Array.from({ length: 29 }, (_, index) => ({
+        source: "settings" as const,
+        text: String(index),
+        userId: user.id,
+      })),
+    });
+
+    await Promise.all([addSaying({ text: "One" }), addSaying({ text: "Two" })]);
+
+    const view = await getHowYouLearn();
+
+    expect(view?.sayings).toHaveLength(30);
+  });
+
   it("keeps the words as written", async () => {
     await learner();
 
