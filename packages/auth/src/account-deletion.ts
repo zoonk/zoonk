@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { prisma } from "@zoonk/db";
 import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
+import { normalizeEmailAddress } from "@zoonk/utils/string";
 import { revokeStoredAppleAuthorization } from "./providers/apple-revocation";
 import { reviewIdentifier } from "./store-review";
 import { stripeClient } from "./stripe/client";
@@ -70,11 +71,12 @@ function getEmailOTPIdentifiers(email: string) {
 
 /**
  * What the learner's study teaches everyone is kept anonymously, and their feedback without their
- * email. Idempotent, so a later Better Auth failure can be retried.
+ * email. The newsletter row goes by address too, since one typed on the blog has no account link. Idempotent, so a later Better Auth failure can be retried.
  */
 async function deleteLocalUserDependencies({ email, userId }: { email: string; userId: string }) {
   await Promise.all([
     prisma.subscription.deleteMany({ where: { referenceId: userId } }),
+    prisma.newsletterSubscriber.deleteMany({ where: { email: normalizeEmailAddress(email) } }),
     prisma.verification.deleteMany({
       where: { identifier: { in: getEmailOTPIdentifiers(email) } },
     }),

@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { normalizeEmailAddress } from "@zoonk/utils/string";
 import { readLearningProfile } from "../learner/facts/learning-profile";
 import { readRecentCountries } from "../learner/facts/recent-countries";
 import { getRequestInstant } from "../learner/facts/request-instant";
@@ -110,6 +111,11 @@ export async function exportCurrentUserData() {
     readLearningProfile(userId),
   ]);
 
+  const newsletter = await prisma.newsletterSubscriber.findUnique({
+    select: { locale: true, source: true, subscribedAt: true, unsubscribedAt: true },
+    where: { email: normalizeEmailAddress(account.email) },
+  });
+
   return {
     account,
     addressForm: learningProfile?.addressForm ?? null,
@@ -127,6 +133,7 @@ export async function exportCurrentUserData() {
     learnerModel: { certificates, milestones, mistakePracticeRounds, mistakes, skills },
     learningNeeds: learningProfile?.learningNeeds ?? [],
     memory,
+    newsletter,
     profile,
     profileAnswers: profileAnswers.map(({ question, outcome, version, answeredAt }) => ({
       answeredAt,

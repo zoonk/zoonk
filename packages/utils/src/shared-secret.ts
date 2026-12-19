@@ -23,3 +23,6 @@ export function matchesSharedSecret(
 
   return timingSafeEqual(digest(expected), digest(supplied));
 }
+
+/** The header the blog's server sends its newsletter signups with, holding `NEWSLETTER_SIGNUP_SECRET`. */
+export const NEWSLETTER_SECRET_HEADER = "x-zoonk-newsletter-secret";

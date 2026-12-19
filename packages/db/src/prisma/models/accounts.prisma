@@ -83,7 +83,8 @@ model User {
   oauthAccessTokens     OauthAccessToken[]
   oauthConsents         OauthConsent[]
   studyReminder         StudyReminder?
-  savedLessons          SavedLesson[]
+  newsletterSubscriber  NewsletterSubscriber?
+  savedLessons         SavedLesson[]
   savedMindMaps         SavedMindMap[]
   mindMaps              MindMap[]
   learnerMindMaps       LearnerMindMap[]

@@ -67,6 +67,10 @@ export function getStudyReminderCacheTag(userId: string): string {
   return `study-reminder:${userId}`;
 }
 
+export function getNewsletterCacheTag(userId: string): string {
+  return `newsletter:${userId}`;
+}
+
 export function getAllowanceCacheTag(userId: string): string {
   return `allowance:${userId}`;
 }

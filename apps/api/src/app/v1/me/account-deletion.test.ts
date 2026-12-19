@@ -429,6 +429,9 @@ async function learnerWithSharedContent() {
     }),
     feedbackFixture({ email: learner.email, message: FEEDBACK, userId }),
     feedbackFixture({ email: learner.email.toUpperCase(), message: FEEDBACK }),
+    prisma.newsletterSubscriber.create({
+      data: { email: learner.email.toLowerCase(), locale: "en", source: "blog" },
+    }),
     attemptFixture({
       answeredAt: new Date("2026-09-01T10:00:00Z"),
       isCorrect: false,
@@ -770,8 +773,9 @@ async function expectPersonalDataGone({ learner, personal }: Built) {
       prisma.examBlueprint.count({ where: { id: personal.privateBlueprintId } }),
       prisma.evaluationRun.count({ where: { inputHash: personal.evaluationRunHash } }),
       prisma.goalUnderstanding.count({ where: { userId: learner.id } }),
+      prisma.newsletterSubscriber.count({ where: { email: learner.email.toLowerCase() } }),
     ]),
-  ).resolves.toStrictEqual(Array.from({ length: 24 }, () => 0));
+  ).resolves.toStrictEqual(Array.from({ length: 25 }, () => 0));
 }
 
 async function expectAnonymousRecordsKept({ feedbackIds, learner, personal, shared }: Built) {

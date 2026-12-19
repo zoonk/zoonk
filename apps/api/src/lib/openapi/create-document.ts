@@ -64,6 +64,7 @@ import { mindMapPaths } from "./paths/mind-maps";
 import { mistakePaths } from "./paths/mistakes";
 import { mockSittingPaths } from "./paths/mock-sitting";
 import { mockPaths } from "./paths/mocks";
+import { newsletterPaths } from "./paths/newsletter";
 import { onboardingPaths } from "./paths/onboarding";
 import { onboardingMissionPaths } from "./paths/onboarding-missions";
 import { ownMindMapPaths } from "./paths/own-mind-maps";
@@ -190,6 +191,7 @@ const paths = withInternalErrorResponses({
   ...onboardingPaths,
   ...onboardingMissionPaths,
   ...researchSourcePaths,
+  ...newsletterPaths,
   ...studyReminderPaths,
   ...studySessionPaths,
   ...todayPaths,
