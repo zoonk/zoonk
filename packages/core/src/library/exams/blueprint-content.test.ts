@@ -563,6 +563,33 @@ describe(toBlueprintContent, () => {
     ]);
   });
 
+  it("keeps electives candidates may take any of, or none, claimed without a count", () => {
+    const base = blueprintExtraction();
+    const [languages, math] = base.subjects;
+    const passages = languages!.passages;
+    const electives = ["Biologia", "Chemia", "Fizyka", "Geografia"];
+
+    const extraction = blueprintExtraction({
+      choiceGroups: [{ fewest: 0, fixedPicks: [], name: "Dodatkowe", passages, take: 4 }],
+      subjects: [
+        languages!,
+        ...electives.map((name) => ({ ...math!, choiceGroup: "Dodatkowe", name, passages })),
+      ],
+    });
+
+    const claim = listBlueprintFacts({ documents: DOCUMENTS, extraction }).find(
+      (fact) => fact.id === "choiceGroups.0",
+    );
+
+    expect(claim?.statement).toBe(
+      'Candidates choose which of the options of "Dodatkowe" they take, if any',
+    );
+
+    expect(readWith({ extraction, keep: () => true }).structure.choiceGroups).toStrictEqual([
+      { fewest: 0, name: "Dodatkowe", take: 4 },
+    ]);
+  });
+
   it("keeps how many options candidates take only when its claim was kept and the choice is real, with every option", () => {
     const base = blueprintExtraction();
     const [languages, math] = base.subjects;
