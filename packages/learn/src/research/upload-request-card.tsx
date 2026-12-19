@@ -148,20 +148,22 @@ export function UploadRequestCard({
   const [failure, setFailure] = useState<Failure | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const dismiss = () =>
+  const dismiss = () => {
+    setFailure(null);
+
     startTransition(async () => {
-      setFailure(null);
       const dismissed = await untilNavigation(actions.dismiss()).catch(() => false);
 
       if (!dismissed) {
         setFailure("failed");
       }
     });
+  };
 
-  const attached = (source: AttachedSource) =>
+  const attached = (source: AttachedSource) => {
+    setFailure(null);
+
     startTransition(async () => {
-      setFailure(null);
-
       if (source.readStatus === "unreadable") {
         onUnreadable(source);
         return;
@@ -181,6 +183,7 @@ export function UploadRequestCard({
         setFailure(outcome);
       }
     });
+  };
 
   return (
     <SuggestionContent>
