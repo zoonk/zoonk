@@ -2,7 +2,7 @@ import { type LessonPlaceInput } from "@zoonk/core/lesson-player/lesson-place-co
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { sortCard } from "../_test-utils/activity-player";
+import { sortCard, valueInput } from "../_test-utils/activity-player";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep, teachingStep } from "../preview/preview-steps";
@@ -81,6 +81,43 @@ describe("Hands-on practice", () => {
       .toBeVisible();
 
     await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("grades a typed number without crediting skipped operations or replacing the entry", async () => {
+    const content = {
+      ...activityContentFixtures.stepSolver,
+      check: {
+        ...activityContentFixtures.balance.check,
+        answer: 3.6,
+        question: "How much tax?",
+        unit: "$",
+      },
+      practice: activityContentFixtures.sheet.practice,
+    };
+
+    renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
+    await button(/^Start/u).click();
+    await valueInput().fill("3.6");
+    await button("Add the tax").click();
+
+    await expect.element(valueInput()).toHaveValue("$3.6");
+
+    await button(/^Check/u).click();
+
+    await expect.element(button(/^Continue/u)).toBeVisible();
+    expect(page.getByText("Tax is charged on the sale price.").query()).toBeNull();
+
+    await button("Try again").click();
+    await button("Take 25% off").click();
+    await button("$45").click();
+
+    await expect.element(valueInput()).toHaveValue("");
+    expect(page.getByText(/8% of .45 =/u).query()).toBeNull();
+
+    await valueInput().fill("3.6");
+    await button(/^Check/u).click();
+
+    await expect.element(page.getByText("Tax is charged on the sale price.")).toBeVisible();
   });
 
   it("reopens the same allocation and hint without starting another visit on load", async () => {

@@ -10,6 +10,8 @@ const answerIdsSchema = z.array(answerTextSchema).max(MAX_ANSWER_ITEMS);
 const programTextSchema = z.string().max(MAX_PROGRAM_OUTPUT_LENGTH);
 const cellSchema = z.union([programTextSchema, z.number(), z.null()]);
 
+export const solverPicksSchema = z.record(answerTextSchema, answerIdsSchema);
+
 export const activityAnswerSchema = z.discriminatedUnion("kind", [
   z
     .object({ kind: z.literal("assignment"), pairs: z.record(answerTextSchema, answerTextSchema) })
@@ -51,7 +53,13 @@ export const activityAnswerSchema = z.discriminatedUnion("kind", [
     inputs: z.array(namedValueSchema).min(1).max(MAX_ANSWER_ITEMS),
     kind: z.literal("inputs"),
   }),
-  z.object({ kind: z.literal("numeric"), value: z.number() }).strict(),
+  z
+    .object({
+      kind: z.literal("numeric"),
+      operations: solverPicksSchema.optional(),
+      value: z.number(),
+    })
+    .strict(),
   z.object({ ids: answerIdsSchema, kind: z.literal("order") }).strict(),
   z
     .object({
