@@ -1360,6 +1360,26 @@ msgctxt "8Zf--i"
 msgid "Stop and use my answers"
 msgstr "Durdur ve cevaplarımı kullan"
 
+#: src/_components/text-item-row.tsx
+msgctxt "2ho8uo"
+msgid "Options for “{fact}”"
+msgstr "“{fact}” için seçenekler"
+
+#. Title of the sheet where the learner rewrites one sentence about how they learn.
+#: src/_components/text-item-row.tsx
+#: src/how-you-learn/how-you-learn-screen.tsx
+#: src/onboarding/start-bar.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr "Düzenle"
+
+#: src/_components/text-item-row.tsx
+#: src/buddies/delete-conversation.tsx
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "K3r6DQ"
+msgid "Delete"
+msgstr "Sil"
+
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
 msgid "Unmatched {left} and {right}."
@@ -1989,13 +2009,6 @@ msgstr "Bu işlem mesajları kalıcı olarak siler; ilerlemen, planın ve ders a
 msgctxt "g-uSBA"
 msgid "Couldn’t delete the conversation. Try again."
 msgstr "Yazışma silinemedi. Tekrar dene."
-
-#: src/buddies/delete-conversation.tsx
-#: src/memory/memory-fact-row.tsx
-#: src/mind-maps/own-map-controls.tsx
-msgctxt "K3r6DQ"
-msgid "Delete"
-msgstr "Sil"
 
 #: src/buddies/use-buddy-name.ts
 msgctxt "buddyNames.WsAzWR"
@@ -4723,6 +4736,32 @@ msgctxt "xwzlmV"
 msgid "Writing your question"
 msgstr "Sorunu hazırlıyoruz"
 
+#. The field where the learner writes, in their own words, how they learn best.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "MtgfzO"
+msgid "How you learn"
+msgstr "Öğrenme şeklin"
+
+#. Opens a field where the learner writes, in their own words, how they learn best.
+#. Adds the tool typed in the field to the learner's list.
+#: src/how-you-learn/how-you-learn-screen.tsx
+#: src/profile-questions/profile-chip-bodies.tsx
+msgctxt "2_2yg-"
+msgid "Add"
+msgstr "Ekle"
+
+#. An example the learner could write about how they learn best.
+#: src/how-you-learn/how-you-learn-screen.tsx
+msgctxt "EEsMt0"
+msgid "Explain with football examples"
+msgstr "Futbol örnekleriyle açıkla"
+
+#: src/how-you-learn/how-you-learn-screen.tsx
+#: src/profile-questions/profile-question-copy.ts
+msgctxt "lHniDt"
+msgid "How do you learn best?"
+msgstr "En iyi nasıl öğreniyorsun?"
+
 #: src/journey/course-certificate.tsx
 msgctxt "n-Px0T"
 msgid "Get your certificate"
@@ -7026,17 +7065,6 @@ msgstr "Kayıt metni"
 msgctxt "IKiWjm"
 msgid "{count, plural, =0 {Questions on this recording (#)} one {Question on this recording (#)} other {Questions on this recording (#)}}"
 msgstr "{count, plural, =0 {Bu kayıtla ilgili sorular (#)} one {Bu kayıtla ilgili sorular (#)} other {Bu kayıtla ilgili sorular (#)}}"
-
-#: src/memory/memory-fact-row.tsx
-msgctxt "2ho8uo"
-msgid "Options for “{fact}”"
-msgstr "“{fact}” için seçenekler"
-
-#: src/memory/memory-fact-row.tsx
-#: src/onboarding/start-bar.tsx
-msgctxt "wEQDC6"
-msgid "Edit"
-msgstr "Düzenle"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx
@@ -11506,10 +11534,11 @@ msgctxt "jw9Bdh"
 msgid "For fun"
 msgstr "Keyif aldıkların"
 
+#. A group of questions about how lessons address the learner and the conditions they adapt to.
 #: src/profile-questions/about-you-names.tsx
-msgctxt "MtgfzO"
-msgid "How you learn"
-msgstr "Öğrenme şeklin"
+msgctxt "hpDyPp"
+msgid "Your needs"
+msgstr "İhtiyaçların"
 
 #: src/profile-questions/about-you-names.tsx
 msgctxt "yz1Dho"
@@ -11654,12 +11683,6 @@ msgctxt "DXGCS2"
 msgid "E.g., baking bread, cars, astronomy"
 msgstr "Örn. ekmek yapmak, arabalar, astronomi"
 
-#. Adds the tool typed in the field to the learner's list.
-#: src/profile-questions/profile-chip-bodies.tsx
-msgctxt "2_2yg-"
-msgid "Add"
-msgstr "Ekle"
-
 #: src/profile-questions/profile-chip-bodies.tsx
 msgctxt "3o2Lj7"
 msgid "From your earlier answer"
@@ -11747,11 +11770,6 @@ msgctxt "tbsHp9"
 msgid "Do any of these apply to you?"
 msgstr "Bunlardan biri senin için geçerli mi?"
 
-#: src/profile-questions/profile-question-copy.ts
-msgctxt "W7cEaa"
-msgid "What helps you learn?"
-msgstr "Öğrenmene neler yardımcı olur?"
-
 #. Asks which grammatical forms (feminine, masculine or neutral wording) the app should use for words about the learner, such as 'you're right'. Not a question about pronouns or identity. Translate as a natural, friendly question.
 #: src/profile-questions/profile-question-copy.ts
 msgctxt "MgGE60"
@@ -11779,45 +11797,22 @@ msgctxt "zJoq3-"
 msgid "Optional. We use what you pick to adapt the content to your needs. You can remove it anytime in Settings."
 msgstr "İsteğe bağlı. İçeriği ihtiyaçlarına göre uyarlamak için seçtiklerini kullanıyoruz. Bunları istediğin zaman Ayarlar’dan kaldırabilirsin."
 
-#: src/profile-questions/profile-question-copy.ts
-msgctxt "FfWAhT"
-msgid "Pick anything that helps."
-msgstr "Sana yardımcı olanları seç."
-
 #: src/profile-questions/profile-row-bodies.tsx
 msgctxt "_UlXsX"
 msgid "What should we know?"
 msgstr "Bilmemiz gereken neler var?"
 
+#. A suggestion the learner can add to their answer about how they learn best: short explanations and answers.
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "9q8VFC"
-msgid "Something else that helps"
-msgstr "Yardımcı olan başka bir şey"
+msgctxt "_-7axm"
+msgid "Keep explanations short"
+msgstr "Açıklamalar kısa olsun"
 
+#. Names, for screen readers, the sentences the learner can add with one tap.
 #: src/profile-questions/profile-row-bodies.tsx
-msgctxt "tYICNi"
-msgid "What helps you, in your words (optional)"
-msgstr "Sana neyin yardımcı olduğunu kendi sözlerinle anlat (isteğe bağlı)"
-
-#: src/profile-questions/profile-row-bodies.tsx
-msgctxt "dcwrhI"
-msgid "E.g., I understand diagrams better than text"
-msgstr "Örneğin, şemaları metinlerden daha iyi anlıyorum"
-
-#: src/profile-questions/profile-row-bodies.tsx
-msgctxt "DJ5LVk"
-msgid "We’ll remember this. You can delete it anytime."
-msgstr "Bunu hatırlayacağız. İstediğin zaman silebilirsin."
-
-#: src/profile-questions/profile-row-bodies.tsx
-msgctxt "-UFtb0"
-msgid "We’ll remember this. You can delete it anytime in Settings."
-msgstr "Bunu aklımızda tutacağız. İstediğin zaman Ayarlar’dan silebilirsin."
-
-#: src/profile-questions/profile-row-bodies.tsx
-msgctxt "opT2q1"
-msgid "We checked what often helps with what you picked. Change anything you like."
-msgstr "Seçtiklerine göre genellikle işe yarayan seçenekleri işaretledik. İstediğin gibi değiştirebilirsin."
+msgctxt "Hv0XJn"
+msgid "Suggestions"
+msgstr "Öneriler"
 
 #: src/questions/item-set-stimulus.tsx
 msgctxt "_pDdit"

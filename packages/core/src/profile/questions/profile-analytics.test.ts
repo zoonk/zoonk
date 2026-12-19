@@ -109,10 +109,7 @@ describe("profile write analytics", () => {
       properties: { question: "conditions" },
     },
     {
-      input: {
-        answer: { needs: ["shorterDays"], note: "PRIVATE support", soundEffects: false },
-        question: "learningSupport",
-      },
+      input: { answer: { text: "PRIVATE support" }, question: "learningSupport" },
       properties: { outcome: "answered", question: "learningSupport" },
     },
   ])("omits sensitive answer details from $input.question", async ({ input, properties }) => {
@@ -125,9 +122,7 @@ describe("profile write analytics", () => {
       expect.objectContaining({ properties: { from: "settings", ...properties } }),
     ]);
 
-    expect(JSON.stringify(vi.mocked(trackServerEvent).mock.calls)).not.toMatch(
-      /PRIVATE|shorterDays|noSoundEffects|feminine/u,
-    );
+    expect(JSON.stringify(vi.mocked(trackServerEvent).mock.calls)).not.toMatch(/PRIVATE|feminine/u);
   });
 
   it("tracks an onboarding decline and its question once across resends", async () => {

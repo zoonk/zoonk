@@ -26,6 +26,7 @@ model User {
   ownedCourses          Course[]
   learningProfile       UserLearningProfile?
   learnerLanguages      LearnerLanguage[]
+  learnerSayings        LearnerSaying[]
   progress              UserProgress?
   dailyProgress         DailyProgress[]
   subscriptions         Subscription[]

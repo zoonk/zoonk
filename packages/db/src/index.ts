@@ -55,6 +55,7 @@ export type {
   Item,
   ItemSet,
   LanguageConversation,
+  LearnerSaying,
   LanguageLevelTest,
   LanguageSkillGraph,
   LanguageSkillLevel,

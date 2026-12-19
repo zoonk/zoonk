@@ -8666,6 +8666,305 @@
         }
       }
     },
+    "/me/how-you-learn": {
+      "get": {
+        "description": "The learner's own sentences about how they learn.",
+        "operationId": "getHowYouLearn",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get how the current learner learns",
+        "tags": [
+          "Profile"
+        ],
+        "responses": {
+          "200": {
+            "description": "Current sayings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HowYouLearn"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/sayings": {
+      "post": {
+        "description": "Saves a sentence the learner wrote about how they learn, word for word.",
+        "operationId": "createSaying",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Add a saying",
+        "tags": [
+          "Profile"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearnerSayingInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The saved saying",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SayingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The goal isn't the learner's",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/sayings/{sayingId}": {
+      "delete": {
+        "description": "Removes one of the learner's sayings from everything that reads it.",
+        "operationId": "deleteSaying",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Remove a saying",
+        "tags": [
+          "Profile"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sayingId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Saying ID"
+            },
+            "required": true,
+            "description": "Saying ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "description": "Replaces the words of one of the learner's sayings with what they wrote now.",
+        "operationId": "updateSaying",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Edit a saying",
+        "tags": [
+          "Profile"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sayingId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Saying ID"
+            },
+            "required": true,
+            "description": "Saying ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearnerSayingEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The changed saying",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SayingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/summary": {
       "get": {
         "description": "What an app's frame shows about the learner or guest in one read: goals, buddy, the next stop and missions, places, plan, time zone and analytics settings. It never builds or changes the day. Read it again after `nextChangeAt`.",
@@ -27878,6 +28177,44 @@
         ],
         "description": "A script, as ISO 15924 codes write it: `Cyrl` for Cyrillic, `Latn` for Latin"
       },
+      "LearnerSayingInput": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "default": null,
+            "description": "The one goal it applies to; null applies it to every goal",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "The learner's own sentence about how they learn, kept as written"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "LearnerSayingEdit": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "The learner's own sentence about how they learn, kept as written"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
       "LessonClockInput": {
         "type": "object",
         "properties": {
@@ -31855,21 +32192,6 @@
             ],
             "description": "Skill states, the mistakes notebook, milestones and certificates"
           },
-          "learningNeeds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "stepByStep",
-                "plainWords",
-                "shortAnswers",
-                "examplesFirst",
-                "shorterDays",
-                "__unknown_api_value__"
-              ]
-            },
-            "description": "Saved learning supports"
-          },
           "memory": {
             "$ref": "#/components/schemas/MemoryExport"
           },
@@ -31944,6 +32266,14 @@
               "totals"
             ],
             "description": "Brain Power and Energy totals, daily totals and the learning ledger"
+          },
+          "sayings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "description": "The learner's own sentences about how they learn, removed ones included"
           },
           "start": {
             "type": "object",
@@ -32029,11 +32359,11 @@
           "goals",
           "language",
           "learnerModel",
-          "learningNeeds",
           "memory",
           "profile",
           "profileAnswers",
           "progress",
+          "sayings",
           "start",
           "study",
           "usage"
@@ -32479,7 +32809,7 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "Saved option, status, condition, need or address form ids; noSoundEffects represents disabled sounds"
+                "description": "Saved option, status, condition or address form ids"
               },
               "studies": {
                 "type": "array",
@@ -32505,7 +32835,7 @@
               },
               "text": {
                 "type": "string",
-                "description": "Saved favorites, job, condition note or support note"
+                "description": "Saved favorites, job, condition note or learning preference"
               }
             },
             "required": [
@@ -44993,6 +45323,74 @@
         "required": [
           "language",
           "readingScript"
+        ]
+      },
+      "HowYouLearn": {
+        "type": "object",
+        "properties": {
+          "sayings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LearnerSaying"
+            }
+          }
+        },
+        "required": [
+          "sayings"
+        ]
+      },
+      "LearnerSaying": {
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "goalId": {
+            "nullable": true,
+            "description": "The one goal it applies to; null when it applies to every goal",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "onboarding",
+              "settings",
+              "buddy",
+              "__unknown_api_value__"
+            ],
+            "description": "Where the learner wrote it: onboarding, settings or the buddy"
+          },
+          "text": {
+            "type": "string",
+            "description": "The learner's own sentence, as they wrote it"
+          }
+        },
+        "required": [
+          "createdAt",
+          "goalId",
+          "id",
+          "source",
+          "text"
+        ]
+      },
+      "SayingResponse": {
+        "type": "object",
+        "properties": {
+          "saying": {
+            "$ref": "#/components/schemas/LearnerSaying"
+          }
+        },
+        "required": [
+          "saying"
         ]
       },
       "LearnerSummaryResponse": {
@@ -65713,31 +66111,12 @@
                 "description": "Declines this question and removes its saved answer",
                 "type": "boolean"
               },
-              "needs": {
-                "default": [],
-                "description": "Learning supports, replacing the saved set",
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "enum": [
-                    "stepByStep",
-                    "plainWords",
-                    "shortAnswers",
-                    "examplesFirst",
-                    "shorterDays"
-                  ]
-                }
-              },
-              "note": {
+              "text": {
                 "default": null,
-                "description": "Own words for the tutor, up to 300 characters; stored only with memory enabled",
+                "description": "The learner's own sentence about how they learn best, saved word for word as a saying for every goal; answering again replaces the one this question saved",
                 "nullable": true,
                 "type": "string",
                 "maxLength": 300
-              },
-              "soundEffects": {
-                "description": "Whether reward sound effects are enabled; omission leaves the setting unchanged",
-                "type": "boolean"
               }
             },
             "additionalProperties": false
@@ -69124,31 +69503,12 @@
                 "description": "Declines this question and removes its saved answer",
                 "type": "boolean"
               },
-              "needs": {
-                "default": [],
-                "description": "Learning supports, replacing the saved set",
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "enum": [
-                    "stepByStep",
-                    "plainWords",
-                    "shortAnswers",
-                    "examplesFirst",
-                    "shorterDays"
-                  ]
-                }
-              },
-              "note": {
+              "text": {
                 "default": null,
-                "description": "Own words for the tutor, up to 300 characters; stored only with memory enabled",
+                "description": "The learner's own sentence about how they learn best, saved word for word as a saying for every goal; answering again replaces the one this question saved",
                 "nullable": true,
                 "type": "string",
                 "maxLength": 300
-              },
-              "soundEffects": {
-                "description": "Whether reward sound effects are enabled; omission leaves the setting unchanged",
-                "type": "boolean"
               }
             },
             "additionalProperties": false

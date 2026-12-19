@@ -31,7 +31,6 @@ const GUEST_SETTINGS = {
   buddyGlasses: "star",
   buddyKind: "zu",
   buddyName: "Pip",
-  learningNeeds: ["stepByStep"],
   memoryEnabled: false,
   shareUsageData: true,
   soundsEnabled: false,
@@ -42,12 +41,7 @@ async function guestWithSettings(settings: { homeCountry?: string; memoryEnabled
   const guest = await guestAuth.api.signInAnonymous({ returnHeaders: true });
 
   await prisma.userLearningProfile.create({
-    data: {
-      ...GUEST_SETTINGS,
-      learningNeeds: [...GUEST_SETTINGS.learningNeeds],
-      ...settings,
-      userId: guest.response.user.id,
-    },
+    data: { ...GUEST_SETTINGS, ...settings, userId: guest.response.user.id },
   });
 
   return toCookieHeaders(guest.headers);

@@ -167,6 +167,7 @@
     "./generation/generation-wait": "./src/generation/generation-wait.tsx",
     "./generation/use-report-stopped": "./src/generation/use-report-stopped.ts",
     "./generation/use-visible-wait": "./src/generation/use-visible-wait.ts",
+    "./how-you-learn/how-you-learn-screen": "./src/how-you-learn/how-you-learn-screen.tsx",
     "./journey/journey-links": "./src/journey/journey-links.ts",
     "./journey/journey-path-list": "./src/journey/journey-path-list.tsx",
     "./journey/journey-planless": "./src/journey/journey-planless.tsx",

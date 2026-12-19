@@ -89,6 +89,7 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
     }),
     transaction.mistake.updateMany({ data: toAccount, where: fromGuest }),
     transaction.memoryFact.updateMany({ data: toAccount, where: fromGuest }),
+    transaction.learnerSaying.updateMany({ data: toAccount, where: fromGuest }),
     transaction.$executeRaw`
       UPDATE learning_events
       SET user_id = ${userId}::uuid,
