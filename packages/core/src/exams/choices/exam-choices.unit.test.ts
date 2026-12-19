@@ -180,6 +180,35 @@ describe(listCountedSubjects, () => {
       "Physics I",
     ]);
   });
+
+  it("counts every elective a learner picked from a range", () => {
+    const electives = "Przedmioty dodatkowe";
+
+    const matura: ExamStructure = {
+      ...enem,
+      choiceGroups: [{ fewest: 1, name: electives, take: 6 }],
+      subjects: [
+        subject("Matematyka", 45),
+        ...["Biologia", "Chemia", "Fizyka"].map((name) =>
+          subject(name, 20, { choiceGroup: electives }),
+        ),
+      ],
+    };
+
+    const chosen = toChosenStructure({
+      picks: {
+        examChoices: [{ group: electives, subjects: ["Biologia", "Chemia"] }],
+        examSubjects: [],
+      },
+      structure: matura,
+    });
+
+    expect(listCountedSubjects(chosen).map((item) => item.name)).toStrictEqual([
+      "Matematyka",
+      "Biologia",
+      "Chemia",
+    ]);
+  });
 });
 
 const EXANI = examStructureSchema.parse(EXANI_STRUCTURE);
@@ -280,6 +309,50 @@ describe("an exam whose candidates take two of its modules", () => {
       ["Redacción indirecta", 30],
       ["Pensamiento matemático", 30],
     ]);
+  });
+});
+
+describe("an exam whose candidates sit any of its electives, or none", () => {
+  const ELECTIVES = "Electives";
+  const options = ["Biology", "Chemistry", "Physics"];
+
+  const exam: ExamStructure = {
+    ...enem,
+    choiceGroups: [{ fewest: 0, name: ELECTIVES, take: options.length }],
+    subjects: [
+      subject("Russian", 27),
+      subject("Mathematics", 21),
+      ...options.map((name) => subject(name, 25, { choiceGroup: ELECTIVES })),
+    ],
+  };
+
+  it("asks which electives the learner sits, and studies only the compulsory subjects until then", () => {
+    expect(listExamChoiceViews({ picks: NO_EXAM_PICKS, structure: exam })).toMatchObject([
+      { group: ELECTIVES, subjects: [], take: options.length },
+    ]);
+
+    expect(
+      names(toChosenStructure({ picks: NO_EXAM_PICKS, structure: exam })).map(([name]) => name),
+    ).toStrictEqual(["Russian", "Mathematics"]);
+
+    const picks = { examChoices: [{ group: ELECTIVES, subjects: ["Physics"] }], examSubjects: [] };
+
+    expect(
+      names(toChosenStructure({ picks, structure: exam })).map(([name]) => name),
+    ).toStrictEqual(["Russian", "Mathematics", "Physics"]);
+  });
+
+  it("takes the electives a learner named as their pick, asking nothing again", () => {
+    const named = {
+      examChoices: [],
+      examSubjects: ["Russian", "Mathematics", "Physics", "Chemistry"],
+    };
+
+    expect(listExamChoiceViews({ picks: named, structure: exam })).toStrictEqual([]);
+
+    expect(
+      names(toChosenStructure({ picks: named, structure: exam })).map(([name]) => name),
+    ).toStrictEqual(["Russian", "Mathematics", "Chemistry", "Physics"]);
   });
 });
 

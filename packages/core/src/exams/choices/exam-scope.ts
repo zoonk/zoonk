@@ -12,6 +12,7 @@ import { listCountedSections } from "../mocks/mock-day-sections";
 import { isObjectiveSection, isQuestionSubject, isWrittenOnly } from "../mocks/written-subject";
 import { listCountedSubjects } from "./choice-groups";
 import { listNamedParts, scopeToParts } from "./exam-part-scope";
+import { keepNamedPicks } from "./named-picks";
 
 type Subject = ExamStructure["subjects"][number];
 type Mock = NonNullable<ExamStructure["mock"]>;
@@ -352,6 +353,7 @@ export function scopeExamStructure({
 
   return {
     ...structure,
+    ...(structure.choiceGroups && { choiceGroups: keepNamedPicks({ kept, structure }) }),
     mock: scopeMock({ kept, structure }),
     ...(pastQuestions && {
       pastQuestions: {

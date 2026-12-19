@@ -5,6 +5,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
 import { SuggestionAction, SuggestionActions } from "../_components/suggestion";
+import { takesAny } from "../_utils/use-choice-left-out";
 import { CheckList, type Choice } from "../onboarding/choice-list";
 import { toggleExamOption } from "./exam-option-toggle";
 
@@ -131,12 +132,18 @@ export function ExamOptionChecks({
   );
 }
 
-/** How many options a choice takes, where nothing above the picks says it already. */
-export function ExamPickLimit({ take }: { take: number }) {
+/** How many options a choice takes, where nothing above the picks says it already; nothing when any number may be taken. */
+export function ExamPickLimit({ choice }: { choice: Pick<ExamChoiceView, "options" | "take"> }) {
   const t = useExtracted();
 
+  if (takesAny(choice)) {
+    return null;
+  }
+
   return (
-    <p className="text-muted-foreground text-sm">{t("Pick up to {take, number}.", { take })}</p>
+    <p className="text-muted-foreground text-sm">
+      {t("Pick up to {take, number}.", { take: choice.take })}
+    </p>
   );
 }
 

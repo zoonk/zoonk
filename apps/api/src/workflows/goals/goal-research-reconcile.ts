@@ -237,6 +237,17 @@ async function landReading({
   }
 }
 
+/** Material uploaded after a shared plan was built is the learner's own: it never reaches that plan. */
+function isLateMaterial({
+  researched,
+  scope,
+}: {
+  researched: GoalCurriculumInputs;
+  scope: CurriculumScope;
+}): boolean {
+  return researched.hasMaterial && !scope.ownerId;
+}
+
 async function reconcile({
   context,
   curriculum,
@@ -246,7 +257,7 @@ async function reconcile({
 }: ReconcileInput & { researchId: string }) {
   const researched = await loadResearchedInputs({ inputs, late: true, researchId });
 
-  if (!researched) {
+  if (!researched || isLateMaterial({ researched, scope })) {
     return;
   }
 
@@ -291,7 +302,7 @@ export async function reconcileStoredPlan({
 }: ReconcileInput & { researchId: string }): Promise<void> {
   const [outcome] = await settle("researchReconcile", [
     loadResearchedInputs({ inputs, late: true, researchId }).then(async (researched) => {
-      if (!researched?.goal.examBlueprintId) {
+      if (!researched?.goal.examBlueprintId || isLateMaterial({ researched, scope })) {
         return;
       }
 

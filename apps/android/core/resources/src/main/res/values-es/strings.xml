@@ -30,6 +30,7 @@
   "exam_choice_counts_as_all": "34ac2cb294e073b34b1e87972434b7c84a2704a3998860ce83fddbb9c36b3406",
   "exam_choice_counts_as_both": "2472e88b77944bbb068dd4545249f34634a65b40de9171f2373d662add718010",
   "exam_choice_left_out": "ae462646288da58c30c2f539df95683e48d394ac93ee21d08d467c8103173eb6",
+  "exam_choice_left_out_any": "3180ee01e2aabe890ab9f8b77984e6d83fc4cca3c96e36c93bddea92f7bc13f6",
   "exam_choice_left_out_several": "0f18997158409ff18225231d99bc0df234ae21b510e4517d0f5f6a17d6707e2b",
   "exam_choice_pick_up_to": "4953b868780a5dd2352e3bfcfac153ff5927464a8708c4007d85a82993cdec81",
   "field_characters_left": "f71f66f3b30c379833e91607aa95123c900b02bc967d1fc2ce4decc023658e98",
@@ -154,6 +155,8 @@
     <string name="exam_choice_left_out">Elige una opción para incluirla en tu plan.</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
     <string name="exam_choice_left_out_several">Elige hasta %1$d opciones para incluirlas en tu plan.</string>
+    <!-- Under a question asking which options of an exam the learner will take, when they may take any number of them, such as the elective papers of a national exam. Until they pick, their plan has none of the options. -->
+    <string name="exam_choice_left_out_any">Tu plan incluye las que elijas.</string>
     <!-- Under an exam option, such as a double-length module, that takes both places of a choice whose candidates take two options, so picking it replaces the others -->
     <string name="exam_choice_counts_as_both">Cuenta como ambas</string>
     <!-- Under an exam option that takes every place of a choice whose candidates take %1$d options, so picking it replaces the others. %1$d is 3 or more -->

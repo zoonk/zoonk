@@ -30,6 +30,7 @@
   "exam_choice_counts_as_all": "5dc7c68665965430ad913efd55607898cde7e0de00cb9e63da2c59733ff0f9a8",
   "exam_choice_counts_as_both": "0bf7482e35dd397593512b39d751090929edd26610fa89dec817c270655fe63b",
   "exam_choice_left_out": "1f29d32d5a52fb8317c76dc0d91527772c0aa3fd00df03d574d09eb4e4c495aa",
+  "exam_choice_left_out_any": "8c46f24ec9e9aaeb086b2eb25e1a2ef24d20de4a50012fec6c52de163ae39a1d",
   "exam_choice_left_out_several": "6ddd0fba1fb8a5d9291fe27705e0857692cca5e978771d5a79f2d817fbf13fb6",
   "exam_choice_pick_up_to": "be38a54275c2ec32594979689edd0f26014cda6205a9e8bb73fa21235bc4ac66",
   "field_characters_left": "230b44e5344fe792cf99304cea4f2862fddd129d791d2bebe00d7ac4cc2f63be",
@@ -154,6 +155,8 @@
     <string name="exam_choice_left_out">Scegli un’opzione per includerla nel tuo piano.</string>
     <!-- Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. %1$d is how many they can pick, always 2 or more. -->
     <string name="exam_choice_left_out_several">Scegli fino a %1$d opzioni da includere nel tuo piano.</string>
+    <!-- Under a question asking which options of an exam the learner will take, when they may take any number of them, such as the elective papers of a national exam. Until they pick, their plan has none of the options. -->
+    <string name="exam_choice_left_out_any">Il tuo piano include le opzioni che scegli.</string>
     <!-- Under an exam option, such as a double-length module, that takes both places of a choice whose candidates take two options, so picking it replaces the others -->
     <string name="exam_choice_counts_as_both">Vale per entrambe</string>
     <!-- Under an exam option that takes every place of a choice whose candidates take %1$d options, so picking it replaces the others. %1$d is 3 or more -->

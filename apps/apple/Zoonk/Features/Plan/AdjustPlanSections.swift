@@ -68,9 +68,11 @@ private struct PlanExamChoiceSection: View {
 
     return Section {
       // Main's quiet line over the options, not a second header line.
-      ExamPickLimit(take: choice.take)
-        .listRowSeparator(.hidden)
-        .layoutSectionText()
+      if !takesAnyOption(take: choice.take, options: choice.options.count) {
+        ExamPickLimit(take: choice.take)
+          .listRowSeparator(.hidden)
+          .layoutSectionText()
+      }
 
       ExamOptionChecks(
         options: choice.options, take: choice.take,

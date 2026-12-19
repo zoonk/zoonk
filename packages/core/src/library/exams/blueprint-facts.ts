@@ -3,7 +3,7 @@ import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-
 import { type FormatCount } from "@zoonk/ai/tasks/research/extract-question-formats";
 import { type PartialCreditRule } from "@zoonk/ai/tasks/research/partial-credit";
 import { splitEvenly } from "@zoonk/utils/split-evenly";
-import { choiceFacts, describeChoice, onlyForFacts } from "./blueprint-choices";
+import { choiceFacts, describeChoice, onlyForFacts, toWholeLines } from "./blueprint-choices";
 import { FORMAT_WORDS, type FactEntry, type FactSource, toFacts } from "./blueprint-fact-claims";
 import { groupFacts, namesEither } from "./blueprint-group-facts";
 import { testedLanguageFacts } from "./blueprint-language";
@@ -73,14 +73,21 @@ function subjectFacts({ documents, extraction, found, material }: FactSource): F
     const id = `subjects.${index}`;
     const kind = describeSubjectKind({ extraction, subject });
     const name = `${kind} "${subject.name}"`;
-    const passages = toPartPassages({ found, name: subject.name, own: subject.passages });
+
+    const own = subject.choiceGroup
+      ? toWholeLines({ documents, passages: subject.passages })
+      : subject.passages;
+
+    const passages = toPartPassages({ found, name: subject.name, own });
 
     const claims = toFacts({
       claims: [
         { id, settled: material && isInLearnerNotes({ documents, subject }), statement: name },
         subject.questions !== null && {
           id: `${id}.questions`,
-          statement: `${name} has ${subject.questions} questions`,
+          statement: subject.choiceGroup
+            ? `${name}, one of the options of "${subject.choiceGroup}", has ${subject.questions} questions when a candidate takes it`
+            : `${name} has ${subject.questions} questions`,
         },
         subject.weight !== null && {
           id: `${id}.weight`,

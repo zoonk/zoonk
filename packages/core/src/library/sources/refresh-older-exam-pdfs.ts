@@ -14,9 +14,10 @@ import { parseFetchedWebDocument, toDownload } from "./web-sources";
 /** An archive's PDFs are read by the same reader, so FIPI's zip of a subject's papers ages with it. */
 const ZIP_CONTENT_TYPE = "application/zip";
 
-type OlderSource = Pick<Source, "contentHash" | "id" | "readVersion" | "structure"> & {
-  url: string;
-};
+type OlderSource = Pick<
+  Source,
+  "contentHash" | "hasReadableText" | "id" | "readVersion" | "structure"
+> & { url: string };
 
 function readTopic(source: OlderSource) {
   return sourceStructureSchema.safeParse(source.structure).data?.topic ?? "regulation";
@@ -71,8 +72,15 @@ async function rereadOlderFile(source: OlderSource, readScan?: ReadScan) {
   const reading = await parseFetchedWebDocument(document, topic);
   const { contentHash, parsed } = reading;
 
-  // With no typed words, the old text hash matched only the page breaks, not this edition's scans.
-  if (!copy && parsed.visualPages && !parsed.text?.trim() && contentHash !== source.contentHash) {
+  // With no typed words, the old text hash matched only the page breaks, not this edition's scans:
+  // a saved reading stays, while a file never read has nothing to keep and is read as served.
+  if (
+    !copy &&
+    source.hasReadableText &&
+    parsed.visualPages &&
+    !parsed.text?.trim() &&
+    contentHash !== source.contentHash
+  ) {
     return;
   }
 

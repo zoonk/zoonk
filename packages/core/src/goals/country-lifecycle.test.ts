@@ -350,7 +350,9 @@ describe("country rebuild continuity", () => {
       userId: user.id,
     });
 
-    await expect(readSavedGoalOpening(goal.id, "PT")).resolves.not.toBeNull();
+    await expect(
+      readSavedGoalOpening(goal.id, { country: "PT", ownerId: null }),
+    ).resolves.not.toBeNull();
   });
 
   it("a failed rebuild after reveal leaves the old plan ready", async () => {

@@ -13,6 +13,7 @@ import {
   parseWhereOptions,
   parseWholeNumber,
 } from "./query-options.ts";
+import { goalRepair, languagePlanSizeRepair } from "./repair-commands.ts";
 import { sampleOpeningsCommand } from "./sample-openings.ts";
 
 export type ApiRequest =
@@ -30,9 +31,9 @@ export type Command =
 
 type RequestCommand = Extract<Command, { name: "request" }>;
 
-type Options = Omit<ReturnType<typeof parseCommandLine>["values"], "api" | "help">;
+export type Options = Omit<ReturnType<typeof parseCommandLine>["values"], "api" | "help">;
 
-type CommandSpec = {
+export type CommandSpec = {
   arguments: number | "any" | "at least one";
   build: (args: string[], options: Options) => Command;
   options: (keyof Options)[];
@@ -48,41 +49,6 @@ function get(path: string, shape?: OutputShape): RequestCommand {
 
 function post(path: string, body: Record<string, unknown>, shape?: OutputShape): RequestCommand {
   return { name: "request", request: { body, method: "POST", path }, shape };
-}
-
-function languagePlanSizeRepair(args: string[], { apply, graph }: Options): Command {
-  const [planId, ...rest] = args;
-  const named = planId !== undefined || graph !== undefined;
-
-  if (rest.length > 0 || (named && (!planId || !graph))) {
-    throw usageError(
-      "A plan id goes with --graph <languageSkillGraphId>, the graph to size it from: pnpm zoonk staff repair-language-plan-sizes <planId> --graph <languageSkillGraphId> [--apply]",
-    );
-  }
-
-  return {
-    apply: apply === true,
-    ...(planId && graph && { body: { plan: { graphId: graph, id: planId } } }),
-    name: "repair",
-    path: "/staff/language-plan-size-repair",
-  };
-}
-
-function languagePlanBandsRepair(args: string[], { apply }: Options): Command {
-  const [goalId, ...rest] = args;
-
-  if (rest.length > 0) {
-    throw usageError(
-      "Name at most one goal: pnpm zoonk staff repair-language-plan-bands [goalId] [--apply]",
-    );
-  }
-
-  return {
-    apply: apply === true,
-    ...(goalId && { body: { goalId } }),
-    name: "repair",
-    path: "/staff/language-plan-bands-repair",
-  };
 }
 
 const COMMANDS = new Map<string, CommandSpec>([
@@ -105,11 +71,23 @@ const COMMANDS = new Map<string, CommandSpec>([
   ],
   [
     "staff repair-language-plan-bands",
-    { arguments: "any", build: languagePlanBandsRepair, options: ["apply"] },
+    {
+      arguments: "any",
+      build: goalRepair("staff repair-language-plan-bands", "/staff/language-plan-bands-repair"),
+      options: ["apply"],
+    },
   ],
   [
     "staff repair-language-plan-sizes",
     { arguments: "any", build: languagePlanSizeRepair, options: ["apply", "graph"] },
+  ],
+  [
+    "staff repair-shared-goal-plans",
+    {
+      arguments: "any",
+      build: goalRepair("staff repair-shared-goal-plans", "/staff/shared-goal-plans-repair"),
+      options: ["apply"],
+    },
   ],
   [
     "staff write-sample-openings",

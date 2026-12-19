@@ -77,7 +77,7 @@ export function ExamChoiceStep({
 
             {choice.take > 1 ? (
               <>
-                <ExamPickLimit take={choice.take} />
+                <ExamPickLimit choice={choice} />
 
                 <ExamOptionChecks
                   choice={choice}

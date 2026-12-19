@@ -29,6 +29,7 @@ import {
 import { fetchDocument } from "@zoonk/core/library/sources/fetch-document";
 import { parseDocument } from "@zoonk/core/library/sources/parse-document";
 import { type DocumentPin, fetchPinnedDocument } from "./pinned-document";
+import { withScannedPages } from "./scanned-pages";
 
 export type EvalDocument =
   | { pin?: DocumentPin; title: string; url: string }
@@ -66,10 +67,19 @@ export async function loadDocument(document: EvalDocument): Promise<ResearchDocu
 
   const isPdf = fetched.contentType === "application/pdf";
 
+  const { visualPages } = parsed;
+
+  // The app reads scanned pages when it saves the file, so they aren't the reading's cost.
+  const text = visualPages
+    ? await meterAsExtra(() =>
+        withScannedPages({ bytes: fetched.bytes, indices: visualPages, text: parsed.text }),
+      )
+    : parsed.text;
+
   return {
     file: isPdf ? { data: fetched.bytes, mediaType: fetched.contentType } : null,
     images: parsed.images,
-    text: parsed.text,
+    text,
     title,
     url: fetched.url,
   };

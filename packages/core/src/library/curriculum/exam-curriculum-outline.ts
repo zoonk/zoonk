@@ -36,7 +36,13 @@ export function toExamOutline(
 
   const takenOf = (name?: string | null) => {
     const choice = choices.find((item) => item.name === name);
-    return choice ? { choiceTake: choice.take } : {};
+
+    return choice
+      ? {
+          choiceTake: choice.take,
+          ...(choice.fewest < choice.take && { choiceFewest: choice.fewest }),
+        }
+      : {};
   };
 
   const subjects = structure

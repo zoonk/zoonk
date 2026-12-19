@@ -86,11 +86,15 @@ fun examChoiceQuestion(choice: ExamChoice): String =
         choice.group,
     )
 
-/** Main's `ExamPickLimit`: how many options a choice takes, where nothing above the picks says it already. */
+/** Main's `takesAny`: candidates may take every option, so a pick has no limit worth saying. */
+fun ExamChoice.takesAny(): Boolean = take > 1 && take >= options.size
+
+/** Main's `ExamPickLimit`: how many options a choice takes, where nothing above the picks says it already; nothing when any number may be taken. */
 @Composable
-fun ExamPickLimit(take: Long) {
+fun ExamPickLimit(choice: ExamChoice) {
+    if (choice.takesAny()) return
     Text(
-        text = stringResource(R.string.exam_choice_pick_up_to, take),
+        text = stringResource(R.string.exam_choice_pick_up_to, choice.take),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -101,7 +105,9 @@ fun ExamChoiceDescription(choice: ExamChoice) {
     UnavailableChoice(choice)
     if (choice.take == 1L && !choice.unavailable.isNullOrEmpty()) return
     SuggestionDescription(
-        if (choice.take > 1) {
+        if (choice.takesAny()) {
+            stringResource(R.string.exam_choice_left_out_any)
+        } else if (choice.take > 1) {
             stringResource(R.string.exam_choice_left_out_several, choice.take)
         } else {
             stringResource(R.string.exam_choice_left_out)
