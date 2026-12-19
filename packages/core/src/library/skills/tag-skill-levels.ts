@@ -143,7 +143,8 @@ export async function tagSkillLevels({
     targetLanguage: batch.targetLanguage,
   });
 
-  const written = await Promise.all([
+  // One transaction, so a failed write can't leave others saved that a retry no longer claims.
+  const written = await prisma.$transaction([
     ...writeEmptyLevels(data.levels),
     ...writeEmptyModes(data.modes),
   ]);
