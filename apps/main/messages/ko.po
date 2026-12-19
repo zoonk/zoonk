@@ -697,6 +697,11 @@ msgid "Paused"
 msgstr "일시 중지됨"
 
 #: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "결과 보기"
+
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 msgctxt "1OPoDO"
 msgid "Your test result is ready"
 msgstr "테스트 결과가 나왔어요"
@@ -705,11 +710,6 @@ msgstr "테스트 결과가 나왔어요"
 msgctxt "G9nQHt"
 msgid "Continue your test"
 msgstr "테스트 계속하기"
-
-#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
-msgctxt "TZTNNl"
-msgid "See your result"
-msgstr "결과 보기"
 
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
 msgctxt "_pSoTA"
