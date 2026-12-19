@@ -75,13 +75,36 @@ final class MusicActivitiesTests: XCTestCase {
       KeyboardFretboard.initialPitches(
         answer: nil, fields: fields, isInteraction: false, phase: .explore),
       [0, 7])
-    XCTAssertTrue(KeyboardFretboard.grade(content, .notes(["G3", "C4"])))
+    XCTAssertTrue(KeyboardFretboard.grade(content, .notes(["C3", "G4"])))
+    XCTAssertFalse(KeyboardFretboard.grade(content, .notes(["G3", "C4"])))
     XCTAssertFalse(KeyboardFretboard.grade(content, .notes(["C4", "F4"])))
 
     XCTAssertEqual(
-      KeyboardFretboard.targetSound(.notes(["G", "C"])).map(\.midi), [67, 72])
+      KeyboardFretboard.targetSound(.notes(["G", "C", "C"])).map(\.midi), [67, 60, 60])
+    XCTAssertEqual(
+      KeyboardFretboard.targetSound(.notes(["G", "C", "C", "D3"]), byEar: true).map(\.midi),
+      [67, 72, 72, 50])
     XCTAssertEqual(
       KeyboardFretboard.targetSound(.chord(root: "A", quality: .minor)).map(\.midi), [69, 72, 76])
+  }
+
+  func testMovingLowEToTheFirstFretReplacesTheOpenNote() throws {
+    let content = try content(
+      #"""
+      {"template":"keyboardFretboard","prompt":"Move the low E to the first fret.",
+       "check":{"kind":"interaction","explanation":"F."},
+       "fields":{"instruments":["guitar"],"start":{"kind":"notes","notes":["E2"]},"target":{"kind":"notes","notes":["F2"]}}}
+      """#)
+    let fields = try content.fields(as: KeyboardFretboardFields.self)
+    XCTAssertFalse(fields.isMelody)
+    let pitches = KeyboardFretboard.initialPitches(
+      answer: nil, fields: fields, isInteraction: true, phase: .answering)
+    var shape = try XCTUnwrap(KeyboardFretboard.voicing(for: pitches, single: "E2"))
+    XCTAssertEqual(shape, [0, nil, nil, nil, nil, nil])
+    shape[0] = 1
+    XCTAssertTrue(
+      KeyboardFretboard.grade(
+        content, .notes(KeyboardFretboard.midis(of: shape).map(MusicNotes.midiToNote))))
   }
 
   func testPlayingGMajorOnTheGuitarIsRight() throws {

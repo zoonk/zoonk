@@ -8,6 +8,7 @@ import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { GUITAR_TUNING, type GuitarVoicing, stringNoteMidi } from "../_utils/guitar-voicing";
 import { keepArrowKeys } from "../_utils/keep-arrow-keys";
+import { useRovingFocus } from "../_utils/use-roving-focus";
 import { NoteMark, type NoteMarkKind } from "./note-mark";
 
 export const FRETBOARD_SPAN = 4;
@@ -18,6 +19,7 @@ type FretboardProps = {
   /** A checked neck keeps its picker's size, so a check moves nothing on it or under it. */
   disabled?: boolean;
   firstFret: number;
+  isMelody?: boolean;
   label: string;
   markOf?: (stringIndex: number) => NoteMarkKind;
   nameOf: (midi: number) => string;
@@ -32,8 +34,9 @@ function frets(firstFret: number): number[] {
   return Array.from({ length: FRETBOARD_SPAN }, (_, index) => firstFret + index);
 }
 
-function gridColumns(isInput: boolean): React.CSSProperties {
-  const before = isInput ? "2.75rem 2.75rem" : "2rem";
+function gridColumns(isInput: boolean, isMelody?: boolean): React.CSSProperties {
+  const inputs = isMelody ? "2.75rem" : "2.75rem 2.75rem";
+  const before = isInput ? inputs : "2rem";
 
   return {
     gridTemplateColumns: `1.25rem ${before} repeat(${FRETBOARD_SPAN}, minmax(2.75rem, 1fr))`,
@@ -51,6 +54,7 @@ function OpenOrMuted({ fret }: { fret: number | null | undefined }) {
 function StringPicker({
   disabled,
   firstFret,
+  isMelody,
   markOf,
   name,
   nameOf,
@@ -65,54 +69,64 @@ function StringPicker({
   stringIndex: number;
 }) {
   const current = voicing[stringIndex] ?? null;
-  const options = [null, 0, ...frets(firstFret)];
+  const options = [...(isMelody ? [] : [null]), 0, ...frets(firstFret)];
+  const roving = useRovingFocus(options.length);
+  const selectedMark = markOf?.(stringIndex) ?? "new";
 
   return (
     <div
       aria-label={stringLabel(stringIndex)}
       className="contents"
-      onKeyDown={keepArrowKeys}
-      role="radiogroup"
+      role={isMelody ? "group" : "radiogroup"}
       tabIndex={-1}
     >
       {options.map((fret, column) => {
         const midi = fret === null ? null : stringNoteMidi(stringIndex, fret);
         const isChecked = current === fret;
+        const isFretted = fret !== null && fret > 0;
 
         return (
           <label
             className={cn(
               "relative flex h-11 items-center justify-center",
               !disabled && "cursor-pointer",
-              column === 1 && firstFret === 1 && "border-foreground/70 border-r-4",
-              column === 1 && firstFret > 1 && "border-viz-grid border-r-2",
-              column > 1 && "border-viz-grid border-r-2",
+              fret === 0 && firstFret === 1 && "border-foreground/70 border-r-4",
+              fret === 0 && firstFret > 1 && "border-viz-grid border-r-2",
+              isFretted && "border-viz-grid border-r-2",
               "has-focus-visible:ring-ring/50 has-focus-visible:rounded-md has-focus-visible:ring-[3px] has-focus-visible:ring-inset",
             )}
             key={fret ?? "muted"}
           >
-            <RadioInput
-              aria-label={positionLabel(fret, midi)}
-              checked={isChecked}
-              className="absolute inset-0 z-10 m-0 cursor-pointer opacity-0 disabled:cursor-default"
-              disabled={disabled}
-              name={name}
-              onChange={() => onChange(stringIndex, fret)}
-            />
-
-            {column > 1 && (
-              <span aria-hidden="true" className="bg-muted-foreground/50 absolute inset-x-0 h-px" />
-            )}
-
-            {isChecked && midi !== null && fret !== 0 && (
-              <NoteMark
-                className="relative"
-                kind={markOf?.(stringIndex) ?? "new"}
-                label={nameOf(midi)}
+            {isMelody ? (
+              <button
+                {...roving(column)}
+                aria-label={positionLabel(fret, midi)}
+                className="absolute inset-0 z-10 cursor-pointer opacity-0 disabled:cursor-default"
+                disabled={disabled}
+                onClick={() => onChange(stringIndex, fret)}
+                type="button"
+              />
+            ) : (
+              <RadioInput
+                aria-label={positionLabel(fret, midi)}
+                checked={isChecked}
+                className="absolute inset-0 z-10 m-0 cursor-pointer opacity-0 disabled:cursor-default"
+                disabled={disabled}
+                name={name}
+                onKeyDown={keepArrowKeys}
+                onChange={() => onChange(stringIndex, fret)}
               />
             )}
 
-            {column === 0 && (
+            {isFretted && (
+              <span aria-hidden="true" className="bg-muted-foreground/50 absolute inset-x-0 h-px" />
+            )}
+
+            {isChecked && midi !== null && isFretted && (
+              <NoteMark className="relative" kind={selectedMark} label={nameOf(midi)} />
+            )}
+
+            {fret === null && (
               <span
                 aria-hidden="true"
                 className={cn(
@@ -124,7 +138,7 @@ function StringPicker({
               </span>
             )}
 
-            {column === 1 && (
+            {fret === 0 && (
               <span
                 aria-hidden="true"
                 className={cn(
@@ -188,7 +202,7 @@ export function GuitarFretboard(props: FretboardProps) {
       aria-hidden={onChange ? undefined : true}
       className="grid w-full min-w-max items-center select-none"
       data-slot="guitar-fretboard"
-      style={gridColumns(Boolean(onChange))}
+      style={gridColumns(Boolean(onChange), props.isMelody)}
     >
       {STRINGS_TOP_DOWN.map((stringIndex) => (
         <div className="contents" key={stringIndex}>
@@ -211,7 +225,7 @@ export function GuitarFretboard(props: FretboardProps) {
 
       <span aria-hidden="true" />
       <span aria-hidden="true" />
-      {onChange && <span aria-hidden="true" />}
+      {onChange && !props.isMelody && <span aria-hidden="true" />}
       {frets(firstFret).map((fret) => (
         <span
           aria-hidden="true"
@@ -232,10 +246,12 @@ export function GuitarFretboard(props: FretboardProps) {
           <OpenOrMuted fret={0} />
           {t("Play without pressing a fret")}
         </span>
-        <span className="flex items-center gap-1.5">
-          <OpenOrMuted fret={null} />
-          {t("Don’t play this string")}
-        </span>
+        {!props.isMelody && (
+          <span className="flex items-center gap-1.5">
+            <OpenOrMuted fret={null} />
+            {t("Don’t play this string")}
+          </span>
+        )}
       </div>
     </div>
   );

@@ -12,7 +12,7 @@ class KeyboardFretboardTest {
     @Test
     fun targetsReadAsPitchClasses() {
         assertEquals(listOf(0, 3, 7), cMinor.pitches)
-        assertEquals(listOf(2, 7, 11), NoteTarget.Notes(listOf("G", "B", "D4")).pitches)
+        assertEquals(listOf(7, 11, 2), NoteTarget.Notes(listOf("G", "B", "D4")).pitches)
     }
 
     @Test
@@ -92,14 +92,28 @@ class KeyboardFretboardTest {
     }
 
     @Test
-    fun aChordSoundsTogetherAndNotesOneAfterTheOtherEachAboveTheLast() {
+    fun movingLowEToTheFirstFretReplacesTheOpenNote() {
+        val start = NoteTarget.Notes(listOf("E2"))
+        val target = NoteTarget.Notes(listOf("F2"))
+        assertEquals(false, target.isMelody(start))
+        val shape = checkNotNull(KeyboardFretboard.voicing(start.pitches, start.notes.single()))
+        assertEquals(listOf(0, null, null, null, null, null), shape)
+        assertEquals(target.pitches, KeyboardFretboard.pitches(shape.toMutableList().apply { this[0] = 1 }))
+    }
+
+    @Test
+    fun aChordSoundsTogetherAndNotesInOrder() {
+        assertEquals(
+            listOf(67, 72, 72, 50),
+            KeyboardFretboard.targetSound(NoteTarget.Notes(listOf("G", "C", "C", "D3")), byEar = true).map { it.midi },
+        )
         assertEquals(
             listOf(MusicSound(0.0, 69), MusicSound(0.03, 72), MusicSound(0.06, 76)),
             KeyboardFretboard.targetSound(NoteTarget.Chord("A", ChordQuality.Minor)).map { it.copy(at = Math.round(it.at * 100) / 100.0) },
         )
         assertEquals(
-            listOf(MusicSound(0.0, 60), MusicSound(0.7, 67), MusicSound(1.4, 76)),
-            KeyboardFretboard.targetSound(NoteTarget.Notes(listOf("C", "G", "E"))).map { it.copy(at = Math.round(it.at * 10) / 10.0) },
+            listOf(MusicSound(0.0, 60, 0.7), MusicSound(0.7, 67, 0.7), MusicSound(1.4, 60, 0.7)),
+            KeyboardFretboard.targetSound(NoteTarget.Notes(listOf("C", "G", "C"))).map { it.copy(at = Math.round(it.at * 10) / 10.0) },
         )
     }
 }

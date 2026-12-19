@@ -142,3 +142,38 @@ export function choiceIndexes({
 export function showChoices<T extends Choice>(showing: Showing<T>): T[] {
   return choiceIndexes(showing).flatMap((index) => showing.items[index] ?? []);
 }
+
+const PICTURE_LABEL = /^(?<prefix>\p{L}[\p{L}\p{M} ]*?)(?<label>\d+|(?<= )[A-H])(?:[.:)–—-]|$)/u;
+
+/** Lesson answers name an option by ID. Index-based attempts must keep their original shuffle. */
+export function showLessonChoices<T extends { id: string; text: string }>(
+  showing: Showing<T>,
+): T[] {
+  const labels = showing.items.flatMap((item) => {
+    const match = PICTURE_LABEL.exec(item.text.replaceAll(/[*_]/gu, "").trim())?.groups;
+    return match?.label ? [{ item, label: match.label, prefix: match.prefix }] : [];
+  });
+
+  const first = labels[0];
+
+  if (!first || labels.length < 2 || labels.some(({ prefix }) => prefix !== first.prefix)) {
+    return showChoices(showing);
+  }
+
+  const byLabel = new Map(labels.map((entry) => [entry.label, entry.item]));
+  const letters = byLabel.has("A");
+
+  const pictures = labels.map((_, index) =>
+    byLabel.get(letters ? "ABCDEFGH".charAt(index) : String(index + 1)),
+  );
+
+  if (!pictures.every((item) => item !== undefined)) {
+    return showChoices(showing);
+  }
+
+  const others = showing.items.filter((item) => !pictures.includes(item));
+
+  return others.length > 0
+    ? [...pictures, ...showChoices({ ...showing, items: others })]
+    : pictures;
+}

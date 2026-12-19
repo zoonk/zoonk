@@ -65,9 +65,12 @@ describe(collectMathMarkup, () => {
     }
   });
 
-  it("draws a formula field's LaTeX on its own line", () => {
-    const markup = collectMathMarkup({ lines: [{ label: "Area", math: String.raw`A = \pi r^2` }] });
-    const formula = { displayMode: true, text: String.raw`A = \pi r^2` };
+  it.each([
+    { math: String.raw`A = \pi r^2`, text: String.raw`A = \pi r^2` },
+    { math: "$$ 1{,}50 + 2{,}00 = 3{,}50 $$", text: "1{,}50 + 2{,}00 = 3{,}50" },
+  ])("draws the calculation $math on its own line", ({ math, text }) => {
+    const markup = collectMathMarkup({ steps: [{ math }] });
+    const formula = { displayMode: true, text };
 
     expect(markup[mathMarkupKey(formula)]).toBe(renderMathMarkup(formula));
   });

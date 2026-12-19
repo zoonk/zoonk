@@ -5,6 +5,7 @@ import {
   keyboardHeading,
   pitchesToNotes,
   targetPitches,
+  targetSound,
   togglePitch,
   voicingFor,
   voicingPitches,
@@ -16,8 +17,18 @@ const cMajor = { kind: "chord", quality: "major", root: "C" } as const;
 describe("keyboard notes", () => {
   it("reads chord and note targets as pitch classes", () => {
     expect(targetPitches(cMinor)).toStrictEqual([0, 3, 7]);
-    expect(targetPitches({ kind: "notes", notes: ["G", "B", "D4"] })).toStrictEqual([2, 7, 11]);
+    expect(targetPitches({ kind: "notes", notes: ["G", "B", "D4"] })).toStrictEqual([7, 11, 2]);
     expect(targetPitches()).toStrictEqual([]);
+  });
+
+  it("hears bare intervals rising by ear and respects repeated notes and written octaves", () => {
+    const target = { kind: "notes" as const, notes: ["G", "C", "C", "E3", "D3"] };
+
+    expect(targetSound(target, true).map((event) => event.midi)).toStrictEqual([
+      67, 72, 72, 52, 50,
+    ]);
+
+    expect(targetSound(target).map((event) => event.midi)).toStrictEqual([67, 60, 60, 52, 50]);
   });
 
   it("toggles keys and names the answer for grading", () => {

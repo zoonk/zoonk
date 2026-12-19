@@ -1,3 +1,4 @@
+import { findMath } from "@zoonk/utils/math-spans";
 import { z } from "zod";
 import {
   choiceOptionSchema,
@@ -119,12 +120,22 @@ export const areaModelTemplate = defineActivityTemplate({
   ],
 });
 
+/** Players read solver steps as rich text. Some calculations are bare LaTeX, others ordinary prices. */
+function solverMath(text: string): string {
+  if (!/\\[A-Za-z,%]|\{[,.]\}|\S[_^]\S/u.test(text) || findMath(text) || text.includes("`")) {
+    return text;
+  }
+
+  const latex = text.replaceAll(/(?<!\\)[$%]/gu, String.raw`\$&`);
+  return `$$ ${latex} $$`;
+}
+
 const solverStepSchema = z
   .object({
     choices: choiceOptionsSchema(choiceOptionSchema),
     expression: expressionSchema,
     id: idSchema,
-    math: optionTextSchema,
+    math: optionTextSchema.overwrite(solverMath),
     prompt: promptSchema,
     unit: unitSchema.optional(),
     value: z.number(),

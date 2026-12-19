@@ -11,7 +11,7 @@ const PERCENT = 100;
 const BLACK_KEY_SHARE = 0.62;
 // A white key is one and a half marks wide, so a black key's mark stays readable as the text grows.
 const NARROWEST_WHITE_KEY_REM = 2.625;
-// Seven keys fit the card on a 360 px phone. A black key takes taps this wide too (`before:min-w-[42px]`).
+// Seven keys fit the card on a 360 px phone.
 const TAP_WIDTH = 42;
 // A note's mark, ring included, fits inside its key, and an unmarked key's letter sits where its mark would.
 const MARK_BOX_CLASS = "size-[min(--spacing(7),calc(100cqw-4px))]";
@@ -43,7 +43,10 @@ type KeyboardProps = {
   to: number;
 };
 
-function keyPosition(key: PianoKey, whiteCount: number): React.CSSProperties {
+function keyPosition(
+  key: PianoKey,
+  whiteCount: number,
+): React.CSSProperties & { "--white-key-width"?: string } {
   const whiteWidth = PERCENT / whiteCount;
 
   if (!key.isBlack) {
@@ -51,7 +54,12 @@ function keyPosition(key: PianoKey, whiteCount: number): React.CSSProperties {
   }
 
   const width = whiteWidth * BLACK_KEY_SHARE;
-  return { left: `${key.whiteIndex * whiteWidth - width / 2}%`, width: `${width}%` };
+
+  return {
+    "--white-key-width": `${PERCENT / BLACK_KEY_SHARE}%`,
+    left: `${key.whiteIndex * whiteWidth - width / 2}%`,
+    width: `${width}%`,
+  };
 }
 
 export function PianoKeyboard({
@@ -90,7 +98,7 @@ export function PianoKeyboard({
               {...(isInteractive && {
                 ...rovingProps(index),
                 "aria-label": spokenNameOf(key.midi),
-                "aria-pressed": pressed?.(key.midi) ?? mark !== undefined,
+                "aria-pressed": pressed?.(key.midi),
                 disabled,
                 onClick: () => onPress?.(key.midi),
                 type: "button" as const,
@@ -100,14 +108,14 @@ export function PianoKeyboard({
                 "focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:ring-inset",
                 isInteractive && !disabled && "cursor-pointer",
                 key.isBlack
-                  ? "absolute top-0 z-10 h-[60%] rounded-b-lg bg-neutral-900 pb-1.5 dark:bg-neutral-950 dark:ring-1 dark:ring-neutral-600"
+                  ? "absolute top-0 z-10 h-[45%] rounded-b-lg bg-neutral-900 pb-1.5 dark:bg-neutral-950 dark:ring-1 dark:ring-neutral-600"
                   : "relative h-full rounded-b-xl border-y border-e border-neutral-300 bg-white first:rounded-tl-lg first:border-s last:rounded-tr-lg dark:border-neutral-500 dark:bg-neutral-200",
                 isInteractive &&
                   !key.isBlack &&
                   "active:bg-neutral-100 motion-safe:transition-colors",
                 isInteractive &&
                   key.isBlack &&
-                  "hit-area before:min-w-[42px] active:bg-neutral-700 motion-safe:transition-colors",
+                  "hit-area before:min-w-[min(44px,var(--white-key-width))] active:bg-neutral-700 motion-safe:transition-colors",
               )}
               data-slot="piano-key"
               style={keyPosition(key, whiteCount)}

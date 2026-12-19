@@ -9,6 +9,7 @@ import {
 import { getActivityExpected } from "../library/activities/activity-expected";
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
 import { matchActivityCredit } from "../library/activities/match-attempts";
+import { displayNoteName } from "../library/activities/templates/_utils/music";
 import { timelineOrder } from "../library/activities/templates/_utils/timeline";
 import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-schema";
 import { fillBlankSentence } from "../player/contracts/check-answer";
@@ -108,9 +109,15 @@ function gradeActivity({
   const isCorrect = credit !== null || checkActivityAnswer(step.content, answer.answer);
 
   if (check.kind !== "numeric" || answer.answer.kind !== "numeric") {
+    const target =
+      step.content.template === "keyboardFretboard" ? step.content.fields.target : null;
+
     return {
       answerText: null,
-      correctAnswer: null,
+      correctAnswer:
+        !isCorrect && target?.kind === "notes"
+          ? target.notes.map((note) => displayNoteName(note, language)).join(", ")
+          : null,
       expected: getActivityExpected(step.content),
       feedback: check.explanation,
       isCorrect,

@@ -20,10 +20,39 @@ describe(findEquivalentOptions, () => {
     ).toStrictEqual([]);
   });
 
+  it("keeps intervals distinct by which endpoints they include", () => {
+    expect(
+      findEquivalentOptions({
+        language: "pt",
+        texts: ["$[0, 24)$", "$(0, 24]$", "$[0, 24]$", "$(0, 24)$"],
+      }),
+    ).toStrictEqual([]);
+
+    expect(
+      findEquivalentOptions({
+        language: "pt",
+        texts: ["[0, 2]", "[0, 20]", "]0, 2[", "[0,2]", "(0, 2)"],
+      }),
+    ).toStrictEqual([
+      expect.stringContaining('"[0, 2]" and "[0,2]"'),
+      expect.stringContaining('"]0, 2[" and "(0, 2)"'),
+    ]);
+  });
+
+  it("distinguishes a function from its derivatives inside a formula", () => {
+    expect(
+      findEquivalentOptions({ language: "en", texts: ["$f(x)$", "$f'(x)$", "$f''(x)$"] }),
+    ).toStrictEqual([]);
+  });
+
   it("finds options that differ only in case, accents, marks or punctuation", () => {
     expect(
       findEquivalentOptions({ language: "pt", texts: ["A célula", "a **celula**.", "O núcleo"] }),
     ).toStrictEqual([expect.stringContaining('"A célula" and "a **celula**."')]);
+
+    expect(
+      findEquivalentOptions({ language: "en", texts: ["(Red, blue)", "red, blue"] }),
+    ).toHaveLength(1);
   });
 
   it("tells code apart character for character, in a sentence or as a whole block", () => {
@@ -54,6 +83,8 @@ describe(findEquivalentOptions, () => {
   });
 
   it("finds the same number written two ways", () => {
+    expect(findEquivalentOptions({ language: "pt", texts: ["$1,2$", "$1,20$"] })).toHaveLength(1);
+
     expect(
       findEquivalentOptions({ language: "pt", texts: ["R$ 15", "R$ 15,00", "0,5", "0.50", "15%"] }),
     ).toStrictEqual([

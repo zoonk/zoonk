@@ -124,8 +124,19 @@ public enum LessonGrading {
         return nil
       }
 
+      let isCorrect = gradeInteraction(content, answer)
+      let correctAnswer: String?
+      if !isCorrect, content.template == "keyboardFretboard",
+        let notes = try? content.payload["fields"]?["target"]?["notes"]?.decode(as: [String].self)
+      {
+        correctAnswer = notes.map {
+          MusicNotes.displayName(MusicNotes.withoutOctave($0), languageCode: locale.identifier)
+        }.joined(separator: ", ")
+      } else {
+        correctAnswer = nil
+      }
       return LocalGrade(
-        isCorrect: gradeInteraction(content, answer), answerText: nil, correctAnswer: nil,
+        isCorrect: isCorrect, answerText: nil, correctAnswer: correctAnswer,
         feedback: explanation)
     }
   }

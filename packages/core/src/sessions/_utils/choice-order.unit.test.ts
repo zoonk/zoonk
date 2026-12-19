@@ -3,12 +3,39 @@ import {
   showLevelTestOptions,
   toBankAnswer,
 } from "../../language/level-test/_utils/level-test-shown-order";
-import { showChoices } from "./choice-order";
+import { showChoices, showLessonChoices } from "./choice-order";
 import { showInOrder } from "./shown-order";
 
 const seed = "third:fixture";
 
 describe(showChoices, () => {
+  it("matches lesson shortcuts to numbered labels without moving answers in indexed attempts", () => {
+    const items = [2, 3, 1].map((number, id) => ({
+      id: String(id),
+      text: `Versão do cartaz ${number}`,
+    }));
+
+    const showing = { items, language: "pt", seed };
+
+    expect(showLessonChoices(showing)).toStrictEqual([items[2], items[0], items[1]]);
+    expect(showChoices(showing)).toStrictEqual(showInOrder({ items, seed }));
+  });
+
+  it.each([
+    ["**Versão 1**", "**Versão 2**"],
+    ["Imagem 1.", "Imagem 2."],
+    ["Versão A", "Versão B"],
+    ["Cartaz 1: data grande", "Cartaz 2: nome grande"],
+  ])("keeps shortcuts aligned with %s and %s even with a third answer", (one, two) => {
+    const items = [two, "Os dois", one].map((text, id) => ({ id: String(id), text }));
+
+    expect(showLessonChoices({ items, language: "pt", seed })).toStrictEqual([
+      items[2],
+      items[0],
+      items[1],
+    ]);
+  });
+
   it.each([
     ["en", ["About $40,000", "About $30,000", "About $80,000", "About $60,000"], [1, 0, 3, 2]],
     ["pt", ["R$ 1.000,25", "−R$ 2,00", "R$ 23,40"], [1, 2, 0]],
