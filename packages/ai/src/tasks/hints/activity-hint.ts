@@ -24,6 +24,7 @@ const HINT_TARGET = 220;
  * Flash Lite (0.9 s, $1.34/1k) did both and invented mistakes the learner's code didn't have.
  */
 const defaultModel = "openai/gpt-6-luna";
+const defaultReasoning: Reasoning = "medium";
 const fallbackModels = [{ model: "anthropic/claude-haiku-5.5", reasoning: "low" }] as const;
 
 const focusSchema = z
@@ -215,7 +216,7 @@ export async function activityHint({
   model = defaultModel,
   previousHint,
   prompt,
-  reasoning,
+  reasoning = defaultReasoning,
   reference,
   taught,
   useFallback = true,
