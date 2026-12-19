@@ -92,6 +92,13 @@ function Debrief({
   );
 }
 
+function practiceTitle(content: Props["content"], fallback: Props["title"]) {
+  return content.check.kind === "numeric" &&
+    activityRenderers[content.template].numericQuestionAsTitle(content)
+    ? content.check.question
+    : fallback;
+}
+
 function PracticeTask(props: Props) {
   const t = useExtracted();
   const { actions, screen, state } = useLessonPlayer();
@@ -129,7 +136,7 @@ function PracticeTask(props: Props) {
           {...props}
           isLocked={props.isLocked || state.phase === "checking"}
           restored={screen.notebook && checked && renderer.restoreOnServer}
-          title={solution ? t("Solution") : result?.title}
+          title={solution ? t("Solution") : practiceTitle(content, result?.title)}
           before={
             screen.notebook &&
             !checked && <LessonContext>{content.practice?.bridge.text}</LessonContext>

@@ -18,7 +18,7 @@ Report only these:
    - `advice`: Would someone who does this work endorse the advice, including the explanation after different outcomes?
    - `grading`: Try to defend each rejected move on its own, even when only one complete arrangement works. Does the wording rule it out? Check for overlapping roles and claims of exclusivity. Give any legitimate alternative the key rejects. For a trade-off use unscored `explore` where supported, otherwise make the task unambiguous.
 {{#drawnPractice}}
-For a drawn model, trace the geometry and reading at the start, the target and a near miss, with each switch off and on. Under `advice` flag any misleading scale, contact, gap, direction or visible effect, even if the arithmetic is right. Under `work` reject a control that just selects a conclusion or a readout that does the learner's work. Under `grading` check every way to reach the accepted reading: only the final output is graded, never the path, other outputs or the drawing itself.
+For a drawn model, trace the geometry and reading at the start, the target and a near miss, with each switch off and on. Under `advice` flag any misleading scale, contact, gap, direction or visible effect, even if the arithmetic is right. Under `work` reject numbered codes for named positions or states, a slider for an answer, a control that just selects a conclusion or a readout that does the learner's work. An answer control starts blank and replaces the graded readout. Its initial value is internal. Under `grading` check every way to reach the accepted reading: only the final output is graded, never the path, other outputs or the drawing itself.
 {{/drawnPractice}}
 {{/practice}}
 

@@ -117,6 +117,8 @@ export const activityRenderers: {
       import("./formula-model/formula-model-activity").then(
         (module) => module.FormulaModelActivity,
       ),
+    numericQuestionAsTitle: ({ fields }) =>
+      fields.variables.some(({ control }) => control === "answer"),
     restoreOnServer: true,
     template: "formulaModel",
   }),

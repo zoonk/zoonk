@@ -27,6 +27,7 @@ public enum LessonGrading {
     step: LessonStep,
     locale: Locale,
     controlValue: Double? = nil,
+    readingText: (answer: String?, correct: String?)? = nil,
     gradeActivity: ((ActivityStepContent, ActivityAnswer) -> Bool)? = nil
   ) -> LocalGrade? {
     switch (step.content, answer) {
@@ -38,7 +39,7 @@ public enum LessonGrading {
     case (.activity(let content), .activity(let activityAnswer)):
       return gradeActivityAnswer(
         content, answer: activityAnswer, locale: locale, controlValue: controlValue,
-        gradeInteraction: gradeActivity)
+        readingText: readingText, gradeInteraction: gradeActivity)
     case (.spokenAnswer(_, let listening?), .listening):
       return gradeExercise(listening, answer: answer)
     case (.language(let exercise, _), _):
@@ -91,6 +92,7 @@ public enum LessonGrading {
     answer: ActivityAnswer,
     locale: Locale,
     controlValue: Double?,
+    readingText: (answer: String?, correct: String?)?,
     gradeInteraction: ((ActivityStepContent, ActivityAnswer) -> Bool)?
   ) -> LocalGrade? {
     if content.practice != nil && (answer.kind == "revealed" || content.check.isExplore) {
@@ -128,6 +130,11 @@ public enum LessonGrading {
           isNumericAnswerRight(
             value, expected: expected, tolerance: tolerance, minTolerance: content.minTolerance)
         }
+      if let readingText {
+        return LocalGrade(
+          isCorrect: isCorrect, answerText: readingText.answer,
+          correctAnswer: isCorrect ? nil : readingText.correct, feedback: explanation)
+      }
       let checked = checkedNumber(value, in: content, isCorrect: isCorrect)
       let right = content.roundedAnswer ?? ActivityRoundedAnswer(places: nil, value: expected)
       let rightDigits =

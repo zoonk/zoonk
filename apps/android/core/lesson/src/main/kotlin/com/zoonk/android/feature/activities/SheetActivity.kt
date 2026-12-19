@@ -134,7 +134,7 @@ private fun Amount(
     change: (Double) -> Unit = {},
 ) {
     val edit = row?.edit
-    ActivityStepper(
+    ActivityStepperRow(
         label,
         formatted,
         muted,
@@ -155,7 +155,7 @@ private fun Amount(
 }
 
 @Composable
-internal fun ActivityStepper(
+internal fun ActivityStepperRow(
     label: String,
     formatted: String,
     muted: Boolean = false,
@@ -176,28 +176,38 @@ internal fun ActivityStepper(
         if (!showControls) {
             Text(formatted, color = color, style = style)
         } else {
-            Row(
-                Modifier.border(1.dp, colors.outlineVariant, RoundedCornerShape(ZoonkRadius.xl)),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = { decrease?.invoke() }, enabled = decrease != null) {
-                    Icon(painterResource(R.drawable.ic_remove), stringResource(R.string.player_decrease, label))
-                }
-                Text(
-                    formatted,
-                    Modifier.widthIn(min = 72.dp).weight(1f, fill = false).semantics {
-                        liveRegion = LiveRegionMode.Polite
-                    },
-                    textAlign = TextAlign.Center,
-                    style = style,
-                )
-                IconButton(onClick = { increase?.invoke() }, enabled = increase != null) {
-                    Icon(painterResource(R.drawable.ic_add), stringResource(R.string.player_increase, label))
-                }
-            }
+            ActivityStepper(label, formatted, decrease, increase)
         }
     }
     HorizontalDivider()
+}
+
+@Composable
+internal fun ActivityStepper(
+    label: String,
+    formatted: String,
+    decrease: (() -> Unit)?,
+    increase: (() -> Unit)?,
+) {
+    Row(
+        Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(ZoonkRadius.xl)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = { decrease?.invoke() }, enabled = decrease != null) {
+            Icon(painterResource(R.drawable.ic_remove), stringResource(R.string.player_decrease, label))
+        }
+        Text(
+            formatted,
+            Modifier.widthIn(min = 72.dp).weight(1f, fill = false).semantics {
+                liveRegion = LiveRegionMode.Polite
+            },
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodyLarge.withTabularFigures(),
+        )
+        IconButton(onClick = { increase?.invoke() }, enabled = increase != null) {
+            Icon(painterResource(R.drawable.ic_add), stringResource(R.string.player_increase, label))
+        }
+    }
 }
 
 @Composable

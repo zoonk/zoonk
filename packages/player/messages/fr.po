@@ -114,11 +114,6 @@ msgctxt "8RsqoE"
 msgid "No guess yet"
 msgstr "Pas encore d’estimation"
 
-#: src/activities/_components/activity-model-sliders.tsx
-msgctxt "9uS9GA"
-msgid "{input}. {output}: {value}"
-msgstr "{input}. {output} : {value}"
-
 #: src/activities/_components/activity-output-readouts.tsx
 msgctxt "4fjyo8"
 msgid "{output}: {value}, {note}."
@@ -1188,6 +1183,11 @@ msgstr "Une réponse détaillée en {count} étapes. Une étape est incorrecte 
 msgctxt "BxvAfy"
 msgid "The wrong step is step {number}."
 msgstr "L’étape incorrecte est l’étape {number}."
+
+#: src/activities/formula-model/activity-model-sliders.tsx
+msgctxt "9uS9GA"
+msgid "{input}. {output}: {value}"
+msgstr "{input}. {output} : {value}"
 
 #: src/activities/formula-model/formula-model-activity.tsx
 msgctxt "erkNmC"

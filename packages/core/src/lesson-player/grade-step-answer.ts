@@ -182,9 +182,17 @@ function gradeActivity({
       value: number,
     });
 
-  return {
+  const reading = getActivityTemplate(step.content.template)?.controls?.formatReading(
+    step.content.fields,
+    { answer: answer.answer, check, language, value },
+  ) ?? {
     answerText: write(value, getCheckedAnswerDigits({ content: step.content, isCorrect, value })),
-    correctAnswer: isCorrect ? null : write(rounded?.value ?? check.answer, rounded?.places),
+    correctAnswer: write(rounded?.value ?? check.answer, rounded?.places),
+  };
+
+  return {
+    answerText: reading.answerText,
+    correctAnswer: isCorrect ? null : reading.correctAnswer,
     expected: getActivityExpected(step.content),
     feedback: check.explanation,
     isCorrect,

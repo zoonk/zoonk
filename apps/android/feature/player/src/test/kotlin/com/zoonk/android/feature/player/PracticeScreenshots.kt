@@ -29,9 +29,13 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.activities.ActivityFixtures
+import com.zoonk.android.feature.activities.ActivityPhase
+import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.PracticeFixtures
 import com.zoonk.android.feature.activities.code.isRevealed
+import com.zoonk.android.feature.activities.controlAnswer
 import com.zoonk.android.feature.activities.controls
+import com.zoonk.android.feature.activities.math.formulaModelRenderer
 import com.zoonk.android.feature.player.FakeLessonPlayerApi
 import com.zoonk.android.feature.player.LESSON_ID
 import com.zoonk.android.feature.player.LessonPlayer
@@ -92,6 +96,48 @@ class PracticeScreenshots {
     @Test
     @Config(qualifiers = "pt-rBR-w390dp-h844dp-xhdpi")
     fun ohm() = capture(false)
+
+    @Test
+    @Config(qualifiers = "w390dp-h844dp-xhdpi")
+    fun drawnControls() {
+        val json =
+            ApiJson.parseToJsonElement(
+                """
+                {"template":"formulaModel","prompt":"Measure the exposed strip",
+                "practice":{"bridge":{"title":"Measure","text":"Lift the cover."},"hints":[{"text":"Slide the guide."},{"text":"Count guide lengths."}]},
+                "fields":{"variables":[
+                {"name":"cover","label":"Cover","initial":0,"min":0,"max":1,"step":1,"choices":[{"label":"Lift","value":1},{"label":"Lower","value":0}]},
+                {"name":"guide","label":"Guide","initial":1,"min":1,"max":4,"step":1,"control":"stepper"},
+                {"name":"length","label":"Length","initial":0,"min":0,"max":10,"step":0.5,"unit":"cm","control":"answer"}],
+                "outputs":[{"id":"record","label":"Measurement","formula":"cover*length"},
+                {"id":"strip","label":"Strip","formula":"cover","states":[{"label":"Hidden","value":0},{"label":"Exposed","value":1}]}],
+                "shapes":{"alt":"A strip and a movable guide","items":[
+                {"kind":"rectangle","x":"40","y":"65","width":"100","height":"20","opacity":"cover","tone":"ink"},
+                {"kind":"line","x":"40*guide","x2":"40*guide+40","y":"100","y2":"100"},
+                {"kind":"text","x":"40","y":"150","size":"12","text":"1 cm"}]}},
+                "check":{"kind":"numeric","answer":2.5,"unit":"cm","output":"record","question":"How long?",
+                "inputs":[{"name":"cover","value":1},{"name":"length","value":2.5}],"tolerance":{"kind":"absolute","value":0},"explanation":"Two and a half guide lengths."}}
+                """.trimIndent(),
+            )
+        val model = ActivityFixtures.step(json, "model").content as StepContent.Activity
+        compose.setContent {
+            ZoonkTheme(darkTheme = false) {
+                formulaModelRenderer.canvas(
+                    ActivityProps(
+                        model.content,
+                        controlAnswer(mapOf("cover" to 1.0, "guide" to 2.0)),
+                        null,
+                        null,
+                        ActivityPhase.Answering,
+                        false,
+                        {},
+                    ),
+                )
+            }
+        }
+        val file = File(folder, "drawn-controls.png").apply { parentFile?.mkdirs() }
+        writeRender(file, compose.onRoot().captureRender().asAndroidBitmap())
+    }
 
     private fun capture(june: Boolean) {
         val id = "00000000-0000-4000-8000-000000000001"
@@ -269,6 +315,7 @@ class PracticeScreenshots {
             tap(R.string.player_action_check)
             shot("miss")
         }
-        check(api.checks.size == 1)
+        val rounds = api.checks.map { it.second.retryRound }
+        check(rounds == if (june) listOf(null, 0L) else listOf(null, 0L, 0L)) { "Unexpected practice rounds: $rounds" }
     }
 }

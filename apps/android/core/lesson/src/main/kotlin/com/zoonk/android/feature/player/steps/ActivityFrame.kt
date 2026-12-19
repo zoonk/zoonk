@@ -184,7 +184,10 @@ internal fun ActivityView(
     val onAnswerChange = { next: ActivityAnswer? -> if (!locked) actions.select(next?.let(LessonAnswer::Activity)) }
     val ownsAnswer = canvasOwnsAnswer(frame.template) || frame.usesControls
     val rounded = content.roundedAnswer
-    val numericQuestion = (frame.check as? NumericCheckValue)?.value?.question?.takeIf { renderer?.numericQuestionAsTitle == true }
+    val numericQuestion =
+        (frame.check as? NumericCheckValue)?.value?.question?.takeIf {
+            renderer?.numericQuestionAsTitle?.invoke(content.content) == true
+        }
     val check: @Composable () -> Unit = {
         if (!ownsAnswer) {
             ActivityCheckArea(
@@ -255,7 +258,6 @@ internal fun ActivityView(
                         preview && practice != null -> practice.bridge.title
                         solution -> stringResource(R.string.activities_code_solution)
                         step.exploration && result != null -> renderer?.practice?.title?.invoke(props) ?: frame.prompt
-                        practice != null -> frame.prompt
                         else -> numericQuestion ?: frame.prompt
                     }
                 if (preview) Eyebrow(stringResource(R.string.player_in_practice))
