@@ -74,8 +74,12 @@ function subjectFacts({ documents, extraction, found, material }: FactSource): F
     const kind = describeSubjectKind({ extraction, subject });
     const name = `${kind} "${subject.name}"`;
 
+    // An option's own line rarely says what it's an option of ("| Derecho | | Química |"), and its
+    // choice's lines do, with how many questions each option has.
+    const choice = extraction.choiceGroups.find((group) => group.name === subject.choiceGroup);
+
     const own = subject.choiceGroup
-      ? toWholeLines({ documents, passages: subject.passages })
+      ? toWholeLines({ documents, passages: [...subject.passages, ...(choice?.passages ?? [])] })
       : subject.passages;
 
     const passages = toPartPassages({ found, name: subject.name, own });

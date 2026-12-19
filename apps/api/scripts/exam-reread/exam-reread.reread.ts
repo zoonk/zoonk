@@ -38,8 +38,8 @@ vi.mock("@zoonk/core/library/exams/blueprint-content", async (importOriginal) =>
       dropped.length = 0;
 
       dropped.push(
-        ...input.facts.flatMap(({ id, statement }) =>
-          kept.has(id) ? [] : [`  dropped ${id}: ${statement}`],
+        ...input.facts.flatMap(({ found, id, settled, statement }) =>
+          found && (settled || kept.has(id)) ? [] : [`  dropped ${id}: ${statement}`],
         ),
       );
 

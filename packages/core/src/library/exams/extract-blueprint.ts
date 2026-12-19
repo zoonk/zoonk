@@ -16,6 +16,7 @@ import { type checkSourceFacts } from "../sources/check-source-facts";
 import { type SourceDocument, loadSourceDocuments } from "../sources/load-source-documents";
 import { type ResearchAnalytics } from "../sources/research-analytics";
 import { type ReusePolicy } from "../sources/source-contract";
+import { type ConfirmedReading, listConfirmedIds, settleConfirmed } from "./blueprint-confirmed";
 import { isUsableBlueprint, toBlueprintContent } from "./blueprint-content";
 import { type BlueprintContent, type ReadingProblem } from "./blueprint-contract";
 import { listBlueprintFacts, toCheckBatches, toCitedFacts } from "./blueprint-facts";
@@ -81,6 +82,8 @@ export async function checkBlueprintReading({
 export type BlueprintRequest = {
   analytics: ResearchAnalytics;
   background: boolean;
+  /** What the stored reading of this same notice holds, which a re-read doesn't check again. */
+  confirmed?: ConfirmedReading | null;
   corrections?: ReadingProblem[];
   exam: string;
   namedSubjects?: string[];
@@ -157,12 +160,14 @@ export async function extractBlueprintDraft({
 }
 
 export function prepareBlueprintChecks({
+  confirmed = null,
   documents,
   exam,
   gradings,
   reading,
   shared,
 }: {
+  confirmed?: ConfirmedReading | null;
   documents: BlueprintTextDocument[];
   exam: string;
   gradings: WrittenTaskGrading[];
@@ -171,11 +176,19 @@ export function prepareBlueprintChecks({
 }) {
   const extraction = applyWrittenGrading({ extraction: reading, found: gradings });
 
-  const facts = listBlueprintFacts({
-    documents: documents.map((doc) => toExtractionDocument(doc)),
-    exam,
-    extraction,
-    material: !shared,
+  const extractionDocuments = documents.map((doc) => ({
+    ...toExtractionDocument(doc),
+    contentHash: doc.contentHash,
+  }));
+
+  const facts = settleConfirmed({
+    confirmed: listConfirmedIds({ confirmed, documents: extractionDocuments, extraction }),
+    facts: listBlueprintFacts({
+      documents: extractionDocuments,
+      exam,
+      extraction,
+      material: !shared,
+    }),
   });
 
   return { batches: toCheckBatches(toCitedFacts(facts)), extraction, facts };

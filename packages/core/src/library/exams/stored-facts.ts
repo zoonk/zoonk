@@ -9,13 +9,24 @@ type KindedItem = { citation: Citation; kind?: string };
 type Mock = NonNullable<ExamStructure["mock"]>;
 type MockSection = Mock["sections"][number];
 
+/** A day only one reading confirmed is one the other's check refused, not a part on another day. */
+function isSameDay(first?: number | null, second?: number | null): boolean {
+  return (
+    first === null ||
+    first === undefined ||
+    second === null ||
+    second === undefined ||
+    first === second
+  );
+}
+
 function isSameLayout({ read, stored }: { read: MockSection[]; stored: MockSection[] }): boolean {
   return (
     read.length > 0 &&
     read.length === stored.length &&
     read.every(({ day, kind, name }, index) => {
       const other = stored[index];
-      return other?.kind === kind && other.name === name && other.day === day;
+      return other?.kind === kind && other.name === name && isSameDay(other.day, day);
     })
   );
 }
