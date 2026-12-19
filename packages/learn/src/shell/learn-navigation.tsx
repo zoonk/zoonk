@@ -3,9 +3,10 @@
 import { BusyIcon } from "@zoonk/ui/components/button";
 import { SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
-import { MapIcon, SearchIcon, SmileIcon, SunIcon } from "lucide-react";
+import { MapIcon, SearchIcon, SunIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useAppLocale } from "../_utils/locale";
 import { BuddyArt } from "../buddies/buddy-art";
@@ -41,6 +42,39 @@ function TabLabel({ buddy, tab }: Pick<LearnNavigationProps, "buddy"> & { tab: L
   }
 
   return buddy === undefined ? t("Buddy") : <BuddyTabName buddy={buddy} />;
+}
+
+/**
+ * A marked tab's fill is the placeholders' own color, so on it they draw darker. Only the first
+ * paint draws them, before a tap can mark a tab any way but `data-held`.
+ */
+const PENDING_BUDDY_CLASS =
+  "[[aria-current=page]_&]:bg-foreground/10 [[data-held]_&]:bg-foreground/10";
+
+/** The buddy's name and face come with the learner, so until then the tab holds their room. */
+function PendingBuddyName({ className }: { className: string }) {
+  const t = useExtracted();
+
+  return (
+    <>
+      <span className="sr-only">{t("Buddy")}</span>
+      <span aria-hidden="true" className="flex h-lh items-center">
+        <Skeleton as="span" className={cn("h-2.5 rounded-sm", PENDING_BUDDY_CLASS, className)} />
+      </span>
+    </>
+  );
+}
+
+function TabTitle({
+  buddy,
+  pendingClassName,
+  tab,
+}: Pick<LearnNavigationProps, "buddy"> & { pendingClassName: string; tab: LearnTab }) {
+  if (tab === "buddy" && buddy === undefined) {
+    return <PendingBuddyName className={pendingClassName} />;
+  }
+
+  return <TabLabel buddy={buddy} tab={tab} />;
 }
 
 function MissionsLabel({ missions }: { missions: MissionsCount }) {
@@ -80,7 +114,13 @@ function TabIcon({
   }
 
   if (buddy === undefined) {
-    return <SmileIcon aria-hidden="true" className={sizes.icon} />;
+    return (
+      <Skeleton
+        aria-hidden="true"
+        as="span"
+        className={cn(sizes.face, "rounded-full", PENDING_BUDDY_CLASS)}
+      />
+    );
   }
 
   const face = <BuddyArt buddy={buddy} className={faceClass} view="face" />;
@@ -146,7 +186,7 @@ function SideTab({ activeTab, buddy, missions, tab }: LearnNavigationProps & { t
           <TabIcon buddy={buddy} missions={missions} size="sm" tab={tab} />
         </span>
         <span className="min-w-0 flex-1 truncate">
-          <TabLabel buddy={buddy} tab={tab} />
+          <TabTitle buddy={buddy} pendingClassName="w-16" tab={tab} />
         </span>
         {tab === "buddy" && missions && <MissionsLabel missions={missions} />}
       </LearnLink>
@@ -217,7 +257,7 @@ function BottomTab({ activeTab, buddy, missions, tab }: LearnNavigationProps & {
         data-custom={customName || undefined}
         data-slot="tab-title"
       >
-        <TabLabel buddy={buddy} tab={tab} />
+        <TabTitle buddy={buddy} pendingClassName="mx-auto w-10" tab={tab} />
       </span>
       {tab === "buddy" && missions && <MissionsLabel missions={missions} />}
     </LearnLink>
