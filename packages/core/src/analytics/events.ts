@@ -38,7 +38,12 @@ type CallEndReason =
   | "time";
 
 /** Keep these property names so existing lesson dashboards continue to work. */
-type LessonEventProperties = { goal_id: string | null; lessonKind: string; lesson_id: string };
+type LessonEventProperties = {
+  goal_id: string | null;
+  lessonKind: string;
+  lesson_id: string;
+  run_id: string;
+};
 
 type ArrivalEvents = {
   "Guest Lesson Started": { lesson_id: string };
@@ -83,6 +88,7 @@ type ExerciseProperties = { lesson_id: string; template: "codeRunner" | "sqlPlay
 type LearningEvents = {
   "Activity Abandoned": {
     lesson_id: string;
+    run_id: string;
     screen: number;
     step_kind: string;
     wrong_in_a_row: number;

@@ -1,16 +1,15 @@
-"use client";
-
 import { type ChartValueFormat, formatChartTick, formatChartValue } from "@/lib/chart-format";
 import {
-  ChartTooltipContent,
-  ChartTooltipLabel,
-  ChartTooltipValue,
-} from "@zoonk/ui/components/chart-tooltip";
-import { isValidChartPayload } from "@zoonk/utils/chart";
+  ChartInspector,
+  ChartInspectorPoint,
+  ChartInspectorPoints,
+  ChartInspectorTooltip,
+  type ChartPointDetail,
+} from "@zoonk/ui/components/chart-inspector";
+import { cn } from "@zoonk/ui/lib/utils";
 import { formatTicks, getChartValueAxis, niceDomain, niceTicks } from "@zoonk/utils/plot-scale";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-export type ChartPoint = { label: string; value: number | null };
+type ChartPoint = { date?: string; label: string; value: number | null };
 
 const TARGET_STEPS = 4;
 // oxlint-disable-next-line eslint/no-magic-numbers -- Quarters of a percent axis.
@@ -50,48 +49,41 @@ function getValueAxis({ format, points }: { format: ChartValueFormat; points: Ch
   return { domain: [0, ticks.at(-1) ?? 1] as const, ticks };
 }
 
-/** The smallest text size (`text-2xs`), which an SVG label can't take from a class. */
-const TICK_FONT_SIZE = 11.5;
+const BAR_CENTER = 0.5;
+const PHONE_LABELS = 3;
+const TABLET_LABELS = 6;
+const DESKTOP_LABELS = 10;
 
-/** Both axes in the text face; tabular figures keep the values ending on one edge. */
-const TICK = {
-  fill: "var(--muted-foreground)",
-  fontSize: TICK_FONT_SIZE,
-  style: { fontVariantNumeric: "tabular-nums" },
-};
-
-const BAR_CORNER = 4;
-const BAR_RADIUS: [number, number, number, number] = [BAR_CORNER, BAR_CORNER, 0, 0];
-const MAX_BAR_SIZE = 24;
-
-function BarTooltip({
-  active,
-  format,
-  payload,
+function DateLabels({
+  className,
+  limit,
+  points,
 }: {
-  active?: boolean;
-  format: ChartValueFormat;
-  payload?: unknown;
+  className: string;
+  limit: number;
+  points: ChartPoint[];
 }) {
-  if (!active || !isValidChartPayload<ChartPoint>(payload)) {
-    return null;
-  }
-
-  const point = payload[0].payload;
+  const step = Math.max(1, Math.ceil(points.length / limit));
 
   return (
-    <ChartTooltipContent>
-      <ChartTooltipLabel>{point.label}</ChartTooltipLabel>
-      <ChartTooltipValue>{formatChartValue({ format, value: point.value })}</ChartTooltipValue>
-    </ChartTooltipContent>
+    <div aria-hidden="true" className={cn("absolute inset-x-0 top-full mt-2", className)}>
+      {points.map(({ date, label }, index) =>
+        index % step === 0 ? (
+          <span
+            className="absolute -translate-x-1/2 whitespace-nowrap"
+            key={date ?? label}
+            style={{
+              left: `clamp(1.875rem, ${((index + BAR_CENTER) / points.length) * 100}%, 100% - 1.875rem)`,
+            }}
+          >
+            {label}
+          </span>
+        ) : null,
+      )}
+    </div>
   );
 }
 
-/**
- * Admin's one chart of a number over time: bars from zero in the text color, a hairline grid, value
- * labels on the chart's start edge and evenly spaced dates. Hovering a bar says its date and value.
- * Its caller sets the height (`className`) and names it (`label`).
- */
 export function AdminBarChart({
   className,
   format,
@@ -114,46 +106,56 @@ export function AdminBarChart({
           ticks,
         });
 
-  const tickLabels = new Map(ticks.map((tick, index) => [tick, labels[index]]));
+  const details = points.map(({ label: date, value }): ChartPointDetail => [
+    date,
+    formatChartValue({ format, value }),
+  ]);
 
   return (
-    <figure aria-label={label} className={className} data-slot="admin-bar-chart">
-      <ResponsiveContainer height="100%" width="100%">
-        <BarChart data={points} margin={{ bottom: 0, left: 0, right: 0, top: 8 }}>
-          <CartesianGrid stroke="var(--viz-grid)" vertical={false} />
-          <XAxis
-            axisLine={false}
-            dataKey="label"
-            interval="equidistantPreserveStart"
-            minTickGap={24}
-            padding={{ left: 8, right: 8 }}
-            tick={TICK}
-            tickLine={false}
-            tickMargin={8}
-          />
-          <YAxis
-            axisLine={false}
-            domain={[...domain]}
-            tick={TICK}
-            tickFormatter={(value: number) => tickLabels.get(value) ?? ""}
-            tickLine={false}
-            ticks={ticks}
-            width="auto"
-          />
-          <Tooltip
-            content={<BarTooltip format={format} />}
-            cursor={{ fill: "var(--muted)" }}
-            isAnimationActive={false}
-          />
-          <Bar
-            dataKey="value"
-            fill="var(--foreground)"
-            isAnimationActive={false}
-            maxBarSize={MAX_BAR_SIZE}
-            radius={BAR_RADIUS}
-          />
-        </BarChart>
-      </ResponsiveContainer>
+    <figure
+      aria-label={label}
+      className={cn(
+        "text-muted-foreground text-2xs grid grid-cols-[auto_1fr] gap-x-3 overflow-clip pt-2 pb-7 tabular-nums",
+        className,
+      )}
+      data-slot="admin-bar-chart"
+    >
+      {ticks.map((tick, index) => (
+        <span
+          aria-hidden="true"
+          className="relative col-start-1 row-start-1 translate-y-1/2 self-end text-end whitespace-nowrap after:absolute after:inset-s-full after:top-1/2 after:ms-3 after:h-px after:w-screen after:bg-(--viz-grid)"
+          key={tick}
+          style={{ bottom: `${(tick / domain[1]) * 100}%` }}
+        >
+          {labels[index]}
+        </span>
+      ))}
+      <div className="@container relative col-start-2 row-start-1">
+        <ChartInspector details={details}>
+          <ChartInspectorPoints aria-label={label} className="flex h-full focus-visible:ring-inset">
+            {points.map(({ date, label: pointLabel, value }, index) => (
+              <ChartInspectorPoint
+                className="data-active:bg-muted flex min-w-0 flex-1 items-end justify-center"
+                index={index}
+                key={date ?? pointLabel}
+              >
+                <span
+                  className="bg-foreground w-4/5 max-w-6 rounded-t-sm"
+                  style={{ height: `${((value ?? 0) / domain[1]) * 100}%` }}
+                />
+              </ChartInspectorPoint>
+            ))}
+          </ChartInspectorPoints>
+          <ChartInspectorTooltip plot />
+        </ChartInspector>
+        <DateLabels className="@md:hidden" limit={PHONE_LABELS} points={points} />
+        <DateLabels
+          className="hidden @md:block @3xl:hidden"
+          limit={TABLET_LABELS}
+          points={points}
+        />
+        <DateLabels className="hidden @3xl:block" limit={DESKTOP_LABELS} points={points} />
+      </div>
     </figure>
   );
 }

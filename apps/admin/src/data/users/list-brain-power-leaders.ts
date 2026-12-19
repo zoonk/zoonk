@@ -4,9 +4,9 @@ import { type User, prisma } from "@zoonk/db";
 
 export type BrainPowerLeader = {
   brainPower: number;
-  /** The last day they finished a lesson, in any period; null when they never have. */
-  lastLessonDate: Date | null;
-  lessonsCompleted: number;
+  /** The last day they finished an activity, in any period; null when they never have. */
+  lastActivityDate: Date | null;
+  activitiesCompleted: number;
   rank: number;
   timeSpentSeconds: number;
   user: User;
@@ -26,7 +26,7 @@ const cachedListBrainPowerLeaders = cacheAdminData(
 
     const userIds = brainPowerByUser.map((row) => row.userId);
 
-    const [users, lastLessonDays] = await Promise.all([
+    const [users, lastActivityDays] = await Promise.all([
       prisma.user.findMany({ where: { id: { in: userIds } } }),
       prisma.dailyProgress.groupBy({
         _max: { date: true },
@@ -35,8 +35,14 @@ const cachedListBrainPowerLeaders = cacheAdminData(
       }),
     ]);
 
-    const lastLessonDates = new Map(lastLessonDays.map((row) => [row.userId, row._max.date]));
-    const leaders = mergeBrainPowerWithUsers({ brainPowerByUser, lastLessonDates, offset, users });
+    const lastActivityDates = new Map(lastActivityDays.map((row) => [row.userId, row._max.date]));
+
+    const leaders = mergeBrainPowerWithUsers({
+      brainPowerByUser,
+      lastActivityDates,
+      offset,
+      users,
+    });
 
     return { leaders, total };
   },
@@ -78,7 +84,7 @@ function listBrainPowerByUser({
     orderBy: [{ _sum: { brainPowerEarned: "desc" } }, { userId: "asc" }],
     skip: offset,
     take: limit,
-    // Every day in the period, so lessons and time on a day without Brain Power still count.
+    // Every day in the period, so activities and time on a day without Brain Power still count.
     where: { date: { gte: startDate, lte: endDate } },
   });
 }
@@ -90,12 +96,12 @@ function getBrainPowerProgressWhere({ endDate, startDate }: { endDate: Date; sta
 /** Prisma can rank the grouped totals but can't include each user in the same group query. */
 function mergeBrainPowerWithUsers({
   brainPowerByUser,
-  lastLessonDates,
+  lastActivityDates,
   offset,
   users,
 }: {
   brainPowerByUser: BrainPowerByUser[];
-  lastLessonDates: Map<string, Date | null>;
+  lastActivityDates: Map<string, Date | null>;
   offset: number;
   users: User[];
 }): BrainPowerLeader[] {
@@ -111,9 +117,9 @@ function mergeBrainPowerWithUsers({
 
     return [
       {
+        activitiesCompleted: row._sum.lessonsCompleted ?? 0,
         brainPower: row._sum.brainPowerEarned ?? 0,
-        lastLessonDate: lastLessonDates.get(row.userId) ?? null,
-        lessonsCompleted: row._sum.lessonsCompleted ?? 0,
+        lastActivityDate: lastActivityDates.get(row.userId) ?? null,
         rank: offset + index + 1,
         timeSpentSeconds: row._sum.timeSpentSeconds ?? 0,
         user,

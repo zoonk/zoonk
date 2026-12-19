@@ -23,4 +23,4 @@ gh api graphql -f thread=<thread id> -f query='
 mutation($thread: ID!) { resolveReviewThread(input: {threadId: $thread}) { thread { isResolved } } }'
 ```
 
-Some reviewers post findings as PR comments, which have no thread to resolve. Answer each with a PR comment that quotes its title and says what you did.
+Some reviewers post findings as PR comments, which have no thread to resolve. Answer each with a PR comment that identifies the finding in [public terms](../../../guides/public-github.md) and says what you did.

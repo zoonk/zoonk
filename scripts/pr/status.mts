@@ -1,6 +1,7 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
+import { publicTextProblem } from "../agents/public-text.mts";
 import { blogPreviewProblem } from "./blog-preview.mts";
 import { marketingPagesProblem } from "./marketing-pages.mts";
 import { type PrFacts, gh, readPrFacts, repositoryOf } from "./pr-facts.mts";
@@ -126,6 +127,7 @@ export function prProgress(facts: PrFacts): PrProgress {
     .map((check) => check.name);
 
   const title = titleProblem(facts.title);
+  const disclosure = publicTextProblem(facts.title) ?? publicTextProblem(facts.body);
   const words = proseWords(facts.body);
   const blogPreview = blogPreviewProblem(facts);
   const marketingPages = marketingPagesProblem(facts);
@@ -133,6 +135,7 @@ export function prProgress(facts: PrFacts): PrProgress {
   const problems = [
     ...(facts.open ? [] : ["it is not open"]),
     ...(title === null ? [] : [title.replace(/^The /u, "the ").replace(/\.$/u, "")]),
+    ...(disclosure ? [`check the public title and body. ${disclosure}`] : []),
     ...(facts.isDraft ? ["it is still a draft"] : []),
     ...(facts.conflicts
       ? [

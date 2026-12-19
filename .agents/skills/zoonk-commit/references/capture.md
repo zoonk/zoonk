@@ -4,7 +4,7 @@ How to take the proof a PR shows ([show the change](show-the-change.md)): both s
 
 ## Both sides from one command
 
-`pnpm pr:prove` runs the same capture or measurement on the base (the merge base with `origin/main`) and on this branch's commit, then writes `tmp/pr-media/media.md`, ready to paste under **Proof**. Nothing is taken by hand, so it works before or after you edit. Commit the change first, since the proof names the commit each side ran. The base runs in a checkout the command keeps warm for its next run; the first run sets it up, which takes a few minutes.
+`pnpm pr:prove` runs the same capture or measurement on the base (the merge base with `origin/main`) and on this branch's commit, then writes `tmp/pr-media/media.md`, a draft for **Proof**. Nothing is taken by hand, so it works before or after you edit. Commit the change first, since the proof names the commit each side ran. The base runs in a checkout the command keeps warm for its next run; the first run sets it up, which takes a few minutes.
 
 ```sh
 pnpm pr:prove /today /plan --email <learner>@zoonk.test                    # a screen
@@ -49,7 +49,7 @@ export default async function steps({ page, shot }) {
 - `--video` saves each recording as an H.264 MP4 when FFmpeg is installed (on macOS, `brew install ffmpeg`), since apps on iPhone and iPad can't play WebM. Without FFmpeg it keeps Playwright's WebM and says so.
 - A state no persona reaches, such as a question only a model would write, gets added to the seed or to `pnpm dev:persona --state` and captured from there. Every picture is the app's screen on the route its panel names, with the panes and actions that route shows together; seeded or offline data in it is fine. A component on its own, or a layout only a preview or a harness puts together, stays local evidence described in words: a reviewer reads the whole frame as what ships.
 - Look at every shot and video before you attach it: a path that fails stops the run, but a step that lands on the wrong screen still makes a picture of it.
-- Attached files are public, like the repository: show seeded and `dev:persona` learners only, never a real learner's data or a secret.
+- Use seeded or `dev:persona` learners and [check the files before upload](../../../guides/public-github.md).
 - For the Apple app, take each screenshot with its [layout capture](../../verify/references/apple-layout-capture.md) of the running app, and for Android from a JVM render inside `AppShell` with its [layout capture](../../verify/references/android-renders.md#layout-capture). A picture only a booted simulator or emulator can show, such as an Android sheet over its page, is `agent-device screenshot <file>` (on a simulator add `--pixel-density` with its scale, 3 on an iPhone, or it saves at 1×). Record a video with `agent-device record start <file.mp4> --scope device` and `agent-device record stop`, setting a foldable's pose before each. Run each pair through `pnpm pr:compare <before.png> <after.png>` (`--device-screenshot` for agent-device pictures, on both sides when the base's build predates the check), which refuses a picture that isn't the app's frame, writes its sheet of what changed and the outlined shots under `tmp/pr-media/pairs` and prints the panel to paste.
 
 [Uploading them](../../zoonk-pull-request/references/pictures.md) happens when the PR's body goes up.

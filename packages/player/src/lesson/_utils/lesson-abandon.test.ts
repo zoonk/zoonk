@@ -51,7 +51,13 @@ describe(getAbandonEvent, () => {
 
     expect(getAbandonEvent(state)).toStrictEqual({
       name: "Activity Abandoned",
-      properties: { lesson_id: "lesson", screen: 4, step_kind: "check", wrong_in_a_row: 3 },
+      properties: {
+        lesson_id: "lesson",
+        run_id: "run",
+        screen: 4,
+        step_kind: "check",
+        wrong_in_a_row: 3,
+      },
     });
   });
 
@@ -66,7 +72,13 @@ describe(getAbandonEvent, () => {
 
     expect(getAbandonEvent(state)).toStrictEqual({
       name: "Activity Abandoned",
-      properties: { lesson_id: "lesson", screen: 2, step_kind: "map", wrong_in_a_row: 0 },
+      properties: {
+        lesson_id: "lesson",
+        run_id: "run",
+        screen: 2,
+        step_kind: "map",
+        wrong_in_a_row: 0,
+      },
     });
   });
 

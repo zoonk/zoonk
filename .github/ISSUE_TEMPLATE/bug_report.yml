@@ -16,7 +16,7 @@ body:
     id: what-happened
     attributes:
       label: What happened?
-      description: What you were doing and what went wrong. Name the screen, and copy any message exactly as it appeared.
+      description: What you were doing and what went wrong. Name the screen and copy the exact message, leaving out private details.
     validations:
       required: true
   - type: textarea
@@ -64,6 +64,6 @@ body:
     id: screenshots
     attributes:
       label: Screenshots or a screen recording
-      description: Hide names, emails and anything else private first.
+      description: Check the whole file before uploading. Leave out personal details, internal dashboards and business figures.
     validations:
       accept: ".png,.jpg,.jpeg,.gif,.webp,.mp4,.mov,.webm"

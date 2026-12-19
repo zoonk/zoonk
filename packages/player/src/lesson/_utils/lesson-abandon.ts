@@ -27,6 +27,7 @@ export function getAbandonEvent(state: LessonPlayerState): AnalyticsEvent | null
     name: "Activity Abandoned",
     properties: {
       lesson_id: state.lessonId,
+      run_id: state.run.runId,
       screen: isOnMap ? state.queue.length + 1 : state.position + 1,
       step_kind: isOnMap ? "map" : (step?.kind ?? "unknown"),
       wrong_in_a_row: countWrongInARow(state),

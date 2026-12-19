@@ -28,10 +28,17 @@ export function formatDay(date: Date, { year = true }: { year?: boolean } = {}):
   return formatIsoDate({ isoDate, locale: "en", today: isoDate, year: year ? "always" : "never" });
 }
 
-/** A calendar month alone, as a chart's or a calendar's label: "Nov". */
-export function formatMonth(date: Date): string {
+/** A month on a chart or calendar, with its year on charts that span years. */
+export function formatMonth(date: Date, { year = false }: { year?: boolean } = {}): string {
   const isoDate = toIsoDay(date);
-  return formatIsoDate({ isoDate, locale: "en", role: "rowMonth", today: isoDate });
+
+  return formatIsoDate({
+    isoDate,
+    locale: "en",
+    role: "rowMonth",
+    today: isoDate,
+    year: year ? "always" : "never",
+  });
 }
 
 export function formatDayRange({ end, start }: { end: Date; start: Date }): string {

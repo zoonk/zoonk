@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { trackedAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
-import { timedLessonSql } from "@/data/stats/_utils/timed-lesson";
+import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
+import { lessonRunSql, timedLessonSql } from "@/data/stats/_utils/lesson-run";
 import { getZonedRange } from "@/lib/zoned-range";
 import { prisma } from "@zoonk/db";
 
@@ -21,8 +21,8 @@ export const getAvgTimeByLessonKind = cacheAdminData(
     FROM learning_events
     JOIN users ON users.id = learning_events.user_id
     WHERE
-      ${trackedAnalyticsUserSql}
-      AND learning_events.kind = 'lesson'
+      ${registeredAnalyticsUserSql}
+      AND ${lessonRunSql}
       AND learning_events.started_at >= ${range.start}
       AND learning_events.started_at <= ${range.end}
     GROUP BY 1
@@ -30,10 +30,9 @@ export const getAvgTimeByLessonKind = cacheAdminData(
   `;
 
     return results.map((row) => ({
-      avgDuration: Math.round(row.avg_duration ?? 0),
+      avgDuration: row.avg_duration === null ? null : Math.round(row.avg_duration),
       completionCount: Number(row.completed),
-      completionRate:
-        Number(row.started) === 0 ? 0 : (Number(row.completed) / Number(row.started)) * 100,
+      completionRate: (Number(row.completed) / Number(row.started)) * 100,
       kind: row.kind,
       startedCount: Number(row.started),
     }));

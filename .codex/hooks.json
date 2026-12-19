@@ -13,7 +13,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|mcp__.*create_issue",
+        "matcher": "Bash|mcp__.*create_issue|mcp__t3[-_]code__(comment_on_issue|pull_request_(create|update|respond|review))|mcp__.*github_+(create_pull_request|update_pull_request|update_issue|add_comment_to_issue|add_review_to_pr|reply_to_review_comment|update_(issue|review)_comment)",
         "hooks": [
           {
             "type": "command",
