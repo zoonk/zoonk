@@ -1,6 +1,6 @@
 import { cacheTag } from "next/cache";
 import "server-only";
-import { getUserProgressCacheTag } from "../../cache/tags";
+import { getLibraryLessonCacheTag, getUserProgressCacheTag } from "../../cache/tags";
 import {
   findLastLessonFinish,
   loadProgressAnswers,
@@ -24,7 +24,7 @@ export async function readLastLessonFinish(userId: string, lessonId: string) {
 export async function readLessonProgressRuns(userId: string, lessonId: string) {
   "use cache: private";
 
-  cacheTag(getUserProgressCacheTag(userId));
+  cacheTag(getUserProgressCacheTag(userId), getLibraryLessonCacheTag(lessonId));
 
   const [finishedAt, until] = await Promise.all([
     readLastLessonFinish(userId, lessonId),
@@ -40,7 +40,7 @@ export async function readLessonProgressRuns(userId: string, lessonId: string) {
 export async function readLessonProgressAnswers(userId: string, lessonId: string) {
   "use cache: private";
 
-  cacheTag(getUserProgressCacheTag(userId));
+  cacheTag(getUserProgressCacheTag(userId), getLibraryLessonCacheTag(lessonId));
 
   const { guestRuns, runs, version } = await readLessonProgressRuns(userId, lessonId);
   const [first] = runs;

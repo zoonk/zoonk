@@ -3,6 +3,7 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { citedSourceSelect } from "../../library/sources/source-citation";
+import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 
 export const playableStepInclude = {
   mediaAsset: true,
@@ -137,7 +138,12 @@ export async function findOpenedVersion({
           .findFirst({
             orderBy: { answeredAt: "desc" },
             select: { step: { select: { version: true } } },
-            where: { answeredAt: { gte: since }, step: { lessonId, staged: false }, userId },
+            where: {
+              ...NOT_MISTAKE_PRACTICE,
+              answeredAt: { gte: since },
+              step: { lessonId, staged: false },
+              userId,
+            },
           })
           .then((attempt) => attempt?.step ?? null);
 

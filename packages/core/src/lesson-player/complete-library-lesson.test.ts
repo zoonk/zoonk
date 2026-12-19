@@ -1294,6 +1294,14 @@ describe(completeLibraryLesson, () => {
       status: "completed",
     });
 
+    await startRun(lessonId);
+
+    await attemptFixture({
+      answer: { practiceMistakeId: randomUUID() },
+      stepId,
+      userId: setup.user.id,
+    });
+
     const reopened = await getPlayableLibraryLesson({ lessonId: setup.lesson.id });
     const openedIds = new Set(opened.map((step) => step.id));
 
