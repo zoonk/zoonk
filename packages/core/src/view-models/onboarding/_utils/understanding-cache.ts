@@ -2,7 +2,7 @@ import "server-only";
 import { type GoalUnderstanding, type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { UNCLEAR_REASONS } from "@zoonk/utils/goal-clarification";
+import { UNCLEAR_REASONS, isUnclearReason } from "@zoonk/utils/goal-clarification";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { z } from "zod";
 import { ownLevelSchema } from "../../../learner/placement/placement-contract";
@@ -50,7 +50,13 @@ const understoodGoalSchema = z.object(understoodGoalFields);
 const storedUnderstandingSchema = z.discriminatedUnion("route", [
   z.object({ question: z.string(), route: z.literal("explain") }),
   z.object({ instrument: z.string(), route: z.literal("instrument") }),
-  z.object({ route: z.literal("unclear"), unclearReason: z.enum(UNCLEAR_REASONS).optional() }),
+  z.object({
+    route: z.literal("unclear"),
+    unclearReason: z.preprocess(
+      (reason) => (isUnclearReason(reason) ? reason : undefined),
+      z.enum(UNCLEAR_REASONS).optional(),
+    ),
+  }),
   z.object({ route: z.literal("unsafe") }),
   z.object({
     followUps: z.array(z.string()),
