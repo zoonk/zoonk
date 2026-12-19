@@ -122,7 +122,6 @@ internal fun LessonOneEnd(
                         if (later) GuideMark.Todo else GuideMark.Current,
                         R.drawable.ic_map,
                         stringResource(R.string.onboarding_guide_plan),
-                        stringResource(R.string.onboarding_guide_plan_line),
                     ),
                 ),
             )

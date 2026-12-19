@@ -3916,7 +3916,7 @@
       }
     },
     "Continue" : {
-      "comment" : "Opens the plan's next lesson once its first one is under way\nSaves an onboarding answer\nSends the typed goal, or material to study or ask about",
+      "comment" : "Asks a goal's required questions, such as an exam's country, before the rest\nOpens the plan's next lesson once its first one is under way\nSaves an onboarding answer\nSends the typed goal, or material to study or ask about",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21653,65 +21653,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaç puan alman gerekiyor?"
-          }
-        }
-      }
-    },
-    "What to study next" : {
-      "comment" : "Under See your plan: what the plan shows",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was du als Nächstes lernst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qué estudiar después"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quoi étudier ensuite"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cosa studiare dopo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次に学ぶこと"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다음에 공부할 내용"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czego uczyć się dalej"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que estudar em seguida"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sırada ne çalışacağın"
           }
         }
       }

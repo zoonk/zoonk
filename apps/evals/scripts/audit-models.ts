@@ -5,7 +5,7 @@ import { manifestSchema } from "@/lib/comparisons/schemas";
 import { directory, listComparisons, readOptional } from "@/lib/comparisons/storage";
 import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { getTaskResults, loadExistingScoredResults } from "@/lib/eval-runner";
-import { formatDollars, formatSeconds } from "@/lib/format";
+import { formatDollars, formatMeasuredSeconds } from "@/lib/format";
 import { meetsLatencyBudget } from "@/lib/latency";
 import { DEFAULT_REASONING, getModelById, onlyClassifies } from "@/lib/models";
 import { getAllOutputsForTask } from "@/lib/output-loader";
@@ -313,11 +313,16 @@ function countCheckedRight(results: EvalResult[]): ModelRuns["checked"] {
 }
 
 function describe(entry: ModelRuns): string {
-  const { costPer1000Runs, latencyP50 } = entry.stats;
+  const { costPer1000Runs, latency } = entry.stats;
   const { right, total } = entry.checked;
   const quality = total > 0 ? `${right}/${total} right` : `${entry.runs} runs`;
 
-  return `${entry.modelId} (${entry.reasoning}): ${quality}, ${formatDollars(costPer1000Runs)}/1k, ${formatSeconds(latencyP50)} p50`;
+  return `${entry.modelId} (${entry.reasoning}): ${quality}, ${formatDollars(costPer1000Runs)}/1k, ${formatMeasuredSeconds(latency, "p50")} p50`;
+}
+
+/** Only waits measured at the production tier compare one model's speed with another's. */
+function learnerP50(stats: TaskStats): number | null {
+  return stats.latency && !stats.latency.measuredAt ? stats.latency.p50 : null;
 }
 
 function rightShare({ right, total }: ModelRuns["checked"]): number {
@@ -328,7 +333,7 @@ function rightShare({ right, total }: ModelRuns["checked"]): number {
 function isFasterForNoMore({ ours, theirs }: { ours: TaskStats; theirs: TaskStats }): boolean {
   return (
     (theirs.costPer1000Runs ?? Infinity) <= (ours.costPer1000Runs ?? 0) &&
-    (theirs.latencyP50 ?? Infinity) < (ours.latencyP50 ?? 0)
+    (learnerP50(theirs) ?? Infinity) < (learnerP50(ours) ?? 0)
   );
 }
 
@@ -345,9 +350,7 @@ function tradeTakes({
   task: RegisteredTask;
   theirs: ModelRuns;
 }): boolean {
-  const latency = { p50: theirs.stats.latencyP50, p95: theirs.stats.latencyP95 };
-
-  if (meetsLatencyBudget({ budget: task.latencyBudget, latency }) === false) {
+  if (meetsLatencyBudget({ budget: task.latencyBudget, latency: theirs.stats.latency }) === false) {
     return false;
   }
 
@@ -368,7 +371,7 @@ function tradeTakes({
 
   if (task.priorities.first === "latency" && trade.saveSeconds !== null) {
     return (
-      (ours.stats.latencyP50 ?? 0) - (theirs.stats.latencyP50 ?? Infinity) >= trade.saveSeconds
+      (learnerP50(ours.stats) ?? 0) - (learnerP50(theirs.stats) ?? Infinity) >= trade.saveSeconds
     );
   }
 

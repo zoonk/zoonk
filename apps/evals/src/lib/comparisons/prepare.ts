@@ -4,10 +4,13 @@ import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import z from "zod";
 import { getTestCaseLanguage } from "../case-languages";
 import { settleWithConcurrency } from "../concurrency";
-import { getRunCost } from "../cost";
+import { getRunCost, priceAtProductionTier } from "../cost";
+import { LATENCY_SAMPLE, outputWait, runAtProductionTier } from "../eval-tier";
 import { captureEvalImages } from "../image-files";
 import { assertTakesNewRuns, supportsModel } from "../models";
 import { GENERATION_CONCURRENCY, generateComparisonRun } from "../output-generator";
+import { isPricedFromOutputs, recordCalls } from "../spend-meter";
+import { assertPromptsCurrent } from "../stale-prompts";
 import { type RegisteredTask } from "../types";
 import { assertControlLanguages } from "./controls";
 import { confirmForecast, forecastKeySolves, forecastReads } from "./forecast";
@@ -29,10 +32,12 @@ import {
   variantSchema,
 } from "./schemas";
 import {
+  type ForecastCosts,
   promptHashFor,
   readRunOutput,
   requestedVariant,
   resolveModel,
+  slotForecastCosts,
   source,
   variantFor,
 } from "./sources";
@@ -404,9 +409,15 @@ async function freeze(options: PrepareOptions) {
 
   if (generate) {
     assertTakesNewRuns(challenger.model);
+    await assertPromptsCurrent([task.id]);
   }
 
-  const generation = generationForecast({ generate, history: challenger.forecastCosts, slots });
+  const generation = generationForecast({
+    generate,
+    history: challenger.forecastCosts,
+    plan: selection,
+    slots,
+  });
 
   const [byReader, answerKeys] = options.sealOnly
     ? [[], 0]
@@ -475,6 +486,7 @@ async function checkPendingGeneration({
   }
 
   assertTakesNewRuns(resolveModel(frozen.challengerModel));
+  await assertPromptsCurrent([options.task.id]);
 
   if (!resumed || options.confirm) {
     return;
@@ -482,8 +494,10 @@ async function checkPendingGeneration({
 
   const pending = runs.filter((run) => !sealed.includes(run));
 
-  const history = sealed.flatMap((run, index) =>
-    run?.challenger && !frozen.slots[index]?.challenger ? [run.challenger.costUsd] : [],
+  const history = slotForecastCosts(
+    sealed.flatMap((run, index) =>
+      run?.challenger && !frozen.slots[index]?.challenger ? [run.challenger] : [],
+    ),
   );
 
   const blobs = new Map(
@@ -505,7 +519,7 @@ async function checkPendingGeneration({
     answerKeys,
     byReader,
     confirm: false,
-    generation: generationForecast({ generate: true, history, slots: pending }),
+    generation: generationForecast({ generate: true, history, plan: frozen, slots: pending }),
     limit: options.limit,
   });
 }
@@ -568,6 +582,28 @@ async function sealRun({
   return writeRecord(saved, runSchema, run);
 }
 
+/**
+ * Comparisons run on flex, so a task whose decision weighs the wait gets its sample here: the
+ * first run of the first cases at the tier production runs the challenger at.
+ */
+type SamplePlan = Pick<Frozen, "cases" | "latencyBudget" | "priorities">;
+
+function isLatencySample({
+  frozen,
+  run,
+}: {
+  frozen: SamplePlan;
+  run: Pick<Run, "caseId" | "run">;
+}): boolean {
+  const weighsWait = Boolean(frozen.latencyBudget) || frozen.priorities.first === "latency";
+
+  const sampled = frozen.cases
+    .slice(0, LATENCY_SAMPLE.cases)
+    .some((testCase) => testCase.id === run.caseId);
+
+  return weighsWait && sampled && run.run <= LATENCY_SAMPLE.runs;
+}
+
 async function generateSlot({
   casePrompt,
   dir,
@@ -589,27 +625,42 @@ async function generateSlot({
     throw new Error("Missing frozen case.");
   }
 
-  const result = await generateComparisonRun({
-    model: resolveModel(frozen.challengerModel),
-    runNumber: run.run,
-    sourceHash,
-    task,
-    testCase: {
-      expectations: tc.expectations,
-      id: tc.id,
-      language: tc.language,
-      userInput: tc.input,
-    },
-  });
+  const model = resolveModel(frozen.challengerModel);
+
+  const generate = () =>
+    generateComparisonRun({
+      model,
+      runNumber: run.run,
+      sourceHash,
+      task,
+      testCase: {
+        expectations: tc.expectations,
+        id: tc.id,
+        language: tc.language,
+        userInput: tc.input,
+      },
+    });
+
+  const result = isLatencySample({ frozen, run })
+    ? await runAtProductionTier(task.id, generate)
+    : await generate();
 
   if (result.output) {
     const entry = result.output;
+    const gatewayModelId = entry.generation.model;
+
+    if (isPricedFromOutputs(model.kind)) {
+      recordCalls([{ modelId: gatewayModelId, usage: entry }]);
+    }
 
     const costUsd = getRunCost({
-      model: { gatewayModelId: entry.generation.model },
+      model: { gatewayModelId },
       prices: GATEWAY_PRICES,
+      projection: model.kind === "generation" ? priceAtProductionTier(task.id) : undefined,
       run: entry,
     });
+
+    const spentUsd = getRunCost({ model: { gatewayModelId }, prices: GATEWAY_PRICES, run: entry });
 
     const produced = variantFor({
       entry,
@@ -629,8 +680,10 @@ async function generateSlot({
         hash: hash(output),
         ...(task.output === "image" ? { mediaType: "image/webp" as const } : {}),
         reasoning: entry.generation.reasoning,
+        spentUsd,
         systemPromptHash: produced.systemPromptHash,
         userPromptHash: promptHashFor(entry),
+        wait: outputWait({ modelId: gatewayModelId, output: entry, taskId: task.id }),
       };
 
       await writeBytes(path.join(dir, "outputs", run.challenger.hash), output);
@@ -651,20 +704,40 @@ async function generateSlot({
   }
 }
 
+function mean(costs: number[]): number | null {
+  return costs.length === 0 ? null : costs.reduce((sum, cost) => sum + cost, 0) / costs.length;
+}
+
+/**
+ * A run that samples the wait goes out at production's tier, and the rest at the eval's. With no
+ * eval-tier history, the production price stands in: it costs more, so the limit still holds.
+ */
 function generationForecast({
   generate,
-  slots,
   history,
+  plan,
+  slots,
 }: {
   generate: boolean;
+  history: ForecastCosts;
+  plan: SamplePlan;
   slots: Run[];
-  history: number[];
 }) {
-  const missing = slots.filter((slot) => !slot.challenger).length;
+  const missing = slots.filter((slot) => !slot.challenger);
 
-  const mean =
-    history.length === 0 ? null : history.reduce((sum, cost) => sum + cost, 0) / history.length;
+  if (!generate || missing.length === 0) {
+    return 0;
+  }
 
-  const estimated = mean === null ? null : missing * mean;
-  return generate && missing > 0 ? estimated : 0;
+  const production = mean(history.production);
+  const flex = mean(history.eval) ?? production;
+
+  if (production === null || flex === null) {
+    return null;
+  }
+
+  return missing.reduce(
+    (sum, slot) => sum + (isLatencySample({ frozen: plan, run: slot }) ? production : flex),
+    0,
+  );
 }

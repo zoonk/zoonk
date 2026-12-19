@@ -327,6 +327,7 @@ msgstr "{days, plural, other {Yaklaşık # gün kaldı}}"
 #: src/mock/mock-result-actions.tsx
 #: src/mock/mock-screen.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
+#: src/onboarding/goal-overview.tsx
 #: src/onboarding/onboarding-skeletons.tsx
 #: src/onboarding/steps/reveal-body.tsx
 #: src/onboarding/steps/step-form.tsx
@@ -9681,12 +9682,6 @@ msgstr "Bir hedef belirle · {answers}"
 msgctxt "-Hh-eG"
 msgid "Lesson 1"
 msgstr "1. ders"
-
-#: src/onboarding/goal-overview.tsx
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "yp1cB1"
-msgid "What to study next"
-msgstr "Sırada ne çalışacağın"
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "nk547p"

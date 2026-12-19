@@ -51,11 +51,8 @@ function installedVersion(name: string, from: string): string | null {
   return parent === from ? null : installedVersion(name, parent);
 }
 
-// A resumed comparison can reach a case it has never rendered. Pin what its task generates with (the
-// task's own module graph, the installed versions of the packages it imports, and the image and
-// audio fixtures it reads at run time) before the first call, so that case cannot silently
-// introduce a new prompt version, while edits elsewhere in the repository leave it resumable.
-export async function generationSourceHash(taskId: string) {
+/** The task's own module graph and the installed versions of the packages it imports. */
+async function taskModuleGraph(taskId: string) {
   const packages = new Map<string, string | null>();
 
   const { metafile } = await build({
@@ -92,10 +89,42 @@ export async function generationSourceHash(taskId: string) {
     write: false,
   });
 
-  const files = [
-    ...Object.keys(metafile.inputs).map((file) => path.join(evalsDir, file)),
-    ...fixturesFor(taskId),
-  ].map((file) => [path.relative(root, file), hash(readFileSync(file))] as const);
+  const bundled = Object.values(metafile.outputs).flatMap((output) =>
+    Object.entries(output.inputs).flatMap(([file, { bytesInOutput }]) =>
+      bytesInOutput > 0 ? [file] : [],
+    ),
+  );
+
+  return {
+    bundled: bundled.map((file) => path.join(evalsDir, file)),
+    files: Object.keys(metafile.inputs).map((file) => path.join(evalsDir, file)),
+    packages,
+  };
+}
+
+/**
+ * The prompt text the task sends, as paths from the repository root: what survives tree-shaking of
+ * the task's bundle, so a helper it borrows from another task counts only when its code runs.
+ */
+export async function taskPromptFiles(taskId: string): Promise<string[]> {
+  const { bundled } = await taskModuleGraph(taskId);
+
+  return bundled
+    .map((file) => path.relative(root, file))
+    .filter((file) => file.startsWith("packages/ai/src/") && file.endsWith(".md"))
+    .toSorted();
+}
+
+// A resumed comparison can reach a case it has never rendered. Pin what its task generates with (the
+// task's own module graph, the installed versions of the packages it imports, and the image and
+// audio fixtures it reads at run time) before the first call, so that case cannot silently
+// introduce a new prompt version, while edits elsewhere in the repository leave it resumable.
+export async function generationSourceHash(taskId: string) {
+  const { files: modules, packages } = await taskModuleGraph(taskId);
+
+  const files = [...modules, ...fixturesFor(taskId)].map(
+    (file) => [path.relative(root, file), hash(readFileSync(file))] as const,
+  );
 
   return hashJson({ files: Object.fromEntries(files), packages: Object.fromEntries(packages) });
 }

@@ -1,7 +1,9 @@
 import { getGoalLimit } from "@/lib/goals/goal-limit-reason";
+import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import {
   getAllowanceCacheTag,
   getGoalsCacheTag,
+  getLearningProfileCacheTag,
   getOnboardingDraftsCacheTag,
 } from "@zoonk/core/cache/tags";
 import { findGoalStartLimit } from "@zoonk/core/entitlements/find-goal-start-limit";
@@ -32,21 +34,24 @@ export async function loadStartView(draftId: string | null, restore = false) {
     cacheTag(
       getGoalsCacheTag(session.user.id),
       getAllowanceCacheTag(session.user.id),
+      getLearningProfileCacheTag(session.user.id),
       getOnboardingDraftsCacheTag(session.user.id),
     );
   }
 
-  const [draft, goalLimit, allowance, material] = await Promise.all([
+  const [draft, goalLimit, allowance, material, buddy] = await Promise.all([
     loadDraft(draftId),
     findGoalStartLimit(),
     session ? getAllowance() : null,
     restore && session && !session.user.isAnonymous ? getStartMaterial() : null,
+    session ? getLearnerBuddy() : null,
   ]);
 
   const isGuestLimit = goalLimit?.tier === "guest";
 
   return {
     allowance,
+    buddy,
     canAttach: Boolean(session && !session.user.isAnonymous),
     draft,
     goalLimit: goalLimit && !isGuestLimit ? getGoalLimit(goalLimit) : null,
