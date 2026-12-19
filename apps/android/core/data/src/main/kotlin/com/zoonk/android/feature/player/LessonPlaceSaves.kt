@@ -6,6 +6,7 @@ import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.MutationResult
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.LessonPlaceInput
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +17,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
+import java.util.UUID
 
 /** A lesson's latest place per run, kept across navigation until the server takes it or retires the run. */
 class LessonPlaceSaves(
@@ -56,12 +58,17 @@ class LessonPlaceSaves(
         drafts: DraftStore,
         session: AuthenticatedSession,
         lessonId: String? = null,
-    ) {
+    ): Map<UUID, LessonPlace> {
+        val unsent = mutableMapOf<UUID, LessonPlace>()
         val pending = lock.withLock { drafts.places(session).value.first() }
         pending.orEmpty().forEach { (key, entry) ->
             val lesson = key.substringBefore('/')
-            if (lessonId == null || lessonId == lesson) send(drafts, session, lesson, ApiJson.decodeFromJsonElement(entry))
+            if (lessonId == null || lessonId == lesson) {
+                val input = ApiJson.decodeFromJsonElement<LessonPlaceInput>(entry)
+                if (!send(drafts, session, lesson, input)) unsent[input.runId] = input.place
+            }
         }
+        return unsent
     }
 
     private suspend fun send(
@@ -69,10 +76,10 @@ class LessonPlaceSaves(
         session: AuthenticatedSession,
         lessonId: String,
         input: LessonPlaceInput,
-    ) {
-        if (cache.session.current != session) return
+    ): Boolean {
+        if (cache.session.current != session) return false
         val sent = cache.mutate(invalidating = setOf(DataDomain.UserProgress), shows = null) { api.place(session, lessonId, input) }
-        if (sent !is MutationResult.Done && !(sent is MutationResult.Failed && sent.status in setOf(400, 404))) return
+        if (sent !is MutationResult.Done && !(sent is MutationResult.Failed && sent.status in setOf(400, 404))) return false
         lock.withLock {
             val pending = drafts.places(session)
             val key = "$lessonId/${input.runId}"
@@ -81,6 +88,7 @@ class LessonPlaceSaves(
                 if (current.size == 1) pending.remove() else pending.save(JsonObject(current - key))
             }
         }
+        return true
     }
 
     private fun DraftStore.places(session: AuthenticatedSession) =

@@ -16,6 +16,8 @@ private fun LessonPlayerState.startOver(id: String): LessonPlayerState {
         firstAttempts = if (first != null) firstAttempts + (id to first) else firstAttempts,
         results = results - id,
         revealed = revealed - id,
+        helped = helped - id,
+        practiceWork = emptyMap(),
         rounds = rounds + (id to round(id) + 1),
     )
 }
@@ -31,6 +33,7 @@ fun LessonPlayerState.hasAttemptAt(index: Int): Boolean {
 /** The state the screen in view shows: an earlier copy of a question shows its own attempt. */
 fun LessonPlayerState.showAttemptInView(): LessonPlayerState {
     val id = queue.getOrNull(position) ?: return this
+    if (original != null) return this
     val first = firstAttempts[id]?.takeIf { isEarlierCopy(position) } ?: return this
     return copy(
         answers = if (first.answer != null) answers + (id to first.answer) else answers - id,
@@ -242,6 +245,7 @@ fun LessonPlayerState.resolveCheck(
 
     return copy(
         checkFailed = false,
+        practiceWork = emptyMap(),
         firstVerdicts = if (isFirst) firstVerdicts + (stepId to result.isCorrect) else firstVerdicts,
         missedTry = null,
         misses = missesAfter(counts, result.isCorrect, step),

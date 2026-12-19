@@ -22,6 +22,7 @@ import com.zoonk.android.feature.audio.rememberDisputeFocus
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.isLanguageStep
+import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.shownStep
 import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.ReplyLine
@@ -115,6 +116,7 @@ fun LessonPlayerState.shownVerdict(
     val step = currentStep ?: return null
     if (phase == LessonPhase.Completed) return null
     val result = missedTry ?: results[step.id]?.takeIf { phase == LessonPhase.Feedback } ?: return null
+    if (step.practice != null && !result.checked) return null
     val shown = shownStep(step, cantTalk, cantListen)
     val sample =
         if (step.content is StepContent.SpokenAnswer && !result.checked && result.answerText == null && step.id !in answers) {

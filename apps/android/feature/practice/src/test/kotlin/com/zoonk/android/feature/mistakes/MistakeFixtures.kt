@@ -11,6 +11,7 @@ import com.zoonk.android.feature.session.decodeFixture
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.MistakeIdeasInput
+import com.zoonk.api.models.MistakePlaceInput
 import com.zoonk.api.models.MistakePractice
 import com.zoonk.api.models.MistakePracticeAnswerInput
 import com.zoonk.api.models.MistakePracticeCompletion
@@ -121,6 +122,15 @@ internal class FakeMistakesApi(
     val answers get() = rawAnswers.map { (it as MistakePracticeAnswerInput.MistakePracticeAnswerInputItemValue).value }
     val ideas = mutableListOf<MistakeIdeasInput>()
     val finishes = mutableListOf<MistakePracticeFinishInput>()
+
+    val places = mutableListOf<MistakePlaceInput>()
+
+    override suspend fun place(
+        session: AuthenticatedSession,
+        input: MistakePlaceInput,
+    ) {
+        places += input
+    }
 
     override suspend fun practice(
         session: AuthenticatedSession,

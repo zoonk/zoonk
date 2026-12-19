@@ -47,6 +47,7 @@ data class ActivityProps(
     val takeNumberKeys: (((Int) -> Boolean)?) -> Unit = {},
     val roundedAnswer: ActivityRoundedAnswer? = null,
     val onComplete: (ActivityAnswer) -> Unit = onAnswerChange,
+    val preview: Boolean = false,
     val stepId: String = "",
     val navigator: AppNavigator? = null,
     val codeLanguage: CodeLanguageDescriptor? = null,

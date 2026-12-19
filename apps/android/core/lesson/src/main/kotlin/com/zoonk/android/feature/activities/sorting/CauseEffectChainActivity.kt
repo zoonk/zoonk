@@ -69,6 +69,7 @@ import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.links
 import com.zoonk.android.feature.activities.linksAnswer
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.answerTone
@@ -106,7 +107,7 @@ private fun CauseEffectChainActivity(props: ActivityProps) {
     val isGuided = content.check is ChoiceCheck && !props.isExploring
     // The lesson's chain: when exploring, or when a checked screen's answer doesn't hold the learner's links (a choice check), as main's `startingLinks`.
     val isLessonChain = rememberSaveable { props.isExploring || (props.isChecked && props.answer.links == null) }
-    var links by rememberSaveable(stateSaver = LinksSaver) {
+    var links by rememberWork("learnerLinks", stateSaver = LinksSaver) {
         mutableStateOf(
             if (isLessonChain) {
                 truth
@@ -117,7 +118,7 @@ private fun CauseEffectChainActivity(props: ActivityProps) {
             },
         )
     }
-    var causeId by rememberSaveable { mutableStateOf<String?>(null) }
+    var causeId by rememberWork("causeId") { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf("") }
     var announcement by remember { mutableStateOf("") }
     val centers = remember { mutableStateMapOf<String, Float>() }

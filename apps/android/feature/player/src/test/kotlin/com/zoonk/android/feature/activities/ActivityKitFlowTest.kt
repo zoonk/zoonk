@@ -22,6 +22,12 @@ import com.zoonk.android.feature.player.runAnswerJson
 import com.zoonk.android.ui.testing.appLocale
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.hasAppText
+import com.zoonk.api.models.LessonStepAnswer.LessonStepAnswerActivityValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerNumericValue
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -102,6 +108,33 @@ class ActivityKitFlowTest {
         rule.onNodeWithContentDescription(appString(R.string.activities_solver_step_of, 1, 2)).assertExists()
         rule.onNodeWithText("Take 25% off").assertHasClickAction()
         rule.onNodeWithText(appString(R.string.player_action_check)).assertIsNotEnabled()
+    }
+
+    @Test
+    fun doneSubmitsOnlyTheSolverStepsTheLearnerTook() {
+        val check =
+            buildJsonObject {
+                put("kind", "numeric")
+                put("question", "How much tax?")
+                put("answer", 3.6)
+                put("explanation", "Tax is 8% of $45.")
+                putJsonObject("tolerance") {
+                    put("kind", "absolute")
+                    put("value", 0.01)
+                }
+            }
+        harness.play(listOf(ActivityFixtures.step("stepSolver", check = check)))
+        tap("Take 25% off")
+        rule.onNode(hasSetTextAction()).performTextReplacement("4")
+        rule.onNode(hasSetTextAction()).performImeAction()
+        rule.waitForIdle()
+
+        val submitted =
+            harness.api.checks
+                .single()
+                .second.answer as LessonStepAnswerActivityValue
+        val answer = submitted.value.answer as LessonStepAnswerActivityAnswerNumericValue
+        assertEquals(mapOf("discount" to listOf("a")), answer.value.operations)
     }
 
     @Test

@@ -62,6 +62,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.activities.selectionIds
 import com.zoonk.android.ui.components.LinkText
@@ -88,7 +89,9 @@ private fun SourceComparisonActivity(props: ActivityProps) {
     val content = (props.content as SourceComparisonContent).value
     val fields = content.fields
     // Null when a checked screen's answer doesn't hold the learner's marks (a choice check): it shows what to mark (main's `startingMarks`).
-    var learnerMarks by rememberSaveable { mutableStateOf(props.answer.selectionIds ?: if (props.isChecked) null else emptyList()) }
+    var learnerMarks by rememberWork("learnerMarks") {
+        mutableStateOf(props.answer.selectionIds ?: if (props.isChecked) null else emptyList())
+    }
     val isKey = learnerMarks == null
     val marked =
         learnerMarks ?: fields.sources

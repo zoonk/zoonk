@@ -49,10 +49,13 @@ import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityPlot
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.controlAnswer
+import com.zoonk.android.feature.activities.controls
 import com.zoonk.android.feature.activities.geometry.UnitCircleAngle.FULL_TURN
 import com.zoonk.android.feature.activities.geometry.UnitCircleAngle.HALF_TURN
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.formatNumber
@@ -106,8 +109,12 @@ private fun UnitCircleActivity(props: ActivityProps) {
     val target = checkTarget(content)
     val start = toDegrees(fields.startAngle, fields.angleUnit)
     val step = UnitCircleAngle.step(listOfNotNull(start, target?.degrees))
-    var degrees by rememberSaveable {
-        val answered = target?.let { UnitCircleAngle.answeredAngle(props.answer.numericValue, it.degrees, it.output) }
+    var degrees by rememberWork("localDegrees") {
+        val answered =
+            props.answer.controls
+                ?.get("angle")
+                ?.let { toDegrees(it, fields.angleUnit) }
+                ?: target?.let { UnitCircleAngle.answeredAngle(props.answer.numericValue, it.degrees, it.output) }
         mutableDoubleStateOf(answered ?: UnitCircleAngle.snap(start, step))
     }
     val formatAngle = angleFormat(fields.angleUnit)
@@ -135,7 +142,12 @@ private fun UnitCircleActivity(props: ActivityProps) {
 
     fun turn(next: Double) {
         degrees = next
-        target?.let { props.onAnswerChange(UnitCircleAngle.value(it.output, next)?.let(::numericAnswer)) }
+        if (target != null && content.value.practice != null) {
+            val angle = if (fields.angleUnit == AngleUnit.DEGREES) next else next * PI / HALF_TURN
+            props.onAnswerChange(controlAnswer(mapOf("angle" to angle)))
+        } else {
+            target?.let { props.onAnswerChange(UnitCircleAngle.value(it.output, next)?.let(::numericAnswer)) }
+        }
     }
 
     ActivityCanvas(description = description) {

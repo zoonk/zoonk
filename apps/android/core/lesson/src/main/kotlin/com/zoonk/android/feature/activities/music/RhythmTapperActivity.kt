@@ -104,7 +104,7 @@ fun rhythmAnswer(
 ): ActivityAnswer =
     RhythmAnswerValue(LessonStepAnswerActivityAnswerRhythm(LessonStepAnswerActivityAnswerRhythm.Kind.RHYTHM, tapTimesMs, deviceDelayMs))
 
-private val ActivityAnswer?.rhythm: LessonStepAnswerActivityAnswerRhythm? get() = (this as? RhythmAnswerValue)?.value
+internal val ActivityAnswer?.rhythm: LessonStepAnswerActivityAnswerRhythm? get() = (this as? RhythmAnswerValue)?.value
 
 private val ActivityExpected?.rhythmTapTimes: List<Double>? get() =
     (interaction as? ActivityExpectedAnswer.ActivityExpectedRhythmValue)

@@ -1,8 +1,10 @@
 package com.zoonk.android.feature.activities.sorting
 
+import kotlinx.serialization.Serializable
 import kotlin.math.max
 import kotlin.math.min
 
+@Serializable
 internal data class CauseLink(
     val from: String,
     val to: String,

@@ -16,6 +16,16 @@ sealed interface LessonAction {
         val answer: LessonAnswer?,
     ) : LessonAction
 
+    data class PracticeEdit(
+        val stepId: String,
+        val key: String,
+        val value: String,
+    ) : LessonAction
+
+    data class PracticeHint(
+        val stepId: String,
+    ) : LessonAction
+
     data object Continue : LessonAction
 
     data object GoBack : LessonAction
@@ -129,12 +139,20 @@ fun reduce(
             state.selectAnswer(action)
         }
 
+        is LessonAction.PracticeEdit -> {
+            if (action.stepId == state.currentStep?.id) state.editPractice(action.key, action.value) else state
+        }
+
+        is LessonAction.PracticeHint -> {
+            state.showHint(action.stepId)
+        }
+
         LessonAction.Continue -> {
             state.continueFrom(now)
         }
 
         LessonAction.GoBack -> {
-            state.goBack(now)
+            state.original ?: state.goBack(now)
         }
 
         is LessonAction.DontKnow -> {
@@ -162,7 +180,23 @@ fun reduce(
         }
 
         LessonAction.TryAgain -> {
-            state.copy(missedTry = null)
+            val step = state.currentStep
+            if (step?.practice != null && state.phase == LessonPhase.Feedback) {
+                val id = step.id
+                state.copy(
+                    original = state.original ?: state,
+                    phase = LessonPhase.Playing,
+                    answers = state.answers - id,
+                    results = state.results - id,
+                    revealed = state.revealed - id,
+                    reviewing = true,
+                    practiceWork = emptyMap(),
+                    rounds = state.rounds + (id to state.round(id) + 1),
+                    checkFailed = false,
+                )
+            } else {
+                state.copy(missedTry = null)
+            }
         }
 
         LessonAction.KnowThis -> {
@@ -227,17 +261,21 @@ fun reduce(
 /** Under a first miss, the learner's first change to their answer does what Try again does. */
 private fun LessonPlayerState.selectAnswer(action: LessonAction.SelectAnswer): LessonPlayerState {
     if (phase != LessonPhase.Playing) return this
+    if (currentStep?.practice != null) {
+        if (action.stepId != currentStep?.id || bridge || answers[action.stepId] == action.answer) return this
+    }
     val changed = if (answers[action.stepId] == action.answer) this else copy(missedTry = null)
     val answer = action.answer ?: return changed.copy(answers = answers - action.stepId, checkFailed = false, checkIssue = null)
     return changed.copy(answers = answers + (action.stepId to answer))
 }
 
 private fun LessonPlayerState.continueFrom(now: Long): LessonPlayerState {
-    if (phase == LessonPhase.Feedback) return advance(now)
+    if (phase == LessonPhase.Feedback) return (original ?: this).advance(now)
 
     val step = currentStep ?: return this
 
     if (phase != LessonPhase.Playing) return this
+    if (bridge) return copy(startedPractices = startedPractices + step.id, stepStartedAt = now)
     if (step.isReadStep) return continueReading(now)
 
     return this
@@ -291,7 +329,8 @@ private fun LessonPlayerState.resumeFrom(
     if (available.queue.isEmpty()) return this
 
     val resumed = available.resume(answers, now, place).copy(run = run, unavailableStepIds = unavailable)
-    val changed = (this.answers.keys + resumed.answers.keys).filter { this.answers[it] != resumed.answers[it] }
+    val changed = (this.answers.keys + resumed.answers.keys).filterTo(mutableSetOf()) { this.answers[it] != resumed.answers[it] }
+    if (resumed.practiceWork != practiceWork) resumed.currentStep?.id?.let { changed.add(it) }
     val restarted = resumed.copy(rounds = resumed.rounds + changed.associateWith { round(it) + 1 })
     return if (restore != null) restarted.skipSkill(restore.skill, opening = true, now = now) else restarted
 }

@@ -41,10 +41,14 @@ import com.zoonk.android.feature.activities.ActivityReadout
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ActivitySlider
 import com.zoonk.android.feature.activities.PLOT_RIGHT
+import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.SnapRange
+import com.zoonk.android.feature.activities.controlAnswer
+import com.zoonk.android.feature.activities.controls
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.activities.plotStart
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.ui.components.niceTicks
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
@@ -102,19 +106,32 @@ private fun FormulaModelBoard(
     // A checked model with nothing kept starts at the check's inputs, which puts the expected point on the drawn curve
     // (main's `startingModel`). Before Check it never does: those inputs would read out the expected value.
     val answered =
-        numeric
+        props.answer.controls ?: numeric
             ?.inputs
             ?.takeIf { props.isChecked }
             .orEmpty()
             .associate { it.name to it.`value` }
-    var sliders by rememberSaveable {
+    val saved = restoredWork("local") { emptyMap<String, ModelValues>() }
+    var localSliders by rememberSaveable {
         mutableStateOf(
             startingValues(fields.variables).mapValues { (name, start) ->
-                answered[name] ?: start
+                answered[name] ?: saved["sliders"]?.get(name) ?: start
             },
         )
     }
-    var events by rememberSaveable { mutableStateOf(eventsOff(fields).mapValues { (name, off) -> answered[name] ?: off }) }
+    var localEvents by rememberSaveable {
+        mutableStateOf(
+            eventsOff(fields).mapValues { (name, off) ->
+                answered[name]
+                    ?: saved["events"]?.get(name)
+                    ?: off
+            },
+        )
+    }
+    val controlled = content.practice != null && numeric != null
+    if (!controlled) ReportWork("local", mapOf("sliders" to localSliders, "events" to localEvents))
+    val sliders = if (controlled) startingValues(fields.variables).mapValues { (k, v) -> answered[k] ?: v } else localSliders
+    val events = if (controlled) eventsOff(fields).mapValues { (k, v) -> answered[k] ?: v } else localEvents
     val view = remember(sliders, events) { modelView(fields, axis, charted, sliders, events) }
     val askedOutput = numeric?.let { askedOutputId(fields, it.output) }
     val places = props.roundedAnswer?.places?.toInt()
@@ -124,9 +141,13 @@ private fun FormulaModelBoard(
     val formatX = { value: Double -> formatAmount(value, locale, axis.unit) }
     val readouts = readouts(charted, view, formatOutput)
     val update = { nextSliders: ModelValues, nextEvents: ModelValues ->
-        sliders = nextSliders
-        events = nextEvents
-        if (numeric != null) props.onAnswerChange(formulaValue(fields, nextSliders + nextEvents, numeric.output)?.let(::numericAnswer))
+        localSliders = nextSliders
+        localEvents = nextEvents
+        if (numeric != null && content.practice != null) {
+            props.onAnswerChange(controlAnswer(nextSliders + nextEvents))
+        } else if (numeric != null) {
+            props.onAnswerChange(formulaValue(fields, nextSliders + nextEvents, numeric.output)?.let(::numericAnswer))
+        }
     }
     val compared = view.compared?.let { (x, y) -> formatX(x) to formatOutput(charted, y) }
 
@@ -158,6 +179,7 @@ private fun FormulaModelBoard(
                 val formatY = { tick: Double -> formatAmount(tick, locale, charted.unit, compact = short) }
                 val inset = plotStart(ticks.map(formatY))
                 FormulaChart(
+                    practice = controlled,
                     ticks = ticks,
                     formatY = formatY,
                     axis = axis,
@@ -165,7 +187,7 @@ private fun FormulaModelBoard(
                     view = view,
                     expected =
                         numeric?.let { check ->
-                            props.expected.numericValue?.takeIf { props.isChecked }?.let { y ->
+                            props.expected.numericValue?.takeIf { props.isChecked && !controlled }?.let { y ->
                                 AnswerPoint(
                                     x = answerX(check.inputs, axis),
                                     y = y,
@@ -370,6 +392,7 @@ private data class AnswerPoint(
 /** Main's `ActivityFormulaChart`: the plotted output across the axis slider, with its start or before curve dashed and the change between them. */
 @Composable
 private fun FormulaChart(
+    practice: Boolean,
     ticks: List<Double>,
     formatY: (Double) -> String,
     axis: ModelVariable,
@@ -398,7 +421,7 @@ private fun FormulaChart(
         xTicks = listOf(axis.min, axis.max),
         formatY = formatY,
         formatX = formatX,
-        area = CHART_AREA * density.fontScale.coerceIn(1f, MAX_CHART_GROWTH),
+        area = (if (practice) 62.dp else CHART_AREA) * density.fontScale.coerceIn(1f, MAX_CHART_GROWTH),
     ) {
         // The earlier curve stays in sight over the filled area under the current one.
         if (view.yDomain.start >= 0) area(view.current, soft)

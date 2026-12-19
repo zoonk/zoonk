@@ -160,6 +160,10 @@ data class LessonPlayerState(
     val skillRestore: SkillRestore? = null,
     val resumedPlace: LessonPlace? = null,
     val localPlace: LessonPlace? = null,
+    val startedPractices: Set<String> = emptySet(),
+    val practiceWork: Map<String, String> = emptyMap(),
+    val notebook: Boolean = false,
+    val original: LessonPlayerState? = null,
 ) {
     val currentStep: LessonStep? get() = queue.getOrNull(position)?.let(steps::get)
 

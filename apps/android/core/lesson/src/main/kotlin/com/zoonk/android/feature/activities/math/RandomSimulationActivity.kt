@@ -70,6 +70,7 @@ import com.zoonk.android.feature.activities.SnapRange
 import com.zoonk.android.feature.activities.choiceId
 import com.zoonk.android.feature.activities.hashSeed
 import com.zoonk.android.feature.activities.measureLine
+import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.ui.components.LinearScale
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.niceTicks
@@ -143,7 +144,7 @@ private fun ChanceSimulation(
     props: ActivityProps,
 ) {
     val locale = currentLocale()
-    var runIndex by rememberSaveable { mutableIntStateOf(0) }
+    var runIndex by rememberWork("runIndex") { mutableIntStateOf(0) }
     val running = props.phase != ActivityPhase.Answering
     val seed = hashSeed(seedText) + runIndex
     val runs = fields.runs.toInt()
@@ -339,8 +340,8 @@ private fun SamplingSimulation(
 ) {
     val locale = currentLocale()
     val sizes = fields.sampleSizes.map { it.toInt() }
-    var sizeIndex by rememberSaveable { mutableIntStateOf(sizes.size - 1) }
-    var runIndex by rememberSaveable { mutableIntStateOf(0) }
+    var sizeIndex by rememberWork("sizeIndex", valid = { it in sizes.indices }) { mutableIntStateOf(sizes.size - 1) }
+    var runIndex by rememberWork("runIndex") { mutableIntStateOf(0) }
     val smallest = sizes.firstOrNull() ?: 1
     val size = sizes.getOrNull(sizeIndex) ?: smallest
     val runs = fields.runs.toInt()

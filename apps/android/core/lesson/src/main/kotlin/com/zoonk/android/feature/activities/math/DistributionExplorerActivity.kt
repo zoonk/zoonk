@@ -36,10 +36,14 @@ import com.zoonk.android.feature.activities.ActivityPlaceHandle
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityReadout
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.SnapRange
 import com.zoonk.android.feature.activities.activityCanvasColor
+import com.zoonk.android.feature.activities.controlAnswer
+import com.zoonk.android.feature.activities.controls
 import com.zoonk.android.feature.activities.measureLine
 import com.zoonk.android.feature.activities.numericAnswer
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.feature.player.steps.allowed
 import com.zoonk.android.ui.components.LinearScale
 import com.zoonk.android.ui.format.currentLocale
@@ -71,8 +75,12 @@ private fun DistributionExplorerActivity(props: ActivityProps) {
     val locale = currentLocale()
     // A right answer was read with the handles on the right range, so a reopened curve puts them back there.
     val starting = if (props.isCorrect == true) fields.target else fields.handles
-    var handles by rememberSaveable { mutableStateOf(starting.from to starting.to) }
+    val saved = restoredWork("localHandles") { starting }
+    var handles by rememberSaveable {
+        mutableStateOf((props.answer.controls?.get("from") ?: saved.from) to (props.answer.controls?.get("to") ?: saved.to))
+    }
     val (low, high) = handles
+    ReportWork("localHandles", Interval(low, high))
     val domain = distributionDomain(fields).let { snapDomain(it, handleStep(fields, it)) }
     val step = handleStep(fields, distributionDomain(fields))
     val ends = farEnds(distribution)
@@ -88,7 +96,9 @@ private fun DistributionExplorerActivity(props: ActivityProps) {
     val withUnit = { value: Double -> formatAmount(value, locale, fields.unit) }
     val change = { next: Pair<Double, Double> ->
         handles = next
-        if (content.check is NumericCheckValue) {
+        if (content.practice != null && content.check is NumericCheckValue) {
+            props.onAnswerChange(controlAnswer(mapOf("from" to next.first, "to" to next.second)))
+        } else if (content.check is NumericCheckValue) {
             props.onAnswerChange(
                 numericAnswer(percentBetween(distribution, Interval(next.first, next.second))),
             )

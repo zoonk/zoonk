@@ -47,8 +47,10 @@ import com.zoonk.android.feature.activities.ActivityReadout
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.AskedTotal
 import com.zoonk.android.feature.activities.PlaceOrientation
+import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.activityReadoutStyle
 import com.zoonk.android.feature.activities.hidesAskedTotal
+import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.ui.components.LinearScale
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
@@ -78,8 +80,21 @@ private fun AreaModelActivity(props: ActivityProps) {
         }
     val locale = currentLocale()
     val starting = given.map { sideCuts(it.parts, it.total) }
-    var cuts by rememberSaveable { mutableStateOf(starting.map { it.cuts }) }
+    val saved = restoredWork("sides") { starting }
+    var cuts by rememberSaveable {
+        mutableStateOf(
+            (
+                saved.takeIf {
+                    it.size == starting.size &&
+                        it.zip(starting).all { (a, b) ->
+                            a.cuts.size == b.cuts.size
+                        }
+                } ?: starting
+            ).map { it.cuts },
+        )
+    }
     val sides = starting.zip(cuts) { side, sideCuts -> side.copy(cuts = sideCuts) }
+    ReportWork("sides", sides)
     val values = pieces(sides.map { cutsToParts(it.cuts, it.total) })
     val total = values.sum()
     val hidesTotal = hidesAskedTotal(content.check, props.phase)

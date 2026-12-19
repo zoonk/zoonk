@@ -195,4 +195,15 @@ Marks the learner's answer as wrong. -->
     <string name="player_not_found_description">The link may be old or mistyped.</string>
     <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
     <string name="player_latin_letters">Latin letters</string>
+    <string name="player_in_practice">In practice</string>
+    <string name="player_see_result">See result</string>
+    <string name="player_show_solution">Show solution</string>
+    <string name="player_decrease">Decrease %1$s</string>
+    <string name="player_increase">Increase %1$s</string>
+    <string name="player_total">Total</string>
+    <string name="player_left">Left to allocate</string>
+    <string name="player_allocated">%1$s of %2$s allocated</string>
+    <string name="player_remaining">%1$s left to allocate.</string>
+    <string name="player_over">You’re %1$s over the total.</string>
+    <string name="player_full">You’ve allocated the full amount.</string>
 </resources>

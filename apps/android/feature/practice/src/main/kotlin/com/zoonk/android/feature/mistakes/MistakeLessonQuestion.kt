@@ -40,6 +40,7 @@ import com.zoonk.android.feature.player.ShownVerdict
 import com.zoonk.android.feature.player.actionLabel
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.isMatchBoard
+import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.explains
 import com.zoonk.android.feature.player.language.PromptAudioBarButton
@@ -141,6 +142,14 @@ internal fun MistakeLessonQuestion(
     val stepKeys = remember { StepKeys() }
     val actions =
         object : StepActions {
+            override fun hint(stepId: String) = viewModel.showHint(stepId)
+
+            override fun editPractice(
+                stepId: String,
+                key: String,
+                value: String,
+            ) = viewModel.editPractice(stepId, key, value)
+
             override fun select(answer: LessonAnswer?) = viewModel.selectLesson(answer)
 
             override fun takeKeyPicks(pick: ((LessonAnswer?) -> Unit)?) = stepKeys.takePicks(pick)
@@ -283,7 +292,7 @@ internal fun MistakeLessonQuestion(
                     )
                 }
                 TaskActions(ask = ask) { width ->
-                    if (!checked && offer != null) {
+                    if (!checked && offer != null && task.step.practice == null) {
                         NotSureButton(
                             onClick = { viewModel.checkLesson(dontKnow = true) },
                             enabled = lesson.phase != LessonPhase.Checking,
