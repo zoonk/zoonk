@@ -1,6 +1,7 @@
-import "server-only";
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
+import "server-only";
 import { prisma } from "@zoonk/db";
+import { loadLessonLens } from "../../profile/sayings/_utils/lesson-lens";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { listPlannerTemplates } from "../activities/writer-templates";
 import { getLessonAudience, getLessonCountry } from "../content-country";
@@ -222,20 +223,22 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
     lessonId,
   };
 
-  const [{ material, sources }, chapterLessons, exams, shortAnswers, data] = await Promise.all([
-    loadLessonDocuments({
-      ...goalsOf,
-      query: [lesson.title, lesson.description, lesson.canDo, ...prompt.skills].join(" "),
-    }),
-    loadChapterLessons({
-      chapterId: getSiblingsChapterId(lesson),
-      lessonId,
-      ownerId: lesson.ownerId,
-    }),
-    loadLessonExams({ ...goalsOf, language: lesson.language }),
-    loadLessonShortAnswers({ ...goalsOf, language: lesson.language }),
-    loadLessonDataTables(lessonId),
-  ]);
+  const [{ material, sources }, chapterLessons, exams, shortAnswers, lens, data] =
+    await Promise.all([
+      loadLessonDocuments({
+        ...goalsOf,
+        query: [lesson.title, lesson.description, lesson.canDo, ...prompt.skills].join(" "),
+      }),
+      loadChapterLessons({
+        chapterId: getSiblingsChapterId(lesson),
+        lessonId,
+        ownerId: lesson.ownerId,
+      }),
+      loadLessonExams({ ...goalsOf, language: lesson.language }),
+      loadLessonShortAnswers({ ...goalsOf, language: lesson.language }),
+      loadLessonLens({ goalsOf, ownerId: lesson.ownerId }),
+      loadLessonDataTables(lessonId),
+    ]);
 
   return {
     homeChapterId: lesson.homeChapterId,
@@ -247,6 +250,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       country,
       data: data.length > 0 ? data : undefined,
       exams: material.length > 0 ? [] : exams,
+      lens,
       level: lesson.level,
       material: material.length > 0 ? formatMaterialPages(material) : undefined,
       practitioner: audience === "practitioner",

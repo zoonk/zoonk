@@ -2,7 +2,7 @@ import "server-only";
 import { type LearnerNeeds } from "@zoonk/ai/tasks/tutor/learner-needs";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { type AddressForm } from "@zoonk/db/enums";
-import { MAX_SAYINGS_IN_PROMPT } from "../../profile/sayings/saying-contract";
+import { readLessonPreferences } from "../../profile/sayings/_utils/lesson-lens";
 
 /**
  * The newest sayings that reach the goal the question was asked in (`goalId`), oldest first, word
@@ -22,17 +22,12 @@ export async function getTutorNeeds({
   const [profile, conditions, latestSayings] = await Promise.all([
     client.userLearningProfile.findUnique({ where: { userId } }),
     client.learnerCondition.findMany({ orderBy: { condition: "asc" }, where: { userId } }),
-    client.learnerSaying.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { text: true },
-      take: MAX_SAYINGS_IN_PROMPT,
-      where: { OR: [{ goalId: null }, ...(goalId ? [{ goalId }] : [])], removedAt: null, userId },
-    }),
+    readLessonPreferences({ client, goalId, userId }),
   ]);
 
   const needs = {
     note: conditions.find(({ condition }) => condition === "other")?.note ?? null,
-    sayings: latestSayings.map(({ text }) => text).toReversed(),
+    sayings: latestSayings.map(({ text }) => text),
     variants: conditions
       .filter(({ condition }) => condition !== "motor")
       .map(({ condition }) => condition),

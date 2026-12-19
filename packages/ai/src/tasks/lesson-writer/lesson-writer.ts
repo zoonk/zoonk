@@ -174,7 +174,7 @@ export async function writeLessonDraft(params: WriteLessonDraftParams) {
         providerOptions,
         reasoning,
       }),
-    libraryInput: true,
+    libraryInput: !params.lens?.length,
     systemPrompt: instructions,
     task: "lesson-writer",
   });

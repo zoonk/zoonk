@@ -4,6 +4,7 @@ import { formatLocalContext, formatMoneyContext } from "../_utils/language-conte
 import { formatDataTables } from "../_utils/lesson-data";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
+import { type LessonLens, formatLessonLens } from "../_utils/lesson-lens";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
@@ -20,6 +21,7 @@ import { getWrittenKinds } from "./written-lesson-schema";
 type LessonActivityTemplate = { id: string; description: string; schema: string };
 
 export type LessonWritingContext = {
+  lens?: LessonLens;
   practitioner?: boolean;
   language: string;
   country: string | null;
@@ -158,7 +160,7 @@ LANGUAGE: ${getPromptLanguageName({ language: context.language, region: context.
 ${formatLocalContext({ country: context.country, language: context.language, shared: !context.material })}
 ${formatMoneyContext({ country: context.country, language: context.language })}
 ${formatCast({ country: context.country, language: context.language, seed: `${context.courseTitle}:${spec.title}` })}
-LEVEL: ${context.level}
+${formatLessonLens(context.lens)}LEVEL: ${context.level}
 COURSE_TITLE: ${context.courseTitle}
 CHAPTER_TITLE: ${context.chapterTitle}
 LESSON_TITLE: ${spec.title}

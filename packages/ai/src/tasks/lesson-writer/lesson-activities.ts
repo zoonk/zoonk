@@ -116,7 +116,7 @@ export async function writeLessonActivities(params: WriteLessonActivitiesParams)
         providerOptions,
         reasoning,
       }),
-    libraryInput: true,
+    libraryInput: !params.lens?.length,
     systemPrompt: instructions,
     task: "lesson-activities",
   });

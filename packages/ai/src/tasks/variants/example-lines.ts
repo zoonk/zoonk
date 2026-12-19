@@ -48,6 +48,7 @@ export type GenerateExampleLinesParams = {
   /** Already limited to the categories this task may read. */
   facts: string[];
   goal: string | null;
+  preferences?: string[];
   /** This lesson's first, then the learner's latest from other lessons. */
   earlierLines?: readonly string[];
   /** "learner" when they're in the lesson now, "later" when written ahead in the background. */
@@ -90,6 +91,7 @@ ${formatUntrustedInput({
   EARLIER_LINES: params.earlierLines?.map((line) => `- ${line}`).join("\n") || "none",
   FACTS: params.facts.map((fact) => `- ${fact}`).join("\n") || "none",
   GOAL: params.goal ?? "none",
+  PREFERENCES: JSON.stringify(params.preferences ?? []),
 })}
   `;
 }

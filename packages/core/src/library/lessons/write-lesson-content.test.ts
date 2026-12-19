@@ -379,12 +379,33 @@ describe(writeLessonContent, () => {
       planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0, stage: 1 }),
     ]);
 
+    const other = await goalFixture({ userId: user.id });
+
+    await prisma.learnerSaying.createMany({
+      data: [
+        { source: "settings", text: "Use football examples", userId: user.id },
+        { goalId: goal.id, source: "settings", text: "Use tables", userId: user.id },
+        { goalId: other.id, source: "settings", text: "Use charts", userId: user.id },
+        {
+          removedAt: new Date(),
+          source: "settings",
+          text: "Use cooking examples",
+          userId: user.id,
+        },
+      ],
+    });
+
     await learnerSourceFixture({ goalId: goal.id, sourceId: slides.id, userId: user.id });
     mockDraft(writtenTemperatureLesson());
 
     await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
       { check: { cite: true, review: false }, status: "published" },
     );
+
+    expect(vi.mocked(writeLessonDraft).mock.calls.at(-1)?.[0].lens).toStrictEqual([
+      { form: null, text: "Use football examples" },
+      { form: null, text: "Use tables" },
+    ]);
 
     expect(vi.mocked(writeLessonDraft).mock.calls.at(-1)?.[0].material).toContain(
       '<page ref="S1:2" of="Class 3, slide 2">',
