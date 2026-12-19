@@ -12,15 +12,22 @@ type ExamBlueprintLookup = {
 export async function findExamBlueprintStep({
   contentCountry,
   identity,
+  linkedBlueprintId,
   searchTerms,
 }: {
   contentCountry: string | null;
   identity: ExamIdentity;
+  linkedBlueprintId: string | null;
   searchTerms: string[];
 }): Promise<ExamBlueprintLookup> {
   "use step";
 
-  const blueprint = await findSameExam({ contentCountry, request: identity, searchTerms });
+  const blueprint = await findSameExam({
+    contentCountry,
+    linkedBlueprintId,
+    request: identity,
+    searchTerms,
+  });
 
   if (!blueprint) {
     return {
