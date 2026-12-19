@@ -654,4 +654,19 @@ describe(keepStatedSentences, () => {
     expect(kept.topics).toStrictEqual([sentences, "Придуманная тема. Совсем"]);
     expect(kept.topicHeadings).toStrictEqual([{ firstTopic: sentences, name: "Оптика" }]);
   });
+
+  it("never cuts an item at its number's own period", () => {
+    const subject = {
+      ...blueprintExtraction().subjects[0]!,
+      passages: [],
+      topicHeadings: [],
+      topics: ["1. Photosynthesis"],
+    };
+
+    const text = "page 1\nBiology syllabus\nPhotosynthesis";
+
+    expect(
+      keepStatedSentences({ documents: [{ sourceId: "syllabus", text }], subject }).topics,
+    ).toStrictEqual(["1. Photosynthesis"]);
+  });
 });

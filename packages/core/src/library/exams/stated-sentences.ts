@@ -1,13 +1,22 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
+import { ITEM_NUMBER } from "@zoonk/utils/string";
 import { type ExtractionDocument, findStatedTopics } from "./blueprint-passages";
 
 type BlueprintSubject = BlueprintExtraction["subjects"][number];
 
 const SENTENCE_END = /\.\s+/gu;
 
-/** "3.6.10 A. B. C" as "3.6.10 A. B", then "3.6.10 A": its leading sentences, longest first. */
+/**
+ * "3.6.10 A. B. C" as "3.6.10 A. B", then "3.6.10 A": its leading sentences, longest first. The
+ * item number's own period ("1. Photosynthesis") ends no sentence.
+ */
 function toLeadingSentences(topic: string): string[] {
-  return [...topic.matchAll(SENTENCE_END)].map((end) => topic.slice(0, end.index)).toReversed();
+  const start = ITEM_NUMBER.exec(topic)?.[0].length ?? 0;
+
+  return [...topic.matchAll(SENTENCE_END)]
+    .filter((end) => end.index > start)
+    .map((end) => topic.slice(0, end.index))
+    .toReversed();
 }
 
 /**
