@@ -1,4 +1,9 @@
+import {
+  PRACTICE_PROMPT_CHARACTERS,
+  countScreenCharacters,
+} from "@zoonk/ai/tasks/_utils/screen-length";
 import { replaceMath } from "@zoonk/utils/math-spans";
+import { getFirstSentence } from "@zoonk/utils/string";
 
 /**
  * Lessons are read by everyone in short sentences. On the pipeline eval's 10 lessons (Dec 2026),
@@ -64,4 +69,15 @@ export function findLongSentences({
   return replaceMath(text, () => "x")
     .split(SENTENCE_END)
     .filter((sentence) => isLong({ language: base, sentence }));
+}
+
+export function practicePromptProblem(text: string, language: string): string | null {
+  const prompt = text.trim();
+
+  return !prompt ||
+    /[\r\n]/u.test(prompt) ||
+    countScreenCharacters(prompt) > PRACTICE_PROMPT_CHARACTERS ||
+    getFirstSentence(prompt, language) !== prompt
+    ? `practice: Write the prompt as one sentence starting with a verb, at most ${PRACTICE_PROMPT_CHARACTERS} characters. Move case details into visible tool fields for replay.`
+    : null;
 }

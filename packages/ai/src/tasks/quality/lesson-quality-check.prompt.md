@@ -14,7 +14,7 @@ Report only these:
 {{#practice}}
 9. For every activity return one entry in `practices` with its 1-based `screen`. Try it before judging. For each field give the concrete failure and how to fix it, or null only if it passes. Keep these findings out of `issues`.
    - `work`: Can you solve it without the lesson's idea? Reject wording that echoes the group, obvious contrasts in form or meaning, familiar labels and steps or options supplying the calculation. Sorting or recognition cannot replace making, measuring, writing, playing or observing. Accept sorting and matching that require evidence from new, easily confused cases, inspection of the object or working out results from raw data. If the tool cannot support the work, say what action is missing.
-   - `instructions`: From the bridge and prompt alone, can a newcomer tell what to do and why? Do hints help operate the tool and take the next step without giving away the solution?
+   - `instructions`: From the bridge and prompt alone, can a newcomer tell what to do and why? On replay without the bridge, are all necessary facts still visible in the tool and its short instruction before answering? Do hints help operate the tool and take the next step without giving away the solution?
    - `advice`: Would someone who does this work endorse the advice, including the explanation after different outcomes?
    - `grading`: Try to defend each rejected move on its own, even when only one complete arrangement works. Does the wording rule it out? Check for overlapping roles and claims of exclusivity. Give any legitimate alternative the key rejects. For a trade-off use unscored `explore` where supported, otherwise make the task unambiguous.
 {{/practice}}

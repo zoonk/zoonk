@@ -1,6 +1,7 @@
 import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
 import { getActivityExpected } from "../../activities/activity-expected";
 import { type ActivityStepContent } from "../../activities/activity-templates";
+import { practicePromptProblem } from "../../quality/_utils/reading-level";
 
 function numbers(text: string, locale: string) {
   const tokens =
@@ -73,7 +74,7 @@ export function practiceAnswerProblem({
     return "practice: Include a bridge and two or three hints.";
   }
 
-  const problem = choiceProblem(content, locale);
+  const problem = practicePromptProblem(content.prompt, locale) ?? choiceProblem(content, locale);
 
   if (problem) {
     return problem;

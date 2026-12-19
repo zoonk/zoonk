@@ -60,7 +60,7 @@ function runner(expectedOutput = "2") {
       solution: "const start = -3;\nconst rise = 5;\nconsole.log(start + rise);",
       starterCode: "const start = -3;\nconst rise = 5;\nconsole.log(start - rise);",
     },
-    prompt: "Fix the last line so it prints the temperature after the rise.",
+    prompt: "Fix the rise and run the code.",
   };
 }
 
@@ -263,7 +263,11 @@ describe(advanceLessonActivitiesDraft, () => {
     mockPlan([{ activityTemplate: "chartReader", index: PRACTICE }]);
 
     mockWrite(
-      { ...chartReader, data: { observations: observations.map(({ id }) => id), table: table.id } },
+      {
+        ...chartReader,
+        data: { observations: observations.map(({ id }) => id), table: table.id },
+        prompt: "Measure each rise.",
+      },
       "chartReader",
     );
 

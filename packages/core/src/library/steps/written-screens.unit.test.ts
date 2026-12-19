@@ -20,6 +20,12 @@ function screenAt(index: number) {
   return screen;
 }
 
+function convertPracticePrompt(prompt: string) {
+  const content = JSON.stringify({ ...numberLineActivity, prompt });
+  const screen = drawnScreen({ content, kind: "activity", template: "numberLine" });
+  return toStepContent(screen, { allowImage: false, language: "pt" });
+}
+
 describe(toStepContent, () => {
   it("refuses a newly written activity without its bridge and hints", () => {
     const content = JSON.stringify({ ...numberLineActivity, practice: undefined });
@@ -28,6 +34,17 @@ describe(toStepContent, () => {
     expect(
       toStepContent(drawnScreen(activity), { allowImage: false, language: "en" }),
     ).toMatchObject({ ok: false });
+  });
+
+  it("keeps a long setup and a second instruction out of the tool title", () => {
+    expect(convertPracticePrompt("Distribua os R$ 2.400.").ok).toBe(true);
+    expect(convertPracticePrompt("Arraste o ponto. Veja onde para.").ok).toBe(false);
+
+    expect(
+      convertPracticePrompt(
+        "Arraste o ponto da manhã até a temperatura que o termômetro marca ao meio-dia.",
+      ).ok,
+    ).toBe(false);
   });
 
   it("allows a stated output target but keeps the control setting out of the bridge and hints", () => {
@@ -85,11 +102,13 @@ describe(toStepContent, () => {
           })),
         },
         practice,
+        prompt: "Group the changes.",
       },
       {
         ...fixtures.stepSolver,
         check: { ...numberLineActivity.check, answer: solver.steps.at(-1)?.value },
         practice,
+        prompt: "Choose each operation.",
       },
       {
         ...fixtures.stepSolver,
@@ -104,6 +123,7 @@ describe(toStepContent, () => {
           })),
         },
         practice,
+        prompt: "Choose each operation.",
       },
     ];
 
@@ -127,7 +147,12 @@ describe(toStepContent, () => {
       bridge: { text: "It moves BY STEPS. Listen for the change.", title: "Listen to the tune" },
     };
 
-    const content = JSON.stringify({ ...fixtures.notationPlayer, practice });
+    const content = JSON.stringify({
+      ...fixtures.notationPlayer,
+      practice,
+      prompt: "Play the notes.",
+    });
+
     const activity = drawnScreen({ content, kind: "activity", template: "notationPlayer" });
 
     expect(toStepContent(activity, { allowImage: false, language: "en" }).ok).toBe(false);
