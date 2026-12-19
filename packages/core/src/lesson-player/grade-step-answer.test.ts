@@ -256,6 +256,52 @@ describe(gradeStepAnswer, () => {
     });
   });
 
+  it("gives the lamp states in words on a miss while keeping the numeric solution", () => {
+    const states = [
+      { label: "Off", value: 0 },
+      { label: "On", value: 1 },
+    ];
+
+    const step = activityStep({
+      check: {
+        answer: 1,
+        explanation: "Connect the wire.",
+        inputs: [{ name: "wire", value: 1 }],
+        kind: "numeric",
+        output: "lamp",
+        question: "Light the lamp",
+        tolerance: { kind: "absolute", value: 0 },
+      },
+      fields: {
+        outputs: [{ formula: "wire", id: "lamp", label: "Lamp", states }],
+        shapes: {
+          alt: "A lamp",
+          items: [{ kind: "ellipse", rx: "10+wire", ry: "10", x: "80", y: "80" }],
+        },
+        variables: [{ initial: 0, label: "Wire", max: 1, min: 0, name: "wire", step: 1 }],
+      },
+      practice: activityContentFixtures.sheet.practice,
+      prompt: "Light the lamp",
+      template: "formulaModel",
+    });
+
+    expect(
+      gradeStepAnswer({
+        answer: {
+          answer: { inputs: [{ name: "wire", value: 0 }], kind: "inputs" },
+          kind: "activity",
+        },
+        language: "en",
+        step,
+      }),
+    ).toMatchObject({
+      answerText: "Off",
+      correctAnswer: "On",
+      expected: { kind: "numeric", value: 1 },
+      isCorrect: false,
+    });
+  });
+
   it("grades a numeric activity within its tolerance with the check's explanation", () => {
     const activity = activityStep(playableStepContent.activity);
 

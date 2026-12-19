@@ -103,7 +103,7 @@ class ActivityRenderer(
     val keyPick: ((ActivityStepContent, Int) -> ActivityAnswer?)? = null,
     val explain: ActivityExplain? = null,
     val practice: PracticeTool = PracticeTool(),
-    val numericQuestionAsTitle: Boolean = false,
+    val numericQuestionAsTitle: (ActivityStepContent) -> Boolean = { false },
 )
 
 class PracticeTool(

@@ -54,6 +54,13 @@ export type CheckContent<TFields> = {
   prompt?: string;
 };
 
+type NumericReading = {
+  answer: ActivityAnswer;
+  check: NumericCheck;
+  language: string;
+  value: number;
+};
+
 type Exploration<T> = { answerText?: string; readings: T; valid: boolean; complete: boolean };
 
 type PracticeCues<TFields> = { fields: TFields; lines: string[]; locale: string; prompt: string };
@@ -62,6 +69,10 @@ type ActivityTemplateHooks<TFields, T> = {
   cueProblem?: (cues: PracticeCues<TFields>) => string | null;
   controls?: {
     exact?: boolean;
+    formatReading?: (
+      fields: TFields,
+      reading: NumericReading,
+    ) => { answerText: string | null; correctAnswer: string | null } | undefined;
     solution: (
       fields: TFields,
       check: NumericCheck,
@@ -204,6 +215,10 @@ export function defineActivityTemplate<
     content: buildContentSchema(definition.id, fields),
     controls: controls && {
       exact: controls.exact,
+      formatReading: (input: unknown, reading: NumericReading) => {
+        const parsed = controls.formatReading && parseFields(input);
+        return parsed ? controls.formatReading?.(parsed, reading) : undefined;
+      },
       solution: (input: unknown, check: NumericCheck, purpose: "hints" | "reveal") => {
         const parsed = parseFields(input);
         return parsed ? controls.solution(parsed, check, purpose) : undefined;

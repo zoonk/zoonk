@@ -1,5 +1,9 @@
 import SwiftUI
 
+extension FormulaModelFields {
+  var entry: Variable? { variables.first { $0.control == .answer } }
+}
+
 enum ChartsActivities {
   static let renderers: [ActivityRenderer] = [
     ActivityRenderer(template: "chartReader") { context, fields in
@@ -54,6 +58,7 @@ enum ChartsActivities {
     ),
     ActivityRenderer(
       template: "formulaModel", preview: { _ in true }, reading: formulaModel,
+      numericQuestionAsTitle: { $0.entry != nil }, readingText: modelReadingText,
       canvas: { context, fields in
         FormulaModelCanvas(context: context, fields: fields)
       }),
@@ -137,6 +142,25 @@ enum ChartsActivities {
 }
 
 extension ChartsActivities {
+  fileprivate static func modelReadingText(
+    _ content: ActivityStepContent, _ answer: ActivityAnswer, _ value: Double
+  ) -> (answer: String?, correct: String?)? {
+    guard case .numeric(_, let expected, _, _, _, let inputs, let output) = content.check,
+      let fields = try? content.fields(as: FormulaModelFields.self)
+    else { return nil }
+    if let entry = fields.entry, let typed = answer.positions?[entry.name],
+      let target = inputs?.first(where: { $0.name == entry.name })?.value
+    {
+      return (
+        ActivityNumberFormat.format(typed, unit: entry.unit),
+        typed == target ? nil : ActivityNumberFormat.format(target, unit: entry.unit)
+      )
+    }
+    guard let states = (fields.outputs.first { $0.id == output } ?? fields.outputs.first)?.states
+    else { return nil }
+    return (states.first { $0.value == value }?.label, states.first { $0.value == expected }?.label)
+  }
+
   fileprivate static func formulaModel(_ content: ActivityStepContent, _ answer: ActivityAnswer?)
     -> Double?
   {

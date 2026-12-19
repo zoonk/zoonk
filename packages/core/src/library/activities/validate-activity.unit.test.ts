@@ -68,6 +68,33 @@ describe(validateActivity, () => {
     expect(draw("20+300*x*(2-x)")).toMatchObject({ issues: [{ code: "formulaFails" }], ok: false });
   });
 
+  it("requires names for every position and every state the drawing can reach", () => {
+    const names = [
+      { label: "Open", value: 2 },
+      { label: "Closed", value: 0 },
+    ];
+
+    const both = [...names, { label: "Half", value: 1 }];
+
+    const model = (choices: typeof names, states: typeof names) =>
+      validateExploreActivity({
+        fields: {
+          outputs: [{ formula: "x", id: "gate", label: "Gate", states }],
+          shapes: {
+            alt: "A sliding gate",
+            items: [{ kind: "line", x: "10", x2: "20+x*30", y: "20", y2: "20" }],
+          },
+          variables: [{ choices, initial: 0, label: "Lever", max: 2, min: 0, name: "x", step: 1 }],
+        },
+        template: "formulaModel",
+      });
+
+    expect(model(both, both).ok).toBe(true);
+    expect(model(names, both).ok).toBe(false);
+    expect(model(both, names).ok).toBe(false);
+    expect(model([...names, { label: "Half", value: 2 }], both).ok).toBe(false);
+  });
+
   it("requires a visible measuring guide and a goal that needs a control move", () => {
     const check = numericCheck(2, {
       inputs: [
@@ -106,6 +133,33 @@ describe(validateActivity, () => {
     const model = measure("1");
 
     expect(issueCodes(model)).toStrictEqual([]);
+
+    const typed = {
+      ...model,
+      fields: {
+        ...model.fields,
+        shapes: {
+          ...model.fields.shapes,
+          items: [{ kind: "line", x: "10", x2: "20+guide*20", y: "30", y2: "30" }],
+        },
+        variables: model.fields.variables.map((variable) => ({ ...variable, control: "answer" })),
+      },
+    };
+
+    expect(issueCodes(typed)).toStrictEqual([]);
+
+    expect(
+      issueCodes({ ...typed, check: { ...check, inputs: [{ name: "guide", value: 1 }] } }),
+    ).toContain("answerMismatch");
+
+    expect(
+      issueCodes({ ...typed, check: { ...check, inputs: [{ name: "length", value: 2.5 }] } }),
+    ).toContain("answerMismatch");
+
+    expect(
+      issueCodes({ ...typed, fields: { ...typed.fields, shapes: model.fields.shapes } }),
+    ).toContain("formulaFails");
+
     expect(issueCodes(measure("0"))).toStrictEqual(["missingInteraction"]);
 
     expect(

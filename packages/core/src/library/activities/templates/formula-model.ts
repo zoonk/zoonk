@@ -1,3 +1,4 @@
+import { formatMathAnswer } from "@zoonk/utils/math-answer";
 import { z } from "zod";
 import { idSchema, labelSchema, uniqueIdsSchema } from "../../steps/contract/content-schemas";
 import { aimForItems, identifierSchema, outputSchema, variableSchema } from "../activity-schemas";
@@ -14,15 +15,26 @@ const EVENTS_TARGET = 4;
 
 const eventSchema = z.object({ label: labelSchema, name: identifierSchema }).strict();
 
+const namedPositions = z
+  .array(z.strictObject({ label: labelSchema.trim().min(1), value: z.number() }))
+  .min(2);
+
+const modelVariable = variableSchema.extend({
+  choices: namedPositions.optional(),
+  control: z.enum(["stepper", "answer"]).optional(),
+});
+
+const modelOutput = outputSchema.extend({ states: namedPositions.optional() });
+
 const formulaModelFields = z
   .object({
     compareAt: z.number().optional(),
     events: z.array(eventSchema).describe(aimForItems(EVENTS_TARGET)).optional(),
-    outputs: uniqueIdsSchema(outputSchema, { min: 1 }).describe(aimForItems(OUTPUTS_TARGET)),
+    outputs: uniqueIdsSchema(modelOutput, { min: 1 }).describe(aimForItems(OUTPUTS_TARGET)),
     plot: z.object({ x: identifierSchema, y: idSchema }).strict().optional(),
     shapes: shapesSchema.optional(),
     title: labelSchema.optional(),
-    variables: z.array(variableSchema).min(1).describe(aimForItems(VARIABLES_TARGET)),
+    variables: z.array(modelVariable).min(1).describe(aimForItems(VARIABLES_TARGET)),
   })
   .strict();
 
@@ -99,6 +111,35 @@ function modelValue(fields: FormulaModelFields, target: ActivityCheckTarget) {
 export const formulaModelTemplate = defineActivityTemplate({
   checks: ["choice", "numeric"],
   controls: {
+    formatReading: (fields, { answer, check, value, language }) => {
+      const entry = fields.variables.find(({ control }) => control === "answer");
+
+      if (entry && answer.kind === "inputs") {
+        const typed = answer.inputs.find(({ name }) => name === entry.name)?.value;
+        const target = check.inputs?.find(({ name }) => name === entry.name)?.value;
+
+        if (typed !== undefined && target !== undefined) {
+          const write = (number: number) =>
+            formatMathAnswer({ language, unit: entry.unit ?? null, value: number });
+
+          return {
+            answerText: write(typed),
+            correctAnswer: typed === target ? null : write(target),
+          };
+        }
+      }
+
+      const output = fields.outputs.find(({ id }) => id === check.output) ?? fields.outputs[0];
+
+      if (!output?.states) {
+        return;
+      }
+
+      const name = (number: number) =>
+        output.states?.find((state) => state.value === number)?.label ?? null;
+
+      return { answerText: name(value), correctAnswer: name(check.answer) };
+    },
     solution: (fields, check, purpose) => {
       const target = new Map(check.inputs?.map(({ name, value }) => [name, value]));
 
@@ -130,7 +171,7 @@ export const formulaModelTemplate = defineActivityTemplate({
         : null,
   },
   description:
-    "Operate a setup and watch it respond. With `shapes`, a stepped slider can move a part between positions or slide a measuring guide over an exact drawing. Optional on/off switches (`events`) can change which parts appear. Show the effect in the drawing and a live reading, even for a discrete state or count. A numeric practice grades the final reading from the controls, accepting every setting that produces it. The learner can also set their own measured or calculated value on a slider. No free drawing, recorded sequence or option picking as a substitute for operating the setup. For a relationship between numbers use a plot instead.",
+    "Operate a setup and watch it respond. With `shapes`, use named positions for movable parts, a stepper for small counts or a slider for a continuous guide. On/off switches (`events`) can change which parts appear. Show the effect in the drawing, with states in words and quantities in units. A numeric practice grades the final reading from the controls. For a measurement or count the learner types their result. No free drawing, recorded sequence or picking conclusions. For a relationship between numbers use a plot instead.",
   fields: formulaModelFields,
   formulas: (fields) =>
     outputFormulas({
@@ -153,8 +194,10 @@ export const formulaModelTemplate = defineActivityTemplate({
   ],
   verifyCheck: modelProof,
   writtenFields: formulaModelFields.describe(
-    "Use at least one meaningful slider, with a label, initial value, range and step. Events start at 0 and toggle to 1. For practice use a numeric check with one reachable solution in inputs and the graded output id in output. Every setting giving that reading passes. Start outside the tolerance. Ask for the observable outcome in the prompt. Put the meaning of each setting on the controls or drawing, never list solution settings in hints or tell the learner which control position to use. For observation or calculation, let the learner enter the result. Never compute it for them or give it away at a control's limit. If the task requires a test condition, make it necessary for the graded reading. Start the explanation with what the successful state shows and why. " +
-      "For a setup use shapes alone, without plot, compareAt, image or data. Draw the actual parts and their response in 320 × 200 from top left, y down. Use short labels clear of lines, with space on the right. Coordinates, sizes and opacity (0 to 1) are expression strings even for constants. Use slider and event names directly, never output ids. Use when with one control name and its visible values for alternate states. Lines end at (x2, y2), with an optional arrow there. A spectral line takes its wavelength in nm. Rectangles start at the top left, ellipses at their center. Keep sizes positive and everything within bounds at every setting (up to 4096 combinations). Trace every path and its endpoints, including crossings and gaps. Keep labels out of its way. Check alignment, scale and direction at both extremes and each switch state. In alt identify the initial state explicitly. Describe what changes in each item. " +
+    "Give each variable a short label, initial value, range and step. Events start at 0 and toggle to 1. For practice use a numeric check with one reachable solution in inputs and the graded output id in output. Every setting giving that reading passes. Start outside tolerance. Ask for the observable outcome, never a code. Keep solution settings out of hints. Start the explanation with what the successful state shows and why. " +
+      "For drawings choose by meaning, even when the plan says slider. For named positions give the variable choices, one {label,value} for each stop including both ends. For a small whole-number range use control 'stepper' (up to 20 steps). Otherwise omit both for a slider. Use states on each categorical output, one {label,value} for each possible result. Give positions and states short names in words, never a numbered key or a unit. Quantities keep their unit. " +
+      "When the learner must supply a count or measurement, make the last variable control 'answer' with the measurement unit. Omit units for a count, including on the check. For an answer field the active title is check.question. Keep it short and include any required condition. This one blank numeric field replaces the graded readout. Include its value in check.inputs and use it directly in the graded formula, gated by any required test condition. Use an initial placeholder outside tolerance. Never use it in the drawing or other readings. Leave counting and arithmetic to the learner. Keep a separate control that changes the drawing. " +
+      "For a setup use shapes alone, without plot, compareAt, image or data. Draw the actual parts and their response in 320 × 200 from top left, y down. Use short labels clear of lines, with space on the right. Coordinates, sizes and opacity (0 to 1) are expression strings even for constants. Use variable and event names directly, never output ids. Use when with one control name and its visible values for alternate states. Lines end at (x2, y2), with an optional arrow there. A spectral line takes its wavelength in nm. Rectangles start at the top left, ellipses at their center. Keep sizes positive and everything within bounds at every setting (up to 4096 combinations). Trace every path and its endpoints, including crossings and gaps. Keep labels out of its way. Check alignment, scale and direction at both extremes and each switch state. In alt identify the initial state explicitly. Describe what changes in each item. " +
       "For a plot, plot.x names a slider and plot.y an output (default first of each), and compareAt marks an optional x value.",
   ),
 });

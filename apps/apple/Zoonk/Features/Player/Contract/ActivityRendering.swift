@@ -57,6 +57,10 @@ struct ActivityRenderer: Sendable {
   let misses: (@MainActor @Sendable (ActivityStepContent, LessonAnswer?) -> MatchMisses?)?
   let numeric: @MainActor @Sendable (Double, ActivityWork) -> ActivityAnswer
   let reading: (@Sendable (ActivityStepContent, ActivityAnswer?) -> Double?)?
+  let numericQuestionAsTitle: @Sendable (ActivityStepContent) -> Bool
+  let readingText: ReadingText?
+  typealias ReadingText =
+    @Sendable (ActivityStepContent, ActivityAnswer, Double) -> (answer: String?, correct: String?)?
   let resultTitle: @MainActor @Sendable (ActivityStepContent, LessonStepResult) -> String?
   /// Mirrors main's `badge`: none for most templates.
   let badge: ActivityBadge.Rule?
@@ -95,6 +99,8 @@ struct ActivityRenderer: Sendable {
       .numeric(value)
     },
     reading: (@Sendable (ActivityStepContent, ActivityAnswer?) -> Double?)? = nil,
+    numericQuestionAsTitle: (@Sendable (Fields) -> Bool)? = nil,
+    readingText: ReadingText? = nil,
     resultTitle: (@MainActor @Sendable (Fields, LessonStepResult) -> String?)? = nil,
     expected: (@Sendable (Fields) -> ActivityExpectedAnswer?)? = nil,
     grade: (@Sendable (ActivityStepContent, ActivityAnswer) -> Bool)? = nil,
@@ -115,6 +121,13 @@ struct ActivityRenderer: Sendable {
     self.misses = misses
     self.numeric = numeric
     self.reading = reading
+    self.numericQuestionAsTitle = { content in
+      guard let numericQuestionAsTitle, let fields = try? content.fields(as: Fields.self) else {
+        return false
+      }
+      return numericQuestionAsTitle(fields)
+    }
+    self.readingText = readingText
     self.resultTitle = { content, result in
       guard let resultTitle, let fields = try? content.fields(as: Fields.self) else { return nil }
       return resultTitle(fields, result)

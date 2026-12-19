@@ -114,11 +114,6 @@ msgctxt "8RsqoE"
 msgid "No guess yet"
 msgstr "아직 예상하지 않았어요"
 
-#: src/activities/_components/activity-model-sliders.tsx
-msgctxt "9uS9GA"
-msgid "{input}. {output}: {value}"
-msgstr "{input}. {output}: {value}"
-
 #: src/activities/_components/activity-output-readouts.tsx
 msgctxt "4fjyo8"
 msgid "{output}: {value}, {note}."
@@ -1188,6 +1183,11 @@ msgstr "풀이 과정이 {count}개 있어요. 틀린 과정 하나를 고르세
 msgctxt "BxvAfy"
 msgid "The wrong step is step {number}."
 msgstr "풀이 과정의 {number}단계가 틀렸어요."
+
+#: src/activities/formula-model/activity-model-sliders.tsx
+msgctxt "9uS9GA"
+msgid "{input}. {output}: {value}"
+msgstr "{input}. {output}: {value}"
 
 #: src/activities/formula-model/formula-model-activity.tsx
 msgctxt "erkNmC"

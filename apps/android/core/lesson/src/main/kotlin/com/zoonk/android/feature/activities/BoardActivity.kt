@@ -170,7 +170,7 @@ private fun BoardActivity(props: ActivityProps) {
             val label = stringResource(R.string.player_board_cap, fields.columns.active)
             Column {
                 HorizontalDivider()
-                ActivityStepper(
+                ActivityStepperRow(
                     label,
                     if (run.limit == fields.cards.size.toLong()) unlimited else formatNumber(run.limit.toDouble(), locale),
                     decrease = change.takeIf { enabled && run.limit == fields.limits.high },

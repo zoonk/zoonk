@@ -27,6 +27,7 @@ export type ActivityRendererEntry<TId extends ActivityTemplateId> = {
   sandbox: boolean;
   restoreOnServer: boolean;
   distance: (content: ActivityStepContent, answer: Answer) => number | undefined;
+  numericQuestionAsTitle: (content: ActivityStepContent) => boolean;
   result: (
     content: ActivityStepContent,
     readings?: ActivityReadings,
@@ -74,6 +75,7 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
   sandbox = false,
   restoreOnServer = false,
   distance,
+  numericQuestionAsTitle,
   result,
   canvasAnswer,
   badge,
@@ -85,6 +87,7 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
   sandbox?: boolean;
   restoreOnServer?: boolean;
   distance?: (content: ActivityContentFor<TId>, answer: Answer) => number | undefined;
+  numericQuestionAsTitle?: (content: ActivityContentFor<TId>) => boolean;
   result?: (
     content: ActivityContentFor<TId>,
     readings?: ActivityReadings,
@@ -154,6 +157,8 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
     explains,
     load: renderer.load,
     loadExplain: () => void explainPiece?.load(),
+    numericQuestionAsTitle: (content) =>
+      isTemplate(content, template) && numericQuestionAsTitle?.(content) === true,
     restoreOnServer,
     result: (content, readings) =>
       isTemplate(content, template) ? result?.(content, readings) : undefined,

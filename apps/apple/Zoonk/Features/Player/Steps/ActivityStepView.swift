@@ -60,6 +60,11 @@ struct ActivityStepView: View {
         return title
       }
     }
+    if case .numeric(let question, _, _, _, _, _, _) = content.check,
+      content.renderer?.numericQuestionAsTitle(content) == true
+    {
+      return question
+    }
     return content.prompt
   }
 
@@ -230,7 +235,7 @@ struct ActivityDataNote: View {
 
 /// The field keeps what the learner typed ("0," on the way to "0,17") and answers with the number it
 /// reads.
-private struct NumericAnswerField: View {
+struct NumericAnswerField: View {
   @ActivityState("typedNumber") private var typed: String? = nil
 
   let question: String

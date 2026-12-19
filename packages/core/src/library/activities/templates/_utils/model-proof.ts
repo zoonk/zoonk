@@ -5,29 +5,19 @@ import { checkTarget } from "../../validate-check";
 import { type FormulaModelFields as Fields } from "../formula-model";
 import { drawShapes, findLabelClash } from "../shapes";
 import { combinations, inactiveControls } from "./combinations";
+import { controlIssues, positions } from "./model-controls";
 import { withinTolerance } from "./pattern-checks";
-import { MAX_SLIDER_POSITIONS, isClose, issue } from "./template-helpers";
+import { issue } from "./template-helpers";
 
 type NumericCheck = Extract<CheckContent<Fields>["check"], { kind: "numeric" }>;
 
-const PRECISION = 14;
 const DISPLAY_PRECISION = 6;
 
-function positions({ min, max, step }: Fields["variables"][number]) {
-  const count = (max - min) / step;
-
-  if (!(count >= 1 && count <= MAX_SLIDER_POSITIONS && isClose(count, Math.round(count)))) {
-    return [];
-  }
-
-  return Array.from({ length: Math.round(count) + 1 }, (_, index) =>
-    Number((min + step * index).toPrecision(PRECISION)),
-  );
-}
-
 export function modelProof({ fields, check, practice: bridge }: CheckContent<Fields>) {
-  if (!fields.shapes) {
-    return [];
+  const problems = controlIssues({ check, fields, practice: bridge });
+
+  if (problems.length > 0 || !fields.shapes) {
+    return problems;
   }
 
   const practice = bridge ? check : undefined;
@@ -136,6 +126,36 @@ function meetsTarget(check: NumericCheck | undefined, value: number) {
   return check && withinTolerance({ expected: check.answer, tolerance: check.tolerance, value });
 }
 
+function drawingIssues(
+  drawing: NonNullable<ReturnType<typeof drawShapes>>,
+  unnamed: number,
+  values: Record<string, number>,
+) {
+  if (unnamed !== -1) {
+    return [
+      issue(
+        "inconsistentFields",
+        `fields.outputs.${unnamed}.states`,
+        `Name the state reached at ${JSON.stringify(values)}`,
+      ),
+    ];
+  }
+
+  const clash = findLabelClash(drawing);
+
+  if (clash) {
+    return [
+      issue(
+        "inconsistentFields",
+        "fields.shapes",
+        `${clash[1]} covers ${clash[0]} at ${JSON.stringify(values)}: move one apart`,
+      ),
+    ];
+  }
+
+  return [];
+}
+
 function compareResults({
   fields,
   practice,
@@ -163,10 +183,20 @@ function compareResults({
   );
 
   const predictions = new Set<string>();
+  const entry = fields.variables.find(({ control }) => control === "answer");
+
+  const states = fields.outputs.map(
+    ({ states: names }) => names && new Set(names.map(({ value }) => value)),
+  );
 
   for (const row of rows) {
     const values = Object.fromEntries(row);
-    const drawing = fields.shapes ? drawShapes(fields.shapes, values) : [];
+
+    const drawingValues = entry
+      ? Object.fromEntries(row.filter(([name]) => name !== entry.name))
+      : values;
+
+    const drawing = fields.shapes ? drawShapes(fields.shapes, drawingValues) : [];
 
     const outputs = formulas.map((formula) =>
       formula.ok ? evaluateExpression(formula.expression, values) : null,
@@ -182,16 +212,14 @@ function compareResults({
       ];
     }
 
-    const clash = findLabelClash(drawing);
+    const problems = drawingIssues(
+      drawing,
+      outputs.findIndex((result, i) => result?.ok && states[i]?.has(result.value) === false),
+      values,
+    );
 
-    if (clash) {
-      return [
-        issue(
-          "inconsistentFields",
-          "fields.shapes",
-          `${clash[1]} covers ${clash[0]} at ${JSON.stringify(values)}: move one apart`,
-        ),
-      ];
+    if (problems.length > 0) {
+      return problems;
     }
 
     const image = JSON.stringify(drawing, visibleProperty);
