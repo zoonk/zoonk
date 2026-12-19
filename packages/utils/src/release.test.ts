@@ -14,10 +14,12 @@ function settle() {
 async function openTab({
   reloadedFrom,
   served,
+  typed = "",
   write = Promise.resolve(200),
 }: {
   reloadedFrom?: string;
   served: string;
+  typed?: string;
   write?: Promise<number>;
 }) {
   const listeners = new Map<string, Listener[]>();
@@ -40,7 +42,12 @@ async function openTab({
     reload,
   });
 
-  vi.stubGlobal("document", { addEventListener: listen, visibilityState: "visible" });
+  vi.stubGlobal("document", {
+    addEventListener: listen,
+    querySelectorAll: () => [{ disabled: false, readOnly: false, value: typed }],
+    visibilityState: "visible",
+  });
+
   vi.stubGlobal("addEventListener", listen);
 
   vi.stubGlobal("sessionStorage", {
@@ -101,6 +108,16 @@ describe("an open tab after a release", () => {
     await tab.returnToTab();
 
     expect(tab.asked.map(({ url }) => url)).toStrictEqual(["/api/release"]);
+    expect(tab.reload).not.toHaveBeenCalled();
+  });
+
+  it("keeps a typed message the learner hasn't sent until a later return", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const tab = await openTab({ served: LIVE, typed: "Why does the audience matter?" });
+
+    vi.advanceTimersByTime(60_000);
+    await tab.returnToTab();
+
     expect(tab.reload).not.toHaveBeenCalled();
   });
 

@@ -64,9 +64,9 @@ async function afterWrites(): Promise<void> {
 }
 
 /**
- * Reloads at the same address once the tab's writes settle, which keeps the learner's place: every
- * screen keeps what it hasn't sent on the device, as it must for a phone that discards the tab.
- * Once per release, so a reload that came back on the same deployment doesn't repeat.
+ * Reloads at the same address once the tab's writes settle, which keeps the learner's place: the
+ * screens keep their place and sent answers, as they must for a phone that discards the tab. Once
+ * per release, so a reload that came back on the same deployment doesn't repeat.
  */
 function reloadIfReleaseGone(): Promise<boolean> {
   const own = getRelease();
@@ -93,8 +93,21 @@ function reloadIfReleaseGone(): Promise<boolean> {
   return checking;
 }
 
+/** Text typed and not yet sent, such as a question to the study buddy, lives only in the page. */
+function holdsTypedText(): boolean {
+  const fields = document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+    "textarea, input:not([type]), input[type=text], input[type=search], input[type=email]",
+  );
+
+  return [...fields].some((field) => !field.readOnly && !field.disabled && field.value.trim());
+}
+
 function checkOnReturn() {
-  if (document.visibilityState === "visible" && Date.now() - lastCheck >= RECHECK_MS) {
+  if (
+    document.visibilityState === "visible" &&
+    Date.now() - lastCheck >= RECHECK_MS &&
+    !holdsTypedText()
+  ) {
     void reloadIfReleaseGone();
   }
 }
