@@ -36,7 +36,8 @@ async function gradeForReal(params: GradeTypedAnswerParams) {
 
 /** A file-local `vi.mock` requires its own worker; shared mocks belong here. */
 export const boundaries = {
-  "@sentry/nextjs": { captureMessage: vi.fn(), setUser: vi.fn() },
+  "@sentry/core": { setUser: vi.fn() },
+  "@sentry/nextjs": { captureMessage: vi.fn() },
   "@vercel/blob": {
     del: vi.fn(),
     get: vi.fn(),

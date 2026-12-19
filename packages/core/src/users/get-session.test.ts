@@ -1,4 +1,4 @@
-import { setUser } from "@sentry/nextjs";
+import { setUser } from "@sentry/core";
 import { auth } from "@zoonk/auth";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";

@@ -1,5 +1,5 @@
 import "server-only";
-import { setUser } from "@sentry/nextjs";
+import { setUser } from "@sentry/core";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { getUserSessionCacheTag } from "../cache/tags";

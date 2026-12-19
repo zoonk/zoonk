@@ -959,6 +959,7 @@
   },
   "dependencies": {
     "@apple/app-store-server-library": "catalog:",
+    "@sentry/core": "catalog:",
     "@sentry/nextjs": "catalog:",
     "@vercel/analytics": "catalog:",
     "@vercel/blob": "3.0.0",

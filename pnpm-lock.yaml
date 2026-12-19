@@ -1188,6 +1188,9 @@ importers:
       '@apple/app-store-server-library':
         specifier: 'catalog:'
         version: 4.0.0
+      '@sentry/core':
+        specifier: 'catalog:'
+        version: 11.28.0
       '@sentry/nextjs':
         specifier: 'catalog:'
         version: 11.28.0(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(webpack@5.114.1(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12)))
