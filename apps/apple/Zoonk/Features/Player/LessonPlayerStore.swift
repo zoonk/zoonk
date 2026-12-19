@@ -273,6 +273,11 @@ final class LessonPlayerStore {
     }
   }
 
+  func appliedFigure(for stepId: String) -> Components.Schemas.AppliedFigure? {
+    guard case .ready(let current) = lessonResource.value else { return nil }
+    return current.appliedFigures.first { $0.stepId == stepId }
+  }
+
   func work(for stepId: String, round: Int) -> ActivityWork {
     let key = WorkKey(stepId: stepId, round: round)
 

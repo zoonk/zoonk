@@ -194,6 +194,28 @@ final class ChartsActivitiesTests: XCTestCase {
     XCTAssertEqual(LineCrossingModel.restoredOffsets(fields, answer: .numeric(4)), [:])
   }
 
+  func testDrawingFollowsTheControlsAndDropsAnInvalidFrame() throws {
+    let fields: FormulaModelFields = try decode(
+      """
+      {"outputs":[{"id":"height","label":"Height","formula":"3*x+1"}],
+       "variables":[{"name":"x","label":"Input","min":0,"max":5,"step":1,"initial":2}],
+       "shapes":{"alt":"The output bar grows.","items":[
+         {"kind":"rectangle","x":"100","y":"20","width":"40","height":"3*x+1"},
+         {"kind":"line","x":"0","y":"0","x2":"x*50","y2":"30","arrow":true,
+          "when":{"name":"x","values":[5]}}]}}
+      """)
+
+    let shapes = try XCTUnwrap(fields.shapes)
+    XCTAssertEqual(
+      shapes.draw(fields.startingValues)?.map(\.shape), [.rectangle(width: 40, height: 7)])
+    XCTAssertEqual(
+      shapes.draw(["x": 5])?.map(\.shape),
+      [
+        .rectangle(width: 40, height: 16), .line(x2: 250, y2: 30, arrow: true),
+      ])
+    XCTAssertNil(shapes.draw(["x": 60]))
+  }
+
   func testFormulaModelReadsOutputsLikeCore() throws {
     let fields: FormulaModelFields = try decode(
       """

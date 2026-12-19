@@ -1034,6 +1034,33 @@ final class LessonPlayerLoadingTests: XCTestCase {
       store.work(for: "one", round: 0).value("pairs") as [String: String]?, ["left": "right"])
   }
 
+  func testReopenedLessonShowsTheSavedDrawingOnlyOnItsOwnStep() async {
+    let dependencies = AppDependencies.hosted(
+      transport: JSONTransport(
+        body: #"""
+          {"status":"ready","tutorSuggestions":[],"lesson":{
+            "id":"lesson","title":"Functions","language":"en","description":"","canDo":null,
+            "chapter":null,"level":"beginner","skills":[],"summary":null,
+            "targetLanguage":null,"readingScript":null,"scriptChoices":[],
+            "appliedFigures":[{"changeId":"change","stepId":"rule","content":{
+              "template":"table","fields":{"headings":["x","y"],"rows":[["2","7"]]}}}],
+            "steps":[{"id":"rule","position":1,"kind":"explanation",
+              "content":{"title":"A function","text":"Multiply by three and add one."}}]}}
+          """#))
+    let playerDependencies = dependencies.lessonPlayer
+    let content = playerDependencies.lesson(id: "lesson")
+    await content.load()
+    let opened = player(cache: playerDependencies.cache, content: content)
+    XCTAssertEqual(opened.appliedFigure(for: "rule")?.content.template, "table")
+    XCTAssertNil(opened.appliedFigure(for: "other"))
+    guard case .ready(let lesson) = content.value else { return XCTFail("Expected the lesson") }
+    let host = LessonHost(title: "How do functions work?", steps: lesson.steps)
+    let explanation = playerDependencies.lesson(id: "lesson", hostedAs: host)
+    await explanation.load()
+    let hosted = player(cache: playerDependencies.cache, content: explanation)
+    XCTAssertEqual(hosted.appliedFigure(for: "rule")?.changeId, "change")
+  }
+
   func testReopeningALessonReusesItsFreshContent() async {
     let cache = AppCache(session: SessionStore.preview(account: nil))
     var reads = 0

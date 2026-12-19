@@ -20,6 +20,7 @@ struct PlayableLesson: Hashable, Sendable {
   /// The learner's goal asks one narrow question and this lesson settles part of it, so its tutor
   /// also offers to say why they're studying it.
   var tutorAsksWhy = false
+  var appliedFigures: [Components.Schemas.AppliedFigure] = []
 }
 
 private func lessonRunAnswer(_ answer: Components.Schemas.LibraryLessonRunAnswer) -> LessonRunAnswer
@@ -46,6 +47,18 @@ enum LessonLoad: Hashable, Sendable {
   case notGenerated(LessonOutline)
   /// A visitor: the screens load only with a session, a guest's included.
   case sessionRequired(LessonOutline)
+}
+
+extension LessonLoad {
+  func applying(_ answer: Components.Schemas.TeachingChangeDecision, to stepId: String) -> Self {
+    guard case .ready(var lesson) = self else { return self }
+    let id = answer.change.id
+    lesson.appliedFigures.removeAll { $0.changeId == id }
+    if answer.change.status == .applied, let content = answer.figure.content?.value1 {
+      lesson.appliedFigures.insert(.init(changeId: id, content: content, stepId: stepId), at: 0)
+    }
+    return .ready(lesson)
+  }
 }
 
 enum LessonStartOutcome: Sendable {
@@ -148,7 +161,7 @@ struct LessonPlayerAPI: Sendable {
             scripts: ReadingScripts(
               language: lesson.targetLanguage, current: lesson.readingScript?.value1,
               choices: lesson.scriptChoices),
-            tutorAsksWhy: ready.goalConnection != nil))
+            tutorAsksWhy: ready.goalConnection != nil, appliedFigures: lesson.appliedFigures ?? []))
       case .PlayableLibraryLessonResponseNotGenerated(let outline):
         let lesson = outline.lesson
         return .notGenerated(

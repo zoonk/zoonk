@@ -40,6 +40,8 @@ struct TutorTurn: Identifiable, Equatable, Sendable {
   var step: Step?
   var planChange: Components.Schemas.PlanChange?
   var toolOffer: Components.Schemas.TutorToolOffer?
+  var teachingChange: Components.Schemas.TeachingChange?
+  var figure: Components.Schemas.TutorFigure?
   /// A streamed answer links nothing until the server checked its links.
   var linksVerified = true
 
@@ -104,6 +106,8 @@ enum TutorAnswerEvent: Equatable, Sendable {
   /// Earlier proposals of the conversation the new one replaced.
   case planChangesReplaced([String])
   case toolOffer(Components.Schemas.TutorToolOffer)
+  case teachingChange(Components.Schemas.TeachingChange)
+  case figure(Components.Schemas.TutorFigure)
   case memory([TutorMemoryChange])
   /// Memory changes may still follow.
   case finish
