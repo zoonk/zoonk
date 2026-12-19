@@ -80,6 +80,46 @@ describe(hintActivityStep, () => {
     await expect(countAssists(learner.id)).resolves.toBe(1);
   });
 
+  it("hints on a replaced version the learner is still playing, from that version's teaching", async () => {
+    const learner = await userFixture();
+    mockSession(learner.id);
+    const lesson = await libraryLessonFixture({ language: "en" });
+    const replacedAt = new Date();
+
+    const explain = (text: string, version: number) =>
+      libraryStepFixture({
+        content: { text, title: "Orders" },
+        lessonId: lesson.id,
+        position: 0,
+        retiredAt: version === 1 ? replacedAt : null,
+        version,
+      });
+
+    await Promise.all([
+      explain("The first version's lesson.", 1),
+      explain("The fixed version's lesson.", 2),
+    ]);
+
+    const step = await libraryStepFixture({
+      content: programInputFixtures.codeRunner,
+      kind: "activity",
+      lessonId: lesson.id,
+      position: 1,
+      retiredAt: replacedAt,
+      version: 1,
+    });
+
+    mockHint("Look at what the last line prints.", null);
+
+    await expect(
+      hintActivityStep({ input: codeWork("print(quantity)"), stepId: step.id }),
+    ).resolves.toMatchObject({ status: "hinted" });
+
+    expect(vi.mocked(activityHint).mock.calls[0]?.[0].taught).toStrictEqual([
+      "Orders: The first version's lesson.",
+    ]);
+  });
+
   it("asks the model once per request id, so a repeat can't buy a free hint", async () => {
     const learner = await userFixture();
     mockSession(learner.id);

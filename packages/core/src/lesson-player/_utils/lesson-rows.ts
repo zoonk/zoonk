@@ -1,7 +1,11 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
-import { CURRENT_STEPS, stepsOfVersion } from "../../library/lessons/lesson-versions";
+import {
+  CURRENT_STEPS,
+  stepsOfVersion,
+  stepsPlayableBy,
+} from "../../library/lessons/lesson-versions";
 import { citedSourceSelect } from "../../library/sources/source-citation";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 import { type LessonPlace } from "../lesson-place-contract";
@@ -187,7 +191,7 @@ export function findSittingVersion({
   });
 }
 
-/** Includes replaced screens for already-open runs; recording still requires an open run of a published lesson. */
+/** Recording still requires an open run of a published lesson. */
 export async function findPlayableStepRows({
   stepIds,
   tx = prisma,
@@ -219,7 +223,7 @@ export async function findPlayableStepRows({
         },
       },
     },
-    where: { id: { in: [...stepIds] }, lesson: libraryRowsVisibleTo(userId) },
+    where: { id: { in: [...stepIds] }, ...stepsPlayableBy(userId) },
   });
 }
 
