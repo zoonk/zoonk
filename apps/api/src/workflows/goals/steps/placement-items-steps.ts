@@ -164,7 +164,7 @@ export async function pickPlacementBatchesStep({
 }> {
   "use step";
 
-  const { confirmingCount, prioritySkillIds, quickFormat, skills } = await pickPlacementItemSkills({
+  const { prioritySkillIds, quickFormat, skills } = await pickPlacementItemSkills({
     choice,
     exceptAnswered,
     forPlacement,
@@ -174,11 +174,7 @@ export async function pickPlacementBatchesStep({
     skillIds,
   });
 
-  return {
-    batches: toPlacementItemBatches({ quickCount: quickCount + confirmingCount, skills }),
-    prioritySkillIds,
-    quickFormat,
-  };
+  return { batches: toPlacementItemBatches({ quickCount, skills }), prioritySkillIds, quickFormat };
 }
 
 export async function writePlacementBatchStep(input: Parameters<typeof writePlacementBatch>[0]) {

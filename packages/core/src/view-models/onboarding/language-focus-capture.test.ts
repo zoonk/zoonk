@@ -5,7 +5,7 @@ import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { type GoalDraft } from "../../goals/goal-contract";
-import { updatePathGoal } from "../../goals/update-goal";
+import { updatePathGoal } from "../../goals/update-path-goal";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
 import { createPathOnboardingGoals } from "./create-onboarding-goals";
 import { revisePathOnboardingDraft } from "./revise-onboarding-draft";

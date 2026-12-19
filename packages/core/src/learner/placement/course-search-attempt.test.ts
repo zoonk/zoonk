@@ -6,7 +6,7 @@ import {
   UNIT_PLAN_SELECT,
   loadCertificateUnits,
 } from "../../certificates/_utils/load-certificate-units";
-import { decidePathChange } from "../../plans/decide-plan-change";
+import { decidePathChange } from "../../plans/path/decide-path-change";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
 import { lowGuessTapItems } from "../_test-utils/placement-tap-items";
 import { loadClaimEvents } from "../_utils/load-skill-claims";

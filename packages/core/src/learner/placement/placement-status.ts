@@ -1,6 +1,6 @@
 import { type PlacementSkill } from "./placement-graph";
 
-export const PLACEMENT_CONFIDENCE = 0.8;
+const PLACEMENT_CONFIDENCE = 0.8;
 
 /** A missed skill stays in the plan but does not rule out knowing later skills. */
 export type SkillPlacementStatus =

@@ -14,9 +14,9 @@ import { readPlanScreen } from "./_test-utils/read-plan-screen";
 import { seenQuote } from "./_test-utils/seen-quote";
 import { applyNoticeGraph } from "./apply-notice-graph";
 import { createGoalPath } from "./create-goal-plan";
-import { decidePathChange } from "./decide-plan-change";
 import { proposeNoticeChange, repairNoticePlan } from "./notice-plan-change";
 import { claimNoticeLanding, isNoticeLandingExpiredError } from "./notice-wait";
+import { decidePathChange } from "./path/decide-path-change";
 import { type PlanGraph, parsePlanGraph } from "./path/plan-state";
 import { NOTICE_SOURCE } from "./plan-change-contract";
 

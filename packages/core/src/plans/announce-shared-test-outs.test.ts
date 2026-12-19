@@ -15,7 +15,7 @@ import { toBlockPayload } from "../sessions/block-payload";
 import { markPlanInputsUntil } from "./_test-utils/mark-plan-inputs";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
-import { decidePathChange } from "./decide-plan-change";
+import { decidePathChange } from "./path/decide-path-change";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 
