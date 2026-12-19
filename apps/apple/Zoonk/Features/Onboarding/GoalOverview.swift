@@ -60,7 +60,7 @@ struct GoalOverview: View {
   @Environment(LearnerSummaryStore.self) private var learner
 
   private var isLessonReady: Bool { guide.lesson.state == .ready }
-  /// Required questions left have no way around them: Personalize asks them first.
+  /// Required questions left have no way around them: Continue asks them first.
   private var asks: Bool { guide.asksAnything || guide.requiredLeft }
 
   var body: some View {
