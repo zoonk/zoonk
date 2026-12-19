@@ -61,16 +61,6 @@ final class PlanEditor {
     }
   }
 
-  /// Whether the latest change asked for `edits` and left the plan as it was: asking again changes
-  /// nothing, while a change since may make room.
-  func changedNothing(_ edits: [PlanEdit]) -> Bool {
-    guard case .unchanged(_, let unchangedEdits) = latest else {
-      return false
-    }
-
-    return unchangedEdits == edits
-  }
-
   /// Once the learner asks for something else, why their last ask saved nothing no longer holds.
   func forgetUnsaved() {
     switch latest {

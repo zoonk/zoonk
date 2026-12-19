@@ -181,8 +181,6 @@ enum PlanChangeWords {
         comment: "A plan change: topics came back after missed questions; their names")
   }
 
-  // MARK: Questions
-
   /// Nil when the operation has no question of its own.
   static func question(_ operation: PlanChangeOperation) -> String? {
     areaQuestion(operation) ?? dateQuestion(operation) ?? studyQuestion(operation)
@@ -437,8 +435,6 @@ enum PlanChangeWords {
       return nil
     }
   }
-
-  // MARK: Applied statements
 
   static func statement(_ operation: PlanChangeOperation) -> String {
     let subjects = subjects(operation)

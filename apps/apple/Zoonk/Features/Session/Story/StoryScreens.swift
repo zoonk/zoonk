@@ -110,8 +110,6 @@ struct StoryBeatScreen: View {
   }
 }
 
-// MARK: - Done
-
 /// A lesson's part of its stage filling, and how far that leaves the stage's end.
 private struct StoryLessonStageScreen: View {
   let stage: StoryBeat.LessonStage
@@ -287,8 +285,6 @@ private struct FixedMarks: View {
   }
 }
 
-// MARK: - Level and Energy
-
 private struct StoryLevelScreen: View {
   @Environment(\.horizontalSizeClass) private var width
   @Environment(\.verticalSizeClass) private var height
@@ -356,8 +352,6 @@ private struct StoryEnergyScreen: View {
     }
   }
 }
-
-// MARK: - Missions
 
 private struct StoryMissionsScreen: View {
   let missions: StoryBeat.Missions
@@ -440,8 +434,6 @@ private struct MissionDiscs: View {
   }
 }
 
-// MARK: - Milestone
-
 private struct StoryMilestoneScreen: View {
   let beat: StoryBeat.MilestoneBeat
   let facts: StoryFacts
@@ -513,8 +505,6 @@ private struct StoryMilestoneScreen: View {
   }
 }
 
-// MARK: - Certificate
-
 private struct StoryCertificateScreen: View {
   @Environment(\.horizontalSizeClass) private var width
   @Environment(\.verticalSizeClass) private var height
@@ -557,8 +547,6 @@ private struct StoryCertificateScreen: View {
     }
   }
 }
-
-// MARK: - Chapter
 
 private struct StoryChapterScreen: View {
   let chapter: StoryBeat.Chapter
@@ -623,8 +611,6 @@ private struct ChapterLine: View {
   }
 }
 
-// MARK: - Week
-
 private struct StoryWeekScreen: View {
   let week: StudiedWeek
   let ask: Binding<ReminderAsk>?
@@ -649,8 +635,6 @@ private struct StoryWeekScreen: View {
       )
   }
 }
-
-// MARK: - Finished block
 
 /// The block's stops as a line of checks running on to the next one's first stop, then only what it
 /// earned.

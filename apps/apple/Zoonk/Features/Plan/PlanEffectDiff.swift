@@ -127,20 +127,6 @@ func planTopicList(_ names: [String], named: Int = 3) -> String {
     table: "Plan", locale: .appLanguage, comment: "A few topic names and how many more")
 }
 
-/// Lesson names are examples, since one name can stand for several lessons: the list ends "and
-/// more", never with a count that wouldn't add up.
-func planLessonList(_ names: [String], named: Int) -> String {
-  guard names.count > named else {
-    return names.formatted(.list(type: .and))
-  }
-
-  return String(
-    localized: "\(names.prefix(named).joined(separator: ", ")) and more", table: "Plan",
-    comment:
-      "A few of the lessons a plan change affects, as examples; the full count is shown beside them"
-  )
-}
-
 func planTopicWords(_ name: String) -> String {
   let numbered = /^\s*\d{1,3}(?:\.\d{1,3})*\.?\s+(?<text>\S.*)$/.dotMatchesNewlines()
   let coded = /^\s*[A-Z]{1,3}\d{1,3}\s*[-–—:]\s+(?<text>\S.*)$/.dotMatchesNewlines()

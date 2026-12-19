@@ -172,13 +172,6 @@ struct StudyNext: Decodable, Hashable, Sendable {
       stops.first { $0.key == key } ?? stops.first { $0.practiceKey == key }?.practiceInstead
     return stop?.canStart == true ? stop : nil
   }
-
-  /// The block's own place: while the day's review comes next, the stop that follows it.
-  var placeKey: String? {
-    let open = block.stops.filter(\.isOpen)
-    let lesson = open.first { $0.kind == .lesson && $0.hold == nil }
-    return (block.stops.first { $0.key == nextKey } ?? lesson ?? open.first)?.key
-  }
 }
 
 extension StudyNext {
