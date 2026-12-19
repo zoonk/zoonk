@@ -58,6 +58,9 @@ test.each([
   ["git -C /tmp push --force", 2],
   ['git commit -m "msg" --amend', 2],
   ["git status", 0],
+  ["gh api graphql -f body='Toy: 1 signup' -f query='mutation($body: String!) {}'", 2],
+  ['gh pr edit 1 --body "$BODY"', 2],
+  ["gh pr comment 1 --body-file - <<'EOF'\nPublic text\nEOF", 0],
 ])("answers a Codex hook call for %s with exit %i", (command, status) => {
   const payload = {
     cwd: "/tmp",
@@ -124,7 +127,7 @@ test.each([
   ["mcp__t3_code__pull_request_review", { comments: [{ body: "Retention: 0%" }] }],
   [
     "mcp__codex_apps__github_add_review_to_pr",
-    { file_comments: [{ body: "demo@example.invalid" }] },
+    { file_comments: [{ body: "demo@fixture.example.com" }] },
   ],
   ["mcp__codex_apps__github_reply_to_review_comment", { comment: "Authorization: Bearer FAKE" }],
   ["Bash", { command: "gh pr review 1 --body 'Toy revenue: $1'" }],
@@ -143,21 +146,21 @@ test("checks the body file before a GitHub CLI edit", ({ onTestFinished }) => {
   const cwd = mkdtempSync(join(tmpdir(), "public-draft-"));
   onTestFinished(() => rmSync(cwd, { force: true, recursive: true }));
 
-  const check = () =>
+  const check = (command: string) =>
     spawnSync(process.execPath, [GUARD], {
-      input: JSON.stringify({
-        cwd,
-        tool_input: { command: "gh issue edit 1 --body-file 'toy draft.md'" },
-        tool_name: "Bash",
-      }),
+      input: JSON.stringify({ cwd, tool_input: { command }, tool_name: "Bash" }),
     }).status;
 
   const file = join(cwd, "toy draft.md");
   writeFileSync(file, "Toy input: 1 signup");
 
-  expect(check()).toBe(2);
+  const edit = "gh issue edit 1 --body-file 'toy draft.md'";
+
+  expect(check(edit)).toBe(2);
+  expect(check("gh api graphql -F body=@'toy draft.md'")).toBe(2);
 
   writeFileSync(file, "A retry now counts once.");
 
-  expect(check()).toBe(0);
+  expect(check(`grep -F retry 'toy draft.md' && ${edit}`)).toBe(0);
+  expect(check(`cd sub && ${edit}`)).toBe(2);
 });

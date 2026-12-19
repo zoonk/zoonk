@@ -41,7 +41,7 @@ Search in English with a few words from the problem: `gh issue list --repo zoonk
 Write the title and every field in plain English, whatever language the person used.
 
 - Translate the meaning, not word for word. Keep the facts that are safe to share.
-- Quote public text in its language with an English translation, such as "Algo deu errado" ("Something went wrong"). Replace personal inputs with a made-up example.
+- Quote public messages exactly in their language with an English translation, such as "Algo deu errado" ("Something went wrong"). For a grading bug, keep the exact public exercise and answer choice. For personal input, use a made-up example only if it reproduces the same behavior. Otherwise describe what happened and keep the original private.
 - Name screens the way the English app does when you know it; otherwise quote the name they saw.
 - Make the title the symptom as a learner sees it, in under about 80 characters: "Correct answer marked wrong in a Spanish listening exercise", not "Bug in practice".
 

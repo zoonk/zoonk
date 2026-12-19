@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
-import { resolve } from "node:path";
+import { isAbsolute, resolve } from "node:path";
 import { publicTextProblem } from "./public-text.mts";
 
 const GIT = String.raw`\bgit(?:\s+(?:-[Cc]\s+\S+|--no-pager|--[\w-]+=\S+))*\s+`;
@@ -106,44 +106,115 @@ function holdsTaskCommits(cwd: string): boolean {
   }
 }
 
+type Shell = { command: string; cwd: string };
+
 const GH_WRITE =
-  /\bgh\b[^;&|\n]*?\s(?:pr|issue)\s+(?:create|new|edit|comment|review|close|reopen)\b/u;
+  /\bgh\b[^;&|\n]*?\s(?<kind>(?:pr|issue|discussion)\s+(?:create|new|edit|comment|review|close|reopen)|api)\b/u;
 
 const MAX_DRAFT_BYTES = 1_000_000;
 
-const BODY_FILE =
-  /\s(?:--body-file|-F)(?:=|\s+)(?:'(?<single>[^']+)'|"(?<double>[^"]+)"|(?<bare>[^\s;&|]+))/gu;
+const GH_COMMAND = /\bgh\s+(?:[^'";&|\n]|'[^']*'|"(?:\\.|[^"\\])*")+/gu;
+const ARGUMENT = /(?:[^\s'"]|'[^']*'|"(?:\\.|[^"\\])*")+/gu;
+const POST_FLAG = /^(?:--body-file|-F|--body|-b|--title|-t|--comment|-c)(?:=|$)/u;
+const API_FLAG = /^(?:--field|-F|--raw-field|-f)(?:=|$)/u;
 
-function draftProblem({ command, cwd }: HookInput): string | null {
-  if (!GH_WRITE.test(withoutQuotedText(command))) {
+function fileProblem({ command, cwd, path }: Shell & { path: string }): string | null {
+  if (path === "-") {
+    const body = /<<-?\s*'(?<tag>\w+)'\n(?<body>[^]*?)\n\s*\k<tag>(?=\n|$)/u.exec(command)?.groups
+      ?.body;
+
+    return body === undefined
+      ? "Use a draft file or a quoted heredoc so the text can be checked."
+      : publicTextProblem(body);
+  }
+
+  if (!isAbsolute(path) && /(?:^|[\s;&(])cd\s/u.test(withoutQuotedText(command))) {
+    return "Use an absolute draft path when changing directories.";
+  }
+
+  try {
+    const file = resolve(cwd, path);
+    const info = statSync(file);
+
+    if (!info.isFile() || info.size > MAX_DRAFT_BYTES) {
+      return "Use a regular file under 1 MB for the draft so it can be checked before posting.";
+    }
+
+    return publicTextProblem(readFileSync(file, "utf8"));
+  } catch {
+    return "Can't check the draft. Pass a readable, literal file path from the current directory.";
+  }
+}
+
+type DraftArgument = Shell & { api: boolean; flag: string; raw: string };
+
+function argumentProblem({ command, cwd, flag, raw, api }: DraftArgument): string | null {
+  const value = raw.replaceAll(
+    /'(?<single>[^']*)'|"(?<double>(?:\\.|[^"\\])*)"/gu,
+    "$<single>$<double>",
+  );
+
+  const content = api ? /^(?:title|body)=(?<text>[^]*)$/u.exec(value)?.groups?.text : value;
+
+  if (content === undefined) {
     return null;
   }
 
-  for (const { groups } of command.matchAll(BODY_FILE)) {
-    const path = groups?.single ?? groups?.double ?? groups?.bare ?? "";
+  if (/\$[({a-z_]|\u0060/iu.test(raw.replaceAll(/'[^']*'/gu, ""))) {
+    return "Put the final text in a draft file or a literal argument so it can be checked.";
+  }
 
-    try {
-      const file = resolve(cwd, path);
-      const info = statSync(file);
+  if (api && (flag === "-F" || flag === "--field") && content.startsWith("@")) {
+    return fileProblem({ command, cwd, path: content.slice(1) });
+  }
 
-      if (!info.isFile() || info.size > MAX_DRAFT_BYTES) {
-        return "Use a regular file under 1 MB for the draft so it can be checked before posting.";
-      }
+  return !api && (flag === "--body-file" || flag === "-F")
+    ? fileProblem({ command, cwd, path: content })
+    : publicTextProblem(content);
+}
 
-      const problem = publicTextProblem(readFileSync(file, "utf8"));
+function postProblem({ command, cwd, post }: Shell & { post: string }): string | null {
+  const kind = GH_WRITE.exec(withoutQuotedText(post))?.groups?.kind;
+
+  if (!kind) {
+    return null;
+  }
+
+  const api = kind === "api";
+  const args = post.match(ARGUMENT) ?? [];
+
+  for (const [index, arg] of args.entries()) {
+    if ((api ? API_FLAG : POST_FLAG).test(arg)) {
+      const [flag = ""] = arg.split("=");
+      const raw = arg.includes("=") ? arg.slice(flag.length + 1) : (args[index + 1] ?? "");
+      const problem = argumentProblem({ api, command, cwd, flag, raw });
 
       if (problem) {
         return problem;
       }
-    } catch {
-      return "Can't check the draft. Pass a readable, literal --body-file path from the current directory.";
     }
   }
 
-  return publicTextProblem(command);
+  return null;
 }
 
-type HookInput = { draft: string; command: string; cwd: string; repo: string; tool: string };
+function draftProblem({ command, cwd }: HookInput): string | null {
+  const joined = command.replaceAll("\\\n", " ");
+
+  if (GH_WRITE.test(withoutQuotedText(joined))) {
+    for (const [post] of joined.matchAll(GH_COMMAND)) {
+      const problem = postProblem({ command: joined, cwd, post });
+
+      if (problem) {
+        return problem;
+      }
+    }
+  }
+
+  return null;
+}
+
+type HookInput = Shell & { draft: string; repo: string; tool: string };
 
 function field(record: object, key: string): string {
   const value: unknown = key in record ? Reflect.get(record, key) : undefined;

@@ -1,31 +1,91 @@
 import { readFileSync } from "node:fs";
 
 const NUMBER = String.raw`\d+(?:[.,]\d+)*[km]?`;
-const AUDIENCE = String.raw`(?:(?:daily|weekly|monthly|new|total|unique|active|returning|paid|paying|engaged|registered)\s+){0,3}(?:learners|users|accounts|subscribers|subscriptions|sign[ -]?ups?|registrations|customers)\b`;
-const METRIC = String.raw`(?:${AUDIENCE}|[dwm]au|[am]rr|revenue|(?:engagement|retention|conversion|churn)(?: rate)?)`;
-const VALUE = String.raw`\s*(?:[:=|]|of|at|was|were|from|to|went from|rose to|fell to|increased to|dropped to)?\s*[$€£]?${NUMBER}\b(?![.,]\d|\s*(?:ms|s|seconds?|minutes?|hours?|days?|bytes?|[km]i?b|queries|requests?|lessons?|steps?|attempts?|files?)\b)`;
+const AUDIENCE = String.raw`(?:(?:daily|weekly|monthly|new|total|unique|active|returning|paid|paying|engaged|registered)\s+){0,3}(?:learners|users|accounts|subscribers|subscriptions|sign[ -]?ups?|registrations|customers)`;
+const METRIC = String.raw`(?:${AUDIENCE}|[dwm]au|mrr|revenue|ai spend|(?:engagement|retention|conversion|churn)(?: rate)?)`;
+const UNIT = String.raw`(?:ms|s|seconds?|minutes?|hours?|days?|bytes?|[km]i?b|[km]?hz|queries|requests?|lessons?|steps?|attempts?|files?)`;
+const VALUE = String.raw`\s*(?:[:=|(]|of|at|was|were|from|went from|rose to|fell to|increased to|dropped to)?\s*(?:about\s+)?[$€£]?${NUMBER}\b(?![.,]\d|\s*${UNIT}\b)`;
 
 const BUSINESS = [
-  new RegExp(String.raw`\b${NUMBER}\s+${AUDIENCE}`, "iu"),
+  new RegExp(String.raw`\b${NUMBER}\s+(?:of (?:our )?)?${AUDIENCE}\b`, "iu"),
   new RegExp(String.raw`\b${METRIC}\b${VALUE}`, "iu"),
+  new RegExp(String.raw`\bARR\b${VALUE}`, "u"),
   /\b\d[\d,.]*%\s+(?:of (?:our )?(?:users|learners)|retention|conversion|churn|engagement)\b/iu,
   /[$€£]\d[\d,.]*\s+(?:in )?(?:revenue|[am]rr)\b/iu,
 ];
 
-export function publicTextProblem(text: string): string | null {
-  const plain = text.replaceAll(/[*_`~]/gu, "").replaceAll(/\s+/gu, " ");
+function hasFigures(text: string): boolean {
+  return BUSINESS.some((pattern) => pattern.test(text));
+}
 
-  if (BUSINESS.some((pattern) => pattern.test(plain))) {
+function cells(row: string): string[] {
+  return row.trim().replace(/^\|/u, "").replace(/\|$/u, "").split("|");
+}
+
+function hasReportTable(text: string): boolean {
+  const lines = text.split("\n");
+
+  for (let index = 1; index < lines.length; index += 1) {
+    const line = lines[index] ?? "";
+
+    if (line.includes("|") && /^[\s:|-]+$/u.test(line) && line.includes("-")) {
+      const headers = cells(lines[index - 1] ?? "");
+
+      while (lines[index + 1]?.includes("|")) {
+        index += 1;
+        const values = cells(lines[index] ?? "");
+
+        if (
+          values.some((value, column) => hasFigures(`${headers[column]?.trim() ?? ""}: ${value}`))
+        ) {
+          return true;
+        }
+      }
+    }
+  }
+
+  return false;
+}
+
+const ADDRESS = /\b[\w.+-]{1,64}@[\w.-]+\.[a-z]{2,}\b/giu;
+
+const PUBLIC_ADDRESS =
+  /^(?:security@zoonk\.com|noreply@(?:openai|anthropic)\.com|.+@example\.(?:com|net|org)|.+\.(?:test|example|invalid|localhost))$/iu;
+
+const PRIVATE_LINK =
+  /https?:\/\/(?:(?:[\w-]+\.)?posthog\.com\/(?:project|shared)\/|dashboard\.stripe\.com\/(?:customers|payments|subscriptions)\/|(?:[\w-]+\.)?sentry\.io\/issues\/|vercel\.com\/[\w-]+\/[\w-]+\/(?:logs|analytics|observability)\b)/iu;
+
+function hasAddress(text: string): boolean {
+  for (const match of text.matchAll(ADDRESS)) {
+    const [address] = match;
+    const remote = address.startsWith("git@") && text[match.index + address.length] === ":";
+
+    if (
+      !remote &&
+      !/^(?:this@[A-Z]\w*\.|.+@\d+x\.(?:png|jpe?g|webp|gif|svg)$)/u.test(address) &&
+      !PUBLIC_ADDRESS.test(address)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+export function publicTextProblem(text: string): string | null {
+  const plain = text
+    .replaceAll(/[*_`~]/gu, "")
+    .replaceAll(/(?:\b(?:iOS|Android) |#)\d+(?:\.\d+)*/gu, "version")
+    .replaceAll(/[^\S\n]+/gu, " ");
+
+  if (hasFigures(plain) || hasReportTable(plain)) {
     return "Possible business figures. Describe the verified behavior or use a tiny invented example. Keep the figures in the private handoff.";
   }
 
   if (
-    /\b[\w.+-]{1,64}@(?![\w.-]+\.test\b|example\.(?:com|net|org)\b)[\w.-]+\.[a-z]{2,}\b/iu.test(
-      text,
-    ) ||
-    /\bauthorization:\s*(?:bearer|basic)\s+[\w.-]+|https?:\/\/(?:[\w-]+\.)?(?:posthog\.com|dashboard\.stripe\.com)\/(?:project|customers|payments)\//iu.test(
-      text,
-    )
+    hasAddress(text) ||
+    PRIVATE_LINK.test(text) ||
+    /\bauthorization:\s*(?:bearer|basic)\s+[\w.-]+/iu.test(text)
   ) {
     return "Possible personal or operational data. Remove addresses, credentials and private links before posting.";
   }
