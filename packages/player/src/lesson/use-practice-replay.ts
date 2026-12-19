@@ -4,14 +4,20 @@ import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { useState } from "react";
 import { practiceReady } from "../activities/_utils/practice-controls";
 import { getScreenPlace } from "./_utils/lesson-place";
-import { fromLocalGrade } from "./_utils/lesson-results";
+import { fromLocalGrade, fromServerCheck } from "./_utils/lesson-results";
 import { omitKeys } from "./_utils/records";
 import { type LessonPlayerActions } from "./lesson-player-context";
 import { type LessonScreen, getLessonScreen } from "./lesson-player-screen";
 import { type LessonPlayerState } from "./lesson-player-state";
-import { type LessonPlayerAnswer, type LessonStepResult } from "./lesson-player-types";
+import {
+  type LessonPlayerAdapters,
+  type LessonPlayerAnswer,
+  type LessonStepResult,
+} from "./lesson-player-types";
+import { CHECK_BOUNDS, boundedGrade } from "./use-step-grading";
 
 type Replay = {
+  checking?: boolean;
   shown?: number;
   answer: LessonPlayerAnswer | null;
   result?: LessonStepResult;
@@ -20,6 +26,7 @@ type Replay = {
 
 export function usePracticeReplay({
   runtime,
+  adapters,
   language,
 }: {
   runtime: {
@@ -28,6 +35,7 @@ export function usePracticeReplay({
     screen: LessonScreen;
     actions: LessonPlayerActions;
   };
+  adapters: LessonPlayerAdapters;
   language: string;
 }) {
   const [replay, setReplay] = useState<Replay | null>(null);
@@ -42,8 +50,11 @@ export function usePracticeReplay({
     return runtime;
   }
 
+  const writing = step.content.template === "shortWriting";
+  const previous = replay?.position === state.position ? replay.answer : state.answers[step.id];
+
   function start() {
-    setReplay({ answer: null, position: state.position });
+    setReplay({ answer: writing ? (previous ?? null) : null, position: state.position });
   }
 
   if (!replay || replay.position !== state.position) {
@@ -52,10 +63,12 @@ export function usePracticeReplay({
 
   const { answer, result } = replay;
 
+  const phase = result ? "feedback" : "playing";
+
   const attempt: LessonPlayerState = {
     ...state,
     answers: answer ? { ...state.answers, [step.id]: answer } : omitKeys(state.answers, [step.id]),
-    phase: result ? "feedback" : "playing",
+    phase: replay.checking ? "checking" : phase,
     results: result ? { ...state.results, [step.id]: result } : omitKeys(state.results, [step.id]),
     revealed: { ...state.revealed, [step.id]: replay.shown ?? 0 },
     reviewing: true,
@@ -67,15 +80,49 @@ export function usePracticeReplay({
   const local: LessonPlayerActions = {
     ...actions,
     check: () => {
-      if (result || answer?.kind !== "activity" || !practiceReady(step.content, answer.answer)) {
+      if (
+        replay.checking ||
+        result ||
+        answer?.kind !== "activity" ||
+        !practiceReady(step.content, answer.answer)
+      ) {
         return;
       }
 
       const grade = gradeStepAnswer({ answer, language, step });
 
-      if (grade) {
-        setReplay({ ...replay, result: fromLocalGrade(grade) });
+      if (!grade) {
+        return;
       }
+
+      const fallback = fromLocalGrade(grade);
+      const { run } = state;
+
+      if (!writing || run.status !== "started") {
+        setReplay({ ...replay, result: fallback });
+        return;
+      }
+
+      const pending = { ...replay, checking: true };
+      setReplay(pending);
+
+      void boundedGrade(CHECK_BOUNDS.timeoutMs.typed, () =>
+        adapters.checkStep({
+          answer,
+          attemptId: crypto.randomUUID(),
+          durationMs: 0,
+          runId: run.runId,
+          stepId: step.id,
+          usedHelp: Boolean(replay.shown),
+        }),
+      ).then((outcome) => {
+        const revised =
+          outcome?.status === "checked"
+            ? fromServerCheck({ answerText: grade.answerText, result: outcome.result })
+            : fallback;
+
+        setReplay((current) => (current === pending ? { ...replay, result: revised } : current));
+      });
     },
     continue: () => {
       setReplay(null);
@@ -84,7 +131,7 @@ export function usePracticeReplay({
     goBack: () => setReplay(null),
     hintShown: (_, count) => setReplay({ ...replay, shown: count }),
     selectAnswer: (_, value) => {
-      if (!result) {
+      if (!result && !replay.checking) {
         setReplay({ ...replay, answer: value });
       }
     },

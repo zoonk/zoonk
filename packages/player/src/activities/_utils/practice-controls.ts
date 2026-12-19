@@ -2,12 +2,16 @@ import {
   type ActivityAnswer,
   activityAnswerSchema,
 } from "@zoonk/core/library/activities/activity-answer-schema";
-import { numericSubmission } from "@zoonk/core/library/activities/activity-answers";
+import {
+  numericSubmission,
+  submittedControls,
+} from "@zoonk/core/library/activities/activity-answers";
 import { type getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
 import {
   type ActivityStepContent,
   getActivityTemplate,
 } from "@zoonk/core/library/activities/activity-templates";
+import { readWriting } from "@zoonk/core/library/activities/templates/short-writing";
 import { type ActivityStepProps } from "../activity-renderer";
 
 export function controlAnswer(values: Record<string, number>): ActivityAnswer {
@@ -18,12 +22,15 @@ export function controlAnswer(values: Record<string, number>): ActivityAnswer {
 }
 
 export function controlPositions(answer: ActivityAnswer | null): Record<string, number> {
-  return answer?.kind === "inputs"
-    ? Object.fromEntries(answer.inputs.map(({ name, value }) => [name, value]))
-    : {};
+  return submittedControls(answer) ?? {};
 }
 
 export function practiceReady(content: ActivityStepContent, answer: ActivityAnswer) {
+  if (content.template === "shortWriting") {
+    const state = readWriting(content.fields, answer);
+    return state.valid && state.complete;
+  }
+
   if (answer.kind === "revealed") {
     return true;
   }
@@ -41,6 +48,10 @@ export function practiceReady(content: ActivityStepContent, answer: ActivityAnsw
 }
 
 export function distanceToGoal(content: ActivityStepContent, answer: ActivityAnswer | null) {
+  if (content.template === "shortWriting") {
+    return readWriting(content.fields, answer).remaining;
+  }
+
   if (content.template === "sheet") {
     const initial = Object.fromEntries(
       content.fields.rows.filter((row) => row.edit).map((row) => [row.id, row.initial]),

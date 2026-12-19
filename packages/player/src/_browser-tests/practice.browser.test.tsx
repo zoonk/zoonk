@@ -19,6 +19,59 @@ function button(name: string | RegExp) {
 }
 
 describe("Hands-on practice", () => {
+  it("keeps the learner’s writing for revision, with an example when no personal feedback is available", async () => {
+    const content = activityContentFixtures.shortWriting;
+    const lesson = buildLesson([activityStep({ content }), teachingStep("check")]);
+    const adapters = buildAdapters(lesson);
+    renderLessonPlayer({ adapters, lesson });
+    await button(/^Start/u).click();
+    const field = page.getByRole("textbox", { name: "Team message" });
+    const submit = button(/^See result/u);
+    await field.fill("Anyone free?");
+
+    await expect.element(submit).toHaveAttribute("aria-disabled", "true");
+
+    const first = "Sam, do you have a minute?";
+    await field.fill(first);
+    await submit.click();
+
+    await expect.element(page.getByText(first)).toBeVisible();
+    await expect.element(page.getByText("Sam, could you send me the price list?")).toBeVisible();
+
+    await button("Try again").click();
+
+    await expect.element(field).toHaveValue(first);
+
+    const revised = "Sam, can you send the prices?";
+
+    const feedback = {
+      observation: "You address Sam directly.",
+      suggestion: content.fields.stretch,
+    };
+
+    const result = runAnswer({ stepId: "writing" }).result;
+
+    vi.mocked(adapters.checkStep).mockResolvedValueOnce({
+      result: {
+        ...result,
+        checked: false,
+        isCorrect: false,
+        readings: { feedback, kind: "shortWriting", parts: [{ id: "message", text: revised }] },
+      },
+      status: "checked",
+    });
+
+    await field.fill(revised);
+    await submit.click();
+
+    await expect.element(page.getByText(revised)).toBeVisible();
+    await expect.element(page.getByText(feedback.suggestion)).toBeVisible();
+    await expect.element(page.getByText(feedback.observation)).toBeVisible();
+    expect(page.getByText("Sam, could you send me the price list?").query()).toBeNull();
+    expect(adapters.checkStep).toHaveBeenCalledTimes(2);
+    expect(page.getByLabelText("Answer feedback").query()).toBeNull();
+  });
+
   it("waits for a valid allocation and lets a learner explore another split without a verdict or another save", async () => {
     const sheet = activityContentFixtures.sheet;
 

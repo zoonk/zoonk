@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { checkActivityAnswer } from "./activity-answers";
 import { getActivityExpected } from "./activity-expected";
 import { activityContentSchema, getActivityTemplate } from "./activity-templates";
+import { WRITING_LIMIT, readWriting } from "./templates/short-writing";
 import { validateActivity } from "./validate-activity";
 
 const { sheet } = fixtures;
@@ -153,5 +154,57 @@ describe("practice controls", () => {
     expect(validateActivity(content).ok).toBe(true);
     expect(grade(0.2)).toBe(true);
     expect(grade(0.3)).toBe(false);
+  });
+});
+
+describe("short writing", () => {
+  const { shortWriting } = fixtures;
+  const { fields, practice } = shortWriting;
+
+  const parts = [
+    ...fields.parts,
+    { id: "subject", label: "Subject", sample: "Prices for the customer" },
+  ];
+
+  const read = (message: string, subject?: string) =>
+    readWriting(
+      { ...fields, parts },
+      { kind: "assignment", pairs: { message, ...(subject && { subject }) } },
+    );
+
+  it("keeps partial work but requires two distinct original lines within the input limit", () => {
+    const message = "Sam, please send the prices.";
+
+    expect(read(message)).toMatchObject({ complete: false, remaining: 1, valid: true });
+    expect(read(message, "Anyone FREE!!!")).toMatchObject({ complete: false });
+    expect(read(message, "1234")).toMatchObject({ complete: false });
+    expect(read(message, message)).toMatchObject({ complete: false });
+    expect(read(message, "a".repeat(WRITING_LIMIT + 1))).toMatchObject({ valid: false });
+
+    expect(read(message, "June prices")).toMatchObject({
+      complete: true,
+      remaining: 0,
+      valid: true,
+    });
+  });
+
+  it("refuses an impossible or revealed sample and any scored check", () => {
+    const sample = "Sam, could you send me the price list?";
+
+    expect(
+      validateActivity({
+        ...shortWriting,
+        fields: { ...fields, parts: [{ ...fields.parts[0], sample: "Anyone free?" }] },
+      }).ok,
+    ).toBe(false);
+
+    expect(
+      validateActivity({
+        ...shortWriting,
+        practice: { ...practice, hints: [...practice.hints, { text: `Try writing ${sample}` }] },
+      }).ok,
+    ).toBe(false);
+
+    expect(validateActivity({ ...shortWriting, check: target }).ok).toBe(false);
   });
 });

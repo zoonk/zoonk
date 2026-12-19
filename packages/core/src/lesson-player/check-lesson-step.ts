@@ -98,6 +98,7 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
   const graded = await gradeRunAnswer({
     answer,
     attemptId,
+    completed: loaded.completed,
     durationMs: input.durationMs,
     isRecorded,
     row,
@@ -210,5 +211,5 @@ async function loadSubmission({ input, receivedAt, row, run, userId }: Submissio
     return { status: "invalid" as const };
   }
 
-  return { answer, attemptId, saved, step };
+  return { answer, attemptId, completed, saved, step };
 }

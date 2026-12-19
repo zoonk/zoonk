@@ -358,6 +358,7 @@
     "./library/activities/programs/sandbox-contract": "./src/library/activities/programs/sandbox-contract.ts",
     "./library/activities/programs/sql-setup": "./src/library/activities/programs/sql-setup.ts",
     "./library/activities/programs/syntax-profile": "./src/library/activities/programs/syntax-profile.ts",
+    "./library/activities/templates/short-writing": "./src/library/activities/templates/short-writing.ts",
     "./library/activities/templates/_utils/chemistry": "./src/library/activities/templates/_utils/chemistry.ts",
     "./library/activities/templates/_utils/language": "./src/library/activities/templates/_utils/language.ts",
     "./library/activities/templates/_utils/molecule-structure": "./src/library/activities/templates/_utils/molecule-structure.ts",

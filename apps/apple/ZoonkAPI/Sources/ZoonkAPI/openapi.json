@@ -41311,57 +41311,18 @@
         ]
       },
       "ActivityReadings": {
-        "type": "object",
-        "properties": {
-          "amounts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ActivityNamedValue"
-            }
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ActivityReadingsShortWriting"
           },
-          "derived": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "label": {
-                  "type": "string"
-                },
-                "value": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "label",
-                "value"
-              ]
-            }
+          {
+            "$ref": "#/components/schemas/ActivityReadingsSheet"
           },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "sheet",
-              "__unknown_api_value__"
-            ]
-          },
-          "remainder": {
-            "type": "number"
-          },
-          "total": {
-            "type": "number"
-          },
-          "unit": {
-            "type": "string"
+          {
+            "$ref": "#/components/schemas/ActivityReadingsUnknown"
           }
-        },
-        "required": [
-          "amounts",
-          "derived",
-          "kind",
-          "remainder",
-          "total",
-          "unit"
-        ]
+        ],
+        "type": "object"
       },
       "SpokenWordResult": {
         "type": "object",
@@ -73404,6 +73365,123 @@
         ],
         "type": "object"
       },
+      "ActivityReadingsShortWriting": {
+        "type": "object",
+        "properties": {
+          "feedback": {
+            "type": "object",
+            "properties": {
+              "observation": {
+                "nullable": true,
+                "type": "string"
+              },
+              "suggestion": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "observation",
+              "suggestion"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "shortWriting"
+            ]
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "text"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "parts"
+        ]
+      },
+      "ActivityReadingsSheet": {
+        "type": "object",
+        "properties": {
+          "amounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityNamedValue"
+            }
+          },
+          "derived": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ]
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sheet"
+            ]
+          },
+          "remainder": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amounts",
+          "derived",
+          "kind",
+          "remainder",
+          "total",
+          "unit"
+        ]
+      },
+      "ActivityReadingsUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "shortWriting",
+              "sheet",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "LanguageLevelTestPreparing": {
         "type": "object",
         "properties": {
@@ -78722,6 +78800,9 @@
               },
               {
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentSheet"
+              },
+              {
+                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentShortWriting"
               },
               {
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentUnknown"
@@ -85208,6 +85289,152 @@
           "template"
         ]
       },
+      "PlayableLibraryStepActivityContentShortWriting": {
+        "type": "object",
+        "properties": {
+          "check": {
+            "$ref": "#/components/schemas/ActivityCheck"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "criteria": {
+                "minItems": 2,
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "observed": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 160 characters or fewer."
+                    },
+                    "suggestion": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 160 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "observed",
+                    "suggestion"
+                  ]
+                }
+              },
+              "parts": {
+                "minItems": 1,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-zA-Z0-9]{0,39}$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "original": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 160 characters or fewer."
+                    },
+                    "sample": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 160 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "sample"
+                  ]
+                }
+              },
+              "situation": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 240 characters or fewer."
+              },
+              "stretch": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 160 characters or fewer."
+              }
+            },
+            "required": [
+              "criteria",
+              "parts",
+              "situation",
+              "stretch"
+            ]
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 160 characters or fewer."
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "parts": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 80 characters or fewer."
+                }
+              }
+            },
+            "required": [
+              "alt",
+              "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "shortWriting"
+            ]
+          }
+        },
+        "required": [
+          "check",
+          "fields",
+          "prompt",
+          "template"
+        ]
+      },
       "PlayableLibraryStepActivityContentUnknown": {
         "properties": {
           "template": {
@@ -85246,6 +85473,7 @@
               "rhythmTapper",
               "beforeAfter",
               "sheet",
+              "shortWriting",
               "__unknown_api_union_tag__"
             ],
             "type": "string"

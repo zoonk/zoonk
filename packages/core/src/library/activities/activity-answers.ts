@@ -60,6 +60,16 @@ function controlValue(content: ActivityStepContent, inputs: Record<string, numbe
 
   return tool.computeValue(fields, { inputs, output: check.output ?? null });
 }
+
+export function submittedControls(answer: ActivityAnswer | null) {
+  if (answer?.kind !== "inputs") {
+    return null;
+  }
+
+  const inputs = Object.fromEntries(answer.inputs.map(({ name, value }) => [name, value]));
+  return Object.keys(inputs).length === answer.inputs.length ? inputs : null;
+}
+
 /** Control-driven practices submit positions, never a claimed output. */
 export function numericSubmission(
   content: ActivityStepContent,
@@ -78,17 +88,8 @@ export function numericSubmission(
       template === "distributionExplorer" ||
       template === "sheet")
   ) {
-    if (answer.kind !== "inputs") {
-      return null;
-    }
-
-    const inputs = Object.fromEntries(answer.inputs.map(({ name, value }) => [name, value]));
-
-    if (Object.keys(inputs).length !== answer.inputs.length) {
-      return null;
-    }
-
-    return controlValue(content, inputs);
+    const inputs = submittedControls(answer);
+    return inputs ? controlValue(content, inputs) : null;
   }
 
   if (answer.kind !== "numeric") {

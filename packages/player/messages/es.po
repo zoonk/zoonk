@@ -1185,6 +1185,7 @@ msgstr "Ahora"
 
 #: src/activities/formula-model/formula-model-events.tsx
 #: src/activities/line-crossing/line-crossing-chart.tsx
+#: src/activities/short-writing/short-writing-activity.tsx
 msgctxt "VWGEKN"
 msgid "Before"
 msgstr "Antes"
@@ -2628,6 +2629,21 @@ msgctxt "l17CED"
 msgid "Left to allocate"
 msgstr "Por asignar"
 
+#: src/activities/short-writing/short-writing-activity.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+#: src/lesson/feedback/lesson-spoken-words.tsx
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "1nJY2_"
+msgid "Your answer"
+msgstr "Tu respuesta"
+
+#: src/activities/short-writing/short-writing-activity.tsx
+#: src/lesson/steps/typed-answer-step.tsx
+msgctxt "lZZnLn"
+msgid "In your own words"
+msgstr "Con tus propias palabras"
+
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "Kl2YjL"
 msgid "What to mark: {passages}."
@@ -2946,14 +2962,6 @@ msgid "Position {position}: {item}. Remove."
 msgstr "Posición {position}: {item}. Quitar."
 
 #: src/components/arrange-words-answer-area.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-#: src/lesson/feedback/lesson-spoken-words.tsx
-#: src/lesson/steps/lesson-answer-field.tsx
-msgctxt "1nJY2_"
-msgid "Your answer"
-msgstr "Tu respuesta"
-
-#: src/components/arrange-words-answer-area.tsx
 msgctxt "PKEwrP"
 msgid "Pick words to build your answer"
 msgstr "Elige palabras para formar tu respuesta"
@@ -3126,6 +3134,7 @@ msgstr "Dibujando la imagen…"
 
 #. Label on the dashed frame around the sentences of a lesson screen that give an example.
 #: src/lesson/_components/marked-text.tsx
+#: src/lesson/steps/practice-view.tsx
 msgctxt "xrCRnH"
 msgid "Example"
 msgstr "Ejemplo"
@@ -3426,6 +3435,7 @@ msgid "Change your answer, then check it again."
 msgstr "Cambia tu respuesta y vuelve a comprobarla."
 
 #: src/lesson/lesson-aside.tsx
+#: src/lesson/steps/practice-view.tsx
 #: src/lesson/steps/worked-example-content.tsx
 msgctxt "ZpQ6us"
 msgid "Result"
@@ -3638,11 +3648,6 @@ msgstr "Resumen"
 msgctxt "-LUe1w"
 msgid "{count, plural, one {# idea to take from this lesson} other {# ideas to take from this lesson}}"
 msgstr "{count, plural, one {# idea que te llevas de esta lección} other {# ideas que te llevas de esta lección}}"
-
-#: src/lesson/steps/typed-answer-step.tsx
-msgctxt "lZZnLn"
-msgid "In your own words"
-msgstr "Con tus propias palabras"
 
 #: src/lesson/steps/word-hints.tsx
 msgctxt "YgghdL"

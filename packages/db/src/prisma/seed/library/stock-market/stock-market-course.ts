@@ -4,6 +4,7 @@ import { type SeedCourse } from "../types";
 import { juneBudget } from "./lessons/june-budget";
 import { ownAShareLesson } from "./lessons/own-a-share";
 import { wherePriceComesFromLesson } from "./lessons/where-price-comes-from";
+import { clearEmail, teamNotice } from "./lessons/writing";
 import { marketUpExplanation } from "./market-up-explanation";
 import { stockMarketChallengeItems } from "./stock-market-challenge-items";
 import { stockMarketItems } from "./stock-market-items";
@@ -235,6 +236,8 @@ export const stockMarketCourse: SeedCourse = {
           ["risk-horizon"],
         ),
         juneBudget,
+        clearEmail,
+        teamNotice,
       ],
       level: "overview",
       objectives: [

@@ -171,7 +171,14 @@ export async function recordCompletion({
   const status = await savePracticeAnswer({
     lessonId: row.lessonId,
     run,
-    submission: { answer, answeredAt: receivedAt.toISOString(), id: attemptId, stepId: row.id },
+    submission: {
+      answer,
+      answeredAt: receivedAt.toISOString(),
+      id: attemptId,
+      stepId: row.id,
+      ...(verdict.readings?.kind === "shortWriting" &&
+        verdict.readings.feedback && { writingFeedback: verdict.readings.feedback }),
+    },
     userId,
   });
 
