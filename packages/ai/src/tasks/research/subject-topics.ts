@@ -19,18 +19,18 @@ export type TopicSubject = Pick<ReadSubject, "choiceGroup" | "group" | "name"> &
 const CLAUSE_END = /[:.]\s/gu;
 
 /**
- * Where a formula starts: an "=" (or a symbol font's, which a PDF's text puts in the private use
- * area), or single digits its scattered fractions leave in a row ("1 2 1 2").
+ * Where a scattered formula starts: a symbol font's "=", which a PDF's text puts in the private
+ * use area, or the single digits its fractions leave in a row ("1 2 1 2"). A plain "=" isn't one:
+ * a syllabus written as text keeps its formulas whole ("equazioni del tipo f(x) = a").
  */
-const FORMULA_START = /[=\uF03D]|(?<![\p{L}\p{N}.])\d(?:[\s,]+\d(?![\p{L}\p{N}.])){2}/u;
+const FORMULA_START = /\uF03D|(?<![\p{L}\p{N}.])\d(?:[\s,]+\d(?![\p{L}\p{N}.])){2}/u;
 
 const PRIVATE_GLYPH = /[\uE000-\uF8FF]/gu;
 
 /**
- * A topic never holds a formula, which a PDF's text scatters into letters and a symbol font's
- * private glyphs no learner can read ("E мех = E кин + E потенц"), so a topic that still gives one
- * ends at the clause the formula starts, and loses the glyphs. The documents' words stay in order,
- * so the topic is still found in them word for word.
+ * A PDF's text scatters a formula into letters and a symbol font's private glyphs no learner can
+ * read, so a topic that still gives one ends at the clause the formula starts, and loses the
+ * glyphs. The documents' words stay in order, so the topic is still found in them word for word.
  */
 function toReadableTopic(topic: string): string {
   const sign = topic.search(FORMULA_START);
