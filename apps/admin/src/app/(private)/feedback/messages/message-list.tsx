@@ -8,6 +8,7 @@ import { AdminPagination } from "@/components/pagination";
 import { listFeedbackMessages } from "@/data/feedback/list-feedback-messages";
 import { getInbox } from "@/data/inbox/get-inbox";
 import { buildAdminHref } from "@/lib/admin-href";
+import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import {
   FEEDBACK_FILTERS,
@@ -76,13 +77,17 @@ export async function MessageList({
   searchParams: PageProps<"/feedback/messages">["searchParams"];
 }) {
   const params = await searchParams;
-  const { limit, offset, page } = parseSearchParams(params);
+  const { limit, page } = parseSearchParams(params);
   const filter = parseFeedbackFilter(params);
 
-  const { messages, total } = await listFeedbackMessages({
+  const {
+    messages,
+    page: shownPage,
+    totalPages,
+  } = await loadAdminPage({
     limit,
-    offset,
-    status: toFeedbackStatus(filter),
+    load: ({ offset }) => listFeedbackMessages({ limit, offset, status: toFeedbackStatus(filter) }),
+    page,
   });
 
   return (
@@ -100,9 +105,9 @@ export async function MessageList({
       <AdminPagination
         basePath="/feedback/messages"
         limit={limit}
-        page={page}
+        page={shownPage}
         queryParams={{ status: filter === "new" ? undefined : filter }}
-        totalPages={Math.ceil(total / limit)}
+        totalPages={totalPages}
       />
     </>
   );

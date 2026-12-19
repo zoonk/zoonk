@@ -7,6 +7,7 @@ import {
 import { AdminPagination } from "@/components/pagination";
 import { listUsers } from "@/data/users/list-users";
 import { buildAdminHref } from "@/lib/admin-href";
+import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { type UserSort, getUserSortQueryValue, parseUserSort } from "@/lib/user-sort";
 import { UserRow } from "./user-row";
@@ -51,29 +52,35 @@ export async function UserList({
   searchParams: PageProps<"/users">["searchParams"];
 }) {
   const params = await searchParams;
-  const { page, limit, offset, search } = parseSearchParams(params);
+  const { page, limit, search } = parseSearchParams(params);
   const sort = parseUserSort(params.sort);
 
-  return <CachedUserList limit={limit} offset={offset} page={page} search={search} sort={sort} />;
+  return <CachedUserList limit={limit} page={page} search={search} sort={sort} />;
 }
 
 /** Normalized values keep each cache key the same across both runtime-prefetch passes. */
 async function CachedUserList({
   limit,
-  offset,
   page,
   search,
   sort,
 }: {
   limit: number;
-  offset: number;
   page: number;
   search?: string;
   sort: UserSort;
 }) {
   "use cache: private";
 
-  const { users, total } = await listUsers({ limit, offset, search, sort });
+  const {
+    users,
+    page: shownPage,
+    totalPages,
+  } = await loadAdminPage({
+    limit,
+    load: ({ offset }) => listUsers({ limit, offset, search, sort }),
+    page,
+  });
 
   return (
     <>
@@ -90,10 +97,10 @@ async function CachedUserList({
       <AdminPagination
         basePath="/users"
         limit={limit}
-        page={page}
+        page={shownPage}
         queryParams={{ sort: getUserSortQueryValue(sort) }}
         search={search}
-        totalPages={Math.ceil(total / limit)}
+        totalPages={totalPages}
       />
     </>
   );

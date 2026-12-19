@@ -11,6 +11,7 @@ import { AdminPagination } from "@/components/pagination";
 import { StateMark } from "@/components/state-mark";
 import { type ListedCourse, listCourses } from "@/data/courses/list-courses";
 import { languageName } from "@/lib/language-filter";
+import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { TableCell } from "@zoonk/ui/components/table";
 
@@ -49,26 +50,32 @@ export async function CourseList({
 }: {
   searchParams: PageProps<"/courses">["searchParams"];
 }) {
-  const { page, limit, offset, search } = parseSearchParams(await searchParams);
+  const { page, limit, search } = parseSearchParams(await searchParams);
 
-  return <CachedCourseList limit={limit} offset={offset} page={page} search={search} />;
+  return <CachedCourseList limit={limit} page={page} search={search} />;
 }
 
 /** Primitive props make each list state its own cache entry. */
 async function CachedCourseList({
   limit,
-  offset,
   page,
   search,
 }: {
   limit: number;
-  offset: number;
   page: number;
   search?: string;
 }) {
   "use cache: private";
 
-  const { courses, total } = await listCourses({ limit, offset, search });
+  const {
+    courses,
+    page: shownPage,
+    totalPages,
+  } = await loadAdminPage({
+    limit,
+    load: ({ offset }) => listCourses({ limit, offset, search }),
+    page,
+  });
 
   return (
     <>
@@ -85,9 +92,9 @@ async function CachedCourseList({
       <AdminPagination
         basePath="/courses"
         limit={limit}
-        page={page}
+        page={shownPage}
         search={search}
-        totalPages={Math.ceil(total / limit)}
+        totalPages={totalPages}
       />
     </>
   );

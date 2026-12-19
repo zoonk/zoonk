@@ -5,6 +5,7 @@ import {
 } from "@/components/admin-table-columns";
 import { AdminPagination } from "@/components/pagination";
 import { listExams } from "@/data/exams/list-exams";
+import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { ExamRow } from "./exam-row";
 
@@ -17,23 +18,19 @@ const columns: AdminTableColumn[] = [
 ];
 
 export async function ExamList({ searchParams }: Pick<PageProps<"/exams">, "searchParams">) {
-  const { limit, offset, page } = parseSearchParams(await searchParams);
+  const { limit, page } = parseSearchParams(await searchParams);
 
-  return <CachedExamList limit={limit} offset={offset} page={page} />;
+  return <CachedExamList limit={limit} page={page} />;
 }
 
-async function CachedExamList({
-  limit,
-  offset,
-  page,
-}: {
-  limit: number;
-  offset: number;
-  page: number;
-}) {
+async function CachedExamList({ limit, page }: { limit: number; page: number }) {
   "use cache: private";
 
-  const { exams, total } = await listExams({ limit, offset });
+  const {
+    exams,
+    page: shownPage,
+    totalPages,
+  } = await loadAdminPage({ limit, load: ({ offset }) => listExams({ limit, offset }), page });
 
   return (
     <>
@@ -43,12 +40,7 @@ async function CachedExamList({
         ))}
       </AdminTableColumns>
 
-      <AdminPagination
-        basePath="/exams"
-        limit={limit}
-        page={page}
-        totalPages={Math.ceil(total / limit)}
-      />
+      <AdminPagination basePath="/exams" limit={limit} page={shownPage} totalPages={totalPages} />
     </>
   );
 }
