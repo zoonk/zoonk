@@ -127,10 +127,14 @@ export async function openScreen({
   await page.waitForTimeout(SETTLE_MS);
   await pressThrough(page);
 
+  // A still shows a screen from its top, even one that scrolls its latest turn into view, such as
+  // the buddy's conversation when an answer is taller than the screen.
   await page.evaluate(() => {
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
+
+    window.scrollTo({ behavior: "instant", top: 0 });
   });
 
   return { context, page };
