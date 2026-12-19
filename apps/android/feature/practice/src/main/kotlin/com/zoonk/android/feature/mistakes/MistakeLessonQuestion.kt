@@ -246,7 +246,7 @@ internal fun MistakeLessonQuestion(
         onClose = viewModel::leave,
         mainAction = actions::runPrimary,
         singlePage = !ideas && task.step.standaloneCheck,
-        spreads = ideas || task.step.drawsTurn,
+        spreads = ideas || task.step.drawsTurn(forms = null),
         report =
             if (ideas) {
                 null
