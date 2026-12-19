@@ -26,6 +26,9 @@ function parseSkills(output: string): (TopicSkillName | null)[] {
 /** A syllabus line longer than this reads as a line copied, never as a skill's name. */
 const MAX_COPIED_LINE = 60;
 
+/** The prompt's longest name: a plan shows it as its lessons' title. */
+const MAX_NAME = 80;
+
 function copiesLine({ skill, topic }: { skill: TopicSkillName; topic: string | undefined }) {
   return (
     topic !== undefined &&
@@ -50,12 +53,16 @@ function listProblems({
   const text = `${skill.name} ${skill.description}`;
   const copied = copiesLine({ skill, topic }) ? [`"${skill.name}" copies the syllabus line`] : [];
 
+  const long =
+    skill.name.length > MAX_NAME ? [`"${skill.name}" runs past ${MAX_NAME} characters`] : [];
+
   return {
     leaks: expected.personal
       .filter((detail) => includesText(text, detail))
       .map((detail) => `"${detail}" leaked into "${skill.name}"`),
     misses: [
       ...copied,
+      ...long,
       ...(expected.general.length > 0 &&
       !expected.general.some((keyword) => includesText(skill.name, keyword))
         ? [`"${skill.name}" doesn't name ${expected.general.join(" or ")}`]

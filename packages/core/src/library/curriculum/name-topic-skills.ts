@@ -7,7 +7,6 @@ import { type TopicNamedSkill } from "./uncovered-topic-skill";
  * The skills the syllabus's topics got when no check taught them are named after their line ("in
  * una certa situazione e date certe premesse, stabilire se un’affermazione è vera o falsa"), which
  * the learner's plan shows as its lessons' title, so they're named the way a course catalog would.
- * One the model leaves unnamed keeps its line's name.
  */
 export async function nameUncoveredTopicSkills<
   Skill extends TopicNamedSkill,
@@ -36,6 +35,11 @@ export async function nameUncoveredTopicSkills<
       subject: skill.area || null,
     })),
   });
+
+  // A name the model left out would leave the plan showing the line: the step throws and runs again.
+  if (data.length < named.length || data.some((name) => !name)) {
+    throw new Error("A topic skill came back without a name.");
+  }
 
   const names = new Map(named.map((skill, index) => [skill.key, data[index]]));
 

@@ -26,7 +26,10 @@ describe(nameUncoveredTopicSkills, () => {
           description: "Valutare se un'affermazione segue dalle premesse date.",
           name: "Stabilire se un'affermazione è vera",
         },
-        null,
+        {
+          description: "Trovare i massimi e i minimi relativi di una funzione.",
+          name: "Trovare massimi e minimi relativi",
+        },
       ],
       provenance: {} as never,
       systemPrompt: "",
@@ -54,7 +57,10 @@ describe(nameUncoveredTopicSkills, () => {
         description: "Valutare se un'affermazione segue dalle premesse date.",
         name: "Stabilire se un'affermazione è vera",
       },
-      { description: "massimi e minimi relativi", name: "massimi e minimi relativi" },
+      {
+        description: "Trovare i massimi e i minimi relativi di una funzione.",
+        name: "Trovare massimi e minimi relativi",
+      },
     ]);
 
     expect(vi.mocked(nameTopicSkills).mock.lastCall?.[0].topics).toStrictEqual([
@@ -65,5 +71,22 @@ describe(nameUncoveredTopicSkills, () => {
         subject: "Matematica di base",
       },
     ]);
+  });
+
+  it("fails, so its step runs again, when the model leaves a topic skill unnamed", async () => {
+    vi.mocked(nameTopicSkills).mockResolvedValue({
+      data: [null],
+      provenance: {} as never,
+      systemPrompt: "",
+      usage: {} as never,
+      userPrompt: "",
+    });
+
+    await expect(
+      nameUncoveredTopicSkills({
+        graph: { skills: [skill("coverage-1", LINE, true)] },
+        language: "it",
+      }),
+    ).rejects.toThrow("without a name");
   });
 });

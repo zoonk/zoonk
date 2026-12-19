@@ -112,9 +112,11 @@ export const boundaries = {
   "@zoonk/ai/tasks/mind-maps/mind-map-structure": { generateMindMapStructure: vi.fn() },
   // A topic skill keeps its syllabus line's name, unless a test says otherwise.
   "@zoonk/ai/tasks/plans/topic-skill-names": {
-    nameTopicSkills: vi.fn(async ({ topics }: { topics: readonly unknown[] }) => ({
-      data: topics.map(() => null),
-    })),
+    nameTopicSkills: vi.fn(
+      async ({ topics }: { topics: readonly { description: string; name: string }[] }) => ({
+        data: topics.map(({ description, name }) => ({ description, name })),
+      }),
+    ),
   },
   "@zoonk/ai/tasks/products/compare-release-lessons": { compareReleaseLessons: vi.fn() },
   "@zoonk/ai/tasks/profile/background-placement": { judgeBackgroundPlacement: vi.fn() },
