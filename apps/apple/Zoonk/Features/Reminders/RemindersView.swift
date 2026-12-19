@@ -13,6 +13,7 @@ struct RemindersView: View {
   /// didn't save, while the learner is on the page.
   @State private var timeSave = VisitRequest<Bool>()
   @State private var emailSave = VisitRequest<Bool>()
+  @State private var newsletterSave = VisitRequest<Bool>()
   /// Denied when turning push on here just met blocked notifications; nil when no setup ran and the
   /// plain change saved.
   @State private var pushSetup = VisitRequest<PushSetup>()
@@ -25,15 +26,18 @@ struct RemindersView: View {
             "Reminders", table: "Reminders", comment: "Title of the reminders settings page"))
       }
 
-      if let reminder = reminders.reminder.value {
+      if let reminder = reminders.reminder.value, newsletterSettled {
         Section {
           emailRow(reminder)
           pushRows(reminder)
         }
 
         Section {
+          // Nothing is sent to a guest who chose no phone yet, so no clock needs naming.
           ReminderTimeReadout(
-            time: timeBinding(reminder), zone: ReminderTime.zoneName(reminder.timeZone),
+            time: timeBinding(reminder),
+            zone: reminder.emailAddress != nil || reminder.phone != nil
+              ? ReminderTime.zoneName(reminder.timeZone) : nil,
             canChange: reminder.emailOn || reminder.pushOn
           )
           .layoutBlock(.readout)
@@ -54,9 +58,25 @@ struct RemindersView: View {
             .listBlock()
           }
         }
+
+        if let subscribed = reminders.newsletter.value {
+          Section {
+            SettingToggle(
+              isOn: Binding(
+                get: { subscribed },
+                set: { on in
+                  newsletterSave.run { [reminders] in await reminders.setNewsletter(on) }
+                }),
+              title: Text(
+                "Newsletter", tableName: "Reminders",
+                comment: "Switch for getting Zoonk's newsletter at the account's email"))
+          }
+        }
       }
 
-      if timeSave.outcome == false || emailSave.outcome == false || pushSetup.outcome == .failed {
+      if timeSave.outcome == false || emailSave.outcome == false || newsletterSave.outcome == false
+        || pushSetup.outcome == .failed
+      {
         SettingsSaveError()
       }
     }
@@ -66,13 +86,15 @@ struct RemindersView: View {
         comment: "Title of the reminders settings page")
     )
     .overlay {
-      SettingsLoadingState(state: reminders.reminder.state) {
+      SettingsLoadingState(state: pageState) {
         Task {
-          await reminders.reminder.refresh()
+          async let reminder: Void = reminders.reminder.refresh()
+          async let newsletter: Void = reminders.newsletter.refresh()
+          _ = await (reminder, newsletter)
         }
       }
     }
-    .loads(reminders.reminder)
+    .loads(reminders.reminder, reminders.newsletter)
     .task(id: scenePhase) {
       if scenePhase == .active {
         notificationsOff = await reminders.notificationsDenied()
@@ -80,9 +102,27 @@ struct RemindersView: View {
     }
     .onDisappear {
       emailSave.leave()
+      newsletterSave.leave()
       pushSetup.leave()
       timeSave.leave()
     }
+  }
+
+  /// The newsletter's switch comes with the page, never after it; a guest's empty answer or a
+  /// failed read leaves it out.
+  private var newsletterSettled: Bool {
+    switch reminders.newsletter.state {
+    case .idle, .loading: false
+    case .loaded, .empty, .failed: true
+    }
+  }
+
+  private var pageState: LoadState<StudyReminder> {
+    if case .loaded = reminders.reminder.state, !newsletterSettled {
+      return .loading
+    }
+
+    return reminders.reminder.state
   }
 
   @ViewBuilder

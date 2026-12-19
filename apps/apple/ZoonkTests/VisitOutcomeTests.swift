@@ -125,6 +125,10 @@ private actor VisitRemindersAPI: StudyRemindersAPIClient {
 
   func claimOffer(token: String) async throws -> Bool { false }
 
+  func getNewsletter(token: String) async throws -> Bool? { nil }
+
+  func setNewsletter(token: String, subscribed: Bool) async throws -> Bool { subscribed }
+
   func selectPhone(token: String, pushToken: String) async throws -> StudyReminder {
     throw APIError.unavailable
   }

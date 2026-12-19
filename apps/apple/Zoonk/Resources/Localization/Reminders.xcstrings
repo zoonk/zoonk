@@ -823,6 +823,9 @@
           }
         }
       }
+    },
+    "Newsletter" : {
+      "comment" : "Switch for getting Zoonk's newsletter at the account's email"
     }
   },
   "version" : "1.0"
