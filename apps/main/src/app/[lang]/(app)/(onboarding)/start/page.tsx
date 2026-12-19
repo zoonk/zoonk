@@ -14,7 +14,7 @@ import { LazyStartClientOnRead } from "./lazy-start-client";
 import { StartClient } from "./start-client";
 import { DRAFT_PARAM, REVIEW_PARAM, START_AGAIN_PARAM } from "./start-params";
 import { StartSkeleton } from "./start-skeleton";
-import { findGoalInSetup, loadStartView } from "./start-view";
+import { loadStartView } from "./start-view";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -96,11 +96,8 @@ async function StartContent({ searchParams }: PageProps<"/[lang]/start">) {
 
   const confirmation = await reviewCard(draft, readParam(query[REVIEW_PARAM]));
 
-  // A guest who can't start another goal returns to their unfinished setup.
-  const setup = draft?.goalId ?? (needsAccount ? await findGoalInSetup() : null);
-
-  if (setup && !confirmation) {
-    redirect({ href: `/start/${setup}`, locale: language });
+  if (draft?.goalId && !confirmation) {
+    redirect({ href: `/start/${draft.goalId}`, locale: language });
   }
 
   const plan = readParam(query[PLAN_PARAM]);

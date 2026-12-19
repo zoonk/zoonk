@@ -175,20 +175,13 @@ class StartGoalFlowTest {
     }
 
     @Test
-    fun aCappedGuestResumesTheGoalInSetup() {
+    fun aCappedGuestWithAGoalInSetupSeesTheAccountGate() {
         hasAccount = false
         api.resume = ApiJson.decodeFromString<OnboardingResume>("""{"resume":{"kind":"goal","goalId":"$GOAL_ID","title":"Statistics"}}""")
         show(caps = usedGuestAllowance())
 
-        rule.runOnIdle { assertEquals(AppRoute.GoalSetup(GOAL_ID), navigator.currentRoute) }
-    }
-
-    @Test
-    fun aCappedGuestWithNoSetupSeesTheAccountGate() {
-        hasAccount = false
-        show(caps = usedGuestAllowance())
-
         rule.onNodeWithText(appString(R.string.onboarding_guest_gate_title)).assertIsDisplayed()
+        rule.runOnIdle { assertFalse(navigator.currentRoute is AppRoute.GoalSetup) }
     }
 
     private fun usedGuestAllowance(): AllowanceResponse =
