@@ -1,3 +1,17 @@
+/** A skill added for a topic no check taught, named after its line until a model names it. */
+export type TopicNamedSkill = {
+  area: string | null;
+  description: string;
+  key: string;
+  name: string;
+  namedFromTopic?: boolean;
+  topics: readonly string[];
+};
+
+export function hasTopicNamedSkills(graph: { skills: readonly TopicNamedSkill[] }): boolean {
+  return graph.skills.some((skill) => skill.namedFromTopic);
+}
+
 type SizedSkill = { area: string | null; estimatedLessons: number; topics: readonly string[] };
 
 function getMedian(values: readonly number[]): number | null {

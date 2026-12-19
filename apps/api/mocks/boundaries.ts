@@ -110,6 +110,12 @@ export const boundaries = {
   "@zoonk/ai/tasks/mind-maps/mind-map-image": { generateMindMapImage: vi.fn() },
   "@zoonk/ai/tasks/mind-maps/mind-map-request": { readMindMapRequest: vi.fn() },
   "@zoonk/ai/tasks/mind-maps/mind-map-structure": { generateMindMapStructure: vi.fn() },
+  // A topic skill keeps its syllabus line's name, unless a test says otherwise.
+  "@zoonk/ai/tasks/plans/topic-skill-names": {
+    nameTopicSkills: vi.fn(async ({ topics }: { topics: readonly unknown[] }) => ({
+      data: topics.map(() => null),
+    })),
+  },
   "@zoonk/ai/tasks/products/compare-release-lessons": { compareReleaseLessons: vi.fn() },
   "@zoonk/ai/tasks/profile/background-placement": { judgeBackgroundPlacement: vi.fn() },
   "@zoonk/ai/tasks/profile/practitioner-audience": { judgePractitionerAudience: vi.fn() },

@@ -156,6 +156,7 @@ function toGraphSkill({
       key,
       level: neighbor?.level ?? "beginner",
       name: missing.name,
+      ...(unplaced && { namedFromTopic: true }),
       ...(isWrittenTestArea({ area: missing.area, outline }) && { outcome: true }),
       phase: Math.max(1, ...[...phases, ...subject].map((skill) => skill?.phase ?? 1)),
       prerequisites: prerequisites.map((skill) => skill.key),

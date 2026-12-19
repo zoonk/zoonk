@@ -26,6 +26,7 @@ import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { type WrittenItemSet, writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import { generateAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
+import { nameTopicSkills } from "@zoonk/ai/tasks/plans/topic-skill-names";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
@@ -2316,6 +2317,70 @@ describe(goalContentWorkflow, () => {
     ]);
 
     expect(events.filter((event) => event === "createPlan:completed")).toHaveLength(1);
+  });
+
+  it("names a notice topic no skill teaches the way a catalog would, not with its syllabus line", async () => {
+    const { goal } = await newGoal({
+      details: { examName: "Immunology board exam" },
+      kind: "exam",
+    });
+    const suffix = crypto.randomUUID().slice(0, 8);
+    const line = `the complement system, its pathways and how they end in cell lysis ${suffix}`;
+    const name = `Explain the complement system ${suffix}`;
+
+    const blueprint = await examBlueprintFixture({
+      name: "Immunology board exam",
+      structure: examStructure(["Vaccines", line]),
+    });
+
+    const [vaccines] = graph.skills;
+
+    vi.mocked(generateWholeSkillGraph).mockResolvedValue(graphResult(graph));
+
+    vi.mocked(checkCoverage).mockResolvedValue(
+      taskResult(
+        {
+          examWeights: [],
+          missing: [],
+          placements: [{ area: "Immunology", key: vaccines?.key ?? "", topics: ["Vaccines"] }],
+        },
+        "google/gemini-3.8-flash",
+      ),
+    );
+
+    vi.mocked(nameTopicSkills).mockImplementation(async ({ topics }) => ({
+      data: topics.map(() => ({
+        description: "How the complement system clears pathogens.",
+        name,
+      })),
+      provenance: {} as never,
+      systemPrompt: "",
+      usage: {} as never,
+      userPrompt: "",
+    }));
+
+    researchEndsWhenAsked(async () => {
+      await prisma.goal.update({ data: { examBlueprintId: blueprint.id }, where: { id: goal.id } });
+    });
+
+    await goalContentWorkflow({ goalId: goal.id, researchId: "research-run" });
+
+    expect(vi.mocked(nameTopicSkills).mock.lastCall?.[0].topics).toStrictEqual([
+      expect.objectContaining({ name: line, subject: "Immunology" }),
+    ]);
+
+    const [skill, plan] = await Promise.all([
+      prisma.skill.findFirstOrThrow({ where: { name } }),
+      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+    ]);
+
+    expect(planPlacesSchema.parse(plan.graph).skills).toContainEqual({
+      area: "Immunology",
+      topics: [line],
+    });
+
+    await expect(prisma.skill.count({ where: { name: line } })).resolves.toBe(0);
+    expect(JSON.stringify(plan.graph)).toContain(skill.id);
   });
 
   it("writes a subject absent from the early draft as a sized section", async () => {

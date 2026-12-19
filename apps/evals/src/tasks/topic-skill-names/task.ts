@@ -13,7 +13,7 @@ export const topicSkillNamesTask: Task<
   TopicSkillNamesExpected
 > = {
   description:
-    "Name the topics a learner adds to their plan as shared Library skills, with no personal details",
+    "Name the topics a learner adds to their plan, or the syllabus lines no exam skill teaches, as shared Library skills, with no personal details",
   generate: nameTopicSkills,
   id: "topic-skill-names",
   latencyBudget: { p50: 3, p95: 6 },
@@ -23,7 +23,7 @@ export const topicSkillNamesTask: Task<
     first: "latency",
     reads: "Code names new shared skills",
     reason: "The learner waits on it; the cheapest that named skills right",
-    waits: "A learner waits on the buddy's card",
+    waits: "A learner waits on the buddy's card, or on a new exam's plan",
   },
   score: scoreTopicSkillNames,
   testCases: TEST_CASES,
