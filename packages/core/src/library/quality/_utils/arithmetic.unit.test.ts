@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { findArithmeticErrors } from "./arithmetic";
 
-function errorsIn(text: string, language = "en"): string[] {
-  return findArithmeticErrors({ language, text });
+function errorsIn(text: string, locale = "en"): string[] {
+  return findArithmeticErrors({ locale, text });
 }
 
 describe(findArithmeticErrors, () => {
@@ -26,11 +26,24 @@ describe(findArithmeticErrors, () => {
     expect(errorsIn("50 × 2 = 100 and 100 × 0.5 = 60")).toHaveLength(1);
   });
 
-  it("reads numbers the way the lesson's language writes them", () => {
+  it("reads numbers the way the lesson's locale writes them", () => {
     expect(errorsIn("R$ 2.400 × 0,1 = 240", "pt")).toStrictEqual([]);
     expect(errorsIn("1.000 × 1,1 = 1.100", "pt")).toStrictEqual([]);
     expect(errorsIn(String.raw`$0{,}25 \times 80 = 20$`, "pt")).toStrictEqual([]);
     expect(errorsIn("1.000 × 1,1 = 1.200", "pt")).toHaveLength(1);
+    expect(errorsIn("1,2 / 0,048 = 25 ve 1,2 / 0,048 + 12 = 37", "tr")).toStrictEqual([]);
+    expect(errorsIn("12.500 × 2 = 25.000", "tr")).toStrictEqual([]);
+    expect(errorsIn("%20 × 50 = 10", "tr")).toStrictEqual([]);
+    expect(errorsIn(String.raw`$6000 \cdot 2 = 12\,000$ zł`, "pl")).toStrictEqual([]);
+    expect(errorsIn("0,5 × 25 000 = 12 500", "pl")).toStrictEqual([]);
+    expect(errorsIn("0.5 × 1,200 = 600", "es-MX")).toStrictEqual([]);
+    expect(errorsIn("0,5 × 1.200 = 600", "es-ES")).toStrictEqual([]);
+    expect(errorsIn("1,2 / 0,048 = 30", "tr")).toHaveLength(1);
+  });
+
+  it("reads a chained step's next expression as no result", () => {
+    expect(errorsIn("$-18-(-5) = -18+5 = -13$", "it")).toStrictEqual([]);
+    expect(errorsIn("$-18-(-5) = -18+5 = -12$", "it")).toHaveLength(1);
   });
 
   it("skips what it can't read with certainty", () => {

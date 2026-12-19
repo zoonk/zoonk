@@ -5,6 +5,7 @@ import {
   type WrittenScreen,
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { wrapBareLatex } from "@zoonk/utils/bare-latex";
+import { getContentFormattingLocale } from "@zoonk/utils/content-place";
 import { repairNegativeMoney } from "@zoonk/utils/negative-money";
 import { type TextLayout } from "@zoonk/utils/text-flaws";
 import { repairMarkdown, repairTerminalPunctuation } from "@zoonk/utils/text-repairs";
@@ -118,9 +119,11 @@ function repairMap({
  */
 function dropFlawedExample({
   language,
+  locale,
   screen,
 }: {
   language: string;
+  locale: string;
   screen: WrittenScreen;
 }): WrittenScreen {
   if (screen.kind !== "explanation" || !screen.everydayExample) {
@@ -135,7 +138,7 @@ function dropFlawedExample({
     phrases.filler.length > 0 ||
     phrases.framing.length > 0 ||
     findTextFlaws({ layout: "blocks", text }).length > 0 ||
-    findArithmeticErrors({ language, text }).length > 0 ||
+    findArithmeticErrors({ locale, text }).length > 0 ||
     getVisualProblems({ language, shown: { ...SHOWS_NOTHING, texts: [text] } }).length > 0;
 
   return isFlawed ? { ...screen, everydayExample: null } : screen;
@@ -167,16 +170,21 @@ function repeatSharedPictures({
 }
 
 export function repairWrittenLesson({
+  country = null,
   language,
   lesson,
   spec,
 }: {
+  /** The country the lesson is set in; null is its language's own. */
+  country?: string | null;
   language: string;
   lesson: WrittenLesson;
   spec: LessonSpec;
 }): WrittenLesson {
+  const locale = getContentFormattingLocale({ country, language });
+
   const repaired = lesson.screens.map((screen) =>
-    dropFlawedExample({ language, screen: repairScreenText(screen) }),
+    dropFlawedExample({ language, locale, screen: repairScreenText(screen) }),
   );
 
   const screens = repaired.map((screen) =>

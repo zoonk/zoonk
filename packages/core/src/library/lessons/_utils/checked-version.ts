@@ -197,6 +197,7 @@ export async function fixVersionDraft({
   const changed = new Set(fix.data.changedScreens);
 
   const repaired = repairWrittenLesson({
+    country: gate.context.country,
     language: gate.context.language,
     lesson: fix.data.lesson,
     spec: gate.context.spec,

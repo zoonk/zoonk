@@ -89,7 +89,7 @@ describe(findRepeatedExamples, () => {
     expect(
       findRepeatedExamples({
         chapterLessons: [earlierLesson],
-        language: "en",
+        locale: "en",
         screens: [
           explanation("A share is a small piece of a company."),
           check("Ten shares sell at $20 and the next ones at $21. What do 15 shares cost?"),
@@ -105,7 +105,7 @@ describe(findRepeatedExamples, () => {
     expect(
       findRepeatedExamples({
         chapterLessons: [{ ...earlierLesson, order: "after" }],
-        language: "en",
+        locale: "en",
         screens: [check("A share trades at $20, then at $21. Why?")],
         spec: specOf(["check"]),
       }),
@@ -124,14 +124,14 @@ describe(findRepeatedExamples, () => {
             title: "Factories",
           },
         ],
-        language: "en",
+        locale: "en",
         screens: [check("By 1760, 3 of 100 workers earned $20 for 10 hours and 5 earned $35.")],
         spec: specOf(["check"]),
       }),
     ).toStrictEqual([]);
   });
 
-  it("reads numbers the way the lesson's language writes them", () => {
+  it("reads numbers the way the lesson's locale writes them", () => {
     expect(
       findRepeatedExamples({
         chapterLessons: [
@@ -141,7 +141,7 @@ describe(findRepeatedExamples, () => {
             title: "Spread",
           },
         ],
-        language: "pt",
+        locale: "pt",
         screens: [mathCheck({ buy: 20.1, sell: 20 })],
         spec: specOf(["check"]),
       }),
@@ -153,7 +153,7 @@ describe(findRepeatedExamples, () => {
 
     expect(
       findRepeatedExamples({
-        language: "en",
+        locale: "en",
         screens: [
           explanation(orders),
           check("Which order reaches the $21 offer: 5 shares or 25?"),
@@ -168,7 +168,7 @@ describe(findRepeatedExamples, () => {
     const extension = "Send Form 4868 by April 15 and you can file by October 15.";
 
     const input = {
-      language: "en",
+      locale: "en",
       screens: [
         explanation(extension),
         check(`It's April 2 in Denver. ${extension} What do you do first?`),

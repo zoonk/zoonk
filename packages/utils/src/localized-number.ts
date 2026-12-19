@@ -137,6 +137,16 @@ function decimalSeparator(locale: string): string {
 }
 
 const SPACES = /[\s\u00A0\u202F]/gu;
+const GROUPING_SAMPLE = 12_345;
+
+/** Polish, French and European Portuguese write 12 345: a space between thousands. */
+export function groupsWithSpace(locale: string): boolean {
+  const group = getNumberFormatter(locale, {})
+    .formatToParts(GROUPING_SAMPLE)
+    .find((part) => part.type === "group")?.value;
+
+  return group !== undefined && /^[\s\u00A0\u202F]$/u.test(group);
+}
 
 const GROUPED_DIGITS = /^[+-]?[1-9]\d{0,2}(?:[.,]\d{3})+$/u;
 
@@ -170,13 +180,14 @@ function normalizeSeparators(text: string, locale: string): string {
   return hasDot ? normalizeOneSeparator(text, ".", locale) : text;
 }
 
-export function parseLocalizedNumber({
+/** `fractionDigits` counts the decimals as written: "1,50" has two. */
+export function readLocalizedNumber({
   locale,
   text,
 }: {
   locale: string;
   text: string;
-}): number | null {
+}): { fractionDigits: number; value: number } | null {
   const cleaned = text.replaceAll(SPACES, "").replaceAll("\u2212", "-");
 
   if (!/^[+-]?[\d.,]+$/u.test(cleaned)) {
@@ -190,7 +201,19 @@ export function parseLocalizedNumber({
   }
 
   const value = Number(normalized);
-  return Number.isFinite(value) ? value : null;
+  const fractionDigits = normalized.split(".")[1]?.length ?? 0;
+
+  return Number.isFinite(value) ? { fractionDigits, value } : null;
+}
+
+export function parseLocalizedNumber({
+  locale,
+  text,
+}: {
+  locale: string;
+  text: string;
+}): number | null {
+  return readLocalizedNumber({ locale, text })?.value ?? null;
 }
 
 const MAX_WRITTEN_FRACTION_DIGITS = 3;
