@@ -29,6 +29,7 @@ import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.LineMarker
+import com.zoonk.android.feature.activities.PracticeProgress
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.steps.FocusPrimaryOnceChecked
 import com.zoonk.android.feature.questions.Announcement
@@ -74,6 +75,7 @@ private fun MatchPairsActivity(props: ActivityProps) {
             initial = { workFromAnswer(left, right, props.answer) },
         )
     val work = board.work
+    PracticeProgress(work.pairs.size, work.missed != null)
     val ended = board.isComplete || props.isChecked
     val solved = if (ended) solvedRows(left, right) else null
 

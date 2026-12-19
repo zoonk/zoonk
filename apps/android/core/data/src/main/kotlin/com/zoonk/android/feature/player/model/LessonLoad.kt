@@ -493,12 +493,6 @@ private fun activityFrame(content: ActivityStepContent): ActivityFrame? {
     val supported = encodeWithKnownEnums(serializer, content.withPlayableInstruments())
     if (supported != null) {
         val frame = ApiJson.decodeFromJsonElement(ActivityFrame.serializer(), supported)
-        if (frame.template == "sheet" || frame.check is ActivityCheck.ActivityCheckExploreValue) return null
-        if (frame.check is NumericCheckValue && "practice" in supported.jsonObject &&
-            frame.template in setOf("formulaModel", "unitCircle", "distributionExplorer")
-        ) {
-            return null
-        }
         return frame
     }
 

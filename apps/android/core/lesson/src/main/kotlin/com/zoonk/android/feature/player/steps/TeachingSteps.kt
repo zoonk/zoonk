@@ -86,6 +86,7 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.ActivityAnnouncement
+import com.zoonk.android.feature.activities.practiceNote
 import com.zoonk.android.feature.audio.SpeakCue
 import com.zoonk.android.feature.audio.VoiceAnswerButton
 import com.zoonk.android.feature.audio.VoiceAnswerLimit
@@ -863,6 +864,7 @@ fun lessonBarNote(
 ): (@Composable () -> Unit)? {
     val answering = state.phase == LessonPhase.Playing || state.phase == LessonPhase.Checking
     if (step == null || !answering) return null
+    state.practiceNote()?.let { return it }
     if (step.content is StepContent.SpokenAnswer) {
         val note = recordNote(spokenVoice(step, actions))
         if (recordsInBar(step, state, actions)) return note

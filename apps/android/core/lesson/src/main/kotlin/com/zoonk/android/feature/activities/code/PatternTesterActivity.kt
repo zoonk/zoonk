@@ -73,6 +73,7 @@ import com.zoonk.android.feature.activities.ActivityHintRow
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.LineMarker
+import com.zoonk.android.feature.activities.PracticeProgress
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.answerTone
@@ -172,6 +173,7 @@ private fun PatternTesterActivity(props: ActivityProps) {
             }
         }
     val formulaPassing = formulaResults?.count(FormulaResult::passes)
+    PracticeProgress(formulaPassing ?: 0, formulaResults?.any { !it.passes } == true)
     val description =
         stringResource(
             when {

@@ -21,6 +21,7 @@ import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.activities.replay
 import com.zoonk.android.feature.activities.savedJson
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.PendingTakeDisputes
@@ -45,16 +46,20 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.RunAnswer
 import com.zoonk.android.feature.player.engine.abandonEvent
+import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.engine.enterPosition
 import com.zoonk.android.feature.player.engine.gradeOnDevice
 import com.zoonk.android.feature.player.engine.hasExampleLineSlot
 import com.zoonk.android.feature.player.engine.isWaitingForPicture
 import com.zoonk.android.feature.player.engine.playedSteps
+import com.zoonk.android.feature.player.engine.practice
+import com.zoonk.android.feature.player.engine.practiceReady
 import com.zoonk.android.feature.player.engine.recordPlace
 import com.zoonk.android.feature.player.engine.reduce
 import com.zoonk.android.feature.player.engine.resume
 import com.zoonk.android.feature.player.engine.revealGuess
 import com.zoonk.android.feature.player.engine.round
+import com.zoonk.android.feature.player.engine.showAttemptInView
 import com.zoonk.android.feature.player.engine.unplayableStepIds
 import com.zoonk.android.feature.player.language.earlierReplies
 import com.zoonk.android.feature.player.language.isDictation
@@ -571,7 +576,7 @@ class LessonPlayerViewModel(
 
             is LessonAction.SkipSkill -> if (!action.opening) act()
 
-            is LessonAction.SelectAnswer -> activate()
+            is LessonAction.SelectAnswer, is LessonAction.PracticeEdit, is LessonAction.PracticeHint -> activate()
 
             else -> Unit
         }
@@ -594,7 +599,7 @@ class LessonPlayerViewModel(
         if (after.localPlace != before?.localPlace) savePlace(after)
         heldTake?.let { held -> if (after.currentStep?.id != held.stepId || after.phase != LessonPhase.Feedback) heldTake = null }
         if (after.completion?.status == CompletionStatus.Saving && before?.completion?.status != CompletionStatus.Saving) saveCompletion()
-        keepWork(after)
+        keepWork(after.original ?: after)
     }
 
     private fun savePlace(state: LessonPlayerState) {
@@ -842,6 +847,16 @@ class LessonPlayerViewModel(
 
         // A switch resumes from the server's answers, which a check still grading isn't among yet.
         if (state.phase != LessonPhase.Playing || scriptAsked != null) return
+        if (step.practice != null) {
+            if (state.bridge || !step.practiceReady(answer)) return
+            val original = state.original
+            if (original != null && answer is LessonAnswer.Activity && step.content is StepContent.Activity) {
+                val expected = original.showAttemptInView().results[step.id]?.expected
+                val result = (step.content as StepContent.Activity).replay(answer.answer, expected)
+                dispatch(LessonAction.CheckResolved(step.id, result, counts = false))
+                return
+            }
+        }
         firstAnswer()
 
         writeExampleLines()

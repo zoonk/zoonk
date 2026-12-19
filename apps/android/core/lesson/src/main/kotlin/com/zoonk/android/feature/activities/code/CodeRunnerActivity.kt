@@ -73,6 +73,7 @@ import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.LocalPracticeHelp
 import com.zoonk.android.feature.activities.jsonSaver
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -192,6 +193,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val isRunning = server?.isRunning ?: editorRun.isRunning
     val hints =
         rememberSandboxHints(props.stepId, ExerciseTemplate.CodeRunner, isExploring, props.isChecked, props.isCorrect, isRunning)
+    val practice by rememberUpdatedState(LocalPracticeHelp.current)
     val currentHints by rememberUpdatedState(hints)
     val shownRun = run.takeUnless { editorRun.isStale || showsSolution }
 
@@ -210,6 +212,7 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             onComplete(outputAnswer(result.output, result.runId))
             return
         }
+        if (!done || comparable) practice?.progress?.invoke(0, true)
         currentHints?.finish(error = !done, matches = if (comparable) matchingLines(expected, result.output) else emptySet())
     }
 

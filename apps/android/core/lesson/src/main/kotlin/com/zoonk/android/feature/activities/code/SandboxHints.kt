@@ -34,6 +34,7 @@ import com.zoonk.android.data.LocalEventTracker
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.activities.ActivityHintRow
+import com.zoonk.android.feature.activities.LocalPracticeHelp
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
@@ -292,6 +293,7 @@ internal fun rememberSandboxHints(
     isCorrect: Boolean?,
     isRunning: Boolean,
 ): HintsModel? {
+    if (LocalPracticeHelp.current?.personal == false) return null
     val help = LocalExerciseHelp.current
     val hints = help?.hints?.takeIf { !isExploring && stepId.isNotEmpty() } ?: return null
     val tracker = LocalEventTracker.current

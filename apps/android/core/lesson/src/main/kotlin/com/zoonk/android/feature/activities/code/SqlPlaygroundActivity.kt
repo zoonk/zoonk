@@ -68,6 +68,7 @@ import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ExplainLine
 import com.zoonk.android.feature.activities.ExplainLines
+import com.zoonk.android.feature.activities.LocalPracticeHelp
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.activities.jsonSaver
 import com.zoonk.android.ui.code.CodeListing
@@ -143,6 +144,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
             props.isCorrect,
             editorRun.isRunning,
         )
+    val practice by rememberUpdatedState(LocalPracticeHelp.current)
     val currentHints by rememberUpdatedState(hints)
 
     fun settle(current: Boolean) {
@@ -167,6 +169,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
             val next = sandbox.runQuery(text, fields.tables)
             editorRun.finish()
             if (isLocked) return@launch
+            if (next !is QueryRun.Done && text == query.text.toString()) practice?.progress?.invoke(0, true)
             currentHints?.finish(error = next !is QueryRun.Done, matches = emptySet())
             run = next
             settle(editorRun.showResult(text, query.text.toString()))

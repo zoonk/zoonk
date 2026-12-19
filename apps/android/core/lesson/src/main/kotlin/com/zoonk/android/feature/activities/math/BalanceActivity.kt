@@ -67,6 +67,7 @@ import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ActivitySelectGrid
 import com.zoonk.android.feature.activities.ActivityTile
 import com.zoonk.android.feature.activities.LineMarker
+import com.zoonk.android.feature.activities.PracticeProgress
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.dashedBorder
@@ -133,6 +134,7 @@ private fun BlockBalance(
     val (left, right) = text(current)
     val steps = fields.steps.map { parseBalance(it.left, it.right, fields.variable) }
     val reached = reachedSteps(current, history, solution, steps)
+    PracticeProgress(reached, wrongMoves > 0)
     val hint = fields.hints.takeIf { it.isNotEmpty() }?.let { hints -> hints[(wrongMoves - 1 + hints.size).mod(hints.size)].hint }
     val update = { next: BalanceState, previous: List<BalanceState> ->
         current = next
@@ -223,6 +225,7 @@ private fun SymbolicBalance(
             ?.let(::isolatedValue)
     var reached by rememberSaveable { mutableIntStateOf(0) }
     var hint by rememberSaveable { mutableStateOf<String?>(null) }
+    PracticeProgress(reached, hint != null)
     val next = fields.steps.getOrNull(reached)
 
     Text(

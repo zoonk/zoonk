@@ -1,0 +1,231 @@
+package com.zoonk.android.feature.player
+
+import androidx.activity.ComponentActivity
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.SavedStateHandle
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.R
+import com.zoonk.android.app.LocalSnackbarHostState
+import com.zoonk.android.data.ANA
+import com.zoonk.android.data.AppCache
+import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.DraftStore
+import com.zoonk.android.data.FakeSession
+import com.zoonk.android.feature.activities.ActivityFixtures
+import com.zoonk.android.feature.activities.PracticeFixtures
+import com.zoonk.android.feature.activities.code.isRevealed
+import com.zoonk.android.feature.activities.controlAnswer
+import com.zoonk.android.feature.activities.controls
+import com.zoonk.android.feature.player.FakeLessonPlayerApi
+import com.zoonk.android.feature.player.LESSON_ID
+import com.zoonk.android.feature.player.LessonPlayer
+import com.zoonk.android.feature.player.LessonPlayerExits
+import com.zoonk.android.feature.player.LessonPlayerStore
+import com.zoonk.android.feature.player.LessonPlayerViewModel
+import com.zoonk.android.feature.player.TodayChoices
+import com.zoonk.android.feature.player.checkResult
+import com.zoonk.android.feature.player.engine.LessonAction
+import com.zoonk.android.feature.player.model.ExplanationStepContent
+import com.zoonk.android.feature.player.model.LessonAnswer
+import com.zoonk.android.feature.player.model.LessonLoad
+import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.playable
+import com.zoonk.android.feature.player.testTutor
+import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.tapForRender
+import com.zoonk.android.ui.testing.writeRender
+import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.ApiJson
+import com.zoonk.api.models.ActivityCheck
+import com.zoonk.api.models.ActivityExpected
+import com.zoonk.api.models.LessonStepAnswer
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class PracticeScreenshots {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @get:Rule
+    val temporary = TemporaryFolder()
+
+    private val folder = System.getProperty("zoonk.shots").orEmpty()
+
+    @Before
+    fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w390dp-h844dp-xhdpi")
+    fun june() = capture(true)
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w390dp-h844dp-xhdpi")
+    fun ohm() = capture(false)
+
+    private fun capture(june: Boolean) {
+        val id = "00000000-0000-4000-8000-000000000001"
+        val step = ActivityFixtures.step(if (june) PracticeFixtures.juneBudget else PracticeFixtures.ohmsLaw, id).copy(position = 1)
+        val recap = if (june) "Cada real com um destino" else "O que limita a corrente?"
+        val intro = explanationStep("intro").copy(content = StepContent.Explanation(ExplanationStepContent(title = recap, text = recap)))
+        val lesson =
+            playable(
+                listOf(intro, step, checkStep("after")),
+            ).copy(language = "pt", title = if (june) "Orçamento de junho" else "Lei de Ohm")
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
+        val cache = AppCache(session, scope)
+        val drafts = DraftStore(temporary.newFolder(), scope)
+        val api =
+            FakeLessonPlayerApi(LessonLoad.Ready(lesson)).apply {
+                grade = { _, input ->
+                    val answer = (input.answer as LessonStepAnswer.LessonStepAnswerActivityValue).value.answer
+                    val numeric = ((step.content as StepContent.Activity).frame.check as? ActivityCheck.ActivityCheckNumericValue)?.value
+                    val right = answer.controls?.get("R") == 12.0
+                    checkResult(
+                        right,
+                        feedback = numeric?.explanation,
+                        checked = !june && !answer.isRevealed,
+                        correctAnswer = if (right || june || answer.isRevealed) null else "0,5 A",
+                        expected =
+                            if (june) {
+                                null
+                            } else {
+                                ApiJson.decodeFromString<ActivityExpected>(
+                                    """{"kind":"numeric","inputs":[{"name":"R","value":12}],"value":0.5}""",
+                                )
+                            },
+                    )
+                }
+            }
+        val exits =
+            object : LessonPlayerExits {
+                override fun close() = Unit
+
+                override fun open(route: AppRoute) = Unit
+
+                override fun replace(route: AppRoute) = Unit
+            }
+        var visit by mutableIntStateOf(0)
+        lateinit var player: LessonPlayerViewModel
+        compose.setContent {
+            ZoonkTheme(darkTheme = false) {
+                CompositionLocalProvider(LocalSnackbarHostState provides SnackbarHostState()) {
+                    key(visit) {
+                        val model =
+                            remember {
+                                LessonPlayerViewModel(
+                                    LESSON_ID,
+                                    null,
+                                    null,
+                                    LessonPlayerStore(api, cache),
+                                    cache,
+                                    session,
+                                    TodayChoices(drafts),
+                                    drafts,
+                                    saved = SavedStateHandle(),
+                                    tapped = true,
+                                )
+                            }
+                        player = model
+                        val state by model.state.collectAsState()
+                        val ending by model.ending.collectAsState()
+                        LaunchedEffect(Unit) { model.open(lesson.copy(place = api.runPlace)) }
+                        state?.let { LessonPlayer(lesson, it, ending, model, exits, rememberAppNavigator(), testTutor) }
+                    }
+                }
+            }
+        }
+        val name = if (june) "june" else "ohm"
+
+        fun shot(stage: String) {
+            compose.mainClock.advanceTimeBy(700)
+            compose.waitForIdle()
+            val file = File(folder, "$name-$stage.png").apply { parentFile?.mkdirs() }
+            writeRender(file, compose.onRoot().captureRender().asAndroidBitmap())
+        }
+
+        fun tap(label: Int) {
+            compose.onNodeWithText(appString(label)).tapForRender()
+            compose.waitForIdle()
+        }
+
+        fun adjust(
+            first: Double,
+            second: Double = 0.0,
+        ) {
+            compose.runOnIdle {
+                val values = if (june) mapOf("leisure" to first, "savings" to second) else mapOf("R" to first)
+                player.select(LessonAnswer.Activity(controlAnswer(values)))
+            }
+        }
+        compose.waitForIdle()
+        compose.runOnIdle { player.dispatch(LessonAction.Continue) }
+        shot("bridge")
+        tap(R.string.player_start_this_lesson)
+        shot("start")
+        tap(R.string.activities_code_hint)
+        shot("hint")
+        adjust(if (june) 100.0 else 20.0)
+        shot("edited")
+        tap(R.string.activities_code_hint)
+        shot("later")
+        compose.runOnIdle {
+            api.runPlace = requireNotNull(player.state.value?.localPlace)
+            visit++
+        }
+        shot("restored")
+        if (june) {
+            adjust(600.0)
+            shot("over")
+            adjust(100.0, 200.0)
+            shot("complete")
+            tap(R.string.player_see_result)
+            shot("result")
+            tap(R.string.player_action_try_again)
+            adjust(0.0, 300.0)
+            tap(R.string.player_see_result)
+            shot("other")
+        } else {
+            tap(R.string.player_show_solution)
+            shot("solution")
+            tap(R.string.player_action_try_again)
+            adjust(12.0)
+            shot("complete")
+            tap(R.string.player_action_check)
+            shot("result")
+            tap(R.string.player_action_try_again)
+            adjust(20.0)
+            tap(R.string.player_action_check)
+            shot("miss")
+        }
+        check(api.checks.size == 1)
+    }
+}
