@@ -59,6 +59,9 @@ extension TypeStyle {
   /// A lesson's running text.
   static let lessonText = TypeStyle(
     size: 18, relativeTo: .body, weight: .regular, lineHeight: 1.625)
+  /// Main's `text-lg leading-9` passage a learner marks words in: lines a thumb's reach apart.
+  static let markedPassage = TypeStyle(
+    size: 18, relativeTo: .body, weight: .regular, lineHeight: 2)
   /// Main's `LessonContext`, the table, code or words a check asks about, and its `ExampleLine`.
   static let lessonContext = TypeStyle(
     size: 16, relativeTo: .callout, weight: .regular, lineHeight: 1.625)
