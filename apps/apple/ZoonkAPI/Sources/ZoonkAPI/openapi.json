@@ -28423,6 +28423,13 @@
             "type": "boolean",
             "description": "Whether the learner reached the lesson map"
           },
+          "draft": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PracticeDraft"
+              }
+            ]
+          },
           "examples": {
             "maxItems": 100,
             "type": "array",
@@ -28486,6 +28493,119 @@
           "stepId"
         ],
         "description": "Unscored progress across unfinished sittings this week. Saved answers take precedence."
+      },
+      "PracticeDraft": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswer"
+              }
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "shown": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "work": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 49152
+            }
+          }
+        },
+        "required": [
+          "answer",
+          "revision",
+          "shown",
+          "work"
+        ],
+        "description": "Unsubmitted inputs, authored hints seen and tool state for this step and round. Higher revisions replace earlier edits."
+      },
+      "LessonStepAnswerActivityAnswer": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerAssignment"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerChoice"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerCurveShift"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerGrid"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerLinks"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerMolecule"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerNotes"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerInputs"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerNumeric"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerOrder"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerOutput"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerPattern"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerRevealed"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerRhythm"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerRows"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerSelection"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerTimeline"
+          },
+          {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerUnknown"
+          }
+        ],
+        "type": "object"
+      },
+      "ActivityNamedValue": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Z_a-z]\\w*$"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "value"
+        ]
       },
       "LessonPlaceExample": {
         "type": "object",
@@ -28667,22 +28787,6 @@
           }
         ],
         "type": "object"
-      },
-      "ActivityNamedValue": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "pattern": "^[A-Z_a-z]\\w*$"
-          },
-          "value": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "name",
-          "value"
-        ]
       },
       "ActivityHintRequest": {
         "type": "object",
@@ -66971,6 +67075,532 @@
         ],
         "additionalProperties": false
       },
+      "LessonStepAnswerActivityAnswerAssignment": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "assignment"
+            ]
+          },
+          "pairs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "pairs"
+        ]
+      },
+      "LessonStepAnswerActivityAnswerChoice": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "choice"
+            ]
+          },
+          "optionId": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "kind",
+          "optionId"
+        ]
+      },
+      "LessonStepAnswerActivityAnswerCurveShift": {
+        "type": "object",
+        "properties": {
+          "curve": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "The id of the line the learner moved"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "down",
+              "left",
+              "right",
+              "up",
+              "__unknown_api_value__"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "curveShift"
+            ]
+          }
+        },
+        "required": [
+          "curve",
+          "direction",
+          "kind"
+        ]
+      },
+      "LessonStepAnswerActivityAnswerGrid": {
+        "type": "object",
+        "properties": {
+          "cells": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "grid"
+            ]
+          }
+        },
+        "required": [
+          "cells",
+          "kind"
+        ]
+      },
+      "LessonStepAnswerActivityAnswerLinks": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "links"
+            ]
+          },
+          "links": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "to": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "links"
+        ]
+      },
+      "LessonStepAnswerActivityAnswerMolecule": {
+        "type": "object",
+        "properties": {
+          "atoms": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "element": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "id": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "element",
+                "id"
+              ]
+            }
+          },
+          "bonds": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "order": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "to": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "from",
+                "order",
+                "to"
+              ]
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "molecule"
+            ]
+          }
+        },
+        "required": [
+          "atoms",
+          "bonds",
+          "kind"
+        ]
+      },
+      "LessonStepAnswerActivityAnswerNotes": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "notes"
+            ]
+          },
+          "notes": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "notes"
+        ]
+      },
+      "LessonStepAnswerActivityAnswerInputs": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityNamedValue"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "inputs"
+            ]
+          }
+        },
+        "required": [
+          "inputs",
+          "kind"
+        ]
+      },
+      "LessonStepAnswerActivityAnswerNumeric": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "numeric"
+            ]
+          },
+          "operations": {
+            "type": "object",
+            "additionalProperties": {
+              "maxItems": 200,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 2000
+              }
+            }
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "LessonStepAnswerActivityAnswerOrder": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "order"
+            ]
+          }
+        },
+        "required": [
+          "ids",
+          "kind"
+        ]
+      },
+      "LessonStepAnswerActivityAnswerOutput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "output"
+            ]
+          },
+          "output": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "runId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "kind",
+          "output"
+        ]
+      },
+      "LessonStepAnswerActivityAnswerPattern": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pattern"
+            ]
+          },
+          "pattern": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "kind",
+          "pattern"
+        ]
+      },
+      "LessonStepAnswerActivityAnswerRevealed": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "revealed"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "description": "The learner requested a solution. Unscored on a practice, a miss on older code and SQL activities."
+      },
+      "LessonStepAnswerActivityAnswerRhythm": {
+        "type": "object",
+        "properties": {
+          "deviceDelayMs": {
+            "description": "How late this device plays sound, measured once by tapping along with steady clicks; taps are graded after taking it out",
+            "type": "number",
+            "minimum": -100,
+            "maximum": 500
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rhythm"
+            ]
+          },
+          "tapTimesMs": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "tapTimesMs"
+        ]
+      },
+      "LessonStepAnswerActivityAnswerRows": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rows"
+            ]
+          },
+          "query": {
+            "description": "The SQL that returned these rows, when saved with the attempt.",
+            "type": "string",
+            "maxLength": 10000
+          },
+          "rows": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "maxItems": 200,
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 10000
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "nullable": true,
+                    "enum": [
+                      null,
+                      "__unknown_api_value__"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "columns",
+          "kind",
+          "rows"
+        ]
+      },
+      "LessonStepAnswerActivityAnswerSelection": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "selection"
+            ]
+          }
+        },
+        "required": [
+          "ids",
+          "kind"
+        ]
+      },
+      "LessonStepAnswerActivityAnswerTimeline": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "timeline"
+            ]
+          },
+          "placements": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "year"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "placements"
+        ]
+      },
+      "LessonStepAnswerActivityAnswerUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "assignment",
+              "choice",
+              "curveShift",
+              "grid",
+              "links",
+              "molecule",
+              "notes",
+              "inputs",
+              "numeric",
+              "order",
+              "output",
+              "pattern",
+              "revealed",
+              "rhythm",
+              "rows",
+              "selection",
+              "timeline",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "LessonStepAnswerCheck": {
         "type": "object",
         "properties": {
@@ -67035,60 +67665,7 @@
         "type": "object",
         "properties": {
           "answer": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerAssignment"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerChoice"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerCurveShift"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerGrid"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerLinks"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerMolecule"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerNotes"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerInputs"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerNumeric"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerOrder"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerOutput"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerPattern"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerRevealed"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerRhythm"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerRows"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerSelection"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerTimeline"
-              }
-            ],
-            "type": "object"
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswer"
           },
           "kind": {
             "type": "string",
@@ -67101,509 +67678,6 @@
           "answer",
           "kind"
         ]
-      },
-      "LessonStepAnswerActivityAnswerAssignment": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "assignment"
-            ]
-          },
-          "pairs": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string",
-              "maxLength": 2000
-            }
-          }
-        },
-        "required": [
-          "kind",
-          "pairs"
-        ],
-        "additionalProperties": false
-      },
-      "LessonStepAnswerActivityAnswerChoice": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "choice"
-            ]
-          },
-          "optionId": {
-            "type": "string",
-            "maxLength": 2000
-          }
-        },
-        "required": [
-          "kind",
-          "optionId"
-        ],
-        "additionalProperties": false
-      },
-      "LessonStepAnswerActivityAnswerCurveShift": {
-        "type": "object",
-        "properties": {
-          "curve": {
-            "type": "string",
-            "maxLength": 2000,
-            "description": "The id of the line the learner moved"
-          },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "down",
-              "left",
-              "right",
-              "up"
-            ]
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "curveShift"
-            ]
-          }
-        },
-        "required": [
-          "curve",
-          "direction",
-          "kind"
-        ],
-        "additionalProperties": false
-      },
-      "LessonStepAnswerActivityAnswerGrid": {
-        "type": "object",
-        "properties": {
-          "cells": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 2000
-            }
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "grid"
-            ]
-          }
-        },
-        "required": [
-          "cells",
-          "kind"
-        ],
-        "additionalProperties": false
-      },
-      "LessonStepAnswerActivityAnswerLinks": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "links"
-            ]
-          },
-          "links": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "from": {
-                  "type": "string",
-                  "maxLength": 2000
-                },
-                "to": {
-                  "type": "string",
-                  "maxLength": 2000
-                }
-              },
-              "required": [
-                "from",
-                "to"
-              ],
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": [
-          "kind",
-          "links"
-        ],
-        "additionalProperties": false
-      },
-      "LessonStepAnswerActivityAnswerMolecule": {
-        "type": "object",
-        "properties": {
-          "atoms": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "element": {
-                  "type": "string",
-                  "maxLength": 2000
-                },
-                "id": {
-                  "type": "string",
-                  "maxLength": 2000
-                }
-              },
-              "required": [
-                "element",
-                "id"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "bonds": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "from": {
-                  "type": "string",
-                  "maxLength": 2000
-                },
-                "order": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                "to": {
-                  "type": "string",
-                  "maxLength": 2000
-                }
-              },
-              "required": [
-                "from",
-                "order",
-                "to"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "molecule"
-            ]
-          }
-        },
-        "required": [
-          "atoms",
-          "bonds",
-          "kind"
-        ],
-        "additionalProperties": false
-      },
-      "LessonStepAnswerActivityAnswerNotes": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "notes"
-            ]
-          },
-          "notes": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 2000
-            }
-          }
-        },
-        "required": [
-          "kind",
-          "notes"
-        ],
-        "additionalProperties": false
-      },
-      "LessonStepAnswerActivityAnswerInputs": {
-        "type": "object",
-        "properties": {
-          "inputs": {
-            "minItems": 1,
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ActivityNamedValue"
-            }
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "inputs"
-            ]
-          }
-        },
-        "required": [
-          "inputs",
-          "kind"
-        ],
-        "additionalProperties": false
-      },
-      "LessonStepAnswerActivityAnswerNumeric": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "numeric"
-            ]
-          },
-          "value": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "kind",
-          "value"
-        ],
-        "additionalProperties": false
-      },
-      "LessonStepAnswerActivityAnswerOrder": {
-        "type": "object",
-        "properties": {
-          "ids": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 2000
-            }
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "order"
-            ]
-          }
-        },
-        "required": [
-          "ids",
-          "kind"
-        ],
-        "additionalProperties": false
-      },
-      "LessonStepAnswerActivityAnswerOutput": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "output"
-            ]
-          },
-          "output": {
-            "type": "string",
-            "maxLength": 10000
-          },
-          "runId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "kind",
-          "output"
-        ],
-        "additionalProperties": false
-      },
-      "LessonStepAnswerActivityAnswerPattern": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "pattern"
-            ]
-          },
-          "pattern": {
-            "type": "string",
-            "maxLength": 2000
-          }
-        },
-        "required": [
-          "kind",
-          "pattern"
-        ],
-        "additionalProperties": false
-      },
-      "LessonStepAnswerActivityAnswerRevealed": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "revealed"
-            ]
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "additionalProperties": false,
-        "description": "The learner requested a solution. Unscored on a practice, a miss on older code and SQL activities."
-      },
-      "LessonStepAnswerActivityAnswerRhythm": {
-        "type": "object",
-        "properties": {
-          "deviceDelayMs": {
-            "description": "How late this device plays sound, measured once by tapping along with steady clicks; taps are graded after taking it out",
-            "type": "number",
-            "minimum": -100,
-            "maximum": 500
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "rhythm"
-            ]
-          },
-          "tapTimesMs": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          }
-        },
-        "required": [
-          "kind",
-          "tapTimesMs"
-        ],
-        "additionalProperties": false
-      },
-      "LessonStepAnswerActivityAnswerRows": {
-        "type": "object",
-        "properties": {
-          "columns": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 2000
-            }
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "rows"
-            ]
-          },
-          "query": {
-            "description": "The SQL that returned these rows, when saved with the attempt.",
-            "type": "string",
-            "maxLength": 10000
-          },
-          "rows": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "maxItems": 200,
-              "type": "array",
-              "items": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "maxLength": 10000
-                  },
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "type": "string",
-                    "nullable": true,
-                    "enum": [
-                      null
-                    ]
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "required": [
-          "columns",
-          "kind",
-          "rows"
-        ],
-        "additionalProperties": false
-      },
-      "LessonStepAnswerActivityAnswerSelection": {
-        "type": "object",
-        "properties": {
-          "ids": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 2000
-            }
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "selection"
-            ]
-          }
-        },
-        "required": [
-          "ids",
-          "kind"
-        ],
-        "additionalProperties": false
-      },
-      "LessonStepAnswerActivityAnswerTimeline": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "timeline"
-            ]
-          },
-          "placements": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "maxLength": 2000
-                },
-                "year": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                }
-              },
-              "required": [
-                "id",
-                "year"
-              ],
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": [
-          "kind",
-          "placements"
-        ],
-        "additionalProperties": false
       },
       "LessonStepAnswerFillBlank": {
         "type": "object",
@@ -101162,63 +101236,7 @@
         "type": "object",
         "properties": {
           "answer": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerAssignment"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerChoice"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerCurveShift"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerGrid"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerLinks"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerMolecule"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerNotes"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerInputs"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerNumeric"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerOrder"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerOutput"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerPattern"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerRevealed"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerRhythm"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerRows"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerSelection"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerTimeline"
-              },
-              {
-                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerUnknown"
-              }
-            ],
-            "type": "object"
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswer"
           },
           "kind": {
             "type": "string",
@@ -101231,521 +101249,6 @@
           "answer",
           "kind"
         ]
-      },
-      "LessonStepAnswerOutputActivityAnswerAssignment": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "assignment"
-            ]
-          },
-          "pairs": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string",
-              "maxLength": 2000
-            }
-          }
-        },
-        "required": [
-          "kind",
-          "pairs"
-        ]
-      },
-      "LessonStepAnswerOutputActivityAnswerChoice": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "choice"
-            ]
-          },
-          "optionId": {
-            "type": "string",
-            "maxLength": 2000
-          }
-        },
-        "required": [
-          "kind",
-          "optionId"
-        ]
-      },
-      "LessonStepAnswerOutputActivityAnswerCurveShift": {
-        "type": "object",
-        "properties": {
-          "curve": {
-            "type": "string",
-            "maxLength": 2000,
-            "description": "The id of the line the learner moved"
-          },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "down",
-              "left",
-              "right",
-              "up",
-              "__unknown_api_value__"
-            ]
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "curveShift"
-            ]
-          }
-        },
-        "required": [
-          "curve",
-          "direction",
-          "kind"
-        ]
-      },
-      "LessonStepAnswerOutputActivityAnswerGrid": {
-        "type": "object",
-        "properties": {
-          "cells": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 2000
-            }
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "grid"
-            ]
-          }
-        },
-        "required": [
-          "cells",
-          "kind"
-        ]
-      },
-      "LessonStepAnswerOutputActivityAnswerLinks": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "links"
-            ]
-          },
-          "links": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "from": {
-                  "type": "string",
-                  "maxLength": 2000
-                },
-                "to": {
-                  "type": "string",
-                  "maxLength": 2000
-                }
-              },
-              "required": [
-                "from",
-                "to"
-              ]
-            }
-          }
-        },
-        "required": [
-          "kind",
-          "links"
-        ]
-      },
-      "LessonStepAnswerOutputActivityAnswerMolecule": {
-        "type": "object",
-        "properties": {
-          "atoms": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "element": {
-                  "type": "string",
-                  "maxLength": 2000
-                },
-                "id": {
-                  "type": "string",
-                  "maxLength": 2000
-                }
-              },
-              "required": [
-                "element",
-                "id"
-              ]
-            }
-          },
-          "bonds": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "from": {
-                  "type": "string",
-                  "maxLength": 2000
-                },
-                "order": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                "to": {
-                  "type": "string",
-                  "maxLength": 2000
-                }
-              },
-              "required": [
-                "from",
-                "order",
-                "to"
-              ]
-            }
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "molecule"
-            ]
-          }
-        },
-        "required": [
-          "atoms",
-          "bonds",
-          "kind"
-        ]
-      },
-      "LessonStepAnswerOutputActivityAnswerNotes": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "notes"
-            ]
-          },
-          "notes": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 2000
-            }
-          }
-        },
-        "required": [
-          "kind",
-          "notes"
-        ]
-      },
-      "LessonStepAnswerOutputActivityAnswerInputs": {
-        "type": "object",
-        "properties": {
-          "inputs": {
-            "minItems": 1,
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ActivityNamedValue"
-            }
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "inputs"
-            ]
-          }
-        },
-        "required": [
-          "inputs",
-          "kind"
-        ]
-      },
-      "LessonStepAnswerOutputActivityAnswerNumeric": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "numeric"
-            ]
-          },
-          "value": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "kind",
-          "value"
-        ]
-      },
-      "LessonStepAnswerOutputActivityAnswerOrder": {
-        "type": "object",
-        "properties": {
-          "ids": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 2000
-            }
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "order"
-            ]
-          }
-        },
-        "required": [
-          "ids",
-          "kind"
-        ]
-      },
-      "LessonStepAnswerOutputActivityAnswerOutput": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "output"
-            ]
-          },
-          "output": {
-            "type": "string",
-            "maxLength": 10000
-          },
-          "runId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "kind",
-          "output"
-        ]
-      },
-      "LessonStepAnswerOutputActivityAnswerPattern": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "pattern"
-            ]
-          },
-          "pattern": {
-            "type": "string",
-            "maxLength": 2000
-          }
-        },
-        "required": [
-          "kind",
-          "pattern"
-        ]
-      },
-      "LessonStepAnswerOutputActivityAnswerRevealed": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "revealed"
-            ]
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "description": "The learner requested a solution. Unscored on a practice, a miss on older code and SQL activities."
-      },
-      "LessonStepAnswerOutputActivityAnswerRhythm": {
-        "type": "object",
-        "properties": {
-          "deviceDelayMs": {
-            "description": "How late this device plays sound, measured once by tapping along with steady clicks; taps are graded after taking it out",
-            "type": "number",
-            "minimum": -100,
-            "maximum": 500
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "rhythm"
-            ]
-          },
-          "tapTimesMs": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          }
-        },
-        "required": [
-          "kind",
-          "tapTimesMs"
-        ]
-      },
-      "LessonStepAnswerOutputActivityAnswerRows": {
-        "type": "object",
-        "properties": {
-          "columns": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 2000
-            }
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "rows"
-            ]
-          },
-          "query": {
-            "description": "The SQL that returned these rows, when saved with the attempt.",
-            "type": "string",
-            "maxLength": 10000
-          },
-          "rows": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "maxItems": 200,
-              "type": "array",
-              "items": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "maxLength": 10000
-                  },
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "type": "string",
-                    "nullable": true,
-                    "enum": [
-                      null,
-                      "__unknown_api_value__"
-                    ]
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "required": [
-          "columns",
-          "kind",
-          "rows"
-        ]
-      },
-      "LessonStepAnswerOutputActivityAnswerSelection": {
-        "type": "object",
-        "properties": {
-          "ids": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 2000
-            }
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "selection"
-            ]
-          }
-        },
-        "required": [
-          "ids",
-          "kind"
-        ]
-      },
-      "LessonStepAnswerOutputActivityAnswerTimeline": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "timeline"
-            ]
-          },
-          "placements": {
-            "maxItems": 200,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "maxLength": 2000
-                },
-                "year": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                }
-              },
-              "required": [
-                "id",
-                "year"
-              ]
-            }
-          }
-        },
-        "required": [
-          "kind",
-          "placements"
-        ]
-      },
-      "LessonStepAnswerOutputActivityAnswerUnknown": {
-        "properties": {
-          "kind": {
-            "enum": [
-              "assignment",
-              "choice",
-              "curveShift",
-              "grid",
-              "links",
-              "molecule",
-              "notes",
-              "inputs",
-              "numeric",
-              "order",
-              "output",
-              "pattern",
-              "revealed",
-              "rhythm",
-              "rows",
-              "selection",
-              "timeline",
-              "__unknown_api_union_tag__"
-            ],
-            "type": "string"
-          }
-        },
-        "required": [
-          "kind"
-        ],
-        "type": "object"
       },
       "LessonStepAnswerOutputFillBlank": {
         "type": "object",
