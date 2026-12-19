@@ -212,6 +212,10 @@ function toActivityStep(screen: Extract<DrawnScreen, { kind: "activity" }>): Con
   const value = typeof parsed.value === "object" && parsed.value !== null ? parsed.value : {};
   const validated = validateActivity({ ...value, template: screen.template });
 
+  if (validated.ok && !validated.content.practice) {
+    return { ok: false, problems: ["practice: Include a bridge and two or three hints."] };
+  }
+
   return validated.ok
     ? { content: validated.content, kind: "activity", mathItem: null, ok: true }
     : {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { numberLineActivity } from "../quality/_test-utils/number-line-activity";
 import {
   drawnScreen,
   writtenTemperatureLesson,
@@ -19,6 +20,15 @@ function screenAt(index: number) {
 }
 
 describe(toStepContent, () => {
+  it("refuses a newly written activity without its bridge and hints", () => {
+    const content = JSON.stringify({ ...numberLineActivity, practice: undefined });
+    const activity = { content, kind: "activity", template: "numberLine" } as const;
+
+    expect(
+      toStepContent(drawnScreen(activity), { allowImage: false, language: "en" }),
+    ).toMatchObject({ ok: false });
+  });
+
   it("turns a calculation into a check whose options code computed, in increasing order", () => {
     const converted = toStepContent(drawnScreen(screenAt(3)), {
       allowImage: false,

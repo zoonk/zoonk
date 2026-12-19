@@ -7,6 +7,7 @@ import {
   type ActivityTolerance,
   activityCheckSchema,
   activityDataSchema,
+  practiceSchema,
   writtenActivityDataSchema,
 } from "./activity-schemas";
 import { type ExpressionRange } from "./expression/sample-expression";
@@ -96,6 +97,7 @@ function buildContentSchema<TId extends string, TFields extends z.ZodType>(
       data: activityDataSchema.optional(),
       fields,
       image: stepImageRequestSchema.optional(),
+      practice: practiceSchema.optional(),
       prompt: promptSchema,
       template: z.literal(id),
     })
@@ -185,6 +187,7 @@ export function defineActivityTemplate<const TId extends string, TFields extends
     },
     writtenContent: buildContentSchema(definition.id, writtenFields).extend({
       data: (drawsData ? writtenActivityDataSchema : exampleDataSchema).optional(),
+      practice: practiceSchema,
     }),
   };
 }

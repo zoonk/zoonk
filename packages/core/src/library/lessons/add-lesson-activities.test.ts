@@ -105,7 +105,26 @@ function mockPlan(changes?: PlannedActivityChange[]) {
 function mockWrite(content: object, template = "codeRunner") {
   vi.mocked(writeLessonActivities).mockResolvedValueOnce({
     data: [
-      { index: PRACTICE, screen: { content: JSON.stringify(content), kind: "activity", template } },
+      {
+        index: PRACTICE,
+        screen: {
+          content: JSON.stringify({
+            ...content,
+            practice: {
+              bridge: {
+                text: "Work through this example. Follow the result as it changes.",
+                title: "Try it",
+              },
+              hints: [
+                { text: "Start with the given values." },
+                { text: "Compare your result with the goal." },
+              ],
+            },
+          }),
+          kind: "activity",
+          template,
+        },
+      },
     ],
     provenance: provenance(),
     systemPrompt: "",
