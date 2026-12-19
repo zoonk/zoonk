@@ -115,11 +115,9 @@ export function CallLive({ lang }: { lang: Lang }) {
       metLabels,
       spokenMs: 74_000,
       turns: turns.map((turn) => ({ ...turn, endMs: null, startMs: null })),
-      usedHelp: false,
     }),
     hangUp: NOOP,
     limit: null,
-    markHelpUsed: NOOP,
     metLabels,
     micBlocked: false,
     microphoneProblem: null,
@@ -141,7 +139,6 @@ export function CallLive({ lang }: { lang: Lang }) {
       spokeOutLoud: true,
     },
     turns,
-    usedHelp: false,
   };
 
   return (
