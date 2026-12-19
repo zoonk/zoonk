@@ -179,7 +179,9 @@ struct DistributionExplorerCanvas: View {
   }
 
   private func percentText(_ value: Double) -> String {
-    ActivityNumberFormat.format(value, unit: "%", digits: 1)
+    ActivityNumberFormat.format(
+      value, unit: "%", digits: context.isPractice ? context.roundedAnswer?.places ?? 1 : 1,
+      rounding: .toNearestOrAwayFromZero)
   }
 
   var body: some View {

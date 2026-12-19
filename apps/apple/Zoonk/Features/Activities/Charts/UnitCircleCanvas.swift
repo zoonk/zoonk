@@ -141,7 +141,11 @@ struct UnitCircleCanvas: View {
   }
 
   private func valueText(_ value: Double?) -> String {
-    value.map { ActivityNumberFormat.format($0, digits: 2) }
+    value.map {
+      ActivityNumberFormat.format(
+        $0, digits: context.isPractice ? context.roundedAnswer?.places ?? 2 : 2,
+        rounding: .toNearestOrAwayFromZero)
+    }
       ?? String(
         localized: "undefined", table: "ActivitiesCharts")
   }

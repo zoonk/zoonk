@@ -5,6 +5,10 @@ import XCTest
 /// On the fixtures main's player browser tests play (`@zoonk/testing/fixtures/activity-contents`),
 /// each renderer's grade must agree with core's `checkActivityAnswer`.
 final class ActivityRenderersTests: XCTestCase {
+  func testBudgetChoicesHaveNoNumericGrade() {
+    XCTAssertNil(ActivityRenderer.sheet.reading)
+  }
+
   func testTargetGradesTheLearnersControlsAndKeepsTheGradedRetrySeparate() throws {
     let step = try lampPractice()
     let miss = LessonAnswer.activity(.controls(["R": 20]))

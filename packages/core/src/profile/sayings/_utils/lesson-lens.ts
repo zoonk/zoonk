@@ -1,7 +1,7 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { lessonGoalsFilter } from "../../../library/sources/goal-material";
-import { MAX_SAYINGS_IN_PROMPT } from "../saying-contract";
+import { MAX_SAYINGS } from "../saying-contract";
 
 export async function readLessonPreferences({
   client = prisma,
@@ -17,21 +17,18 @@ export async function readLessonPreferences({
     select: {
       teachingChanges: {
         orderBy: [{ decidedAt: "desc" }, { id: "desc" }],
-        select: { question: { select: { figure: { select: { form: true } } } } },
+        select: { form: true },
         take: 1,
         where: { status: "applied", userId },
       },
       text: true,
     },
-    take: MAX_SAYINGS_IN_PROMPT,
+    take: MAX_SAYINGS,
     where: { OR: [{ goalId: null }, ...(goalId ? [{ goalId }] : [])], removedAt: null, userId },
   });
 
   return sayings
-    .map(({ teachingChanges, text }) => ({
-      form: teachingChanges[0]?.question.figure?.form ?? null,
-      text,
-    }))
+    .map(({ teachingChanges, text }) => ({ form: teachingChanges[0]?.form ?? null, text }))
     .toReversed();
 }
 

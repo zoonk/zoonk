@@ -48,7 +48,7 @@ export const teachingChangeDecisionInputSchema = z
   .meta({ id: "TeachingChangeDecisionInput" });
 export type TeachingChangeDecision = z.infer<typeof teachingChangeDecisionInputSchema>;
 export const teachingChangeAnswerSchema = z
-  .object({ change: teachingChangeSchema, figure: tutorFigureSchema })
+  .object({ change: teachingChangeSchema, figure: tutorFigureSchema.nullable() })
   .meta({ id: "TeachingChangeDecision" });
 export type TeachingChangeAnswerView = z.infer<typeof teachingChangeAnswerSchema>;
 export const appliedFigureSchema = z

@@ -1873,6 +1873,7 @@ msgid "Removed {atom}."
 msgstr "{atom} entfernt."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "W-k6u9"
 msgid "Undone."
 msgstr "Rückgängig gemacht."
@@ -4010,7 +4011,6 @@ msgid "We couldn’t send this question. Try again."
 msgstr "Wir konnten diese Frage nicht senden. Versuch es noch einmal."
 
 #: src/questions/lesson-question-errors.tsx
-#: src/questions/tutor-teaching-card.tsx
 msgctxt "3kJE8G"
 msgid "Something went wrong. Try again."
 msgstr "Etwas ist schiefgelaufen. Versuch es noch einmal."
@@ -4337,14 +4337,9 @@ msgid "Worked steps"
 msgstr "Vorgerechnete Schritte"
 
 #: src/questions/tutor-teaching-card.tsx
-msgctxt "lDAxhf"
-msgid "Undone. Your lessons stay as they were."
-msgstr "Rückgängig gemacht. Deine Lektionen bleiben, wie sie waren."
-
-#: src/questions/tutor-teaching-card.tsx
-msgctxt "M5LSLS"
-msgid "Apply here and to next lessons"
-msgstr "Hier und auf kommende Lektionen anwenden"
+msgctxt "pPo9Xq"
+msgid "Prefer for explanations"
+msgstr ""
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

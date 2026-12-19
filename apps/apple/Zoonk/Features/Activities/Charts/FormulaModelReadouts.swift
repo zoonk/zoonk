@@ -11,7 +11,7 @@ extension FormulaModelView {
     change(in: domain, showsAnswer: showsAnswer, locale: .appLanguage)
   }
 
-  func readouts() -> [Readout] {
+  func readouts(places: Int? = nil) -> [Readout] {
     fields.outputs.map { output in
       let value = outputAt(output, now)
       let before = readoutBaseline.flatMap { outputAt(output, $0.values) }
@@ -33,7 +33,11 @@ extension FormulaModelView {
       return Readout(
         id: output.id, label: output.label,
         value: output.states?.first(where: { $0.value == value })?.label
-          ?? value.map { ActivityNumberFormat.format($0, unit: output.unit) } ?? "", note: note,
+          ?? value.map {
+            ActivityNumberFormat.format(
+              $0, unit: output.unit, digits: output.id == charted.id ? places : nil,
+              rounding: .toNearestOrAwayFromZero)
+          } ?? "", note: note,
         isPrimary: output.id == charted.id)
     }
   }

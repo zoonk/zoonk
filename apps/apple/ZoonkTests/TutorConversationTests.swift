@@ -786,6 +786,21 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertEqual(conversation.turns.map(\.id), ["screen", "answered", "failed", "asking"])
   }
 
+  func testChoosingAFormOnACheckFollowsUpcomingDrawingsWithoutChangingTheCheck() {
+    let lesson = LessonLoad.ready(
+      .init(
+        id: "l", title: "Functions", language: "en", targetLanguage: nil, chapterTitle: nil,
+        steps: [], summary: nil, tutorSuggestions: []))
+    let decision = Components.Schemas.TeachingChangeDecision(
+      change: .init(canApply: true, id: "choice", status: .applied, text: "Use tables."),
+      figure: nil)
+    guard case .ready(let applied) = lesson.applying(decision, to: "check") else {
+      return XCTFail("Expected the lesson")
+    }
+    XCTAssertTrue(applied.appliedFigures.isEmpty)
+    XCTAssertEqual(applied.pendingChangeId, "choice")
+  }
+
   func testDrawingIsOnlyKeptAfterApplyAndUndoRevealsThePreviousDrawing() async throws {
     let cache = AppCache(session: .preview(account: .tutorTestAccount))
     let api = TutorAPIStub()
@@ -842,6 +857,9 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertTrue(saved)
     XCTAssertEqual(conversation.turns.first?.teachingChange?.status, .applied)
     XCTAssertEqual(changes(), ["change", "old"])
+    if case .ready(let applied) = lesson.value {
+      XCTAssertEqual(applied.pendingChangeId, "change")
+    }
 
     let undone = await conversation.decideTeachingChange("change", in: "question", status: .undone)
     XCTAssertTrue(undone)
@@ -1123,7 +1141,7 @@ private final class TutorAPIStub: TutorAPIClient, @unchecked Sendable {
     return .init(
       change: .init(
         canApply: status == .undone, id: id, status: status == .applied ? .applied : .undone,
-        text: "Use tables."), figure: figure)
+        text: "Use tables."), figure: .init(value1: figure))
   }
 
   func decidePlanChange(

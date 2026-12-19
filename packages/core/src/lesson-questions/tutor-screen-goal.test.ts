@@ -5,20 +5,27 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import {
   setupPlayableLesson,
   stepOfKind,
 } from "../lesson-player/_test-utils/playable-lesson-setup";
 import { getPlayableLibraryLesson } from "../lesson-player/get-playable-library-lesson";
+import { startLibraryLesson } from "../lesson-player/start-library-lesson";
+import { updateMemoryFromActivity } from "../memory/update-memory-from-activity";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
-import { removeSaying } from "../profile/sayings/change-saying";
+import { editSaying, removeSaying } from "../profile/sayings/change-saying";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { planRequest } from "./_test-utils/plan-request";
-import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
+import {
+  claimLessonQuestionAnswer,
+  completeLessonQuestionAnswer,
+  rememberLessonQuestionAnswer,
+} from "./answer-lifecycle";
 import { type LessonQuestionContextInput, type TutorTarget } from "./contract";
 import { createLessonQuestion } from "./create-lesson-question";
 import { decideTeachingChange } from "./decide-teaching-change";
@@ -26,6 +33,10 @@ import { finishTutorFigure } from "./figures/draw-tutor-figure";
 import { proposeTeachingChange } from "./figures/propose-teaching-change";
 import { lookUpTutorData } from "./look-up-tutor-data";
 import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
+
+vi.mock("../memory/update-memory-from-activity", () => ({
+  updateMemoryFromActivity: vi.fn(async () => []),
+}));
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 
@@ -144,6 +155,7 @@ async function requestTable() {
 
     assert(proposal.status === "proposed");
     const { change, figure } = proposal.card;
+    assert(figure);
 
     const decide = (status: "applied" | "undone") =>
       decideTeachingChange({ changeId: change.id, decision: { status } });
@@ -232,6 +244,13 @@ describe("the buddy on a screen inside a goal", () => {
     await decide("applied");
     const [saying] = await sayings();
     assert(saying);
+
+    await expect(prisma.learnerSaying.count({ where: { userId } })).resolves.toBe(1);
+
+    await editSaying({ id: saying.id, input: { text: "Please use tables" } });
+
+    await expect(reload()).resolves.toStrictEqual([{ changeId: change.id, content, stepId }]);
+
     await removeSaying({ id: saying.id });
 
     await expect(reload()).resolves.toStrictEqual([]);
@@ -241,13 +260,118 @@ describe("the buddy on a screen inside a goal", () => {
     ).resolves.toMatchObject({ status: "undone" });
   });
 
-  it("draws repeated requests independently and keeps one sentence until the last Undo", async () => {
+  it("draws a shared lesson once for the goal and stops showing it after Undo", async () => {
+    const { decide, figureId, goalId, userId } = await requestTable();
+    await finishTable(figureId);
+    await decide("applied");
+    const { lesson, steps } = await setupPlayableLesson();
+    const step = stepOfKind(steps, "explanation");
+    mockSession(userId);
+    const start = () => startLibraryLesson({ input: { goalId }, lessonId: lesson.id });
+
+    await Promise.all([start(), start()]);
+
+    const drawings = await prisma.tutorFigure.findMany({
+      where: { form: "table", stepId: step.id },
+    });
+
+    expect(drawings).toHaveLength(1);
+
+    const [drawing] = drawings;
+    assert(drawing);
+    const other = await requestTable();
+    await finishTable(other.figureId);
+    await other.decide("applied");
+    await startLibraryLesson({ input: { goalId: other.goalId }, lessonId: lesson.id });
+
+    await expect(
+      prisma.usageRecord.findFirst({ where: { targetId: lesson.id, userId: other.userId } }),
+    ).resolves.toMatchObject({ generated: false });
+
+    const content = await finishTable(drawing.id);
+
+    await expect(getPlayableLibraryLesson({ lessonId: lesson.id })).resolves.toMatchObject({
+      lesson: { appliedFigures: [{ changeId: other.change.id, content, stepId: step.id }] },
+    });
+
+    mockSession(userId);
+    const read = () => getPlayableLibraryLesson({ lessonId: lesson.id });
+
+    await expect(read()).resolves.toMatchObject({
+      lesson: { appliedFigures: [{ content, stepId: step.id }] },
+    });
+
+    await decide("undone");
+
+    await expect(read()).resolves.not.toHaveProperty("lesson.appliedFigures");
+  });
+
+  it("saves the form from a check without drawing the check", async () => {
+    const { lesson, steps, user } = await setupPlayableLesson();
+    const goal = await goalWithEmptyPlan(user.id);
+    await startLibraryLesson({ input: { goalId: goal.id }, lessonId: lesson.id });
+    const step = stepOfKind(steps, "check");
+    const question = "I learn better with diagrams";
+
+    const { claim, questionId } = await askAndClaim({
+      context: { kind: "step", stepId: step.id, stepNumber: 4 },
+      question,
+      target: { kind: "lesson", lessonId: lesson.id },
+    });
+
+    const result = await proposeTeachingChange({
+      questionId,
+      revision: claim.revision,
+      teaching: { form: "diagram", sentence: question },
+    });
+
+    assert(result.status === "proposed");
+
+    expect(result.card.figure).toBeNull();
+
+    await completeLessonQuestionAnswer({ ...ANSWER_RUN, questionId, revision: claim.revision });
+    await rememberLessonQuestionAnswer({ questionId });
+
+    expect(updateMemoryFromActivity).not.toHaveBeenCalled();
+
+    const changeId = result.card.change.id;
+
+    await expect(
+      decideTeachingChange({ changeId, decision: { status: "applied" } }),
+    ).resolves.toMatchObject({ figure: null, status: "updated" });
+
+    await expect(
+      prisma.tutorFigure.findMany({ where: { step: { lessonId: lesson.id } } }),
+    ).resolves.toMatchObject([{ form: "diagram", stepId: stepOfKind(steps, "explanation").id }]);
+  });
+
+  it("keeps the prepared lesson playable when the guest has used their generated lesson", async () => {
+    const { decide, figureId, goalId, userId } = await requestTable();
+    await finishTable(figureId);
+    await decide("applied");
+    const { lesson } = await setupPlayableLesson();
+    await prisma.user.update({ data: { isAnonymous: true }, where: { id: userId } });
+    await usageRecordsFixture({ count: 1, createdAt: NOW, generated: true, userId });
+    mockGuestSession(userId);
+
+    await expect(
+      startLibraryLesson({ input: { goalId }, lessonId: lesson.id }),
+    ).resolves.toMatchObject({ status: "started" });
+
+    await expect(
+      prisma.tutorFigure.count({ where: { step: { lessonId: lesson.id } } }),
+    ).resolves.toBe(0);
+  });
+
+  it("shares repeated drawings and keeps one sentence until the last Undo", async () => {
     const first = await requestTable();
     await first.finish();
     await finishTable(first.figureId);
     await first.decide("applied");
     const second = await first.again();
-    await finishTable(second.figureId);
+
+    expect(second.figureId).toBe(first.figureId);
+
     await second.decide("applied");
 
     const count = () =>
@@ -268,12 +392,18 @@ describe("the buddy on a screen inside a goal", () => {
     await expect(count()).resolves.toBe(0);
   });
 
-  it("does not keep a request when the picture fails", async () => {
+  it("offers the preference without showing a picture that failed its checks", async () => {
     const { decide, figureId, userId } = await requestTable();
     await finishTutorFigure({ figureId, result: { status: "failed" } });
 
-    await expect(decide("applied")).resolves.toMatchObject({ status: "conflict" });
     await expect(prisma.learnerSaying.count({ where: { userId } })).resolves.toBe(0);
+
+    await expect(decide("applied")).resolves.toMatchObject({
+      figure: { content: null, status: "failed" },
+      status: "updated",
+    });
+
+    await expect(prisma.learnerSaying.count({ where: { userId } })).resolves.toBe(1);
   });
 
   it("reads the learner's goal and plan with the chapter they asked from", async () => {

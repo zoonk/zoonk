@@ -20,6 +20,7 @@ import {
   trackFinishedMissions,
 } from "../../onboarding-missions/settle-onboarding-missions";
 import { getSession } from "../../users/get-session";
+import { hasSayingRoom } from "../sayings/_utils/saying-writes";
 import { toProfileQuestionSavedEvent } from "./_utils/profile-question-event";
 import { getProfileQuestionOptions } from "./_utils/profile-question-options";
 import {
@@ -117,6 +118,15 @@ export async function answerProfileQuestion({
           question: toProfileQuestionView({ locale, question: input.question, state }),
           status: "saved" as const,
         });
+      }
+
+      if (
+        input.question === "learningSupport" &&
+        input.answer.text &&
+        !state.supportSaying &&
+        !(await hasSayingRoom(tx, userId))
+      ) {
+        return unchanged({ status: "invalid" as const });
       }
 
       const checked = await writeProfileAnswer({

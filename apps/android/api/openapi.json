@@ -50414,7 +50414,12 @@
             "$ref": "#/components/schemas/TeachingChange"
           },
           "figure": {
-            "$ref": "#/components/schemas/TutorFigure"
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TutorFigure"
+              }
+            ]
           }
         },
         "required": [
@@ -64298,6 +64303,11 @@
                   "advanced"
                 ]
               },
+              "pendingChangeId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
               "skills": {
                 "type": "array",
                 "items": {
@@ -75658,6 +75668,11 @@
                   "intermediate",
                   "advanced"
                 ]
+              },
+              "pendingChangeId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               },
               "skills": {
                 "type": "array",

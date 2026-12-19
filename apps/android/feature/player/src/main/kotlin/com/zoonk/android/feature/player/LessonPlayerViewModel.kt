@@ -1168,6 +1168,14 @@ class LessonPlayerViewModel(
     }
 
     /** Main's and Apple's: the lesson is read again every few seconds until its pictures come or their wait ends. */
+    suspend fun followDrawings() {
+        repeat(15) {
+            delay(PICTURE_POLL)
+            if (sessions.current != owner) return
+            store.lesson(lessonId).refresh()
+        }
+    }
+
     private suspend fun followLatePictures() {
         while (true) {
             val steps = mutableState.value?.steps?.values ?: return

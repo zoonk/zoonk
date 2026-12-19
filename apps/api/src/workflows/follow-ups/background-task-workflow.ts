@@ -60,6 +60,11 @@ export type BackgroundTask = Exclude<
 
 export function getBackgroundTaskToken(task: BackgroundTask): string {
   const { key, kind, userId } = task;
+
+  if (kind === "drawTutorFigure") {
+    return `${kind}:${key}`;
+  }
+
   const subject = kind === "checkDailyInsight" ? (task.input.itemId ?? key) : key;
   return `${kind}:${userId}:${subject}`;
 }
@@ -136,7 +141,7 @@ async function runTask(task: BackgroundTask): Promise<void> {
       return rememberProposedMemory(await proposeOnboardingMemoryStep({ ...task.input, userId }));
     case "drawTutorFigure": {
       const { figureId } = task.input;
-      const result = await checkedFigure({ figureId });
+      const result = await checkedFigure({ figureId, userId });
       return finishTutorFigureStep({ figureId, result });
     }
     case "suggestProfileTools":

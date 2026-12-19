@@ -1873,6 +1873,7 @@ msgid "Removed {atom}."
 msgstr "{atom} retiré."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "W-k6u9"
 msgid "Undone."
 msgstr "Action annulée."
@@ -4010,7 +4011,6 @@ msgid "We couldn’t send this question. Try again."
 msgstr "Nous n’avons pas pu envoyer cette question. Réessaie."
 
 #: src/questions/lesson-question-errors.tsx
-#: src/questions/tutor-teaching-card.tsx
 msgctxt "3kJE8G"
 msgid "Something went wrong. Try again."
 msgstr "Un problème est survenu. Réessaie."
@@ -4337,14 +4337,9 @@ msgid "Worked steps"
 msgstr "Étapes de résolution"
 
 #: src/questions/tutor-teaching-card.tsx
-msgctxt "lDAxhf"
-msgid "Undone. Your lessons stay as they were."
-msgstr "Annulé. Tes leçons restent comme avant."
-
-#: src/questions/tutor-teaching-card.tsx
-msgctxt "M5LSLS"
-msgid "Apply here and to next lessons"
-msgstr "Appliquer ici et aux prochaines leçons"
+msgctxt "pPo9Xq"
+msgid "Prefer for explanations"
+msgstr ""
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

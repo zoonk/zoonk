@@ -73,7 +73,7 @@ async function learnFromExchange({
       status: true,
       thread: true,
     },
-    where: { id: questionId, thread: { userId } },
+    where: { id: questionId, teachingChange: null, thread: { userId } },
   });
 
   if (!question?.answer || question.status !== "completed" || question.sharedAnswerId) {

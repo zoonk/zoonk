@@ -187,6 +187,10 @@ export type LessonPlayerAdapters = {
   getExampleLine?: (input: { stepId: string }) => Promise<ExampleLine | null>;
   /** Writes all missing lesson examples in one call after a learner action. Null means failure or refusal. */
   requestExampleLine?: (input: { stepId: string }) => Promise<ExampleLine | null>;
+  getLessonFigures?: () => Promise<Pick<
+    PlayableLibraryLesson,
+    "appliedFigures" | "pendingChangeId"
+  > | null>;
   /** Omit `stepIds` to read every screen's pictures. */
   getLessonPictures?: (stepIds?: string[]) => Promise<LessonPicture[]>;
   explainAnswer?: (input: { answer: string; stepId: string }) => Promise<AnswerExplanationOutcome>;

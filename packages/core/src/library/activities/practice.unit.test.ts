@@ -51,6 +51,27 @@ describe("practice controls", () => {
     expect(validateActivity({ ...content, check: sheet.check }).ok).toBe(false);
   });
 
+  it.each([0, 0.01])("grades every displayed 0.5 A alike at tolerance %s", (value) => {
+    const model = ohm(1);
+    const check = { ...target, tolerance: { ...target.tolerance, value } };
+    const content = activityContentSchema.parse({ ...model, check });
+
+    expect(validateActivity(content).ok).toBe(true);
+
+    for (const resistance of [11, 12, 13]) {
+      expect(
+        checkActivityAnswer(content, {
+          inputs: [{ name: "R", value: resistance }],
+          kind: "inputs",
+        }),
+      ).toBe(true);
+    }
+
+    const variables = model.fields.variables.map((item) => ({ ...item, initial: 11 }));
+
+    expect(validateActivity({ ...content, fields: { ...model.fields, variables } }).ok).toBe(false);
+  });
+
   it("uses the handle and angle steps chosen by the canvases", () => {
     const distribution = activityContentSchema.parse({
       ...fixtures.distributionExplorer,
@@ -133,27 +154,18 @@ describe("practice controls", () => {
     expect(validateActivity({ ...sheet, fields: { ...sheet.fields, total: 2425 } }).ok).toBe(false);
   });
 
-  it("grades the missing amount in cents and refuses a single target for a free split", () => {
-    const check = { ...target, answer: 0.2, inputs: undefined };
+  it("refuses to grade a leisure budget even with only one editable row", () => {
+    const fields = { ...sheet.fields, derived: [], rows: sheet.fields.rows.slice(0, 3) };
 
-    const fields = {
-      rows: [
-        { id: "a", initial: 0.1, label: "A" },
-        { edit: { max: 1, min: 0, step: 0.1 }, id: "b", initial: 0, label: "B" },
-      ],
-      total: 0.3,
-      unit: "number",
+    const check = {
+      ...target,
+      answer: 300,
+      inputs: undefined,
+      question: "How much do you want for leisure?",
     };
 
-    const content = activityContentSchema.parse({ ...sheet, check, fields });
-
-    const grade = (value: number) =>
-      checkActivityAnswer(content, { inputs: [{ name: "b", value }], kind: "inputs" });
-
-    expect(validateActivity({ ...sheet, check }).ok).toBe(false);
-    expect(validateActivity(content).ok).toBe(true);
-    expect(grade(0.2)).toBe(true);
-    expect(grade(0.3)).toBe(false);
+    expect(validateActivity({ ...sheet, check, fields }).ok).toBe(false);
+    expect(validateActivity({ ...sheet, fields }).ok).toBe(false);
   });
 });
 

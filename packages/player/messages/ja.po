@@ -1873,6 +1873,7 @@ msgid "Removed {atom}."
 msgstr "{atom}を取り除きました。"
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "W-k6u9"
 msgid "Undone."
 msgstr "元に戻しました。"
@@ -4010,7 +4011,6 @@ msgid "We couldn’t send this question. Try again."
 msgstr "この質問を送信できませんでした。もう一度お試しください。"
 
 #: src/questions/lesson-question-errors.tsx
-#: src/questions/tutor-teaching-card.tsx
 msgctxt "3kJE8G"
 msgid "Something went wrong. Try again."
 msgstr "うまくいきませんでした。もう一度お試しください。"
@@ -4337,14 +4337,9 @@ msgid "Worked steps"
 msgstr "手順を追った解説"
 
 #: src/questions/tutor-teaching-card.tsx
-msgctxt "lDAxhf"
-msgid "Undone. Your lessons stay as they were."
-msgstr "取り消しました。レッスンは変更前のままです。"
-
-#: src/questions/tutor-teaching-card.tsx
-msgctxt "M5LSLS"
-msgid "Apply here and to next lessons"
-msgstr "ここに適用し、次のレッスンにも反映"
+msgctxt "pPo9Xq"
+msgid "Prefer for explanations"
+msgstr ""
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

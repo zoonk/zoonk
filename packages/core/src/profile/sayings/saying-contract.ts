@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
 export const MAX_SAYING_LENGTH = 300;
-export const MAX_SAYINGS_IN_PROMPT = 30;
+export const MAX_SAYINGS = 30;
 
 const sayingTextSchema = z
   .string()

@@ -81,7 +81,6 @@ model LessonQuestion {
   /// asked before it was saved.
   goalId             String?                   @map("goal_id") @db.Uuid
   goal               Goal?                     @relation("TutorQuestionGoal", fields: [goalId], references: [id], onDelete: SetNull)
-  figure             TutorFigure?
   teachingChange     TeachingChange?
   createdAt          DateTime                  @default(now()) @map("created_at")
   updatedAt          DateTime                  @default(now()) @updatedAt @map("updated_at")
@@ -138,18 +137,12 @@ enum TutorFigureStatus {
   failed
 }
 
-/// A drawing a buddy answer carries, made with the lessons' own activity components and checked
-/// by their validator before anyone sees it.
+/// One checked drawing per versioned screen and form, independent of who requested it.
 model TutorFigure {
   id            String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  questionId    String            @unique @map("question_id") @db.Uuid
-  question      LessonQuestion    @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  userId        String            @map("user_id") @db.Uuid
-  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Null when the original screen is gone.
-  stepId        String?           @map("step_id") @db.Uuid
-  step          Step?             @relation(fields: [stepId], references: [id], onDelete: SetNull)
-  /// The form the learner requested.
+  stepId        String            @map("step_id") @db.Uuid
+  step          Step              @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  changes       TeachingChange[]
   form          String
   status        TutorFigureStatus @default(drawing)
   /// A validated figure, table or worked example.
@@ -161,8 +154,7 @@ model TutorFigure {
   createdAt     DateTime          @default(now()) @map("created_at")
   updatedAt     DateTime          @default(now()) @updatedAt @map("updated_at")
 
-  @@index([stepId])
-  @@index([userId])
+  @@unique([stepId, form])
   @@map("tutor_figures")
 }
 
@@ -184,6 +176,9 @@ model TeachingChange {
   goal       Goal                 @relation(fields: [goalId], references: [id], onDelete: Cascade)
   /// The learner's sentence exactly as they wrote it in the question.
   text       String
+  form       String
+  figureId   String?              @map("figure_id") @db.Uuid
+  figure     TutorFigure?         @relation(fields: [figureId], references: [id], onDelete: SetNull)
   status     TeachingChangeStatus @default(proposed)
   sayingId   String?              @map("saying_id") @db.Uuid
   saying     LearnerSaying?       @relation(fields: [sayingId], references: [id], onDelete: SetNull)
@@ -192,6 +187,7 @@ model TeachingChange {
 
   @@index([userId])
   @@index([goalId])
+  @@index([figureId])
   @@index([sayingId])
   @@map("teaching_changes")
 }

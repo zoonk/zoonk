@@ -1,6 +1,7 @@
 "use client";
 
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
+import { type LessonPlayerAdapters, type PlayableLibraryLesson } from "./lesson-player-types";
 import { AppliedFiguresProvider } from "./steps/applied-figures";
 import { LessonTutor } from "./tutor/lesson-tutor";
 import { type LessonTutorConfig } from "./tutor/lesson-tutor-context";
@@ -9,20 +10,31 @@ type PicturesProps = React.ComponentProps<typeof LessonPicturesProvider>;
 
 export function LessonPlayerServices({
   children,
-  figures,
-  getLessonPictures,
+  lesson,
+  adapters,
+  started,
+  stepId,
   onPicturesLost,
   steps,
   tutor,
-}: PicturesProps & {
-  figures: React.ComponentProps<typeof AppliedFiguresProvider>["initial"];
+}: Omit<PicturesProps, "getLessonPictures"> & {
+  lesson: PlayableLibraryLesson;
+  adapters: LessonPlayerAdapters;
+  started: boolean;
+  stepId?: string;
   tutor?: LessonTutorConfig;
 }) {
   return (
-    <AppliedFiguresProvider initial={figures}>
+    <AppliedFiguresProvider
+      initial={lesson.appliedFigures}
+      pendingChangeId={lesson.pendingChangeId}
+      started={started}
+      stepId={stepId}
+      read={adapters.getLessonFigures}
+    >
       <LessonTutor tutor={tutor}>
         <LessonPicturesProvider
-          getLessonPictures={getLessonPictures}
+          getLessonPictures={adapters.getLessonPictures}
           onPicturesLost={onPicturesLost}
           steps={steps}
         >

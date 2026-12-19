@@ -7,7 +7,7 @@ import {
 } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { sortCard, valueInput } from "../_test-utils/activity-player";
+import { expectVerdict, pressOnSlider, sortCard, valueInput } from "../_test-utils/activity-player";
 import {
   buildAdapters,
   renderLessonPlayer,
@@ -24,6 +24,39 @@ function button(name: string | RegExp) {
 }
 
 describe("Hands-on practice", () => {
+  it("accepts the current shown at 13 ohms even though the exact target is at 12", async () => {
+    const content = activityContentSchema.parse({
+      ...activityContentFixtures.formulaModel,
+      check: {
+        answer: 0.5,
+        explanation: "Current falls as resistance rises.",
+        inputs: [{ name: "R", value: 12 }],
+        kind: "numeric",
+        question: "Set the current.",
+        tolerance: { kind: "absolute", value: 0 },
+        unit: "A",
+      },
+      fields: {
+        outputs: [{ formula: "6/R", id: "i", label: "Current", unit: "A" }],
+        variables: [{ initial: 14, label: "Resistance", max: 30, min: 10, name: "R", step: 1 }],
+      },
+      practice: activityContentFixtures.sheet.practice,
+    });
+
+    renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
+    await button(/^Start/u).click();
+    await pressOnSlider("Resistance", "ArrowLeft", 1);
+
+    await expect
+      .element(page.getByRole("slider", { name: "Resistance" }))
+      .toHaveAttribute("aria-valuenow", "13");
+
+    await expect.element(page.getByText("0.5 A", { exact: true }).first()).toBeVisible();
+
+    await button(/^Check/u).click();
+    await expectVerdict("Correct!");
+  });
+
   it("shows how much of each active job is finished as the days advance", async () => {
     const content = activityContentSchema.parse(activityContentFixtures.board);
     renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });

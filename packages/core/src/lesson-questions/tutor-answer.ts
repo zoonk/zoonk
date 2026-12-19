@@ -166,27 +166,35 @@ function startGoalTutorAnswer(
       practitioner: claim.practitioner,
       priorTurns: claim.priorTurns,
       proposePlanChange,
-      proposeTeachingChange: contextSnapshot.screen
-        ? async (input) => {
-            const { data, error } = await safeAsync(() =>
-              proposeTeachingChange({
-                questionId: claim.questionId,
-                revision: claim.revision,
-                teaching: input,
-              }),
-            );
+      proposeTeachingChange:
+        contextSnapshot.screen &&
+        (contextSnapshot.screen.scope.kind === "step" ||
+          contextSnapshot.screen.scope.kind === "answer")
+          ? async (input) => {
+              const { data, error } = await safeAsync(() =>
+                proposeTeachingChange({
+                  questionId: claim.questionId,
+                  revision: claim.revision,
+                  teaching: input,
+                }),
+              );
 
-            if (error) {
-              logWarning("[Goal Tutor Drawing Error]", { error, questionId: claim.questionId });
+              if (error) {
+                logWarning("[Goal Tutor Drawing Error]", { error, questionId: claim.questionId });
+              }
+
+              if (data?.status === "proposed") {
+                teaching.push(data.card);
+
+                return {
+                  status: data.status,
+                  upcomingOnly: !data.card.figure || data.card.figure.status === "failed",
+                };
+              }
+
+              return { status: data?.status ?? "notPossible" };
             }
-
-            if (data?.status === "proposed") {
-              teaching.push(data.card);
-            }
-
-            return { status: data?.status ?? "notPossible" };
-          }
-        : undefined,
+          : undefined,
       question: claim.question,
     }),
     confirmationLanguage: contextSnapshot.language,

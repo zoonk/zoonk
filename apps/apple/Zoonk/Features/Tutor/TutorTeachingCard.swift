@@ -26,8 +26,7 @@ struct TutorTeachingCard: View {
         .accessibilityAddTraits(.isHeader)
         .accessibilityFocused($isResultFocused)
 
-        Text(verbatim: change.text)
-          .typeStyle(.note)
+        if figure != nil { Text(verbatim: change.text).typeStyle(.note) }
 
         if change.status == .applied {
           BusyButton(isBusy: request?.isRunning == true, icon: .undo) {
@@ -37,12 +36,15 @@ struct TutorTeachingCard: View {
           }
           .buttonStyle(.outline)
           .controlSize(.small)
-        } else if change.canApply, figure?.status == .ready, figure?.content != nil {
+        } else if change.canApply,
+          figure == nil || figure?.status == .failed
+            || (figure?.status == .ready && figure?.content != nil)
+        {
           BusyButton(isBusy: request?.isRunning == true) {
             answer(.applied)
           } label: {
             Text(
-              "Apply here and to next lessons", tableName: "Tutor",
+              "Prefer for explanations", tableName: "Tutor",
               comment: "Keeps this drawing on this lesson screen and the request for the goal.")
           }
           .buttonStyle(primaryAction?.changeStyle ?? .mainAction)
@@ -58,14 +60,14 @@ struct TutorTeachingCard: View {
 
         if change.status == .undone {
           Text(
-            "Undone. Your lessons stay as they were.", tableName: "Tutor",
+            "Undone.", tableName: "Tutor",
             comment: "The learner undid a change to how a lesson is shown."
           )
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
         }
 
-        if let figure {
+        if let figure, figure.status != .failed {
           switch figure.status {
           case .failed, .unrecognized:
             Text("Something went wrong. Try again.", tableName: "Tutor")

@@ -35,6 +35,11 @@ async function readLessonProgressRuns(userId: string, lessonId: string) {
   return { completions: practiceAnswers(runs), guestRuns, places: readPlaces(runs), runs };
 }
 
+export async function readOpenedLessonGoal(userId: string, lessonId: string) {
+  const { runs } = await readLessonProgressRuns(userId, lessonId);
+  return runs.at(-1)?.goalId;
+}
+
 /** The lesson version the learner's unfinished sittings play; null plays the current one. */
 export async function readOpenedLessonVersion(userId: string, lessonId: string) {
   "use cache: private";

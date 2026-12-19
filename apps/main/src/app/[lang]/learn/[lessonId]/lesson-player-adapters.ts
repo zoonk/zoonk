@@ -18,7 +18,11 @@ import { SPOKEN_TAKE_REQUESTS } from "@/lib/speech/spoken-take-requests";
 import { type LessonPlaceOutcome } from "@zoonk/core/lesson-player/update-lesson-place";
 import { type LessonPlayerAdapters } from "@zoonk/player/lesson/lesson-player-types";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { completeLibraryLessonAction, getLessonPicturesAction } from "./lesson-player-actions";
+import {
+  completeLibraryLessonAction,
+  getLessonFiguresAction,
+  getLessonPicturesAction,
+} from "./lesson-player-actions";
 import { type LessonStartDestination, startLibraryLesson } from "./start-library-lesson";
 
 /**
@@ -70,6 +74,7 @@ export function createAdapters({
       }),
     explainAnswer: requestAnswerExplanation,
     getExampleLine,
+    getLessonFigures: () => getLessonFiguresAction(lessonId),
     getLessonPictures: (stepIds) => getLessonPicturesAction(lessonId, stepIds),
     gradeSpokenAnswer: (input) => requestSpokenGrade({ ...input, studySessionId: visit.sessionId }),
     hint: requestActivityHint,

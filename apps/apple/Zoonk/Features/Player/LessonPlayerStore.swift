@@ -84,8 +84,15 @@ final class LessonPlayerStore {
   /// What's ready to do while the lesson is written, or instead of it.
   private(set) var alternative: Components.Schemas.ReadyAlternative?
   private(set) var lesson: PlayableLesson?
+  private var deferredChange: String?
   private(set) var state: LessonPlayerState? {
     didSet {
+      if let id = state?.currentStep?.id, id != oldValue?.currentStep?.id,
+        case .ready(let current) = lessonResource.value
+      {
+        deferredChange =
+          current.appliedFigures.contains { $0.stepId == id } ? nil : current.pendingChangeId
+      }
       // An offer is its screen's: once the learner leaves that screen it's dropped, so coming
       // back to it asks nothing until they tap Ask again.
       if let offer = askingOffer, offer.stepId != state?.currentStep?.id {
@@ -277,7 +284,21 @@ final class LessonPlayerStore {
 
   func appliedFigure(for stepId: String) -> Components.Schemas.AppliedFigure? {
     guard case .ready(let current) = lessonResource.value else { return nil }
-    return current.appliedFigures.first { $0.stepId == stepId }
+    return current.appliedFigures.first { $0.stepId == stepId && $0.changeId != deferredChange }
+  }
+
+  var pendingChangeId: String? {
+    guard case .ready(let current) = lessonResource.value else { return nil }
+    return current.pendingChangeId
+  }
+
+  func followDrawings() async {
+    for _ in 0..<15 {
+      guard pendingChangeId != nil, let identity else { return }
+      try? await Task.sleep(for: .seconds(4))
+      guard !Task.isCancelled, isCurrent(identity) else { return }
+      await lessonResource.refresh()
+    }
   }
 
   func work(for stepId: String, round: Int) -> ActivityWork {

@@ -97,7 +97,7 @@ internal fun TeachingCard(
                 Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleSmall,
             )
-            Text(change.text, style = MaterialTheme.typography.bodyMedium)
+            if (figure != null) Text(change.text, style = MaterialTheme.typography.bodyMedium)
             if (change.status == TeachingChange.Status.APPLIED) {
                 OutlinedButton(
                     onClick = onDecide,
@@ -108,7 +108,7 @@ internal fun TeachingCard(
                 ) {
                     Text(stringResource(R.string.tutor_plan_change_undo))
                 }
-            } else if (change.canApply && drawing != null) {
+            } else if (change.canApply && (figure == null || figure.status == TutorFigure.Status.FAILED || drawing != null)) {
                 OfferButton(
                     label = stringResource(R.string.tutor_apply_here_lessons),
                     modifier = Modifier.fillMaxWidth(),
@@ -133,7 +133,7 @@ internal fun TeachingCard(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            if (figure != null) FigureFrame(figure, drawing)
+            if (figure != null && figure.status != TutorFigure.Status.FAILED) FigureFrame(figure, drawing)
         }
     }
 }

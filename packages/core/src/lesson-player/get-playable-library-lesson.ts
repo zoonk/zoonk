@@ -286,7 +286,12 @@ export async function getPlayableLibraryLesson({
     readReadingScripts(userId),
   ]);
 
-  const figures = await appliedFigures({ stepIds: lesson.steps.map((step) => step.id), userId });
+  const figures = await appliedFigures({
+    lessonId,
+    stepIds: lesson.steps.filter((step) => step.kind === "explanation").map((step) => step.id),
+    userId,
+  });
+
   const steps = filterSkippedSteps({ activities: skippedActivities ?? [], steps: lesson.steps });
 
   const reader = getReaderScriptView({
@@ -309,7 +314,7 @@ export async function getPlayableLibraryLesson({
     lesson: {
       ...inReaderScript(shown, { language: lesson.targetLanguage, script: reader.readingScript }),
       ...reader,
-      ...(figures.length > 0 && { appliedFigures: figures }),
+      ...figures,
     },
     status: "ready",
   };

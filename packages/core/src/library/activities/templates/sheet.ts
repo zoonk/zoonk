@@ -131,6 +131,12 @@ function sheetIssues(fields: Fields) {
     ...(fields.derived ?? [])
       .filter((line) => !fields.rows.some((row) => row.id === line.row))
       .map((line) => issue("inconsistentFields", "fields.derived", `Unknown row ${line.row}`)),
+    fields.rows.filter((row) => row.edit).length < 2 &&
+      issue(
+        "missingInteraction",
+        "fields.rows",
+        "Let the learner choose between at least two rows.",
+      ),
     remainder(fields) <= 0 && issue("missingInteraction", "fields.total", "Start below the total."),
     !reachable(fields) &&
       issue("answerMismatch", "fields.total", "The row controls must reach the total exactly."),
@@ -176,44 +182,15 @@ function readSheet(fields: Fields, inputs: Readonly<Record<string, number>>) {
   };
 }
 
-function missingAmount(fields: Fields) {
-  const editable = fields.rows.find((row) => row.edit);
-  return editable ? (remainder(fields) + cents(editable.initial)) / SCALE : null;
-}
-
 export const sheetTemplate = defineActivityTemplate({
-  checks: ["explore", "numeric"],
-  checksFor: (fields) =>
-    fields.rows.filter((row) => row.edit).length === 1 ? ["numeric", "explore"] : ["explore"],
-  controls: {
-    exact: true,
-    solution: (fields, check) =>
-      fields.rows.filter((row) => row.edit).map((row) => ({ name: row.id, value: check.answer })),
-    submit: (fields, inputs) =>
-      readSheet(fields, inputs) ? (Object.values(inputs)[0] ?? null) : null,
-  },
+  checks: ["explore"],
   description:
-    "Build a plan by adjusting amounts across rows until a total is allocated. Start below the total. Keep commitments fixed and let the learner decide where to put the remainder, with multiple editable rows for trade-offs. Give every row an initial amount and editable rows a min, max and step in edit. Use explore for any split that spends the total, numeric for one missing amount with one editable row and zero tolerance. A derived line multiplies one row by a number of periods.",
+    "Build a plan by adjusting amounts across rows until a total is allocated. Start below the total. Keep commitments fixed and let the learner decide where to put the remainder, with multiple editable rows for trade-offs. Give every row an initial amount and editable rows a min, max and step in edit. Use explore with at least two editable rows. Any split that spends the total works. For one missing amount use a math check instead. A derived line multiplies one row by a number of periods.",
   fields: fieldsSchema,
   id: "sheet",
   needsData: false,
   preview: true,
   read: readSheet,
   requiresPractice: true,
-  value: missingAmount,
   verify: sheetIssues,
-  verifyCheck: ({ fields, check }) =>
-    check?.kind === "numeric" &&
-    (check.tolerance.value !== 0 ||
-      check.inputs ||
-      check.output ||
-      check.answer !== missingAmount(fields))
-      ? [
-          issue(
-            "answerMismatch",
-            "check",
-            "Use the exact missing amount with zero tolerance and no other inputs or output.",
-          ),
-        ]
-      : [],
 });

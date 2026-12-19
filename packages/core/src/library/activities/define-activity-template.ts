@@ -69,7 +69,6 @@ type PracticeCues<TFields> = { fields: TFields; lines: string[]; locale: string;
 type ActivityTemplateHooks<TFields, T> = {
   cueProblem?: (cues: PracticeCues<TFields>) => string | null;
   controls?: {
-    exact?: boolean;
     formatReading?: (
       fields: TFields,
       reading: NumericReading,
@@ -216,7 +215,6 @@ export function defineActivityTemplate<const TId extends string, TFields extends
     },
     content: buildContentSchema(definition.id, fields),
     controls: controls && {
-      exact: controls.exact,
       formatReading: (input: unknown, reading: NumericReading) => {
         const parsed = controls.formatReading && parseFields(input);
         return parsed ? controls.formatReading?.(parsed, reading) : undefined;

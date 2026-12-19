@@ -363,7 +363,7 @@ final class TutorConversation {
       case .done(let answer):
         update(turnID) {
           $0.teachingChange = answer.change
-          $0.figure = answer.figure
+          $0.figure = answer.figure?.value1
         }
         if let lessonId = scope.lessonId, case .id(let stepId) = turn.step {
           onDecision?(answer, lessonId, stepId)

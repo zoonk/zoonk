@@ -1,6 +1,7 @@
 import { type ActivityExpectedAnswer } from "./activity-expected-answer";
 import { type ActivityCheck } from "./activity-schemas";
 import { type ActivityStepContent, type ActivityTemplate } from "./activity-templates";
+import { controlReading } from "./control-reading";
 import { type ActivityCheckTarget, type ActivityIssue } from "./define-activity-template";
 import { withinTolerance } from "./templates/_utils/pattern-checks";
 import { answerCapacityIssues, issue } from "./templates/_utils/template-helpers";
@@ -41,7 +42,10 @@ function numericIssues(
     ];
   }
 
-  return withinTolerance({ expected: check.answer, tolerance: check.tolerance, value: computed })
+  const value =
+    content.practice && template.controls ? controlReading(content, computed) : computed;
+
+  return withinTolerance({ expected: check.answer, tolerance: check.tolerance, value })
     ? []
     : [
         issue(

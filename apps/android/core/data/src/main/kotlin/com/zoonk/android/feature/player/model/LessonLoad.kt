@@ -43,6 +43,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
+import java.util.UUID
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentKeyboardFretboardValue as KeyboardContent
@@ -94,6 +95,7 @@ data class PlayableLesson(
      * also offers to say why they're studying it. The lesson's screens never show it.
      */
     val appliedFigures: List<AppliedFigure> = emptyList(),
+    val pendingChangeId: UUID? = null,
     val goalConnection: String? = null,
     val place: LessonPlace? = null,
 )
@@ -116,6 +118,7 @@ fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
                     chapterId = lesson.chapter?.id?.toString(),
                     steps = lesson.steps.toLessonSteps(),
                     appliedFigures = lesson.appliedFigures.orEmpty(),
+                    pendingChangeId = lesson.pendingChangeId,
                     map = lesson.summary.withIdeas(),
                     tutorSuggestions = value.tutorSuggestions,
                     resume = value.resume.orEmpty(),
