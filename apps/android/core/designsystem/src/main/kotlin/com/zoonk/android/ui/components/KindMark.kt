@@ -36,7 +36,7 @@ enum class LearnKind(
     /** lucide BookOpen, SF book. */
     Lesson(R.drawable.ic_menu_book),
 
-    /** lucide Network, SF point.3.connected.trianglepath.dotted. */
+    /** lucide Network, SF flowchart. */
     MindMap(R.drawable.ic_lan),
 
     /** lucide NotebookPen, SF square.and.pencil. */

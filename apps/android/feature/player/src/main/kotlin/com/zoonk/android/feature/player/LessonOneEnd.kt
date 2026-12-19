@@ -104,7 +104,7 @@ internal fun LessonOneEnd(
             )
             GuideSteps(
                 listOf(
-                    GuideStep("goal", GuideMark.Done, R.drawable.ic_flag, reveal.goalTitle),
+                    GuideStep("goal", GuideMark.Done, R.drawable.ic_target, reveal.goalTitle),
                     if (later) {
                         GuideStep(
                             "personalize",
@@ -116,7 +116,7 @@ internal fun LessonOneEnd(
                     } else {
                         GuideStep("personalize", GuideMark.Done, R.drawable.ic_tune, stringResource(R.string.missions_step_personalize))
                     },
-                    GuideStep("lesson", GuideMark.Done, R.drawable.ic_play_arrow, lessonTitle),
+                    GuideStep("lesson", GuideMark.Done, R.drawable.ic_menu_book, lessonTitle),
                     GuideStep(
                         "plan",
                         if (later) GuideMark.Todo else GuideMark.Current,

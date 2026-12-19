@@ -248,7 +248,7 @@ private fun PlanRows(
     Column(Modifier.bleed(LIST_ITEM_INSET)) {
         focusRow?.let {
             SheetRow(
-                R.drawable.ic_target,
+                R.drawable.ic_my_location,
                 stringResource(if (it.currentSubjects.isNullOrEmpty()) R.string.focustest_plan_focus else R.string.focustest_change_focus),
                 trailing = planChip(it)?.let { chip -> { Eyebrow(chip) } },
             ) {
