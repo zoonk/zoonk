@@ -1,4 +1,4 @@
-import { type Goal, type OnboardingDraft, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient } from "@zoonk/db";
 import "server-only";
 import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { claimBundleInWrite, openUsageLedgerInWrite } from "../../entitlements/bundle-claims";
@@ -11,11 +11,11 @@ import { findOwnSources } from "../../library/sources/own-sources";
 import { fromIsoDate } from "../../plans/path/plan-date";
 import { type CourseStart } from "../course-start-details";
 import { type GoalReading, resolveNewGoalReading } from "../goal-breadth";
-import { composeGoalWords, readClarifications } from "../goal-clarifications";
 import { type GoalCreateInput, type GoalDraft, withoutCoreDetails } from "../goal-contract";
 import { getNewTargetLanguage, resolveNewGoalExamName } from "../goal-exam-name";
 import { resolveNewGoalLanguageFocus } from "../goal-language-focus";
 import { oweGoalPreparation } from "../goal-preparation";
+import { type CardPlace, findCardGoal } from "./card-goal";
 import { getCourseGoalIds } from "./find-course-goal";
 import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country";
 import { defaultDisplayName } from "./goal-display-name";
@@ -33,13 +33,17 @@ export type CourseGoalOrigin = {
   sourceCourseId?: string;
 };
 
-export type CardPlace = { draftId: string; place: number };
-
-export function getCardPlace(
-  goal: Pick<Goal, "onboardingDraftId" | "onboardingPlace">,
-): CardPlace | undefined {
-  const { onboardingDraftId: draftId, onboardingPlace: place } = goal;
-  return draftId === null || place === null ? undefined : { draftId, place };
+function toCardColumns({
+  card,
+  replacesGoal,
+}: {
+  card?: CardPlace;
+  replacesGoal?: Pick<Goal, "onboardingDraftId">;
+}) {
+  return {
+    onboardingDraftId: card?.draftId ?? replacesGoal?.onboardingDraftId ?? null,
+    onboardingPlace: card?.place ?? null,
+  };
 }
 
 type GoalRecord = {
@@ -98,7 +102,7 @@ export async function insertGoalRecords(
   }: GoalInsert,
 ): Promise<void> {
   const { examSubjects, ...details } = draft.details ?? {};
-  const { audience, audienceChoice, id: replacesGoalId, onboardingDraftId } = replacesGoal ?? {};
+  const { audience, audienceChoice, id: replacesGoalId } = replacesGoal ?? {};
   const reading = { card, draft, tx, userId };
   const exam = await resolveNewGoalExamName({ ...reading, examName });
   const country = await resolveNewGoalCountry({ ...reading, courseCountry: courseStart?.country });
@@ -147,8 +151,7 @@ export async function insertGoalRecords(
       displayName: draft.displayName ?? defaultDisplayName({ ...draft, details: start.details }),
       examBlueprintId,
       id,
-      onboardingDraftId: card?.draftId ?? onboardingDraftId ?? null,
-      onboardingPlace: card?.place ?? null,
+      ...toCardColumns({ card, replacesGoal }),
       planRevealedAt: planShown ? new Date() : null,
       prompt: draft.prompt,
       replacesGoalId,
@@ -182,74 +185,6 @@ async function pauseGoal(
   }
 }
 
-type CardMaterial = Pick<OnboardingDraft, "materialIntent" | "sourceIds">;
-
-type CardGoal = { card?: CardPlace; goalId?: string; material?: CardMaterial; words?: string };
-
-/**
- * An archived goal frees its place, so the card can start it again. Null when the card names no
- * draft the learner owns: another learner's, or one an answer replaced.
- */
-async function findCardGoal(
-  tx: TransactionClient,
-  { card, userId }: { card?: CardPlace; userId: string },
-): Promise<CardGoal | null> {
-  if (!card) {
-    return {};
-  }
-
-  const draft = await tx.onboardingDraft.findFirst({
-    select: {
-      goals: {
-        orderBy: { createdAt: "desc" },
-        select: { id: true },
-        take: 1,
-        where: { onboardingPlace: card.place, status: { not: "archived" } },
-      },
-      clarifications: true,
-      materialIntent: true,
-      prompt: true,
-      sourceIds: true,
-    },
-    where: { id: card.draftId, userId },
-  });
-
-  if (!draft) {
-    return null;
-  }
-
-  const { clarifications, goals, prompt, ...material } = draft;
-  const isMain = card.place === 0 && material.sourceIds.length > 0;
-  const words = composeGoalWords({ clarifications: readClarifications(clarifications), prompt });
-
-  return { card, goalId: goals[0]?.id, material: isMain ? material : undefined, words };
-}
-
-/** An explanation answers the words its card read, answers included, never words a client sends. */
-function withCardWords({ draft, words }: { draft: GoalDraft; words?: string }): GoalDraft {
-  return draft.kind === "explain" && words
-    ? { ...draft, details: { ...draft.details, question: words } }
-    : draft;
-}
-
-/** The draft's choice wins over the details a client sends, so a card confirmed as is keeps it. */
-function withCardMaterialIntent({
-  draft,
-  material,
-}: {
-  draft: GoalDraft;
-  material: CardMaterial;
-}): GoalDraft {
-  const { materialIntent: _sent, ...details } = draft.details ?? {};
-
-  if (material.materialIntent === null) {
-    return { ...draft, details };
-  }
-
-  const withIntent = { ...details, materialIntent: material.materialIntent };
-  return { ...draft, details: withIntent };
-}
-
 /** What resolves is linked: material that no longer names one of the learner's uploads is left out. */
 async function linkMaterial(
   tx: TransactionClient,
@@ -260,6 +195,11 @@ async function linkMaterial(
   await linkGoalSources(tx, { goalId, origin: "upload", sourceIds: uploads.resolved, userId });
 }
 
+type CreateGoalResult =
+  | UsageDecision
+  | { goalId: string; status: "existing" }
+  | { status: "invalidReference" };
+
 /**
  * Claims the goal in its own write, under the learner lock, so the claim's active-goal count is
  * the one the insert sees and a refused start charges nothing and leaves the goal it would have
@@ -267,11 +207,6 @@ async function linkMaterial(
  * twice, at once or after a lost response, gets the goal the first confirm made; a shared plan
  * started twice opens the copy the learner is already studying.
  */
-type CreateGoalResult =
-  | UsageDecision
-  | { goalId: string; status: "existing" }
-  | { status: "invalidReference" };
-
 export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResult> {
   const { draft, id, input, sentSourceIds = [], userId, viewer } = record;
   const isExplanation = draft.kind === "explain";
@@ -303,16 +238,10 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
         }
       }
 
-      const found = await findCardGoal(transaction, { card: record.card, userId });
+      const found = await findCardGoal(transaction, { card: record.card, draft, userId });
 
-      if (!found) {
-        return unchanged({ status: "invalidReference" });
-      }
-
-      const { card, goalId, material, words } = found;
-
-      if (goalId) {
-        return unchanged({ goalId, status: "existing" });
+      if (found.status !== "new") {
+        return unchanged(found);
       }
 
       if (pauseGoalId) {
@@ -330,15 +259,12 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
         return unchanged(decision);
       }
 
-      const sourceIds = material?.sourceIds ?? sentSourceIds;
+      const sourceIds = found.sourceIds ?? sentSourceIds;
 
       await insertGoalWithPlan(transaction, {
         ...record,
-        card,
-        draft:
-          material && !isExplanation
-            ? withCardMaterialIntent({ draft, material })
-            : withCardWords({ draft, words }),
+        card: found.card,
+        draft: found.draft,
         hasMaterial: sourceIds.length > 0,
         planShown: record.sourcePlanId !== undefined,
       });

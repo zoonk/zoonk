@@ -399,6 +399,7 @@ describe(createPathOnboardingGoals, () => {
       ]);
 
       mockSession(other.id);
+
       await expect(send(card.id)).resolves.toStrictEqual({ status: "invalidReference" });
 
       await expect(
@@ -460,6 +461,7 @@ describe(createPathOnboardingGoals, () => {
       const user = await userFixture();
       const photo = await uploadFixture(user.id);
       const question = "What does question 3 ask?";
+
       const card = await onboardingDraftFixture({
         prompt: question,
         sourceIds: [photo],
@@ -566,6 +568,7 @@ describe(createPathOnboardingGoals, () => {
   it("explains the question the learner's answers asked, whatever words a client sends", async () => {
     const user = await userFixture();
     const prompt = "Explain something";
+
     const turn = {
       answer: "Why is the sky blue?",
       choices: [],

@@ -158,6 +158,7 @@ describe(continueGoalAtNextLevel, () => {
       details: { breadth: "bounded" },
       statuses: [...FINISHED],
     });
+
     const turns = [{ answer: "Event horizons", choices: [], question: "Which part?" }];
     const card = await onboardingDraftFixture({ clarifications: turns, userId: user.id });
 

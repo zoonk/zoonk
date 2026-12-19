@@ -8,7 +8,8 @@ import { createPathOnboardingGoals } from "../view-models/onboarding/create-onbo
  * still being read, so a goal takes nothing from a reading.
  */
 export async function confirmCardGoals(input: PathGoalCreateInput) {
-  const userId = (await getSession())?.user.id ?? "";
+  const session = await getSession();
+  const userId = session?.user.id ?? "";
 
   const draftIds = new Set(
     input.goals.flatMap(({ details }) =>
