@@ -123,12 +123,8 @@ model LanguageConversation {
   checkedConnectionId String?                    @map("checked_connection_id") @db.Uuid
   /// Live goal checks so far; a call gets a few per minute of it.
   objectiveChecks     Int                        @default(0) @map("objective_checks") @db.SmallInt
-  /// Unused.
-  usedHelp            Boolean                    @default(false) @map("used_help") @ignore
-  /// Required once released.
-  spoke               Boolean?
-  /// Required once released.
-  unitEvidence        Boolean?                   @map("unit_evidence")
+  spoke               Boolean                    @default(false)
+  unitEvidence        Boolean                    @default(false) @map("unit_evidence")
   spokenSeconds       Int                        @default(0) @map("spoken_seconds")
   feedback            Json?
   model               String?
