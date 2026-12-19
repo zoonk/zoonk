@@ -18,6 +18,7 @@ A film animates captured screens in HTML with GSAP, then captures every frame fr
    - Capture the film's stills (`snap.mjs <film>/stills.json`), interaction sequences (`seq.mjs`) and the typed goal (`typing.mjs`) at 3×, then run `manifests.py`.
    - Look at every PNG in both languages.
    - Delegate groups of screens to helpers when there are many. Each helper owns its own views file.
+   - People on screen (optional): follow [human shots](human-shots.md).
 5. **Scenes.** Write the film in `<work-dir>/films/<film>/`, with the example as the template.
    - Every line of copy goes in `copy.js`, per language.
    - Timing uses the bar grid of the soundtrack. Composition and pace follow [story](story.md#composition).

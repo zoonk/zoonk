@@ -55,6 +55,12 @@ def main():
         vo[s0:e] += clip[: e - s0, None]
         active[s0:e] = 1
 
+    # A gap shorter than a breath keeps the music down: releasing and ducking again reads as a pump.
+    spans = np.flatnonzero(np.diff(np.concatenate([[0], active, [0]])))
+    for gap_start, gap_end in zip(spans[1:-1:2], spans[2::2]):
+        if gap_end - gap_start < int(2.5 * SR):
+            active[gap_start:gap_end] = 1
+
     lvl = 10 * np.log10(smooth(vo[:, 0] ** 2, 0.3) + 1e-10)
     g = 10 ** ((-(np.maximum(0, lvl + 30) / 2) + np.where(lvl > -30, 5, 0)) / 20)
     vo *= smooth(g, 0.05)[:, None]
@@ -63,7 +69,7 @@ def main():
     mus = decode(music_path, 2)[:n]
     if len(mus) < n:
         mus = np.concatenate([mus, np.zeros((n - len(mus), 2), np.float32)])
-    gain = 1 / np.sqrt(np.maximum(smooth(mus.mean(1) ** 2, 3.0), 1e-6))
+    gain = 1 / np.sqrt(np.maximum(smooth(mus.mean(1) ** 2, 6.0), 1e-6))
     mus *= np.clip(gain / np.median(gain), 10 ** (-4 / 20), 10 ** (4 / 20))[:, None]
     mus *= 10 ** ((-27 - rms_db(mus[int(2 * SR) : -int(4 * SR)])) / 20)
     duck = smooth(np.minimum(1, smooth(active, 0.25) * 4), 0.35)

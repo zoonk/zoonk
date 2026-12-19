@@ -38,8 +38,8 @@ You can't listen. An audio-capable model judges, transcription checks the words,
   - Have the judge rate whether it fits under narration and how annoying it is.
 - **Avoid busy loops.** Looped "upbeat chillwave" from Apple Loops felt annoying to the owner.
 - **One level.** Never dip the music by section; it reads as a glitch. `mix.py`:
-  - auto-levels the bed (3 s window, at most ±4 dB)
-  - ducks it 7 dB only under the voice
+  - auto-levels the bed (6 s window, at most ±4 dB)
+  - ducks it 7 dB only under the voice, held through gaps under 2.5 s so it never pumps between lines
   - lowers it 3 dB under the last 16 s for the CTA
 
 ## UI sounds
