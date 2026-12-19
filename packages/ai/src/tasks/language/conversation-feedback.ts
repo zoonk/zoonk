@@ -28,14 +28,15 @@ export type { ConversationTurn } from "./_utils/conversation-transcript";
 const basePrompt = `${taskPrompt}\n${regionalFormsPrompt}`;
 
 /**
- * conversation-feedback/open-topic-luna (19 Dec 2026, 22 cases × 2): both met the 8/18 s p50/p95
- * budget. Luna caught 106/106 planted errors after accepting "online" in the key (105 frozen)
- * at $0.96/1k and 3.03/10.14 s, Flash Lite 101/106 at $2.77/1k and 1.20/2.96 s. Readers favored
- * Luna 31 to 5, but unverified major claims left 20 cases unresolved, so Flash Lite stays.
- * Haiku caught 102/106 and Flash 3.8 exceeded the budget at 8.32/26.26 s.
+ * conversation-feedback/open-topic-luna (19 Dec 2026, 22 cases × 2), decided by its code checks:
+ * Luna caught 106/106 planted errors (105 frozen, before "online" joined the key) and kept 10/10
+ * clean calls clean at $0.96/1k and 3.03/10.14 s p50/p95, inside the 8/18 s budget the learner
+ * waits on. Flash Lite caught 101/106 and flagged a clean call at $2.77/1k and 1.20/2.96 s; Haiku
+ * caught 102/106; Flash 3.8 caught 106 but missed the budget at 8.32/26.26 s and $13.33/1k.
+ * Readers favored Luna 31 to 5, with 20 cases unresolved.
  */
-const defaultModel = "google/gemini-3.5-flash-lite";
-const fallbackModels = ["openai/gpt-6-luna"] as const;
+const defaultModel = "openai/gpt-6-luna";
+const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: what came across comes before the corrections, and the count of understood answers comes last, after every sentence was read. */
 const occurrence = z.object({ said: z.string(), better: z.string() });
