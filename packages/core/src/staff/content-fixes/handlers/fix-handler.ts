@@ -56,6 +56,11 @@ type FixHandlerSpec<Model extends string, Proposed, Stored extends { id: string 
     context: FixContext,
   ) => Promise<Resolution<unknown>>;
   apply: (tx: TransactionClient, stored: Stored, context: FixContext) => Promise<void>;
+  /**
+   * The reviewed clips a change prepared again at approval no longer needs, when it differs from
+   * the stored one only by linking shared rows created since; null for any other difference.
+   */
+  linkedSince?: (stored: Stored, fresh: unknown) => string[] | null;
   targets: (stored: Stored) => FixTarget[];
   lockIds?: (stored: Stored) => string[];
   planRoots?: (stored: Stored) => PlanRoots;
@@ -63,6 +68,7 @@ type FixHandlerSpec<Model extends string, Proposed, Stored extends { id: string 
 
 export type FixHandler<Model extends string = string, Stored = unknown> = {
   apply: (tx: TransactionClient, stored: unknown, context: FixContext) => Promise<void>;
+  linkedSince: (stored: unknown, fresh: unknown) => string[] | null;
   lockRows: (stored: unknown) => { ids: string[]; table: Sql };
   model: Model;
   op: string;
@@ -97,6 +103,7 @@ export function defineFixHandler<Model extends string, Proposed, Stored extends 
 
   return {
     apply: (tx, stored, context) => spec.apply(tx, read(stored), context),
+    linkedSince: (stored, fresh) => spec.linkedSince?.(read(stored), fresh) ?? null,
     lockRows: (stored) => {
       const change = read(stored);
       return { ids: spec.lockIds?.(change) ?? [change.id], table: spec.table };

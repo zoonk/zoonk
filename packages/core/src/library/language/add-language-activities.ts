@@ -29,6 +29,13 @@ type Analytics = Parameters<typeof generateLanguageLessonActivities>[0]["analyti
 
 type StoredStep = StoredLanguageLesson["steps"][number];
 
+const NOTHING_FITS = "Neither a conversation nor a table fits.";
+
+/** A screen the check flagged or that failed validation may pass in another draft; "nothing fits" stands. */
+export function draftsLanguageAgain(draft: LessonActivitiesDraft): boolean {
+  return draft.status === "skipped" && draft.reason !== NOTHING_FITS;
+}
+
 function findSkipReason(lesson: StoredLanguageLesson | null): string | null {
   const skip = findLanguageLessonSkip(lesson);
 
@@ -307,12 +314,7 @@ export async function checkLanguageDraft({
     const reason = [...dropped, ...checkDropped].join(" ");
 
     return finish(
-      {
-        findings,
-        lessonId,
-        reason: reason || "Neither a conversation nor a table fits.",
-        status: "skipped",
-      },
+      { findings, lessonId, reason: reason || NOTHING_FITS, status: "skipped" },
       checkedCost,
     );
   }
