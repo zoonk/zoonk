@@ -74,7 +74,9 @@ export function getCallCost({
  * production's for what the task costs a learner, the eval's for what the next eval run costs.
  * Calls the eval made around the task, gateway fees and scoring keep their receipts.
  */
-export type Projection = (call: Pick<ModelCall, "modelId" | "serviceTier">) => ServiceTier | undefined;
+export type Projection = (
+  call: Pick<ModelCall, "modelId" | "serviceTier">,
+) => ServiceTier | undefined;
 
 export function priceAtProductionTier(taskId: TaskId): Projection {
   return ({ modelId }) => productionTier({ modelId, taskId });
