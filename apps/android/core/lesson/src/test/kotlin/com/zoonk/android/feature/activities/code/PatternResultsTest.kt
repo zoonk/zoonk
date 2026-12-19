@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import com.zoonk.api.models.ActivityExpectedFormulaTolerance as Tolerance
 import com.zoonk.api.models.ActivityNamedValue as Input
-import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFieldsFormulaExamplesInner as Example
+import com.zoonk.api.models.TutorActivityPatternTesterFieldsFormulaExamplesInner as Example
 
 class PatternResultsTest {
     private val examples =

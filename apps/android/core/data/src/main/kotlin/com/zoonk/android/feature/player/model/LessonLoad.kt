@@ -19,7 +19,6 @@ import com.zoonk.api.models.LibraryLessonRunAnswer
 import com.zoonk.api.models.PlayableLibraryLessonResponse
 import com.zoonk.api.models.PlayableLibraryLessonResponseNotGeneratedLesson
 import com.zoonk.api.models.PlayableLibraryStep
-import com.zoonk.api.models.PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments
 import com.zoonk.api.models.PlayableLibraryStepActivityImage
 import com.zoonk.api.models.PlayableLibraryStepActivityOptionPicturesValue
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentExplore
@@ -30,6 +29,7 @@ import com.zoonk.api.models.ReadingScript
 import com.zoonk.api.models.ScreenPicture
 import com.zoonk.api.models.ScriptChoice
 import com.zoonk.api.models.StepMarks
+import com.zoonk.api.models.TutorActivityKeyboardFretboardFields.Instruments
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

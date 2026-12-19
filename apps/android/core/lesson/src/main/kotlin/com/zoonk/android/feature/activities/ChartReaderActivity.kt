@@ -24,8 +24,8 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.fractionDigitsFor
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepActivityContentChartReaderFields
-import com.zoonk.api.models.PlayableLibraryStepActivityContentChartReaderFields.Statistic
+import com.zoonk.api.models.TutorActivityChartReaderFields
+import com.zoonk.api.models.TutorActivityChartReaderFields.Statistic
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -35,7 +35,7 @@ import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceChec
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentChartReaderValue as ChartReaderContent
 
-private typealias ChartFields = PlayableLibraryStepActivityContentChartReaderFields
+private typealias ChartFields = TutorActivityChartReaderFields
 
 val chartReaderRenderer =
     ActivityRenderer(

@@ -75,7 +75,7 @@ import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ActivityBaseMapPlacesInner
-import com.zoonk.api.models.PlayableLibraryStepActivityContentMapExplorerFieldsPlacesInner
+import com.zoonk.api.models.TutorActivityMapExplorerFieldsPlacesInner
 import kotlin.math.floor
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMapExplorerValue as MapExplorerContent
 
@@ -86,7 +86,7 @@ val mapExplorerRenderer =
         showsData = { true },
     )
 
-private typealias Place = PlayableLibraryStepActivityContentMapExplorerFieldsPlacesInner
+private typealias Place = TutorActivityMapExplorerFieldsPlacesInner
 internal typealias ProjectedPlace = ActivityBaseMapPlacesInner
 
 @Composable

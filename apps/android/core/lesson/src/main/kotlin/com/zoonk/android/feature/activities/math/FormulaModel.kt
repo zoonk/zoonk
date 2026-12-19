@@ -6,14 +6,14 @@ import com.zoonk.android.ui.format.displayDigits
 import com.zoonk.android.ui.format.roundForDisplay
 import com.zoonk.api.models.ActivityNamedValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFields
-import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsOutputsInner
-import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsVariablesInner
+import com.zoonk.api.models.TutorActivityFormulaModelFieldsOutputsInner
+import com.zoonk.api.models.TutorActivityFormulaModelFieldsVariablesInner
 import kotlin.math.max
 import kotlin.math.min
 
 internal typealias FormulaFields = PlayableLibraryStepActivityContentFormulaModelFields
-internal typealias ModelOutput = PlayableLibraryStepActivityContentFormulaModelFieldsOutputsInner
-internal typealias ModelVariable = PlayableLibraryStepActivityContentFormulaModelFieldsVariablesInner
+internal typealias ModelOutput = TutorActivityFormulaModelFieldsOutputsInner
+internal typealias ModelVariable = TutorActivityFormulaModelFieldsVariablesInner
 internal typealias ModelValues = Map<String, Double>
 internal typealias PlotPoints = List<Pair<Double, Double>>
 

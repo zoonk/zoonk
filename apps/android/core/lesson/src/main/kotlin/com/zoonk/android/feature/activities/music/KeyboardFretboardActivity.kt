@@ -45,7 +45,7 @@ import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.api.models.PlayableLibraryStepActivityContentKeyboardFretboardFields
+import com.zoonk.api.models.TutorActivityKeyboardFretboardFields
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheck
 import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as InteractionCheckValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentKeyboardFretboardValue as KeyboardFretboardContent
@@ -60,7 +60,7 @@ val keyboardFretboardRenderer =
             ActivityExplain({ checked ->
                 val content = (checked.content as KeyboardFretboardContent).value
                 !checked.isCorrect &&
-                    PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.PIANO !in content.fields.instruments &&
+                    TutorActivityKeyboardFretboardFields.Instruments.PIANO !in content.fields.instruments &&
                     (content.check is InteractionCheckValue || content.fields.byEar == true)
             }) { KeyboardFretboardExplain(it) },
     )
@@ -75,8 +75,8 @@ private class Board(
     private val fields = fields(props.content)
     val start = fields.start?.let(NoteTarget::of)
     val byEar = fields.byEar == true
-    val showsGuitar = PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.GUITAR in fields.instruments
-    val showsPiano = PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.PIANO in fields.instruments
+    val showsGuitar = TutorActivityKeyboardFretboardFields.Instruments.GUITAR in fields.instruments
+    val showsPiano = TutorActivityKeyboardFretboardFields.Instruments.PIANO in fields.instruments
     val isInteraction = (props.content as KeyboardFretboardContent).value.check is InteractionCheckValue
     private val isChoice = (props.content as KeyboardFretboardContent).value.check is ChoiceCheck
 

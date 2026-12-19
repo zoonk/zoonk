@@ -109,7 +109,7 @@ import com.zoonk.api.models.ActivityHintRequestWork
 import com.zoonk.api.models.ActivityHintRequestWorkCode
 import com.zoonk.api.models.ActivityHintRequestWorkCodeEditsInner
 import com.zoonk.api.models.ActivityHintRequestWorkCodeRun
-import com.zoonk.api.models.PlayableLibraryStepActivityContentCodeRunnerFields
+import com.zoonk.api.models.TutorActivityCodeRunnerFields
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCodeRunnerValue as CodeRunnerContent
@@ -543,7 +543,7 @@ private val FOCUS_BAR = 3.dp
 
 @Composable
 private fun CodePanel(
-    fields: PlayableLibraryStepActivityContentCodeRunnerFields,
+    fields: TutorActivityCodeRunnerFields,
     language: ProgramLanguage,
     program: String,
     ownProgram: String,
