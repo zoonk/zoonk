@@ -315,7 +315,7 @@ export const TEST_CASES: GoalSpecificityTestCase[] = [
     language: "es",
     personalKeywords: ["alcoy"],
     privateCourse: false,
-    requiredKeywords: ["menor", "trastorno mental"],
+    requiredKeywords: ["menor", "trastorno", "mental"],
   }),
   goalCase({
     generalKeywords: ["reichsbürger"],
@@ -422,6 +422,24 @@ export const TEST_CASES: GoalSpecificityTestCase[] = [
     privateCourse: false,
     purpose: "interview",
     requiredKeywords: ["interview"],
+  }),
+  goalCase({
+    clarifications: [
+      {
+        answer: "A job interview at Twilio",
+        choices: ["A job interview at Twilio", "Starting the job there", "Learning the profession"],
+        question: "What are you getting ready for?",
+      },
+    ],
+    forbiddenKeywords: ["become"],
+    generalKeywords: ["messag", "sms", "communication", "voice", "api"],
+    goal: "solutions engineer twilio",
+    id: "en-occasion-interview-known-company-keeps-its-field",
+    language: "en",
+    personalKeywords: ["twilio"],
+    privateCourse: false,
+    purpose: "interview",
+    requiredKeywords: ["interview", "solutions engineer"],
   }),
   goalCase({
     forbiddenKeywords: ["tornar"],

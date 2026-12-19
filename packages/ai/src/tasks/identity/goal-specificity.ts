@@ -21,6 +21,8 @@ import systemPrompt from "./goal-specificity.prompt.md";
  * On 19 Dec 2026 class tests and follow-up answers joined the cases (45, 3 runs each): Ember and
  * Luna split every one cleanly, while Haiku kept a learner's "80 points or more" target in a shared
  * Japanese goal and dropped the subject a follow-up answer named, so Luna is the only fallback.
+ * With occasions (an interview, a contest, teaching) and the learner's purpose added, Ember and Luna
+ * passed all 47 cases' checks in 3 runs each (19 Dec 2026).
  */
 const defaultModel = "meta/muse-ember-1.1";
 const defaultReasoning: Reasoning = "none";
