@@ -29,7 +29,7 @@ export async function PlanLinkHeroSkeleton() {
               className={cn(
                 getStartControlClassName(),
                 "bg-muted pointer-events-none border-transparent text-transparent",
-                "signed-in:w-full signed-in:max-w-sm",
+                "signed-in:w-full sm:signed-in:max-w-sm",
               )}
             >
               {t({
