@@ -1,7 +1,13 @@
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type TaskId } from "@zoonk/ai/provider-options";
 import z from "zod";
-import { type Projection, getRunCost, priceAtEvalTier, priceAtProductionTier } from "../cost";
+import {
+  type Projection,
+  getCallsCost,
+  getRunCost,
+  priceAtEvalTier,
+  priceAtProductionTier,
+} from "../cost";
 import { isProductionWait, outputWait } from "../eval-tier";
 import { evalImageDigest, readEvalImage } from "../image-files";
 import { DEFAULT_REASONING, getModelById } from "../models";
@@ -85,10 +91,10 @@ type Artifact = { runId: string; inputHash: string } & (
 );
 
 /**
- * What a run costs at the eval's tier and at production's, so a forecast prices a latency sample's
- * runs apart from the rest.
+ * What each saved run costs at the eval's tier and at production's, so a forecast prices a latency
+ * sample's runs apart from the rest. `eval` is null when the run's eval-tier price is unknown.
  */
-export type ForecastCosts = { eval: number[]; production: number[] };
+export type ForecastCosts = { eval: number | null; production: number; testCaseId: string }[];
 
 type Source = {
   model: ReturnType<typeof resolveModel>;
@@ -149,29 +155,31 @@ function savedForecastCosts({
   runs: OutputEntry[];
   taskId: TaskId;
 }): ForecastCosts {
-  const price = (projection: Projection | undefined) =>
-    runs.map((run) =>
-      getRunCost({
-        model: { gatewayModelId: run.generation?.model ?? model.gatewayModelId },
-        prices: GATEWAY_PRICES,
-        projection: model.kind === "generation" ? projection : undefined,
-        run,
-      }),
-    );
+  const price = (run: OutputEntry, projection: Projection) =>
+    getRunCost({
+      model: { gatewayModelId: run.generation?.model ?? model.gatewayModelId },
+      prices: GATEWAY_PRICES,
+      projection: model.kind === "generation" ? projection : undefined,
+      run,
+    }) + getCallsCost({ calls: run.extraCalls ?? [], prices: GATEWAY_PRICES });
 
-  return { eval: price(priceAtEvalTier), production: price(priceAtProductionTier(taskId)) };
+  return runs.map((run) => ({
+    eval: price(run, priceAtEvalTier),
+    production: price(run, priceAtProductionTier(taskId)),
+    testCaseId: run.testCaseId,
+  }));
 }
 
 /** A sealed slot keeps its production price and what it paid, which is the eval tier's unless it sampled the wait. */
-export function slotForecastCosts(slots: Slot[]): ForecastCosts {
-  return {
-    eval: slots.flatMap((slot) =>
+export function slotForecastCosts(sealed: { runId: string; slot: Slot }[]): ForecastCosts {
+  return sealed.map(({ runId, slot }) => ({
+    eval:
       slot.spentUsd !== undefined && !(slot.wait && isProductionWait(slot.wait))
-        ? [slot.spentUsd]
-        : [],
-    ),
-    production: slots.map((slot) => slot.costUsd),
-  };
+        ? slot.spentUsd
+        : null,
+    production: slot.costUsd,
+    testCaseId: runId,
+  }));
 }
 
 async function sealedSource(taskId: TaskId, spec: string): Promise<Source> {
@@ -218,7 +226,7 @@ async function sealedSource(taskId: TaskId, spec: string): Promise<Source> {
   return {
     artifacts,
     forecastCosts: slotForecastCosts(
-      artifacts.flatMap((entry) => ("slot" in entry ? [entry.slot] : [])),
+      artifacts.flatMap((entry) => ("slot" in entry ? [entry] : [])),
     ),
     model,
     variant,
