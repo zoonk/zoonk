@@ -278,6 +278,7 @@
     <!-- A week's live voice call in the language being learned, a lesson with no pass mark.
 The name of a study step: the week's live voice call in the language being learned. -->
     <string name="conversation_weekly">Conversa</string>
+    <!-- [noun] A kind of study step: the review of the call, with every correction -->
     <string name="conversation_review">Revisão</string>
     <string name="conversation_went_well">O que foi bem</string>
     <string name="conversation_words_to_practice">Palavras para praticar em voz alta</string>
