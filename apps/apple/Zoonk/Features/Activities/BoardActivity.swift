@@ -32,7 +32,7 @@ private struct BoardCanvas: View {
     VStack(alignment: .leading, spacing: 16) {
       if case .checked = context.phase {
         Divider()
-        BoardSections(count: 2, spacing: 12) {
+        BoardSections(count: 2, spacing: 12, words: fields.cards.map(\.label)) {
           HStack(alignment: .top, spacing: 12) {
             if let previous = run.previous {
               result(fields.play(limit: previous, day: fields.days))
@@ -86,7 +86,8 @@ private struct BoardCanvas: View {
       run.progress.indices.filter { run.progress[$0] > 0 && run.progress[$0] < 1 }, run.done,
     ]
     return BoardColumns(
-      names: fields.columns, groups: groups, height: CGFloat(fields.cards.count * 48 - 8)
+      names: fields.columns, groups: groups, labels: fields.cards.map(\.label),
+      height: CGFloat(fields.cards.count * 48 - 8)
     ) { index in
       BoardCard(label: fields.cards[index].label, progress: run.progress[index])
     }
@@ -113,21 +114,35 @@ private struct BoardCanvas: View {
 
 }
 
-/// Side by side while each column is at least six of its cards' letters wide; narrower, as at the
-/// largest text, one under the other, so no word breaks inside a column.
+/// Side by side only while the longest word on the board's cards and headings fits a column on
+/// one line; otherwise one under the other, so no word on a card ever breaks.
 private struct BoardSections<Columns: View, Stacked: View>: View {
   let count: Int
   let spacing: CGFloat
+  let words: [String]
   @ViewBuilder let columns: Columns
   @ViewBuilder let stacked: Stacked
 
-  @ScaledMetric(relativeTo: .footnote) private var em = 13.0
+  @State private var longest: CGFloat = 0
+  /// A card's sides and the mark beside its label.
+  @ScaledMetric(relativeTo: .footnote) private var cardRoom = 16 + 18.0
 
   var body: some View {
-    let least = CGFloat(count) * 6 * em + CGFloat(count - 1) * spacing
+    let least = CGFloat(count) * (longest + cardRoom) + CGFloat(count - 1) * spacing
     ViewThatFits(in: .horizontal) {
       columns.frame(minWidth: least, idealWidth: least, maxWidth: .infinity)
       stacked
+    }
+    .background {
+      VStack(alignment: .leading, spacing: 0) {
+        ForEach(Array(Set(words.flatMap { $0.split(whereSeparator: \.isWhitespace) })), id: \.self)
+        {
+          Text(verbatim: String($0)).fixedSize()
+        }
+      }
+      .fixedSize()
+      .hidden()
+      .onGeometryChange(for: CGFloat.self, of: \.size.width) { longest = $0 }
     }
   }
 }
@@ -135,12 +150,14 @@ private struct BoardSections<Columns: View, Stacked: View>: View {
 private struct BoardColumns<Face: View>: View {
   let names: BoardFields.Columns
   let groups: [[Int]]
+  /// Every card's label on the board, wherever it is, so the columns don't change as cards move.
+  let labels: [String]
   var height: CGFloat?
   var move: ((BoardFields.Stage) -> Void)?
   @ViewBuilder let face: (Int) -> Face
   private let stages = BoardFields.Stage.allCases
   var body: some View {
-    BoardSections(count: stages.count, spacing: 8) {
+    BoardSections(count: stages.count, spacing: 8, words: labels + stages.map { names[$0] }) {
       VStack(spacing: 8) {
         HStack(alignment: .bottom, spacing: 8) {
           ForEach(stages.indices, id: \.self) { index in heading(index) }
@@ -284,7 +301,9 @@ private struct PlacementBoard: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      BoardColumns(names: fields.columns, groups: groups, move: destination) { index in
+      BoardColumns(
+        names: fields.columns, groups: groups, labels: fields.cards.map(\.label), move: destination
+      ) { index in
         card(index)
       }
       if editable, let picked, fields.cards.indices.contains(picked), pairs[String(picked)] != nil {
