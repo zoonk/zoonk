@@ -123,7 +123,7 @@ function gradeInteraction({
       !isCorrect && target?.kind === "notes"
         ? target.notes.map((note) => displayNoteName(note, language)).join(", ")
         : null,
-    expected: getActivityExpected(content),
+    expected: getActivityExpected(content, answer.answer),
     feedback: content.check.explanation,
     isCorrect,
     ...(state && { readings: state.readings }),

@@ -1,24 +1,80 @@
 import Foundation
 
-public struct BoardFields: PracticeTool {
+public enum BoardFields: PracticeTool {
   public static let template = "board"
+  public enum Stage: String, CaseIterable, Decodable, Sendable { case waiting, active, done }
+  public struct Columns: Decodable, Sendable {
+    public let waiting, active, done: String
+    public subscript(stage: Stage) -> String {
+      switch stage {
+      case .waiting: waiting
+      case .active: active
+      case .done: done
+      }
+    }
+  }
+  public struct Placement: Decodable, Sendable {
+    public struct Card: Decodable, Sendable {
+      public let label, state, reason: String
+      public let accepts: [Stage]
+    }
+    public let cards: [Card]
+    public let columns: Columns
+
+    func placed(_ answer: ActivityAnswer?) -> Int {
+      guard answer?.kind == "assignment", let pairs = answer?.pairs, pairs.count <= cards.count
+      else { return 0 }
+      return cards.indices.filter { pairs[String($0)].flatMap(Stage.init(rawValue:)) != nil }.count
+    }
+  }
+  case place(Placement)
+  case run(BoardRun)
+  private enum Key: String, CodingKey { case mode }
+  public init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: Key.self)
+    if try container.decodeIfPresent(String.self, forKey: .mode) == "place" {
+      self = .place(try Placement(from: decoder))
+    } else {
+      self = .run(try BoardRun(from: decoder))
+    }
+  }
+  public var explores: Bool { if case .run = self { true } else { false } }
+  public func distance(_ answer: ActivityAnswer?) -> Double {
+    switch self {
+    case .place(let board): Double(board.cards.count - board.placed(answer))
+    case .run(let board): board.distance(answer)
+    }
+  }
+  public func complete(_ answer: ActivityAnswer) -> Bool {
+    switch self {
+    case .place(let board): board.placed(answer) == board.cards.count
+    case .run(let board): board.complete(answer)
+    }
+  }
+  public func advance(_ answer: ActivityAnswer?) -> ActivityAnswer? {
+    guard case .run(let board) = self else { return nil }
+    return board.advance(answer)
+  }
+  public func retry(_ answer: ActivityAnswer) -> ActivityAnswer? {
+    guard case .run(let board) = self else { return nil }
+    return board.retry(answer)
+  }
+}
+public struct BoardRun: Decodable, Sendable {
   public struct Card: Decodable, Sendable {
     public let label: String
     let work: Int
   }
-  public struct Columns: Decodable, Sendable {
-    public let waiting, active, done: String
-  }
+
   public struct Limits: Decodable, Sendable {
     public let high, low: Int
     func accepts(_ cap: Double) -> Bool { cap == Double(high) || cap == Double(low) }
   }
   let capacity: Int
   public let cards: [Card]
-  public let columns: Columns
+  public let columns: BoardFields.Columns
   public let days: Int
   public let limits: Limits
-  public var explores: Bool { true }
 
   public struct Run: Sendable {
     public let day, limit: Int

@@ -1,5 +1,10 @@
 import { type LessonPlaceInput } from "@zoonk/core/lesson-player/lesson-place-contract";
-import { activityContentFixtures, regionPractice } from "@zoonk/testing/fixtures/activity-contents";
+import { activityContentSchema } from "@zoonk/core/library/activities/activity-templates";
+import {
+  activityContentFixtures,
+  engineModeFixtures,
+  regionPractice,
+} from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { sortCard, valueInput } from "../_test-utils/activity-player";
@@ -19,6 +24,40 @@ function button(name: string | RegExp) {
 }
 
 describe("Hands-on practice", () => {
+  it("shows how much of each active job is finished as the days advance", async () => {
+    const content = activityContentSchema.parse(activityContentFixtures.board);
+    renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
+    await button(/^Start/u).click();
+    await button(/^Advance one day/u).click();
+
+    const progress = page.getByRole("progressbar", { name: "Invitations" });
+
+    await expect.element(progress).toBeVisible();
+    await expect.element(progress).toHaveAttribute("aria-valuenow", "0.25");
+  });
+
+  it("lets the learner move a placed card even after filling the board", async () => {
+    const content = activityContentSchema.parse(engineModeFixtures.board.place);
+    renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
+    await button(/^Start/u).click();
+    await button(/^Posters/u).click();
+    await button(/^Done/u).click();
+
+    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
+
+    await button(/^Badges/u).click();
+    await button(/^Done/u).click();
+    await button(/^Invitations/u).click();
+    await button(/^To do/u).click();
+    await button(/^Posters/u).click();
+    await button(/^Doing/u).click();
+    await button(/^Check/u).click();
+
+    await expect
+      .poll(() => page.getByText("Correct answer", { exact: true }).elements())
+      .toHaveLength(3);
+  });
+
   it("grades the selected position and typed measurement only after both are supplied", async () => {
     const content = {
       check: {

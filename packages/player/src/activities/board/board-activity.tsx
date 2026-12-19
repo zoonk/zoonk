@@ -1,47 +1,119 @@
 "use client";
 import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import { getActivityTemplate } from "@zoonk/core/library/activities/activity-templates";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { ProgressIndicator, ProgressRoot, ProgressTrack } from "@zoonk/ui/components/progress";
 import { useExtracted, useFormatter } from "next-intl";
+import { useRef } from "react";
+import { flushSync } from "react-dom";
+import { z } from "zod";
 import { usePlayerInteractionState } from "../../player-context";
 import { ActivityBarAction } from "../_components/activity-bar-action";
 import { ActivityCanvas } from "../_components/activity-canvas";
 import { ActivityStepper } from "../_components/activity-stepper";
 import { controlAnswer, controlPositions } from "../_utils/practice-controls";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
+import { type Card, Cards, Columns } from "./board-columns";
 
 type Props = ActivityRendererProps<"board">;
 type Fields = Props["content"]["fields"];
+type Placement = Extract<Fields, { mode: "place" }>;
+type Simulation = Exclude<Fields, Placement>;
 type Reading = Extract<ActivityReadings, { kind: "board" }>;
-type Card = { label: string; progress?: number };
+const stages = ["waiting", "active", "done"] as const;
+type Stage = (typeof stages)[number];
+const pickedCard = z.number().nullable();
 
-function Cards({ cards }: { cards: Card[] }) {
-  const locale = useAppLocale();
+function PlacementBoard({
+  fields,
+  answer,
+  phase,
+  preview,
+  onAnswerChange,
+  labelId,
+}: Omit<Props, "content" | "expected"> & { fields: Placement }) {
+  const [picked, pick] = usePracticeState("picked", pickedCard, null);
+  const active = usePlayerInteractionState() === "active";
+  const board = useRef<HTMLDivElement>(null);
+  const checked = phase === "checked";
+  const editable = !checked && !preview && active;
+  const pairs = answer?.kind === "assignment" ? answer.pairs : {};
+  const selected = editable && picked !== null ? fields.cards[picked] : undefined;
+
+  function choose(index: number) {
+    flushSync(() => pick(index === picked ? null : index));
+    board.current?.querySelector<HTMLButtonElement>("dt button")?.focus();
+  }
+
+  function move(stage: Stage) {
+    if (picked === null) {
+      return;
+    }
+
+    flushSync(() => {
+      onAnswerChange({ kind: "assignment", pairs: { ...pairs, [picked]: stage } });
+      pick(null);
+    });
+
+    (
+      board.current?.querySelector<HTMLButtonElement>("[data-tray] button") ??
+      board.current?.querySelector<HTMLButtonElement>("dd button")
+    )?.focus();
+  }
+
+  function cardAt(index: number, stage?: Stage): Card {
+    const card = fields.cards[index];
+
+    return {
+      correct: checked && stage ? card?.accepts.includes(stage) : undefined,
+      label: card?.label ?? "",
+      pick: editable ? () => choose(index) : undefined,
+      selected: index === picked,
+      state: stage ? undefined : card?.state,
+    };
+  }
+
+  const groups = stages.map((stage) => ({
+    items: fields.cards.flatMap((_, index) =>
+      pairs[index] === stage ? [cardAt(index, stage)] : [],
+    ),
+    label: fields.columns[stage],
+    place: selected ? () => move(stage) : undefined,
+  }));
+
+  const tray = fields.cards.flatMap((_, index) => (pairs[index] ? [] : [cardAt(index)]));
 
   return (
-    <ul className="flex flex-col gap-2">
-      {cards.map(({ label, progress }) => (
-        <li
-          key={label}
-          className="bg-muted flex min-h-10 flex-col justify-center gap-1 rounded-xl px-2 py-1.5 text-sm wrap-anywhere"
-        >
-          {label}
-          {progress !== undefined && progress > 0 && progress < 1 && (
-            <ProgressRoot locale={locale} value={progress} max={1} aria-label={label}>
-              <ProgressTrack className="bg-muted-foreground/20 h-1">
-                <ProgressIndicator className="bg-foreground/70" />
-              </ProgressTrack>
-            </ProgressRoot>
-          )}
-        </li>
-      ))}
-    </ul>
+    <div ref={board} className="flex flex-col gap-3 wrap-anywhere" aria-live="polite">
+      <ActivityCanvas className="bg-transparent p-0 tabular-nums" labelId={labelId}>
+        <Columns groups={groups} />
+        {selected && picked !== null && pairs[picked] && (
+          <p className="text-muted-foreground text-sm">{selected.state}</p>
+        )}
+        {tray.length > 0 && (
+          <div data-tray="">
+            <Cards cards={tray} />
+          </div>
+        )}
+      </ActivityCanvas>
+      {checked &&
+        fields.cards.map(({ label, accepts, reason }, index) =>
+          accepts.some((key) => key === pairs[index]) ? null : (
+            <p className="border-t pt-3 text-sm" key={label}>
+              <strong>
+                {label}
+                {" → "}
+                {accepts.map((key) => fields.columns[key]).join(" / ")}
+              </strong>{" "}
+              {reason}
+            </p>
+          ),
+        )}
+    </div>
   );
 }
 
-function Result({ fields, runs }: { fields: Fields; runs: Reading["runs"] }) {
+function Result({ fields, runs }: { fields: Simulation; runs: Reading["runs"] }) {
   const t = useExtracted();
   const format = useFormatter();
 
@@ -64,12 +136,12 @@ function Result({ fields, runs }: { fields: Fields; runs: Reading["runs"] }) {
   );
 }
 
-function Columns({
+function RunColumns({
   fields,
   reading,
   preview,
 }: {
-  fields: Fields;
+  fields: Simulation;
   reading: Reading;
   preview: boolean;
 }) {
@@ -82,7 +154,7 @@ function Columns({
     progress: reading.progress[index] ?? 0,
   }));
 
-  const stages = [
+  const groups = [
     { items: cards.filter(({ progress }) => progress === 0), label: columns.waiting },
     { items: cards.filter(({ progress }) => progress > 0 && progress < 1), label: columns.active },
     { items: cards.filter(({ progress }) => progress === 1), label: columns.done },
@@ -98,19 +170,7 @@ function Columns({
           })}
         </p>
       )}
-      <dl className="grid grid-cols-3 grid-rows-[auto_1fr] gap-2">
-        {stages.map(({ label, items }) => (
-          <div className="row-span-2 grid grid-rows-subgrid" key={label}>
-            <dt className="text-muted-foreground flex items-end justify-between gap-1 border-b pb-2 text-sm wrap-anywhere">
-              {label}
-              <span className="text-foreground font-mono">{format.number(items.length)}</span>
-            </dt>
-            <dd style={{ minHeight: `calc(${cards.length} * 3rem - 0.5rem)` }}>
-              <Cards cards={items} />
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <Columns groups={groups} height={`calc(${cards.length} * 3rem - 0.5rem)`} />
     </div>
   );
 }
@@ -127,7 +187,13 @@ export function BoardActivity({
   const format = useFormatter();
   const active = usePlayerInteractionState() === "active";
   const { fields } = content;
+
+  if ("mode" in fields) {
+    return <PlacementBoard {...{ answer, fields, labelId, onAnswerChange, phase, preview }} />;
+  }
+
   const { low, high } = fields.limits;
+  const { days } = fields;
   const tool = getActivityTemplate("board");
   const initial = { day: 0, limit: high };
   const state = tool?.read(fields, controlPositions(answer)) ?? tool?.read(fields, initial);
@@ -144,7 +210,7 @@ export function BoardActivity({
 
   function changeLimit() {
     if (day === 0 && runs[0]) {
-      onAnswerChange(controlAnswer({ day: fields.days, limit: runs[0].limit }));
+      onAnswerChange(controlAnswer({ day: days, limit: runs[0].limit }));
       return;
     }
 
@@ -169,7 +235,7 @@ export function BoardActivity({
         <Result fields={fields} runs={runs} />
       ) : (
         <>
-          <Columns fields={fields} reading={readings} preview={preview} />
+          <RunColumns fields={fields} reading={readings} preview={preview} />
           {!preview && (
             <div className="flex min-h-15 flex-wrap items-center justify-between gap-2 border-y py-2 text-sm">
               <span className="wrap-anywhere">{label}</span>

@@ -1,3 +1,4 @@
+import { type ActivityAnswer } from "./activity-answer-schema";
 import { type ActivityExpected } from "./activity-expected-answer";
 import {
   type ActivityStepContent,
@@ -16,7 +17,10 @@ export function solutionInputs(content: ActivityStepContent, purpose: "hints" | 
   return getActivityTemplate(template)?.controls?.solution(fields, check, purpose);
 }
 
-export function getActivityExpected(content: ActivityStepContent): ActivityExpected | null {
+export function getActivityExpected(
+  content: ActivityStepContent,
+  submitted?: ActivityAnswer,
+): ActivityExpected | null {
   const { check } = content;
 
   if (check.kind === "choice") {
@@ -33,7 +37,8 @@ export function getActivityExpected(content: ActivityStepContent): ActivityExpec
     return null;
   }
 
-  const answer = getActivityTemplate(content.template)?.computeExpected(content.fields) ?? null;
+  const answer =
+    getActivityTemplate(content.template)?.computeExpected(content.fields, submitted) ?? null;
 
   return answer ? { answer, kind: "interaction" } : null;
 }

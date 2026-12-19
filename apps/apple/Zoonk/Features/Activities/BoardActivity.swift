@@ -7,21 +7,26 @@ extension ActivityRenderer {
       "Advance one day", table: "Activities",
       comment: "Move the work on the board forward by one day"),
     resultTitle: { (fields: BoardFields, _) in
-      String(
+      guard case .run(let fields) = fields else { return nil }
+      return String(
         localized: "Finished in \(fields.days) days", table: "Activities",
         comment: "Heading above the orders finished after this many days")
     },
     canvas: { context, fields in
-      if let run = fields.read(context.answer) {
-        BoardCanvas(context: context, fields: fields, run: run)
+      switch fields {
+      case .place(let board): PlacementBoard(context: context, fields: board)
+      case .run(let fields):
+        if let run = fields.read(context.answer) {
+          BoardCanvas(context: context, fields: fields, run: run)
+        }
       }
     })
 }
 
 private struct BoardCanvas: View {
   let context: ActivityCanvasContext
-  let fields: BoardFields
-  let run: BoardFields.Run
+  let fields: BoardRun
+  let run: BoardRun.Run
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
@@ -51,7 +56,7 @@ private struct BoardCanvas: View {
     String(localized: "No limit", table: "Activities", comment: "All cards can be in progress")
   }
 
-  private func result(_ finished: BoardFields.Run) -> some View {
+  private func result(_ finished: BoardRun.Run) -> some View {
     VStack(alignment: .leading, spacing: 8) {
       Text(
         verbatim: finished.limit == fields.cards.count
@@ -62,55 +67,21 @@ private struct BoardCanvas: View {
       )
       .foregroundStyle(.mutedForeground)
       BigQuantity(finished.done.count.formatted())
-      cards(finished.done, showProgress: false)
+      ForEach(finished.done, id: \.self) { index in BoardCard(label: fields.cards[index].label) }
     }.frame(maxWidth: .infinity, alignment: .leading)
   }
 
   private var columns: some View {
-    let names = [fields.columns.waiting, fields.columns.active, fields.columns.done]
     let groups = [
       run.progress.indices.filter { run.progress[$0] == 0 },
       run.progress.indices.filter { run.progress[$0] > 0 && run.progress[$0] < 1 }, run.done,
     ]
-    return VStack(spacing: 8) {
-      HStack(alignment: .bottom, spacing: 8) {
-        ForEach(names.indices, id: \.self) { index in
-          HStack(alignment: .lastTextBaseline, spacing: 4) {
-            Text(verbatim: names[index]).foregroundStyle(.mutedForeground)
-            Spacer(minLength: 0)
-            Text(verbatim: groups[index].count.formatted()).typeWeight(.medium)
-          }.frame(maxWidth: .infinity).accessibilityElement(children: .combine)
-        }
-      }
-      Divider()
-      HStack(alignment: .top, spacing: 8) {
-        ForEach(names.indices, id: \.self) { index in
-          cards(groups[index], showProgress: true)
-            .accessibilityElement(children: .contain).accessibilityLabel(
-              Text(verbatim: names[index]))
-        }
-      }.frame(minHeight: CGFloat(fields.cards.count * 48 - 8), alignment: .top)
+    return BoardColumns(
+      names: fields.columns, groups: groups, height: CGFloat(fields.cards.count * 48 - 8)
+    ) { index in
+      BoardCard(label: fields.cards[index].label, progress: run.progress[index])
     }
   }
-
-  private func cards(_ indices: [Int], showProgress: Bool) -> some View {
-    VStack(alignment: .leading, spacing: 8) {
-      ForEach(indices, id: \.self) { index in
-        let fraction = run.progress[index]
-        VStack(alignment: .leading, spacing: 4) {
-          Text(verbatim: fields.cards[index].label)
-          if showProgress && fraction > 0 && fraction < 1 {
-            ProgressView(value: fraction).tint(Color(.foreground).opacity(0.7))
-          }
-        }.padding(.horizontal, 8).padding(.vertical, 6).frame(
-          maxWidth: .infinity, minHeight: 40, alignment: .leading
-        )
-        .background(Color.muted, in: RoundedRectangle(cornerRadius: Radius.xl))
-        .accessibilityElement(children: .combine)
-      }
-    }.frame(maxWidth: .infinity, alignment: .leading)
-  }
-
   private var limit: some View {
     let label = String(
       localized: "Limit in “\(fields.columns.active)”", table: "Activities",
@@ -131,4 +102,158 @@ private struct BoardCanvas: View {
     }
   }
 
+}
+
+private struct BoardColumns<Face: View>: View {
+  let names: BoardFields.Columns
+  let groups: [[Int]]
+  var height: CGFloat?
+  var move: ((BoardFields.Stage) -> Void)?
+  @ViewBuilder let face: (Int) -> Face
+  private let stages = BoardFields.Stage.allCases
+  var body: some View {
+    VStack(spacing: 8) {
+      HStack(alignment: .bottom, spacing: 8) {
+        ForEach(stages.indices, id: \.self) { index in
+          let heading = HStack(alignment: .lastTextBaseline, spacing: 4) {
+            Text(verbatim: names[stages[index]]).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Text(verbatim: groups[index].count.formatted()).typeWeight(.medium)
+          }.padding(.horizontal, height == nil ? 8 : 0).frame(
+            maxWidth: .infinity, minHeight: height == nil ? 44 : nil)
+          if let move {
+            Button {
+              move(stages[index])
+            } label: {
+              heading.background(Color.vizAccentSoft, in: RoundedRectangle(cornerRadius: Radius.xl))
+                .overlay(
+                  RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(
+                    Color.vizAccent, style: StrokeStyle(lineWidth: 1, dash: [4, 2])))
+            }.buttonStyle(.plain)
+          } else {
+            heading.foregroundStyle(.mutedForeground).accessibilityElement(children: .combine)
+          }
+        }
+      }
+      Divider()
+      HStack(alignment: .top, spacing: 8) {
+        ForEach(stages.indices, id: \.self) { index in
+          VStack(alignment: .leading, spacing: 8) {
+            ForEach(groups[index], id: \.self) { job in face(job) }
+          }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .contain)
+            .accessibilityLabel(Text(verbatim: names[stages[index]]))
+        }
+      }.frame(minHeight: height, alignment: .top)
+    }
+  }
+}
+private struct BoardCard: View {
+  let label: String
+  var progress: Double?
+  var state: String?
+  var correct: Bool?
+  var selected = false
+  var pick: (() -> Void)?
+  var body: some View {
+    let content = VStack(alignment: .leading, spacing: 4) {
+      HStack(spacing: 4) {
+        Text(verbatim: label).fixedSize(horizontal: false, vertical: true)
+        if let correct {
+          Image(systemName: correct ? "checkmark" : "xmark").foregroundStyle(
+            correct ? Color.successText : .destructiveText
+          )
+          .accessibilityLabel(
+            correct
+              ? Text("Correct answer", tableName: "Player") : Text("Incorrect", tableName: "Player")
+          )
+        } else if pick != nil && state == nil {
+          Image(systemName: "checkmark").hidden()
+        }
+      }
+      if let state {
+        Text(verbatim: state).fixedSize(horizontal: false, vertical: true).foregroundStyle(
+          .mutedForeground)
+      }
+      if let progress, progress > 0 && progress < 1 {
+        ProgressView(value: progress).tint(Color(.foreground).opacity(0.7))
+      }
+    }.padding(.horizontal, 8).padding(.vertical, 6).frame(
+      maxWidth: .infinity, minHeight: pick == nil && correct == nil ? 40 : 44, alignment: .leading
+    )
+    .background(Color.muted, in: RoundedRectangle(cornerRadius: Radius.xl))
+    .overlay(
+      RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(
+        selected ? Color.vizAccent : .clear, lineWidth: 2)
+    )
+    .accessibilityElement(children: .combine)
+    if let pick {
+      Button(action: pick) { content }.buttonStyle(.plain).accessibilityAddTraits(
+        selected ? .isSelected : [])
+    } else {
+      content
+    }
+  }
+}
+private struct PlacementBoard: View {
+  let context: ActivityCanvasContext
+  let fields: BoardFields.Placement
+  @ActivityState("picked") private var picked: Int? = nil
+  private var checked: Bool { if case .checked = context.phase { true } else { false } }
+  private var editable: Bool { !checked && !context.preview }
+  private var pairs: [String: String] { context.answer?.pairs ?? [:] }
+  private func move(_ stage: BoardFields.Stage) {
+    guard let picked else { return }
+    var next = pairs
+    next[String(picked)] = stage.rawValue
+    self.picked = nil
+    context.setAnswer(.assignment(next))
+  }
+  private func card(_ index: Int) -> some View {
+    let item = fields.cards[index]
+    let stage = pairs[String(index)]
+    return BoardCard(
+      label: item.label, state: stage == nil ? item.state : nil,
+      correct: checked ? item.accepts.contains { $0.rawValue == stage } : nil,
+      selected: editable && picked == index,
+      pick: editable ? { picked = picked == index ? nil : index } : nil)
+  }
+  private var groups: [[Int]] {
+    BoardFields.Stage.allCases.map { stage in
+      fields.cards.indices.filter { pairs[String($0)] == stage.rawValue }
+    }
+  }
+
+  private var destination: ((BoardFields.Stage) -> Void)? {
+    guard editable, picked != nil else { return nil }
+    return { stage in move(stage) }
+  }
+
+  @ViewBuilder private func correction(_ index: Int) -> some View {
+    let item = fields.cards[index]
+    if !item.accepts.contains(where: { $0.rawValue == pairs[String(index)] }) {
+      Divider()
+      let target = item.accepts.map { fields.columns[$0] }.joined(separator: " / ")
+      let title = Text(verbatim: "\(item.label) → \(target)").bold()
+      Text("\(title) \(item.reason)")
+    }
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      BoardColumns(names: fields.columns, groups: groups, move: destination) { index in
+        card(index)
+      }
+      if editable, let picked, fields.cards.indices.contains(picked), pairs[String(picked)] != nil {
+        Text(verbatim: fields.cards[picked].state).foregroundStyle(.mutedForeground)
+      }
+      VStack(spacing: 8) {
+        ForEach(fields.cards.indices, id: \.self) { index in
+          if pairs[String(index)] == nil { card(index) }
+        }
+      }
+      if checked {
+        ForEach(fields.cards.indices, id: \.self) { index in correction(index) }
+      }
+    }.typeStyle(.note.monospacedDigit())
+  }
 }

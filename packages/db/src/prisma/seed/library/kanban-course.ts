@@ -2,6 +2,152 @@ import { t } from "../_utils/localize";
 import { option } from "./content";
 import { type SeedCourse, type SeedLesson } from "./types";
 
+const firstBoard: SeedLesson = {
+  description: t(
+    "Show the status of each print job on a board.",
+    "Mostre no quadro em que etapa está cada pedido.",
+  ),
+  key: "first-board",
+  minutes: 3,
+  skills: ["card-position"],
+  steps: [
+    {
+      content: {
+        text: t(
+          "A **Kanban board** shows where each job stands. When printing starts, its card moves from **To do** to **Doing**. When the order is ready, the same card moves to **Done**.",
+          "O **quadro Kanban** mostra em que etapa está cada pedido. Quando a impressão começa, o cartão passa de **A fazer** para **Fazendo**. Quando o pedido fica pronto, o mesmo cartão vai para **Feito**.",
+        ),
+        title: t("One card per job", "Um cartão por pedido"),
+      },
+      kind: "explanation",
+    },
+    {
+      content: {
+        text: t(
+          "Take an order for 50 tickets. Before the first copy, it belongs in **To do**. With 30 printed, it’s in **Doing**. Only when all 50 are ready does it reach **Done**.",
+          "Imagine um pedido de 50 ingressos. Antes da primeira cópia, o cartão fica em **A fazer**. Com 30 impressos, fica em **Fazendo**. Só vai para **Feito** quando os 50 estiverem prontos.",
+        ),
+        title: t("Which column?", "Qual coluna?"),
+      },
+      kind: "explanation",
+    },
+    {
+      content: {
+        check: {
+          explanation: t(
+            "The card tracks printing. It moves once when the first copy starts and again when the last copy is ready.",
+            "O cartão acompanha a impressão. Ele muda de coluna quando a primeira cópia começa a sair e de novo quando a última fica pronta.",
+          ),
+          kind: "interaction",
+        },
+        fields: {
+          cards: [
+            {
+              accepts: ["active"],
+              label: t("Posters", "Cartazes"),
+              reason: t(
+                "The printer is still working on the last poster.",
+                "A impressora ainda está imprimindo o último cartaz.",
+              ),
+              state: t(
+                "The last copy is coming out of the printer.",
+                "A última cópia está saindo da impressora.",
+              ),
+            },
+            {
+              accepts: ["done"],
+              label: t("Badges", "Crachás"),
+              reason: t(
+                "Every badge was ready for pickup.",
+                "Todos os crachás ficaram prontos para a retirada.",
+              ),
+              state: t(
+                "The customer picked up the whole order.",
+                "O cliente já retirou o pedido inteiro.",
+              ),
+            },
+            {
+              accepts: ["waiting"],
+              label: t("Invitations", "Convites"),
+              reason: t(
+                "The shop hasn’t printed the first invitation yet.",
+                "A gráfica ainda não imprimiu o primeiro convite.",
+              ),
+              state: t(
+                "The design is approved. Printing starts tomorrow.",
+                "O cliente aprovou a arte. A impressão começa amanhã.",
+              ),
+            },
+          ],
+          columns: {
+            active: t("Doing", "Fazendo"),
+            done: t("Done", "Feito"),
+            waiting: t("To do", "A fazer"),
+          },
+          mode: "place",
+        },
+        practice: {
+          bridge: {
+            text: t(
+              "Show the next shift where each of three print jobs stands. Pick a card, then its column. Pick it again to move it.",
+              "O próximo turno precisa saber como está a impressão de três pedidos. Toque em um cartão e depois na coluna. Para mudar de lugar, toque no cartão de novo.",
+            ),
+            title: t("Your turn at the print shop", "Sua vez na gráfica"),
+          },
+          hints: [
+            {
+              text: t(
+                "Pick an order, then tap a column heading.",
+                "Escolha um pedido e toque no nome de uma coluna.",
+              ),
+            },
+            {
+              text: t(
+                "Has the first copy started? Is the last one ready?",
+                "A impressão da primeira cópia já começou? A última já ficou pronta?",
+              ),
+            },
+          ],
+        },
+        prompt: t("Put each order in its column.", "Coloque cada pedido na sua coluna."),
+        template: "board",
+      },
+      kind: "activity",
+      screen: "application",
+    },
+    {
+      content: {
+        basis: null,
+        options: [
+          option(
+            "a",
+            t("Doing", "Fazendo"),
+            t(
+              "Printing has started and the order is still open.",
+              "A impressão começou e o pedido ainda está em andamento.",
+            ),
+            true,
+          ),
+          option(
+            "b",
+            t("Done", "Feito"),
+            t(
+              "The whole order has to be ready first.",
+              "O pedido inteiro precisa ficar pronto primeiro.",
+            ),
+          ),
+        ],
+        question: t(
+          "The flyers are half printed. Where does their card go?",
+          "Metade dos folhetos já saiu da impressora. Onde fica o cartão?",
+        ),
+      },
+      kind: "check",
+    },
+  ],
+  title: t("Your first board", "Seu primeiro quadro"),
+};
+
 const printShop: SeedLesson = {
   description: t(
     "Follow six print jobs across a Kanban board.",
@@ -14,10 +160,10 @@ const printShop: SeedLesson = {
     {
       content: {
         text: t(
-          "A **Kanban board** shows where each job stands. When printing starts, its card moves from **To do** to **Doing**. When the order is ready, the same card moves to **Done**.",
-          "O **quadro Kanban** mostra em que etapa está cada pedido. Quando a impressão começa, o cartão passa de **A fazer** para **Fazendo**. Quando o pedido fica pronto, o mesmo cartão vai para **Feito**.",
+          "A **work in progress limit** caps how many orders the team prints at once. With a limit of two, a third order waits until a spot opens.",
+          "O **limite de trabalho em andamento** define quantos pedidos a equipe imprime ao mesmo tempo. Com limite de dois, o terceiro pedido espera até abrir uma vaga.",
         ),
-        title: t("One card per job", "Um cartão por pedido"),
+        title: t("How many at once?", "Quantos de cada vez?"),
       },
       kind: "explanation",
     },
@@ -83,25 +229,25 @@ const printShop: SeedLesson = {
         options: [
           option(
             "a",
-            t("Doing", "Fazendo"),
+            t("Wait", "Esperar"),
             t(
-              "Printing has started and the order is still open.",
-              "A impressão começou e o pedido ainda está em andamento.",
+              "Both spots are taken. A printer has to finish an order first.",
+              "As duas vagas estão ocupadas. A equipe precisa terminar um pedido antes.",
             ),
             true,
           ),
           option(
             "b",
-            t("Done", "Feito"),
+            t("Start the tickets", "Começar os ingressos"),
             t(
-              "The whole order has to be ready first.",
-              "O pedido inteiro precisa ficar pronto primeiro.",
+              "That would put three jobs in progress at once.",
+              "Assim, ficariam três pedidos em andamento ao mesmo tempo.",
             ),
           ),
         ],
         question: t(
-          "The posters are half printed. Where does their card go?",
-          "Metade dos cartazes já saiu da impressora. Onde fica o cartão?",
+          "The limit is two. The team is printing posters and badges. A ticket order arrives. What should the team do with it?",
+          "O limite é dois. A equipe está imprimindo cartazes e crachás. Chega um pedido de ingressos. O que a equipe deve fazer com ele?",
         ),
       },
       kind: "check",
@@ -219,9 +365,9 @@ export const kanbanCourse: SeedCourse = {
     {
       description: printShop.description,
       key: "flow",
-      lessons: [printShop, repairShop],
+      lessons: [firstBoard, printShop, repairShop],
       level: "beginner",
-      objectives: [printShop.description, repairShop.description],
+      objectives: [firstBoard.description, printShop.description, repairShop.description],
       title: t("Work in progress", "Trabalho em andamento"),
     },
   ],
@@ -234,6 +380,12 @@ export const kanbanCourse: SeedCourse = {
   key: "kanban",
   languages: ["en", "pt"],
   skills: [
+    {
+      description: firstBoard.description,
+      key: "card-position",
+      level: "beginner",
+      name: t("Place a card", "Posicionar um cartão"),
+    },
     {
       description: printShop.description,
       key: "work-in-progress",
