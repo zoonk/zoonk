@@ -9,7 +9,6 @@
     "./fixtures/guests": "./src/fixtures/guests.ts",
     "./fixtures/orgs": "./src/fixtures/orgs.ts",
     "./fixtures/personas": "./src/fixtures/personas.ts",
-    "./fixtures/seed": "./src/fixtures/seed.ts",
     "./fixtures/users": "./src/fixtures/users.ts",
     "./hydration": "./src/hydration.ts",
     "./page-translation": "./src/page-translation.ts",

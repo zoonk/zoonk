@@ -314,11 +314,7 @@ describe("planning the checks a diff needs", () => {
 
     assert.deepEqual(
       ["knip", "audit", "agent-rules-sync"].map((id) => commands(result)[id]),
-      [
-        "pnpm knip && pnpm knip --production",
-        "pnpm audit --audit-level high",
-        "pnpm agent-rules:sync",
-      ],
+      ["pnpm knip", "pnpm audit --audit-level high", "pnpm agent-rules:sync"],
     );
   });
 

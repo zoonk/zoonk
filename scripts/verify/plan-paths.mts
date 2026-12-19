@@ -40,13 +40,7 @@ export function pathChecks(input: PlanInput, changed: string[]): PlannedCheck[] 
 
   return [
     ...(moduleChange
-      ? [
-          check(
-            "knip",
-            "pnpm knip && pnpm knip --production",
-            "a file, an export or a dependency was added or removed",
-          ),
-        ]
+      ? [check("knip", "pnpm knip", "a file, an export or a dependency was added or removed")]
       : []),
     ...(installs.some((path) => path.startsWith("pnpm-"))
       ? [

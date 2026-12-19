@@ -36,7 +36,6 @@
     "./passkeys/passkey-browser": "./src/passkeys/passkey-browser.ts",
     "./passkeys/passkey-client": "./src/passkeys/passkey-client.ts",
     "./passkeys/single-use-values": "./src/passkeys/single-use-values.ts",
-    "./permissions": "./src/permissions.ts",
     "./play-integrity/play-integrity-contract": "./src/play-integrity/play-integrity-contract.ts",
     "./profile-update": "./src/profile-update.ts",
     "./restore-keys/restore-key-contract": "./src/restore-keys/restore-key-contract.ts",
@@ -47,7 +46,6 @@
     "./stripe/settle-web-plus": "./src/stripe/settle-web-plus.ts",
     "./stripe/stop-web-plus": "./src/stripe/stop-web-plus.ts",
     "./stripe/subscription-events": "./src/stripe/subscription-events.ts",
-    "./stripe/subscription-metadata": "./src/stripe/subscription-metadata.ts",
     "./user-blobs": "./src/user-blobs.ts",
     "./username-rules": "./src/username-rules.ts"
   },
