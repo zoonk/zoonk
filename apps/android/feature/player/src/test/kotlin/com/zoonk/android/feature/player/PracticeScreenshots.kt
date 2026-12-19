@@ -315,6 +315,7 @@ class PracticeScreenshots {
             tap(R.string.player_action_check)
             shot("miss")
         }
-        check(api.checks.size == 1)
+        val rounds = api.checks.map { it.second.retryRound }
+        check(rounds == if (june) listOf(null, 0L) else listOf(null, 0L, 0L)) { "Unexpected practice rounds: $rounds" }
     }
 }
