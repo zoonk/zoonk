@@ -85,6 +85,46 @@ function egePhysicsInput(name: string): SubjectTopicsEvalInput {
   };
 }
 
+const TOLC_S_SUBJECTS = [
+  "Matematica di base",
+  "Ragionamento, problemi e comprensione del testo",
+  "Biologia",
+  "Chimica",
+  "Fisica",
+  "Scienze della Terra",
+  "Inglese",
+].map((name) => ({ choiceGroup: null, group: null, name }));
+
+/**
+ * As production read them (17 Dec 2026): the syllabus PDF draws its formulas and set symbols as
+ * pictures its text leaves out, and the syllabus page writes them as text.
+ */
+function tolcSInput(name: string): SubjectTopicsEvalInput {
+  return {
+    documents: [
+      {
+        pin: {
+          format: "pdf",
+          sha256: "292c9ac1ae828875fb990d307409b7f17912170e137a170a6ae66cb55abb6b32",
+        },
+        title: "Sillabo delle conoscenze richieste TOLC-S",
+        url: "https://www.cisiaonline.it/sites/default/files/Sillabi/2026/Sillabo-TOLC-S-2026.pdf",
+      },
+      {
+        pin: {
+          format: "page",
+          sha256: "87e32dcff73d3b55e72bd119ba82447200d3c4cd1a2f39ccd21da24da6c52774",
+        },
+        title: "TOLC-S: struttura della prova e sillabo",
+        url: "https://www.cisiaonline.it/tolc/tolc-s/struttura-della-prova-e-sillabo",
+      },
+    ],
+    exam: "TOLC-S",
+    subject: TOLC_S_SUBJECTS.findIndex((subject) => subject.name === name),
+    subjects: TOLC_S_SUBJECTS,
+  };
+}
+
 function materialInput({
   exam,
   subject,
@@ -101,6 +141,55 @@ function materialInput({
     exam,
     subject: 0,
     subjects: [{ choiceGroup: null, group: null, name: subject }],
+  };
+}
+
+/** Each cited by its row in the outline's table of domain weights, as the reading quoted it. */
+const CISSP_DOMAINS = [
+  { name: "Security and Risk Management", weight: "16%" },
+  { name: "Asset Security", weight: "10%" },
+  { name: "Security Architecture and Engineering", weight: "13%" },
+  { name: "Communication and Network Security", weight: "13%" },
+  { name: "Identity and Access Management (IAM)", weight: "13%" },
+  { name: "Security Assessment and Testing", weight: "12%" },
+  { name: "Security Operations", weight: "13%" },
+  { name: "Software Development Security", weight: "10%" },
+].map(({ name, weight }, index) => ({
+  choiceGroup: null,
+  group: null,
+  name,
+  passages: [
+    {
+      document: 1,
+      passage: `| Domains | Average Weight | … | ${index + 1}. ${name} | ${weight} |`,
+    },
+  ],
+}));
+
+/** As production read them (9 Dec 2026): each numbered objective lists its items as dashes. */
+function cisspInput(name: string): SubjectTopicsEvalInput {
+  return {
+    documents: [
+      {
+        pin: {
+          format: "page",
+          sha256: "74fb0aa9528823addfc8c8e2230b380dd5dcde4fae02e9ae4dfafb0fcfc723db",
+        },
+        title: "CISSP Certification Exam Outline Summary",
+        url: "https://www.isc2.org/certifications/cissp/cissp-certification-exam-outline",
+      },
+      {
+        pin: {
+          format: "page",
+          sha256: "da98c0d952e3ac1abfb2d460c351f5639e646d4bd502e07e27c430e6d7ca3a87",
+        },
+        title: "Computerized Adaptive Testing",
+        url: "https://www.isc2.org/certifications/computerized-adaptive-testing",
+      },
+    ],
+    exam: "CISSP",
+    subject: CISSP_DOMAINS.findIndex((domain) => domain.name === name),
+    subjects: CISSP_DOMAINS,
   };
 }
 
@@ -194,6 +283,29 @@ export const TEST_CASES: TopicsCase[] = [
   },
   {
     expected: {
+      // The PDF's copy of these items, with holes where its formulas were drawn.
+      absent: ["del tipo , funzioni", "del tipo con e costanti", "ad esempio del tipo ,"],
+      minTopics: 25,
+      present: ["1/(ax+b) con a e b costanti", "f(x) = g(x)", "teorema di pitagora"],
+    },
+    id: "it-tolc-s-formulas-drawn-in-pdf",
+    language: "it",
+    origin: "production",
+    userInput: tolcSInput("Matematica di base"),
+  },
+  {
+    expected: {
+      absent: ["i simboli , ,", "scritture come per indicare", "dato un punto , ricavare"],
+      minTopics: 15,
+      present: ["∩, ∪", "f(a) = b", "h(g(x))"],
+    },
+    id: "it-tolc-s-symbols-drawn-in-pdf",
+    language: "it",
+    origin: "production",
+    userInput: tolcSInput("Ragionamento, problemi e comprensione del testo"),
+  },
+  {
+    expected: {
       absent: ["hemacia", "antibiotico"],
       minTopics: 5,
       present: ["teoria celular", "membrana plasmatica", "organelas", "virus"],
@@ -248,5 +360,63 @@ Series circuit: same current through every resistor, $R_{total} = R_1 + R_2$
 Q3: a 9 V battery drives 0.5 A. What is the resistance?`,
       title: "Photo of physics notes",
     }),
+  },
+  {
+    expected: {
+      absent: [],
+      minTopics: 19,
+      present: [
+        "riconoscere e applicare comuni schemi di ragionamento",
+        "si conclude che q e vero",
+        "si conclude che da non q segue non p",
+        "dato il grafico di una funzione",
+      ],
+    },
+    id: "it-tolc-s-unmarked-sub-items",
+    language: "it",
+    origin: "production",
+    // The PDF alone, where an item's sub-items are bare lines under it, without a number or a dash.
+    userInput: {
+      ...tolcSInput("Ragionamento, problemi e comprensione del testo"),
+      documents: tolcSInput("Ragionamento, problemi e comprensione del testo").documents.slice(
+        0,
+        1,
+      ),
+    },
+  },
+  {
+    expected: {
+      absent: ["data classification", "secure coding guidelines and standards"],
+      minTopics: 46,
+      present: [
+        "1.1 - understand, adhere to, and promote professional ethics",
+        "isc2 code of professional ethics",
+        "due care/due diligence",
+        "cybercrimes and data breaches",
+        "1.12 - establish and maintain a security awareness",
+        "program effectiveness evaluation",
+      ],
+    },
+    id: "en-cissp-dash-items",
+    language: "en",
+    origin: "production",
+    userInput: cisspInput("Security and Risk Management"),
+  },
+  {
+    expected: {
+      absent: ["isc2 code of professional ethics", "data classification"],
+      minTopics: 30,
+      present: [
+        "8.1 - understand and integrate security in the software development life cycle",
+        "development methodologies",
+        "maturity models",
+        "8.5 - define and apply secure coding guidelines and standards",
+        "software-defined security",
+      ],
+    },
+    id: "en-cissp-dash-items-last-domain",
+    language: "en",
+    origin: "production",
+    userInput: cisspInput("Software Development Security"),
   },
 ];
