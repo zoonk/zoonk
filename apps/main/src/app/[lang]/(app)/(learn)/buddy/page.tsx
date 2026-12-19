@@ -27,11 +27,17 @@ async function CurrentConversation() {
   return <BuddyPage {...page} />;
 }
 
-/** The layout stays mounted between the buddy's pages, so each page holds its own boundary. */
+/**
+ * The layout stays mounted between the buddy's pages, so each page holds its own boundary. The mark
+ * tells the layout's placeholder that only today's conversation decides the header's shape.
+ */
 export default function BuddyTabPage() {
   return (
-    <Suspense fallback={null}>
-      <CurrentConversation />
-    </Suspense>
+    <>
+      <span data-buddy-page="tab" hidden />
+      <Suspense fallback={null}>
+        <CurrentConversation />
+      </Suspense>
+    </>
   );
 }
