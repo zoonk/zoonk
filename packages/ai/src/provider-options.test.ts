@@ -209,6 +209,16 @@ describe(buildProviderOptions, () => {
         useFallback: true,
       }),
     ).toThrow("meta/muse-ember");
+
+    expect(() =>
+      buildProviderOptions({
+        fallbackModels: [{ model: "google/gemini-3.8-flash", reasoning: "max" }],
+        model: "openai/gpt-6.1-terra",
+        reasoning: "low",
+        serviceTier: undefined,
+        useFallback: true,
+      }),
+    ).toThrow("max");
   });
 });
 
