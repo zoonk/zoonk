@@ -1,6 +1,6 @@
 import { MS_PER_MINUTE, MS_PER_SECOND } from "./date";
 
-export const RELEASE_PATH = "/api/release";
+const RELEASE_PATH = "/api/release";
 
 const RECHECK_MS = MS_PER_MINUTE;
 const CHECK_TIMEOUT_MS = 10 * MS_PER_SECOND;
