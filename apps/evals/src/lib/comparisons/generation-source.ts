@@ -89,36 +89,28 @@ async function taskModuleGraph(taskId: string) {
     write: false,
   });
 
+  const bundled = Object.values(metafile.outputs).flatMap((output) =>
+    Object.entries(output.inputs).flatMap(([file, { bytesInOutput }]) =>
+      bytesInOutput > 0 ? [file] : [],
+    ),
+  );
+
   return {
+    bundled: bundled.map((file) => path.join(evalsDir, file)),
     files: Object.keys(metafile.inputs).map((file) => path.join(evalsDir, file)),
-    inputs: metafile.inputs,
     packages,
   };
 }
 
 /**
- * The prompt text the task sends, as paths from the repository root: what its own files reach,
- * without passing through another eval task's files, whose helpers it may borrow without running
- * that task's pipeline.
+ * The prompt text the task sends, as paths from the repository root: what survives tree-shaking of
+ * the task's bundle, so a helper it borrows from another task counts only when its code runs.
  */
 export async function taskPromptFiles(taskId: string): Promise<string[]> {
-  const { inputs } = await taskModuleGraph(taskId);
-  const own = path.relative(evalsDir, path.join(tasksDir, taskId));
-  const otherTask = (file: string) => file.startsWith("src/tasks/") && !file.startsWith(`${own}/`);
-  const reached = new Set(Object.keys(inputs).filter((file) => file.startsWith(`${own}/`)));
-  const queue = [...reached];
+  const { bundled } = await taskModuleGraph(taskId);
 
-  for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
-    for (const { path: imported } of inputs[file]?.imports ?? []) {
-      if (!reached.has(imported) && !otherTask(imported)) {
-        reached.add(imported);
-        queue.push(imported);
-      }
-    }
-  }
-
-  return [...reached]
-    .map((file) => path.relative(root, path.join(evalsDir, file)))
+  return bundled
+    .map((file) => path.relative(root, file))
     .filter((file) => file.startsWith("packages/ai/src/") && file.endsWith(".md"))
     .toSorted();
 }
