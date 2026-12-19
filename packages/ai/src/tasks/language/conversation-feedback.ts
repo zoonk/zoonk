@@ -28,12 +28,11 @@ export type { ConversationTurn } from "./_utils/conversation-transcript";
 const basePrompt = `${taskPrompt}\n${regionalFormsPrompt}`;
 
 /**
- * conversation-feedback/open-topic-luna (19 Dec 2026, 22 cases × 2), decided by its code checks:
- * Luna caught 106/106 planted errors (105 frozen, before "online" joined the key) and kept 10/10
- * clean calls clean at $0.96/1k and 3.03/10.14 s p50/p95, inside the 8/18 s budget the learner
- * waits on. Flash Lite caught 101/106 and flagged a clean call at $2.77/1k and 1.20/2.96 s; Haiku
- * caught 102/106; Flash 3.8 caught 106 but missed the budget at 8.32/26.26 s and $13.33/1k.
- * Readers favored Luna 31 to 5, with 20 cases unresolved.
+ * Decided by the eval's code checks, which hold every planted mistake and every quote. On 22 cases
+ * × 2 with the final prompt (19 Dec 2026), Luna passed 161/162 at $0.97/1k and 3.54/12.98 s
+ * p50/p95, inside the 8/18 s budget the learner waits on; Flash Lite passed 150/162 at $3.00/1k
+ * and 1.27/8.10 s. In comparison conversation-feedback/open-topic-luna, Haiku caught 102/106
+ * planted errors and Flash 3.8 caught 106 but missed the budget at 8.32/26.26 s and $13.33/1k.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
