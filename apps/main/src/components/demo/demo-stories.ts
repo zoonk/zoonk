@@ -17,6 +17,7 @@ import { getCertificateStory } from "./demo-certificate-story";
 import { getDialogueLesson } from "./demo-dialogue-story";
 import { type DemoDuelStory, getDuelStory } from "./demo-duel-story";
 import { type DemoLessonStory, getExamLesson } from "./demo-exam-lesson";
+import { getBudgetLesson, getDiscountLesson } from "./demo-lesson-practice";
 import {
   getCustomersLesson,
   getLightLesson,
@@ -154,13 +155,14 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   duel: async () => ({ duel: await getDuelStory({ won: false }), kind: "duel" }),
   "duel-won": async () => ({ duel: await getDuelStory({ won: true }), kind: "duel" }),
   "exam-question": async () => lessonStory(await getExamLesson()),
+  "lesson-budget": async () => lessonStory(await getBudgetLesson()),
   "lesson-chart": async () => lessonStory(await getPercentLesson("chart")),
   "lesson-customers": async () => lessonStory(await getCustomersLesson()),
   "lesson-dialogue": async () => lessonStory(await getDialogueLesson()),
   "lesson-done": async () => lessonStory(await getPercentLesson("chart"), { finished: true }),
   "lesson-light": async () => lessonStory(await getLightLesson()),
   "lesson-sql": async () => lessonStory(await getSqlLesson()),
-  "lesson-try": async () => lessonStory(await getExamLesson()),
+  "lesson-try": async () => lessonStory(await getDiscountLesson()),
   "lesson-worked": async () => lessonStory(await getPercentLesson("worked")),
   "level-result": async () => ({ kind: "level", level: await getLevelStory() }),
   "mind-maps-page": async () => ({ kind: "mindMaps", mindMaps: await getMindMapsStory() }),
@@ -232,6 +234,7 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "tutor-practice": async () => ({ kind: "tutor", tutor: await getTutorStory("practice") }),
   "tutor-school": async () => ({ kind: "tutor", tutor: await getTutorStory("rows") }),
   "tutor-sql": async () => ({ kind: "tutor", tutor: await getTutorStory("sql") }),
+  "tutor-way": async () => ({ kind: "tutor", tutor: await getTutorStory("way") }),
   "tutor-why": async () => ({ kind: "tutor", tutor: await getTutorStory("why") }),
   "understood-biology": async () => ({
     kind: "understood",

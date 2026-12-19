@@ -1,4 +1,4 @@
-import { FEATURE_PLATES } from "./plate-stills-features.ts";
+import { FEATURE_PLATES, PRACTICE } from "./plate-stills-features.ts";
 
 /**
  * The plates the public site draws: each is a real product screen captured at the width its plate
@@ -8,7 +8,7 @@ import { FEATURE_PLATES } from "./plate-stills-features.ts";
  * A plate adds 8px around a capture, whose screen keeps its own 16px margin (the design's 24).
  */
 /** `cut` ends a tall screen at its last line above that height, so a row's plates match. */
-type PlateSize = { cut?: number; through?: string; width: number };
+type PlateSize = { cut?: number; height?: number; through?: string; width: number };
 
 /**
  * Where the plate shows part of a screen: `part` keeps only the elements it names (with room
@@ -61,7 +61,7 @@ export const PLATES = {
   anythingDuel: plate("duel", { width: SCENE }, { through: CHALLENGE_QUESTION }),
   anythingLight: plate("lesson-light", { width: SCENE }, { through: LESSON_STAGE }),
   anythingTutor: plate("tutor-light", { width: SCENE }),
-  businessCustomers: plate("lesson-customers", { width: SCENE }, { through: LESSON_STAGE }),
+  businessBudget: plate("lesson-budget", { width: SCENE }, { part: PRACTICE }),
   businessMaterial: plate("understood-marketing", { width: SCENE }),
   businessPlan: plate("plan-grow-your-business", { width: SCENE }),
   businessTutor: plate("tutor-customers", { width: SCENE }),
@@ -121,10 +121,10 @@ export const PLATES = {
   },
   featuresLessonTry: {
     laptop: { width: NARROW },
+    part: PRACTICE,
     phone: { width: PHONE },
     screen: "lesson-try",
     tablet: { width: TABLET },
-    through: LESSON_STAGE,
   },
   featuresLevel: {
     laptop: { cut: 400, width: NARROW },
@@ -200,19 +200,6 @@ export const PLATES = {
     laptop: { width: SCENE },
     phone: { width: PHONE },
     screen: "plan-learn-anything",
-    tablet: { width: TABLET },
-  },
-  homeQuestion: {
-    laptop: { width: SCENE },
-    phone: { width: PHONE },
-    screen: "lesson-try",
-    tablet: { width: TABLET },
-    through: LESSON_STAGE,
-  },
-  homeTutor: {
-    laptop: { width: SCENE },
-    phone: { width: PHONE },
-    screen: "tutor-why",
     tablet: { width: TABLET },
   },
   languageCertificate: plate("certificate-language", { width: WIDE }, { part: CERTIFICATE }),
