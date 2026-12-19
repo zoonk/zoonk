@@ -120,7 +120,9 @@ export async function getShortLessonsPage(): Promise<FeaturePageContent> {
     ideas: [
       {
         headline: t("Something to do on every screen."),
-        lead: t("Questions to answer, examples worked out step by step, and charts to read."),
+        lead: t(
+          "Real situations where you decide and see what happens, questions to answer and examples worked out step by step.",
+        ),
         link: { name: names["short-lessons"].name, slug: "short-lessons" },
         scene: (
           <IdeaPlate

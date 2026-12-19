@@ -76,7 +76,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
           message: "The lessons",
         }),
         lead: t(
-          "Lessons work through what a business like yours runs into, like where its first customers come from.",
+          "Lessons work through what a business like yours runs into, like where its first customers come from. In many, you decide and see what happens.",
         ),
         scene: (
           <Scene>

@@ -86,7 +86,7 @@ async function LearnChapter({ names }: { names: Names }) {
       <h2 className="st-h2 st-trim">{t("Lessons you’ll actually finish.")}</h2>
       <p className="st-lead st-trim">
         {t(
-          "Each one takes a few minutes and gives you something to do on every screen. Stuck? Ask about the question you’re on.",
+          "Each one takes a few minutes, with something to do on every screen. Many put you in a real situation: you decide and see what happens. Stuck? Ask about the question you’re on.",
         )}
       </p>
       <FeatureRows

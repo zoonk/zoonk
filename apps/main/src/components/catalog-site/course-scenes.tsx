@@ -91,7 +91,7 @@ async function getScenes({
   const lessons: SceneContent = {
     headline: t("Something to do on every screen."),
     lead: t(
-      "A lesson takes a few minutes: a short explanation, then you try it. A question you miss comes back on another day, until you get it right.",
+      "A lesson takes a few minutes. Many start with a real situation: you decide, see what happens, then learn why. A question you miss comes back on another day, until you get it right.",
     ),
     name: t("The lessons"),
     picture: "lesson",
