@@ -13,8 +13,8 @@ import { getSession } from "../users/get-session";
 import { trackLessonStarted } from "./_utils/lesson-events";
 import { findLessonStudySessionId, getRunHyperdrive } from "./_utils/lesson-hyperdrive";
 import {
-  findOpenedVersion,
   findPlayableLessonRow,
+  findSittingVersion,
   findStartableLesson,
 } from "./_utils/lesson-rows";
 import {
@@ -51,7 +51,8 @@ async function loadRunProgress({
 }) {
   const runs = await loadProgressRuns({ lessonId, until: run.startedAt, userId });
   const since = runs[0]?.startedAt ?? run.startedAt;
-  const version = await findOpenedVersion({ lessonId, since, userId });
+  const places = readPlaces(runs, run);
+  const version = await findSittingVersion({ lessonId, places, since, userId });
 
   const [attempts, lesson, takes, scripts] = await Promise.all([
     loadProgressAnswers({ lessonId, since, userId, version }),
@@ -94,7 +95,7 @@ async function loadRunProgress({
   ]);
 
   return {
-    ...savedPlace({ places: readPlaces(runs, run), steps: lesson.steps }),
+    ...savedPlace({ places, steps: lesson.steps }),
     answers,
     hyperdrive,
     optionalStepIds: [

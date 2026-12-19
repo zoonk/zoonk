@@ -1,11 +1,12 @@
 import { type Step } from "@zoonk/db";
 import { filterSkippedSteps } from "../../language/activities/language-activities";
+import { findSittingVersion } from "../../lesson-player/_utils/lesson-rows";
 import { loadProgressAnswers, loadProgressRuns } from "../../lesson-player/_utils/lesson-runs";
 import { loadLessonTakes } from "../../lesson-player/_utils/lesson-takes";
 import { readPlaces, savedPlace } from "../../lesson-player/_utils/saved-place";
 import { type LessonPlace } from "../../lesson-player/lesson-place-contract";
 import { isAnswerableStep, isRetryStep } from "../../lesson-player/lesson-run";
-import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { stepsOfVersion } from "../../library/lessons/lesson-versions";
 import { type NextContext } from "./goal-agenda";
 import { type StopProgress } from "./stop-view";
 
@@ -48,24 +49,25 @@ export async function lessonStopProgress({
 }): Promise<StopProgress> {
   const userId = goal.userId;
 
-  const [rows, runs] = await Promise.all([
-    client.step.findMany({
-      orderBy: { position: "asc" },
-      select: { id: true, kind: true },
-      where: { lessonId, ...CURRENT_STEPS },
-    }),
-    loadProgressRuns({ client, lessonId, until: now, userId }),
-  ]);
-
+  const runs = await loadProgressRuns({ client, lessonId, until: now, userId });
   const since = runs[0]?.startedAt;
 
   if (!since) {
     return { answered: 0, screens: null };
   }
 
+  const places = readPlaces(runs);
+  const version = await findSittingVersion({ client, lessonId, places, since, userId });
+
+  const rows = await client.step.findMany({
+    orderBy: { position: "asc" },
+    select: { id: true, kind: true },
+    where: { lessonId, ...stepsOfVersion(version) },
+  });
+
   const steps = filterSkippedSteps({ activities: facts.settings.skippedActivities, steps: rows });
-  const { place } = savedPlace({ places: readPlaces(runs), steps });
-  const progress = { lessonId, since, userId };
+  const { place } = savedPlace({ places, steps });
+  const progress = { lessonId, since, userId, version };
 
   const [answers, takes] = await Promise.all([
     loadProgressAnswers(progress),

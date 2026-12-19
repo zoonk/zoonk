@@ -4,7 +4,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
+import { stepsOfVersion } from "../library/lessons/lesson-versions";
 import { safeParseStepContent } from "../library/steps/contract/step-contract";
 import { getSession } from "../users/get-session";
 import { loadProgressRuns } from "./_utils/lesson-runs";
@@ -82,10 +82,20 @@ export async function updateLessonPlace({
       return unchanged({ status: "notFound" });
     }
 
+    // The place names the version the learner plays, which a background fix may have replaced.
+    const placed = await tx.step.findFirst({
+      select: { version: true },
+      where: { id: place.stepId, lessonId, staged: false },
+    });
+
+    if (!placed) {
+      return unchanged({ status: "ignored" });
+    }
+
     const steps = await tx.step.findMany({
       orderBy: { position: "asc" },
       select: { content: true, id: true, itemId: true, kind: true },
-      where: { lessonId, ...CURRENT_STEPS },
+      where: { lessonId, ...stepsOfVersion(placed.version) },
     });
 
     if (!fitsLesson(place, steps)) {

@@ -5,6 +5,11 @@ import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write
 /** Read by step id without this filter when finishing a learner's already-open retired version. */
 export const CURRENT_STEPS = { retiredAt: null, staged: false } as const;
 
+/** A learner's opened version, replaced or not; null is the current one. */
+export function stepsOfVersion(version: number | null): StepWhereInput {
+  return version === null ? CURRENT_STEPS : { staged: false, version };
+}
+
 const RETIRED_STEPS_KEPT_MS = 86_400_000;
 
 /** A staged version replaces only an earlier staged one: the current version stays until it's published. */
