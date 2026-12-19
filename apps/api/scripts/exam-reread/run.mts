@@ -6,9 +6,11 @@ import { parseArgs } from "node:util";
 const USAGE = `Usage: pnpm --filter api exam:reread <examBlueprintId> [--runs <n>] [--out <file>]
 
 Reads a shared exam's notice again as production's "Read notice again" does, with this checkout's
-code and real models, on a copy of what production stores (read with your staff login), and lists
-every stored fact each re-read would change and the levels and conventions it adds. A re-read costs
-about as much as one in production, around $2 for a long notice.
+code and real models, on a copy of what production stores (read with your staff login), the exam's shared skill graphs
+included, and lists every stored fact each re-read would change, the levels and conventions it adds,
+the graph areas whose skills it changes and the asked subjects the graph still doesn't teach. A
+re-read costs about as much as one in production: around $1 to $2, and about $7 for one with long
+scanned PDFs.
 `;
 
 const MAX_RUNS = 5;
