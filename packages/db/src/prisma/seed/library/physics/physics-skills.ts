@@ -2,6 +2,13 @@ import { t } from "../../_utils/localize";
 import { skill } from "../content";
 
 export const classicalSkills = [
+  skill("ohms-law", "intermediate", {
+    description: t(
+      "Find current from voltage and resistance.",
+      "Calcular a corrente a partir da tensão e da resistência.",
+    ),
+    name: t("Apply Ohm’s law", "Aplicar a lei de Ohm"),
+  }),
   skill(
     "derivative",
     "intermediate",

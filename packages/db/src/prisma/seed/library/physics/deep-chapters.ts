@@ -1,6 +1,7 @@
 import { t } from "../../_utils/localize";
 import { outlineLesson } from "../content";
 import { type SeedChapter } from "../types";
+import { ohmsLaw } from "./lessons/ohms-law";
 
 export const classicalChapters: SeedChapter[] = [
   {
@@ -177,6 +178,7 @@ export const classicalChapters: SeedChapter[] = [
         ["em-wave"],
         5,
       ),
+      ohmsLaw,
     ],
     level: "intermediate",
     objectives: [

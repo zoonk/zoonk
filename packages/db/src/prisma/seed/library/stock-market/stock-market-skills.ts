@@ -2,6 +2,13 @@ import { t } from "../../_utils/localize";
 import { skill } from "../content";
 
 export const stockMarketSkills = [
+  skill("monthly-budget", "overview", {
+    description: t(
+      "Split monthly income between expenses and savings.",
+      "Dividir a renda mensal entre despesas e reserva.",
+    ),
+    name: t("Plan a monthly budget", "Montar um orçamento mensal"),
+  }),
   skill("share-ownership", "overview", {
     description: t(
       "A share is a small slice of a company: you own a piece of its profits and its future, in proportion to how many shares exist.",
