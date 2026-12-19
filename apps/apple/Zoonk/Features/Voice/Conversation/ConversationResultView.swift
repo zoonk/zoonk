@@ -402,6 +402,7 @@ private struct CallCorrection: View {
       labeled(Text("Better", tableName: "Voice")) {
         HStack(spacing: 12) {
           Text(example.better)
+            .bold()
             .typesettingLanguage(.init(identifier: language))
             .layoutPart(.label, text: Text(example.better))
             .frame(maxWidth: .infinity, alignment: .leading)
