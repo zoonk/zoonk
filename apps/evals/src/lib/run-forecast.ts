@@ -1,7 +1,15 @@
 import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
 import { plural } from "./comparisons/words";
-import { audioRunCost, getCallCost, getCallsCost, getRunCost, projectedTier } from "./cost";
+import {
+  type Projection,
+  audioRunCost,
+  getCallCost,
+  getCallsCost,
+  getRunCost,
+  priceAtProductionTier,
+} from "./cost";
 import { loadScores, outputsToScore } from "./eval-runner";
+import { evalTier } from "./eval-tier";
 import { formatDollars } from "./format";
 import { type JudgeMode, SCORING_JUDGE_MODEL_ID } from "./judge";
 import { average } from "./math";
@@ -30,21 +38,22 @@ function tryPrice(price: () => number): number | null {
 }
 
 /**
- * A model's own saved runs on the task price its next ones, with the calls the eval made around
- * them. A text model new to the task is priced at its rates on the tokens the task's other models
- * spent, a rough guide; anything else new to the task has no price to go on. A run that measured
- * $0 billed in units no output recorded (seconds of audio, say), so its price is unknown too.
+ * A model's own saved runs on the task price its next ones at the tier they'll run at, with the
+ * calls the eval made around them. A text model new to the task is priced at its rates on the
+ * tokens the task's other models spent, a rough guide; anything else new to the task has no price
+ * to go on. A run that measured $0 billed in units no output recorded (seconds of audio, say), so
+ * its price is unknown too.
  */
 function priceRun({
   model,
   outputs,
   prices,
-  taskId,
+  tier,
 }: {
   model: ModelConfig;
   outputs: Map<string, OutputEntry[]>;
-  taskId: RegisteredTask["id"];
   prices: GatewayPrices;
+  tier: Projection;
 }): Price {
   const own = outputs.get(model.id) ?? [];
 
@@ -64,7 +73,7 @@ function priceRun({
             getRunCost({
               model,
               prices,
-              projectFor: model.kind === "generation" ? taskId : undefined,
+              projection: model.kind === "generation" ? tier : undefined,
               run,
             }) + getCallsCost({ calls: run.extraCalls ?? [], prices }),
         ),
@@ -84,7 +93,7 @@ function priceRun({
     getCallCost({
       modelId: model.gatewayModelId,
       prices,
-      serviceTier: projectedTier({ modelId: model.gatewayModelId, taskId }),
+      serviceTier: tier(model.gatewayModelId),
       usage: {
         inputTokens: average(others.map((run) => run.inputTokens)),
         outputTokens: average(others.map((run) => run.outputTokens)),
@@ -138,6 +147,7 @@ function priceJudgment({
 export async function forecastTask({
   fresh,
   judging,
+  latency,
   models,
   prices,
   runIds,
@@ -146,6 +156,7 @@ export async function forecastTask({
 }: {
   fresh: boolean;
   judging: JudgeMode;
+  latency: boolean;
   models: ModelConfig[];
   prices: GatewayPrices;
   runIds: ReadonlySet<string>;
@@ -175,7 +186,10 @@ export async function forecastTask({
 
   return Promise.all(
     models.map(async (model) => {
-      const planned = fresh ? null : await runsToGenerate(task, model.id, runs);
+      const planned = fresh
+        ? null
+        : await runsToGenerate(task, model.id, { latency, runsPerTestCase: runs });
+
       const toScore = fresh ? [] : await outputsToScore(task, model.id, runIds);
 
       const generated = planned
@@ -194,7 +208,12 @@ export async function forecastTask({
         run:
           generated.length === 0
             ? { basis: "nothing to generate", usd: 0 }
-            : priceRun({ model, outputs, prices, taskId: task.id }),
+            : priceRun({
+                model,
+                outputs,
+                prices,
+                tier: latency ? priceAtProductionTier(task.id) : evalTier,
+              }),
       };
     }),
   );

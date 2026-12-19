@@ -19,16 +19,54 @@ export function summarizeLatency(durationsMs: number[]): { p50: number; p95: num
   };
 }
 
+type MeasuredLatency = {
+  p50: number | null;
+  p95: number | null;
+  /** False when the waits ran at a faster tier than production's, so a pass proves nothing. */
+  provesMeet?: boolean;
+  /** False when the waits ran at a slower tier than production's, so a miss proves nothing. */
+  provesMiss?: boolean;
+};
+
 export function meetsLatencyBudget({
   budget,
   latency,
 }: {
   budget?: LatencyBudget;
-  latency: { p50: number | null; p95: number | null };
+  latency: MeasuredLatency | null;
 }): boolean | null {
-  if (!budget || latency.p50 === null || latency.p95 === null) {
+  if (!budget || !latency || latency.p50 === null || latency.p95 === null) {
     return null;
   }
 
-  return latency.p50 <= budget.p50 && latency.p95 <= budget.p95;
+  if (latency.p50 <= budget.p50 && latency.p95 <= budget.p95) {
+    return latency.provesMeet === false ? null : true;
+  }
+
+  return latency.provesMiss === false ? null : false;
+}
+
+/**
+ * On saved runs, a sample of 5 to 20 cases agreed with the full set's verdict nearly always for a
+ * model well inside or outside the budget, and as rarely as half the time for one within a fifth of
+ * it (understand-goal, 19 Dec 2026), so a verdict that close needs more cases.
+ */
+const NEAR_BUDGET_SHARE = 0.2;
+
+function isNear(value: number, limit: number): boolean {
+  return Math.abs(value - limit) <= limit * NEAR_BUDGET_SHARE;
+}
+
+export function isNearLatencyBudget({
+  budget,
+  latency,
+}: {
+  budget?: LatencyBudget;
+  latency: MeasuredLatency | null;
+}): boolean {
+  if (!budget || !latency || latency.p50 === null || latency.p95 === null) {
+    return false;
+  }
+
+  return isNear(latency.p50, budget.p50) || isNear(latency.p95, budget.p95);
 }

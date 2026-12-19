@@ -337,7 +337,7 @@ function assess(comparison: Comparison, cases: Cases, claims: Claims, rows: Deci
     );
   }
 
-  return assessEligibleChallenger({
+  const eligible = assessEligibleChallenger({
     cases,
     challenger,
     comparison,
@@ -347,6 +347,44 @@ function assess(comparison: Comparison, cases: Cases, claims: Claims, rows: Deci
     rules,
     unchecked,
   });
+
+  const missingWait = missingLearnerWait({ challenger, incumbent, manifest });
+
+  return eligible.choice.outcome !== "retain" && missingWait
+    ? assessment(
+        result(
+          "insufficient evidence",
+          `The ${missingWait}'s wait wasn't measured at the production tier. Start a new comparison that generates it, which samples the wait there.`,
+        ),
+        hard,
+      )
+    : eligible;
+}
+
+function lacksWait(row: TableRow): boolean {
+  return row.succeeded > 0 && row.p95 === null;
+}
+
+/**
+ * A task that weighs the wait can't let a challenger win on a wait a learner never had. Without a
+ * budget, a latency-first task compares the two waits, so it needs the incumbent's too.
+ */
+function missingLearnerWait({
+  challenger,
+  incumbent,
+  manifest,
+}: {
+  challenger: TableRow;
+  incumbent: TableRow;
+  manifest: Comparison["manifest"];
+}): "challenger" | "incumbent" | null {
+  const latencyFirst = manifest.priorities.first === "latency";
+
+  if ((manifest.latencyBudget || latencyFirst) && lacksWait(challenger)) {
+    return "challenger";
+  }
+
+  return latencyFirst && !manifest.latencyBudget && lacksWait(incumbent) ? "incumbent" : null;
 }
 
 function missingMatchMatters({
@@ -600,7 +638,10 @@ function eligibleChoice({
 
   const { priorities } = manifest;
   const savings = (incumbent.costPer1000 ?? 0) - (challenger.costPer1000 ?? 0);
-  const seconds = (incumbent.p95 ?? 0) - (challenger.p95 ?? 0);
+
+  const seconds =
+    incumbent.p95 === null || challenger.p95 === null ? 0 : incumbent.p95 - challenger.p95;
+
   const faster = meetsWaitTrade({ challenger, incumbent, manifest });
   const currentWins = votes.filter((vote) => vote === "incumbent").length;
   const challengerWins = votes.filter((vote) => vote === "challenger").length;

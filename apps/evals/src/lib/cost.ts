@@ -1,6 +1,7 @@
 import { addGatewayCharge, findServedPricing, priceCall } from "@zoonk/ai/pricing/call-cost";
 import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
-import { type TaskId, getOfferedServiceTier, taskServiceTier } from "@zoonk/ai/provider-options";
+import { type ServiceTier, type TaskId } from "@zoonk/ai/provider-options";
+import { productionTier } from "./eval-tier";
 import { sum } from "./math";
 import { type ModelConfig } from "./models";
 import { type FailedRun, type ModelCall, type OutputEntry, type TokenUsage } from "./types";
@@ -68,15 +69,53 @@ export function getCallCost({
   return cost;
 }
 
-/** Only the candidate changes tier. Extra calls, gateway fees and historical spend keep their receipts. */
-export function projectedTier({ modelId, taskId }: { modelId: string; taskId: TaskId }) {
-  return getOfferedServiceTier({
-    chain: [{ model: modelId }],
-    serviceTier: taskServiceTier(taskId),
-  });
+/**
+ * Prices a run's calls at a tier other than the one they ran at, as each call's model offers it:
+ * production's for what the task costs a learner, the eval's for what the next eval run costs.
+ * Calls the eval made around the task, gateway fees and scoring keep their receipts.
+ */
+export type Projection = (modelId: string) => ServiceTier | undefined;
+
+export function priceAtProductionTier(taskId: TaskId): Projection {
+  return (modelId) => productionTier({ modelId, taskId });
 }
 
-type Projection = { modelId: string; taskId: TaskId };
+/**
+ * A charge the gateway's credits paid holds the tokens at the served tier and any fees beside them
+ * (a search's, say), so a projected call swaps only the tokens' price for the new tier's.
+ */
+function projectedCallCost({
+  call,
+  prices,
+  projection,
+}: {
+  call: ModelCall;
+  prices: GatewayPrices;
+  projection: Projection;
+}): number {
+  const serviceTier = projection(call.modelId);
+
+  if (!call.gatewayCharge?.coversUsage) {
+    return getCallCost({ ...call, prices, serviceTier });
+  }
+
+  const receipt = getCallCost({ ...call, prices });
+
+  if (serviceTier === call.serviceTier) {
+    return receipt;
+  }
+
+  const tokens = (tier: string | undefined) =>
+    getCallCost({
+      modelId: call.modelId,
+      prices,
+      serviceTier: tier,
+      speed: call.speed,
+      usage: call.usage,
+    });
+
+  return receipt - tokens(call.serviceTier) + tokens(serviceTier);
+}
 
 export function getCallsCost({
   calls,
@@ -89,12 +128,9 @@ export function getCallsCost({
 }): number {
   return sum(
     calls.map((call) =>
-      getCallCost({
-        ...call,
-        prices,
-        serviceTier:
-          projection?.modelId === call.modelId ? projectedTier(projection) : call.serviceTier,
-      }),
+      projection
+        ? projectedCallCost({ call, prices, projection })
+        : getCallCost({ ...call, prices }),
     ),
   );
 }
@@ -120,23 +156,17 @@ export function audioRunCost({ run, prices }: { run: OutputEntry; prices: Gatewa
 export function getRunCost({
   model,
   prices,
-  projectFor,
+  projection,
   run,
 }: {
   model: Pick<ModelConfig, "gatewayModelId">;
   prices: GatewayPrices;
-  projectFor?: TaskId;
+  projection?: Projection;
   run: TokenUsage & { calls?: ModelCall[] };
 }): number {
   const modelId = model.gatewayModelId;
-  const projection = projectFor && { modelId, taskId: projectFor };
 
-  const reported = getCallCost({
-    modelId,
-    prices,
-    serviceTier: projection && projectedTier(projection),
-    usage: run,
-  });
+  const reported = getCallCost({ modelId, prices, serviceTier: projection?.(modelId), usage: run });
 
   if (!run.calls) {
     return reported;
@@ -154,8 +184,8 @@ export function getFailedRunsCost({
   projection,
 }: {
   failedRuns?: FailedRun[];
-  projection?: Projection;
   prices: GatewayPrices;
+  projection?: Projection;
 }): number {
   return getCallsCost({ calls: failedRuns.flatMap((run) => run.calls ?? []), prices, projection });
 }

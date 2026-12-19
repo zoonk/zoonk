@@ -26,12 +26,14 @@ import {
   formatFailureCounts,
   formatKeyFlaws,
 } from "@/lib/eval-summary";
+import { LATENCY_SAMPLE, routeEvalCalls } from "@/lib/eval-tier";
+import { failedCaseIds } from "@/lib/failed-cases";
 import {
   formatDollars,
   formatLatencyBudget,
   formatLatencyVerdict,
+  formatMeasuredSeconds,
   formatPercent,
-  formatSeconds,
 } from "@/lib/format";
 import {
   type JudgeMode,
@@ -40,7 +42,7 @@ import {
   setJudgeMode,
   settleJudgeBatches,
 } from "@/lib/judge";
-import { meetsLatencyBudget } from "@/lib/latency";
+import { isNearLatencyBudget, meetsLatencyBudget } from "@/lib/latency";
 import {
   type ModelConfig,
   assertTakesNewRuns,
@@ -56,13 +58,16 @@ import {
 import { forecastTask, forecastTotal, formatForecast } from "@/lib/run-forecast";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { calculateScore, hasValidScore } from "@/lib/score-calculation";
+import { describeBranchSpend, recordSpend } from "@/lib/spend-ledger";
 import {
   getMeteredCalls,
   isPricedFromOutputs,
   meterModelCalls,
   meterWork,
+  meteredCallCount,
   recordCalls,
 } from "@/lib/spend-meter";
+import { assertPromptsCurrent } from "@/lib/stale-prompts";
 import { type TaskStats, getSpent, getStatsFromResults } from "@/lib/stats";
 import { countScoredModels } from "@/lib/task-results";
 import { getTestCaseRunIds } from "@/lib/test-case-runs";
@@ -75,7 +80,6 @@ import {
 import { RUNS_PER_TEST_CASE, TASK_GROUPS, getTaskById } from "@/tasks";
 import { checkVerdicts } from "@/tasks/check-cited-facts/task";
 import { countUncoveredSkills } from "@/tasks/course-outline/scorer";
-import { zoonkDefaultProvider } from "@zoonk/ai/gateway";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type GatewayPrices } from "@zoonk/ai/pricing/gateway-prices";
 import { TASK_WAITS } from "@zoonk/ai/task-waits";
@@ -88,6 +92,7 @@ type ReportRow = {
   modelName: string;
   meetsBudget: boolean | null;
   modelId: string;
+  nearBudget: boolean;
   sampled: number;
   spent: number;
   stats: TaskStats;
@@ -133,13 +138,35 @@ function parseLimitUsd(value: string | undefined): number {
   return limitUsd;
 }
 
+function defaultRuns({ latency }: { latency: boolean }): number {
+  return latency ? LATENCY_SAMPLE.runs : RUNS_PER_TEST_CASE;
+}
+
+function sampleLimit({
+  case: caseIds,
+  latency,
+  limit,
+}: {
+  case?: string[];
+  latency: boolean;
+  limit?: string;
+}): number | undefined {
+  if (limit) {
+    return Number(limit);
+  }
+
+  return latency && !caseIds?.length ? LATENCY_SAMPLE.cases : undefined;
+}
+
 function parseCliArgs() {
   const { values } = parseArgs({
     options: {
       case: { multiple: true, type: "string" },
       confirm: { default: false, type: "boolean" },
+      failed: { default: false, type: "boolean" },
       fresh: { default: false, type: "boolean" },
       language: { multiple: true, type: "string" },
+      latency: { default: false, type: "boolean" },
       limit: { type: "string" },
       "limit-usd": { type: "string" },
       model: { multiple: true, type: "string" },
@@ -177,7 +204,12 @@ function parseCliArgs() {
       .forEach((model) => model && assertTakesNewRuns(model));
   }
 
-  const runs = values.runs === undefined ? RUNS_PER_TEST_CASE : Number(values.runs);
+  if (values.latency && values.saved) {
+    fail("--latency runs a sample at the production tier: drop --saved.");
+  }
+
+  const runs =
+    values.runs === undefined ? defaultRuns({ latency: values.latency }) : Number(values.runs);
 
   if (!Number.isInteger(runs) || runs < 1) {
     fail(`--runs takes a whole number from 1: ${values.runs}`);
@@ -186,10 +218,12 @@ function parseCliArgs() {
   return {
     caseIds: values.case ?? [],
     confirm: values.confirm,
-    fresh: values.fresh,
+    failed: values.failed,
+    fresh: values.fresh || (values.failed && !values.saved),
     judging,
     languages: values.language ?? [],
-    limit: values.limit ? Number(values.limit) : undefined,
+    latency: values.latency,
+    limit: sampleLimit(values),
     limitUsd,
     modelIds,
     runs,
@@ -264,18 +298,20 @@ async function clearRuns({
 }
 
 async function generate({
+  latency,
   model,
   prices,
   runs,
   task,
 }: {
+  latency: boolean;
   model: ModelConfig;
   prices: GatewayPrices;
   runs: number;
   task: RegisteredTask;
 }): Promise<number> {
   const { calls } = await meterWork(async () => {
-    const generated = await generateOutputs(task, model.id, { runsPerTestCase: runs });
+    const generated = await generateOutputs(task, model.id, { latency, runsPerTestCase: runs });
 
     if (isPricedFromOutputs(model.kind)) {
       recordCalls(generated.map((usage) => ({ modelId: model.gatewayModelId, usage })));
@@ -358,15 +394,14 @@ function reportModel({
 }: ModelRun & { prices: GatewayPrices; sampled: number; task: RegisteredTask }): ReportRow {
   const stats = getStatsFromResults({ evalResults, prices });
   const model = getModelById(modelId);
+  const latency = { budget: task.latencyBudget, latency: stats.latency };
 
   return {
     languages: summarizeByLanguage({ results: evalResults.results, testCases: task.testCases }),
-    meetsBudget: meetsLatencyBudget({
-      budget: task.latencyBudget,
-      latency: { p50: stats.latencyP50, p95: stats.latencyP95 },
-    }),
+    meetsBudget: meetsLatencyBudget(latency),
     modelId,
     modelName: model ? getModelDisplayName({ model, outputs: evalResults.outputs }) : modelId,
+    nearBudget: isNearLatencyBudget(latency),
     results: evalResults.results,
     sampled,
     spent: spent ?? getSpent(stats),
@@ -467,9 +502,9 @@ function formatRow({
     formatChecks({ row, taskId }),
     formatKeyFlaws(row.summary),
     formatDollars(row.stats.costPer1000Runs),
-    formatSeconds(row.stats.latencyP50),
-    formatSeconds(row.stats.latencyP95),
-    ...(hasBudget ? [formatLatencyVerdict(row.meetsBudget)] : []),
+    formatMeasuredSeconds(row.stats.latency, "p50"),
+    formatMeasuredSeconds(row.stats.latency, "p95"),
+    ...(hasBudget ? [formatLatencyVerdict(row)] : []),
     `${row.summary.scored}/${row.sampled}`,
     row.summary.attempted,
     row.summary.generated,
@@ -511,7 +546,7 @@ function formatReport({ rows, task }: { rows: ReportRow[]; task: RegisteredTask 
   return [
     `\n### ${task.name} (${task.id})\n`,
     HISTORICAL_ATTEMPTS_NOTE,
-    `Wait: ${TASK_WAITS[task.id]}. Estimates per 1k runs use the current tier. Timings come from recorded runs.`,
+    `Wait: ${TASK_WAITS[task.id]}. Estimates per 1k runs price each run's tokens at the tier production runs the model at; Spent is what this eval paid. p50 and p95 come from runs at that tier (sample them with --latency); a figure marked with another tier is that tier's wait, not the learner's.`,
     "Spend includes recorded charges only. Missing historical calls and unknown audio prices are excluded.\n",
     ...(task.latencyBudget ? [`Latency budget: ${formatLatencyBudget(task.latencyBudget)}\n`] : []),
     `| ${headers.join(" | ")} |`,
@@ -527,6 +562,7 @@ type TaskPlan = { modelIds: string[]; runIds: Set<string>; task: RegisteredTask 
 async function runTask({
   fresh,
   judging,
+  latency,
   plan: { modelIds, runIds, task },
   prices,
   runs,
@@ -534,6 +570,7 @@ async function runTask({
 }: {
   fresh: boolean;
   judging: JudgeMode;
+  latency: boolean;
   plan: TaskPlan;
   prices: GatewayPrices;
   runs: number;
@@ -548,7 +585,7 @@ async function runTask({
   if (!saved) {
     await runInOrder(modelIds, async (modelId) => {
       const model = getModelById(modelId) ?? fail(`Unknown model: ${modelId}`);
-      generationSpent.set(modelId, await generate({ model, prices, runs, task }));
+      generationSpent.set(modelId, await generate({ latency, model, prices, runs, task }));
     });
   }
 
@@ -623,8 +660,30 @@ async function runTask({
   });
 }
 
+/** With `--failed`, only the cases a saved run of these models failed, run again from scratch. */
+async function casesToRun({
+  failed,
+  modelIds,
+  runs,
+  task,
+}: {
+  failed: boolean;
+  modelIds: string[];
+  runs: number;
+  task: RegisteredTask;
+}): Promise<TestCase[]> {
+  if (!failed) {
+    return task.testCases;
+  }
+
+  const ids = await failedCaseIds({ modelIds, runsPerTestCase: runs, task });
+  process.stdout.write(`${task.id}: ${plural(ids.size, "case")} failed on a saved run.\n`);
+  return task.testCases.filter((testCase) => ids.has(testCase.id));
+}
+
 async function planTasks({
   caseIds,
+  failed,
   languages,
   limit,
   modelIds,
@@ -635,16 +694,12 @@ async function planTasks({
 
   return Promise.all(
     tasks.map(async (task) => {
-      const sampled = {
-        ...task,
-        testCases: sampleTestCases({ filters, limit, testCases: task.testCases }),
-      };
+      const models = modelIds.length > 0 ? modelIds : await savedModelIds(task.id);
+      const testCases = await casesToRun({ failed, modelIds: models, runs, task });
 
-      return {
-        modelIds: modelIds.length > 0 ? modelIds : await savedModelIds(task.id),
-        runIds: getRunIds(sampled.testCases, runs),
-        task: sampled,
-      };
+      const sampled = { ...task, testCases: sampleTestCases({ filters, limit, testCases }) };
+
+      return { modelIds: models, runIds: getRunIds(sampled.testCases, runs), task: sampled };
     }),
   );
 }
@@ -664,6 +719,7 @@ async function checkForecast({
       forecasts: await forecastTask({
         fresh: args.fresh,
         judging: args.judging,
+        latency: args.latency,
         models: plan.modelIds.map(
           (modelId) => getModelById(modelId) ?? fail(`Unknown model: ${modelId}`),
         ),
@@ -677,6 +733,7 @@ async function checkForecast({
   );
 
   const total = forecastTotal(forecasts.flatMap((item) => item.forecasts));
+  const spentSoFar = await Promise.all(plans.map((plan) => describeBranchSpend(plan.task.id)));
 
   const judge = {
     batch: "judge in a batch, half price",
@@ -686,9 +743,11 @@ async function checkForecast({
 
   process.stdout.write(
     [
-      `\nForecast (${judge}):`,
+      `\nForecast (${judge}, ${args.latency ? "a latency sample at the production tier" : "flex where the model offers it"}):`,
       ...forecasts.map((item) => formatForecast(item.taskId, item.forecasts)),
-      `Total: ${total.unknown ? "at least " : ""}${formatDollars(total.usd)} (limit ${formatDollars(args.limitUsd)}).\n`,
+      `Total: ${total.unknown ? "at least " : ""}${formatDollars(total.usd)} (limit ${formatDollars(args.limitUsd)}).`,
+      ...spentSoFar,
+      "",
     ].join("\n"),
   );
 
@@ -696,11 +755,12 @@ async function checkForecast({
 }
 
 async function runEvals(args: ReturnType<typeof parseCliArgs>) {
-  const { caseIds, fresh, judging, runs, saved } = args;
+  const { caseIds, fresh, judging, latency, runs, saved } = args;
   const prices = GATEWAY_PRICES;
   const plans = await planTasks(args);
 
   if (!saved) {
+    await assertPromptsCurrent(plans.map((plan) => plan.task.id));
     await checkForecast({ args, plans, prices });
   }
 
@@ -709,7 +769,12 @@ async function runEvals(args: ReturnType<typeof parseCliArgs>) {
   const reports = await plans.reduce<Promise<{ rows: ReportRow[]; task: RegisteredTask }[]>>(
     async (previous, plan) => [
       ...(await previous),
-      { rows: await runTask({ fresh, judging, plan, prices, runs, saved }), task: plan.task },
+      {
+        rows: await withSpendRecorded({ prices, taskId: plan.task.id }, () =>
+          runTask({ fresh, judging, latency, plan, prices, runs, saved }),
+        ),
+        task: plan.task,
+      },
     ],
     Promise.resolve([]),
   );
@@ -725,6 +790,28 @@ async function runEvals(args: ReturnType<typeof parseCliArgs>) {
   ].join("\n");
 
   process.stdout.write(`${output}\n`);
+}
+
+/** Each task's spend joins the branch's ledger as it ends, a failed task's included. */
+async function withSpendRecorded<T>(
+  { prices, taskId }: { prices: GatewayPrices; taskId: string },
+  work: () => Promise<T>,
+): Promise<T> {
+  const start = meteredCallCount();
+
+  try {
+    return await work();
+  } finally {
+    const usd = (() => {
+      try {
+        return getCallsCost({ calls: getMeteredCalls(start), prices });
+      } catch {
+        return 0;
+      }
+    })();
+
+    await recordSpend({ command: "eval:run", taskId, usd });
+  }
 }
 
 /** Models with saved outputs for a task, so `--saved` works without naming them. */
@@ -795,7 +882,7 @@ async function listSavedTasks() {
 }
 
 async function main() {
-  globalThis.AI_SDK_DEFAULT_PROVIDER = zoonkDefaultProvider;
+  routeEvalCalls();
   meterModelCalls();
   const args = parseCliArgs();
 

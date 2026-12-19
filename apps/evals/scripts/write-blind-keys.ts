@@ -4,6 +4,7 @@ import { parseArgs } from "node:util";
 import { readOptionalText } from "@/lib/comparisons/storage";
 import { settleWithConcurrency } from "@/lib/concurrency";
 import { getCallsCost } from "@/lib/cost";
+import { routeEvalCalls } from "@/lib/eval-tier";
 import { pullSavedResults } from "@/lib/saved-results";
 import { getMeteredCalls, meterModelCalls } from "@/lib/spend-meter";
 import {
@@ -14,7 +15,6 @@ import {
 import { CALIBRATION_KEYS_PATH } from "@/tasks/grade-essay/calibration-cases";
 import { SAF_KEY_SOURCES } from "@/tasks/grade-essay/cases/saf";
 import { SOURCE_QUESTIONS, type SourceQuestion } from "@/tasks/grade-essay/cases/source-questions";
-import { zoonkDefaultProvider } from "@zoonk/ai/gateway";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import {
   type WritingPromptInput,
@@ -62,7 +62,7 @@ async function readSaved(target: string): Promise<BlindKeyFile | null> {
 }
 
 async function main() {
-  globalThis.AI_SDK_DEFAULT_PROVIDER = zoonkDefaultProvider;
+  routeEvalCalls();
   meterModelCalls();
   await pullSavedResults("written-calibration");
 
