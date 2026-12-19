@@ -16,7 +16,9 @@ import com.zoonk.android.data.ContentWritingWait
 import com.zoonk.android.data.DeviceRestoreKeys
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.EncryptedSessionCredentials
+import com.zoonk.android.data.BuddyTabMemory
 import com.zoonk.android.data.LearnerSummaryStore
+import com.zoonk.android.data.PreferencesBuddyTabStorage
 import com.zoonk.android.data.LearningProfileStore
 import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.LiveLearningProfileApi
@@ -161,6 +163,7 @@ import com.zoonk.android.feature.tutor.LiveTutorApi
 import com.zoonk.android.feature.tutor.TutorStore
 import com.zoonk.android.navigation.LearnerAccess
 import com.zoonk.api.models.LearnerSummary
+import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.MeResponse
 import com.zoonk.api.models.SpeechClipRequest
@@ -396,6 +399,15 @@ class AppContainer private constructor(
 
     val buddy = BuddyStore(LiveBuddyApi(api), cache, timeZone, learnerSummary.summary, scope, isForeground)
     val collection = CollectionStore(LiveCollectionApi(api), cache, sessions, learningProfile::setBuddyGlasses)
+
+    private val buddyTabMemory = BuddyTabMemory(PreferencesBuddyTabStorage(context))
+
+    /** The buddy the tab draws until the learner's summary says which it is. */
+    val rememberedBuddy: StateFlow<LearnerSummaryBuddy?> =
+        combine(sessions.state, learnerSummary.summary.state) { session, summary ->
+            buddyTabMemory.follow(session, summary)
+            buddyTabMemory.shown(session)
+        }.stateIn(scope, SharingStarted.Eagerly, buddyTabMemory.shown(sessions.state.value))
 
     /** Who the shell shows screens to, which its gates read. */
     val learnerAccess: StateFlow<LearnerAccess> =

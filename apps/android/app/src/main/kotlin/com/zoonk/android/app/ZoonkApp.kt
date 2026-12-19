@@ -152,6 +152,8 @@ import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageDirective
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.api.models.LearnerSummary
+import com.zoonk.api.models.LearnerSummaryBuddy
+import com.zoonk.api.models.LearnerSummaryMissions
 import com.zoonk.api.models.LearnerSummaryPlaces
 
 @Composable
@@ -163,6 +165,7 @@ fun ZoonkApp(
 ) {
     val access = app.learnerAccess.collectAsStateWithLifecycle()
     val summary by app.learnerSummary.summary.collectShown()
+    val rememberedBuddy by app.rememberedBuddy.collectAsStateWithLifecycle()
     val entryProvider = remember(app, navigator) { gatedEntries(appEntries(app, navigator), access, app, navigator) }
     val session by app.sessions.state.collectAsStateWithLifecycle()
     var shown by rememberSaveable(stateSaver = ShownLearner.Saver) { mutableStateOf(ShownLearner()) }
@@ -228,6 +231,7 @@ fun ZoonkApp(
                 entryProvider,
                 sendFeedback::open,
                 summary = summary.value.takeIf { signedIn },
+                rememberedBuddy = rememberedBuddy,
                 visitor = visitor,
                 snackbarHostState = snackbars,
             )
@@ -315,6 +319,7 @@ fun AppShell(
     onSendFeedback: () -> Unit,
     modifier: Modifier = Modifier,
     summary: LearnerSummary? = null,
+    rememberedBuddy: LearnerSummaryBuddy? = null,
     visitor: Boolean = false,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -343,7 +348,7 @@ fun AppShell(
         Surface(modifier = modifier.layoutAppFrame()) {
             NavigationSuiteScaffoldLayout(
                 navigationSuite = {
-                    AppNavigationSuite(navigator, navigationSuiteType, summary, visitor, onSendFeedback)
+                    AppNavigationSuite(navigator, navigationSuiteType, summary, summary?.buddy ?: rememberedBuddy, visitor, onSendFeedback)
                 },
                 navigationSuiteType = navigationSuiteType,
             ) {
@@ -548,6 +553,7 @@ private fun AppNavigationSuite(
     navigator: AppNavigator,
     navigationSuiteType: NavigationSuiteType,
     summary: LearnerSummary?,
+    buddy: LearnerSummaryBuddy?,
     visitor: Boolean,
     onSendFeedback: () -> Unit,
 ) {
@@ -555,7 +561,7 @@ private fun AppNavigationSuite(
     val missions = buddyTabMissions(summary?.missions)
     val search = LocalAppSearch.current
     val searchLabel = stringResource(R.string.navigation_search)
-    val labels = AppTab.entries.map { it.title(summary) } + listOfNotNull(searchLabel.takeIf { search != null })
+    val labels = AppTab.entries.map { it.title(buddy) } + listOfNotNull(searchLabel.takeIf { search != null })
     // As main's tab bar, a page of its own (settings, statistics, a Study place, the catalog) marks no tab.
     val markedTab = navigator.selectedTab.takeUnless { route.marksNoTab }
 
@@ -572,7 +578,7 @@ private fun AppNavigationSuite(
                         NavigationBarItem(
                             selected = isSelected,
                             onClick = { navigator.select(tab) },
-                            icon = { TabIcon(tab, isSelected, summary) },
+                            icon = { TabIcon(tab, isSelected, buddy, summary?.missions) },
                             modifier = Modifier.missionsState(tab, missions),
                             label = { WholeWordsText(labels[index], labelStyle) },
                         )
@@ -600,7 +606,7 @@ private fun AppNavigationSuite(
                     NavigationRailItem(
                         selected = isSelected,
                         onClick = { navigator.select(tab) },
-                        icon = { TabIcon(tab, isSelected, summary) },
+                        icon = { TabIcon(tab, isSelected, buddy, summary?.missions) },
                         modifier = Modifier.missionsState(tab, missions),
                         label = { WholeWordsText(labels[index], labelStyle) },
                     )
@@ -638,8 +644,8 @@ private fun AppNavigationSuite(
                         AppTab.entries.forEach { tab ->
                             val isSelected = tab == navigator.selectedTab && !isShowingOwnPage
                             DrawerItem(
-                                label = tab.title(summary),
-                                icon = { TabIcon(tab, isSelected, summary) },
+                                label = tab.title(buddy),
+                                icon = { TabIcon(tab, isSelected, buddy, summary?.missions) },
                                 selected = isSelected,
                                 badge = null,
                                 modifier = Modifier.missionsState(tab, missions),
@@ -817,9 +823,8 @@ private fun NavigationLabel(label: String) {
 
 /** The buddy's tab carries the name the learner gave it. */
 @Composable
-private fun AppTab.title(summary: LearnerSummary?): String {
+private fun AppTab.title(buddy: LearnerSummaryBuddy?): String {
     if (this != AppTab.Buddy) return stringResource(label)
-    val buddy = summary?.buddy
     return buddyName(buddy?.kind?.let { BuddyKind.of(it.value) } ?: BuddyKind.Zu, buddy?.name)
 }
 
@@ -870,15 +875,15 @@ private fun StudyPlace.isListed(
 
 private fun PlaceIcon.drawable(selected: Boolean) = if (selected) selectedIcon else icon
 
-/** The buddy's tab wears the learner's buddy once the summary says which it is. */
+/** The buddy's tab wears the learner's buddy: the summary's, or until it arrives the one the tab drew last. */
 @Composable
 private fun TabIcon(
     tab: AppTab,
     selected: Boolean,
-    summary: LearnerSummary?,
+    buddy: LearnerSummaryBuddy?,
+    missions: LearnerSummaryMissions?,
 ) {
-    val buddy = summary?.buddy
-    if (tab == AppTab.Buddy && buddy != null) BuddyTabIcon(buddy, summary.missions) else NavigationIcon(tab.icon.drawable(selected))
+    if (tab == AppTab.Buddy && buddy != null) BuddyTabIcon(buddy, missions) else NavigationIcon(tab.icon.drawable(selected))
 }
 
 /** Material's items hide their icon from TalkBack, so the item itself says the missions after its name, as main does. */
