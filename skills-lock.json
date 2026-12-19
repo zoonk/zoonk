@@ -1,15 +1,15 @@
 {
   "skills": {
     "ai-sdk": {
-      "commit": "2c6308e770ace7cbce9d83e953e123571b5119ba",
-      "computedHash": "33a5d788a981e49991a8be9bf8e3da76846fd6f2bb4c21bb21ac58753ed8baf1",
+      "commit": "94bffe07b2a3de442ad262d1e245940f1172fe86",
+      "computedHash": "dc62304b7b4f4def3be201f2e9b066c1e5f47420b38cef82c2b06b14c267dd84",
       "skillPath": "skills/ai-sdk/SKILL.md",
       "source": "vercel/ai",
       "sourceType": "github"
     },
     "copy-editing": {
-      "commit": "7f27586ad939437a79600c5643278073cdbc089d",
-      "computedHash": "faf2d2cb156cdebe9b7ad16df2d25e42494e6069b33f237f5cdd24b04853636b",
+      "commit": "90606af73c0848bc7d86e011a2e305c83961e0b3",
+      "computedHash": "f419f842fb99de48fbc60d5b0105608c44e1f5a0cd7bff6e13785055bc1a4c30",
       "skillPath": "skills/copy-editing/SKILL.md",
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github"
@@ -43,8 +43,8 @@
       "sourceType": "github"
     },
     "next-bundle-optimizer": {
-      "commit": "2b11162c804dbff92b5b9e8314ff9de3a3994258",
-      "computedHash": "8ef981aad74d41ef05808d2a4147a0e741126203b6144594e59fef541d68eba8",
+      "commit": "e3a124e1f3b7d8bf37bbc615f1976ab2ca70212d",
+      "computedHash": "2533bd0b0834f4e7ea1c31999d82c19b6ed6fb5ae50eead35e0348b55555e7a8",
       "skillPath": "skills/next-bundle-optimizer/SKILL.md",
       "source": "vercel/next.js",
       "sourceType": "github"
@@ -99,8 +99,8 @@
       "sourceType": "github"
     },
     "workflow": {
-      "commit": "e6eded05035500e046279ac8de94773b4ea55576",
-      "computedHash": "ce798936b5b808e74fad816f9419fab462fbac44bd1271f4b8f523d39fd44fd5",
+      "commit": "d48c135d2cfd1d2f7e5adb34f72994f145d34708",
+      "computedHash": "75442180cb4c832b28be926466f8c78d73a2d78fd66ef1f3ec2dea633fbe4058",
       "skillPath": "skills/workflow/SKILL.md",
       "source": "vercel/workflow",
       "sourceType": "github"
