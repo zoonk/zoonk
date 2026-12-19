@@ -2,7 +2,7 @@ import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { decidePathChange } from "../../plans/decide-plan-change";
+import { decidePathChange } from "../../plans/path/decide-path-change";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { coursePlacementSitting } from "../_test-utils/course-placement-sitting";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";

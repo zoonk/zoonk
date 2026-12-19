@@ -177,29 +177,3 @@ struct PlanAudienceRow: View {
     }
   }
 }
-
-/// Lessons written for professionals, said where the plan is first shown, with the way to change it.
-struct PlanAudienceLine: View {
-  let goal: LearnerGoal
-  let change: () -> Void
-
-  var body: some View {
-    if goal.audience?.built == .practitioner {
-      HStack(alignment: .firstTextBaseline, spacing: 4) {
-        Image(systemName: AudienceWords.symbol(.practitioner))
-          .accessibilityHidden(true)
-
-        SentenceWithAction(
-          AttributedString(AudienceWords.name(.practitioner)),
-          action: String(
-            localized: "Change", table: "Plan",
-            comment: "Opens the plan's settings to change what the line before it says"),
-          separator: "\u{00A0}· ", perform: change
-        )
-      }
-      .typeStyle(.body)
-      .foregroundStyle(.mutedForeground)
-      .listRowSeparator(.hidden)
-    }
-  }
-}

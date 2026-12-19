@@ -8,9 +8,9 @@ import { deleteBuddyConversation } from "../lesson-questions/delete-buddy-conver
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { seenQuote } from "./_test-utils/seen-quote";
 import { createGoalPath } from "./create-goal-plan";
-import { decidePathChange } from "./decide-plan-change";
 import { getGoalPath } from "./get-goal-plan";
-import { proposePathChange } from "./propose-plan-change";
+import { decidePathChange } from "./path/decide-path-change";
+import { proposePathChange } from "./path/edit-path";
 import { refreshGoalPath } from "./refresh-goal-path";
 
 async function setup() {

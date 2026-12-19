@@ -7,7 +7,7 @@ import { readRevealedPlan } from "@/lib/goals/revealed-plan";
 import { sentOnboardingMissionsSchema } from "@/lib/onboarding-missions/sent-onboarding-missions";
 import { logRefusedInput } from "@/lib/refused-input";
 import { pathGoalCreateInputSchema } from "@zoonk/core/goals/goal-path-contract";
-import { updatePathGoal } from "@zoonk/core/goals/update-goal";
+import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
 import { instrumentWaitlistJoinSchema } from "@zoonk/core/instrument-waitlist/instrument-waitlist-contract";
 import { joinInstrumentWaitlist } from "@zoonk/core/instrument-waitlist/join-instrument-waitlist";
 import { answerPlacementQuestion } from "@zoonk/core/learner/placement/answer-placement-question";

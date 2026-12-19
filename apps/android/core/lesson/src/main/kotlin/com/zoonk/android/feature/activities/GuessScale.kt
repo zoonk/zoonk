@@ -30,8 +30,6 @@ data class GuessScale(
             else -> ((value - min) / (max - min)).coerceIn(0.0, 1.0)
         }
 
-    fun positionOf(value: Double): Int = jsRound(shareOf(value) * POSITIONS).toInt()
-
     fun ticks(count: Int = LINEAR_TICKS): List<Double> {
         if (!log) {
             val room = (max - min) * END_ROOM

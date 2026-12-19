@@ -8,7 +8,7 @@ import { CGU } from "../exams/mocks/_test-utils/cgu-written";
 import { planRequest } from "../lesson-questions/_test-utils/plan-request";
 import { proposeTutorPlanChange } from "../lesson-questions/propose-tutor-plan-change";
 import { changeGoalPath } from "../plans/change-goal-plan";
-import { decidePathChange } from "../plans/decide-plan-change";
+import { decidePathChange } from "../plans/path/decide-path-change";
 import { parsePlanSettings } from "../plans/path/plan-state";
 import { PATH_ZONE, pathGoalFixture, settleItems } from "./_test-utils/path-goal";
 import { expectStudy } from "./_test-utils/play-stop";

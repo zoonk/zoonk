@@ -14,7 +14,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
@@ -22,15 +21,6 @@ import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.spreadShows
-
-@Composable
-internal fun RunSegments(
-    questions: List<Question>,
-    run: QuestionRun,
-) {
-    if (questions.isEmpty()) return
-    RunMeter(index = run.index, total = questions.size, segments(questions, run))
-}
 
 @Composable
 internal fun RunMeter(

@@ -1,11 +1,6 @@
 import { z } from "zod";
 import { ownFilePathParamsSchema } from "../schemas/paths";
-import {
-  notFoundResponse,
-  unauthorizedResponse,
-  validationErrorResponse,
-} from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
+import { authenticatedResourceErrors } from "../schemas/responses";
 
 export const filePaths = {
   "/files/{folder}/{ownerId}/{name}": {
@@ -33,14 +28,10 @@ export const filePaths = {
           description: "The part of the file the `Range` asked for",
         },
         "304": { description: "Your copy is current" },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        ...authenticatedResourceErrors,
         "416": { description: "The `Range` starts past the end of the file" },
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get one of your private files",
-      tags: ["Files"],
     },
   },
 };

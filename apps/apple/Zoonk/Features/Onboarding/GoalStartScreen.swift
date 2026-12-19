@@ -347,14 +347,6 @@ private struct GoalStartFlow: View {
       comment: "Names the start flow's screens, whose own titles head them")
   }
 
-  private var offersExplanation: Bool {
-    guard case .PathGoalUnderstandingExplain? = shownDraft?.understanding?.value1 else {
-      return false
-    }
-
-    return true
-  }
-
   private func backToCard(_ view: GoalOnboarding) -> (() -> Void)? {
     guard let confirmation = visit.confirmation, confirmation.goals.first == view.goal.id,
       confirmation.matches(view)

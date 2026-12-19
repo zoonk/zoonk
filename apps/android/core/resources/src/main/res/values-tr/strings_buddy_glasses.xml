@@ -40,10 +40,7 @@
   "buddy_glasses_worn_retro": "31b409fbe7098e267128d2a98989569354f981e90c696fc478f368f76190cc20",
   "buddy_glasses_worn_round": "e178520aa98dc690bed01c5a50aa4d5d602fb98e611203638a3920599a8463be",
   "buddy_glasses_worn_shutter": "ca7aa447acb50e6a26eed997a7cfd322922ab18f44d681639849705ffa7dbc65",
-  "buddy_glasses_worn_star": "0cf5a50d3b3302d5dff4d389aaf1478383593b96f5681c6074a999bfaa0a292e",
-  "buddy_stage_adult": "6c17adc9b687a3685f8c4a5203b99e4daae416ffaaaf65fb0e76788e2a999292",
-  "buddy_stage_baby": "2a730133911b4d11929fcab2741fbaf0be42216e77abcc43c4f6aa56a6fd49df",
-  "buddy_stage_young": "1aea68c1780162272410b2105aede1eaee8167907e6cdf4949fa5d0010e9b37c"
+  "buddy_glasses_worn_star": "0cf5a50d3b3302d5dff4d389aaf1478383593b96f5681c6074a999bfaa0a292e"
 }
 -->
 <resources>
@@ -91,7 +88,4 @@
     <string name="buddy_glasses_earn_goggles">İlk deneme sınavını tamamla</string>
     <string name="buddy_glasses_earn_hexagon">İlk zihin haritanı kaydet</string>
     <string name="buddy_glasses_earn_flip_up">Daha önce yanlış yaptığın bir soruyu başka bir gün doğru cevapla</string>
-    <string name="buddy_stage_baby">Bebek</string>
-    <string name="buddy_stage_young">Genç</string>
-    <string name="buddy_stage_adult">Yetişkin</string>
 </resources>

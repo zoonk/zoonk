@@ -6,7 +6,7 @@ import { lowGuessTapItems } from "../learner/_test-utils/placement-tap-items";
 import { takeTestOut } from "../learner/_test-utils/test-out";
 import { finishTestOut } from "../learner/test-out/finish-test-out";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
-import { decidePathChange } from "../plans/decide-plan-change";
+import { decidePathChange } from "../plans/path/decide-path-change";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { getToday } from "../view-models/today/get-today";
 import { PATH_ZONE, pathGoalFixture, pick } from "./_test-utils/path-goal";

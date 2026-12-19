@@ -9,25 +9,19 @@ import {
 import { contentWritingResponse } from "../schemas/content-writing";
 import { goalPathParamsSchema } from "../schemas/paths";
 import {
+  authenticatedResourceErrors,
   conflictResponse,
+  errorResponse,
+  jsonBody,
   jsonResponse,
-  notFoundResponse,
   paymentRequiredResponse,
   tooManyRequestsResponse,
-  unauthorizedResponse,
   unprocessableEntityResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
 
-const readErrors = {
-  "400": validationErrorResponse,
-  "401": unauthorizedResponse,
-  "404": notFoundResponse,
-  "422": unprocessableEntityResponse,
-};
+const readErrors = { ...authenticatedResourceErrors, "422": unprocessableEntityResponse };
 
-const common = { security: AUTHENTICATED_SECURITY, tags: ["Language"] };
+const common = { tags: ["Language"] };
 export const callPagePaths = {
   "/call-page": {
     get: {
@@ -48,17 +42,14 @@ export const callPagePaths = {
       description:
         "A private situation uses a learner-chosen scenarioId scoped to the language goal. Repeating that id joins the original preparation. No call time is used.",
       operationId: "prepareCall",
-      requestBody: {
-        content: { "application/json": { schema: callPreparationSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(callPreparationSchema),
       responses: {
         "200": jsonResponse(callPageSchema, "The introduction is already available"),
         "202": contentWritingResponse("The run preparing the introduction"),
         "402": paymentRequiredResponse,
         "409": conflictResponse,
         "429": tooManyRequestsResponse,
-        "503": { ...conflictResponse, description: "Calls are paused" },
+        "503": errorResponse("Calls are paused"),
         ...readErrors,
       },
       summary: "Prepare a call without starting it",

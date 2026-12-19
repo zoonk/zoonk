@@ -141,9 +141,6 @@ struct FocusTestSummary: Decodable, Equatable, Sendable {
   /// As the test's own: the row says "where to focus" or "where to start".
   let suggestsFocus: Bool
 
-  /// The first sitting, for a learner who hasn't started the test: what a plan whose time is short
-  /// offers.
-  var notStartedOffer: Size? { state == .notStarted ? offer : nil }
 }
 
 /// The learner's answer to the test's suggestion: dismissing it.

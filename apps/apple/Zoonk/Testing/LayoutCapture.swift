@@ -16,8 +16,6 @@
         && FileManager.default.fileExists(atPath: folder.appending(path: "on").path))
   }
 
-  // MARK: - What the pieces report
-
   @MainActor
   final class LayoutRegistry {
     static let shared = LayoutRegistry()
@@ -626,8 +624,6 @@
     }
   }
 
-  // MARK: - Requests
-
   /// `scripts/layout-capture.mts` writes `request.json` (`{"scenario", "screen"}`) in the app's
   /// `Documents/layout-capture`; the app answers with `<scenario>.png`, the frame it measured, then
   /// `<scenario>.json` beside it, which names the picture by its SHA-256.
@@ -674,8 +670,6 @@
       }
     }
   }
-
-  // MARK: - Writing a capture
 
   @MainActor
   enum LayoutCaptureWriter {

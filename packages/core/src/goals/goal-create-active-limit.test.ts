@@ -12,7 +12,7 @@ import { buildPath } from "../plans/path/build-path";
 import { createPathOnboardingGoals } from "../view-models/onboarding/create-onboarding-goals";
 import { type GoalDraft } from "./goal-contract";
 import { listCurrentUserGoalPaths } from "./list-current-user-goals";
-import { updatePathGoal } from "./update-goal";
+import { updatePathGoal } from "./update-path-goal";
 
 vi.mock("../plans/path/build-path", { spy: true });
 

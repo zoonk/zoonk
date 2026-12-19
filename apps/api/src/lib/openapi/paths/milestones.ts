@@ -9,13 +9,11 @@ import {
 } from "../schemas/milestones";
 import { milestonePathParamsSchema } from "../schemas/paths";
 import {
-  notFoundResponse,
+  authenticatedErrors,
+  authenticatedResourceErrors,
+  jsonResponse,
   unauthorizedResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
-
-const TAGS = ["Milestones"];
 
 export const milestonePaths = {
   "/me/buddy": {
@@ -25,16 +23,10 @@ export const milestonePaths = {
       operationId: "getCurrentUserBuddy",
       requestParams: { query: buddyStatusInputSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: buddyStatusResponseSchema } },
-          description: "The buddy's status",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
+        "200": jsonResponse(buddyStatusResponseSchema, "The buddy's status"),
+        ...authenticatedErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get the current learner's buddy",
-      tags: TAGS,
     },
   },
   "/me/milestones": {
@@ -43,15 +35,10 @@ export const milestonePaths = {
         "The learner's worn, owned and offered glasses, the next available reward, the challenge wins trophy and the next unshown ceremony.",
       operationId: "listCurrentUserMilestones",
       responses: {
-        "200": {
-          content: { "application/json": { schema: milestoneListResponseSchema } },
-          description: "The learner's milestones",
-        },
+        "200": jsonResponse(milestoneListResponseSchema, "The learner's milestones"),
         "401": unauthorizedResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "List the current learner's milestones",
-      tags: TAGS,
     },
   },
   "/me/milestones/wins": {
@@ -60,16 +47,10 @@ export const milestonePaths = {
       operationId: "listCurrentUserMilestoneWins",
       requestParams: { query: milestoneWinsQuerySchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: milestoneWinsResponseSchema } },
-          description: "The learner's challenge wins",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
+        "200": jsonResponse(milestoneWinsResponseSchema, "The learner's challenge wins"),
+        ...authenticatedErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "List the current learner's challenge wins",
-      tags: TAGS,
     },
   },
   "/me/milestones/{milestoneId}/views": {
@@ -79,17 +60,10 @@ export const milestonePaths = {
       operationId: "createMilestoneView",
       requestParams: { path: milestonePathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: milestoneSchema } },
-          description: "The milestone, marked as shown",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(milestoneSchema, "The milestone, marked as shown"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Mark a milestone as shown",
-      tags: TAGS,
     },
   },
   "/me/weekly-recap": {
@@ -99,17 +73,10 @@ export const milestonePaths = {
       operationId: "getCurrentUserWeeklyRecap",
       requestParams: { query: weeklyRecapInputSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: weeklyRecapResponseSchema } },
-          description: "The week's recap",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(weeklyRecapResponseSchema, "The week's recap"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get the current learner's weekly recap",
-      tags: TAGS,
     },
   },
 };

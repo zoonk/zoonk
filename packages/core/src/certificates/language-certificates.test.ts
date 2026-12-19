@@ -34,7 +34,7 @@ import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mergeSkills } from "../_test-utils/merge-skills";
 import { mockSession } from "../_test-utils/mock-session";
-import { updatePathGoal } from "../goals/update-goal";
+import { updatePathGoal } from "../goals/update-path-goal";
 import { finishLanguageLevelTest } from "../language/level-test/finish-language-level-test";
 import { type LevelTestBank } from "../language/level-test/level-test-contract";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";

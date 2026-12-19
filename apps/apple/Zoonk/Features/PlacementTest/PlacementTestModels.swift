@@ -106,8 +106,6 @@ struct PlacementTestResult: Decodable, Equatable, Sendable {
     }
   }
 
-  /// The test didn't finish listening's questions, so listening has no level yet.
-  var listeningUntested: Bool { ranges?[LevelTest.Skill.listening.rawValue] == nil }
 }
 
 /// The plan's way into the test of what the learner already knows (a learn or language course's;

@@ -327,8 +327,6 @@ fun StageChip(text: String) {
     }
 }
 
-enum class StageLabelTone { Muted, Brain, Success }
-
 @Composable
 fun StageLabel(
     modifier: Modifier = Modifier,

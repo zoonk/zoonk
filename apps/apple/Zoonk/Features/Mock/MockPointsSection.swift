@@ -177,10 +177,6 @@ extension MockPoints.Test {
     MockLabels.points(projected?.rounded() ?? earned, of: max ?? asked)
   }
 
-  var scorePercent: Double {
-    asked > 0 ? earned / asked * 100 : 0
-  }
-
   var requirement: [String]? {
     let lines = [
       minimum?.line,

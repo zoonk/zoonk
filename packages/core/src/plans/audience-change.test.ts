@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
 import { listCurrentUserGoalPaths } from "../goals/list-current-user-goals";
-import { updatePathGoal } from "../goals/update-goal";
+import { updatePathGoal } from "../goals/update-path-goal";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { changeOwnLevel } from "./change-own-level";
 import { createGoalPath } from "./create-goal-plan";

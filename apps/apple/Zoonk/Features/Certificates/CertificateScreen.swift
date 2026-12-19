@@ -643,9 +643,3 @@ private struct CertificateZoom: View {
     }
   }
 }
-
-struct OpenedCertificate: Identifiable {
-  let code: String
-
-  var id: String { code }
-}

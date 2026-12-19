@@ -1,80 +1,62 @@
-import { type z } from "zod";
+import { z } from "zod";
 import { errorSchema } from "./common";
 
 export function jsonResponse<TSchema extends z.ZodType>(schema: TSchema, description: string) {
   return { content: { "application/json": { schema } }, description };
 }
 
-export const validationErrorResponse = {
-  content: { "application/json": { schema: errorSchema } },
-  description: "Validation error",
+export function jsonBody<TSchema extends z.ZodType>(schema: TSchema, required = true) {
+  return { content: { "application/json": { schema } }, required };
+}
+
+export function errorResponse(description: string) {
+  return jsonResponse(errorSchema, description);
+}
+
+const generationLocationHeader = z.object({
+  Location: z
+    .string()
+    .meta({ description: "The run's status URL: GET /generations/{generationId}" }),
+});
+
+export function acceptedResponse<TSchema extends z.ZodType>(schema: TSchema, description: string) {
+  return { ...jsonResponse(schema, description), headers: generationLocationHeader };
+}
+
+export const validationErrorResponse = errorResponse("Validation error");
+export const badRequestResponse = errorResponse("Bad request");
+export const conflictResponse = errorResponse("Conflict");
+export const unauthorizedResponse = errorResponse("Authentication required");
+export const forbiddenResponse = errorResponse("Request forbidden");
+export const internalErrorResponse = errorResponse("Internal server error");
+export const serviceUnavailableResponse = errorResponse(
+  "Workflow state temporarily unavailable (`SERVICE_UNAVAILABLE`). Retry the read.",
+);
+export const notFoundResponse = errorResponse("Resource not found");
+export const paymentRequiredResponse = errorResponse("Subscription required");
+export const tooManyRequestsResponse = errorResponse("Too many requests");
+export const unprocessableEntityResponse = errorResponse(
+  "The request is valid but cannot be applied to the resource",
+);
+
+export const authenticatedErrors = {
+  "400": validationErrorResponse,
+  "401": unauthorizedResponse,
 } as const;
 
-export const badRequestResponse = {
-  content: { "application/json": { schema: errorSchema } },
-  description: "Bad request",
+export const authenticatedResourceErrors = {
+  ...authenticatedErrors,
+  "404": notFoundResponse,
 } as const;
 
-export const conflictResponse = {
-  content: { "application/json": { schema: errorSchema } },
-  description: "Conflict",
-} as const;
-
-export const unauthorizedResponse = {
-  content: { "application/json": { schema: errorSchema } },
-  description: "Authentication required",
-} as const;
-
-export const forbiddenResponse = {
-  content: { "application/json": { schema: errorSchema } },
-  description: "Request forbidden",
-} as const;
-
-export const internalErrorResponse = {
-  content: { "application/json": { schema: errorSchema } },
-  description: "Internal server error",
-} as const;
-
-export const serviceUnavailableResponse = {
-  content: { "application/json": { schema: errorSchema } },
-  description: "Workflow state temporarily unavailable (`SERVICE_UNAVAILABLE`). Retry the read.",
-} as const;
-
-export const notFoundResponse = {
-  content: { "application/json": { schema: errorSchema } },
-  description: "Resource not found",
-} as const;
-
-export const paymentRequiredResponse = {
-  content: { "application/json": { schema: errorSchema } },
-  description: "Subscription required",
-} as const;
-
-export const tooManyRequestsResponse = {
-  content: { "application/json": { schema: errorSchema } },
-  description: "Too many requests",
-} as const;
-
-export const unprocessableEntityResponse = {
-  content: { "application/json": { schema: errorSchema } },
-  description: "The request is valid but cannot be applied to the resource",
-} as const;
-
-export const guestRefusalResponse = {
-  ...forbiddenResponse,
-  description:
-    "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
-} as const;
+export const guestRefusalResponse = errorResponse(
+  "A guest is asked to create a free account, where their work moves: their own cap is used (`USAGE_LIMIT_REACHED` with `details.limit`), or the day's AI budget all guests share is spent (`SIGN_UP_REQUIRED`)",
+);
 
 export const smallAiHelpRefusalResponses = {
-  "402": {
-    ...paymentRequiredResponse,
-    description: "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
-  },
+  "402": errorResponse("A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)"),
   "403": guestRefusalResponse,
-  "429": {
-    ...tooManyRequestsResponse,
-    description:
-      "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
-  },
+  "429": errorResponse(
+    "`SLOW_DOWN`: try again after `Retry-After`; or a Plus learner reached today's AI budget (`USAGE_LIMIT_REACHED`), back tomorrow",
+  ),
 } as const;

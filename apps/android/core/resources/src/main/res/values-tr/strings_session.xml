@@ -37,8 +37,7 @@
   "session_stop_mock_number": "1a4bc7a321b6560013846a1f4050dbdf7894d55ffd1b7ec353fa6ceb24460ed4",
   "session_stop_real_paper": "6617e84abb18a290f6f5679b947d48ab7864bcbe6092ab2bfb44e65a5abc37d9",
   "session_stop_test": "159b305fb6b10c4cd7ee55f2ef817b9dd9ace7204eae3e3fa76b992ebd10aafa",
-  "session_stop_test_every_topic": "a707558140951eb83b7977481d65d09aef3bdc42d7047cbfcbfff639dbca743e",
-  "session_summary_tomorrow": "9076007757c181efe94f1b57d6c5d221a14738817320dc4d3217bd9e49e7e0c2"
+  "session_stop_test_every_topic": "a707558140951eb83b7977481d65d09aef3bdc42d7047cbfcbfff639dbca743e"
 }
 -->
 <resources>
@@ -72,7 +71,6 @@
     </plurals>
     <string name="session_opening_slow">Sonraki adımını açıyoruz…</string>
     <string name="session_opening_very_slow">Bu normalden uzun sürüyor. Kendiliğinden açılacak.</string>
-    <string name="session_summary_tomorrow">Yarın</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">Başla</string>
     <string name="session_next_continue">Devam et</string>

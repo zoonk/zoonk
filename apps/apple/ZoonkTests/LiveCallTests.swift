@@ -598,8 +598,6 @@ final class LiveCallTests: XCTestCase {
     XCTAssertNil(LiveCall.examCueDue(at: 400, times: times, sent: 3))
   }
 
-  // MARK: The ending, on a fake clock: a 2-minute call that the server hangs up 45 s later.
-
   func testAtTheTalkTimeALearnerAnsweringGetsTheGoodbyeCueAtOnce() {
     var run = EndingRun()
     run.chat(until: 110)

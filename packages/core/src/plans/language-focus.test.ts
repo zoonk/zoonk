@@ -5,9 +5,9 @@ import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
-import { decidePathChange } from "./decide-plan-change";
 import { getGoalPath } from "./get-goal-plan";
-import { previewPathChange } from "./preview-plan-change";
+import { decidePathChange } from "./path/decide-path-change";
+import { previewPathChange } from "./path/edit-path";
 
 const TO_CONVERSATION = {
   operations: [{ focus: "conversation" as const, kind: "setLanguageFocus" as const }],

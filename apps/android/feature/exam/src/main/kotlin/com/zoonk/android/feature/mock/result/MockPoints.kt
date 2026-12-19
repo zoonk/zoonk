@@ -346,7 +346,5 @@ private fun percent(value: Double): String = formatPercent(value / WHOLE, curren
 private fun minimumText(minimum: PointsMinimum): String =
     if (minimum.unit == PointsMinimum.Unit.PERCENT) percent(minimum.value) else points(minimum.value)
 
-private fun scorePercent(row: TestRow): Double = if (row.asked > 0) row.earned / row.asked * WHOLE else 0.0
-
 private const val HUNDREDTHS = 100.0
 private const val WHOLE = 100.0

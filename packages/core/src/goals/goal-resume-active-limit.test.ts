@@ -8,7 +8,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { createPathOnboardingGoals } from "../view-models/onboarding/create-onboarding-goals";
-import { updatePathGoal } from "./update-goal";
+import { updatePathGoal } from "./update-path-goal";
 
 const MONDAY = new Date("2020-09-28T12:00:00Z");
 const A_WEEK_LATER = new Date("2020-10-06T12:00:00Z");

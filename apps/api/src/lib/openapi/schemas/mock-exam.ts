@@ -56,7 +56,7 @@ const mockQuestionSchema = z.object({
     }),
   image: questionImageSchema,
   itemId: uuidSchema(),
-  number: z.number().int().min(1).meta({ description: "The item's position in this section" }),
+  number: z.int().min(1).meta({ description: "The item's position in this section" }),
   options: z.array(z.string()).nullable(),
   question: z.string(),
   select: questionSelectSchema.nullable(),
@@ -92,7 +92,7 @@ export const mockViewResponseSchema = z
   .object({
     adapt: mockAdaptSchema,
     blockId: uuidSchema(),
-    brainPower: z.number().int(),
+    brainPower: z.int(),
     breakUntil: z.iso
       .datetime()
       .nullable()
@@ -129,7 +129,7 @@ export const mockViewResponseSchema = z
         drafts: z.array(
           z.object({
             answer: mockAnswerSchema.nullable(),
-            durationMs: z.number().int(),
+            durationMs: z.int(),
             flagged: z.boolean(),
             itemId: uuidSchema(),
             revision: uuidSchema().optional(),
@@ -144,7 +144,7 @@ export const mockViewResponseSchema = z
           }),
         pace: mockSectionPaceSchema,
         plays: z
-          .array(z.object({ played: z.number().int().min(0), setId: uuidSchema() }))
+          .array(z.object({ played: z.int().min(0), setId: uuidSchema() }))
           .meta({
             description:
               "A listening section's recordings with the plays already counted (POST /v1/mocks/{blockId}/plays as each play starts), so another tab or device has the same plays left; empty for other sections",
@@ -164,7 +164,7 @@ export const mockViewResponseSchema = z
             description:
               "The question to open at: in a forward-only section, the furthest one reached (the ones before it are behind the learner); 0 otherwise",
           }),
-        section: z.number().int().min(0),
+        section: z.int().min(0),
       })
       .nullable()
       .meta({ description: "The running section, never with answers" }),
@@ -193,23 +193,21 @@ export const mockViewResponseSchema = z
     fullLength: z.boolean(),
     goalId: uuidSchema().nullable(),
     leftOut: mockLeftOutSchema,
-    minutes: z.number().int(),
+    minutes: z.int(),
     missionMoment: missionMomentSchema
       .nullable()
       .meta({
         description:
           "Once it's over: what it did to the day's missions, its own (a plan's mock completes the day's mock mission as it's handed in) and its speaking paper's calls', with the bonus when one of them did the last mission. Read from what settlement recorded, so every GET says it while that study day is the learner's (a reload, another device); null before it's over, when it completed none, and after that day",
       }),
-    mistakes: z.array(
-      z.object({ cause: z.enum(MistakeCause).nullable(), count: z.number().int() }),
-    ),
+    mistakes: z.array(z.object({ cause: z.enum(MistakeCause).nullable(), count: z.int() })),
     mockId: uuidSchema()
       .nullable()
       .meta({
         description:
           "The sitting, once it started: GET /v1/me/mistake-practice?mockId= practices a finished mock's mistakes",
       }),
-    number: z.number().int().min(1),
+    number: z.int().min(1),
     pacing: z.enum(["official", "practice"]).optional(),
     passMarks: passMarksSchema
       .nullable()
@@ -224,7 +222,7 @@ export const mockViewResponseSchema = z
       .boolean()
       .meta({ description: "The finished mock has open mistakes with usable practice material" }),
     purpose: mockPurposeSchema,
-    questions: z.number().int(),
+    questions: z.int(),
     reached: reachedSchema.meta({
       description:
         "Once it's over, the belt level and the tenth of Energy it took the learner to, for its result to celebrate on every read; nothing before it's over",

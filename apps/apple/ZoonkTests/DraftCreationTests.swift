@@ -84,8 +84,6 @@ final class DraftCreationTests: XCTestCase {
     XCTAssertEqual(card.value?.goalId, Self.goalID, "The goal was made; its draft opens its setup")
   }
 
-  // MARK: Helpers
-
   private static let draftID = "00000000-0000-4000-8000-0000000000d1"
   private static let goalID = "00000000-0000-4000-8000-0000000000a1"
 

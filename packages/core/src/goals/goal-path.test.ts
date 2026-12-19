@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { session } from "../_test-utils/test-boundaries";
 import { createPathGoals } from "./create-goals";
 import { listCurrentUserGoalPaths } from "./list-current-user-goals";
-import { updatePathGoal } from "./update-goal";
+import { updatePathGoal } from "./update-path-goal";
 
 describe("goal entry points for a path", () => {
   it("creates a goal using database defaults and reads it without study time or a non-exam date", async () => {

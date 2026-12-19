@@ -8,8 +8,6 @@
   "placementtest_elementary": "3ea18af73bdd353bf2e6f48dc47c14b3f3e667afcb38a608bd7c8d95ef892c94",
   "placementtest_finish_later": "a4202289af4c87dece4e694941bf7f0197d893ba6069dafdce27b011fb400d9b",
   "placementtest_first_lesson": "6f60a6966b007ca969da495c32ee738a665afecf0891b4314580f538e8186120",
-  "placementtest_known_one": "863ff9a65e88e904636548aa4b3bab035602a714f8ab7d877cc5165f9020fd6e",
-  "placementtest_known_other": "74380d7de78ed676b16e44b38e285410c6487b047d78fce386065139e7167db4",
   "placementtest_language_level_title": "3afbefc97dbf159679c968f510f235651ac1671835ad850db506b7f98d459ff4",
   "placementtest_leave_test": "caa757be065a93da283a3ae9fb3bc64d50cc52762f55e2246e15bcb86314f6aa",
   "placementtest_lessons_skipped": "c078e301a4cb3eadccd0b3dfd2959fea48d7adb2ba09660e6779e43bc46fa04d",
@@ -72,10 +70,6 @@
     <string name="placementtest_test_out_description">Saltar %1$s si ya lo conoces</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="placementtest_start">Empezar</string>
-    <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
-    <string name="placementtest_known_one">Ya conocías la lección. Se queda en tus repasos.</string>
-    <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
-    <string name="placementtest_known_other">Ya conocías las lecciones. Se quedan en tus repasos.</string>
     <string name="placementtest_retake_tomorrow">Hoy decidiste volver a hacer estas lecciones. Respóndelas de nuevo mañana para saltártelas.</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">Listo</string>

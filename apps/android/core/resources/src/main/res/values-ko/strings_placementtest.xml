@@ -8,8 +8,6 @@
   "placementtest_elementary": "e846e18fc68536d20b13fd58f78cb246b1054c03038965c60fe281c00334a46c",
   "placementtest_finish_later": "f7d0b542cd65478d3fc0b8103fd4a70beb7c9a2d1e0f56b31e0afff5166f1d48",
   "placementtest_first_lesson": "d4156106f0259c9a764de6c24ffb06f84855eb83ea07ed715628bb74752692e3",
-  "placementtest_known_one": "4cd42c596364863fef6fc1af3c2f5fffab64d3254b7a4b965e0eaf9666b79287",
-  "placementtest_known_other": "a776ce044be84d9e85c247df574b8184c8ad839c6f1dbd4d36b649b98a892165",
   "placementtest_language_level_title": "cc2b3b4f629fa79d3c1960b732372fb93e0d025d36030cae442ec429f56d477e",
   "placementtest_leave_test": "8f2dcdf74d8f0bbc98d28e0edb5c11eb819c0cc6a60b5108068f2558b02996f9",
   "placementtest_lessons_skipped": "37faf6fd5ef2a4052aa1045567a6136c8565e249b5a67064ca6ba4a1fcda04de",
@@ -70,10 +68,6 @@
     <string name="placementtest_test_out_description">이미 아는 %1$s 건너뛰기</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="placementtest_start">시작</string>
-    <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
-    <string name="placementtest_known_one">이미 알고 있는 레슨이에요. 계속 복습에 포함돼요.</string>
-    <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
-    <string name="placementtest_known_other">이미 알고 있는 레슨들이에요. 계속 복습에 포함돼요.</string>
     <string name="placementtest_retake_tomorrow">오늘 이 레슨들의 건너뛰기를 취소했어요. 내일 다시 답하면 건너뛸 수 있어요.</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">완료</string>

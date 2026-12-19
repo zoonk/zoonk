@@ -214,10 +214,6 @@ private fun OfferCardFace(
     }
 }
 
-@Composable
-internal fun placementKnownLine(lessons: Int): String =
-    stringResource(if (lessons == 1) R.string.placementtest_known_one else R.string.placementtest_known_other)
-
 /**
  * A result's next lesson, until an Undo puts the skipped lessons back; under its stage's row as the Plan
  * shows it, once the plan has its stage.
