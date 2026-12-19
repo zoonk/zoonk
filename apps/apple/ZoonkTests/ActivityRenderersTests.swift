@@ -484,6 +484,9 @@ final class ActivityRenderersTests: XCTestCase {
       picks, ["discount": ["a"], "tax": ["a", "b"]], "a wrong first pick, then the fix")
     XCTAssertEqual(StepSolver.firstPicks(steps, picks: picks), ["discount": "a", "tax": "a"])
     XCTAssertEqual(StepSolver.picks(steps, answer: .numeric(3.6)), [:])
+    let typed = StepSolver.numeric(3.6, picks: ["discount": ["a"], "tax": ["a"]])
+    XCTAssertEqual(typed.number, 3.6)
+    XCTAssertEqual(StepSolver.currentIndex(steps, picks: StepSolver.picks(steps, answer: typed)), 1)
   }
 
   private func stepSolver() throws -> ActivityStepContent {

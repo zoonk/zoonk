@@ -7,6 +7,7 @@ struct ActivityStepView: View {
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.isPaneSplit) private var isPaneSplit
 
+  @Environment(ActivityWork.self) private var work
   let step: LessonStep
   let content: ActivityStepContent
   let context: LessonStepContext
@@ -130,7 +131,8 @@ struct ActivityStepView: View {
         unit: unit, rule: content.roundedAnswer?.places.map { decimalEntryRule($0) },
         checkedText: checkedText, isRight: context.result?.isCorrect, isLocked: context.isLocked
       ) { number in
-        context.select(number.map { .activity(.numeric($0)) })
+        let picks: StepSolver.Picks? = content.template == "stepSolver" ? work.value("picks") : nil
+        context.select(number.map { .activity(StepSolver.numeric($0, picks: picks)) })
       }
       .id(Self.answerId)
     }

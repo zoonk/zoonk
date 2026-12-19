@@ -66,6 +66,9 @@ enum StepSolver {
   /// A saved answer keeps only each step's first pick. A wrong one was followed by the right one,
   /// since there's no answer until every step is solved.
   static func picks(_ steps: [StepSolverFields.Step], answer: ActivityAnswer?) -> Picks {
+    if answer?.kind == "numeric" {
+      return (try? answer?.value["operations"]?.decode(as: Picks.self)) ?? [:]
+    }
     let pairs = answer?.pairs ?? [:]
 
     return steps.reduce(into: Picks()) { picks, step in
@@ -79,6 +82,15 @@ enum StepSolver {
         picks = adding(picks, stepId: step.id, choiceId: correct)
       }
     }
+  }
+
+  static func numeric(_ value: Double, picks: Picks?) -> ActivityAnswer {
+    guard let picks, !picks.isEmpty else { return .numeric(value) }
+    return ActivityAnswer(
+      value: .object([
+        "kind": .string("numeric"), "value": .number(value),
+        "operations": .object(picks.mapValues { .array($0.map(JSONValue.string)) }),
+      ]))
   }
 
   static func adding(_ picks: Picks, stepId: String, choiceId: String) -> Picks {
@@ -111,9 +123,13 @@ private struct StepSolverCanvas: View {
     if case .checked = context.phase { true } else { false }
   }
 
+  private var target: String? {
+    guard case .numeric(_, _, _, _, _, _, let output) = context.check else { return nil }
+    return output ?? fields.steps.last?.id
+  }
+
   var body: some View {
-    let current =
-      isChecked ? fields.steps.count : StepSolver.currentIndex(fields.steps, picks: picks)
+    let current = StepSolver.currentIndex(fields.steps, picks: picks)
     let maxValue = fields.steps.map { abs($0.value) }.max() ?? 0
 
     VStack(alignment: .leading, spacing: 16) {
@@ -141,15 +157,9 @@ private struct StepSolverCanvas: View {
         number: index + 1, isDone: isDone, isCurrent: isCurrent)
 
       VStack(alignment: .leading, spacing: 10) {
-        Group {
-          if isDone, let correct = step.correct {
-            LessonRichText(correct.text)
-          } else {
-            LessonRichText(step.prompt)
-          }
-        }
-        .typeStyle(isDone || isCurrent ? .body.weight(.semibold) : .body)
-        .foregroundStyle(isDone || isCurrent ? Color(.foreground) : .mutedForeground)
+        LessonRichText(step.prompt)
+          .typeStyle(isDone || isCurrent ? .body.weight(.semibold) : .body)
+          .foregroundStyle(isDone || isCurrent ? Color(.foreground) : .mutedForeground)
 
         if isCurrent, !isChecked {
           VStack(spacing: 8) {
@@ -167,14 +177,16 @@ private struct StepSolverCanvas: View {
             }
           }
 
-          if let lastWrong {
-            FeedbackLine.notQuite(lastWrong.reason)
-              .typeStyle(.body)
-          }
+        }
+        if isCurrent, let lastWrong {
+          FeedbackLine.notQuite(lastWrong.reason).typeStyle(.body)
         }
 
         if isDone, let correct = step.correct {
-          StepSolverWork(step: step, maxValue: maxValue)
+          LessonRichText(correct.text).typeStyle(.note.weight(.medium))
+          if isChecked || step.id != target {
+            StepSolverWork(step: step, maxValue: maxValue)
+          }
           FeedbackLine(
             message: LocalizedStringResource("Right: \(placeholder: .object)", table: "Activities"),
             value: LessonRichText.typeset(correct.reason), color: .successText,
@@ -212,21 +224,18 @@ private struct StepSolverCanvas: View {
     picks = next
 
     if let choice = step.choices.first(where: { $0.id == choiceId }) {
-      announcePolitely(LessonRichText.spoken(choice.isCorrect ? step.math : choice.reason))
+      let showMath = choice.isCorrect && step.id != target
+      announcePolitely(LessonRichText.spoken(showMath ? step.math : choice.reason))
     }
 
-    guard let pairs = StepSolver.firstPicks(fields.steps, picks: next) else {
-      context.setAnswer(nil)
+    if case .numeric = context.check {
+      if let value = context.answer?.number {
+        context.setAnswer(StepSolver.numeric(value, picks: next))
+      }
       return
     }
-
-    switch context.check {
-    case .numeric(_, _, _, _, _, _, let output):
-      let target = output.flatMap { id in fields.steps.first { $0.id == id } } ?? fields.steps.last
-      context.setAnswer(target.map { .numeric($0.value) })
-    default:
-      context.setAnswer(.assignment(pairs))
-    }
+    context.setAnswer(
+      StepSolver.firstPicks(fields.steps, picks: next).map(ActivityAnswer.assignment))
   }
 }
 
