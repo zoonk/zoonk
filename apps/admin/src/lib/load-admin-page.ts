@@ -17,8 +17,12 @@ export async function loadAdminPage<Result extends { total: number }>({
   const result = await load({ offset: (page - 1) * limit, page });
   const totalPages = Math.ceil(result.total / limit);
 
-  if (page <= Math.max(totalPages, 1)) {
+  if (page <= totalPages) {
     return { ...result, page, totalPages };
+  }
+
+  if (totalPages === 0) {
+    return { ...result, page: 1, totalPages };
   }
 
   const lastPage = await load({ offset: (totalPages - 1) * limit, page: totalPages });
