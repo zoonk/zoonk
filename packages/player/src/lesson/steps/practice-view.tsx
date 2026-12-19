@@ -92,6 +92,18 @@ function Debrief({
   );
 }
 
+function practiceTitle({ template, fields, check }: Props["content"], title: Props["title"]) {
+  if (
+    template === "formulaModel" &&
+    check.kind === "numeric" &&
+    fields.variables.some(({ control }) => control === "answer")
+  ) {
+    return check.question;
+  }
+
+  return title;
+}
+
 function PracticeTask(props: Props) {
   const t = useExtracted();
   const { actions, screen, state } = useLessonPlayer();
@@ -129,7 +141,7 @@ function PracticeTask(props: Props) {
           {...props}
           isLocked={props.isLocked || state.phase === "checking"}
           restored={screen.notebook && checked && renderer.restoreOnServer}
-          title={solution ? t("Solution") : result?.title}
+          title={solution ? t("Solution") : practiceTitle(content, result?.title)}
           before={
             screen.notebook &&
             !checked && <LessonContext>{content.practice?.bridge.text}</LessonContext>

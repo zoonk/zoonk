@@ -19,7 +19,7 @@ import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-
 import { fillBlankSentence } from "../player/contracts/check-answer";
 import { checkStepAnswer } from "../player/contracts/check-step-answer";
 import { type SerializedStep } from "../player/contracts/prepare-lesson-data";
-import { gradeExploration, revealPractice } from "./_utils/grade-practice";
+import { gradeExploration, modelReading, revealPractice } from "./_utils/grade-practice";
 import { type LessonStepAnswer } from "./contract";
 import {
   type PlayableLanguageStep,
@@ -172,9 +172,14 @@ function gradeActivity({
       value: number,
     });
 
-  return {
+  const reading = modelReading(step, answer.answer, value, language) ?? {
     answerText: write(value, getCheckedAnswerDigits({ content: step.content, isCorrect, value })),
-    correctAnswer: isCorrect ? null : write(rounded?.value ?? check.answer, rounded?.places),
+    correctAnswer: write(rounded?.value ?? check.answer, rounded?.places),
+  };
+
+  return {
+    answerText: reading.answerText,
+    correctAnswer: isCorrect ? null : reading.correctAnswer,
     expected: getActivityExpected(step.content),
     feedback: check.explanation,
     isCorrect,

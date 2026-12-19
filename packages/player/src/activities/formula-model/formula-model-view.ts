@@ -231,7 +231,7 @@ export function useModelReadouts({
   const format = useFormatNumber();
 
   function changeNote({ before, change, output }: Readout) {
-    if (!change) {
+    if (!change || output.states) {
       return null;
     }
 

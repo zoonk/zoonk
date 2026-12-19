@@ -76000,6 +76000,28 @@
                       "type": "string",
                       "minLength": 1,
                       "description": "Aim for 16 characters or fewer."
+                    },
+                    "states": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 40 characters or fewer."
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -76107,6 +76129,35 @@
                       "type": "string",
                       "minLength": 1,
                       "description": "Aim for 16 characters or fewer."
+                    },
+                    "choices": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 40 characters or fewer."
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "control": {
+                      "type": "string",
+                      "enum": [
+                        "stepper",
+                        "answer"
+                      ]
                     }
                   },
                   "required": [
@@ -80397,6 +80448,28 @@
                       "type": "string",
                       "minLength": 1,
                       "description": "Aim for 16 characters or fewer."
+                    },
+                    "states": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 40 characters or fewer."
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -80504,6 +80577,35 @@
                       "type": "string",
                       "minLength": 1,
                       "description": "Aim for 16 characters or fewer."
+                    },
+                    "choices": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 40 characters or fewer."
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "control": {
+                      "type": "string",
+                      "enum": [
+                        "stepper",
+                        "answer"
+                      ]
                     }
                   },
                   "required": [
@@ -88669,6 +88771,28 @@
                       "type": "string",
                       "minLength": 1,
                       "description": "Aim for 16 characters or fewer."
+                    },
+                    "states": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 40 characters or fewer."
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -88776,6 +88900,35 @@
                       "type": "string",
                       "minLength": 1,
                       "description": "Aim for 16 characters or fewer."
+                    },
+                    "choices": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Aim for 40 characters or fewer."
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "control": {
+                      "type": "string",
+                      "enum": [
+                        "stepper",
+                        "answer"
+                      ]
                     }
                   },
                   "required": [

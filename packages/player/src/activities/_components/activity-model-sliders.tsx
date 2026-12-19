@@ -1,19 +1,14 @@
 "use client";
 
+import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { useExtracted } from "next-intl";
 import { type ModelValues } from "../_utils/formula-model";
+import { ActivitySelectGrid, ActivitySelectGridItem } from "./activity-select-grid";
 import { ActivitySlider } from "./activity-slider";
+import { ActivityStepper } from "./activity-stepper";
 
-type Variable = {
-  initial: number;
-  label: string;
-  max: number;
-  min: number;
-  name: string;
-  step: number;
-  unit?: string;
-};
+type Variable = ActivityContentFor<"formulaModel">["fields"]["variables"][number];
 
 export function ActivityModelSliders({
   baseline,
@@ -28,7 +23,7 @@ export function ActivityModelSliders({
   disabled: boolean;
   onChange: (name: string, value: number) => void;
   plot?: { name: string; left: number; right: number };
-  output: { label: string; value: string };
+  output: { label: string; value: string } | undefined;
   values: ModelValues;
   variables: readonly Variable[];
 }) {
@@ -40,6 +35,53 @@ export function ActivityModelSliders({
       {variables.map((variable) => {
         const value = values[variable.name] ?? variable.initial;
         const formatInput = (input: number) => format(input, { unit: variable.unit });
+
+        if (variable.choices) {
+          return (
+            <div key={variable.name} className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium">{variable.label}</span>
+              <ActivitySelectGrid
+                label={variable.label}
+                columns={variable.choices.length === 3 ? 3 : 2}
+              >
+                {variable.choices.map((choice) => (
+                  <ActivitySelectGridItem
+                    key={choice.value}
+                    className="wrap-anywhere"
+                    disabled={disabled}
+                    isSelected={choice.value === value}
+                    onToggle={() => onChange(variable.name, choice.value)}
+                  >
+                    {choice.label}
+                  </ActivitySelectGridItem>
+                ))}
+              </ActivitySelectGrid>
+            </div>
+          );
+        }
+
+        if (variable.control === "stepper") {
+          return (
+            <div key={variable.name} className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm font-medium">{variable.label}</span>
+              <ActivityStepper
+                label={variable.label}
+                decrease={
+                  !disabled && value > variable.min
+                    ? () => onChange(variable.name, value - variable.step)
+                    : undefined
+                }
+                increase={
+                  !disabled && value < variable.max
+                    ? () => onChange(variable.name, value + variable.step)
+                    : undefined
+                }
+              >
+                {formatInput(value)}
+              </ActivityStepper>
+            </div>
+          );
+        }
 
         const start = formatInput(baseline?.[variable.name] ?? value);
         const current = formatInput(value);
@@ -68,11 +110,15 @@ export function ActivityModelSliders({
             step={variable.step}
             value={value}
             valueLabel={reading}
-            valueText={t("{input}. {output}: {value}", {
-              input: reading,
-              output: output.label,
-              value: output.value,
-            })}
+            valueText={
+              output
+                ? t("{input}. {output}: {value}", {
+                    input: reading,
+                    output: output.label,
+                    value: output.value,
+                  })
+                : reading
+            }
           />
         );
       })}

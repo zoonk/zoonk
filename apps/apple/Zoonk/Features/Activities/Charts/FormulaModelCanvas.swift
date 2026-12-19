@@ -11,9 +11,20 @@ struct FormulaModelCanvas: View {
   @ActivityState private var localSliders: [String: Double]
   @ActivityState private var localEvents: [String: Double]
 
+  private var entry: FormulaModelFields.Variable? {
+    fields.variables.first { $0.control == .answer }
+  }
+
+  private var enhanced: Bool {
+    fields.variables.contains { $0.control != nil || $0.choices != nil }
+      || fields.outputs.contains { $0.states != nil }
+  }
+
   private var sliders: [String: Double] {
     guard let values = context.answer?.positions else { return localSliders }
-    return fields.startingValues.merging(values.filter { fields.startingValues[$0.key] != nil }) {
+    return fields.startingValues.merging(
+      values.filter { fields.startingValues[$0.key] != nil && $0.key != entry?.name }
+    ) {
       $1
     }
   }
@@ -57,7 +68,7 @@ struct FormulaModelCanvas: View {
   }
 
   private func board(_ view: FormulaModelView) -> some View {
-    let readouts = view.readouts()
+    let readouts = view.readouts().filter { entry == nil || !$0.isPrimary }
 
     return ChartsCanvas {
       if let title = fields.title {
@@ -86,7 +97,7 @@ struct FormulaModelCanvas: View {
         )
       }
 
-      readoutGrid(readouts)
+      if !readouts.isEmpty { readoutGrid(readouts) }
 
       if let shapes = fields.shapes {
         let items = shapes.draw(events.merging(sliders) { $1 }) ?? []
@@ -110,12 +121,37 @@ struct FormulaModelCanvas: View {
         chart(view)
       }
 
-      if let baseline = view.baseline {
+      if !enhanced, let baseline = view.baseline {
         legend(baseline.kind, activeLabels: view.activeLabels)
       }
 
-      ForEach(fields.variables, id: \.name) { variable in
-        slider(variable, view: view)
+      ForEach(fields.variables.filter { $0.control != .answer }, id: \.name) { variable in
+        control(variable, view: view)
+      }
+      if let entry, case .numeric(_, let expected, let tolerance, _, _, _, _) = context.check {
+        VStack(alignment: .leading, spacing: 8) {
+          Text(verbatim: entry.label).typeStyle(.body.weight(.medium))
+          NumericAnswerField(
+            question: entry.label, value: context.answer?.positions?[entry.name],
+            expected: expected,
+            tolerance: tolerance, unit: entry.unit, rule: nil, checkedText: nil, isRight: nil,
+            isLocked: isChecked || context.preview
+          ) { value in
+            var inputs = sliders.merging(events) { $1 }
+            inputs[entry.name] = value
+            context.setAnswer(.controls(inputs))
+          }
+          if let value = context.answer?.positions?[entry.name],
+            !(entry.min...entry.max).contains(value)
+              || !ChartsMath.isMultiple(value - entry.min, of: entry.step)
+          {
+            let from = ActivityNumberFormat.format(entry.min)
+            let next = ActivityNumberFormat.format(entry.min + entry.step)
+            let to = ActivityNumberFormat.format(entry.max)
+            Text(verbatim: "\(from), \(next), …, \(to)").typeStyle(.note).foregroundStyle(
+              .destructiveText)
+          }
+        }
       }
     }
     .accessibilityElement(children: .contain)
@@ -315,6 +351,46 @@ struct FormulaModelCanvas: View {
     .accessibilityHidden(true)
   }
 
+  @ViewBuilder private func control(_ variable: FormulaModelFields.Variable, view: FormulaModelView)
+    -> some View
+  {
+    let value = sliders[variable.name] ?? variable.initial
+    if let choices = variable.choices {
+      VStack(alignment: .leading, spacing: 6) {
+        Text(verbatim: variable.label).typeStyle(.body.weight(.medium))
+        LazyVGrid(
+          columns: Array(repeating: GridItem(.flexible()), count: choices.count == 3 ? 3 : 2)
+        ) {
+          ForEach(choices, id: \.value) { choice in
+            Button {
+              update(sliders.merging([variable.name: choice.value]) { $1 }, events)
+            } label: {
+              Text(verbatim: choice.label)
+            }
+            .buttonStyle(ChartsChoiceStyle(state: choice.value == value ? .selected : .plain))
+            .accessibilityAddTraits(choice.value == value ? .isSelected : [])
+          }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: variable.label))
+        .disabled(isChecked || context.preview)
+      }
+    } else if variable.control == .stepper {
+      AccessibilityStack(alignment: .center, spacing: 12, stackedSpacing: 4) {
+        Text(verbatim: variable.label).typeStyle(.body.weight(.medium)).frame(
+          maxWidth: .infinity, alignment: .leading)
+        ActivityStepper(
+          label: variable.label, formatted: ActivityNumberFormat.format(value, unit: variable.unit),
+          value: value, min: variable.min, max: variable.max, step: variable.step
+        ) { next in
+          update(sliders.merging([variable.name: next]) { $1 }, events)
+        }.disabled(isChecked || context.preview)
+      }
+    } else {
+      slider(variable, view: view)
+    }
+  }
+
   private func slider(_ variable: FormulaModelFields.Variable, view: FormulaModelView) -> some View
   {
     let value = sliders[variable.name] ?? variable.initial
@@ -323,7 +399,9 @@ struct FormulaModelCanvas: View {
     let current = ActivityNumberFormat.format(value, unit: variable.unit)
     let reading = start == current ? current : "\(start) → \(current)"
     let output =
-      view.chartedNow.map { ActivityNumberFormat.format($0, unit: view.charted.unit) } ?? ""
+      view.charted.states?.first { $0.value == view.chartedNow }?.label ?? view.chartedNow.map {
+        ActivityNumberFormat.format($0, unit: view.charted.unit)
+      } ?? ""
 
     return VStack(alignment: .leading, spacing: 4) {
       AccessibilityStack(alignment: .firstTextBaseline, spacing: 8, stackedSpacing: 2) {
@@ -351,10 +429,12 @@ struct FormulaModelCanvas: View {
       .padding(.leading, variable.name == view.axis.name ? max(axisStart - thumbRadius, 0) : 0)
       .disabled(isChecked)
       .accessibilityValue(
-        Text(
-          "\(reading). \(view.charted.label): \(output)",
-          tableName: "ActivitiesCharts",
-          comment: "A model slider's spoken value with the output it drives"))
+        entry != nil
+          ? Text(verbatim: reading)
+          : Text(
+            "\(reading). \(view.charted.label): \(output)",
+            tableName: "ActivitiesCharts",
+            comment: "A model slider's spoken value with the output it drives"))
 
       if fields.shapes != nil || variable.name != view.axis.name {
         ChartsSliderScale(
@@ -366,7 +446,9 @@ struct FormulaModelCanvas: View {
 
   private func update(_ nextSliders: [String: Double], _ nextEvents: [String: Double]) {
     if context.isPractice, case .numeric = context.check {
-      context.setAnswer(.controls(nextSliders.merging(nextEvents) { $1 }))
+      var inputs = nextSliders.merging(nextEvents) { $1 }
+      if let entry { inputs[entry.name] = context.answer?.positions?[entry.name] }
+      context.setAnswer(.controls(inputs))
       return
     }
     localSliders = nextSliders

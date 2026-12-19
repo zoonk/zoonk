@@ -98,6 +98,8 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityExpectedFormulaTolerance
 import com.zoonk.api.models.ActivityRoundedAnswer
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentFormulaModelValue
+import com.zoonk.api.models.TutorActivityFormulaModelFieldsVariablesInner.Control
 import kotlin.math.abs
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
 import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as InteractionCheckValue
@@ -178,10 +180,12 @@ internal fun ActivityView(
     val onAnswerChange = { next: ActivityAnswer? -> if (!locked) actions.select(next?.let(LessonAnswer::Activity)) }
     val ownsAnswer = canvasOwnsAnswer(frame.template) || frame.usesControls
     val rounded = content.roundedAnswer
+    val model = (content.content as? PlayableLibraryStepActivityContentFormulaModelValue)?.value
+    val asksForNumber = model?.fields?.variables?.any { it.control == Control.ANSWER } == true
     val numericQuestion =
         (frame.check as? NumericCheckValue)?.value?.question?.takeIf {
             frame.template == "guessReveal" ||
-                frame.template == "beforeAfter"
+                frame.template == "beforeAfter" || asksForNumber
         }
     val check: @Composable () -> Unit = {
         if (!ownsAnswer) {
@@ -252,7 +256,7 @@ internal fun ActivityView(
                         preview && practice != null -> practice.bridge.title
                         solution -> stringResource(R.string.activities_code_solution)
                         step.exploration && result != null -> stringResource(R.string.player_full)
-                        practice != null -> frame.prompt
+                        practice != null && !asksForNumber -> frame.prompt
                         else -> numericQuestion ?: frame.prompt
                     }
                 if (preview) Eyebrow(stringResource(R.string.player_in_practice))

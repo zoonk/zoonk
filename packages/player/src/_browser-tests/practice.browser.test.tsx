@@ -19,6 +19,110 @@ function button(name: string | RegExp) {
 }
 
 describe("Hands-on practice", () => {
+  it("grades the selected position and typed measurement only after both are supplied", async () => {
+    const content = {
+      check: {
+        answer: 2.5,
+        explanation: "Two and a half guide lengths.",
+        inputs: [
+          { name: "cover", value: 1 },
+          { name: "length", value: 2.5 },
+        ],
+        kind: "numeric" as const,
+        output: "record",
+        question: "How long?",
+        tolerance: { kind: "absolute" as const, value: 0 },
+        unit: "cm",
+      },
+      fields: {
+        outputs: [
+          { formula: "cover*length", id: "record", label: "Measurement" },
+          {
+            formula: "cover",
+            id: "strip",
+            label: "Strip",
+            states: [
+              { label: "Hidden", value: 0 },
+              { label: "Exposed", value: 1 },
+            ],
+          },
+        ],
+        shapes: {
+          alt: "A strip under a cover and a movable guide",
+          items: [
+            { kind: "line" as const, opacity: "cover", x: "20", x2: "70", y: "40", y2: "40" },
+            { kind: "line" as const, x: "20*guide", x2: "20*guide+20", y: "55", y2: "55" },
+          ],
+        },
+        variables: [
+          {
+            choices: [
+              { label: "Lift", value: 1 },
+              { label: "Lower", value: 0 },
+            ],
+            initial: 0,
+            label: "Cover",
+            max: 1,
+            min: 0,
+            name: "cover",
+            step: 1,
+          },
+          {
+            control: "stepper" as const,
+            initial: 1,
+            label: "Guide",
+            max: 4,
+            min: 1,
+            name: "guide",
+            step: 1,
+          },
+          {
+            control: "answer" as const,
+            initial: 0,
+            label: "Length",
+            max: 10,
+            min: 0,
+            name: "length",
+            step: 0.5,
+            unit: "cm",
+          },
+        ],
+      },
+      practice: activityContentFixtures.sheet.practice,
+      prompt: "Measure the exposed strip",
+      template: "formulaModel" as const,
+    };
+
+    renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
+    await button(/^Start/u).click();
+
+    await expect.element(page.getByText("How long?", { exact: true })).toBeVisible();
+
+    const field = page.getByRole("textbox", { name: "Length" });
+    await button("Lift").click();
+
+    await expect.element(page.getByText("Exposed", { exact: true })).toBeVisible();
+    await expect.element(field).toHaveValue("");
+    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
+
+    await field.fill("24");
+
+    await expect.element(page.getByText("Exposed", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("0, 0.5, …, 10")).toBeVisible();
+    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
+
+    await field.clear();
+    await button("Increase Guide").click();
+
+    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
+
+    await field.fill("2.5");
+    await button("Increase Guide").click();
+    await button(/^Check/u).click();
+
+    await expect.element(page.getByText("Two and a half guide lengths.")).toBeVisible();
+  });
+
   it("allows a tiny district by name, keeps a partial map ungraded and shows both picks on a miss", async () => {
     const content = {
       ...regionPractice,

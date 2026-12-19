@@ -129,6 +129,28 @@ public enum LessonGrading {
           isNumericAnswerRight(
             value, expected: expected, tolerance: tolerance, minTolerance: content.minTolerance)
         }
+      if content.template == "formulaModel",
+        let fields = try? content.fields(as: FormulaModelFields.self),
+        case .numeric(_, _, _, _, _, let inputs, let output) = content.check
+      {
+        if let entry = fields.variables.first(where: { $0.control == .answer }),
+          let typed = answer.positions?[entry.name],
+          let target = inputs?.first(where: { $0.name == entry.name })?.value
+        {
+          return LocalGrade(
+            isCorrect: isCorrect,
+            answerText: ActivityNumberFormat.format(typed, unit: entry.unit, locale: locale),
+            correctAnswer: isCorrect || typed == target
+              ? nil : ActivityNumberFormat.format(target, unit: entry.unit, locale: locale),
+            feedback: explanation)
+        }
+        if let states = (fields.outputs.first { $0.id == output } ?? fields.outputs.first)?.states {
+          return LocalGrade(
+            isCorrect: isCorrect, answerText: states.first { $0.value == value }?.label,
+            correctAnswer: isCorrect ? nil : states.first { $0.value == expected }?.label,
+            feedback: explanation)
+        }
+      }
       let checked = checkedNumber(value, in: content, isCorrect: isCorrect)
       let right = content.roundedAnswer ?? ActivityRoundedAnswer(places: nil, value: expected)
       let rightDigits =

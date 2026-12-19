@@ -3,7 +3,6 @@ import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { niceTicks } from "@zoonk/utils/plot-scale";
 import { useExtracted, useFormatter } from "next-intl";
-import { z } from "zod";
 import { ActivityCanvas, ActivityCanvasLabel } from "../_components/activity-canvas";
 import { ActivityFormulaChart } from "../_components/activity-formula-chart";
 import { ActivityModelSliders } from "../_components/activity-model-sliders";
@@ -11,8 +10,6 @@ import { ActivityOutputReadouts } from "../_components/activity-output-readouts"
 import { computeActivityValue } from "../_utils/compute-activity-value";
 import { type ModelValues } from "../_utils/formula-model";
 import { tickLabels } from "../_utils/plot-ticks";
-import { controlAnswer, controlPositions } from "../_utils/practice-controls";
-import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { FormulaModelDescription } from "./formula-model-description";
 import { FormulaModelEvents, FormulaModelLegend } from "./formula-model-events";
@@ -21,15 +18,10 @@ import {
   changeFormat,
   modelOutputFormat,
   modelView,
-  startingModel,
   useModelReadouts,
 } from "./formula-model-view";
+import { ModelAnswer, useModelControls } from "./model-controls";
 import { ModelShapes } from "./model-shapes";
-
-const localSchema = z.object({
-  events: z.record(z.string(), z.number()),
-  sliders: z.record(z.string(), z.number()),
-});
 
 type FormulaModelProps = ActivityRendererProps<"formulaModel">;
 type Content = FormulaModelProps["content"];
@@ -158,19 +150,18 @@ function FormulaModelBoard({
 }: FormulaModelProps & { axis: Fields["variables"][number]; charted: Output }) {
   const formatter = useFormatter();
   const format = useFormatNumber();
-  const { check, fields } = content;
+  const { fields } = content;
 
-  const [local, setLocal] = usePracticeState("local", localSchema, () =>
-    startingModel({ content, phase }),
-  );
+  const { controls, enhanced, entry, events, sliders, typed, update } = useModelControls({
+    answer,
+    content,
+    onAnswerChange,
+    phase,
+  });
 
-  const model =
-    content.practice && check.kind === "numeric"
-      ? startingModel({ content, phase, positions: controlPositions(answer) })
-      : local;
-
-  const { events, sliders } = model;
   const isChecked = phase === "checked";
+  const disabled = isChecked || preview;
+  const hasEvents = Boolean(fields.events?.length);
 
   const outputAt = (output: Output, at: ModelValues) =>
     computeActivityValue(content, { inputs: at, output: output.id });
@@ -180,24 +171,10 @@ function FormulaModelBoard({
   const formatOutput = (output: Output, value: number | null) =>
     value === null
       ? ""
-      : format(value, output.id === charted.id ? answerFormat : { unit: output.unit });
+      : (output.states?.find((state) => state.value === value)?.label ??
+        format(value, output.id === charted.id ? answerFormat : { unit: output.unit }));
 
   const formatX = (value: number) => format(value, { unit: axis.unit });
-
-  function update(nextSliders: ModelValues, nextEvents: ModelValues) {
-    if (content.practice && check.kind === "numeric") {
-      onAnswerChange(controlAnswer({ ...nextSliders, ...nextEvents }));
-      return;
-    }
-
-    setLocal({ events: nextEvents, sliders: nextSliders });
-
-    if (check.kind === "numeric") {
-      const inputs = { ...nextSliders, ...nextEvents };
-      const value = computeActivityValue(content, { inputs, output: check.output });
-      onAnswerChange(value === null ? null : { kind: "numeric", value });
-    }
-  }
 
   const view = modelView({ axis, charted, content, events, outputAt, sliders });
 
@@ -210,24 +187,31 @@ function FormulaModelBoard({
   });
 
   const axisLabels = { format: labels.format, left: labels.room, right: THUMB_RADIUS, ticks };
-  const readouts = useModelReadouts({ charted, formatOutput, view });
+
+  const readouts = useModelReadouts({ charted, formatOutput, view }).filter(
+    (item) => !entry || !item.isPrimary,
+  );
 
   return (
     <ActivityCanvas labelId={labelId}>
       {fields.title && <ActivityCanvasLabel>{fields.title}</ActivityCanvasLabel>}
 
-      {fields.events && fields.events.length > 0 && (
+      {hasEvents && (
         <FormulaModelEvents
-          disabled={isChecked || preview}
-          events={fields.events}
+          disabled={disabled}
+          events={fields.events ?? []}
           onToggle={(name) => update(sliders, { ...events, [name]: events[name] === 1 ? 0 : 1 })}
           values={events}
         />
       )}
 
-      <ActivityOutputReadouts
-        items={readouts.map((item) => ({ ...item, note: item.note ?? "\u00A0" }))}
-      />
+      {readouts.length > 0 && (
+        <ActivityOutputReadouts
+          items={
+            enhanced ? readouts : readouts.map((item) => ({ ...item, note: item.note ?? "\u00A0" }))
+          }
+        />
+      )}
 
       {fields.shapes ? (
         <ModelShapes shapes={fields.shapes} values={{ ...events, ...sliders }} />
@@ -245,21 +229,35 @@ function FormulaModelBoard({
         />
       )}
 
-      <ActivityModelSliders
-        baseline={view.readoutBaseline?.values}
-        plot={
-          fields.shapes
-            ? undefined
-            : { left: axisLabels.left, name: axis.name, right: axisLabels.right }
-        }
-        disabled={isChecked || preview}
-        onChange={(name, value) => update({ ...sliders, [name]: value }, events)}
-        output={{ label: charted.label, value: formatOutput(charted, view.chartedNow) }}
-        values={sliders}
-        variables={fields.variables}
-      />
+      {controls.length > 0 && (
+        <ActivityModelSliders
+          baseline={view.readoutBaseline?.values}
+          plot={
+            fields.shapes
+              ? undefined
+              : { left: axisLabels.left, name: axis.name, right: axisLabels.right }
+          }
+          disabled={disabled}
+          onChange={(name, value) => update({ ...sliders, [name]: value }, events)}
+          output={
+            entry
+              ? undefined
+              : { label: charted.label, value: formatOutput(charted, view.chartedNow) }
+          }
+          values={sliders}
+          variables={controls}
+        />
+      )}
+      {entry && (
+        <ModelAnswer
+          disabled={disabled}
+          variable={entry}
+          value={typed}
+          onChange={(value) => update(sliders, events, value)}
+        />
+      )}
 
-      {view.baseline && (
+      {!enhanced && view.baseline && (
         <FormulaModelLegend activeLabels={activeLabels} kind={view.baseline.kind} />
       )}
 
@@ -271,7 +269,7 @@ function FormulaModelBoard({
             ? { x: formatX(view.compared.x), y: formatOutput(charted, view.compared.y) }
             : null
         }
-        events={fields.events && fields.events.length > 0 ? activeLabels : null}
+        events={hasEvents ? activeLabels : null}
         output={charted.label}
         readouts={readouts}
       />

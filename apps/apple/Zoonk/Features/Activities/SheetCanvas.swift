@@ -64,13 +64,14 @@ private struct SheetCanvas: View {
             let value = values[row.id] ?? row.initial
             line(Text(verbatim: row.label)) {
               if let edit = row.edit, !checked, !context.preview {
-                HStack(spacing: 0) {
-                  change(row, value: value, delta: -edit.step, disabled: value <= edit.min)
-                  Text(verbatim: format(value)).typeWeight(.medium).frame(minWidth: 76)
-                    .accessibilityLabel(Text(verbatim: row.label)).accessibilityValue(
-                      Text(verbatim: format(value)))
-                  change(row, value: value, delta: edit.step, disabled: value >= edit.max)
-                }.overlay { RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(Color.border) }
+                ActivityStepper(
+                  label: row.label, formatted: format(value), value: value,
+                  min: edit.min, max: edit.max, step: edit.step
+                ) { amount in
+                  var next = inputs
+                  next[row.id] = (amount * 100).rounded() / 100
+                  context.setAnswer(.controls(next))
+                }
               } else {
                 Text(verbatim: format(value))
               }
@@ -107,27 +108,6 @@ private struct SheetCanvas: View {
     Divider()
   }
 
-  private func change(_ row: SheetFields.Row, value: Double, delta: Double, disabled: Bool)
-    -> some View
-  {
-    Button {
-      var next = inputs
-      next[row.id] = ((value + delta) * 100).rounded() / 100
-      context.setAnswer(.controls(next))
-    } label: {
-      Image(systemName: delta > 0 ? "plus" : "minus").frame(width: 44, height: 44).contentShape(
-        Rectangle())
-    }.buttonStyle(.plain).disabled(disabled)
-      .accessibilityLabel(
-        delta > 0
-          ? Text(
-            "Increase \(row.label)", tableName: "Activities",
-            comment: "Increase a plan row by one step")
-          : Text(
-            "Decrease \(row.label)", tableName: "Activities",
-            comment: "Decrease a plan row by one step"))
-  }
-
   private func allocation(_ values: [String: Double], left: Double) -> some View {
     let assigned = values.values.reduce(0, +)
     let used = fields.total - left
@@ -162,4 +142,41 @@ private struct SheetCanvas: View {
           "\(format(used)) of \(format(fields.total)) allocated", tableName: "Activities",
           comment: "Allocated and available amounts on the bar"))
   }
+}
+
+struct ActivityStepper: View {
+  let label: String
+  let formatted: String
+  let value: Double
+  let min: Double
+  let max: Double
+  let step: Double
+  let onChange: (Double) -> Void
+
+  var body: some View {
+    HStack(spacing: 0) {
+      change(-step, disabled: value <= min)
+      Text(verbatim: formatted).typeWeight(.medium).frame(minWidth: 76)
+        .accessibilityLabel(Text(verbatim: label)).accessibilityValue(Text(verbatim: formatted))
+      change(step, disabled: value >= max)
+    }.overlay { RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(Color.border) }
+  }
+
+  private func change(_ delta: Double, disabled: Bool) -> some View {
+    Button {
+      onChange(value + delta)
+    } label: {
+      Image(systemName: delta > 0 ? "plus" : "minus").frame(width: 44, height: 44).contentShape(
+        Rectangle())
+    }.buttonStyle(.plain).disabled(disabled)
+      .accessibilityLabel(
+        delta > 0
+          ? Text(
+            "Increase \(label)", tableName: "Activities",
+            comment: "Increase a plan row by one step")
+          : Text(
+            "Decrease \(label)", tableName: "Activities",
+            comment: "Decrease a plan row by one step"))
+  }
+
 }

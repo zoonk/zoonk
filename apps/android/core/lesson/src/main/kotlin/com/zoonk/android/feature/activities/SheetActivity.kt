@@ -132,25 +132,14 @@ private fun Amount(
         if (edit == null) {
             Text(formatted, color = color, style = style)
         } else {
-            Row(
-                Modifier.border(1.dp, colors.outlineVariant, RoundedCornerShape(ZoonkRadius.xl)),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = { change((value.cents - edit.step.cents) / 100.0) }, enabled = !locked && value > edit.min) {
-                    Icon(painterResource(R.drawable.ic_remove), stringResource(R.string.player_decrease, label))
-                }
-                Text(
-                    formatted,
-                    Modifier.widthIn(min = 72.dp).weight(1f, fill = false).semantics {
-                        liveRegion = LiveRegionMode.Polite
-                    },
-                    textAlign = TextAlign.Center,
-                    style = style,
-                )
-                IconButton(onClick = { change((value.cents + edit.step.cents) / 100.0) }, enabled = !locked && value < edit.max) {
-                    Icon(painterResource(R.drawable.ic_add), stringResource(R.string.player_increase, label))
-                }
-            }
+            ActivityStepper(
+                label,
+                formatted,
+                !locked && value > edit.min,
+                !locked && value < edit.max,
+                decrease = { change((value.cents - edit.step.cents) / 100.0) },
+                increase = { change((value.cents + edit.step.cents) / 100.0) },
+            )
         }
     }
     HorizontalDivider()
@@ -186,6 +175,36 @@ private fun Allocation(
                     part.background(MaterialTheme.zoonk.vizHighlight, shape)
                 },
             )
+        }
+    }
+}
+
+@Composable
+internal fun ActivityStepper(
+    label: String,
+    formatted: String,
+    canDecrease: Boolean,
+    canIncrease: Boolean,
+    decrease: () -> Unit,
+    increase: () -> Unit,
+) {
+    Row(
+        Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(ZoonkRadius.xl)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = { decrease() }, enabled = canDecrease) {
+            Icon(painterResource(R.drawable.ic_remove), stringResource(R.string.player_decrease, label))
+        }
+        Text(
+            formatted,
+            Modifier.widthIn(min = 72.dp).weight(1f, fill = false).semantics {
+                liveRegion = LiveRegionMode.Polite
+            },
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodyLarge.withTabularFigures(),
+        )
+        IconButton(onClick = { increase() }, enabled = canIncrease) {
+            Icon(painterResource(R.drawable.ic_add), stringResource(R.string.player_increase, label))
         }
     }
 }

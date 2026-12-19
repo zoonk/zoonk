@@ -18,7 +18,7 @@ extension FormulaModelView {
       let change = shownChange(output, value, before)
       var note: String?
 
-      if let before, let change {
+      if output.states == nil, let before, let change {
         note =
           readoutBaseline?.kind == .whatIf
           ? String(
@@ -32,7 +32,8 @@ extension FormulaModelView {
 
       return Readout(
         id: output.id, label: output.label,
-        value: value.map { ActivityNumberFormat.format($0, unit: output.unit) } ?? "", note: note,
+        value: output.states?.first(where: { $0.value == value })?.label
+          ?? value.map { ActivityNumberFormat.format($0, unit: output.unit) } ?? "", note: note,
         isPrimary: output.id == charted.id)
     }
   }

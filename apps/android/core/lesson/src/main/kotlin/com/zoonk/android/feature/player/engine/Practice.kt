@@ -4,6 +4,7 @@ import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.activities.complete
 import com.zoonk.android.feature.activities.controls
 import com.zoonk.android.feature.activities.geometry.UnitCircleAngle
+import com.zoonk.android.feature.activities.isMultiple
 import com.zoonk.android.feature.activities.math.Interval
 import com.zoonk.android.feature.activities.math.formulaValue
 import com.zoonk.android.feature.activities.math.percentBetween
@@ -18,6 +19,7 @@ import com.zoonk.api.ApiRequestJson
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.PracticeDraft
+import com.zoonk.api.models.TutorActivityFormulaModelFieldsVariablesInner.Control
 import kotlin.math.abs
 import com.zoonk.api.models.PlayableLibraryStepActivityContent as Canvas
 
@@ -43,6 +45,11 @@ fun StepContent.Activity.practiceValue(answer: ActivityAnswer?): Double? {
                 inputs.keys != (fields.variables.map { it.name } + fields.events.orEmpty().map { it.name }).toSet()
             ) {
                 return null
+            }
+            val entry = fields.variables.firstOrNull { it.control == Control.ANSWER }
+            if (entry != null && answer != null) {
+                val value = inputs[entry.name] ?: return null
+                if (!isMultiple(value - entry.min, entry.step)) return null
             }
             formulaValue(fields, inputs, numeric.output)
         }
