@@ -57,7 +57,11 @@ const storedUnderstandingSchema = z.discriminatedUnion("route", [
   z.strictObject({ goals: z.array(understoodGoalSchema).min(1), route: z.literal("goals") }),
 ]) satisfies z.ZodType<GoalUnderstanding>;
 
-/** A conversation has no turn limit and can outgrow the database's unique index. */
+/**
+ * The learner's first words match however they're cased or accented; an answer matches only as
+ * typed, since "avó" and "avô" are different people. A conversation has no turn limit and can
+ * outgrow the database's unique index.
+ */
 export function readingKey({
   prompt,
   clarifications: value,
@@ -66,11 +70,14 @@ export function readingKey({
   clarifications: unknown;
 }) {
   const clarifications = readClarifications(value);
-  const words = normalizeString(composeGoalWords({ clarifications, prompt }));
+  const words = normalizeString(prompt);
 
-  return clarifications.length > 0
-    ? `answers:${createHash("sha256").update(words).digest("hex")}`
-    : words;
+  if (clarifications.length === 0) {
+    return words;
+  }
+
+  const conversation = composeGoalWords({ clarifications, prompt: words });
+  return `answers:${createHash("sha256").update(conversation).digest("hex")}`;
 }
 type CacheKey = { language: string; normalizedPrompt: string; userId: string };
 

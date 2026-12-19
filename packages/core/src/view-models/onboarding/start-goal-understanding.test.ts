@@ -375,6 +375,38 @@ describe(startGoalUnderstanding, () => {
     expect(result.status).toBe("understanding");
   });
 
+  it("reads an answer again when it differs from one read today only by its accents", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const prompt = uniqueGoal("Cozinhar como minha família");
+    const pending = { choices: ["Avó", "Avô"], question: "Como quem?" };
+
+    await goalUnderstandingFixture({
+      goal: readingKey({ clarifications: [{ ...pending, answer: "avó" }], prompt }),
+      result: CACHED_READING,
+      userId: user.id,
+    });
+
+    const answer = async (text: string) => {
+      const draft = await onboardingDraftFixture({
+        prompt,
+        understanding: { ...pending, status: "unclear" },
+        userId: user.id,
+      });
+
+      const started = await startGoalUnderstanding({
+        answering: { answer: text, draftId: draft.id },
+        goal: prompt,
+        language: "en",
+      });
+
+      return started.status;
+    };
+
+    await expect(answer("avô")).resolves.toBe("understanding");
+    await expect(answer("avó")).resolves.toBe("understood");
+  });
+
   it("keeps what an unnamed exam needs when reopening a cached reading", async () => {
     const user = await userFixture();
     mockGuestSession(user.id);
