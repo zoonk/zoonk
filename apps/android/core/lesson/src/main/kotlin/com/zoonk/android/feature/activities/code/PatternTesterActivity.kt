@@ -148,7 +148,8 @@ private fun formulaPlaceholder(
 
 @Composable
 private fun PatternTesterActivity(props: ActivityProps) {
-    val fields = (props.content as PatternTesterContent).value.fields
+    val content = (props.content as PatternTesterContent).value
+    val fields = content.fields
     val regex = (fields as? RegexFieldsValue)?.value
     val formula = (fields as? FormulaFieldsValue)?.value
     val names = formulaInputNames(formula?.examples.orEmpty())
@@ -239,7 +240,7 @@ private fun PatternTesterActivity(props: ActivityProps) {
                 FormulaExamples(formula, names, formulaResults)
             }
         }
-        if (!props.isExploring) {
+        if (!props.isExploring && content.practice == null) {
             PatternHints(
                 regex?.hints ?: formula?.hints.orEmpty(),
                 props.isChecked,

@@ -578,7 +578,9 @@ class LessonPlayerViewModel(
 
             is LessonAction.SkipSkill -> if (!action.opening) act()
 
-            is LessonAction.SelectAnswer, is LessonAction.PracticeEdit, is LessonAction.PracticeHint -> activate()
+            is LessonAction.SelectAnswer -> activate()
+
+            is LessonAction.PracticeEdit, is LessonAction.PracticeHint -> act()
 
             else -> Unit
         }
@@ -1165,11 +1167,12 @@ class LessonPlayerViewModel(
         val shown = revealed.filterKeys(unanswered)
         val edited = resumed.currentStep?.id?.let { it in answers && answers[it] != resumed.answers[it] } == true
         val runAnswered = resumed.results.keys - workedHere
+        val savedRounds = rounds.filterKeys { id -> id != resumed.currentStep?.id || resumed.practiceWork.isEmpty() }
         return resumed.copy(
             answers = resumed.answers + answers.filterKeys(unanswered),
             missedTry = resumed.missedTry.takeUnless { edited },
             revealed = shown + resumed.revealed,
-            rounds = resumed.rounds + rounds + runAnswered.associateWith { (rounds[it] ?: 0) + 1 },
+            rounds = resumed.rounds + savedRounds + runAnswered.associateWith { (rounds[it] ?: 0) + 1 },
         )
     }
 

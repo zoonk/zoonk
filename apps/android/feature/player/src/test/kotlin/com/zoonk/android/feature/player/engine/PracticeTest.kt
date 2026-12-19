@@ -6,6 +6,7 @@ import com.zoonk.android.feature.activities.code.revealedAnswer
 import com.zoonk.android.feature.activities.controlAnswer
 import com.zoonk.android.feature.player.checkStep
 import com.zoonk.android.feature.player.model.LessonAnswer
+import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.shownVerdict
 import com.zoonk.api.models.LessonPlace
@@ -28,6 +29,30 @@ class PracticeTest {
         leisure: Double,
         savings: Double,
     ) = act(LessonAction.SelectAnswer(id, LessonAnswer.Activity(controlAnswer(mapOf("leisure" to leisure, "savings" to savings)))))
+
+    @Test
+    fun newerPartialWorkReopensTheCanvasEvenWhenBothAnswersAreStillBlank() {
+        val step = ActivityFixtures.step("categorize", id)
+        val task = step.content as StepContent.Activity
+        val sorting = step.copy(content = task.copy(frame = task.frame.copy(practice = budget.practice)))
+        val initial = LessonPlayerState.initial("lesson", listOf(sorting), 0)
+        val start = initial.act(LessonAction.Continue)
+        val placed = """{"placements":{"i1":"chemical"},"history":["i1"]}"""
+        val edit = start.act(LessonAction.PracticeEdit(id, "state", placed))
+        val opened = initial.resume(emptyList(), 1, start.localPlace)
+        val started =
+            opened.act(
+                LessonAction.RunStarted(
+                    "run",
+                    emptyList(),
+                    HyperdriveStart(emptySet(), 0),
+                    Instant.fromEpochMilliseconds(2),
+                    place = edit.localPlace,
+                ),
+            )
+        assertEquals(edit.practiceWork, started.practiceWork)
+        assertTrue(started.round(id) > opened.round(id))
+    }
 
     @Test
     fun newestUnsentFieldsSurviveReopeningButNeverReplaceFeedback() {

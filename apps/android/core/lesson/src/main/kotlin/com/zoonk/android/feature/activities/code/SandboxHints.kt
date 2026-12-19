@@ -320,8 +320,8 @@ internal fun rememberSandboxHints(
     val tracker = LocalEventTracker.current
     val clock = LocalClock.current
     val ladder = restoredWork<HintLadder?>("ladder") { null }
-    val model = viewModel(key = "hints:$stepId") { HintsModel(hints, stepId, help.lessonId, template, tracker, clock) }
-    remember(model) { ladder?.let(model::restore) }
+    val retained = viewModel(key = "hints:$stepId") { HintsModel(hints, stepId, help.lessonId, template, tracker, clock) }
+    val model = remember(retained) { retained.apply { if (!asked && ladder != null) restore(ladder) } }
     ReportWork("ladder", model.ladder())
     VisitOf(model.visit)
 

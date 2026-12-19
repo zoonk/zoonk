@@ -329,7 +329,8 @@ private fun LessonPlayerState.resumeFrom(
     if (available.queue.isEmpty()) return this
 
     val resumed = available.resume(answers, now, place).copy(run = run, unavailableStepIds = unavailable)
-    val changed = (this.answers.keys + resumed.answers.keys).filter { this.answers[it] != resumed.answers[it] }
+    val changed = (this.answers.keys + resumed.answers.keys).filterTo(mutableSetOf()) { this.answers[it] != resumed.answers[it] }
+    if (resumed.practiceWork != practiceWork) resumed.currentStep?.id?.let { changed.add(it) }
     val restarted = resumed.copy(rounds = resumed.rounds + changed.associateWith { round(it) + 1 })
     return if (restore != null) restarted.skipSkill(restore.skill, opening = true, now = now) else restarted
 }

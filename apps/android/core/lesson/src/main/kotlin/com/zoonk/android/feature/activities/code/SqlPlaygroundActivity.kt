@@ -170,8 +170,16 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
             val next = sandbox.runQuery(text, fields.tables)
             editorRun.finish()
             if (isLocked) return@launch
-            if (next !is QueryRun.Done && text == query.text.toString()) practice?.progress?.invoke(0, true)
-            currentHints?.finish(error = next !is QueryRun.Done, matches = emptySet())
+            if (text == query.text.toString()) {
+                val target = fields.expected
+                val matched =
+                    practice != null && next is QueryRun.Done &&
+                        returnsRows(next.result, target.columns, target.rows.map { row -> row.map { it.primitive() } }, target.orderMatters)
+                if (!matched) {
+                    practice?.progress?.invoke(0, true)
+                    currentHints?.finish(error = next !is QueryRun.Done, matches = emptySet())
+                }
+            }
             run = next
             settle(editorRun.showResult(text, query.text.toString()))
         }
