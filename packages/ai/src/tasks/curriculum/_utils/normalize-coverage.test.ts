@@ -277,6 +277,23 @@ describe("an exam's notice", () => {
     expect(normalizePlacements({ graphSkills: skills, placements: result })).toStrictEqual([]);
   });
 
+  it("keeps a skill in its notice subject when a placement moves it to another's topic", () => {
+    const result = normalizePlacements({
+      graphSkills: [
+        {
+          area: "Língua Portuguesa",
+          key: "spelling",
+          name: "Escrever",
+          topics: ["Domínio da ortografia"],
+        },
+      ],
+      outline,
+      placements: [{ area: "Ciência Política", key: "spelling", topics: ["S2.1"] }],
+    });
+
+    expect(result).toStrictEqual([]);
+  });
+
   it("moves skills whose area is a subject's short name to that subject", () => {
     const ethics = {
       group: null,
