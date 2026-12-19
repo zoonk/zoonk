@@ -109,6 +109,32 @@ describe(startGoalUnderstanding, () => {
     ]);
   });
 
+  it("follows the draft an answer made when the same answer is sent again, and refuses another", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const pending = { choices: [], question: "What work do you do?" };
+
+    const draft = await onboardingDraftFixture({
+      understanding: { ...pending, status: "unclear" },
+      userId: user.id,
+    });
+
+    const send = (answer: string) =>
+      startGoalUnderstanding({
+        answering: { answer, draftId: draft.id },
+        goal: draft.prompt,
+        language: "en",
+      });
+
+    const first = await send("Nurse");
+    const again = await Promise.all([send("Nurse"), send(" Nurse ")]);
+
+    expect(first).toMatchObject({ draft: { clarifications: [{ ...pending, answer: "Nurse" }] } });
+    expect(again).toStrictEqual([first, first]);
+    await expect(send("Pilot")).resolves.toStrictEqual({ status: "conflict" });
+    await expect(countAssists(user.id)).resolves.toBe(1);
+  });
+
   it("keeps a clarified interview and its answers on the confirmed goal", async () => {
     const user = await userFixture();
     mockSession(user.id);

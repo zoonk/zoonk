@@ -1,5 +1,5 @@
 import "server-only";
-import { type OnboardingDraft, type TransactionClient } from "@zoonk/db";
+import { type OnboardingDraft, type TransactionClient, prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getOnboardingDraftsCacheTag } from "../../cache/tags";
 import {
@@ -20,6 +20,7 @@ import { getSession } from "../../users/get-session";
 import {
   completeDraft,
   findOwnedDraft,
+  loadDraftView,
   parseStoredUnderstanding,
   toDraftView,
 } from "./_utils/onboarding-draft";
@@ -91,6 +92,44 @@ async function readInput({
     sourceIds: draft.sourceIds,
     timeZone: input.timeZone ?? draft.timeZone,
   };
+}
+
+/**
+ * An answer sent again after its draft was replaced, as a retry after a lost response is, follows
+ * the draft that answer made. Another answer to the replaced draft still conflicts.
+ */
+async function findAnsweredDraft({
+  input,
+  userId,
+}: {
+  input: GoalUnderstandingInput;
+  userId: string;
+}): Promise<StartGoalUnderstandingResult | null> {
+  const { answering } = input;
+
+  if (!answering || (await findOwnedDraft({ draftId: answering.draftId, userId }))) {
+    return null;
+  }
+
+  const drafts = await prisma.onboardingDraft.findMany({
+    orderBy: { createdAt: "desc" },
+    where: { language: input.language, prompt: input.goal, userId },
+  });
+
+  const answer = answering.answer.trim();
+
+  const draft = drafts.find((item) => {
+    const turns = readClarifications(item.clarifications);
+    const turn = answering.turn ?? turns.length - 1;
+    return turns.length === turn + 1 && turns[turn]?.answer === answer;
+  });
+
+  if (!draft) {
+    return null;
+  }
+
+  const view = await loadDraftView(draft);
+  return { draft: view, status: draft.status === "understood" ? "understood" : "understanding" };
 }
 
 type SentMaterial = Pick<OnboardingDraft, "materialIntent" | "sourceIds">;
@@ -242,7 +281,8 @@ export async function startGoalUnderstanding(
   const input = await readInput({ input: request, userId: session.user.id });
 
   if (!input) {
-    return { status: "conflict" };
+    const answered = await findAnsweredDraft({ input: request, userId: session.user.id });
+    return answered ?? { status: "conflict" };
   }
 
   const guestLimit = input.replacing ? null : await findGuestGoalLimit();
