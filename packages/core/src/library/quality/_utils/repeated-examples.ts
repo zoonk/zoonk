@@ -1,6 +1,7 @@
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
+import { type LessonCheckProblem } from "../lesson-code-checks";
 import { readNumbers } from "./arithmetic";
 import { getScreenTexts } from "./screen-texts";
 
@@ -13,7 +14,7 @@ const PERCENT_BASE = 100;
 const FIRST_YEAR = 1000;
 const LAST_YEAR = 2100;
 
-export type RepeatedExample = {
+type RepeatedExample = {
   numbers: number[];
   repeats: { lesson: string } | { screen: number };
   screen: number;
@@ -30,14 +31,14 @@ function toCaseNumbers(values: readonly number[], facts: ReadonlySet<number>): S
 
 function getScreenNumbers({
   facts,
-  language,
+  locale,
   screen,
 }: {
   facts: ReadonlySet<number>;
-  language: string;
+  locale: string;
   screen: WrittenScreen;
 }): Set<number> {
-  const stated = getScreenTexts(screen).flatMap(({ text }) => readNumbers({ language, text }));
+  const stated = getScreenTexts(screen).flatMap(({ text }) => readNumbers({ locale, text }));
 
   const variables =
     screen.kind === "mathCheck" ? screen.math.variables.map((item) => item.value) : [];
@@ -68,24 +69,25 @@ function findFirstShared<TSource>(
 export function findRepeatedExamples({
   chapterLessons = [],
   documents = "",
-  language,
+  locale,
   screens,
   spec,
 }: {
   chapterLessons?: readonly ChapterLesson[];
   documents?: string;
-  language: string;
+  /** The locale the lesson writes its numbers in. */
+  locale: string;
   screens: readonly WrittenScreen[];
   spec: LessonSpec;
 }): RepeatedExample[] {
-  const facts = new Set(readNumbers({ language, text: documents }));
-  const screenNumbers = screens.map((screen) => getScreenNumbers({ facts, language, screen }));
+  const facts = new Set(readNumbers({ locale, text: documents }));
+  const screenNumbers = screens.map((screen) => getScreenNumbers({ facts, locale, screen }));
 
   const earlierCases = chapterLessons
     .filter((lesson) => lesson.order === "before")
     .flatMap((lesson) =>
       [...(lesson.ideas ?? []), ...(lesson.examples ?? [])].map((text) => ({
-        numbers: toCaseNumbers(readNumbers({ language, text }), facts),
+        numbers: toCaseNumbers(readNumbers({ locale, text }), facts),
         source: { lesson: lesson.title },
       })),
     );
@@ -112,4 +114,22 @@ export function findRepeatedExamples({
       ? [{ numbers: fromScreens.numbers, repeats: fromScreens.source, screen: application }]
       : []),
   ];
+}
+
+function describeRepeat({ numbers, repeats }: RepeatedExample): string {
+  const shared = numbers.join(", ");
+
+  return "lesson" in repeats
+    ? `Reuses the numbers ${shared} from the earlier lesson "${repeats.lesson}". Use a new case with its own numbers that teaches the same thing, on every screen that uses it.`
+    : `The application reuses the numbers ${shared} from screen ${repeats.screen + 1}. Give it a new situation with its own numbers that takes one step further than the checks.`;
+}
+
+export function getRepeatedExampleProblems(
+  input: Parameters<typeof findRepeatedExamples>[0],
+): LessonCheckProblem[] {
+  return findRepeatedExamples(input).map((repeat) => ({
+    code: "repeatedExample",
+    problem: describeRepeat(repeat),
+    screen: repeat.screen,
+  }));
 }

@@ -678,7 +678,12 @@ describe(checkScreenText, () => {
     ].join("\n");
 
     expect(
-      checkScreenText({ language: "pt", level: "beginner", screen: explanation(text) }),
+      checkScreenText({
+        language: "pt",
+        level: "beginner",
+        numberLocale: "pt",
+        screen: explanation(text),
+      }),
     ).toStrictEqual([]);
   });
 });

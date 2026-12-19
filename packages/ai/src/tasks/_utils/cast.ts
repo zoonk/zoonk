@@ -1,5 +1,5 @@
+import { type ContentPlace, resolveContentCountry } from "@zoonk/utils/content-place";
 import { hashSeed } from "@zoonk/utils/seeded-random";
-import { type ContentPlace, resolveContentCountry } from "./language-context";
 
 /**
  * Writers working in parallel never see each other's choices, so left alone they all pick the same
