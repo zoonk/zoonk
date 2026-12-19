@@ -348,27 +348,43 @@ function assess(comparison: Comparison, cases: Cases, claims: Claims, rows: Deci
     unchecked,
   });
 
-  return eligible.choice.outcome !== "retain" && lacksLearnerWait({ challenger, manifest })
+  const missingWait = missingLearnerWait({ challenger, incumbent, manifest });
+
+  return eligible.choice.outcome !== "retain" && missingWait
     ? assessment(
         result(
           "insufficient evidence",
-          "The challenger's wait wasn't measured at the production tier. Start a new comparison that generates it, which samples the wait there.",
+          `The ${missingWait}'s wait wasn't measured at the production tier. Start a new comparison that generates it, which samples the wait there.`,
         ),
         hard,
       )
     : eligible;
 }
 
-/** A task that weighs the wait can't let a challenger win on a wait a learner never had. */
-function lacksLearnerWait({
+function lacksWait(row: TableRow): boolean {
+  return row.succeeded > 0 && row.p95 === null;
+}
+
+/**
+ * A task that weighs the wait can't let a challenger win on a wait a learner never had. Without a
+ * budget, a latency-first task compares the two waits, so it needs the incumbent's too.
+ */
+function missingLearnerWait({
   challenger,
+  incumbent,
   manifest,
 }: {
   challenger: TableRow;
+  incumbent: TableRow;
   manifest: Comparison["manifest"];
-}) {
-  const weighsWait = Boolean(manifest.latencyBudget) || manifest.priorities.first === "latency";
-  return weighsWait && challenger.succeeded > 0 && challenger.p95 === null;
+}): "challenger" | "incumbent" | null {
+  const latencyFirst = manifest.priorities.first === "latency";
+
+  if ((manifest.latencyBudget || latencyFirst) && lacksWait(challenger)) {
+    return "challenger";
+  }
+
+  return latencyFirst && !manifest.latencyBudget && lacksWait(incumbent) ? "incumbent" : null;
 }
 
 function missingMatchMatters({

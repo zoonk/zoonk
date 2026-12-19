@@ -81,15 +81,40 @@ export function priceAtProductionTier(taskId: TaskId): Projection {
 }
 
 /**
- * A charge the gateway's credits paid holds the served tier's price for the tokens, so a projected
- * call prices its tokens again and keeps only a fee charged beside our own key.
+ * A charge the gateway's credits paid holds the tokens at the served tier and any fees beside them
+ * (a search's, say), so a projected call swaps only the tokens' price for the new tier's.
  */
-function project(call: ModelCall, projection: Projection): ModelCall {
-  return {
-    ...call,
-    gatewayCharge: call.gatewayCharge?.coversUsage ? undefined : call.gatewayCharge,
-    serviceTier: projection(call.modelId),
-  };
+function projectedCallCost({
+  call,
+  prices,
+  projection,
+}: {
+  call: ModelCall;
+  prices: GatewayPrices;
+  projection: Projection;
+}): number {
+  const serviceTier = projection(call.modelId);
+
+  if (!call.gatewayCharge?.coversUsage) {
+    return getCallCost({ ...call, prices, serviceTier });
+  }
+
+  const receipt = getCallCost({ ...call, prices });
+
+  if (serviceTier === call.serviceTier) {
+    return receipt;
+  }
+
+  const tokens = (tier: string | undefined) =>
+    getCallCost({
+      modelId: call.modelId,
+      prices,
+      serviceTier: tier,
+      speed: call.speed,
+      usage: call.usage,
+    });
+
+  return receipt - tokens(call.serviceTier) + tokens(serviceTier);
 }
 
 export function getCallsCost({
@@ -103,7 +128,9 @@ export function getCallsCost({
 }): number {
   return sum(
     calls.map((call) =>
-      getCallCost({ ...(projection ? project(call, projection) : call), prices }),
+      projection
+        ? projectedCallCost({ call, prices, projection })
+        : getCallCost({ ...call, prices }),
     ),
   );
 }
