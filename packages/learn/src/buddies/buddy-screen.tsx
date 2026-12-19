@@ -293,19 +293,26 @@ export function BuddyScreen({
  * The screen before the buddy and the conversation arrive, shaped by a mark its page draws first:
  * `data-buddy-page="chat"` opens on a conversation's one row and `"tab"` on whichever conversation
  * is today's, so there only the composer is placed. Without a mark it stands the buddy up, once
- * `buddy` says how tall it stands: each buddy and belt has its own height.
+ * `buddy` says how tall it stands: each buddy and belt has its own height. A guest can't ask, so
+ * they get no conversations list.
  */
 const UNPLACED_ON_TAB = "[[data-buddy-page=tab]~*_&]:hidden";
 
 const UNPLACED_STANDING = "hidden buddy-chat:flex";
 
-export function BuddyScreenSkeleton({ buddy }: { buddy: LearnBuddy | null }) {
+export function BuddyScreenSkeleton({
+  buddy,
+  canAsk,
+}: {
+  buddy: LearnBuddy | null;
+  canAsk: boolean;
+}) {
   const t = useExtracted();
   const unplaced = cn(UNPLACED_ON_TAB, !buddy && UNPLACED_STANDING);
 
   return (
     <PageWithAside
-      aside={<BuddyConversationsSkeleton />}
+      aside={canAsk && <BuddyConversationsSkeleton />}
       asideClassName="hidden"
       asideLabel={t("Conversations")}
       className="flex-1"
