@@ -88,7 +88,11 @@ export function SimulationRunView({
   const { beat, pending, played } = progress;
 
   function pick(choice: SituationChoice | null) {
-    onAnswer(choice ? pickRunChoice(played, choice) : null);
+    if (choice) {
+      onAnswer(pickRunChoice(played, choice));
+    } else {
+      onAnswer(played.length > 0 ? { choices: played, kind: "simulation" } : null);
+    }
   }
 
   return (

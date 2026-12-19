@@ -238,7 +238,8 @@ struct SimulationStepView: View {
       SituationMoves(
         beat: beat, choice: pending, words: words, inRunOnly: true, isLocked: isLocked
       ) { choice in
-        store.select(choice.map { .simulation(choices: played + [$0], optionId: nil) })
+        let choices = played + (choice.map { [$0] } ?? [])
+        store.select(choices.isEmpty ? nil : .simulation(choices: choices, optionId: nil))
       }
       // Reopened, the run starts on the learner's last moves, picked but not yet confirmed.
       .onAppear {

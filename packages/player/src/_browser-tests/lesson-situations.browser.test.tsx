@@ -117,6 +117,29 @@ function replaySituation() {
 }
 
 describe("situation screens", () => {
+  it("keep a run's confirmed moves when the learner clears the move they're on", async () => {
+    renderLessonPlayer({
+      lesson: buildLesson([
+        contentStep("simulation", {
+          content: { screen: { kind: "run" }, situation: goldenSituations.atomicLight },
+        }),
+      ]),
+    });
+
+    await page.getByRole("radio", { name: /Red lamp/u }).click();
+    await page.getByRole("button", { name: "See result" }).click();
+
+    const side = page.getByRole("radio", { name: /From the side of the tube/u });
+    await side.click();
+    await side.click();
+
+    await expect
+      .element(page.getByText("Where do you look to see if the atoms took the light in?"))
+      .toBeVisible();
+
+    await expect.element(page.getByRole("button", { name: "See result" })).toBeDisabled();
+  });
+
   it("offer to keep a way back only once the learner changed a move", async () => {
     openSituation();
 
