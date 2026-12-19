@@ -2,23 +2,25 @@ import { describe, expect, it } from "vitest";
 import { toReadableTopics } from "./subject-topics";
 
 describe(toReadableTopics, () => {
-  it("ends a topic where its formula starts and drops a symbol font's glyphs", () => {
+  it("ends a topic where a scattered formula starts and drops a symbol font's glyphs", () => {
     const read = toReadableTopics({
       matrix: [],
       topicHeadings: [
         {
-          firstTopic: "1.4.8 Закон сохранения энергии: E мех = E кин + E потенц",
+          firstTopic: "1.4.8 Закон сохранения энергии: E \uF03D E кин + E потенц",
           name: "Механика",
         },
       ],
       topics: [
-        "1.4.8 Закон сохранения энергии: E мех = E кин + E потенц",
+        "1.4.8 Закон сохранения энергии: E \uF03D E кин + E потенц",
         "3.4.4 ЭДС индукции в проводнике длиной l , движущемся со скоростью \uF075 в поле B : sin \uF03D i Bl",
         "4. Leis de Newton = dinâmica",
         "2.1.9 Уравнение p nkT =",
         "3.2.3 Закон Ома для участка цепи",
         "3.1.6 Принцип суперпозиции электрических полей: 1 2 1 2 ... , ..",
         "3.6.4 Laws 1, 2 and 3 of refraction",
+        "3.1.7 Проводники в электростатическом поле. Условие равновесия зарядов: 0 E = , вн",
+        "Composizione di funzioni. Esistenza e unicità delle soluzioni di equazioni del tipo f(x) = a, funzioni invertibili",
       ],
     });
 
@@ -30,8 +32,43 @@ describe(toReadableTopics, () => {
       "3.2.3 Закон Ома для участка цепи",
       "3.1.6 Принцип суперпозиции электрических полей",
       "3.6.4 Laws 1, 2 and 3 of refraction",
+      "3.1.7 Проводники в электростатическом поле. Условие равновесия зарядов",
+      "Composizione di funzioni. Esistenza e unicità delle soluzioni di equazioni del tipo f(x) = a, funzioni invertibili",
     ]);
 
     expect(read.topicHeadings[0]?.firstTopic).toBe(read.topics[0]);
+  });
+
+  it("keeps an item and its first sub-item apart when they were read as one topic", () => {
+    const read = toReadableTopics({
+      matrix: [],
+      topicHeadings: [
+        {
+          firstTopic: "1. Administração Pública: 1.1 Conceito, organização e princípios",
+          name: "Direito Administrativo",
+        },
+      ],
+      topics: [
+        "1. Administração Pública: 1.1 Conceito, organização e princípios",
+        "5 Poder Legislativo: 5.1 Processo legislativo: 5.1.1 Comissões",
+        "2. Código Penal - Parte Especial. 2.1 Crimes contra a pessoa",
+        "1.2 Princípios: legalidade, moralidade e publicidade",
+        "3 Lei 8.112: 3.2 Regime disciplinar",
+      ],
+    });
+
+    expect(read.topics).toStrictEqual([
+      "1. Administração Pública",
+      "1.1 Conceito, organização e princípios",
+      "5 Poder Legislativo",
+      "5.1 Processo legislativo",
+      "5.1.1 Comissões",
+      "2. Código Penal - Parte Especial",
+      "2.1 Crimes contra a pessoa",
+      "1.2 Princípios: legalidade, moralidade e publicidade",
+      "3 Lei 8.112: 3.2 Regime disciplinar",
+    ]);
+
+    expect(read.topicHeadings[0]?.firstTopic).toBe("1. Administração Pública");
   });
 });

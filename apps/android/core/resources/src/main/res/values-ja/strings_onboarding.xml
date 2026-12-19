@@ -104,7 +104,7 @@
   "onboarding_guide_why_course": "b83f4f2ce44e596c53003b42391e7612a4bd3c17219e047468c9d03db563baae",
   "onboarding_guide_why_exam": "7601ffccdffed82dd82444f6c5d949bccea0b5a9041ed073f202b4a5f075dccf",
   "onboarding_guide_why_language": "a1d2f24cf33556541738b596744285e3e060524e2d92ef5770269ff571952fd1",
-  "onboarding_guide_why_plan": "de3d3f75a15b3eab6e294d3172a9cf21a392dafa0aaa563379430959757e8980",
+  "onboarding_guide_why_plan": "28e48a86d1ccd9522554da369462123ff8cc72b2ef469c80f02af76dc91170a4",
   "onboarding_guide_why_ready": "91c5d0fcb0ec99f4ab82b6eee8b2461b9a175f00fa91dcea0d542003dd84379c",
   "onboarding_guide_why_wait": "cad0531935448dba565c2882aa3aa0c623092f8e11662f2b5ffd17e288f73c14",
   "onboarding_instrument_description": "c816bbad4886adbf21b7c104e554d22bfe3d51b4290e0b0106d68708692bd097",
@@ -777,7 +777,7 @@
     <!-- The buddy while lesson 1 is written, and once it's ready. -->
     <string name="onboarding_guide_why_wait">最初のレッスンを作成している間、準備できているレッスンを学べます。</string>
     <string name="onboarding_guide_why_ready">最初のレッスンを試して、どんな感じか見てみましょう。</string>
-    <string name="onboarding_guide_why_plan">教えてくれたことをもとに、学習計画を作成しています。</string>
+    <string name="onboarding_guide_why_plan">最初のレッスンの次に何を学ぶか選んでいます。</string>
     <!-- The buddy on a question the plan can't be made without: an exam's country, and an option that is a whole exam. -->
     <string name="onboarding_why_country_exam">同じ試験でも国によって内容が違うので、学習計画を作るために受ける国を教えてください。</string>
     <string name="onboarding_why_exam_choice">試験ごとに内容が異なるため、学習計画を作成するには受験する試験を知る必要があります。</string>

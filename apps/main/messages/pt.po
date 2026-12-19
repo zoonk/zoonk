@@ -697,6 +697,11 @@ msgid "Paused"
 msgstr "Em pausa"
 
 #: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "Ver seu resultado"
+
+#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
 msgctxt "1OPoDO"
 msgid "Your test result is ready"
 msgstr "O resultado do seu teste está pronto"
@@ -705,11 +710,6 @@ msgstr "O resultado do seu teste está pronto"
 msgctxt "G9nQHt"
 msgid "Continue your test"
 msgstr "Continuar seu teste"
-
-#: src/app/[lang]/(app)/(learn)/today/today-setup.tsx
-msgctxt "TZTNNl"
-msgid "See your result"
-msgstr "Ver seu resultado"
 
 #: src/app/[lang]/(app)/(learn)/today/unfinished-goal-notice.tsx
 msgctxt "_pSoTA"

@@ -1,5 +1,6 @@
 import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
+import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { settle } from "../_shared/workflow-report";
@@ -24,6 +25,7 @@ import {
   endNoticeWaitStep,
   proposeNoticeChangeStep,
 } from "./steps/notice-steps";
+import { nameTopicSkills } from "./topic-skill-names";
 
 type Reference = GoalCurriculumInputs["references"][number];
 
@@ -126,7 +128,13 @@ async function checkResearchedGraph({
     scope,
   });
 
-  return { ...covered, provenance: curriculum.provenance, provenanceByKey: {} };
+  const named = await nameTopicSkills({
+    analytics: toContentAnalytics({ ...context, scope }),
+    graph: covered.graph,
+    language: scope.language,
+  });
+
+  return { ...covered, graph: named, provenance: curriculum.provenance, provenanceByKey: {} };
 }
 
 async function landReading({

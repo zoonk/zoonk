@@ -4,7 +4,7 @@ import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph"
 import { type CourseLevel, prisma } from "@zoonk/db";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { contentIdentityKey, getContentCountryScope } from "../content-country";
-import { setSkillsPrerequisites } from "../skills/create-skill";
+import { addSkillsPrerequisites } from "../skills/create-skill";
 import {
   type CurriculumAnalytics,
   type CurriculumScope,
@@ -126,7 +126,7 @@ export async function planGoalSkills({
   );
 }
 
-/** The links a reused skill doesn't have yet, so a graph that adds none writes nothing. */
+/** The links a skill doesn't have yet, so a graph that adds none writes nothing. */
 async function listNewLinks(
   listed: ReadonlyMap<string, readonly string[]>,
 ): Promise<Map<string, string[]>> {
@@ -145,34 +145,26 @@ async function listNewLinks(
   );
 }
 
+/** Skills are shared, so a graph only adds links: another goal's plan may rely on the ones it has. */
 export async function linkGoalSkillPrerequisites({
   idsByKey,
   skills,
 }: {
   idsByKey: Readonly<Record<string, string>>;
-  skills: readonly Pick<GraphSkill, "key" | "libraryId" | "prerequisites">[];
+  skills: readonly Pick<GraphSkill, "key" | "prerequisites">[];
 }): Promise<void> {
-  const among = new Set(Object.values(idsByKey).filter(Boolean));
+  const listed = skills.reduce((bySkill, skill) => {
+    const skillId = idsByKey[skill.key];
 
-  const list = (reused: boolean) =>
-    skills.reduce((bySkill, skill) => {
-      const skillId = idsByKey[skill.key];
+    if (!skillId) {
+      return bySkill;
+    }
 
-      if (!skillId || (skillId === skill.libraryId) !== reused) {
-        return bySkill;
-      }
+    const prerequisiteIds = skill.prerequisites.flatMap((key) => idsByKey[key] ?? []);
+    return bySkill.set(skillId, [...(bySkill.get(skillId) ?? []), ...prerequisiteIds]);
+  }, new Map<string, string[]>());
 
-      const prerequisiteIds = skill.prerequisites.flatMap((key) => idsByKey[key] ?? []);
-      return bySkill.set(skillId, [...(bySkill.get(skillId) ?? []), ...prerequisiteIds]);
-    }, new Map<string, string[]>());
-
-  // A reused skill keeps every link it has, since one graph never rewrites another's; it only
-  // gains the ones this graph adds, such as what a goal's opening skill builds on.
-  await setSkillsPrerequisites({
-    addedBySkill: await listNewLinks(list(true)),
-    among,
-    prerequisitesBySkill: list(false),
-  });
+  await addSkillsPrerequisites(await listNewLinks(listed));
 }
 
 /** Internal workflow bridge: the band each saved skill is taught in, for skills that have one. */

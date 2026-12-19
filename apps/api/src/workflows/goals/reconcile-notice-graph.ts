@@ -5,12 +5,15 @@ import {
   placeNoticeSkillsStep,
   writeNoticeSectionsStep,
 } from "./steps/notice-graph-steps";
+import { nameTopicSkills } from "./topic-skill-names";
 
 export async function reconcileNoticeGraph(input: Parameters<typeof placeNoticeSkillsStep>[0]) {
   const placed = await placeNoticeSkillsStep(input);
+  const { analytics, language } = input.params;
 
   if (placed.missingSubjects.length === 0) {
-    return { ...placed, provenanceByKey: {} };
+    const graph = await nameTopicSkills({ analytics, graph: placed.graph, language });
+    return { ...placed, graph, provenanceByKey: {} };
   }
 
   const { batches, frame } = await extendNoticeFrameStep({
@@ -35,5 +38,6 @@ export async function reconcileNoticeGraph(input: Parameters<typeof placeNoticeS
     ? await coverNoticeRemainderStep({ ...input, graph: added.graph })
     : { graph: added.graph, provenance: placed.provenance };
 
-  return { ...checked, changed: true, provenanceByKey: added.provenanceByKey };
+  const graph = await nameTopicSkills({ analytics, graph: checked.graph, language });
+  return { ...checked, changed: true, graph, provenanceByKey: added.provenanceByKey };
 }

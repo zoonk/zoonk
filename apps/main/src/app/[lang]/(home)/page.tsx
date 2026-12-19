@@ -68,6 +68,15 @@ export default async function HomePage() {
   const locale = getSupportedLocaleFromLanguage(language);
   const example = goals["learn-anything"];
 
+  const examples = [
+    example,
+    goals["exam-prep"],
+    goals["language-learning"],
+    goals["career-change"],
+    goals["school-and-college"],
+    goals["grow-your-business"],
+  ];
+
   return (
     <div className="st flex min-h-dvh flex-col overflow-x-clip" data-slot="public-page">
       <JsonLd items={HOME_JSON_LD} />
@@ -96,9 +105,9 @@ export default async function HomePage() {
           </h1>
 
           <GoalForm
-            promptOnly
             action={getPathname({ href: "/start", locale })}
             example={example}
+            examples={examples}
             id={FORM_ID}
             noteId={NOTE_ID}
           />
@@ -124,7 +133,13 @@ export default async function HomePage() {
       </main>
 
       <PublicBand
-        closing={<SiteClosing example={example} question={t("So, what’s your goal?")} />}
+        closing={
+          <SiteClosing
+            example={example}
+            examples={examples}
+            question={t("So, what’s your goal?")}
+          />
+        }
         pathname="/"
       />
 

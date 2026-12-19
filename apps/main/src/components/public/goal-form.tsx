@@ -18,6 +18,7 @@ import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useId, useRef, useTransition } from "react";
 import { PageStartMark } from "./page-start";
+import { TypedGoalExamples } from "./typed-goal-examples";
 
 /** Writes an example into a goal box as if typed, so the visitor can send it or change it first. */
 function fillGoalField(field: HTMLTextAreaElement, words: string) {
@@ -83,6 +84,7 @@ export function GoalForm({
   action,
   defaultValue,
   example,
+  examples,
   id,
   noteId,
   promptOnly = false,
@@ -91,6 +93,8 @@ export function GoalForm({
   /** Words already in the box after "I want to", for the visitor to send or change. */
   defaultValue?: string;
   example: ReactNode;
+  /** Goals typed into the empty box one after another, in place of the still example; `example` is what a screen reader hears. */
+  examples?: readonly string[];
   id: string;
   noteId?: string;
   promptOnly?: boolean;
@@ -141,7 +145,9 @@ export function GoalForm({
           </GoalFieldLabel>
 
           <div className="st-bar-words group/goal">
-            <GoalFieldExample id={exampleId}>{example}</GoalFieldExample>
+            <GoalFieldExample id={exampleId} said={examples && example}>
+              {examples ? <TypedGoalExamples examples={examples} field={fieldRef} /> : example}
+            </GoalFieldExample>
 
             <GoalFieldText
               aria-describedby={noteId ? `${exampleId} ${noteId}` : exampleId}

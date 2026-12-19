@@ -24,7 +24,8 @@ export function useOnboardingBuddy(): LearnBuddy | null {
 
 /**
  * The buddy's one sentence under a screen's title: why it asks, or what comes next. 20px under the
- * title on every screen that has both.
+ * title on every screen that has both. Its face is as wide as `GuideSteps`'s marks, so the steps
+ * under it line up with it.
  */
 export function BuddySays({ children, className }: { children: ReactNode; className?: string }) {
   const buddy = useOnboardingBuddy();

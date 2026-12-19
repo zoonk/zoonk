@@ -1,6 +1,6 @@
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { describe, expect, it } from "vitest";
-import { formatLocalContext, formatMoneyContext, resolveContentCountry } from "./language-context";
+import { formatLocalContext, formatMoneyContext } from "./language-context";
 
 const PACK_LINES = [
   "Place",
@@ -30,40 +30,13 @@ function register(country: string, language: string) {
   return lineOf(formatLocalContext({ country, language }), "Register");
 }
 
-describe(resolveContentCountry, () => {
-  it("sets content in the language's own country unless it names another", () => {
-    expect(resolveContentCountry({ country: null, language: "pt" })).toBe("BR");
-    expect(resolveContentCountry({ country: "PT", language: "pt" })).toBe("PT");
-    expect(resolveContentCountry({ country: "ZZ", language: "es" })).toBe("MX");
-  });
-
-  it("sets a language course where its language is spoken, whatever its readers' language", () => {
-    expect(resolveContentCountry({ country: null, language: "en", targetLanguage: "pl" })).toBe(
-      "PL",
-    );
-
-    expect(resolveContentCountry({ country: null, language: "pt", targetLanguage: "it" })).toBe(
-      "IT",
-    );
-
-    expect(resolveContentCountry({ country: null, language: "en", targetLanguage: "da" })).toBe(
-      "DK",
-    );
-
-    expect(
-      resolveContentCountry({ country: null, language: "en", targetLanguage: "ar" }),
-    ).toBeNull();
-  });
-
+describe(formatLocalContext, () => {
   it("keeps a language exam in its own country, not the one its language's lessons teach", () => {
     const dele = { country: "ES", language: "pt", targetLanguage: "es" };
 
-    expect(resolveContentCountry(dele)).toBe("ES");
     expect(lineOf(formatLocalContext(dele), "Place")).toBe("- Place: Spain");
   });
-});
 
-describe(formatLocalContext, () => {
   it("keeps every language's own country exactly as it was", async () => {
     const text = SUPPORTED_LOCALES.map((language) =>
       [

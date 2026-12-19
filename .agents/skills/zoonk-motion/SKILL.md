@@ -11,7 +11,7 @@ Motion is a budget. Zoonk stays calm and fast because almost nothing moves, and 
 
 How much a thing moves depends on how often the learner meets it and on whether their own press asked for it.
 
-- **Still.** Everyday screens. Nothing animates in: navigation, page loads, tabs, rows and typing show their new state at once, with no route transitions and no staggered lists. Nothing loops except a wait (a spinner, a skeleton, the saving shimmer) while it waits.
+- **Still.** Everyday screens. Nothing animates in: navigation, page loads, tabs, rows and typing show their new state at once, with no route transitions and no staggered lists. Nothing loops except a wait (a spinner, a skeleton, the saving shimmer) while it waits, and the home page's empty goal box typing example goals ([marketing pages](../zoonk-design/references/marketing-pages.md)).
 - **Feedback.** The learner's action, as it happens, in 150 to 200 ms with no spring. A pick answers the touch (the press and the `select` sound). A check is feedback: the bar grows from the button and the answer takes its mark, with a small dip on a miss (the pick scales in place and its box never moves), never a shake that scolds. Whatever the keyboard does, and focus, changes at once.
 - **A story's beat.** A task's end is a [story](../zoonk-design/references/study-loop.md#a-tasks-end-is-a-story). Each screen plays one beat when Continue opens it: the one object on its stage arrives (a number counts, a meter fills from where it was, a mark lands), and a character on the stage plays one act with its parts. Nothing else moves.
 - **A peak.** The rare screens (a level, a milestone, a duel's end) add one burst and a whole-body act.

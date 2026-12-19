@@ -866,6 +866,149 @@ describe(proposeNoticeChange, () => {
     expect(after.extraSkills?.map((skill) => skill.skillId)).toStrictEqual([strategy.id]);
   });
 
+  it("renames a plan's skill and its lessons' titles when a fix renames it in the shared graph", async () => {
+    const { blueprint, goal, library } = await plannedExam({
+      days: ["2020-11-08"],
+      targetDate: "2020-12-20",
+      year: 2020,
+    });
+
+    const [budgets, taxes] = library.graph.skills;
+
+    if (!budgets || !taxes) {
+      throw new Error("The library needs two skills");
+    }
+
+    const line = `budget laws, their stages and who votes each one ${crypto.randomUUID()}`;
+    const unwritten = await skillFixture({ name: line });
+
+    const placed = {
+      ...budgets,
+      area: "Finance",
+      name: line,
+      skillId: unwritten.id,
+      topics: ["Budget laws"],
+    };
+
+    await prisma.examBlueprint.update({
+      data: {
+        structure: {
+          formats: [],
+          mock: null,
+          rules: [],
+          subjects: [
+            {
+              citation,
+              name: "Finance",
+              questions: 1,
+              topics: ["Budget laws", "Taxes"],
+              weight: 1,
+            },
+          ],
+        },
+      },
+      where: { id: blueprint.id },
+    });
+
+    const taxesPlaced = { ...taxes, area: "Finance", topics: ["Taxes"] };
+
+    await createGoalPath({
+      goalId: goal.id,
+      graph: { ...library.graph, skills: [placed, taxesPlaced] },
+    });
+
+    const name = "Follow a budget law through its stages";
+
+    await prisma.examSkillGraph.create({
+      data: {
+        examBlueprintId: blueprint.id,
+        generatedAt: new Date(),
+        graph: { ...library.graph, skills: [{ ...placed, name }, taxesPlaced] },
+        language: blueprint.language,
+        model: "test",
+        promptVersion: "test",
+        runId: "test",
+      },
+    });
+
+    await repairNoticePlan({ blueprintId: blueprint.id, goalId: goal.id, movesExamDays: false });
+
+    const [saved, items] = await Promise.all([
+      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      prisma.planItem.findMany({
+        where: { plan: { goalId: goal.id }, skillId: unwritten.id, status: "todo" },
+      }),
+    ]);
+
+    expect(parsePlanGraph(saved.graph).skills[0]?.name).toBe(name);
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every((item) => item.lessonId === null && item.titleSnapshot === name)).toBe(true);
+  });
+
+  it("adds a scored subject the notice gives no syllabus for from the shared graph", async () => {
+    const { blueprint, goal, library } = await plannedExam({
+      days: ["2020-11-08"],
+      targetDate: "2020-12-20",
+      year: 2020,
+    });
+
+    const [budgets] = library.graph.skills;
+
+    if (!budgets) {
+      throw new Error("The library needs a skill");
+    }
+
+    const reading = await skillFixture({ name: "Read short English texts" });
+
+    const english = {
+      ...budgets,
+      area: "English",
+      name: reading.name,
+      skillId: reading.id,
+      topics: [],
+    };
+
+    await prisma.examBlueprint.update({
+      data: {
+        structure: {
+          formats: [],
+          mock: null,
+          rules: [],
+          subjects: [
+            { citation, name: "Finance", questions: 10, topics: ["Budget laws"], weight: null },
+            { citation, name: "English", questions: 30, topics: [], weight: null },
+          ],
+        },
+      },
+      where: { id: blueprint.id },
+    });
+
+    const finance = { ...budgets, area: "Finance", topics: ["Budget laws"] };
+
+    await createGoalPath({ goalId: goal.id, graph: { ...library.graph, skills: [finance] } });
+
+    await prisma.examSkillGraph.create({
+      data: {
+        examBlueprintId: blueprint.id,
+        generatedAt: new Date(),
+        graph: { ...library.graph, skills: [finance, english] },
+        language: blueprint.language,
+        model: "test",
+        promptVersion: "test",
+        runId: "test",
+      },
+    });
+
+    await repairNoticePlan({ blueprintId: blueprint.id, goalId: goal.id, movesExamDays: false });
+
+    const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+
+    expect(parsePlanGraph(saved.graph).skills.map((skill) => skill.skillId)).toStrictEqual([
+      budgets.skillId,
+      reading.id,
+    ]);
+  });
+
   it("asks once on a later repair when the notice's day never reached a plan, and not again after Keep mine", async () => {
     const { blueprint, goal } = await plannedExam({
       days: ["2020-11-08"],

@@ -2,7 +2,7 @@ import { Link } from "@/i18n/navigation";
 import { getReadyLessonHref } from "@/lib/public/public-hrefs";
 import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import { type ReadyLesson } from "@zoonk/core/catalog/ready-lesson-contract";
-import { BookOpenIcon, GraduationCapIcon, LanguagesIcon, PlayIcon } from "lucide-react";
+import { BookOpenIcon, GraduationCapIcon, LanguagesIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 const TITLE_ID = "try-a-lesson";
@@ -32,7 +32,6 @@ function LessonLink({ course, kind, lesson }: ReadyLesson) {
           <b>{course.title}</b>
           <span>{lesson.title}</span>
         </span>
-        <PlayIcon aria-hidden="true" className="st-try-play" />
       </Link>
     </li>
   );

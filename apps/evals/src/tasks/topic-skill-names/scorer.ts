@@ -2,7 +2,10 @@ import { getTestCaseLanguage } from "@/lib/case-languages";
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
 import { findVerbFormProblems } from "@/lib/verb-form";
-import { type TopicSkillName } from "@zoonk/ai/tasks/plans/topic-skill-names";
+import {
+  type TopicSkillName,
+  type TopicSkillNamesInput,
+} from "@zoonk/ai/tasks/plans/topic-skill-names";
 import { normalizeString } from "@zoonk/utils/string";
 
 export type TopicSkillNamesExpected = { topics: { general: string[]; personal: string[] }[] };
@@ -20,28 +23,51 @@ function parseSkills(output: string): (TopicSkillName | null)[] {
   }
 }
 
+/** A syllabus line longer than this reads as a line copied, never as a skill's name. */
+const MAX_COPIED_LINE = 60;
+
+/** The prompt's longest name: a plan shows it as its lessons' title. */
+const MAX_NAME = 80;
+
+function copiesLine({ skill, topic }: { skill: TopicSkillName; topic: string | undefined }) {
+  return (
+    topic !== undefined &&
+    topic.length > MAX_COPIED_LINE &&
+    includesText(skill.name, topic.slice(0, 40))
+  );
+}
+
 function listProblems({
   expected,
   skill,
+  topic,
 }: {
   expected: TopicSkillNamesExpected["topics"][number];
   skill: TopicSkillName | null | undefined;
+  topic: string | undefined;
 }): { leaks: string[]; misses: string[] } {
   if (!skill) {
     return { leaks: [], misses: ["no skill"] };
   }
 
   const text = `${skill.name} ${skill.description}`;
+  const copied = copiesLine({ skill, topic }) ? [`"${skill.name}" copies the syllabus line`] : [];
+
+  const long =
+    skill.name.length > MAX_NAME ? [`"${skill.name}" runs past ${MAX_NAME} characters`] : [];
 
   return {
     leaks: expected.personal
       .filter((detail) => includesText(text, detail))
       .map((detail) => `"${detail}" leaked into "${skill.name}"`),
-    misses:
-      expected.general.length > 0 &&
+    misses: [
+      ...copied,
+      ...long,
+      ...(expected.general.length > 0 &&
       !expected.general.some((keyword) => includesText(skill.name, keyword))
         ? [`"${skill.name}" doesn't name ${expected.general.join(" or ")}`]
-        : [],
+        : []),
+    ],
   };
 }
 
@@ -53,9 +79,10 @@ export const scoreTopicSkillNames: TaskScorer<TopicSkillNamesExpected> = ({ outp
   }
 
   const skills = parseSkills(output);
+  const { topics } = testCase.userInput as TopicSkillNamesInput;
 
   const problems = expected.topics.map((topic, index) =>
-    listProblems({ expected: topic, skill: skills[index] }),
+    listProblems({ expected: topic, skill: skills[index], topic: topics[index]?.name }),
   );
 
   const leaks = problems.flatMap((problem) => problem.leaks);

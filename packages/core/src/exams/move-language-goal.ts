@@ -45,7 +45,7 @@ async function replaceWithExamGoal({
   await insertGoalWithPlan(tx, {
     card: getCardPlace(goal),
     draft: {
-      details: { ...details, examName, examTarget: "score" },
+      details: { ...details, examTarget: "score" },
       kind: "exam",
       language: goal.language,
       prompt: goal.prompt,
@@ -53,6 +53,7 @@ async function replaceWithExamGoal({
       targetLanguage,
       title: examName,
     },
+    examName,
     id,
     input: { timeZone: goal.timezone ?? undefined },
     replacesGoal: goal,

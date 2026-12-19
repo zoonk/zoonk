@@ -5,6 +5,7 @@ import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesso
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { checkWrittenLesson } from "@zoonk/core/library/quality/lesson-code-checks";
 import { checkLessonPrograms } from "@zoonk/core/library/quality/lesson-program-checks";
+import { getContentFormattingLocale } from "@zoonk/utils/content-place";
 import { findNumberFormatFlaws } from "@zoonk/utils/number-format-flaws";
 import { findEmDashes } from "@zoonk/utils/text-flaws";
 
@@ -29,6 +30,7 @@ export const checkLessonWriterOutput: TaskCodeChecks = async ({ output, testCase
 
   const result = checkWrittenLesson({
     chapterLessons: input.chapterLessons,
+    country: input.country,
     data: input.data,
     language: input.language,
     lesson,
@@ -44,7 +46,8 @@ export const checkLessonWriterOutput: TaskCodeChecks = async ({ output, testCase
     ...(await checkLessonPrograms(result.screens)),
     ...findInLesson({ find: findEmDashes, lesson }),
     ...findInLesson({
-      find: (value) => findNumberFormatFlaws({ language: input.language, value }),
+      find: (value) =>
+        findNumberFormatFlaws({ language: getContentFormattingLocale(input), value }),
       lesson,
     }),
   ];

@@ -16,10 +16,13 @@ const CLOSING_NOTE_ID = "goal-again-note";
  */
 export async function SiteClosing({
   example,
+  examples,
   mood = "happy",
   question,
 }: {
   example: string;
+  /** Goals the box types one after another, where no list of examples sits beside it. */
+  examples?: readonly string[];
   mood?: BuddyExpression;
   question?: string;
 }) {
@@ -41,9 +44,10 @@ export async function SiteClosing({
           kind={DEFAULT_BUDDY.kind}
         />
         <GoalForm
-          promptOnly
           action={getPathname({ href: "/start", locale })}
           example={example}
+          examples={examples}
+          promptOnly={!examples}
           id={CLOSING_FORM_ID}
           noteId={CLOSING_NOTE_ID}
         />

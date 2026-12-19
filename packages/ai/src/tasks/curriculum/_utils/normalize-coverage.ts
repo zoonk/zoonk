@@ -232,13 +232,21 @@ export function normalizePlacements({
   }
 
   const skills = new Map(graphSkills.map((skill) => [skill.key, skill]));
+  const subjects = new Set(outline.subjects.map((subject) => subject.name));
 
+  // A skill already in a notice subject never moves to cover another subject's topics: that took
+  // its own topics away, and the learner saw them left out. A move to a written part has no topics.
   const valid = [
     ...placements.flatMap((placement) => {
       const skill = skills.get(placement.key);
       const placed = { key: placement.key, ...placeInExam({ ...placement, outline }) };
 
-      return skill && !isSamePlace({ placement: placed, skill }) ? [placed] : [];
+      const moves =
+        Boolean(skill?.area && subjects.has(skill.area)) &&
+        placed.area !== skill?.area &&
+        placed.topics.length > 0;
+
+      return skill && !moves && !isSamePlace({ placement: placed, skill }) ? [placed] : [];
     }),
     ...placeNamedSkills({ graphSkills, outline }),
   ];

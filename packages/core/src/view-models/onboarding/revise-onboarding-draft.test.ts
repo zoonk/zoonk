@@ -143,7 +143,7 @@ describe(revisePathOnboardingDraft, () => {
   });
 
   it("renames one goal and leaves the rest of the card as it was", async () => {
-    const { draft } = await setup();
+    const { draft, exam } = await setup();
 
     const card = readCard(
       await revisePathOnboardingDraft({
@@ -158,6 +158,7 @@ describe(revisePathOnboardingDraft, () => {
     ]);
 
     expect(card.goals[1]?.draft.details?.onboardingId).toBe(draft.id);
+    expect(card.goals[0]?.draft.details?.examName).toBe(exam.examName);
   });
 
   it("keeps the learner's own deadline in place of the exam's dates, and null brings them back", async () => {

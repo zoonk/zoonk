@@ -5,7 +5,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { describe, expect, it } from "vitest";
-import { createSkill, setSkillsPrerequisites } from "./create-skill";
+import { addSkillsPrerequisites, createSkill } from "./create-skill";
 
 function skillInput(identityKey: string) {
   return {
@@ -58,7 +58,7 @@ describe(createSkill, () => {
   });
 });
 
-describe(setSkillsPrerequisites, () => {
+describe(addSkillsPrerequisites, () => {
   it("adds each prerequisite once and never the skill itself", async () => {
     const [skill, first, second] = await Promise.all([
       skillFixture(),
@@ -66,21 +66,12 @@ describe(setSkillsPrerequisites, () => {
       skillFixture(),
     ]);
 
-    const among = new Set<string>();
-
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });
     const plan = await planFixture({ goalId: goal.id, sourceSkillIds: [skill.id] });
 
-    await setSkillsPrerequisites({
-      among,
-      prerequisitesBySkill: new Map([[skill.id, [first.id, skill.id]]]),
-    });
-
-    await setSkillsPrerequisites({
-      among,
-      prerequisitesBySkill: new Map([[skill.id, [first.id, second.id]]]),
-    });
+    await addSkillsPrerequisites(new Map([[skill.id, [first.id, skill.id, first.id]]]));
+    await addSkillsPrerequisites(new Map([[skill.id, [first.id, second.id]]]));
 
     const edges = await prisma.skillPrerequisite.findMany({ where: { skillId: skill.id } });
 

@@ -7807,61 +7807,61 @@
         }
       }
     },
-    "I’m building the rest of your plan." : {
+    "I’m choosing what comes after your first lesson." : {
       "comment" : "The buddy while the learner's plan is built after lesson 1",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir erstellen den Rest deines Plans."
+            "value" : "Ich wähle aus, was nach deiner ersten Lektion kommt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estoy preparando el resto de tu plan."
+            "value" : "Estoy eligiendo qué sigue después de tu primera lección."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je prépare la suite de ton plan."
+            "value" : "Je choisis ce qui vient après ta première leçon."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sto preparando il resto del tuo piano."
+            "value" : "Sto scegliendo cosa fare dopo la tua prima lezione."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "学習計画の続きを作成しています…"
+            "value" : "最初のレッスンの次に何を学ぶか選んでいます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "계획의 나머지 부분을 만들고 있어요."
+            "value" : "첫 레슨 다음에 뭘 할지 고르고 있어요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przygotowuję resztę twojego planu."
+            "value" : "Wybieram, co będzie po twojej pierwszej lekcji."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estou montando o restante do seu plano."
+            "value" : "Estou escolhendo o que vem depois da sua primeira aula."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planının geri kalanını hazırlıyorum."
+            "value" : "İlk dersinden sonra ne geleceğini seçiyorum."
           }
         }
       }
@@ -8993,7 +8993,7 @@
       }
     },
     "Let’s see what comes after your first lesson." : {
-      "comment" : "The buddy at lesson 1's end, before the plan",
+      "comment" : "The buddy at lesson 1's end, before the plan\nThe buddy once the learner's plan is ready",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -25063,65 +25063,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planın hazır"
-          }
-        }
-      }
-    },
-    "Your plan is ready. Let’s see what comes next." : {
-      "comment" : "The buddy once the learner's plan is ready",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Plan ist fertig. Schauen wir, was als Nächstes kommt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu plan está listo. Veamos qué sigue."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton plan est prêt. Voyons la suite."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo piano è pronto. Vediamo cosa ti aspetta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習計画ができました。次に何をするか見てみましょう。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계획이 준비됐어요. 다음에 무엇을 할지 살펴봐요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twój plan jest gotowy. Zobaczmy, co dalej."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu plano está pronto. Vamos ver o que vem a seguir."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planın hazır. Sırada ne olduğuna bakalım."
           }
         }
       }

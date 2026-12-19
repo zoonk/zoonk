@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DOCUMENTS, NOTICE, blueprintExtraction } from "./_test-utils/blueprint-extraction";
 import { listBlueprintFacts, toCitedFacts } from "./blueprint-facts";
 import { findStatedTopics } from "./blueprint-passages";
+import { keepStatedSentences } from "./stated-sentences";
 
 function countedFormat({
   countPassage,
@@ -598,11 +599,74 @@ describe(findStatedTopics, () => {
     ]);
   });
 
+  it("keeps a topic another document writes whole when the cited one draws its formula", () => {
+    const pdf =
+      "Matematica di base\nEsistenza delle soluzioni di equazioni del tipo , funzioni inverse";
+
+    const page = "Esistenza delle soluzioni di equazioni del tipo f(x) = a, funzioni inverse";
+    const topic = "Esistenza delle soluzioni di equazioni del tipo f(x) = a, funzioni inverse";
+
+    const subject = {
+      ...blueprintExtraction().subjects[0]!,
+      name: "Matematica di base",
+      passages: [{ document: 1, passage: "Matematica di base" }],
+      topics: [topic, "Teorema inventato"],
+    };
+
+    expect(
+      findStatedTopics({
+        documents: [
+          { sourceId: "pdf", text: pdf },
+          { sourceId: "page", text: page },
+        ],
+        subject,
+      }),
+    ).toStrictEqual([topic]);
+  });
+
   it("keeps a document's topics when it has no text to search, like its passages", () => {
     const [subject] = blueprintExtraction().subjects;
 
     expect(
       findStatedTopics({ documents: [{ sourceId: "photo", text: null }], subject: subject! }),
     ).toStrictEqual(subject!.topics);
+  });
+});
+
+describe(keepStatedSentences, () => {
+  it("keeps the leading sentences a document states of an item a page footer breaks", () => {
+    const item =
+      "3.6.10 Интерференция света. Когерентные источники. Условия наблюдения максимумов и минимумов";
+
+    const text =
+      "3.6.10 Интерференция света. Когерентные источники. Условия наблюдения максимумов и БУ Кодификатор ЕГЭ 18 / 21 минимумов";
+
+    const subject = {
+      ...blueprintExtraction().subjects[0]!,
+      passages: [],
+      topicHeadings: [{ firstTopic: item, name: "Оптика" }],
+      topics: [item, "Придуманная тема. Совсем"],
+    };
+
+    const kept = keepStatedSentences({ documents: [{ sourceId: "codifier", text }], subject });
+    const sentences = "3.6.10 Интерференция света. Когерентные источники";
+
+    expect(kept.topics).toStrictEqual([sentences, "Придуманная тема. Совсем"]);
+    expect(kept.topicHeadings).toStrictEqual([{ firstTopic: sentences, name: "Оптика" }]);
+  });
+
+  it("never cuts an item at its number's own period", () => {
+    const subject = {
+      ...blueprintExtraction().subjects[0]!,
+      passages: [],
+      topicHeadings: [],
+      topics: ["1. Photosynthesis"],
+    };
+
+    const text = "page 1\nBiology syllabus\nPhotosynthesis";
+
+    expect(
+      keepStatedSentences({ documents: [{ sourceId: "syllabus", text }], subject }).topics,
+    ).toStrictEqual(["1. Photosynthesis"]);
   });
 });
