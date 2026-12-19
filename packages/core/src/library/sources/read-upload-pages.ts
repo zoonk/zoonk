@@ -62,6 +62,28 @@ async function renderUploadPage({ index, upload }: PageInput) {
 // then release the slot while transcription waits on the model.
 const renderPage = limitFunction(renderUploadPage, { concurrency: 4 });
 
+export { withPageReadings } from "./_utils/page-readings";
+
+/** One page's words, kept on that page: a page break inside them would shift every later page. */
+async function transcribePage(
+  params: Pick<Parameters<typeof transcribeMaterial>[0], "analytics" | "image">,
+): Promise<string> {
+  const { data } = await transcribeMaterial(params);
+  return data.text.replaceAll("\u0000", "").replaceAll(PAGE_BREAK, "\n");
+}
+
+/** A public PDF's scanned page read as the app reads it; null when the page can't be drawn. */
+export async function readPublicPdfPage({
+  bytes,
+  index,
+}: {
+  bytes: Uint8Array;
+  index: number;
+}): Promise<string | null> {
+  const image = await renderPdfPage({ bytes, index });
+  return image ? transcribePage({ analytics: { contentScope: "shared" }, image }) : null;
+}
+
 export async function readUploadPage(input: PageInput): Promise<string | null> {
   const { upload } = input;
 
@@ -75,15 +97,13 @@ export async function readUploadPage(input: PageInput): Promise<string | null> {
     return null;
   }
 
-  const { data } = await transcribeMaterial({
+  return transcribePage({
     analytics:
       "public" in upload
         ? { contentScope: "shared" }
         : { contentScope: "personal", distinctId: upload.ownerId ?? undefined },
     image,
   });
-
-  return data.text.replaceAll("\u0000", "").replaceAll(PAGE_BREAK, "\n");
 }
 
 export type UploadPage = PageReading;
