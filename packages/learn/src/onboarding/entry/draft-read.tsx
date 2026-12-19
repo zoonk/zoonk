@@ -1,5 +1,6 @@
 "use client";
 
+import { type GoalClarification } from "@zoonk/core/goals/goal-clarifications";
 import {
   type GoalUnderstandingView,
   type OnboardingDraftView,
@@ -113,18 +114,17 @@ export function ReadDraft({
   onReplace,
   onRewrite,
   routes,
-  understanding,
-}: DraftStepProps & { understanding: GoalUnderstandingView }) {
-  const earlier = turn === undefined ? undefined : draft.clarifications?.[turn];
-  const current = earlier ?? understanding;
-
+  understanding: current,
+}: DraftStepProps & { understanding: GoalUnderstandingView | GoalClarification }) {
   if ("choices" in current) {
+    const answered = "answer" in current ? current.answer : undefined;
+
     return (
       <ClarificationStep
         key={`${draft.id}:${turn ?? "next"}`}
         choices={current.choices}
         question={current.question}
-        initial={earlier?.answer ?? (current.question ? "" : draft.prompt)}
+        initial={answered ?? (current.question ? "" : draft.prompt)}
         onAnswer={current.question ? onClarify : onRewrite}
         pending={creation.isCreating}
         error={creation.error}

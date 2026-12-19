@@ -86,7 +86,10 @@ export function toDraftState({
       ? current.editing
       : hasUnreadMaterial(draft);
 
-  return { draft, editing, kind: "draft", sentAt };
+  // An earlier question the learner went back to stays while the next one arrives.
+  const turn = current.kind === "draft" && current.draft.id === draft.id ? current.turn : undefined;
+
+  return { draft, editing, kind: "draft", sentAt, turn };
 }
 
 /** A read whose screen hasn't loaded still shows the wait. */
@@ -99,7 +102,8 @@ export function getScreenKey({
 }): string {
   if (state.kind === "draft") {
     const shown = state.editing ? "card" : (state.turn ?? "read");
-    return readShown && state.draft.status === "understood" ? `${state.draft.id}:${shown}` : "wait";
+    const read = state.draft.status === "understood" || state.turn !== undefined;
+    return readShown && read ? `${state.draft.id}:${shown}` : "wait";
   }
 
   return state.kind === "sending" ? "wait" : state.kind;

@@ -66,8 +66,11 @@ async function readInput({
   }
 
   const draft = await findOwnedDraft({ draftId: answering.draftId, userId });
+  const read = draft?.status === "understood";
 
-  if (!draft || draft.status !== "understood") {
+  // An earlier answer may change while the question after it is still being read: that reading
+  // finishes unused, as a rewrite's old one does.
+  if (!draft || !(read || (draft.status === "understanding" && answering.turn !== undefined))) {
     return null;
   }
 
@@ -83,7 +86,7 @@ async function readInput({
   const { question, choices } = previous;
 
   return {
-    answeredAt: draft.updatedAt,
+    answeredAt: read ? draft.updatedAt : undefined,
     answering,
     clarifications: [...turns.slice(0, answering.turn), { answer, choices, question }],
     goal: draft.prompt,
@@ -202,7 +205,7 @@ async function startReading({
   const started = await writeLearnerChange<ReadingStart>(
     { planInputs: Boolean(input.replacing), userId },
     async (tx) => {
-      if (input.answering) {
+      if (input.answering && input.answeredAt) {
         const released = await tx.onboardingDraft.deleteMany({
           where: {
             goals: { none: { status: { not: "archived" } } },

@@ -264,6 +264,15 @@ test.describe("Coming back", () => {
     await expect(page).toHaveURL(`/start?draft=${next.id}`);
     await expect(page.getByText(FAILED_READ)).toBeVisible();
 
+    await page.getByRole("button", { name: "Back to Which exam are you taking?" }).click();
+
+    await expect(words).toHaveValue("IELTS");
+
+    await send.click();
+
+    await expect(page.getByText(FAILED_READ)).toBeVisible();
+    await expect(prisma.onboardingDraft.count({ where: { prompt: goal } })).resolves.toBe(1);
+
     await prisma.onboardingDraft.update({
       data: {
         status: "understood",

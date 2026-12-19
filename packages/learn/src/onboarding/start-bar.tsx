@@ -18,7 +18,9 @@ function useDraftBuddy({ buddyPicked, state }: { buddyPicked: boolean; state: St
 
 function previousAnswer(state: StartState) {
   const history =
-    state.kind === "draft" && !state.draft.goalId && state.draft.status === "understood"
+    state.kind === "draft" &&
+    !state.draft.goalId &&
+    (state.draft.status === "understood" || state.draft.status === "understanding")
       ? state.draft.clarifications
       : undefined;
 

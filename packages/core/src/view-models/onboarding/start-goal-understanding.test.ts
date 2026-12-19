@@ -286,6 +286,35 @@ describe(startGoalUnderstanding, () => {
     });
   });
 
+  it("changes an earlier answer while the next question is still being read", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const turn = { answer: "Nurse", choices: [], question: "What work do you do?" };
+
+    const reading = await onboardingDraftFixture({
+      clarifications: [turn],
+      prompt: uniqueGoal("Get better at work"),
+      status: "understanding",
+      userId: user.id,
+    });
+
+    const send = (answering: { answer: string; turn?: number }) =>
+      startGoalUnderstanding({
+        answering: { ...answering, draftId: reading.id },
+        goal: reading.prompt,
+        language: "en",
+      });
+
+    await expect(send({ answer: "Pilot" })).resolves.toStrictEqual({ status: "conflict" });
+
+    await expect(send({ answer: "Pilot", turn: 0 })).resolves.toMatchObject({
+      draft: { clarifications: [{ ...turn, answer: "Pilot" }] },
+      status: "understanding",
+    });
+
+    await expect(countDrafts(user.id)).resolves.toBe(2);
+  });
+
   it("needs a session, which guests have", async () => {
     mockSession(null);
 
