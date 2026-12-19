@@ -251,6 +251,16 @@ class BoardCheckKeepsPlaceTest(
                     "“${place.text.take(48)}” moved ${shift.roundToInt()}dp from ${place.top.roundToInt()}"
                 }
             }
+        if (fixture == "board.place") {
+            val cards = ActivityFixtures.fields(fixture).getValue("cards") as JsonArray
+            val labels = texts(cards, "label")
+            val lastCard = after.places.filter { it.text in labels }.maxOf { it.top }
+            for (reason in texts(cards, "reason")) {
+                assertTrue(reason, after.places.any { reason in it.text && it.top > lastCard })
+            }
+            assertEquals("$case, a miss, $sizeName", emptyList<String>(), moved)
+            return
+        }
         if (template == "markText") {
             val fields = ActivityFixtures.fields(fixture)
             val excerpt = (fields.getValue("excerpt") as JsonPrimitive).content
