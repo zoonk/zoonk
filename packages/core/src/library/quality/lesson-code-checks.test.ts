@@ -15,7 +15,7 @@ import {
 import { checkScreenText, checkWrittenLesson } from "./lesson-code-checks";
 
 type CheckOptions = {
-  allowActivityFallback?: boolean;
+  fallbackScreens?: readonly number[];
   data?: ReturnType<typeof censoLiteracyTable>[];
   language?: string;
   level?: CourseLevel;
@@ -344,7 +344,7 @@ describe(checkWrittenLesson, () => {
     };
 
     expect(codesOf(withScreen(5, fallback))).toContainEqual([5, "screenKind"]);
-    expect(codesOf(withScreen(5, fallback), { allowActivityFallback: true })).toStrictEqual([]);
+    expect(codesOf(withScreen(5, fallback), { fallbackScreens: [5] })).toStrictEqual([]);
   });
 
   it("requires a templated application to use its activity and permits a check after fixing", () => {
@@ -367,7 +367,7 @@ describe(checkWrittenLesson, () => {
     }
 
     expect(codesOf(lesson, { spec })).toContainEqual([7, "screenKind"]);
-    expect(codesOf(lesson, { allowActivityFallback: true, spec })).toStrictEqual([]);
+    expect(codesOf(lesson, { fallbackScreens: [7], spec })).toStrictEqual([]);
     expect(codesOf(withScreen(7, activity), { spec })).toStrictEqual([]);
     expect(codesOf(withScreen(7, activity))).toContainEqual([7, "screenKind"]);
 

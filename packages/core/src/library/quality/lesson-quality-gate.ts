@@ -92,7 +92,7 @@ async function reviewLesson({
 }
 
 export async function runLessonQualityGate({
-  allowActivityFallback = false,
+  fallbackScreens,
   analytics,
   context,
   lesson,
@@ -100,7 +100,7 @@ export async function runLessonQualityGate({
   serviceTier,
   writerModel,
 }: {
-  allowActivityFallback?: boolean;
+  fallbackScreens?: readonly number[];
   analytics?: AiAnalytics;
   context: LessonWritingContext;
   lesson: WrittenLesson;
@@ -109,10 +109,10 @@ export async function runLessonQualityGate({
   writerModel: string;
 }): Promise<LessonGateResult> {
   const checked = checkWrittenLesson({
-    allowActivityFallback,
     chapterLessons: context.chapterLessons,
     country: context.country,
     data: context.data,
+    fallbackScreens,
     language: context.language,
     lesson,
     level: context.level,
@@ -138,7 +138,7 @@ export async function runLessonQualityGate({
   const codeProblems = [...checked.problems, ...programProblems].map((problem) => ({
     isMinor:
       ADVISORY_CODES.has(problem.code) ||
-      (allowActivityFallback && problem.code === "longSentence"),
+      (fallbackScreens !== undefined && problem.code === "longSentence"),
     problem: {
       code: problem.code,
       problem: problem.problem,

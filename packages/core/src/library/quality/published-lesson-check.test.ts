@@ -207,6 +207,54 @@ describe(checkPublishedLesson, () => {
     expect(steps.every((step) => step.version === 1 && !step.staged)).toBe(true);
   });
 
+  it("stages a checked replacement when a reviewed practice still fails after repair", async () => {
+    const { lesson, plan } = await publishLesson();
+    const original = writtenTemperatureLesson();
+    const check = original.screens[7];
+
+    if (check?.kind !== "check") {
+      throw new Error("The application must be a check");
+    }
+
+    mockReview([{ ...wrongRise, screen: 5 }]);
+
+    mockFix({
+      changedScreens: [5],
+      lesson: withScreen(original, 5, { content: "{}", kind: "activity", template: "numberLine" }),
+    });
+
+    mockReview();
+
+    mockFix({
+      changedScreens: [5],
+      lesson: withScreen(original, 5, {
+        ...check,
+        question: "Where does the dot stop after the rise?",
+      }),
+    });
+
+    mockReview();
+
+    await expect(
+      checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
+    ).resolves.toMatchObject({ status: "republished" });
+
+    const steps = await listSteps(lesson.id);
+
+    expect(steps.filter((step) => step.position === 5)).toMatchObject([
+      { kind: "activity", staged: false },
+      { kind: "check", staged: true },
+    ]);
+
+    await expect(
+      prisma.lessonQualityDecision.findMany({
+        where: { lessonId: lesson.id, phase: "practiceLoss" },
+      }),
+    ).resolves.toMatchObject([
+      { blocking: [{ screen: 5, stage: "repair", template: "numberLine" }] },
+    ]);
+  });
+
   it("holds back a lesson-wide recheck finding when screens changed", async () => {
     const { lesson, plan } = await publishLesson({ lesson: writtenWrong() });
     mockReview([wrongRise]);

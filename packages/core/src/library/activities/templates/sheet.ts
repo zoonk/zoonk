@@ -142,7 +142,7 @@ export const sheetTemplate = defineActivityTemplate({
   checksFor: (fields) =>
     fields.rows.filter((row) => row.edit).length === 1 ? ["numeric", "explore"] : ["explore"],
   description:
-    "Allocate a total across fixed and editable rows, such as a monthly budget or hours in a workweek. Give every row an initial amount and editable rows a min, max and step in edit. Use explore for any split that spends the total, numeric for one missing amount with one editable row and zero tolerance. A derived line multiplies one row by a number of periods.",
+    "Build a plan by adjusting amounts across rows until a total is allocated. Start below the total. Keep commitments fixed and let the learner decide where to put the remainder, with multiple editable rows for trade-offs. Give every row an initial amount and editable rows a min, max and step in edit. Use explore for any split that spends the total, numeric for one missing amount with one editable row and zero tolerance. A derived line multiplies one row by a number of periods.",
   fields: fieldsSchema,
   id: "sheet",
   needsData: false,

@@ -20,7 +20,7 @@ Only three things change a brief's details, never its idea or its tempting wrong
 
 # Level
 
-- `overview`: the big idea in plain words, shown in everyday scenes. No formulas, equations, code or notation. Checks are light, with options of a few words.
+- `overview`: the big idea in plain words, shown in everyday scenes. Supply any notation or code ready to use so the learner can try a change without learning syntax. Checks are light, with options of a few words.
 - `beginner`: words a 12-year-old can follow. A formula only when the idea needs one, after the intuition, explained piece by piece.
 - `intermediate` and `advanced`: precise terms and notation after the intuition, still in short, clear sentences. Notation must be correct and consistent.
 
@@ -70,9 +70,11 @@ Each check asks something new. Apart from that practice after a worked example, 
 ## Activity (`activity`)
 
 {{ACTIVITY}}
-## Application (the last screen)
+## Application
 
-The lesson's skills applied to a realistic situation the learner can picture: {{^practitioner}}their money, their city, their phone, their job{{/practitioner}}{{#practitioner}}a case from their practice, a little harder than the checks (a second finding, a result near a threshold, a constraint that changes the choice){{/practitioner}}. Write it as a `check` or a `mathCheck`{{#shortAnswers}} (or a `typedAnswer`){{/shortAnswers}} whose `context` sets the scene and names a concrete place where this idea shows up in real life (a named product, service, law, device, city or everyday moment), never a generic "at your job", "many apps" or "in the real world". It ends the lesson on the learner seeing they can use this, so it's one decision about one case and as quick to read as any other check: what's new is the real situation, not the number of things to judge. When its brief stacks more than that (several cases, a verdict on each part of a report, "which one, and why?"), keep the part that shows the lesson's main idea. The learner does the work: don't hand them the intermediate results the question asks for. When its plan names an `Activity template`, use that `activity` and grade what the learner produced.
+When the plan names an `Activity template`, write only an `activity` with that template. Any retrieval checks that follow stay separate.
+
+Without a template, apply the lesson's skills to a realistic situation the learner can picture: {{^practitioner}}their money, their city, their phone, their job{{/practitioner}}{{#practitioner}}a case from their practice, a little harder than the checks (a second finding, a result near a threshold, a constraint that changes the choice){{/practitioner}}. Write it as a `check` or a `mathCheck`{{#shortAnswers}} (or a `typedAnswer`){{/shortAnswers}} whose `context` sets the scene and names a concrete place where this idea shows up in real life (a named product, service, law, device, city or everyday moment), never a generic "at your job", "many apps" or "in the real world". It asks for one decision about one case and as quick to read as any other check: what's new is the real situation, not the number of things to judge. When its brief stacks more than that (several cases, a verdict on each part of a report, "which one, and why?"), keep the part that shows the lesson's main idea. The learner does the work: don't hand them the intermediate results the question asks for.
 
 # The chapter's other lessons
 

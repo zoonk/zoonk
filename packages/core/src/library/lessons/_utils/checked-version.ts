@@ -1,11 +1,13 @@
 import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
+import { isPlannedActivity } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { type writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type CitedDocuments, citeMaterial } from "@zoonk/ai/tasks/material/cite-material";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
+import { recordPracticeLosses } from "../../quality/lesson-quality-decision";
 import { type LessonWritingContext, runLessonQualityGate } from "../../quality/lesson-quality-gate";
 import { repairWrittenLesson } from "../../quality/lesson-repairs";
 import { type SourceVersion, toSourceVersions } from "../../sources/content-review-flags";
@@ -26,6 +28,7 @@ export type GateResult = Awaited<ReturnType<typeof runLessonQualityGate>>;
 export type LessonGate = {
   analytics?: LessonAnalytics;
   context: LessonWritingContext;
+  fallbackScreens?: number[];
   serviceTier?: ServiceTier;
   sources: SourceVersion[];
   writerModel: string;
@@ -170,14 +173,43 @@ export async function checkFixedLesson({
   gate: LessonGate;
   review: boolean;
 }): Promise<GateResult> {
-  return runLessonQualityGate({ ...gate, allowActivityFallback: true, lesson: fixed, review });
+  return runLessonQualityGate({
+    ...gate,
+    fallbackScreens: gate.fallbackScreens ?? [],
+    lesson: fixed,
+    review,
+  });
+}
+
+export function practiceFallback({
+  attempted,
+  blocking,
+  gate,
+}: {
+  attempted: readonly (number | null)[];
+  blocking: GateResult["blocking"];
+  gate: LessonGate;
+}): LessonGate | null {
+  if (gate.fallbackScreens) {
+    return null;
+  }
+
+  const failed = new Set(blocking.map((problem) => problem.screen));
+
+  const fallbackScreens = gate.context.spec.screens.flatMap((screen, index) =>
+    isPlannedActivity(screen) && attempted.includes(index) && failed.has(index) ? [index] : [],
+  );
+
+  return fallbackScreens.length > 0 ? { ...gate, fallbackScreens } : null;
 }
 
 export async function fixVersionDraft({
   draft,
   first,
   gate,
+  lessonId,
 }: {
+  lessonId: string;
   draft: WrittenVersion;
   first: GateResult;
   gate: LessonGate;
@@ -185,6 +217,7 @@ export async function fixVersionDraft({
   const fix = await fixLessonDraft({
     ...gate.context,
     analytics: gate.analytics,
+    checkInstead: gate.fallbackScreens,
     lesson: draft.lesson,
     model: gate.writerModel,
     problems: first.blocking.map((problem) => ({
@@ -204,6 +237,19 @@ export async function fixVersionDraft({
   });
 
   const fixed = { ...fix.provenance, sources: gate.sources };
+
+  const losses = (gate.fallbackScreens ?? []).flatMap((screen) => {
+    const template = gate.context.spec.screens[screen]?.activityTemplate;
+    const failure = first.blocking.find((problem) => problem.screen === screen);
+
+    if (!template || repaired.screens[screen]?.kind !== "check") {
+      return [];
+    }
+
+    return [{ reason: failure?.code ?? "review", screen, stage: "repair" as const, template }];
+  });
+
+  await recordPracticeLosses({ lessonId, losses, runId: fix.provenance.runId });
 
   return {
     lesson: repaired,

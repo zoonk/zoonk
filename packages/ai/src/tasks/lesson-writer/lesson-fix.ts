@@ -8,6 +8,8 @@ import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../pr
 import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getOptionCharacterTarget, getScreenCharacterTarget } from "../_utils/screen-length";
+import { asRetrievalCheck, isPlannedActivity } from "../lesson-spec/lesson-spec-rules";
+import activityRules from "./activity.prompt.md";
 import {
   type LessonProblem,
   type LessonWritingContext,
@@ -16,7 +18,7 @@ import {
 } from "./format-lesson-plan";
 import fixPrompt from "./lesson-fix.prompt.md";
 import { normalizeLessonMap } from "./lesson-map";
-import { WRITER_MODELS, getWrittenLessonScope } from "./lesson-writer";
+import { FIND_ERROR_TEMPLATE, WRITER_MODELS, getWrittenLessonScope } from "./lesson-writer";
 import { fitWrittenBounds } from "./written-lesson-bounds";
 import {
   type WrittenLesson,
@@ -40,6 +42,7 @@ function fixSchemaOf(scope: WrittenLessonScope) {
 export type FixLessonDraftParams = LessonWritingContext & {
   lesson: WrittenLesson;
   problems: LessonProblem[];
+  checkInstead?: readonly number[];
   model: string;
   serviceTier?: ServiceTier;
   useFallback?: boolean;
@@ -98,15 +101,25 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
     useFallback,
   });
 
+  const checkInstead = params.checkInstead ?? [];
+
   const rules = selectPromptVariants({
-    template: fixPrompt,
+    template: fixPrompt.replace("{{ACTIVITY}}", () => activityRules.trimEnd()),
     variants: {
       ...getNoviceVariants(params),
       data: Boolean(params.data?.length),
+      fallback: checkInstead.length > 0,
       noData: !params.data?.length,
+      practice:
+        checkInstead.length === 0 &&
+        params.spec.screens.some((screen) => isPlannedActivity(screen)),
       practitioner: Boolean(params.practitioner),
       shortAnswers: Boolean(params.shortAnswers),
+      spotAiMistake: params.spec.screens.some(
+        (screen) => screen.activityTemplate === FIND_ERROR_TEMPLATE,
+      ),
       usedSituations: Boolean(params.usedSituations?.length),
+      writesTemplate: true,
     },
   })
     .replaceAll("{{SCREEN_CHARACTERS}}", String(getScreenCharacterTarget(params.language)))
@@ -118,7 +131,15 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
 
   const systemPrompt = `${rules}\n\n${fixOutput.outputRules}`;
 
-  const userPrompt = `${formatLessonPlan(params)}
+  const plan = {
+    ...params.spec,
+    screens: params.spec.screens.map((screen, index) =>
+      checkInstead.includes(index) ? asRetrievalCheck(screen) : screen,
+    ),
+  };
+
+  const userPrompt = `${formatLessonPlan({ ...params, spec: plan })}
+${checkInstead.length > 0 ? `CHECK_INSTEAD: ${checkInstead.map((index) => index + 1).join(", ")}` : ""}
 LESSON:
 ${formatLesson(lesson)}
 

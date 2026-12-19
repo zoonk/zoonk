@@ -107,7 +107,7 @@ function mapExplorerIssues(fields: MapExplorerFields): ActivityIssue[] {
 
 export const mapExplorerTemplate = defineActivityTemplate({
   checks: ["choice"],
-  description: `Tap places on a map to uncover evidence, like John Snow tracing the 1854 cholera outbreak to one pump. Pick a base map and give each place real coordinates inside it (latitude north positive, longitude east positive). Base maps: ${describeBaseMaps()}. Fills: the base map, places with coordinates, what each tap reveals and the check question.`,
+  description: `Tap marked places on a map to uncover evidence, then answer a question using the clues. The tool cannot grade a location or region selection. Pick a base map and give each place real coordinates inside it (latitude north positive, longitude east positive). Base maps: ${describeBaseMaps()}. Fills: the base map, places with coordinates, what each tap reveals and the check question.`,
   fields: z
     .object({
       baseMapId: slugSchema,

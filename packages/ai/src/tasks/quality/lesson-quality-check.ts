@@ -53,6 +53,7 @@ export async function checkLessonQuality(params: CheckLessonQualityParams) {
     variants: {
       alphabet: Boolean(params.alphabet),
       data: Boolean(params.data?.length),
+      practice: params.lesson.screens.some((screen) => screen.kind === "activity"),
       practitioner: Boolean(params.practitioner),
     },
   });

@@ -76,7 +76,7 @@ const skillSchema = z.object({
 const screenSchema = z.object({
   activityTemplate: z.string().nullable(),
   brief: z.string(),
-  kind: z.enum(LESSON_SCREEN_KINDS),
+  kind: z.enum(LESSON_SCREEN_KINDS.filter((kind) => kind !== "activity")),
   skills: z.array(z.number().int()),
   visual: z.string().nullable(),
   visualKind: z.enum(LESSON_VISUAL_KINDS),

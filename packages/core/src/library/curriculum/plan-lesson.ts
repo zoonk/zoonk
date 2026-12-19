@@ -3,6 +3,7 @@ import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
 import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
+import { recordPracticeLosses } from "../quality/lesson-quality-decision";
 import { getLessonSpecModels } from "./curriculum-scope";
 import { type PlannedPicture, listPlannedPictures } from "./lesson-pictures";
 import { type LessonSpecInputs, loadLessonSpecInputs } from "./lesson-spec-inputs";
@@ -55,6 +56,14 @@ export async function planLesson({
     serviceTier: chooseServiceTier({ wait }),
   });
 
+  await recordPracticeLosses({
+    lessonId,
+    losses: data.lessons.flatMap((spec, part) =>
+      (spec.practiceLosses ?? []).map((loss) => ({ ...loss, part, stage: "plan" as const })),
+    ),
+    runId: provenance.runId,
+  });
+
   return {
     analytics: context,
     homeChapterId: inputs.homeChapterId,
@@ -62,7 +71,7 @@ export async function planLesson({
     pictures: listPlannedPictures({ specs: data.lessons }),
     provenance,
     scope: inputs.scope,
-    specs: data.lessons,
+    specs: data.lessons.map(({ practiceLosses: _losses, ...spec }) => spec),
     status: "planned",
     workflowRunId,
   };

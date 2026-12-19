@@ -198,9 +198,10 @@ export type LessonMap = {
 /** The writer's lesson, its map already through `normalizeLessonMap`. */
 export type WrittenLesson = { screens: WrittenScreen[]; summary: LessonMap };
 
-const WRITTEN_KINDS_BY_SCREEN: Readonly<Record<LessonScreenKind, readonly WrittenScreenKind[]>> = {
+const WRITTEN_KINDS_BY_SCREEN: Readonly<
+  Record<Exclude<LessonScreenKind, "application">, readonly WrittenScreenKind[]>
+> = {
   activity: ["activity"],
-  application: ["check", "mathCheck"],
   check: ["check", "mathCheck"],
   explanation: ["explanation"],
   guess: ["hookGuess"],
@@ -223,7 +224,7 @@ export function getWrittenKinds({
     return WRITTEN_KINDS_BY_SCREEN.activity;
   }
 
-  const kinds = WRITTEN_KINDS_BY_SCREEN[kind];
+  const kinds = WRITTEN_KINDS_BY_SCREEN[kind === "application" ? "check" : kind];
 
   return shortAnswers && (kind === "check" || kind === "application")
     ? [...kinds, "typedAnswer"]
