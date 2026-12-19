@@ -340,24 +340,24 @@ describe(writeLessonContent, () => {
     );
   });
 
-  it("publishes advisory sentence length without a fix", async () => {
+  it("sends a long sentence to one fix and publishes the lesson even when the fix keeps it", async () => {
     const { lesson, workflowRunId } = await createClaimedLesson();
     const long = `A rise ${"always moves the mark up the thermometer ".repeat(5)}even below zero.`;
     const draft = withScreen(writtenTemperatureLesson(), 1, explanation(long));
 
     mockDraft(draft);
+    mockFix({ changedScreens: [], lesson: draft });
 
     await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
-      { fixed: false, status: "published" },
+      { fixed: true, status: "published" },
     );
+
+    expect(fixLessonDraft).toHaveBeenCalledOnce();
 
     await expect(
       prisma.lessonQualityDecision.findFirstOrThrow({ where: { lessonId: lesson.id } }),
     ).resolves.toMatchObject({
-      blocking: [],
-      minor: expect.arrayContaining([
-        expect.objectContaining({ code: "readingLevel", source: "code" }),
-      ]),
+      blocking: [expect.objectContaining({ code: "longSentence", source: "code" })],
     });
   });
 

@@ -10,7 +10,6 @@ export type ExampleLineContext = {
   facts: { id: string; statement: string }[];
   goal: string | null;
   key: string;
-  plainWords: boolean;
   preferences: string[];
 };
 
@@ -45,7 +44,6 @@ function hashContext({
   facts,
   goal,
   learnerHomeCountry,
-  plainWords,
   preferences,
 }: Omit<ExampleLineContext, "key">): string {
   const statements = facts.map((fact) => fact.statement).toSorted();
@@ -57,7 +55,7 @@ function hashContext({
       JSON.stringify({
         goal,
         ...home,
-        plainWords,
+        plainWords: false,
         statements,
         ...(preferences.length > 0 && { preferences }),
       }),
@@ -92,7 +90,6 @@ export async function loadExampleLineContext({
     facts,
     goal: active ? (profile.activeGoal?.title ?? null) : null,
     learnerHomeCountry: profile?.homeCountry ?? null,
-    plainWords: false,
     preferences: lens.map((item) => item.text),
   };
 

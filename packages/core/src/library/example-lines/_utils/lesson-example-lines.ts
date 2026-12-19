@@ -221,7 +221,6 @@ export async function writeLessonLines({
         goal: context.goal,
         language,
         learnerHomeCountry: context.learnerHomeCountry,
-        plainWords: context.plainWords,
         preferences: context.preferences,
         screens: missing.map(({ idea, line, text }) => ({ idea, line, text })),
         wait,

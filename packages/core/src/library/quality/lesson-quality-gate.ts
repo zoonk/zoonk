@@ -45,7 +45,6 @@ const ADVISORY_CODES = new Set<LessonCheckProblem["code"]>([
   "moneyFormat",
   "newTerms",
   "plannedVisual",
-  "readingLevel",
   "repeatedExample",
   "repeatedQuestion",
   "repeatedVisual",
@@ -137,7 +136,9 @@ export async function runLessonQualityGate({
     : null;
 
   const codeProblems = [...checked.problems, ...programProblems].map((problem) => ({
-    isMinor: ADVISORY_CODES.has(problem.code),
+    isMinor:
+      ADVISORY_CODES.has(problem.code) ||
+      (allowActivityFallback && problem.code === "longSentence"),
     problem: {
       code: problem.code,
       problem: problem.problem,

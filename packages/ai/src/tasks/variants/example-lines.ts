@@ -12,7 +12,6 @@ import {
 } from "../../provider-options";
 import { formatLocalContext, formatMoneyForms, getCountryName } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
-import { selectPromptVariants } from "../_utils/prompt-variants";
 import promptTemplate from "./example-lines.prompt.md";
 
 /**
@@ -42,7 +41,6 @@ export type GenerateExampleLinesParams = {
   country: string | null;
   /** Where the learner said they live, only as they told us. */
   learnerHomeCountry: string | null;
-  plainWords?: boolean;
   /** In lesson order. */
   screens: readonly ExampleLineScreen[];
   /** Already limited to the categories this task may read. */
@@ -115,10 +113,7 @@ export async function generateExampleLines(params: GenerateExampleLinesParams) {
   const { analytics, model = defaultModel, reasoning, useFallback = true, wait } = params;
   const userPrompt = buildUserPrompt(params);
 
-  const systemPrompt = selectPromptVariants({
-    template: promptTemplate,
-    variants: { plainWords: params.plainWords ?? false },
-  });
+  const systemPrompt = promptTemplate;
 
   const providerOptions = buildProviderOptions({
     fallbackModels,

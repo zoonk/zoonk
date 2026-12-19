@@ -46,7 +46,7 @@ type LessonCheckCode =
   | "optionPosition"
   | "placeholder"
   | "rawMath"
-  | "readingLevel"
+  | "longSentence"
   | "repeatedExample"
   | "repeatedQuestion"
   | "screenCount"
@@ -103,7 +103,6 @@ function hasShuffledOptions(screen: WrittenScreen): boolean {
 
 function getTextProblems({
   language,
-  level,
   numberLocale,
   screen,
 }: Pick<ScreenCheckInput, "language" | "level" | "numberLocale"> & {
@@ -135,10 +134,10 @@ function getTextProblems({
         code: "filler" as const,
         problem: `Uses filler ("${phrase}"); cut it and say the idea directly.`,
       })),
-      ...(prose ? findLongSentences({ level, text: removeMarkdownTables(words) }) : []).map(
+      ...(prose ? findLongSentences({ language, text: removeMarkdownTables(words) }) : []).map(
         (sentence) => ({
-          code: "readingLevel" as const,
-          problem: `This sentence is too long for a ${level} learner; split it: "${sentence}"`,
+          code: "longSentence" as const,
+          problem: `This sentence is too long to read at a glance; split it into two short ones: "${sentence}"`,
         }),
       ),
       ...findArithmeticErrors({ answers, locale: numberLocale, role, text: words }).map(
