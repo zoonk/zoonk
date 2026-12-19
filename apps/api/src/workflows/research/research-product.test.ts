@@ -148,12 +148,7 @@ function findPages(site: Site) {
 }
 
 const READING: ProductReading = {
-  brand: {
-    description: "A software company.",
-    document: 1,
-    name: "Lumen Works",
-    steward: false,
-  },
+  brand: { description: "A software company.", document: 1, name: "Lumen Works", steward: false },
   learnerRelease: null,
   product: {
     aliases: [],
