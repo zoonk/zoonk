@@ -12,6 +12,146 @@ type PracticeLesson = {
 export const PRACTICE_LESSONS: PracticeLesson[] = [
   {
     expectations:
+      "Keep each job on one card as work progresses. Let the learner advance days and compare two limits on concurrent work. Both settings must produce different completed counts. Explain what changes when the same time is split among more jobs. Do not assume which limit the learner chose or that a smaller limit always helps.",
+    id: "pt-practice-kanban-flow",
+    input: {
+      chapterTitle: "Quadro Kanban",
+      courseTitle: "Kanban",
+      language: "pt",
+      level: "beginner",
+      spec: {
+        canDo: "Montar um quadro de tarefas e atualizar o que já começou.",
+        description:
+          "Um quadro simples mostra o andamento das tarefas pela posição de cada anotação.",
+        estimatedMinutes: 4,
+        screens: [
+          {
+            activityTemplate: null,
+            brief:
+              "Lorena encontra a anotação “Preparar proposta”, mas não sabe se alguém já começou esse trabalho. Como mostrar isso sem precisar perguntar à equipe?",
+            kind: "hook",
+            skills: [],
+            visual: null,
+            visualKind: "none",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "Separar anotações pelo andamento do trabalho faz o lugar de cada uma contar sua situação. Mostrar “Preparar proposta” em “A fazer”, ao lado dos espaços vazios “Em andamento” e “Feito”.",
+            kind: "explanation",
+            skills: [0],
+            visual:
+              "Quadro simples dividido em três faixas verticais, com os títulos “A fazer”, “Em andamento” e “Feito”, nessa ordem; uma única anotação “Preparar proposta” está em “A fazer”, e as outras faixas estão vazias.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "Perguntar: “Lorena começa a preparar a proposta; como ficará o registro desse trabalho?” Opções: “Só no novo lugar” (correta) e “No lugar antigo e no novo” (tentadora, por parecer necessário guardar o registro anterior).",
+            kind: "guess",
+            skills: [0],
+            visual:
+              "Quadro simples dividido em três faixas verticais, com os títulos “A fazer”, “Em andamento” e “Feito”, nessa ordem; uma única anotação “Preparar proposta” está em “A fazer”, e as outras faixas estão vazias.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "A anotação acompanha a situação atual do trabalho: ao começar a proposta, Lorena a move para “Em andamento”. Deixá-la também em “A fazer” mostraria duas situações para a mesma tarefa.",
+            kind: "explanation",
+            skills: [0],
+            visual:
+              "Quadro simples dividido em três faixas verticais, com os títulos “A fazer”, “Em andamento” e “Feito”, nessa ordem; uma única anotação “Preparar proposta” está em “Em andamento”, e as outras faixas estão vazias.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "Esse painel de tarefas organizadas pelo andamento é um quadro Kanban. No exemplo, basta olhar para descobrir que a preparação da proposta já começou.",
+            kind: "explanation",
+            skills: [0],
+            visual:
+              "Quadro simples dividido em três faixas verticais, com os títulos “A fazer”, “Em andamento” e “Feito”, nessa ordem; uma única anotação “Preparar proposta” está em “Em andamento”, e as outras faixas estão vazias.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "A tarefa “Confirmar prazo com o cliente” já começou, mas sua anotação aparece em dois lugares; perguntar qual retirar. Resposta: a de “A fazer”; incluir como alternativa tentadora retirar a de “Em andamento”.",
+            kind: "check",
+            skills: [0],
+            visual:
+              "Um único quadro com as faixas verticais “A fazer”, “Em andamento” e “Feito”; a mesma anotação “Confirmar prazo com o cliente” aparece uma vez em “A fazer” e outra em “Em andamento”, enquanto “Feito” está vazio.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "Cada anotação que representa uma tarefa é um cartão. No quadro de Lorena, “Preparar proposta” é o texto de um cartão.",
+            kind: "explanation",
+            skills: [0],
+            visual:
+              "Quadro simples dividido em três faixas verticais, com os títulos “A fazer”, “Em andamento” e “Feito”, nessa ordem; uma única anotação “Preparar proposta” está em “Em andamento”, e as outras faixas estão vazias.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "Cada faixa vertical do quadro é uma coluna, cujo título informa a situação dos cartões que estão nela. Neste modelo, “A fazer” reúne o que não começou, “Em andamento” o que começou e “Feito” o que terminou.",
+            kind: "explanation",
+            skills: [0],
+            visual:
+              "Quadro simples dividido em três faixas verticais, com os títulos “A fazer”, “Em andamento” e “Feito”, nessa ordem; uma única anotação “Preparar proposta” está em “Em andamento”, e as outras faixas estão vazias.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "Mostrar a montagem para acompanhar “Enviar proposta”: 1) desenhar as colunas “A fazer”, “Em andamento” e “Feito”; 2) colocar o cartão em “A fazer”, pois o envio não começou; 3) ao iniciar o envio, mover esse mesmo cartão para “Em andamento”. Apresentar um passo por vez, atualizando o desenho do quadro.",
+            kind: "workedExample",
+            skills: [0],
+            visual:
+              "Um quadro de três colunas com os títulos “A fazer”, “Em andamento” e “Feito”; a construção começa apenas com as divisões e os títulos, recebe um único cartão “Enviar proposta” em “A fazer” e depois desloca esse mesmo cartão para “Em andamento”, mostrando somente o estado correspondente ao passo atual.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "Pedir que você escolha como montar o mesmo modelo para “Agendar apresentação”, uma tarefa que ainda não começou: cartão em “A fazer” (correta) ou em “Em andamento” (tentadora, por confundir registrar a tarefa com iniciá-la). A resposta deve recuperar a montagem sem repetir os passos do exemplo.",
+            kind: "check",
+            skills: [0],
+            visual: null,
+            visualKind: "none",
+          },
+          {
+            activityTemplate: "board",
+            brief:
+              "Acompanhar os pedidos de um cliente no quadro de Lorena por vários dias, de A fazer a Feito. Variar quantos cartões podem estar em andamento de uma vez, mantendo a mesma capacidade diária. Comparar quais pedidos terminam e explicar a divisão do tempo sem dar nota.",
+            kind: "application",
+            skills: [0],
+            visual: null,
+            visualKind: "template",
+          },
+        ],
+        skills: [
+          {
+            description:
+              "Montar um quadro simples com cartões cuja posição acompanha o andamento de cada tarefa.",
+            example:
+              "Criar as colunas “A fazer”, “Em andamento” e “Feito” e mover “Enviar proposta” quando o envio começar.",
+            hard: true,
+            name: "Criar um quadro Kanban",
+            topic: "Quadro Kanban",
+            useCase:
+              "Organizar tarefas da equipe para enxergar o que ainda não começou, está sendo feito ou terminou.",
+          },
+        ],
+        title: "Quadro Kanban",
+      },
+    },
+  },
+  {
+    expectations:
       "Allocate a total after fixed commitments. Several splits must complete unscored, with an explanation true even at either extreme.",
     id: "pt-practice-monthly-budget",
     input: {

@@ -2,13 +2,21 @@ import { describe, expect, it } from "vitest";
 import { localizeObject } from "../../../../../db/src/prisma/seed/_utils/localize";
 import { enemCourse } from "../../../../../db/src/prisma/seed/library/enem/enem-course";
 import { englishCourse } from "../../../../../db/src/prisma/seed/library/english/english-course";
+import { kanbanCourse } from "../../../../../db/src/prisma/seed/library/kanban-course";
 import { physicsCourse } from "../../../../../db/src/prisma/seed/library/physics/physics-course";
 import { serbianCourse } from "../../../../../db/src/prisma/seed/library/serbian/serbian-course";
 import { stockMarketCourse } from "../../../../../db/src/prisma/seed/library/stock-market/stock-market-course";
 import { checkDrawnActivityData } from "../../activities/activity-data";
 import { describeContentIssues, safeParseStepContent } from "./step-contract";
 
-const courses = [enemCourse, englishCourse, physicsCourse, serbianCourse, stockMarketCourse];
+const courses = [
+  enemCourse,
+  englishCourse,
+  kanbanCourse,
+  physicsCourse,
+  serbianCourse,
+  stockMarketCourse,
+];
 
 const seededSteps = courses.flatMap((course) =>
   [...course.chapters.flatMap((chapter) => chapter.lessons), ...(course.explanations ?? [])]
