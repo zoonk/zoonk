@@ -6,7 +6,6 @@ import { getUserProgressCacheTag } from "../../cache/tags";
 import { findSavedAttempt, getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
-import { lessonPlaceSchema } from "../lesson-place-contract";
 import { loadProgressRuns, lockOpenRun } from "./lesson-runs";
 import { type PracticeAnswer, practiceAnswers } from "./practice-answers";
 
@@ -97,22 +96,15 @@ export async function finishPractice(
 ) {
   const runs = await loadProgressRuns({ client, lessonId, until: run.startedAt, userId });
 
-  await Promise.all(
-    runs.map(async (sitting) => {
-      const place = lessonPlaceSchema.safeParse(sitting.place).data;
+  const ids = runs.map(({ id }) => id);
 
-      if (place?.stepId !== stepId || place.view !== "exercise") {
-        return;
-      }
-
-      const { draft: _, ...rest } = place;
-
-      await client.learningEvent.update({
-        data: { place: { ...rest, view: "debrief" } },
-        where: { id: sitting.id },
-      });
-    }),
-  );
+  await client.$executeRaw`
+    UPDATE learning_events
+       SET place = (place - 'draft') || '{"view":"debrief"}'::jsonb
+     WHERE id = ANY(${ids}::uuid[])
+       AND place->>'stepId' = ${stepId}
+       AND place->>'view' = 'exercise'
+  `;
 }
 
 export async function savePracticeAnswer({
