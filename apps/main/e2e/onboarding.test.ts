@@ -2,6 +2,7 @@ import { prisma } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -688,4 +689,56 @@ test("a learner who starts another goal from Today lands on it, never on the goa
   await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue("");
 
   await page.context().close();
+});
+
+test("a first goal opens on its overview, from the server's page on, for a learner who picked a buddy before", async ({
+  browser,
+}) => {
+  const user = await createE2EUser(getBaseURL());
+  const prompt = `pass my biology exam ${uniqueTag()}`;
+
+  const [draft] = await Promise.all([
+    prisma.onboardingDraft.create({
+      data: { language: "en", prompt, status: "understood", timeZone: "UTC", userId: user.id },
+    }),
+    learningProfileFixture({ buddyKind: "noodle", userId: user.id }),
+  ]);
+
+  await prisma.onboardingDraft.update({
+    data: {
+      understanding: {
+        goals: [
+          {
+            draft: {
+              details: { examSubjects: ["Biology"], onboardingId: draft.id, subject: "cells" },
+              displayName: "Cell biology",
+              kind: "exam",
+              language: "en",
+              prompt,
+              title: "Pass the cell biology exam",
+            },
+            examDates: [],
+            subjectIsDiscipline: false,
+          },
+        ],
+        status: "goals",
+      },
+    },
+    where: { id: draft.id },
+  });
+
+  const page = await openAs(browser, user);
+  const release = await holdScripts(page);
+
+  await page.goto(`/start?draft=${draft.id}`, { waitUntil: "domcontentloaded" });
+
+  const edit = page.getByRole("button", { exact: true, name: "Edit" });
+
+  await expect(edit).toBeVisible();
+
+  await release();
+  await expectHydrated(edit);
+
+  await expect(page.getByRole("heading", { name: "Choose your buddy" })).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Your first mission" })).toBeVisible();
 });

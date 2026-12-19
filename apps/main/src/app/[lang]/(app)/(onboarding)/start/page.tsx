@@ -87,7 +87,7 @@ async function StartContent({ searchParams }: PageProps<"/[lang]/start">) {
   const restore = ![PLAN_PARAM, GOAL_PARAM, START_AGAIN_PARAM].some((key) => query[key]);
 
   const [
-    { allowance, canAttach, draft, goalLimit, hasSession, needsAccount, unsent },
+    { allowance, buddyPicked, canAttach, draft, goalLimit, hasSession, needsAccount, unsent },
     readyLessons,
   ] = await Promise.all([
     loadStartView(readParam(query[DRAFT_PARAM]), restore),
@@ -112,6 +112,7 @@ async function StartContent({ searchParams }: PageProps<"/[lang]/start">) {
       <Client
         key={getStartKey({ draftId: draft?.id, goal, owner: unsent?.owner, plan, query })}
         allowance={allowance}
+        buddyPicked={buddyPicked}
         canAttach={canAttach}
         confirmation={confirmation}
         defaultGoal={goal}

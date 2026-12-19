@@ -42,6 +42,7 @@ async function saveMaterial(body: StartMaterialInput) {
 
 export function StartClient({
   allowance,
+  buddyPicked,
   canAttach,
   confirmation = null,
   defaultGoal,
@@ -57,6 +58,7 @@ export function StartClient({
   unsent,
 }: {
   allowance: Allowance | null;
+  buddyPicked: boolean;
   canAttach: boolean;
   confirmation?: { draft: OnboardingDraftView; goalIds: string[] } | null;
   defaultGoal: string;
@@ -99,6 +101,7 @@ export function StartClient({
               key={reset.key}
               actions={actions}
               buddy={buddy}
+              buddyPicked={buddyPicked}
               canAttach={canAttach}
               confirmed={Boolean(confirmed)}
               defaultGoal={opensEmpty ? "" : defaultGoal}
