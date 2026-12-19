@@ -11,13 +11,24 @@ function settle() {
   });
 }
 
-async function openTab({ served, write = 200 }: { served: string; write?: number }) {
+async function openTab({
+  reloadedFrom,
+  served,
+  write = Promise.resolve(200),
+}: {
+  reloadedFrom?: string;
+  served: string;
+  write?: Promise<number>;
+}) {
   const listeners = new Map<string, Listener[]>();
 
   const listen = (type: string, listener: Listener) =>
     listeners.set(type, [...(listeners.get(type) ?? []), listener]);
 
-  const stored = new Map<string, string>();
+  const stored = new Map<string, string>(
+    reloadedFrom ? [["release-reloaded-from", reloadedFrom]] : [],
+  );
+
   const reload = vi.fn();
   const asked: { headers: HeadersInit | undefined; url: string }[] = [];
 
@@ -34,13 +45,16 @@ async function openTab({ served, write = 200 }: { served: string; write?: number
 
   vi.stubGlobal("sessionStorage", {
     getItem: (key: string) => stored.get(key) ?? null,
+    removeItem: (key: string) => stored.delete(key),
     setItem: (key: string, value: string) => stored.set(key, value),
   });
 
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     asked.push({ headers: init?.headers, url });
 
-    return url === "/api/release" ? new Response(served) : new Response(null, { status: write });
+    return url === "/api/release"
+      ? new Response(served)
+      : new Response(null, { status: await write });
   });
 
   vi.resetModules();
@@ -58,7 +72,6 @@ async function openTab({ served, write = 200 }: { served: string; write?: number
       await globalThis.fetch("/en/learn/lesson", { method: "POST" });
       await settle();
     },
-    stored,
   };
 }
 
@@ -92,16 +105,32 @@ describe("an open tab after a release", () => {
   });
 
   it("reloads when a save fails because the server no longer has the tab's Server Action", async () => {
-    const tab = await openTab({ served: LIVE, write: 404 });
+    const tab = await openTab({ served: LIVE, write: Promise.resolve(404) });
 
     await tab.save();
 
     expect(tab.reload).toHaveBeenCalledOnce();
   });
 
+  it("waits for an answer still on its way before it reloads", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const answer = Promise.withResolvers<number>();
+    const tab = await openTab({ served: LIVE, write: answer.promise });
+
+    const saving = tab.save();
+    vi.advanceTimersByTime(60_000);
+    await tab.returnToTab();
+
+    expect(tab.reload).not.toHaveBeenCalled();
+
+    answer.resolve(200);
+    await saving;
+
+    expect(tab.reload).toHaveBeenCalledOnce();
+  });
+
   it("doesn't reload again when the reload came back on the same deployment", async () => {
-    const tab = await openTab({ served: LIVE, write: 404 });
-    tab.stored.set("release-reloaded-from", OWN);
+    const tab = await openTab({ reloadedFrom: OWN, served: LIVE, write: Promise.resolve(404) });
 
     await tab.save();
 

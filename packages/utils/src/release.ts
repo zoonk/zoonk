@@ -1,10 +1,12 @@
-import { MS_PER_MINUTE } from "./date";
+import { MS_PER_MINUTE, MS_PER_SECOND } from "./date";
 
 export const RELEASE_PATH = "/api/release";
 
 const RECHECK_MS = MS_PER_MINUTE;
+const CHECK_TIMEOUT_MS = 10 * MS_PER_SECOND;
 const RELOADED_FROM_KEY = "release-reloaded-from";
 
+const writes = new Set<Promise<unknown>>();
 let checking: Promise<boolean> | null = null;
 let lastCheck = 0;
 
@@ -21,9 +23,13 @@ function readReloadedFrom(): string | null {
   }
 }
 
-function noteReloadedFrom(release: string) {
+function noteReloadedFrom(release: string | null) {
   try {
-    sessionStorage.setItem(RELOADED_FROM_KEY, release);
+    if (release) {
+      sessionStorage.setItem(RELOADED_FROM_KEY, release);
+    } else {
+      sessionStorage.removeItem(RELOADED_FROM_KEY);
+    }
   } catch {
     // A tab that can't keep the note still reloads; only the loop guard is lost.
   }
@@ -39,6 +45,7 @@ async function isReleaseGone(own: string): Promise<boolean> {
     const response = await fetch(RELEASE_PATH, {
       cache: "no-store",
       headers: { "x-deployment-id": own },
+      signal: AbortSignal.timeout(CHECK_TIMEOUT_MS),
     });
 
     const served = response.ok ? await response.text() : "";
@@ -48,12 +55,20 @@ async function isReleaseGone(own: string): Promise<boolean> {
   }
 }
 
+/** A write still on its way may hold the only copy of an answer, such as one sent before its run started. */
+async function afterWrites(): Promise<void> {
+  if (writes.size > 0) {
+    await Promise.allSettled(writes);
+    return afterWrites();
+  }
+}
+
 /**
- * Reloads at the same address, which keeps the learner's place: every screen keeps what it hasn't
- * sent on the device, as it must for a phone that discards the tab. Once per release, so a reload
- * that came back on the same deployment doesn't repeat.
+ * Reloads at the same address once the tab's writes settle, which keeps the learner's place: every
+ * screen keeps what it hasn't sent on the device, as it must for a phone that discards the tab.
+ * Once per release, so a reload that came back on the same deployment doesn't repeat.
  */
-export function reloadIfReleaseGone(): Promise<boolean> {
+function reloadIfReleaseGone(): Promise<boolean> {
   const own = getRelease();
 
   if (!own || readReloadedFrom() === own) {
@@ -66,7 +81,7 @@ export function reloadIfReleaseGone(): Promise<boolean> {
     .then((gone) => {
       if (gone) {
         noteReloadedFrom(own);
-        location.reload();
+        void afterWrites().then(() => location.reload());
       }
 
       return gone;
@@ -84,10 +99,26 @@ function checkOnReturn() {
   }
 }
 
-function isFailedWrite(input: RequestInfo | URL, init: RequestInit | undefined, response: Response) {
+function isWrite(input: RequestInfo | URL, init: RequestInit | undefined) {
   const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
   const url = new URL(input instanceof Request ? input.url : input, location.href);
-  return !response.ok && method !== "GET" && method !== "HEAD" && url.origin === location.origin;
+  return method !== "GET" && method !== "HEAD" && url.origin === location.origin;
+}
+
+async function sendWrite(request: Promise<Response>): Promise<Response> {
+  writes.add(request);
+
+  try {
+    const response = await request;
+
+    if (!response.ok) {
+      void reloadIfReleaseGone();
+    }
+
+    return response;
+  } finally {
+    writes.delete(request);
+  }
 }
 
 /**
@@ -97,8 +128,14 @@ function isFailedWrite(input: RequestInfo | URL, init: RequestInit | undefined, 
  * hydration (`instrumentation-client.ts`).
  */
 export function watchRelease(): void {
-  if (!getRelease()) {
+  const own = getRelease();
+
+  if (!own) {
     return;
+  }
+
+  if (readReloadedFrom() !== own) {
+    noteReloadedFrom(null);
   }
 
   lastCheck = Date.now();
@@ -110,13 +147,8 @@ export function watchRelease(): void {
 
   const send = globalThis.fetch;
 
-  globalThis.fetch = async (input, init) => {
-    const response = await send(input, init);
-
-    if (isFailedWrite(input, init, response)) {
-      void reloadIfReleaseGone();
-    }
-
-    return response;
+  globalThis.fetch = (input, init) => {
+    const response = send(input, init);
+    return isWrite(input, init) ? sendWrite(response) : response;
   };
 }
