@@ -17,6 +17,12 @@ export function getLearnerActivityDaysSql(range?: Range): Sql {
 
       UNION ALL
 
+      SELECT user_id, local_date AS activity_date, 0 AS seconds, FALSE AS is_lesson
+      FROM attempts
+      ${range ? sql`WHERE local_date BETWEEN ${range.start}::date AND ${range.end}::date` : sql``}
+
+      UNION ALL
+
       SELECT user_id, date AS activity_date, time_spent_seconds AS seconds, FALSE AS is_lesson
       FROM daily_progress
       WHERE (lessons_completed > 0 OR time_spent_seconds > 0 OR correct_answers + incorrect_answers > 0)
