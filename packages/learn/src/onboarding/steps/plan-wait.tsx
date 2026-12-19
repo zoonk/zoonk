@@ -22,7 +22,7 @@ import {
   OnboardingPrimaryButton,
   OnboardingTitle,
 } from "../onboarding-frame";
-import { NoticeWords, type PlanNotice, useNoticeTitle } from "./notice-reading";
+import { type PlanNotice, useNoticeTitle } from "./notice-reading";
 import { useLessonOneWait } from "./setup-strip";
 import { type SetupWait, isReadingNotice } from "./setup-wait";
 import { WAITING_RUN } from "./wait-run";
@@ -67,7 +67,7 @@ function useWaitSteps({
   const later = guide.questionsLater;
 
   const writing: GuideStepRow = {
-    detail: reading && notice ? <NoticeWords {...notice} /> : timeLeft(lessonWait.minutes),
+    detail: timeLeft(lessonWait.minutes),
     icon: BookOpenIcon,
     key: "lesson",
     share: Math.min(lessonWait.value / 100, MOST_SHARE),
@@ -96,7 +96,7 @@ function useWaitSteps({
   const plan: GuideStepRow =
     wait.kind === "plan"
       ? {
-          detail: reading && notice ? <NoticeWords {...notice} /> : timeLeft(planWait.minutes),
+          detail: timeLeft(planWait.minutes),
           icon: MapIcon,
           key: "plan",
           share: Math.min(planWait.value / 100, MOST_SHARE),

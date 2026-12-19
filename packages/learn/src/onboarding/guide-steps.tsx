@@ -41,7 +41,7 @@ function StepMark({ icon: Icon, share, state }: Pick<GuideStepRow, "icon" | "sha
 
   if (state === "current" && share !== undefined) {
     return (
-      <ProgressRing className="bg-background size-12" share={share}>
+      <ProgressRing className="bg-background size-11" share={share}>
         <Icon className="text-success-text size-5" />
       </ProgressRing>
     );
@@ -49,7 +49,7 @@ function StepMark({ icon: Icon, share, state }: Pick<GuideStepRow, "icon" | "sha
 
   if (state === "current") {
     return (
-      <span className={cn("flex size-12 items-center justify-center rounded-full", CURRENT_TONE)}>
+      <span className={cn("flex size-11 items-center justify-center rounded-full", CURRENT_TONE)}>
         <Icon className="size-6" />
       </span>
     );
@@ -68,7 +68,7 @@ function GuideStep({ detail, icon, share, state, title }: GuideStepRow) {
   return (
     <li
       aria-current={state === "current" ? "step" : undefined}
-      className="relative grid min-h-14 grid-cols-[3.5rem_1fr] items-center gap-x-3"
+      className="relative grid min-h-14 grid-cols-[2.75rem_1fr] items-center gap-x-3"
       data-slot="guide-step"
       data-state={state}
     >
@@ -96,6 +96,7 @@ function GuideStep({ detail, icon, share, state, title }: GuideStepRow) {
 /**
  * A goal's way to its plan as a short route: each step's mark, its name and one line, joined by a
  * thin line, the current one large. The overview, the waits and lesson 1's end draw the same steps.
+ * The marks sit in `BuddySays`'s face column and the names start where its sentence does.
  */
 export function GuideSteps({
   className,
@@ -110,7 +111,7 @@ export function GuideSteps({
     <ol
       aria-label={label}
       className={cn(
-        "before:bg-border relative flex flex-col gap-4 before:absolute before:inset-y-7 before:inset-s-7 before:w-px before:-translate-x-1/2",
+        "before:bg-border relative flex flex-col gap-4 before:absolute before:inset-y-7 before:inset-s-5.5 before:w-px before:-translate-x-1/2",
         className,
       )}
       data-slot="guide-steps"

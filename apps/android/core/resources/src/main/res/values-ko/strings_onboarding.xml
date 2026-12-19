@@ -104,7 +104,7 @@
   "onboarding_guide_why_course": "33dd5b07f35a344036e73ba50579fa797f6459c191cb79d6ddea2d4521e7266b",
   "onboarding_guide_why_exam": "3b8585078ff36fd940045970184abec7ac46202d2854e195e71911002dfd9f6b",
   "onboarding_guide_why_language": "3438f619d32fb4ba15eee2a42af10e228ce88f251a1034631872701b132425f9",
-  "onboarding_guide_why_plan": "3e348ae39125ad019f6e925c9d2b9d3c748d0c4651a974d720cfb3d8630f135c",
+  "onboarding_guide_why_plan": "a7a88d355fae500cda860c43c503f7a0861bc700cc0515b20a0ba9ac06d912d8",
   "onboarding_guide_why_ready": "f250c0512a587015609b8b01ccb5864a76ae3b574fbaba27bc7305c669dadf8d",
   "onboarding_guide_why_wait": "760452a75ee6b5f78722d2782b33da5918cf386afd17b3d67fdc2da6ea588a32",
   "onboarding_instrument_description": "ac3f0293b7e89532c130360e8abe8c71b9608637df7ffdfc66bf8bdd46b3279e",
@@ -777,7 +777,7 @@
     <!-- The buddy while lesson 1 is written, and once it's ready. -->
     <string name="onboarding_guide_why_wait">첫 레슨을 만드는 동안 준비된 레슨을 해 볼 수 있어요.</string>
     <string name="onboarding_guide_why_ready">첫 레슨을 해 보고 어떻게 진행되는지 알아보세요.</string>
-    <string name="onboarding_guide_why_plan">말씀해 주신 내용을 바탕으로 계획을 세우고 있어요.</string>
+    <string name="onboarding_guide_why_plan">첫 레슨 다음에 뭘 할지 고르고 있어요.</string>
     <!-- The buddy on a question the plan can't be made without: an exam's country, and an option that is a whole exam. -->
     <string name="onboarding_why_country_exam">같은 시험도 나라마다 달라요. 계획을 세우려면 어느 나라 시험인지 알아야 해요.</string>
     <string name="onboarding_why_exam_choice">시험마다 내용이 달라서 계획을 세우려면 어떤 시험인지 알아야 해요.</string>

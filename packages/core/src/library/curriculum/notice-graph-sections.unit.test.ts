@@ -2,6 +2,7 @@ import { type ExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { describe, expect, it } from "vitest";
 import {
   addNoticeSections,
+  listMissingNoticeSubjects,
   placeNoticeSkills,
   requireNoticeSection,
 } from "./notice-graph-sections";
@@ -51,6 +52,22 @@ function missingSkill({ area, topic }: { area: string; topic: string }) {
     topics: [topic],
   };
 }
+
+describe(listMissingNoticeSubjects, () => {
+  it("asks for a scored subject the notice gives no syllabus, but not for a name alone", () => {
+    const outline: ExamOutline = {
+      ...OUTLINE,
+      subjects: [
+        ...OUTLINE.subjects,
+        { group: null, name: "English", questions: 30, topics: [], weight: null },
+        { group: null, name: "Latin", questions: null, topics: [], weight: 0.1 },
+        { group: null, name: "History of dance", questions: null, topics: [], weight: null },
+      ],
+    };
+
+    expect(listMissingNoticeSubjects({ graph: GRAPH, outline })).toStrictEqual(["S2", "S3", "S4"]);
+  });
+});
 
 describe(placeNoticeSkills, () => {
   it.each([false, true])("defers coverage while a subject is absent (other gaps: %s)", (other) => {

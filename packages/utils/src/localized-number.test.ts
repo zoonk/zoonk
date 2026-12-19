@@ -193,6 +193,7 @@ describe(parseLocalizedNumber, () => {
     expect(parseLocalizedNumber({ locale: "en", text: "3,869.68" })).toBe(3869.68);
     expect(parseLocalizedNumber({ locale: "pt", text: "3.869,68" })).toBe(3869.68);
     expect(parseLocalizedNumber({ locale: "es", text: "1,000" })).toBe(1000);
+    expect(parseLocalizedNumber({ locale: "en-IN", text: "1,00,005" })).toBe(100_005);
   });
 
   it("takes the last mark as the decimal point when both appear, in any language", () => {

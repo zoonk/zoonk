@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A guest with one goal resumes its setup or needs an account to start another goal.
+/// A guest with one goal needs an account to start another goal.
 struct GoalStartScreen: View {
   /// Words a link or another screen filled in; the learner sends them.
   var goal: String?
@@ -328,28 +328,11 @@ private struct GoalStartFlow: View {
   }
 
   private var guestStart: some View {
-    let resume = onboarding.resume
-    let setupGoalID = resume.freshValue?.goalID
-
-    return NavigationStack {
-      Group {
-        if case .failed = resume.freshState {
-          GoalLoadFailure { await resume.refresh() }
-        } else if resume.freshState.hasContent, setupGoalID == nil {
-          GuestGoalGate()
-        } else {
-          StepLoading()
-        }
-      }
-      .closesTask()
-      .barName(title)
+    NavigationStack {
+      GuestGoalGate()
+        .closesTask()
+        .barName(title)
     }
-    .onChange(of: setupGoalID, initial: true) { _, setupGoalID in
-      if let setupGoalID {
-        goalID = setupGoalID
-      }
-    }
-    .loads(resume, refreshable: false)
   }
 
   /// Main's: at the goals studied at once, the screen is only the gate, with no box to type in. A

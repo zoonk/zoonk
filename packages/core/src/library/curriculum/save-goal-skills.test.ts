@@ -103,33 +103,29 @@ describe(linkGoalSkillPrerequisites, () => {
     ]);
   });
 
-  it("lets the newest graph decide the edges between its own skills", async () => {
-    const [ecology, functions, tissues, chemistry] = await Promise.all([
-      skillFixture(),
+  it("keeps the links another goal's graph saved between skills this graph resolved to", async () => {
+    const [caseStudy, project, portfolio] = await Promise.all([
       skillFixture(),
       skillFixture(),
       skillFixture(),
     ]);
 
-    await prisma.skillPrerequisite.createMany({
-      data: [
-        { prerequisiteId: functions.id, skillId: ecology.id },
-        { prerequisiteId: chemistry.id, skillId: ecology.id },
-      ],
+    await prisma.skillPrerequisite.create({
+      data: { prerequisiteId: project.id, skillId: caseStudy.id },
     });
 
     await linkGoalSkillPrerequisites({
-      idsByKey: { ecology: ecology.id, functions: functions.id, tissues: tissues.id },
-      skills: [graphSkill("ecology"), graphSkill("functions", ["tissues"]), graphSkill("tissues")],
+      idsByKey: { "case-study": caseStudy.id, portfolio: portfolio.id, project: project.id },
+      skills: [
+        graphSkill("project"),
+        graphSkill("portfolio"),
+        graphSkill("case-study", ["portfolio"]),
+      ],
     });
 
-    const [ecologyNeeds, functionsNeed] = await Promise.all([
-      listPrerequisiteIds(ecology.id),
-      listPrerequisiteIds(functions.id),
-    ]);
-
-    expect(ecologyNeeds).toStrictEqual([chemistry.id]);
-    expect(functionsNeed).toStrictEqual([tissues.id]);
+    await expect(listPrerequisiteIds(caseStudy.id)).resolves.toStrictEqual(
+      [portfolio.id, project.id].toSorted(),
+    );
   });
 
   it("keeps what each key of a skill learned in several courses lists", async () => {
@@ -166,35 +162,7 @@ describe(linkGoalSkillPrerequisites, () => {
     ).resolves.toMatchObject({ createdAt });
   });
 
-  it("gives a reused skill the links this graph adds and keeps every link it had", async () => {
-    const [opening, algebra, arithmetic, other] = await Promise.all([
-      skillFixture(),
-      skillFixture(),
-      skillFixture(),
-      skillFixture(),
-    ]);
-
-    await prisma.skillPrerequisite.create({
-      data: { prerequisiteId: arithmetic.id, skillId: opening.id },
-    });
-
-    await linkGoalSkillPrerequisites({
-      idsByKey: { algebra: algebra.id, arithmetic: arithmetic.id, opening: opening.id },
-      skills: [
-        { key: "opening", libraryId: opening.id, prerequisites: ["algebra"] },
-        graphSkill("algebra"),
-        graphSkill("arithmetic"),
-      ],
-    });
-
-    await expect(listPrerequisiteIds(opening.id)).resolves.toStrictEqual(
-      [algebra.id, arithmetic.id].toSorted(),
-    );
-
-    await expect(listPrerequisiteIds(other.id)).resolves.toStrictEqual([]);
-  });
-
-  it("leaves plans on a reused skill alone when a graph adds no link to it", async () => {
+  it("leaves plans on a skill alone when a graph adds no link to it", async () => {
     const [reused, base, user] = await Promise.all([skillFixture(), skillFixture(), userFixture()]);
 
     await prisma.skillPrerequisite.create({
@@ -206,7 +174,7 @@ describe(linkGoalSkillPrerequisites, () => {
 
     await linkGoalSkillPrerequisites({
       idsByKey: { base: base.id, reused: reused.id },
-      skills: [{ key: "reused", libraryId: reused.id, prerequisites: ["base"] }],
+      skills: [graphSkill("reused", ["base"])],
     });
 
     await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({

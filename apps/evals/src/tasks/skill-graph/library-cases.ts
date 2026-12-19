@@ -2,6 +2,7 @@ import {
   type LibrarySkill,
   type SkillGraphParams,
 } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
+import { type PlannedSkillGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import { type CourseLevel } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 
@@ -10,7 +11,8 @@ export type LibraryCourse = { courseTitle: string; skills: Omit<LibrarySkill, "c
 
 export type SkillGraphCase = Omit<SkillGraphParams, "findLibrarySkills"> & {
   library?: LibraryCourse[];
-  repairSurvey?: boolean;
+  /** The graph written before the notice arrived, which the notice's missing subjects extend. */
+  repairFrom?: PlannedSkillGraph;
 };
 
 /**
@@ -31,6 +33,8 @@ export type SkillGraphExpected = {
   firstSkillBuildsOn?: string[][];
   courses?: string[][];
   laterSubject?: string;
+  /** Areas the graph must teach with at least one skill. */
+  taughtAreas?: string[];
   maxHours?: number;
   minHours?: number;
   noCourses?: string[];

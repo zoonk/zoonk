@@ -8,6 +8,7 @@ import {
 } from "@zoonk/core/library/curriculum/opening-graph";
 import { keepPlanCourses } from "@zoonk/core/library/curriculum/plan-courses";
 import { settleGraph } from "@zoonk/core/library/curriculum/settle-exam-graph";
+import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { loadGoalReferences } from "./goal-content-inputs";
 import { type GoalRunContext } from "./goal-run-context";
@@ -18,6 +19,7 @@ import {
   pruneNoticeGraphStep,
 } from "./steps/goal-curriculum-steps";
 import { mergeSkillTwinsStep } from "./steps/skill-twins-step";
+import { nameTopicSkills } from "./topic-skill-names";
 
 export async function buildGraph({
   context,
@@ -41,19 +43,25 @@ export async function buildGraph({
 
   const outline = inputs.graphPrompt.examBlueprint;
 
-  const covered = needsCoverageCheck({ graph: built.graph, outline, references })
+  const checked = needsCoverageCheck({ graph: built.graph, outline, references })
     ? await checkGraphCoverageStep({ ...context, graph: built.graph, inputs, references, scope })
     : built;
 
+  const covered = await nameTopicSkills({
+    analytics: toContentAnalytics({ ...context, scope }),
+    graph: checked.graph,
+    language: scope.language,
+  });
+
   // A failed check keeps the graph as built: the plan the learner sees is the one that holds.
   const listed = needsMemberCheck(inputs)
-    ? await checkGraphMembersStep({ ...context, graph: covered.graph, inputs, scope }).catch(
+    ? await checkGraphMembersStep({ ...context, graph: covered, inputs, scope }).catch(
         async (error: unknown) => {
           await reportFromWorkflow("Member check failed", { error });
-          return covered.graph;
+          return covered;
         },
       )
-    : covered.graph;
+    : covered;
 
   const { graph } = outline
     ? await pruneNoticeGraphStep({ graph: listed, outline })

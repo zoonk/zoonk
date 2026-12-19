@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -399,7 +400,7 @@ class OnboardingScreenshots {
                     )
             }
         compose.setContent { ZoonkTheme { Surface { Start(api, AppRoute.StartGoal(draftId = DRAFT_ID)) } } }
-        compose.waitForIdle()
+        openCard()
         write("understood-material-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
@@ -411,10 +412,10 @@ class OnboardingScreenshots {
     fun understoodEditing() {
         val api = FakeOnboardingApi().apply { draft = understoodDraft(prompt = "biology test next week") }
         compose.setContent { ZoonkTheme { Surface { Start(api, AppRoute.StartGoal(draftId = DRAFT_ID)) } } }
-        compose.waitForIdle()
+        openCard()
         compose.onAllNodes(hasAppText(R.string.onboarding_edit_fact, null) and hasClickAction())[0].tapForRender()
         compose.waitForIdle()
-        compose.onNode(hasSetTextAction()).assertExists()
+        compose.onNode(hasSetTextAction() and hasContentDescription(appString(R.string.onboarding_row_goal))).assertExists()
         write("understood-editing-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
@@ -427,7 +428,7 @@ class OnboardingScreenshots {
                 draft = understoodDraft(prompt = "biology test next week", understanding = goalsUnderstanding(title = "Biology test"))
             }
         compose.setContent { ZoonkTheme { Surface { Start(api, AppRoute.StartGoal(draftId = DRAFT_ID)) } } }
-        compose.waitForIdle()
+        openCard()
         write("understood-class-test-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
@@ -657,7 +658,7 @@ class OnboardingScreenshots {
                     )
             }
         compose.setContent { ZoonkTheme { Surface { Start(api, AppRoute.StartGoal(draftId = DRAFT_ID)) } } }
-        compose.waitForIdle()
+        openCard()
         write("understood-exam-subjects-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
@@ -783,7 +784,7 @@ class OnboardingScreenshots {
                     )
             }
         compose.setContent { ZoonkTheme(darkTheme = dark) { Surface { Start(api, AppRoute.StartGoal(draftId = DRAFT_ID)) } } }
-        compose.waitForIdle()
+        if (card == "all-read") openCard() else compose.waitForIdle()
         write("understood-material-$card-$name", compose.onRoot().captureRender().asAndroidBitmap())
     }
 
@@ -949,7 +950,7 @@ class OnboardingScreenshots {
                 startedLevelTest = { preparingTestOf(attemptId = ATTEMPT) }
             }
         compose.setContent { ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) { Surface { LevelTest(api) } } }
-        compose.onNodeWithText(appString(R.string.placementtest_start)).tapForRender()
+        compose.onNodeWithText(appString(R.string.onboarding_level_offer_start)).tapForRender()
         compose.onNodeWithText(appString(R.string.generation_placement)).assertIsDisplayed()
         write("level-test-waiting-$name", compose.onRoot().captureRender().asAndroidBitmap())
 
@@ -976,8 +977,15 @@ class OnboardingScreenshots {
             compose.activity.viewModelStore.clear()
             index = screen
             compose.waitForIdle()
+            if (screens[screen].first in CARDS) openCard()
             write("${screens[screen].first}-$name", compose.onRoot().captureRender().asAndroidBitmap())
         }
+    }
+
+    /** One goal read opens on its overview, as on web and iOS; its card, with each fact to change, is behind Edit. */
+    private fun openCard() {
+        compose.onNodeWithText(appString(R.string.onboarding_edit)).tapForRender()
+        compose.waitForIdle()
     }
 
     private fun write(
@@ -1044,6 +1052,33 @@ class OnboardingScreenshots {
               "subjects":[],"take":1,"required":true}]
             """.trimIndent()
 
+        /** The screens drawn on the card a goal's overview opens with Edit. */
+        val CARDS = setOf("understood", "understood-booked", "understood-exam-country")
+
+        @Composable
+        private fun Enem() {
+            Start(
+                FakeOnboardingApi().apply {
+                    draft =
+                        understoodDraft(
+                            prompt = "pass the ENEM for medicine at USP",
+                            understanding =
+                                goalsUnderstanding(
+                                    title = "Pass the ENEM",
+                                    details = ENEM_DETAILS,
+                                    examDates =
+                                        """
+                                        [{"date":"2026-11-08","estimated":false,"label":"Day 1","registrationClosed":false,"sitting":0,
+                                          "source":{"title":"Edital ENEM 2026","url":"https://www.gov.br/inep"}},
+                                         {"date":"2026-11-15","estimated":false,"label":"Day 2","registrationClosed":false,"sitting":0,"source":null}]
+                                        """.trimIndent(),
+                                ),
+                        )
+                },
+                AppRoute.StartGoal(draftId = DRAFT_ID),
+            )
+        }
+
         const val BOOKED_DETAILS = """{"answered":["target"],"examDay":"booked","examName":"IELTS Academic"}"""
 
         val SCREENS: List<Pair<String, @Composable () -> Unit>> =
@@ -1082,32 +1117,14 @@ class OnboardingScreenshots {
                         )
                     }
                 },
-                "understood" to {
-                    Start(
-                        FakeOnboardingApi().apply {
-                            draft =
-                                understoodDraft(
-                                    understanding =
-                                        goalsUnderstanding(
-                                            title = "Pass the ENEM",
-                                            details = ENEM_DETAILS,
-                                            examDates =
-                                                """
-                                                [{"date":"2026-11-08","estimated":false,"label":"Day 1","registrationClosed":false,"sitting":0,
-                                                  "source":{"title":"Edital ENEM 2026","url":"https://www.gov.br/inep"}},
-                                                 {"date":"2026-11-15","estimated":false,"label":"Day 2","registrationClosed":false,"sitting":0,"source":null}]
-                                                """.trimIndent(),
-                                        ),
-                                )
-                        },
-                        AppRoute.StartGoal(draftId = DRAFT_ID),
-                    )
-                },
+                "goal-overview" to { Enem() },
+                "understood" to { Enem() },
                 "understood-booked" to {
                     Start(
                         FakeOnboardingApi().apply {
                             draft =
                                 understoodDraft(
+                                    prompt = "GRE in March, already booked",
                                     understanding =
                                         goalsUnderstanding(
                                             title = "Prepare for the GRE",
@@ -1123,6 +1140,7 @@ class OnboardingScreenshots {
                         FakeOnboardingApi().apply {
                             draft =
                                 understoodDraft(
+                                    prompt = "G1 knowledge test in Ontario",
                                     understanding =
                                         goalsUnderstanding(
                                             title = "Pass the G1 knowledge test",

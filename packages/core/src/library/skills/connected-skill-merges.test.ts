@@ -3,7 +3,7 @@ import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/
 import { describe, expect, it } from "vitest";
 import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { approvalFor, signInStaffWithPasskey } from "../../_test-utils/staff-approval";
-import { setSkillsPrerequisites } from "./create-skill";
+import { addSkillsPrerequisites } from "./create-skill";
 import { mergeSkillForAdmin } from "./merge-skill";
 
 const GATE_NAMESPACE = 1_553_971;
@@ -143,11 +143,10 @@ describe("concurrent prerequisite writes with new endpoints", () => {
       });
 
       const pid = await held.promise;
-      const among = new Set([a!.id, b!.id, x!.id, y!.id]);
 
       const outcomes = Promise.allSettled([
-        setSkillsPrerequisites({ among, prerequisitesBySkill: new Map([[a!.id, [x!.id, b!.id]]]) }),
-        setSkillsPrerequisites({ among, prerequisitesBySkill: new Map([[b!.id, [y!.id, x!.id]]]) }),
+        addSkillsPrerequisites(new Map([[a!.id, [x!.id, b!.id]]])),
+        addSkillsPrerequisites(new Map([[b!.id, [y!.id, x!.id]]])),
       ]);
 
       try {
@@ -193,10 +192,7 @@ describe("parallel curriculum prerequisites", () => {
 
     await Promise.all(
       skills.map((skill, index) =>
-        setSkillsPrerequisites({
-          among,
-          prerequisitesBySkill: new Map([[skill.id, skills.slice(0, index).map(({ id }) => id)]]),
-        }),
+        addSkillsPrerequisites(new Map([[skill.id, skills.slice(0, index).map(({ id }) => id)]])),
       ),
     );
 

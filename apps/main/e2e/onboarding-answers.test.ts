@@ -457,20 +457,36 @@ test("leaving after an answer didn't go through goes at once and asks it again n
   await reachProfileQuestion(page, "Do you work or study?");
 });
 
-test("a guest whose goal is still being set up gets it back from the start page", async ({
+test("a guest whose goal is still being set up is told a new goal needs an account, and Today leads back to it", async ({
   page,
 }) => {
   const userId = await ensureGuest(page);
-  const goal = await createGoalAtAboutYou(userId);
+
+  const goal = await goalFixture({
+    details: { answered: ["buddy"], countryDependent: true, subject: "law" },
+    kind: "exam",
+    planRevealedAt: null,
+    prompt: `pass the bar exam ${randomUUID()}`,
+    title: "Pass the bar exam",
+    userId,
+  });
+
   await usageRecordsFixture({ count: 1, kind: "goal", userId });
 
   await page.goto("/start");
 
+  await expect(
+    page.getByRole("heading", { name: "Create a free account to start another goal" }),
+  ).toBeVisible();
+
+  await expect(page).toHaveURL(/\/start$/u);
+
+  await page.getByRole("main").getByRole("link", { exact: true, name: "Today" }).click();
+  await page.getByRole("main").getByRole("link", { exact: true, name: "Continue" }).click();
+
   await expect(page).toHaveURL(new RegExp(`/start/${goal.id}$`, "u"));
 
-  await reachProfileQuestion(page, "Do you work or study?");
-
-  await expect(page.getByText("Create a free account to start another goal")).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Which country’s exam is it?" })).toBeVisible();
 });
 
 test("Back reopens an answered question with the learner's answer, before and after a reload", async ({

@@ -6,7 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { approvalFor, signInStaffWithPasskey } from "../../_test-utils/staff-approval";
-import { setSkillsPrerequisites } from "./create-skill";
+import { addSkillsPrerequisites } from "./create-skill";
 import { mergeSkillForAdmin } from "./merge-skill";
 
 async function planFor(skillId: string) {
@@ -96,10 +96,7 @@ describe("a merge's inputs while it waits", () => {
                 duplicateId: duplicate.id,
                 survivorId: survivor.id,
               })
-            : setSkillsPrerequisites({
-                among: new Set([survivor.id]),
-                prerequisitesBySkill: new Map([[duplicate.id, [survivor.id]]]),
-              }),
+            : addSkillsPrerequisites(new Map([[duplicate.id, [survivor.id]]])),
         );
 
         stage = "second writer plan lock";

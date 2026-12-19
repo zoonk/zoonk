@@ -111,6 +111,7 @@ export async function runLessonQualityGate({
   const checked = checkWrittenLesson({
     allowActivityFallback,
     chapterLessons: context.chapterLessons,
+    country: context.country,
     data: context.data,
     language: context.language,
     lesson,

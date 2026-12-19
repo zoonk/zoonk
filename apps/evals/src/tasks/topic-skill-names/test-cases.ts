@@ -174,4 +174,69 @@ export const TEST_CASES: TopicSkillNamesTestCase[] = [
       },
     ],
   }),
+  namesCase({
+    id: "exam-syllabus-lines",
+    language: "it",
+    topics: [
+      {
+        description:
+          "linguaggio e notazioni per le funzioni. Grafico di una funzione. Composizione di funzioni. Esistenza e unicità delle soluzioni di equazioni del tipo f(x) = a, funzioni invertibili e funzione inversa",
+        general: ["funzion"],
+        name: "linguaggio e notazioni per le funzioni. Grafico di una funzione. Composizione di funzioni. Esistenza e unicità delle soluzioni di equazioni del tipo f(x) = a, funzioni invertibili e funzione inversa",
+        personal: [],
+        subject: "Matematica di base",
+      },
+      {
+        description:
+          "comprendere e utilizzare notazioni elementari del linguaggio degli insiemi e termini quali:elemento, appartiene, sottoinsieme, unione, intersezione",
+        general: ["insiem"],
+        name: "comprendere e utilizzare notazioni elementari del linguaggio degli insiemi e termini quali:elemento, appartiene, sottoinsieme, unione, intersezione",
+        personal: [],
+        subject: "Matematica di base",
+      },
+      {
+        description:
+          "tradurre in espressioni o equazioni le informazioni che si hanno a proposito di una situazione",
+        general: ["equazion", "espression"],
+        name: "tradurre in espressioni o equazioni le informazioni che si hanno a proposito di una situazione",
+        personal: [],
+        subject: "Ragionamento, problemi e comprensione del testo",
+      },
+    ],
+  }),
+  namesCase({
+    id: "exam-syllabus-lines",
+    language: "pt",
+    topics: [
+      {
+        description:
+          "2 Versão de um texto em língua portuguesa para a língua inglesa, em que serão avaliados a fidelidade ao texto-fonte, o respeito à norma culta e a propriedade vocabular",
+        general: ["vers", "tradu"],
+        name: "2 Versão de um texto em língua portuguesa para a língua inglesa, em que serão avaliados a fidelidade ao texto-fonte, o respeito à norma culta e a propriedade vocabular",
+        personal: [],
+        subject: "Língua Inglesa",
+      },
+      {
+        description:
+          "3.4. As iniciativas de integração física, energética, política, econômica e de defesa na América do Sul",
+        general: ["integra"],
+        name: "3.4. As iniciativas de integração física, energética, política, econômica e de defesa na América do Sul",
+        personal: [],
+        subject: "Política Internacional",
+      },
+    ],
+  }),
+  namesCase({
+    id: "exam-syllabus-lines",
+    language: "en",
+    topics: [
+      {
+        description: "- Participate in Business Continuity (BC) planning and exercises",
+        general: ["continuity"],
+        name: "- Participate in Business Continuity (BC) planning and exercises",
+        personal: [],
+        subject: "Security Operations",
+      },
+    ],
+  }),
 ];

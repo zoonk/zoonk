@@ -11,6 +11,7 @@ import {
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type CourseLevel } from "@zoonk/db";
 import { removeCodeFences } from "@zoonk/utils/code-fence";
+import { getContentFormattingLocale } from "@zoonk/utils/content-place";
 import { removeMarkdownTables } from "@zoonk/utils/markdown-table";
 import { findOptionPositionReferences } from "../_utils/answer-options";
 import { type ConvertedScreen, toStepContent } from "../steps/written-screens";
@@ -19,7 +20,7 @@ import { listDrawnSources } from "./_utils/drawn-visuals";
 import { getLessonMapProblems } from "./_utils/lesson-map-checks";
 import { findLessonPhrases } from "./_utils/lesson-phrases";
 import { findLongSentences } from "./_utils/reading-level";
-import { type RepeatedExample, findRepeatedExamples } from "./_utils/repeated-examples";
+import { type findRepeatedExamples, getRepeatedExampleProblems } from "./_utils/repeated-examples";
 import { findRepeatedQuestions } from "./_utils/repeated-questions";
 import { findAnswerFlaws, findTextFlaws } from "./_utils/screen-flaws";
 import { getScreenSourceCredit } from "./_utils/screen-source-credit";
@@ -62,6 +63,7 @@ type ScreenCheckInput = {
   index: number;
   language: string;
   level: CourseLevel;
+  numberLocale: string;
   screen: DrawnScreen;
   specScreen: LessonScreen;
   shortAnswers: boolean;
@@ -102,8 +104,11 @@ function hasShuffledOptions(screen: WrittenScreen): boolean {
 function getTextProblems({
   language,
   level,
+  numberLocale,
   screen,
-}: Pick<ScreenCheckInput, "language" | "level"> & { screen: WrittenScreen }): Problem[] {
+}: Pick<ScreenCheckInput, "language" | "level" | "numberLocale"> & {
+  screen: WrittenScreen;
+}): Problem[] {
   const texts = getScreenTexts(screen);
 
   const answers = texts
@@ -136,13 +141,15 @@ function getTextProblems({
           problem: `This sentence is too long for a ${level} learner; split it: "${sentence}"`,
         }),
       ),
-      ...findArithmeticErrors({ answers, language, role, text: words }).map((error) => ({
-        code: "arithmetic" as const,
-        problem:
-          role === "question"
-            ? `In the question or its context, ${error} If the learner must judge this claim, keep it and show the same calculation done correctly in the answer feedback. Otherwise fix the calculation.`
-            : `Wrong arithmetic: ${error}`,
-      })),
+      ...findArithmeticErrors({ answers, locale: numberLocale, role, text: words }).map(
+        (error) => ({
+          code: "arithmetic" as const,
+          problem:
+            role === "question"
+              ? `In the question or its context, ${error} If the learner must judge this claim, keep it and show the same calculation done correctly in the answer feedback. Otherwise fix the calculation.`
+              : `Wrong arithmetic: ${error}`,
+        }),
+      ),
     ];
   });
 
@@ -150,11 +157,7 @@ function getTextProblems({
 }
 
 /** @internal Its tests check one screen's text. */
-export function checkScreenText(input: {
-  language: string;
-  level: CourseLevel;
-  screen: WrittenScreen;
-}): string[] {
+export function checkScreenText(input: Parameters<typeof getTextProblems>[0]): string[] {
   return getTextProblems(input).flatMap((problem) => (problem ? [problem.problem] : []));
 }
 
@@ -195,24 +198,6 @@ function getTermOrderProblems(lesson: WrittenLesson): LessonCheckProblem[] {
   }));
 }
 
-function describeRepeat({ numbers, repeats }: RepeatedExample): string {
-  const shared = numbers.join(", ");
-
-  return "lesson" in repeats
-    ? `Reuses the numbers ${shared} from the earlier lesson "${repeats.lesson}". Use a new case with its own numbers that teaches the same thing, on every screen that uses it.`
-    : `The application reuses the numbers ${shared} from screen ${repeats.screen + 1}. Give it a new situation with its own numbers that takes one step further than the checks.`;
-}
-
-function getRepeatProblems(
-  input: Parameters<typeof findRepeatedExamples>[0],
-): LessonCheckProblem[] {
-  return findRepeatedExamples(input).map((repeat) => ({
-    code: "repeatedExample",
-    problem: describeRepeat(repeat),
-    screen: repeat.screen,
-  }));
-}
-
 function getRepeatedQuestionProblems(screens: readonly WrittenScreen[]): LessonCheckProblem[] {
   return findRepeatedQuestions(screens).map(({ repeats, screen }) => ({
     code: "repeatedQuestion",
@@ -250,6 +235,7 @@ export function toReviewedLesson({
 export function checkWrittenLesson({
   allowActivityFallback = false,
   chapterLessons,
+  country = null,
   data = [],
   language,
   lesson,
@@ -261,6 +247,7 @@ export function checkWrittenLesson({
 }: {
   allowActivityFallback?: boolean;
   chapterLessons?: Parameters<typeof findRepeatedExamples>[0]["chapterLessons"];
+  country?: string | null;
   data?: DataTables;
   language: string;
   lesson: WrittenLesson;
@@ -270,7 +257,8 @@ export function checkWrittenLesson({
   spec: LessonSpec;
   shortAnswers?: boolean;
 }): { problems: LessonCheckProblem[]; screens: ConvertedScreen[] } {
-  const lessonInput = { allowActivityFallback, language, level, shortAnswers };
+  const numberLocale = getContentFormattingLocale({ country, language });
+  const lessonInput = { allowActivityFallback, language, level, numberLocale, shortAnswers };
   const { drawings, lesson: drawn } = drawLessonScreens({ lesson, tables: data });
 
   const checked = drawn.screens.flatMap((screen, index) => {
@@ -306,15 +294,15 @@ export function checkWrittenLesson({
       ...checked.flatMap((result) => result.problems),
       ...checkLessonFlow({ lesson: drawn, screens, spec }),
       ...getTermOrderProblems(drawn),
-      ...getRepeatProblems({
+      ...getRepeatedExampleProblems({
         chapterLessons,
         documents: [material, sources].filter(Boolean).join("\n"),
-        language,
+        locale: numberLocale,
         screens: drawn.screens,
         spec,
       }),
       ...getRepeatedQuestionProblems(drawn.screens),
-      ...getLessonMapProblems({ language, map: drawn.summary }),
+      ...getLessonMapProblems({ language, locale: numberLocale, map: drawn.summary }),
     ],
     screens,
   };

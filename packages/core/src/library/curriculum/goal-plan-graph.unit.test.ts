@@ -80,23 +80,96 @@ describe(toGoalPlanGraph, () => {
     });
   });
 
-  it("keeps one entry, at the first place, for graph skills the Library resolved to the same skill", () => {
+  it("teaches a skill the Library resolved two graph skills to after what either builds on", () => {
+    const career: GoalSkillGraph = {
+      ...graph,
+      skills: [
+        graphSkill({ key: "small-case-study" }),
+        graphSkill({ key: "cli-project", phase: 3 }),
+        graphSkill({ key: "web-app", phase: 5, prerequisites: ["cli-project"] }),
+        graphSkill({
+          key: "full-stack-case-study",
+          phase: 5,
+          prerequisites: ["cli-project", "web-app"],
+        }),
+      ],
+    };
+
     const result = toGoalPlanGraph({
-      courseIdsByKey: { math: "course-math", physics: "course-physics" },
-      graph,
-      idsByKey: { algebra: "shared", forces: "shared", unsaved: "other", vectors: "skill-v" },
+      courseIdsByKey: { math: "course-math" },
+      graph: career,
+      idsByKey: {
+        "cli-project": "skill-cli",
+        "full-stack-case-study": "skill-case-study",
+        "small-case-study": "skill-case-study",
+        "web-app": "skill-web",
+      },
     });
 
-    expect(result.skills.map((skill) => skill.skillId)).toStrictEqual([
-      "shared",
-      "skill-v",
-      "other",
+    expect(result.skills.map((skill) => [skill.skillId, skill.round])).toStrictEqual([
+      ["skill-cli", 2],
+      ["skill-web", 4],
+      ["skill-case-study", 4],
     ]);
+  });
+
+  it("teaches what builds on a merged skill after it, when the copies were placed apart", () => {
+    const career: GoalSkillGraph = {
+      ...graph,
+      skills: [
+        graphSkill({ key: "small-case-study" }),
+        graphSkill({ key: "publish", phase: 2, prerequisites: ["small-case-study"] }),
+        graphSkill({ key: "project", phase: 3 }),
+        graphSkill({ key: "full-case-study", phase: 4, prerequisites: ["project"] }),
+      ],
+    };
+
+    const result = toGoalPlanGraph({
+      courseIdsByKey: { math: "course-math" },
+      graph: career,
+      idsByKey: {
+        "full-case-study": "skill-c",
+        project: "skill-p",
+        publish: "skill-u",
+        "small-case-study": "skill-c",
+      },
+    });
+
+    expect(result.skills.map((skill) => [skill.skillId, skill.round])).toStrictEqual([
+      ["skill-p", 2],
+      ["skill-c", 2],
+      ["skill-u", 2],
+    ]);
+  });
+
+  it("keeps the first copy's place, subject and courses when a merge closes a cycle", () => {
+    const exam: GoalSkillGraph = {
+      ...graph,
+      skills: [
+        graphSkill({ key: "statistics", subject: "Mathematics" }),
+        graphSkill({ key: "probability", phase: 2, prerequisites: ["statistics"] }),
+        graphSkill({
+          course: "physics",
+          key: "error-statistics",
+          phase: 3,
+          prerequisites: ["probability"],
+          subject: "Physics",
+        }),
+      ],
+    };
+
+    const result = toGoalPlanGraph({
+      courseIdsByKey: { math: "course-math", physics: "course-physics" },
+      graph: exam,
+      idsByKey: { "error-statistics": "skill-s", probability: "skill-p", statistics: "skill-s" },
+    });
+
+    expect(result.skills.map((skill) => skill.skillId)).toStrictEqual(["skill-s", "skill-p"]);
 
     expect(result.skills[0]).toMatchObject({
       courseIds: ["course-math", "course-physics"],
-      name: "Skill algebra",
       round: 0,
+      subject: "Mathematics",
     });
   });
 

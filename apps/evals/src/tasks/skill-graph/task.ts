@@ -3,7 +3,7 @@ import { type Task } from "@/lib/types";
 import { generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
 import { SKILL_GRAPH_CRITERIA } from "./criteria";
 import { type SkillGraphCase, toLibraryLookup } from "./library-cases";
-import { repairSurveyNotice } from "./notice-cases";
+import { repairNotice } from "./notice-cases";
 import { type SkillGraphOutput, checkSkillGraphOutput, scoreSkillGraph } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
@@ -11,7 +11,7 @@ import { TEST_CASES } from "./test-cases";
  * As in production, a shared exam graph lists every course other exams use, its library's too, and
  * one with a notice writes its frame first even when that list is empty.
  */
-async function generate({ library, libraryCourses, repairSurvey, ...params }: SkillGraphCase) {
+async function generate({ library, libraryCourses, repairFrom, ...params }: SkillGraphCase) {
   const listed = [
     ...(libraryCourses ?? []),
     ...(library ?? []).map((course) => ({
@@ -25,8 +25,8 @@ async function generate({ library, libraryCourses, repairSurvey, ...params }: Sk
   const findLibrarySkills = framed ? toLibraryLookup(library ?? []) : undefined;
 
   const result =
-    repairSurvey && params.examBlueprint
-      ? await repairSurveyNotice({ outline: params.examBlueprint, params })
+    repairFrom && params.examBlueprint
+      ? await repairNotice({ graph: repairFrom, outline: params.examBlueprint, params })
       : await generateSkillGraph({ ...params, findLibrarySkills, libraryCourses: listed });
 
   const { phases: _phases, ...data } = result.data;
