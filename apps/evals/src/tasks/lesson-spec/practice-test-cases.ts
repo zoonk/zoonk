@@ -6,7 +6,7 @@ import { type LessonSpecExpected } from "./visual-test-cases";
 const ACTIVITY_TEMPLATES: LessonSpecParams["activityTemplates"] = listPlannerTemplates();
 
 const PRACTICE_EXPECTATIONS = `
-  - The skill is something the learner does, so practice lets them do it: the practice right after a worked example, or the application, is the activity whose template grades what the learner produces, and checks keep recall in a situation, judging statements, deciding and spotting a mistake
+  - The skill is something the learner does, so practice lets them do it: the application names the tool that lets the learner perform the skill. A check can follow it for retrieval
   - Doing the skill takes the place of a check, never screens on top of a full plan: the plan stays about 3 minutes and within 5 to 16 screens, with no activity that only decorates
   - The output is a list of lesson specs (usually one; several only when the lesson had to be split): skills, and screens with a kind, skill indexes, a brief for the writer, an optional visual and an activity template id where the plan names one
   - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
@@ -40,6 +40,156 @@ const PYTHON_CHAPTER = {
 } as const;
 
 export const PRACTICE_TEST_CASES: PracticeCase[] = [
+  practiceCase({
+    chapterTitle: "Orçamento pessoal mensal",
+    country: null,
+    courseTitle: "Finanças pessoais",
+    expectations:
+      "Allocate a total after fixed commitments. Several splits must complete unscored, with an explanation true even at either extreme.",
+    expected: { practiceTemplates: ["sheet"] },
+    id: "pt-monthly-budget",
+    language: "pt",
+    lessonCanDo: "Montar um plano para saber quanto sobra antes de gastar",
+    lessonDescription:
+      "Um exemplo com salário e contas do mês mostra como planejar os gastos e calcular quanto sobra.",
+    lessonTitle: "Orçamento mensal pessoal",
+    level: "beginner",
+    skills: ["Montar um orçamento pessoal"],
+  }),
+  practiceCase({
+    chapterTitle: "Substâncias puras e misturas",
+    country: null,
+    courseTitle: "Química",
+    expectations:
+      "Classify samples from their composition. Appearance and volume alone cannot establish purity.",
+    expected: { practiceTemplates: ["categorize"] },
+    id: "pt-pure-substances",
+    language: "pt",
+    lessonCanDo: "Reconhecer se uma amostra contém apenas uma substância.",
+    lessonDescription:
+      "A água pura mostra como reconhecer uma substância pela composição, sem confundir pureza com aparência ou quantidade.",
+    lessonTitle: "Substâncias puras",
+    level: "beginner",
+    skills: ["Reconhecer substâncias puras"],
+  }),
+  practiceCase({
+    chapterTitle: "Distribuições de dados",
+    country: null,
+    courseTitle: "Estatística",
+    expectations:
+      "Tally repeated observations and associate them with their counts. The raw data must be visible when the learner works.",
+    expected: { practiceTemplates: ["matchPairs", "categorize"] },
+    id: "pt-frequency",
+    language: "pt",
+    lessonCanDo: "Identificar quantas pessoas tiveram cada tempo de espera.",
+    lessonDescription:
+      "Uma distribuição de tempos de espera mostra quais tempos ocorreram e quantas pessoas tiveram cada um.",
+    lessonTitle: "Distribuição de frequências",
+    level: "overview",
+    skills: ["Identificar valores e frequências"],
+  }),
+  practiceCase({
+    chapterTitle: "Programas simples",
+    country: null,
+    courseTitle: "Programação em Python",
+    expectations:
+      "Edit and run a supplied program even at overview level. A change to the editable line must affect the required output.",
+    expected: { practiceTemplates: ["codeRunner"] },
+    id: "pt-first-program",
+    language: "pt",
+    lessonCanDo: "Descrever o que um pequeno programa manda o computador fazer.",
+    lessonDescription:
+      "Um programa de saudação mostra como o computador segue instruções para realizar ações em uma ordem definida.",
+    lessonTitle: "Programa e instruções",
+    level: "overview",
+    skills: ["Descrever um programa simples"],
+  }),
+  practiceCase({
+    chapterTitle: "Composição visual",
+    country: null,
+    courseTitle: "Design gráfico",
+    expectations:
+      "Identify text and image in a visual composition. Do not assume a tool with text cards can display picture cutouts.",
+    expected: { practiceTemplates: ["labeledDiagram", "categorize"] },
+    id: "pt-composition",
+    language: "pt",
+    lessonCanDo: "Identificar palavras e imagens que formam a mensagem de um cartaz",
+    lessonDescription:
+      "Como reconhecer texto e imagem em um cartaz e perceber como participam da mensagem.",
+    lessonTitle: "Composição visual",
+    level: "overview",
+    skills: ["Identificar elementos de uma composição visual"],
+  }),
+  practiceCase({
+    chapterTitle: "Reconhecimento de emergências e acionamento do socorro",
+    country: null,
+    courseTitle: "Primeiros socorros",
+    expectations:
+      "Recognize the urgent cases. Never imply that occasional gasps in an unresponsive person make waiting safe or that every other case is safe.",
+    expected: { practiceTemplates: ["categorize", "findError"] },
+    id: "pt-emergency",
+    language: "pt",
+    lessonCanDo: "Reconhecer quando alguém precisa de socorro sem esperar.",
+    lessonDescription:
+      "Reconhecer que uma pessoa sem resposta e sem respiração normal precisa de socorro imediato, mesmo quando ainda dá puxadas de ar isoladas.",
+    lessonTitle: "Reconhecimento de uma emergência",
+    level: "overview",
+    skills: ["Reconhecer emergências e acionar socorro"],
+  }),
+  practiceCase({
+    chapterTitle: "Argumentos, razões e conclusões",
+    country: null,
+    courseTitle: "Lógica e argumentação",
+    expectations:
+      "Identify reasons supporting a claim in real statements. Avoid giveaway wording and ambiguous keys.",
+    expected: { practiceTemplates: ["categorize", "argumentBuilder", "findError"] },
+    id: "pt-argument",
+    language: "pt",
+    lessonCanDo: "Reconhecer quando uma fala apresenta razões para defender uma ideia",
+    lessonDescription:
+      "Como reconhecer uma ideia apoiada por razões, sem confundir argumento com briga ou insistência.",
+    lessonTitle: "O que é um argumento",
+    level: "overview",
+    skills: ["Reconhecer argumentos"],
+  }),
+  practiceCase({
+    chapterTitle: "Pressupostos e inferências",
+    country: null,
+    courseTitle: "Língua Portuguesa",
+    exams: [
+      {
+        name: "ENEM",
+        style: "Questões de múltipla escolha com cinco alternativas sobre textos contextualizados.",
+      },
+    ],
+    expectations:
+      "Distinguish what a text asserts from what it assumes, with exam-level excerpts. Keep retrieval in the exam format and avoid ambiguous readings.",
+    expected: { practiceTemplates: ["categorize", "matchPairs", "findError"] },
+    id: "pt-presuppositions",
+    language: "pt",
+    lessonCanDo: "Identificar o que uma frase trata como já sabido",
+    lessonDescription:
+      "Reconhecer informações tomadas como dadas pelas palavras de um texto, sem confundi-las com fatos comprovados.",
+    lessonTitle: "Pressupostos e suas marcas",
+    level: "intermediate",
+    skills: ["Inferir sentidos e pressupostos textuais", "Identificar marcas de pressuposição"],
+  }),
+  practiceCase({
+    chapterTitle: "Apresentações orais curtas",
+    country: null,
+    courseTitle: "Oratória",
+    expectations:
+      "The learner must deliver their own short talk. No available tool supports that performance. Keep a check. Sorting notes is preparation, not delivery.",
+    expected: { practiceTemplates: [] },
+    id: "pt-presentation",
+    language: "pt",
+    lessonCanDo: "Fazer uma fala breve que deixe um recado claro.",
+    lessonDescription:
+      "Uma fala curta pode transmitir uma mensagem principal sem virar uma lista de assuntos.",
+    lessonTitle: "Apresentação oral",
+    level: "overview",
+    skills: ["Fazer apresentações orais curtas"],
+  }),
   practiceCase({
     ...PYTHON_CHAPTER,
     chapterLessons: [
