@@ -32,10 +32,12 @@ import {
   variantSchema,
 } from "./schemas";
 import {
+  type ForecastCosts,
   promptHashFor,
   readRunOutput,
   requestedVariant,
   resolveModel,
+  slotForecastCosts,
   source,
   variantFor,
 } from "./sources";
@@ -410,7 +412,12 @@ async function freeze(options: PrepareOptions) {
     await assertPromptsCurrent([task.id]);
   }
 
-  const generation = generationForecast({ generate, history: challenger.forecastCosts, slots });
+  const generation = generationForecast({
+    generate,
+    history: challenger.forecastCosts,
+    plan: selection,
+    slots,
+  });
 
   const [byReader, answerKeys] = options.sealOnly
     ? [[], 0]
@@ -487,10 +494,10 @@ async function checkPendingGeneration({
 
   const pending = runs.filter((run) => !sealed.includes(run));
 
-  const history = sealed.flatMap((run, index) =>
-    run?.challenger && !frozen.slots[index]?.challenger
-      ? [run.challenger.spentUsd ?? run.challenger.costUsd]
-      : [],
+  const history = slotForecastCosts(
+    sealed.flatMap((run, index) =>
+      run?.challenger && !frozen.slots[index]?.challenger ? [run.challenger] : [],
+    ),
   );
 
   const blobs = new Map(
@@ -512,7 +519,7 @@ async function checkPendingGeneration({
     answerKeys,
     byReader,
     confirm: false,
-    generation: generationForecast({ generate: true, history, slots: pending }),
+    generation: generationForecast({ generate: true, history, plan: frozen, slots: pending }),
     limit: options.limit,
   });
 }
@@ -579,7 +586,15 @@ async function sealRun({
  * Comparisons run on flex, so a task whose decision weighs the wait gets its sample here: the
  * first run of the first cases at the tier production runs the challenger at.
  */
-function isLatencySample({ frozen, run }: { frozen: Frozen; run: Run }): boolean {
+type SamplePlan = Pick<Frozen, "cases" | "latencyBudget" | "priorities">;
+
+function isLatencySample({
+  frozen,
+  run,
+}: {
+  frozen: SamplePlan;
+  run: Pick<Run, "caseId" | "run">;
+}): boolean {
   const weighsWait = Boolean(frozen.latencyBudget) || frozen.priorities.first === "latency";
 
   const sampled = frozen.cases
@@ -689,20 +704,40 @@ async function generateSlot({
   }
 }
 
+function mean(costs: number[]): number | null {
+  return costs.length === 0 ? null : costs.reduce((sum, cost) => sum + cost, 0) / costs.length;
+}
+
+/**
+ * A run that samples the wait goes out at production's tier, and the rest at the eval's. With no
+ * eval-tier history, the production price stands in: it costs more, so the limit still holds.
+ */
 function generationForecast({
   generate,
-  slots,
   history,
+  plan,
+  slots,
 }: {
   generate: boolean;
+  history: ForecastCosts;
+  plan: SamplePlan;
   slots: Run[];
-  history: number[];
 }) {
-  const missing = slots.filter((slot) => !slot.challenger).length;
+  const missing = slots.filter((slot) => !slot.challenger);
 
-  const mean =
-    history.length === 0 ? null : history.reduce((sum, cost) => sum + cost, 0) / history.length;
+  if (!generate || missing.length === 0) {
+    return 0;
+  }
 
-  const estimated = mean === null ? null : missing * mean;
-  return generate && missing > 0 ? estimated : 0;
+  const production = mean(history.production);
+  const flex = mean(history.eval) ?? production;
+
+  if (production === null || flex === null) {
+    return null;
+  }
+
+  return missing.reduce(
+    (sum, slot) => sum + (isLatencySample({ frozen: plan, run: slot }) ? production : flex),
+    0,
+  );
 }
