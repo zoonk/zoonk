@@ -83,6 +83,7 @@
     "./program-output": "./src/program-output.ts",
     "./prompt-version": "./src/prompt-version.ts",
     "./reading-script": "./src/reading-script.ts",
+    "./release": "./src/release.ts",
     "./rounded-answer": "./src/rounded-answer.ts",
     "./search": "./src/search.ts",
     "./seeded-random": "./src/seeded-random.ts",
