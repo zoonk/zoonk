@@ -12,7 +12,9 @@ final class BoardFieldsTests: XCTestCase {
          {"label":"Badges","work":6},{"label":"Flyers","work":9},
          {"label":"Signs","work":8},{"label":"Tickets","work":8}]}
       """#.utf8)
-    let board = try JSONDecoder().decode(BoardFields.self, from: data)
+    guard case .run(let board) = try JSONDecoder().decode(BoardFields.self, from: data) else {
+      return XCTFail("Expected a run")
+    }
     var answer: ActivityAnswer?
     for _ in 0..<5 { answer = board.advance(answer) }
     let completed = try XCTUnwrap(answer)
