@@ -51,14 +51,36 @@ function toReadableTopic(topic: string): string {
     .trim();
 }
 
+/** An item and its first sub-item written as one topic: "2. Contratos: 2.1 Formação". */
+const FIRST_SUB_ITEM =
+  /^(?<number>\d+(?:\.\d+)*)(?<item>[.)]?\s.+?):\s+(?<rest>\k<number>\.1\s.+)$/u;
+
+/**
+ * An item and its first sub-item are two topics a learner ticks off apart, even when the syllabus
+ * writes them on one line, and both halves are still found in it word for word.
+ */
+function splitFirstSubItem(topic: string): string[] {
+  const groups = FIRST_SUB_ITEM.exec(topic)?.groups;
+
+  if (!groups?.number || !groups.item || !groups.rest) {
+    return [topic];
+  }
+
+  return [`${groups.number}${groups.item}`, ...splitFirstSubItem(groups.rest)];
+}
+
+function toTopics(topic: string): string[] {
+  return splitFirstSubItem(topic).map((part) => toReadableTopic(part));
+}
+
 export function toReadableTopics(read: SubjectTopics): SubjectTopics {
   return {
     ...read,
     topicHeadings: read.topicHeadings.map((heading) => ({
       ...heading,
-      firstTopic: toReadableTopic(heading.firstTopic),
+      firstTopic: toTopics(heading.firstTopic)[0] ?? toReadableTopic(heading.firstTopic),
     })),
-    topics: read.topics.map((topic) => toReadableTopic(topic)),
+    topics: read.topics.flatMap((topic) => toTopics(topic)),
   };
 }
 
