@@ -49,7 +49,6 @@ class NewsletterStore(
 ) {
     private val saves = QueuedSaves(cache, DataDomain.Newsletter, fetch = api::subscribed)
 
-    /** Empty when the account has no verified address. */
     val subscribed: Resource<Boolean> = saves.resource
 
     suspend fun set(subscribed: Boolean): Boolean =
