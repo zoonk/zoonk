@@ -13,6 +13,8 @@ const MAX_REDIRECTS = 5;
 const RETRYABLE_CLIENT_STATUSES = new Set(["408", "425", "429"]);
 const REDIRECT_STATUSES = new Set(["301", "302", "303", "307", "308"]);
 const USER_AGENT = "Mozilla/5.0 (compatible; ZoonkBot/1.0; +https://www.zoonk.com)";
+/** What we parse: a site that negotiates sends an open request Markdown, which we can't read or follow. */
+const ACCEPT = "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8";
 
 export class PermanentDocumentError extends Error {
   override name = "PermanentDocumentError";
@@ -54,7 +56,7 @@ async function requestPage({
   signal: AbortSignal;
   url: string;
 }): Promise<Response> {
-  const headers = { ...extraHeaders, "user-agent": USER_AGENT };
+  const headers = { ...extraHeaders, accept: ACCEPT, "user-agent": USER_AGENT };
 
   const { data: response, error } = await safeAsync(() =>
     fetch(url, { dispatcher: publicAgentFor(url), headers, redirect: "manual", signal }),
@@ -108,10 +110,27 @@ async function fetchPublicUrl({
   return { response, url: sourceUrl };
 }
 
+/** HTTPS first, as browsers do: some sites drop plain HTTP. A site without HTTPS keeps its address. */
+async function fetchSecureFirst({ signal, url }: { signal: AbortSignal; url: string }) {
+  const secure = new URL(url);
+
+  if (secure.protocol !== "http:") {
+    return fetchPublicUrl({ redirects: 0, signal, url });
+  }
+
+  secure.protocol = "https:";
+
+  const { data, error } = await safeAsync(() =>
+    fetchPublicUrl({ redirects: 0, signal, url: secure.toString() }),
+  );
+
+  return error ? fetchPublicUrl({ redirects: 0, signal, url }) : data;
+}
+
 /** Throws on failed HTTP status so the workflow step can retry. */
 export async function fetchDocument(url: string): Promise<FetchedDocument> {
   const signal = AbortSignal.timeout(DOCUMENT_DEADLINE_MS);
-  const fetched = await fetchPublicUrl({ redirects: 0, signal, url });
+  const fetched = await fetchSecureFirst({ signal, url });
 
   if (!fetched.response.ok) {
     await fetched.response.body?.cancel();
