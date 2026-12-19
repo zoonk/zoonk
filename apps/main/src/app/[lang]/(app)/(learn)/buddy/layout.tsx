@@ -6,7 +6,6 @@ import { listBuddyConversations } from "@zoonk/core/lesson-questions/list-buddy-
 import { getBuddyStatus } from "@zoonk/core/milestones/get-buddy-status";
 import { countGoalMistakes } from "@zoonk/core/mistakes/count-goal-mistakes";
 import { getSession } from "@zoonk/core/users/get-session";
-import { BuddyScreenSkeleton } from "@zoonk/learn/buddies/buddy-screen";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -15,6 +14,7 @@ import { readFirstBuddyPage } from "./buddy-first-page";
 import { findBuddyGoal } from "./buddy-goal";
 import { BuddyGoalStartClient } from "./buddy-goal-start-client";
 import { BuddyPageContent, BuddyPages } from "./buddy-pages";
+import { BuddySkeleton } from "./buddy-skeleton";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -106,7 +106,7 @@ export default function BuddyLayout({ children }: LayoutProps<"/[lang]/buddy">) 
     <BuddyPages>
       {children}
 
-      <Suspense fallback={<BuddyScreenSkeleton />}>
+      <Suspense fallback={<BuddySkeleton />}>
         <BuddyContent />
       </Suspense>
     </BuddyPages>

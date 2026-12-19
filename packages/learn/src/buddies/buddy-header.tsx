@@ -168,12 +168,15 @@ export function BuddyHeaderName({ children, className }: { children: string; cla
   return <h1 className={cn("text-xl font-semibold tracking-tight", className)}>{children}</h1>;
 }
 
-/**
- * The header before the buddy is known, in the shape its page opens (`buddy-chat`): the standing
- * buddy is held at the size of the one a new learner starts with.
- */
-export function BuddyHeaderSkeleton({ className }: { className?: string }) {
-  const buddy = resolveLearnBuddy(null);
+/** The header before the screen arrives, in the shape its page opens (`buddy-chat`), with `buddy`'s box standing. */
+export function BuddyHeaderSkeleton({
+  buddy: learnerBuddy,
+  className,
+}: {
+  buddy: LearnBuddy | null;
+  className?: string;
+}) {
+  const buddy = resolveLearnBuddy(learnerBuddy);
   const { style } = inkPicture({ kind: buddy.kind, stage: getBuddyStage(buddy.beltColor) });
 
   return (

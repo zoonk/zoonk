@@ -292,12 +292,16 @@ export function BuddyScreen({
 /**
  * The screen before the buddy and the conversation arrive, shaped by a mark its page draws first:
  * `data-buddy-page="chat"` opens on a conversation's one row and `"tab"` on whichever conversation
- * is today's, so there only the composer is placed. Without a mark it stands the buddy up.
+ * is today's, so there only the composer is placed. Without a mark it stands the buddy up, once
+ * `buddy` says how tall it stands: each buddy and belt has its own height.
  */
 const UNPLACED_ON_TAB = "[[data-buddy-page=tab]~*_&]:hidden";
 
-export function BuddyScreenSkeleton() {
+const UNPLACED_STANDING = "hidden buddy-chat:flex";
+
+export function BuddyScreenSkeleton({ buddy }: { buddy: LearnBuddy | null }) {
   const t = useExtracted();
+  const unplaced = cn(UNPLACED_ON_TAB, !buddy && UNPLACED_STANDING);
 
   return (
     <PageWithAside
@@ -307,8 +311,8 @@ export function BuddyScreenSkeleton() {
       className="flex-1"
     >
       <div className={BUDDY_CHAT_COLUMN_CLASS} data-slot="buddy-screen-skeleton">
-        <BuddyHeaderSkeleton className={UNPLACED_ON_TAB} />
-        <div className={cn("text-reading flex flex-col leading-[1.55]", UNPLACED_ON_TAB)}>
+        <BuddyHeaderSkeleton buddy={buddy} className={unplaced} />
+        <div className={cn("text-reading flex flex-col leading-[1.55]", unplaced)}>
           <div className="flex h-lh items-center">
             <Skeleton className="h-4 w-full" />
           </div>
