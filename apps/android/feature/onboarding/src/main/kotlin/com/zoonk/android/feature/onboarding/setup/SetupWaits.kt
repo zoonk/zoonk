@@ -33,6 +33,7 @@ import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberEstimateShare
 import com.zoonk.android.feature.wait.rememberMinutesLeft
 import com.zoonk.android.feature.wait.rememberPressGuard
+import com.zoonk.android.feature.wait.seconds
 import com.zoonk.android.feature.wait.startedAt
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Eyebrow
@@ -227,7 +228,7 @@ private fun waitWriting(
 
         is SetupWait.Plan -> {
             val share = rememberGenerationProgress(GenerationKind.Curriculum, run)
-            LessonWriting(share, null)
+            LessonWriting(share, rememberMinutesLeft(GenerationKind.Curriculum.seconds(run), share, run.startedAt()))
         }
 
         else -> {

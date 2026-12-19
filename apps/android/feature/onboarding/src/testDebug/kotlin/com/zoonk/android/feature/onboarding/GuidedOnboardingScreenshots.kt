@@ -153,6 +153,22 @@ class GuidedOnboardingScreenshots {
     fun lessonOneReady() = shot("13-lesson-1-ready") { Setup(waitSetup(READY)) }
 
     @Test
+    fun laterGoalPlan() =
+        shot("24-later-goal-plan") {
+            Setup(
+                waitSetup(
+                    DONE,
+                    draftGuide(
+                        steps = listOf("done", "later", "done", "current"),
+                        questionsLater = true,
+                        firstGoal = false,
+                        lessonState = "done",
+                    ),
+                ),
+            )
+        }
+
+    @Test
     fun secondGoal() =
         shot("21-second-goal") {
             Start(
@@ -230,6 +246,7 @@ class GuidedOnboardingScreenshots {
         const val LESSON_ONE = """"id":"3d4e5f6a-7b8c-4d9e-8f0a-2b3c4d5e6f7a","title":"The Byzantine Empire","minutes":4"""
         const val WRITING = """{$LESSON_ONE,"status":"writing"}"""
         const val READY = """{$LESSON_ONE,"status":"ready"}"""
+        const val DONE = """{$LESSON_ONE,"status":"done"}"""
         const val UNCLEAR = """{"status":"unclear","unclearReason":"vague"}"""
 
         /** A whole subject read from the learner's words, as a course goal. */
@@ -242,15 +259,17 @@ class GuidedOnboardingScreenshots {
 
         fun setupOf(view: PathOnboarding) = FakeOnboardingApi().apply { setup = { view } }
 
-        fun waitSetup(firstLesson: String) =
-            setupOf(
-                setupView(
-                    listOf("plan"),
-                    planReady = false,
-                    firstLesson = firstLesson,
-                    guide = draftGuide(steps = listOf("done", "later", "current", "todo"), questionsLater = true),
-                ).copy(goal = setupView(listOf("plan")).goal.copy(displayName = "Byzantine history")),
-            ).apply { generationId = { "run-1" } }
+        fun waitSetup(
+            firstLesson: String,
+            guide: String = draftGuide(steps = listOf("done", "later", "current", "todo"), questionsLater = true),
+        ) = setupOf(
+            setupView(
+                listOf("plan"),
+                planReady = false,
+                firstLesson = firstLesson,
+                guide = guide,
+            ).copy(goal = setupView(listOf("plan")).goal.copy(displayName = "Byzantine history")),
+        ).apply { generationId = { "run-1" } }
 
         fun profileOf(picked: Boolean): LearningProfile =
             ApiJson.decodeFromString(

@@ -56,8 +56,8 @@ private fun OnboardingGuideStepsInner.State.mark(): GuideMark =
     }
 
 /**
- * The way from the goal to its plan, from the [guide]: the first goal's four steps, a later goal's Personalize and lesson
- * 1 only. [writing] follows lesson 1's writing on the wait, its step then ringed as it fills.
+ * The way from the goal to its plan, from the [guide]. [writing] follows what the wait is writing, lesson 1 or the plan,
+ * its step then ringed as it fills.
  */
 @Composable
 internal fun guideSteps(
@@ -140,13 +140,27 @@ internal fun guideSteps(
                 }
 
                 OnboardingGuideStepsInner.Key.PLAN -> {
-                    GuideStep(
-                        "plan",
-                        mark,
-                        R.drawable.ic_map,
-                        stringResource(R.string.onboarding_guide_plan),
-                        stringResource(R.string.onboarding_guide_plan_line).takeIf { mark != GuideMark.Done },
-                    )
+                    if (writing != null && mark == GuideMark.Current) {
+                        GuideStep(
+                            "plan",
+                            mark,
+                            R.drawable.ic_map,
+                            stringResource(R.string.onboarding_reveal_building_title),
+                            writing.minutesLeft?.let {
+                                stringResource(R.string.onboarding_guide_time_left, formatDuration(it * 60L, locale))
+                            },
+                            progress = writing.share,
+                            moving = writing.minutesLeft == null,
+                        )
+                    } else {
+                        GuideStep(
+                            "plan",
+                            mark,
+                            R.drawable.ic_map,
+                            stringResource(R.string.onboarding_guide_plan),
+                            stringResource(R.string.onboarding_guide_plan_line).takeIf { mark != GuideMark.Done },
+                        )
+                    }
                 }
 
                 OnboardingGuideStepsInner.Key.UNKNOWN_DEFAULT_OPEN_API -> {
@@ -154,8 +168,7 @@ internal fun guideSteps(
                 }
             }
         }
-    // A later goal gets only what's its own: Personalize and lesson 1.
-    return if (guide.firstGoal) steps else steps.filter { it.key == "personalize" || it.key == "lesson" }
+    return steps
 }
 
 /** The buddy's sentence on the overview: what the answers change, in their own words for a course, a language and an exam. */
@@ -192,7 +205,9 @@ internal fun ColumnScope.GuideOverview(
                 style = MaterialTheme.typography.titleSmall,
             )
         }
-        GuideSteps(guideSteps(guide))
+        val steps = guideSteps(guide)
+        // A later goal gets only what's its own: Personalize and lesson 1.
+        GuideSteps(if (guide.firstGoal) steps else steps.filter { it.key == "personalize" || it.key == "lesson" })
     }
 }
 
