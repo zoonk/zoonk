@@ -47,6 +47,7 @@ describe(toReadableTopics, () => {
       topics: [
         "1. Administração Pública: 1.1 Conceito, organização e princípios",
         "5 Poder Legislativo: 5.1 Processo legislativo: 5.1.1 Comissões",
+        "2. Código Penal - Parte Especial. 2.1 Crimes contra a pessoa",
         "1.2 Princípios: legalidade, moralidade e publicidade",
         "3 Lei 8.112: 3.2 Regime disciplinar",
       ],
@@ -58,6 +59,8 @@ describe(toReadableTopics, () => {
       "5 Poder Legislativo",
       "5.1 Processo legislativo",
       "5.1.1 Comissões",
+      "2. Código Penal - Parte Especial",
+      "2.1 Crimes contra a pessoa",
       "1.2 Princípios: legalidade, moralidade e publicidade",
       "3 Lei 8.112: 3.2 Regime disciplinar",
     ]);

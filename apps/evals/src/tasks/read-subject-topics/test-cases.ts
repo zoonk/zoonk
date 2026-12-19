@@ -268,6 +268,8 @@ export const TEST_CASES: TopicsCase[] = [
       // The codifier's formulas come out of the PDF as scattered letters, numbers and a symbol
       // font's private glyphs. The scorer reads й as и.
       absent: ["q q q q", "отн отн", "абс c n", " ... , ...", "\uF075", "= li"],
+      // Its 50 numbered items, each copied up to its first sentence.
+      maxTopics: 50,
       minTopics: 40,
       present: [
         "взаимодеиствие зарядов",

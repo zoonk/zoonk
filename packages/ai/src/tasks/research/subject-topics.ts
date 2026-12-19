@@ -53,7 +53,7 @@ function toReadableTopic(topic: string): string {
 
 /** An item and its first sub-item written as one topic: "2. Contratos: 2.1 Formação". */
 const FIRST_SUB_ITEM =
-  /^(?<number>\d+(?:\.\d+)*)(?<item>[.)]?\s.+?):\s+(?<rest>\k<number>\.1\s.+)$/u;
+  /^(?<number>\d+(?:\.\d+)*)(?<item>[.)]?\s.+?)[.:]\s+(?<rest>\k<number>\.1\s.+)$/u;
 
 /**
  * An item and its first sub-item are two topics a learner ticks off apart, even when the syllabus

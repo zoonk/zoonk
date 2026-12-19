@@ -11,11 +11,12 @@ import { TEST_CASES } from "./test-cases";
 /**
  * Words some topic holds, without accents and in lowercase. `present`: the subject's own; `absent`:
  * another subject's, or items run together; `headings`: its own headings; `minTopics`: the fewest
- * distinct topics a whole copy has.
+ * distinct topics a whole copy has; `maxTopics`: the most, past which items' sentences were split.
  */
 export type SubjectTopicsExpected = {
   absent: string[];
   headings?: string[];
+  maxTopics?: number;
   minTopics: number;
   present: string[];
 };
@@ -59,17 +60,33 @@ const scoreTopics: TaskScorer<SubjectTopicsExpected> = ({ output, testCase }) =>
 
   const distinct = new Set(parsed.topics.map((topic) => normalizeString(topic))).size;
   const isWhole = distinct >= expected.minTopics;
+  const isUnsplit = expected.maxTopics === undefined || distinct <= expected.maxTopics;
 
   const facts =
-    expected.present.length + expected.absent.length + (expected.headings?.length ?? 0) + 1;
+    expected.present.length +
+    expected.absent.length +
+    (expected.headings?.length ?? 0) +
+    (expected.maxTopics === undefined ? 1 : 2);
 
-  const kept = facts - missing.length - wrong.length - missingHeadings.length - (isWhole ? 0 : 1);
+  const kept =
+    facts -
+    missing.length -
+    wrong.length -
+    missingHeadings.length -
+    (isWhole ? 0 : 1) -
+    (isUnsplit ? 0 : 1);
+
+  const range =
+    expected.maxTopics === undefined
+      ? `at least ${expected.minTopics}`
+      : `${expected.minTopics} to ${expected.maxTopics}`;
+
   const { found, total } = parsed.topicCheck;
   const statedShare = total === 0 ? 0 : found / total;
 
   const conclusion = [
     `Facts ${kept}/${facts}`,
-    `${distinct} distinct topics (at least ${expected.minTopics} expected)`,
+    `${distinct} distinct topics (${range} expected)`,
     `topics found in the documents ${found}/${total}`,
     missing.length > 0 ? `missing: ${missing.join("; ")}` : "",
     wrong.length > 0 ? `another subject's: ${wrong.join("; ")}` : "",
