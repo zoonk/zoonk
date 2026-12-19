@@ -251,7 +251,7 @@ function BottomTab({ activeTab, buddy, missions, tab }: LearnNavigationProps & {
         className={cn(
           BOTTOM_TAB_TITLE_CLASS,
           customName &&
-            "truncate @max-xs/tabs:line-clamp-2 @max-xs/tabs:max-h-[2lh] @max-xs/tabs:overflow-hidden @max-xs/tabs:text-wrap @max-xs/tabs:wrap-anywhere @max-xs/tabs:hyphens-none",
+            "truncate text-nowrap @max-xs/tabs:line-clamp-2 @max-xs/tabs:max-h-[2lh] @max-xs/tabs:overflow-hidden @max-xs/tabs:text-wrap @max-xs/tabs:wrap-anywhere @max-xs/tabs:hyphens-none",
         )}
         data-custom={customName || undefined}
         data-slot="tab-title"
