@@ -42,6 +42,8 @@ describe("Hands-on practice", () => {
     await expect.element(page.getByText("Savings after six months")).toBeVisible();
     expect(page.getByLabelText("Answer feedback").query()).toBeNull();
 
+    await button(/^Continue/u).click();
+    await button("Previous screen").click();
     await button("Try again").click();
     await button("Increase Leisure").click();
     await result.click();

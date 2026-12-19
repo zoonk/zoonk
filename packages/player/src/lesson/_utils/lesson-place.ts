@@ -111,7 +111,7 @@ export function practicePlace(
   return { round, view: started || entered || round > 0 ? "exercise" : "bridge" };
 }
 
-function getScreenPlace(
+export function getScreenPlace(
   state: LessonPlayerState,
   step: PlayableLibraryStep,
   started: boolean,

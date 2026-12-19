@@ -3,6 +3,7 @@
 import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { useState } from "react";
 import { practiceReady } from "../activities/_utils/practice-controls";
+import { getScreenPlace } from "./_utils/lesson-place";
 import { fromLocalGrade } from "./_utils/lesson-results";
 import { omitKeys } from "./_utils/records";
 import { type LessonPlayerActions } from "./lesson-player-context";
@@ -51,7 +52,7 @@ export function usePracticeReplay({
 
   const { answer, result } = replay;
 
-  const shown: LessonPlayerState = {
+  const attempt: LessonPlayerState = {
     ...state,
     answers: answer ? { ...state.answers, [step.id]: answer } : omitKeys(state.answers, [step.id]),
     phase: result ? "feedback" : "playing",
@@ -60,6 +61,7 @@ export function usePracticeReplay({
     reviewing: true,
   };
 
+  const shown = { ...attempt, localPlace: getScreenPlace(attempt, step, true) };
   const next = getLessonScreen(shown);
 
   const local: LessonPlayerActions = {
@@ -96,10 +98,6 @@ export function usePracticeReplay({
       ...next,
       canGoBack: true,
       hyperdriveStreak: null,
-      practice: {
-        round: screen.practice.round,
-        view: result ? ("debrief" as const) : ("exercise" as const),
-      },
       practicingAgain: true,
       progress: screen.progress,
       segments: screen.segments,
