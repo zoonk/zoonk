@@ -32,6 +32,8 @@ const defaultReasoning: Reasoning = "low";
  * the five-minute wait for response headers an answer that doesn't stream has.
  */
 const TIMEOUT_MS = 290_000;
+/** A warm-up took 3 seconds on a 42k-token notice and 12 on a 181k one; past this, reads go uncached. */
+const WARM_UP_TIMEOUT_MS = 30_000;
 
 const topicsSchema = z.object({
   matrix: z.array(z.string()),
@@ -199,7 +201,7 @@ async function readTopics({
  * which Gemini puts before the documents: without it, the reads after it read nothing. On the OAB's
  * notice (19 Dec 2026) it took 3.4 seconds, and the 5 reads after it each read 40,050 of their 42,733
  * tokens from the cache; 4 reads sent at once without it read none. The cache lasts under two
- * minutes, so it's written just before the reads. A warm-up that fails only loses the cache.
+ * minutes, so it's written just before the reads. A warm-up that fails or runs late only loses the cache.
  */
 export async function warmSubjectTopics({
   analytics,
@@ -226,6 +228,7 @@ export async function warmSubjectTopics({
             useFallback: false,
           }),
           reasoning: "minimal",
+          timeout: { totalMs: WARM_UP_TIMEOUT_MS },
         }),
       libraryInput: true,
       systemPrompt: taskPrompt,
