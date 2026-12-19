@@ -5051,9 +5051,9 @@ msgstr "Un résultat d’examen blanc avec le score global et le détail par mat
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions-index.tsx
-msgctxt "marketing.3u75Ll"
-msgid "A practice call about to start, with what to get across."
-msgstr "Une conversation d’entraînement sur le point de commencer, avec les idées à faire passer"
+msgctxt "marketing.A-i1cg"
+msgid "A practice call about to start, with who you’ll talk to and why."
+msgstr "Une conversation d’entraînement sur le point de commencer, avec la personne à qui tu vas parler et la raison de l’appel."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/writing-feedback.tsx
@@ -5924,29 +5924,29 @@ msgid "A situation you’ll be in"
 msgstr "Une situation que tu vas vivre"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.oTjSo7"
-msgid "What to get across"
-msgstr "Ce que tu dois faire comprendre"
+msgctxt "marketing.NPttlh"
+msgid "Who you’ll talk to"
+msgstr "Avec qui tu vas parler"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.emrMOH"
-msgid "What went well"
-msgstr "Ce qui s’est bien passé"
+msgctxt "marketing.r3RuFD"
+msgid "What you said"
+msgstr "Ce que tu as dit"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.sCsjxI"
-msgid "Phrases you said well"
-msgstr "Phrases que tu as bien dites"
+msgctxt "marketing.ehf94S"
+msgid "A better way to say it"
+msgstr "Une meilleure façon de le dire"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.OjHNKi"
-msgid "A practice call about renting a flat, with the landlord’s name and what to get across."
-msgstr "Un appel d’entraînement pour louer un appartement, avec le nom du propriétaire et ce que tu veux faire comprendre."
+msgctxt "marketing.7umC1q"
+msgid "A practice call about renting a flat, with the landlord’s name and the situation."
+msgstr "Une conversation d’entraînement pour louer un appartement, avec le nom du propriétaire et la situation."
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.wJSSTZ"
-msgid "After the call: what went well, and the phrases you said well."
-msgstr "Après l’appel : ce qui s’est bien passé et les phrases que tu as bien dites."
+msgctxt "marketing.wPtulJ"
+msgid "After the call: each mistake, with what you said and a better way to say it."
+msgstr "Après l’appel : chaque erreur, avec ce que tu as dit et une meilleure façon de le dire."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.J00rQG"

@@ -215,7 +215,7 @@ async function PracticeGroup({ names, word }: { names: Names; word: string }) {
       />
       <ScreenCell
         {...common}
-        alt={t("A practice call about to start, with what to get across.")}
+        alt={t("A practice call about to start, with who you’ll talk to and why.")}
         plate="featuresCall"
         slug="conversation-practice"
       />

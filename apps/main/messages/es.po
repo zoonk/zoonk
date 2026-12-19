@@ -5051,9 +5051,9 @@ msgstr "Resultado de un simulacro con el puntaje general y un desglose por mater
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions-index.tsx
-msgctxt "marketing.3u75Ll"
-msgid "A practice call about to start, with what to get across."
-msgstr "Una práctica de expresión oral a punto de empezar, con lo que hay que comunicar."
+msgctxt "marketing.A-i1cg"
+msgid "A practice call about to start, with who you’ll talk to and why."
+msgstr "Una llamada de práctica a punto de comenzar, con quién hablarás y por qué."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/writing-feedback.tsx
@@ -5924,29 +5924,29 @@ msgid "A situation you’ll be in"
 msgstr "Una situación que vivirás"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.oTjSo7"
-msgid "What to get across"
-msgstr "Qué comunicar"
+msgctxt "marketing.NPttlh"
+msgid "Who you’ll talk to"
+msgstr "Con quién hablarás"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.emrMOH"
-msgid "What went well"
-msgstr "Lo que salió bien"
+msgctxt "marketing.r3RuFD"
+msgid "What you said"
+msgstr "Lo que dijiste"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.sCsjxI"
-msgid "Phrases you said well"
-msgstr "Frases que dijiste bien"
+msgctxt "marketing.ehf94S"
+msgid "A better way to say it"
+msgstr "Una mejor forma de decirlo"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.OjHNKi"
-msgid "A practice call about renting a flat, with the landlord’s name and what to get across."
-msgstr "Una llamada de práctica para rentar un departamento, con el nombre de quien lo renta y lo que tienes que comunicar."
+msgctxt "marketing.7umC1q"
+msgid "A practice call about renting a flat, with the landlord’s name and the situation."
+msgstr "Una llamada de práctica sobre rentar un departamento, con el nombre del propietario y la situación."
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.wJSSTZ"
-msgid "After the call: what went well, and the phrases you said well."
-msgstr "Después de la llamada: lo que salió bien y las frases que dijiste bien."
+msgctxt "marketing.wPtulJ"
+msgid "After the call: each mistake, with what you said and a better way to say it."
+msgstr "Después de la llamada: cada error, con lo que dijiste y una mejor forma de decirlo."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.J00rQG"
