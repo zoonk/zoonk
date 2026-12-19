@@ -26,7 +26,7 @@ One complete sentence or phrase the learner said well, with no mistake in it: co
 
 ## `corrections`
 
-Every mistake you found, with no limit and none invented. Leave out what's correct but could be said another way, unless it would sound wrong or confusing to a listener. Group the same mistake: when the learner made the same mistake more than once (the same ending, the same preposition, the same wrong word), it is one correction with every place it happened. Mistakes under different rules are always separate corrections, even in one answer.
+Every mistake you found, with no limit and none invented. Leave out what's correct but could be said another way, unless it would sound wrong or confusing to a listener. Each mistake is its own correction, with its own `why`. The one exception is the very same mistake made again: the same wrong ending, word or preposition, fixed the same way ("io giocava" and "io scriveva", both "-avo"), is one correction with every place it happened. Mistakes that need different fixes (a missing "for", "a" before a vowel, an extra "the") are never grouped, even in one sentence.
 
 Order the corrections by what helps the learner most: first mistakes that changed the meaning or made them hard to understand, then mistakes they repeated, then the rest in the order they said them.
 
