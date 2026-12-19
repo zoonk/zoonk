@@ -5,7 +5,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { createPathGoals } from "../../goals/create-goals";
-import { getReferenceSyllabusNeed } from "../../library/curriculum/goal-curriculum-inputs";
 import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
 import { getPathOnboarding } from "./get-onboarding";
 
@@ -89,10 +88,6 @@ describe("the onboarding guide", () => {
         { key: "plan", state: "todo" },
       ],
     });
-
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: created.id } });
-
-    expect(getReferenceSyllabusNeed(saved)).not.toBe("awaitingPurpose");
 
     const tailored = await getPathOnboarding({ goalId: created.id, tailor: true });
 

@@ -2,23 +2,24 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
+import { readClarifications } from "../goals/goal-clarifications";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { parsePlanGraph } from "../plans/path/plan-state";
-import { getFollowUps, isClassTest } from "../view-models/onboarding/onboarding-steps";
+import { isClassTest } from "../view-models/onboarding/onboarding-steps";
 import { getRepairActor } from "./_utils/repair-actor";
 
 export type SharedGoalPlansRepair =
   | { status: "forbidden" | "missingScope" | "unauthorized" }
   | {
       status: "ready";
-      /** Each goal whose plan only a class test or follow-up answers made private. */
+      /** Each goal whose plan only a class test or onboarding's answered questions made private. */
       goals: { goalId: string; privateSkills: number }[];
       /** Rebuilds this call asked for; a goal already waiting on one isn't asked again. */
       queued: number;
     };
 
 /**
- * Class tests and goals with follow-up answers used to make every skill, lesson and course of
+ * Class tests and goals with answered onboarding questions used to make every skill, lesson and course of
  * their plan private. This lists those goals with no material of the learner's own, or the one of
  * `goalId`. Applying needs the repair scope and rebuilds each plan under the release's scope rule,
  * as staff work: no run or retry of it takes from the learner's allowance. A rebuilt plan whose
@@ -65,7 +66,13 @@ export async function repairSharedGoalPlans({
 
   const candidates = await prisma.goal.findMany({
     orderBy: { id: "asc" },
-    select: { details: true, id: true, plan: { select: { graph: true } }, userId: true },
+    select: {
+      details: true,
+      id: true,
+      onboardingDraft: { select: { clarifications: true } },
+      plan: { select: { graph: true } },
+      userId: true,
+    },
     where: {
       goalSources: { none: { origin: "upload" } },
       id: goalId,
@@ -74,9 +81,9 @@ export async function repairSharedGoalPlans({
     },
   });
 
-  const owed = candidates.filter(({ details }) => {
+  const owed = candidates.filter(({ details, onboardingDraft }) => {
     const said = isJsonObject(details) ? details : {};
-    return isClassTest(said) || getFollowUps(said).length > 0;
+    return isClassTest(said) || readClarifications(onboardingDraft?.clarifications).length > 0;
   });
 
   const goals = await Promise.all(
