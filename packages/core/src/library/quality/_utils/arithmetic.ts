@@ -1,4 +1,4 @@
-import { groupsWithSpace, readLocalizedNumber } from "@zoonk/utils/localized-number";
+import { groupingMark, readLocalizedNumber } from "@zoonk/utils/localized-number";
 import { evaluateFormula } from "../../activities/expression/evaluate-expression";
 import { type ScreenText } from "./screen-texts";
 
@@ -16,7 +16,9 @@ const BINARY_OPERATION = /[\d)]\s*[+\-*/^]\s*[\d(-]/u;
 const ATTACHED_BEFORE = /[\p{L}^_\\%]/u;
 const ATTACHED_AFTER = /[\p{L}\d%^*/]/u;
 
-const SPACED_THOUSANDS = /(?<=\d)[ \u00A0\u202F](?=\d{3}(?!\d))/gu;
+const JOINED_GROUPING_MARK = /^[\s\u00A0\u202F'’]$/u;
+const MARKED_THOUSANDS = /(?<![\d.,])\d{1,3}(?:[ \u00A0\u202F'’]\d{3})+(?!\d)/gu;
+const RESULT_AS_PERCENT = /^\\?%/u;
 
 function normalizeMath(text: string): string {
   return text
@@ -24,8 +26,8 @@ function normalizeMath(text: string): string {
     .replaceAll(/\\(?:times|cdot)|[×·⋅]/gu, "*")
     .replaceAll(/\\div|÷/gu, "/")
     .replaceAll("−", "-")
-    .replaceAll(/\\d?frac\{(?<top>[^{}]+)\}\{(?<bottom>[^{}]+)\}/gu, "(($<top>)/($<bottom>))")
     .replaceAll("{,}", ",")
+    .replaceAll(/\\d?frac\{(?<top>[^{}]+)\}\{(?<bottom>[^{}]+)\}/gu, "(($<top>)/($<bottom>))")
     .replaceAll(/\\[ ,;:!]/gu, " ")
     .replaceAll(String.raw`\approx`, "≈")
     .replaceAll("{", "(")
@@ -33,10 +35,13 @@ function normalizeMath(text: string): string {
     .replaceAll("$", " ");
 }
 
-/** Numbers as the lesson writes them: "12 000" is one number where thousands take a space. */
+/** Numbers as the lesson writes them: "12 000" in Polish and "12'000" in Swiss German are one number. */
 function readMath(text: string, locale: string): string {
   const math = normalizeMath(text);
-  return groupsWithSpace(locale) ? math.replaceAll(SPACED_THOUSANDS, "") : math;
+
+  return JOINED_GROUPING_MARK.test(groupingMark(locale))
+    ? math.replaceAll(MARKED_THOUSANDS, (number) => number.replaceAll(/\D/gu, ""))
+    : math;
 }
 
 function toExpression(text: string, locale: string): string | null {
@@ -73,7 +78,12 @@ function getRightNumber(segment: string): string | null {
   const after = match?.groups?.after ?? "";
   const rest = segment.slice(match?.[0].length ?? 0).trimStart();
 
-  if (!match?.groups?.number || ATTACHED_AFTER.test(after) || /^[+\-*/^]/u.test(rest)) {
+  if (
+    !match?.groups?.number ||
+    ATTACHED_AFTER.test(after) ||
+    /^[+\-*/^]/u.test(rest) ||
+    RESULT_AS_PERCENT.test(rest)
+  ) {
     return null;
   }
 

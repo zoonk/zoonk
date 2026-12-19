@@ -38,7 +38,12 @@ describe(findArithmeticErrors, () => {
     expect(errorsIn("0,5 × 25 000 = 12 500", "pl")).toStrictEqual([]);
     expect(errorsIn("0.5 × 1,200 = 600", "es-MX")).toStrictEqual([]);
     expect(errorsIn("0,5 × 1.200 = 600", "es-ES")).toStrictEqual([]);
+    expect(errorsIn("W roku 2025 120 + 80 = 200 osób zdało.", "pl")).toStrictEqual([]);
+    expect(errorsIn("600 + 634 = 1'234", "de-CH")).toStrictEqual([]);
+    expect(errorsIn("1/2 = 50 %", "fr")).toStrictEqual([]);
     expect(errorsIn("1,2 / 0,048 = 30", "tr")).toHaveLength(1);
+    expect(errorsIn(String.raw`$\frac{1{,}2}{0{,}048} = 30$`, "tr")).toHaveLength(1);
+    expect(errorsIn("50,000 × 2 = 1,00,005", "en-IN")).toHaveLength(1);
   });
 
   it("reads a chained step's next expression as no result", () => {
