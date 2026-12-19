@@ -2921,9 +2921,9 @@ msgid "Something to do on every screen."
 msgstr "화면마다 해 볼 활동이 있어요."
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.dLr30Z"
-msgid "A lesson takes a few minutes: a short explanation, then you try it. A question you miss comes back on another day, until you get it right."
-msgstr "레슨은 몇 분이면 돼요. 짧은 설명을 읽고 직접 풀어 보면 돼요. 틀린 문제는 맞힐 때까지 다른 날 다시 나와요."
+msgctxt "marketing.sHIQay"
+msgid "A lesson takes a few minutes. Many start with a real situation: you decide, see what happens, then learn why. A question you miss comes back on another day, until you get it right."
+msgstr "레슨은 몇 분이면 끝나요. 많은 레슨이 실제 상황에서 시작돼요. 직접 선택하고 어떤 일이 일어나는지 본 다음, 그 이유를 배워요. 틀린 문제는 맞힐 때까지 다른 날 다시 나와요."
 
 #. An idea's label on the Exam prep page.
 #. An idea's label on the Grow your business page.
@@ -3744,8 +3744,10 @@ msgstr "가격이 {up} 오른 뒤 {down} 내렸어요. 얼마가 됐을까요?"
 
 #. An example lesson's title on a public page.
 #. A topic of an example exam's study plan, on a public page.
+#. An output's label in an example drawing on a public page.
 #: src/components/demo/demo-exam-lesson.ts
 #: src/components/demo/demo-study-story.ts
+#: src/components/demo/demo-tutor-way.ts
 msgctxt "marketing.qQiWb2"
 msgid "Percent change"
 msgstr "퍼센트 변화"
@@ -4840,6 +4842,61 @@ msgctxt "marketing.5Psvu-"
 msgid "Likes examples about money and shopping"
 msgstr "돈과 쇼핑에 관한 예시를 좋아해요"
 
+#. A slider's label in an example drawing on a public page: how many people a town had before it grew.
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.VWGEKN"
+msgid "Before"
+msgstr "변경 전"
+
+#. A slider's label in an example drawing on a public page: how many people the town has now.
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.tgvES0"
+msgid "Now"
+msgstr "현재"
+
+#. The unit of a slider in an example drawing on a public page, as in 40,000 people.
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.JcjKNA"
+msgid "people"
+msgstr "명"
+
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.M71rWt"
+msgid "The town drawn as two bars: its people before and now. The part of the second bar above the first is the change."
+msgstr "마을의 과거와 현재 인구를 막대 두 개로 나타냈어요. 두 번째 막대가 첫 번째 막대보다 높은 부분이 인구 변화예요."
+
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.ENib_y"
+msgid "The town before: its height is the Before slider."
+msgstr "과거의 마을: 막대 높이는 ‘과거’ 슬라이더의 값이에요."
+
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.14L_14"
+msgid "The town now: its height is the Now slider."
+msgstr "현재의 마을: 막대 높이는 ‘현재’ 슬라이더의 값이에요."
+
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.nIuGJ5"
+msgid "Where the town started, carried over to the second bar."
+msgstr "마을의 시작점을 두 번째 막대에 옮겨 표시했어요."
+
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.dqypJA"
+msgid "The change: from where the town started to where it is now."
+msgstr "변화: 마을이 시작한 곳부터 현재까지예요."
+
+#. An example question a learner asks the study buddy on a public page: to be taught with drawings from now on.
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.SOUfeS"
+msgid "I get it faster with drawings. Can you show it that way?"
+msgstr "그림으로 보면 더 빨리 이해돼요. 그렇게 보여 줄 수 있어요?"
+
+#. An example answer from the study buddy on a public page, above its drawing of a town's people before and now as two bars, with an arrow for the change. Markdown is allowed.
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.yXrraE"
+msgid "Here’s the town as two bars. The arrow is the change."
+msgstr "마을을 막대 두 개로 나타내 봤어요. 화살표는 변화를 보여 줘요."
+
 #. A criterion an example essay is graded on, on a public page.
 #: src/components/demo/demo-writing-story.ts
 msgctxt "marketing.Gb0Yh-"
@@ -5227,9 +5284,9 @@ msgid "Lessons you’ll actually finish."
 msgstr "끝까지 마칠 수 있는 레슨."
 
 #: src/components/marketing/home-chapters.tsx
-msgctxt "QHZcuY"
-msgid "Each one takes a few minutes and gives you something to do on every screen. Stuck? Ask about the question you’re on."
-msgstr "레슨은 몇 분이면 끝나고, 모든 화면에서 직접 해 볼 일이 있어요. 막히면 지금 풀고 있는 문제를 물어보세요."
+msgctxt "XT7Z2h"
+msgid "Each one takes a few minutes, with something to do on every screen. Many put you in a real situation: you decide and see what happens. Stuck? Ask about the question you’re on."
+msgstr "각 레슨은 몇 분이면 끝나고, 화면마다 할 일이 있어요. 많은 레슨이 실제 상황에서 시작돼요. 직접 선택하고 어떤 일이 일어나는지 볼 수 있어요. 막혔나요? 지금 풀고 있는 문제를 물어보세요."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "8oDYVp"
@@ -6502,9 +6559,9 @@ msgid "get better at math"
 msgstr "수학 실력 키우기"
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.4_Lx57"
-msgid "Ask Zoonk’s personal tutor about the exercise you’re on, any time. It answers from your lesson and your plan, and remembers what helps you. Start free."
-msgstr "지금 풀고 있는 문제를 Zoonk 개인 튜터에게 언제든 물어보세요. 레슨과 계획을 바탕으로 답하고, 도움이 되는 내용을 기억해요. 무료로 시작해 보세요."
+msgctxt "marketing.MaOfHo"
+msgid "Ask Zoonk’s personal tutor about the exercise you’re on, any time. It answers from your lesson and your plan, teaches your way when you ask, and remembers what helps you. Start free."
+msgstr "언제든 지금 풀고 있는 문제를 Zoonk 개인 튜터에게 물어보세요. 레슨과 계획을 바탕으로 답하고, 요청하면 원하는 방식으로 알려 주며, 무엇이 도움이 되는지도 기억해요. 무료로 시작하세요."
 
 #. The Personal tutor page's headline: in a lesson, you can ask about the exercise on screen. <em> marks the highlighted phrase.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -6532,6 +6589,27 @@ msgstr "다른 예시나 더 쉬운 설명, 다음 풀이 단계를 물어보세
 msgctxt "marketing.h_H1j9"
 msgid "A learner asks for another example, and the tutor gives one with a class of students."
 msgstr "학습자가 다른 예시를 요청하자 튜터가 학생들을 예로 들어 설명해요."
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.xyi5Cj"
+msgid "Tell it how you learn. Your lessons change."
+msgstr "배우는 방식을 알려 주세요. 레슨이 달라져요."
+
+#. The word beside an idea's number: asking the tutor to teach the learner's way, such as with drawings.
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.2MNocR"
+msgid "Your way"
+msgstr "원하는 방식"
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.B-fGrQ"
+msgid "Ask for drawings, tables or worked steps, and see this screen that way. Apply it here and to your next lessons, or undo it any time."
+msgstr "그림이나 표, 풀이 과정을 요청하면 이 화면을 그 방식으로 볼 수 있어요. 지금 레슨과 다음 레슨에도 적용하거나 언제든 되돌릴 수 있어요."
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.C0gLjt"
+msgid "A learner asks to be taught with drawings, and the tutor draws the percent change as two bars with sliders, with a button to apply it here and to the next lessons."
+msgstr "학습자가 그림으로 설명해 달라고 하면 튜터가 슬라이더가 있는 막대 두 개로 퍼센트 변화를 그려요. 지금 레슨과 다음 레슨에 적용하는 버튼도 있어요."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.BjxPYZ"
@@ -6588,6 +6666,16 @@ msgstr "네. 기억하는 내용을 확인하고, 원하는 항목을 되돌리�
 msgctxt "marketing.XNDwp1"
 msgid "Can I take back what it remembers?"
 msgstr "기억한 내용을 취소할 수 있나요?"
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.QgGms0"
+msgid "Yes. Ask in any lesson, like “show me with drawings”, or write it in your settings. Change it or take it back any time."
+msgstr "네. 레슨에서 “그림으로 보여 줘”처럼 요청하거나 설정에 적어 두면 돼요. 언제든 바꾸거나 되돌릴 수 있어요."
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.DPuGQm"
+msgid "Can I tell it how I like to learn?"
+msgstr "제가 원하는 학습 방식으로 알려 달라고 할 수 있나요?"
 
 #. The Personal tutor page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -6692,9 +6780,9 @@ msgid "The lesson complete, with the Brain Power it earned."
 msgstr "레슨을 마친 화면과 획득한 두뇌력."
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.RbY1tz"
-msgid "Questions to answer, examples worked out step by step, and charts to read."
-msgstr "풀어 볼 문제, 단계별 풀이 예시, 읽어 볼 그래프"
+msgctxt "marketing.MxVown"
+msgid "Real situations where you decide and see what happens, questions to answer and examples worked out step by step."
+msgstr "직접 선택하고 어떤 일이 일어나는지 보는 실제 상황, 풀어 볼 문제와 단계별 풀이 예시를 담았어요."
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.b1xGlj"
@@ -7838,9 +7926,9 @@ msgid "Situations your business will meet."
 msgstr "사업을 하다 보면 마주칠 상황."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.ivDVml"
-msgid "Lessons work through what a business like yours runs into, like where its first customers come from."
-msgstr "내 사업과 비슷한 사업이 겪는 일을 레슨에서 다뤄요. 첫 고객은 어디서 오는지 같은 내용도 배워요."
+msgctxt "marketing.2ZSI-i"
+msgid "Lessons work through what a business like yours runs into, like where its first customers come from. In many, you decide and see what happens."
+msgstr "레슨에서는 고객을 처음 어디서 만나는지처럼, 나와 비슷한 사업체가 겪는 일을 살펴봐요. 많은 레슨에서 직접 선택하고 어떤 일이 일어나는지 볼 수 있어요."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.18D3RN"

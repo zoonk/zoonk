@@ -2921,9 +2921,9 @@ msgid "Something to do on every screen."
 msgstr "Algo que hacer en cada pantalla."
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.dLr30Z"
-msgid "A lesson takes a few minutes: a short explanation, then you try it. A question you miss comes back on another day, until you get it right."
-msgstr "Una lección toma unos minutos: una explicación breve y luego la pones en práctica. Si te equivocas en una pregunta, volverá otro día hasta que la respondas bien."
+msgctxt "marketing.sHIQay"
+msgid "A lesson takes a few minutes. Many start with a real situation: you decide, see what happens, then learn why. A question you miss comes back on another day, until you get it right."
+msgstr "Una lección toma unos minutos. Muchas empiezan con una situación real: decides, ves qué pasa y luego aprendes por qué. Si te equivocas en una pregunta, vuelve a aparecer otro día hasta que la respondas bien."
 
 #. An idea's label on the Exam prep page.
 #. An idea's label on the Grow your business page.
@@ -3744,8 +3744,10 @@ msgstr "El precio sube {up} y luego baja {down}. ¿Con qué precio termina?"
 
 #. An example lesson's title on a public page.
 #. A topic of an example exam's study plan, on a public page.
+#. An output's label in an example drawing on a public page.
 #: src/components/demo/demo-exam-lesson.ts
 #: src/components/demo/demo-study-story.ts
+#: src/components/demo/demo-tutor-way.ts
 msgctxt "marketing.qQiWb2"
 msgid "Percent change"
 msgstr "Cambio porcentual"
@@ -4840,6 +4842,61 @@ msgctxt "marketing.5Psvu-"
 msgid "Likes examples about money and shopping"
 msgstr "Le gustan los ejemplos sobre dinero y compras"
 
+#. A slider's label in an example drawing on a public page: how many people a town had before it grew.
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.VWGEKN"
+msgid "Before"
+msgstr "Antes"
+
+#. A slider's label in an example drawing on a public page: how many people the town has now.
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.tgvES0"
+msgid "Now"
+msgstr "Ahora"
+
+#. The unit of a slider in an example drawing on a public page, as in 40,000 people.
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.JcjKNA"
+msgid "people"
+msgstr "personas"
+
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.M71rWt"
+msgid "The town drawn as two bars: its people before and now. The part of the second bar above the first is the change."
+msgstr "El pueblo representado con dos barras: su población antes y ahora. La parte de la segunda barra que supera a la primera muestra el cambio."
+
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.ENib_y"
+msgid "The town before: its height is the Before slider."
+msgstr "El pueblo antes: la altura corresponde al control deslizante «Antes»."
+
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.14L_14"
+msgid "The town now: its height is the Now slider."
+msgstr "El pueblo ahora: la altura corresponde al control deslizante «Ahora»."
+
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.nIuGJ5"
+msgid "Where the town started, carried over to the second bar."
+msgstr "El punto de partida del pueblo, trasladado a la segunda barra."
+
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.dqypJA"
+msgid "The change: from where the town started to where it is now."
+msgstr "El cambio: desde donde empezó el pueblo hasta donde está ahora."
+
+#. An example question a learner asks the study buddy on a public page: to be taught with drawings from now on.
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.SOUfeS"
+msgid "I get it faster with drawings. Can you show it that way?"
+msgstr "Entiendo más rápido con dibujos. ¿Puedes explicármelo así?"
+
+#. An example answer from the study buddy on a public page, above its drawing of a town's people before and now as two bars, with an arrow for the change. Markdown is allowed.
+#: src/components/demo/demo-tutor-way.ts
+msgctxt "marketing.yXrraE"
+msgid "Here’s the town as two bars. The arrow is the change."
+msgstr "Aquí está el pueblo representado con dos barras. La flecha muestra el cambio."
+
 #. A criterion an example essay is graded on, on a public page.
 #: src/components/demo/demo-writing-story.ts
 msgctxt "marketing.Gb0Yh-"
@@ -5227,9 +5284,9 @@ msgid "Lessons you’ll actually finish."
 msgstr "Lecciones que sí terminarás."
 
 #: src/components/marketing/home-chapters.tsx
-msgctxt "QHZcuY"
-msgid "Each one takes a few minutes and gives you something to do on every screen. Stuck? Ask about the question you’re on."
-msgstr "Cada una dura unos minutos y te propone algo para hacer en cada pantalla. ¿Te trabaste? Pregunta sobre la pregunta que estás respondiendo."
+msgctxt "XT7Z2h"
+msgid "Each one takes a few minutes, with something to do on every screen. Many put you in a real situation: you decide and see what happens. Stuck? Ask about the question you’re on."
+msgstr "Cada una toma unos minutos y tiene algo que hacer en cada pantalla. Muchas te ponen en una situación real: decides y ves qué pasa. ¿Te atascaste? Pregunta sobre el ejercicio que estás haciendo."
 
 #: src/components/marketing/home-chapters.tsx
 msgctxt "8oDYVp"
@@ -6502,9 +6559,9 @@ msgid "get better at math"
 msgstr "mejorar en matemáticas"
 
 #: src/components/marketing/pages/personal-tutor.tsx
-msgctxt "marketing.4_Lx57"
-msgid "Ask Zoonk’s personal tutor about the exercise you’re on, any time. It answers from your lesson and your plan, and remembers what helps you. Start free."
-msgstr "Pregúntale al tutor personal de Zoonk sobre el ejercicio que estás haciendo, en cualquier momento. Responde con base en tu lección y tu plan, y recuerda lo que te ayuda. Empieza gratis."
+msgctxt "marketing.MaOfHo"
+msgid "Ask Zoonk’s personal tutor about the exercise you’re on, any time. It answers from your lesson and your plan, teaches your way when you ask, and remembers what helps you. Start free."
+msgstr "Pregúntale al tutor personal de Zoonk sobre el ejercicio que estás haciendo, cuando quieras. Responde a partir de tu lección y tu plan, te enseña a tu manera cuando se lo pides y recuerda qué te ayuda. Empieza gratis."
 
 #. The Personal tutor page's headline: in a lesson, you can ask about the exercise on screen. <em> marks the highlighted phrase.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -6532,6 +6589,27 @@ msgstr "Pide otro ejemplo, una explicación más sencilla o el siguiente paso."
 msgctxt "marketing.h_H1j9"
 msgid "A learner asks for another example, and the tutor gives one with a class of students."
 msgstr "Una persona pide otro ejemplo y el tutor le da uno con un grupo de estudiantes."
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.xyi5Cj"
+msgid "Tell it how you learn. Your lessons change."
+msgstr "Dile cómo aprendes. Tus lecciones cambian."
+
+#. The word beside an idea's number: asking the tutor to teach the learner's way, such as with drawings.
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.2MNocR"
+msgid "Your way"
+msgstr "A tu manera"
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.B-fGrQ"
+msgid "Ask for drawings, tables or worked steps, and see this screen that way. Apply it here and to your next lessons, or undo it any time."
+msgstr "Pide dibujos, tablas o pasos resueltos y mira esta pantalla de esa manera. Aplícalo aquí y en tus próximas lecciones, o deshaz el cambio cuando quieras."
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.C0gLjt"
+msgid "A learner asks to be taught with drawings, and the tutor draws the percent change as two bars with sliders, with a button to apply it here and to the next lessons."
+msgstr "Un estudiante pide que le enseñen con dibujos y el tutor representa el cambio porcentual con dos barras y controles deslizantes, además de un botón para aplicarlo aquí y en las próximas lecciones."
 
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.BjxPYZ"
@@ -6588,6 +6666,16 @@ msgstr "Sí. Puedes ver qué recuerda, deshacer cualquier cambio o desactivar la
 msgctxt "marketing.XNDwp1"
 msgid "Can I take back what it remembers?"
 msgstr "¿Puedo borrar lo que recuerda de mí?"
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.QgGms0"
+msgid "Yes. Ask in any lesson, like “show me with drawings”, or write it in your settings. Change it or take it back any time."
+msgstr "Sí. Pídelo en cualquier lección, por ejemplo: «Muéstramelo con dibujos», o escríbelo en tu configuración. Cámbialo o deshazlo cuando quieras."
+
+#: src/components/marketing/pages/personal-tutor.tsx
+msgctxt "marketing.DPuGQm"
+msgid "Can I tell it how I like to learn?"
+msgstr "¿Puedo decirle cómo me gusta aprender?"
 
 #. The Personal tutor page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -6692,9 +6780,9 @@ msgid "The lesson complete, with the Brain Power it earned."
 msgstr "La lección terminada, con el Poder Mental que ganaste."
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.RbY1tz"
-msgid "Questions to answer, examples worked out step by step, and charts to read."
-msgstr "Preguntas para responder, ejemplos resueltos paso a paso y gráficas para leer."
+msgctxt "marketing.MxVown"
+msgid "Real situations where you decide and see what happens, questions to answer and examples worked out step by step."
+msgstr "Situaciones reales en las que decides y ves qué pasa, preguntas para responder y ejemplos resueltos paso a paso."
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.b1xGlj"
@@ -7838,9 +7926,9 @@ msgid "Situations your business will meet."
 msgstr "Situaciones que enfrentará tu negocio."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.ivDVml"
-msgid "Lessons work through what a business like yours runs into, like where its first customers come from."
-msgstr "Las lecciones abordan los retos que enfrenta un negocio como el tuyo, por ejemplo, cómo consigue sus primeros clientes."
+msgctxt "marketing.2ZSI-i"
+msgid "Lessons work through what a business like yours runs into, like where its first customers come from. In many, you decide and see what happens."
+msgstr "Las lecciones explican los retos que enfrenta un negocio como el tuyo, por ejemplo, de dónde vienen sus primeros clientes. En muchas, decides y ves qué pasa."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.18D3RN"
