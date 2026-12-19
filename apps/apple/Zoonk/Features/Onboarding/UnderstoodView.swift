@@ -681,7 +681,6 @@ private struct RewritableWords: View {
   let onRewrite: (String) -> Void
 
   @State private var value = ""
-  @FocusState private var isFocused: Bool
 
   private func rewrite() {
     let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -697,11 +696,7 @@ private struct RewritableWords: View {
           text: $value, limit: SentGoal.promptLimit, lines: 1...8, label: label,
           returnKey: .go, onSubmit: rewrite
         )
-        .focused($isFocused)
-        .onAppear {
-          value = words
-          isFocused = true
-        }
+        .onAppear { value = words }
 
         ButtonRow {
           Button(action: rewrite) {

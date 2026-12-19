@@ -319,7 +319,6 @@ private fun RewriteWords(
     quiet: Boolean = false,
 ) {
     val valueField = rememberTextFieldState(words)
-    val focus = remember { FocusRequester() }
     val submit: () -> Unit = {
         valueField.text
             .trim()
@@ -332,7 +331,7 @@ private fun RewriteWords(
         OutlinedTextField(
             state = valueField,
             maxLength = MAX_GOAL_LENGTH,
-            modifier = Modifier.fillMaxWidth().focusRequester(focus).submitOnEnter(valueField) { submit() },
+            modifier = Modifier.fillMaxWidth().submitOnEnter(valueField) { submit() },
             label = stringResource(R.string.onboarding_what_you_wrote),
             supportingText = { Text(stringResource(R.string.onboarding_rewrite_hint)) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
@@ -354,7 +353,6 @@ private fun RewriteWords(
             TextButton(onClick = onCancel) { Text(stringResource(R.string.onboarding_cancel)) }
         }
     }
-    LaunchedEffect(Unit) { focus.requestFocus() }
 }
 
 /** The fixes in flight live in the screen's ViewModel, so a rotation never drops a save. */
