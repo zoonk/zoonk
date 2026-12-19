@@ -1,5 +1,4 @@
 import { MS_PER_MINUTE, MS_PER_SECOND } from "./date";
-import { API_URL } from "./url";
 
 const RELEASE_PATH = "/api/release";
 
@@ -8,6 +7,8 @@ const CHECK_TIMEOUT_MS = 10 * MS_PER_SECOND;
 const RELOADED_FROM_KEY = "release-reloaded-from";
 
 const writes = new Set<Promise<unknown>>();
+let holds = 0;
+let apiOrigin: string | null = null;
 let checking: Promise<boolean> | null = null;
 let lastCheck = 0;
 
@@ -103,10 +104,27 @@ function holdsTypedText(): boolean {
   return [...fields].some((field) => !field.readOnly && !field.disabled && field.value.trim());
 }
 
+/**
+ * Held while a screen keeps work only in memory, such as a recording or a call under way, so a tab
+ * that comes back into view reloads after it. Returns the release.
+ */
+export function holdReload(): () => void {
+  let held = true;
+  holds += 1;
+
+  return () => {
+    if (held) {
+      held = false;
+      holds -= 1;
+    }
+  };
+}
+
 function checkOnReturn() {
   if (
     document.visibilityState === "visible" &&
     Date.now() - lastCheck >= RECHECK_MS &&
+    holds === 0 &&
     !holdsTypedText()
   ) {
     void reloadIfReleaseGone();
@@ -119,9 +137,7 @@ function isWrite(input: RequestInfo | URL, init: RequestInit | undefined) {
   const { origin } = new URL(input instanceof Request ? input.url : input, location.href);
 
   return (
-    method !== "GET" &&
-    method !== "HEAD" &&
-    (origin === location.origin || origin === new URL(API_URL).origin)
+    method !== "GET" && method !== "HEAD" && (origin === location.origin || origin === apiOrigin)
   );
 }
 
@@ -147,7 +163,7 @@ async function sendWrite(request: Promise<Response>): Promise<Response> {
  * once. Next.js already reloads a navigation that reaches another deployment. Runs once before
  * hydration (`instrumentation-client.ts`).
  */
-export function watchRelease(): void {
+export function watchRelease({ apiUrl }: { apiUrl?: string } = {}): void {
   const own = getRelease();
 
   if (!own) {
@@ -158,6 +174,7 @@ export function watchRelease(): void {
     noteReloadedFrom(null);
   }
 
+  apiOrigin = apiUrl ? new URL(apiUrl).origin : null;
   lastCheck = Date.now();
 
   document.addEventListener("visibilitychange", checkOnReturn);

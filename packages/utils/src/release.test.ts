@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { API_URL } from "./url";
 
 const OWN = "dpl_open_tab";
 const LIVE = "dpl_live";
+const API_URL = "https://api.zoonk.com";
 
 type Listener = (event?: unknown) => void;
 
@@ -67,10 +67,11 @@ async function openTab({
 
   vi.resetModules();
   const release = await import("./release");
-  release.watchRelease();
+  release.watchRelease({ apiUrl: API_URL });
 
   return {
     asked,
+    holdReload: release.holdReload,
     reload,
     returnToTab: async () => {
       listeners.get("visibilitychange")?.forEach((listener) => listener());
@@ -120,6 +121,23 @@ describe("an open tab after a release", () => {
     await tab.returnToTab();
 
     expect(tab.reload).not.toHaveBeenCalled();
+  });
+
+  it("keeps a recording under way until a later return", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const tab = await openTab({ served: LIVE });
+    const release = tab.holdReload();
+
+    vi.advanceTimersByTime(60_000);
+    await tab.returnToTab();
+
+    expect(tab.reload).not.toHaveBeenCalled();
+
+    release();
+    vi.advanceTimersByTime(60_000);
+    await tab.returnToTab();
+
+    expect(tab.reload).toHaveBeenCalledOnce();
   });
 
   it("reloads when a save fails because the server no longer has the tab's Server Action", async () => {
