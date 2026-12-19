@@ -108,13 +108,7 @@ async function loadLessonFacts({
   const waits = lesson !== "ready" && !notWritten && !availability;
 
   return {
-    facts: {
-      availability,
-      generationId: getAskedRunId(asked),
-      lesson,
-      lessonKind: state?.kind,
-      notWritten,
-    },
+    facts: { availability, generationId: getAskedRunId(asked), lesson, notWritten },
     readyLessons: waits
       ? await readFirstLessonReadyLessons({ goalId, lessonId })
       : NO_READY_LESSONS,

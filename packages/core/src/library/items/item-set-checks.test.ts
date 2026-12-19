@@ -1,6 +1,6 @@
 import { type WrittenItemSet } from "@zoonk/ai/tasks/items/write-item-set";
-import { challengePlotFixture } from "@zoonk/testing/fixtures/challenge-written-case";
 import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
+import { pressurePlotFixture } from "@zoonk/testing/fixtures/plot-visuals";
 import { describe, expect, it } from "vitest";
 import { writtenItemSet } from "./_test-utils/generated-items";
 import { checkWrittenItemSet, drawWrittenItemSet, repairWrittenItemSet } from "./item-set-checks";
@@ -113,7 +113,7 @@ describe(checkWrittenItemSet, () => {
   });
 
   it("uses the labels a one-series plot actually shows as evidence", () => {
-    const check = checkVisualEvidence(challengePlotFixture(), [
+    const check = checkVisualEvidence(pressurePlotFixture(), [
       "Valley",
       "Control limit",
       "Time",
@@ -161,7 +161,7 @@ describe(checkWrittenItemSet, () => {
   });
 
   it("uses series names when both series appear in the legend", () => {
-    const plot = challengePlotFixture();
+    const plot = pressurePlotFixture();
     const [firstChartSeries] = CHART.series;
 
     const twoSeriesPlot = {

@@ -2,7 +2,7 @@ import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { prisma } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { libraryStepFixture, stepVariantFixture } from "@zoonk/testing/fixtures/library-steps";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -708,41 +708,6 @@ describe("exact-question practice", () => {
     ).resolves.toBe(0);
 
     await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
-  });
-
-  it("restores the original lesson variant rather than the learner's current variant", async () => {
-    const { mistake, step } = await setup();
-
-    await stepVariantFixture({
-      content: { ...(step.content as object), question: "The original nursing question?" },
-      key: "nursing",
-      kind: "field",
-      stepId: step.id,
-    });
-
-    await prisma.mistake.update({
-      data: {
-        snapshot: {
-          answer: "Original wrong",
-          correctAnswer: "Original right",
-          question: "The original passage\n\nThe original nursing question?",
-        },
-      },
-      where: { id: mistake.id },
-    });
-
-    await expect(
-      getMistakePractice({ includeAllFormats: true, timeZone: "UTC" }),
-    ).resolves.toMatchObject({
-      practice: [
-        {
-          lesson: {
-            step: { content: { question: "The original nursing question?" }, id: step.id },
-          },
-        },
-      ],
-      status: "ready",
-    });
   });
 
   it("refuses a legacy source whose original question can no longer be recovered", async () => {

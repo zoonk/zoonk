@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type ChartVisual, challengeVisualSchema, lessonVisualSchema } from "./visual-schema";
+import { type ChartVisual, lessonVisualSchema } from "./visual-schema";
 
 const months = Array.from({ length: 14 }, (_, index) => `M${index + 1}`);
 
@@ -51,9 +51,8 @@ const map = {
 };
 
 describe("map contracts", () => {
-  it("accepts maps in lesson and challenge visual contracts", () => {
+  it("accepts maps in the lesson visual contract", () => {
     expect(lessonVisualSchema.parse(map)).toStrictEqual(map);
-    expect(challengeVisualSchema.parse(map)).toStrictEqual(map);
 
     expect(lessonVisualSchema.safeParse({ ...map, baseMapId: "world-continents" }).success).toBe(
       false,

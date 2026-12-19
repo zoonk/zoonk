@@ -233,14 +233,7 @@ export async function applyLessonScreens(
 
   await tx.step.createMany({
     data: after.screens.map(
-      ({
-        variants: _variants,
-        sources: _sources,
-        optionPictures: _pictures,
-        marks,
-        provenance: origin,
-        ...screen
-      }) => ({
+      ({ sources: _sources, optionPictures: _pictures, marks, provenance: origin, ...screen }) => ({
         ...screen,
         ...origin,
         ...owedClipsData(screen.content),
@@ -252,11 +245,6 @@ export async function applyLessonScreens(
   });
 
   await Promise.all([
-    tx.stepVariant.createMany({
-      data: after.screens.flatMap(({ id, variants }) =>
-        variants.map(({ provenance: origin, ...row }) => ({ ...row, ...origin, stepId: id })),
-      ),
-    }),
     tx.stepOptionPicture.createMany({
       data: after.screens.flatMap(({ id, optionPictures }) =>
         optionPictures.map((row) => ({ ...row, stepId: id })),

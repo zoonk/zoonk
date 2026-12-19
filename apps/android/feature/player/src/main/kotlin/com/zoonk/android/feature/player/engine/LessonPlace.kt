@@ -4,7 +4,6 @@ import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.api.models.LessonPlace
-import com.zoonk.api.models.LessonPlaceChallenge
 import com.zoonk.api.models.LessonPlaceExample
 import com.zoonk.api.models.LessonPlaceGuess
 import com.zoonk.api.models.LessonPlaceMissing
@@ -39,10 +38,8 @@ internal fun LessonPlayerState.recordPlace(
     val guess = step.content is StepContent.Guess && step.id in results && step.id !in before.results
     val option = (answers[step.id] as? LessonAnswer.Hook)?.optionId
     val sample = action is LessonAction.DontKnow && step.id in skippedWritingStepIds
-    val path = challengeProgress?.takeIf { it.screen > 0 }?.confirmed
     val guesses = localPlace?.guesses.orEmpty()
     val examples = localPlace?.examples.orEmpty()
-    val challenges = localPlace?.challenges.orEmpty()
     val samples = localPlace?.samples.orEmpty()
     val next =
         LessonPlace(
@@ -60,12 +57,6 @@ internal fun LessonPlayerState.recordPlace(
                     examples.filterNot { it.stepId == stepId } + LessonPlaceExample(stepId = stepId, shown = shown)
                 } else {
                     examples
-                },
-            challenges =
-                if (path != null && stepId != null) {
-                    challenges.filterNot { it.stepId == stepId } + LessonPlaceChallenge(stepId = stepId, choiceIds = path)
-                } else {
-                    challenges
                 },
             samples = if (sample && stepId != null) samples + stepId else samples,
             missing =
@@ -109,13 +100,6 @@ internal fun LessonPlayerState.restorePlace(
                         .toLong(),
                 ).toInt()
         shown[id] = maxOf(shown[id] ?: 1, count)
-    }
-    for (challenge in saved.challenges) {
-        val id = challenge.stepId.toString()
-        val content = steps[id]?.content as? StepContent.Challenge ?: continue
-        if (id in protected || id in feedback || walkChallenge(content.content, challenge.choiceIds) == ChallengeWalk.Invalid) continue
-        if (challenge.choiceIds.isNotEmpty()) picks[id] = LessonAnswer.Challenge(challenge.choiceIds)
-        shown[id] = maxOf(1, challenge.choiceIds.size * 2)
     }
     for (sample in saved.samples) {
         val id = sample.toString()

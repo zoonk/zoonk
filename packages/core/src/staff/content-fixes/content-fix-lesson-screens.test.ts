@@ -3,14 +3,12 @@ import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
 import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
   answerExplanationFixture,
   libraryStepFixture,
-  stepVariantFixture,
 } from "@zoonk/testing/fixtures/library-steps";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -59,7 +57,7 @@ function change(id: string, screens: object[], fields: object = {}) {
 
 function current(lessonId: string) {
   return prisma.step.findMany({
-    include: { answerExplanations: true, item: true, sharedTutorAnswers: true, variants: true },
+    include: { answerExplanations: true, item: true, sharedTutorAnswers: true },
     orderBy: { position: "asc" },
     where: { lessonId, ...CURRENT_STEPS },
   });
@@ -78,7 +76,7 @@ async function apply(changes: object[]) {
 }
 
 describe("publishing one reviewed lesson screen version", () => {
-  it("records the confirmed table read by each new chart, explore, check and challenge", async () => {
+  it("records the confirmed table read by each new chart, explore and check", async () => {
     const { fields, template } = activityContentFixtures.chartReader;
 
     const observations = fields.points.map(({ x, y }) => ({
@@ -119,18 +117,12 @@ describe("publishing one reviewed lesson screen version", () => {
       tables,
     });
 
-    const challenge = challengeCaseFixture();
-
     await apply([
       change(lesson.id, [
         { id: reading.id },
         { content: { text: "Regional literacy rates vary.", visual }, kind: "explanation" },
         { content: { explore, text: "Explore how the rate changes." }, kind: "explanation" },
         { content: { ...question, visual }, kind: "check" },
-        {
-          content: { ...challenge, nodes: challenge.nodes.map((node) => ({ ...node, visual })) },
-          kind: "challenge",
-        },
       ]),
     ]);
 
@@ -147,7 +139,7 @@ describe("publishing one reviewed lesson screen version", () => {
         where: { ...CURRENT_STEPS, lessonId: lesson.id },
       }),
     ).resolves.toStrictEqual(
-      [[], chartSource, exploreSource, chartSource, chartSource].map((sources) => ({ sources })),
+      [[], chartSource, exploreSource, chartSource].map((sources) => ({ sources })),
     );
   });
 
@@ -197,8 +189,7 @@ describe("publishing one reviewed lesson screen version", () => {
       throw new Error("missing steps");
     }
 
-    const [variant] = await Promise.all([
-      stepVariantFixture({ content: intro, stepId: reading.id }),
+    await Promise.all([
       answerExplanationFixture({ stepId: reading.id }),
       answerExplanationFixture({ stepId: edited.id }),
     ]);
@@ -242,14 +233,6 @@ describe("publishing one reviewed lesson screen version", () => {
     expect(next[3]).toMatchObject({ model: "staff", runId: fix.id });
     expect(next[1]?.answerExplanations).toHaveLength(1);
 
-    const variantProvenance = {
-      generatedAt: variant.generatedAt,
-      model: variant.model,
-      promptVersion: variant.promptVersion,
-      runId: variant.runId,
-    };
-
-    expect(next[1]?.variants).toMatchObject([variantProvenance]);
     expect(next[2]?.content).toMatchObject({ basis: { position: 1, quote: question.basis.quote } });
 
     await prisma.step.updateMany({
@@ -278,7 +261,6 @@ describe("publishing one reviewed lesson screen version", () => {
     const restored = await current(lesson.id);
 
     expect(restored.map((screen) => screen.content)).toStrictEqual([intro, question, intro, intro]);
-    expect(restored[0]?.variants).toMatchObject([variantProvenance]);
 
     expect(restored[2]).toMatchObject({
       answerExplanations: [],
@@ -354,49 +336,6 @@ describe("publishing one reviewed lesson screen version", () => {
     const restored = screens.find(({ kind }) => kind === "check");
 
     expect(restored).toMatchObject({ answerExplanations: [], version: 3 });
-  });
-
-  it("reports unedited variants and preserves their provenance", async () => {
-    const { lesson, reading, check } = await publishedLesson();
-
-    const [edited, kept] = await Promise.all([
-      stepVariantFixture({ content: intro, key: "law", kind: "field", stepId: reading.id }),
-      stepVariantFixture({ content: intro, key: "nursing", kind: "field", stepId: reading.id }),
-    ]);
-
-    const { fix } = await apply([
-      change(lesson.id, [
-        {
-          content: { ...intro, title: "Numbers" },
-          id: reading.id,
-          variants: [{ content: { ...intro, title: "Counting" }, id: edited.id }],
-        },
-        { id: check.id },
-      ]),
-    ]);
-
-    expect(fix.effects).toContainEqual({ count: 1, kind: "variantsKept", stepId: reading.id });
-
-    const [screen] = await current(lesson.id);
-
-    expect(screen?.variants).toStrictEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          content: { ...intro, title: "Counting" },
-          key: edited.key,
-          model: "staff",
-          promptVersion: "setScreens",
-          runId: fix.id,
-        }),
-        expect.objectContaining({
-          content: intro,
-          key: kept.key,
-          model: kept.model,
-          promptVersion: kept.promptVersion,
-          runId: kept.runId,
-        }),
-      ]),
-    );
   });
 
   it("refuses both a lost quote and an unknown skill and rejects overlapping batch writes", async () => {

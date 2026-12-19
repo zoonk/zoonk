@@ -73,7 +73,6 @@ internal class UpNextHarness(
         ) = LessonReadiness(
             alternative = null,
             generationId = "run-1".takeIf { status == LessonReadiness.Status.GENERATING },
-            kind = LessonReadiness.Kind.LESSON,
             setAside = setAside,
             status = status,
         )

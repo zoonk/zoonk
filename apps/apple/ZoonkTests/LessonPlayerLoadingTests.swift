@@ -1925,7 +1925,7 @@ private actor FirstLessonWritingTransport: ClientTransport {
       return (
         HTTPResponse(status: .ok, headerFields: headerFields),
         HTTPBody(
-          #"{"alternative": null, "generationId": "run-1", "kind": "lesson", "setAside": false, "status": "\#(status)"}"#
+          #"{"alternative": null, "generationId": "run-1", "setAside": false, "status": "\#(status)"}"#
         )
       )
     case "streamGenerationEvents":
@@ -1956,7 +1956,7 @@ private actor SetAsideLessonTransport: ClientTransport {
     return (
       HTTPResponse(status: .ok, headerFields: headerFields),
       HTTPBody(
-        #"{"alternative": null, "generationId": null, "kind": "lesson", "setAside": true, "status": "failed"}"#
+        #"{"alternative": null, "generationId": null, "setAside": true, "status": "failed"}"#
       )
     )
   }

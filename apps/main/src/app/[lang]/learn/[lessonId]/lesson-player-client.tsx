@@ -17,7 +17,6 @@ import { getGoalSetupHref } from "@/lib/public/public-hrefs";
 import { type LessonOpening } from "@/lib/session/lesson-opening";
 import { SESSION_BLOCK_PARAM } from "@/lib/session/session-block-param";
 import { trackEvent } from "@zoonk/core/analytics/client";
-import { type ChallengeTeam } from "@zoonk/core/library/challenges/challenge-team";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { MissionDoneProvider } from "@zoonk/learn/missions/mission-done-layer";
 import { useLessonPlayerConfig } from "@zoonk/player/lesson/lesson-player-context";
@@ -42,7 +41,6 @@ export type LessonRouting = Pick<LessonPlayerRoutes, "exit" | "exitTo" | "nextLe
 const DEFAULT_ROUTING: LessonRouting = { exit: "/", exitTo: null, nextLesson: null };
 
 type LessonPlayerClientProps = {
-  challengeTeam?: ChallengeTeam | null;
   endingSlots?: Pick<
     NonNullable<LessonPlayerProviderProps["slots"]>,
     | "completion"
@@ -85,7 +83,6 @@ function LessonWithMissions() {
 
 function LessonPlayerVisit({
   goalId: lessonGoalId = null,
-  challengeTeam = null,
   endingSlots,
   guestRuns,
   firstAnswer,
@@ -194,7 +191,6 @@ function LessonPlayerVisit({
   return (
     <LessonPlayerProvider
       adapters={adapters}
-      challengeTeam={challengeTeam}
       firstAnswer={firstAnswer}
       goalId={lessonGoalId}
       lesson={lesson}

@@ -4591,29 +4591,6 @@ msgctxt "Dwuk2D"
 msgid "Writing the lesson"
 msgstr "レッスンを作成しています"
 
-#: src/generation/lesson-generation-copy.ts
-#: src/generation/use-generation-copy.ts
-#: src/session/next-stop-steps.tsx
-msgctxt "VLjmPG"
-msgid "Writing your challenge"
-msgstr "チャレンジを作成しています"
-
-#. A step Zoonk shows while it prepares a challenge, after "Writing the challenge": its check found a problem, so Zoonk fixes it and checks the challenge again.
-#: src/generation/lesson-generation-copy.ts
-msgctxt "V6oGV2"
-msgid "Fixing what the check found"
-msgstr "チェックで見つかった問題を直しています"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "mpnHDw"
-msgid "Planning the challenge"
-msgstr "チャレンジの内容を考えています"
-
-#: src/generation/lesson-generation-copy.ts
-msgctxt "wFWjvX"
-msgid "Writing the challenge"
-msgstr "チャレンジを作成しています"
-
 #: src/generation/use-generation-copy.ts
 msgctxt "289EPU"
 msgid "Reading your goal"
@@ -4708,6 +4685,12 @@ msgstr "質問を読んでいます"
 msgctxt "H2ZUHF"
 msgid "Writing about 5 short screens"
 msgstr "短い解説を5ページほど作成しています"
+
+#: src/generation/use-generation-copy.ts
+#: src/session/next-stop-steps.tsx
+msgctxt "VLjmPG"
+msgid "Writing your challenge"
+msgstr "チャレンジを作成しています"
 
 #: src/generation/use-generation-copy.ts
 msgctxt "ACtRRt"

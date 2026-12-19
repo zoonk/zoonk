@@ -1,5 +1,4 @@
 import { type LessonPlayerState } from "../lesson-player-state";
-import { goBackInChallenge } from "./challenge-flow";
 import { hasAttemptAt } from "./lesson-attempts";
 import { showPosition } from "./lesson-flow";
 
@@ -24,7 +23,7 @@ export function canGoBack(state: LessonPlayerState): boolean {
     return false;
   }
 
-  if (state.phase === "map" || goBackInChallenge(state)) {
+  if (state.phase === "map") {
     return true;
   }
 

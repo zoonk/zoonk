@@ -174,7 +174,7 @@ function stems(text: string): Set<string> {
 
 /**
  * A teaching lesson is on the map when the map uses a word only that lesson's title and screen
- * headings use. A lesson with no teaching screens (a challenge) adds no concept of its own.
+ * headings use. A lesson with no teaching screens adds no concept of its own.
  */
 function findLeftOutLessons({
   chapter,

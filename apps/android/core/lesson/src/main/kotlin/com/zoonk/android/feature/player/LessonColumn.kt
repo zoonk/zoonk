@@ -47,6 +47,5 @@ fun PrimaryLabel.actionLabel(): Int =
         PrimaryLabel.NextStep -> R.string.player_action_next_step
         PrimaryLabel.SeeAnswer -> R.string.player_action_see_answer
         PrimaryLabel.Send -> R.string.player_action_send
-        PrimaryLabel.Start -> R.string.player_action_start
         PrimaryLabel.TryAgain -> R.string.player_action_try_again
     }

@@ -186,7 +186,6 @@ function getLessonContentTables({
     ["lesson_words", byWord(catalog.lesson_words)],
     ["lesson_sentences", bySentence(catalog.lesson_sentences)],
     ["library_steps", steps],
-    ["step_variants", catalog.step_variants],
     ["answer_explanations", catalog.answer_explanations],
   ];
 }

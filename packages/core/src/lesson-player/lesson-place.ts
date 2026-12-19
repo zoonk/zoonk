@@ -1,11 +1,5 @@
 import { type LessonPlace } from "./lesson-place-contract";
 
-type Decision = LessonPlace["challenges"][number];
-
-function extendsPath(before: Decision, after: Decision): boolean {
-  return before.choiceIds.every((id, index) => id === after.choiceIds[index]);
-}
-
 function byStep<T extends { stepId: string }>(
   marks: readonly T[],
   ids: ReadonlySet<string>,
@@ -24,7 +18,7 @@ function byStep<T extends { stepId: string }>(
   return [...kept.values()];
 }
 
-/** Earlier writes can arrive last. Keep the furthest screen, but never splice two paths through a challenge. */
+/** Earlier writes can arrive last. Keep the furthest screen. */
 export function mergeLessonPlaces({
   stepIds,
   places,
@@ -43,11 +37,6 @@ export function mergeLessonPlaces({
 
   return {
     atMap: known.some((place) => place.atMap),
-    challenges: byStep(
-      known.flatMap((place) => place.challenges),
-      ids,
-      extendsPath,
-    ),
     examples: byStep(
       known.flatMap((place) => place.examples),
       ids,

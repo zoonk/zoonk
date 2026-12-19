@@ -12,7 +12,6 @@ import {
   getActivityTemplate,
   isExploreTemplate,
 } from "../../../library/activities/activity-templates";
-import { parseChallengeLessonSpec } from "../../../library/challenges/challenge-lesson-spec";
 import { parseStoredLessonSpec } from "../../../library/lessons/_utils/stored-lesson-spec";
 import { type Resolution, refuse } from "../_utils/resolved-change";
 import { defineFixHandler, fieldTargets, idSchema } from "./fix-handler";
@@ -72,14 +71,12 @@ function findUnusableTemplate(spec: LessonSpec): string | null {
     : null;
 }
 
-function ordinaryPlan({ after, before }: { after: Plan; before: Plan }) {
-  const previous = after.kind === "challenge" ? null : parseStoredLessonSpec(before);
+function validatePlan({ after, before }: { after: Plan; before: Plan }) {
+  const previous = parseStoredLessonSpec(before);
   const next = parseStoredLessonSpec({ ...after, estimatedMinutes: previous?.estimatedMinutes });
 
   if (!previous || !next) {
-    return {
-      problem: "Send the complete ordinary lesson plan with its title, skills and screens.",
-    };
+    return { problem: "Send the complete lesson plan with its title, skills and screens." };
   }
 
   const existingIssues = getLessonSpecIssues(previous);
@@ -109,15 +106,6 @@ function ordinaryPlan({ after, before }: { after: Plan; before: Plan }) {
   };
 }
 
-function challengePlan({ after, before }: { after: Plan; before: Plan }) {
-  const previous = parseChallengeLessonSpec(before);
-  const next = parseChallengeLessonSpec(after);
-
-  return previous && next
-    ? { after: next, before: previous, estimatedMinutes: undefined }
-    : { problem: "Send the complete challenge lesson plan with its kind, variant and skills." };
-}
-
 function preparePlan({
   after,
   before,
@@ -127,10 +115,7 @@ function preparePlan({
   before: Plan;
   linkedNames: string[];
 }): PreparedPlan {
-  const plans =
-    before.kind === "challenge"
-      ? challengePlan({ after, before })
-      : ordinaryPlan({ after, before });
+  const plans = validatePlan({ after, before });
 
   if (!plans.after) {
     return { problem: plans.problem };
@@ -265,7 +250,7 @@ export const lessonPlanSet = defineFixHandler<typeof MODEL, Proposed, Stored>({
     example,
     fields: ["spec"],
     rules:
-      "Send the whole plan pnpm zoonk staff lesson prints, ordinary or challenge, with only the wrong parts changed. Keep the plan kind. A new or renamed skill must match a skill linked to the lesson. The server keeps its planning fields and recalculates the estimate when screen kinds change. Live screens don't change: when a screen states the same wrong fact, fix it in the same fix. A set-aside lesson's plan can be fixed too, before staff write it again from Admin.",
+      "Send the whole plan pnpm zoonk staff lesson prints, with only the wrong parts changed. Keep the plan kind. A new or renamed skill must match a skill linked to the lesson. The server keeps its planning fields and recalculates the estimate when screen kinds change. Live screens don't change: when a screen states the same wrong fact, fix it in the same fix. A set-aside lesson's plan can be fixed too, before staff write it again from Admin.",
     schema: proposedSchema,
   },
   resolve,

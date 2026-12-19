@@ -118,10 +118,6 @@ export function resolvePublishedScreens(change: StoredScreens, context: FixConte
     screens: snapshot.screens.map((screen) => ({
       ...screen,
       provenance: screen.provenance ?? provenance,
-      variants: screen.variants.map((variant) => ({
-        ...variant,
-        provenance: variant.provenance ?? provenance,
-      })),
     })),
   };
 

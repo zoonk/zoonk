@@ -11,7 +11,6 @@ import { type SerializedStep } from "../player/contracts/prepare-lesson-data";
 
 export type TeachingStepKind =
   | "activity"
-  | "challenge"
   | "check"
   | "explanation"
   | "hook"
@@ -110,8 +109,7 @@ export type PlayableLibraryLesson = {
   skills: { id: string; name: string }[];
   steps: PlayableLibraryStep[];
   /**
-   * The map shown after the lesson's last screen. Null for a lesson that ends on its own summary
-   * and for a challenge, whose result is the moment it earned.
+   * The map shown after the lesson's last screen. Null for a lesson that ends on its own summary.
    */
   summary: LessonMap | null;
   targetLanguage: string | null;

@@ -31,7 +31,6 @@ async function findLessonScreens(db: TransactionClient, id: string) {
           },
           optionPictures: { orderBy: { optionId: "asc" } },
           sources: { orderBy: { sourceId: "asc" } },
-          variants: { orderBy: [{ kind: "asc" }, { key: "asc" }] },
         },
         orderBy: { position: "asc" },
         where: CURRENT_STEPS,
@@ -52,7 +51,6 @@ function toScreenLesson(lesson: NonNullable<Awaited<ReturnType<typeof findLesson
       pictureAvailableAt: step.pictureAvailableAt?.toISOString() ?? null,
       pictureRemovedAt: step.pictureRemovedAt?.toISOString() ?? null,
       provenance: provenanceOf(step),
-      variants: step.variants.map((variant) => ({ ...variant, provenance: provenanceOf(variant) })),
     })),
     sentences: lesson.sentences.map((link) => ({
       ...link,

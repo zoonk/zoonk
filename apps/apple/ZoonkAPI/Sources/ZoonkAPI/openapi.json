@@ -2745,38 +2745,6 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
-                          "variants": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "content": {
-                                  "description": "Stored JSON for this variant"
-                                },
-                                "id": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                },
-                                "key": {
-                                  "type": "string"
-                                },
-                                "kind": {
-                                  "type": "string",
-                                  "enum": [
-                                    "field",
-                                    "__unknown_api_value__"
-                                  ]
-                                }
-                              },
-                              "required": [
-                                "content",
-                                "id",
-                                "key",
-                                "kind"
-                              ]
-                            }
-                          },
                           "word": {
                             "nullable": true,
                             "type": "string"
@@ -2799,7 +2767,6 @@
                           "sentence",
                           "sentenceId",
                           "skillId",
-                          "variants",
                           "word",
                           "wordId"
                         ]
@@ -8814,90 +8781,6 @@
           },
           "400": {
             "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/library/lessons/{lessonId}/challenge-team": {
-      "get": {
-        "description": "The colleagues in a challenge for the learner or guest: up to four names, kept with the plan the lesson is in (or the active goal's plan) so the same people show up across the course. Without a team saved with the plan, it's picked from the plan with names in the lesson's language, the same every time; reading it never saves anything. A challenge's `team` slots map to `members` in order, skipping the AI assistant, which goes by its role; replace `{{slotId}}` in the case's text with each slot's name.",
-        "operationId": "getChallengeTeam",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Get the team for a lesson's challenge",
-        "tags": [
-          "Library lessons"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "lessonId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Lesson ID"
-            },
-            "required": true,
-            "description": "Lesson ID"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The learner's team",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChallengeTeam"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -19184,7 +19067,7 @@
     },
     "/goals/{goalId}/chapters/{chapterId}/lesson-maps": {
       "get": {
-        "description": "A chapter's lesson maps: every lesson of the chapter whose map is written and published, studied or not, in chapter order, except its challenge, whose summary recaps a case rather than mapping a lesson, with its ideas and their icons as the lesson player draws them, whether the learner saved it. Maps written before ideas had labels are included. Lesson maps are shared content; a lesson's map appears once the lesson is written. A chapter outside the goal's scope, or one that can't have maps (a language's unit), isn't found.",
+        "description": "A chapter's lesson maps: every lesson of the chapter whose map is written and published, studied or not, in chapter order, with its ideas and their icons as the lesson player draws them, whether the learner saved it. Maps written before ideas had labels are included. Lesson maps are shared content; a lesson's map appears once the lesson is written. A chapter outside the goal's scope, or one that can't have maps (a language's unit), isn't found.",
         "operationId": "listChapterLessonMaps",
         "security": [
           {
@@ -28099,13 +27982,6 @@
             "type": "boolean",
             "description": "Whether the learner reached the lesson map"
           },
-          "challenges": {
-            "maxItems": 100,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LessonPlaceChallenge"
-            }
-          },
           "examples": {
             "maxItems": 100,
             "type": "array",
@@ -28146,7 +28022,6 @@
         },
         "required": [
           "atMap",
-          "challenges",
           "examples",
           "guesses",
           "missing",
@@ -28154,30 +28029,6 @@
           "stepId"
         ],
         "description": "Unscored progress across unfinished sittings this week. Saved answers take precedence."
-      },
-      "LessonPlaceChallenge": {
-        "type": "object",
-        "properties": {
-          "choiceIds": {
-            "maxItems": 4,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 40
-            }
-          },
-          "stepId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "choiceIds",
-          "stepId"
-        ],
-        "description": "Confirmed decisions in order, empty after the introduction"
       },
       "LessonPlaceExample": {
         "type": "object",
@@ -28335,9 +28186,6 @@
           },
           {
             "$ref": "#/components/schemas/LessonStepAnswerActivity"
-          },
-          {
-            "$ref": "#/components/schemas/LessonStepAnswerChallenge"
           },
           {
             "$ref": "#/components/schemas/LessonStepAnswerFillBlank"
@@ -28746,8 +28594,7 @@
                   "mediaAsset",
                   "plan",
                   "planChange",
-                  "step",
-                  "stepVariant"
+                  "step"
                 ]
               },
               "platform": {
@@ -37044,15 +36891,6 @@
             "description": "The confirmed live writer, or null when no run is writing the lesson.",
             "type": "string"
           },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "challenge",
-              "lesson",
-              "__unknown_api_value__"
-            ],
-            "description": "Which steps the run writing it reports, so the wait shows them: a `challenge`'s case is planned, written and checked, then written again when its check holds it back; a `lesson` is planned, written, highlighted and drawn"
-          },
           "setAside": {
             "type": "boolean",
             "description": "A `failed` lesson its quality checks set aside: it's never written again"
@@ -37072,7 +36910,6 @@
         "required": [
           "alternative",
           "generationId",
-          "kind",
           "setAside",
           "status"
         ]
@@ -40157,7 +39994,7 @@
           },
           "score": {
             "nullable": true,
-            "description": "Partial credit from 0 to 1 for typed and spoken answers and challenges",
+            "description": "Partial credit from 0 to 1 for typed and spoken answers",
             "type": "number",
             "minimum": 0,
             "maximum": 1
@@ -45891,9 +45728,6 @@
             "$ref": "#/components/schemas/PlayableLibraryStepActivity"
           },
           {
-            "$ref": "#/components/schemas/PlayableLibraryStepChallenge"
-          },
-          {
             "$ref": "#/components/schemas/PlayableLibraryStepCheck"
           },
           {
@@ -46264,7 +46098,7 @@
           },
           "score": {
             "nullable": true,
-            "description": "Partial credit from 0 to 1 for typed and spoken answers and challenges",
+            "description": "Partial credit from 0 to 1 for typed and spoken answers",
             "type": "number",
             "minimum": 0,
             "maximum": 1
@@ -46318,38 +46152,6 @@
         "required": [
           "id",
           "label"
-        ]
-      },
-      "ChallengeTeam": {
-        "type": "object",
-        "properties": {
-          "language": {
-            "type": "string",
-            "description": "The language the names were picked for"
-          },
-          "members": {
-            "minItems": 1,
-            "maxItems": 4,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 40
-                }
-              },
-              "required": [
-                "name"
-              ]
-            },
-            "description": "In order: the case's first colleague by role is the first member"
-          }
-        },
-        "required": [
-          "language",
-          "members"
         ]
       },
       "LessonClockResult": {
@@ -57599,7 +57401,7 @@
             "items": {
               "$ref": "#/components/schemas/LessonMindMap"
             },
-            "description": "Every lesson of the chapter with a written map, studied or not, in chapter order; its challenge isn't one"
+            "description": "Every lesson of the chapter with a written map, studied or not, in chapter order"
           }
         },
         "required": [
@@ -62695,7 +62497,7 @@
               },
               "summary": {
                 "nullable": true,
-                "description": "The lesson map, which comes after the last screen (except after testing out) and stays in the lesson's menu once the lesson ends. Null for a lesson that ends on its own summary screen, for a challenge, and before its map is written",
+                "description": "The lesson map, which comes after the last screen (except after testing out) and stays in the lesson's menu once the lesson ends. Null for a lesson that ends on its own summary screen and before its map is written",
                 "allOf": [
                   {
                     "$ref": "#/components/schemas/LessonMap"
@@ -65261,9 +65063,6 @@
             "$ref": "#/components/schemas/LessonStepAnswerOutputActivity"
           },
           {
-            "$ref": "#/components/schemas/LessonStepAnswerOutputChallenge"
-          },
-          {
             "$ref": "#/components/schemas/LessonStepAnswerOutputFillBlank"
           },
           {
@@ -66870,32 +66669,6 @@
           "placements"
         ],
         "additionalProperties": false
-      },
-      "LessonStepAnswerChallenge": {
-        "type": "object",
-        "properties": {
-          "choiceIds": {
-            "minItems": 1,
-            "maxItems": 10,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 40
-            },
-            "description": "The choice picked at each decision of a challenge, in order"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "challenge"
-            ]
-          }
-        },
-        "required": [
-          "choiceIds",
-          "kind"
-        ]
       },
       "LessonStepAnswerFillBlank": {
         "type": "object",
@@ -73503,7 +73276,7 @@
               },
               "summary": {
                 "nullable": true,
-                "description": "The lesson map, which comes after the last screen (except after testing out) and stays in the lesson's menu once the lesson ends. Null for a lesson that ends on its own summary screen, for a challenge, and before its map is written",
+                "description": "The lesson map, which comes after the last screen (except after testing out) and stays in the lesson's menu once the lesson ends. Null for a lesson that ends on its own summary screen and before its map is written",
                 "allOf": [
                   {
                     "$ref": "#/components/schemas/LessonMap"
@@ -79552,869 +79325,6 @@
         },
         "required": [
           "template"
-        ],
-        "type": "object"
-      },
-      "PlayableLibraryStepChallenge": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "position": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "skillId": {
-            "nullable": true,
-            "description": "The skill the screen teaches or checks, when it has its own",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "citation": {
-            "$ref": "#/components/schemas/LessonStepCitation"
-          },
-          "content": {
-            "type": "object",
-            "properties": {
-              "endings": {
-                "minItems": 1,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 40
-                    },
-                    "outcome": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 400 characters or fewer."
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "outcome"
-                  ]
-                }
-              },
-              "mission": {
-                "type": "string",
-                "minLength": 1,
-                "description": "Aim for 400 characters or fewer."
-              },
-              "nodes": {
-                "minItems": 1,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "choices": {
-                      "minItems": 2,
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 40
-                          },
-                          "next": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 40
-                          },
-                          "note": {
-                            "type": "object",
-                            "properties": {
-                              "example": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "Aim for 160 characters or fewer."
-                              },
-                              "text": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "Aim for 400 characters or fewer."
-                              }
-                            },
-                            "required": [
-                              "text"
-                            ]
-                          },
-                          "quality": {
-                            "type": "string",
-                            "enum": [
-                              "strong",
-                              "fair",
-                              "weak",
-                              "__unknown_api_value__"
-                            ]
-                          },
-                          "replies": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "from": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 40
-                                },
-                                "text": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "description": "Aim for 400 characters or fewer."
-                                }
-                              },
-                              "required": [
-                                "from",
-                                "text"
-                              ]
-                            }
-                          },
-                          "text": {
-                            "type": "string",
-                            "minLength": 1,
-                            "description": "Aim for 160 characters or fewer."
-                          },
-                          "timeJump": {
-                            "type": "object",
-                            "properties": {
-                              "label": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "Aim for 40 characters or fewer."
-                              },
-                              "panel": {
-                                "type": "object",
-                                "properties": {
-                                  "metrics": {
-                                    "minItems": 1,
-                                    "type": "array",
-                                    "items": {
-                                      "type": "object",
-                                      "properties": {
-                                        "label": {
-                                          "type": "string",
-                                          "minLength": 1,
-                                          "description": "Aim for 40 characters or fewer."
-                                        },
-                                        "note": {
-                                          "type": "string",
-                                          "minLength": 1,
-                                          "description": "Aim for 160 characters or fewer."
-                                        },
-                                        "value": {
-                                          "type": "string",
-                                          "minLength": 1,
-                                          "description": "Aim for 40 characters or fewer."
-                                        }
-                                      },
-                                      "required": [
-                                        "label",
-                                        "value"
-                                      ]
-                                    }
-                                  },
-                                  "note": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "description": "Aim for 160 characters or fewer."
-                                  },
-                                  "title": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "description": "Aim for 160 characters or fewer."
-                                  }
-                                },
-                                "required": [
-                                  "metrics"
-                                ]
-                              }
-                            },
-                            "required": [
-                              "label"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "next",
-                          "note",
-                          "quality",
-                          "replies",
-                          "text"
-                        ]
-                      }
-                    },
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 40
-                    },
-                    "messages": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "from": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 40
-                          },
-                          "text": {
-                            "type": "string",
-                            "minLength": 1,
-                            "description": "Aim for 400 characters or fewer."
-                          }
-                        },
-                        "required": [
-                          "from",
-                          "text"
-                        ]
-                      }
-                    },
-                    "prompt": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 240 characters or fewer."
-                    },
-                    "visual": {
-                      "oneOf": [
-                        {
-                          "$ref": "#/components/schemas/PlayableLibraryStepChallengeContentNodesItemVisualMap"
-                        },
-                        {
-                          "$ref": "#/components/schemas/PlayableLibraryStepChallengeContentNodesItemVisualChart"
-                        },
-                        {
-                          "$ref": "#/components/schemas/PlayableLibraryStepChallengeContentNodesItemVisualPlot"
-                        },
-                        {
-                          "$ref": "#/components/schemas/PlayableLibraryStepChallengeContentNodesItemVisualUnknown"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "choices",
-                    "id",
-                    "messages",
-                    "prompt"
-                  ]
-                }
-              },
-              "panels": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "metrics": {
-                      "minItems": 1,
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "label": {
-                            "type": "string",
-                            "minLength": 1,
-                            "description": "Aim for 40 characters or fewer."
-                          },
-                          "note": {
-                            "type": "string",
-                            "minLength": 1,
-                            "description": "Aim for 160 characters or fewer."
-                          },
-                          "value": {
-                            "type": "string",
-                            "minLength": 1,
-                            "description": "Aim for 40 characters or fewer."
-                          }
-                        },
-                        "required": [
-                          "label",
-                          "value"
-                        ]
-                      }
-                    },
-                    "note": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 160 characters or fewer."
-                    },
-                    "title": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 160 characters or fewer."
-                    }
-                  },
-                  "required": [
-                    "metrics"
-                  ]
-                }
-              },
-              "setting": {
-                "type": "string",
-                "minLength": 1,
-                "description": "Aim for 40 characters or fewer."
-              },
-              "startNodeId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 40
-              },
-              "team": {
-                "minItems": 1,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "ai": {
-                      "type": "boolean"
-                    },
-                    "expertise": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 160 characters or fewer."
-                    },
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 40
-                    },
-                    "role": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 40 characters or fewer."
-                    }
-                  },
-                  "required": [
-                    "ai",
-                    "expertise",
-                    "id",
-                    "role"
-                  ]
-                }
-              },
-              "title": {
-                "type": "string",
-                "minLength": 1,
-                "description": "Aim for 240 characters or fewer."
-              }
-            },
-            "required": [
-              "endings",
-              "mission",
-              "nodes",
-              "panels",
-              "setting",
-              "startNodeId",
-              "team",
-              "title"
-            ]
-          },
-          "image": {
-            "nullable": true,
-            "description": "The screen's image and its text alternative",
-            "type": "object",
-            "properties": {
-              "alt": {
-                "type": "string"
-              },
-              "height": {
-                "nullable": true,
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "id": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                "description": "The image's media asset, to vote on the image itself"
-              },
-              "url": {
-                "type": "string"
-              },
-              "width": {
-                "nullable": true,
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              }
-            },
-            "required": [
-              "alt",
-              "height",
-              "id",
-              "url",
-              "width"
-            ]
-          },
-          "imagePending": {
-            "type": "boolean",
-            "description": "The screen asks for a picture that is still being drawn (the lesson was written moments ago): read the lesson again in a few seconds for `image`"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "challenge"
-            ]
-          },
-          "marks": {
-            "$ref": "#/components/schemas/StepMarks"
-          },
-          "optionPictures": {
-            "description": "A question whose options are pictures: each drawn picture by option id. An option without one (still being drawn, or taken out of use) shows its `picture.alt`",
-            "type": "object",
-            "additionalProperties": {
-              "type": "object",
-              "properties": {
-                "alt": {
-                  "type": "string"
-                },
-                "height": {
-                  "nullable": true,
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                },
-                "id": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                  "description": "The image's media asset, to vote on the image itself"
-                },
-                "url": {
-                  "type": "string"
-                },
-                "width": {
-                  "nullable": true,
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
-                }
-              },
-              "required": [
-                "alt",
-                "height",
-                "id",
-                "url",
-                "width"
-              ]
-            }
-          },
-          "picture": {
-            "$ref": "#/components/schemas/ScreenPicture"
-          },
-          "pictureWaitStartedAt": {
-            "description": "Original screen-generation time in epoch milliseconds. Missing pictures may arrive for five minutes from this time; reopening does not restart the wait",
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "id",
-          "position",
-          "skillId",
-          "citation",
-          "content",
-          "image",
-          "imagePending",
-          "kind",
-          "marks",
-          "picture"
-        ]
-      },
-      "PlayableLibraryStepChallengeContentNodesItemVisualMap": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "map"
-            ]
-          },
-          "title": {
-            "type": "string",
-            "description": "Aim for 120 characters or fewer."
-          },
-          "baseMapId": {
-            "type": "string",
-            "enum": [
-              "brazil-states",
-              "brazil-regions",
-              "usa-states",
-              "world",
-              "europe",
-              "americas",
-              "africa",
-              "asia",
-              "__unknown_api_value__"
-            ]
-          },
-          "scale": {
-            "type": "string",
-            "enum": [
-              "ranges",
-              "categories",
-              "__unknown_api_value__"
-            ]
-          },
-          "unit": {
-            "nullable": true,
-            "type": "string",
-            "description": "Aim for 12 characters or fewer."
-          },
-          "classes": {
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "label": {
-                  "type": "string",
-                  "description": "Aim for 40 characters or fewer."
-                },
-                "upTo": {
-                  "nullable": true,
-                  "type": "number"
-                },
-                "regions": {
-                  "minItems": 1,
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string"
-                      },
-                      "name": {
-                        "type": "string",
-                        "description": "Aim for 40 characters or fewer."
-                      },
-                      "value": {
-                        "nullable": true,
-                        "type": "number"
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "name",
-                      "value"
-                    ]
-                  }
-                }
-              },
-              "required": [
-                "label",
-                "upTo",
-                "regions"
-              ]
-            }
-          },
-          "source": {
-            "nullable": true,
-            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
-            "type": "string"
-          },
-          "sourceUrl": {
-            "description": "The official page of that table; null or absent for example data",
-            "nullable": true,
-            "type": "string",
-            "format": "uri"
-          },
-          "drawnFrom": {
-            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/VisualDrawnFrom"
-              }
-            ]
-          }
-        },
-        "required": [
-          "kind",
-          "title",
-          "baseMapId",
-          "scale",
-          "unit",
-          "classes",
-          "source"
-        ]
-      },
-      "PlayableLibraryStepChallengeContentNodesItemVisualChart": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "chart"
-            ]
-          },
-          "chart": {
-            "type": "string",
-            "enum": [
-              "bar",
-              "line",
-              "__unknown_api_value__"
-            ]
-          },
-          "title": {
-            "type": "string",
-            "description": "Aim for 120 characters or fewer."
-          },
-          "categoryLabel": {
-            "type": "string",
-            "description": "Aim for 40 characters or fewer."
-          },
-          "valueLabel": {
-            "type": "string",
-            "description": "Aim for 40 characters or fewer."
-          },
-          "unit": {
-            "nullable": true,
-            "type": "string",
-            "description": "Aim for 12 characters or fewer."
-          },
-          "axisStart": {
-            "nullable": true,
-            "type": "number"
-          },
-          "categories": {
-            "minItems": 2,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "description": "Aim for 40 characters or fewer."
-            }
-          },
-          "series": {
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "description": "Aim for 40 characters or fewer."
-                },
-                "values": {
-                  "minItems": 2,
-                  "type": "array",
-                  "items": {
-                    "type": "number"
-                  }
-                }
-              },
-              "required": [
-                "name",
-                "values"
-              ]
-            }
-          },
-          "source": {
-            "nullable": true,
-            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
-            "type": "string"
-          },
-          "sourceUrl": {
-            "description": "The official page of that table; null or absent for example data",
-            "nullable": true,
-            "type": "string",
-            "format": "uri"
-          },
-          "drawnFrom": {
-            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/VisualDrawnFrom"
-              }
-            ]
-          }
-        },
-        "required": [
-          "kind",
-          "chart",
-          "title",
-          "categoryLabel",
-          "valueLabel",
-          "unit",
-          "axisStart",
-          "categories",
-          "series",
-          "source"
-        ]
-      },
-      "PlayableLibraryStepChallengeContentNodesItemVisualPlot": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "plot"
-            ]
-          },
-          "title": {
-            "type": "string",
-            "description": "Aim for 120 characters or fewer."
-          },
-          "xLabel": {
-            "type": "string",
-            "description": "Aim for 40 characters or fewer."
-          },
-          "xUnit": {
-            "nullable": true,
-            "type": "string",
-            "description": "Aim for 12 characters or fewer."
-          },
-          "yLabel": {
-            "type": "string",
-            "description": "Aim for 40 characters or fewer."
-          },
-          "yUnit": {
-            "nullable": true,
-            "type": "string",
-            "description": "Aim for 12 characters or fewer."
-          },
-          "series": {
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "description": "Aim for 40 characters or fewer."
-                },
-                "mark": {
-                  "type": "string",
-                  "enum": [
-                    "points",
-                    "line",
-                    "lineWithPoints",
-                    "__unknown_api_value__"
-                  ]
-                },
-                "points": {
-                  "minItems": 1,
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "x": {
-                        "type": "number"
-                      },
-                      "y": {
-                        "type": "number"
-                      },
-                      "label": {
-                        "nullable": true,
-                        "type": "string",
-                        "description": "Aim for 40 characters or fewer."
-                      }
-                    },
-                    "required": [
-                      "x",
-                      "y",
-                      "label"
-                    ]
-                  }
-                }
-              },
-              "required": [
-                "name",
-                "mark",
-                "points"
-              ]
-            }
-          },
-          "references": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "label": {
-                  "type": "string",
-                  "description": "Aim for 40 characters or fewer."
-                },
-                "y": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "label",
-                "y"
-              ]
-            }
-          },
-          "source": {
-            "nullable": true,
-            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
-            "type": "string"
-          },
-          "sourceUrl": {
-            "description": "The official page of that table; null or absent for example data",
-            "nullable": true,
-            "type": "string",
-            "format": "uri"
-          },
-          "drawnFrom": {
-            "description": "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/VisualDrawnFrom"
-              }
-            ]
-          }
-        },
-        "required": [
-          "kind",
-          "title",
-          "xLabel",
-          "xUnit",
-          "yLabel",
-          "yUnit",
-          "series",
-          "references",
-          "source"
-        ]
-      },
-      "PlayableLibraryStepChallengeContentNodesItemVisualUnknown": {
-        "properties": {
-          "kind": {
-            "enum": [
-              "map",
-              "chart",
-              "plot",
-              "__unknown_api_union_tag__"
-            ],
-            "type": "string"
-          },
-          "title": {
-            "type": "string",
-            "description": "Aim for 120 characters or fewer."
-          },
-          "source": {
-            "nullable": true,
-            "description": "Who published the official table the values were copied from, and in which publication, such as \"IBGE, Censo Demográfico 2022\"; null when the values are a made-up example",
-            "type": "string"
-          }
-        },
-        "required": [
-          "kind"
         ],
         "type": "object"
       },
@@ -88215,7 +87125,6 @@
           "kind": {
             "enum": [
               "activity",
-              "challenge",
               "check",
               "explanation",
               "hook",
@@ -96863,32 +95772,6 @@
         ],
         "type": "object"
       },
-      "LessonStepAnswerOutputChallenge": {
-        "type": "object",
-        "properties": {
-          "choiceIds": {
-            "minItems": 1,
-            "maxItems": 10,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 40
-            },
-            "description": "The choice picked at each decision of a challenge, in order"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "challenge"
-            ]
-          }
-        },
-        "required": [
-          "choiceIds",
-          "kind"
-        ]
-      },
       "LessonStepAnswerOutputFillBlank": {
         "type": "object",
         "properties": {
@@ -97069,7 +95952,6 @@
               "typedAnswer",
               "spokenAnswer",
               "activity",
-              "challenge",
               "fillBlank",
               "listening",
               "matchColumns",

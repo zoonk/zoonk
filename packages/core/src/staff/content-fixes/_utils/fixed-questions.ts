@@ -11,13 +11,11 @@ type FixedQuestions = {
   itemIds: string[];
   /** Each screen the fix changed, to the screen that now asks it: itself, or its new version. */
   screens: Map<string, string>;
-  variantIds: string[];
 };
 
 function findFixedQuestions(changes: readonly StoredChange[]): FixedQuestions {
   const screens = new Map<string, string>();
   const itemIds = new Set<string>();
-  const variantIds = new Set<string>();
 
   for (const change of changes) {
     // A lesson's new version retires every screen it had, so a mistake follows only the ones it kept.
@@ -42,15 +40,13 @@ function findFixedQuestions(changes: readonly StoredChange[]): FixedQuestions {
     for (const target of targets) {
       if (target.model === "Step") {
         screens.set(target.id, target.id);
-      } else if (target.model === "StepVariant") {
-        variantIds.add(target.id);
       } else if (target.model === "Item" && target.part === "content") {
         itemIds.add(target.id);
       }
     }
   }
 
-  return { itemIds: [...itemIds], screens, variantIds: [...variantIds] };
+  return { itemIds: [...itemIds], screens };
 }
 
 const SCREEN_SELECT = {
@@ -59,7 +55,6 @@ const SCREEN_SELECT = {
   kind: true,
   mediaAssetId: true,
   optionPictures: { orderBy: { optionId: "asc" }, select: { mediaAssetId: true, optionId: true } },
-  variants: { select: { content: true, key: true } },
 } as const;
 
 type ScreenRow = {
@@ -68,7 +63,6 @@ type ScreenRow = {
   kind: StepKind;
   mediaAssetId: string | null;
   optionPictures: { mediaAssetId: string; optionId: string }[];
-  variants: { content: unknown; key: string }[];
 };
 
 function readItems(tx: TransactionClient, ids: readonly string[]) {
@@ -78,31 +72,13 @@ function readItems(tx: TransactionClient, ids: readonly string[]) {
   });
 }
 
-function toScreenContent({ content, id, mediaAssetId, optionPictures, variants }: ScreenRow) {
-  return {
-    content,
-    id,
-    pictures: { mediaAssetId, optionPictures },
-    variants: new Map(variants.map((variant) => [variant.key, variant.content])),
-  };
+function toScreenContent({ content, id, mediaAssetId, optionPictures }: ScreenRow) {
+  return { content, id, pictures: { mediaAssetId, optionPictures } };
 }
 
 /** Read before the fix applies: the questions as learners missed them, and where each will be asked. */
 export async function readFixedQuestions(tx: TransactionClient, changes: readonly StoredChange[]) {
-  const { itemIds, screens, variantIds } = findFixedQuestions(changes);
-
-  const variants =
-    variantIds.length > 0
-      ? await tx.stepVariant.findMany({
-          select: { stepId: true },
-          where: { id: { in: variantIds } },
-        })
-      : [];
-
-  const successors = new Map([
-    ...variants.map(({ stepId }): [string, string] => [stepId, stepId]),
-    ...screens,
-  ]);
+  const { itemIds, screens: successors } = findFixedQuestions(changes);
 
   const [steps, items] = await Promise.all([
     successors.size > 0

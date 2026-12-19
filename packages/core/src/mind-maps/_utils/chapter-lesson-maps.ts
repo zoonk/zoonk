@@ -3,7 +3,6 @@ import { type LessonGetPayload, type LibraryVisibility, prisma } from "@zoonk/db
 import { cacheLife, cacheTag } from "next/cache";
 import { getLibraryChapterCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { loadLessonIcons } from "../../lesson-player/_utils/lesson-marks";
-import { isChallengeIdentityKey } from "../../library/challenges/challenge-lesson-spec";
 import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import {
   type LessonMap,
@@ -26,7 +25,7 @@ type ChapterVersion = { chapterId: string; version: number };
 const LESSON_MAP_SELECT = {
   contentStatus: true,
   id: true,
-  identityKey: true,
+
   ownerId: true,
   summary: true,
   title: true,
@@ -39,7 +38,7 @@ type PlacedLesson = {
 };
 
 function isWrittenMap({ lesson }: PlacedLesson): boolean {
-  return lesson.contentStatus === "completed" && !isChallengeIdentityKey(lesson.identityKey);
+  return lesson.contentStatus === "completed";
 }
 
 function findIconIds(lessons: readonly PlacedLesson[]): string[] {
@@ -136,8 +135,7 @@ async function findChapterVersions(chapterIds: readonly string[]): Promise<Chapt
 /**
  * Shared content, before any viewer's filter: each chapter's written lessons whose published map
  * reads (never a staged one), in chapter order, with their icons. Maps written before ideas had
- * labels are included. A challenge is left out: its summary recaps a case, not a map the lesson
- * writer drew. The lesson-map counts, saves and the Saved tab read this too, so they match what
+ * labels are included. The lesson-map counts, saves and the Saved tab read this too, so they match what
  * opens.
  */
 export async function getChapterLessonMaps(

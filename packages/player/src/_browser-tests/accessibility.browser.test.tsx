@@ -44,7 +44,6 @@ const SCREENS: [string, () => PlayableLibraryStep][] = [
   ["typed answer", () => teachingStep("typedAnswer")],
   ["spoken answer", spokenAnswerStep],
   ["summary", () => teachingStep("summary")],
-  ["challenge", () => teachingStep("challenge")],
   ["vocabulary", () => languageStep("vocabulary")],
   ["translation", () => languageStep("translation")],
   ["reading", () => languageStep("reading")],

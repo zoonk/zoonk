@@ -15,7 +15,6 @@ import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonNotice
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonRun
-import com.zoonk.android.feature.player.engine.challengeProgress
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.engine.spokenMode
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -195,125 +194,6 @@ class LessonStartTest {
             assertEquals(listOf(held, held), api.places)
         }
 
-    @Test fun onlyConfirmedChallengeChoicesComeBackUntilTheRunOwnsTheEnding() =
-        runTest(dispatcher) {
-            lesson = playable(listOf(chartChallengeStep(ONE)))
-            api.load = LessonLoad.Ready(lesson)
-            val first = player(tapped = true)
-            first.open(lesson)
-            advanceUntilIdle()
-            first.dispatch(LessonAction.Continue)
-            val confirmed = LessonAnswer.Challenge(listOf("fine-scan"))
-            first.select(confirmed)
-            first.dispatch(LessonAction.Continue)
-            first.dispatch(LessonAction.Continue)
-            first.select(LessonAnswer.Challenge(listOf("fine-scan", "park-peak")))
-            runCurrent()
-
-            val paths =
-                api.places.map {
-                    it.place.challenges
-                        .single()
-                        .choiceIds
-                }
-            assertEquals(listOf(emptyList(), confirmed.choiceIds), paths)
-            api.runPlace = api.places.last().place
-            val second = player(tapped = true)
-            second.open(lesson)
-            advanceUntilIdle()
-            val resumed = second.state.value!!
-            assertEquals(confirmed, resumed.answers[ONE])
-            assertEquals(2, resumed.revealed[ONE])
-            assertTrue(resumed.results.isEmpty())
-            assertEquals("fine-scan", resumed.challengeProgress?.result?.id)
-            assertTrue(resumed.reviewing)
-
-            val answer = """{"kind":"challenge","choiceIds":["park-a","park-c-anyway"]}"""
-            api.runAnswers = "[${runAnswerJson(ONE, false, answer)}]"
-            val third = player(tapped = true)
-            third.open(lesson)
-            advanceUntilIdle()
-            val ending = third.state.value!!
-            assertEquals(LessonPhase.Feedback, ending.phase)
-            assertEquals("missed-peak", ending.challengeProgress?.ending?.id)
-            third.dispatch(LessonAction.GoBack)
-            val reviewed = third.state.value!!
-            assertEquals("park-c-anyway", reviewed.challengeProgress?.result?.id)
-            assertFalse(reviewed.screen().primary!!.isCheck)
-            third.dispatch(LessonAction.Continue)
-            assertEquals(ending.challengeProgress, third.state.value!!.challengeProgress)
-
-            api.runAnswers = api.runAnswers.replace("park-a", "removed")
-            val changed = player(tapped = true)
-            changed.open(lesson)
-            advanceUntilIdle()
-            val intro = changed.state.value!!
-            assertEquals(0, intro.challengeProgress?.screen)
-            assertTrue(intro.results.isEmpty())
-            assertTrue(intro.firstVerdicts.isEmpty())
-        }
-
-    @Test fun aResultRestoredAfterProcessDeathDoesNotCelebrateAgainOrShowAReplacedPath() =
-        runTest(dispatcher) {
-            lesson = playable(listOf(chartChallengeStep(ONE)))
-            api.load = LessonLoad.Ready(lesson)
-            val work = SavedStateHandle()
-            val first = player(tapped = true, saved = work)
-            first.open(lesson)
-            advanceUntilIdle()
-            first.dispatch(LessonAction.Continue)
-            first.select(LessonAnswer.Challenge(listOf("fine-scan")))
-            first.dispatch(LessonAction.Continue)
-            val restored = player(tapped = true, saved = work)
-            restored.open(lesson)
-            advanceUntilIdle()
-            val result = restored.state.value!!
-            assertEquals("fine-scan", result.challengeProgress?.result?.id)
-            assertTrue(result.reviewing)
-
-            lesson = playable(listOf(challengeStep(ONE)))
-            api.load = LessonLoad.Ready(lesson)
-            val replaced = player(tapped = true, saved = work)
-            replaced.open(lesson)
-            advanceUntilIdle()
-            val intro = replaced.state.value!!
-            assertEquals(0, intro.challengeProgress?.screen)
-            assertFalse(ONE in intro.answers)
-        }
-
-    @Test fun aFailedChallengeCheckRetriesTheWholePathBeforeShowingTheEnding() =
-        runTest(dispatcher) {
-            lesson = playable(listOf(challengeStep(ONE)))
-            api.load = LessonLoad.Ready(lesson)
-            api.checkFailures = 1
-            val player = player(tapped = true)
-            player.open(lesson)
-            advanceUntilIdle()
-            player.dispatch(LessonAction.Continue)
-            player.select(LessonAnswer.Challenge(listOf("ask")))
-            player.dispatch(LessonAction.Continue)
-            assertTrue(
-                player.state.value!!
-                    .screen()
-                    .primary!!
-                    .isCheck,
-            )
-            player.check()
-            advanceUntilIdle()
-            val failed = player.state.value!!
-            assertTrue(failed.checkFailed)
-            assertEquals("ask", failed.challengeProgress?.result?.id)
-            player.check()
-            advanceUntilIdle()
-            val ending = player.state.value!!
-            assertEquals("end", ending.challengeProgress?.ending?.id)
-            player.dispatch(LessonAction.Continue)
-            assertEquals(LessonPhase.Completed, player.state.value!!.phase)
-            assertEquals(2, api.checks.size)
-            val attempts = api.checks.map { it.second.attemptId }
-            assertEquals(attempts.first(), attempts.last())
-        }
-
     @Test fun anAnsweredCheckOpensAtTheFollowingReadingWithTheVerdictOneScreenBack() =
         runTest(dispatcher) {
             lesson = playable(listOf(checkStep(ONE), explanationStep(FIRST), checkStep(TWO)))
@@ -321,7 +201,7 @@ class LessonStartTest {
             api.runAnswers = answered(ONE)
             api.runPlace =
                 ApiJson.decodeFromString(
-                    """{"stepId":"$ONE","atMap":false,"challenges":[],"examples":[],"guesses":[],"samples":[],"missing":[]}""",
+                    """{"stepId":"$ONE","atMap":false,"examples":[],"guesses":[],"samples":[],"missing":[]}""",
                 )
             val vm = player(tapped = true)
             vm.open(lesson)
@@ -355,7 +235,7 @@ class LessonStartTest {
             api.runAnswers = answered(ONE)
             api.runPlace =
                 ApiJson.decodeFromString(
-                    """{"stepId":"$TWO","atMap":true,"challenges":[],"examples":[],"guesses":[],"samples":[],
+                    """{"stepId":"$TWO","atMap":true,"examples":[],"guesses":[],"samples":[],
                    "missing":[{"stepId":"$ONE","pictureReady":false},{"stepId":"$TWO","pictureReady":true}]}""",
                 )
             val vm = player(tapped = true)

@@ -9,17 +9,17 @@ import {
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
 import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
-import { useLessonPlayer } from "@zoonk/player/lesson/lesson-player-context";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import { type LessonTutorConfig } from "@zoonk/player/lesson/lesson-player-types";
+import { PreviewAction } from "@zoonk/player/preview/preview-action";
 import { rightAnswer } from "@zoonk/player/preview/preview-answers";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
 import { replyTurn } from "@zoonk/player/preview/preview-replies";
 import { activityStep, contentStep } from "@zoonk/player/preview/preview-steps";
 import { getExampleTutorConnection } from "@zoonk/player/questions/example-tutor";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
-import { useEffect, useEffectEvent, useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { type DemoLessonStory, type DemoQuestion, type DemoStep } from "./demo-exam-lesson";
 import { DEMO_BUDDY } from "./demo-tutor";
 import { type DemoLessonTutor } from "./demo-tutor-story";
@@ -94,38 +94,6 @@ type DemoLessonProps = {
   lesson: DemoLessonStory;
   tutor: DemoLessonTutor;
 };
-
-/** With `answered`, the first question shows as just answered right: a missed one, back again. */
-function CheckFirstAnswer({ enabled }: { enabled: boolean }) {
-  const { actions } = useLessonPlayer();
-  const checked = useRef(false);
-  const check = useEffectEvent(actions.check);
-
-  useEffect(() => {
-    if (enabled && !checked.current) {
-      checked.current = true;
-      check();
-    }
-  }, [enabled]);
-
-  return null;
-}
-
-/** With `finished`, the lesson moves past its one screen as it opens, so it shows its end. */
-function FinishLesson({ enabled }: { enabled: boolean }) {
-  const { actions } = useLessonPlayer();
-  const finished = useRef(false);
-  const finish = useEffectEvent(actions.continue);
-
-  useEffect(() => {
-    if (enabled && !finished.current) {
-      finished.current = true;
-      finish();
-    }
-  }, [enabled]);
-
-  return null;
-}
 
 /** The buddy beside the lesson, as a learner has it, answering its suggestions from the story. */
 function useDemoTutor({ answers, suggestions }: DemoLessonTutor): LessonTutorConfig {
@@ -203,8 +171,8 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
         tutor={lessonTutor}
         viewer={{ learnerId: PREVIEW_LEARNER_ID }}
       >
-        <CheckFirstAnswer enabled={firstAnswer !== null} />
-        <FinishLesson enabled={finished !== null} />
+        <PreviewAction action="check" enabled={firstAnswer !== null} />
+        <PreviewAction action="continue" enabled={finished !== null} />
         <LessonPlayerShell />
       </LessonPlayerProvider>
     </SpeechPlayerProvider>

@@ -1,11 +1,5 @@
 import { randomUUID } from "node:crypto";
-import {
-  type AnswerExplanation,
-  type MediaAsset,
-  type Step,
-  type StepVariant,
-  prisma,
-} from "@zoonk/db";
+import { type AnswerExplanation, type MediaAsset, type Step, prisma } from "@zoonk/db";
 import { type FixtureAttrs, fixtureProvenance } from "./_utils/fixture-attrs";
 
 const DEFAULT_STEP_CONTENT = { text: "Test step content", title: "Test step" };
@@ -24,20 +18,6 @@ export async function libraryStepFixture(
       ...fixtureProvenance(),
       ...attrs,
       position,
-    },
-  });
-}
-
-export async function stepVariantFixture(
-  attrs: FixtureAttrs<StepVariant, "content"> & Pick<StepVariant, "stepId">,
-) {
-  return prisma.stepVariant.create({
-    data: {
-      content: { text: "Test step content for nurses" },
-      key: "nursing",
-      kind: "field",
-      ...fixtureProvenance(),
-      ...attrs,
     },
   });
 }

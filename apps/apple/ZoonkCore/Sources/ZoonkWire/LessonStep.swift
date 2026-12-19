@@ -110,8 +110,6 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       content = .activity(activity)
     case "summary":
       content = .summary(try container.decode(SummaryContent.self, forKey: .content))
-    case "challenge":
-      content = .challenge(try container.decode(ChallengeContent.self, forKey: .content))
     case let kind where LessonStepKind(rawValue: kind)?.isLanguage == true:
       content = .language(
         try container.decode(LanguageExercise.self, forKey: .exercise),
@@ -178,7 +176,6 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       try container.encode(value.baseMap, forKey: .baseMap)
       try container.encodeIfPresent(value.codeLanguage, forKey: .codeLanguage)
     case .summary(let value): try container.encode(value, forKey: .content)
-    case .challenge(let value): try container.encode(value, forKey: .content)
     case .language, .unsupported: break
     }
   }
@@ -250,7 +247,7 @@ extension LessonStep {
 }
 
 public enum LessonStepKind: String, Hashable, Sendable {
-  case activity, alphabet, challenge, check, explanation, fillBlank, hook, listening
+  case activity, alphabet, check, explanation, fillBlank, hook, listening
   case matchColumns, multipleChoice, reading, reply, spokenAnswer, summary, translation, typedAnswer
   case unsupported, vocabulary, workedExample
 
@@ -277,7 +274,6 @@ public enum LessonStepContent: Hashable, Sendable {
   case spokenAnswer(SpokenAnswerContent, listening: LanguageExercise?)
   case activity(ActivityStepContent)
   case summary(SummaryContent)
-  case challenge(ChallengeContent)
   case language(LanguageExercise, wordHints: WordHints?)
   /// A kind this build doesn't know yet, or a screen it can't play: the learner passes it, and the
   /// lesson finishes without it.
@@ -293,7 +289,6 @@ public enum LessonStepContent: Hashable, Sendable {
     case .spokenAnswer: .spokenAnswer
     case .activity: .activity
     case .summary: .summary
-    case .challenge: .challenge
     case .language(let exercise, _): exercise.kind
     case .unsupported: .unsupported
     }

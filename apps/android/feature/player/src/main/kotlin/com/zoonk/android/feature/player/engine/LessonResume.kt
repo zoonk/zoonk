@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.player.engine
 
-import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.api.models.LessonPlace
 
@@ -29,24 +28,17 @@ private fun LessonPlayerState.resumePosition(lessonLength: Int): Int {
     if (resumedPlace?.atMap == true && LESSON_MAP_STEP_ID in steps) return bound
     val last = queue.take(bound).indexOfLast { steps[it]?.isAnswerable == true }
     val id = queue.getOrNull(last)
-    val keepFeedback = id != null && (steps[id]?.content is StepContent.Challenge || id in skippedWritingStepIds)
+    val keepFeedback = id != null && id in skippedWritingStepIds
     val afterScore = if (keepFeedback) last else last + 1
     return minOf(bound, maxOf(reached, afterScore))
 }
 
-private fun LessonPlayerState.isCurrentAnswer(run: RunAnswer): Boolean {
-    val challenge = steps[run.stepId]?.content as? StepContent.Challenge ?: return true
-    val picks = (run.answer as? LessonAnswer.Challenge)?.choiceIds ?: return false
-    return walkChallenge(challenge.content, picks) is ChallengeWalk.Ended
-}
-
-/** Each screen as its last answer left it, a challenge on its ending. */
+/** Each screen as its last answer left it. */
 private fun LessonPlayerState.answeredAs(saved: List<RunAnswer>): LessonPlayerState {
     val last = saved.associateBy(RunAnswer::stepId)
     val picks = last.values.mapNotNull { run -> run.answer?.let { run.stepId to it } }.toMap()
-    val endings = picks.mapNotNull { (id, answer) -> (answer as? LessonAnswer.Challenge)?.let { id to it.choiceIds.size * 2 + 1 } }.toMap()
 
-    return copy(answers = answers + picks, results = results + last.mapValues { it.value.result }, revealed = revealed + endings)
+    return copy(answers = answers + picks, results = results + last.mapValues { it.value.result })
 }
 
 /**
@@ -58,7 +50,7 @@ internal fun LessonPlayerState.resume(
     now: Long,
     place: LessonPlace? = null,
 ): LessonPlayerState {
-    val (known, outdated) = answers.filter { it.stepId in steps }.partition(::isCurrentAnswer)
+    val known = answers.filter { it.stepId in steps }
 
     if (known.isEmpty() && place == null) return this
 
@@ -67,7 +59,7 @@ internal fun LessonPlayerState.resume(
     val resumed =
         copy(firstVerdicts = runVerdicts(known), queue = resumedQueue, retried = retriedIn(known) + missed)
             .answeredAs(known)
-            .restorePlace(place, outdated.map(RunAnswer::stepId).toSet())
+            .restorePlace(place)
     val last = known.lastOrNull()
     val index = resumedQueue.indexOf(last?.stepId)
     if (index >= 0 && last?.answer != null && !last.isCorrect && last.result.checked && !last.result.disputed &&
@@ -92,16 +84,15 @@ internal fun LessonPlayerState.fillUntouched(
     workedStepIds: Set<String>,
 ): LessonPlayerState {
     val inPlay = currentStep?.id?.takeIf { it !in results }
-    val valid = answers.filter(::isCurrentAnswer)
     val saved =
-        valid.filter {
+        answers.filter {
             val id = it.stepId
             val sample = id in skippedWritingStepIds && id in results
-            val untouched = id !in workedStepIds && (id !in this.answers || this.answers[id] is LessonAnswer.Challenge) && id !in results
+            val untouched = id !in workedStepIds && id !in this.answers && id !in results
             id in steps && id != inPlay && (sample || untouched)
         }
 
-    val hydrated = copy(firstVerdicts = firstVerdicts + runVerdicts(valid))
+    val hydrated = copy(firstVerdicts = firstVerdicts + runVerdicts(answers))
     if (saved.isEmpty()) return hydrated
 
     val lessonQueue = quickCheck?.returnQueue ?: queue

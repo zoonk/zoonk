@@ -132,7 +132,6 @@ class FakeLessonPlayerApi(
     var gate: CompletableDeferred<Unit>? = null
     var lessonGate: CompletableDeferred<Unit>? = null
     val readinessStates = ArrayDeque<String>()
-    var readinessKind = "lesson"
     var readinessSetAside = false
     var readinessGenerationId = "gen-1"
     var writes = 0
@@ -145,11 +144,6 @@ class FakeLessonPlayerApi(
         lessonGate?.await()
         return load
     }
-
-    override suspend fun challengeTeam(
-        session: AuthenticatedSession,
-        lessonId: String,
-    ) = emptyList<String>()
 
     val startRunIds = mutableListOf<String?>()
     var startGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
@@ -264,7 +258,7 @@ class FakeLessonPlayerApi(
     ): LessonReadiness {
         val status = readinessStates.removeFirstOrNull() ?: throw ApiException(ApiError.Network)
         return ApiJson.decodeFromString(
-            """{"alternative":null,"generationId":"$readinessGenerationId","kind":"$readinessKind","setAside":$readinessSetAside,"status":"$status"}""",
+            """{"alternative":null,"generationId":"$readinessGenerationId","setAside":$readinessSetAside,"status":"$status"}""",
         )
     }
 

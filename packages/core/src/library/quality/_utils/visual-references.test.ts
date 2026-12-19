@@ -1,5 +1,5 @@
-import { challengePlotFixture } from "@zoonk/testing/fixtures/challenge-written-case";
 import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
+import { pressurePlotFixture } from "@zoonk/testing/fixtures/plot-visuals";
 import { describe, expect, it } from "vitest";
 import { getChartProblems, getVisualProblems, pointsAtFigure } from "./visual-references";
 
@@ -204,7 +204,7 @@ describe("what a screen's words point at", () => {
 
 describe(getChartProblems, () => {
   it("permits repeated x coordinates for scatter, while a line follows increasing x", () => {
-    const plot = challengePlotFixture();
+    const plot = pressurePlotFixture();
 
     const points = [
       { label: null, x: 2, y: 5 },
@@ -229,7 +229,7 @@ describe(getChartProblems, () => {
   });
 
   it("checks every series, point and reference even before a chart is stored", () => {
-    const plot = challengePlotFixture();
+    const plot = pressurePlotFixture();
 
     expect(getChartProblems({ language: "en", visual: { ...plot, series: [] } })).toStrictEqual([
       "The chart needs at least one series.",
@@ -266,7 +266,7 @@ describe(getVisualProblems, () => {
       shown: {
         hasImage: false,
         texts: ["Read the chart to see when the pressure falls."],
-        visual: challengePlotFixture(),
+        visual: pressurePlotFixture(),
       },
     });
 

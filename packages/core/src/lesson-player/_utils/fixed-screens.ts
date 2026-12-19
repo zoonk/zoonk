@@ -98,15 +98,13 @@ async function missingLessonRows(screens: readonly Screen[]): Promise<string[]> 
 
 /**
  * The screens a content fix changed during a run that started at `startedAt`: their own content,
- * one of their versions, or the word or sentence they show. Answers to them aren't held against
+ * or the word or sentence they show. Answers to them aren't held against
  * the learner, who may still be looking at the old screen.
  */
 export async function findFixedScreenIds({
   screens,
   startedAt,
-  variants: knownVariants,
 }: {
-  variants?: readonly { id: string; stepId: string }[];
   screens: readonly Screen[];
   startedAt: Date;
 }): Promise<Set<string>> {
@@ -114,20 +112,9 @@ export async function findFixedScreenIds({
     return new Set();
   }
 
-  const variants =
-    knownVariants ??
-    (await prisma.stepVariant.findMany({
-      select: { id: true, stepId: true },
-      where: { stepId: { in: screens.map((screen) => screen.id) } },
-    }));
-
-  const owners = [
-    ...screens.flatMap((screen) => rowsOf(screen).map((row) => ({ row, stepId: screen.id }))),
-    ...variants.map((variant) => ({
-      row: { id: variant.id, model: "StepVariant" },
-      stepId: variant.stepId,
-    })),
-  ];
+  const owners = screens.flatMap((screen) =>
+    rowsOf(screen).map((row) => ({ row, stepId: screen.id })),
+  );
 
   const [fixed, missing] = await Promise.all([
     findRowsFixedSince({ rows: owners.map((owner) => owner.row), startedAt }),

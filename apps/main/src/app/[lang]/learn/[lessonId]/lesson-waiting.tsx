@@ -10,7 +10,6 @@ import { type LessonWaitingResult } from "@zoonk/core/lookahead/get-lesson-waiti
 import { LessonNotWrittenNotice } from "@zoonk/learn/_components/lesson-not-written-notice";
 import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { usePressGuard } from "@zoonk/learn/_utils/use-press-guard";
-import { type LessonKind } from "@zoonk/learn/generation/generation-kinds";
 import {
   type GenerationRun,
   UNNAMED_RUN,
@@ -49,19 +48,17 @@ type LessonFrame = { goalId: string | null; exitHref: string; lesson: LessonOutl
 /** Waits for Start, unlike any other lesson's wait, so nothing opens over the one the learner is about to pick. */
 function FirstLessonWait({
   frame,
-  kind,
   onStart,
   ready,
   run,
 }: {
   frame: LessonFrame;
-  kind: LessonKind;
   onStart: () => void;
   ready: boolean;
   run: GenerationRun;
 }) {
   const t = useExtracted();
-  const { minutes, value } = useRunWait({ kind, run });
+  const { minutes, value } = useRunWait({ kind: "lesson", run });
   const pressGuard = usePressGuard(String(ready), { arrives: true });
 
   const strip =
@@ -71,7 +68,7 @@ function FirstLessonWait({
       <WaitStrip
         label={t("Writing lesson 1")}
         minutes={minutes}
-        steps={<GenerationSteps kind={kind} run={run} />}
+        steps={<GenerationSteps kind="lesson" run={run} />}
         value={value}
       />
     );
@@ -82,7 +79,7 @@ function FirstLessonWait({
       footer={
         <div className="contents" {...pressGuard}>
           {ready ? (
-            <StartLessonBar busy={false} kind={kind} onStart={onStart} ready />
+            <StartLessonBar busy={false} onStart={onStart} ready />
           ) : (
             <TaskActionBar>
               <TaskActions>
@@ -111,7 +108,6 @@ function WritingWait({
   asked,
   footer,
   frame,
-  kind,
   readiness,
   writing,
 }: {
@@ -119,7 +115,6 @@ function WritingWait({
   asked: boolean;
   footer?: React.ReactNode;
   frame: LessonFrame;
-  kind: LessonKind;
   readiness: Readiness;
   writing: ReturnType<typeof useLessonWriting>;
 }) {
@@ -127,7 +122,7 @@ function WritingWait({
 
   const followed = useWorkflowRun({
     generationId: readiness.generationId,
-    kind,
+    kind: "lesson",
     onInterrupted: readiness.check,
     onReady: readiness.runEnded,
     restart: writing.restart,
@@ -157,7 +152,6 @@ function WritingWait({
     return (
       <FirstLessonWait
         frame={frame}
-        kind={kind}
         onStart={opening.stuck ? opening.retry : () => setStarted(true)}
         ready={readiness.written}
         run={run}
@@ -166,7 +160,7 @@ function WritingWait({
   }
 
   if (opening.stuck) {
-    return <OpenAgain frame={frame} kind={kind} onStart={opening.retry} />;
+    return <OpenAgain frame={frame} onStart={opening.retry} />;
   }
 
   const state = waitState({ asked, run });
@@ -175,9 +169,9 @@ function WritingWait({
     <LessonRouteFrame
       {...frame}
       footer={state === "stopped" ? <RetryBar onRetry={run.retry} /> : footer}
-      lead={<WaitNote kind={kind} state={state} />}
+      lead={<WaitNote state={state} />}
     >
-      {state !== "stopped" && <GenerationWait kind={kind} run={run} since={since} />}
+      {state !== "stopped" && <GenerationWait kind="lesson" run={run} since={since} />}
       {alternative && <ReadyLesson alternative={alternative} />}
     </LessonRouteFrame>
   );
@@ -219,7 +213,6 @@ export function LessonWaiting({
   alternative,
   exitHref,
   initialRequest,
-  kind,
   lesson,
   saved,
 }: {
@@ -227,7 +220,6 @@ export function LessonWaiting({
   alternative: ReadyAlternative | null;
   exitHref: string;
   initialRequest: LessonRequest;
-  kind: LessonKind;
   lesson: LessonOutline;
   saved: SavedLesson;
 }) {
@@ -264,7 +256,7 @@ export function LessonWaiting({
     (starting && request.status === "requesting");
 
   const footer = showsStart && (
-    <StartLessonBar busy={request.status === "requesting"} kind={kind} onStart={start} />
+    <StartLessonBar busy={request.status === "requesting"} onStart={start} />
   );
 
   if (request.status === "requesting" || awaited) {
@@ -275,7 +267,6 @@ export function LessonWaiting({
         frame={frame}
         key={writing.attempt}
         asked={!showsStart}
-        kind={kind}
         readiness={readiness}
         writing={writing}
       />
@@ -283,15 +274,11 @@ export function LessonWaiting({
   }
 
   if (opening.stuck) {
-    return <OpenAgain frame={frame} kind={kind} onStart={opening.retry} />;
+    return <OpenAgain frame={frame} onStart={opening.retry} />;
   }
 
   return (
-    <LessonRouteFrame
-      {...frame}
-      footer={footer}
-      lead={showsStart && <WaitNote kind={kind} state="notReady" />}
-    >
+    <LessonRouteFrame {...frame} footer={footer} lead={showsStart && <WaitNote state="notReady" />}>
       {showsStart && alternative && <ReadyLesson alternative={alternative} />}
 
       {(request.status === "refused" || request.status === "setAside") && (

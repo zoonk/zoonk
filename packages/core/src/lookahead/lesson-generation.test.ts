@@ -413,7 +413,6 @@ describe(getLessonWaitingState, () => {
       state: {
         alternative: { kind: "lesson", lessonId: next.id, title: "Ready one" },
         generationId: runId,
-        kind: "lesson",
         setAside: false,
         status: "generating",
       },
@@ -442,19 +441,12 @@ describe(getLessonWaitingState, () => {
       state: {
         alternative: { dueSkills: 1, kind: "review" },
         generationId: null,
-        kind: "lesson",
         status: "notStarted",
       },
     });
 
     await expect(getLessonWaitingState({ lessonId: ready.id })).resolves.toStrictEqual({
-      state: {
-        alternative: null,
-        generationId: null,
-        kind: "lesson",
-        setAside: false,
-        status: "ready",
-      },
+      state: { alternative: null, generationId: null, setAside: false, status: "ready" },
       status: "ready",
     });
   });

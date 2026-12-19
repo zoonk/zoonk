@@ -1,16 +1,8 @@
-import { StepVariantKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
 const id = uuidSchema();
 const text = z.string();
-
-const screenVariantSchema = z.object({
-  content: z.unknown().meta({ description: "Stored JSON for this variant" }),
-  id,
-  key: text,
-  kind: z.enum(StepVariantKind),
-});
 
 export const staffLessonParamsSchema = z.strictObject({ lessonId: id });
 
@@ -40,7 +32,6 @@ export const staffLessonSchema = z.object({
       sentence: text.nullable(),
       sentenceId: id.nullable(),
       skillId: id.nullable(),
-      variants: z.array(screenVariantSchema),
       word: text.nullable(),
       wordId: id.nullable(),
     }),

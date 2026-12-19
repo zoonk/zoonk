@@ -329,39 +329,4 @@ describe(gradeStepAnswer, () => {
       }),
     ).toMatchObject({ answerText: "The electron is drawn as a cloud.", isCorrect: true });
   });
-
-  it("grades a challenge by its path: the ending reached, and right when half or more was good", () => {
-    const challenge = teachingStep("challenge", playableStepContent.challenge);
-
-    expect(
-      gradeStepAnswer({
-        answer: { choiceIds: ["keep-testing", "explain-plain", "ship"], kind: "challenge" },
-        language: "en",
-        step: challenge,
-      }),
-    ).toStrictEqual({
-      answerText:
-        "Not yet: 1,200 visits can't tell 3.1% from 3.4%. Keep testing. → A gap this small shows up by chance all the time. One more week will tell us. → Launch B for everyone",
-      correctAnswer: null,
-      expected: null,
-      feedback: "Version B went to everyone: 3.1% → 3.7%, or 19% more purchases per visit.",
-      isCorrect: true,
-    });
-
-    expect(
-      gradeStepAnswer({
-        answer: { choiceIds: ["launch", "keep-live"], kind: "challenge" },
-        language: "en",
-        step: challenge,
-      }),
-    ).toMatchObject({ isCorrect: false });
-
-    expect(
-      gradeStepAnswer({
-        answer: { choiceIds: ["keep-testing"], kind: "challenge" },
-        language: "en",
-        step: challenge,
-      }),
-    ).toBeNull();
-  });
 });

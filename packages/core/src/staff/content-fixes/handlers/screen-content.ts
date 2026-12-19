@@ -8,7 +8,6 @@ import {
 } from "../../../library/activities/activity-data";
 import { runnerLanguageProblem } from "../../../library/activities/runner-languages";
 import { validateActivity } from "../../../library/activities/validate-activity";
-import { getChallengeEditableTexts } from "../../../library/challenges/challenge-edits";
 import { checkDrawnVisual } from "../../../library/quality/_utils/drawn-visuals";
 import { findUnboundSourceCredit } from "../../../library/quality/_utils/source-credit";
 import { type DataTables } from "../../../library/quality/_utils/table-cells";
@@ -25,40 +24,26 @@ function field(content: unknown, key: string) {
   return isJsonObject(content) ? content[key] : undefined;
 }
 
-function challengeNodes(content: unknown): unknown[] {
-  const nodes = field(content, "nodes");
-  return Array.isArray(nodes) ? nodes : [];
-}
+function drawnTableSources({ content, tables }: { content: unknown; tables: DataTables }) {
+  return [
+    field(content, "data"),
+    field(field(content, "explore"), "data"),
+    field(content, "visual"),
+  ].flatMap((binding) => {
+    const drawnFrom = field(binding, "drawnFrom");
+    const sourceHash = field(drawnFrom, "sourceHash");
+    const table = tables.find(({ id }) => id === field(drawnFrom, "table"));
 
-function drawnTableSources({
-  contents,
-  tables,
-}: {
-  contents: readonly unknown[];
-  tables: DataTables;
-}) {
-  return contents.flatMap((content) =>
-    [
-      field(content, "data"),
-      field(field(content, "explore"), "data"),
-      field(content, "visual"),
-      ...challengeNodes(content).map((node) => field(node, "visual")),
-    ].flatMap((binding) => {
-      const drawnFrom = field(binding, "drawnFrom");
-      const sourceHash = field(drawnFrom, "sourceHash");
-      const table = tables.find(({ id }) => id === field(drawnFrom, "table"));
-
-      return table && typeof sourceHash === "string"
-        ? [{ sourceHash, sourceId: table.sourceId }]
-        : [];
-    }),
-  );
+    return table && typeof sourceHash === "string"
+      ? [{ sourceHash, sourceId: table.sourceId }]
+      : [];
+  });
 }
 
 /**
- * What a screen reads once its contents (its own and its variants') change from `before` to
+ * What a screen reads once its content changes from `before` to
  * `after`: each table `after` draws from replaces every read of a table either one draws from,
- * read at its drawn version (any version, when the contents draw it at more than one), and its
+ * read at its drawn version (any version, when the screen draws it at more than one), and its
  * other reads stay, in the order a lesson snapshot loads them. A screen with no reads is read from
  * its citation, so that read is kept once a table read joins it.
  */
@@ -69,19 +54,16 @@ export function redrawTableReads({
   reads,
   tables,
 }: {
-  after: readonly unknown[];
-  before: readonly unknown[];
+  after: unknown;
+  before: unknown;
   citedSourceId: string | null;
   reads: readonly SourceRead[];
   tables: DataTables;
 }): SourceRead[] {
-  const drawn = Map.groupBy(
-    drawnTableSources({ contents: after, tables }),
-    (read) => read.sourceId,
-  );
+  const drawn = Map.groupBy(drawnTableSources({ content: after, tables }), (read) => read.sourceId);
 
   const redrawn = new Set([
-    ...drawnTableSources({ contents: before, tables }).map(({ sourceId }) => sourceId),
+    ...drawnTableSources({ content: before, tables }).map(({ sourceId }) => sourceId),
     ...drawn.keys(),
   ]);
 
@@ -111,10 +93,6 @@ function screenSourceCredit({
 }): string | null {
   if (kind === "activity") {
     return getActivitySourceCredit(content);
-  }
-
-  if (kind === "challenge") {
-    return findUnboundSourceCredit({ texts: getChallengeEditableTexts(content) });
   }
 
   if (!isJsonObject(content)) {
@@ -158,20 +136,6 @@ function visualProblems({
   return kept ? [] : checkDrawnVisual({ tables, visual: visual.data });
 }
 
-function challengeVisualProblems({ before, content, tables }: DataCheck): string[] {
-  const beforeById = new Map(
-    challengeNodes(before).map((node) => [field(node, "id"), field(node, "visual")]),
-  );
-
-  return challengeNodes(content).flatMap((node) =>
-    visualProblems({
-      before: beforeById.get(field(node, "id")),
-      tables,
-      value: field(node, "visual"),
-    }),
-  );
-}
-
 function activityProblems({ before, content, tables }: DataCheck): string[] {
   const kept =
     isDeepStrictEqual(field(content, "data"), field(before, "data")) &&
@@ -196,7 +160,6 @@ function drawnDataProblem(check: DataCheck & { kind: StepKind }): string | null 
   const problems = [
     ...(check.kind === "activity" ? activityProblems(check) : exploreProblems(check)),
     ...visualProblems({ before: field(before, "visual"), tables, value: field(content, "visual") }),
-    ...(check.kind === "challenge" ? challengeVisualProblems(check) : []),
   ];
 
   return problems.length > 0 ? problems.join(" ") : null;

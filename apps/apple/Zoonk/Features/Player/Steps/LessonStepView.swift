@@ -46,10 +46,6 @@ struct LessonStepView: View {
     case .workedExample(let content):
       WorkedExampleStepView(
         step: step, content: content, shown: state.revealed[step.id] ?? 1, part: part)
-    case .challenge(let content):
-      ChallengeStepView(
-        step: step, content: content, state: state, select: store.select, team: store.challengeTeam,
-        part: part)
     case .check, .typedAnswer, .spokenAnswer, .activity, .language:
       LessonQuestionStepView(
         step: step, context: context, part: part,

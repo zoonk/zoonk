@@ -58,7 +58,7 @@ import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 
-/** [compact] in a question, a set or a challenge: a map then keeps its legend beside it when it fits, so the question stays in view. */
+/** [compact] in a question or a set: a map then keeps its legend beside it when it fits, so the question stays in view. */
 @Composable
 fun LessonVisual(
     visual: LessonVisual,

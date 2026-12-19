@@ -3289,12 +3289,6 @@ msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "OK"
 
-#: src/lesson/feedback/challenge-verdict.tsx
-#: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "HvLGEN"
-msgid "Answer feedback"
-msgstr "回答へのフィードバック"
-
 #: src/lesson/feedback/explain-answer.tsx
 msgctxt "OON40X"
 msgid "Why that answer misses"
@@ -3364,6 +3358,11 @@ msgstr "初回"
 msgctxt "Tdwaid"
 msgid "This question comes back at the end of the lesson"
 msgstr "この問題はレッスンの最後にもう一度出てきます"
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "HvLGEN"
+msgid "Answer feedback"
+msgstr "回答へのフィードバック"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "s0oKCO"
@@ -3515,11 +3514,6 @@ msgstr "今日は書いて答える問題をスキップする"
 msgctxt "JfMPi0"
 msgid "I already know this"
 msgstr "もう知っている"
-
-#: src/lesson/steps/challenge/challenge-parts.tsx
-msgctxt "hYkLAU"
-msgid "You:"
-msgstr "自分："
 
 #: src/lesson/steps/example-line.tsx
 msgctxt "ziwOEf"

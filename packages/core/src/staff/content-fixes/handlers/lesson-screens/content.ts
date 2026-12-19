@@ -1,8 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { checkScreenContentChange } from "../../screen-content-rules";
 import { prepareScreenContent } from "../screen-content";
-import { remapBasis } from "./basis";
 import { type mapIdeas } from "./ideas";
 import { type Screen, type ScreenList } from "./schema";
 import { type ScreenLesson } from "./snapshot";
@@ -199,50 +197,4 @@ export function setContent({
       `${path}.content: replace the linked numeric check with a numeric question so practice grades the same problem.`,
     );
   }
-}
-
-export function editVariants({
-  base,
-  entry,
-  lesson,
-  list,
-  path,
-  problems,
-  allocatedScreen,
-}: Pick<Context, "entry" | "list" | "path" | "problems"> & {
-  base: Screen;
-  lesson: ScreenLesson;
-  allocatedScreen?: Screen;
-}) {
-  const variants = "variants" in entry ? (entry.variants ?? []) : [];
-
-  if (
-    new Set(variants.map(({ id }) => id)).size !== variants.length ||
-    variants.some(({ id }) => !base.variants.some((variant) => variant.id === id))
-  ) {
-    problems.push(`${path}.variants: use each current variant ID from this screen at most once.`);
-  }
-
-  return base.variants.map((variant, index) => {
-    const edit = variants.find(({ id }) => id === variant.id);
-
-    const content = edit
-      ? validateEdit({
-          content: edit.content,
-          kind: base.kind,
-          language: lesson.targetLanguage,
-          original: variant.content,
-          path: `${path}.variants[${String(index)}].content`,
-          problems,
-          tables: lesson.tables,
-        })
-      : variant.content;
-
-    return {
-      ...variant,
-      content: remapBasis({ content, lesson, list, original: variant.content }),
-      id: allocatedScreen?.variants[index]?.id ?? randomUUID(),
-      provenance: isDeepStrictEqual(content, variant.content) ? variant.provenance : null,
-    };
-  });
 }

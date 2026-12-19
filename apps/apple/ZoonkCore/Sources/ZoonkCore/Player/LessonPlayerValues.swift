@@ -30,7 +30,7 @@ public struct LessonStepResult: Hashable, Sendable {
   public var checked = true
   public var corrections: [Correction] = []
   public var keyPoints: [KeyPoint]?
-  /// Partial credit from 0 to 1 (typed and spoken answers, challenges).
+  /// Partial credit from 0 to 1 (typed and spoken answers).
   public var score: Double?
   /// A typed answer right apart from a typo: the right spelling.
   public var spelling: String?

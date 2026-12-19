@@ -5,7 +5,6 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCurriculumCacheTag } from "../../cache/tags";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
-import { isChallengeIdentityKey } from "../challenges/challenge-lesson-spec";
 import { needsTool } from "../chapters/chapter-tools";
 import { type CurriculumScope } from "./curriculum-scope";
 
@@ -35,11 +34,7 @@ export async function loadBandChapters({
           goalSkills: { select: { skillId: true } },
           lessons: {
             orderBy: { position: "asc" },
-            select: {
-              lesson: {
-                select: { identityKey: true, skills: { select: { skillId: true } }, title: true },
-              },
-            },
+            select: { lesson: { select: { skills: { select: { skillId: true } }, title: true } } },
             where: { lesson: { ...visible, setAsideAt: null } },
           },
           title: true,
@@ -55,9 +50,7 @@ export async function loadBandChapters({
 
   const chapters = usable.map(({ chapter, chapterId }) => ({
     chapterId,
-    lessons: chapter.lessons
-      .filter((entry) => !isChallengeIdentityKey(entry.lesson.identityKey))
-      .map((entry) => entry.lesson.title),
+    lessons: chapter.lessons.map((entry) => entry.lesson.title),
     skillIds: [
       ...new Set([
         ...chapter.goalSkills.map((tag) => tag.skillId),

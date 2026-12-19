@@ -42,7 +42,6 @@ const REQUIRED_PARENTS = [
   ["lesson_words", "lesson_id", "library_lessons"],
   ["lesson_sentences", "lesson_id", "library_lessons"],
   ["library_steps", "lesson_id", "library_lessons"],
-  ["step_variants", "step_id", "library_steps"],
   ["answer_explanations", "step_id", "library_steps"],
   ["answer_explanations", "item_id", "items"],
 ] as const satisfies readonly (readonly [ContentTable, string, ContentTable])[];

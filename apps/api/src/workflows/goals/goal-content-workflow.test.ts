@@ -132,13 +132,21 @@ function inEveryBand(graph: SkillGraph): SkillGraph {
 
 const outline = recordedOutput<CourseOutline>("course-outline");
 
-const recordedOutline = {
-  ...outline,
-  chapters: outline.chapters.map((chapter) => ({
-    ...chapter,
-    lessons: chapter.lessons.slice(0, 2),
-  })),
-};
+function mockCourseOutline(lessonsPerChapter: number) {
+  const recordedOutline = {
+    ...outline,
+    chapters: outline.chapters.map((chapter) => ({
+      ...chapter,
+      lessons: chapter.lessons.slice(0, lessonsPerChapter),
+    })),
+  };
+
+  vi.mocked(generateCourseOutline).mockResolvedValue(taskResult(recordedOutline));
+
+  vi.mocked(streamCourseOutline).mockImplementation(
+    replayStreamedOutline(recordedOutline) as never,
+  );
+}
 
 const planCoursesSchema = z.object({
   skills: z.array(z.object({ courseIds: z.array(z.string()), skillId: z.string() })),
@@ -521,11 +529,7 @@ describe(goalContentWorkflow, () => {
       graphResult(params.goalKind === "language" ? inEveryBand(graph) : graph),
     );
 
-    vi.mocked(generateCourseOutline).mockResolvedValue(taskResult(recordedOutline));
-
-    vi.mocked(streamCourseOutline).mockImplementation(
-      replayStreamedOutline(recordedOutline) as never,
-    );
+    mockCourseOutline(2);
 
     vi.mocked(generateItems).mockImplementation(async (params) => placementItemsFor(params));
 
@@ -1052,6 +1056,7 @@ describe(goalContentWorkflow, () => {
   });
 
   it("writes the first set immediately and starts the following lessons in the background", async () => {
+    mockCourseOutline(4);
     const { goal, user } = await newGoal();
     runOutlinesInline();
 

@@ -2,14 +2,14 @@
 
 import { type LessonStepCheckResult } from "@zoonk/core/lesson-player/contract";
 import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
-import { useEffect, useEffectEvent, useMemo, useRef } from "react";
-import { useLessonPlayer } from "../lesson/lesson-player-context";
+import { useMemo } from "react";
 import { LessonPlayerProvider } from "../lesson/lesson-player-provider";
 import { LessonPlayerShell } from "../lesson/lesson-player-shell";
 import {
   type LessonPlayerAdapters,
   type PlayableLibraryLesson,
 } from "../lesson/lesson-player-types";
+import { PreviewAction } from "./preview-action";
 import { missedAnswer, rightAnswer } from "./preview-answers";
 import { type PreviewState } from "./preview-catalog";
 import { PREVIEW_LEARNER_ID, localAdapters } from "./preview-lesson";
@@ -99,25 +99,6 @@ function previewAdapters({
   };
 }
 
-/** A case's Check moves on in the client (its server check is the last result's Continue). */
-function CheckPreviewAnswer({ enabled }: { enabled: boolean }) {
-  const { actions, screen } = useLessonPlayer();
-  const checked = useRef(false);
-
-  const check = useEffectEvent(
-    screen.step?.kind === "challenge" ? actions.continue : actions.check,
-  );
-
-  useEffect(() => {
-    if (enabled && !checked.current) {
-      checked.current = true;
-      check();
-    }
-  }, [enabled]);
-
-  return null;
-}
-
 export function PlayerPreview({
   lesson,
   state,
@@ -148,7 +129,7 @@ export function PlayerPreview({
         routes={ROUTES}
         viewer={{ learnerId: PREVIEW_LEARNER_ID }}
       >
-        <CheckPreviewAnswer enabled={checks && first.kind !== "hook"} />
+        <PreviewAction action="check" enabled={checks && first.kind !== "hook"} />
         <LessonPlayerShell />
       </LessonPlayerProvider>
     </SpeechPlayerProvider>

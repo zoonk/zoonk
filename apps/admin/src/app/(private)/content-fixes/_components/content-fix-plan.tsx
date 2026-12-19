@@ -2,7 +2,6 @@ import { isDeepStrictEqual } from "node:util";
 import { AdminJson } from "@/components/admin-json";
 import { jsonObjects, textOf } from "@/components/content-words";
 import { toWords } from "@/lib/format";
-import { parseChallengeLessonSpec } from "@zoonk/core/library/challenges/challenge-lesson-spec";
 import { parseStoredLessonSpec } from "@zoonk/core/library/lessons/_utils/stored-lesson-spec";
 import { type StoredChange } from "@zoonk/core/staff/content-fixes/contract";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
@@ -120,7 +119,7 @@ function planPassages(before: Fields, after: Fields): Passage[] {
 }
 
 function normalizedPlan(plan: Fields) {
-  return parseChallengeLessonSpec(plan) ?? parseStoredLessonSpec(plan) ?? plan;
+  return parseStoredLessonSpec(plan) ?? plan;
 }
 
 /** The plan's passages that change, each in context, and the whole plan behind a toggle. */

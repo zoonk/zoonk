@@ -188,7 +188,6 @@ describe("coming back to a lesson", () => {
 
     const place = {
       atMap: false,
-      challenges: [],
       examples: [],
       guesses: [],
       missing: [],

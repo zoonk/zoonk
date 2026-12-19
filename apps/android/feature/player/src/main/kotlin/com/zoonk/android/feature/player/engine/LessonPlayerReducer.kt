@@ -226,21 +226,18 @@ fun reduce(
 
 /** Under a first miss, the learner's first change to their answer does what Try again does. */
 private fun LessonPlayerState.selectAnswer(action: LessonAction.SelectAnswer): LessonPlayerState {
-    if (phase != LessonPhase.Playing || challengeBack > 0) return this
-    if (currentStep?.content is StepContent.Challenge && challengeProgress?.node == null) return this
+    if (phase != LessonPhase.Playing) return this
     val changed = if (answers[action.stepId] == action.answer) this else copy(missedTry = null)
     val answer = action.answer ?: return changed.copy(answers = answers - action.stepId, checkFailed = false, checkIssue = null)
     return changed.copy(answers = answers + (action.stepId to answer))
 }
 
 private fun LessonPlayerState.continueFrom(now: Long): LessonPlayerState {
-    if (challengeBack > 0) return continueChallenge()
     if (phase == LessonPhase.Feedback) return advance(now)
 
     val step = currentStep ?: return this
 
     if (phase != LessonPhase.Playing) return this
-    if (step.kind == StepKind.Challenge) return continueChallenge()
     if (step.isReadStep) return continueReading(now)
 
     return this

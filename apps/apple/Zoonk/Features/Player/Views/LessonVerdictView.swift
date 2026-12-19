@@ -8,19 +8,8 @@ struct ShownVerdict: Equatable {
   /// What the learner sent on this conversation's turns, by the lesson's sentence for each.
   var sentReplies: [String: String] = [:]
 
-  init?(_ state: LessonPlayerState, team: [String] = []) {
+  init?(_ state: LessonPlayerState) {
     guard let step = state.currentStep else { return nil }
-
-    if case .challenge(let content) = step.content {
-      guard case .result(let choice, _) = state.challengeProgress else { return nil }
-      var result = LessonStepResult(
-        isCorrect: choice.verdict == .right, answerText: content.named(choice.text, names: team),
-        correctAnswer: choice.note.example.map { content.named($0, names: team) },
-        feedback: content.named(choice.note.text, names: team))
-      if choice.verdict == .almost { result.score = 0.5 }
-      self.init(step: step, answer: state.currentAnswer, result: result)
-      return
-    }
 
     if state.phase == .playing, state.isSelfCorrecting {
       self.init(step: step, answer: state.currentAnswer, result: nil, fixing: true)
@@ -133,7 +122,7 @@ extension ShownVerdict {
       return .diff(placed)
     }
 
-    if let correct = correctAnswer, step.kind == .challenge || correct.count <= Self.answerLength {
+    if let correct = correctAnswer, correct.count <= Self.answerLength {
       if let written, let parts = AnswerDiff.diff(answer: written, correct: correct) {
         return .diff(parts)
       }
@@ -253,7 +242,6 @@ extension ShownVerdict {
   func reason(language: String?) -> (reason: String?, more: Bool) {
     if isSolution { return (result?.feedback, false) }
     guard let result, !fixing, result.checked || result.isSampleAnswer else { return (nil, false) }
-    if step.kind == .challenge { return (result.feedback, false) }
     // The lesson's reason explains its own reply; beside another right one it reads in Explain.
     if step.kind == .reply, result.isCorrect, result.correctAnswer != nil { return (nil, false) }
     if result.checked, !result.isCorrect, case .activity(let content) = step.content,

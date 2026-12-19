@@ -38,7 +38,6 @@ export function LessonWaitingView({
           exitHref={inSession ? "/today" : (origin ?? "/")}
           initialRequest={request}
           key={request.status === "writing" ? request.generationId : request.status}
-          kind={state?.kind ?? "lesson"}
           lesson={lesson}
           saved={state?.status ?? null}
         />

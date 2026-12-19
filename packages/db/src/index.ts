@@ -102,8 +102,6 @@ export type {
   Step,
   StepExampleLine,
   StepOptionPicture,
-  StepVariant,
-  StepVariantGeneration,
   StudySession,
   StudySessionBlock,
   StudyReminder,
@@ -157,7 +155,6 @@ export {
   SavedMindMapKind,
   SourceKind,
   StepKind,
-  StepVariantKind,
   StudyBlockStatus,
 } from "./generated/prisma/client";
 

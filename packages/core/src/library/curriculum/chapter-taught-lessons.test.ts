@@ -43,12 +43,7 @@ async function tagInOrder({
 }
 
 function loadTaught(skillId: string) {
-  return loadChapterTaughtLessons({
-    skillIds: [skillId],
-    userId: null,
-    withChallenges: true,
-    withToolChapters: true,
-  });
+  return loadChapterTaughtLessons({ skillIds: [skillId], userId: null, withToolChapters: true });
 }
 
 describe(loadChapterTaughtLessons, () => {

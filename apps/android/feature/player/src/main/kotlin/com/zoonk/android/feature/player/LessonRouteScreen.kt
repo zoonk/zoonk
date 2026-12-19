@@ -70,15 +70,12 @@ import com.zoonk.android.feature.mindmaps.item
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonRefusal
-import com.zoonk.android.feature.player.engine.challengeProgress
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.showAttemptInView
-import com.zoonk.android.feature.player.engine.verdict
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonOutline
 import com.zoonk.android.feature.player.model.StepContent
-import com.zoonk.android.feature.player.steps.LocalChallengeTeam
 import com.zoonk.android.feature.savedlessons.LessonBookmark
 import com.zoonk.android.feature.savedlessons.rememberLessonSaves
 import com.zoonk.android.feature.session.StopRef
@@ -291,19 +288,7 @@ internal fun PlayingLesson(
             },
         )
 
-    val hasChallenge = remember(load.lesson) { load.lesson.steps.any { it.content is StepContent.Challenge } }
-    val team =
-        if (hasChallenge) {
-            app.lessonPlayer
-                .challengeTeam(route.lessonId)
-                .collectShown()
-                .value.value
-        } else {
-            null
-        }
-
     val active = state?.takeUnless { it.reviewing }
-    val challenge = active?.challengeProgress
     val missedTry = active?.missedTry
     val result =
         missedTry ?: active?.takeIf { it.phase == LessonPhase.Feedback }?.let { shown ->
@@ -313,15 +298,7 @@ internal fun PlayingLesson(
         result?.attemptId ?: active?.let { shown -> shown.currentStep?.id?.let { Triple(it, shown.round(it), missedTry != null) } }
     // The Solution a learner asked for is no miss to hear, though it counts as one.
     val revealed = (active?.currentStep?.id?.let(active.answers::get) as? LessonAnswer.Activity)?.answer.isRevealed
-    val pickSound =
-        rememberAnswerSounds(
-            if (challenge == null) {
-                result?.isCorrect?.takeUnless { revealed }
-            } else {
-                challenge.result?.let { it.verdict == Verdict.Correct }
-            },
-            if (challenge == null) checkKey else active.currentStep?.id to challenge.screen,
-        )
+    val pickSound = rememberAnswerSounds(result?.isCorrect?.takeUnless { revealed }, checkKey)
     CompositionLocalProvider(
         LocalTutorResources provides resources,
         LocalLessonSpeech provides app.speech,
@@ -332,7 +309,6 @@ internal fun PlayingLesson(
             ExerciseHelp(route.lessonId, app.activityHints.takeIf { state?.quickCheck == null }) {
                 viewModel.dispatch(LessonAction.Hinted(it))
             },
-        LocalChallengeTeam provides team,
         LocalAnswerPick provides pickSound,
     ) {
         val saveReport = rememberSaveFailureReport(app, "lesson-end")

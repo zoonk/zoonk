@@ -1,7 +1,7 @@
 import { textOf } from "@/components/content-words";
 import { ScreenWords, screenKindLabel } from "@/components/screen-words";
 import { StateMark } from "@/components/state-mark";
-import { formatCount, toWords } from "@/lib/format";
+import { formatCount } from "@/lib/format";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -85,7 +85,6 @@ function ScreenBody({
   quotes,
   screen,
   snapshot,
-  variant,
 }: {
   className?: string;
   context: ScreenContext;
@@ -94,20 +93,17 @@ function ScreenBody({
   quotes?: boolean;
   screen: SnapshotScreen;
   snapshot: ScreenSnapshot;
-  variant?: SnapshotScreen["variants"][number];
 }) {
   return (
     <div className={cn("flex flex-col gap-3 text-sm leading-6", className)}>
       <ScreenWords
-        content={variant ? variant.content : screen.content}
+        content={screen.content}
         kind={screen.kind}
         lang={context.lang}
         {...vocabularyOf(snapshot, screen)}
       />
-      {!variant && <ScreenAttachments context={context} proposed={proposed} screen={screen} />}
-      {!variant && quotes && (
-        <ScreenQuoteLines context={context} proposed={proposed} screen={screen} />
-      )}
+      <ScreenAttachments context={context} proposed={proposed} screen={screen} />
+      {quotes && <ScreenQuoteLines context={context} proposed={proposed} screen={screen} />}
     </div>
   );
 }
@@ -139,33 +135,12 @@ function RowHeader({
   );
 }
 
-function ScreenComparison({
-  context,
-  row,
-  variant,
-}: {
-  context: ScreenContext;
-  row: ChangedRow;
-  variant?: ChangedRow["variants"][number];
-}) {
+function ScreenComparison({ context, row }: { context: ScreenContext; row: ChangedRow }) {
   const { after, before } = context.change;
 
   const sides = [
-    {
-      label: "Before",
-      quotes: row.quotes,
-      screen: row.before,
-      snapshot: before,
-      variant: variant?.before,
-    },
-    {
-      label: "After",
-      proposed: true,
-      quotes: row.quotes,
-      screen: row.screen,
-      snapshot: after,
-      variant: variant?.after,
-    },
+    { label: "Before", quotes: row.quotes, screen: row.before, snapshot: before },
+    { label: "After", proposed: true, quotes: row.quotes, screen: row.screen, snapshot: after },
   ];
 
   return (
@@ -269,15 +244,7 @@ export function ShownRow({
               Changes the right answer
             </StateMark>
           )}
-          {(row.baseChanged || row.quotes) && <ScreenComparison context={context} row={row} />}
-          {row.variants.map((edit) => (
-            <div className="flex flex-col gap-1" key={edit.after.id}>
-              <p className="text-muted-foreground text-xs leading-5 font-medium">
-                {`${toWords(edit.after.kind)} version${FACT_SEPARATOR}${edit.after.key}`}
-              </p>
-              <ScreenComparison context={context} row={row} variant={edit} />
-            </div>
-          ))}
+          <ScreenComparison context={context} row={row} />
           <IdeaLine context={context} screen={row.screen} />
         </RowFrame>
       );

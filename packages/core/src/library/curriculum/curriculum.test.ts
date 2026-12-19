@@ -281,12 +281,7 @@ describe(saveOutlineChapter, () => {
     ]);
 
     expect(tags.map((tag) => tag.skillId)).toStrictEqual([goalSkill.id]);
-    expect(saved.lessonIds).toHaveLength(3);
-
-    expect(lessons.find((lesson) => lesson.id === saved.lessonIds[2])).toMatchObject({
-      specStatus: "completed",
-      title: `Challenge: Forces ${word}`,
-    });
+    expect(saved.lessonIds).toHaveLength(2);
 
     const netForce = lessons.find((lesson) => lesson.title === `Net force ${word}`);
 
@@ -367,7 +362,7 @@ describe(saveOutlineChapter, () => {
       lessons.find((lesson) => lesson.title === title)?.skills.map((entry) => entry.skillId);
 
     expect(sharedSkills).toHaveLength(1);
-    expect(saved.lessonIds).toHaveLength(4);
+    expect(saved.lessonIds).toHaveLength(3);
 
     expect(skillIdsOf(lessonTitles[0] ?? "")).toStrictEqual(
       expect.arrayContaining([goalSkill.id, sharedSkills[0]?.id]),
@@ -415,12 +410,11 @@ describe(saveOutlineChapter, () => {
 
     const titleOf = (id: string | undefined) => lessons.find((lesson) => lesson.id === id)?.title;
 
-    expect(saved.lessonIds.slice(0, 4).map((id) => titleOf(id))).toStrictEqual([
+    expect(saved.lessonIds.map((id) => titleOf(id))).toStrictEqual([
       ...titles,
       `Notice of assessment ${word}`,
     ]);
 
-    expect(saved.lessonIds).toHaveLength(5);
     expect(sharedSkills).toHaveLength(1);
 
     expect(
@@ -497,7 +491,7 @@ describe(saveOutlineChapter, () => {
       workflowRunId: randomUUID(),
     });
 
-    expect(saved.lessonIds).toHaveLength(2);
+    expect(saved.lessonIds).toHaveLength(1);
     expect(generateSearchTerms).not.toHaveBeenCalled();
   });
 

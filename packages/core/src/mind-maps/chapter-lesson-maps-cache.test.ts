@@ -10,7 +10,6 @@ import { describe, expect, it } from "vitest";
 import { type CacheWrapper, compileCachedModule } from "../_test-utils/compiled-cache";
 import * as cacheTags from "../cache/tags";
 import * as lessonMarks from "../lesson-player/_utils/lesson-marks";
-import * as challengeSpec from "../library/challenges/challenge-lesson-spec";
 import { completeLessonContent } from "../library/generation/lesson-generation-state";
 import * as lessonMap from "../library/lessons/lesson-map";
 import { type getChapterLessonMaps } from "./_utils/chapter-lesson-maps";
@@ -43,7 +42,6 @@ async function compileForMain(cache: CacheWrapper) {
     imports: {
       "../../cache/tags": cacheTags,
       "../../lesson-player/_utils/lesson-marks": lessonMarks,
-      "../../library/challenges/challenge-lesson-spec": challengeSpec,
       "../../library/lessons/lesson-map": lessonMap,
       "@zoonk/db": database,
       "next/cache": { cacheLife, cacheTag },

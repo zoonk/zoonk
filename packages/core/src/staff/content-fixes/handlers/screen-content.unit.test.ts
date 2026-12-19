@@ -1,6 +1,5 @@
 import { type StepKind } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
-import { challengeCaseFixture } from "@zoonk/testing/fixtures/challenge-contents";
 import { describe, expect, it } from "vitest";
 import {
   censoLiteracyTable,
@@ -44,15 +43,6 @@ describe(screenContentProblem, () => {
         fields: { ...activityContentFixtures.chartReader.fields, yLabel: credit },
       },
     ],
-    ["challenge text", "challenge", { ...challengeCaseFixture(), mission: credit }],
-    [
-      "a challenge decision's chart title",
-      "challenge",
-      {
-        ...challengeCaseFixture(),
-        nodes: challengeCaseFixture().nodes.map((node) => ({ ...node, visual: creditedChart })),
-      },
-    ],
   ] satisfies [string, StepKind, unknown][])(
     "refuses a visible credit in %s",
     (_place, kind, value) => {
@@ -61,27 +51,6 @@ describe(screenContentProblem, () => {
       );
     },
   );
-
-  it("refuses a hand-edited figure on a challenge decision", () => {
-    const challenge = challengeCaseFixture();
-    const [first, ...rest] = challenge.nodes;
-    const before = toJson({ ...challenge, nodes: [{ ...first, visual }, ...rest] });
-
-    const changed = {
-      ...visual,
-      series: [{ name: "Taxa de alfabetização", values: [47, 85.79, 96.55] }],
-    };
-
-    const content = toJson({ ...challenge, nodes: [{ ...first, visual: changed }, ...rest] });
-
-    expect(
-      screenContentProblem({ before, content: before, kind: "challenge", tables: [] }),
-    ).toBeNull();
-
-    expect(screenContentProblem({ before, content, kind: "challenge", tables })).toStrictEqual(
-      expect.stringContaining("differ from what table"),
-    );
-  });
 
   it("refuses a replacement chart that names a source without its table", () => {
     const cited = { ...visual, drawnFrom: null };
@@ -117,25 +86,25 @@ describe(redrawTableReads, () => {
   const table = censoLiteracyTable();
   const chart = explanation(visual);
 
-  const olderChart = explanation({
+  const olderVisual = {
     ...visual,
     drawnFrom: { observations: [], sourceHash: "old", table: table.id },
-  });
+  };
 
   it("keeps a cited screen's citation once it first draws from a table", () => {
     expect(
-      redrawTableReads({ after: [chart], before: [], citedSourceId: page, reads: [], tables }),
+      redrawTableReads({ after: chart, before: null, citedSourceId: page, reads: [], tables }),
     ).toStrictEqual([
       { contentHash: null, sourceId: page },
       { contentHash: table.sourceHash, sourceId: table.sourceId },
     ]);
   });
 
-  it("reads a table at any version when the screen and a variant draw different ones", () => {
+  it("reads a table at any version when two visuals draw different versions", () => {
     expect(
       redrawTableReads({
-        after: [olderChart, chart],
-        before: [olderChart, olderChart],
+        after: { explore: { data: visual }, visual: olderVisual },
+        before: explanation(olderVisual),
         citedSourceId: null,
         reads: [
           { contentHash: "old", sourceId: table.sourceId },

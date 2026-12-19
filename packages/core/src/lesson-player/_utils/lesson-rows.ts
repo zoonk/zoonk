@@ -3,7 +3,6 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { citedSourceSelect } from "../../library/sources/source-citation";
-import { withLearnerVersionRows } from "../../library/variants/learner-versions";
 
 export const playableStepInclude = {
   mediaAsset: true,
@@ -73,7 +72,7 @@ export async function findCompletionLesson({
 }: Parameters<typeof lessonVersion>[0]) {
   const query = lessonVersion({ lessonId, userId, version });
 
-  const lesson = await prisma.lesson.findFirst({
+  return prisma.lesson.findFirst({
     select: {
       id: true,
       identityKey: true,
@@ -83,22 +82,13 @@ export async function findCompletionLesson({
       skills: { select: { skillId: true } },
       steps: {
         ...query.steps,
-        include: { mediaAsset: true, variants: { select: { id: true, stepId: true } } },
+        include: { mediaAsset: true },
         omit: { marks: true, stagedItem: true },
       },
       targetLanguage: true,
     },
     where: query.where,
   });
-
-  if (!lesson || !lesson.steps.some((step) => step.variants.length > 0)) {
-    return lesson;
-  }
-
-  return {
-    ...lesson,
-    steps: await withLearnerVersionRows({ lessonId, rows: lesson.steps, userId }),
-  };
 }
 
 /** An explicit version serves its original screens even after replacement; null uses the current published version. */
@@ -113,7 +103,7 @@ export async function findPlayableLessonRow({
 }) {
   const query = lessonVersion({ lessonId, userId, version });
 
-  const lesson = await prisma.lesson.findFirst({
+  return prisma.lesson.findFirst({
     include: {
       planItems: ownExplanationItems(userId),
       skills: { select: { skillId: true } },
@@ -122,10 +112,6 @@ export async function findPlayableLessonRow({
     omit: { spec: true, summary: true },
     where: query.where,
   });
-
-  return lesson
-    ? { ...lesson, steps: await withLearnerVersionRows({ lessonId, rows: lesson.steps, userId }) }
-    : null;
 }
 
 export async function findOpenedVersion({
@@ -161,18 +147,16 @@ export async function findPlayableStepRows({
   stepIds,
   tx = prisma,
   userId,
-  learnerVersions = true,
 }: {
   stepIds: readonly string[];
   tx?: TransactionClient;
   userId: string;
-  learnerVersions?: boolean;
 }) {
   if (stepIds.length === 0) {
     return [];
   }
 
-  const rows = await tx.step.findMany({
+  return tx.step.findMany({
     include: {
       ...playableStepInclude,
       lesson: {
@@ -192,24 +176,6 @@ export async function findPlayableStepRows({
     },
     where: { id: { in: [...stepIds] }, lesson: libraryRowsVisibleTo(userId) },
   });
-
-  if (!learnerVersions) {
-    return rows;
-  }
-
-  const lessonIds = [...new Set(rows.map((row) => row.lessonId))];
-
-  const groups = await Promise.all(
-    lessonIds.map((lessonId) =>
-      withLearnerVersionRows({
-        lessonId,
-        rows: rows.filter((row) => row.lessonId === lessonId),
-        userId,
-      }),
-    ),
-  );
-
-  return groups.flat();
 }
 
 export async function findPlayableStepRow({ stepId, userId }: { stepId: string; userId: string }) {

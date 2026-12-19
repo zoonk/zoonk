@@ -1,6 +1,5 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { CHALLENGE_DECISIONS } from "../library/challenges/challenge-graph";
 import { idSchema } from "../library/steps/contract/content-schemas";
 
 const MAX_SCREENS = 100;
@@ -19,13 +18,6 @@ const example = z
     id: "LessonPlaceExample",
   });
 
-const challenge = z
-  .strictObject({ choiceIds: z.array(idSchema).max(CHALLENGE_DECISIONS.max), stepId: uuidSchema() })
-  .meta({
-    description: "Confirmed decisions in order, empty after the introduction",
-    id: "LessonPlaceChallenge",
-  });
-
 const missing = z
   .strictObject({ pictureReady: z.boolean(), stepId: uuidSchema() })
   .meta({
@@ -35,9 +27,8 @@ const missing = z
   });
 
 export const lessonPlaceSchema = z
-  .strictObject({
+  .object({
     atMap: z.boolean().describe("Whether the learner reached the lesson map"),
-    challenges: z.array(challenge).max(MAX_SCREENS),
     examples: z.array(example).max(MAX_SCREENS),
     guesses: z.array(guess).max(MAX_SCREENS),
     missing: z.array(missing).max(MAX_SCREENS),
@@ -50,6 +41,7 @@ export const lessonPlaceSchema = z
     stepId: uuidSchema().describe("The furthest screen reached in the lesson"),
   })
   .meta({
+    additionalProperties: false,
     description:
       "Unscored progress across unfinished sittings this week. Saved answers take precedence.",
     id: "LessonPlace",

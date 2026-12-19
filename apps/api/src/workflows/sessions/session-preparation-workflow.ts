@@ -17,13 +17,11 @@ import { loadGoalCurriculumStep } from "../goals/steps/goal-curriculum-steps";
 import { endLessonsAskStep } from "../goals/steps/goal-lookahead-steps";
 import { startChallengeQuestions } from "./challenge-question-starts";
 import { prepareExampleLines } from "./prepare-example-lines";
-import { prepareFieldChallenge } from "./prepare-field-challenge";
 import {
   type PlanLessonPreparationInput,
   outlineAndReselect,
   selectPlanLessons,
 } from "./prepare-plan-lessons";
-import { listFieldChallengeTargetsStep } from "./steps/field-challenge-steps";
 import { writeLanguageCalls } from "./steps/language-call-steps";
 import {
   type ClaimQuestions,
@@ -58,16 +56,10 @@ async function preparePersonalLayer({
   const context = { analytics, workflowRunId };
   const field = await readGoalField({ ...context, goalId });
 
-  const [fieldItems, challenges] = field
-    ? await Promise.all([
-        listLessonFieldItemTargetsStep({ field, lessonIds }),
-        listFieldChallengeTargetsStep({ field, lessonIds }),
-      ])
-    : [[], []];
+  const fieldItems = field ? await listLessonFieldItemTargetsStep({ field, lessonIds }) : [];
 
   await settle("personalLayer", [
     ...fieldItems.map((target) => prepareSkillFieldItems({ ...context, target })),
-    ...challenges.map((target) => prepareFieldChallenge({ ...context, target })),
     prepareExampleLines({ lessonIds, userId }),
   ]);
 }

@@ -5,7 +5,6 @@ import { prisma } from "@zoonk/db";
 const provenanceTables = [
   "lessons",
   "steps",
-  "stepVariants",
   "items",
   "skills",
   "chapters",
@@ -34,7 +33,6 @@ export const listProvenanceCounts = cacheAdminData(async (periodDays: number) =>
     provenance AS (
       SELECT 'lessons' AS "table", model, prompt_version, generated_at FROM library_lessons
       UNION ALL SELECT 'steps', model, prompt_version, generated_at FROM library_steps
-      UNION ALL SELECT 'stepVariants', model, prompt_version, generated_at FROM step_variants
       UNION ALL SELECT 'items', model, prompt_version, generated_at FROM items
       UNION ALL SELECT 'skills', model, prompt_version, generated_at FROM skills
       UNION ALL SELECT 'chapters', model, prompt_version, generated_at FROM library_chapters

@@ -10,7 +10,6 @@ import { getActivityExpected } from "../library/activities/activity-expected";
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
 import { matchActivityCredit } from "../library/activities/match-attempts";
 import { timelineOrder } from "../library/activities/templates/_utils/timeline";
-import { gradeChallengePath } from "../library/challenges/challenge-run";
 import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-schema";
 import { fillBlankSentence } from "../player/contracts/check-answer";
 import { checkStepAnswer } from "../player/contracts/check-step-answer";
@@ -145,25 +144,6 @@ function gradeActivity({
   };
 }
 
-function gradeChallenge({
-  answer,
-  step,
-}: Grade<"challenge"> & { step: PlayableTeachingStepOf<"challenge"> }): GradedStepAnswer | null {
-  const result = gradeChallengePath(step.content, answer.choiceIds);
-
-  if (!result) {
-    return null;
-  }
-
-  return {
-    answerText: result.steps.map((item) => item.choice.text).join(" → "),
-    correctAnswer: null,
-    expected: null,
-    feedback: result.ending.outcome,
-    isCorrect: result.isCorrect,
-  };
-}
-
 function findOptionText(
   options: readonly { id: string; text?: string; prompt?: string }[],
   optionId: string,
@@ -206,7 +186,7 @@ function describeExerciseAnswer({
 }
 
 function isExerciseAnswer(answer: LessonStepAnswer): answer is SelectedAnswer & LessonStepAnswer {
-  return !["activity", "challenge", "check", "spokenAnswer", "typedAnswer"].includes(answer.kind);
+  return !["activity", "check", "spokenAnswer", "typedAnswer"].includes(answer.kind);
 }
 
 function gradeExercise({
@@ -298,10 +278,6 @@ export function gradeStepAnswer({
     }
 
     return gradeActivity({ answer, language, step });
-  }
-
-  if (step.kind === "challenge") {
-    return answer.kind === "challenge" ? gradeChallenge({ answer, step }) : null;
   }
 
   if (step.kind === "spokenAnswer") {

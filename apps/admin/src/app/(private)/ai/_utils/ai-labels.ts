@@ -11,7 +11,6 @@ export const provenanceTableLabels: Record<ProvenanceTable, string> = {
   planChanges: "Plan changes",
   skills: "Skills",
   sourceChangeNotices: "Source change notices",
-  stepVariants: "Lesson screen variants",
   steps: "Lesson screens",
 };
 

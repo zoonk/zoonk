@@ -6,7 +6,6 @@ import { type PathBlock, listPathStages } from "../plans/path/path-stages";
 import { findBlockPlace, findCurrentBlock } from "../stops/_utils/current-block";
 import { getDueLongTask } from "../stops/_utils/due-long-task";
 import { type PathFacts, countStudied, loadPathFacts } from "../stops/_utils/path-facts";
-import { loadWindowChallenges } from "./_utils/window-challenges";
 import { getLearnerTier } from "./learner-lookahead";
 import {
   NOTHING_TO_PREPARE,
@@ -83,11 +82,7 @@ export async function listGoalPreparation({
     ({ lessons }) => lessons.find((item) => isTodo(item))?.lessonId ?? [],
   );
 
-  const challenges = guest
-    ? []
-    : await loadWindowChallenges({ goalId, lessonIds: [...soonLessons, ...laterLessons], userId });
-
-  const soon = [...new Set([...soonLessons, ...challenges])];
+  const soon = [...new Set(soonLessons)];
   const later = laterLessons.filter((lessonId) => !soon.includes(lessonId));
   const plannedLessonIds = [...soon, ...later];
   const states = await getLessonGenerationStates(plannedLessonIds);

@@ -179,7 +179,6 @@ export function getTutorQuoteText(step: PlayableLibraryStep): string | null {
     case "explanation":
     case "workedExample":
       return step.content.title ? shorten(step.content.title) : null;
-    case "challenge":
     case "summary":
       return null;
     default:

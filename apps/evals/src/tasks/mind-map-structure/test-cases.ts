@@ -34,7 +34,7 @@ export const TEST_CASES = [
   mapCase({
     id: "pt-spring-security-access",
     notes:
-      "Seven lessons, the last a challenge with no screens of its own: the branches follow the six teaching lessons in order (filter chains, authentication versus authorization, request rules, roles and authorities, method security, least privilege), and every annotation or method the map names (hasRole, @PreAuthorize, permitAll) is one the lessons teach",
+      "The branches follow the six teaching lessons in order (filter chains, authentication versus authorization, request rules, roles and authorities, method security, least privilege), and every annotation or method the map names (hasRole, @PreAuthorize, permitAll) is one the lessons teach",
     production: true,
   }),
   mapCase({

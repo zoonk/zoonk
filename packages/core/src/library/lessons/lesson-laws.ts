@@ -1,6 +1,5 @@
 import "server-only";
 import { type SourceGetPayload, type TransactionClient, prisma } from "@zoonk/db";
-import { isChallengeIdentityKey } from "../challenges/challenge-lesson-spec";
 import { SOURCED_PLAN_KEY } from "../curriculum/save-lesson-specs";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { isSecondTakeIdentityKey } from "../second-takes/second-take-identity";
@@ -46,7 +45,6 @@ type LessonToCheck = NonNullable<Awaited<ReturnType<typeof findLessonToCheck>>>;
 function skipsLawResearch(lesson: LessonToCheck): boolean {
   return (
     lesson.targetLanguage !== null ||
-    isChallengeIdentityKey(lesson.identityKey) ||
     isSecondTakeIdentityKey(lesson.identityKey) ||
     Boolean(lesson.homeChapter?.homeCourse?.productId)
   );

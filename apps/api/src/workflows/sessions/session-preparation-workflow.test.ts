@@ -3,7 +3,6 @@ import { prisma } from "@zoonk/db";
 import { markPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -59,65 +58,6 @@ describe("session preparation records admission for its children", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.useRealTimers();
-  });
-
-  it("starts the chapter challenge early at the soon tier under the same manifest", async () => {
-    const { goal, lesson, plan, user } = await sessionWithLesson();
-    const chapter = await libraryChapterFixture();
-    await prisma.lesson.update({ data: { homeChapterId: chapter.id }, where: { id: lesson.id } });
-
-    const challenge = await libraryLessonFixture({
-      homeChapterId: chapter.id,
-      identityKey: `challenge:${chapter.id}`,
-    });
-
-    await planItemFixture({ lessonId: challenge.id, planId: plan.id, position: 10 });
-
-    await sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id });
-
-    expect(start).toHaveBeenCalledWith(lessonContentWorkflow, [
-      expect.objectContaining({
-        lessonId: challenge.id,
-        planManifest: expect.objectContaining({
-          targets: [
-            expect.objectContaining({ lessonId: lesson.id }),
-            expect.objectContaining({ lessonId: challenge.id }),
-          ],
-        }),
-      }),
-    ]);
-  });
-
-  it("does not start or poll a private challenge placement has not admitted", async () => {
-    const { goal, lesson, plan, user } = await sessionWithLesson();
-    const chapter = await libraryChapterFixture();
-
-    await Promise.all([
-      prisma.lesson.update({
-        data: { contentStatus: "completed", homeChapterId: chapter.id },
-        where: { id: lesson.id },
-      }),
-      prisma.goal.update({
-        data: { details: { purpose: "work", role: "ICU nurse" } },
-        where: { id: goal.id },
-      }),
-    ]);
-
-    const challenge = await libraryLessonFixture({
-      homeChapterId: chapter.id,
-      identityKey: `challenge:${chapter.id}`,
-      ownerId: user.id,
-      visibility: "private",
-    });
-
-    await planItemFixture({ lessonId: challenge.id, planId: plan.id, position: 10 });
-
-    await expect(
-      sessionPreparationWorkflow({ goalId: goal.id, lessonsAskedAt: null, userId: user.id }),
-    ).resolves.toMatchObject({ lessonIds: [] });
-
-    expect(start).not.toHaveBeenCalledWith(lessonContentWorkflow, expect.anything());
-    expect(sleep).not.toHaveBeenCalled();
   });
 
   it("personalizes the current block's written lessons without waiting for the next block's", async () => {

@@ -18,7 +18,6 @@ import {
   lessonPlaceInputSchema,
   lessonPlaceResultSchema,
 } from "@zoonk/core/lesson-player/lesson-place-contract";
-import { challengeTeamSchema } from "@zoonk/core/library/challenges/challenge-team";
 import {
   lessonFitSchema,
   libraryLessonProgressSchema,
@@ -57,26 +56,6 @@ export const libraryLessonPaths = {
       },
       security: OPTIONAL_AUTHENTICATION_SECURITY,
       summary: "Get a Library lesson to play",
-      tags: ["Library lessons"],
-    },
-  },
-  "/library/lessons/{lessonId}/challenge-team": {
-    get: {
-      description:
-        "The colleagues in a challenge for the learner or guest: up to four names, kept with the plan the lesson is in (or the active goal's plan) so the same people show up across the course. Without a team saved with the plan, it's picked from the plan with names in the lesson's language, the same every time; reading it never saves anything. A challenge's `team` slots map to `members` in order, skipping the AI assistant, which goes by its role; replace `{{slotId}}` in the case's text with each slot's name.",
-      operationId: "getChallengeTeam",
-      requestParams: { path: lessonPathParamsSchema },
-      responses: {
-        "200": {
-          content: { "application/json": { schema: challengeTeamSchema } },
-          description: "The learner's team",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
-      summary: "Get the team for a lesson's challenge",
       tags: ["Library lessons"],
     },
   },

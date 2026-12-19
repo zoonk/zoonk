@@ -1,13 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { challengePlanFixture } from "@zoonk/ai/tasks/challenge/_test-utils/challenge-plan";
-import { draftEmptyScript } from "@zoonk/ai/tasks/challenge/assemble-challenge-case";
-import { generateChallengePlan } from "@zoonk/ai/tasks/challenge/challenge-plan";
-import { generateChallengeScript } from "@zoonk/ai/tasks/challenge/challenge-script";
 import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { judgePicture } from "@zoonk/ai/tasks/lesson-spec/picture-need";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
-import { checkChallengeQuality } from "@zoonk/ai/tasks/quality/challenge-quality-check";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { trackSystemEvent } from "@zoonk/core/analytics/server";
 import { getLessonGenerationState } from "@zoonk/core/library/generation/lesson-generation-state";
@@ -757,42 +752,6 @@ describe(lessonContentWorkflow, () => {
       name: "Generation Failed",
       properties: { content_kind: "lesson", model: null, task: "lesson-content" },
     });
-  });
-
-  it("writes a chapter's challenge with the case writer, without a spec step or pictures", async () => {
-    const chapter = await libraryChapterFixture();
-
-    const lesson = await libraryLessonFixture({
-      homeChapterId: chapter.id,
-      spec: {
-        kind: "challenge",
-        skills: [{ description: null, name: "Judge whether a gap is chance" }],
-      },
-      specStatus: "completed",
-    });
-
-    vi.mocked(generateChallengePlan).mockResolvedValue(taskResult(challengePlanFixture()));
-
-    vi.mocked(generateChallengeScript).mockResolvedValue(
-      taskResult(draftEmptyScript(challengePlanFixture())),
-    );
-
-    vi.mocked(checkChallengeQuality).mockResolvedValue(taskResult({ findings: [] }));
-
-    await expect(lessonContentWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
-      lessonId: lesson.id,
-      status: "ready",
-    });
-
-    await expect(
-      prisma.step.findMany({ select: { kind: true }, where: { lessonId: lesson.id } }),
-    ).resolves.toStrictEqual([{ kind: "challenge" }]);
-
-    await expect(prisma.lessonSkill.count({ where: { lessonId: lesson.id } })).resolves.toBe(0);
-
-    expect(generateLessonSpec).not.toHaveBeenCalled();
-    expect(writeLessonDraft).not.toHaveBeenCalled();
-    expect(start).not.toHaveBeenCalled();
   });
 
   it("reports a lesson that no longer exists", async () => {

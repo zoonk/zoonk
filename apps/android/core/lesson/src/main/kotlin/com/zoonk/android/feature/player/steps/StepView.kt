@@ -16,12 +16,10 @@ import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
-import com.zoonk.android.feature.player.engine.challengeProgress
 import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.engine.isOwnPictureDrawing
 import com.zoonk.android.feature.player.engine.isRequiredPictureDrawing
 import com.zoonk.android.feature.player.engine.lessonMap
-import com.zoonk.android.feature.player.engine.pickChallengeChoice
 import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.LanguageStepView
 import com.zoonk.android.feature.player.language.LessonLanguage
@@ -186,10 +184,6 @@ fun StepView(
                 ActivityView(step, content, answer, result, state, actions, navigator, part)
             }
 
-            is StepContent.Challenge -> {
-                ChallengeView(content.content, state, actions, part)
-            }
-
             is StepContent.Language -> {
                 LanguageStepView(
                     content,
@@ -209,7 +203,7 @@ fun StepView(
         }
     }
 
-    if (part.showsScreen && !checked && step.kind != StepKind.Challenge && !step.isLanguageStep) step.citation?.let { LessonCitation(it) }
+    if (part.showsScreen && !checked && !step.isLanguageStep) step.citation?.let { LessonCitation(it) }
 }
 
 val LessonStep.hasPassage: Boolean
@@ -313,13 +307,6 @@ fun keyPick(
     if (step.isRequiredPictureDrawing) return null
 
     val content = step.content
-    if (content is StepContent.Challenge) {
-        if (state.challengeBack > 0) return null
-        val progress = state.challengeProgress ?: return null
-        val choice = progress.node?.choices?.getOrNull(index) ?: return null
-        return KeyPick(pickChallengeChoice(choice.id.takeUnless { it == progress.pick?.id }, progress.confirmed))
-    }
-
     val answer =
         when (content) {
             is StepContent.Check -> {

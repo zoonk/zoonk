@@ -44,7 +44,6 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   SourceChangeNotice: "Source notice",
   Step: "Screen",
   StepSource: "Screen citations",
-  StepVariant: "Screen version",
   TargetCutoff: "Target cutoff",
   TutorSharedAnswer: "Shared tutor answer",
   Word: "Word",

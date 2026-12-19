@@ -19,13 +19,6 @@ import com.zoonk.api.models.LessonStepCitation
 import com.zoonk.api.models.PlayableLibraryStepActivityContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelImage
 import com.zoonk.api.models.PlayableLibraryStepActivityMinTolerance
-import com.zoonk.api.models.PlayableLibraryStepChallengeContent
-import com.zoonk.api.models.PlayableLibraryStepChallengeContentEndingsInner
-import com.zoonk.api.models.PlayableLibraryStepChallengeContentNodesInner
-import com.zoonk.api.models.PlayableLibraryStepChallengeContentNodesInnerChoicesInner
-import com.zoonk.api.models.PlayableLibraryStepChallengeContentNodesInnerChoicesInnerRepliesInner
-import com.zoonk.api.models.PlayableLibraryStepChallengeContentNodesInnerChoicesInnerTimeJumpPanel
-import com.zoonk.api.models.PlayableLibraryStepChallengeContentTeamInner
 import com.zoonk.api.models.PlayableLibraryStepCheckContent
 import com.zoonk.api.models.PlayableLibraryStepCheckContentBasis
 import com.zoonk.api.models.PlayableLibraryStepCheckContentOptionsInner
@@ -50,13 +43,6 @@ typealias ChoiceCheck = ActivityCheckChoice
 typealias InteractionCheck = ActivityCheckInteraction
 typealias NumericCheck = ActivityCheckNumeric
 typealias ActivityTolerance = PlayableLibraryStepActivityMinTolerance
-typealias ChallengeStepContent = PlayableLibraryStepChallengeContent
-typealias ChallengeNode = PlayableLibraryStepChallengeContentNodesInner
-typealias ChallengeChoice = PlayableLibraryStepChallengeContentNodesInnerChoicesInner
-typealias ChallengeEnding = PlayableLibraryStepChallengeContentEndingsInner
-typealias ChallengeSlot = PlayableLibraryStepChallengeContentTeamInner
-typealias ChallengeMessage = PlayableLibraryStepChallengeContentNodesInnerChoicesInnerRepliesInner
-typealias ChallengePanel = PlayableLibraryStepChallengeContentNodesInnerChoicesInnerTimeJumpPanel
 typealias CheckStepContent = PlayableLibraryStepCheckContent
 typealias CheckOption = PlayableLibraryStepCheckContentOptionsInner
 typealias ExplanationStepContent = PlayableLibraryStepExplanationContent
@@ -81,7 +67,6 @@ typealias PictureDescription = PlayableLibraryStepActivityContentFormulaModelIma
 
 enum class StepKind {
     Activity,
-    Challenge,
     Check,
     Explanation,
     Hook,
@@ -125,12 +110,6 @@ sealed interface StepContent {
         val codeLanguage: CodeLanguageDescriptor? = null,
     ) : StepContent {
         override val kind get() = StepKind.Activity
-    }
-
-    data class Challenge(
-        val content: ChallengeStepContent,
-    ) : StepContent {
-        override val kind get() = StepKind.Challenge
     }
 
     data class Check(

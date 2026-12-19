@@ -28,15 +28,7 @@ export async function readLessonRepairBase(
       jsonb_agg(
         jsonb_build_array(
           step.id, step.position, step.kind, step.contract_version, step.content,
-          step.skill_id, step.item_id, step.word_id, step.sentence_id,
-          (
-            SELECT jsonb_agg(
-              jsonb_build_array(variant.kind, variant.key, variant.contract_version, variant.content)
-              ORDER BY variant.kind, variant.key
-            )
-            FROM step_variants AS variant
-            WHERE variant.step_id = step.id
-          )
+          step.skill_id, step.item_id, step.word_id, step.sentence_id
         ) ORDER BY step.position
       )
     )::text) AS fingerprint

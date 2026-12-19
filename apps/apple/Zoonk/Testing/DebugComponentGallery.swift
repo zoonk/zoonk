@@ -4,10 +4,10 @@
   /// `ZOONK_DEBUG_GALLERY=1` opens every color role and shared piece in one scroll, the native side
   /// of main's `/design` and Android's `GalleryActivity`, to check light, dark, more contrast,
   /// accessibility sizes and right to left in a few screenshots. `=buttons`, `=lists` and the other
-  /// section names open at that section; `=challenge` plays a prediction case; `=composer` opens
-  /// the buddy's composer, ready to type in; `=today` a goal's set, its review, the missions and the
-  /// week as Today lists them; `=unitPlan` (`=unitPlanDone`) a unit whose plan leaves
-  /// lessons out (one of them done); `=plainResult` a set of questions with no duel, just finished.
+  /// section names open at that section; `=composer` opens the buddy's composer, ready to type
+  /// in; `=today` a goal's set, its review, the missions and the week as Today lists them;
+  /// `=unitPlan` (`=unitPlanDone`) a unit whose plan leaves lessons out (one of them done);
+  /// `=plainResult` a set of questions with no duel, just finished.
   struct DebugComponentGallery: ViewModifier {
     /// Also a launch argument (`-ZOONK_DEBUG_GALLERY lists`), which device tools can pass.
     private let section = debugLaunchValue("ZOONK_DEBUG_GALLERY")
@@ -22,8 +22,6 @@
               DebugLimits()
             } else if section == "rowStack" {
               DebugRowStack()
-            } else if section == "challenge" {
-              DebugChallenge()
             } else if section == "plainResult" {
               DebugPlainCheckpointResult()
             } else if section == "duelHit" || section == "duelBlocked" {
@@ -47,8 +45,7 @@
             } else if section == "unitPlan" || section == "unitPlanDone" {
               DebugUnitPlan(doneLeftOut: section == "unitPlanDone")
             } else if let writing = DebugLessonWait.writing(section) {
-              DebugLessonWait(
-                writing: writing, kind: section.hasPrefix("challenge") ? .challenge : .lesson)
+              DebugLessonWait(writing: writing)
             } else {
               ComponentGallery(start: section)
             }
@@ -1089,31 +1086,27 @@
   /// a lesson's wait as the player shows it, with a run's first minute already reported.
   private struct DebugLessonWait: View {
     let writing: LessonPlayerStore.LessonWriting
-    let kind: LessonWaitWords
 
-    /// `lessonWait`, `lessonUnwritten`, `lessonFailed`, `lessonSetAside`, or `challenge` in place of
-    /// `lesson` for a challenge's words.
     static func writing(_ section: String) -> LessonPlayerStore.LessonWriting? {
-      switch section.replacing(/^(lesson|challenge)/, with: "") {
-      case "Wait": .writing
-      case "Unwritten": .notStarted
-      case "Failed": .failed
-      case "SetAside": .setAside
-      case "Refused": .refused(DebugLessonGate.refusal())
+      switch section {
+      case "lessonWait": .writing
+      case "lessonUnwritten": .notStarted
+      case "lessonFailed": .failed
+      case "lessonSetAside": .setAside
+      case "lessonRefused": .refused(DebugLessonGate.refusal())
       default: nil
       }
     }
 
     /// `reported` of the lesson's events: planning started, planning finished, writing started.
-    static func sample(reported: Int, kind: LessonWaitWords = .lesson) -> GenerationWait {
+    static func sample(reported: Int) -> GenerationWait {
       let now = Date.now
-      let noun = kind == .challenge ? "Challenge" : "Lesson"
       let events = [
-        GenerationEvent(at: now.addingTimeInterval(-60), status: "started", step: "plan\(noun)"),
-        GenerationEvent(at: now.addingTimeInterval(-8), status: "completed", step: "plan\(noun)"),
-        GenerationEvent(at: now.addingTimeInterval(-7), status: "started", step: "write\(noun)"),
+        GenerationEvent(at: now.addingTimeInterval(-60), status: "started", step: "planLesson"),
+        GenerationEvent(at: now.addingTimeInterval(-8), status: "completed", step: "planLesson"),
+        GenerationEvent(at: now.addingTimeInterval(-7), status: "started", step: "writeLesson"),
       ]
-      var wait = GenerationWait(kind: kind == .challenge ? .challenge : .lesson).started
+      var wait = GenerationWait(kind: .lesson).started
 
       for event in events.prefix(reported) {
         wait.apply(event, receivedAt: event.at ?? now)
@@ -1130,8 +1123,8 @@
 
     var body: some View {
       LessonWaitingView(
-        outline: outline, kind: kind, writing: writing,
-        progress: Self.sample(reported: writing == .failed ? 3 : 1, kind: kind),
+        outline: outline, writing: writing,
+        progress: Self.sample(reported: writing == .failed ? 3 : 1),
         alternative: .ReadyAlternativeReview(.init(dueSkills: 1, kind: .review))
       ) {}
       .lonePage()

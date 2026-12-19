@@ -98,15 +98,6 @@ function showScreen({ lesson, opener = false, seed, step }: Showing) {
     return showActivity({ language, seed, step });
   }
 
-  if (step.kind === "challenge") {
-    const nodes = step.content.nodes.map((node) => ({
-      ...withLearnerVisual(node),
-      choices: showChoices({ items: node.choices, language, seed: `${seed}:${node.id}` }),
-    }));
-
-    return { ...step, content: { ...step.content, nodes } };
-  }
-
   if (step.kind === "spokenAnswer" && step.listening) {
     return {
       ...step,

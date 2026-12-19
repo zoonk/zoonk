@@ -61,11 +61,7 @@ export async function loadCompletionSteps({
 }) {
   const [steps, fixedStepIds, skippedActivities] = await Promise.all([
     loadCompletionScreens(lesson),
-    findFixedScreenIds({
-      screens: lesson.steps,
-      startedAt: runStartedAt,
-      variants: lesson.steps.flatMap((step) => step.variants),
-    }),
+    findFixedScreenIds({ screens: lesson.steps, startedAt: runStartedAt }),
     lesson.targetLanguage
       ? loadSkippedActivities({ targetLanguage: lesson.targetLanguage, userId })
       : null,

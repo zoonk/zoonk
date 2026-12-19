@@ -1,12 +1,12 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { findGoalFor } from "../learner/_utils/owned-goal";
+import { loadExampleLineContext } from "../library/example-lines/_utils/example-line-context";
 import {
   canRedraftLesson,
   type getLessonGenerationStates,
 } from "../library/generation/lesson-generation-state";
 import { getGoalFieldInput } from "../library/items/item-field";
-import { loadExampleLineContext } from "../library/variants/_utils/example-line-context";
 
 export type GoalPreparationAccess =
   | { goalId: string; status: "guest" | "ready"; userId: string }
@@ -20,7 +20,7 @@ export type SessionPreparation = {
   lessonIds: string[];
   /** Later lessons use background generation at the flex tier. */
   laterLessonIds: string[];
-  /** Includes written lessons and chapter challenges too. */
+  /** Includes written lessons too. */
   plannedLessonIds: string[];
   /** Write the personal layer only after the underlying shared lessons finish. */
   personalized: boolean;

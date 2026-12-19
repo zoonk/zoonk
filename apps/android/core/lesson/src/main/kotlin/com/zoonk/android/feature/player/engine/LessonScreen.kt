@@ -9,7 +9,7 @@ import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.writtenText
 import com.zoonk.android.ui.components.TaskSegment
 
-enum class PrimaryLabel { Check, Continue, NextStep, SeeAnswer, Send, Start, TryAgain }
+enum class PrimaryLabel { Check, Continue, NextStep, SeeAnswer, Send, TryAgain }
 
 /** [reveals]: a guess with nothing picked, whose See answer shows the answer without one (main's `reveal`). */
 @Immutable
@@ -74,27 +74,6 @@ private fun LessonPlayerState.primaryAction(step: LessonStep): PrimaryAction? {
     if (missedTry != null) return PrimaryAction(isCheck = false, label = PrimaryLabel.TryAgain)
     if (phase == LessonPhase.Checking) return copy(phase = LessonPhase.Playing).primaryAction(step)?.copy(busy = true, enabled = false)
     if (step.isReadStep) return PrimaryAction(isCheck = false, label = readLabel(step))
-
-    challengeProgress?.let { progress ->
-        return when {
-            progress.screen == 0 -> {
-                PrimaryAction(isCheck = false, label = PrimaryLabel.Start)
-            }
-
-            progress.node != null && challengeBack == 0 -> {
-                PrimaryAction(
-                    isCheck = false,
-                    label = PrimaryLabel.Check,
-                    enabled =
-                        progress.pick != null,
-                )
-            }
-
-            else -> {
-                PrimaryAction(isCheck = progress.lastResult, label = PrimaryLabel.Continue)
-            }
-        }
-    }
 
     // A match board sends its last pair by itself, and a code runner its matching run: there's nothing to check by hand.
     if (step.checksItself) {
@@ -166,12 +145,12 @@ fun LessonPlayerState.screen(): LessonScreen {
     return LessonScreen(
         step = step,
         primary = step?.let(::primaryAction),
-        segments = challengeProgress?.segments() ?: segments(),
+        segments = segments(),
         canExplainFirst = isPlaying && step != null && step.isQuestionStep && step.id !in answers && explanationsAfter().isNotEmpty(),
         canGoBack = step != null && canGoBack,
         canGoForward =
             step != null && run !is LessonRun.Refused &&
-                (phase == LessonPhase.Feedback || challengeBack > 0 || (phase == LessonPhase.Playing && step.isReadStep)),
+                (phase == LessonPhase.Feedback || (phase == LessonPhase.Playing && step.isReadStep)),
         canKnowThis = isPlaying && quickCheck == null && step?.content is StepContent.Explanation && quickCheckQueue().isNotEmpty(),
         hyperdriveStreak = if (phase == LessonPhase.Feedback && step != null) hyperdriveStreak(step.id) else null,
         quickCheck = quickCheck?.let { position to queue.size },

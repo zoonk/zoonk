@@ -256,7 +256,6 @@ describe(listCourses, () => {
         language,
         targetLanguage: "ja",
       }),
-      libraryLessonFixture({ estimatedMinutes: 6, identityKey: `challenge:${chapterId}` }),
     ]);
 
     await Promise.all(
@@ -272,10 +271,10 @@ describe(listCourses, () => {
       listCatalogChapterLessons({ chapterId, courseId: course.id }),
     ]);
 
-    const minutes = [3, 3, 5, 5, 6];
+    const minutes = [3, 3, 5, 5];
 
-    expect(listing).toMatchObject([{ estimatedMinutes: 22, lessonCount: 5 }]);
-    expect(detail).toMatchObject({ estimatedMinutes: 22, lessonCount: 5 });
+    expect(listing).toMatchObject([{ estimatedMinutes: 16, lessonCount: 4 }]);
+    expect(detail).toMatchObject({ estimatedMinutes: 16, lessonCount: 4 });
 
     expect(outline?.[0]?.chapter.lessons.map((lesson) => lesson.estimatedMinutes)).toStrictEqual(
       minutes,

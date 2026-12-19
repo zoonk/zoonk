@@ -153,9 +153,7 @@ export function ValueChange({
 export type FieldChange = Extract<StoredChange, { op: "set" }>["fields"][number];
 
 function hasAnswerKey(model: StoredChange["model"]): boolean {
-  return (
-    model === "Step" || model === "StepVariant" || model === "Item" || model === "LanguageLevelTest"
-  );
+  return model === "Step" || model === "Item" || model === "LanguageLevelTest";
 }
 
 function nameOf(value: unknown, names: Names): string | null {

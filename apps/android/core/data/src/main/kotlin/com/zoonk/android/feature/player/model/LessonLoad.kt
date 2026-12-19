@@ -168,7 +168,6 @@ private val StepContent.isKnown: Boolean
     get() =
         when (this) {
             is StepContent.Activity, is StepContent.Map, is StepContent.Unsupported -> true
-            is StepContent.Challenge -> content.knownBy(ChallengeStepContent.serializer())
             is StepContent.Check -> content.knownBy(CheckStepContent.serializer())
             is StepContent.Explanation -> content.copy(explore = null).knownBy(ExplanationStepContent.serializer())
             is StepContent.Guess -> content.knownBy(GuessHook.serializer())
@@ -224,24 +223,6 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                     picture = picture,
                     position = position.toInt(),
                     marks = marks,
-                )
-            }
-        }
-
-        is PlayableLibraryStep.PlayableLibraryStepChallengeValue -> {
-            with(value) {
-                teaching(
-                    id.toString(),
-                    skillId?.toString(),
-                    StepContent.Challenge(content),
-                    image,
-                    imagePending,
-                    pictureWaitStartedAt,
-                    optionPictures,
-                    citation,
-                    picture,
-                    position.toInt(),
-                    marks,
                 )
             }
         }

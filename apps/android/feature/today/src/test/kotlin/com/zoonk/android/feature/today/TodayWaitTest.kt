@@ -93,7 +93,6 @@ class TodayWaitTest {
             LessonReadiness(
                 alternative = null,
                 generationId = null,
-                kind = LessonReadiness.Kind.LESSON,
                 setAside = false,
                 status = status,
             )

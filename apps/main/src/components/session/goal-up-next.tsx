@@ -124,14 +124,7 @@ function useStopWriting({
 
 type Facts = Pick<
   ComponentProps<typeof UpNext>,
-  | "availability"
-  | "extra"
-  | "generationId"
-  | "hosted"
-  | "lesson"
-  | "lessonKind"
-  | "notWritten"
-  | "story"
+  "availability" | "extra" | "generationId" | "hosted" | "lesson" | "notWritten" | "story"
 >;
 
 /**

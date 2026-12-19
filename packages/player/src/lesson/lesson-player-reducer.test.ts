@@ -1,7 +1,6 @@
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import { describe, expect, it } from "vitest";
 import {
-  challengeStep,
   checkStep,
   explanationStep,
   fillBlankStep,
@@ -83,10 +82,6 @@ function playOn(state: LessonPlayerState, actions: LessonPlayerAction[]): Lesson
 
 function play(steps: PlayableLibraryStep[], actions: LessonPlayerAction[]): LessonPlayerState {
   return playOn(createInitialState({ hasMap: false, id: "lesson", steps }), actions);
-}
-
-function pickChallenge(choiceIds: string[]): LessonPlayerAction {
-  return { answer: { choiceIds, kind: "challenge" }, stepId: "case", type: "selectAnswer" };
 }
 
 function answerCheck(
@@ -531,25 +526,6 @@ describe(lessonPlayerReducer, () => {
 
     expect([again.missedTry, again.answers.order]).toStrictEqual([null, built]);
     expect(getLessonScreen(again).primary).toMatchObject({ action: "check" });
-  });
-
-  it("goes on with a challenge left halfway when the learner comes back to it", () => {
-    const halfway = play(
-      [explanationStep("tip"), challengeStep("case")],
-      [
-        { type: "continue" },
-        { type: "continue" },
-        pickChallenge(["check"]),
-        { type: "continue" },
-        { type: "continue" },
-        pickChallenge(["check", "ship"]),
-        ...Array.from({ length: 4 }, () => ({ direction: "prev", type: "navigate" }) as const),
-        { type: "continue" },
-      ],
-    );
-
-    expect(getCurrentStep(halfway)?.id).toBe("case");
-    expect(getLessonScreen(halfway).primary).toMatchObject({ disabled: false, label: "check" });
   });
 
   it("skips the rest of a skipped activity's screens and goes on from where the learner is", () => {
@@ -1567,7 +1543,6 @@ describe(lessonPlayerReducer, () => {
       checkStep("q1"),
       explanationStep("e2"),
       typedAnswerStep("typed"),
-      challengeStep("case"),
     ];
 
     const typed: LessonRunAnswers[number] = {
@@ -1578,21 +1553,13 @@ describe(lessonPlayerReducer, () => {
       stepId: "typed",
     };
 
-    const challenge: LessonRunAnswers[number] = {
-      answer: { choiceIds: ["check", "ship"], kind: "challenge" },
-      answeredAt: ANSWERED_AT,
-      isCorrect: true,
-      result: stepResult(true),
-      stepId: "case",
-    };
-
-    const resumed = play(steps, [runStarted({ answers: [typed, challenge], held: [] })]);
+    const resumed = play(steps, [runStarted({ answers: [typed], held: [] })]);
 
     expect(getCurrentStep(resumed)?.id).toBe("e1");
 
     expect(getLessonScreen(resumed)).toMatchObject({
-      progress: { current: 2, total: 5 },
-      segments: ["current", "ahead", "ahead", "right", "right"],
+      progress: { current: 1, total: 4 },
+      segments: ["current", "ahead", "ahead", "right"],
     });
 
     const atTyped = playOn(resumed, [
@@ -1609,11 +1576,7 @@ describe(lessonPlayerReducer, () => {
       typed.answer,
     ]);
 
-    const atCase = lessonPlayerReducer(atTyped, { type: "continue" });
-
-    expect(atCase).toMatchObject({ phase: "feedback", revealed: { case: 5 }, reviewing: true });
-    expect(getLessonScreen(atCase).primary).toMatchObject({ label: "continue" });
-    expect(lessonPlayerReducer(atCase, { type: "continue" }).phase).toBe("completed");
+    expect(lessonPlayerReducer(atTyped, { type: "continue" }).phase).toBe("completed");
   });
 
   it("still asks a resumed miss again where it comes back and in a quick check", () => {

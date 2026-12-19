@@ -5,7 +5,6 @@ import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixture
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
-import { getChallengeTeam } from "../library/challenges/get-challenge-team";
 import { getLessonGenerationState } from "../library/generation/lesson-generation-state";
 import { getLessonWaitingState } from "../lookahead/get-lesson-waiting-state";
 import { signedInCourseGoal } from "../view-models/_test-utils/course-goal";
@@ -14,57 +13,40 @@ import { getLessonVisit } from "./get-lesson-progress";
 import { getLibraryLessonOutline, getPlayableLibraryLesson } from "./get-playable-library-lesson";
 
 describe("lesson render reads", () => {
-  it.each([
-    "playable",
-    "outline",
-    "progress",
-    "generation",
-    "stored team",
-    "derived team",
-  ] as const)("reads %s without writing", async (name) => {
-    const { plan, skills } = await signedInCourseGoal();
-    const { lesson } = await playableLessonFixture();
+  it.each(["playable", "outline", "progress", "generation"] as const)(
+    "reads %s without writing",
+    async (name) => {
+      const { plan, skills } = await signedInCourseGoal();
+      const { lesson } = await playableLessonFixture();
 
-    await Promise.all([
-      planItemFixture({ lessonId: lesson.id, planId: plan.id }),
-      lessonSkillFixture({ lessonId: lesson.id, skillId: skills[0]!.id }),
-    ]);
+      await Promise.all([
+        planItemFixture({ lessonId: lesson.id, planId: plan.id }),
+        lessonSkillFixture({ lessonId: lesson.id, skillId: skills[0]!.id }),
+      ]);
 
-    if (name === "stored team") {
-      await prisma.plan.update({
-        data: {
-          settings: { team: { language: "en", members: [{ name: "Sam" }, { name: "Alex" }] } },
-        },
-        where: { id: plan.id },
-      });
-    }
+      const input = { lessonId: lesson.id };
 
-    const input = { lessonId: lesson.id };
+      const readers = {
+        generation: () => getLessonGenerationState(lesson.id),
+        outline: () => getLibraryLessonOutline(input),
+        playable: () => getPlayableLibraryLesson(input),
+        progress: () => getLessonVisit(input),
+      };
 
-    const readers = {
-      "derived team": () => getChallengeTeam(input),
-      generation: () => getLessonGenerationState(lesson.id),
-      outline: () => getLibraryLessonOutline(input),
-      playable: () => getPlayableLibraryLesson(input),
-      progress: () => getLessonVisit(input),
-      "stored team": () => getChallengeTeam(input),
-    };
+      const counts = await countDatabaseStatements<unknown>(readers[name]);
 
-    const counts = await countDatabaseStatements<unknown>(readers[name]);
+      expect(counts.writes).toBe(0);
 
-    expect(counts.writes).toBe(0);
+      const expected = {
+        generation: { status: "ready" },
+        outline: expect.objectContaining({ id: lesson.id }),
+        playable: expect.objectContaining({ status: "ready" }),
+        progress: { resume: [], saved: false },
+      };
 
-    const expected = {
-      "derived team": expect.objectContaining({ status: "ready" }),
-      generation: { status: "ready" },
-      outline: expect.objectContaining({ id: lesson.id }),
-      playable: expect.objectContaining({ status: "ready" }),
-      progress: { resume: [], saved: false },
-      "stored team": expect.objectContaining({ status: "ready" }),
-    };
-
-    expect(counts.result).toStrictEqual(expected[name]);
-  });
+      expect(counts.result).toStrictEqual(expected[name]);
+    },
+  );
 
   it("reads alternatives without writing while a lesson has not been generated", async () => {
     await signedInCourseGoal();

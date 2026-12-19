@@ -44,13 +44,6 @@ function ScreenJson({ step }: { step: LibraryLessonStep }) {
   return (
     <div className="flex flex-col">
       <AdminJson open value={step.content} />
-      {step.variants.map((variant) => (
-        <AdminJson
-          key={variant.id}
-          label={`Version: ${toWords(variant.kind)}${variant.key ? `, ${variant.key}` : ""}`}
-          value={variant.content}
-        />
-      ))}
     </div>
   );
 }

@@ -8,7 +8,6 @@ import { type PlanGraphSkill, parsePlanGraph } from "../../plans/path/plan-state
 import { getStandInLessons } from "../../plans/path/plan-units";
 import { CHAPTER_LESSONS } from "../../plans/path/stand-in-size";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
-import { isChallengeIdentityKey } from "../challenges/challenge-lesson-spec";
 import { needsTool } from "../chapters/chapter-tools";
 import { toLearnerExamGoal } from "../exams/words/learner-exam";
 import {
@@ -57,7 +56,7 @@ function loadSkillPlacements({
               lesson: {
                 select: {
                   id: true,
-                  identityKey: true,
+
                   skills: { select: { skillId: true }, where: inSkills },
                   title: true,
                 },
@@ -86,9 +85,7 @@ function loadSkillPlacements({
 }
 
 function getSkillLessons({ placement, skillId }: { placement: Placement; skillId: string }) {
-  const lessons = placement.chapter.lessons
-    .map((entry) => entry.lesson)
-    .filter((lesson) => !isChallengeIdentityKey(lesson.identityKey));
+  const lessons = placement.chapter.lessons.map((entry) => entry.lesson);
 
   const tagged = placement.chapter.goalSkills.some((skill) => skill.skillId === skillId);
 

@@ -5,7 +5,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { isWrittenInLatin } from "@zoonk/utils/languages";
 import { logWarning } from "@zoonk/utils/logger";
 import { inReadingScript } from "@zoonk/utils/reading-script";
-import { gradeChallengePath } from "../../library/challenges/challenge-run";
 import { matchSpokenAnswer } from "../../library/language/spoken-answer-match";
 import { parseStepContent } from "../../library/steps/contract/step-contract";
 import { withTileWords } from "../../player/contracts/prepare-lesson-data";
@@ -175,14 +174,6 @@ function gradeSpokenFallback({ answer, step }: OpenAnswerGrade): LessonAnswerVer
 
 type CodeGrade = Pick<OpenAnswerGrade, "answer" | "lesson" | "savedIsCorrect" | "step">;
 
-function getChallengeScore({ answer, step }: CodeGrade): number | null {
-  if (step.kind !== "challenge" || answer.kind !== "challenge") {
-    return null;
-  }
-
-  return gradeChallengePath(step.content, answer.choiceIds)?.score ?? null;
-}
-
 type ReplyAnswer = Extract<LessonStepAnswer, { kind: "reply" }>;
 
 type ReplyStep = PlayableLanguageStep & { kind: "reply" };
@@ -226,7 +217,7 @@ function gradeByCode(input: CodeGrade): LessonAnswerVerdict | null {
         checked: true,
         corrections: [],
         keyPoints: null,
-        score: graded.score ?? getChallengeScore(input),
+        score: graded.score ?? null,
         spelling: null,
       }
     : null;

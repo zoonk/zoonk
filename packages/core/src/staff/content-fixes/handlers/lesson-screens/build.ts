@@ -8,7 +8,7 @@ import { type ContentFixEffect } from "../../contract";
 import { redrawTableReads } from "../screen-content";
 import { prepareAdded } from "./added";
 import { checkBasis, remapBasis } from "./basis";
-import { editVariants, setContent } from "./content";
+import { setContent } from "./content";
 import { mapIdeas, remapMarks } from "./ideas";
 import { setPictureRequest } from "./media";
 import { changedRows } from "./references";
@@ -42,7 +42,6 @@ function blankScreen({ entry, lesson }: { entry: AddedEntry; lesson: ScreenLesso
     sourceId: null,
     sourcePage: null,
     sources: [],
-    variants: [],
     wordId: null,
   };
 }
@@ -93,7 +92,6 @@ function screenWasEdited({
 }) {
   return (
     contentChanged ||
-    screen.variants.some(({ provenance }) => provenance === null) ||
     Boolean(entry.picture) ||
     (screen.wordId !== null && changedWordIds.includes(screen.wordId)) ||
     (screen.sentenceId !== null && changedSentenceIds.includes(screen.sentenceId)) ||
@@ -217,11 +215,9 @@ export function buildScreens({
 
     updateCheckLink({ allocatedItemId: allocatedScreen?.itemId, item, newItems, screen });
 
-    screen.variants = editVariants({ allocatedScreen, base, entry, lesson, list, path, problems });
-
     screen.sources = redrawTableReads({
-      after: [screen.content, ...screen.variants.map(({ content }) => content)],
-      before: [base.content, ...base.variants.map(({ content }) => content)],
+      after: screen.content,
+      before: base.content,
       citedSourceId: screen.sourceId,
       reads: base.sources,
       tables: lesson.tables,
@@ -240,14 +236,6 @@ export function buildScreens({
       ? null
       : base.provenance;
 
-    if ("id" in entry && entry.content) {
-      const count = base.variants.length - (entry.variants?.length ?? 0);
-
-      if (count > 0) {
-        effects.push({ count, kind: "variantsKept", stepId: base.id });
-      }
-    }
-
     screen.content = remapBasis({
       content: screen.content,
       lesson,
@@ -262,16 +250,6 @@ export function buildScreens({
   for (const [index, screen] of screens.entries()) {
     const path = `screens[${String(index)}]`;
     checkBasis({ content: screen.content, index, path: `${path}.content`, problems, screens });
-
-    for (const [variantIndex, variant] of screen.variants.entries()) {
-      checkBasis({
-        content: variant.content,
-        index,
-        path: `${path}.variants[${String(variantIndex)}].content`,
-        problems,
-        screens,
-      });
-    }
   }
 
   for (const [index, word] of vocabulary.words.entries()) {

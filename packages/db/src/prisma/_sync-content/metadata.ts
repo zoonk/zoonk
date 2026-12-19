@@ -25,7 +25,6 @@ export const CONTENT_TABLES = [
   "lesson_words",
   "lesson_sentences",
   "library_steps",
-  "step_variants",
   "answer_explanations",
 ] as const;
 

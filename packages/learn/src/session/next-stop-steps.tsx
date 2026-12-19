@@ -4,11 +4,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type LearnKind } from "../_components/kind-tile";
 import { type PhaseStatus, getPhaseProgress } from "../generation/_utils/phase-progress";
-import {
-  type GenerationKind,
-  type LessonKind,
-  getGenerationKind,
-} from "../generation/generation-kinds";
+import { type GenerationKind, getGenerationKind } from "../generation/generation-kinds";
 import { type GenerationRun } from "../generation/generation-run";
 import { getActiveStepLabel } from "../generation/generation-step-label";
 import { PhaseStatusText } from "../generation/generation-wait";
@@ -48,7 +44,7 @@ export function WritingSteps({
   run,
   stopKind,
 }: {
-  kind: LessonKind | StopWritingKind;
+  kind: "lesson" | StopWritingKind;
   run: GenerationRun;
   stopKind: LearnKind;
 }) {

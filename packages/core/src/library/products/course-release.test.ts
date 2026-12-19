@@ -30,7 +30,7 @@ import {
   loadReleaseComparison,
   recordUncomparableRelease,
 } from "./release-advance";
-import { saveWhatsNewChapter, saveWhatsNewSkills } from "./whats-new-chapter";
+import { saveWhatsNewSkills } from "./whats-new-chapter";
 
 const NOW = new Date("2026-11-06T12:00:00Z");
 
@@ -515,65 +515,6 @@ describe(advanceCourseRelease, () => {
     const outcomes = await Promise.allSettled(writes);
 
     expect(outcomes.filter((outcome) => outcome.status === "rejected")).toStrictEqual([]);
-  });
-
-  it("keeps the plan of a chapter challenge, the new release's What's new one included", async () => {
-    const { course, first, page, second } = await mainCourse();
-    const provenance = comparison(page).provenance;
-
-    const whatsNew = {
-      level: "beginner" as const,
-      offer: "Learn the new export panel.",
-      skills: [{ description: "Export from the new panel.", name: "Export a file" }],
-      title: "What's new in Test Product 2",
-    };
-
-    const skills = await saveWhatsNewSkills({
-      courseId: course.id,
-      provenance,
-      releaseId: second.id,
-      whatsNew,
-    });
-
-    const saved = await saveWhatsNewChapter({
-      chapter: {
-        description: "The new export panel.",
-        lessons: [
-          {
-            canDo: "Export a file from the new panel",
-            description: "Export from the new panel.",
-            estimatedMinutes: 3,
-            skills: ["Export a file"],
-            title: "The export panel",
-          },
-        ],
-        objectives: ["Export a file"],
-        skillKeys: skills.map((skill) => skill.key),
-        title: whatsNew.title,
-        tools: [],
-      },
-      courseId: course.id,
-      level: "beginner",
-      provenance,
-      releaseId: second.id,
-      skills,
-      workflowRunId: randomUUID(),
-    });
-
-    await advanceCourseRelease({
-      comparison: comparison(page),
-      courseId: course.id,
-      fromReleaseId: first.id,
-      toReleaseId: second.id,
-    });
-
-    const claims = await Promise.all(
-      saved.lessonIds.map((id) =>
-        claimLibraryGeneration({ id, target: "lessonSpec", workflowRunId: randomUUID() }),
-      ),
-    );
-
-    expect(claims).toStrictEqual(["claimed", "completed"]);
   });
 
   it("returns the committed move again on a retry, and nothing for a course that moved", async () => {

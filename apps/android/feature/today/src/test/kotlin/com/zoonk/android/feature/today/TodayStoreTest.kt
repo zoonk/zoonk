@@ -172,7 +172,6 @@ class TodayStoreTest {
         LessonReadiness(
             alternative = null,
             generationId = "run-1".takeIf { status == LessonReadiness.Status.GENERATING },
-            kind = LessonReadiness.Kind.LESSON,
             setAside = false,
             status = status,
         )

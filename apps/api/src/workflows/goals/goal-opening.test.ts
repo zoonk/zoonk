@@ -803,7 +803,7 @@ describe("a learn goal's opening", () => {
     });
 
     expect(items.filter(({ lessonId }) => lessonId !== null).length).toBeGreaterThan(
-      opening.chapter.lessons.length + 1,
+      opening.chapter.lessons.length,
     );
   });
 

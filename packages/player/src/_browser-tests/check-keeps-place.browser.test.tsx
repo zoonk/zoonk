@@ -85,13 +85,6 @@ const MOVES_ON_PURPOSE: readonly {
     within: "[data-slot=timeline-track]",
   },
   {
-    entries: /^challenge/u,
-    reason:
-      "a case's Check replaces the decision with what the pick caused, so the learner sees it before the next question",
-    sizes: EVERY_SIZE,
-    within: "[data-slot=player-read-scene]",
-  },
-  {
     entries: /^activity-labeledDiagram$/u,
     grows: { rows: '[aria-label="Spots to label"] > li', wrong: ".line-through" },
     reason:

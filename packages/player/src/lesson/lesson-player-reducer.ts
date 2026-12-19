@@ -1,4 +1,3 @@
-import { continueChallenge, goBackInChallenge } from "./_utils/challenge-flow";
 import { goBack } from "./_utils/lesson-back";
 import { changeDispute, dropLeftTake } from "./_utils/lesson-disputes";
 import { isAtEnd, leaveMap, setCompletionStatus } from "./_utils/lesson-end";
@@ -58,10 +57,6 @@ function selectAnswer(
 function continueFrom(state: LessonPlayerState): LessonPlayerState {
   const step = getCurrentStep(state);
 
-  if (step?.kind === "challenge" && (state.phase === "playing" || state.challengeBack > 0)) {
-    return continueChallenge(state);
-  }
-
   if (state.phase === "feedback") {
     return advance(state);
   }
@@ -79,7 +74,7 @@ function continueFrom(state: LessonPlayerState): LessonPlayerState {
 
 function navigate(state: LessonPlayerState, action: ActionOf<"navigate">): LessonPlayerState {
   if (action.direction === "prev") {
-    return goBackInChallenge(state) ?? goBack(state);
+    return goBack(state);
   }
 
   return continueFrom(state);

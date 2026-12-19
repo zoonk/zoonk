@@ -55,36 +55,6 @@ function ActivityCheckWords({ check }: { check: Fields }) {
   );
 }
 
-function ChallengeWords({ content }: { content: Fields }) {
-  const nodes = jsonObjects(content.nodes);
-  const endings = jsonObjects(content.endings);
-
-  return (
-    <>
-      <ContentAnswer label="Setting">{textOf(content.setting)}</ContentAnswer>
-      <ContentAnswer label="Deadline">{textOf(content.deadline)}</ContentAnswer>
-      {nodes.map((node) => (
-        <div className="flex flex-col gap-2" key={String(node.id)}>
-          {jsonObjects(node.messages).map((message) => (
-            <Prose key={JSON.stringify(message)} quiet>
-              {textOf(message.text)}
-            </Prose>
-          ))}
-          <Prose>{textOf(node.prompt)}</Prose>
-          <ul className="flex flex-col gap-2">
-            {jsonObjects(node.choices).map((choice) => (
-              <li key={String(choice.id)}>{textOf(choice.text)}</li>
-            ))}
-          </ul>
-        </div>
-      ))}
-      {endings.map((ending) => (
-        <Prose key={String(ending.id)}>{textOf(ending.outcome)}</Prose>
-      ))}
-    </>
-  );
-}
-
 function TypedAnswerWords({ content }: { content: Fields }) {
   const points = Array.isArray(content.keyPoints) ? content.keyPoints.filter(textOf) : [];
 
@@ -193,7 +163,6 @@ export function ScreenWords({
       {kind === "activity" && isJsonObject(fields.check) && (
         <ActivityCheckWords check={fields.check} />
       )}
-      {kind === "challenge" && <ChallengeWords content={fields} />}
       {kind === "spokenAnswer" && (
         <ContentAnswer label="Romanization">{textOf(fields.romanization)}</ContentAnswer>
       )}

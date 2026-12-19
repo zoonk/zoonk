@@ -248,7 +248,6 @@ export function LessonPracticeStep(props: Props) {
       value={{
         adapters: { ...NO_ADAPTERS, runCode, spokenTakes },
         canRecordSpokenAnswer: Boolean(onRecord),
-        challengeTeam: null,
         exampleLines: NO_EXAMPLE_LINES,
         lesson: {
           id: lesson.lessonId,
