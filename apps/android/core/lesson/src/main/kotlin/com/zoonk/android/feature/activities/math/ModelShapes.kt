@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.activities.math
 
+import android.graphics.Paint
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.aspectRatio
@@ -11,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -174,6 +176,8 @@ private fun DrawScope.arrowHead(
     drawPath(head, color)
 }
 
+private val numericLabel = Regex("""^[+−-]?\p{N}""")
+
 @Composable
 internal fun ColumnScope.ModelShapes(
     items: List<ShapeItem>,
@@ -193,6 +197,24 @@ internal fun ColumnScope.ModelShapes(
             .aspectRatio(1.6f),
     ) {
         val factor = size.width / 320f
+
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val minimum = 12.dp.toPx() / factor
+
+        fun bounds(
+            origin: Offset,
+            label: Geometry.Label,
+        ): Rect {
+            paint.textSize = label.size.coerceAtLeast(minimum)
+            return Rect(origin.x, origin.y + paint.ascent(), origin.x + paint.measureText(label.text), origin.y + paint.descent())
+        }
+
+        val tick =
+            marks
+                .mapNotNull { mark ->
+                    val label = mark.geometry as? Geometry.Label ?: return@mapNotNull null
+                    if (numericLabel.containsMatchIn(label.text.trimStart())) bounds(mark.origin, label) else null
+                }.minByOrNull { it.top }
 
         fun drawMark(mark: Mark) {
             val opacity = mark.opacity
@@ -225,10 +247,16 @@ internal fun ColumnScope.ModelShapes(
                 }
 
                 is Geometry.Label -> {
-                    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-                    paint.textSize = shape.size.coerceAtLeast(12.dp.toPx() / factor)
+                    val box = bounds(origin, shape)
+                    val title = !numericLabel.containsMatchIn(shape.text.trimStart())
+                    val position =
+                        if (title && tick != null && box.top <= tick.top && tick.inflate(3f).overlaps(box)) {
+                            Offset(tick.right + tick.height / 2, origin.y - box.top.coerceAtMost(0f))
+                        } else {
+                            origin
+                        }
                     paint.color = color.toArgb()
-                    drawContext.canvas.nativeCanvas.drawText(shape.text, origin.x, origin.y, paint)
+                    drawContext.canvas.nativeCanvas.drawText(shape.text, position.x, position.y, paint)
                 }
             }
         }
