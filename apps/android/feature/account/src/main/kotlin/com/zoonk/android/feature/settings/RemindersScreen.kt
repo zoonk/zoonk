@@ -243,7 +243,10 @@ private fun ReminderSettings(
     }
 }
 
-/** Main's `ReminderTimeReadout`: the time large and Change; the zone under it only when it isn't the phone's own. */
+/**
+ * Main's `ReminderTimeReadout`: the time large and Change; the zone under it only when it isn't the phone's own and a reminder
+ * has somewhere to go, since nothing goes to a guest without a phone.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TimeReadout(
@@ -285,7 +288,8 @@ private fun TimeReadout(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )
-        reminder.timeZone.takeUnless { it == ZoneId.systemDefault().id }?.let { zone ->
+        val namesZone = reminder.email.address != null || reminder.push.phone != null
+        reminder.timeZone.takeIf { namesZone && it != ZoneId.systemDefault().id }?.let { zone ->
             Text(reminderZone(zone), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
     }
