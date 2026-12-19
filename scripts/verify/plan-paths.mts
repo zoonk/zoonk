@@ -2,6 +2,7 @@ import { CODE, type PlanInput, type PlannedCheck, check, shellQuote } from "./pl
 
 const INSTALLS = /(?:^|\/)(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$/u;
 const KNIP = /^knip\.jsonc?$/u;
+const MODULE_LINK = /^(?:import|export)\b|\bfrom\s+["']/u;
 
 const APP_RUNTIME =
   /^apps\/(?<app>[^/]+)\/(?:next\.config\.[cm]?[jt]s|vercel\.json|tsconfig\.json|package\.json|src\/(?:instrumentation[\w-]*|proxy)\.ts)$/u;
@@ -36,11 +37,20 @@ export function pathChecks(input: PlanInput, changed: string[]): PlannedCheck[] 
     installs.length > 0 ||
     changed.some((path) => KNIP.test(path)) ||
     [...created, ...input.deleted].some((path) => CODE.test(path)) ||
-    added.some(({ path, text }) => CODE.test(path) && /^export\b/u.test(text));
+    added.some(({ path, text }) => CODE.test(path) && /^export\b/u.test(text)) ||
+    input.files.some(
+      ({ path, removed }) => CODE.test(path) && removed.some((text) => MODULE_LINK.test(text)),
+    );
 
   return [
     ...(moduleChange
-      ? [check("knip", "pnpm knip", "a file, an export or a dependency was added or removed")]
+      ? [
+          check(
+            "knip",
+            "pnpm knip",
+            "a file, an import, an export or a dependency was added or removed",
+          ),
+        ]
       : []),
     ...(installs.some((path) => path.startsWith("pnpm-"))
       ? [

@@ -90,6 +90,7 @@ const untracked: ChangedFile[] = lines(git(["ls-files", "--others", "--exclude-s
     added: content.split("\n").map((text, index) => ({ line: index + 1, text })),
     created: true,
     path,
+    removed: [],
   }));
 
 const files = [

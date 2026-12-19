@@ -20,6 +20,7 @@ function audit(sources: Record<string, string>, changedLines?: number[]) {
     })),
     created: false,
     path: PATH,
+    removed: [],
   };
 
   return auditDuplicatedDefinitions([file], Object.keys(sources), (path) => sources[path] ?? "");

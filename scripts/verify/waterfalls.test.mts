@@ -10,6 +10,7 @@ function waterfallLines(source: string, added = source.split("\n").map((_, index
     added: added.map((line) => ({ line, text: source.split("\n")[line - 1] ?? "" })),
     created: false,
     path: PATH,
+    removed: [],
   };
 
   return auditWaterfalls([file], () => source).flatMap((flag) => flag.lines);
