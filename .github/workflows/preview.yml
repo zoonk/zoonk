@@ -92,8 +92,17 @@ jobs:
         run: pnpm deploy cancel-previews
       - name: Confirm the PR is still open
         run: pnpm deploy check-preview
+      - name: Share a signup secret only between this run's blog and API
+        if: env.PREVIEW_BLOG == 'true' && env.PREVIEW_DATABASE_APPS == 'true'
+        id: signup
+        run: |
+          secret=$(openssl rand -hex 32)
+          echo "::add-mask::$secret"
+          echo "secret=$secret" >> "$GITHUB_OUTPUT"
       - name: Deploy the blog
         if: env.PREVIEW_BLOG == 'true'
+        env:
+          NEWSLETTER_SIGNUP_SECRET: ${{ steps.signup.outputs.secret }}
         run: pnpm deploy blog-preview
       - name: Validate the preview database parent
         if: env.PREVIEW_DATABASE_APPS == 'true'
@@ -121,6 +130,7 @@ jobs:
         env:
           DATABASE_URL: ${{ steps.neon.outputs.db_url_pooled }}
           DATABASE_URL_UNPOOLED: ${{ steps.neon.outputs.db_url }}
+          NEWSLETTER_SIGNUP_SECRET: ${{ steps.signup.outputs.secret }}
         run: pnpm deploy preview
       - name: Cancel remote builds when this workflow is canceled or fails
         if: cancelled() || failure()

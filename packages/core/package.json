@@ -811,7 +811,6 @@
     "./saved-lessons/contract": "./src/saved-lessons/contract.ts",
     "./saved-lessons/list-saved-lessons": "./src/saved-lessons/list-saved-lessons.ts",
     "./saved-lessons/save-lesson": "./src/saved-lessons/save-lesson.ts",
-    "./security/api-deployment": "./src/security/api-deployment.ts",
     "./security/headers": "./src/security/headers.ts",
     "./seed/ege-physics-exam": "./src/seed/ege-physics-exam.ts",
     "./seed/finish-seeded-lesson-writing": "./src/seed/finish-seeded-lesson-writing.ts",

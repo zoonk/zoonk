@@ -37,6 +37,10 @@ function intercept({
       return Promise.resolve(Response.json({ state: prState }));
     }
 
+    if (url.pathname === "/v2/teams/test-team") {
+      return Promise.resolve(Response.json({ slug: "zoonk" }));
+    }
+
     if (init.method === "POST") {
       submissions.push(
         z
@@ -77,6 +81,23 @@ describe(deployBlog, () => {
     expect(submissions).toHaveLength(1);
     expect(submissions[0]).toMatchObject({ gitSource: { ref: "cw/new-post", sha: "pushed-sha" } });
     expect(submissions[0]).not.toHaveProperty("target");
+    expect(submissions[0]).not.toHaveProperty("env");
+    expect(submissions[0]).not.toHaveProperty("build.env.NEWSLETTER_SIGNUP_SECRET");
+  });
+
+  it("sends signups only to the API of the same PR, without giving the blog a database", async () => {
+    vi.stubEnv("PREVIEW_DATABASE_APPS", "true");
+    vi.stubEnv("NEWSLETTER_SIGNUP_SECRET", "run-secret");
+    const submissions = intercept({ readyState: "READY" });
+    await deployBlog("preview");
+
+    const env = {
+      NEWSLETTER_SIGNUP_SECRET: "run-secret",
+      NEXT_PUBLIC_API_URL: "https://zoonk-api-pr-42-zoonk.vercel.app",
+    };
+
+    expect(submissions[0]?.env).toStrictEqual(env);
+    expect(submissions[0]).toMatchObject({ build: { env } });
   });
 
   it("starts no preview for a closed PR", async () => {

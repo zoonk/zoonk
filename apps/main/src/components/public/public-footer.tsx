@@ -1,7 +1,10 @@
 import { getMenuGroups, getMenuSolutions } from "@/components/marketing/marketing-menu-data";
 import { LegalLink, Link } from "@/i18n/navigation";
+import { subscribeToNewsletterAction } from "@/lib/newsletter-actions";
+import { EmailSignupForm } from "@zoonk/ui/components/email-signup-form";
 import { BLOG_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
+import { lang } from "next/root-params";
 import { type ReactNode } from "react";
 import { FooterLanguages } from "./footer-languages";
 import { PageStartMark } from "./page-start";
@@ -32,10 +35,11 @@ function FooterColumn({
 }
 
 async function SiteFooter({ pathname }: { pathname?: string }) {
-  const [t, groups, solutions] = await Promise.all([
+  const [t, groups, solutions, locale] = await Promise.all([
     getExtracted(),
     getMenuGroups(),
     getMenuSolutions(),
+    lang(),
   ]);
 
   return (
@@ -59,6 +63,17 @@ async function SiteFooter({ pathname }: { pathname?: string }) {
           title={group.title}
         />
       ))}
+
+      <div className="st-newsletter">
+        <EmailSignupForm
+          action={subscribeToNewsletterAction.bind(null, locale)}
+          done={t("Thanks for subscribing.")}
+          failed={t("Couldn't subscribe. Try again.")}
+          label={t("Newsletter")}
+          placeholder={t("Email")}
+          submit={t("Subscribe")}
+        />
+      </div>
 
       <div className="st-legal">
         <p>{t("© {year} Zoonk", { year: COPYRIGHT_YEAR })}</p>

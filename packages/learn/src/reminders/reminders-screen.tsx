@@ -48,12 +48,37 @@ function GuestEmailSetting({ signUpHref }: { signUpHref: string }) {
   );
 }
 
+type NewsletterProps = { onChange: (subscribed: boolean) => Promise<boolean>; subscribed: boolean };
+
+function NewsletterSetting({ onChange, subscribed }: NewsletterProps) {
+  const t = useExtracted();
+  const [shown, setShown] = useOptimistic(subscribed);
+  const { run } = useOptimisticSave();
+
+  return (
+    <ListGroup className="border-border border-t pt-4">
+      <SwitchSettingRow
+        checked={shown}
+        label={t("Newsletter")}
+        onCheckedChange={(next) =>
+          run(
+            () => setShown(next),
+            () => onChange(next),
+          )
+        }
+      />
+    </ListGroup>
+  );
+}
+
 /** Push goes to the one phone picked in the Zoonk app; the web never asks for notifications. */
 export function RemindersScreen({
+  newsletter,
   reminder,
   save,
   signUpHref,
 }: {
+  newsletter?: NewsletterProps;
   reminder: StudyReminderView;
   save: (change: ReminderChange) => Promise<boolean>;
   signUpHref: string;
@@ -108,6 +133,8 @@ export function RemindersScreen({
           {t("Paused while you’re away. Studying turns them back on.")}
         </NoticeCard>
       )}
+
+      {newsletter && <NewsletterSetting {...newsletter} />}
     </div>
   );
 }

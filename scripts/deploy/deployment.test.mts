@@ -317,6 +317,8 @@ describe(deploy, () => {
 
 describe("preview course cache access", () => {
   it("gives a preview's apps one cache secret for every redeploy, and its API main's bypass", async () => {
+    vi.stubEnv("PREVIEW_BLOG", "true");
+    vi.stubEnv("NEWSLETTER_SIGNUP_SECRET", "run-secret");
     const submissions = new Map<string, Call>();
 
     intercept((call) => {
@@ -350,6 +352,9 @@ describe("preview course cache access", () => {
     const [api, main, admin] = PROJECTS.map((project) => submissions.get(project.id)?.body.env);
     const secret = z.object({ APP_CACHE_SECRET: z.string().regex(/^[a-f0-9]{64}$/u) }).parse(api);
 
+    expect(api).toHaveProperty("NEWSLETTER_SIGNUP_SECRET", "run-secret");
+    expect(main).not.toHaveProperty("NEWSLETTER_SIGNUP_SECRET");
+    expect(admin).not.toHaveProperty("NEWSLETTER_SIGNUP_SECRET");
     expect(api).toHaveProperty("MAIN_CACHE_BYPASS_SECRET", "main-automation-bypass");
     expect(admin).toHaveProperty("MAIN_CACHE_BYPASS_SECRET", "main-automation-bypass");
     expect(main).not.toHaveProperty("MAIN_CACHE_BYPASS_SECRET");
