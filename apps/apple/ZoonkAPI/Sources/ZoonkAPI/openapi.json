@@ -27540,6 +27540,11 @@
               "$ref": "#/components/schemas/LanguageConversationTurn"
             },
             "description": "What was said so far, in order, as the voice model transcribed it"
+          },
+          "usedHelp": {
+            "deprecated": true,
+            "description": "Ignored. Sent by a web tab opened before calls stopped scoring Help; remove once that release is gone",
+            "type": "boolean"
           }
         },
         "required": [
