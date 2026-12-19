@@ -17,6 +17,10 @@ This file holds the owner's principles, the rules every task needs and [where to
 - **Check what exists today:** before adding infrastructure or rebuilding what a dependency might own, check installed versions and current docs ([capability research](.agents/skills/zoonk-capability-research/SKILL.md)). Before choosing a model, dependency, API or version, check the provider's current catalog and its shutdown dates on every route we call; training data and a deprecation notice's suggested replacement may be outdated.
 - **US English for engineering work.** Other languages only where the content is about that language or its learners (translation catalogs, language guides, fixtures, eval cases, prompt variants). `oxfmt` owns formatting; don't hard-wrap Markdown prose.
 
+## Public GitHub
+
+This repository is public, including draft PRs. Before creating or editing a PR, issue, comment, review or reply, check the exact title, body, links and attachments against [what can go public](.agents/guides/public-github.md). The same rule covers commits and CI output. Keep user data, business metrics, internal dashboards and sensitive operational details out, even when a proof or reporting rule asks for them. Describe the behavior you verified. A local sample that looks like business reporting stays private too.
+
 ## Scope and completion
 
 - **The task is the outcome the user asked for, in their words.** "This page is slow" asks for a fast page: a benchmark, a guard, a diagnosis or a rejected attempt is a step toward it, never the deliverable. A PR is done when that outcome is true for learners, not when checks pass and reviews resolve.
@@ -59,7 +63,7 @@ This file holds the owner's principles, the rules every task needs and [where to
 
 - **A task ends with one pull request,** however many areas it spans; only the user can ask for more than one. The agent that owns the task opens it and hands it back ready, green and reviewed ([zoonk-pull-request](.agents/skills/zoonk-pull-request/SKILL.md)). **Merging is the user's call:** never merge it or bring merging up, and when they ask, say what has settled and what's still open. Green says only that checks and reviews settled, not that the change is the right one.
 - Commit each change's own paths as it lands ([zoonk-commit](.agents/skills/zoonk-commit/SKILL.md)). A command guard blocks the git and `gh` commands we never run (staging everything, amend, force-push, skipping hooks, merging) and says why.
-- The PR shows what changed for a learner: screenshots before and after, a video for a flow or a wait, numbers for performance, never a test run (the diff and CI show tests). `pnpm pr:prove` runs both sides the same way ([show the change](.agents/skills/zoonk-commit/references/show-the-change.md)).
+- The PR shows [public evidence](#public-github) of what changed for a learner. `pnpm pr:prove` runs both sides the same way ([show the change](.agents/skills/zoonk-commit/references/show-the-change.md)).
 
 ## Where to read
 

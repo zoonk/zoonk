@@ -1,5 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
+import { resolve } from "node:path";
+import { publicTextProblem } from "./public-text.mts";
 
 const GIT = String.raw`\bgit(?:\s+(?:-[Cc]\s+\S+|--no-pager|--[\w-]+=\S+))*\s+`;
 const ARGS = String.raw`(?:[^;&|\n]*\s)?`;
@@ -104,18 +106,73 @@ function holdsTaskCommits(cwd: string): boolean {
   }
 }
 
-type HookInput = { command: string; cwd: string; repo: string; tool: string };
+const GH_WRITE =
+  /\bgh\b[^;&|\n]*?\s(?:pr|issue)\s+(?:create|new|edit|comment|review|close|reopen)\b/u;
+
+const MAX_DRAFT_BYTES = 1_000_000;
+
+const BODY_FILE =
+  /\s(?:--body-file|-F)(?:=|\s+)(?:'(?<single>[^']+)'|"(?<double>[^"]+)"|(?<bare>[^\s;&|]+))/gu;
+
+function draftProblem({ command, cwd }: HookInput): string | null {
+  if (!GH_WRITE.test(withoutQuotedText(command))) {
+    return null;
+  }
+
+  for (const { groups } of command.matchAll(BODY_FILE)) {
+    const path = groups?.single ?? groups?.double ?? groups?.bare ?? "";
+
+    try {
+      const file = resolve(cwd, path);
+      const info = statSync(file);
+
+      if (!info.isFile() || info.size > MAX_DRAFT_BYTES) {
+        return "Use a regular file under 1 MB for the draft so it can be checked before posting.";
+      }
+
+      const problem = publicTextProblem(readFileSync(file, "utf8"));
+
+      if (problem) {
+        return problem;
+      }
+    } catch {
+      return "Can't check the draft. Pass a readable, literal --body-file path from the current directory.";
+    }
+  }
+
+  return publicTextProblem(command);
+}
+
+type HookInput = { draft: string; command: string; cwd: string; repo: string; tool: string };
 
 function field(record: object, key: string): string {
   const value: unknown = key in record ? Reflect.get(record, key) : undefined;
   return typeof value === "string" ? value : "";
 }
 
+function commentBodies(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value.map((item: unknown) =>
+    typeof item === "object" && item !== null ? field(item, "body") : "",
+  );
+}
+
+function draftText(args: object): string {
+  return [
+    ...["title", "body", "comment", "review"].map((key) => field(args, key)),
+    ...commentBodies("comments" in args && args.comments),
+    ...commentBodies("file_comments" in args && args.file_comments),
+  ].join("\n");
+}
+
 function readInput(): HookInput {
   const input: unknown = JSON.parse(readFileSync(0, "utf8"));
 
   if (typeof input !== "object" || input === null) {
-    return { command: "", cwd: process.cwd(), repo: "", tool: "" };
+    return { command: "", cwd: process.cwd(), draft: "", repo: "", tool: "" };
   }
 
   const toolInput: unknown = "tool_input" in input ? input.tool_input : undefined;
@@ -125,6 +182,7 @@ function readInput(): HookInput {
   return {
     command: field(args, "command"),
     cwd: field(input, "cwd") || process.cwd(),
+    draft: draftText(args),
     repo: [owner, field(args, "repo") || field(args, "repository")].filter(Boolean).join("/"),
     tool: field(input, "tool_name"),
   };
@@ -134,7 +192,10 @@ if (import.meta.main) {
   const input = readInput();
 
   const reason =
-    blockedReason(input.command) ?? issueReason(input, () => holdsTaskCommits(input.cwd));
+    blockedReason(input.command) ??
+    publicTextProblem(input.draft) ??
+    draftProblem(input) ??
+    issueReason(input, () => holdsTaskCommits(input.cwd));
 
   if (reason !== null) {
     process.stderr.write(`Blocked by the repository's command rules. ${reason}\n`);

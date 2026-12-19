@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { blockedReason, issueReason } from "./guard-command.mts";
@@ -114,4 +116,48 @@ test("lets an issue tool file in another repository", () => {
   };
 
   expect(issueReason(filing, onTask)).toBeNull();
+});
+
+test.each([
+  ["mcp__t3_code__pull_request_update", { title: "Toy input: 2 active learners" }],
+  ["mcp__t3-code__comment_on_issue", { body: "| Sign-ups | **1** |" }],
+  ["mcp__t3_code__pull_request_review", { comments: [{ body: "Retention: 0%" }] }],
+  [
+    "mcp__codex_apps__github_add_review_to_pr",
+    { file_comments: [{ body: "demo@example.invalid" }] },
+  ],
+  ["mcp__codex_apps__github_reply_to_review_comment", { comment: "Authorization: Bearer FAKE" }],
+  ["Bash", { command: "gh pr review 1 --body 'Toy revenue: $1'" }],
+])("blocks a public draft through %s without repeating it", (tool, args) => {
+  const result = spawnSync(process.execPath, [GUARD], {
+    encoding: "utf8",
+    input: JSON.stringify({ tool_input: args, tool_name: tool }),
+  });
+
+  expect(result.status).toBe(2);
+  expect(result.stderr).toContain("Possible");
+  expect(result.stderr).not.toMatch(/learners|sign-ups|retention|demo@|FAKE|revenue/iu);
+});
+
+test("checks the body file before a GitHub CLI edit", ({ onTestFinished }) => {
+  const cwd = mkdtempSync(join(tmpdir(), "public-draft-"));
+  onTestFinished(() => rmSync(cwd, { force: true, recursive: true }));
+
+  const check = () =>
+    spawnSync(process.execPath, [GUARD], {
+      input: JSON.stringify({
+        cwd,
+        tool_input: { command: "gh issue edit 1 --body-file 'toy draft.md'" },
+        tool_name: "Bash",
+      }),
+    }).status;
+
+  const file = join(cwd, "toy draft.md");
+  writeFileSync(file, "Toy input: 1 signup");
+
+  expect(check()).toBe(2);
+
+  writeFileSync(file, "A retry now counts once.");
+
+  expect(check()).toBe(0);
 });

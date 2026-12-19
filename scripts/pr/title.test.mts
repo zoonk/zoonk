@@ -12,9 +12,9 @@ test.each([
   expect(titleProblem(title)).toBeNull();
 });
 
-test("a title with no scope is refused with the scoped title to write", () => {
+test("a missing scope gets a correction without copying the title into logs", () => {
   expect(titleProblem("feat: write plans for learners")).toMatch(
-    /^The title "feat: write plans for learners" has no scope\. Write it as `feat\(<scope>\): write plans for learners`\. The scope is the app or package/u,
+    /^The title has no scope\. Write it as `feat\(<scope>\): message`\. The scope is the app or package/u,
   );
 });
 

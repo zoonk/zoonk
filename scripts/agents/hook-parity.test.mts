@@ -32,6 +32,22 @@ function guardsFor(path: string, event: string, tool: string): string[] {
   return [...new Set(scripts)].toSorted((a, b) => a.localeCompare(b));
 }
 
+test.each([
+  "mcp__t3-code__create_issue",
+  "mcp__t3_code__comment_on_issue",
+  "mcp__t3-code__pull_request_create",
+  "mcp__t3_code__pull_request_update",
+  "mcp__t3-code__pull_request_respond",
+  "mcp__t3_code__pull_request_review",
+  "mcp__codex_apps__github_add_review_to_pr",
+  "mcp__codex_apps__github_update_issue",
+  "mcp__github__reply_to_review_comment",
+])("checks public text before %s", (tool) => {
+  for (const config of [".claude/settings.json", ".codex/hooks.json"]) {
+    expect(guardsFor(config, "PreToolUse", tool)).toContain("guard-command.mts");
+  }
+});
+
 test.each(TOOLS)("Claude Code and Codex guard %s alike", (tool) => {
   for (const event of ["PreToolUse", "Stop"]) {
     expect(guardsFor(".codex/hooks.json", event, tool)).toStrictEqual(

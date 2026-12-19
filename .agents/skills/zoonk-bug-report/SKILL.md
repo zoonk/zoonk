@@ -40,8 +40,8 @@ Search in English with a few words from the problem: `gh issue list --repo zoonk
 
 Write the title and every field in plain English, whatever language the person used.
 
-- Translate the meaning, not word for word. Keep every fact; drop greetings and venting.
-- Keep text that is itself evidence exactly as it appeared, in its language, with an English translation after it: messages, button labels, lesson content and the person's answers. For example: Zoonk showed "Algo deu errado" ("Something went wrong").
+- Translate the meaning, not word for word. Keep the facts that are safe to share.
+- Quote public text in its language with an English translation, such as "Algo deu errado" ("Something went wrong"). Replace personal inputs with a made-up example.
 - Name screens the way the English app does when you know it; otherwise quote the name they saw.
 - Make the title the symptom as a learner sees it, in under about 80 characters: "Correct answer marked wrong in a Spanish listening exercise", not "Bug in practice".
 
@@ -49,7 +49,7 @@ When they didn't write in English, open the body with `_Translated from <languag
 
 ## Keep private things out
 
-The issue is public and can stay in search results after it's deleted. Leave out emails, phone numbers, full names, passwords, sign-in codes and links, payment details, and personal details from a learning goal (health, immigration, work, family) that the bug doesn't need. Look at every screenshot before it goes up; if it shows any of these, ask the person to crop or cover it, or leave it out.
+Apply the [public GitHub check](../../guides/public-github.md) before filing or sharing a filled-in link. Leave out emails, phone numbers, full names, passwords, sign-in codes and links, payment details, and personal details from a learning goal (health, immigration, work, family). Look at every screenshot before it goes up; if it shows any of these, ask the person to crop or cover it, or leave it out.
 
 ## Confirm, then file
 
