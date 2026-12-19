@@ -1004,7 +1004,7 @@ describe("language conversations", () => {
 
     expect(savedBlock.status).toBe("completed");
     expect(item.status).toBe("done");
-    expect(event).toMatchObject({ correctAnswers: 0, incorrectAnswers: 0, lessonKind: "boss" });
+    expect(event).toMatchObject({ correctAnswers: 1, incorrectAnswers: 0, lessonKind: "boss" });
   });
 
   it("says a checkpoint of another goal kind isn't a call", async () => {

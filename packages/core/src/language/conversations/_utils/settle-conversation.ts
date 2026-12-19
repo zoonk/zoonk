@@ -165,15 +165,18 @@ export async function settleConversation(
     unitEvidence: input.unitEvidence,
   });
 
-  const correct = input.testParts === null ? 0 : objectivesMet.length;
+  const partsMet = input.testParts === null ? 0 : objectivesMet.length;
 
   const brainPower = getConversationBrainPower({
     checkpoint,
     spoke: input.spoke,
-    testParts: input.testParts === null ? null : correct,
+    testParts: input.testParts === null ? null : partsMet,
   });
 
-  const missed = (input.testParts ?? 0) - correct;
+  // A checkpoint call counts as one question, passed or not, so the ledger's fight results read it.
+  const passed = checkpoint ? Number(checkpoint.passed) : null;
+  const correct = passed ?? partsMet;
+  const missed = passed === null ? (input.testParts ?? 0) - partsMet : 1 - passed;
 
   return writeLearnerChange({ planInputs: true, userId }, async (tx) => {
     const timeZone = await adoptStudyZone(tx, {
