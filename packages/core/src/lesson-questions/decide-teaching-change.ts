@@ -90,11 +90,20 @@ async function takeBackSentence(tx: TransactionClient, found: FoundChange) {
     where: { id: found.id, status: "applied" },
   });
 
-  if (count && found.sayingId) {
-    await changeSaying(tx, { id: found.sayingId, text: null, userId: found.userId });
+  if (count === 0) {
+    return false;
   }
 
-  return count > 0;
+  const current = await tx.teachingChange.findUnique({
+    select: { sayingId: true },
+    where: { id: found.id },
+  });
+
+  if (current?.sayingId) {
+    await changeSaying(tx, { id: current.sayingId, text: null, userId: found.userId });
+  }
+
+  return true;
 }
 
 async function undoTeachingChange({
