@@ -121,7 +121,7 @@ function BuddyEnergy({
         className="buddy-chat:w-7 w-8"
         share={energy === null ? 0 : energy / PERCENT}
       />
-      <span className="w-9">{energy === null ? "–" : formatShare(energy / PERCENT)}</span>
+      <span>{energy === null ? "–" : formatShare(energy / PERCENT)}</span>
     </LearnLink>
   );
 }
@@ -188,7 +188,7 @@ export function BuddyHeaderSkeleton({ className }: { className?: string }) {
           <Skeleton className="h-3 w-8" />
         </div>
         <div className="min-h-control flex items-center">
-          <Skeleton className="h-3 w-19" />
+          <Skeleton className="buddy-chat:w-14 h-3 w-15" />
         </div>
       </div>
     </header>
