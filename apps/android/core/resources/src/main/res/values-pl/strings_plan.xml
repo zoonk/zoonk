@@ -145,7 +145,6 @@
   "plan_choose_by_subject": "506206c8ebf4574b1ebca124f5f17e415b8fb3b08572f176cecdfeb1b55d5167",
   "plan_continue": "ccfa9ad866aba0c5f6ba32b5962a33fd8dbc982a0c5230f5ca5674fed3d2cffb",
   "plan_continue_setup": "d3fc4f65f92d7cb17ac4c11b09034d04feec145a04e9398a97ed0a4b5552b260",
-  "plan_couldnt_check_changes": "dffcf2aee5e89988b058bb72559e2a1aefc44c4471231dd1d74f87ade1ce0692",
   "plan_course_complete": "6921b9a6397afcee27149bfc2e00d92dd14a68a950ad4ac10234ac161b8c0076",
   "plan_date_estimate": "0f06363f21a4b7a2359c339eb8578801ecdb9d846f92568e6d6f8772352296c0",
   "plan_date_estimate_spoken": "9621489acbf968ae628f7017bad383a68f3402ba872ab8c63b62b6dd9978ab40",
@@ -294,7 +293,6 @@
   "plan_test_result": "5dcd47507ae1e3494190f4c4a5529ba2529f47ef7ee99679c23f4707d590aa4f",
   "plan_tests_taken": "4f153db7d18c9f1b325a584aa91b47a48d482124431d47efb8bab60bfdba0437",
   "plan_title": "75ffbef9857a2dff90ca3362df30f283248589bac40110579ce38482e6794d0b",
-  "plan_today": "f296ba0713c3a910c652f4b8cde419a21381548514d30d59c738fcd06ee8b251",
   "plan_topic_quoted": "c0ee93de34815de9136994a55460a1bf5c03598be93c5510ee903de18f6a0bbc",
   "plan_topics_studied": "2f57852dfa3cc1260459b00bbe42b0db33e56481158977d027663c7197ebde09",
   "plan_try_again": "fc5c3d3c62a460af29eaca964e028419c98e95ee889e220ab96886becea062fc",
@@ -381,7 +379,6 @@
     <!-- When a learner resumes a paused goal while studying as many goals at once as they can. Pausing a goal keeps its progress. -->
     <string name="plan_goal_limit_reached">Masz już tyle celów, ile możesz realizować naraz. Wstrzymaj inny cel, by wznowić ten.</string>
     <string name="plan_save_failed">Nie udało się zapisać. Spróbuj ponownie.</string>
-    <string name="plan_today">Dziś</string>
     <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
     <string name="plan_readout_study">Postęp w nauce: %1$s</string>
     <string name="plan_study_progress">Postęp w nauce</string>
@@ -727,7 +724,6 @@
     <string name="plan_focus_refused">Twój plan zmienił się, gdy ten panel był otwarty, więc nic nie zapisano. Tak wygląda teraz.</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Usuń priorytety</string>
-    <string name="plan_couldnt_check_changes">Nie udało się sprawdzić, co się zmieni.</string>
     <string name="plan_apply">Zmień mój plan</string>
     <string name="plan_extra_offer_title">Dodać też naukę strategii egzaminacyjnych?</string>
     <string name="plan_not_now">Nie teraz</string>

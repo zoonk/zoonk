@@ -58,8 +58,6 @@
   "today_unfinished_setup": "ecf1d3860d00a227da148ec8acafc7f298adebb1034bb365bad2511c087ea31e",
   "today_week_day": "6ffd24ae4c88b2fc6ca865c9fbeab15d731bc0f9f8c5d466c94653cbd0c2fe97",
   "today_week_days": "d87084ae56aeb0186a9647f2d55391c8a90680e78cce5dd9a7b7681109985374",
-  "today_week_gain": "e9d8d6f9e431ba48011ccc8c218e491440ecfa8a4cb1e7548af443d17aca2363",
-  "today_week_loss": "924948a17c74cbe72674e3683174658fa1a4808cb276c3a50c2c3cc4ccd41ad2",
   "today_week_studied": "4dc375daba4ac42b84fea214922ec50c5854306f87ef5c4ea57caad288e6ec30",
   "today_week_title": "a86cd85899018382175d765674ec2d8cb732f616ecc3d6a66e384dd223af1ae3",
   "today_week_today": "107d6843185b8518099c327d3e6863bd20352b46fe5e2bf0017a90dce535f7a1",
@@ -134,9 +132,7 @@
     <string name="today_exam_choice_choose">선택</string>
     <string name="today_plan_use_my_date">내가 정한 날짜 사용하기</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it rose this week, such as "5". -->
-    <string name="today_week_gain">+%1$s 이번 주</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it fell this week, a negative number such as "-3". -->
-    <string name="today_week_loss">%1$s 이번 주</string>
     <string name="today_plan_finished">계획을 모두 마쳤어요.</string>
     <string name="today_resume">이어가기</string>
     <string name="today_unfinished_setup">아직 목표 설정을 마치지 않았어요.</string>

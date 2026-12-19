@@ -145,7 +145,6 @@
   "plan_choose_by_subject": "084aeb6ac1b4adf1210cf630c78134a45a3977d562b738abbd347f5e2dbd420b",
   "plan_continue": "bd2e404806522127514d128b420df8296629368b35aed9b24fd7c694ccc70b15",
   "plan_continue_setup": "3966b12d8fba02cc5799a77b6cbf41a6a054cc4793188870e7c38f20c93f0835",
-  "plan_couldnt_check_changes": "fbb3bfc9f85c355e998245e44684170f35560cc663adff13b2f512fa9ad77506",
   "plan_course_complete": "f87bae4e8e3801088b6420c5b67b3a63f8c003a8e6a69bd09d454f7e9f8cf591",
   "plan_date_estimate": "d5e918a01e2d9aa07b71490c490465a4e16ffe7dd1e3f58caf91dfdb45988295",
   "plan_date_estimate_spoken": "df55a1ad97a556d57366f607334d4540574bf16f3c11c99b20e89355d19d4bc7",
@@ -294,7 +293,6 @@
   "plan_test_result": "300a91d388e871f60e4706b743b7e62deef037fb023d822b238674c216cee070",
   "plan_tests_taken": "097d1139eeecfa87849accc709b81dd47630d304248e3ee0ff935b8f10a41c30",
   "plan_title": "52a4e993f029b6b6a61e4a9e603e64ba509313815dd64f821a2edcdad5b64ce4",
-  "plan_today": "a1a361005be628ee31e1794d5833fce1f6e4bef7544a5d2ad6bb7d74233e5b57",
   "plan_topic_quoted": "799791b301385b411cbf3652cbba4c38a4266f2cfc2f20a96ba153cd2a84f9d0",
   "plan_topics_studied": "89e5f087a3a8a05b5e4e50dbf99894a719dc9ae68f1c65b3eb9e2d99db01ac70",
   "plan_try_again": "b46975ecf35559a2aca2e1b0a6c7a852adbdb31040c92accd5813807ec7775ba",
@@ -372,7 +370,6 @@
     <!-- When a learner resumes a paused goal while studying as many goals at once as they can. Pausing a goal keeps its progress. -->
     <string name="plan_goal_limit_reached">同時に進められる目標の数が上限に達しています。この目標を再開するには、ほかの目標を一時停止してください。</string>
     <string name="plan_save_failed">保存できませんでした。もう一度お試しください。</string>
-    <string name="plan_today">今日</string>
     <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
     <string name="plan_readout_study">%1$sの学習進捗</string>
     <string name="plan_study_progress">学習の進捗</string>
@@ -652,7 +649,6 @@
     <string name="plan_focus_refused">この画面を開いている間に学習計画が変更されたため、保存されませんでした。現在の内容を表示しています。</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">重点科目の指定を解除する</string>
-    <string name="plan_couldnt_check_changes">変更内容を確認できませんでした。</string>
     <string name="plan_apply">学習計画を変更する</string>
     <string name="plan_extra_offer_title">試験対策も学習しますか？</string>
     <string name="plan_not_now">今はやめておく</string>

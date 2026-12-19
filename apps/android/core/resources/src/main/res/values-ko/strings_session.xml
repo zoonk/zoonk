@@ -37,8 +37,7 @@
   "session_stop_mock_number": "82cb5bde5d4fab032ef72fc7937fb4dce3e72922cf734236e178deb2fcf7857d",
   "session_stop_real_paper": "3b1b973b67d912d04b81f2a0faa375dc71b84f49f746e674f0f646912e6a7a01",
   "session_stop_test": "963e28409e542a9c698097d8ffe239a51b556e64a590e97863c0565cb7a9985d",
-  "session_stop_test_every_topic": "209a1dfb1b6d0a9ecbb85b26e326331637a9bd1a70fc931797d0084270ca11d1",
-  "session_summary_tomorrow": "5845b56f33287f1a6d377cbf843784306ecf5b646d544d6e6cc69a203c040956"
+  "session_stop_test_every_topic": "209a1dfb1b6d0a9ecbb85b26e326331637a9bd1a70fc931797d0084270ca11d1"
 }
 -->
 <resources>
@@ -70,7 +69,6 @@
     </plurals>
     <string name="session_opening_slow">다음 단계를 열고 있어요…</string>
     <string name="session_opening_very_slow">평소보다 오래 걸리고 있어요. 잠시 후 자동으로 열려요.</string>
-    <string name="session_summary_tomorrow">내일</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="session_next_start">시작</string>
     <string name="session_next_continue">계속하기</string>

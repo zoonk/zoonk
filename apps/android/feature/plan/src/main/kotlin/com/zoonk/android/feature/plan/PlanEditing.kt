@@ -2,18 +2,9 @@ package com.zoonk.android.feature.plan
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.zoonk.android.feature.language.ReadingScriptStore
-import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.navigation.AppRoute
-import com.zoonk.android.ui.VisitOf
-import com.zoonk.api.models.PathGoal
-import com.zoonk.api.models.Plan
 
 @Composable
 internal fun planEdits(
@@ -79,45 +70,3 @@ internal fun PlanEditSheets(
         )
     }
 }
-
-@Composable
-fun rememberGoalPlanEditor(
-    goal: PathGoal,
-    plan: Plan,
-    plans: PlanStore,
-    readingScripts: ReadingScriptStore?,
-    navigator: AppNavigator,
-): (PlanSection) -> Unit =
-    key(goal.id) {
-        val model = viewModel(key = "plan-editor-${goal.id}") { PlanViewModel(plans, goal.id, scripts = readingScripts) }
-        VisitOf(model.visit)
-        var section by rememberSaveable { mutableStateOf<PlanSection?>(null) }
-        var choosingFocus by rememberSaveable { mutableStateOf(false) }
-        section?.let { editingAt ->
-            val page = goal.editorState(plan)
-            val edits =
-                planEdits(model, onCreateAccount = {
-                    section = null
-                    navigator.open(AppRoute.Login)
-                }) { choosingFocus = true }
-            PlanEditor(page, edits, editingAt, onDismiss = {
-                section = null
-                choosingFocus = false
-            })
-            PlanEditSheets(
-                page,
-                edits,
-                choosingFocus = choosingFocus,
-                closeFocus = { choosingFocus = false },
-                onFocusTest = {
-                    section = null
-                    navigator.open(AppRoute.FocusTest(goal.id.toString()))
-                },
-            )
-        }
-
-        return@key { editingAt ->
-            model.forgetLatest()
-            section = editingAt
-        }
-    }

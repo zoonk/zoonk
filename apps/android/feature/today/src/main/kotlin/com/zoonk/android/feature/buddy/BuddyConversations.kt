@@ -2,7 +2,6 @@ package com.zoonk.android.feature.buddy
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,16 +12,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -81,28 +76,6 @@ internal fun BuddyConversationsPane(
             )
         }
         conversationRows(rows, taps)
-    }
-}
-
-/**
- * Main's `BuddyConversationsSheet` below the pane's width: one button before "…", there once the goal
- * has a conversation and keeping its room before, so the first one's arrival moves nothing.
- */
-@Composable
-internal fun BuddyConversationsButton(
-    hasConversations: Boolean,
-    onOpen: () -> Unit,
-) {
-    if (!hasConversations) {
-        Box(Modifier.minimumInteractiveComponentSize())
-        return
-    }
-    IconButton(onClick = onOpen) {
-        Icon(
-            painterResource(R.drawable.ic_forum),
-            contentDescription = stringResource(R.string.buddy_page_conversations),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

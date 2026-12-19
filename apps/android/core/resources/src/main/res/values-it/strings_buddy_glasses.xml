@@ -40,10 +40,7 @@
   "buddy_glasses_worn_retro": "ad7eea46f039b8f61c4c5fda4b9b5f46aa8334e4da5a4afa4ba5fff747d2364f",
   "buddy_glasses_worn_round": "4bd438a7c4daac45611a72691a21f41ca931aa1383bdf6ec76282b14d0554cfc",
   "buddy_glasses_worn_shutter": "c893ad036bbc804f27331d641cf6907674a8da7247b25b97ec4cfecaf1173df4",
-  "buddy_glasses_worn_star": "0d90897297ea7152d3ffbccf9abf58327959203ee245a910f1dea4347c0e532f",
-  "buddy_stage_adult": "0f2d1d2a5131a898031f5e146c96e00fb85fb0e6bc42f4d9e1415320e3c21855",
-  "buddy_stage_baby": "8daac111dbead530c6aeaba7fa60d3324d42653101835dadc342d58d9c4dc8ab",
-  "buddy_stage_young": "0cfe810bdf324502a23b82a986a3fa7790e47f126af05f11f2172f3b6d6ce91f"
+  "buddy_glasses_worn_star": "0d90897297ea7152d3ffbccf9abf58327959203ee245a910f1dea4347c0e532f"
 }
 -->
 <resources>
@@ -91,7 +88,4 @@
     <string name="buddy_glasses_earn_goggles">Completa la tua prima simulazione d’esame</string>
     <string name="buddy_glasses_earn_hexagon">Salva la tua prima mappa mentale</string>
     <string name="buddy_glasses_earn_flip_up">Rispondi correttamente a una domanda che avevi sbagliato in un altro giorno</string>
-    <string name="buddy_stage_baby">Piccolo</string>
-    <string name="buddy_stage_young">Giovane</string>
-    <string name="buddy_stage_adult">Adulto</string>
 </resources>

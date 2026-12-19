@@ -53,7 +53,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -658,8 +657,6 @@ val NOTICE_PADDING = 16.dp
 private val PANEL_MARK = 18.dp
 private val LINE_GAP = 10.dp
 private val STACKED_ACTION_GAP = 8.dp
-
-private val SHEET_MARK = 24.dp
 
 /** Main's `SuggestionMenu`: "Other options", a quiet button for a suggestion's other ways on; each [SuggestionMenuItem] closes it with done before acting. */
 @Composable

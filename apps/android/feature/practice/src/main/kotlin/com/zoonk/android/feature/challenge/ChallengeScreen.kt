@@ -1,11 +1,9 @@
 package com.zoonk.android.feature.challenge
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -221,8 +219,6 @@ private class ChallengeActions(
     private val sessionId: String?,
 ) {
     fun close() = navigator.closeTask()
-
-    fun toToday() = navigator.showRoot(AppTab.Today)
 
     fun seePlus() = navigator.open(AppRoute.Subscription)
 

@@ -58,8 +58,6 @@
   "today_unfinished_setup": "db04e682b5b04a1f53361e40994c559f75d65c72eb59b4c35316323368fdcd1c",
   "today_week_day": "ccea65e1bcdbc380b4759eb778bd5c00e3fd90a2bf78a8d4fe15b9d2d50b6a68",
   "today_week_days": "315d1e0692bf341612f8a520dc0a962a5461cd9365159905b2bb865957960052",
-  "today_week_gain": "80099cc890b861bca6b91f92a24374199871945a1e46eb64778ba7caa769214a",
-  "today_week_loss": "32cbd7799b36f1074669769050a6f14f78d753c9de9c10a0b9ba0e6081c3fa65",
   "today_week_studied": "2e8e1380a392a8ced01ac804dc0936b35111b5b9060ecb3534fdf47c6f341fab",
   "today_week_title": "69c73d6b209af2719c1cb16cffd62f677350f9fcc54d46498d0f956a245f3cbd",
   "today_week_today": "466545306f1e52f21300eb9badf0d5907674d881ce84a9ee93648517bc89c990",
@@ -138,9 +136,7 @@
     <string name="today_exam_choice_choose">Auswählen</string>
     <string name="today_plan_use_my_date">Meinen Termin verwenden</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it rose this week, such as "5". -->
-    <string name="today_week_gain">+%1$s diese Woche</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it fell this week, a negative number such as "-3". -->
-    <string name="today_week_loss">%1$s diese Woche</string>
     <string name="today_plan_finished">Du hast deinen Plan abgeschlossen.</string>
     <string name="today_resume">Fortsetzen</string>
     <string name="today_unfinished_setup">Du hast dieses Ziel noch nicht fertig eingerichtet.</string>

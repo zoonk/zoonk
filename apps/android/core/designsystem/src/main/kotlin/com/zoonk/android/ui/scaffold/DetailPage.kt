@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.window.core.layout.WindowSizeClass
 
 /**
  * Main's `DetailLayout`: one column from the window's start margin, capped at a readable measure
@@ -88,7 +86,4 @@ fun DetailPage(
 }
 
 /** A page's main action fills the row on a phone and on a book's page, as main's does under `md` ([isMediumLayout]), and keeps its own width beyond. */
-@Composable
-fun Modifier.mainActionWidth(): Modifier = if (isMediumLayout()) this else fillMaxWidth()
-
 val DETAIL_PAGE_WIDTH = 720.dp

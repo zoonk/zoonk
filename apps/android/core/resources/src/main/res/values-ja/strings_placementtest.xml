@@ -8,8 +8,6 @@
   "placementtest_elementary": "fded639d34a7e8e8b7bf34c8df29fa0fd5cf15711fb0567ec3298b0ef95e9f4e",
   "placementtest_finish_later": "aeb220280d117ad5f6fb6e19a94f5263cc4737a87401d3b8a39752d10677fbba",
   "placementtest_first_lesson": "27b5348ad48ffe1bcfe219519f0fd7622a328aa53727b91c220d2419044d0024",
-  "placementtest_known_one": "0c89af28ca5ab398382c8be8cf4d833fa1f68904d0ceb1b6227c65487c786ed1",
-  "placementtest_known_other": "59ab3b474f38e6f0f9c30b403b3dadcd7948da8664c9d50bb74a59b741f5c073",
   "placementtest_language_level_title": "dd630b5b24e7391eefc08ff4022a9da063fdf10ce07a3f825ecd872e8b6b6c10",
   "placementtest_leave_test": "e53c08cfc073555721a1dd9ccca2b0061f3c4cb15eb3b15d75857ece11b266c1",
   "placementtest_lessons_skipped": "08c5ee7e856652695e34e8da537227a9e48ccf94917ca20cf83c359f8cd72494",
@@ -70,10 +68,6 @@
     <string name="placementtest_test_out_description">すでに知っている%1$sをスキップする</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="placementtest_start">始める</string>
-    <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
-    <string name="placementtest_known_one">もう知っています。練習でも引き続き復習できます。</string>
-    <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
-    <string name="placementtest_known_other">どれもすでに知っている内容です。練習でも引き続き復習できます。</string>
     <string name="placementtest_retake_tomorrow">今日スキップを取り消したレッスンは、明日もう一度答えるとスキップできます。</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">完了</string>

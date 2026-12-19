@@ -58,8 +58,6 @@
   "today_unfinished_setup": "d589f636874ea6f48b9c8d4a4043098e7f32b3c858acc5260a78cbcfe7f985d4",
   "today_week_day": "ab92f589c4934756cf81b5f559915c216062b2750394e4d913a4e6e9d5f7986a",
   "today_week_days": "18670b6770a3f76334df95762ded7dd9fac89f7553431734d89b0368454b5d01",
-  "today_week_gain": "1a1204c14e6c2c7c359c315c6e26123040cd10ccd22179fcaa90aa8e016da20d",
-  "today_week_loss": "3fd4e353395aaa72e803ba829a90264aee0d9053e641684a3dd438d2eebe2914",
   "today_week_studied": "8ead90c8c430212f18230f528d0bebda25aa5f1038f71fa02ef4f68b8be6bfed",
   "today_week_title": "28b8ec9aa2598852abf6bd06dec0bc89dfee2a24e9cbcae47cd184d7467cb133",
   "today_week_today": "e7abd163b411d0fdd28c3c41e4d2e8cca2344f8118b29f4cef8b309f2a3a18b7",
@@ -134,9 +132,7 @@
     <string name="today_exam_choice_choose">選ぶ</string>
     <string name="today_plan_use_my_date">指定した日付を使う</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it rose this week, such as "5". -->
-    <string name="today_week_gain">今週は+%1$s</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it fell this week, a negative number such as "-3". -->
-    <string name="today_week_loss">今週は%1$s</string>
     <string name="today_plan_finished">学習計画を完了しました。</string>
     <string name="today_resume">再開する</string>
     <string name="today_unfinished_setup">この目標の設定がまだ終わっていません。</string>

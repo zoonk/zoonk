@@ -5,13 +5,11 @@ import com.zoonk.android.feature.activities.code.CodeLanguageDescriptor
 import com.zoonk.api.models.ActivityBaseMap
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityCheckChoice
-import com.zoonk.api.models.ActivityCheckInteraction
 import com.zoonk.api.models.ActivityCheckNumeric
 import com.zoonk.api.models.ActivityData
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityRoundedAnswer
 import com.zoonk.api.models.LanguageUnitGrammarTipsInnerTipStepsInner
-import com.zoonk.api.models.LanguageUnitGrammarTipsInnerTipStepsInnerPartsInner
 import com.zoonk.api.models.LessonExercise
 import com.zoonk.api.models.LessonMap
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer
@@ -20,7 +18,6 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelImage
 import com.zoonk.api.models.PlayableLibraryStepActivityMinTolerance
 import com.zoonk.api.models.PlayableLibraryStepCheckContent
-import com.zoonk.api.models.PlayableLibraryStepCheckContentBasis
 import com.zoonk.api.models.PlayableLibraryStepCheckContentOptionsInner
 import com.zoonk.api.models.PlayableLibraryStepExplanationContent
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentTip
@@ -40,7 +37,6 @@ import kotlinx.serialization.json.JsonElement
 typealias ActivityStepContent = PlayableLibraryStepActivityContent
 typealias ActivityAnswer = LessonStepAnswerActivityAnswer
 typealias ChoiceCheck = ActivityCheckChoice
-typealias InteractionCheck = ActivityCheckInteraction
 typealias NumericCheck = ActivityCheckNumeric
 typealias ActivityTolerance = PlayableLibraryStepActivityMinTolerance
 typealias CheckStepContent = PlayableLibraryStepCheckContent
@@ -49,7 +45,6 @@ typealias ExplanationStepContent = PlayableLibraryStepExplanationContent
 
 typealias GrammarTip = PlayableLibraryStepExplanationContentTip
 typealias GrammarTipStep = LanguageUnitGrammarTipsInnerTipStepsInner
-typealias GrammarTipPart = LanguageUnitGrammarTipsInnerTipStepsInnerPartsInner
 typealias GuessHook = PlayableLibraryStepHookContentGuess
 typealias GuessOption = PlayableLibraryStepHookContentGuessOptionsInner
 typealias TextHook = PlayableLibraryStepHookContentText
@@ -62,7 +57,6 @@ typealias WordHints = PlayableLibraryStepLanguageExerciseWordHints
 typealias StepCitation = LessonStepCitation
 
 typealias StepVisual = JsonElement
-typealias StepBasis = PlayableLibraryStepCheckContentBasis
 typealias PictureDescription = PlayableLibraryStepActivityContentFormulaModelImage
 
 enum class StepKind {

@@ -75,9 +75,7 @@
     <string name="today_exam_choice_choose">Choose</string>
     <string name="today_plan_use_my_date">Use my date</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it rose this week, such as "5". -->
-    <string name="today_week_gain">+%1$s this week</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it fell this week, a negative number such as "-3". -->
-    <string name="today_week_loss">%1$s this week</string>
     <string name="today_plan_finished">You finished your plan.</string>
     <string name="today_resume">Resume</string>
     <string name="today_unfinished_setup">You didn’t finish setting this up.</string>

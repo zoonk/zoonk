@@ -8,8 +8,6 @@
   "placementtest_elementary": "924f28afccf9eab8fef984c8f19f85369ee769606ff2a4b9c9d7e87e7249a00f",
   "placementtest_finish_later": "2099ebc0b7541eae9cd14e1369431ff533110624a1f61adf07b63c9f670ae514",
   "placementtest_first_lesson": "df4219f0a06caf4ae9433a9467b06dcd0aadbb89bd97b7cd2a7adcb645cc7ec1",
-  "placementtest_known_one": "6f57dd777c3bc2b17c3144b5ef7d3f85bae12c624dae04c6cadb9e95e46b2272",
-  "placementtest_known_other": "b8e5064dfd80e81571ec225fb8ec143ea9dfb7aee16f5142ffba56c8885bc0c1",
   "placementtest_language_level_title": "13dd69428862f34a6e52361c4ca1bf363dccc05589d2931972c716b7607d2097",
   "placementtest_leave_test": "f2a1d8dc58e212e14dc80522d678f09aa19711fb2d26207c4fe390bc825fb24c",
   "placementtest_lessons_skipped": "4f5b3576073b0b4f6e176f89f740db49e367befd790b01eb84a76f81243b7ee0",
@@ -71,10 +69,6 @@
     <string name="placementtest_test_out_description">%1$s überspringen, wenn du es schon kennst</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="placementtest_start">Starten</string>
-    <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
-    <string name="placementtest_known_one">Du kennst die Lektion schon. Sie bleibt Teil deiner Wiederholungen.</string>
-    <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
-    <string name="placementtest_known_other">Du kennst die Lektionen schon. Sie bleiben Teil deiner Wiederholungen.</string>
     <string name="placementtest_retake_tomorrow">Du hast diese heute wieder in den Test aufgenommen. Beantworte sie morgen noch einmal, um sie zu überspringen.</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">Fertig</string>

@@ -145,7 +145,6 @@
   "plan_choose_by_subject": "e1f2211b3c0a9d66491032a2c09c87f4de3b544759e280e9721c3d5e1b0e29be",
   "plan_continue": "2d515d9943ff4cf2277fabf8ffe4c10160be602d8d1025deef870bace6b1163b",
   "plan_continue_setup": "2ac8d3efeca0015e42a9c38a30bc60f40e4bfdce01725b3ea657ee2e382dcfc0",
-  "plan_couldnt_check_changes": "205bc3887634db364bc87611da8adc04c2c658140d823672d0b9bf98e9f02e89",
   "plan_course_complete": "17a82e5f4c466d30e57cc744b5212199aa390ba6c2d93e736f1882754422b8fb",
   "plan_date_estimate": "42c6d3ec7e30da343ca0cace64c05aeb6bebcd3eadac76710f561b497e375c0e",
   "plan_date_estimate_spoken": "5fc0851cce9ec7cbcbd4678ffd94ec26bfb5642207af5cedbe3574a414d62f2e",
@@ -294,7 +293,6 @@
   "plan_test_result": "3dada84f4c91d1146477db78946f57a07256b3bf97c8f371cbc8d86cf575a788",
   "plan_tests_taken": "0d34b584fe1557d4097764ee5a946ca3f640ff0f736fb462dee7c96453bede02",
   "plan_title": "81d7f27f34743aa6c2d197b6ed51fcdbe4815141f0c407013c132d23ba7658fc",
-  "plan_today": "2022584b81ce590faf72404e5198a8c89fc0e004beece84f7b2206913655a67b",
   "plan_topic_quoted": "5025c31b239efe9455881d0613dc5c972a29a3484a7879d00b56d18bde3b63df",
   "plan_topics_studied": "d48af310ae1a8726448767d73a17e67989002ffa23d2abd7a1b5609062662697",
   "plan_try_again": "baa3c7b71a4b469ac86ea64ef2586ed7705e320ff2b0ff9e3488d30095c6a388",
@@ -378,7 +376,6 @@
     <!-- When a learner resumes a paused goal while studying as many goals at once as they can. Pausing a goal keeps its progress. -->
     <string name="plan_goal_limit_reached">Tu as déjà le maximum d’objectifs en cours. Mets un autre objectif en pause pour reprendre celui-ci.</string>
     <string name="plan_save_failed">Ça n’a pas été enregistré. Réessaie.</string>
-    <string name="plan_today">Aujourd’hui</string>
     <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
     <string name="plan_readout_study">%1$s de progression dans tes révisions</string>
     <string name="plan_study_progress">Progression dans tes révisions</string>
@@ -702,7 +699,6 @@
     <string name="plan_focus_refused">Ton plan a changé pendant que ce panneau était ouvert, donc rien n’a été enregistré. Voici son contenu actuel.</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Supprimer les priorités</string>
-    <string name="plan_couldnt_check_changes">Impossible de vérifier les changements.</string>
     <string name="plan_apply">Modifier mon plan</string>
     <string name="plan_extra_offer_title">Travailler aussi la stratégie d’examen ?</string>
     <string name="plan_not_now">Pas maintenant</string>
