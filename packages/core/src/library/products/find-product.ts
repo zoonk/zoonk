@@ -39,13 +39,23 @@ function isNamedBrand({
   candidate: Candidate;
   hints: ProductHints;
 }): boolean {
-  const { domain } = candidate.organization;
-
   const domains = new Set(
     hints.officialDomains.flatMap((officialDomain) => toRegistrableDomain(officialDomain) ?? []),
   );
 
-  return domain !== null && domains.has(domain);
+  return [candidate.organization.domain, toOwnSiteDomain(candidate.website)].some(
+    (domain) => domain !== null && domains.has(domain),
+  );
+}
+
+/**
+ * A product's own site (nextjs.org for Vercel's Next.js) names it too; a page with a path, such as
+ * a repository on a code host, never makes that host's domain the product's.
+ */
+function toOwnSiteDomain(website: string): string | null {
+  return URL.canParse(website) && new URL(website).pathname === "/"
+    ? toRegistrableDomain(website)
+    : null;
 }
 
 function findNamedRelease({
