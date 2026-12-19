@@ -513,7 +513,9 @@ describe(writeLessonContent, () => {
     expect(fixLessonDraft).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.lessonQualityDecision.findFirstOrThrow({ where: { lessonId: lesson.id } }),
+      prisma.lessonQualityDecision.findFirstOrThrow({
+        where: { lessonId: lesson.id, phase: "codeCheck" },
+      }),
     ).resolves.toMatchObject({
       blocking: [expect.objectContaining({ code: "longSentence", source: "code" })],
     });
