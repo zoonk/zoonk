@@ -21727,6 +21727,19 @@
           },
           {
             "in": "query",
+            "name": "resumePractice",
+            "schema": {
+              "description": "Include the last submitted activity until its result is acknowledged",
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "description": "Include the last submitted activity until its result is acknowledged"
+          },
+          {
+            "in": "query",
             "name": "skillId",
             "schema": {
               "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
@@ -21918,6 +21931,78 @@
         "responses": {
           "204": {
             "description": "The lesson recap was seen"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/mistake-practice/place": {
+      "post": {
+        "operationId": "updateMistakePracticePlace",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Save unfinished work or acknowledge a practice result",
+        "tags": [
+          "Mistakes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MistakePlaceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The practice place was received"
           },
           "400": {
             "description": "Validation error",
@@ -30417,6 +30502,14 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "resumePractice": {
+            "description": "Include the last submitted activity until its result is acknowledged",
+            "type": "string",
+            "enum": [
+              "true",
+              "false"
+            ]
+          },
           "roundId": {
             "type": "string",
             "format": "uuid",
@@ -30493,6 +30586,64 @@
         "required": [
           "mistakeId",
           "roundId"
+        ],
+        "additionalProperties": false
+      },
+      "MistakePlaceInput": {
+        "type": "object",
+        "properties": {
+          "blockId": {
+            "description": "The day block with frozen mistake IDs",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "goalId": {
+            "description": "Only mistakes on this goal's skills",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "mockId": {
+            "description": "An owned finished mock. Its saved goal scopes the run.",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "skillId": {
+            "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "timeZone": {
+            "description": "The device's IANA time zone, used to determine the local study day",
+            "type": "string"
+          },
+          "mistakeId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "roundId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "draft": {
+            "nullable": true,
+            "description": "Unsubmitted work on the current notebook exercise, or null after continuing from its result",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PracticeDraft"
+              }
+            ]
+          }
+        },
+        "required": [
+          "mistakeId",
+          "roundId",
+          "draft"
         ],
         "additionalProperties": false
       },
@@ -59568,6 +59719,13 @@
                     }
                   ]
                 },
+                "draft": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/PracticeDraft"
+                    }
+                  ]
+                },
                 "drill": {
                   "$ref": "#/components/schemas/MistakeDrill"
                 },
@@ -59781,6 +59939,22 @@
                 },
                 "snapshot": {
                   "$ref": "#/components/schemas/MistakeSnapshot"
+                },
+                "submitted": {
+                  "description": "The last answered activity, already counted in progress and still on its result",
+                  "type": "object",
+                  "properties": {
+                    "answer": {
+                      "$ref": "#/components/schemas/LessonStepAnswerActivityAnswer"
+                    },
+                    "feedback": {
+                      "$ref": "#/components/schemas/MistakePracticeFeedback"
+                    }
+                  },
+                  "required": [
+                    "answer",
+                    "feedback"
+                  ]
                 },
                 "tutorAvailable": {
                   "type": "boolean"

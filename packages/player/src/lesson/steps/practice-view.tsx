@@ -119,7 +119,7 @@ function PracticeTask(props: Props) {
   );
 
   const work =
-    checked || screen.notebook || screen.practicingAgain
+    checked || screen.practicingAgain
       ? null
       : {
           edit: (key: string, value: string) => actions.editPractice?.(stepId, key, value),

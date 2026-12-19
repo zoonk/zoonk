@@ -1,5 +1,6 @@
 "use client";
 
+import { type MistakePlaceInput } from "@zoonk/core/mistakes/contract";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { type Dispatch, useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
@@ -31,6 +32,9 @@ export type MistakePracticeActions = {
   record?: RecordMistakeAction;
   /** "I said it right" on a wrong spoken replay, and sending that take. */
   spokenTakes?: SpokenTakeRequests;
+  savePlace?: (
+    input: Pick<MistakePlaceInput, "draft" | "mistakeId" | "roundId">,
+  ) => Promise<unknown>;
   acknowledgeIdeas: (input: { mistakeId: string; roundId: string }) => Promise<unknown>;
   again: () => Promise<PracticeBatch | null>;
   answer: (answer: MistakePracticeAnswer) => Promise<MistakePracticeFeedback | "stale">;
@@ -202,7 +206,14 @@ export function useMistakePractice({
   });
 
   const attempt = useRef<Attempt | null>(null);
-  const helped = useRef(false);
+  const helped = useRef(Boolean(step?.entry.draft?.shown));
+
+  const savePlace = (draft: MistakePlaceInput["draft"]) => {
+    if (step?.lesson?.step.kind === "activity" && step.lesson.step.content.practice) {
+      const place = { draft, mistakeId: step.entry.mistakeId, roundId };
+      void actions.savePlace?.(place).catch(() => null);
+    }
+  };
 
   function replaceBatch(next: PracticeBatch) {
     attempt.current = null;
@@ -302,6 +313,7 @@ export function useMistakePractice({
       helped.current = true;
     },
     next: () => {
+      savePlace(null);
       helped.current = false;
       recording.reset();
       clock.restart();
@@ -319,6 +331,7 @@ export function useMistakePractice({
         }
       }
     },
+    savePlace,
     select: (answer: PracticeAnswer | null) => {
       recording.reset();
       dispatch({ answer, type: "select" });
@@ -329,10 +342,8 @@ export function useMistakePractice({
       dispatch({ type: "start" });
 
       if (step) {
-        // A failed acknowledgment can only bring the ideas back on the next visit.
-        void actions
-          .acknowledgeIdeas({ mistakeId: step.entry.mistakeId, roundId })
-          .catch(() => null);
+        const input = { mistakeId: step.entry.mistakeId, roundId };
+        void actions.acknowledgeIdeas(input).catch(() => null);
       }
     },
     state,

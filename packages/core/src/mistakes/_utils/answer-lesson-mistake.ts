@@ -172,6 +172,10 @@ export async function answerLessonMistake(
   });
 }
 
+function hasDebrief(step: PlayableLibraryStep) {
+  return step.kind === "activity" && Boolean(step.content.practice);
+}
+
 async function answerStoredLessonMistake({
   input,
   mistake,
@@ -310,6 +314,7 @@ async function answerStoredLessonMistake({
       timeZone,
       userId,
     },
+    debrief: hasDebrief(lesson.step),
     feedback,
     input,
     mistakeId: mistake.id,

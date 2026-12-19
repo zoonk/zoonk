@@ -116,6 +116,12 @@ export function MistakePracticeClient({
             ? { feedback: outcome.grade.practice, grade: outcome.grade, status: "graded" }
             : { status: "failed" };
         },
+        savePlace: (input) =>
+          postToApp({
+            body: { ...run, ...input, timeZone: getLocalTimeZone() },
+            keepalive: true,
+            path: "/api/me/mistake-practice/place",
+          }),
         spokenTakes: SPOKEN_TAKE_REQUESTS,
       }}
       backHref={backHref}
