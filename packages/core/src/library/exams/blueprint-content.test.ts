@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DOCUMENTS, blueprintExtraction } from "./_test-utils/blueprint-extraction";
-import { isUsableBlueprint, toBlueprintContent, toReusePolicy } from "./blueprint-content";
+import { isUsableBlueprint, toBlueprintContent } from "./blueprint-content";
 import { listBlueprintFacts, toCitedFacts } from "./blueprint-facts";
+import { toReusePolicy } from "./blueprint-reuse-policy";
 
 const DETAILS = /\.(?:day|description|minutes|questions|weight)$/u;
 
@@ -750,6 +751,34 @@ describe(toBlueprintContent, () => {
     expect(isUsableBlueprint({ content: subjectsOnly, shared: true })).toBe(false);
     expect(isUsableBlueprint({ content: subjectsOnly, shared: false })).toBe(true);
     expect(isUsableBlueprint({ content: withDay, shared: true })).toBe(true);
+  });
+
+  it("shares subjects whose choice the exam's documents state, such as its elective papers", () => {
+    const base = blueprintExtraction();
+    const [languages, math] = base.subjects;
+    const passages = languages!.passages;
+
+    const extraction = blueprintExtraction({
+      choiceGroups: [{ fewest: 0, fixedPicks: [], name: "Electives", passages, take: 2 }],
+      subjects: [
+        { ...languages!, questions: null, weight: null },
+        ...["Biology", "Physics"].map((name) => ({
+          ...math!,
+          choiceGroup: "Electives",
+          name,
+          passages,
+          questions: null,
+          weight: null,
+        })),
+      ],
+    });
+
+    const content = readWith({
+      extraction,
+      keep: (id) => /^subjects\.\d+(?:\.choiceGroup)?$/u.test(id) || id === "choiceGroups.0",
+    });
+
+    expect(isUsableBlueprint({ content, shared: true })).toBe(true);
   });
 
   it("takes the exam's questions from its formats' counts when the check drops the total", () => {

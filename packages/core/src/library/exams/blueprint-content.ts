@@ -2,7 +2,6 @@ import { listExamParts } from "@zoonk/ai/tasks/research/exam-parts";
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { type ChoiceGroup, listChoiceGroups } from "../../exams/choices/choice-groups";
-import { type ReusePolicy } from "../sources/source-contract";
 import { findConfirmedChoices, toChoiceGroups } from "./blueprint-choices";
 import { type BlueprintContent, type ExamStructure, examDateSchema } from "./blueprint-contract";
 import { type FactEntry } from "./blueprint-fact-claims";
@@ -291,6 +290,7 @@ export function toBlueprintContent({
   };
 }
 
+/** Only the exam's documents state it: subjects may come from a curriculum, a choice of them can't. */
 function describesExam({ edition, structure }: BlueprintContent): boolean {
   return (
     structure.formats.length > 0 ||
@@ -298,6 +298,7 @@ function describesExam({ edition, structure }: BlueprintContent): boolean {
     structure.rules.length > 0 ||
     edition.dates.length > 0 ||
     edition.questionCount !== null ||
+    structure.subjects.some((subject) => subject.choiceGroup) ||
     structure.subjects.some((subject) => subject.questions !== null || subject.weight !== null)
   );
 }
@@ -315,26 +316,4 @@ export function isUsableBlueprint({
     structure.subjects.length > 0 || (structure.mock !== null && edition.dates.length > 0);
 
   return plans && (!shared || (describesExam(content) && !isObjectiveTestUnread(content)));
-}
-
-export function toReusePolicy({
-  extraction,
-  facts,
-  supportedIds,
-}: {
-  extraction: BlueprintExtraction;
-  facts: FactEntry[];
-  supportedIds: string[];
-}): { policy: ReusePolicy; sourceId: string } | null {
-  const citation = toKeptFacts({ facts, supportedIds }).get("reusePolicy")?.[0];
-  const { pastQuestions } = extraction.reusePolicy;
-
-  if (!citation || pastQuestions === "unknown") {
-    return null;
-  }
-
-  return {
-    policy: { basis: citation.passage, honorTakedowns: true, pastQuestions, termsUrl: null },
-    sourceId: citation.sourceId,
-  };
 }
