@@ -46,7 +46,8 @@ const timeZoneSchema = z
   .meta({ description: "The learner's IANA timezone" });
 
 /**
- * Only core writes these: research the notice's question formats, which shared questions read,
+ * Only core writes these: onboarding's reading of the exam's name, which names an exam's shared
+ * content until a notice is linked, research the notice's question formats, which shared questions read,
  * the level test its progress and result, which set the learner's skill levels, an exam goal's
  * Focus test its sitting and summary, onboarding's reading of how much a learn goal asks for,
  * whether a learner's background covers a goal they know nothing of yet, and
@@ -60,6 +61,7 @@ const CORE_DETAILS_KEYS: ReadonlySet<string> = new Set([
   "courseStart",
   "declined",
   "examCountries",
+  "examName",
   "focusTest",
   "languageFocus",
   "levelTest",

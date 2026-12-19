@@ -3,7 +3,6 @@ import "server-only";
 import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { claimBundleInWrite, openUsageLedgerInWrite } from "../../entitlements/bundle-claims";
 import { type UsageDecision } from "../../entitlements/contract";
-import { getCertificateLanguage } from "../../exams/language-exam";
 import { saveDraftReadingScript } from "../../language/reading-script/set-reading-script";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { findCountryExamId } from "../../library/exams/exam-country";
@@ -13,6 +12,7 @@ import { fromIsoDate } from "../../plans/path/plan-date";
 import { type CourseStart } from "../course-start-details";
 import { type GoalReading, resolveNewGoalReading } from "../goal-breadth";
 import { type GoalCreateInput, type GoalDraft, withoutCoreDetails } from "../goal-contract";
+import { getNewTargetLanguage, resolveNewGoalExamName } from "../goal-exam-name";
 import { resolveNewGoalLanguageFocus } from "../goal-language-focus";
 import { oweGoalPreparation } from "../goal-preparation";
 import { getCourseGoalIds } from "./find-course-goal";
@@ -48,8 +48,8 @@ function toCardColumns(card?: CardPlace) {
 type GoalRecord = {
   card?: CardPlace;
   courseStart?: CourseGoalOrigin;
-
   draft: GoalDraft;
+  examName?: string;
   id: string;
   input: Pick<GoalCreateInput, "timeZone">;
   keptReading?: GoalReading;
@@ -80,23 +80,14 @@ export async function insertGoalWithPlan(tx: TransactionClient, goal: GoalInsert
   await oweGoalPreparation(tx, { goalId: goal.id, userId: goal.userId });
 }
 
-function getNewTargetLanguage({
-  draft,
-  examBlueprintId,
-  testedLanguage,
-}: Pick<GoalInsert, "draft" | "testedLanguage"> & { examBlueprintId: string | null | undefined }) {
-  const tested = examBlueprintId ? testedLanguage : null;
-  return tested ?? draft.targetLanguage ?? getCertificateLanguage(draft) ?? null;
-}
-
 /** Owes no preparation, for a seeded goal, which is written as already prepared. */
 export async function insertGoalRecords(
   tx: TransactionClient,
   {
     card,
     courseStart,
-
     draft,
+    examName,
     hasMaterial = false,
     id,
     input,
@@ -110,6 +101,7 @@ export async function insertGoalRecords(
 ): Promise<void> {
   const { examSubjects, ...details } = draft.details ?? {};
   const { audience, audienceChoice, id: replacesGoalId } = replacesGoal ?? {};
+  const exam = await resolveNewGoalExamName({ draft, examName, tx, userId });
 
   const country = await resolveNewGoalCountry({
     courseCountry: courseStart?.country,
@@ -140,13 +132,14 @@ export async function insertGoalRecords(
       ...(draft.kind === "language" && { levelTest: { sortsOptions: true } }),
       ...getCountryDetails(country, details),
       ...(breadth && { breadth }),
+      ...exam,
       ...(await resolveNewGoalLanguageFocus({ draft, tx, userId })),
       ...(courseStart && { courseStart: courseStart.details }),
     },
     kind: draft.kind,
     language: draft.language,
     primaryCourseId: draft.primaryCourseId ?? null,
-    targetLanguage: getNewTargetLanguage({ draft, examBlueprintId, testedLanguage }),
+    targetLanguage: getNewTargetLanguage({ draft, exam, examBlueprintId, testedLanguage }),
     title: draft.title,
     userId,
   };
@@ -160,7 +153,7 @@ export async function insertGoalRecords(
       ...start,
       ...opening,
       audienceChoice,
-      displayName: draft.displayName ?? defaultDisplayName(draft),
+      displayName: draft.displayName ?? defaultDisplayName({ ...draft, details: start.details }),
       examBlueprintId,
       id,
       ...toCardColumns(card),
