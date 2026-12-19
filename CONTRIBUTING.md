@@ -4,11 +4,11 @@ We welcome pull requests that:
 
 - **Fix an open issue with the Todo status.** Pick one from the [Todo issues](https://github.com/zoonk/zoonk/issues?q=is%3Aissue%20is%3Aopen%20status%3ATodo). Other statuses mean someone is already on it or it's parked.
 - **Fix a bug.**
-- **Make Zoonk faster.** Show the numbers before and after in the pull request.
+- **Make Zoonk faster.** Show comparable benchmark results before and after.
 
 For a big feature, [start a discussion](#suggesting-features-and-sharing-feedback) first, so we can agree on the approach before you build it.
 
-Before you open a pull request, read [AGENTS.md](AGENTS.md) for how the codebase works and the checks to run. It's written for AI agents, and it works just as well for people.
+Posts, replies and uploads are public. [Check what you can share](.agents/guides/public-github.md) before sending. Before you open a pull request, read [AGENTS.md](AGENTS.md) for how the codebase works and the checks to run. It's written for AI agents, and it works just as well for people.
 
 You can also help by [reporting bugs](#reporting-bugs) and [sharing ideas](#suggesting-features-and-sharing-feedback).
 

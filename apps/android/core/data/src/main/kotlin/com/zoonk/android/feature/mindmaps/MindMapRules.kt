@@ -150,15 +150,3 @@ fun mindMapFileName(title: String): String {
 
 private val MARK = Regex("\\p{M}")
 private val WORD = Regex("[\\p{L}\\p{N}]+")
-
-data class MindMapGroup(
-    val key: String,
-    val name: String?,
-    val maps: List<GoalMindMap>,
-)
-
-/** The maps by the subject their chapter teaches, in the plan's order; one group without subjects. */
-fun groupBySubject(maps: List<GoalMindMap>): List<MindMapGroup> =
-    maps
-        .groupBy { it.subject?.key.orEmpty() }
-        .map { (key, inGroup) -> MindMapGroup(key, inGroup.first().subject?.name, inGroup) }

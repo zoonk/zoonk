@@ -2,7 +2,7 @@ import {
   countryCatalogSchema,
   countryLanguageQuerySchema,
 } from "@zoonk/core/goals/country-catalog";
-import { validationErrorResponse } from "../schemas/responses";
+import { jsonResponse, validationErrorResponse } from "../schemas/responses";
 
 export const countryPaths = {
   "/countries": {
@@ -12,15 +12,11 @@ export const countryPaths = {
       operationId: "listCountries",
       requestParams: { query: countryLanguageQuerySchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: countryCatalogSchema } },
-          description: "Country choices",
-        },
+        "200": jsonResponse(countryCatalogSchema, "Country choices"),
         "400": validationErrorResponse,
       },
       security: [],
       summary: "List countries",
-      tags: ["Goals"],
     },
   },
 };

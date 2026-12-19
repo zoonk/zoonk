@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { trackedAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
+import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
 import { getStatsDateBucketSql } from "@/data/stats/_utils/stats-date-bucket";
 import { type Sql, prisma, sql } from "@zoonk/db";
@@ -33,7 +33,7 @@ function getRhythmSeriesSql({
       SELECT days.user_id, days.activity_date
       FROM (${getLearnerActivityDaysSql({ end, start: activityStart })}) days
       JOIN users ON users.id = days.user_id
-      WHERE ${trackedAnalyticsUserSql}
+      WHERE ${registeredAnalyticsUserSql}
     ),
     series AS (
       SELECT GENERATE_SERIES(

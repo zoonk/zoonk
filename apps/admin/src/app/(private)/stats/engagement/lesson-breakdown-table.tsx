@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader } from "@zoonk/ui/c
 
 type LessonBreakdownData = {
   kind: string;
-  avgDuration: number;
+  avgDuration: number | null;
   completionRate: number;
   completionCount: number;
 };
@@ -40,7 +40,9 @@ function LessonBreakdownRow({ row }: { row: LessonBreakdownData }) {
   return (
     <AdminTableRow>
       <TableCell className="font-medium">{getAdminLessonKindLabel(row.kind)}</TableCell>
-      <TableCell className="tabular-nums">{formatDuration(row.avgDuration)}</TableCell>
+      <TableCell className="tabular-nums">
+        {row.avgDuration === null ? "—" : formatDuration(row.avgDuration)}
+      </TableCell>
       <TableCell>
         <CompletionBar rate={row.completionRate} />
       </TableCell>

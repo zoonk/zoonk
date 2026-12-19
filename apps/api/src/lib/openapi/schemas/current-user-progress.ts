@@ -12,15 +12,15 @@ const logicalDateSchema = z.iso
   });
 
 const scorePerformanceSchema = z.object({
-  correctAnswers: z.number().int().min(0),
-  incorrectAnswers: z.number().int().min(0),
+  correctAnswers: z.int().min(0),
+  incorrectAnswers: z.int().min(0),
   score: z.number().min(0).max(100),
-  totalAnswers: z.number().int().min(0),
+  totalAnswers: z.int().min(0),
 });
 
 const learningActivityTotalsSchema = z.object({
-  learningDays: z.number().int().min(0),
-  totalLearningSeconds: z.number().int().min(0),
+  learningDays: z.int().min(0),
+  totalLearningSeconds: z.int().min(0),
   totalLessonCompletions: z
     .number()
     .int()
@@ -48,23 +48,19 @@ const beltSchema = z.enum([
 
 const beltLevelSchema = z.object({
   belt: beltSchema,
-  bpPerLevel: z.number().int().min(0),
-  bpToNextLevel: z.number().int().min(0),
+  bpPerLevel: z.int().min(0),
+  bpToNextLevel: z.int().min(0),
   isMaxLevel: z.boolean(),
-  level: z.number().int().min(1).max(10),
+  level: z.int().min(1).max(10),
   nextBelt: z
-    .object({
-      belt: beltSchema,
-      brainPowerToGo: z.number().int().min(1),
-      startBrainPower: z.number().int().min(0),
-    })
+    .object({ belt: beltSchema, brainPowerToGo: z.int().min(1), startBrainPower: z.int().min(0) })
     .nullable()
     .meta({
       description:
         "The belt after the learner's current one, the total Brain Power where it starts and how much more that takes; null on Black, the last belt",
     }),
-  progressInLevel: z.number().int().min(0),
-  totalBrainPower: z.number().int().min(0),
+  progressInLevel: z.int().min(0),
+  totalBrainPower: z.int().min(0),
 });
 
 const weekdaySchema = z.enum([
@@ -137,10 +133,7 @@ export const currentUserEnergyResponseSchema = z
           z.object({ date: logicalDateSchema, energy: z.number().min(0).max(100).nullable() }),
         ),
         insights: z
-          .object({
-            averageEnergy: z.number().min(0).max(100),
-            fullEnergyDays: z.number().int().min(0),
-          })
+          .object({ averageEnergy: z.number().min(0).max(100), fullEnergyDays: z.int().min(0) })
           .nullable(),
       })
       .nullable(),

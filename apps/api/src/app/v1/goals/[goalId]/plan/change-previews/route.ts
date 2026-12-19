@@ -4,7 +4,7 @@ import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { planChangeInvalid } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
 import { pathChangeInputSchema } from "@zoonk/core/plans/path-plan-contract";
-import { previewPathChange } from "@zoonk/core/plans/preview-plan-change";
+import { previewPathChange } from "@zoonk/core/plans/path/edit-path";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function createPreview(

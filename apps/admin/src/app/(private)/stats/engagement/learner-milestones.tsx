@@ -70,7 +70,9 @@ async function CachedLearnerMilestones({
           detail="Average, among learners who finished one"
           icon={<BookOpenIcon />}
           title="Lessons per learner"
-          value={summary.lessonsPerLearner.toLocaleString("en", { maximumFractionDigits: 1 })}
+          value={
+            summary.lessonsPerLearner?.toLocaleString("en", { maximumFractionDigits: 1 }) ?? "—"
+          }
         />
 
         <LearnerMilestoneTile

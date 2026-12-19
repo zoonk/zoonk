@@ -26,17 +26,19 @@ import {
   mockPathParamsSchema,
 } from "../schemas/paths";
 import {
+  authenticatedErrors,
+  authenticatedResourceErrors,
   badRequestResponse,
   conflictResponse,
+  errorResponse,
   forbiddenResponse,
+  jsonBody,
+  jsonResponse,
   notFoundResponse,
   paymentRequiredResponse,
-  tooManyRequestsResponse,
   unauthorizedResponse,
   unprocessableEntityResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
 
 function tutorQuestionPaths<TPath extends z.ZodObject>({
   about,
@@ -57,45 +59,37 @@ function tutorQuestionPaths<TPath extends z.ZodObject>({
       operationId: `get${operation}QuestionThread`,
       requestParams: { path: pathSchema, query: lessonQuestionThreadQuerySchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: lessonQuestionThreadResponseSchema } },
-          description: `Up to ${MAX_LESSON_QUESTION_THREAD_TURNS} questions ordered chronologically within the page; omitting the cursor returns the newest page, or null before the first question`,
-        },
+        "200": jsonResponse(
+          lessonQuestionThreadResponseSchema,
+          `Up to ${MAX_LESSON_QUESTION_THREAD_TURNS} questions ordered chronologically within the page; omitting the cursor returns the newest page, or null before the first question`,
+        ),
         "400": badRequestResponse,
         "401": unauthorizedResponse,
         "404": notFoundResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: `Get the current learner's question thread about ${about}`,
       tags: [tag],
     },
     post: {
       description: `Asks the tutor about ${about}. ${context} The question counts against the learner's tutor allowance when it's asked, and its answer doesn't count again; a question the allowance refuses isn't saved (403 asks a guest to sign up, 402 a free learner to subscribe, 429 to slow down or come back after the limit resets, with \`SIGN_UP_REQUIRED\`, \`SLOW_DOWN\` or \`USAGE_LIMIT_REACHED\` and details), so the learner can send it again once the allowance is back. A first question about a lesson screen that someone already asked there doesn't count. Answer it with \`POST /v1/questions/{questionId}/answers\`.`,
       operationId: `create${operation}Question`,
-      requestBody: {
-        content: { "application/json": { schema: createLessonQuestionRequestSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(createLessonQuestionRequestSchema),
       requestParams: { path: pathSchema },
       responses: {
-        "201": {
-          content: { "application/json": { schema: createdLessonQuestionResponseSchema } },
-          description: "Durable pending question, with the day's missions it completed",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
+        "201": jsonResponse(
+          createdLessonQuestionResponseSchema,
+          "Durable pending question, with the day's missions it completed",
+        ),
+        ...authenticatedErrors,
         "402": paymentRequiredResponse,
         "403": forbiddenResponse,
         "404": notFoundResponse,
         "409": conflictResponse,
         "422": unprocessableEntityResponse,
-        "429": {
-          ...tooManyRequestsResponse,
-          description:
-            "The tutor allowance asks the learner to slow down or come back after the limit resets",
-        },
+        "429": errorResponse(
+          "The tutor allowance asks the learner to slow down or come back after the limit resets",
+        ),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: `Ask a question about ${about}`,
       tags: [tag],
     },
@@ -133,7 +127,6 @@ export const lessonQuestionPaths = {
         "401": unauthorizedResponse,
         "404": notFoundResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "List Buddy conversations for a goal",
       tags: ["Plans"],
     },
@@ -151,7 +144,6 @@ export const lessonQuestionPaths = {
         "404": notFoundResponse,
         "409": conflictResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Delete a Buddy conversation",
       tags: ["Plans"],
     },
@@ -202,14 +194,13 @@ export const lessonQuestionPaths = {
       operationId: "listEarlierQuestions",
       requestParams: { query: earlierQuestionsQuerySchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: earlierQuestionsResponseSchema } },
-          description: "A page of the learner's earlier questions, newest first",
-        },
+        "200": jsonResponse(
+          earlierQuestionsResponseSchema,
+          "A page of the learner's earlier questions, newest first",
+        ),
         "400": badRequestResponse,
         "401": unauthorizedResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "List the learner's questions from an earlier version of their courses",
       tags: ["Lessons"],
     },
@@ -227,15 +218,9 @@ export const lessonQuestionPaths = {
       operationId: "getLessonQuestion",
       requestParams: { path: lessonQuestionPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: lessonQuestionResponseSchema } },
-          description: "Current learner-owned lesson question",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(lessonQuestionResponseSchema, "Current learner-owned lesson question"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a lesson question",
       tags: ["Lessons"],
     },
@@ -251,19 +236,15 @@ export const lessonQuestionPaths = {
           content: { "text/event-stream": { schema: lessonQuestionAnswerStreamSchema } },
           description: "Lesson question answer streamed as AI SDK UI message events",
         },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
+        ...authenticatedErrors,
         "402": paymentRequiredResponse,
         "403": forbiddenResponse,
         "404": notFoundResponse,
         "409": conflictResponse,
-        "429": {
-          ...tooManyRequestsResponse,
-          description:
-            "The tutor allowance asks the learner to slow down or come back after the limit resets",
-        },
+        "429": errorResponse(
+          "The tutor allowance asks the learner to slow down or come back after the limit resets",
+        ),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Generate a lesson question answer",
       tags: ["Lessons"],
     },

@@ -62,6 +62,7 @@
     "pr:read-sheet": "node scripts/pr/read-sheet.mts",
     "pr:prove": "node scripts/pr/prove.mts",
     "pr:status": "node scripts/pr/status.mts",
+    "public:check": "node scripts/agents/public-text.mts",
     "sounds": "node scripts/sounds/render.mts",
     "start": "node scripts/dev/start.mts --production",
     "preview": "node scripts/deploy/request-preview.mts",

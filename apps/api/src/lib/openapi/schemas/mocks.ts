@@ -58,7 +58,7 @@ const mockOptionSchema = mockShapeSchema
       .meta({ description: "The exam's time for it, which its clock gives" }),
     objectiveOnly: z.boolean().meta({ description: "The mock consists of objective questions" }),
     pacing: z.enum(["official", "practice"]).optional(),
-    questions: z.number().int().min(0),
+    questions: z.int().min(0),
     sections: mockOptionSectionsSchema.optional(),
     written: z
       .array(z.string())
@@ -130,7 +130,7 @@ export const mockPlanOfferResultSchema = z
       .meta({
         description: "The plan change it made, whose undo brings it back; null when unchanged",
       }),
-    lessonsSkipped: z.number().int().min(0),
+    lessonsSkipped: z.int().min(0),
     status: z.enum(["applied", "unchanged"]),
   })
   .meta({ id: "MockPlanOfferResult" });

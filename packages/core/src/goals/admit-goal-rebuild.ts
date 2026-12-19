@@ -20,7 +20,6 @@ import {
   getAudienceRebuildTarget,
   getCoveredRebuildTarget,
   goalRebuildGraphWasSaved,
-  isStaffRepairRebuild,
   toRebuildRefusal,
 } from "./goal-rebuild-follow-up";
 
@@ -127,7 +126,7 @@ export async function admitGoalRebuild({
         graphSaved: goalRebuildGraphWasSaved(input),
       };
 
-      if (work.graphSaved || input.admitted === true || isStaffRepairRebuild(input)) {
+      if (work.graphSaved || input.admitted === true) {
         return unchanged({ changed: false, work });
       }
 

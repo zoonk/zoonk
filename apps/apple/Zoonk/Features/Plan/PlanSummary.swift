@@ -29,8 +29,6 @@ struct PlanSummary: View {
       Text("Your plan at a glance", tableName: "Plan", comment: "Spoken name of the Plan's top"))
   }
 
-  // MARK: How far
-
   @ViewBuilder private var standingReadout: some View {
     if let standing = standingValue {
       Button {
@@ -96,8 +94,6 @@ struct PlanSummary: View {
     }
   }
 
-  // MARK: Beside it
-
   /// An exam's day, or the way to add it while nobody knows it.
   @ViewBuilder private var topEnd: some View {
     if context.goal.kind == .exam, let examDate = context.plan.examDate {
@@ -124,8 +120,6 @@ struct PlanSummary: View {
       }
     }
   }
-
-  // MARK: The meter
 
   /// An exam's preparation, or the share of any other plan's lessons, as one bar.
   @ViewBuilder private var meter: some View {

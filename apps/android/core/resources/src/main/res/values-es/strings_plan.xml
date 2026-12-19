@@ -145,7 +145,6 @@
   "plan_choose_by_subject": "fe49da947b1efa76a9c49a3f1025e7ab46566b4687d12ebc907fba5ec7d189a7",
   "plan_continue": "e24e4816dfd093d1320edccbd889b1d7ce46d631836c025e13ef67c073738314",
   "plan_continue_setup": "41c6d1a20a527f8d72e73681e67a978d2d94da2997ddd24f1c1012d2ddad67be",
-  "plan_couldnt_check_changes": "b329a61059d315bdaf2baf50e66de80a6ba9563eac6977bc2f6e461e7b3ffe75",
   "plan_course_complete": "d88c2bc890306f8d4f24d8e57a842ccf79d27aaf0fb6eda93a160b3220a61bac",
   "plan_date_estimate": "0630dbf13671e54791dc46397ab0a06080a02f9499181889836331d4d64c336e",
   "plan_date_estimate_spoken": "4c25050ee21039a4aa06a9e3dc6e30182bdfe06ffd9c022f09ea41a0bedcf250",
@@ -294,7 +293,6 @@
   "plan_test_result": "0af0962f4622113491676a97273fd676a1bb4166ab8c441ca12bbfc5a88aadd4",
   "plan_tests_taken": "f51966187371229629b0a7c6af2157af2fd6c8d4451893e78f8b2b5f2f3cec1c",
   "plan_title": "90d347473b45435ec4e1dede3999d3db4a434e7371b93042daef73954513cf70",
-  "plan_today": "21bbb1395f58869438b198cf0be5521b6d4bca37072f283e1c5074a79eff4771",
   "plan_topic_quoted": "6cbd305d33d0e9bbdadd8672e95358765691703a6faa827f08359599898516ec",
   "plan_topics_studied": "45bf9fb34a9ebb4d2352efd142989f5fc90337dfa008460bae38e20530fe3576",
   "plan_try_again": "12b6f86f3f8819ae563ad4c374a7ba9da44991ec262de7754cc8f0f63b7c4218",
@@ -378,7 +376,6 @@
     <!-- When a learner resumes a paused goal while studying as many goals at once as they can. Pausing a goal keeps its progress. -->
     <string name="plan_goal_limit_reached">Llegaste al límite de objetivos que puedes estudiar a la vez. Pausa otro objetivo para reanudar este.</string>
     <string name="plan_save_failed">No se guardó. Inténtalo de nuevo.</string>
-    <string name="plan_today">Hoy</string>
     <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
     <string name="plan_readout_study">%1$s de progreso de estudio</string>
     <string name="plan_study_progress">Progreso de estudio</string>
@@ -702,7 +699,6 @@
     <string name="plan_focus_refused">Tu plan cambió mientras tenías esto abierto, así que no se guardó nada. Esto es lo que incluye ahora.</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Dejar de priorizar</string>
-    <string name="plan_couldnt_check_changes">No pudimos ver qué cambia.</string>
     <string name="plan_apply">Cambiar mi plan</string>
     <string name="plan_extra_offer_title">¿Estudiar también estrategias para el examen?</string>
     <string name="plan_not_now">Ahora no</string>

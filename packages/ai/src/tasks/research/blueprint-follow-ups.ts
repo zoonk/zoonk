@@ -10,7 +10,7 @@ import {
   findWrittenTaskSubjects,
   listTaskSubjectInputs,
 } from "./find-written-task-subjects";
-import { readSubjectTopics, warmSubjectTopics } from "./read-subject-topics";
+import { readSubjectTopics } from "./read-subject-topics";
 import {
   applyWrittenGrading,
   listWrittenGradingInputs,
@@ -19,7 +19,10 @@ import {
 import { preferDocumentText } from "./research-documents";
 import { applySubjectTopics, isTopicsCorrection, listTopicSubjects } from "./subject-topics";
 
-/** Each subject's topics, by its index; one that fails fails the reading, as the API's step does. */
+/**
+ * Each subject's topics, by its index; one that fails fails the reading, as the API's step does. The
+ * first is read alone so the rest read the documents from its cache, as `readBlueprintSections` does.
+ */
 async function readAllSubjectTopics({
   extraction,
   params,
@@ -30,33 +33,29 @@ async function readAllSubjectTopics({
   const { analytics, corrections = [], documents, exam, serviceTier, useFallback } = params;
   const subjects = listTopicSubjects(extraction);
 
-  if (subjects.length > 1) {
-    await warmSubjectTopics({
+  const [first, ...rest] = subjects.map(({ name }, subject) => async () => {
+    const read = await readSubjectTopics({
       analytics,
       documents: preferDocumentText(documents),
+      earlierUnconfirmed: corrections.some(
+        (correction) => isTopicsCorrection(correction) && correction.subject === name,
+      ),
       exam,
       serviceTier,
+      subject,
+      subjects,
+      useFallback,
     });
+
+    return read.data;
+  });
+
+  if (!first) {
+    return [];
   }
 
-  return Promise.all(
-    subjects.map(async ({ name }, subject) => {
-      const read = await readSubjectTopics({
-        analytics,
-        documents: preferDocumentText(documents),
-        earlierUnconfirmed: corrections.some(
-          (correction) => isTopicsCorrection(correction) && correction.subject === name,
-        ),
-        exam,
-        serviceTier,
-        subject,
-        subjects,
-        useFallback,
-      });
-
-      return read.data;
-    }),
-  );
+  const firstTopics = await first();
+  return [firstTopics, ...(await Promise.all(rest.map((read) => read())))];
 }
 
 /**

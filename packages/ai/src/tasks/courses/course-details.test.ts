@@ -63,25 +63,4 @@ describe(generateCourseDetails, () => {
       },
     });
   });
-
-  it("never offers the model the categories language and exam courses get from what they are", async () => {
-    const { systemPrompt, userPrompt } = await generateCourseDetails({
-      chapters,
-      country: null,
-      courseTitle: "Espanhol",
-      language: "pt",
-      targetLanguage: "es",
-    });
-
-    expect(systemPrompt).toContain("health");
-    expect(systemPrompt).not.toContain("languages");
-    expect(systemPrompt).not.toContain("exams");
-
-    expect(systemPrompt.match(/Português Brasileiro|Español de México/gu)).toStrictEqual([
-      "Português Brasileiro",
-      "Español de México",
-    ]);
-
-    expect(userPrompt).toContain("TARGET_LANGUAGE: Español de México");
-  });
 });

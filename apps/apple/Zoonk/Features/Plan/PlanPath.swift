@@ -856,19 +856,6 @@ struct PlanStudyPlaceRows: View {
   }
 }
 
-/// Main's `PathLinkRow`: a quiet way out of the path, in the secondary color.
-struct PlanPathLink: View {
-  let systemImage: String
-  @ViewBuilder let title: Text
-
-  var body: some View {
-    ListRow(title.foregroundStyle(.mutedForeground)) {
-      Image(systemName: systemImage)
-        .imageScale(.small)
-    }
-  }
-}
-
 struct SyllabusSubjectRow: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.legibilityWeight) private var legibilityWeight

@@ -1,11 +1,11 @@
 import {
-  type FeedbackContentKind,
   type FeedbackReportType,
   type FeedbackTopic,
   feedbackContentKindSchema,
   feedbackReportTypeSchema,
   feedbackTopicSchema,
 } from "@zoonk/core/feedback/contract";
+import { type FeedbackContentKind } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 
 type MessageProvenance = {

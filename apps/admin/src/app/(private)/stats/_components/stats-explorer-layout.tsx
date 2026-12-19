@@ -1,5 +1,5 @@
 import { AdminHeader } from "@/components/admin-header";
-import { Container, ContainerBody } from "@zoonk/ui/components/container";
+import { Container, ContainerBody, ContainerDescription } from "@zoonk/ui/components/container";
 import { PageTitle } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type StatsAnalysisView } from "../_utils/stats-analysis";
@@ -37,7 +37,12 @@ export function StatsExplorerLayout({
         }
       />
 
-      <ContainerBody className="min-h-0 flex-1 pt-2 sm:pb-6">{children}</ContainerBody>
+      <ContainerBody className="min-h-0 flex-1 gap-0 pt-2 sm:pb-6">
+        {selectedView.path === "/stats/content" ? null : (
+          <ContainerDescription>Registered learners</ContainerDescription>
+        )}
+        {children}
+      </ContainerBody>
     </Container>
   );
 }

@@ -4,14 +4,11 @@ import {
 } from "../schemas/certificates";
 import { certificatePathParamsSchema, goalPathParamsSchema } from "../schemas/paths";
 import {
-  conflictResponse,
-  notFoundResponse,
+  authenticatedResourceErrors,
+  errorResponse,
+  jsonResponse,
   unauthorizedResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
-
-const TAGS = ["Certificates"];
 
 export const certificatePaths = {
   "/goals/{goalId}/certificates": {
@@ -21,22 +18,13 @@ export const certificatePaths = {
       operationId: "claimCourseCertificate",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: goalCertificatesResponseSchema } },
-          description: "The goal's certificates",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-        "409": {
-          ...conflictResponse,
-          description:
-            "`COURSE_NOT_FINISHED`: no level or plan of the goal is finished, or the goal is one that earns no course certificate (language and explain goals)",
-        },
+        "200": jsonResponse(goalCertificatesResponseSchema, "The goal's certificates"),
+        ...authenticatedResourceErrors,
+        "409": errorResponse(
+          "`COURSE_NOT_FINISHED`: no level or plan of the goal is finished, or the goal is one that earns no course certificate (language and explain goals)",
+        ),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Claim a goal's course certificates",
-      tags: TAGS,
     },
   },
   "/me/certificates": {
@@ -45,15 +33,10 @@ export const certificatePaths = {
         "The learner's certificates, latest finished first: finished course levels and plans, and finished language levels, locked ones included. Reading them never marks one shown.",
       operationId: "listCertificates",
       responses: {
-        "200": {
-          content: { "application/json": { schema: certificateListResponseSchema } },
-          description: "The learner's certificates",
-        },
+        "200": jsonResponse(certificateListResponseSchema, "The learner's certificates"),
         "401": unauthorizedResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "List the current learner's certificates",
-      tags: TAGS,
     },
   },
   "/me/certificates/{code}/views": {
@@ -62,15 +45,8 @@ export const certificatePaths = {
         "Records that a certificate's award moment was closed, so completion results stop returning it. Showing it again keeps the first time.",
       operationId: "markCertificateShown",
       requestParams: { path: certificatePathParamsSchema },
-      responses: {
-        "204": { description: "Marked as shown" },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
+      responses: { "204": { description: "Marked as shown" }, ...authenticatedResourceErrors },
       summary: "Mark a certificate as shown",
-      tags: TAGS,
     },
   },
 };

@@ -1,12 +1,16 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
 import { prisma } from "@zoonk/db";
 
-/** A learner's days with study in them, from `since`, oldest first. */
-export const listUserActivity = cacheAdminData((userId: string, since: Date) =>
-  prisma.dailyProgress.findMany({
-    orderBy: { date: "asc" },
-    select: { brainPowerEarned: true, date: true, lessonsCompleted: true, timeSpentSeconds: true },
-    where: { date: { gte: since }, userId },
-  }),
+type ActivityDay = { date: Date; lessonsCompleted: number; timeSpentSeconds: number };
+
+export const listUserActivity = cacheAdminData(
+  (userId: string, since: Date) =>
+    prisma.$queryRaw<ActivityDay[]>`
+    SELECT activity_date AS date, lessons_completed AS "lessonsCompleted", time_spent_seconds AS "timeSpentSeconds"
+    FROM (${getLearnerActivityDaysSql()}) days
+    WHERE days.user_id = ${userId}::uuid AND days.activity_date >= ${since}::date
+    ORDER BY activity_date
+  `,
 );

@@ -1,7 +1,7 @@
 import "server-only";
 import { type SpokenTake, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { stepsOfVersion } from "../../library/lessons/lesson-versions";
 
 export type LessonTake = Pick<
   SpokenTake,
@@ -51,7 +51,7 @@ export async function loadLessonTakes({
     where: {
       id: { in: takes.map((take) => take.questionId) },
       lessonId,
-      ...(version === null ? CURRENT_STEPS : { version }),
+      ...stepsOfVersion(version),
     },
   });
 

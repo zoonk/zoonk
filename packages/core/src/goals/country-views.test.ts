@@ -4,7 +4,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { listCurrentUserGoalPaths } from "./list-current-user-goals";
-import { updatePathGoal } from "./update-goal";
+import { updatePathGoal } from "./update-path-goal";
 
 describe("country views", () => {
   it("shows the picked country and rebuild status while preserving its old plan", async () => {

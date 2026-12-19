@@ -44,7 +44,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
-import com.zoonk.android.feature.plan.formatPlanDate
 import com.zoonk.android.feature.plan.noticeDayText
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
@@ -64,8 +63,6 @@ import com.zoonk.api.models.ExamView
 import com.zoonk.api.models.ExamViewScoring
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
-import java.time.LocalDate
-import java.util.Locale
 import kotlin.math.floor
 
 /** Why the dates may change, behind a tap: the page says once that they're estimated. */
@@ -99,13 +96,6 @@ internal fun ExamDateTag(exam: ExamView) {
         )
     }
 }
-
-/** "Sat, Nov 8": main's `useExamDayDate`. */
-internal fun examDayDate(
-    date: LocalDate,
-    today: LocalDate,
-    locale: Locale,
-): String = formatPlanDate(date, today, locale, weekday = true)
 
 /** The exam page's moment: after the exam the result form below asks "How did it go?" itself. */
 internal val ExamView.moment: ExamMoment

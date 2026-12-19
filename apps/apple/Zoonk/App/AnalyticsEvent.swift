@@ -93,7 +93,8 @@ enum AnalyticsEvent: Equatable {
     case notNow = "not_now"
   }
 
-  case activityAbandoned(lessonID: String, screen: Int, stepKind: String, wrongInARow: Int)
+  case activityAbandoned(
+    lessonID: String, runID: String, screen: Int, stepKind: String, wrongInARow: Int)
   case activityHintAsked(lessonID: String, template: String, number: Int)
   case activityHintShown(lessonID: String, template: String, number: Int)
   case activitySolutionShown(lessonID: String, template: String)
@@ -166,9 +167,9 @@ enum AnalyticsEvent: Equatable {
 
   var properties: [String: Any] {
     switch self {
-    case .activityAbandoned(let lessonID, let screen, let stepKind, let wrongInARow):
+    case .activityAbandoned(let lessonID, let runID, let screen, let stepKind, let wrongInARow):
       [
-        "lesson_id": lessonID, "screen": screen, "step_kind": stepKind,
+        "lesson_id": lessonID, "run_id": runID, "screen": screen, "step_kind": stepKind,
         "wrong_in_a_row": wrongInARow,
       ]
     case .activityHintAsked(let lessonID, let template, let number),
@@ -243,7 +244,7 @@ enum AnalyticsEvent: Equatable {
 
   /// A started lesson left before its end, on the screen the learner was on, as main counts it.
   static func abandonment(of state: LessonPlayerState) -> AnalyticsEvent? {
-    guard state.runId != nil, state.phase != .completed else {
+    guard let runID = state.runId, state.phase != .completed else {
       return nil
     }
 
@@ -252,7 +253,7 @@ enum AnalyticsEvent: Equatable {
       state.phase == .map ? "map" : stepID.flatMap { state.steps[$0]?.kind.rawValue } ?? "unknown"
 
     return .activityAbandoned(
-      lessonID: state.lessonId, screen: state.position + 1, stepKind: stepKind,
+      lessonID: state.lessonId, runID: runID, screen: state.position + 1, stepKind: stepKind,
       wrongInARow: wrongInARow(state))
   }
 

@@ -9,51 +9,30 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { essayPathParamsSchema, goalPathParamsSchema } from "../schemas/paths";
 import {
+  authenticatedResourceErrors,
   conflictResponse,
+  errorResponse,
   forbiddenResponse,
-  notFoundResponse,
-  unauthorizedResponse,
-  validationErrorResponse,
+  jsonBody,
+  jsonResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
 
 const tags = ["Exams"];
-
-const errors = {
-  "400": validationErrorResponse,
-  "401": unauthorizedResponse,
-  "404": notFoundResponse,
-};
 
 export const writingPracticePaths = {
   "/essays/{blockId}/draft": {
     put: {
       operationId: "saveWritingDraft",
-      requestBody: {
-        content: { "application/json": { schema: saveWritingDraftSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(saveWritingDraftSchema),
       requestParams: { path: essayPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: writingDraftSchema } },
-          description: "The saved draft and its new revision",
-        },
-        "409": {
-          content: {
-            "application/json": {
-              schema: z.union([
-                writingDraftSchema,
-                conflictResponse.content["application/json"].schema,
-              ]),
-            },
-          },
-          description:
-            "The current draft on a revision conflict, or an error if the answer was already submitted",
-        },
-        ...errors,
+        "200": jsonResponse(writingDraftSchema, "The saved draft and its new revision"),
+        "409": jsonResponse(
+          z.union([writingDraftSchema, conflictResponse.content["application/json"].schema]),
+          "The current draft on a revision conflict, or an error if the answer was already submitted",
+        ),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Save a writing draft",
       tags,
     },
@@ -61,29 +40,16 @@ export const writingPracticePaths = {
   "/essays/{blockId}/starts": {
     post: {
       operationId: "startWriting",
-      requestBody: {
-        content: { "application/json": { schema: writingStartInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(writingStartInputSchema),
       requestParams: { path: essayPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: writingStartSchema } },
-          description: "The admission for this answer",
-        },
-        "202": {
-          content: { "application/json": { schema: writingStartSchema } },
-          description: "The requested prompt is being written",
-        },
+        "200": jsonResponse(writingStartSchema, "The admission for this answer"),
+        "202": jsonResponse(writingStartSchema, "The requested prompt is being written"),
         "403": forbiddenResponse,
-        "409": { ...conflictResponse, description: "The writing block or rewrite is unavailable" },
-        "429": {
-          content: { "application/json": { schema: writingStartSchema } },
-          description: "The day this extra writing allowance returns",
-        },
-        ...errors,
+        "409": errorResponse("The writing block or rewrite is unavailable"),
+        "429": jsonResponse(writingStartSchema, "The day this extra writing allowance returns"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Start or resume a writing block",
       tags,
     },
@@ -91,10 +57,7 @@ export const writingPracticePaths = {
   "/goals/{goalId}/writing-blocks": {
     post: {
       operationId: "createWritingBlock",
-      requestBody: {
-        content: { "application/json": { schema: writingBlockInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(writingBlockInputSchema),
       requestParams: { path: goalPathParamsSchema },
       responses: {
         "200": {
@@ -102,9 +65,8 @@ export const writingPracticePaths = {
           description: "The unfinished block for the requested writing task",
         },
         "409": conflictResponse,
-        ...errors,
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get or create an extra writing block",
       tags,
     },

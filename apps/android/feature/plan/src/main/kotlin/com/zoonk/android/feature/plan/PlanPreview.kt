@@ -99,66 +99,6 @@ internal fun PlanPreviewState.resolve(
     }
 
 /**
- * Main's `OfferPreview`, in a suggestion: what a previewed change would do, and Apply, which is never
- * offered without the diff it makes; [pending] while Apply saves.
- */
-@Composable
-internal fun PlanPreviewResult(
-    state: PlanPreviewState,
-    onApply: () -> Unit,
-    onRetry: () -> Unit,
-    onDismiss: () -> Unit,
-    pending: Boolean = false,
-    /** The card showed other numbers before this check. */
-    repriced: Boolean = false,
-    /** The consequence lines the card held before the check, so its buttons stay where they were. */
-    roomLines: Int = 2,
-    /** The card's room before the check, which its answer's room keeps at least. */
-    heldRoom: HeldRoom? = null,
-) {
-    val notNow = stringResource(R.string.plan_not_now)
-
-    when (state) {
-        PlanPreviewState.Idle -> {}
-
-        is PlanPreviewState.Loading -> {
-            CheckingChange(onDismiss)
-        }
-
-        is PlanPreviewState.Failed -> {
-            EffectRoom(
-                roomLines,
-                heldRoom,
-            ) {
-                com.zoonk.android.ui.components
-                    .InlineFailure(stringResource(R.string.plan_couldnt_check_changes))
-            }
-            SuggestionActions {
-                SuggestionAction(stringResource(R.string.plan_try_again), onRetry, secondary = true)
-                SuggestionAction(notNow, onDismiss, secondary = true)
-            }
-        }
-
-        is PlanPreviewState.Ready -> {
-            val preview = state.preview
-            EffectRoom(roomLines, heldRoom) {
-                if (preview.unchanged) {
-                    SuggestionDescription(stringResource(R.string.plan_stays_as_it_is))
-                } else {
-                    PlanEffectDiff(preview.effect, repriced = repriced)
-                }
-            }
-            SuggestionActions {
-                if (!preview.unchanged && preview.effect != null) {
-                    SuggestionAction(stringResource(R.string.plan_apply), onApply, enabled = !pending)
-                }
-                SuggestionAction(notNow, onDismiss, enabled = !pending, secondary = true)
-            }
-        }
-    }
-}
-
-/**
  * Main's `CheckingChange`: the answer's room, and its Change my plan in place, off, so nothing
  * moves when the changes arrive.
  */

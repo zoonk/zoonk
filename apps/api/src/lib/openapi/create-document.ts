@@ -93,109 +93,135 @@ import { writingGradePaths } from "./paths/writing-grades";
 import { writingPracticePaths } from "./paths/writing-practice";
 import { internalErrorResponse } from "./schemas/responses";
 import { writingPromptStepSchema } from "./schemas/workflows";
-import { SECURITY_SCHEMES, createSecuritySchemes } from "./security";
+import { AUTHENTICATED_SECURITY, SECURITY_SCHEMES, createSecuritySchemes } from "./security";
 
-function withInternalErrorResponse(
-  operation: ZodOpenApiOperationObject,
-): ZodOpenApiOperationObject {
-  return { ...operation, responses: { ...operation.responses, "500": internalErrorResponse } };
+const HTTP_METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"] as const;
+
+function tagPaths(tag: string, tagged: ZodOpenApiPathsObject): ZodOpenApiPathsObject {
+  return Object.fromEntries(
+    Object.entries(tagged).map(([path, pathItem]) => {
+      const updated: ZodOpenApiPathItemObject = { ...pathItem };
+
+      for (const method of HTTP_METHODS) {
+        const operation = pathItem[method];
+
+        if (operation && !operation.tags) {
+          updated[method] = { ...operation, tags: [tag] };
+        }
+      }
+
+      return [path, updated];
+    }),
+  );
 }
 
-function withInternalErrorResponsesForPath(
-  pathItem: ZodOpenApiPathItemObject,
-): ZodOpenApiPathItemObject {
+function withOperationDefaults(operation: ZodOpenApiOperationObject): ZodOpenApiOperationObject {
+  const { security = AUTHENTICATED_SECURITY, summary, tags, ...rest } = operation;
+
   return {
-    ...pathItem,
-    ...(pathItem.get && { get: withInternalErrorResponse(pathItem.get) }),
-    ...(pathItem.put && { put: withInternalErrorResponse(pathItem.put) }),
-    ...(pathItem.post && { post: withInternalErrorResponse(pathItem.post) }),
-    ...(pathItem.delete && { delete: withInternalErrorResponse(pathItem.delete) }),
-    ...(pathItem.options && { options: withInternalErrorResponse(pathItem.options) }),
-    ...(pathItem.head && { head: withInternalErrorResponse(pathItem.head) }),
-    ...(pathItem.patch && { patch: withInternalErrorResponse(pathItem.patch) }),
-    ...(pathItem.trace && { trace: withInternalErrorResponse(pathItem.trace) }),
+    ...rest,
+    responses: { ...operation.responses, "500": internalErrorResponse },
+    security,
+    ...(summary !== undefined && { summary }),
+    ...(tags !== undefined && { tags }),
   };
 }
 
-function withInternalErrorResponses(paths: ZodOpenApiPathsObject): ZodOpenApiPathsObject {
+function withOperationDefaultsForPath(
+  pathItem: ZodOpenApiPathItemObject,
+): ZodOpenApiPathItemObject {
+  const updated: ZodOpenApiPathItemObject = { ...pathItem };
+
+  for (const method of HTTP_METHODS) {
+    const operation = pathItem[method];
+
+    if (operation) {
+      updated[method] = withOperationDefaults(operation);
+    }
+  }
+
+  return updated;
+}
+
+function withOperationDefaultsForPaths(paths: ZodOpenApiPathsObject): ZodOpenApiPathsObject {
   return Object.fromEntries(
     Object.entries(paths).map(([path, pathItem]) => [
       path,
-      path === "/auth/health" ? pathItem : withInternalErrorResponsesForPath(pathItem),
+      path === "/auth/health" ? pathItem : withOperationDefaultsForPath(pathItem),
     ]),
   );
 }
 
-const paths = withInternalErrorResponses({
+const paths = withOperationDefaultsForPaths({
   ...accountPaths,
-  ...profileQuestionPaths,
-  ...appAttestPaths,
-  ...catalogPaths,
+  ...tagPaths("Profile", profileQuestionPaths),
+  ...tagPaths("Sessions", appAttestPaths),
+  ...tagPaths("Courses", catalogPaths),
   ...catalogResourcePaths,
-  ...certificatePaths,
+  ...tagPaths("Certificates", certificatePaths),
   ...checkpointPaths,
-  ...baseMapPaths,
-  ...codeLanguagePaths,
-  ...codeRunPaths,
-  ...completedLessonPaths,
-  ...contentFixPaths,
-  ...staffPaths,
+  ...tagPaths("Library", baseMapPaths),
+  ...tagPaths("Code", codeLanguagePaths),
+  ...tagPaths("Lessons", codeRunPaths),
+  ...tagPaths("Library lessons", completedLessonPaths),
+  ...tagPaths("Content fixes", contentFixPaths),
+  ...tagPaths("Content fixes", staffPaths),
   ...contentGenerationPaths,
-  ...courseGoalPaths,
-  ...countryPaths,
+  ...tagPaths("Goals", courseGoalPaths),
+  ...tagPaths("Goals", countryPaths),
   ...examPaths,
-  ...generationPaths,
-  ...guestPaths,
-  ...instrumentWaitlistPaths,
-  ...languagePaths,
-  ...languageGoalPaths,
-  ...languageConversationPaths,
-  ...pronunciationPaths,
-  ...speechClipPaths,
-  ...spokenTakePaths,
-  ...learnerProfilePaths,
-  ...learnerSummaryPaths,
-  ...libraryLessonPaths,
-  ...activityHintPaths,
-  ...lessonRegenerationPaths,
-  ...reviewFlagPaths,
+  ...tagPaths("Workflows", generationPaths),
+  ...tagPaths("Sessions", guestPaths),
+  ...tagPaths("Onboarding", instrumentWaitlistPaths),
+  ...tagPaths("Language", languagePaths),
+  ...tagPaths("Language", languageGoalPaths),
+  ...tagPaths("Language", languageConversationPaths),
+  ...tagPaths("Language", pronunciationPaths),
+  ...tagPaths("Language", speechClipPaths),
+  ...tagPaths("Language", spokenTakePaths),
+  ...tagPaths("Account", learnerProfilePaths),
+  ...tagPaths("Account", learnerSummaryPaths),
+  ...tagPaths("Library lessons", libraryLessonPaths),
+  ...tagPaths("Library lessons", activityHintPaths),
+  ...tagPaths("Library lessons", lessonRegenerationPaths),
+  ...tagPaths("Library lessons", reviewFlagPaths),
   ...lessonQuestionPaths,
-  ...currentUserProgressPaths,
-  ...usernamePaths,
-  ...feedbackPaths,
-  ...filePaths,
-  ...sessionPaths,
-  ...exampleLinePaths,
-  ...subscriptionPaths,
+  ...tagPaths("Progress", currentUserProgressPaths),
+  ...tagPaths("Users", usernamePaths),
+  ...tagPaths("Feedback", feedbackPaths),
+  ...tagPaths("Files", filePaths),
+  ...tagPaths("Sessions", sessionPaths),
+  ...tagPaths("Lessons", exampleLinePaths),
+  ...tagPaths("Subscriptions", subscriptionPaths),
   ...learnViewPaths,
-  ...placementPaths,
-  ...testOutPaths,
-  ...goalPaths,
+  ...tagPaths("Learner", placementPaths),
+  ...tagPaths("Learner", testOutPaths),
+  ...tagPaths("Goals", goalPaths),
   ...goalMapPaths,
-  ...goalNextPaths,
-  ...planPaths,
-  ...planAdvicePaths,
-  ...planChangedSincePaths,
-  ...planPreviewPaths,
-  ...memoryPaths,
-  ...milestonePaths,
-  ...mindMapPaths,
+  ...tagPaths("Goal path", goalNextPaths),
+  ...tagPaths("Plans", planPaths),
+  ...tagPaths("Plans", planAdvicePaths),
+  ...tagPaths("Plans", planChangedSincePaths),
+  ...tagPaths("Plans", planPreviewPaths),
+  ...tagPaths("Memory", memoryPaths),
+  ...tagPaths("Milestones", milestonePaths),
+  ...tagPaths("Learner", mindMapPaths),
   ...libraryMindMapPaths,
-  ...ownMindMapPaths,
+  ...tagPaths("Mind maps", ownMindMapPaths),
   ...sharedMindMapPaths,
-  ...savedLessonPaths,
-  ...skillOutlinePaths,
-  ...mistakePaths,
-  ...mockPaths,
-  ...mockSittingPaths,
-  ...onboardingPaths,
-  ...onboardingMissionPaths,
-  ...researchSourcePaths,
-  ...newsletterPaths,
-  ...studyReminderPaths,
-  ...studySessionPaths,
-  ...todayPaths,
-  ...writingGradePaths,
+  ...tagPaths("Learner", savedLessonPaths),
+  ...tagPaths("Learner", skillOutlinePaths),
+  ...tagPaths("Mistakes", mistakePaths),
+  ...tagPaths("Exams", mockPaths),
+  ...tagPaths("Exams", mockSittingPaths),
+  ...tagPaths("Onboarding", onboardingPaths),
+  ...tagPaths("Learner", onboardingMissionPaths),
+  ...tagPaths("Sources", researchSourcePaths),
+  ...tagPaths("Account", newsletterPaths),
+  ...tagPaths("Account", studyReminderPaths),
+  ...tagPaths("Study sessions", studySessionPaths),
+  ...tagPaths("Study sessions", todayPaths),
+  ...tagPaths("Exams", writingGradePaths),
   ...writingPracticePaths,
 });
 

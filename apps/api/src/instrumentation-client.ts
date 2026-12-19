@@ -1,4 +1,5 @@
 import { startSentryAfterPageLoad } from "@zoonk/core/analytics/sentry-browser";
+import { watchRelease } from "@zoonk/utils/release";
 import { installTranslationResilience } from "translation-resilience";
 
 // Page translators swap React's text nodes for their own, so React's next change to that text
@@ -9,5 +10,7 @@ installTranslationResilience({ eager: true });
 if (process.env.NODE_ENV === "production") {
   startSentryAfterPageLoad();
 }
+
+watchRelease();
 
 export { noteNavigationStart as onRouterTransitionStart } from "@zoonk/utils/page-visit";

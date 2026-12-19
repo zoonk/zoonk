@@ -145,7 +145,6 @@
   "plan_choose_by_subject": "baf2e15cdb8c810f458506dd72878e0cc7f24e7ae13373cba436ed5284e2a517",
   "plan_continue": "176f40366887e5c945acac71db7f547be9e0f16e2dddd423778060d5c11a5e84",
   "plan_continue_setup": "2b7fa5b4437396a3159ad6b7117b9923084c294b02d89b1cd5137befd9aa57e8",
-  "plan_couldnt_check_changes": "3b9e154c9f874b02a8a6da9ea9c97ecbe2b00476e87e0afa68aba1a8aa884635",
   "plan_course_complete": "37b09c86d5aeb82d2ca3564a77870b96e84b6c70f940fe7c1babf0baaf72dd22",
   "plan_date_estimate": "461a95866e0833f79cfe17676c81c516c94c32362fe681793491062027a53d04",
   "plan_date_estimate_spoken": "8252c831fba8ca789fdde2b4bfbfa29879b3ebf7f61d2079c70cab5b4fa2a4bd",
@@ -294,7 +293,6 @@
   "plan_test_result": "cdbbc2282078ca263caf31b9f37e4d47f7747bef11a11ee703880a00754e68b5",
   "plan_tests_taken": "16e5da5d45f47704ea62fbb2eab951300c26ef7d760e7bcfc37f22239d8245a5",
   "plan_title": "b2d6a42a253d56aa842f92f1f96c3b482993936207146e933037c85e662aad1b",
-  "plan_today": "b4d29b58b64bd293d20b1f08b7d8069f6907281115283305e8f3312735cdbc7d",
   "plan_topic_quoted": "28cd0d672508fe1172ac797ce876d4968fd617b91175b369782a538baec601f4",
   "plan_topics_studied": "41ab128686a7578a1dff0765314614db929ed3317dcedfce8ae30537b3b2d964",
   "plan_try_again": "dc98417b560732ae3b4bff210d071467cc7bc79f59550bc65c69a59fd1b80bae",
@@ -372,7 +370,6 @@
     <!-- When a learner resumes a paused goal while studying as many goals at once as they can. Pausing a goal keeps its progress. -->
     <string name="plan_goal_limit_reached">동시에 공부할 수 있는 목표 수를 다 채웠어요. 이 목표를 이어서 공부하려면 다른 목표를 일시 중지하세요.</string>
     <string name="plan_save_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
-    <string name="plan_today">오늘</string>
     <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
     <string name="plan_readout_study">%1$s 학습 진도</string>
     <string name="plan_study_progress">학습 진도</string>
@@ -652,7 +649,6 @@
     <string name="plan_focus_refused">화면을 열어 둔 사이 계획이 바뀌어 저장되지 않았어요. 현재 계획 내용이에요.</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">집중 과목 해제하기</string>
-    <string name="plan_couldnt_check_changes">변경 내용을 확인하지 못했어요.</string>
     <string name="plan_apply">내 계획 바꾸기</string>
     <string name="plan_extra_offer_title">시험 전략도 공부할까요?</string>
     <string name="plan_not_now">나중에</string>

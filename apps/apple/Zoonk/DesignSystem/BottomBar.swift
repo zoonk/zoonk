@@ -93,22 +93,6 @@ private struct BandScroll<Content: View>: View {
   }
 }
 
-extension View {
-  func barHalfWindowCap() -> some View {
-    modifier(BarHalfWindowCap())
-  }
-}
-
-private struct BarHalfWindowCap: ViewModifier {
-  @Environment(\.windowHeight) private var windowHeight
-
-  func body(content: Content) -> some View {
-    HeightCap(cap: windowHeight > 0 ? windowHeight / 2 : nil) {
-      content
-    }
-  }
-}
-
 /// The band's words: offered no more than `cap`, and never squeezed under `floor` or their own
 /// height, whichever is less, so short words keep their height and long ones their first lines.
 private struct BandWordsHeight: Layout {

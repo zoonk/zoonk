@@ -82,14 +82,6 @@ const COMMANDS = new Map<string, CommandSpec>([
     { arguments: "any", build: languagePlanSizeRepair, options: ["apply", "graph"] },
   ],
   [
-    "staff repair-shared-goal-plans",
-    {
-      arguments: "any",
-      build: goalRepair("staff repair-shared-goal-plans", "/staff/shared-goal-plans-repair"),
-      options: ["apply"],
-    },
-  ],
-  [
     "staff write-sample-openings",
     { arguments: "any", build: sampleOpeningsCommand, options: ["apply"] },
   ],

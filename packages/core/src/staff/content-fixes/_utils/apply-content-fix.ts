@@ -48,7 +48,6 @@ const UNIT_TABLES = {
   sentence: sql`sentences`,
   skill: sql`skills`,
   source: sql`sources`,
-  warmUp: sql`warm_ups`,
   word: sql`words`,
 } as const;
 

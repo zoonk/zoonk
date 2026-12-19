@@ -856,12 +856,14 @@ describe(completeLibraryLesson, () => {
         lessonKind: "library",
         lesson_id: lesson.id,
         questions: 2,
+        run_id: runId,
       }),
       expect.objectContaining({
         correct: 2,
         first_completion: false,
         lesson_id: lesson.id,
         questions: 2,
+        run_id: replayRunId,
       }),
     ]);
   });

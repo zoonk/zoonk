@@ -1,12 +1,8 @@
 import { type parseFeedbackMessageContext } from "@/data/feedback/_utils/feedback-message-context";
 import { toWords } from "@/lib/format";
 import { getLearnerLabel } from "@/lib/learner-label";
-import {
-  type FeedbackContentKind,
-  type FeedbackReportType,
-  type FeedbackTopic,
-} from "@zoonk/core/feedback/contract";
-import { type FeedbackStatus, type User } from "@zoonk/db";
+import { type FeedbackReportType, type FeedbackTopic } from "@zoonk/core/feedback/contract";
+import { type FeedbackContentKind, type FeedbackStatus, type User } from "@zoonk/db";
 
 const feedbackContentKindLabels: Record<FeedbackContentKind, string> = {
   answerExplanation: "Answer explanation",

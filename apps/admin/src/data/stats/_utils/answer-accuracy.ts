@@ -1,13 +1,13 @@
-import { trackedAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
+import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { type Sql, sql } from "@zoonk/db";
 
 export type AnswerSumsRow = { correct: bigint | null; incorrect: bigint | null };
 
-export function getAnswerAccuracy({ correct, incorrect }: AnswerSumsRow): number {
+export function getAnswerAccuracy({ correct, incorrect }: AnswerSumsRow): number | null {
   const correctAnswers = Number(correct ?? 0);
   const total = correctAnswers + Number(incorrect ?? 0);
 
-  return total === 0 ? 0 : (correctAnswers / total) * 100;
+  return total === 0 ? null : (correctAnswers / total) * 100;
 }
 
 export function getAnswersSql({ end, start }: { end: Date; start: Date }): Sql {
@@ -19,7 +19,7 @@ export function getAnswersSql({ end, start }: { end: Date; start: Date }): Sql {
     FROM attempts
     JOIN users ON users.id = attempts.user_id
     WHERE
-      ${trackedAnalyticsUserSql}
+      ${registeredAnalyticsUserSql}
       AND attempts.answered_at >= ${start}
       AND attempts.answered_at <= ${end}
   `;

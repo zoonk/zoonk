@@ -6,7 +6,7 @@ import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-lib
 import { EXAM_FIXTURE_DATE } from "./_test-utils/read-plan-screen";
 import { createSetUpGoalPlan } from "./_test-utils/set-up-plan";
 import { changeGoalPath } from "./change-goal-plan";
-import { decidePathChange } from "./decide-plan-change";
+import { decidePathChange } from "./path/decide-path-change";
 import { addDays } from "./path/plan-date";
 import { parsePlanSettings } from "./path/plan-state";
 

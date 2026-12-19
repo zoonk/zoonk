@@ -58,8 +58,6 @@
   "today_unfinished_setup": "1b4c6f556b6e734665139f36a868e4084877f462a4dac176d0bfc3c738f0f0f3",
   "today_week_day": "e18e70f33a0cc3948dfce01692711b5ff6ffbebf9bf5fdca5280b28613582f5c",
   "today_week_days": "581ae655a7654d33f97e0c8f9f442f0f96614f78597fdba8bb099550a5783fff",
-  "today_week_gain": "12f55205ffc8ffa240f77a9e5f505b9cdf4a079315b1baa25b37dd0e382922f0",
-  "today_week_loss": "9942d6f6d50b2368c5e35337a77333066c8fccc5cde183b334a1a190a40071e1",
   "today_week_studied": "eb90b260135f311fcbe031b70fe7354776653f2b1eb2197f5bc366830aa8609e",
   "today_week_title": "669ecfac32cf096f0afe9b5aaac65a77d30818a60f6dbb2572c8e052d89f7611",
   "today_week_today": "6171d3ad348fd59992f32bfe067aba4d120864ac26ce5001e18a4ea9b37f89e5",
@@ -138,9 +136,7 @@
     <string name="today_exam_choice_choose">Seç</string>
     <string name="today_plan_use_my_date">Tarihimi kullan</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it rose this week, such as "5". -->
-    <string name="today_week_gain">Bu hafta +%1$s</string>
     <!-- A short line beside the preparation percent: %1$s is how many points it fell this week, a negative number such as "-3". -->
-    <string name="today_week_loss">Bu hafta %1$s</string>
     <string name="today_plan_finished">Planını tamamladın.</string>
     <string name="today_resume">Devam et</string>
     <string name="today_unfinished_setup">Bu hedefi oluşturmayı tamamlamadın.</string>

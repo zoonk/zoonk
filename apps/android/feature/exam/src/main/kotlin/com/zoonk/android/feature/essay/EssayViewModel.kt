@@ -178,8 +178,6 @@ class EssayViewModel(
 
     fun backToResult() = mutableUi.update { it.copy(mode = WritingMode.Result, switched = true) }
 
-    fun seeQuestion() = mutableUi.update { it.copy(mode = WritingMode.Question, switched = true) }
-
     /** Puts [text] back in the field, which saves it as an edit; text it already holds is kept for the new attempt now. */
     private fun putBack(text: String) {
         if (mutableUi.value.text == text) edited() else mutableUi.value.field.setTextAndPlaceCursorAtEnd(text)

@@ -2,12 +2,17 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
+import { type ConfirmedReading, toConfirmedReading } from "./blueprint-confirmed";
 import { type ReadingProblem, examEditionSchema, examStructureSchema } from "./blueprint-contract";
 import { type ExamIdentity, buildExamIdentityKey, findExamBlueprintByKey } from "./exam-identity";
 import { listOpenProblems } from "./reading-check";
 
-/** `subjects`: the names the stored reading of this same notice gave its subjects. */
-export type NoticeReading = { problems: ReadingProblem[]; read: boolean; subjects: string[] };
+/** `confirmed`: the subjects and choices the stored reading of this same notice holds. */
+export type NoticeReading = {
+  confirmed: ConfirmedReading | null;
+  problems: ReadingProblem[];
+  read: boolean;
+};
 
 export async function findNoticeReading({
   identity,
@@ -31,17 +36,19 @@ export async function findNoticeReading({
     structure ? listOpenProblems({ problems, structure }) : problems;
 
   const isStored = Boolean(edition && source && edition.sourceHash === source.contentHash);
-  const subjects = isStored ? (structure?.subjects.map((subject) => subject.name) ?? []) : [];
+
+  const confirmed =
+    isStored && edition && structure ? toConfirmedReading({ edition, structure }) : null;
 
   if (edition?.setAside && edition.setAside.sourceHash === source?.contentHash) {
-    return { problems: open(edition.setAside.problems), read: true, subjects };
+    return { confirmed, problems: open(edition.setAside.problems), read: true };
   }
 
   if (!isStored) {
-    return { problems: [], read: false, subjects: [] };
+    return { confirmed: null, problems: [], read: false };
   }
 
-  return { problems: open(edition?.check?.problems ?? []), read: true, subjects };
+  return { confirmed, problems: open(edition?.check?.problems ?? []), read: true };
 }
 
 /**

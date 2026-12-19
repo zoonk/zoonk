@@ -1,5 +1,7 @@
 import { type WritingNeedsChoice } from "@zoonk/core/exams/essays/writing-contract";
+import { NextResponse } from "next/server";
 import { createErrorResponse, errors, httpStatus } from "./api-errors";
+import { withApiImageUrls } from "./file-urls";
 import { signUpRequiredError } from "./lesson-player-errors";
 import { studySessionErrorCodes } from "./study-session-errors";
 
@@ -183,4 +185,28 @@ export function examError(result: ExamRefusal | WritingNeedsChoice) {
   }
 
   return createErrorResponse(REFUSALS[result.status]);
+}
+
+export function mockOutcomeResponse<TStatus extends string>(
+  result:
+    | ExamRefusal
+    | { mock: unknown; onboardingMissions: unknown; status: TStatus | "notRunning" },
+) {
+  if (!("mock" in result)) {
+    return examError(result);
+  }
+
+  if (result.status === "notRunning") {
+    return examError({ status: "notRunning" });
+  }
+
+  if (!result.mock) {
+    return examError({ status: "notFound" });
+  }
+
+  return NextResponse.json({
+    mock: withApiImageUrls(result.mock),
+    onboardingMissions: result.onboardingMissions,
+    status: result.status,
+  });
 }

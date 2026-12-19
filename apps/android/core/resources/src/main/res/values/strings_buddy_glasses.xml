@@ -44,7 +44,4 @@
     <string name="buddy_glasses_earn_goggles">Finish your first mock exam</string>
     <string name="buddy_glasses_earn_hexagon">Save your first mind map</string>
     <string name="buddy_glasses_earn_flip_up">Get a past mistake right on a later day</string>
-    <string name="buddy_stage_baby">Baby</string>
-    <string name="buddy_stage_young">Young</string>
-    <string name="buddy_stage_adult">Adult</string>
 </resources>

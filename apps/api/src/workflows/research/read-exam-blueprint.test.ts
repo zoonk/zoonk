@@ -264,10 +264,15 @@ describe("a reading whose subjects each hold the whole exam", () => {
       sourceHash: source.contentHash,
     });
 
-    await expect(findNoticeReading({ identity, sourceId: source.id })).resolves.toStrictEqual({
+    await expect(findNoticeReading({ identity, sourceId: source.id })).resolves.toMatchObject({
+      confirmed: {
+        subjects: [
+          expect.objectContaining({ name: "FE Civil" }),
+          expect.objectContaining({ name: "FE Mechanical" }),
+        ],
+      },
       problems: [WHOLE],
       read: true,
-      subjects: ["FE Civil", "FE Mechanical"],
     });
   });
 
@@ -299,6 +304,56 @@ function withChemical(choiceGroup: string | null): BlueprintExtraction {
   const chemical = discipline({ choiceGroup, line: CHEMICAL_LINE, name: "FE Chemical" });
   return { ...base, subjects: [...base.subjects, chemical] };
 }
+
+describe("a re-read of the same notice", () => {
+  beforeEach(() => {
+    answerFormatsWithNone();
+
+    vi.mocked(checkExamReading).mockResolvedValue({
+      ...TASK,
+      data: { missingSubjects: [], statedCounts: [] },
+    });
+  });
+
+  it("keeps the options and counts it stored when the check refuses them, and checks what it reads anew", async () => {
+    const { blueprint } = await storedExam();
+    const stored = reading("Discipline");
+
+    const chemical = discipline({
+      choiceGroup: "Discipline",
+      line: CHEMICAL_LINE,
+      name: "FE Chemical",
+    });
+
+    vi.mocked(extractExamBlueprint).mockResolvedValue({
+      ...TASK,
+      data: { ...stored, subjects: [...stored.subjects, chemical] },
+    });
+
+    // The check refuses every claim on the two options the stored reading doesn't name first.
+    vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) => ({
+      ...TASK,
+      data: {
+        supportedIds: facts.map((fact) => fact.id).filter((id) => !/^subjects\.[12]\b/u.test(id)),
+      },
+    }));
+
+    await readNoticeAgainWorkflow({ examBlueprintId: blueprint.id });
+
+    const { structure } = await readStored(blueprint.id);
+
+    expect(
+      structure.subjects.map(({ choiceGroup, name, questions }) => ({
+        choiceGroup,
+        name,
+        questions,
+      })),
+    ).toStrictEqual([
+      { choiceGroup: "Discipline", name: "FE Civil", questions: 110 },
+      { choiceGroup: "Discipline", name: "FE Mechanical", questions: 110 },
+    ]);
+  });
+});
 
 describe("a reading whose counts outnumber the exam's", () => {
   beforeEach(() => {

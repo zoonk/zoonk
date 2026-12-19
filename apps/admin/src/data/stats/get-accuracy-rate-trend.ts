@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { getAnswersSql } from "@/data/stats/_utils/answer-accuracy";
-import { type RateTrendRow, toRateTrendPoint } from "@/data/stats/_utils/rate-trend";
+import { type RateTrendRow, toRateTrendPoints } from "@/data/stats/_utils/rate-trend";
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
 import { getZonedRange } from "@/lib/zoned-range";
 import { prisma, sql } from "@zoonk/db";
@@ -27,6 +27,6 @@ export const getAccuracyRateTrend = cacheAdminData(
       ORDER BY 1 ASC
     `;
 
-    return results.map((row) => toRateTrendPoint(row));
+    return toRateTrendPoints(results);
   },
 );

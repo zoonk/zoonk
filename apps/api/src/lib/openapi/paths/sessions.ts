@@ -5,11 +5,12 @@ import { accessErrorCodes } from "../../access-error-codes";
 import { sessionErrorCodes } from "../../session-error-codes";
 import { playIntegrityHeaderParamsSchema } from "../schemas/app-attest";
 import {
-  badRequestResponse,
+  errorResponse,
   forbiddenResponse,
+  jsonBody,
+  jsonResponse,
   tooManyRequestsResponse,
   unauthorizedResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
 import {
   emailCodeSessionRequestSchema,
@@ -20,54 +21,46 @@ import {
   restoreKeySessionResponseSchema,
   sessionTokenResponseSchema,
 } from "../schemas/sessions";
-import { AUTHENTICATED_SECURITY, PUBLIC_SECURITY } from "../security";
+import { PUBLIC_SECURITY } from "../security";
 
 const sessionTokenResponse = {
   content: { "application/json": { schema: sessionTokenResponseSchema } },
   description: "Zoonk bearer session created",
 } as const;
 
-const accountDisabledResponse = {
-  ...forbiddenResponse,
-  description: `Account disabled. Error code: ${sessionErrorCodes.accountDisabled}.`,
-} as const;
+const accountDisabledResponse = errorResponse(
+  `Account disabled. Error code: ${sessionErrorCodes.accountDisabled}.`,
+);
 
-const appleAuthorizationResponse = {
-  ...unauthorizedResponse,
-  description: `Apple authorization is invalid or expired. Error code: ${sessionErrorCodes.appleAuthorizationInvalid}.`,
-} as const;
+const appleAuthorizationResponse = errorResponse(
+  `Apple authorization is invalid or expired. Error code: ${sessionErrorCodes.appleAuthorizationInvalid}.`,
+);
 
-const emailCodeErrorResponse = {
-  ...badRequestResponse,
-  description: `Request validation failed, the email code is invalid or expired, or a new account uses a temporary email address. Error codes include: ${sessionErrorCodes.emailCodeInvalid}, ${sessionErrorCodes.emailCodeExpired}, ${sessionErrorCodes.disposableEmail}.`,
-} as const;
+const emailCodeErrorResponse = errorResponse(
+  `Request validation failed, the email code is invalid or expired, or a new account uses a temporary email address. Error codes include: ${sessionErrorCodes.emailCodeInvalid}, ${sessionErrorCodes.emailCodeExpired}, ${sessionErrorCodes.disposableEmail}.`,
+);
 
-const signupValidationResponse = {
-  ...validationErrorResponse,
-  description: `Request validation failed or a new account uses a temporary email address. Error code: ${sessionErrorCodes.disposableEmail}. Existing accounts and supported privacy aliases remain allowed.`,
-} as const;
+const signupValidationResponse = errorResponse(
+  `Request validation failed or a new account uses a temporary email address. Error code: ${sessionErrorCodes.disposableEmail}. Existing accounts and supported privacy aliases remain allowed.`,
+);
 
-const emailCodeForbiddenResponse = {
-  ...forbiddenResponse,
-  description: `Account disabled or email code locked. Error codes: ${sessionErrorCodes.accountDisabled}, ${sessionErrorCodes.emailCodeLocked}.`,
-} as const;
+const emailCodeForbiddenResponse = errorResponse(
+  `Account disabled or email code locked. Error codes: ${sessionErrorCodes.accountDisabled}, ${sessionErrorCodes.emailCodeLocked}.`,
+);
 
-const untrustedOriginResponse = {
-  ...forbiddenResponse,
-  description: `The request has browser fetch metadata (Sec-Fetch-*) without an Origin Zoonk trusts. Error codes: ${accessErrorCodes.untrustedOrigin}.`,
-} as const;
+const untrustedOriginResponse = errorResponse(
+  `The request has browser fetch metadata (Sec-Fetch-*) without an Origin Zoonk trusts. Error codes: ${accessErrorCodes.untrustedOrigin}.`,
+);
 
-const googleAuthorizationResponse = {
-  ...unauthorizedResponse,
-  description: `Google authorization is invalid or expired. Error code: ${sessionErrorCodes.googleAuthorizationInvalid}.`,
-} as const;
+const googleAuthorizationResponse = errorResponse(
+  `Google authorization is invalid or expired. Error code: ${sessionErrorCodes.googleAuthorizationInvalid}.`,
+);
 
 const RESTORE_KEY_CHALLENGE = `Make the key's WebAuthn request over a fresh challenge from \`POST /v1/app-attest/challenges\`, with the RP ID \`${RESTORE_KEY_RP_ID}\`.`;
 
-const restoreKeyChallengeResponse = {
-  ...badRequestResponse,
-  description: `Request validation failed, the challenge wasn't issued here or was already used or expired, or the JSON isn't a credential response. Keep the key and try again with a new challenge. Error codes include: ${sessionErrorCodes.restoreKeyChallengeInvalid}, ${sessionErrorCodes.restoreKeyResponseMalformed}.`,
-} as const;
+const restoreKeyChallengeResponse = errorResponse(
+  `Request validation failed, the challenge wasn't issued here or was already used or expired, or the JSON isn't a credential response. Keep the key and try again with a new challenge. Error codes include: ${sessionErrorCodes.restoreKeyChallengeInvalid}, ${sessionErrorCodes.restoreKeyResponseMalformed}.`,
+);
 
 export const authRateLimitResponse = {
   ...tooManyRequestsResponse,
@@ -86,10 +79,7 @@ export const sessionPaths = {
     post: {
       description: `Emails a sign-in code; signing in with it creates the account the first time. All sends retain Better Auth's IP rate limit.`,
       operationId: "createEmailSignInCode",
-      requestBody: {
-        content: { "application/json": { schema: emailSignInCodeRequestSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(emailSignInCodeRequestSchema),
       responses: {
         "204": { description: "Sign-in code sent" },
         "400": signupValidationResponse,
@@ -98,16 +88,12 @@ export const sessionPaths = {
       },
       security: PUBLIC_SECURITY,
       summary: "Send an email sign-in code",
-      tags: ["Sessions"],
     },
   },
   "/sessions/apple": {
     post: {
       operationId: "createAppleSession",
-      requestBody: {
-        content: { "application/json": { schema: nativeAppleCredentialsSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(nativeAppleCredentialsSchema),
       responses: {
         "200": sessionTokenResponse,
         "400": signupValidationResponse,
@@ -117,7 +103,6 @@ export const sessionPaths = {
       },
       security: PUBLIC_SECURITY,
       summary: "Sign in with Apple",
-      tags: ["Sessions"],
     },
   },
   "/sessions/current": {
@@ -129,46 +114,34 @@ export const sessionPaths = {
         "204": { description: "Current session deleted or already absent" },
         "403": forbiddenResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Sign out",
-      tags: ["Sessions"],
     },
   },
   "/sessions/current/restore-keys": {
     post: {
       description: `Registers the restore key the Android app made with Credential Manager's Restore Credentials after this session signed in, so the learner's next phone signs in with \`POST /v1/sessions/restore-key\`. ${RESTORE_KEY_CHALLENGE} Use ES256 or RS256, attestation \`none\` and a discoverable credential; user verification isn't required. In production, the request also carries a Play Integrity token in the \`X-Play-Integrity-*\` headers, made over a second challenge from \`POST /v1/app-attest/challenges\` with the operation \`restore-key\` and the registration's \`id\`. The key signs in only while this session lasts: signing out, deleting the account or a guest creating an account ends it on every phone. A session keeps one key: registering another replaces it, and registering the same key again is a no-op.`,
       operationId: "createRestoreKey",
-      requestBody: {
-        content: { "application/json": { schema: restoreKeyRequestBodySchema } },
-        required: true,
-      },
+      requestBody: jsonBody(restoreKeyRequestBodySchema),
       requestParams: { header: playIntegrityHeaderParamsSchema },
       responses: {
         "204": { description: "Restore key registered, or already registered for this session" },
-        "400": {
-          ...badRequestResponse,
-          description: `Request validation failed, the challenge wasn't issued here or was already used or expired, the registration is malformed, doesn't verify (origin, RP ID, algorithm) or names a key another session registered, or the session is an admin's impersonation of a learner. Error codes include: ${sessionErrorCodes.restoreKeyChallengeInvalid}, ${sessionErrorCodes.restoreKeyResponseMalformed}, ${sessionErrorCodes.restoreKeyRegistrationInvalid}.`,
-        },
+        "400": errorResponse(
+          `Request validation failed, the challenge wasn't issued here or was already used or expired, the registration is malformed, doesn't verify (origin, RP ID, algorithm) or names a key another session registered, or the session is an admin's impersonation of a learner. Error codes include: ${sessionErrorCodes.restoreKeyChallengeInvalid}, ${sessionErrorCodes.restoreKeyResponseMalformed}, ${sessionErrorCodes.restoreKeyRegistrationInvalid}.`,
+        ),
         "401": unauthorizedResponse,
-        "403": {
-          ...forbiddenResponse,
-          description: `In production, the request had no valid Play Integrity proof for this key. Error code: ${accessErrorCodes.botDetected}.`,
-        },
+        "403": errorResponse(
+          `In production, the request had no valid Play Integrity proof for this key. Error code: ${accessErrorCodes.botDetected}.`,
+        ),
         "429": authRateLimitResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Register a restore key",
-      tags: ["Sessions"],
     },
   },
   "/sessions/email-code": {
     post: {
       description: `Signs in with the code from \`POST /v1/email-sign-in-codes\`, creating the account the first time.`,
       operationId: "createEmailCodeSession",
-      requestBody: {
-        content: { "application/json": { schema: emailCodeSessionRequestSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(emailCodeSessionRequestSchema),
       responses: {
         "200": sessionTokenResponse,
         "400": emailCodeErrorResponse,
@@ -177,16 +150,12 @@ export const sessionPaths = {
       },
       security: PUBLIC_SECURITY,
       summary: "Sign in with an email code",
-      tags: ["Sessions"],
     },
   },
   "/sessions/google": {
     post: {
       operationId: "createGoogleSession",
-      requestBody: {
-        content: { "application/json": { schema: googleSessionRequestSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(googleSessionRequestSchema),
       responses: {
         "200": sessionTokenResponse,
         "400": signupValidationResponse,
@@ -196,33 +165,27 @@ export const sessionPaths = {
       },
       security: PUBLIC_SECURITY,
       summary: "Sign in with Google",
-      tags: ["Sessions"],
     },
   },
   "/sessions/restore-key": {
     post: {
       description: `Signs a new phone in with the restore key Google moved to it from the learner's previous phone, creating a new session for that learner, guests included. The previous phone keeps its own session, and this key signs in only while that session lasts, so register a new key for the new session with \`POST /v1/sessions/current/restore-keys\`. ${RESTORE_KEY_CHALLENGE} No bot proof is needed: the key's signature is the proof. A 5xx means keys can't be checked right now, so keep the key and try again later.`,
       operationId: "createRestoreKeySession",
-      requestBody: {
-        content: { "application/json": { schema: restoreKeySessionRequestBodySchema } },
-        required: true,
-      },
+      requestBody: jsonBody(restoreKeySessionRequestBodySchema),
       responses: {
-        "200": {
-          content: { "application/json": { schema: restoreKeySessionResponseSchema } },
-          description: "Zoonk bearer session created for the key's learner",
-        },
+        "200": jsonResponse(
+          restoreKeySessionResponseSchema,
+          "Zoonk bearer session created for the key's learner",
+        ),
         "400": restoreKeyChallengeResponse,
-        "401": {
-          ...unauthorizedResponse,
-          description: `This restore key can't sign in: it's unknown, its signature or RP ID is wrong, or the session that registered it ended. Delete the key. Error code: ${sessionErrorCodes.restoreKeyInvalid}.`,
-        },
+        "401": errorResponse(
+          `This restore key can't sign in: it's unknown, its signature or RP ID is wrong, or the session that registered it ended. Delete the key. Error code: ${sessionErrorCodes.restoreKeyInvalid}.`,
+        ),
         "403": accountDisabledResponse,
         "429": authRateLimitResponse,
       },
       security: PUBLIC_SECURITY,
       summary: "Sign in with a restore key",
-      tags: ["Sessions"],
     },
   },
 };

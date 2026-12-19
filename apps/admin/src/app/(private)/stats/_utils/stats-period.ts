@@ -164,10 +164,13 @@ function getComparisonLabel(period: HistoryPeriod): string {
 }
 
 export function buildStatsPeriodQuery(statsPeriod: StatsPeriod): string {
+  if (statsPeriod.period === "custom") {
+    return buildCustomPeriodQuery(statsPeriod.current);
+  }
+
   const entries: [string, string][] = [
     ["period", statsPeriod.period],
     ...getOffsetQueryEntries(statsPeriod),
-    ...getCustomQueryEntries(statsPeriod),
   ];
 
   return new URLSearchParams(entries).toString();
@@ -177,15 +180,12 @@ function getOffsetQueryEntries(statsPeriod: StatsPeriod): [string, string][] {
   return statsPeriod.offset > 0 ? [["offset", statsPeriod.offset.toString()]] : [];
 }
 
-function getCustomQueryEntries(statsPeriod: StatsPeriod): [string, string][] {
-  if (statsPeriod.period !== "custom") {
-    return [];
-  }
-
-  return [
-    ["start", statsPeriod.current.start.toISOString().slice(0, 10)],
-    ["end", statsPeriod.current.end.toISOString().slice(0, 10)],
-  ];
+export function buildCustomPeriodQuery({ end, start }: { end: Date; start: Date }): string {
+  return new URLSearchParams([
+    ["period", "custom"],
+    ["start", start.toISOString().slice(0, 10)],
+    ["end", end.toISOString().slice(0, 10)],
+  ]).toString();
 }
 
 export type StatsPeriod = Awaited<ReturnType<typeof getStatsPeriod>>;

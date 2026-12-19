@@ -1,5 +1,4 @@
 import { type GatewayProviderOptions } from "@ai-sdk/gateway";
-import { type GoogleLanguageModelOptions } from "@ai-sdk/google";
 import { type LanguageModelCallOptions } from "ai";
 import { getModelFamily } from "./_utils/model-family";
 import { getOfferedServiceTiers } from "./pricing/call-cost";
@@ -36,35 +35,9 @@ export type FallbackModel =
  */
 const reasoningOptionByProvider = {
   anthropic: (effort: Reasoning) => ({ effort }),
-  google: (thinkingLevel: Reasoning) => ({
-    thinkingConfig: { thinkingLevel: toGeminiLevel(thinkingLevel) },
-  }),
+  google: (thinkingLevel: Reasoning) => ({ thinkingConfig: { thinkingLevel } }),
   openai: (reasoningEffort: Reasoning) => ({ reasoningEffort }),
 };
-
-type GeminiThinkingLevel = NonNullable<
-  NonNullable<GoogleLanguageModelOptions["thinkingConfig"]>["thinkingLevel"]
->;
-
-const geminiThinkingLevels: readonly string[] = [
-  "minimal",
-  "low",
-  "medium",
-  "high",
-  "xhigh",
-] satisfies GeminiThinkingLevel[];
-
-function toGeminiLevel(level: Reasoning): GeminiThinkingLevel {
-  if (!isGeminiThinkingLevel(level)) {
-    throw new Error(`Gemini has no ${level} reasoning level`);
-  }
-
-  return level;
-}
-
-function isGeminiThinkingLevel(level: string): level is GeminiThinkingLevel {
-  return geminiThinkingLevels.includes(level);
-}
 
 type ReasoningProvider = keyof typeof reasoningOptionByProvider;
 

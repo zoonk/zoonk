@@ -14,12 +14,11 @@ import {
 } from "../schemas/mistakes";
 import { mistakePathParamsSchema } from "../schemas/paths";
 import {
-  notFoundResponse,
-  unauthorizedResponse,
+  authenticatedResourceErrors,
+  jsonBody,
+  jsonResponse,
   unprocessableEntityResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
 
 export const mistakePaths = {
   "/me/mistake-practice": {
@@ -29,17 +28,10 @@ export const mistakePaths = {
       operationId: "getCurrentUserMistakePractice",
       requestParams: { query: mistakePracticeInputSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: mistakePracticeResponseSchema } },
-          description: "The mistakes to practice",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(mistakePracticeResponseSchema, "The mistakes to practice"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Practice the current learner's mistakes",
-      tags: ["Mistakes"],
     },
   },
   "/me/mistake-practice/completions": {
@@ -47,41 +39,24 @@ export const mistakePaths = {
       description:
         "Counts the first answer per mistake per local day toward Brain Power, Energy, and the day's totals. Retries add no rewards. A day block completes once every assigned mistake has been answered today or can no longer be asked. A block completion can have no answer IDs.",
       operationId: "createMistakePracticeCompletion",
-      requestBody: {
-        content: { "application/json": { schema: mistakePracticeFinishInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(mistakePracticeFinishInputSchema),
       responses: {
-        "200": {
-          content: { "application/json": { schema: mistakePracticeCompletionSchema } },
-          description: "What the run earned",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(mistakePracticeCompletionSchema, "What the run earned"),
+        ...authenticatedResourceErrors,
         "422": unprocessableEntityResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Finish a mistake practice run",
-      tags: ["Mistakes"],
     },
   },
   "/me/mistake-practice/ideas": {
     post: {
       operationId: "acknowledgeMistakeIdeas",
-      requestBody: {
-        content: { "application/json": { schema: mistakeIdeasInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(mistakeIdeasInputSchema),
       responses: {
         "204": { description: "The lesson recap was seen" },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Record a lesson recap during mistake practice",
-      tags: ["Mistakes"],
     },
   },
   "/me/mistakes": {
@@ -91,17 +66,10 @@ export const mistakePaths = {
       operationId: "listCurrentUserMistakes",
       requestParams: { query: mistakeListQuerySchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: mistakeListResponseSchema } },
-          description: "A page of the mistakes notebook",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(mistakeListResponseSchema, "A page of the mistakes notebook"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "List the current learner's mistakes",
-      tags: ["Mistakes"],
     },
   },
   "/me/mistakes/{mistakeId}/answers": {
@@ -109,24 +77,14 @@ export const mistakePaths = {
       description:
         "Grades the original question, and fixes the entry if answered right on a later learner-local day than its last miss. Each new submission gets a verdict. The same attempt ID replays its saved verdict. The first answer per mistake per local day counts toward progress.",
       operationId: "createMistakePracticeAnswer",
-      requestBody: {
-        content: { "application/json": { schema: mistakePracticeAnswerInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(mistakePracticeAnswerInputSchema),
       requestParams: { path: mistakePathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: mistakePracticeFeedbackSchema } },
-          description: "Feedback and where the entry stands",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(mistakePracticeFeedbackSchema, "Feedback and where the entry stands"),
+        ...authenticatedResourceErrors,
         "422": unprocessableEntityResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Answer a mistake practice question",
-      tags: ["Mistakes"],
     },
   },
   "/me/mistakes/{mistakeId}/lesson": {
@@ -136,17 +94,10 @@ export const mistakePaths = {
       operationId: "openMistakeLesson",
       requestParams: { path: mistakePathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: mistakeLessonSchema } },
-          description: "The lesson to open",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(mistakeLessonSchema, "The lesson to open"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Open a mistake's lesson",
-      tags: ["Mistakes"],
     },
   },
 };

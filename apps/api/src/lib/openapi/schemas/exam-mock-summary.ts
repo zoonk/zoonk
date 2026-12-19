@@ -32,12 +32,12 @@ export const examMockSummarySchema = z
     measure: z
       .number()
       .meta({ description: "The IRT score, the net score or the percent right, by scoring" }),
-    number: z.number().int().min(1),
+    number: z.int().min(1),
     purpose: z.enum(MOCK_PURPOSES).meta({ description: "The plan's mock or one taken any time" }),
     scoring: z.enum(MOCK_SCORINGS),
     shape: mockShapeSchema
       .nullable()
       .meta({ description: "What a mock taken any time sat; null for the plan's" }),
-    total: z.number().int().min(0),
+    total: z.int().min(0),
   })
   .meta({ id: "ExamMockSummary" }) satisfies z.ZodType<ExamMockSummary>;

@@ -7,7 +7,7 @@ import { holdPlanLock, waitForBlockedStatement } from "../_test-utils/learner-lo
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
-import { updatePathGoal } from "./update-goal";
+import { updatePathGoal } from "./update-path-goal";
 
 async function countryGoal(countryDependent?: boolean) {
   const user = await userFixture();

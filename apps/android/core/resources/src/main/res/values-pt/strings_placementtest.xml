@@ -8,8 +8,6 @@
   "placementtest_elementary": "3bb562db174c96ef0bfede4603278ba3eb16a9381589ca4a06de57c1f587a7ad",
   "placementtest_finish_later": "2fc22d3c333a8657fce12fd32a9cdf3d93ca7e19626d3c4f6316e86965e8ae01",
   "placementtest_first_lesson": "e95ae638fce4ee55be6b55175be773e91caf5d1311c44a590fcdff9d42c921ff",
-  "placementtest_known_one": "d8c24566aa84a355d0cc0aaab112e340892d3ad1a81a73e9c3b4af22835ecbb1",
-  "placementtest_known_other": "536bd72f5a1663908979e9ba0b33f913dd699dba49ece5e18e8184e3968654b3",
   "placementtest_language_level_title": "5d9d2c8048f43892b719689311e521dd5ba0cb3a723e518c6a521671c6ae2ec4",
   "placementtest_leave_test": "3a7233704525b477f9153e68cc363a67bf16b5a7fe1a481f0c6560a5c65e53a6",
   "placementtest_lessons_skipped": "fb106faccdfe59d4b7518e0b8cae529d07ef691ae03348295f1ecbdb0c5ae471",
@@ -72,10 +70,6 @@
     <string name="placementtest_test_out_description">Pule %1$s se você já souber esse conteúdo</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="placementtest_start">Começar</string>
-    <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
-    <string name="placementtest_known_one">Você já sabia dessa aula. Ela continua na sua prática.</string>
-    <!-- After a test: "it" or "them" is the lessons the test skipped. They stay in the learner's practice reviews. -->
-    <string name="placementtest_known_other">Você já sabia dessas aulas. Elas continuam na sua prática.</string>
     <string name="placementtest_retake_tomorrow">Você desfez isso hoje. Responda de novo amanhã para pular essas aulas.</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="placementtest_done">Concluir</string>

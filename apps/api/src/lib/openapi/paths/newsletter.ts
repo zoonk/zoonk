@@ -33,7 +33,6 @@ export const newsletterPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Get current user's newsletter subscription",
-      tags: ["Account"],
     },
     patch: {
       description:
@@ -51,7 +50,6 @@ export const newsletterPaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Update current user's newsletter subscription",
-      tags: ["Account"],
     },
   },
 };

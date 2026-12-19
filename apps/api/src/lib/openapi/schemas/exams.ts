@@ -47,7 +47,7 @@ const examFormatDaySchema = z
     date: logicalDateSchema
       .nullable()
       .meta({ description: "From the exam's calendar; null when it doesn't have that day" }),
-    day: z.number().int().min(1).meta({ description: "The notice's day, from 1" }),
+    day: z.int().min(1).meta({ description: "The notice's day, from 1" }),
     minutes: z
       .number()
       .int()
@@ -57,7 +57,7 @@ const examFormatDaySchema = z
     parts: z.array(
       z.object({
         name: z.string().meta({ description: "The part's name in the learner's language" }),
-        questions: z.number().int().min(0).nullable(),
+        questions: z.int().min(0).nullable(),
         written: z
           .boolean()
           .meta({ description: "Answered in writing (an essay): no questions to count" }),
@@ -71,7 +71,7 @@ export const examMomentSchema = z
     checklist: examDayChecklistSchema,
     day: examDaySchema.nullable(),
     examName: z.string(),
-    mocksTaken: z.number().int().min(0),
+    mocksTaken: z.int().min(0),
     resultReported: z.boolean(),
     sessionsDone: z
       .number()
@@ -116,7 +116,7 @@ export const examViewResponseSchema = z
         description:
           "The days are the ones the exam usually falls on, estimated until the notice for the learner's year is out",
       }),
-    daysLeft: z.number().int().nullable(),
+    daysLeft: z.int().nullable(),
     estimate: estimatedScoreSchema.nullable(),
     examDocument: examDocumentSchema,
     examName: z.string(),

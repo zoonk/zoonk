@@ -166,7 +166,75 @@ const SPLIT_POINTS_SHARES = {
   },
 };
 
+const EXANI_DOCUMENTS = [
+  {
+    title: "Nivel Superior EXANI II - Ceneval",
+    url: "https://ceneval.edu.mx/examenes-ingreso-exani_ii/",
+  },
+  {
+    title: "Temario de las áreas transversales EXANI-II",
+    url: "https://ceneval.edu.mx/wp-content/uploads/2023/03/Temario-de-las-areas-transversales-EXANI-II-1.pdf",
+  },
+  {
+    title: "Guía para el sustentante EXANI-II",
+    url: "https://ceneval.edu.mx/wp-content/uploads/2023/03/EXANI-II_Guia-para-el-sustentante_2023_Universidad-Veracruzana_V2.pdf",
+  },
+  { title: "guias ceneval - Ceneval", url: "https://ceneval.edu.mx/instituciones-guias_ceneval/" },
+  {
+    title: "Módulo de conocimientos disciplinares generales de Ciencias experimentales EXANI-II",
+    url: "https://ceneval.edu.mx/wp-content/uploads/2023/03/17_Modulos-especificos-del-EXANI-II_Ciencias_experimentales.pdf",
+  },
+  { title: "EXANI-instituciones - Ceneval", url: "https://ceneval.edu.mx/instituciones-exani/" },
+];
+
+/**
+ * The guide's merged-cell tables print each subárea's count on its first tema's row. English and
+ * the sciences aren't expected: the reading renamed the English headings, and the sciences PDF's text
+ * prints its counts apart from their names, so the check can keep neither whatever a model reads.
+ */
+const EXANI_SHARES = {
+  "Pensamiento matemático": { "Comprensión de lo matemático": 18, Matematización: 12 },
+  "Redacción indirecta": null,
+};
+
 export const TEST_CASES: DomainSharesCase[] = [
+  {
+    expected: EXANI_SHARES,
+    id: "es-exani-ii-merged-cells",
+    language: "es",
+    origin: "production",
+    userInput: {
+      documents: EXANI_DOCUMENTS,
+      exam: "EXANI-II",
+      language: "es",
+      subjects: [
+        {
+          headings: [
+            "Subárea: Estudio - Comunicativa",
+            "En las dos subáreas de estudio y participación social - Gramatical y semántica",
+            "Ortográfica",
+          ],
+          name: "Redacción indirecta",
+          questions: 30,
+        },
+        toSubject({
+          name: "Pensamiento matemático",
+          questions: 30,
+          weights: EXANI_SHARES["Pensamiento matemático"],
+        }),
+        {
+          headings: ["Comprensión lectora en inglés", "Redacción indirecta del inglés"],
+          name: "Inglés como lengua extranjera",
+          questions: 30,
+        },
+        {
+          headings: ["Química", "Física", "Biología"],
+          name: "Ciencias experimentales",
+          questions: null,
+        },
+      ],
+    },
+  },
   {
     expected: SAT_SHARES,
     id: "sat-content-domains",

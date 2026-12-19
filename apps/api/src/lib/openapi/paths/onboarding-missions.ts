@@ -5,23 +5,18 @@ import {
 } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { z } from "zod";
 import {
-  conflictResponse,
+  authenticatedErrors,
+  errorResponse,
+  jsonBody,
   jsonResponse,
   unauthorizedResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
 
-const endedResponse = {
-  ...conflictResponse,
-  description: "The learner has no onboarding missions, or they already ended (`CONFLICT`)",
-};
+const endedResponse = errorResponse(
+  "The learner has no onboarding missions, or they already ended (`CONFLICT`)",
+);
 
-const skipErrors = {
-  "400": validationErrorResponse,
-  "401": unauthorizedResponse,
-  "409": endedResponse,
-} as const;
+const skipErrors = { ...authenticatedErrors, "409": endedResponse } as const;
 
 export const onboardingMissionPaths = {
   "/onboarding-missions": {
@@ -33,9 +28,7 @@ export const onboardingMissionPaths = {
         "200": jsonResponse(onboardingMissionsResponseSchema, "The learner's onboarding missions"),
         "401": unauthorizedResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get onboarding missions",
-      tags: ["Learner"],
     },
   },
   "/onboarding-missions/skips": {
@@ -43,17 +36,12 @@ export const onboardingMissionPaths = {
       description:
         "Skips onboarding missions or steps. A step the learner already did stays done. Once every mission is done or skipped the missions end and `onboardingMissions` is null; daily missions start the learner's next local day.",
       operationId: "skipOnboardingMissions",
-      requestBody: {
-        content: { "application/json": { schema: onboardingMissionSkipsInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(onboardingMissionSkipsInputSchema),
       responses: {
         "200": jsonResponse(onboardingMissionsResponseSchema, "The missions after the skip"),
         ...skipErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Skip onboarding missions",
-      tags: ["Learner"],
     },
   },
   "/onboarding-missions/skips/{key}": {
@@ -66,9 +54,7 @@ export const onboardingMissionPaths = {
         "200": jsonResponse(onboardingMissionsResponseSchema, "The missions after the restore"),
         ...skipErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Bring back a skipped onboarding mission",
-      tags: ["Learner"],
     },
   },
 };

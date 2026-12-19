@@ -1,7 +1,8 @@
-import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { trackedAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
-import { type RateTrendRow, toRateTrendPoint } from "@/data/stats/_utils/rate-trend";
+import "server-only";
+import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
+import { lessonRunSql } from "@/data/stats/_utils/lesson-run";
+import { type RateTrendRow, toRateTrendPoints } from "@/data/stats/_utils/rate-trend";
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
 import { getZonedRange } from "@/lib/zoned-range";
 import { prisma, sql } from "@zoonk/db";
@@ -26,14 +27,14 @@ export const getCompletionRateTrend = cacheAdminData(
       FROM learning_events
       JOIN users ON users.id = learning_events.user_id
       WHERE
-        ${trackedAnalyticsUserSql}
-        AND learning_events.kind = 'lesson'
+        ${registeredAnalyticsUserSql}
+        AND ${lessonRunSql}
         AND learning_events.started_at >= ${range.start}
         AND learning_events.started_at <= ${range.end}
       GROUP BY 1
       ORDER BY 1 ASC
     `;
 
-    return results.map((row) => toRateTrendPoint(row));
+    return toRateTrendPoints(results);
   },
 );

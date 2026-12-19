@@ -1,15 +1,5 @@
 import SwiftUI
 
-struct HeardWordText: View {
-  let word: SpokenHeard.Word
-
-  var body: some View {
-    word.heardText()
-      .textRenderer(WordMarks())
-      .accessibilityLabel(word.heardLabel)
-  }
-}
-
 extension SpokenHeard.Word {
   /// The wave and `fill` draw only in a text that has `WordMarks`.
   func heardText(fill: Color? = nil) -> Text {

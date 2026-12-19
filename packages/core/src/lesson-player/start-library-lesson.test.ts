@@ -1001,7 +1001,7 @@ describe(startLibraryLesson, () => {
     await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
     const flush = runDeferredWork();
 
-    await start(lesson.id);
+    const first = await start(lesson.id);
     await start(lesson.id);
     await flush();
 
@@ -1012,6 +1012,7 @@ describe(startLibraryLesson, () => {
         goal_id: goal.id,
         lessonKind: "library",
         lesson_id: lesson.id,
+        run_id: first.status === "started" && first.run.runId,
         stepCount: await prisma.step.count({ where: { lessonId: lesson.id } }),
       },
       shared: expect.objectContaining({ goal_kind: "learn", is_guest: false }),

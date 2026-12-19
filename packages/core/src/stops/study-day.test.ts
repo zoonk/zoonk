@@ -9,7 +9,7 @@ import { completeLibraryLesson } from "../lesson-player/complete-library-lesson"
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { getBuddyStatus } from "../milestones/get-buddy-status";
 import { changeGoalPath } from "../plans/change-goal-plan";
-import { decidePathChange } from "../plans/decide-plan-change";
+import { decidePathChange } from "../plans/path/decide-path-change";
 import { getStudiedToday } from "../progress/get-studied-today";
 import { getToday } from "../view-models/today/get-today";
 import { pathGoalFixture, pick } from "./_test-utils/path-goal";

@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
 import { createPathGoals } from "./create-goals";
-import { updatePathGoal } from "./update-goal";
+import { updatePathGoal } from "./update-path-goal";
 
 const SENT_NAME = "Sou o Lucas: 750 no ENEM pra Medicina na UFMG";
 

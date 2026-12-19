@@ -32,6 +32,4 @@ jobs:
           node-version-file: package.json
 
       - name: Check the title is type(scope) message
-        env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-        run: node scripts/pr/title.mts
+        run: PR_TITLE="$(jq -r '.pull_request.title' "$GITHUB_EVENT_PATH")" node scripts/pr/title.mts

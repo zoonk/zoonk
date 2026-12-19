@@ -9,13 +9,45 @@ type KindedItem = { citation: Citation; kind?: string };
 type Mock = NonNullable<ExamStructure["mock"]>;
 type MockSection = Mock["sections"][number];
 
+function isUnknownDay(day?: number | null): boolean {
+  return day === null || day === undefined;
+}
+
+/**
+ * A day only one reading confirmed is one the other's check refused, not a part on another day,
+ * while no other part shares its kind and name, so parts of one name on two days never pair wrongly.
+ */
+function isSameDay({
+  read,
+  sections,
+  stored,
+}: {
+  read: MockSection;
+  sections: MockSection[];
+  stored: MockSection;
+}): boolean {
+  const namesakes = sections.filter(
+    (section) => section.kind === read.kind && section.name === read.name,
+  );
+
+  return (
+    read.day === stored.day ||
+    (namesakes.length === 1 && (isUnknownDay(read.day) || isUnknownDay(stored.day)))
+  );
+}
+
 function isSameLayout({ read, stored }: { read: MockSection[]; stored: MockSection[] }): boolean {
   return (
     read.length > 0 &&
     read.length === stored.length &&
-    read.every(({ day, kind, name }, index) => {
+    read.every((section, index) => {
       const other = stored[index];
-      return other?.kind === kind && other.name === name && other.day === day;
+
+      return (
+        other?.kind === section.kind &&
+        other.name === section.name &&
+        isSameDay({ read: section, sections: stored, stored: other })
+      );
     })
   );
 }
