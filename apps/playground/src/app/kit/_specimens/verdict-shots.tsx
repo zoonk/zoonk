@@ -91,6 +91,29 @@ export const VERDICT_SHOTS: Readonly<Record<string, Shot>> = {
     segments: ["right", "right", "right", "ahead", "ahead"],
     tone: "right",
   },
+  later: {
+    back: false,
+    band: (
+      <VerdictBar tone="right">
+        <VerdictBarHeader>
+          <VerdictBarVerdict verdict="correct" />
+          <VerdictBarSave save="later" />
+        </VerdictBarHeader>
+        <VerdictBarReason>
+          The point moves four places to the right, so the power is negative four.
+        </VerdictBarReason>
+      </VerdictBar>
+    ),
+    options: [
+      { label: "4.2 × 10⁴" },
+      { label: "42 × 10⁻⁵" },
+      { label: "4.2 × 10⁻⁴", picked: true, result: "right" },
+      { label: "0.42 × 10⁻³" },
+    ],
+    question: "0.00042 in scientific notation is…",
+    segments: ["right", "right", "right", "ahead", "ahead"],
+    tone: "right",
+  },
   question: {
     action: "check",
     options: PHOTONS.map(({ label, picked }) => ({ label, picked })),

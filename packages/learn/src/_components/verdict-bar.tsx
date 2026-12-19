@@ -2,7 +2,7 @@
 
 import { type BottomBarTone } from "@zoonk/ui/components/bottom-bar";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, MinusIcon, NotebookPenIcon, XIcon, ZapIcon } from "lucide-react";
+import { CalendarIcon, CheckIcon, MinusIcon, NotebookPenIcon, XIcon, ZapIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use, useRef } from "react";
 import { FeedbackLine } from "./feedback-line";
@@ -238,7 +238,14 @@ export function VerdictBarStreak({ count }: { count: number }) {
   );
 }
 
-export type VerdictSave = "fixed" | "pending" | "saved";
+export type VerdictSave = "fixed" | "later" | "pending" | "saved";
+
+const SAVE_ICON: Readonly<Record<VerdictSave, typeof CheckIcon>> = {
+  fixed: CheckIcon,
+  later: CalendarIcon,
+  pending: NotebookPenIcon,
+  saved: NotebookPenIcon,
+};
 
 function useSaveWords(save: VerdictSave): { name: string; word: string } {
   const t = useExtracted();
@@ -250,6 +257,17 @@ function useSaveWords(save: VerdictSave): { name: string; word: string } {
         description: "[mistake-status] One word at a verdict's end: this mistake is fixed.",
         message: "Fixed",
       }),
+    };
+  }
+
+  if (save === "later") {
+    return {
+      name: t({
+        description:
+          "After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.",
+        message: "This question comes back another day to make sure.",
+      }),
+      word: t("Tomorrow"),
     };
   }
 
@@ -268,12 +286,14 @@ function useSaveWords(save: VerdictSave): { name: string; word: string } {
 }
 
 /**
- * What the miss did to the notebook, as its mark and one word. `pending` keeps the mark's room
+ * What the answer did to the notebook, as its mark and one word: a miss is saved, a right answer
+ * fixes it, and one on the day of the miss waits for another day. `pending` keeps the mark's room
  * empty until the save is known, so its arrival moves nothing and is never read out on its own.
  * Beside a long verdict the word gives way and the glyph stays.
  */
 export function VerdictBarSave({ save }: { save: VerdictSave }) {
   const { name, word } = useSaveWords(save);
+  const Icon = SAVE_ICON[save];
 
   return (
     <p
@@ -286,11 +306,7 @@ export function VerdictBarSave({ save }: { save: VerdictSave }) {
       data-slot="verdict-save"
       data-verdict-end=""
     >
-      {save === "fixed" ? (
-        <CheckIcon aria-hidden="true" className="size-4 shrink-0" />
-      ) : (
-        <NotebookPenIcon aria-hidden="true" className="size-4 shrink-0" />
-      )}
+      <Icon aria-hidden="true" className="size-4 shrink-0" />
       <span aria-hidden="true">{word}</span>
       {save !== "pending" && <span className="sr-only">{name}</span>}
     </p>
