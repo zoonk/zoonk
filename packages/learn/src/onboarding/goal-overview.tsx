@@ -114,7 +114,8 @@ export type GoalOverviewPress = "lesson" | "personalize";
 
 /**
  * After a goal is read: the first mission's steps for a first goal, and for a later one its own two.
- * Personalize is the main action; lesson 1 waits or plays from the quiet one above it.
+ * Personalize is the main action; lesson 1 waits or plays from the quiet one above it. Required
+ * questions left have no way around them, and with nothing to ask lesson 1 is the one action.
  */
 export function GoalOverview({
   bar,
@@ -145,30 +146,37 @@ export function GoalOverview({
   const steps = useOverviewSteps(guide);
   const ready = guide.lesson.state === "ready";
   const disabled = waits || pressed !== null;
+  const requiredLeft = readState(guide, "goal") !== "done";
+  const asksAnything = requiredLeft || readState(guide, "personalize") !== "done";
+  const lessonLabel = ready ? t("Play lesson 1") : t("Wait for lesson 1");
 
   return (
     <OnboardingColumn
       bar={
         bar ?? (
           <OnboardingActions>
-            <OnboardingSecondaryButton
-              busy={pressed === "lesson"}
-              disabled={disabled}
-              icon={ready ? <PlayIcon aria-hidden="true" /> : undefined}
-              onClick={() => onPress("lesson")}
-            >
-              {ready ? t("Play lesson 1") : t("Wait for lesson 1")}
-            </OnboardingSecondaryButton>
+            {asksAnything && !requiredLeft && (
+              <OnboardingSecondaryButton
+                busy={pressed === "lesson"}
+                disabled={disabled}
+                icon={ready ? <PlayIcon aria-hidden="true" /> : undefined}
+                onClick={() => onPress("lesson")}
+              >
+                {lessonLabel}
+              </OnboardingSecondaryButton>
+            )}
             <OnboardingPrimaryButton
-              busy={pressed === "personalize"}
+              busy={pressed === (asksAnything ? "personalize" : "lesson")}
               disabled={disabled}
-              onClick={() => onPress("personalize")}
+              onClick={() => onPress(asksAnything ? "personalize" : "lesson")}
             >
-              {t({
-                description:
-                  "[personalize] The button that asks the optional questions shaping the plan. Verb.",
-                message: "Personalize",
-              })}
+              {asksAnything
+                ? t({
+                    description:
+                      "[personalize] The button that asks the optional questions shaping the plan. Verb.",
+                    message: "Personalize",
+                  })
+                : lessonLabel}
             </OnboardingPrimaryButton>
           </OnboardingActions>
         )
