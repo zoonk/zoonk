@@ -35,7 +35,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { sentenceFixture, wordFixture } from "@zoonk/testing/fixtures/words";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
-import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_MINUTE, MS_PER_WEEK } from "@zoonk/utils/date";
 import { assert, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { mockHookConflict } from "../../../mocks/workflow";
@@ -173,7 +173,7 @@ describe(dailySweepsWorkflow, () => {
     );
   });
 
-  it("checks due exams and sources, deletes inactive guests, purges old memory and evaluation runs, recalibrates questions, starts the later check of lessons made ahead, deletes lesson versions replaced days ago and sign-in codes expired days ago", async () => {
+  it("checks due exams and sources, deletes inactive guests, purges old memory and evaluation runs, recalibrates questions, starts the later check of lessons made ahead, deletes lesson versions replaced over a week ago and sign-in codes expired days ago", async () => {
     const now = Date.now();
 
     const [guest, learner, exam] = await Promise.all([
@@ -203,7 +203,7 @@ describe(dailySweepsWorkflow, () => {
         libraryStepFixture({
           lessonId: replacedIn.id,
           position: 0,
-          retiredAt: new Date(now - 2 * MS_PER_DAY),
+          retiredAt: new Date(now - MS_PER_WEEK - MS_PER_DAY),
         }),
       ),
     ]);

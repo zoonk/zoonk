@@ -59,7 +59,10 @@ export type LessonSpec = {
   practiceLosses?: {
     screen: number;
     template: string;
-    reason: "extraApplication" | "unknownTemplate" | "wrongKind";
+    reason: "extraApplication" | "unknownTemplate" | "wrongKind" | "missingTool";
+    action?: string;
+    limitation?: string;
+    skill?: string;
   }[];
   /** Computed from the screen plan, never written by a model. */
   estimatedMinutes: number;

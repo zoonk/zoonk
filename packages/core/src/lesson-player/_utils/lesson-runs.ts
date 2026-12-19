@@ -7,9 +7,8 @@ import {
   type TransactionClient,
   prisma,
 } from "@zoonk/db";
-import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { getString } from "@zoonk/utils/json";
-import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { LESSON_PROGRESS_WINDOW_MS, stepsForVersion } from "../../library/lessons/lesson-versions";
 import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 
@@ -177,10 +176,7 @@ export function findResumableRun(
   });
 }
 
-/** Progress survives a weekend, but a lesson left longer than a week starts over. */
-const PROGRESS_WINDOW_MS = MS_PER_WEEK;
-
-type ProgressRun = Pick<LearningEvent, "contentIds" | "id" | "place" | "startedAt">;
+export type ProgressRun = Pick<LearningEvent, "contentIds" | "id" | "place" | "startedAt">;
 
 export function lessonRunsWhere({ lessonId, userId }: { lessonId: string; userId: string }) {
   return {
@@ -210,7 +206,7 @@ export async function findLastLessonFinish({
 }
 
 function progressStart(finished: Date | null, until: Date) {
-  const windowStart = new Date(until.getTime() - PROGRESS_WINDOW_MS);
+  const windowStart = new Date(until.getTime() - LESSON_PROGRESS_WINDOW_MS);
   return finished && finished > windowStart ? finished : windowStart;
 }
 
@@ -279,17 +275,17 @@ export type ProgressAttempt = Pick<Attempt, "answer" | "answeredAt" | "isCorrect
   stepId: string;
 };
 
-/** Oldest first; rewritten screens exclude answers to their replaced versions. */
+/** Answers to the screens the learner opened, oldest first. */
 export async function loadProgressAnswers({
   lessonId,
   since,
   userId,
-  version = null,
+  version,
 }: {
   lessonId: string;
   since: Date;
   userId: string;
-  version?: number | null;
+  version: number | null;
 }): Promise<(ProgressAttempt & Pick<Attempt, "id">)[]> {
   const rows = await prisma.attempt.findMany({
     orderBy: { answeredAt: "asc" },
@@ -304,7 +300,7 @@ export async function loadProgressAnswers({
     where: {
       ...NOT_MISTAKE_PRACTICE,
       answeredAt: { gte: since },
-      step: { lessonId, ...(version === null ? CURRENT_STEPS : { version }) },
+      step: { lessonId, ...stepsForVersion(version) },
       userId,
     },
   });

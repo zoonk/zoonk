@@ -15,3 +15,5 @@ Each new brief keeps its screen's idea, situation and tempting mistake, so what 
 # Output
 
 `screens`: one entry per screen you change, in plan order, with its `screen` number in `PLAN` (1 is the first), its `activityTemplate` (an id from `ACTIVITY_TEMPLATES`), its new `brief`, and `visual`: the picture the template's description asks for, in one line as the planner describes a picture, or null. An empty list when no screen changes.
+
+When no tool fits the application, give `missingTool` with the intended `action`, the nearest `template` id and its `limitation`. Otherwise set it to null.

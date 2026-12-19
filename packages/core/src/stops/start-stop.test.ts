@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
@@ -315,6 +316,11 @@ describe("a lesson's ring", () => {
     await answerLessonCheck({ lessonId: second.id, sessionId, steps: steps(1) });
 
     const answerable = steps(1).filter((step) => isAnswerableStep(step)).length;
+
+    await expect(ring()).resolves.toBe(1 / answerable);
+
+    await prisma.step.updateMany({ data: { retiredAt: PATH_NOW }, where: { lessonId: second.id } });
+    await libraryStepFixture({ lessonId: second.id, position: 0, version: 2 });
 
     await expect(ring()).resolves.toBe(1 / answerable);
   });

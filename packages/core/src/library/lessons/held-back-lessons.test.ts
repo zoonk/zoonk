@@ -208,6 +208,7 @@ describe("held-back lessons", () => {
     });
 
     mockDraft({ heldBack: false, model: SOL });
+    vi.mocked(checkLessonQuality).mockResolvedValueOnce(taskResult({ issues: [] }, OPUS));
 
     await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
       { status: "published" },

@@ -3,10 +3,11 @@ import { filterSkippedSteps } from "../../language/activities/language-activitie
 import { loadProgressAnswers, loadProgressRuns } from "../../lesson-player/_utils/lesson-runs";
 import { loadLessonTakes } from "../../lesson-player/_utils/lesson-takes";
 import { practiceAnswers } from "../../lesson-player/_utils/practice-answers";
+import { findProgressVersion } from "../../lesson-player/_utils/progress-version";
 import { readPlaces, savedPlace } from "../../lesson-player/_utils/saved-place";
 import { type LessonPlace } from "../../lesson-player/lesson-place-contract";
 import { isAnswerableStep, isRetryStep } from "../../lesson-player/lesson-run";
-import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { stepsForVersion } from "../../library/lessons/lesson-versions";
 import { type NextContext } from "./goal-agenda";
 import { type StopProgress } from "./stop-view";
 
@@ -49,29 +50,31 @@ export async function lessonStopProgress({
 }): Promise<StopProgress> {
   const userId = goal.userId;
 
-  const [rows, runs] = await Promise.all([
-    client.step.findMany({
-      orderBy: { position: "asc" },
-      select: { id: true, kind: true },
-      where: { lessonId, ...CURRENT_STEPS },
-    }),
-    loadProgressRuns({ client, lessonId, until: now, userId }),
-  ]);
-
+  const runs = await loadProgressRuns({ client, lessonId, until: now, userId });
   const since = runs[0]?.startedAt;
 
   if (!since) {
     return { answered: 0, screens: null };
   }
 
+  const version = await findProgressVersion({ client, lessonId, runs, userId });
+  const progress = { lessonId, since, userId, version };
+
+  const [rows, answers] = await Promise.all([
+    client.step.findMany({
+      orderBy: { position: "asc" },
+      select: { id: true, kind: true },
+      where: { lessonId, ...stepsForVersion(version) },
+    }),
+    loadProgressAnswers(progress),
+  ]);
+
   const steps = filterSkippedSteps({ activities: facts.settings.skippedActivities, steps: rows });
   const { place } = savedPlace({ places: readPlaces(runs), steps });
-  const progress = { lessonId, since, userId };
 
-  const [answers, takes] = await Promise.all([
-    loadProgressAnswers(progress),
-    steps.some((step) => step.kind === "spokenAnswer") ? loadLessonTakes(progress) : [],
-  ]);
+  const takes = steps.some((step) => step.kind === "spokenAnswer")
+    ? await loadLessonTakes(progress)
+    : [];
 
   const ids = new Set(steps.filter((step) => isAnswerableStep(step)).map((step) => step.id));
 

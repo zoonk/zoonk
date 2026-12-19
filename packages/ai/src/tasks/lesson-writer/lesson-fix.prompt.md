@@ -13,7 +13,7 @@ Read the lesson plan, the current lesson in `LESSON` and the problems in `PROBLE
 - Return each screen you change in full, with `screen` set to its number (1 is the first screen). Leave out screens you don't change.
 - A screen keeps its place and stays one of the kinds its plan allows. Change a screen's kind only when that's the fix, such as a `check` that asks for a calculation becoming a `mathCheck`.
 {{#practice}}
-- Repair a planned practice in its own tool. Keep the case where possible, and correct the fields, instruction, hints or check that failed. Never substitute a quiz.
+- Repair a planned practice in its own tool. Keep the case where possible, and correct the fields, instruction, hints or check that failed. When the tool itself cannot support the skill, write a standalone `check` with `practiceGap` giving the intended `action` and the tool's `limitation`.
 {{ACTIVITY}}
 {{/practice}}
 {{#fallback}}

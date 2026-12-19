@@ -72,7 +72,7 @@ Each check asks something new. Apart from that practice after a worked example, 
 {{ACTIVITY}}
 ## Application
 
-When the plan names an `Activity template`, write only an `activity` with that template. Any retrieval checks that follow stay separate.
+When the plan names an `Activity template`, write an `activity` with that template. If even a better case would only test recognition of the work, refuse the planned activity. Write a standalone `check` instead, with `practiceGap` naming the intended `action` and the tool's `limitation`. Omit this field on ordinary checks. Any retrieval checks that follow stay separate.
 
 Without a template, apply the lesson's skills to a realistic situation the learner can picture: {{^practitioner}}their money, their city, their phone, their job{{/practitioner}}{{#practitioner}}a case from their practice, a little harder than the checks (a second finding, a result near a threshold, a constraint that changes the choice){{/practitioner}}. Write it as a `check` or a `mathCheck`{{#shortAnswers}} (or a `typedAnswer`){{/shortAnswers}} whose `context` sets the scene and names a concrete place where this idea shows up in real life (a named product, service, law, device, city or everyday moment), never a generic "at your job", "many apps" or "in the real world". It asks for one decision about one case and as quick to read as any other check: what's new is the real situation, not the number of things to judge. When its brief stacks more than that (several cases, a verdict on each part of a report, "which one, and why?"), keep the part that shows the lesson's main idea. The learner does the work: don't hand them the intermediate results the question asks for.
 

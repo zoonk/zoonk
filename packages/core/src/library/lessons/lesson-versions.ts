@@ -6,6 +6,12 @@ import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write
 /** Read by step id without this filter when finishing a learner's already-open retired version. */
 export const CURRENT_STEPS = { retiredAt: null, staged: false } as const;
 
+export const LESSON_PROGRESS_WINDOW_MS = MS_PER_WEEK;
+
+export function stepsForVersion(version: number | null) {
+  return version === null ? CURRENT_STEPS : { staged: false, version };
+}
+
 /** A staged version replaces only an earlier staged one: the current version stays until it's published. */
 export async function startLessonVersion(
   tx: TransactionClient,
@@ -118,7 +124,7 @@ export async function retireUnaskedQuestions(
 export async function deleteRetiredSteps({
   now = new Date(),
 }: { now?: Date } = {}): Promise<number> {
-  const retired = { retiredAt: { lt: new Date(now.getTime() - MS_PER_WEEK) } };
+  const retired = { retiredAt: { lt: new Date(now.getTime() - LESSON_PROGRESS_WINDOW_MS) } };
 
   await writePlanInputs((tx) => retireUnaskedQuestions(tx, retired));
   const { count } = await prisma.step.deleteMany({ where: retired });

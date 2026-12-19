@@ -1,12 +1,14 @@
-import "server-only";
 import { type Step } from "@zoonk/db";
+import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { stepsForVersion } from "../library/lessons/lesson-versions";
 import { safeParseStepContent } from "../library/steps/contract/step-contract";
 import { getSession } from "../users/get-session";
 import { loadProgressRuns } from "./_utils/lesson-runs";
+import { findProgressVersion } from "./_utils/progress-version";
 import { readPlaces } from "./_utils/saved-place";
 import { mergeLessonPlaces } from "./lesson-place";
 import {
@@ -101,24 +103,12 @@ export async function updateLessonPlace({
       return unchanged({ status: "notFound" });
     }
 
-    const opened = await tx.step.findFirst({
-      select: { version: true },
-      where: {
-        OR: [{ retiredAt: null }, { retiredAt: { gte: runs[0]?.startedAt } }],
-        id: place.stepId,
-        lessonId,
-        staged: false,
-      },
-    });
-
-    if (!opened) {
-      return unchanged({ status: "ignored" });
-    }
+    const version = await findProgressVersion({ client: tx, lessonId, runs, userId });
 
     const steps = await tx.step.findMany({
       orderBy: { position: "asc" },
       select: { content: true, id: true, itemId: true, kind: true },
-      where: { lessonId, staged: false, version: opened.version },
+      where: { lessonId, ...stepsForVersion(version) },
     });
 
     if (!fitsLesson(place, steps)) {

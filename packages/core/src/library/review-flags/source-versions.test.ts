@@ -97,6 +97,8 @@ function modelOutput<T>(data: T) {
 }
 
 function mockDraft(during?: () => Promise<unknown>) {
+  vi.mocked(checkLessonQuality).mockResolvedValue(modelOutput({ issues: [] }) as never);
+
   vi.mocked(writeLessonDraft).mockImplementationOnce(async () => {
     await during?.();
     return modelOutput(writtenTemperatureLesson()) as never;

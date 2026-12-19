@@ -6,6 +6,7 @@ import {
   type LessonScreenKind,
   isPlannedActivity,
 } from "../lesson-spec/lesson-spec-rules";
+import { practiceGapSchema } from "../lesson-spec/practice-gap";
 import { writtenLessonVisualOf, writtenVisualSchema } from "../visuals/visual-schema";
 
 const MIN_OPTIONS = 2;
@@ -116,7 +117,12 @@ const activityScreen = z.object({
  */
 const basis = z.object({ screen: z.number().int(), quote: z.string() }).nullable();
 
-const checkScreenWithBasis = checkScreen.extend({ basis, standsAlone: z.boolean().nullable() });
+const checkScreenWithBasis = checkScreen.extend({
+  basis,
+  standsAlone: z.boolean().nullable(),
+  practiceGap: practiceGapSchema.optional(),
+});
+
 const mathCheckScreenWithBasis = mathCheckScreen.extend({ basis });
 const typedAnswerScreenWithBasis = typedAnswerScreen.extend({ basis });
 

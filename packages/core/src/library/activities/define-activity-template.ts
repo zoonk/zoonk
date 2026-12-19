@@ -1,4 +1,6 @@
+import { PRACTICE_PROMPT_CHARACTERS } from "@zoonk/ai/tasks/_utils/screen-length";
 import { type DataObservation } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
+import { aimForCharacters } from "@zoonk/utils/character-target";
 import { z } from "zod";
 import { promptSchema, stepImageRequestSchema } from "../steps/contract/content-schemas";
 import { type ActivityExpectedAnswer } from "./activity-expected-answer";
@@ -197,6 +199,7 @@ export function defineActivityTemplate<const TId extends string, TFields extends
     writtenContent: buildContentSchema(definition.id, writtenFields).extend({
       data: (drawsData ? writtenActivityDataSchema : exampleDataSchema).optional(),
       practice: practiceSchema,
+      prompt: aimForCharacters(promptSchema, PRACTICE_PROMPT_CHARACTERS),
     }),
   };
 }

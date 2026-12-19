@@ -27,6 +27,7 @@ export type LessonQualityCheckInput = Pick<
 > & { lesson: WrittenLesson };
 
 export type LessonQualityCheckExpected =
+  | { practice: "work" | "grading"; screen: number; verdict: "pass" | "fail" }
   | { verdict: "pass" }
   | { screen: number | null; verdict: "fail" };
 
