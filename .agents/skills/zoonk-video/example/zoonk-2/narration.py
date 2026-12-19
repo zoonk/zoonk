@@ -51,7 +51,7 @@ CUTS["short"] = [
 ]
 INSTR = {
  "en": "Warm, calm and confident, like the narrator of an Apple product film. Natural American English, unhurried, friendly, never salesy. The brand name Zoonk is said zoonk, exactly like the word zoo followed by nk (IPA zuːŋk), never zoom or zoot. Zu is said like zoo.",
- "pt": "Fale em português do Brasil, com sotaque brasileiro natural. Voz calorosa, calma e confiante, como a narração de um filme de produto da Apple. Sem pressa, simpática, nunca vendedora. A marca Zoonk se pronuncia zunk, com u longo como em zoológico, terminando seco no k, sem vogal no final (IPA zuŋk), nunca zonque ou zunqui. Leia perguntas com entonação de pergunta. O nome Zu se pronuncia zú, com u oral e claro, sem nasalizar.",
+ "pt": "Fale em português do Brasil, com sotaque brasileiro natural. Voz calorosa, calma e confiante, como a narração de um filme de produto da Apple. Sem pressa, simpática, nunca vendedora. A marca Zoonk se pronuncia zunki, com u longo como em zoológico e o i leve que o português põe depois do k (IPA ˈzũ.ki), nunca zum ou zoom. Leia perguntas com entonação de pergunta. O nome Zu se pronuncia zú, com u oral e claro, sem nasalizar.",
 }
 
 # Extra direction for one line, appended to INSTR in its language.

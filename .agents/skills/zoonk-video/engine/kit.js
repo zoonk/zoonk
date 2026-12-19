@@ -72,35 +72,6 @@
     return box;
   };
 
-  // A filmed or generated clip, full frame: its frames (<dir>/0001.jpg…, from ffmpeg -q:v 2) shown in turn from
-  // `from` seconds into the clip at t0, with a slow push-in of `zoom`. One <img> swaps its source, so a 4K render
-  // holds one decoded frame at a time.
-  K.clip = (L, dir, t0, t1, o = {}) => {
-    const fps = o.fps ?? 24;
-    const count = o.frames;
-    const box = div("abs", L);
-    box.style.cssText = "left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000";
-    const img = Z.el("img", "", box);
-    img.style.cssText = "display:block;width:1920px;height:1080px;object-fit:cover";
-    const frameAt = (t) => {
-      const n = Math.floor(((o.from ?? 0) + Math.max(0, t - t0)) * fps) + 1;
-      return Math.min(count ?? n, Math.max(1, n));
-    };
-    img.src = `${dir}/${String(frameAt(t0)).padStart(4, "0")}.jpg`;
-    let shown = -1;
-    Z.dyn((t) => {
-      if (t < t0 - 0.5 || t > t1 + 0.5) return;
-      const n = frameAt(t);
-      if (n !== shown) {
-        img.src = `${dir}/${String(n).padStart(4, "0")}.jpg`;
-        shown = n;
-      }
-    });
-    if (o.zoom)
-      tl.fromTo(img, { scale: 1 }, { scale: 1 + o.zoom, duration: t1 - t0, ease: "none" }, t0);
-    return box;
-  };
-
   // Plays a list of screens in one phone: [{ at, el, trans }], each replacing the previous one.
   K.track = (items) => {
     items.forEach((it, i) => {

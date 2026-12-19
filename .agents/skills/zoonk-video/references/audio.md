@@ -19,7 +19,7 @@ You can't listen. An audio-capable model judges, transcription checks the words,
    - Pass `instructions`: warm, calm, confident, unhurried, never salesy.
    - Add pronunciation rules:
      - "Zoonk" is "zoo" + "nk" (IPA zuːŋk), never "zoom" or "zoot".
-     - In pt, "zunk" with no vowel at the end, and "Zu" said "zú" without nasalizing.
+     - In pt, "zunki", with the light final i a Brazilian adds: the owner finds it natural. Never "zum" or "zoom". "Zu" is said "zú" without nasalizing.
      - Questions are read as questions.
 3. **Generate.** `python3 scripts/narration.py <film> spec <spec.json>` lists every line and sample word. Then `cd <repo>/apps/api && node <studio>/scripts/gen-audio.mjs <spec.json> <film>/audio/vo [ids]`. It skips existing files unless ids are passed.
 4. **Fit.** `python3 scripts/narration.py <film> fit` measures each clip's speech against its window, which ends 0.15 s before the next line starts. Shorten the copy or move starts until no line runs into the next one.

@@ -30,6 +30,10 @@ The viewer has never seen the app. Every line names a problem they have and how 
 - **Only claims that last.** A film stays up for years. Leave out what may soon change: platforms ("in your browser"), counts ("ten languages"), sign-up terms ("no account needed") and prices.
 - **Characters can change the tone.** A line can get its own voice direction (`TONE` in `narration.py`). The Trickster is introduced like a final boss, the camera creeps in on him, and his scene ends there.
 
+## Real footage only
+
+Films show real screens, and real people only when they are filmed for real. The owner tried generated people (December 2026) and found them forced and unnatural, for a cost no better film justified; OpenAI and Anthropic also shot their first brand films with real actors and no AI imagery.
+
 ## Facts come from the code
 
 The blog and old copy go stale. For every claim, open the code that decides it:
