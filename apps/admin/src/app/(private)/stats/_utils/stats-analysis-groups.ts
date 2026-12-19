@@ -64,7 +64,7 @@ export const STATS_ANALYSIS_GROUPS = [
       },
       {
         id: "lesson-time-breakdown",
-        label: "Lesson time breakdown",
+        label: "Time by lesson type",
         path: "/stats/engagement",
         usesPeriod: true,
       },

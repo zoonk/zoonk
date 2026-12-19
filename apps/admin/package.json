@@ -27,7 +27,6 @@
     "nuqs": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "recharts": "catalog:",
     "server-only": "catalog:",
     "zod": "catalog:"
   },

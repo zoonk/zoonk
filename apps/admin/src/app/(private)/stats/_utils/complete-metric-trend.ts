@@ -1,3 +1,4 @@
+import { formatMonth } from "@/lib/format";
 import { formatLabel } from "@zoonk/utils/chart";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
@@ -81,13 +82,15 @@ export function completeMetricTrend({
   const firstBucket = getFirstBucket({ date: start, period });
   const bucketCount = getBucketCount({ end, firstBucket, period });
 
+  const showYear = period === "year" && start.getUTCFullYear() !== end.getUTCFullYear();
+
   return Array.from({ length: bucketCount }, (_, index) => {
     const date = getBucketAtIndex({ firstBucket, index, period });
     const dateKey = date.toISOString();
 
     return {
       date: dateKey,
-      label: formatLabel(date, period, "en"),
+      label: showYear ? formatMonth(date, { year: true }) : formatLabel(date, period, "en"),
       value: values.get(dateKey) ?? emptyValue,
     };
   });
