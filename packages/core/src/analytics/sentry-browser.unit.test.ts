@@ -5,6 +5,7 @@ const sentryHandlers = vi.hoisted(() => ({ onerror: vi.fn(), onunhandledrejectio
 const sdk = vi.hoisted(() => ({
   captureException: vi.fn(),
   captureMessage: vi.fn(),
+  setUser: vi.fn(),
   startSentry: vi.fn(() => {
     Object.assign(globalThis, sentryHandlers);
   }),
@@ -121,6 +122,24 @@ describe("Sentry in the browser", () => {
         tags: { "failure.route": "/c" },
       }),
     );
+  });
+
+  it("names the account in a report held before Sentry started, and a new account in later ones", async () => {
+    const sentry = await loadModule();
+
+    sentry.setReportedUser("guest-1");
+    sentry.reportError(new Error("before Sentry started"));
+    await vi.waitFor(() => expect(sdk.captureException).toHaveBeenCalledOnce());
+
+    expect(sdk.setUser).toHaveBeenCalledExactlyOnceWith({ id: "guest-1" });
+
+    expect(sdk.setUser.mock.invocationCallOrder[0]).toBeLessThan(
+      sdk.captureException.mock.invocationCallOrder[0] ?? 0,
+    );
+
+    sentry.setReportedUser("account-2");
+
+    expect(sdk.setUser).toHaveBeenLastCalledWith({ id: "account-2" });
   });
 
   it("sends nothing while the learner is offline, when the failure is their connection", async () => {

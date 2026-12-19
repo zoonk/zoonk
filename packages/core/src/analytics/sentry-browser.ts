@@ -12,6 +12,7 @@ type Report = (sdk: SentrySdk) => void;
 const importSdk = createSharedImport<SentrySdk>();
 const held: Report[] = [];
 let started: SentrySdk | null = null;
+let userId: string | null = null;
 
 /**
  * Once it starts, Sentry's own handlers sit on `onerror` and `onunhandledrejection`, so an early
@@ -39,6 +40,7 @@ function loadSdk(): Promise<SentrySdk> {
   return importSdk(async () => {
     const sdk = await importSentrySdk();
     sdk.startSentry();
+    sdk.setUser(userId ? { id: userId } : null);
     globalThis.removeEventListener("error", holdUncaughtError);
     globalThis.removeEventListener("unhandledrejection", holdUnhandledRejection);
     globalThis.removeEventListener("online", startWhenBackOnline);
@@ -78,6 +80,12 @@ export function startSentryAfterPageLoad() {
     .then(loadSdk)
     // oxlint-disable-next-line zoonk/no-silent-catch -- Sentry is the reporter: a load that failed offline is tried again when the connection is back.
     .catch(() => null);
+}
+
+/** Reports name the account the page shows, a guest's included, or none for a visitor. */
+export function setReportedUser(id: string | null) {
+  userId = id;
+  started?.setUser(id ? { id } : null);
 }
 
 export function reportError(error: unknown) {

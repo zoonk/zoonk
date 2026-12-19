@@ -116,6 +116,33 @@ describe(getSentryPrivacyOptions, () => {
   afterEach(() => {
     getCurrentScope().setClient(undefined);
     getIsolationScope().setSDKProcessingMetadata({ normalizedRequest: undefined });
+    getIsolationScope().setUser(null);
+  });
+
+  it("names the account a report came from by its id alone, never its email, name or IP address", async () => {
+    const { client, envelopes } = startRecordingClient();
+
+    getIsolationScope().setUser({
+      email: `${PRIVATE}@example.com`,
+      id: "user-7",
+      ip_address: "203.0.113.7",
+      name: PRIVATE,
+      username: PRIVATE,
+    });
+
+    sendFailureReport(
+      { captureException, captureMessage },
+      { key: "saveAnswer", operation: "Refused what its screen sent" },
+    );
+
+    await client.flush();
+
+    const sent = envelopes.join("\n");
+
+    expect(envelopes).toHaveLength(1);
+    expect(sent).toContain('"user":{"id":"user-7"}');
+    expect(sent).not.toContain(PRIVATE);
+    expect(sent).not.toContain("203.0.113.7");
   });
 
   it("sends a provider's error as its kind, model and status, and no cause, whichever way it's reported", async () => {

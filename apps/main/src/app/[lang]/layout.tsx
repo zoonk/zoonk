@@ -26,6 +26,7 @@ import { AppAnalytics } from "./app-analytics";
 import { AppCommandPalette } from "./app-command-palette";
 import { AppKeyboardShortcuts } from "./app-keyboard-shortcuts";
 import { AuthChangeReload } from "./auth-change-reload";
+import { ErrorReportingUser } from "./error-reporting-user";
 import { LearnerSummarySync } from "./learner-summary-sync";
 import { PaletteRequestReset } from "./palette-request-reset";
 import { SignedInHintScript } from "./signed-in-hint-script";
@@ -178,6 +179,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           <RenamedEntries />
         </Suspense>
         <AppAnalytics locale={locale} />
+        <ErrorReportingUser />
       </body>
     </html>
   );

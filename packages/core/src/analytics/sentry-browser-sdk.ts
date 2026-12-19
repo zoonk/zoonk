@@ -1,7 +1,7 @@
 import { type ErrorEvent, type EventHint, httpClientIntegration, init } from "@sentry/nextjs";
 import { getSentryPrivacyOptions } from "@zoonk/utils/sentry";
 
-export { captureException, captureMessage } from "@sentry/nextjs";
+export { captureException, captureMessage, setUser } from "@sentry/nextjs";
 
 const READ_METHODS = new Set(["GET", "HEAD"]);
 const FIREWALL_DENY_STATUS = 403;

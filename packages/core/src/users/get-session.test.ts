@@ -1,3 +1,4 @@
+import { setUser } from "@sentry/nextjs";
 import { auth } from "@zoonk/auth";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
@@ -30,5 +31,6 @@ describe(getSession, () => {
 
     expect(auth.api.getSession).toHaveBeenCalledExactlyOnceWith({ headers: requestHeaders });
     expect(cacheTag).toHaveBeenCalledExactlyOnceWith(getUserSessionCacheTag("user-id"));
+    expect(setUser).toHaveBeenLastCalledWith({ id: "user-id" });
   });
 });

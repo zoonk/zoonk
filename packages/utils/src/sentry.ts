@@ -9,7 +9,7 @@ const SENTRY_REQUEST_HEADERS = ["content-type", "host", "user-agent"];
 const SENTRY_RESPONSE_HEADERS = ["content-type", "x-vercel-mitigated"];
 
 /**
- * Sentry v11 collects more by default; this keeps user details, cookies, most headers, request
+ * Sentry v11 collects more by default; this keeps IP addresses, cookies, most headers, request
  * bodies, URL queries, a stack frame's local values, database values and AI/GraphQL content off.
  */
 function getSentryDataCollection() {
@@ -34,6 +34,7 @@ type SentEvent = {
   exception?: { values?: { value?: string }[] };
   request?: { url?: string };
   tags?: Record<string, unknown>;
+  user?: { id?: string | number };
 };
 
 /** `sendFailureReport`'s title, read back from the tags it set, so a thrown error is titled the same. */
@@ -74,6 +75,15 @@ function getThrownValues(event: SentEvent, original: unknown) {
   return { ...event.exception, values: [{ ...thrown, value }] };
 }
 
+/**
+ * A report names the account it came from, a guest's included, by its opaque id alone, so triage
+ * finds the learner and Sentry counts the learners an issue reached. Never an email, a name, a
+ * username or an IP address.
+ */
+function getReportedUser(user: SentEvent["user"]): SentEvent["user"] {
+  return user?.id === undefined ? undefined : { id: user.id };
+}
+
 function withoutLearnerData<Event extends SentEvent>(
   event: Event,
   hint: { originalException?: unknown },
@@ -83,6 +93,7 @@ function withoutLearnerData<Event extends SentEvent>(
   return {
     ...event,
     exception: getThrownValues(event, hint.originalException),
+    ...(event.user && { user: getReportedUser(event.user) }),
     ...(url && { request: { ...event.request, url: getRequestOrigin(url) } }),
   };
 }
