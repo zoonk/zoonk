@@ -41,10 +41,10 @@ export function useCourseStart({
   const [failure, setFailure] = useState<CourseStartFailure | null>(initialFailure);
   const [pending, startTransition] = useTransition();
 
-  const run = (level?: OnboardingOwnLevel | null) =>
-    startTransition(async () => {
-      setFailure(null);
+  const run = (level?: OnboardingOwnLevel | null) => {
+    setFailure(null);
 
+    startTransition(async () => {
       if (!chapterId && level === undefined) {
         router.push(getCourseStartHref({ courseId }));
         return;
@@ -89,6 +89,7 @@ export function useCourseStart({
         opens ? navigation.toGoal(goalId, opens) : router.push("/today"),
       );
     });
+  };
 
   return {
     failure: useLiveLimit(failure),

@@ -2375,6 +2375,7 @@ msgstr "同じ目標に向けて、すでに知っていることから始まる
 #. Button under a study plan someone else shared: the reader gets a plan of their own for the same goal.
 #. Button under a study plan someone else shared: the reader gets a plan of their own for the same subject.
 #: src/app/[lang]/plan-link/[planId]/page.tsx
+#: src/app/[lang]/plan-link/[planId]/plan-link-skeleton.tsx
 #: src/app/[lang]/plan-link/[planId]/start-plan-form.tsx
 msgctxt "_vV4SU"
 msgid "Start my own plan"

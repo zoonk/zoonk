@@ -1,7 +1,10 @@
 "use client";
 
 import { type LessonQuestionResource } from "@zoonk/core/lesson-questions/contract";
-import { TUTOR_COMPOSER_FRAME_CLASS } from "@zoonk/learn/conversation/tutor-composer";
+import {
+  TUTOR_COMPOSER_FRAME_CLASS,
+  TUTOR_COMPOSER_POSITION_CLASS,
+} from "@zoonk/learn/conversation/tutor-composer";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -40,9 +43,6 @@ type TutorConversationProps = ConversationLogProps & {
   placeholder: string;
   suggestions: readonly { id: string; label: string }[];
 };
-
-const COMPOSER_POSITION =
-  "mt-auto z-10 -mx-(--page-gutter) bg-background px-(--page-gutter) pt-2 pb-3 lg:pb-6";
 
 function SignUpPrompt() {
   const t = useExtracted();
@@ -160,7 +160,7 @@ function ConversationBody({
 
       <div
         className={cn(
-          COMPOSER_POSITION,
+          TUTOR_COMPOSER_POSITION_CLASS,
           canAskQuestions && "sticky bottom-(--tab-bar-height) lg:bottom-0",
         )}
       >

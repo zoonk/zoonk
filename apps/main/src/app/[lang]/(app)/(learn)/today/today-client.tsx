@@ -44,7 +44,6 @@ import {
 } from "@zoonk/learn/session/set-stops";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
-import { currentVisit } from "@zoonk/utils/page-visit";
 import { useCallback, useState } from "react";
 import { type TodayScreenData } from "./today-view";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";
@@ -229,29 +228,14 @@ export function TodayClient({
           ...focusTestActions,
           acceptNextLevel,
           answerInsight: answerMemoryInsightAction,
-          archiveGoal: async () => {
-            const here = currentVisit();
-            const outcome = await setGoalStatusAction(goalId, "archived");
-
-            if (outcome === "saved" && here()) {
-              refresh();
-            }
-
-            return outcome === "saved";
-          },
+          archiveGoal: async () => (await setGoalStatusAction(goalId, "archived")) === "saved",
           chooseExamOption: (input) => hear(chooseExamOptionAction(goalId, input)),
           courseHref: getCourseHref,
           examHref: "/exam",
           keepStudying: async () => {
-            const here = currentVisit();
-
             const reply = await hear(
               changePlanAction(goalId, [{ fullCourse: true, kind: "setFullCourse" }]),
             );
-
-            if (reply?.status === "applied" && here()) {
-              refresh();
-            }
 
             return reply?.status === "applied";
           },

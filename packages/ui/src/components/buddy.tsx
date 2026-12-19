@@ -57,7 +57,7 @@ const BODY_VERTICAL: Record<BuddyKind, Record<BuddyStage, readonly [y: number, h
 const BODY_BOX_HEIGHT = 140;
 
 /** The outline at the scale the body's own picture has at `--buddy-height`, so only its box changes. */
-function inkPicture({ kind, stage }: { kind: BuddyKind; stage: BuddyStage }) {
+export function inkPicture({ kind, stage }: { kind: BuddyKind; stage: BuddyStage }) {
   const [y, height] = BODY_VERTICAL[kind][stage];
   const width = BODY_WIDTH[kind] * STAGE_SCALE[stage];
   const x = GROUND_X - width / 2;

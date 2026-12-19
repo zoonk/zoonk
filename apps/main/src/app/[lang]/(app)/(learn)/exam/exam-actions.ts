@@ -5,7 +5,6 @@ import { examResultInputSchema } from "@zoonk/core/exams/results/exam-result-con
 import { reportExamResult } from "@zoonk/core/exams/results/report-exam-result";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 const goalIdSchema = uuidSchema();
@@ -27,10 +26,5 @@ export async function reportExamResultAction(
 
   const result = await reportExamResult({ goalId: id.data, input: body.data, timeZone: zone.data });
 
-  if (result.status !== "reported") {
-    return false;
-  }
-
-  revalidatePath("/[lang]/exam", "page");
-  return true;
+  return result.status === "reported";
 }

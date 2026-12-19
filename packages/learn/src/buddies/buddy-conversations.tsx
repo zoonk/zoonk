@@ -3,11 +3,13 @@
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { RowPlus } from "@zoonk/ui/components/row-chevron";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import {
+  CURRENT_ROW_CLASS,
   ListGroup,
+  ListRow,
   ListRowBody,
   ListRowContent,
   ListRowLink,
@@ -159,22 +161,33 @@ export function BuddyConversationsDrawer({
   );
 }
 
+/**
+ * Its first row is the page's own, so it's drawn; the learner's conversations under it aren't
+ * guessed. It's the open one on the new conversation's page, the only one without a mark
+ * (`data-buddy-page`).
+ */
 export function BuddyConversationsSkeleton() {
   const t = useExtracted();
 
   return (
-    <PageSection>
+    <PageSection aria-hidden="true">
       <PageSectionHeader>
         <span className={PAGE_SECTION_TITLE_CLASS}>{t("Conversations")}</span>
       </PageSectionHeader>
-      <div className="flex flex-col">
-        {["w-3/5", "w-4/5", "w-2/3"].map((width) => (
-          <div className="min-h-control flex items-center justify-between gap-3" key={width}>
-            <Skeleton className={`h-3.5 ${width}`} />
-            <Skeleton className="h-3 w-10" />
-          </div>
-        ))}
-      </div>
+      <ListGroup>
+        <ListRow className={cn(CURRENT_ROW_CLASS, "[[data-buddy-page]~*_&]:before:bg-transparent")}>
+          <ListRowContent>
+            <ListRowTitle>
+              {t({
+                description:
+                  "The first row of the conversations list: starts a conversation with no questions yet.",
+                message: "New conversation",
+              })}
+            </ListRowTitle>
+          </ListRowContent>
+          <RowPlus />
+        </ListRow>
+      </ListGroup>
     </PageSection>
   );
 }

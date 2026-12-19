@@ -8,6 +8,7 @@ import {
 import { cacheLife, cacheTag } from "next/cache";
 import { describe, expect, it } from "vitest";
 import { type CacheWrapper, compileCachedModule } from "../_test-utils/compiled-cache";
+import * as cacheTagEach from "../cache/cache-tag-each";
 import * as cacheTags from "../cache/tags";
 import * as lessonMarks from "../lesson-player/_utils/lesson-marks";
 import { completeLessonContent } from "../library/generation/lesson-generation-state";
@@ -40,6 +41,7 @@ async function compileForMain(cache: CacheWrapper) {
   const compiled = await compileCachedModule({
     cache,
     imports: {
+      "../../cache/cache-tag-each": cacheTagEach,
       "../../cache/tags": cacheTags,
       "../../lesson-player/_utils/lesson-marks": lessonMarks,
       "../../library/lessons/lesson-map": lessonMap,

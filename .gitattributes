@@ -46,6 +46,7 @@ apps/android/gradle/wrapper/gradle-wrapper.jar linguist-generated=true
 .agents/skills/next-cache-components-optimizer/** -whitespace linguist-generated=true
 .agents/skills/next-dev-loop/** -whitespace linguist-generated=true
 .agents/skills/next-partial-prefetching-optimizer/** -whitespace linguist-generated=true
+.agents/skills/nextjs-app-architecture/** -whitespace linguist-generated=true
 .agents/skills/seo-audit/** -whitespace linguist-generated=true
 .agents/skills/vercel-composition-patterns/** -whitespace linguist-generated=true
 .agents/skills/vercel-optimize/** -whitespace linguist-generated=true

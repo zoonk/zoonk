@@ -1,8 +1,8 @@
 import { CatalogAsideBlock } from "@/components/catalog/catalog-aside";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { HERO_CLASS, HERO_LEAD_CLASS } from "@/components/public/landing-styles";
-import { PublicNotFound } from "@/components/public/public-not-found";
-import { PublicPage, PublicPageSkeleton } from "@/components/public/public-page";
+import { NotFoundMessage } from "@/components/public/not-found-message";
+import { PublicPage } from "@/components/public/public-page";
 import { StartBlock, getStartControlClassName } from "@/components/public/public-start";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { Link, redirect } from "@/i18n/navigation";
@@ -23,10 +23,10 @@ import { UsersIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
+import { PlanLinkHeroSkeleton } from "./plan-link-skeleton";
 import { PlanLinkStartBar } from "./plan-link-start-bar";
 import { PlanLinkTracker } from "./plan-link-tracker";
 import { SharedPlanAtLimit } from "./shared-plan-at-limit";
-import { startPlanAction } from "./start-plan-action";
 import { StartPlanForm } from "./start-plan-form";
 import "@/components/public/public-site.css";
 
@@ -97,14 +97,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-async function PlanLinkBody({ params }: Props) {
-  const t = await getExtracted();
-  const { lang, planId } = await params;
-  const [result, session] = await Promise.all([getPathLink(planId), getSession()]);
-  const heldGoals = await loadHeldGoals(Boolean(session));
+async function PlanLinkBody({ lang, planId }: { lang: string; planId: string }) {
+  const sessionRead = getSession();
+
+  const [t, result, session, heldGoals] = await Promise.all([
+    getExtracted(),
+    getPathLink(planId),
+    sessionRead,
+    sessionRead.then((read) => loadHeldGoals(Boolean(read))),
+  ]);
 
   if (result.status !== "ready") {
-    return <PublicNotFound />;
+    return <NotFoundMessage underHeader />;
   }
 
   if (result.owner) {
@@ -123,95 +127,97 @@ async function PlanLinkBody({ params }: Props) {
   const title = outline.subject?.title ?? t("A study plan");
 
   return (
+    <section aria-labelledby="plan-link-title" className={cn(HERO_CLASS, "pb-24 sm:pb-32")}>
+      <PlanLinkTracker planId={planId} />
+
+      <div className="min-w-0">
+        <Eyebrow icon={<UsersIcon aria-hidden="true" />}>
+          {t({
+            description: "Over the title of a study plan someone else shared with the reader.",
+            message: "Shared plan",
+          })}
+        </Eyebrow>
+
+        <h1 className="text-headline mt-3" id="plan-link-title">
+          {title}
+        </h1>
+
+        {outline.lessons > 0 && <PlanReadout outline={outline} />}
+
+        {!heldGoals && outline.subject?.description && (
+          <p className={HERO_LEAD_CLASS}>{outline.subject.description}</p>
+        )}
+
+        {!session && (
+          <p className={HERO_LEAD_CLASS}>
+            {t(
+              "We build you your own study plan for the same goal, from what you already know. Start free, no account needed.",
+            )}
+          </p>
+        )}
+
+        {heldGoals && (
+          <ClientMessagesProvider scope="learn">
+            <MainLearnProvider>
+              <SharedPlanAtLimit
+                goalRoom={heldGoals.goalRoom}
+                goals={heldGoals.goals}
+                planId={planId}
+                title={title}
+              />
+            </MainLearnProvider>
+          </ClientMessagesProvider>
+        )}
+
+        {startsHere && !heldGoals && (
+          <div className="mt-7 flex max-w-sm flex-col gap-3 sm:mt-9">
+            <ClientMessagesProvider scope="learn">
+              <StartPlanForm note={makeItYours} planId={planId} />
+            </ClientMessagesProvider>
+          </div>
+        )}
+
+        {!startsHere && !heldGoals && (
+          <StartBlock>
+            <PlanLinkStartBar>
+              <Link className={getStartControlClassName()} href={startHref}>
+                {t({
+                  description:
+                    "Button under a study plan someone else shared: the reader gets a plan of their own for the same goal.",
+                  message: "Start my own plan",
+                })}
+              </Link>
+            </PlanLinkStartBar>
+          </StartBlock>
+        )}
+      </div>
+
+      <CatalogAsideBlock
+        id="plan-link-topics"
+        title={t({
+          description: "Heading over the list of a shared study plan's parts. “it” is the plan.",
+          message: "What’s in it",
+        })}
+      >
+        <ClientMessagesProvider scope="learn">
+          <SharedPlanPath stages={outline.stages} />
+        </ClientMessagesProvider>
+      </CatalogAsideBlock>
+    </section>
+  );
+}
+
+export default function PlanLinkPage({ params }: Props) {
+  return (
     <PublicPage
       hideStart
       rootClassName="max-sm:pb-[calc(--spacing(15)+1px+max(--spacing(4),env(safe-area-inset-bottom)))]"
     >
-      <section aria-labelledby="plan-link-title" className={cn(HERO_CLASS, "pb-24 sm:pb-32")}>
-        <PlanLinkTracker planId={planId} />
-
-        <div className="min-w-0">
-          <Eyebrow icon={<UsersIcon aria-hidden="true" />}>
-            {t({
-              description: "Over the title of a study plan someone else shared with the reader.",
-              message: "Shared plan",
-            })}
-          </Eyebrow>
-
-          <h1 className="text-headline mt-3" id="plan-link-title">
-            {title}
-          </h1>
-
-          {outline.lessons > 0 && <PlanReadout outline={outline} />}
-
-          {!heldGoals && outline.subject?.description && (
-            <p className={HERO_LEAD_CLASS}>{outline.subject.description}</p>
-          )}
-
-          {!session && (
-            <p className={HERO_LEAD_CLASS}>
-              {t(
-                "We build you your own study plan for the same goal, from what you already know. Start free, no account needed.",
-              )}
-            </p>
-          )}
-
-          {heldGoals && (
-            <ClientMessagesProvider scope="learn">
-              <MainLearnProvider>
-                <SharedPlanAtLimit
-                  goalRoom={heldGoals.goalRoom}
-                  goals={heldGoals.goals}
-                  planId={planId}
-                  title={title}
-                />
-              </MainLearnProvider>
-            </ClientMessagesProvider>
-          )}
-
-          {startsHere && !heldGoals && (
-            <div className="mt-7 flex max-w-sm flex-col gap-3 sm:mt-9">
-              <ClientMessagesProvider scope="learn">
-                <StartPlanForm action={startPlanAction.bind(null, planId)} note={makeItYours} />
-              </ClientMessagesProvider>
-            </div>
-          )}
-
-          {!startsHere && !heldGoals && (
-            <StartBlock>
-              <PlanLinkStartBar>
-                <Link className={getStartControlClassName()} href={startHref}>
-                  {t({
-                    description:
-                      "Button under a study plan someone else shared: the reader gets a plan of their own for the same goal.",
-                    message: "Start my own plan",
-                  })}
-                </Link>
-              </PlanLinkStartBar>
-            </StartBlock>
-          )}
-        </div>
-
-        <CatalogAsideBlock
-          id="plan-link-topics"
-          title={t({
-            description: "Heading over the list of a shared study plan's parts. “it” is the plan.",
-            message: "What’s in it",
-          })}
-        >
-          <ClientMessagesProvider scope="learn">
-            <SharedPlanPath stages={outline.stages} />
-          </ClientMessagesProvider>
-        </CatalogAsideBlock>
-      </section>
+      <Suspense fallback={<PlanLinkHeroSkeleton />}>
+        {params.then(({ lang, planId }) => (
+          <PlanLinkBody lang={lang} planId={planId} />
+        ))}
+      </Suspense>
     </PublicPage>
-  );
-}
-
-export default function PlanLinkPage(props: Props) {
-  return (
-    <Suspense fallback={<PublicPageSkeleton />}>
-      <PlanLinkBody {...props} />
-    </Suspense>
   );
 }

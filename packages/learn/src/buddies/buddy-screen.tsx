@@ -3,6 +3,7 @@
 import { type ResolvedBuddy } from "@zoonk/core/profile/default-buddy";
 import { type ActorHandle, type BuddyActName } from "@zoonk/ui/components/buddy-actor";
 import { Button } from "@zoonk/ui/components/button";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getBuddyEnergyState } from "@zoonk/utils/buddy";
 import { safeAsync } from "@zoonk/utils/error";
@@ -20,6 +21,7 @@ import {
 import { useChangeSaveFailed } from "../_components/save-error";
 import { usePageVisit } from "../_utils/use-page-visit";
 import { type AppearanceBuddy, BuddyEditor } from "../appearance/buddy-settings";
+import { TutorComposerSkeleton } from "../conversation/tutor-composer";
 import {
   type TutorConversationContent,
   type TutorSituation,
@@ -33,15 +35,15 @@ import {
   type BuddyConversationList,
   BuddyConversations,
   BuddyConversationsDrawer,
+  BuddyConversationsSkeleton,
 } from "./buddy-conversations";
-import { BUDDY_COLUMN_CLASS, BuddyHeader } from "./buddy-header";
+import { BUDDY_CHAT_COLUMN_CLASS, BuddyHeader, BuddyHeaderSkeleton } from "./buddy-header";
 import { type BuddyHrefs, BuddyNameMenu } from "./buddy-menu";
 import { type BuddyStatusView, toLearnBuddy } from "./buddy-status-view";
 import { type ConversationDeletion, DeleteConversation } from "./delete-conversation";
 import { type LearnBuddy } from "./use-buddy-name";
 
 export { type BuddyConversation, type BuddyConversationList } from "./buddy-conversations";
-export { BuddyScreenSkeleton } from "./buddy-screen-skeleton";
 export type { BuddyHrefs } from "./buddy-menu";
 export { BuddyGoalStart } from "./buddy-goal-start";
 export type { BuddyStatusView } from "./buddy-status-view";
@@ -226,11 +228,7 @@ export function BuddyScreen({
       asideLabel={t("Conversations")}
       className="flex-1"
     >
-      <div
-        className={cn(BUDDY_COLUMN_CLASS, "gap-0 [&>header]:mb-3")}
-        data-slot="buddy-screen"
-        ref={columnRef}
-      >
+      <div className={BUDDY_CHAT_COLUMN_CLASS} data-slot="buddy-screen" ref={columnRef}>
         <BuddyHeader
           buddy={buddy}
           collection={{ counts: status.collection, href: hrefs.collection }}
@@ -287,6 +285,43 @@ export function BuddyScreen({
           }}
         />
       )}
+    </PageWithAside>
+  );
+}
+
+/**
+ * The screen before the buddy and the conversation arrive, shaped by a mark its page draws first:
+ * `data-buddy-page="chat"` opens on a conversation's one row and `"tab"` on whichever conversation
+ * is today's, so there only the composer is placed. Without a mark it stands the buddy up, once
+ * `buddy` says how tall it stands: each buddy and belt has its own height.
+ */
+const UNPLACED_ON_TAB = "[[data-buddy-page=tab]~*_&]:hidden";
+
+const UNPLACED_STANDING = "hidden buddy-chat:flex";
+
+export function BuddyScreenSkeleton({ buddy }: { buddy: LearnBuddy | null }) {
+  const t = useExtracted();
+  const unplaced = cn(UNPLACED_ON_TAB, !buddy && UNPLACED_STANDING);
+
+  return (
+    <PageWithAside
+      aside={<BuddyConversationsSkeleton />}
+      asideClassName="hidden"
+      asideLabel={t("Conversations")}
+      className="flex-1"
+    >
+      <div className={BUDDY_CHAT_COLUMN_CLASS} data-slot="buddy-screen-skeleton">
+        <BuddyHeaderSkeleton buddy={buddy} className={unplaced} />
+        <div className={cn("text-reading flex flex-col leading-[1.55]", unplaced)}>
+          <div className="flex h-lh items-center">
+            <Skeleton className="h-4 w-full" />
+          </div>
+          <div className="flex h-lh items-center">
+            <Skeleton className="h-4 w-4/5" />
+          </div>
+        </div>
+        <TutorComposerSkeleton />
+      </div>
     </PageWithAside>
   );
 }

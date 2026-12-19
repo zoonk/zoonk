@@ -12,6 +12,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import {
   getLearnerModelCacheTag,
+  getLibraryChapterCacheTag,
   getLibraryLessonCacheTag,
   getSkillCacheTag,
 } from "../../cache/tags";
@@ -155,7 +156,10 @@ async function moveLinks(tx: TransactionClient, { duplicate, survivor }: SkillPa
     }),
   ]);
 
-  return lessonLinks.map((link) => link.lessonId);
+  return {
+    chapterIds: chapterLinks.map((link) => link.chapterId),
+    lessonIds: lessonLinks.map((link) => link.lessonId),
+  };
 }
 
 function secondTakeKey(skill: Skill): string {
@@ -233,14 +237,14 @@ async function mergeInto(pair: SkillPair) {
     const userIds = await moveLearnerSkills(tx, pair);
 
     await movePointers(tx, pair);
-    const lessonIds = await moveLinks(tx, pair);
+    const { chapterIds, lessonIds } = await moveLinks(tx, pair);
 
     await tx.skill.updateMany({
       data: { mergedIntoId: pair.survivor.id },
       where: { OR: [{ id: pair.duplicate.id }, { mergedIntoId: pair.duplicate.id }] },
     });
 
-    return { lessonIds, userIds };
+    return { chapterIds, lessonIds, userIds };
   });
 }
 
@@ -281,13 +285,14 @@ export async function mergeSkillForAdmin({
     return { status: "invalid" };
   }
 
-  const { lessonIds, userIds } = await mergeInto(pair);
+  const { chapterIds, lessonIds, userIds } = await mergeInto(pair);
 
   revalidateCourseContent([
     getSkillCacheTag(duplicate.id),
     getSkillCacheTag(pair.survivor.id),
     ...userIds.map((userId) => getLearnerModelCacheTag(userId)),
     ...lessonIds.map((lessonId) => getLibraryLessonCacheTag(lessonId)),
+    ...chapterIds.map((chapterId) => getLibraryChapterCacheTag(chapterId)),
   ]);
 
   return { learners: userIds.length, status: "merged", survivorId: pair.survivor.id };

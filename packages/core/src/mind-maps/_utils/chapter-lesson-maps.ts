@@ -1,6 +1,7 @@
 import "server-only";
 import { type LessonGetPayload, type LibraryVisibility, prisma } from "@zoonk/db";
-import { cacheLife, cacheTag } from "next/cache";
+import { cacheLife } from "next/cache";
+import { cacheTagEach } from "../../cache/cache-tag-each";
 import { getLibraryChapterCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { loadLessonIcons } from "../../lesson-player/_utils/lesson-marks";
 import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
@@ -98,11 +99,12 @@ async function readChapterLessonMaps({
     })),
   }));
 
-  // Next keeps only the first 128 tags of one call, so each chapter tags its own lessons.
-  for (const { chapterId, lessons } of placed) {
-    cacheTag(getLibraryChapterCacheTag(chapterId));
-    cacheTag(...lessons.map(({ lesson }) => getLibraryLessonCacheTag(lesson.id)));
-  }
+  cacheTagEach(chapterIds, getLibraryChapterCacheTag);
+
+  cacheTagEach(
+    placed.flatMap(({ lessons }) => lessons.map(({ lesson }) => lesson.id)),
+    getLibraryLessonCacheTag,
+  );
 
   const written = placed.map(({ chapterId, lessons }) => ({
     chapterId,

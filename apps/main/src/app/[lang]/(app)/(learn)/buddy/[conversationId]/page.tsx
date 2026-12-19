@@ -43,10 +43,14 @@ async function Conversation({ params }: Pick<Props, "params">) {
   return <BuddyPage {...page} />;
 }
 
+/** The mark tells the layout's placeholder, drawn before the URL is read, to open on a conversation. */
 export default function BuddyConversationPage({ params }: Props) {
   return (
-    <Suspense fallback={null}>
-      <Conversation params={params} />
-    </Suspense>
+    <>
+      <span data-buddy-page="chat" hidden />
+      <Suspense fallback={null}>
+        <Conversation params={params} />
+      </Suspense>
+    </>
   );
 }
