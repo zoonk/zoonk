@@ -48,6 +48,23 @@ WHERE context_snapshot #>> '{scope,kind}' = 'call'
   AND context_snapshot #>> '{call,kind}' IN ('practice', 'checkpoint')
   AND context_snapshot ? 'review';
 
+UPDATE lesson_questions
+SET context_snapshot = jsonb_set(
+  context_snapshot,
+  '{screen}',
+  jsonb_set(
+    (context_snapshot->'screen') - 'objectives' #- '{call,usedHelp}' #- '{result,passed}' #- '{result,stars}',
+    '{review}',
+    CASE WHEN context_snapshot #> '{screen,review}' ? 'encouragement'
+      THEN pg_temp.open_topic_review(context_snapshot #> '{screen,review}')
+      ELSE context_snapshot #> '{screen,review}'
+    END
+  )
+)
+WHERE context_snapshot #>> '{screen,scope,kind}' = 'call'
+  AND context_snapshot #>> '{screen,call,kind}' IN ('practice', 'checkpoint')
+  AND context_snapshot->'screen' ? 'review';
+
 DELETE FROM conversation_scenarios;
 UPDATE learner_call_scenarios
 SET content = NULL, model = NULL, prompt_version = NULL, run_id = NULL, generated_at = NULL
