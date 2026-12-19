@@ -1,0 +1,289 @@
+package com.zoonk.android.feature.activities.reasoning
+
+import android.icu.text.ListFormatter
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
+import com.zoonk.android.R
+import com.zoonk.android.feature.activities.ActivityProps
+import com.zoonk.android.feature.activities.LocalActivityNote
+import com.zoonk.android.feature.activities.PracticeReading
+import com.zoonk.android.feature.activities.PracticeTool
+import com.zoonk.android.feature.activities.selectionAnswer
+import com.zoonk.android.feature.activities.selectionIds
+import com.zoonk.android.feature.maps.BaseMap
+import com.zoonk.android.feature.maps.MapBox
+import com.zoonk.android.feature.maps.MapFit
+import com.zoonk.android.feature.maps.drawBaseMap
+import com.zoonk.android.feature.maps.regionAtTap
+import com.zoonk.android.ui.components.MenuSelect
+import com.zoonk.android.ui.components.Swatch
+import com.zoonk.android.ui.components.mapClassTones
+import com.zoonk.android.ui.components.writtenFractionDigits
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatAmount
+import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.theme.zoonk
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.text.Collator
+import java.util.Locale
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMapExplorerValue as MapContent
+import com.zoonk.api.models.TutorActivityMapExplorerFieldsTarget as Target
+
+@Serializable
+private data class Region(
+    val id: String,
+    val name: String,
+    val assignable: Boolean,
+)
+
+@Serializable
+private data class Index(
+    val regions: List<Region>,
+)
+
+private val regions by lazy {
+    val stream = checkNotNull(Index::class.java.getResourceAsStream("/com/zoonk/api/map-regions.json"))
+    val json = Json { ignoreUnknownKeys = true }
+    val maps = json.decodeFromString<Map<String, Index>>(stream.bufferedReader().use { it.readText() })
+    maps.mapValues { (id, index) -> index.regions.filter { it.assignable || id == "world-continents" }.associateBy { it.id } }
+}
+
+internal val regionPractice =
+    PracticeTool(
+        preview = { (it as MapContent).value.fields.target != null },
+        solution = { null },
+        read = { task, answer ->
+            val fields = (task.content as MapContent).value.fields
+            fields.target?.let { target ->
+                val picked = answer.selectionIds.orEmpty()
+                val count = target.count.toInt()
+                val choices = regions[fields.baseMapId].orEmpty()
+                val valid = picked.size == count && picked.distinct().size == count && choices.keys.containsAll(picked)
+                PracticeReading(valid, (count - picked.size).toDouble())
+            }
+        },
+    )
+
+private val portuguese =
+    mapOf(
+        "Central-West" to "Centro-Oeste",
+        "Federal District" to "Distrito Federal",
+        "North" to "Norte",
+        "Northeast" to "Nordeste",
+        "South" to "Sul",
+        "Southeast" to "Sudeste",
+    )
+
+private fun Region.label(locale: Locale): String =
+    when {
+        id.length == 2 -> {
+            Locale
+                .Builder()
+                .setRegion(id)
+                .build()
+                .getDisplayCountry(locale)
+                .takeUnless { it == id } ?: name
+        }
+
+        locale.language == "pt" -> {
+            portuguese[name] ?: name
+        }
+
+        else -> {
+            name
+        }
+    }
+
+@Composable
+internal fun RegionPractice(
+    props: ActivityProps,
+    id: String,
+    target: Target,
+    map: BaseMap?,
+) {
+    val locale = currentLocale()
+    val names =
+        regions[id].orEmpty().values.associate { region ->
+            region.id to (baseMapLabel(region.id)?.let { stringResource(it) } ?: region.label(locale))
+        }
+    val picked = props.answer.selectionIds.orEmpty()
+    val count = target.count.toInt()
+    val correct = target.ids
+    val legend = target.legend.orEmpty()
+    val numeric = legend.firstOrNull()?.value != null
+    val levels = if (numeric) legend.mapNotNull { it.value }.distinct().sorted() else legend.mapNotNull { it.category }.distinct()
+    val tones = mapClassTones(if (numeric) minOf(5, levels.size) else levels.size, categories = !numeric)
+    val colors =
+        legend.associate { item ->
+            val index = levels.indexOf(item.value ?: item.category)
+            item.id to tones[index * tones.size / levels.size]
+        }
+
+    fun change(ids: List<String>) = props.onAnswerChange(ids.takeIf { it.isNotEmpty() }?.let(::selectionAnswer))
+    val editable = !props.preview && !props.isChecked
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (map != null) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                RegionMap(map, names.keys, picked, correct, props, colors) { tapped ->
+                    change(if (tapped in picked) picked - tapped else picked.take(count - 1) + tapped)
+                }
+            }
+        }
+        if (editable) {
+            val options =
+                remember(names, locale) {
+                    val order = Collator.getInstance(locale)
+                    names.keys.sortedWith { a, b -> order.compare(names[a], names[b]) }
+                }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                repeat(count) { index ->
+                    val current = picked.getOrNull(index)
+                    val yours = stringResource(R.string.player_your_answer)
+                    val slot = formatNumber(index + 1.0, locale)
+                    val label = if (count == 1) yours else "$yours $slot/${formatNumber(count.toDouble(), locale)}"
+                    MenuSelect(
+                        label = label,
+                        showLabel = false,
+                        options = listOf("") + options.filter { it == current || it !in picked },
+                        value = current.orEmpty(),
+                        optionLabel = { names[it] ?: label },
+                        enabled = !props.isLocked && index <= picked.size,
+                        onPick = { next ->
+                            val ids = picked.toMutableList()
+                            if (index < ids.size) ids.removeAt(index)
+                            if (next.isNotEmpty()) ids.add(index, next)
+                            change(ids)
+                        },
+                    )
+                }
+            }
+        }
+        if (props.isChecked) {
+            val style = MaterialTheme.typography.bodyMedium
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (picked.isNotEmpty()) RegionNames(stringResource(R.string.player_your_answer), picked, names, false)
+                if (picked.toSet() != correct.toSet()) RegionNames(stringResource(R.string.player_correction_right), correct, names, true)
+                legend.forEach { item ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Swatch(colors.getValue(item.id))
+                        Text(names[item.id] ?: item.id, Modifier.weight(1f), style = style)
+                        val value =
+                            item.value?.let {
+                                formatAmount(it, locale, target.unit, maximumFractionDigits = writtenFractionDigits(it))
+                            }
+                        Text(value ?: item.category.orEmpty(), style = style)
+                    }
+                }
+            }
+        }
+        LocalActivityNote.current()
+    }
+}
+
+@Composable
+private fun RegionNames(
+    label: String,
+    ids: List<String>,
+    names: Map<String, String>,
+    correct: Boolean,
+) {
+    val style = MaterialTheme.typography.bodyMedium
+    val color = if (correct) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val text = ListFormatter.getInstance(currentLocale()).format(ids.map { names[it] ?: it })
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, color = color, style = style)
+        Text(text, fontWeight = FontWeight.Medium, style = style)
+    }
+}
+
+@Composable
+private fun RegionMap(
+    map: BaseMap,
+    ids: Set<String>,
+    picked: List<String>,
+    correct: List<String>,
+    props: ActivityProps,
+    legend: Map<String, Color>,
+    tap: (String) -> Unit,
+) {
+    val crop = MapBox(0.0, 0.0, map.drawing.width, map.drawing.height)
+    val checked = props.isChecked
+    val colors = MaterialTheme.colorScheme
+    val accent = MaterialTheme.zoonk.vizAccent
+    val wrong = MaterialTheme.zoonk.destructive
+    val marked = if (checked) picked + correct else picked
+    val height =
+        if (!checked) {
+            440.dp
+        } else if (legend.isEmpty()) {
+            288.dp
+        } else {
+            224.dp
+        }
+    val pick =
+        if (props.isLocked) {
+            Modifier
+        } else {
+            Modifier.pointerInput(map, picked) {
+                detectTapGestures { at -> map.regionAtTap(MapFit(crop, size.toSize()), at, ids, this)?.let(tap) }
+            }
+        }
+    val prompt = (props.content as MapContent).value.prompt
+    Canvas(
+        Modifier
+            .heightIn(max = height)
+            .aspectRatio((crop.width / crop.height).toFloat())
+            .semantics { contentDescription = prompt }
+            .then(pick),
+    ) {
+        drawBaseMap(map, MapFit(crop, size), fill = { region ->
+            when {
+                region.id !in ids -> colors.surfaceContainerHigh
+                !checked && region.id in picked -> accent
+                checked && region.id in legend -> legend[region.id]
+                checked && region.id in correct -> colors.tertiary.copy(alpha = 0.4f)
+                checked && region.id in picked -> wrong.copy(alpha = 0.2f)
+                else -> colors.onSurface.copy(alpha = 0.1f)
+            }
+        }, borderColor = colors.surface, insetColor = colors.outlineVariant) { zoom ->
+            val dash = 2.dp.toPx() / zoom
+            map.regions.filter { it.id in marked }.forEach { region ->
+                val color =
+                    if (!checked) {
+                        accent
+                    } else if (region.id in correct) {
+                        colors.tertiary
+                    } else {
+                        wrong
+                    }
+                val effect = if (region.id in picked) null else PathEffect.dashPathEffect(floatArrayOf(2 * dash, dash))
+                drawPath(region.path, color, style = Stroke(dash, join = StrokeJoin.Round, pathEffect = effect))
+            }
+        }
+    }
+}

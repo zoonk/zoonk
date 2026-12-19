@@ -157,7 +157,7 @@ internal val ActivityFrame.renderer: ActivityRenderer?
 val StepContent.Activity.isPlayable: Boolean
     get() =
         frame.check is ChoiceCheckValue || frame.check is NumericCheckValue ||
-            (frame.template != "mapExplorer" && frame.renderer != null)
+            frame.renderer != null
 
 /** Main's `ActivityStep`: the badge and prompt, the picture, the check and the template's canvas, then its own feedback. */
 @Composable
@@ -184,11 +184,7 @@ internal fun ActivityView(
     val onAnswerChange = { next: ActivityAnswer? -> if (!locked) actions.select(next?.let(LessonAnswer::Activity)) }
     val ownsAnswer = canvasOwnsAnswer(frame.template) || frame.usesControls
     val rounded = content.roundedAnswer
-    val numericQuestion =
-        (frame.check as? NumericCheckValue)?.value?.question?.takeIf {
-            frame.template == "guessReveal" ||
-                frame.template == "beforeAfter"
-        }
+    val numericQuestion = (frame.check as? NumericCheckValue)?.value?.question?.takeIf { renderer?.numericQuestionAsTitle == true }
     val check: @Composable () -> Unit = {
         if (!ownsAnswer) {
             ActivityCheckArea(

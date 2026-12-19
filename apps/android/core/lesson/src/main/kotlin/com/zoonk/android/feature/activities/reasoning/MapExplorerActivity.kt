@@ -84,6 +84,7 @@ val mapExplorerRenderer =
     ActivityRenderer(
         badge = { null },
         canvas = { MapExplorerActivity(it) },
+        practice = regionPractice,
         showsData = { true },
     )
 
@@ -113,8 +114,12 @@ private fun MapExplorerActivity(props: ActivityProps) {
     val baseMap = props.baseMap
     val map = remember(maps, baseMap?.baseMapId) { baseMap?.let { maps?.drawn(it.baseMapId) } }
 
+    if (map == null && maps != null && baseMap != null) LaunchedEffect(baseMap.baseMapId) { maps.prepare(listOf(baseMap.baseMapId)) }
+    fields.target?.let {
+        RegionPractice(props, fields.baseMapId, it, map)
+        return
+    }
     if (map == null || baseMap == null) {
-        if (maps != null && baseMap != null) LaunchedEffect(baseMap.baseMapId) { maps.prepare(listOf(baseMap.baseMapId)) }
         ActivityCanvas {
             Text(
                 stringResource(R.string.activities_reasoning_map_unavailable),

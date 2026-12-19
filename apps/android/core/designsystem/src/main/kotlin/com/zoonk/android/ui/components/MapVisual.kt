@@ -141,15 +141,22 @@ internal fun mapCrop(
 
 /** Each class's color, lowest range first: lightness steps for ranges, spread so neighbors stay apart; series colors for categories. */
 @Composable
-internal fun mapClassTones(visual: LessonVisual.Map): List<Color> {
+internal fun mapClassTones(visual: LessonVisual.Map): List<Color> =
+    mapClassTones(visual.classes.size, visual.scale == LessonVisual.Map.Scale.Categories)
+
+@Composable
+fun mapClassTones(
+    count: Int,
+    categories: Boolean,
+): List<Color> {
     val viz = MaterialTheme.zoonk
-    if (visual.scale == LessonVisual.Map.Scale.Categories) {
+    if (categories) {
         val series = listOf(viz.vizAccent, viz.vizSecondary, viz.vizHighlight, viz.vizSeries4, viz.vizSeries5, viz.vizSeries6)
-        return visual.classes.indices.map { series[it % series.size] }
+        return List(count) { series[it % series.size] }
     }
     val steps = listOf(viz.vizStep1, viz.vizStep2, viz.vizStep3, viz.vizStep4, viz.vizStep5)
-    val picked = RANGE_STEPS[visual.classes.size] ?: steps.indices.toList()
-    return visual.classes.indices.map { steps[picked.getOrElse(it) { steps.lastIndex }] }
+    val picked = RANGE_STEPS[count] ?: steps.indices.toList()
+    return List(count) { steps[picked.getOrElse(it) { steps.lastIndex }] }
 }
 
 /**
@@ -454,7 +461,7 @@ private fun regionValue(
 }
 
 /** The decimals a value was written with, up to three, so a value just past a range's limit never rounds onto it. */
-internal fun writtenFractionDigits(value: Double): Int =
+fun writtenFractionDigits(value: Double): Int =
     if (value.isFinite()) {
         java.math
             .BigDecimal(value.toString())
@@ -536,7 +543,7 @@ internal fun MapAsList(visual: LessonVisual.Map) {
 }
 
 @Composable
-internal fun Swatch(
+fun Swatch(
     color: Color,
     modifier: Modifier = Modifier,
 ) {
