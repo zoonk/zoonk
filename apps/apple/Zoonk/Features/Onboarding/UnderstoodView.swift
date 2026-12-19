@@ -110,6 +110,9 @@ struct ReadDraftView: View {
   /// Sent in this flow just now: a question opens its explanation by itself.
   let sentHere: Bool
   let onRewrite: (DraftRevision) -> Void
+  /// The answer to the draft's question on its way, and how it ended.
+  let answering: VisitRequest<ClarificationOutcome>
+  let onAnswer: (String) -> Void
   let onBack: () -> Void
   /// A goal made from the card opens its setup, and over it what the press asked for.
   let onCreated: (String, GoalOpens) -> Void
@@ -197,13 +200,29 @@ struct ReadDraftView: View {
           router.celebrate(goals.missions)
         }
       }
-    case .PathGoalUnderstandingStatus(let declined) where declined.status == .unsafe:
+    case .PathGoalUnderstandingUnsafe:
       DeclinedOutcome(goal: draft.prompt, onRetry: onBack)
-    case .PathGoalUnderstandingStatus(let unclear):
-      UnclearOutcome(goal: draft.prompt, reason: unclear.unclearReason) { onRewrite(.words($0)) }
+    case .PathGoalUnderstandingUnclear(let unclear):
+      clarification(question: unclear.question, choices: unclear.choices)
     case nil:
-      UnclearOutcome(goal: draft.prompt, reason: nil) { onRewrite(.words($0)) }
+      clarification(question: "", choices: [])
     }
+  }
+
+  /// An older draft with no question asks for the goal's words again, read as a new goal.
+  private func clarification(question: String, choices: [String]) -> some View {
+    ClarificationQuestion(
+      question: question, choices: choices, initial: question.isEmpty ? draft.prompt : "",
+      error: answering.outcome?.error
+    ) { answer in
+      if question.isEmpty {
+        onRewrite(.words(answer))
+      } else {
+        onAnswer(answer)
+      }
+    }
+    .environment(\.isSavingAnswer, answering.isRunning)
+    .id(draft.id)
   }
 
   /// `press` is what the overview's press asked for; the card's "Looks right" and the buddy's
@@ -281,6 +300,7 @@ private struct UnderstoodCard: View {
   @State private var choosingCountry: VarietyChoice?
   @State private var choosingFocus: VarietyChoice?
   @State private var choosingAim: VarietyChoice?
+  @State private var choosingPurpose: VarietyChoice?
   @State private var countryAsked: Set<Int> = []
   @State private var edit = RowEdit()
 
@@ -326,6 +346,8 @@ private struct UnderstoodCard: View {
                   choosingCountry = isEditing ? VarietyChoice(goal: index) : nil
                 } else if row.field == .languageFocus {
                   choosingFocus = isEditing ? VarietyChoice(goal: index) : nil
+                } else if row.field == .purpose {
+                  choosingPurpose = isEditing ? VarietyChoice(goal: index) : nil
                 } else if !row.aimChoices.isEmpty {
                   choosingAim = isEditing ? VarietyChoice(goal: index) : nil
                 } else {
@@ -398,6 +420,15 @@ private struct UnderstoodCard: View {
         }
         .zoonkSheet()
       }
+    }
+    .sheet(item: $choosingPurpose) { choice in
+      PurposeChoicesSheet(
+        purpose: rows(goal: choice.goal).first(where: { $0.field == .purpose })?.editValue.flatMap(
+          GoalPurpose.init(rawValue:))
+      ) { picked in
+        await save(field: .purpose, goal: choice.goal, value: picked.rawValue)
+      }
+      .zoonkSheet()
     }
     .sheet(item: $choosingAim) { choice in
       if let languageAim = languageAim(goal: choice.goal) {
@@ -1248,67 +1279,6 @@ struct DeclinedOutcome: View {
           "New goal", tableName: "Onboarding",
           comment: "Goes back to write a different goal"),
         onContinue: onRetry)
-    }
-  }
-}
-
-/// Main's `UnclearGoal`: the learner answers here, and the answer is read with their goal as one
-/// more line of it.
-private struct UnclearOutcome: View {
-  let goal: String
-  let reason: Components.Schemas.PathGoalUnderstandingStatus.UnclearReasonPayload?
-  let onAnswer: (String) -> Void
-
-  @State private var answer: String?
-
-  private var clarification: (title: Text, description: Text) {
-    switch reason {
-    case .exam:
-      (
-        Text(
-          "Which exam are you taking?", tableName: "Onboarding",
-          comment: "An exam with no name or subject"),
-        Text(
-          "Add its name or what it covers, like “IELTS” or “a biology test on cells”.",
-          tableName: "Onboarding", comment: "What to add to an exam goal")
-      )
-    default:
-      (
-        Text(
-          "What do you want to learn?", tableName: "Onboarding", comment: "A goal too vague to plan"
-        ),
-        Text(
-          "Try something like “speak French on my trip” or “pass my driving test”.",
-          tableName: "Onboarding", comment: "Examples of specific goals")
-      )
-    }
-  }
-
-  /// The learner's own words stay in the field, to finish instead of retype.
-  var body: some View {
-    let field = Binding(get: { answer ?? goal }, set: { answer = $0 })
-    let words = field.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
-    let canContinue = !words.isEmpty && words != goal && words.utf16.count <= SentGoal.promptLimit
-
-    QuestionForm {
-      StepHeader(title: clarification.title, description: clarification.description)
-
-      // The start page's own box, as on main.
-      let label = Text(
-        "I want to", tableName: "Onboarding",
-        comment: "The goal box's label, before the learner's words")
-      MaterialBox(
-        words: field, composer: nil, lead: label, label: label,
-        onSubmit: { if canContinue { onAnswer(words) } }
-      ) {
-        Color.clear.frame(width: 1, height: 40)
-      }
-      .layoutBlock(.card)
-      .listRowSeparator(.hidden)
-    } buttons: {
-      StepButtons(canContinue: canContinue) {
-        onAnswer(words)
-      }
     }
   }
 }

@@ -25,14 +25,6 @@ struct QuestionStep: View {
 
     switch step {
     case .unrecognized: EmptyView()
-    case .purpose:
-      PurposeQuestion(subject: subject, onAnswer: onAnswer, picked: givenPurpose ?? saved.purpose)
-    case .role:
-      let role = givenRole ?? saved.role
-
-      RoleQuestion(
-        subject: subject, isCareerChange: saved.isCareerChange, onAnswer: onAnswer,
-        role: role.role, second: role.second)
     case .reason:
       let reason = givenReason ?? saved.reason
 
@@ -53,10 +45,6 @@ struct QuestionStep: View {
         initialDate: view.datePick(given: given),
         problem: problem,
         today: GoalDate.today(now: .now, timeZone: view.goal.timezone), onAnswer: onAnswer)
-    case .followUps:
-      FollowUpsQuestion(
-        draft: FollowUpDraft(goalID: view.goal.id), subject: subject, questions: view.followUps,
-        initialAnswers: givenFollowUps ?? saved.followUps(view.followUps), onAnswer: onAnswer)
     case .examChoice:
       ExamChoiceQuestion(subject: subject, choices: view.examChoices, onAnswer: onAnswer)
     case .level:
@@ -85,16 +73,6 @@ struct QuestionStep: View {
     }
   }
 
-  private var givenPurpose: String? {
-    guard case .PathOnboardingAnswerInputPurpose(let answer) = given else { return nil }
-    return answer.purpose.rawValue
-  }
-
-  private var givenRole: (role: String, second: String)? {
-    guard case .PathOnboardingAnswerInputRole(let answer) = given else { return nil }
-    return (answer.role ?? "", answer.targetPosition ?? answer.tasks ?? "")
-  }
-
   private var givenReason: (reason: String?, words: String)? {
     guard case .PathOnboardingAnswerInputReason(let answer) = given else { return nil }
     return (answer.reason?.rawValue, answer.words ?? "")
@@ -103,13 +81,6 @@ struct QuestionStep: View {
   private var givenTarget: String? {
     guard case .PathOnboardingAnswerInputTarget(let answer) = given else { return nil }
     return answer.target ?? ""
-  }
-
-  private var givenFollowUps: [String]? {
-    guard case .PathOnboardingAnswerInputFollowUps(let answer) = given else { return nil }
-    return view.followUps.indices.map {
-      answer.answers.indices.contains($0) ? answer.answers[$0] ?? "" : ""
-    }
   }
 
   private var givenLevel: Components.Schemas.PathOnboardingAnswerInputLevel? {
@@ -146,19 +117,13 @@ extension GoalOnboarding {
 /// Main's `onboarding-view-reads.ts`: the answers saved on the goal (`goal.details`), which a
 /// question opens on when this visit has none, such as after reopening the app.
 struct SavedAnswers: Decodable {
-  private struct FollowUp: Decodable {
-    let question: String?
-    let answer: String?
-  }
-
   private enum Key: String, CodingKey {
-    case answered, examTarget, followUps, knownSubjects, level, purpose, reason, reasonChoice, role
-    case targetNote, targetPosition, targetScore, tasks
+    case answered, examTarget, knownSubjects, level, reason, reasonChoice, targetNote
+    case targetPosition, targetScore
   }
 
   private var text: [Key: String] = [:]
   private var answered: [String] = []
-  private var savedFollowUps: [FollowUp] = []
   private(set) var knownSubjects: [String] = []
 
   init(_ details: some Encodable) {
@@ -178,19 +143,6 @@ struct SavedAnswers: Decodable {
 
     answered = (try? container.decode([String].self, forKey: .answered)) ?? []
     knownSubjects = (try? container.decode([String].self, forKey: .knownSubjects)) ?? []
-    savedFollowUps = (try? container.decode([FollowUp].self, forKey: .followUps)) ?? []
-  }
-
-  var purpose: String? {
-    text[.purpose].flatMap(Components.Schemas.PathOnboardingAnswerInputPurpose.PurposePayload.init)?
-      .rawValue
-  }
-
-  var isCareerChange: Bool { text[.purpose] == "careerChange" }
-
-  /// `second` is the role a career change aims for, or what the learner uses it for at work.
-  var role: (role: String, second: String) {
-    (text[.role] ?? "", text[isCareerChange ? .targetPosition : .tasks] ?? "")
   }
 
   /// The reason picked (`reasonChoice`), and the words typed with it, which core saves as `reason`
@@ -212,12 +164,6 @@ struct SavedAnswers: Decodable {
     case .admission: text[.targetNote] ?? ""
     case .position: text[.targetPosition] ?? ""
     case .score: text[.targetScore] ?? ""
-    }
-  }
-
-  func followUps(_ questions: [String]) -> [String] {
-    questions.map { question in
-      savedFollowUps.first { $0.question == question }?.answer ?? ""
     }
   }
 
@@ -591,73 +537,6 @@ private struct CountryQuestion: View {
   }
 }
 
-private struct PurposeQuestion: View {
-  let subject: String
-  let onAnswer: ([String: Any]) -> Void
-
-  @State var picked: String?
-
-  var body: some View {
-    QuestionForm {
-      StepHeader(
-        subject: subject,
-        title: Text(
-          "What do you want from it?", tableName: "Onboarding",
-          comment: "Onboarding question: what the learner hopes to get from learning it"),
-        says: Text(
-          "This tells me what your lessons should help you do.", tableName: "Onboarding",
-          comment: "The buddy, under the question of what the learner wants from a goal"))
-
-      ChoiceRows(
-        choices: [
-          .init(
-            value: "overview",
-            label: String(
-              localized: "Get an overview", table: "Onboarding", comment: "Purpose choice"),
-            detail: Text("I want a quick look at the big ideas", tableName: "Onboarding")
-          ),
-          .init(
-            value: "deep",
-            label: String(
-              localized: "Understand it well", table: "Onboarding", comment: "Purpose choice"),
-            detail: Text("I want to go deeper, one level at a time", tableName: "Onboarding")),
-          .init(
-            value: "work",
-            label: String(
-              localized: "Use it at work", table: "Onboarding", comment: "Purpose choice")),
-          .init(
-            value: "careerChange",
-            label: String(
-              localized: "Change careers", table: "Onboarding", comment: "Purpose choice"),
-            detail: Text(
-              "I want to learn what I need for a new role and build a portfolio",
-              tableName: "Onboarding")),
-          .init(
-            value: "refresh",
-            label: String(
-              localized: "Refresh what I studied", table: "Onboarding", comment: "Purpose choice"),
-            detail: Text("I want to get back to the level I had", tableName: "Onboarding")),
-        ],
-        picked: picked
-      ) { purpose in
-        picked = purpose
-      }
-      .locksWhileSaving()
-    } buttons: {
-      // Skip is the "something else": the purpose that picks nothing.
-      StepButtons(canContinue: picked != nil) {
-        picked.map(answer)
-      } onSkip: {
-        answer("other")
-      }
-    }
-  }
-
-  private func answer(_ purpose: String) {
-    onAnswer(["purpose": purpose, "question": "purpose"])
-  }
-}
-
 func certificateExample(language: String?, region: String?) -> String? {
   guard let language else { return nil }
   let tag = Locale.Components(identifier: language).languageComponents
@@ -816,74 +695,6 @@ private struct ReasonQuestion: View {
   }
 }
 
-private struct RoleQuestion: View {
-  let subject: String
-  let isCareerChange: Bool
-  let onAnswer: ([String: Any]) -> Void
-
-  @State var role = ""
-  @State var second = ""
-
-  var body: some View {
-    QuestionForm {
-      StepHeader(
-        subject: subject,
-        title: isCareerChange
-          ? Text(
-            "Change careers", tableName: "Onboarding", comment: "Purpose choice")
-          : Text(
-            "What do you do at work?", tableName: "Onboarding", comment: "Onboarding question"),
-        says: Text(
-          "I’ll use examples from your work.", tableName: "Onboarding",
-          comment: "The buddy, under the question of the learner's work"))
-
-      Section {
-        if isCareerChange {
-          LabeledField(
-            label: Text(
-              "The role you want", tableName: "Onboarding",
-              comment: "Box for the role a career change aims for"),
-            prompt: Text(
-              "E.g., data analyst, nurse", tableName: "Onboarding",
-              comment: "Example roles a career change aims for"),
-            text: $second, limit: onboardingAnswerLimit)
-          LabeledField(
-            label: Text(
-              "What you do now", tableName: "Onboarding",
-              comment: "Box for the learner's work before a career change"),
-            prompt: Text(
-              "E.g., teacher, student", tableName: "Onboarding", comment: "Example current roles"),
-            text: $role, limit: onboardingAnswerLimit)
-        } else {
-          LabeledField(
-            label: Text(
-              "Your role", tableName: "Onboarding", comment: "Box for the learner's role at work"),
-            prompt: Text(
-              "E.g., nurse, teacher", tableName: "Onboarding", comment: "Example roles at work"),
-            text: $role, limit: onboardingAnswerLimit)
-          LabeledField(
-            label: Text(
-              "What you’ll use it for", tableName: "Onboarding",
-              comment: "Box for what the learner uses the subject for at work"),
-            prompt: Text(
-              "E.g., reports, A/B tests", tableName: "Onboarding", comment: "Example uses at work"),
-            text: $second, limit: onboardingAnswerLimit)
-        }
-      }
-      .locksWhileSaving()
-
-    } buttons: {
-      StepButtons(canContinue: !trimmed(isCareerChange ? second : role).isEmpty) {
-        var input: [String: Any] = ["question": "role", "role": value(role)]
-        input[isCareerChange ? "targetPosition" : "tasks"] = value(second)
-        onAnswer(input)
-      } onSkip: {
-        onAnswer(["question": "role", "role": NSNull()])
-      }
-    }
-  }
-}
-
 struct LabeledField: View {
   let label: Text
   let prompt: Text?
@@ -917,7 +728,7 @@ struct LabeledField: View {
   }
 }
 
-private func trimmed(_ value: String) -> String {
+func trimmed(_ value: String) -> String {
   value.trimmingCharacters(in: .whitespacesAndNewlines)
 }
 
@@ -1310,65 +1121,6 @@ extension Calendar {
 func isoDay(_ date: Date) -> String {
   let parts = Calendar.isoLocal.dateComponents([.year, .month, .day], from: date)
   return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
-}
-
-private struct FollowUpsQuestion: View {
-  let draft: FollowUpDraft
-  let previous: String
-  let subject: String
-  let questions: [String]
-  let onAnswer: ([String: Any]) -> Void
-
-  @State private var answers: [String]
-
-  init(
-    draft: FollowUpDraft, subject: String, questions: [String], initialAnswers: [String],
-    onAnswer: @escaping ([String: Any]) -> Void
-  ) {
-    self.draft = draft
-    previous = initialAnswers.first ?? ""
-    self.subject = subject
-    self.questions = questions
-    self.onAnswer = onAnswer
-    _answers = State(initialValue: draft.opening(questions: questions, answers: initialAnswers))
-  }
-
-  @Environment(GoalSetupFlow.self) private var flow
-
-  var body: some View {
-    let index = flow.followUpIndex
-    if questions.indices.contains(index) {
-      let question = Text(verbatim: questions[index])
-      QuestionForm {
-        StepHeader(subject: subject, title: question)
-        Section {
-          LabeledField(
-            label: question,
-            prompt: Text(
-              "Your answer", tableName: "Onboarding", comment: "Box answering a follow-up question"),
-            text: $answers[index], limit: onboardingAnswerLimit, hideLabel: true)
-        }
-        .locksWhileSaving()
-      } buttons: {
-        StepButtons(canContinue: !trimmed(answers[index]).isEmpty) {
-          advance(from: index)
-        } onSkip: {
-          answers[index] = ""
-          advance(from: index)
-        }
-      }
-      .id(index)
-    }
-  }
-
-  private func advance(from index: Int) {
-    if index + 1 < questions.count {
-      draft.keep(question: questions[index], previous: previous, answer: trimmed(answers[index]))
-      flow.nextFollowUp()
-    } else {
-      onAnswer(["answers": answers.map(value), "question": "followUps"])
-    }
-  }
 }
 
 private struct ExamChoiceQuestion: View {
