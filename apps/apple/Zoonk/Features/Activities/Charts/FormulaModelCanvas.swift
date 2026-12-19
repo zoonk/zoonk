@@ -76,19 +76,27 @@ struct FormulaModelCanvas: View {
 
       readoutGrid(readouts)
 
-      if let compared = view.compared {
-        Text(
-          "\(view.charted.label) at \(ActivityNumberFormat.format(compared.x, unit: view.axis.unit)): \(ActivityNumberFormat.format(compared.y, unit: view.charted.unit))",
-          tableName: "ActivitiesCharts"
-        )
-        .typeStyle(.meta.monospacedDigit())
-        .foregroundStyle(.vizHighlight)
-        // At the compared input it would repeat the readout, so it keeps its room and says nothing.
-        .opacity(compared.x == view.x ? 0 : 1)
-        .accessibilityHidden(true)
-      }
+      if let shapes = fields.shapes {
+        let items = shapes.draw(events.merging(sliders) { $1 }) ?? []
+        let changing = items.compactMap(\.description).joinedSentences()
+        ShapesFigure(items: items)
+          .accessibilityHidden(true)
+          .announcesStatus(changing.isEmpty ? nil : changing)
+      } else {
+        if let compared = view.compared {
+          Text(
+            "\(view.charted.label) at \(ActivityNumberFormat.format(compared.x, unit: view.axis.unit)): \(ActivityNumberFormat.format(compared.y, unit: view.charted.unit))",
+            tableName: "ActivitiesCharts"
+          )
+          .typeStyle(.meta.monospacedDigit())
+          .foregroundStyle(.vizHighlight)
+          // At the compared input it would repeat the readout, so it keeps its room and says nothing.
+          .opacity(compared.x == view.x ? 0 : 1)
+          .accessibilityHidden(true)
+        }
 
-      chart(view)
+        chart(view)
+      }
 
       if let baseline = view.baseline {
         legend(baseline.kind, activeLabels: view.activeLabels)
@@ -329,7 +337,7 @@ struct FormulaModelCanvas: View {
           tableName: "ActivitiesCharts",
           comment: "A model slider's spoken value with the output it drives"))
 
-      if variable.name != view.axis.name {
+      if fields.shapes != nil || variable.name != view.axis.name {
         ChartsSliderScale(
           min: ActivityNumberFormat.format(variable.min, unit: variable.unit),
           max: ActivityNumberFormat.format(variable.max, unit: variable.unit))
@@ -352,9 +360,10 @@ struct FormulaModelCanvas: View {
   private func description(_ view: FormulaModelView, readouts: [FormulaModelView.Readout]) -> String
   {
     var parts = [
-      String(
-        localized: "Sliders and a chart of \(view.charted.label) across \(view.axis.label).",
-        table: "ActivitiesCharts")
+      fields.shapes?.alt
+        ?? String(
+          localized: "Sliders and a chart of \(view.charted.label) across \(view.axis.label).",
+          table: "ActivitiesCharts")
     ]
 
     if let events = fields.events, !events.isEmpty {
