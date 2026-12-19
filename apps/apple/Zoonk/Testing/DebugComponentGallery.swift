@@ -1070,6 +1070,12 @@
       throw APIError.notFound
     }
 
+    func decideTeachingChange(id: String, status: TeachingDecision, token: String) async throws
+      -> Components.Schemas.TeachingChangeDecision
+    {
+      throw APIError.unavailable
+    }
+
     func decidePlanChange(
       goalId: String, changeId: String, decision: PlanChangeDecision, quote: PlanChangeQuote?,
       token: String

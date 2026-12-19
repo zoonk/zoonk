@@ -13,6 +13,15 @@ final class TutorPlanDecisions {
 
   private var requests: [String: VisitRequest<Outcome>] = [:]
 
+  @ObservationIgnored private var previews: [String: ActivityWork] = [:]
+
+  func preview(for id: String) -> ActivityWork {
+    if let kept = previews[id] { return kept }
+    let work = ActivityWork()
+    previews[id] = work
+    return work
+  }
+
   subscript(id: String) -> VisitRequest<Outcome>? { requests[id] }
 
   func decide(
@@ -42,6 +51,7 @@ final class TutorPlanDecisions {
   func leave() {
     for request in requests.values { request.leave() }
     requests = [:]
+    previews = [:]
   }
 }
 

@@ -37,6 +37,12 @@ struct TutorTurnView: View {
           }
         }
 
+        if let change = turn.teachingChange {
+          TutorTeachingCard(change: change, figure: turn.figure, decisions: decisions) { status in
+            await conversation.decideTeachingChange(change.id, in: turn.id, status: status)
+          }
+        }
+
         if let offer = turn.toolOffer {
           TutorToolOfferCard(offer: offer, turnID: turn.id, decisions: decisions)
         }

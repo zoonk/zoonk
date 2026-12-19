@@ -17,18 +17,18 @@ extension TutorTurn {
   var offerAction: TutorPrimaryAction {
     guard showsCards else { return .neither }
     // Beside a feature's card, the change still to answer keeps the one filled button.
-    if planChange?.status == .proposed { return .change }
+    if planChange?.status == .proposed || teachingChange?.canApply == true { return .change }
     if let toolOffer {
       switch toolOffer {
       case .TutorToolOfferUnknown: break
       default: return .tool
       }
     }
-    return planChange != nil ? .change : .neither
+    return planChange != nil || teachingChange != nil ? .change : .neither
   }
 }
 
-/// Reading the thread is the only request it makes on its own: an answer (paid AI) comes only after
+/// The thread and unfinished drawings are reads. An answer (paid AI) comes only after
 /// the learner sends something. A `draft` suggestion waits in the composer for the learner's own
 /// send, unless the tap that opened the panel already asked for it.
 struct TutorThreadView<Header: View>: View {
@@ -164,6 +164,9 @@ private struct TutorConversationView<Header: View>: View {
       if limit != nil { reveal("send-notice") }
     }
     .modifier(LoadsThread(thread: conversation.thread, isActive: canTalk))
+    .task(id: canTalk ? conversation.drawingIDs : []) {
+      if canTalk { await conversation.followDrawings() }
+    }
     // An offer is its step's: once the learner moves on, the draft goes or changes, and an offer
     // still waiting for the thread is dropped, never sent for the step they're on now.
     .onChange(of: draft, initial: true) { _, draft in

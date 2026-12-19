@@ -37,6 +37,15 @@ final class LessonPlayerDependencies {
     self.startStop = startStop
   }
 
+  func apply(
+    _ answer: Components.Schemas.TeachingChangeDecision, in lessonId: String, to stepId: String
+  ) {
+    for resource in lessons.values {
+      guard case .ready(let lesson) = resource.value, lesson.id == lessonId else { continue }
+      resource.update { $0.applying(answer, to: stepId) }
+    }
+  }
+
   /// A host that plays the lesson its own way, as an explanation, reshapes what's played; the tutor's
   /// suggestions still come with the lesson.
   func lesson(id: String, hostedAs host: LessonHost? = nil) -> Resource<LessonLoad> {
@@ -55,7 +64,8 @@ final class LessonPlayerDependencies {
         PlayableLesson(
           id: lesson.id, title: host.title, language: lesson.language,
           targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapterTitle,
-          steps: host.steps, summary: lesson.summary, tutorSuggestions: lesson.tutorSuggestions))
+          steps: host.steps, summary: lesson.summary, tutorSuggestions: lesson.tutorSuggestions,
+          appliedFigures: lesson.appliedFigures))
     }
     lessons[key] = lesson
     return lesson
