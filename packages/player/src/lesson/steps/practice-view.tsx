@@ -101,8 +101,7 @@ function PracticeTask(props: Props) {
   const checked = phase === "checked";
   const solution = checked && answer?.kind === "revealed";
 
-  const result =
-    checked && !solution ? renderer.result(content, state.results[stepId]?.readings) : undefined;
+  const result = checked ? renderer.result(content, state.results[stepId]?.readings) : undefined;
 
   const after = checked ? (
     <Debrief {...props} feedback={result?.feedback} />
@@ -129,6 +128,7 @@ function PracticeTask(props: Props) {
         <ActivityStep
           {...props}
           isLocked={props.isLocked || state.phase === "checking"}
+          restored={screen.notebook && checked && renderer.restoreOnServer}
           title={solution ? t("Solution") : result?.title}
           before={
             screen.notebook &&

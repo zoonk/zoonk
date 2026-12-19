@@ -159,6 +159,7 @@ export async function recordCheck({
 export async function recordCompletion({
   answer,
   attemptId,
+  retryRound,
   receivedAt,
   row,
   run,
@@ -167,9 +168,11 @@ export async function recordCompletion({
 }: Pick<
   Parameters<typeof recordCheck>[0],
   "attemptId" | "receivedAt" | "row" | "run" | "userId" | "verdict"
-> & { answer: LessonStepCheckInput["answer"] }): Promise<LessonStepCheckOutcome> {
+> &
+  Pick<LessonStepCheckInput, "answer" | "retryRound">): Promise<LessonStepCheckOutcome> {
   const status = await savePracticeAnswer({
     lessonId: row.lessonId,
+    retryRound,
     run,
     submission: {
       answer,
@@ -182,7 +185,7 @@ export async function recordCompletion({
     userId,
   });
 
-  return status === "runEnded"
+  return status === "runEnded" || status === "invalid"
     ? { status }
     : { result: toCheckResult({ savedMistake: false, verdict }), status: "checked" };
 }

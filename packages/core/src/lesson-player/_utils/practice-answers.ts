@@ -9,6 +9,7 @@ const completion = z.strictObject({
   answer: lessonStepAnswerSchema,
   answeredAt: z.iso.datetime(),
   id: z.string(),
+  retryOf: z.string().optional(),
   stepId: z.string(),
   writingFeedback: writingFeedbackSchema.optional(),
 });

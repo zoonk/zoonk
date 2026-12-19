@@ -17,7 +17,7 @@ internal fun LessonPlayerState.recordPlace(
 ): LessonPlayerState {
     if (this === before || quickCheck != null || before.quickCheck != null || phase == LessonPhase.Completed) return this
     val step = currentStep ?: return this
-    if (original != null || before.original === this) return this
+    if (original != null || before.original != null) return this
     val entered = step.id != before.currentStep?.id
     val practice = step.practice != null
     val prior = localPlace ?: resumedPlace

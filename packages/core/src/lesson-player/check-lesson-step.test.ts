@@ -1464,6 +1464,39 @@ describe("short writing feedback", () => {
     ).resolves.toBe(1);
 
     await expect(prisma.attempt.count({ where: { stepId, userId } })).resolves.toBe(0);
+
+    const revised = "Sam, can you send me the price list today?";
+    grade.data.keyPoints = grade.data.keyPoints.map((point) => ({ ...point, met: true }));
+    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(grade);
+
+    const retry = {
+      answer: writtenMessage(revised),
+      attemptId: randomUUID(),
+      durationMs: 0,
+      retryRound: 0,
+      runId,
+      timeZone: "UTC",
+    };
+
+    const revisedResult = {
+      ...result,
+      readings: {
+        ...result.readings,
+        feedback: { ...result.readings.feedback, suggestion: content.fields.stretch },
+        parts: [{ id: "message", text: revised }],
+      },
+    };
+
+    await expect(checkLessonStep({ input: retry, stepId })).resolves.toMatchObject({
+      result: revisedResult,
+      status: "checked",
+    });
+
+    await expect(
+      startLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId: setup.lesson.id }),
+    ).resolves.toMatchObject({ run: { answers: [{ result: revisedResult }] } });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledTimes(2);
   });
 
   it.each(["limit", "failure"])(

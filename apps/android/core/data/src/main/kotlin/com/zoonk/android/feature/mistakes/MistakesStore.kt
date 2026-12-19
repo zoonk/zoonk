@@ -256,6 +256,7 @@ class MistakesStore(
         stepId: String,
         answer: LessonStepAnswer?,
         usedHelp: Boolean = false,
+        practiceRetry: Boolean = false,
         durationMs: Long,
         attemptId: UUID,
         runAnswerIds: List<UUID>,
@@ -274,6 +275,7 @@ class MistakesStore(
                     attemptId,
                     runAnswerIds,
                     usedHelp = usedHelp,
+                    practiceRetry = practiceRetry,
                 ),
             )
         }
@@ -314,11 +316,13 @@ class MistakesStore(
         runAnswerIds: List<UUID>,
         showing: String? = null,
         usedHelp: Boolean = false,
+        practiceRetry: Boolean = false,
     ): MistakePracticeAnswerInput =
         ApiJson.decodeFromJsonElement(
             buildJsonObject {
                 put(idName, id)
                 if (usedHelp) put("usedHelp", true)
+                if (practiceRetry) put("practiceRetry", true)
                 showing?.let { put("showing", it) }
                 put("answer", answer)
                 put("durationMs", durationMs.coerceAtMost(3_600_000))

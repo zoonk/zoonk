@@ -232,6 +232,20 @@ fun LessonPlayerState.resolveCheck(
     result: StepResult,
     counts: Boolean,
 ): LessonPlayerState {
+    if (original != null) {
+        val answer = answers[stepId] ?: return this
+        val first = original.firstAttempts[stepId]
+        if (first != null && original.isEarlierCopy(original.position)) {
+            val updated = first.copy(answer = answer, result = result, round = round(stepId))
+            return original.copy(firstAttempts = original.firstAttempts + (stepId to updated))
+        }
+        return original.copy(
+            answers = original.answers + (stepId to answer),
+            results = original.results + (stepId to result),
+            rounds = rounds,
+        )
+    }
+
     val step = steps[stepId]
     val isFirst = counts && stepId !in firstVerdicts
     val isMiss = counts && !result.isCorrect

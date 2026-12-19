@@ -5,17 +5,17 @@ import com.zoonk.api.models.LessonPlace
 
 /** Each screen's first answer, oldest first; a take the learner disputed counts neither way, so it's none, nor a break in a streak. */
 internal fun runVerdicts(answers: List<RunAnswer>): Map<String, Boolean> =
-    answers.filterNot { it.result.disputed || !it.result.checked }.distinctBy(RunAnswer::stepId).associate { it.stepId to it.isCorrect }
+    answers.filterNot { it.result.disputed || !it.counted }.distinctBy(RunAnswer::stepId).associate { it.stepId to it.isCorrect }
 
 private fun LessonPlayerState.missedOnce(answers: List<RunAnswer>): List<String> =
     queue.filter { stepId ->
         val step = steps[stepId]
         val tries = answers.filter { it.stepId == stepId }
-        step != null && step.isRetryStep && tries.size == 1 && tries.first().result.checked && !tries.first().isCorrect
+        step != null && step.isRetryStep && tries.size == 1 && tries.first().counted && !tries.first().isCorrect
     }
 
 private fun retriedIn(answers: List<RunAnswer>): List<String> {
-    val stepIds = answers.filterNot { it.result.disputed || !it.result.checked }.map(RunAnswer::stepId)
+    val stepIds = answers.filterNot { it.result.disputed || !it.counted }.map(RunAnswer::stepId)
     return stepIds.filterIndexed { index, id -> stepIds.indexOf(id) != index }.distinct()
 }
 
@@ -62,7 +62,7 @@ internal fun LessonPlayerState.resume(
             .restorePlace(place)
     val last = known.lastOrNull()
     val index = resumedQueue.indexOf(last?.stepId)
-    if (index >= 0 && last?.answer != null && !last.isCorrect && last.result.checked && !last.result.disputed &&
+    if (index >= 0 && last?.answer != null && !last.isCorrect && last.counted && !last.result.disputed &&
         last.stepId !in resumed.retried && steps[last.stepId]?.canSelfCorrect(last.answer) == true
     ) {
         return resumed.copy(results = resumed.results - last.stepId).enterPosition(index, now).copy(missedTry = last.result)
@@ -121,7 +121,7 @@ internal fun LessonPlayerState.fillUntouched(
         saved
             .groupBy(RunAnswer::stepId)
             .filter { (id, tries) ->
-                steps[id]?.isRetryStep == true && tries.size == 1 && tries.first().result.checked &&
+                steps[id]?.isRetryStep == true && tries.size == 1 && tries.first().counted &&
                     !tries.first().isCorrect
             }.keys
             .filter { id -> lessonQueue.count { it == id } == 1 }

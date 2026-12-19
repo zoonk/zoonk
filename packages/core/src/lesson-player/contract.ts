@@ -40,6 +40,14 @@ export const lessonStepCheckInputSchema = z
       .optional()
       .describe("Your id for this answer: sent again with it (a retry), it's recorded once"),
     durationMs: answerDurationSchema,
+    retryRound: z
+      .int()
+      .min(0)
+      .max(1)
+      .optional()
+      .describe(
+        "A voluntary retry of a submitted practice. Zero identifies the initial exercise and one the end-of-lesson exercise. Only the displayed work changes.",
+      ),
     runId: lessonRunIdSchema,
     timeZone: answerTimeZoneSchema,
     usedHelp: z
@@ -156,7 +164,7 @@ const restoredCheckResultSchema = lessonStepCheckResultSchema
   })
   .meta({
     description:
-      "The saved answer's result, built again from what was saved, so a resumed run needs no new check. Its `isCorrect` and `score` are the saved verdict. `savedMistake` is false, and a typed answer has no model feedback, key points or corrections, since those aren't saved",
+      "The saved answer's result, built again from what was saved, so a resumed run needs no new check. After a voluntary practice retry, this describes the latest work. The enclosing answer keeps its original grade. `savedMistake` is false, and a typed answer has no model feedback, key points or corrections, since those aren't saved",
     id: "LessonRunAnswerResult",
   });
 
@@ -172,7 +180,15 @@ const lessonRunAnswerSchema = z
     answeredAt: z.iso
       .datetime()
       .meta({ description: "Before the run's `startedAt` for an answer from an earlier sitting" }),
-    isCorrect: z.boolean(),
+    counted: z
+      .boolean()
+      .optional()
+      .describe(
+        "Whether the original submission was graded, when a voluntary practice retry replaces the displayed work.",
+      ),
+    isCorrect: z
+      .boolean()
+      .describe("The original verdict for scoring, independent of a voluntary retry."),
     result: restoredCheckResultSchema,
     stepId: uuidSchema(),
   })

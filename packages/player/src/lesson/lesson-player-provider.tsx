@@ -186,7 +186,7 @@ export function LessonPlayerProvider({
   const exampleLines = useExampleLines({ adapters, steps: lesson.steps });
   useFirstSceneClock({ goalId, lessonId: lesson.id, state, track });
 
-  const { actions, reopen, replayPlaces } = useLessonPlayerActions({
+  const { actions, reopen, replayPlaces, submitRetry } = useLessonPlayerActions({
     adapters,
     dispatch,
     learnerId: viewer.learnerId,
@@ -302,7 +302,7 @@ export function LessonPlayerProvider({
     [actions, screen, shown, state],
   );
 
-  const presented = usePracticeReplay({ adapters, language: lesson.language, runtime });
+  const presented = usePracticeReplay({ runtime, submitRetry });
 
   return (
     <LessonPlayerConfigContext value={config}>

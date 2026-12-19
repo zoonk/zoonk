@@ -106,6 +106,7 @@ export const activityRenderers: {
       import("./formula-model/formula-model-activity").then(
         (module) => module.FormulaModelActivity,
       ),
+    restoreOnServer: true,
     template: "formulaModel",
   }),
   geometryBoard: defineActivityRenderer({
@@ -198,6 +199,7 @@ export const activityRenderers: {
       return state?.readings.kind === "sheet" ? Math.abs(state.readings.remainder) : Infinity;
     },
     load: () => import("./sheet/sheet-activity").then((module) => module.SheetActivity),
+    restoreOnServer: true,
     result: sheetResult,
     template: "sheet",
   }),

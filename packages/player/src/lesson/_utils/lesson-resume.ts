@@ -30,7 +30,9 @@ export function addHeldAnswers(
 
 /** A take the learner disputed is answered, but counts neither way: it sets no first verdict. */
 export function getRunVerdicts(answers: LessonRunAnswers): Record<string, boolean> {
-  const counted = answers.filter((answer) => answer.result.checked && !answer.result.disputed);
+  const counted = answers.filter(
+    (answer) => (answer.counted ?? answer.result.checked) && !answer.result.disputed,
+  );
 
   return Object.fromEntries(
     counted
@@ -58,7 +60,7 @@ function getMissedOnce({
       step &&
       isRetryStep(step) &&
       tries.length === 1 &&
-      tries[0]?.result.checked &&
+      (tries[0]?.counted ?? tries[0]?.result.checked) &&
       !tries[0].isCorrect
     );
   });
@@ -309,7 +311,7 @@ export function resumeLesson(
     step &&
     index >= 0 &&
     !last.isCorrect &&
-    last.result.checked &&
+    (last.counted ?? last.result.checked) &&
     !last.result.disputed &&
     !resumed.retried.includes(last.stepId) &&
     canSelfCorrect({ answer: last.answer, step })

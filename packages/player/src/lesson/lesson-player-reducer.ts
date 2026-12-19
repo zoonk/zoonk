@@ -10,6 +10,7 @@ import {
   startQuickCheck,
 } from "./_utils/lesson-flow";
 import { markHelped, rememberPlace } from "./_utils/lesson-place";
+import { replacePracticeResult } from "./_utils/lesson-results";
 import { isReadStep } from "./_utils/lesson-steps";
 import { rewriteSteps } from "./_utils/rewritten-steps";
 import { placeUnsent, restartChanged, resyncRun, startRun } from "./_utils/run-placement";
@@ -155,6 +156,7 @@ function recordVerdict(state: LessonPlayerState, action: ActionOf<"checkResolved
 
 const SERVER_ACTION_TYPES = [
   "allSaved",
+  "practiceRetried",
   "completionFailed",
   "completionRetried",
   "completionSaved",
@@ -176,6 +178,8 @@ function isServerAction(action: LessonPlayerAction): action is ServerAction {
 
 function reduceServerAction(state: LessonPlayerState, action: ServerAction): LessonPlayerState {
   switch (action.type) {
+    case "practiceRetried":
+      return replacePracticeResult(state, action);
     case "runStarting":
       return { ...state, run: { status: "starting" } };
     case "runStarted":

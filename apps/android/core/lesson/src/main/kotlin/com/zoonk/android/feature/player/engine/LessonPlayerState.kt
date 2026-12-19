@@ -33,7 +33,10 @@ data class RunAnswer(
     val answeredAt: Instant,
     val answer: LessonAnswer?,
     val result: StepResult,
-)
+    private val originalChecked: Boolean? = null,
+) {
+    val counted: Boolean get() = originalChecked ?: result.checked
+}
 
 /** One attempt at a screen, as it showed: its answer, result, revealed steps and canvas [round]. */
 @Immutable

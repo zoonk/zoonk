@@ -7,6 +7,7 @@ import { answerItemMistake } from "./_utils/answer-item-mistake";
 import { answerLessonMistake } from "./_utils/answer-lesson-mistake";
 import { getPracticeAnswerScope } from "./_utils/practice-answer-scope";
 import { finishPracticeAnswer, readPracticeFeedback } from "./_utils/practice-feedback";
+import { retryNotebookPractice } from "./_utils/practice-return";
 import { startPracticeRound } from "./_utils/start-practice-round";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakePracticeAnswerInput } from "./contract";
@@ -62,6 +63,19 @@ export async function answerMistakePractice({
 
   const userId = session.user.id;
 
+  if ("stepId" in input && input.practiceRetry) {
+    const result = await retryNotebookPractice({ input, mistakeId, userId });
+    return result ? { feedback: result, status: "ready" } : { status: "invalidItem" };
+  }
+
+  return recordPracticeAnswer(input, mistakeId, userId);
+}
+
+async function recordPracticeAnswer(
+  input: MistakePracticeAnswerInput,
+  mistakeId: string,
+  userId: string,
+): Promise<MistakePracticeAnswerResult> {
   const mistake = await prisma.mistake.findFirst({
     where: { ...visibleMistakeWhere, id: mistakeId, userId },
   });

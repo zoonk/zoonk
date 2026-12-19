@@ -129,10 +129,14 @@ function usePracticeFeel(run: Run) {
   const check = phase.kind === "feedback" ? phase : null;
   const verdict = check ? verdicts.at(-1) : undefined;
 
-  return useQuestionRunFeel({
-    check,
-    isCorrect: verdict === "right" || verdict === "wrong" ? verdict === "right" : null,
-  });
+  const result =
+    check && "kind" in check.answer && check.answer.kind === "activity"
+      ? check.feedback.lessonResult
+      : null;
+
+  const scored = verdict === "right" || verdict === "wrong" ? verdict === "right" : null;
+
+  return useQuestionRunFeel({ check, isCorrect: result?.checked ? result.isCorrect : scored });
 }
 
 /** A question's own phases (answering, checking, feedback) are one screen. */

@@ -152,7 +152,7 @@ fun reduce(
         }
 
         LessonAction.GoBack -> {
-            state.original ?: state.goBack(now)
+            if (state.original != null && state.phase == LessonPhase.Checking) state else state.original ?: state.goBack(now)
         }
 
         is LessonAction.DontKnow -> {
@@ -270,7 +270,7 @@ private fun LessonPlayerState.selectAnswer(action: LessonAction.SelectAnswer): L
 }
 
 private fun LessonPlayerState.continueFrom(now: Long): LessonPlayerState {
-    if (phase == LessonPhase.Feedback) return (original ?: this).advance(now)
+    if (phase == LessonPhase.Feedback) return advance(now)
 
     val step = currentStep ?: return this
 

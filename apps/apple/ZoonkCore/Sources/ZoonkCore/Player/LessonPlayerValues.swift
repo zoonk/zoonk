@@ -107,17 +107,19 @@ public struct LessonRunAnswer: Hashable, Sendable {
   public let result: LessonStepResult
 
   public init(
-    stepId: String, answeredAt: Date, answer: LessonAnswer?, result: LessonStepResult
+    stepId: String, answeredAt: Date, answer: LessonAnswer?, result: LessonStepResult,
+    isCorrect: Bool? = nil, counted: Bool? = nil
   ) {
     self.stepId = stepId
     self.answeredAt = answeredAt
     self.answer = answer
     self.result = result
+    self.isCorrect = isCorrect ?? result.isCorrect
+    counts = (counted ?? result.checked) && !result.isDisputed
   }
 
-  public var isCorrect: Bool { result.isCorrect }
-  /// False for a take "I said it right" took back.
-  public var counts: Bool { result.checked && !result.isDisputed }
+  public let isCorrect: Bool
+  public let counts: Bool
 }
 
 public enum LessonRunRefusal: Hashable, Sendable, Error {

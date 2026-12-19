@@ -162,6 +162,12 @@ export const mistakePracticeAnswerInputSchema = z
         ...mistakePracticeAnswerCommon.shape,
         answer: z.union([lessonStepAnswerSchema, z.object({ dontKnow: z.literal(true) }).strict()]),
         attemptId: uuidSchema(),
+        practiceRetry: z
+          .boolean()
+          .optional()
+          .describe(
+            "Replace the work on this round's open practice result without recording another answer.",
+          ),
         stepId: uuidSchema(),
         usedHelp: lessonStepCheckInputSchema.shape.usedHelp,
       })

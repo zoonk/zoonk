@@ -118,6 +118,13 @@ export type LessonPlayerState = {
 };
 
 export type LessonPlayerAction =
+  | {
+      answer: LessonPlayerAnswer;
+      result: LessonStepResult;
+      stepId: string;
+      position: number;
+      type: "practiceRetried";
+    }
   | { answer: LessonPlayerAnswer | null; stepId: string; type: "selectAnswer" }
   | { counts: boolean; result: LessonStepResult; stepId: string; type: "checkResolved" }
   | {

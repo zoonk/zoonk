@@ -3,7 +3,9 @@ import { type MistakePracticeRound, type TransactionClient, prisma } from "@zoon
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { lessonStepCheckResultSchema } from "../../lesson-player/contract";
 import { practiceDraftSchema } from "../../lesson-player/lesson-place-contract";
+import { activityAnswerSchema } from "../../library/activities/activity-answer-schema";
 import {
   type MistakePracticeFinishInput,
   type MistakePracticeInput,
@@ -15,6 +17,7 @@ const stepSchema = z.object({
   answerId: z.string().nullable(),
   debrief: z.boolean().optional(),
   mistakeId: z.string(),
+  retry: z.object({ answer: activityAnswerSchema, result: lessonStepCheckResultSchema }).optional(),
 });
 
 const stepsSchema = z.array(

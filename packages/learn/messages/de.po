@@ -696,6 +696,7 @@ msgstr "In deinem Plan"
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
 #: src/mind-maps/not-made-yet.tsx
+#: src/mistakes/practice-step.tsx
 #: src/mock/mock-frame.tsx
 #: src/onboarding/answers-wait.tsx
 #: src/onboarding/steps/step-parts.tsx
@@ -1480,7 +1481,7 @@ msgid "{count} right in a row"
 msgstr "{count} richtige Antworten hintereinander"
 
 #: src/_components/verdict-bar.tsx
-#: src/mistakes/practice-step.tsx
+#: src/mistakes/practice-notes.tsx
 #: src/session/story/story-done.tsx
 msgctxt "_GkpAM"
 msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
@@ -8186,17 +8187,17 @@ msgctxt "UCNJdd"
 msgid "Practice again"
 msgstr "Noch einmal üben"
 
+#. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
+#: src/mistakes/practice-notes.tsx
+msgctxt "rOJjcd"
+msgid "This question comes back another day to make sure."
+msgstr "Diese Frage kommt an einem anderen Tag noch einmal, damit du sie wirklich kannst."
+
 #: src/mistakes/practice-step.tsx
 #: src/session/question-block/block-question.tsx
 msgctxt "zUjZXL"
 msgid "I’m not sure"
 msgstr "Ich bin mir nicht sicher"
-
-#. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
-#: src/mistakes/practice-step.tsx
-msgctxt "rOJjcd"
-msgid "This question comes back another day to make sure."
-msgstr "Diese Frage kommt an einem anderen Tag noch einmal, damit du sie wirklich kannst."
 
 #. Why the learner got a question wrong: they didn't know the content yet. Not missing course content.
 #: src/mistakes/use-cause-label.ts

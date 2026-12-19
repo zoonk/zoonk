@@ -62,6 +62,12 @@ async function startRun(lessonId: string, studySessionId?: string): Promise<stri
   return outcome.run.runId;
 }
 
+const assignment = (i1: string) =>
+  ({
+    answer: { kind: "assignment", pairs: { i1, i2: "physical", i3: "chemical" } },
+    kind: "activity",
+  }) as const;
+
 function answer({
   runId,
   stepId,
@@ -899,6 +905,75 @@ describe(completeLibraryLesson, () => {
     });
   });
 
+  it("reopens the latest practice work without changing the miss, recall or credit", async () => {
+    const content = {
+      ...activityContentFixtures.categorize,
+      practice: activityContentFixtures.sheet.practice,
+    };
+
+    const { lesson, steps, user } = await setupPlayableLesson({
+      steps: [{ content, kind: "activity" }],
+    });
+
+    const lessonId = lesson.id;
+    const runId = await startRun(lessonId);
+    const stepId = stepOfKind(steps, "activity").id;
+    const where = { userId: user.id };
+
+    const evidence = () =>
+      Promise.all([
+        prisma.attempt.findMany({ where }),
+        prisma.mistake.findMany({ where }),
+        prisma.learnerSkill.findMany({ where }),
+      ]);
+
+    const retry = {
+      input: {
+        answer: assignment("chemical"),
+        attemptId: randomUUID(),
+        durationMs: 1000,
+        retryRound: 0,
+        runId,
+        timeZone: TIME_ZONE,
+      },
+      stepId,
+    };
+
+    await expect(checkLessonStep(retry)).resolves.toStrictEqual({ status: "invalid" });
+
+    await answer({ runId, stepId, value: assignment("physical") });
+
+    await expect(
+      checkLessonStep({ ...retry, input: { ...retry.input, retryRound: 1 } }),
+    ).resolves.toStrictEqual({ status: "invalid" });
+
+    const before = await evidence();
+
+    expect(before.map((rows) => rows.length)).toStrictEqual([1, 1, 1]);
+
+    await expect(checkLessonStep(retry)).resolves.toMatchObject({
+      result: { isCorrect: true, savedMistake: false },
+    });
+
+    await checkLessonStep(retry);
+
+    await expect(getLessonVisit({ lessonId })).resolves.toMatchObject({
+      resume: [
+        {
+          answer: retry.input.answer,
+          isCorrect: false,
+          result: { isCorrect: true, savedMistake: false },
+        },
+      ],
+    });
+
+    await expect(evidence()).resolves.toStrictEqual(before);
+
+    await expect(complete({ lessonId, runId })).resolves.toMatchObject({
+      completion: { correctCount: 0, incorrectCount: 1 },
+    });
+  });
+
   it("saves only completed allocations, replays their readings and gives no credit from a different skill", async () => {
     const skill = await skillFixture();
 
@@ -914,20 +989,25 @@ describe(completeLibraryLesson, () => {
     const runId = await startRun(lesson.id);
     const stepId = stepOfKind(steps, "activity").id;
 
-    const submit = (leisure: number, savings: number) =>
-      answer({
-        runId,
-        stepId,
-        value: {
+    const submit = (leisure: number, savings: number, retryRound?: number) =>
+      checkLessonStep({
+        input: {
           answer: {
-            inputs: [
-              { name: "leisure", value: leisure },
-              { name: "savings", value: savings },
-            ],
-            kind: "inputs",
+            answer: {
+              inputs: [
+                { name: "leisure", value: leisure },
+                { name: "savings", value: savings },
+              ],
+              kind: "inputs",
+            },
+            kind: "activity",
           },
-          kind: "activity",
+          durationMs: 1200,
+          retryRound,
+          runId,
+          timeZone: TIME_ZONE,
         },
+        stepId,
       });
 
     await expect(submit(50, 100)).resolves.toStrictEqual({ status: "invalid" });
@@ -953,6 +1033,19 @@ describe(completeLibraryLesson, () => {
     await expect(
       startLibraryLesson({ input: { runId, timeZone: TIME_ZONE }, lessonId: lesson.id }),
     ).resolves.toMatchObject({ run: { answers: [{ result, stepId }] } });
+
+    await expect(submit(300, 0, 0)).resolves.toMatchObject({ status: "checked" });
+    await expect(submit(300, 50, 0)).resolves.toStrictEqual({ status: "invalid" });
+
+    await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
+      resume: [
+        {
+          counted: false,
+          result: { checked: false, readings: { derived: [{ value: 0 }] } },
+          stepId,
+        },
+      ],
+    });
 
     await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(0);
 
@@ -1000,16 +1093,28 @@ describe(completeLibraryLesson, () => {
         status: "checked",
       });
 
+      const solution = {
+        answer: { inputs: [{ name: "rate", value: 7 }], kind: "inputs" as const },
+        kind: "activity" as const,
+      };
+
       if (template === "formulaModel") {
-        await answer({
-          runId,
+        await answer({ runId, stepId, value: solution });
+
+        await checkLessonStep({
+          input: { answer: solution, durationMs: 1000, retryRound: 0, runId, timeZone: TIME_ZONE },
           stepId,
-          value: {
-            answer: { inputs: [{ name: "rate", value: 7 }], kind: "inputs" },
-            kind: "activity",
-          },
         });
       }
+
+      const shown =
+        template === "formulaModel"
+          ? { answer: solution, counted: false, result: { checked: true, isCorrect: true } }
+          : { answer: value, result: { checked: false } };
+
+      await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
+        resume: [shown],
+      });
 
       await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
         completion: { correctCount: 0, incorrectCount: 0 },

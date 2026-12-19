@@ -6,17 +6,7 @@ import XCTest
 /// each renderer's grade must agree with core's `checkActivityAnswer`.
 final class ActivityRenderersTests: XCTestCase {
   func testTargetGradesTheLearnersControlsAndKeepsTheGradedRetrySeparate() throws {
-    let json = """
-      {"id":"lamp","position":0,"kind":"activity","content":{
-        "practice":{"bridge":{"title":"Lamp","text":"Adjust it"},"hints":[{"text":"Look"}]},
-        "template":"formulaModel","prompt":"Get 0.5 A",
-        "fields":{"outputs":[{"formula":"6 / R","id":"current","label":"Current","unit":"A"}],
-          "variables":[{"initial":30,"label":"Resistance","max":30,"min":6,"name":"R","step":2}]},
-        "check":{"answer":0.5,"kind":"numeric","explanation":"Divide 6 by 12",
-          "inputs":[{"name":"R","value":12}],"output":"current","question":"Current?",
-          "tolerance":{"kind":"absolute","value":0}}}}
-      """
-    let step = try JSONDecoder().decode(LessonStep.self, from: Data(json.utf8))
+    let step = try lampPractice()
     let miss = LessonAnswer.activity(.controls(["R": 20]))
     let hit = LessonAnswer.activity(.controls(["R": 12]))
     let grade = try XCTUnwrap(LessonGrading.grade(miss, step: step))
@@ -601,4 +591,18 @@ final class ActivityRenderersTests: XCTestCase {
 
     return grade(content, answer)
   }
+}
+
+func lampPractice() throws -> LessonStep {
+  let json = """
+    {"id":"lamp","position":0,"kind":"activity","content":{
+      "practice":{"bridge":{"title":"Lamp","text":"Adjust it"},"hints":[{"text":"Look"}]},
+      "template":"formulaModel","prompt":"Get 0.5 A",
+      "fields":{"outputs":[{"formula":"6 / R","id":"current","label":"Current","unit":"A"}],
+        "variables":[{"initial":30,"label":"Resistance","max":30,"min":6,"name":"R","step":2}]},
+      "check":{"answer":0.5,"kind":"numeric","explanation":"Divide 6 by 12",
+        "inputs":[{"name":"R","value":12}],"output":"current","question":"Current?",
+        "tolerance":{"kind":"absolute","value":0}}}}
+    """
+  return try JSONDecoder().decode(LessonStep.self, from: Data(json.utf8))
 }

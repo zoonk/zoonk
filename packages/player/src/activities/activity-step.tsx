@@ -229,7 +229,8 @@ export function ActivityStep({
   onAnswerChange,
   phase,
   picture,
-}: ActivityStepProps) {
+  restored,
+}: ActivityStepProps & { restored?: boolean }) {
   const labelId = useId();
   const { arrives } = useAnswerFeel();
   const { answersOnCanvas, badge, loadExplain } = renderer(content);
@@ -297,7 +298,7 @@ export function ActivityStep({
 
       {picture}
 
-      <CanvasBoundary>
+      <CanvasBoundary restored={restored}>
         <ActivityBoard
           arrives={arrives && phase === "checked"}
           isLocked={isLocked}
