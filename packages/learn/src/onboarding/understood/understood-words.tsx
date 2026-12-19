@@ -6,6 +6,7 @@ import { useCharactersLeft } from "@zoonk/ui/components/characters-left";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { focusOnPointer } from "../../questions/answer-field";
 import { GOAL_PANEL_CLASS } from "../entry/goal-field";
 import { TypedGoal } from "../entry/typed-goal";
 
@@ -67,7 +68,6 @@ export function UnderstoodWords({
 
       <textarea
         aria-describedby={hintId}
-        autoFocus
         className={cn(
           "field-sizing-content max-h-48 min-h-11 w-full min-w-0 resize-none bg-transparent text-lg leading-snug outline-none",
           charactersLeft.className,
@@ -89,6 +89,7 @@ export function UnderstoodWords({
             submit();
           }
         }}
+        ref={focusOnPointer}
         value={value}
         {...charactersLeft.field}
       />
