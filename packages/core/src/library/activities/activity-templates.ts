@@ -20,6 +20,7 @@ import {
 import { labeledDiagramTemplate } from "./templates/labeled-diagram";
 import { patternTableTemplate } from "./templates/languages";
 import { lineCrossingTemplate } from "./templates/line-crossing";
+import { markTextTemplate } from "./templates/mark-text";
 import {
   keyboardFretboardTemplate,
   notationPlayerTemplate,
@@ -68,6 +69,7 @@ export const activityTemplates = [
   mapExplorerTemplate,
   causeEffectChainTemplate,
   sourceComparisonTemplate,
+  markTextTemplate,
   categorizeTemplate,
   matchPairsTemplate,
   argumentBuilderTemplate,
@@ -107,6 +109,7 @@ export const activityContentSchema = z.discriminatedUnion("template", [
   mapExplorerTemplate.content,
   causeEffectChainTemplate.content,
   sourceComparisonTemplate.content,
+  markTextTemplate.content,
   categorizeTemplate.content,
   matchPairsTemplate.content,
   argumentBuilderTemplate.content,

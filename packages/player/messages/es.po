@@ -1760,6 +1760,26 @@ msgctxt "yfivzh"
 msgid "Simplified street plan, after John Snow’s 1854 map."
 msgstr "Plano simplificado de calles, basado en el mapa de John Snow de 1854."
 
+#: src/activities/mark-text/mark-text-activity.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "mhiTW7"
+msgid "Correct answer"
+msgstr "Respuesta correcta"
+
+#. Legend entry: a passage the learner marked by mistake.
+#: src/activities/mark-text/mark-text-activity.tsx
+#: src/activities/source-comparison/source-comparison-activity.tsx
+msgctxt "zR6-ei"
+msgid "Wrong mark"
+msgstr "Marca incorrecta"
+
+#. [unmarked-passage] A passage the learner should have marked during source comparison.
+#: src/activities/mark-text/mark-text-activity.tsx
+#: src/activities/source-comparison/source-comparison-activity.tsx
+msgctxt "3-2MvO"
+msgid "Missed"
+msgstr "Sin marcar"
+
 #: src/activities/match-pairs/match-pairs-activity.tsx
 msgctxt "nuMsTW"
 msgid "Cards to match"
@@ -2648,18 +2668,6 @@ msgctxt "8bxX7Z"
 msgid "What to mark"
 msgstr "Qué marcar"
 
-#. [unmarked-passage] A passage the learner should have marked during source comparison.
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "3-2MvO"
-msgid "Missed"
-msgstr "Sin marcar"
-
-#. Legend entry: a passage the learner marked by mistake.
-#: src/activities/source-comparison/source-comparison-activity.tsx
-msgctxt "zR6-ei"
-msgid "Wrong mark"
-msgstr "Marca incorrecta"
-
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "4O8gKs"
 msgid "Two sources to compare: {first} and {second}."
@@ -3354,11 +3362,6 @@ msgstr "Explicar mi respuesta"
 msgctxt "7-wGfI"
 msgid "We couldn’t explain it right now. Try again in a moment."
 msgstr "No pudimos explicarlo ahora. Inténtalo de nuevo en un momento."
-
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "mhiTW7"
-msgid "Correct answer"
-msgstr "Respuesta correcta"
 
 #: src/lesson/feedback/lesson-key-points.tsx
 msgctxt "YO_0e_"

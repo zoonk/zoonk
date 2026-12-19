@@ -125,8 +125,8 @@ export function checkIssues(
 ): ActivityIssue[] {
   const { check } = content;
 
-  if (content.template === "sheet" && !content.practice) {
-    return [issue("invalidSchema", "practice", "A sheet needs its bridge and hints")];
+  if ((content.template === "sheet" || content.template === "markText") && !content.practice) {
+    return [issue("invalidSchema", "practice", "A practice needs its bridge and hints")];
   }
 
   if (!template.allowedChecks(content.fields).includes(check.kind)) {

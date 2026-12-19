@@ -273,6 +273,20 @@ export const enemAreaSkills = [
     ),
     name: t("Find a text's main idea", "Identificar a ideia central de um texto"),
   }),
+  skill("scene-shift", "intermediate", {
+    description: t(
+      "Place words can move a scene between the present and a memory.",
+      "Palavras de lugar podem levar a cena do presente a uma lembrança.",
+    ),
+    name: t("Find what shifts a scene", "Identificar o que muda o cenário"),
+  }),
+  skill("claim-scope", "intermediate", {
+    description: t(
+      "A single word can narrow or expand what a statement claims.",
+      "Uma palavra pode restringir ou ampliar o sentido de uma afirmação.",
+    ),
+    name: t("Check the scope of a claim", "Conferir o alcance de uma afirmação"),
+  }),
   skill("inference", "intermediate", {
     description: t(
       "An inference is what the text makes clear without saying it, and it always rests on something written.",

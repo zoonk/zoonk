@@ -8,6 +8,7 @@ import {
   type ActivityStepContent,
   getActivityTemplate,
 } from "@zoonk/core/library/activities/activity-templates";
+import { readMarks } from "@zoonk/core/library/activities/excerpt-passages";
 import { type ActivityStepProps } from "../activity-renderer";
 
 export function controlAnswer(values: Record<string, number>): ActivityAnswer {
@@ -28,6 +29,10 @@ export function practiceReady(content: ActivityStepContent, answer: ActivityAnsw
     return true;
   }
 
+  if (content.template === "markText") {
+    return answer.kind === "selection" && readMarks(content.fields, answer.ids).complete;
+  }
+
   if (content.template === "sheet") {
     const state = getActivityTemplate(content.template)?.read(
       content.fields,
@@ -41,6 +46,15 @@ export function practiceReady(content: ActivityStepContent, answer: ActivityAnsw
 }
 
 export function distanceToGoal(content: ActivityStepContent, answer: ActivityAnswer | null) {
+  if (content.template === "markText") {
+    const { missed, wrong } = readMarks(
+      content.fields,
+      answer?.kind === "selection" ? answer.ids : [],
+    ).readings;
+
+    return missed.length + wrong.length;
+  }
+
   if (content.template === "sheet") {
     const initial = Object.fromEntries(
       content.fields.rows.filter((row) => row.edit).map((row) => [row.id, row.initial]),

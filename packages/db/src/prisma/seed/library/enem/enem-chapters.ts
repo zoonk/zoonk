@@ -5,6 +5,7 @@ import { foodChainEnergyLesson } from "./lessons/food-chain-energy";
 import { percentDiscountLesson } from "./lessons/percent-discount";
 import { raiseThenDiscountLesson } from "./lessons/raise-then-discount";
 import { readingChartsLesson } from "./lessons/reading-charts";
+import { falseClaim, poem } from "./lessons/reading-evidence";
 
 const MATH = t("Math", "Matemática");
 const SCIENCES = t("Natural Sciences", "Ciências da Natureza");
@@ -457,6 +458,8 @@ export const enemAreaChapters: SeedChapter[] = [
         },
         ["inference"],
       ),
+      poem,
+      falseClaim,
     ],
     level: "intermediate",
     objectives: [

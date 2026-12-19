@@ -61,6 +61,23 @@ function choiceProblem(content: ActivityStepContent, locale: string): string | n
   return null;
 }
 
+function markProblem(
+  content: Extract<ActivityStepContent, { template: "markText" }>,
+  lines: string[],
+) {
+  const cues = [content.prompt, ...lines].map((line) => ` ${words(line)} `);
+
+  for (const { target, text } of content.fields.passages) {
+    const phrase = words(text);
+
+    if (target && phrase && cues.some((line) => line.includes(` ${phrase} `))) {
+      return "practice: Keep the words to mark out of the prompt, bridge and hints.";
+    }
+  }
+
+  return null;
+}
+
 export function practiceAnswerProblem({
   content,
   locale,
@@ -85,6 +102,10 @@ export function practiceAnswerProblem({
     practice.bridge.text,
     ...practice.hints.map((hint) => hint.text),
   ];
+
+  if (content.template === "markText") {
+    return markProblem(content, lines);
+  }
 
   if (check.kind !== "numeric" && check.kind !== "choice") {
     return null;

@@ -140,14 +140,22 @@ const exploreCheckSchema = z.strictObject({
   kind: z.literal("explore"),
 });
 export const activityReadingsSchema = z
-  .strictObject({
-    amounts: z.array(namedValueSchema),
-    derived: z.array(z.strictObject({ label: z.string(), value: z.number() })),
-    kind: z.literal("sheet"),
-    remainder: z.number(),
-    total: z.number(),
-    unit: z.string(),
-  })
+  .discriminatedUnion("kind", [
+    z.strictObject({
+      amounts: z.array(namedValueSchema),
+      derived: z.array(z.strictObject({ label: z.string(), value: z.number() })),
+      kind: z.literal("sheet"),
+      remainder: z.number(),
+      total: z.number(),
+      unit: z.string(),
+    }),
+    z.strictObject({
+      found: z.array(idSchema),
+      kind: z.literal("markText"),
+      missed: z.array(idSchema),
+      wrong: z.array(idSchema),
+    }),
+  ])
   .meta({ id: "ActivityReadings" });
 export type ActivityReadings = z.infer<typeof activityReadingsSchema>;
 

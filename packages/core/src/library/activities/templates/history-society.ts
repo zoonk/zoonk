@@ -12,7 +12,7 @@ import {
 import { aimForItems, slugSchema } from "../activity-schemas";
 import { describeBaseMaps, getActivityBaseMap, isOnBaseMap } from "../base-maps";
 import { type ActivityIssue, defineActivityTemplate } from "../define-activity-template";
-import { hasOverlappingPassages } from "../excerpt-passages";
+import { passageProblem } from "../excerpt-passages";
 import { answerCapacityIssues, duplicateIssues, issue } from "./_utils/template-helpers";
 import { timelineTargets } from "./_utils/timeline";
 
@@ -230,26 +230,10 @@ function passageIssues(fields: SourceComparisonFields) {
       "fields.sources",
       "Passage",
     ),
-    ...fields.sources.flatMap((source, index) =>
-      source.passages
-        .filter((passage) => !source.excerpt.includes(passage.text))
-        .map(() =>
-          issue(
-            "inconsistentFields",
-            `fields.sources.${index}.passages`,
-            "A passage isn't quoted from its excerpt",
-          ),
-        ),
-    ),
-    ...fields.sources
-      .filter((source) => hasOverlappingPassages(source.excerpt, source.passages))
-      .map(() =>
-        issue(
-          "inconsistentFields",
-          "fields.sources",
-          "Two passages share words, so each passage must be a separate part of the excerpt",
-        ),
-      ),
+    ...fields.sources.flatMap((source) => {
+      const problem = passageProblem(source.excerpt, source.passages);
+      return problem ? [issue("inconsistentFields", "fields.sources", problem)] : [];
+    }),
     ...(passages.some((passage) => passage.isTarget)
       ? []
       : [issue("missingInteraction", "fields.sources", "No passage is there to find")]),

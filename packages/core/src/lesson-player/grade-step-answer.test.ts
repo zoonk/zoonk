@@ -214,6 +214,28 @@ describe(gradeStepAnswer, () => {
     ).toBeNull();
   });
 
+  it("grades a complete set of marks in any order and refuses partial or invented selections", () => {
+    const step = activityStep(activityContentFixtures.markText);
+
+    const grade = (ids: string[]) =>
+      gradeStepAnswer({
+        answer: { answer: { ids, kind: "selection" }, kind: "activity" },
+        language: "en",
+        step,
+      });
+
+    expect(grade(["a"])).toBeNull();
+    expect(grade(["a", "a"])).toBeNull();
+    expect(grade(["a", "missing"])).toBeNull();
+    expect(grade(["a", "c", "d"])).toBeNull();
+    expect(grade(["c", "a"])).toMatchObject({ isCorrect: true });
+
+    expect(grade(["b", "c"])).toMatchObject({
+      isCorrect: false,
+      readings: { found: ["c"], kind: "markText", missed: ["a"], wrong: ["b"] },
+    });
+  });
+
   it("grades a numeric activity within its tolerance with the check's explanation", () => {
     const activity = activityStep(playableStepContent.activity);
 

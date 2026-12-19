@@ -126,6 +126,10 @@ export const activityRenderers: {
       import("./guess-reveal/guess-reveal-activity").then((module) => module.GuessRevealActivity),
     template: "guessReveal",
   }),
+  markText: defineActivityRenderer({
+    load: () => import("./mark-text/mark-text-activity").then((module) => module.MarkTextActivity),
+    template: "markText",
+  }),
   matchPairs: defineActivityRenderer({
     explain: {
       load: () =>

@@ -41311,57 +41311,18 @@
         ]
       },
       "ActivityReadings": {
-        "type": "object",
-        "properties": {
-          "amounts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ActivityNamedValue"
-            }
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ActivityReadingsSheet"
           },
-          "derived": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "label": {
-                  "type": "string"
-                },
-                "value": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "label",
-                "value"
-              ]
-            }
+          {
+            "$ref": "#/components/schemas/ActivityReadingsMarkText"
           },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "sheet",
-              "__unknown_api_value__"
-            ]
-          },
-          "remainder": {
-            "type": "number"
-          },
-          "total": {
-            "type": "number"
-          },
-          "unit": {
-            "type": "string"
+          {
+            "$ref": "#/components/schemas/ActivityReadingsUnknown"
           }
-        },
-        "required": [
-          "amounts",
-          "derived",
-          "kind",
-          "remainder",
-          "total",
-          "unit"
-        ]
+        ],
+        "type": "object"
       },
       "SpokenWordResult": {
         "type": "object",
@@ -73404,6 +73365,115 @@
         ],
         "type": "object"
       },
+      "ActivityReadingsSheet": {
+        "type": "object",
+        "properties": {
+          "amounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityNamedValue"
+            }
+          },
+          "derived": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ]
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sheet"
+            ]
+          },
+          "remainder": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amounts",
+          "derived",
+          "kind",
+          "remainder",
+          "total",
+          "unit"
+        ]
+      },
+      "ActivityReadingsMarkText": {
+        "type": "object",
+        "properties": {
+          "found": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "markText"
+            ]
+          },
+          "missed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "wrong": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          }
+        },
+        "required": [
+          "found",
+          "kind",
+          "missed",
+          "wrong"
+        ]
+      },
+      "ActivityReadingsUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "sheet",
+              "markText",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "LanguageLevelTestPreparing": {
         "type": "object",
         "properties": {
@@ -78697,6 +78767,9 @@
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentSourceComparison"
               },
               {
+                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentMarkText"
+              },
+              {
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentCategorize"
               },
               {
@@ -83968,6 +84041,151 @@
           "template"
         ]
       },
+      "PlayableLibraryStepActivityContentMarkText": {
+        "type": "object",
+        "properties": {
+          "check": {
+            "$ref": "#/components/schemas/ActivityCheck"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "author": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "excerpt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Plain text including the original spacing and line breaks."
+              },
+              "passages": {
+                "minItems": 2,
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "occurrence": {
+                      "description": "One-based occurrence of this exact text, counting non-overlapping matches. Defaults to the first.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true,
+                      "maximum": 9007199254740991
+                    },
+                    "target": {
+                      "description": "Present only on words to find. The reason explains their effect, and a shared side groups related targets.",
+                      "type": "object",
+                      "properties": {
+                        "reason": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "\\S",
+                          "description": "Aim for 160 characters or fewer."
+                        },
+                        "side": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "\\S",
+                          "description": "Aim for 40 characters or fewer."
+                        }
+                      },
+                      "required": [
+                        "reason"
+                      ]
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "description": "Aim for 160 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text"
+                  ]
+                },
+                "description": "Selectable words or short phrases, quoted verbatim without overlap."
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              }
+            },
+            "required": [
+              "excerpt",
+              "passages"
+            ]
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 160 characters or fewer."
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "parts": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 80 characters or fewer."
+                }
+              }
+            },
+            "required": [
+              "alt",
+              "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "markText"
+            ]
+          }
+        },
+        "required": [
+          "check",
+          "fields",
+          "prompt",
+          "template"
+        ]
+      },
       "PlayableLibraryStepActivityContentCategorize": {
         "type": "object",
         "properties": {
@@ -85237,6 +85455,7 @@
               "mapExplorer",
               "causeEffectChain",
               "sourceComparison",
+              "markText",
               "categorize",
               "matchPairs",
               "argumentBuilder",
