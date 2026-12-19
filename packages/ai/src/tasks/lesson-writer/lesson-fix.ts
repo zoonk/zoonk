@@ -18,7 +18,12 @@ import {
 } from "./format-lesson-plan";
 import fixPrompt from "./lesson-fix.prompt.md";
 import { normalizeLessonMap } from "./lesson-map";
-import { FIND_ERROR_TEMPLATE, WRITER_MODELS, getWrittenLessonScope } from "./lesson-writer";
+import {
+  FIND_ERROR_TEMPLATE,
+  SHORT_WRITING_TEMPLATE,
+  WRITER_MODELS,
+  getWrittenLessonScope,
+} from "./lesson-writer";
 import { fitWrittenBounds } from "./written-lesson-bounds";
 import {
   type WrittenLesson,
@@ -115,6 +120,9 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
         params.spec.screens.some((screen) => isPlannedActivity(screen)),
       practitioner: Boolean(params.practitioner),
       shortAnswers: Boolean(params.shortAnswers),
+      shortWriting: params.spec.screens.some(
+        (screen) => screen.activityTemplate === SHORT_WRITING_TEMPLATE,
+      ),
       spotAiMistake: params.spec.screens.some(
         (screen) => screen.activityTemplate === FIND_ERROR_TEMPLATE,
       ),

@@ -3,6 +3,7 @@ Start from the work the original skill calls for, even when it says "recognize" 
 Keep the lesson's exact goal. Start with an ordinary check. Replace it only when the tool can capture the work itself. A missing tool is useful information.
 
 - Making, measuring, writing, playing or observing needs a control for that action. A static picture has no measuring controls. A tool that computes results for the learner cannot test calculation.
+- When the skill is wording a message for a reader or audience, let the learner draft or revise it with `shortWriting`. Name the audience, the facts and the qualities the wording should convey. A draft can practice choosing words for a talk. It cannot capture delivery, voice or timing.
 - Matching and sorting earn their place when the learner must inspect an actual object, derive counts from raw observations or distinguish easily confused cases by evidence. Try grouping by a repeated phrase, its synonyms or its negation. If that works, keep a check. Descriptions saying whether something happened cannot stand in for observing it. Reject familiar names and contrasts obvious from format or common sense.
 - Reserve `findError` for a skill that calls for auditing a process and `argumentBuilder` for one that calls for weighing evidence for a claim. Do not turn a fact into a faulty argument, or an interpretation into a claim with a choice of quotes, to make a tool fit. If picking one supplied statement settles the task, keep the check.
 

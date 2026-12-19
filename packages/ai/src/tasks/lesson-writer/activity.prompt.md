@@ -17,6 +17,10 @@ Write this as one short practice in the lesson's language. Speak directly to the
 - When the template shows data, set `data` as its template's rules say: for real figures, the `DATA` table and one of its cells per value the fields show, in order, picked by row and column, never by a remembered value (the app copies each cell's published value and names the table as the source); otherwise `{ "isExample": true }` for made-up numbers in a clearly invented case, which name no source anywhere. Never present made-up numbers as facts, and never put them on real places. A template that shows no data (sorting, matching, ordering) has no `data`.
 - Labels are short (aim for 40 characters or fewer).
 
+{{#shortWriting}}
+For `shortWriting`, use `explore`. In `situation` give the audience, purpose and all the facts. Give each part a short `label`, an `original` only when revising and one possible `sample` of at most 240 characters, hidden until the result. Leave the wording to the learner. In priority order give two to four criteria about meaning that can be checked separately against the learner's words. Each `observed` names one concrete thing their text communicates in the relevant part. Each `suggestion` gives one change to try if it is missing. The learner sees the first observation that fits and the first needed suggestion, or `stretch` as an optional experiment when all points are present. Write each as one short sentence to the learner. Stay within the facts given. Never supply a replacement sentence in feedback, predict the audience's reaction, grade the learner or judge delivery.
+
+{{/shortWriting}}
 {{#spotAiMistake}}
 For "Spot the AI's mistake" (a `findError` screen whose brief is about an AI's answer), set `fields.author` to `"ai"`, write `problem` as the question someone asked the AI assistant, and write the steps as its confident answer with the one plausible mistake the brief names, the kind a careful person catches, never a silly one. The mistake is made in the step the brief names, early or in the middle, never in the last step: the steps after it build on it, so the conclusion is wrong because of it.
 
