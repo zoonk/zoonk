@@ -32,12 +32,14 @@ function previousAnswer(state: StartState) {
 
 export function useStartBar({
   buddyPicked,
+  clearError,
   isCreating,
   onBack,
   setState,
   state,
 }: {
   buddyPicked: boolean;
+  clearError: () => void;
   isCreating: boolean;
   onBack: (() => void) | undefined;
   setState: React.Dispatch<React.SetStateAction<StartState>>;
@@ -54,10 +56,12 @@ export function useStartBar({
   const { backQuestion, previous } = previousAnswer(state);
 
   const back = backQuestion
-    ? () =>
+    ? () => {
+        clearError();
         setState((current) =>
           current.kind === "draft" ? { ...current, editing: false, turn: previous - 1 } : current,
-        )
+        );
+      }
     : onBack;
 
   const editing = state.kind === "draft" && Boolean(state.editing);
