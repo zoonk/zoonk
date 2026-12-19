@@ -1,4 +1,4 @@
-import { type FeedbackContentKind as DatabaseKind } from "@zoonk/db";
+import { type FeedbackContentKind } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { FEEDBACK_TOPICS, MAX_FEEDBACK_MESSAGE_LENGTH } from "./feedback-fields";
@@ -18,9 +18,8 @@ const feedbackContentKinds = {
   plan: "plan",
   planChange: "planChange",
   step: "step",
-} as const satisfies { [Kind in DatabaseKind]?: Kind };
+} as const satisfies { [Kind in FeedbackContentKind]: Kind };
 
-export type FeedbackContentKind = keyof typeof feedbackContentKinds;
 export const feedbackContentKindSchema = z.enum(feedbackContentKinds);
 const feedbackPlatformSchema = z.enum(["android", "ios", "web"]);
 export const feedbackReportTypeSchema = z.enum(["saveFailure"]);
