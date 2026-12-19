@@ -27,12 +27,14 @@ export function mockSessionFailure(error: Error): void {
 }
 
 export function mockAccountSession({
+  emailVerified = true,
   expiresAt = new Date("2099-01-01T00:00:00.000Z"),
   isAnonymous = false,
   sessionId,
   signedInAt = new Date("2026-01-01T00:00:00.000Z"),
   user,
 }: {
+  emailVerified?: boolean;
   expiresAt?: Date;
   isAnonymous?: boolean;
   sessionId?: string;
@@ -41,7 +43,14 @@ export function mockAccountSession({
 }): void {
   const session = {
     session: { createdAt: signedInAt, expiresAt, id: sessionId },
-    user: { email: user.email, id: user.id, image: null, isAnonymous, name: user.name },
+    user: {
+      email: user.email,
+      emailVerified,
+      id: user.id,
+      image: null,
+      isAnonymous,
+      name: user.name,
+    },
   };
 
   vi.mocked(getSession).mockResolvedValue(

@@ -1,5 +1,5 @@
 import "server-only";
-import { getApiDeploymentHeaders } from "@zoonk/core/security/api-deployment";
+import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
 import { safeAsync } from "@zoonk/utils/error";
 import { API_URL } from "@zoonk/utils/url";
 

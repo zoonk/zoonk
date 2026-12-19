@@ -28,7 +28,8 @@ export type StaffWrite = {
     | "rewriteReviewFlag"
     | "setAnalyticsDisabled"
     | "setMissingAudio"
-    | "unbanUser";
+    | "unbanUser"
+    | "unsubscribeNewsletter";
 } & Record<string, boolean | number | string | null | undefined>;
 
 type StaffWriteGate = StaffSessionRefusal | StaffWriteHold | { status: "ready"; userId: string };

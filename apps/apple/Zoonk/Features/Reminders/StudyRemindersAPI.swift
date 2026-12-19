@@ -8,6 +8,9 @@ protocol StudyRemindersAPIClient: Sendable {
   func claimOffer(token: String) async throws -> Bool
   /// Makes this phone the one push goes to, for as long as this session lasts; push stays as it was.
   func selectPhone(token: String, pushToken: String) async throws -> StudyReminder
+  /// Nil for a guest or an account whose address isn't verified, which get no newsletter switch.
+  func getNewsletter(token: String) async throws -> Bool?
+  func setNewsletter(token: String, subscribed: Bool) async throws -> Bool
 }
 
 struct StudyRemindersAPI: StudyRemindersAPIClient {
@@ -78,4 +81,34 @@ struct StudyRemindersAPI: StudyRemindersAPIClient {
     }
   }
 
+  func getNewsletter(token: String) async throws -> Bool? {
+    try await clients.perform(token: token) { client in
+      switch try await client.getCurrentUserNewsletter() {
+      case .ok(let response):
+        return try response.body.json.subscribed
+      case .unprocessableContent:
+        return nil
+      case .unauthorized:
+        throw APIError.unauthorized
+      default:
+        throw APIError.unavailable
+      }
+    }
+  }
+
+  func setNewsletter(token: String, subscribed: Bool) async throws -> Bool {
+    let body = Components.Schemas.NewsletterUpdate(
+      locale: .init(rawValue: locale) ?? .en, subscribed: subscribed)
+
+    return try await clients.perform(token: token) { client in
+      switch try await client.updateCurrentUserNewsletter(body: .json(body)) {
+      case .ok(let response):
+        return try response.body.json.subscribed
+      case .unauthorized:
+        throw APIError.unauthorized
+      default:
+        throw APIError.unavailable
+      }
+    }
+  }
 }

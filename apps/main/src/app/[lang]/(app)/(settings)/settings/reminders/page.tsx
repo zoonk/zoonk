@@ -1,4 +1,5 @@
 import { SectionPageHeader } from "@/components/learn/section-page";
+import { getNewsletter } from "@zoonk/core/newsletter/get-newsletter";
 import { getStudyReminder } from "@zoonk/core/reminders/get-study-reminder";
 import { Page } from "@zoonk/learn/_components/page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -19,11 +20,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function RemindersContent() {
-  const reminder = await getStudyReminder();
+  const [reminder, newsletter] = await Promise.all([getStudyReminder(), getNewsletter()]);
 
   return (
     <ProtectedSection allowGuests next="/settings/reminders">
-      {reminder && <RemindersSettings reminder={reminder} />}
+      {reminder && (
+        <RemindersSettings
+          reminder={reminder}
+          subscribed={newsletter.status === "ready" ? newsletter.newsletter.subscribed : null}
+        />
+      )}
     </ProtectedSection>
   );
 }

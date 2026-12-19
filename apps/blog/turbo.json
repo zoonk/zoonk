@@ -1,0 +1,5 @@
+{
+  "$schema": "../../node_modules/turbo/schema.json",
+  "extends": ["//"],
+  "tasks": { "build": { "env": ["$TURBO_EXTENDS$", "NEWSLETTER_SIGNUP_SECRET"] } }
+}

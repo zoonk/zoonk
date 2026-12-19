@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { normalizeEmailAddress } from "@zoonk/utils/string";
 import { readLearningProfile } from "../learner/facts/learning-profile";
 import { readRecentCountries } from "../learner/facts/recent-countries";
 import { getRequestInstant } from "../learner/facts/request-instant";
@@ -86,7 +87,14 @@ export async function exportCurrentUserData() {
     learningProfile,
   ] = await Promise.all([
     prisma.user.findUniqueOrThrow({
-      select: { createdAt: true, email: true, image: true, name: true, username: true },
+      select: {
+        createdAt: true,
+        email: true,
+        emailVerified: true,
+        image: true,
+        name: true,
+        username: true,
+      },
       where: { id: userId },
     }),
     findLearningProfileView({
@@ -110,8 +118,16 @@ export async function exportCurrentUserData() {
     readLearningProfile(userId),
   ]);
 
+  const { emailVerified, ...accountFields } = account;
+
+  // An unverified address may be someone else's, so only the account's own switch shows.
+  const newsletter = await prisma.newsletterSubscriber.findFirst({
+    select: { locale: true, source: true, subscribedAt: true, unsubscribedAt: true },
+    where: emailVerified ? { email: normalizeEmailAddress(account.email) } : { userId },
+  });
+
   return {
-    account,
+    account: accountFields,
     addressForm: learningProfile?.addressForm ?? null,
     answers: { attempts },
     buddy,
@@ -127,6 +143,7 @@ export async function exportCurrentUserData() {
     learnerModel: { certificates, milestones, mistakePracticeRounds, mistakes, skills },
     learningNeeds: learningProfile?.learningNeeds ?? [],
     memory,
+    newsletter,
     profile,
     profileAnswers: profileAnswers.map(({ question, outcome, version, answeredAt }) => ({
       answeredAt,

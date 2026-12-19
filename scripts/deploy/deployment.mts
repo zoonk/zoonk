@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { appendFile } from "node:fs/promises";
 import { z } from "zod";
-import { github, vercel, waitFor } from "./api.mts";
+import { getTeamSlug, github, vercel, waitFor } from "./api.mts";
 import { BUILD_ENV, PROJECTS, requiredEnv } from "./config.mts";
 import { sandboxManifest } from "./sandbox-manifest.mts";
 
@@ -45,14 +45,6 @@ export function getAppUrl({
 
 function getPreviewAlias({ app, teamSlug }: { app: Project["app"]; teamSlug: string }): string {
   return `${getProject(app).name}-pr-${requiredEnv("PR_NUMBER")}-${teamSlug}.vercel.app`;
-}
-
-async function getTeamSlug(): Promise<string> {
-  const team = z
-    .object({ slug: z.string() })
-    .parse(await vercel({ path: `/v2/teams/${requiredEnv("VERCEL_ORG_ID")}` }));
-
-  return team.slug;
 }
 
 /** Vercel never deletes a preview deployment that keeps a custom alias, so a closed PR drops its own. */
@@ -211,6 +203,9 @@ async function deployApp({
     NEXT_PUBLIC_APP_DOMAIN: target === "preview" ? "" : domain,
     ...(project.app === "api" ? { ADMIN_APP_URL: adminAppUrl } : {}),
     ...(project.app === "main" ? {} : { MAIN_APP_URL: mainAppUrl }),
+    ...(target === "preview" && project.app === "api" && process.env.PREVIEW_BLOG === "true"
+      ? { NEWSLETTER_SIGNUP_SECRET: requiredEnv("NEWSLETTER_SIGNUP_SECRET") }
+      : {}),
     ...(cache ? { APP_CACHE_SECRET: cache.secret } : {}),
     ...(cache?.bypass && project.app !== "main" ? { MAIN_CACHE_BYPASS_SECRET: cache.bypass } : {}),
   };

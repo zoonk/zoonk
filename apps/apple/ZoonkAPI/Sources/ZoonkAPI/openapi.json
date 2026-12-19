@@ -25499,6 +25499,144 @@
         }
       }
     },
+    "/me/newsletter": {
+      "get": {
+        "description": "Whether the account's verified email address gets Zoonk's newsletter, including an address first given on the blog. Reading never saves anything.",
+        "operationId": "getCurrentUserNewsletter",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get current user's newsletter subscription",
+        "tags": [
+          "Account"
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether the account's address gets the newsletter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewsletterResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A guest, or an account whose email isn't verified (ACCOUNT_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "description": "Turns the newsletter on or off for the account's verified email address, with the app's language. Off is kept, so an address given again on the blog stays off until the account turns it on.",
+        "operationId": "updateCurrentUserNewsletter",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Update current user's newsletter subscription",
+        "tags": [
+          "Account"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewsletterUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Whether the account's address gets the newsletter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewsletterResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A guest, or an account whose email isn't verified (ACCOUNT_REQUIRED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/study-reminder": {
       "get": {
         "description": "One reminder a day, by email and by push to one phone, each on or off. Reading never saves anything.",
@@ -30651,6 +30789,36 @@
         ],
         "description": "The body Vercel Blob's client `uploadPresigned()` sends to its `handleUploadUrl`"
       },
+      "NewsletterUpdate": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "pt",
+              "fr",
+              "de",
+              "it",
+              "ja",
+              "ko",
+              "tr",
+              "pl"
+            ],
+            "description": "The app language the newsletter is written in for this address"
+          },
+          "subscribed": {
+            "type": "boolean",
+            "description": "Whether the account's email address gets the newsletter"
+          }
+        },
+        "required": [
+          "locale",
+          "subscribed"
+        ],
+        "additionalProperties": false
+      },
       "StudyReminderUpdate": {
         "type": "object",
         "properties": {
@@ -31872,6 +32040,45 @@
           "memory": {
             "$ref": "#/components/schemas/MemoryExport"
           },
+          "newsletter": {
+            "nullable": true,
+            "description": "The account address's newsletter subscription; null when it never had one",
+            "type": "object",
+            "properties": {
+              "locale": {
+                "type": "string",
+                "description": "The app language the newsletter is written in"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "blog",
+                  "site",
+                  "app",
+                  "__unknown_api_value__"
+                ],
+                "description": "Where the address was first given"
+              },
+              "subscribedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "unsubscribedAt": {
+                "nullable": true,
+                "description": "When it was turned off; kept so a typed signup can't turn it back on",
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "locale",
+              "source",
+              "subscribedAt",
+              "unsubscribedAt"
+            ]
+          },
           "profile": {
             "$ref": "#/components/schemas/LearningProfile"
           },
@@ -32030,6 +32237,7 @@
           "learnerModel",
           "learningNeeds",
           "memory",
+          "newsletter",
           "profile",
           "profileAnswers",
           "progress",
@@ -63351,6 +63559,18 @@
         "required": [
           "presignedUrlPayload",
           "type"
+        ]
+      },
+      "NewsletterResponse": {
+        "type": "object",
+        "properties": {
+          "subscribed": {
+            "type": "boolean",
+            "description": "Whether the account's email address gets the newsletter"
+          }
+        },
+        "required": [
+          "subscribed"
         ]
       },
       "StudyReminderResponse": {

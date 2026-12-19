@@ -285,6 +285,10 @@ private actor RemindersAPIStub: StudyRemindersAPIClient {
 
   func claimOffer(token: String) async throws -> Bool { true }
 
+  func getNewsletter(token: String) async throws -> Bool? { nil }
+
+  func setNewsletter(token: String, subscribed: Bool) async throws -> Bool { subscribed }
+
   func selectPhone(token: String, pushToken: String) async throws -> StudyReminder {
     calls.append("select \(token) \(pushToken)")
 
