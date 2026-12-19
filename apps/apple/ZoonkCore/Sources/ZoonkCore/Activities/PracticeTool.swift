@@ -19,7 +19,7 @@ extension PracticeTool {
 
 extension ActivityStepContent {
   private static let tools: [any PracticeTool.Type] = [
-    SheetFields.self, ShortWritingFields.self,
+    BoardFields.self, SheetFields.self, ShortWritingFields.self,
   ]
 
   public var tool: (any PracticeTool)? {

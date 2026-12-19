@@ -545,6 +545,8 @@ struct LessonActionBar: View {
     let primary = primaryAction
     return BusyButton(isBusy: primary.isBusy) {
       switch primary.action {
+      case .advance(let answer):
+        store.select(.activity(answer))
       case .check:
         Task { await store.check(gradeActivity: activityGrade) }
       case .continueLesson:
@@ -603,6 +605,7 @@ struct LessonActionBar: View {
   }
 
   enum PrimaryKind {
+    case advance(ActivityAnswer)
     case check, continueLesson, dontKnow, tryAgain
   }
 
@@ -666,6 +669,12 @@ struct LessonActionBar: View {
       }
 
       return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
+    }
+
+    if let next = state.practiceAdvance {
+      return PrimaryAction(
+        action: .advance(next.answer), title: next.title,
+        isDisabled: step.isRequiredPictureDrawing(openedAt: store.openedAt))
     }
 
     // The opening guess reveals with or without a pick, under one label. The reveal often points at

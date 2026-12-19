@@ -49,6 +49,7 @@ struct ActivityChecked {
 struct ActivityRenderer: Sendable {
   let template: String
   let preview: @Sendable (ActivityStepContent) -> Bool
+  let advanceTitle: LocalizedStringResource?
   let personalHints: Bool
   let continuesAfterCheck: Bool
   let checksEachPair: Bool
@@ -80,6 +81,7 @@ struct ActivityRenderer: Sendable {
     answersOnCanvas: Bool = false,
     preview: @escaping @Sendable (ActivityStepContent) -> Bool = { _ in false },
     panel: Bool = true,
+    advanceTitle: LocalizedStringResource? = nil,
     personalHints: Bool = false,
     continuesAfterCheck: Bool = false,
     checksEachPair: Bool = false,
@@ -97,6 +99,7 @@ struct ActivityRenderer: Sendable {
   ) {
     self.template = template
     self.preview = preview
+    self.advanceTitle = advanceTitle
     self.personalHints = personalHints
     self.continuesAfterCheck = continuesAfterCheck
     self.checksEachPair = checksEachPair

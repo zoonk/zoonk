@@ -75,13 +75,12 @@ private struct SheetCanvas: View {
             let value = values[row.id] ?? row.initial
             line(Text(verbatim: row.label)) {
               if let edit = row.edit, !checked, !context.preview {
-                HStack(spacing: 0) {
-                  change(row, value: value, delta: -edit.step, disabled: value <= edit.min)
-                  Text(verbatim: format(value)).typeWeight(.medium).frame(minWidth: 76)
-                    .accessibilityLabel(Text(verbatim: row.label)).accessibilityValue(
-                      Text(verbatim: format(value)))
-                  change(row, value: value, delta: edit.step, disabled: value >= edit.max)
-                }.overlay { RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(Color.border) }
+                ActivityStepper(
+                  label: row.label, value: format(value),
+                  decrease: value <= edit.min
+                    ? nil : { change(row, value: value, delta: -edit.step) },
+                  increase: value >= edit.max
+                    ? nil : { change(row, value: value, delta: edit.step) })
               } else {
                 Text(verbatim: format(value))
               }
@@ -118,25 +117,10 @@ private struct SheetCanvas: View {
     Divider()
   }
 
-  private func change(_ row: SheetFields.Row, value: Double, delta: Double, disabled: Bool)
-    -> some View
-  {
-    Button {
-      var next = inputs
-      next[row.id] = ((value + delta) * 100).rounded() / 100
-      context.setAnswer(.controls(next))
-    } label: {
-      Image(systemName: delta > 0 ? "plus" : "minus").frame(width: 44, height: 44).contentShape(
-        Rectangle())
-    }.buttonStyle(.plain).disabled(disabled)
-      .accessibilityLabel(
-        delta > 0
-          ? Text(
-            "Increase \(row.label)", tableName: "Activities",
-            comment: "Increase a plan row by one step")
-          : Text(
-            "Decrease \(row.label)", tableName: "Activities",
-            comment: "Decrease a plan row by one step"))
+  private func change(_ row: SheetFields.Row, value: Double, delta: Double) {
+    var next = inputs
+    next[row.id] = ((value + delta) * 100).rounded() / 100
+    context.setAnswer(.controls(next))
   }
 
   private func allocation(_ values: [String: Double], left: Double) -> some View {

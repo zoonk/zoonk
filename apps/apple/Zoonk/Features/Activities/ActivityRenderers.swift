@@ -5,6 +5,7 @@ extension ActivityRendererRegistry {
     [
       .argumentBuilder,
       .beforeAfter,
+      .board,
       .categorize,
       .causeEffectChain,
       .codeRunner,
