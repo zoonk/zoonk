@@ -7,13 +7,13 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { confirmCardGoals } from "../../_test-utils/card-goals";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getDailySpendBudgetMicros } from "../../entitlements/limits";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { getProfileQuestions } from "../../profile/questions/get-profile-questions";
 import { answerPathOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
-import { createPathOnboardingGoals } from "../../view-models/onboarding/create-onboarding-goals";
 import { getPathOnboarding } from "../../view-models/onboarding/get-onboarding";
 import { getPathOnboardingSteps } from "../../view-models/onboarding/onboarding-steps";
 import { isPlacementSkipped } from "./placement-contract";
@@ -53,7 +53,7 @@ async function startGoal(details: GoalDraft["details"] = {}, kind: "exam" | "lea
   const user = await userFixture();
   mockSession(user.id);
 
-  const result = await createPathOnboardingGoals({ goals: [draft(details, kind)] });
+  const result = await confirmCardGoals({ goals: [draft(details, kind)] });
 
   if (result.status !== "created" || !result.goals[0]) {
     throw new Error(`Goal wasn't created: ${result.status}`);
@@ -295,7 +295,7 @@ describe("a background in the goal's field", () => {
     await answerAsNurse(goalId);
     vi.mocked(judgeBackgroundPlacement).mockClear();
 
-    const next = await createPathOnboardingGoals({
+    const next = await confirmCardGoals({
       goals: [draft({ answered: ["level"], level: "none", purpose: "deep" })],
     });
 
@@ -373,7 +373,7 @@ describe("the work answer a goal already gave", () => {
     const user = await userFixture();
     mockSession(user.id);
 
-    await createPathOnboardingGoals({
+    await confirmCardGoals({
       goals: [draft({ classTest: true }), draft({ purpose: "work", role: "Cashier" })],
     });
 
@@ -401,9 +401,7 @@ describe("the work answer a goal already gave", () => {
       question: "work",
     });
 
-    await createPathOnboardingGoals({
-      goals: [draft({ purpose: "work", role: "Pharmacist" }, "learn")],
-    });
+    await confirmCardGoals({ goals: [draft({ purpose: "work", role: "Pharmacist" }, "learn")] });
 
     await expect(
       prisma.memoryFact.findFirst({
@@ -419,7 +417,7 @@ describe("the work answer a goal already gave", () => {
     await learningProfileFixture({ memoryEnabled: false, userId: user.id });
     mockSession(user.id);
 
-    await createPathOnboardingGoals({ goals: [draft({ classTest: true })] });
+    await confirmCardGoals({ goals: [draft({ classTest: true })] });
 
     await expect(prisma.profileAnswer.count({ where: { userId: user.id } })).resolves.toBe(0);
   });

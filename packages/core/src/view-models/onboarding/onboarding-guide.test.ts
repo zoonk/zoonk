@@ -3,13 +3,13 @@ import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { confirmCardGoals } from "../../_test-utils/card-goals";
 import { mockSession } from "../../_test-utils/mock-session";
-import { createPathGoals } from "../../goals/create-goals";
 import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
 import { getPathOnboarding } from "./get-onboarding";
 
 async function createGoal({ questionsLater }: { questionsLater?: true } = {}) {
-  const result = await createPathGoals({
+  const result = await confirmCardGoals({
     goals: [
       {
         details: { onboardingId: randomUUID(), subject: "Byzantine history" },

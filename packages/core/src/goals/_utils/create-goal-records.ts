@@ -185,11 +185,20 @@ async function pauseGoal(
 
 type CardMaterial = Pick<OnboardingDraft, "materialIntent" | "sourceIds">;
 
-/** An archived goal frees its place, so the card can start it again. */
+type CardGoal = { card?: CardPlace; goalId?: string; material?: CardMaterial };
+
+/**
+ * An archived goal frees its place, so the card can start it again. Null when the card names no
+ * draft the learner owns: another learner's, or one an answer replaced.
+ */
 async function findCardGoal(
   tx: TransactionClient,
-  { card, userId }: { card: CardPlace; userId: string },
-): Promise<{ card?: CardPlace; goalId?: string; material?: CardMaterial }> {
+  { card, userId }: { card?: CardPlace; userId: string },
+): Promise<CardGoal | null> {
+  if (!card) {
+    return {};
+  }
+
   const draft = await tx.onboardingDraft.findFirst({
     select: {
       goals: {
@@ -205,7 +214,7 @@ async function findCardGoal(
   });
 
   if (!draft) {
-    return {};
+    return null;
   }
 
   const { goals, ...material } = draft;
@@ -249,15 +258,18 @@ async function linkMaterial(
  * twice, at once or after a lost response, gets the goal the first confirm made; a shared plan
  * started twice opens the copy the learner is already studying.
  */
-export async function createGoal(
-  record: NewGoalRecord,
-): Promise<UsageDecision | { goalId: string; status: "existing" }> {
+type CreateGoalResult =
+  | UsageDecision
+  | { goalId: string; status: "existing" }
+  | { status: "invalidReference" };
+
+export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResult> {
   const { draft, id, input, sentSourceIds = [], userId, viewer } = record;
   const isExplanation = draft.kind === "explain";
 
   const pauseGoalId = record.select && !isExplanation ? input.pauseGoalId : undefined;
 
-  return writeLearnerChange<UsageDecision | { goalId: string; status: "existing" }>(
+  return writeLearnerChange<CreateGoalResult>(
     { ...(pauseGoalId && { goalIds: [pauseGoalId], planInputs: true }), userId },
     async (transaction) => {
       if (record.sourcePlanId) {
@@ -282,9 +294,13 @@ export async function createGoal(
         }
       }
 
-      const { card, goalId, material } = record.card
-        ? await findCardGoal(transaction, { card: record.card, userId })
-        : {};
+      const found = await findCardGoal(transaction, { card: record.card, userId });
+
+      if (!found) {
+        return unchanged({ status: "invalidReference" });
+      }
+
+      const { card, goalId, material } = found;
 
       if (goalId) {
         return unchanged({ goalId, status: "existing" });

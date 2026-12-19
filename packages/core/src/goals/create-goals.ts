@@ -160,6 +160,7 @@ type CreatedGoals = {
   exams: string[];
   existingId?: string;
   ids: string[];
+  invalid?: boolean;
   refused: GoalRefusal[];
 };
 
@@ -211,7 +212,7 @@ async function saveGoals({
       async (previous, draft, index) => {
         const state = await previous;
 
-        if (state.existingId) {
+        if (state.existingId || state.invalid) {
           return state;
         }
 
@@ -232,6 +233,10 @@ async function saveGoals({
           userId,
           viewer,
         });
+
+        if (decision.status === "invalidReference") {
+          return { ...state, invalid: true };
+        }
 
         if (decision.status === "existing") {
           return courseStart || sourcePlanId
@@ -270,6 +275,10 @@ async function saveGoals({
   }
 
   const [mainId] = results.ids;
+
+  if (results.invalid && !mainId) {
+    return { status: "invalidReference" };
+  }
 
   if (!mainId) {
     return { refused: results.refused, status: "refused" };

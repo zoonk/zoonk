@@ -101,10 +101,11 @@ function countClaims(userId: string) {
 describe(createPathOnboardingGoals, () => {
   it("starts a card's goal whose date is no longer ahead without it, and setup asks the date", async () => {
     const user = await userFixture();
+    const card = await onboardingDraftFixture({ userId: user.id });
     mockSession(user.id);
 
     const created = await createPathOnboardingGoals({
-      goals: [{ ...learnGoal({ examDay: "booked", onboardingId: randomUUID() }), kind: "exam" }],
+      goals: [{ ...learnGoal({ examDay: "booked", onboardingId: card.id }), kind: "exam" }],
       timeZone: dayAheadZone,
     });
 
@@ -118,6 +119,7 @@ describe(createPathOnboardingGoals, () => {
 
   it("counts a card's date from one moment, so a confirm that crosses midnight still starts", async () => {
     const user = await userFixture();
+    const card = await onboardingDraftFixture({ userId: user.id });
     freezeClock();
     vi.setSystemTime(new Date("2026-11-04T23:59:59.999Z"));
     mockSession(user.id);
@@ -129,9 +131,7 @@ describe(createPathOnboardingGoals, () => {
     });
 
     const created = await createPathOnboardingGoals({
-      goals: [
-        { ...learnGoal({ onboardingId: randomUUID() }), kind: "exam", targetDate: "2026-11-05" },
-      ],
+      goals: [{ ...learnGoal({ onboardingId: card.id }), kind: "exam", targetDate: "2026-11-05" }],
       timeZone: "UTC",
     });
 
@@ -378,18 +378,36 @@ describe(createPathOnboardingGoals, () => {
       expect(again).toStrictEqual([moved.status === "moved" ? moved.goal.id : "not moved"]);
     });
 
-    it("never returns a goal from another learner's card", async () => {
-      const owner = await userFixture();
-      const card = await onboardingDraftFixture({ userId: owner.id });
+    it("refuses a card the learner doesn't own, another learner's or one an answer replaced, before charging", async () => {
+      const [owner, other] = await Promise.all([userFixture(), userFixture()]);
+
+      const [card, replaced] = await Promise.all([
+        onboardingDraftFixture({ userId: owner.id }),
+        onboardingDraftFixture({ userId: owner.id }),
+      ]);
+
       mockSession(owner.id);
-      const [ownersGoal] = await confirm([cardGoal(card.id)]);
+      await confirm([cardGoal(card.id)]);
+      await prisma.onboardingDraft.delete({ where: { id: replaced.id } });
 
-      const other = await userFixture();
+      const send = (draftId: string) =>
+        createPathOnboardingGoals({ goals: [cardGoal(draftId)], timeZone: "UTC" });
+
+      await expect(Promise.all([send(replaced.id), send(replaced.id)])).resolves.toStrictEqual([
+        { status: "invalidReference" },
+        { status: "invalidReference" },
+      ]);
+
       mockSession(other.id);
-      const forged = await confirm([cardGoal(card.id)]);
+      await expect(send(card.id)).resolves.toStrictEqual({ status: "invalidReference" });
 
-      expect(forged).toStrictEqual([expect.not.stringMatching(ownersGoal ?? "")]);
-      await expect(prisma.goal.count({ where: { userId: other.id } })).resolves.toBe(1);
+      await expect(
+        Promise.all([owner.id, other.id].map((userId) => prisma.goal.count({ where: { userId } }))),
+      ).resolves.toStrictEqual([1, 0]);
+
+      await expect(
+        Promise.all([countClaims(owner.id), countClaims(other.id)]),
+      ).resolves.toStrictEqual([1, 0]);
     });
   });
 

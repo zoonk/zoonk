@@ -14,6 +14,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { describe, expect, it, vi } from "vitest";
+import { confirmCardGoals } from "../../_test-utils/card-goals";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { type GoalDraft } from "../../goals/goal-contract";
@@ -24,7 +25,6 @@ import { getCurrentUserMemory } from "../../memory/get-current-user-memory";
 import { proposeOnboardingMemory, rememberMemoryCandidate } from "../../memory/memory-follow-ups";
 import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-rules";
 import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
-import { createPathOnboardingGoals } from "./create-onboarding-goals";
 import { getPathOnboarding } from "./get-onboarding";
 import { ONBOARDING_QUESTIONS } from "./onboarding-contract";
 
@@ -89,7 +89,7 @@ async function useLearner({ plus = false } = {}) {
 }
 
 async function createGoal(goals: GoalDraft[] = [draft()]) {
-  const result = await createPathOnboardingGoals({ goals });
+  const result = await confirmCardGoals({ goals });
 
   if (result.status !== "created") {
     throw new Error(`Goal wasn't created: ${result.status}`);
@@ -228,10 +228,7 @@ describe("onboarding a new goal", () => {
       learnerSourceFixture({ sourceId: theirs.id, userId: other.id }),
     ]);
 
-    const result = await createPathOnboardingGoals({
-      goals: [draft()],
-      sourceIds: [notes.id, theirs.id],
-    });
+    const result = await confirmCardGoals({ goals: [draft()], sourceIds: [notes.id, theirs.id] });
 
     const [goal] = result.status === "created" ? result.goals : [];
 
