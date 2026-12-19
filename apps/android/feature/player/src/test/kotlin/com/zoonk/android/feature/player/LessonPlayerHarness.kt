@@ -37,7 +37,9 @@ import com.zoonk.android.feature.goalcontent.GoalContentStore
 import com.zoonk.android.feature.maps.FixtureBaseMaps
 import com.zoonk.android.feature.maps.LocalBaseMaps
 import com.zoonk.android.feature.plan.learnerSummary
+import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonRun
+import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
@@ -174,7 +176,10 @@ internal class LessonPlayerHarness(
                     LaunchedEffect(Unit) {
                         viewModel.open(lesson)
                         // Held before the first screen draws, as an answer the learner left on it.
-                        heldAnswer?.let(viewModel::select)
+                        if (heldAnswer != null) {
+                            if (viewModel.state.value?.bridge == true) viewModel.dispatch(LessonAction.Continue)
+                            viewModel.select(heldAnswer)
+                        }
                     }
                     val navigator = rememberAppNavigator()
                     LessonPlayer(

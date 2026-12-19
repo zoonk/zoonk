@@ -53,6 +53,7 @@ import com.zoonk.android.feature.activities.patternTableRenderer
 import com.zoonk.android.feature.activities.reasoning.argumentBuilderRenderer
 import com.zoonk.android.feature.activities.reasoning.combinationGridRenderer
 import com.zoonk.android.feature.activities.reasoning.mapExplorerRenderer
+import com.zoonk.android.feature.activities.reasoning.markTextRenderer
 import com.zoonk.android.feature.activities.reasoning.sourceComparisonRenderer
 import com.zoonk.android.feature.activities.rememberPracticeHelp
 import com.zoonk.android.feature.activities.sheetRenderer
@@ -130,6 +131,7 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "labeledDiagram" to labeledDiagramRenderer,
         "lineCrossing" to lineCrossingRenderer,
         "mapExplorer" to mapExplorerRenderer,
+        "markText" to markTextRenderer,
         "matchPairs" to matchPairsRenderer,
         "moleculeBuilder" to moleculeBuilderRenderer,
         "notationPlayer" to notationPlayerRenderer,

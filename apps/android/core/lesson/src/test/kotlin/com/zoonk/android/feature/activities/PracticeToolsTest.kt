@@ -10,8 +10,20 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-@org.junit.runner.RunWith(androidx.test.ext.junit.runners.AndroidJUnit4::class)
 class PracticeToolsTest {
+    @Test
+    fun markingNeedsExactlyTheRequestedNumberOfDifferentPassagesEvenForAMiss() {
+        val step = ActivityFixtures.step("markText").forThisApp()
+
+        fun ready(vararg ids: String) = step.practiceReady(LessonAnswer.Activity(selectionAnswer(ids.toList())))
+        assertFalse(ready("a"))
+        assertFalse(ready("a", "a"))
+        assertFalse(ready("a", "unknown"))
+        assertFalse(ready("a", "b", "c"))
+        assertTrue(ready("a", "b"))
+        assertTrue(ready("a", "c"))
+    }
+
     @Test
     fun writingRequiresDistinctOriginalAttemptsAndKeepsThemForRevision() {
         val step =
