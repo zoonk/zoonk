@@ -1,7 +1,6 @@
-import { type ExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
+import { loadExamGraphReconcile } from "@zoonk/core/library/curriculum/exam-graph-repair";
 import { listMissingNoticeSubjects } from "@zoonk/core/library/curriculum/notice-graph-sections";
 import { buildPlanSkillGraph } from "@zoonk/core/library/curriculum/plan-skill-graph";
-import { type ExamStructure } from "@zoonk/core/library/exams/blueprint-contract";
 import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { type Course, type Skill, prisma } from "@zoonk/db";
 import { z } from "zod";
@@ -11,38 +10,43 @@ type Prerequisite = { prerequisiteId: string; skillId: string };
 type ExamSkillGraph = Awaited<ReturnType<typeof prisma.examSkillGraph.findFirstOrThrow>>;
 
 const PAGE = 100;
+const PREREQUISITE_PAGE = 10;
 
-function chunk(ids: readonly string[]): string[][] {
-  return Array.from({ length: Math.ceil(ids.length / PAGE) }, (_, index) =>
-    ids.slice(index * PAGE, (index + 1) * PAGE),
-  );
+/** One page of rows; a full one fails, since a quiet cut would copy a graph missing some of them. */
+function listAll<Row>({ staff, where }: { staff: Staff; where: string[] }): Row[] {
+  const { hasMore, records } = staff({
+    args: [...where, "--limit", String(PAGE)],
+    schema: z.object({ hasMore: z.boolean(), records: z.array(z.custom<Row>()) }),
+  });
+
+  if (hasMore) {
+    throw new Error(`More than ${PAGE} rows for: ${where.join(" ")}`);
+  }
+
+  return records;
 }
 
+/** An id matches one row, but a skill can have several prerequisites, so those come a few skills at a time. */
 function listByIds<Row>({
   field,
   ids,
   model,
+  size = PAGE,
   staff,
 }: {
   field: string;
   ids: readonly string[];
   model: string;
+  size?: number;
   staff: Staff;
 }): Row[] {
-  return chunk(ids).flatMap(
-    (page) =>
-      staff({
-        args: [
-          "staff",
-          "list",
-          model,
-          "--where",
-          `${field} in ${page.join(",")}`,
-          "--limit",
-          "100",
-        ],
-        schema: z.object({ records: z.array(z.custom<Row>()) }),
-      }).records,
+  return Array.from({ length: Math.ceil(ids.length / size) }, (_, index) =>
+    ids.slice(index * size, (index + 1) * size),
+  ).flatMap((page) =>
+    listAll<Row>({
+      staff,
+      where: ["staff", "list", model, "--where", `${field} in ${page.join(",")}`],
+    }),
   );
 }
 
@@ -54,9 +58,9 @@ export function readProductionGraphs({
   examBlueprintId: string;
   staff: Staff;
 }) {
-  const { records: graphs } = staff({
-    args: ["staff", "list", "ExamSkillGraph", "--where", `examBlueprintId eq ${examBlueprintId}`],
-    schema: z.object({ records: z.array(z.custom<ExamSkillGraph>()) }),
+  const graphs = listAll<ExamSkillGraph>({
+    staff,
+    where: ["staff", "list", "ExamSkillGraph", "--where", `examBlueprintId eq ${examBlueprintId}`],
   });
 
   const planned = graphs.map(({ graph }) => parsePlanGraph(graph));
@@ -67,7 +71,25 @@ export function readProductionGraphs({
     ...(graph.optionSkills ?? []),
   ]);
 
-  const skillIds = [...new Set(all.map(({ skillId }) => skillId))];
+  const graphSkills = listByIds<Skill>({
+    field: "id",
+    ids: [...new Set(all.map(({ skillId }) => skillId))],
+    model: "Skill",
+    staff,
+  });
+
+  const known = new Set(graphSkills.map(({ id }) => id));
+
+  const survivorIds = [
+    ...new Set(graphSkills.flatMap(({ mergedIntoId }) => mergedIntoId ?? [])),
+  ].filter((id) => !known.has(id));
+
+  const skills = [
+    ...graphSkills,
+    ...listByIds<Skill>({ field: "id", ids: survivorIds, model: "Skill", staff }),
+  ];
+
+  const skillIds = skills.map(({ id }) => id);
 
   const courseIds = [
     ...new Set([
@@ -83,9 +105,10 @@ export function readProductionGraphs({
       field: "skillId",
       ids: skillIds,
       model: "SkillPrerequisite",
+      size: PREREQUISITE_PAGE,
       staff,
     }).filter(({ prerequisiteId }) => skillIds.includes(prerequisiteId)),
-    skills: listByIds<Skill>({ field: "id", ids: skillIds, model: "Skill", staff }),
+    skills,
   };
 }
 
@@ -111,6 +134,12 @@ export async function copyGraphs({ courses, graphs, prerequisites, skills }: Pro
     skipDuplicates: true,
   });
 
+  await Promise.all(
+    skills.flatMap(({ id, mergedIntoId }) =>
+      mergedIntoId ? [prisma.skill.update({ data: { mergedIntoId }, where: { id } })] : [],
+    ),
+  );
+
   await prisma.skillPrerequisite.createMany({ data: prerequisites, skipDuplicates: true });
 
   await prisma.examSkillGraph.createMany({
@@ -132,41 +161,18 @@ async function readAreas(graph: unknown) {
   return { counts: new Map([...counts].map(([area, list]) => [area, list.length])), skills };
 }
 
-function toOutline(structure: ExamStructure): ExamOutline {
-  return {
-    name: "",
-    notes: [],
-    subjects: structure.subjects.map(
-      ({ choiceGroup, group, name, onlyFor, questions, shortName, topics, weight }) => ({
-        choiceGroup: choiceGroup ?? null,
-        group: group ?? null,
-        name,
-        ...(onlyFor && { onlyFor }),
-        questions,
-        shortName: shortName ?? null,
-        topics,
-        weight,
-      }),
-    ),
-    topicFrequency: [],
-  };
-}
-
 /**
  * Per language, the areas whose skill count the re-read's graph update changed, and the subjects the
- * notice asks that the updated graph still doesn't teach, by production's own rule.
+ * notice asks that the updated graph still doesn't teach, by production's own check.
  */
 export async function compareGraphs({
   examBlueprintId,
   graphs,
-  structure,
 }: {
   examBlueprintId: string;
   graphs: ProductionGraphs["graphs"];
-  structure: ExamStructure;
 }): Promise<string[]> {
   const saved = await prisma.examSkillGraph.findMany({ where: { examBlueprintId } });
-  const outline = toOutline(structure);
 
   const lines = await Promise.all(
     saved.map(async ({ graph, language }) => {
@@ -180,14 +186,19 @@ export async function compareGraphs({
         },
       );
 
-      const missing = listMissingNoticeSubjects({
-        graph: { courses: [], estimatedHours: 0, phases: [], skills: after.skills },
-        outline,
-      }).map((id) => outline.subjects[Number(id.slice(1)) - 1]?.name ?? id);
+      const pending = await loadExamGraphReconcile({ examBlueprintId, language });
+
+      const missing = pending
+        ? listMissingNoticeSubjects({
+            graph: pending.curriculum.graph,
+            outline: pending.outline,
+          }).map((id) => pending.outline.subjects[Number(id.slice(1)) - 1]?.name ?? id)
+        : [];
 
       return [
         ...moved,
         ...(missing.length > 0 ? [`  graph ${language} untaught: ${missing.join(", ")}`] : []),
+        ...(pending && missing.length === 0 ? [`  graph ${language} has untaught topics`] : []),
       ];
     }),
   );

@@ -34,6 +34,9 @@ vi.mock("@zoonk/core/library/exams/blueprint-content", async (importOriginal) =>
     toBlueprintContent: (input: Parameters<typeof toBlueprintContent>[0]) => {
       const kept = new Set(input.supportedIds);
 
+      // A corrected reading checks its claims again, and only its last check is what's saved.
+      dropped.length = 0;
+
       dropped.push(
         ...input.facts.flatMap(({ id, statement }) =>
           kept.has(id) ? [] : [`  dropped ${id}: ${statement}`],
@@ -76,6 +79,7 @@ vi.mock("@vercel/blob", async (importOriginal) => {
       const url = `https://exam-reread.invalid/${pathname}`;
       const contentType = options?.contentType ?? "";
       written.set(url, { bytes, contentType });
+      written.set(pathname, { bytes, contentType });
 
       return {
         contentDisposition: "inline",
@@ -218,11 +222,7 @@ async function readAgain(production: Production) {
     content,
     costUsd: spend.usd - before,
     dropped: [...dropped],
-    graph: await compareGraphs({
-      examBlueprintId,
-      graphs: production.graphs.graphs,
-      structure: content.structure,
-    }),
+    graph: await compareGraphs({ examBlueprintId, graphs: production.graphs.graphs }),
     status,
     ...compareReading({ saved: content, stored: production.content }),
   };
