@@ -9,6 +9,7 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useLayoutEffect, useRef, useState } from "react";
+import { widestWord } from "../../_utils/widest-word";
 import {
   PlayerChoiceSceneOptionText,
   PlayerChoiceSceneOptions,
@@ -54,18 +55,6 @@ function NameRoom() {
       data-picture-name-room=""
     />
   );
-}
-
-function widestWord(names: readonly string[], font: string): number {
-  const context = document.createElement("canvas").getContext("2d");
-
-  if (!context) {
-    return 0;
-  }
-
-  context.font = font;
-  const words = names.flatMap((name) => name.split(/\s+/u));
-  return Math.max(0, ...words.map((word) => context.measureText(word).width));
 }
 
 function pixels(value: string): number {
