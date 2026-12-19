@@ -1,10 +1,9 @@
 "use client";
 import { getActivityTemplate } from "@zoonk/core/library/activities/activity-templates";
-import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { MinusIcon, PlusIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { ActivityCanvas } from "../_components/activity-canvas";
+import { ActivityStepper } from "../_components/activity-stepper";
 import { controlAnswer, controlPositions } from "../_utils/practice-controls";
 import { type ActivityRendererProps } from "../activity-renderer";
 
@@ -44,7 +43,6 @@ function AmountControl({
   format: (value: number) => string;
   change: (value: number) => void;
 }) {
-  const t = useExtracted();
   const { edit, label } = row;
 
   if (!edit) {
@@ -54,27 +52,13 @@ function AmountControl({
   const move = (delta: number) => change(Number((value + delta).toFixed(2)));
 
   return (
-    <div className="flex items-center rounded-xl border">
-      <Button
-        aria-label={t("Decrease {label}", { label })}
-        disabled={value <= edit.min}
-        icon={<MinusIcon />}
-        size="icon"
-        variant="ghost"
-        onClick={() => move(-edit.step)}
-      />
-      <output aria-label={label} className="min-w-20 px-1 text-center font-medium">
-        {format(value)}
-      </output>
-      <Button
-        aria-label={t("Increase {label}", { label })}
-        disabled={value >= edit.max}
-        icon={<PlusIcon />}
-        size="icon"
-        variant="ghost"
-        onClick={() => move(edit.step)}
-      />
-    </div>
+    <ActivityStepper
+      label={label}
+      decrease={value > edit.min ? () => move(-edit.step) : undefined}
+      increase={value < edit.max ? () => move(edit.step) : undefined}
+    >
+      {format(value)}
+    </ActivityStepper>
   );
 }
 

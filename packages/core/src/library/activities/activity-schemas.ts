@@ -139,15 +139,32 @@ const exploreCheckSchema = z.strictObject({
   explanation: explanationSchema,
   kind: z.literal("explore"),
 });
+
+const sheetReadings = z.strictObject({
+  amounts: z.array(namedValueSchema),
+  derived: z.array(z.strictObject({ label: z.string(), value: z.number() })),
+  kind: z.literal("sheet"),
+  remainder: z.number(),
+  total: z.number(),
+  unit: z.string(),
+});
+
+const boardReadings = z.strictObject({
+  day: z.int(),
+  kind: z.literal("board"),
+  limit: z.int(),
+  progress: z
+    .array(z.number())
+    .describe("Fraction completed per card in queue order. Zero means waiting, one means done."),
+  runs: z.array(
+    z.strictObject({
+      done: z.array(z.int()).describe("Zero-based indexes of finished cards in queue order."),
+      limit: z.int(),
+    }),
+  ),
+});
 export const activityReadingsSchema = z
-  .strictObject({
-    amounts: z.array(namedValueSchema),
-    derived: z.array(z.strictObject({ label: z.string(), value: z.number() })),
-    kind: z.literal("sheet"),
-    remainder: z.number(),
-    total: z.number(),
-    unit: z.string(),
-  })
+  .discriminatedUnion("kind", [sheetReadings, boardReadings])
   .meta({ id: "ActivityReadings" });
 export type ActivityReadings = z.infer<typeof activityReadingsSchema>;
 

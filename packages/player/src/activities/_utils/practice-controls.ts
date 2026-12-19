@@ -25,10 +25,10 @@ export function controlPositions(answer: ActivityAnswer | null): Record<string, 
 
 export function practiceReady(content: ActivityStepContent, answer: ActivityAnswer) {
   if (answer.kind === "revealed") {
-    return true;
+    return content.check.kind !== "explore";
   }
 
-  if (content.template === "sheet") {
+  if (content.check.kind === "explore" || content.template === "sheet") {
     const state = getActivityTemplate(content.template)?.read(
       content.fields,
       controlPositions(answer),
@@ -41,6 +41,11 @@ export function practiceReady(content: ActivityStepContent, answer: ActivityAnsw
 }
 
 export function distanceToGoal(content: ActivityStepContent, answer: ActivityAnswer | null) {
+  if (content.template === "board") {
+    const { day, previous } = controlPositions(answer);
+    return content.fields.days * (previous === undefined ? 2 : 1) - (day ?? 0);
+  }
+
   if (content.template === "sheet") {
     const initial = Object.fromEntries(
       content.fields.rows.filter((row) => row.edit).map((row) => [row.id, row.initial]),

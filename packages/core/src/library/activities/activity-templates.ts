@@ -2,6 +2,7 @@ import { z } from "zod";
 import { type ActivityTemplate } from "./define-activity-template";
 import { beforeAfterTemplate } from "./templates/any-subject";
 import { balanceTemplate } from "./templates/balance";
+import { boardTemplate } from "./templates/board";
 import { combinationGridTemplate } from "./templates/combination-grid";
 import {
   codeRunnerTemplate,
@@ -77,6 +78,7 @@ export const activityTemplates = [
   rhythmTapperTemplate,
   beforeAfterTemplate,
   sheetTemplate,
+  boardTemplate,
 ] as const;
 
 export type ActivityTemplateId = (typeof activityTemplates)[number]["id"];
@@ -116,6 +118,7 @@ export const activityContentSchema = z.discriminatedUnion("template", [
   rhythmTapperTemplate.content,
   beforeAfterTemplate.content,
   sheetTemplate.content,
+  boardTemplate.content,
 ]);
 
 export type ActivityStepContent = z.infer<typeof activityContentSchema>;

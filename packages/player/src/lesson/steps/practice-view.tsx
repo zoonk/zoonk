@@ -34,7 +34,9 @@ function PracticeBridge({ content }: { content: Props["content"] }) {
         <LessonQuestion id={labelId}>{bridge.title}</LessonQuestion>
       </div>
       <LessonBody>{bridge.text}</LessonBody>
-      {(content.template === "sheet" || content.template === "formulaModel") && (
+      {(content.template === "board" ||
+        content.template === "sheet" ||
+        content.template === "formulaModel") && (
         <CanvasBoundary>
           <BrowserCanvas
             preview
@@ -100,7 +102,13 @@ function PracticeTask(props: Props) {
       return t("Solution");
     }
 
-    if (content.check.kind === "explore") {
+    if (content.template === "board") {
+      return t("Finished in {days, plural, one {# day} other {# days}}", {
+        days: content.fields.days,
+      });
+    }
+
+    if (content.template === "sheet" && content.check.kind === "explore") {
       return t("You’ve allocated the full amount.");
     }
 

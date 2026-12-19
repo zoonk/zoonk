@@ -493,7 +493,7 @@ private fun activityFrame(content: ActivityStepContent): ActivityFrame? {
     val supported = encodeWithKnownEnums(serializer, content.withPlayableInstruments())
     if (supported != null) {
         val frame = ApiJson.decodeFromJsonElement(ActivityFrame.serializer(), supported)
-        return frame
+        return frame.takeUnless { it.template == "board" }
     }
 
     val payload = ApiJson.encodeToJsonElement(serializer, content).jsonObject

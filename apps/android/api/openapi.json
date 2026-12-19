@@ -41537,58 +41537,18 @@
         "additionalProperties": false
       },
       "ActivityReadings": {
-        "type": "object",
-        "properties": {
-          "amounts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ActivityNamedValue"
-            }
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ActivityReadingsSheet"
           },
-          "derived": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "label": {
-                  "type": "string"
-                },
-                "value": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "label",
-                "value"
-              ],
-              "additionalProperties": false
-            }
+          {
+            "$ref": "#/components/schemas/ActivityReadingsBoard"
           },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "sheet"
-            ]
-          },
-          "remainder": {
-            "type": "number"
-          },
-          "total": {
-            "type": "number"
-          },
-          "unit": {
-            "type": "string"
+          {
+            "$ref": "#/components/schemas/ActivityReadingsUnknown"
           }
-        },
-        "required": [
-          "amounts",
-          "derived",
-          "kind",
-          "remainder",
-          "total",
-          "unit"
         ],
-        "additionalProperties": false
+        "type": "object"
       },
       "SpokenWordResult": {
         "type": "object",
@@ -74306,6 +74266,142 @@
         ],
         "type": "object"
       },
+      "ActivityReadingsSheet": {
+        "type": "object",
+        "properties": {
+          "amounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityNamedValue"
+            }
+          },
+          "derived": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sheet"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "remainder": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amounts",
+          "derived",
+          "kind",
+          "remainder",
+          "total",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "ActivityReadingsBoard": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "board"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "progress": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Fraction completed per card in queue order. Zero means waiting, one means done."
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "done": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "description": "Zero-based indexes of finished cards in queue order."
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "done",
+                "limit"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "day",
+          "kind",
+          "limit",
+          "progress",
+          "runs"
+        ],
+        "additionalProperties": false
+      },
+      "ActivityReadingsUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "sheet",
+              "board",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "LanguageLevelTestPreparing": {
         "type": "object",
         "properties": {
@@ -79830,6 +79926,9 @@
               },
               {
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentSheet"
+              },
+              {
+                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentBoard"
               },
               {
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentUnknown"
@@ -86561,6 +86660,177 @@
         ],
         "additionalProperties": false
       },
+      "PlayableLibraryStepActivityContentBoard": {
+        "type": "object",
+        "properties": {
+          "check": {
+            "$ref": "#/components/schemas/ActivityCheck"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "capacity": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 1000,
+                "description": "Work available each day, divided equally among active cards. Unused shares expire."
+              },
+              "cards": {
+                "minItems": 2,
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "work": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true,
+                      "maximum": 1000
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "work"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Queue in start order. Use distinct short names and whole units of work."
+              },
+              "columns": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 40 characters or fewer."
+                  },
+                  "done": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 40 characters or fewer."
+                  },
+                  "waiting": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 40 characters or fewer."
+                  }
+                },
+                "required": [
+                  "active",
+                  "done",
+                  "waiting"
+                ],
+                "additionalProperties": false
+              },
+              "days": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 10
+              },
+              "limits": {
+                "type": "object",
+                "properties": {
+                  "high": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 6
+                  },
+                  "low": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 6
+                  }
+                },
+                "required": [
+                  "high",
+                  "low"
+                ],
+                "additionalProperties": false,
+                "description": "Two different caps on active cards. Start at high. Use the card count for no limit. Each cap must yield a different finished count and leave work for the last day."
+              }
+            },
+            "required": [
+              "capacity",
+              "cards",
+              "columns",
+              "days",
+              "limits"
+            ],
+            "additionalProperties": false
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 160 characters or fewer."
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "parts": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 80 characters or fewer."
+                }
+              }
+            },
+            "required": [
+              "alt",
+              "prompt"
+            ],
+            "additionalProperties": false
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "board"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "check",
+          "fields",
+          "prompt",
+          "template"
+        ],
+        "additionalProperties": false
+      },
       "PlayableLibraryStepActivityContentUnknown": {
         "properties": {
           "template": {
@@ -86599,6 +86869,7 @@
               "rhythmTapper",
               "beforeAfter",
               "sheet",
+              "board",
               "__unknown_api_union_tag__"
             ],
             "type": "string",

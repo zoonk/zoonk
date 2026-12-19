@@ -2,7 +2,11 @@
 
 import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { useState } from "react";
-import { practiceReady } from "../activities/_utils/practice-controls";
+import {
+  controlAnswer,
+  controlPositions,
+  practiceReady,
+} from "../activities/_utils/practice-controls";
 import { getScreenPlace } from "./_utils/lesson-place";
 import { fromLocalGrade } from "./_utils/lesson-results";
 import { omitKeys } from "./_utils/records";
@@ -42,7 +46,22 @@ export function usePracticeReplay({
     return runtime;
   }
 
+  const submitted = state.answers[step.id];
+  const last = replay?.answer ?? submitted;
+  const { content } = step;
+
   function start() {
+    if (content.template === "board" && last?.kind === "activity") {
+      const { limit } = controlPositions(last.answer);
+      const { low, high } = content.fields.limits;
+
+      if (limit === low || limit === high) {
+        const next = controlAnswer({ day: 0, limit: limit === high ? low : high, previous: limit });
+        setReplay({ answer: { answer: next, kind: "activity" }, position: state.position });
+        return;
+      }
+    }
+
     setReplay({ answer: null, position: state.position });
   }
 

@@ -44,6 +44,10 @@ export const activityRenderers: {
       import("./before-after/before-after-activity").then((module) => module.BeforeAfterActivity),
     template: "beforeAfter",
   }),
+  board: defineActivityRenderer({
+    load: () => import("./board/board-activity").then((module) => module.BoardActivity),
+    template: "board",
+  }),
   categorize: defineActivityRenderer({
     explain: {
       load: () =>

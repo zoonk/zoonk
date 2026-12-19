@@ -144,6 +144,16 @@ msgctxt "5nJ3sB"
 msgid "The sound couldn’t load. You can still see every note."
 msgstr "Non siamo riusciti a caricare il suono. Puoi comunque vedere tutte le note."
 
+#: src/activities/_components/activity-stepper.tsx
+msgctxt "O4g91c"
+msgid "Decrease {label}"
+msgstr "Riduci {label}"
+
+#: src/activities/_components/activity-stepper.tsx
+msgctxt "6G5ylH"
+msgid "Increase {label}"
+msgstr "Aumenta {label}"
+
 #. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
 #: src/activities/_components/guess-format.ts
 msgctxt "da0cNH"
@@ -551,6 +561,31 @@ msgstr "{times} volte in meno"
 msgctxt "8JMvOf"
 msgid "{times} times more"
 msgstr "{times} volte in più"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "PfW4AI"
+msgid "No limit"
+msgstr "Nessun limite"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "zu7dh5"
+msgid "Limit of {count}"
+msgstr "Limite di {count}"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "oqurXX"
+msgid "Day {day} of {days}"
+msgstr "Giorno {day} di {days}"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "vILjId"
+msgid "Limit in “{column}”"
+msgstr "Limite in “{column}”"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "cLnYrE"
+msgid "Advance one day"
+msgstr "Avanza di un giorno"
 
 #: src/activities/categorize/categorize-activity.tsx
 msgctxt "COrd83"
@@ -2588,16 +2623,6 @@ msgid "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hit
 msgstr "Un ritmo di {length} suddivisioni con un battito ogni {perBeat}. Tocca sulle suddivisioni {hits}, mentre un clic scandisce ogni battito."
 
 #: src/activities/sheet/sheet-activity.tsx
-msgctxt "O4g91c"
-msgid "Decrease {label}"
-msgstr "Riduci {label}"
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "6G5ylH"
-msgid "Increase {label}"
-msgstr "Aumenta {label}"
-
-#: src/activities/sheet/sheet-activity.tsx
 msgctxt "PTTmrC"
 msgid "{used} of {total} allocated"
 msgstr "Hai distribuito {used} su {total}"
@@ -3596,6 +3621,11 @@ msgstr "Scrivi la tua risposta"
 msgctxt "m3JTpF"
 msgid "In practice"
 msgstr "In pratica"
+
+#: src/lesson/steps/practice-view.tsx
+msgctxt "FBHA1h"
+msgid "Finished in {days, plural, one {# day} other {# days}}"
+msgstr "Completato in {days, plural, one {# giorno} other {# giorni}}"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
