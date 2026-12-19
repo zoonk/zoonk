@@ -5,7 +5,7 @@ import { LESSON_BODY_CLASS } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useId } from "react";
+import { use, useId } from "react";
 import { ActivityBadge } from "../../activities/_components/activity-badge";
 import { ActivityExplore, exploreBadge } from "../../activities/activity-explore";
 import { PlayerReadScene } from "../../components/player-read-scene";
@@ -13,7 +13,9 @@ import { LessonStepPicture, useIsExploredPictureLost } from "../_components/less
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { CornerIcon, MarkedText, hasExampleFrame } from "../_components/marked-text";
 import { ExplainingScreenHelp } from "../controls/ask-buddy-offer";
+import { AppliedFigures } from "./applied-figures";
 import { ExampleLine } from "./example-line";
+import { FigureBody } from "./figure-body";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
 
 export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explanation">>) {
@@ -24,7 +26,8 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
   const spoken = useSpokenText();
   const highlighter = useTermHighlighter();
   const idea = content.title ? `${content.title}\n\n${content.text}` : content.text;
-  const explored = content.explore && !exploredPictureLost ? content.explore : null;
+  const applied = use(AppliedFigures).find((item) => item.stepId === step.id);
+  const explored = !applied && content.explore && !exploredPictureLost ? content.explore : null;
   const badge = explored ? exploreBadge(explored) : null;
 
   return (
@@ -48,13 +51,24 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
         )}
       </div>
 
-      <LessonStepPicture
-        className={explored ? undefined : "order-first"}
-        hero
-        priority
-        step={step}
-      />
-      <LessonVisual visual={content.visual} />
+      {applied ? (
+        <div className="order-first">
+          <span hidden id={ideaId}>
+            {spoken.blocks(idea)}
+          </span>
+          <FigureBody key={applied.changeId} content={applied.content} labelId={ideaId} />
+        </div>
+      ) : (
+        <>
+          <LessonStepPicture
+            className={explored ? undefined : "order-first"}
+            hero
+            priority
+            step={step}
+          />
+          <LessonVisual visual={content.visual} />
+        </>
+      )}
       {explored && (
         <>
           <span hidden id={ideaId}>

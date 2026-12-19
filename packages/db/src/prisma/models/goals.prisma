@@ -158,6 +158,8 @@ model Goal {
   skillOutlineAsks           SkillOutlineAsk[]
   testOuts                   TestOut[]
   privateWarmUps             WarmUp[]                @ignore
+  sayings                    LearnerSaying[]
+  teachingChanges            TeachingChange[]
 
   @@index([userId, status])
   @@index([examBlueprintId])

@@ -1,4 +1,8 @@
 import { type LessonQuestionMemoryChange } from "@zoonk/core/lesson-questions/contract";
+import {
+  type TeachingChangeView,
+  type TutorFigureView,
+} from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-offer-contract";
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { safeAsync } from "@zoonk/utils/error";
@@ -55,14 +59,48 @@ type AnswerChecks = Awaited<ReturnType<typeof loadAnswerChecks>>;
 
 type AnswerStreamHandlers = {
   onChunk: (chunk: string) => void;
+  onFigure: (figure: TutorFigureView) => void;
   onMemory: (changes: LessonQuestionMemoryChange[]) => void;
   onPlanChange: (change: PlanChangeView) => void;
   onPlanChangesReplaced: (changeIds: string[]) => void;
+  onTeachingChange: (change: TeachingChangeView) => void;
   onToolOffer: (offer: TutorToolOffer) => void;
   /** The server sends `finish` once the answer is saved; memory changes may still follow. */
   onSaved: () => void;
   onSavedAnswer: (answer: string) => void;
 };
+
+function readCardPart({
+  checks,
+  chunk,
+  onFigure,
+  onTeachingChange,
+}: { checks: AnswerChecks; chunk: UIMessageChunk & { data: unknown } } & Pick<
+  AnswerStreamHandlers,
+  "onFigure" | "onTeachingChange"
+>): boolean {
+  if (chunk.type === checks.LESSON_QUESTION_FIGURE_PART) {
+    const figure = checks.tutorFigureSchema.safeParse(chunk.data);
+
+    if (figure.success) {
+      onFigure(figure.data);
+    }
+
+    return true;
+  }
+
+  if (chunk.type === checks.LESSON_QUESTION_TEACHING_CHANGE_PART) {
+    const change = checks.teachingChangeSchema.safeParse(chunk.data);
+
+    if (change.success) {
+      onTeachingChange(change.data);
+    }
+
+    return true;
+  }
+
+  return false;
+}
 
 function readDataPart({
   checks,
@@ -72,8 +110,9 @@ function readDataPart({
   onPlanChangesReplaced,
   onSavedAnswer,
   onToolOffer,
+  ...cards
 }: { checks: AnswerChecks; chunk: UIMessageChunk } & AnswerStreamHandlers) {
-  if (!("data" in chunk)) {
+  if (!("data" in chunk) || readCardPart({ checks, chunk, ...cards })) {
     return;
   }
 
@@ -164,20 +203,16 @@ async function readAnswerStream({
 export async function streamLessonQuestionAnswerRequest({
   connection,
   onChunk,
+  onFigure,
   onPlanChange,
   onPlanChangesReplaced,
   onSaved,
   onSavedAnswer,
+  onTeachingChange,
   onToolOffer,
   questionId,
-}: {
+}: Omit<AnswerStreamHandlers, "onMemory"> & {
   connection: LessonQuestionConnection;
-  onChunk: (chunk: string) => void;
-  onPlanChange: (change: PlanChangeView) => void;
-  onPlanChangesReplaced: (changeIds: string[]) => void;
-  onSaved: () => void;
-  onSavedAnswer: (answer: string) => void;
-  onToolOffer: (offer: TutorToolOffer) => void;
   questionId: string;
 }): Promise<LessonQuestionApiResult<{ memoryChanges: LessonQuestionMemoryChange[] }>> {
   const { data: loaded } = await safeAsync(() => Promise.all([import("ai"), loadAnswerChecks()]));
@@ -219,6 +254,7 @@ export async function streamLessonQuestionAnswerRequest({
     readAnswerStream({
       checks,
       onChunk,
+      onFigure,
       onMemory: (changes) => {
         memoryChanges = changes;
       },
@@ -229,6 +265,7 @@ export async function streamLessonQuestionAnswerRequest({
         onSaved();
       },
       onSavedAnswer,
+      onTeachingChange,
       onToolOffer,
       reader: stream.getReader(),
     }),

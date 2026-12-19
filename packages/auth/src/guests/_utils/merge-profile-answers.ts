@@ -26,8 +26,9 @@ export async function mergeProfileAnswers({ guestUserId, transaction, userId }: 
     await transaction.learnerCondition.deleteMany({ where: { userId: guestUserId } });
   }
 
-  const takeGuest = (question: "learningSupport" | "addressForm") =>
-    !accountQuestions.has(question) && guestAnswers.some((answer) => answer.question === question);
+  const takeGuestAddressForm =
+    !accountQuestions.has("addressForm") &&
+    guestAnswers.some((answer) => answer.question === "addressForm");
 
   await transaction.$executeRaw`
     WITH guest_rows AS (
@@ -48,8 +49,7 @@ export async function mergeProfileAnswers({ guestUserId, transaction, userId }: 
   `;
 
   return {
-    takeGuestAddressForm: takeGuest("addressForm"),
-    takeGuestSupport: takeGuest("learningSupport"),
+    takeGuestAddressForm,
     takeGuestTools: !accountQuestions.has("work") && !accountQuestions.has("studies"),
   };
 }

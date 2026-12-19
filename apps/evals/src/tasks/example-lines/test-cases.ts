@@ -42,7 +42,6 @@ export const TEST_CASES: TestCase<never, ExampleLinesInput>[] = [
       facts: ["Works as: software engineer"],
       goal: null,
       language: "en",
-      plainWords: true,
       screens: [
         {
           idea: "A discount on software used for work.",
@@ -60,7 +59,6 @@ export const TEST_CASES: TestCase<never, ExampleLinesInput>[] = [
       facts: ["Works as a freelance software developer", "Pays for their own coding tools"],
       goal: null,
       language: "en",
-      plainWords: true,
       screens: [
         {
           idea: "A discount on something the learner pays for.",

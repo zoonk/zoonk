@@ -5,11 +5,28 @@ import {
   changesAudienceAnswers,
   oweAudienceJudgments,
 } from "../../../goals/_utils/owe-audience-judgments";
+import { changeSaying, writeSaying } from "../../sayings/_utils/saying-writes";
 import { type ProfileAnswerInput } from "../profile-question-contract";
 import { PROFILE_QUESTION_VERSIONS, isBiographyQuestion } from "../profile-question-rules";
 import { oweProfileTools } from "./owe-profile-tools";
 import { type ProfileQuestionState, getQuestionFacts } from "./profile-question-state";
 import { replaceProfileFacts } from "./save-profile-facts";
+
+const SUPPORT_SAYING = { source: "onboarding", sourceRef: "learningSupport" } as const;
+
+async function saveSupportSaying(
+  tx: TransactionClient,
+  { text, userId }: { text: string; userId: string },
+) {
+  const saved = await tx.learnerSaying.findFirst({
+    select: { id: true },
+    where: { ...SUPPORT_SAYING, removedAt: null, userId },
+  });
+
+  await (saved
+    ? changeSaying(tx, { id: saved.id, text, userId })
+    : writeSaying(tx, { ...SUPPORT_SAYING, goalId: null, text, userId }));
+}
 
 async function saveSettings({
   tx,
@@ -30,17 +47,8 @@ async function saveSettings({
     }
   }
 
-  if (input.question === "learningSupport") {
-    const data = {
-      learningNeeds: input.answer.declined ? [] : input.answer.needs,
-      soundsEnabled: input.answer.soundEffects,
-    };
-
-    await tx.userLearningProfile.upsert({
-      create: { userId, ...data },
-      update: data,
-      where: { userId },
-    });
+  if (input.question === "learningSupport" && input.answer.text) {
+    await saveSupportSaying(tx, { text: input.answer.text, userId });
   }
 
   if (input.question === "addressForm") {
@@ -73,18 +81,17 @@ export async function writeProfileAnswer({
   userId: string;
   viewer: EntitlementViewer | null;
 }): Promise<boolean> {
-  const checked =
-    isBiographyQuestion(input.question) || (input.question === "learningSupport" && memoryEnabled)
-      ? await replaceProfileFacts({
-          existing: getQuestionFacts({ facts: state.facts, question: input.question }),
-          input,
-          locale,
-          origin,
-          tx,
-          userId,
-          viewer,
-        })
-      : false;
+  const checked = isBiographyQuestion(input.question)
+    ? await replaceProfileFacts({
+        existing: getQuestionFacts({ facts: state.facts, question: input.question }),
+        input,
+        locale,
+        origin,
+        tx,
+        userId,
+        viewer,
+      })
+    : false;
 
   await saveSettings({ input, tx, userId });
 

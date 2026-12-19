@@ -489,6 +489,7 @@ msgstr "両側をそれぞれ{count}等分する"
 #: src/activities/balance/balance-controls.tsx
 #: src/activities/categorize/categorize-sorting.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "元に戻す"
@@ -735,6 +736,7 @@ msgstr "{count, plural, other {{lines}行目を編集する}}"
 
 #: src/activities/code-runner/code-runner-editor.tsx
 #: src/activities/code-tracer/tracer-parts.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "コード"
@@ -3525,6 +3527,11 @@ msgctxt "gybrDm"
 msgid "Everyday example"
 msgstr "日常の例"
 
+#: src/lesson/steps/figure-body.tsx
+msgctxt "IeBejt"
+msgid "Table"
+msgstr "表"
+
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
 msgctxt "cSoCkw"
@@ -3912,6 +3919,7 @@ msgid "We couldn’t send this question. Try again."
 msgstr "この質問を送信できませんでした。もう一度お試しください。"
 
 #: src/questions/lesson-question-errors.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "3kJE8G"
 msgid "Something went wrong. Try again."
 msgstr "うまくいきませんでした。もう一度お試しください。"
@@ -4206,6 +4214,46 @@ msgstr "これは何のために学習しているのですか？"
 msgctxt "8ToTqX"
 msgid "Suggested questions"
 msgstr "質問の候補"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "7-XI7z"
+msgid "Diagrams"
+msgstr "図"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "b7YdZ_"
+msgid "Tables"
+msgstr "表"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "KlQHun"
+msgid "Charts"
+msgstr "グラフ"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "wqCmQm"
+msgid "Timelines"
+msgstr "タイムライン"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "wb21Cr"
+msgid "Worked steps"
+msgstr "手順を追った解説"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "BMtZzB"
+msgid "Drawing it…"
+msgstr "描画しています…"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "lDAxhf"
+msgid "Undone. Your lessons stay as they were."
+msgstr "取り消しました。レッスンは変更前のままです。"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "M5LSLS"
+msgid "Apply here and to next lessons"
+msgstr "ここに適用し、次のレッスンにも反映"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

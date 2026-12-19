@@ -936,48 +936,15 @@
       "answer": {
         "answer": {
           "declined": false,
-          "needs": [
-            "stepByStep"
-          ],
-          "note": "I understand diagrams better than text",
-          "soundEffects": false
+          "text": "I understand diagrams better than text"
         },
         "question": "learningSupport"
       },
       "view": {
         "id": "learningSupport",
-        "options": [
-          {
-            "description": "We break explanations into small steps.",
-            "id": "stepByStep",
-            "label": "Step by step"
-          },
-          {
-            "description": "No idioms or figures of speech.",
-            "id": "plainWords",
-            "label": "Plain, literal words"
-          },
-          {
-            "description": "We keep answers short, one idea at a time.",
-            "id": "shortAnswers",
-            "label": "Short answers"
-          },
-          {
-            "description": "We show a worked example before the rule.",
-            "id": "examplesFirst",
-            "label": "Examples first"
-          },
-          {
-            "description": "Turns off sounds for right answers and finishing.",
-            "id": "noSoundEffects",
-            "label": "No sound effects"
-          }
-        ],
+        "options": [],
         "saved": {
-          "picks": [
-            "stepByStep",
-            "noSoundEffects"
-          ],
+          "picks": [],
           "studies": [],
           "text": "I understand diagrams better than text"
         },
@@ -989,41 +956,13 @@
       "answer": {
         "answer": {
           "declined": true,
-          "needs": [],
-          "note": null,
-          "soundEffects": true
+          "text": null
         },
         "question": "learningSupport"
       },
       "view": {
         "id": "learningSupport",
-        "options": [
-          {
-            "description": "We break explanations into small steps.",
-            "id": "stepByStep",
-            "label": "Step by step"
-          },
-          {
-            "description": "No idioms or figures of speech.",
-            "id": "plainWords",
-            "label": "Plain, literal words"
-          },
-          {
-            "description": "We keep answers short, one idea at a time.",
-            "id": "shortAnswers",
-            "label": "Short answers"
-          },
-          {
-            "description": "We show a worked example before the rule.",
-            "id": "examplesFirst",
-            "label": "Examples first"
-          },
-          {
-            "description": "Turns off sounds for right answers and finishing.",
-            "id": "noSoundEffects",
-            "label": "No sound effects"
-          }
-        ],
+        "options": [],
         "saved": {
           "picks": [],
           "studies": [],
@@ -1149,45 +1088,15 @@
       "answer": {
         "answer": {
           "declined": false,
-          "needs": [],
-          "note": "Use diagrams for me",
-          "soundEffects": false
+          "text": "Use diagrams for me"
         },
         "question": "learningSupport"
       },
       "view": {
         "id": "learningSupport",
-        "options": [
-          {
-            "description": "We break explanations into small steps.",
-            "id": "stepByStep",
-            "label": "Step by step"
-          },
-          {
-            "description": "No idioms or figures of speech.",
-            "id": "plainWords",
-            "label": "Plain, literal words"
-          },
-          {
-            "description": "We keep answers short, one idea at a time.",
-            "id": "shortAnswers",
-            "label": "Short answers"
-          },
-          {
-            "description": "We show a worked example before the rule.",
-            "id": "examplesFirst",
-            "label": "Examples first"
-          },
-          {
-            "description": "Turns off sounds for right answers and finishing.",
-            "id": "noSoundEffects",
-            "label": "No sound effects"
-          }
-        ],
+        "options": [],
         "saved": {
-          "picks": [
-            "noSoundEffects"
-          ],
+          "picks": [],
           "studies": [],
           "text": "Use diagrams for me"
         },

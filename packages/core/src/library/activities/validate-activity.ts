@@ -13,8 +13,9 @@ import {
 import { type ActivityIssue, type ActivityTemplate } from "./define-activity-template";
 import { sampleExpression } from "./expression/sample-expression";
 import { runnerLanguageProblem } from "./runner-languages";
+import { modelProof } from "./templates/_utils/model-proof";
 import { issue } from "./templates/_utils/template-helpers";
-import { checkIssues } from "./validate-check";
+import { checkIssues, checkTarget } from "./validate-check";
 
 type ActivityValidationResult =
   | { content: ActivityStepContent; ok: true }
@@ -68,7 +69,7 @@ function dataIssues(
 
 function fieldIssues(
   template: ActivityTemplate,
-  content: { data?: unknown; fields: unknown; template: string },
+  content: ActivityStepContent | ExploreActivityContent,
   before?: unknown,
 ): ActivityIssue[] {
   const problem = runnerLanguageProblem({ before, content });
@@ -78,6 +79,7 @@ function fieldIssues(
     ...dataIssues(template, content),
     ...formulaIssues(template, content.fields),
     ...template.verifyFields(content.fields),
+    ...modelProof(content, checkTarget),
   ];
 }
 

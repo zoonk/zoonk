@@ -1,5 +1,5 @@
 import { profileQuestionSchema } from "@zoonk/core/profile/questions/profile-question-contract";
-import { AddressForm, LearnerConditionKind, LearningNeed } from "@zoonk/db/enums";
+import { AddressForm, LearnerConditionKind } from "@zoonk/db/enums";
 import { z } from "zod";
 import { learningProfileSchema } from "./learning-profile";
 import { memoryExportSchema } from "./memory";
@@ -82,7 +82,6 @@ export const accountDataExportSchema = z
         skills: rowsSchema,
       })
       .meta({ description: "Skill states, the mistakes notebook, milestones and certificates" }),
-    learningNeeds: z.array(z.enum(LearningNeed)).meta({ description: "Saved learning supports" }),
     memory: memoryExportSchema,
     profile: learningProfileSchema,
     profileAnswers: z
@@ -106,6 +105,9 @@ export const accountDataExportSchema = z
         totals: z.record(z.string(), z.unknown()).nullable(),
       })
       .meta({ description: "Brain Power and Energy totals, daily totals and the learning ledger" }),
+    sayings: rowsSchema.meta({
+      description: "The learner's own sentences about how they learn, removed ones included",
+    }),
     start: z
       .object({ drafts: rowsSchema, instrumentWaitlist: rowsSchema, sources: rowsSchema })
       .meta({ description: "Goals typed before a plan, added sources and instrument waitlists" }),

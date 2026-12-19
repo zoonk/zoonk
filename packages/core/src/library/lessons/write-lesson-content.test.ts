@@ -340,24 +340,24 @@ describe(writeLessonContent, () => {
     );
   });
 
-  it("publishes advisory sentence length without a fix", async () => {
+  it("sends a long sentence to one fix and publishes the lesson even when the fix keeps it", async () => {
     const { lesson, workflowRunId } = await createClaimedLesson();
     const long = `A rise ${"always moves the mark up the thermometer ".repeat(5)}even below zero.`;
     const draft = withScreen(writtenTemperatureLesson(), 1, explanation(long));
 
     mockDraft(draft);
+    mockFix({ changedScreens: [], lesson: draft });
 
     await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
-      { fixed: false, status: "published" },
+      { fixed: true, status: "published" },
     );
+
+    expect(fixLessonDraft).toHaveBeenCalledOnce();
 
     await expect(
       prisma.lessonQualityDecision.findFirstOrThrow({ where: { lessonId: lesson.id } }),
     ).resolves.toMatchObject({
-      blocking: [],
-      minor: expect.arrayContaining([
-        expect.objectContaining({ code: "readingLevel", source: "code" }),
-      ]),
+      blocking: [expect.objectContaining({ code: "longSentence", source: "code" })],
     });
   });
 
@@ -379,12 +379,33 @@ describe(writeLessonContent, () => {
       planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0, stage: 1 }),
     ]);
 
+    const other = await goalFixture({ userId: user.id });
+
+    await prisma.learnerSaying.createMany({
+      data: [
+        { source: "settings", text: "Use football examples", userId: user.id },
+        { goalId: goal.id, source: "settings", text: "Use tables", userId: user.id },
+        { goalId: other.id, source: "settings", text: "Use charts", userId: user.id },
+        {
+          removedAt: new Date(),
+          source: "settings",
+          text: "Use cooking examples",
+          userId: user.id,
+        },
+      ],
+    });
+
     await learnerSourceFixture({ goalId: goal.id, sourceId: slides.id, userId: user.id });
     mockDraft(writtenTemperatureLesson());
 
     await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
       { check: { cite: true, review: false }, status: "published" },
     );
+
+    expect(vi.mocked(writeLessonDraft).mock.calls.at(-1)?.[0].lens).toStrictEqual([
+      { form: null, text: "Use football examples" },
+      { form: null, text: "Use tables" },
+    ]);
 
     expect(vi.mocked(writeLessonDraft).mock.calls.at(-1)?.[0].material).toContain(
       '<page ref="S1:2" of="Class 3, slide 2">',

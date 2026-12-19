@@ -35,6 +35,7 @@ export const researchUploadAnswerSchema = z.object({
 });
 
 export const followUpSchema = z.discriminatedUnion("kind", [
+  z.object({ input: z.object({ figureId: uuidSchema() }), kind: z.literal("drawTutorFigure") }),
   z.object({
     input: z.object({
       examBlueprintId: uuidSchema(),

@@ -1,7 +1,7 @@
 import { type LessonQuestionPriorTurn } from "../lessons/lesson-question";
 import { type PlanScopeContext } from "../lessons/lesson-question-context";
 import { type GoalTutorLinks, stringifyWithLinks } from "./goal-tutor-pages";
-import { type LearnerNeeds, getLearnerNeedsLines } from "./learner-needs";
+import { type LearnerNeeds, getLearnerNeedsLines, hasLearnerNeedsLines } from "./learner-needs";
 
 /**
  * Memory follows the learner's message, so OpenAI's cache would stop before it: marking the message
@@ -107,7 +107,7 @@ export function createGoalTutorMessages({
     ...toHistoryMessages(priorTurns),
     learnerMessage({ breakpoint: true, question }),
     ...createMemoryMessages(learnerMemory),
-    ...(learnerNeeds?.note
+    ...(hasLearnerNeedsLines(learnerNeeds)
       ? [textMessage({ role: "user", text: getLearnerNeedsLines(learnerNeeds).join("\n") })]
       : []),
   ];

@@ -137,7 +137,7 @@ ${formatLessonProblems(params.problems)}
         providerOptions,
         reasoning,
       }),
-    libraryInput: true,
+    libraryInput: !params.lens?.length,
     systemPrompt,
     task: "lesson-fix",
   });

@@ -12,7 +12,7 @@ import { answerCapacityIssues, issue } from "./templates/_utils/template-helpers
 const CHOICE_VALUE_TOLERANCE = 0.2;
 const MIN_CHOICE_GAP = 1e-9;
 
-function checkTarget(
+export function checkTarget(
   check: Extract<ActivityCheck, { kind: "choice" | "numeric" }>,
 ): ActivityCheckTarget {
   return {

@@ -454,7 +454,7 @@ describe(checkWrittenLesson, () => {
       codesOf(withScreen(1, explanation("It's important to note that a rise goes up."))),
     ).toContainEqual([1, "filler"]);
 
-    expect(codesOf(withScreen(1, explanation(longSentence)))).toContainEqual([1, "readingLevel"]);
+    expect(codesOf(withScreen(1, explanation(longSentence)))).toContainEqual([1, "longSentence"]);
 
     expect(
       codesOf(withScreen(1, explanation("From −3 °C: 3 + 5 = 9, so it's warmer."))),
@@ -555,7 +555,7 @@ describe(checkWrittenLesson, () => {
     expect(inActivity({ prompt: flawed })).toStrictEqual(flaws);
     expect(inActivity({ check: { ...content.check, question: flawed } })).toStrictEqual(flaws);
     expect(inActivity({ check: { ...content.check, explanation: flawed } })).toStrictEqual(flaws);
-    expect(inActivity({ prompt: long })).toStrictEqual([[5, "readingLevel"]]);
+    expect(inActivity({ prompt: long })).toStrictEqual([[5, "longSentence"]]);
 
     const [mistake, ...others] = mathCheck.math.commonMistakes;
 
@@ -571,7 +571,7 @@ describe(checkWrittenLesson, () => {
       expect.arrayContaining(["markdown", "placeholder", "filler"].map((code) => [3, code])),
     );
 
-    expect(reasoned(long)).toStrictEqual([[3, "readingLevel"]]);
+    expect(reasoned(long)).toStrictEqual([[3, "longSentence"]]);
   });
 
   it("reads each summary label as the plain text every player draws it as", () => {

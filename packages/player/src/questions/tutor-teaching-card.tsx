@@ -1,0 +1,166 @@
+"use client";
+
+import { type LessonQuestionResource } from "@zoonk/core/lesson-questions/contract";
+import {
+  type TeachingChangeView,
+  type TutorFigureView,
+} from "@zoonk/core/lesson-questions/teaching-change-contract";
+import { StatusRegion } from "@zoonk/learn/_components/status-region";
+import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
+import { TUTOR_CARD_WIDTH_CLASS } from "@zoonk/learn/conversation/tutor-offer-card";
+import { ButtonSkeleton } from "@zoonk/ui/components/button";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { cn } from "@zoonk/ui/lib/utils";
+import { useExtracted } from "next-intl";
+import { Suspense, lazy, useId, useRef } from "react";
+import { ActivityCanvasSkeleton } from "../activities/_components/activity-canvas";
+import { FigureBody } from "../lesson/steps/figure-body";
+
+const TeachingDecision = lazy(() =>
+  import("./teaching-decision").then((module) => ({ default: module.TeachingDecision })),
+);
+
+/**
+ * In the laptop panel a drawing leaves the buddy's avatar indent (size-8 and gap-3) and, in a card,
+ * the card's padding, so it gets the panel's whole width; the phone sheet keeps its layout.
+ */
+const DOCKED_WIDE_CLASS =
+  "in-data-[slot=tutor-docked-conversation]:-ms-11 in-data-[slot=tutor-docked-conversation]:w-[calc(100%+2.75rem)]";
+
+const DOCKED_BLEED_CLASS = "in-data-[slot=tutor-docked-conversation]:-mx-4";
+
+type Form = TutorFigureView["form"];
+
+function useFormName(): (form: Form) => string {
+  const t = useExtracted();
+
+  return (form) => {
+    switch (form) {
+      case "diagram":
+      case "explorable":
+        return t("Diagrams");
+      case "table":
+        return t("Tables");
+      case "chart":
+        return t("Charts");
+      case "timeline":
+        return t("Timelines");
+      case "workedSteps":
+        return t("Worked steps");
+      case "code":
+        return t("Code");
+
+      default:
+        return form satisfies never;
+    }
+  };
+}
+
+function FigureFrame({ figure, labelId }: { figure: TutorFigureView; labelId: string }) {
+  const t = useExtracted();
+
+  if (figure.status === "failed") {
+    return (
+      <p className="px-4 text-sm" role="status">
+        {t("Something went wrong. Try again.")}
+      </p>
+    );
+  }
+
+  if (figure.status === "drawing" || !figure.content) {
+    return (
+      <div className="bg-muted/40 flex flex-col gap-3 rounded-xl p-4">
+        <Skeleton className="h-4 w-1/3" />
+        <Skeleton className="h-18 w-1/2" />
+        <Skeleton className="aspect-8/5 w-full rounded-xl" />
+        <Skeleton className="h-40 w-full rounded-xl" />
+        <span className="sr-only">{t("Drawing it…")}</span>
+      </div>
+    );
+  }
+
+  return (
+    <Suspense fallback={<ActivityCanvasSkeleton />}>
+      <FigureBody content={figure.content} labelId={labelId} />
+    </Suspense>
+  );
+}
+
+function useStatusLine(status: TeachingChangeView["status"]): string | null {
+  const t = useExtracted();
+  return status === "undone" ? t("Undone. Your lessons stay as they were.") : null;
+}
+
+/**
+ * A change to how the goal's lessons teach: Apply, labeled with what it reaches, comes right under
+ * the title so a phone reaches it without scrolling past the drawing of this screen in the new
+ * form, which follows as its preview. Apply shows once the drawing passed its checks, and again
+ * after Undo.
+ */
+export function TutorTeachingCard({
+  change,
+  question,
+}: {
+  change: TeachingChangeView;
+
+  question: LessonQuestionResource;
+}) {
+  const titleId = useId();
+  const cardRef = useRef<HTMLElement>(null);
+  const t = useExtracted();
+  const formName = useFormName();
+  const applyLabel = t("Apply here and to next lessons");
+  const undoLabel = t("Undo");
+  const statusLine = useStatusLine(change.status);
+
+  const { figure } = question;
+
+  return (
+    <section
+      aria-labelledby={titleId}
+      className={cn(
+        SURFACE_CLASS,
+        TUTOR_CARD_WIDTH_CLASS,
+        DOCKED_WIDE_CLASS,
+        "focus-visible:ring-ring/50 flex flex-col gap-4 p-4 outline-none focus-visible:ring-[3px]",
+      )}
+      data-status={change.status}
+      ref={cardRef}
+      tabIndex={-1}
+    >
+      <h3 className="text-sm leading-snug font-semibold" id={titleId}>
+        {figure ? formName(figure.form) : change.text}
+      </h3>
+
+      <p className="text-sm">{change.text}</p>
+
+      <Suspense
+        fallback={
+          change.status === "applied" ? (
+            <ButtonSkeleton className="self-start" size="sm" variant="outline">
+              {undoLabel}
+            </ButtonSkeleton>
+          ) : (
+            change.canApply && <ButtonSkeleton className="w-full">{applyLabel}</ButtonSkeleton>
+          )
+        }
+      >
+        <TeachingDecision
+          applyLabel={applyLabel}
+          cardRef={cardRef}
+          change={change}
+          question={question}
+          undoLabel={undoLabel}
+        />
+      </Suspense>
+
+      <StatusRegion className="text-muted-foreground text-sm">{statusLine}</StatusRegion>
+
+      {figure && (
+        <div className={DOCKED_BLEED_CLASS}>
+          <FigureFrame figure={figure} labelId={titleId} />
+        </div>
+      )}
+    </section>
+  );
+}

@@ -47,7 +47,26 @@ function processOf(count: number) {
   return longProcess;
 }
 
+const draw = (width: string) =>
+  validateExploreActivity({
+    fields: {
+      outputs: [{ formula: "x*3+1", id: "y", label: "Result" }],
+      shapes: {
+        alt: "A bar for the result",
+        items: [{ height: "20", kind: "rectangle", width, x: "10", y: "50" }],
+      },
+      variables: [{ initial: 0, label: "Input", max: 2, min: 0, name: "x", step: 1 }],
+    },
+    template: "formulaModel",
+  });
+
 describe(validateActivity, () => {
+  it("requires a drawing that moves and stays in the frame even at intermediate slider stops", () => {
+    expect(draw("20*(x*3+1)")).toMatchObject({ ok: true });
+    expect(draw("20")).toMatchObject({ issues: [{ code: "missingInteraction" }], ok: false });
+    expect(draw("20+300*x*(2-x)")).toMatchObject({ issues: [{ code: "formulaFails" }], ok: false });
+  });
+
   it.each(activityTemplates.map((template) => template.id))("accepts the %s fixture", (id) => {
     const result = validateActivity(asWritten(fixtures[id]));
 

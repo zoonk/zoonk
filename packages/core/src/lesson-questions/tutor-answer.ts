@@ -34,9 +34,11 @@ import {
   failLessonQuestionAnswer,
   rememberLessonQuestionAnswer,
 } from "./answer-lifecycle";
+import { proposeTeachingChange } from "./figures/propose-teaching-change";
 import { lookUpTutorData } from "./look-up-tutor-data";
 import { offerTutorTool } from "./offer-tutor-tool";
 import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
+import { type TeachingChangeAnswerView } from "./teaching-change-contract";
 import { createAnswerLinks } from "./tutor-app-links";
 import { type TutorToolOffer } from "./tutor-tool-offer-contract";
 
@@ -58,6 +60,7 @@ export type TutorAnswerRun = {
   confirmationLanguage: string | null;
   /** No answer saves an app link nobody checked. */
   keepLinks: (markdown: string) => string;
+  teaching?: TeachingChangeAnswerView[];
   offers: TutorToolOffer[];
   proposals: { change: PlanChangeView; replaced: string[] }[];
   /** Streamed text is written in this reader's script (`createReadingScriptReplacer`). */
@@ -75,6 +78,7 @@ function startGoalTutorAnswer(
   const { contextSnapshot } = claim;
   const proposals: TutorAnswerRun["proposals"] = [];
   const offers: TutorToolOffer[] = [];
+  const teaching: TeachingChangeAnswerView[] = [];
 
   const proposePlanChange = async (
     requests: PlanChangeRequest[],
@@ -162,6 +166,27 @@ function startGoalTutorAnswer(
       practitioner: claim.practitioner,
       priorTurns: claim.priorTurns,
       proposePlanChange,
+      proposeTeachingChange: contextSnapshot.screen
+        ? async (input) => {
+            const { data, error } = await safeAsync(() =>
+              proposeTeachingChange({
+                questionId: claim.questionId,
+                revision: claim.revision,
+                teaching: input,
+              }),
+            );
+
+            if (error) {
+              logWarning("[Goal Tutor Drawing Error]", { error, questionId: claim.questionId });
+            }
+
+            if (data?.status === "proposed") {
+              teaching.push(data.card);
+            }
+
+            return { status: data?.status ?? "notPossible" };
+          }
+        : undefined,
       question: claim.question,
     }),
     confirmationLanguage: contextSnapshot.language,
@@ -170,6 +195,7 @@ function startGoalTutorAnswer(
     proposals,
     reader: claim.reader,
     target: toTarget(claim),
+    teaching,
   };
 }
 

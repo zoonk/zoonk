@@ -159,6 +159,10 @@ export async function pickExampleLineFacts({
   inStep?: boolean;
   userId: string;
 }): Promise<ExampleLineFact[]> {
+  if (context.facts.length === 0) {
+    return [];
+  }
+
   const find = inStep ? findMemoryForStep : findMemoryForTask;
 
   const picked = await find({
@@ -217,7 +221,7 @@ export async function writeLessonLines({
         goal: context.goal,
         language,
         learnerHomeCountry: context.learnerHomeCountry,
-        plainWords: context.plainWords,
+        preferences: context.preferences,
         screens: missing.map(({ idea, line, text }) => ({ idea, line, text })),
         wait,
       });

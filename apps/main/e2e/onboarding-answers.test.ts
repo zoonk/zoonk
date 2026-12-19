@@ -356,7 +356,7 @@ test("Finish later waits for the last save and stays on failure so it can be ret
   const setupURL = new RegExp(`/start/${goal.id}$`, "u");
 
   try {
-    await reachProfileQuestion(page, "What helps you learn?");
+    await reachProfileQuestion(page, "How do you learn best?");
 
     await page.getByRole("button", { exact: true, name: "Skip" }).click();
 

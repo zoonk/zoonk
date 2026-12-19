@@ -23,6 +23,7 @@ import {
   startingModel,
   useModelReadouts,
 } from "./formula-model-view";
+import { ModelShapes } from "./model-shapes";
 
 type FormulaModelProps = ActivityRendererProps<"formulaModel">;
 type Content = FormulaModelProps["content"];
@@ -141,51 +142,59 @@ function FormulaModelBoard({
         items={readouts.map((item) => ({ ...item, note: item.note ?? "\u00A0" }))}
       />
 
-      <div className="flex flex-col gap-1">
-        <ActivityFormulaChart
-          baseline={
-            view.baselineCurve ? { points: view.baselineCurve, y: view.chartedBefore } : null
-          }
-          compare={view.compared}
-          current={{ points: view.current, y: view.chartedNow }}
-          deltaLabel={
-            view.delta && format(view.delta.amount, changeFormat(view.delta, charted.unit))
-          }
-          expected={
-            isChecked
-              ? expectedPoint({
-                  axis,
-                  content,
-                  expected,
-                  formatOutput: (value) => formatOutput(charted, value),
-                })
-              : null
-          }
-          axisLabels={axisLabels}
-          formatX={formatX}
-          x={view.x}
-          xDomain={[axis.min, axis.max]}
-          yDomain={view.yDomain}
-        />
+      {fields.shapes ? (
+        <ModelShapes shapes={fields.shapes} values={{ ...events, ...sliders }} />
+      ) : (
+        <div className="flex flex-col gap-1">
+          <ActivityFormulaChart
+            baseline={
+              view.baselineCurve ? { points: view.baselineCurve, y: view.chartedBefore } : null
+            }
+            compare={view.compared}
+            current={{ points: view.current, y: view.chartedNow }}
+            deltaLabel={
+              view.delta && format(view.delta.amount, changeFormat(view.delta, charted.unit))
+            }
+            expected={
+              isChecked
+                ? expectedPoint({
+                    axis,
+                    content,
+                    expected,
+                    formatOutput: (value) => formatOutput(charted, value),
+                  })
+                : null
+            }
+            axisLabels={axisLabels}
+            formatX={formatX}
+            x={view.x}
+            xDomain={[axis.min, axis.max]}
+            yDomain={view.yDomain}
+          />
 
-        {/* At the compared input this line would repeat the readout, so it keeps its room and says nothing. */}
-        {view.compared && (
-          <ActivityCanvasLabel
-            aria-hidden="true"
-            className={cn("tabular-nums", view.compared.x === view.x && "invisible")}
-          >
-            {t("{output} at {input}: {value}", {
-              input: formatX(view.compared.x),
-              output: charted.label,
-              value: formatOutput(charted, view.compared.y),
-            })}
-          </ActivityCanvasLabel>
-        )}
-      </div>
+          {/* At the compared input this line would repeat the readout, so it keeps its room and says nothing. */}
+          {view.compared && (
+            <ActivityCanvasLabel
+              aria-hidden="true"
+              className={cn("tabular-nums", view.compared.x === view.x && "invisible")}
+            >
+              {t("{output} at {input}: {value}", {
+                input: formatX(view.compared.x),
+                output: charted.label,
+                value: formatOutput(charted, view.compared.y),
+              })}
+            </ActivityCanvasLabel>
+          )}
+        </div>
+      )}
 
       <ActivityModelSliders
         baseline={view.readoutBaseline?.values}
-        plot={{ left: axisLabels.left, name: axis.name, right: axisLabels.right }}
+        plot={
+          fields.shapes
+            ? undefined
+            : { left: axisLabels.left, name: axis.name, right: axisLabels.right }
+        }
         disabled={isChecked}
         onChange={(name, value) => update({ ...sliders, [name]: value }, events)}
         output={{ label: charted.label, value: formatOutput(charted, view.chartedNow) }}
@@ -199,6 +208,7 @@ function FormulaModelBoard({
 
       <FormulaModelDescription
         axis={axis.label}
+        drawing={fields.shapes?.alt}
         compared={
           view.compared
             ? { x: formatX(view.compared.x), y: formatOutput(charted, view.compared.y) }
