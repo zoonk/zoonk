@@ -6,6 +6,10 @@
   - Made the column `unit_evidence` on table `language_conversations` required. This step will fail if there are existing NULL values in that column.
 
 */
+-- Calls the running release starts from here on get both values.
+ALTER TABLE "language_conversations" ALTER COLUMN "spoke" SET DEFAULT false,
+ALTER COLUMN "unit_evidence" SET DEFAULT false;
+
 UPDATE language_conversations
 SET spoke = spoken_seconds > 0 OR cardinality(objectives_met) > 0
 WHERE spoke IS NULL;
@@ -23,6 +27,4 @@ WHERE unit_evidence IS NULL;
 -- AlterTable
 ALTER TABLE "language_conversations" DROP COLUMN "used_help",
 ALTER COLUMN "spoke" SET NOT NULL,
-ALTER COLUMN "spoke" SET DEFAULT false,
-ALTER COLUMN "unit_evidence" SET NOT NULL,
-ALTER COLUMN "unit_evidence" SET DEFAULT false;
+ALTER COLUMN "unit_evidence" SET NOT NULL;
