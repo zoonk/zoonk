@@ -575,22 +575,22 @@ msgstr "Limit {count}"
 #: src/activities/board/board-activity.tsx
 msgctxt "oqurXX"
 msgid "Day {day} of {days}"
-msgstr "Dzień {day} z {days}"
+msgstr "Dzień {day} z {days}"
 
 #: src/activities/board/board-activity.tsx
 msgctxt "vILjId"
 msgid "Limit in “{column}”"
-msgstr "Limit w kolumnie „{column}”"
+msgstr "Limit w kolumnie „{column}”"
 
 #: src/activities/board/board-activity.tsx
 msgctxt "cLnYrE"
 msgid "Advance one day"
-msgstr "Przejdź o dzień dalej"
+msgstr "Przejdź o dzień dalej"
 
 #: src/activities/board/board-result.tsx
 msgctxt "FBHA1h"
 msgid "Finished in {days, plural, one {# day} other {# days}}"
-msgstr "Ukończono w {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}"
+msgstr "Ukończono w {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}"
 
 #: src/activities/categorize/categorize-activity.tsx
 msgctxt "COrd83"
@@ -2662,12 +2662,12 @@ msgstr "Rytm ma {length} kroków, a miara przypada co {perBeat}. Stukaj w krok
 #: src/activities/sheet/sheet-activity.tsx
 msgctxt "PTTmrC"
 msgid "{used} of {total} allocated"
-msgstr "Rozdzielono {used} z {total}"
+msgstr "Rozdzielono {used} z {total}"
 
 #: src/activities/sheet/sheet-activity.tsx
 msgctxt "giB_R7"
 msgid "You’re {amount} over the total."
-msgstr "Przekraczasz sumę o {amount}."
+msgstr "Przekraczasz sumę o {amount}."
 
 #: src/activities/sheet/sheet-activity.tsx
 msgctxt "3rHLKj"
@@ -3640,7 +3640,7 @@ msgstr "Napisz odpowiedź"
 #: src/lesson/steps/practice-view.tsx
 msgctxt "m3JTpF"
 msgid "In practice"
-msgstr "W praktyce"
+msgstr "W praktyce"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx

@@ -565,7 +565,7 @@ msgstr "{times}倍"
 #: src/activities/board/board-activity.tsx
 msgctxt "PfW4AI"
 msgid "No limit"
-msgstr "制限なし"
+msgstr "上限なし"
 
 #: src/activities/board/board-activity.tsx
 msgctxt "zu7dh5"

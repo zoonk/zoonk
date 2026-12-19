@@ -565,7 +565,7 @@ msgstr "{times}-mal mehr"
 #: src/activities/board/board-activity.tsx
 msgctxt "PfW4AI"
 msgid "No limit"
-msgstr "Kein Limit"
+msgstr "Unbegrenzt"
 
 #: src/activities/board/board-activity.tsx
 msgctxt "zu7dh5"

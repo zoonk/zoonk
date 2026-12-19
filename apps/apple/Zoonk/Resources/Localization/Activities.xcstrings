@@ -741,7 +741,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozdzielono %1$@ z %2$@"
+            "value" : "Rozdzielono %1$@ z %2$@"
           }
         },
         "pt" : {
@@ -10657,7 +10657,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przekraczasz sumę o %@."
+            "value" : "Przekraczasz sumę o %@."
           }
         },
         "pt" : {

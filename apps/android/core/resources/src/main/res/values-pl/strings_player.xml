@@ -9,7 +9,7 @@
   "player_action_try_again": "9b61add211032d1b54e46e105719d3c84c65c673c6fa5c29cf0c6ed1a36ac1f3",
   "player_again": "f1821f3275ead8d68adb6276042cf3066146ab49085906f73a9ba6aa4f930727",
   "player_ai_note": "b859161d1f50948655ca83b09ff31bdede231fffa07693f5f1fef972457ac91a",
-  "player_allocated": "791238afbcedbca7797345a46413bee4d78bb14393c060b494848b5daf31959d",
+  "player_allocated": "743afa3f719fe151aba130f1a41484ccbf400a7d8e6e1330133a9bad9cfcb7e7",
   "player_already_knew": "e6161abe14fc361360a12f70fcdccc8c0aaf0126099788ba63ac50a45987bbf9",
   "player_also_correct_label": "9ee5ee52283eadba043afd9bfa02b08b5c37ee290d2c7df4e7939f5f9f800f3c",
   "player_answer_options": "c3d28b32a1f4d6447ed10e13d9d4e92d4b0ca0d8cc50bafc6623bb162d0ed0b0",
@@ -52,7 +52,7 @@
   "player_guest_limit_description": "8a934371847e5515b5c01e60178a39aec5c2d3a46a90b494e7556b5e4d96c47f",
   "player_how_to_say": "37571ddadb64faf1935357123a680cc4f6eabd0c573a378d5fe654b57450f185",
   "player_idea_position": "937cb5b72f920f12ea07af591cf385a46908591c64d462c1ec1567ca4cebae33",
-  "player_in_practice": "91f82581141e9f438cf20c2684298eef5445a0497e0f1b7b0aadb44804c44898",
+  "player_in_practice": "2a12f8fdfe00e77e7214ecfe3e2bd1caf950919e5140ca438b371faece6e06db",
   "player_in_your_own_words": "9b23f100785847a6a450bbe1cc52cc7a108177c692ea14a2c1def264aa19a35a",
   "player_increase": "9e97a4659aae659f7ec49e8cf099519266006fff36a05e9760ab00ddddad6fc7",
   "player_keep_writing": "29798808f1706594183231ed5002cd08910201001bd12cb26590fc338b08168d",
@@ -86,7 +86,7 @@
   "player_open_failed": "b3083f9241fe55554e8ce2b81ce1291314b2dc72e45df407f9fc5eb007825a48",
   "player_opening_lesson": "265ef7984cf2a43a0b6d395df1ae7f9136a8ec9288f1affa0bba0d8a992ef5aa",
   "player_opening_map_title": "d78b9cd32d15e7d7469e93f33e67b74d3cceffd309eb2e9ed9d9ce6b1c725ca3",
-  "player_over": "2e61ecd4483012d0cf037547a54be73c8b4ce70e6ec482f38731809d331aa8f8",
+  "player_over": "f12449f5079afbf4e6e1b852c16c7b2401c26f05ca5fa3a01a104c8465695ea5",
   "player_part_of": "d527d7c1de8d7df29f9d62efc7f7336685622dc96b90112a2161c53613acd715",
   "player_phase_draw": "d3271e244cac99f8dfe75466a90b2583252025c145dbf4d4ba77a2b2f82825e5",
   "player_phase_mark": "9f08789c33652cdfbd24cd5be657c772004018b67fefdf49fc5f5e5838cc21d0",
@@ -348,15 +348,15 @@ Marks the learner's answer as wrong. -->
     <string name="player_not_found_description">Link może być nieaktualny lub zawierać literówkę.</string>
     <!-- In the lesson's menu: shows a language such as Serbian in the Latin alphabet instead of Cyrillic -->
     <string name="player_latin_letters">Alfabet łaciński</string>
-    <string name="player_in_practice">W praktyce</string>
+    <string name="player_in_practice">W praktyce</string>
     <string name="player_see_result">Zobacz wynik</string>
     <string name="player_show_solution">Pokaż rozwiązanie</string>
     <string name="player_decrease">Zmniejsz %1$s</string>
     <string name="player_increase">Zwiększ %1$s</string>
     <string name="player_total">Suma</string>
     <string name="player_left">Do rozdzielenia</string>
-    <string name="player_allocated">Rozdzielono %1$s z %2$s</string>
+    <string name="player_allocated">Rozdzielono %1$s z %2$s</string>
     <string name="player_remaining">Do rozdzielenia pozostało %1$s.</string>
-    <string name="player_over">Przekraczasz sumę o %1$s.</string>
+    <string name="player_over">Przekraczasz sumę o %1$s.</string>
     <string name="player_full">Całość rozdzielona.</string>
 </resources>

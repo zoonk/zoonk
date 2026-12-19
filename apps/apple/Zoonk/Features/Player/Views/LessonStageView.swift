@@ -652,7 +652,7 @@ struct LessonActionBar: View {
       return PrimaryAction(
         action: .continueLesson,
         title: LocalizedStringResource(
-          "Start", table: "Player", comment: "Start the exercise after its introduction"))
+          "Start", table: "Player", comment: "[start-button] Starts a practice"))
     }
 
     if step.isRead {
