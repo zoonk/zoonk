@@ -93,6 +93,8 @@ val formulaModelRenderer =
                         (inputs.keys != names.toSet() || (entry != null && !entry.accepts(inputs.getValue(entry.name))))
                     ) {
                         null
+                    } else if (entry != null) {
+                        inputs[entry.name]
                     } else {
                         formulaValue(fields, inputs, output)
                     }

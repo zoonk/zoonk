@@ -79,6 +79,10 @@ function readingIssues(
     ];
   }
 
+  if (entry && item.id === output && item.formula.trim() !== entry.name) {
+    return [issue("answerMismatch", "fields.outputs", "Grade the typed variable alone")];
+  }
+
   if (entry) {
     const formula = parseExpression(item.formula);
 

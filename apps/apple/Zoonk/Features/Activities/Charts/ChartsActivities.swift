@@ -176,6 +176,7 @@ extension ChartsActivities {
         return ChartsMath.isMultiple(value - variable.min, of: variable.step)
       }), model.eventsOff.keys.allSatisfy({ values[$0] == 0 || values[$0] == 1 })
     else { return nil }
+    if let entry = model.entry { return positions?[entry.name] }
     return model.value(output: output, inputs: values)
   }
   fileprivate static func unitCircle(_ content: ActivityStepContent, _ answer: ActivityAnswer?)

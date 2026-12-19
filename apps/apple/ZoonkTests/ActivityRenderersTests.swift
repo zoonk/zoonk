@@ -5,6 +5,22 @@ import XCTest
 /// On the fixtures main's player browser tests play (`@zoonk/testing/fixtures/activity-contents`),
 /// each renderer's grade must agree with core's `checkActivityAnswer`.
 final class ActivityRenderersTests: XCTestCase {
+  func testTypedLengthDoesNotRequireMovingTheGuide() throws {
+    let json = """
+      {"id":"cell","position":0,"kind":"activity","content":{"template":"formulaModel","prompt":"Measure the cell",
+      "practice":{"bridge":{"title":"Length","text":"Measure"},"hints":[{"text":"Look"}]},
+      "fields":{"outputs":[{"formula":"length * guide","id":"reading","label":"Length"}],
+      "events":[{"name":"guide","label":"Guide"}],
+      "variables":[{"control":"answer","initial":0,"label":"Length","max":30,"min":0,"name":"length","step":1}]},
+      "check":{"answer":20,"kind":"numeric","explanation":"20 microns",
+      "inputs":[{"name":"length","value":20},{"name":"guide","value":1}],"output":"reading","question":"Length?",
+      "tolerance":{"kind":"absolute","value":0}}}}
+      """
+    let step = try JSONDecoder().decode(LessonStep.self, from: Data(json.utf8))
+    let answer = LessonAnswer.activity(.controls(["length": 20, "guide": 0]))
+    XCTAssertEqual(LessonGrading.grade(answer, step: step)?.isCorrect, true)
+  }
+
   func testBudgetChoicesHaveNoNumericGrade() {
     XCTAssertNil(ActivityRenderer.sheet.reading)
   }
