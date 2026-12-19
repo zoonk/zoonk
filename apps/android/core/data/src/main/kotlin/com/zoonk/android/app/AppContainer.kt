@@ -402,7 +402,6 @@ class AppContainer private constructor(
 
     private val buddyTabMemory = BuddyTabMemory(PreferencesBuddyTabStorage(context))
 
-    /** The buddy the tab draws until the learner's summary says which it is. */
     val rememberedBuddy: StateFlow<LearnerSummaryBuddy?> =
         combine(sessions.state, learnerSummary.summary.state) { session, summary ->
             buddyTabMemory.follow(session, summary)

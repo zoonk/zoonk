@@ -51,7 +51,6 @@ struct BuddyLook: Equatable, Sendable {
 }
 
 extension BuddyLook {
-  /// The look the buddy's tab drew last; nil when any part no longer names one.
   init?(_ remembered: RememberedBuddyTab) {
     guard let kind = BuddyKind(rawValue: remembered.kind),
       let glasses = BuddyGlasses(rawValue: remembered.glasses),

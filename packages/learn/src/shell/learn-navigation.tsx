@@ -51,7 +51,6 @@ function TabLabel({ buddy, tab }: Pick<LearnNavigationProps, "buddy"> & { tab: L
 const PENDING_BUDDY_CLASS =
   "[[aria-current=page]_&]:bg-foreground/10 [[data-held]_&]:bg-foreground/10";
 
-/** The buddy's name and face come with the learner, so until then the tab holds their room. */
 function PendingBuddyName({ className }: { className: string }) {
   const t = useExtracted();
 
