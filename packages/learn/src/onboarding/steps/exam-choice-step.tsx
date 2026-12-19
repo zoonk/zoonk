@@ -13,15 +13,18 @@ import { StepForm } from "./step-form";
 
 type Picks = Record<string, string[]>;
 
-export function ExamChoiceStep({
-  choices,
-  onAnswer,
-  pending,
-}: {
+type ExamChoiceStepProps = {
   choices: ExamChoiceView[];
   onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
-}) {
+};
+
+/** The picks start over from the choices the server sends, which research can change while it's open. */
+export function ExamChoiceStep(props: ExamChoiceStepProps) {
+  return <ExamChoiceForm key={JSON.stringify(props.choices)} {...props} />;
+}
+
+function ExamChoiceForm({ choices, onAnswer, pending }: ExamChoiceStepProps) {
   const t = useExtracted();
 
   const [picks, setPicks] = useState<Picks>(() =>
