@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,6 +52,7 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepActivityContentStepSolverFieldsStepsInner
 import kotlin.math.abs
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerNumericValue as NumericValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentStepSolverValue as StepSolverContent
 
 private typealias Step = PlayableLibraryStepActivityContentStepSolverFieldsStepsInner
@@ -68,27 +70,27 @@ private fun StepSolverActivity(props: ActivityProps) {
     val content = (props.content as StepSolverContent).value
     val steps = content.fields.steps
     val solver = steps.map { step -> SolverStep(step.id, step.choices.firstOrNull { it.isCorrect }?.id) }
+    val typed = props.answer as? NumericValue
     var picks by rememberSaveable {
         mutableStateOf(
-            props.answer.assignmentPairs
+            typed?.value?.operations ?: props.answer.assignmentPairs
                 ?.let { picksFromFirst(solver, it) }
                 .orEmpty(),
         )
     }
-    val current = if (props.isChecked) steps.size else currentStepIndex(solver, picks)
+    val current = currentStepIndex(solver, picks)
     val maxValue = steps.maxOf { abs(it.value) }
     val numeric = content.check as? NumericCheckValue
+    val target = numeric?.let { it.value.output ?: steps.last().id }
+    LaunchedEffect(typed, picks) {
+        if (!props.isLocked && typed != null && picks.isNotEmpty() && typed.value.operations != picks) {
+            props.onAnswerChange(NumericValue(typed.value.copy(operations = picks)))
+        }
+    }
     val pick = { stepId: String, choiceId: String ->
         val next = addPick(picks, stepId, choiceId)
         picks = next
-        val pairs = firstPicks(solver, next)
-        props.onAnswerChange(
-            when {
-                pairs == null -> null
-                numeric != null -> solverValue(steps, numeric.value.output)?.let(::numericAnswer)
-                else -> assignmentAnswer(pairs)
-            },
-        )
+        if (numeric == null) props.onAnswerChange(firstPicks(solver, next)?.let(::assignmentAnswer))
     }
     val line = MaterialTheme.colorScheme.outlineVariant
     val stepsLabel = stringResource(R.string.activities_solver_steps)
@@ -117,6 +119,7 @@ private fun StepSolverActivity(props: ActivityProps) {
                         },
                     picks = picks[step.id].orEmpty(),
                     isChecked = props.isChecked,
+                    showWork = props.isChecked || step.id != target,
                     isLocked = props.isLocked,
                     maxValue = maxValue,
                     onPick = { pick(step.id, it) },
@@ -133,6 +136,7 @@ private fun SolverStepRow(
     status: StepStatus,
     picks: List<String>,
     isChecked: Boolean,
+    showWork: Boolean,
     isLocked: Boolean,
     maxValue: Double,
     onPick: (String) -> Unit,
@@ -173,7 +177,7 @@ private fun SolverStepRow(
                 lastWrong?.let { Verdict(it.reason, right = false) }
             }
             if (status == StepStatus.Done && correct != null) {
-                StepWork(step, maxValue)
+                if (showWork) StepWork(step, maxValue)
                 Verdict(correct.reason, right = true)
             }
             if (status == StepStatus.Done && firstPickWrong) {
@@ -288,15 +292,6 @@ private fun Verdict(
         modifier = if (right) Modifier else Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         style = MaterialTheme.typography.bodyMedium,
     )
-}
-
-/** Core's stepSolver value: the named step's expression, or the last step's. */
-internal fun solverValue(
-    steps: List<Step>,
-    output: String?,
-): Double? {
-    val step = if (output != null) steps.find { it.id == output } else steps.lastOrNull()
-    return step?.let { ActivityExpression.evaluate(it.expression) }
 }
 
 private val MARKER = 32.dp
