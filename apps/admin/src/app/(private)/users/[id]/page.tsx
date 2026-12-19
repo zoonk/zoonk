@@ -24,7 +24,7 @@ import { UserActivity } from "./user-activity";
 import { UserAiSpend } from "./user-ai-spend";
 import { UserGoals, UserPlans } from "./user-goals";
 import { UserLearnerSkills } from "./user-learner-skills";
-import { UserLessonKinds } from "./user-learning";
+import { UserActivityKinds } from "./user-learning";
 import { UserMemorySection } from "./user-memory";
 import { UserMessages } from "./user-messages";
 import { UserReminders, UserSettings } from "./user-settings";
@@ -88,7 +88,7 @@ function UserTabContent({ tab, userId }: { tab: UserTab | undefined; userId: str
       <Suspense fallback={<AdminSectionSkeleton />}>
         <UserLearnerSkills userId={userId} />
         <UserActivity userId={userId} />
-        <UserLessonKinds userId={userId} />
+        <UserActivityKinds userId={userId} />
         <UserStudyDays userId={userId} />
       </Suspense>
     );
