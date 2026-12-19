@@ -47,7 +47,7 @@ async function openTab({
 
   vi.stubGlobal("document", {
     addEventListener: listen,
-    querySelectorAll: () => [{ disabled: false, readOnly: false, value: typed }],
+    querySelectorAll: () => [{ disabled: false, readOnly: false, type: "number", value: typed }],
     visibilityState: "visible",
   });
 
@@ -115,9 +115,9 @@ describe("an open tab after a release", () => {
     expect(tab.reload).not.toHaveBeenCalled();
   });
 
-  it("keeps a typed message the learner hasn't sent until a later return", async () => {
+  it("keeps what the learner typed and hasn't sent, such as an exam score, until a later return", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    const tab = await openTab({ served: LIVE, typed: "Why does the audience matter?" });
+    const tab = await openTab({ served: LIVE, typed: "87" });
 
     vi.advanceTimersByTime(60_000);
     await tab.returnToTab();

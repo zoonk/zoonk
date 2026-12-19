@@ -102,13 +102,29 @@ async function reloadIfReleaseGone({ whenIdle }: { whenIdle: boolean }): Promise
   location.reload();
 }
 
-/** Text typed and not yet sent, such as a question to the study buddy, lives only in the page. */
+const UNTYPED_INPUTS = new Set([
+  "button",
+  "checkbox",
+  "color",
+  "file",
+  "hidden",
+  "image",
+  "radio",
+  "range",
+  "reset",
+  "submit",
+]);
+
+/** What a learner typed and hasn't sent, such as a question or an exam score, lives only in the page. */
 function holdsTypedText(): boolean {
   const fields = document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-    "textarea, input:not([type]), input[type=text], input[type=search], input[type=email]",
+    "input, textarea",
   );
 
-  return [...fields].some((field) => !field.readOnly && !field.disabled && field.value.trim());
+  return [...fields].some(
+    (field) =>
+      !UNTYPED_INPUTS.has(field.type) && !field.readOnly && !field.disabled && field.value.trim(),
+  );
 }
 
 /**
