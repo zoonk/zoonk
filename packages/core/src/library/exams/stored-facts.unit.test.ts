@@ -348,6 +348,25 @@ describe(keepStoredFacts, () => {
     expect(kept?.scoring.parts).toStrictEqual(parts);
   });
 
+  it("pairs parts of one name only by their days, even when a re-read confirmed none of them", () => {
+    const morning = { ...PAPER[0]!, minutes: 90, questions: 60 };
+    const afternoon = { ...PAPER[0]!, day: 2, minutes: 60, questions: 40 };
+    const stored = content({ conditions: mock([morning, afternoon]) });
+
+    const read = content({
+      conditions: mock([
+        { ...afternoon, day: null, minutes: null },
+        { ...morning, day: null, minutes: null },
+      ]),
+    });
+
+    const kept = keepStoredFacts({ isCited: () => true, read, stored }).structure.mock;
+
+    expect(
+      kept?.sections.map(({ minutes, questions }) => ({ minutes, questions })),
+    ).not.toContainEqual({ minutes: 90, questions: 40 });
+  });
+
   it("takes a re-read's corrected grading over a richer stored one with other maxima", () => {
     const corrected = {
       ...sheet([0, 1, 2]),

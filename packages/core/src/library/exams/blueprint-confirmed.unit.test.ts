@@ -39,9 +39,11 @@ const confirmed: ConfirmedReading = {
   ],
 };
 
+const NOTICE = "Elige dos módulos de 24 preguntas cada uno:\n• Química\n• Premedicina";
+
 function documents(annexHash: string) {
   return [
-    { contentHash: "notice-hash", sourceId: "notice", text: "" },
+    { contentHash: "notice-hash", sourceId: "notice", text: NOTICE },
     { contentHash: annexHash, sourceId: "annex", text: "" },
   ];
 }
@@ -62,9 +64,38 @@ describe(listConfirmedIds, () => {
     );
   });
 
-  it("settles nothing once a document changed, since it may have dropped a module", () => {
+  it("settles nothing once a document changed or the stored reading didn't record its annexes", () => {
+    const same = documents("annex-hash");
+
     expect(
       listConfirmedIds({ confirmed, documents: documents("new-annex-hash"), extraction }),
     ).toStrictEqual(new Set());
+
+    expect(
+      listConfirmedIds({
+        confirmed: { ...confirmed, annexHashes: undefined },
+        documents: same,
+        extraction,
+      }),
+    ).toStrictEqual(new Set());
+  });
+
+  it("checks again a module now read as compulsory, as a choice of one, or quoted from nowhere", () => {
+    const [quimica, premedicina] = extraction.subjects;
+    const same = documents("annex-hash");
+
+    const read = (subjects: Subject[], choiceGroups = extraction.choiceGroups) =>
+      listConfirmedIds({
+        confirmed,
+        documents: same,
+        extraction: { ...extraction, choiceGroups, subjects },
+      });
+
+    expect(read([{ ...quimica!, choiceGroup: null }, premedicina!])).not.toContain("subjects.0");
+    expect(read([quimica!, premedicina!], [])).toStrictEqual(new Set());
+
+    const unquoted = { ...quimica!, passages: [{ document: 1, passage: "Química y Física" }] };
+
+    expect(read([unquoted, premedicina!])).not.toContain("subjects.0");
   });
 });

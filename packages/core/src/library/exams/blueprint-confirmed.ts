@@ -3,7 +3,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { toFewest } from "./blueprint-choices";
 import { type ExamEdition, type ExamStructure } from "./blueprint-contract";
 import { type FactEntry } from "./blueprint-fact-claims";
-import { type ExtractionDocument } from "./blueprint-passages";
+import { type ExtractionDocument, toClaimSource } from "./blueprint-passages";
 
 type StoredSubject = Pick<
   ExamStructure["subjects"][number],
@@ -12,9 +12,10 @@ type StoredSubject = Pick<
 
 /** The subjects and choices the stored reading of a notice holds, with the documents it read them from. */
 export type ConfirmedReading = {
-  annexHashes: Record<string, string>;
-  sourceHash: string | null;
+  /** Absent when the stored reading didn't record its annexes, so nothing says they're unchanged. */
+  annexHashes?: Record<string, string>;
   choiceGroups: NonNullable<ExamStructure["choiceGroups"]>;
+  sourceHash: string | null;
   subjects: StoredSubject[];
 };
 
@@ -30,7 +31,7 @@ export function toConfirmedReading({
   structure: ExamStructure;
 }): ConfirmedReading {
   return {
-    annexHashes: edition.annexHashes ?? {},
+    annexHashes: edition.annexHashes,
     choiceGroups: structure.choiceGroups ?? [],
     sourceHash: edition.sourceHash,
     subjects: structure.subjects.map(
@@ -55,11 +56,13 @@ function isSameDocuments({
   documents: Document[];
 }): boolean {
   const [notice, ...annexes] = documents;
+  const { annexHashes } = confirmed;
 
   return (
+    annexHashes !== undefined &&
     notice?.contentHash === confirmed.sourceHash &&
-    Object.keys(confirmed.annexHashes).length === annexes.length &&
-    annexes.every((doc) => confirmed.annexHashes[doc.sourceId] === doc.contentHash)
+    Object.keys(annexHashes).length === annexes.length &&
+    annexes.every((doc) => annexHashes[doc.sourceId] === doc.contentHash)
   );
 }
 
@@ -74,6 +77,42 @@ function isSameList(first: string[] = [], second: string[] = []): boolean {
 /** A value the reading states that the stored reading holds too. */
 function isSame(read: unknown, stored: unknown): boolean {
   return read !== null && read === (stored ?? null);
+}
+
+/** How many options of the choice each candidate takes: 1 for a choice no count names. */
+function countOf({
+  choiceGroups,
+  name,
+}: {
+  choiceGroups: { name: string; take: number }[];
+  name?: string | null;
+}) {
+  return name ? (choiceGroups.find((group) => group.name === name)?.take ?? 1) : null;
+}
+
+/**
+ * The same subject as stored: an option of the same choice taking as many, or compulsory in both,
+ * and quoted by its own passage, never only by its choice's lines.
+ */
+function isSameSubject({
+  confirmed,
+  documents,
+  extraction,
+  stored,
+  subject,
+}: {
+  confirmed: ConfirmedReading;
+  documents: Document[];
+  extraction: Extraction;
+  stored: StoredSubject;
+  subject: Subject;
+}): boolean {
+  return (
+    (subject.choiceGroup ?? null) === (stored.choiceGroup ?? null) &&
+    countOf({ choiceGroups: extraction.choiceGroups, name: subject.choiceGroup }) ===
+      countOf({ choiceGroups: confirmed.choiceGroups, name: stored.choiceGroup }) &&
+    toClaimSource({ documents, passages: subject.passages }).found
+  );
 }
 
 function subjectIds({
@@ -139,7 +178,10 @@ export function listConfirmedIds({
 
   const subjects = extraction.subjects.flatMap((subject, index) => {
     const stored = byName.get(normalizeString(subject.name));
-    return stored ? subjectIds({ id: `subjects.${index}`, stored, subject }) : [];
+
+    return stored && isSameSubject({ confirmed, documents, extraction, stored, subject })
+      ? subjectIds({ id: `subjects.${index}`, stored, subject })
+      : [];
   });
 
   return new Set([...subjects, ...choiceIds({ extraction, stored: confirmed })]);
