@@ -1,6 +1,7 @@
 import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
 import { getActivityExpected } from "../../activities/activity-expected";
-import { type ActivityStepContent } from "../../activities/activity-templates";
+import { type ActivityStepContent, getActivityTemplate } from "../../activities/activity-templates";
+import { words } from "../../activities/templates/_utils/practice-words";
 import { practicePromptProblem } from "../../quality/_utils/reading-level";
 
 function numbers(text: string, locale: string) {
@@ -14,17 +15,7 @@ function numbers(text: string, locale: string) {
   return tokens.flatMap((token) => parseLocalizedNumber({ locale, text: token }) ?? []);
 }
 
-function words(text: string) {
-  return (
-    text
-      .normalize("NFKC")
-      .toLowerCase()
-      .match(/[\p{L}\p{M}\p{N}]+/gu)
-      ?.join(" ") ?? ""
-  );
-}
-
-function choiceProblem(content: ActivityStepContent, locale: string): string | null {
+function cueProblem(content: ActivityStepContent, locale: string, lines: string[]): string | null {
   const { check } = content;
 
   if (content.template === "categorize") {
@@ -58,7 +49,14 @@ function choiceProblem(content: ActivityStepContent, locale: string): string | n
     }
   }
 
-  return null;
+  return (
+    getActivityTemplate(content.template)?.cueProblem({
+      fields: content.fields,
+      lines,
+      locale,
+      prompt: content.prompt,
+    }) ?? null
+  );
 }
 
 export function practiceAnswerProblem({
@@ -74,20 +72,17 @@ export function practiceAnswerProblem({
     return "practice: Include a bridge and two or three hints.";
   }
 
-  const problem = practicePromptProblem(content.prompt, locale) ?? choiceProblem(content, locale);
-
-  if (problem) {
-    return problem;
-  }
-
   const lines = [
     practice.bridge.title,
     practice.bridge.text,
     ...practice.hints.map((hint) => hint.text),
   ];
 
-  if (check.kind !== "numeric" && check.kind !== "choice") {
-    return null;
+  const problem =
+    practicePromptProblem(content.prompt, locale) ?? cueProblem(content, locale, lines);
+
+  if (problem || (check.kind !== "numeric" && check.kind !== "choice")) {
+    return problem;
   }
 
   const choice = check.kind === "choice" ? check.options.find((option) => option.isCorrect) : null;

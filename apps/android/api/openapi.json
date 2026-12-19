@@ -41545,6 +41545,9 @@
       "ActivityReadings": {
         "oneOf": [
           {
+            "$ref": "#/components/schemas/ActivityReadingsMarkText"
+          },
+          {
             "$ref": "#/components/schemas/ActivityReadingsSheet"
           },
           {
@@ -74284,6 +74287,49 @@
         ],
         "type": "object"
       },
+      "ActivityReadingsMarkText": {
+        "type": "object",
+        "properties": {
+          "found": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "markText"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "missed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "wrong": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          }
+        },
+        "required": [
+          "found",
+          "kind",
+          "missed",
+          "wrong"
+        ],
+        "additionalProperties": false
+      },
       "ActivityReadingsSheet": {
         "type": "object",
         "properties": {
@@ -74460,6 +74506,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "markText",
               "sheet",
               "shortWriting",
               "board",
@@ -79973,6 +80020,9 @@
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentSourceComparison"
               },
               {
+                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentMarkText"
+              },
+              {
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentCategorize"
               },
               {
@@ -85449,6 +85499,157 @@
         ],
         "additionalProperties": false
       },
+      "PlayableLibraryStepActivityContentMarkText": {
+        "type": "object",
+        "properties": {
+          "check": {
+            "$ref": "#/components/schemas/ActivityCheck"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "author": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              },
+              "excerpt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Plain text including the original spacing and line breaks."
+              },
+              "passages": {
+                "minItems": 2,
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "occurrence": {
+                      "description": "One-based occurrence of this exact text, counting non-overlapping matches. Defaults to the first.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true,
+                      "maximum": 9007199254740991
+                    },
+                    "target": {
+                      "description": "Present only on words to find. The reason explains their effect, and a shared side groups related targets.",
+                      "type": "object",
+                      "properties": {
+                        "reason": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "\\S",
+                          "description": "Aim for 160 characters or fewer."
+                        },
+                        "side": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "\\S",
+                          "description": "Aim for 40 characters or fewer."
+                        }
+                      },
+                      "required": [
+                        "reason"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "description": "Aim for 160 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "Selectable words or short phrases, quoted verbatim without overlap."
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 40 characters or fewer."
+              }
+            },
+            "required": [
+              "excerpt",
+              "passages"
+            ],
+            "additionalProperties": false
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 160 characters or fewer."
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "parts": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 80 characters or fewer."
+                }
+              }
+            },
+            "required": [
+              "alt",
+              "prompt"
+            ],
+            "additionalProperties": false
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "markText"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "check",
+          "fields",
+          "prompt",
+          "template"
+        ],
+        "additionalProperties": false
+      },
       "PlayableLibraryStepActivityContentCategorize": {
         "type": "object",
         "properties": {
@@ -87087,6 +87288,7 @@
               "mapExplorer",
               "causeEffectChain",
               "sourceComparison",
+              "markText",
               "categorize",
               "matchPairs",
               "argumentBuilder",

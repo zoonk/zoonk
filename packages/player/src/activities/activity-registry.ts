@@ -3,6 +3,7 @@ import {
   type ActivityTemplateId,
   getActivityTemplate,
 } from "@zoonk/core/library/activities/activity-templates";
+import { readMarks } from "@zoonk/core/library/activities/excerpt-passages";
 import { readWriting } from "@zoonk/core/library/activities/templates/short-writing";
 import {
   type ActivityRendererEntry,
@@ -145,6 +146,18 @@ export const activityRenderers: {
     load: () =>
       import("./guess-reveal/guess-reveal-activity").then((module) => module.GuessRevealActivity),
     template: "guessReveal",
+  }),
+  markText: defineActivityRenderer({
+    distance: ({ fields }, answer) => {
+      const { missed, wrong } = readMarks(
+        fields,
+        answer?.kind === "selection" ? answer.ids : [],
+      ).readings;
+
+      return missed.length + wrong.length;
+    },
+    load: () => import("./mark-text/mark-text-activity").then((module) => module.MarkTextActivity),
+    template: "markText",
   }),
   matchPairs: defineActivityRenderer({
     explain: {

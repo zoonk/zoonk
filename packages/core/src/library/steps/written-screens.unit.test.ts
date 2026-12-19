@@ -86,12 +86,19 @@ describe(toStepContent, () => {
     expect(convert("Pare em 12,0 Ω.").ok).toBe(false);
   });
 
-  it("rejects cards naming their destination and solver choices supplying the target", () => {
+  it("rejects practice cues and choices that give away the target", () => {
     const practice = numberLineActivity.practice;
     const groups = fixtures.categorize.fields;
     const solver = fixtures.stepSolver.fields;
 
     const cases = [
+      {
+        ...fixtures.markText,
+        practice: {
+          ...fixtures.markText.practice,
+          hints: [{ text: "Tap one word per line." }, { text: "Start with “here”." }],
+        },
+      },
       {
         ...fixtures.categorize,
         fields: {
