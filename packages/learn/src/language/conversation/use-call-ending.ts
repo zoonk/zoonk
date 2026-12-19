@@ -65,8 +65,9 @@ export function useCallEnding({
         }
 
         if (command.type === "goodbye") {
-          const { text } = cues[command.cue];
-          const channel = command.whileLearnerSpeaks ? "thinking" : cues[command.cue].channel;
+          const cue = cues[command.cue] ?? cues.goodbye;
+          const { text } = cue;
+          const channel = command.whileLearnerSpeaks ? "thinking" : cue.channel;
           sendLiveCallCue({ cue: { channel, text }, eventId: command.id, session: call.session });
         }
 
@@ -130,10 +131,12 @@ export function useCallEnding({
       progress.current = result.progress ?? progress.current;
 
       dispatch({
-        allMet: result.allMet,
+        ...(result.allMet !== undefined && {
+          allMet: result.allMet,
+          progress: Boolean(result.progress),
+        }),
         at: Date.now(),
         goodbye: result.goodbye,
-        progress: result.progress !== null,
         snapshotAt: result.snapshotAt,
         type: "checked",
       });

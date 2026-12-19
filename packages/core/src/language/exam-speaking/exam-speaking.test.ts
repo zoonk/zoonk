@@ -67,12 +67,7 @@ const TURNS = [
   { speaker: "learner" as const, text: "Creo que la mejor propuesta es crear más carriles bici." },
 ];
 
-const COMPLETION = {
-  spokenSeconds: 200,
-  timeZone: "America/Sao_Paulo",
-  turns: TURNS,
-  usedHelp: false,
-};
+const COMPLETION = { spokenSeconds: 200, timeZone: "America/Sao_Paulo", turns: TURNS };
 
 function gradeAt(band: number) {
   return vi

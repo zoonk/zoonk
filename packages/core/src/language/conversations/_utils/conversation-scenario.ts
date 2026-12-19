@@ -9,7 +9,7 @@ import { type ScenarioUnit } from "../call-writing-contract";
 import {
   type ConversationScenario,
   type SpeakingMockExam,
-  conversationScenarioSchema,
+  speakingMockScenarioSchema,
 } from "../conversation-contract";
 import { SPEAKING_MOCK_MINUTES } from "../speaking-mock-format";
 import { findUnitScenario } from "./unit-scenario";
@@ -84,7 +84,7 @@ export async function getSpeakingMockScenario({
   level: CefrLevel;
   targetLanguage: string;
   userId: string;
-}): Promise<ConversationScenario> {
+}) {
   const { data } = await generateSpeakingMockScenario({
     analytics: { contentScope: "personal", distinctId: userId, goalId },
     exam,
@@ -94,5 +94,5 @@ export async function getSpeakingMockScenario({
     targetLanguage,
   });
 
-  return checkedScenario(conversationScenarioSchema.parse(data));
+  return speakingMockScenarioSchema.parse({ ...checkedScenario(data), exam });
 }

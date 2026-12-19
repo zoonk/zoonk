@@ -20,12 +20,12 @@ import { formatClock } from "../../_utils/clock";
 import { TaskFrame } from "../../shell/task-frame";
 import { useTaskRoleNoun } from "../exam-speaking/exam-speaking-labels";
 import { CallAnnouncer, CallControls, CallTurn } from "./call-control";
-import { CallGoalCount } from "./call-goal-count";
 import { CallGoalsSheet, CallObjectives, countMetGoals } from "./call-objectives";
 import { Phrases, PhrasesSheet } from "./call-phrases";
 import { CallEndedStatus } from "./call-problem";
 import { TypedReply } from "./call-reply";
 import { CharacterRow } from "./conversation-parts";
+import { PartCount } from "./part-count";
 import { type LiveCall } from "./use-live-call";
 
 const SECONDS_PER_MINUTE = 60;
@@ -52,7 +52,7 @@ function Transcript({
       {call.turns.map((turn, index) =>
         turn.speaker === "learner" ? (
           <LearnerBubble
-            // oxlint-disable-next-line react/no-array-index-key -- Turns only grow at the end, so their position identifies them.
+            // oxlint-disable-next-line react/no-array-index-key -- Transcript bubbles are stateless and fragments have no stable ids.
             key={index}
             lang={conversation.targetLanguage}
           >
@@ -62,7 +62,7 @@ function Transcript({
         ) : (
           <p
             className="text-reading max-w-[80%] self-start leading-relaxed"
-            // oxlint-disable-next-line react/no-array-index-key -- Turns only grow at the end, so their position identifies them.
+            // oxlint-disable-next-line react/no-array-index-key -- Transcript bubbles are stateless and fragments have no stable ids.
             key={index}
             lang={conversation.targetLanguage}
           >
@@ -123,6 +123,23 @@ function LiveDot({ live }: { live: boolean }) {
   );
 }
 
+function ExamClock({ live, remaining }: { live: boolean; remaining: number | null }) {
+  const t = useExtracted();
+
+  if (remaining === null) {
+    return NO_BREAK_SPACE;
+  }
+
+  return (
+    <>
+      <LiveDot live={live} />
+      <span className="font-sans">
+        {t("{time} left", { time: formatClock(remaining * MS_PER_SECOND) })}
+      </span>
+    </>
+  );
+}
+
 function useCallProgress({
   call,
   conversation,
@@ -158,42 +175,45 @@ export function ConversationLive({
   onEnd: () => void;
 }) {
   const t = useExtracted();
-  const asideShown = useTaskAsideShown();
+  const { objectives } = conversation;
+  const test = objectives !== undefined;
+  const asideShown = useTaskAsideShown() && test;
   const [phrasesOpen, setPhrasesOpen] = useState(false);
   const { remaining, ...progress } = useCallProgress({ call, conversation });
   const { character, examTask } = conversation;
-  const showClock = call.turn !== null && !ending;
+  const showClock = test && call.turn !== null && !ending;
   const goalsTitle = examTask ? t("Your task") : t("Call goals");
 
-  const goalsMet = (
-    <CallGoalCount
-      done={countMetGoals(conversation, call.metLabels)}
-      total={conversation.objectives.length}
-    />
+  const goalsMet = test && (
+    <PartCount done={countMetGoals(conversation, call.metLabels)} total={objectives.length} />
   );
 
   const help = () => {
-    call.markHelpUsed();
-
-    if (!asideShown) {
-      setPhrasesOpen(true);
-    }
+    setPhrasesOpen(true);
   };
 
   return (
     <MessageScrollerProvider autoScroll>
       <TaskFrame
-        aside={{
-          children: (
-            <>
-              <CallObjectives conversation={conversation} met={call.metLabels} titled={false} />
-              {call.usedHelp && <Phrases conversation={conversation} />}
-            </>
-          ),
-          label: t("Call goals and phrases"),
-          meta: examTask ? undefined : goalsMet,
-          title: examTask ? undefined : goalsTitle,
-        }}
+        aside={
+          test
+            ? {
+                children: (
+                  <>
+                    <CallObjectives
+                      conversation={conversation}
+                      met={call.metLabels}
+                      titled={false}
+                    />
+                    {phrasesOpen && <Phrases conversation={conversation} />}
+                  </>
+                ),
+                label: t("Call goals and phrases"),
+                meta: examTask ? undefined : goalsMet,
+                title: examTask ? undefined : goalsTitle,
+              }
+            : undefined
+        }
         exitHref={null}
         fit="always"
         footer={
@@ -223,25 +243,17 @@ export function ConversationLive({
         headerTitle={
           <TaskHeaderTitle
             announce={false}
-            // The clock's line is kept while the call rings, so nothing moves when it connects.
             detail={
-              showClock ? (
-                <>
-                  <LiveDot live={call.phase === "live"} />
-                  <span className="font-sans">
-                    {t("{time} left", { time: formatClock(remaining * MS_PER_SECOND) })}
-                  </span>
-                </>
-              ) : (
-                NO_BREAK_SPACE
-              )
+              test ? (
+                <ExamClock live={call.phase === "live"} remaining={showClock ? remaining : null} />
+              ) : undefined
             }
             title={conversation.title}
           />
         }
         progress={showClock ? progress : undefined}
       >
-        {!asideShown && (
+        {test && !asideShown && (
           <CallGoalsSheet
             conversation={conversation}
             met={call.metLabels}

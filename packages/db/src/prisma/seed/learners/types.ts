@@ -147,7 +147,7 @@ export type SeedLanguageHistory = {
     kind: "checkpoint" | "practice";
     level: string;
     minutes: number;
-    objectivesMet: string[];
+    unitEvidence: boolean;
     spokenSeconds: number;
     feedback: Prisma.InputJsonValue;
   }[];

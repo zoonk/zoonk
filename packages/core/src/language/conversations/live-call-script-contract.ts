@@ -22,14 +22,14 @@ export const liveCallScriptSchema = z
       .object({
         checkIn: liveCallCueSchema,
         goodbye: liveCallCueSchema,
-        goodbyeDone: liveCallCueSchema,
+        goodbyeDone: liveCallCueSchema.optional(),
         noBackend: liveCallCueSchema,
         opening: liveCallCueSchema,
         typedReply: liveCallCueSchema,
       })
       .meta({
         description:
-          "`opening` once the session starts, and once more when no character transcript arrives within `timing.openingRetryMs`. `goodbye` ends the call at its talk time or after a long silence, `goodbyeDone` once the objective check says every objective is met. `checkIn` once in a silence episode. `noBackend` answers every delegation, with its delegation id. `typedReply` sends a typed reply as its `text` followed by the reply as a JSON string literal (`text + JSON.stringify(reply)`)",
+          "`opening` once the session starts, and once more when no character transcript arrives within `timing.openingRetryMs`. `goodbye` ends the call at its talk time or after a long silence, `goodbyeDone` once every part of a speaking mock is done. `checkIn` once in a silence episode. `noBackend` answers every delegation, with its delegation id. `typedReply` sends a typed reply as its `text` followed by the reply as a JSON string literal (`text + JSON.stringify(reply)`)",
         id: "LiveCallCues",
       }),
     timing: z

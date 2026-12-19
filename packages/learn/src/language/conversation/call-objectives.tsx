@@ -18,10 +18,11 @@ import { SheetHeader } from "../../_components/sheet-header";
 import { TASK_COLUMN_CLASS } from "../../_components/task-layout";
 import { ChecklistRow, ChecklistRows } from "../checklist-rows";
 import { SpeakingCard } from "../exam-speaking/speaking-card";
-import { CallGoalCount } from "./call-goal-count";
+import { PartCount } from "./part-count";
 
 export function countMetGoals(conversation: LanguageConversationView, met: string[]): number {
-  return conversation.objectives.filter((objective) => met.includes(objective.label)).length;
+  return (conversation.objectives ?? []).filter((objective) => met.includes(objective.label))
+    .length;
 }
 
 export function CallObjectives({
@@ -35,7 +36,7 @@ export function CallObjectives({
 }) {
   const t = useExtracted();
   const titleId = useId();
-  const { objectives } = conversation;
+  const { objectives = [] } = conversation;
 
   if (conversation.examTask) {
     return (
@@ -59,7 +60,7 @@ export function CallObjectives({
         <div className="flex items-center justify-between gap-3">
           <PageSectionTitle id={titleId}>{t("Call goals")}</PageSectionTitle>
           <span className="text-muted-foreground text-xs">
-            <CallGoalCount done={done} total={objectives.length} />
+            <PartCount done={done} total={objectives.length} />
           </span>
         </div>
       )}

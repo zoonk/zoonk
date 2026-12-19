@@ -3172,24 +3172,6 @@ msgctxt "marketing.B3hjRR"
 msgid "Landlord"
 msgstr "Propriétaire"
 
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.7h9deJ"
-msgid "Ask how much the rent is"
-msgstr "Demander le montant du loyer"
-
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.BvqpxD"
-msgid "Ask what the rent includes"
-msgstr "Demande ce qui est compris dans le loyer"
-
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.uoPfwm"
-msgid "Agree on a day to move in"
-msgstr "Se mettre d’accord sur une date d’emménagement"
-
 #. Encouragement after an example practice call on a public page, from the app to the learner.
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.ndMiKz"
@@ -3204,9 +3186,9 @@ msgstr "Une question complète sonne plus naturel, et dire « s’il vous plaît
 
 #. The situation of an example practice call on a public page.
 #: src/components/demo/demo-call-story.ts
-msgctxt "marketing._P135c"
-msgid "You’re visiting a flat to rent. Ask about it and agree on a day to move in."
-msgstr "Tu visites un appartement à louer. Renseigne-toi et mettez-vous d’accord sur une date d’emménagement."
+msgctxt "marketing.EsN4gR"
+msgid "You’re calling the landlord about a flat for rent."
+msgstr "Tu appelles le propriétaire pour un appartement à louer."
 
 #. The title of an example practice call on a public page.
 #: src/components/demo/demo-call-story.ts

@@ -25,12 +25,6 @@ function useCallQuestion() {
         return t("How could I approach this situation?");
       case "estimate":
         return t("Why did I get this estimate?");
-      case "missedGoal":
-        return t({
-          description:
-            "A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for.",
-          message: "Why didn’t I get every goal across?",
-        });
       case "otherWay":
         return t({
           description:

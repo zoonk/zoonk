@@ -3172,24 +3172,6 @@ msgctxt "marketing.B3hjRR"
 msgid "Landlord"
 msgstr "Wynajmujący"
 
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.7h9deJ"
-msgid "Ask how much the rent is"
-msgstr "Zapytaj, ile wynosi czynsz"
-
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.BvqpxD"
-msgid "Ask what the rent includes"
-msgstr "Zapytaj, co obejmuje czynsz"
-
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.uoPfwm"
-msgid "Agree on a day to move in"
-msgstr "Ustal dzień przeprowadzki"
-
 #. Encouragement after an example practice call on a public page, from the app to the learner.
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.ndMiKz"
@@ -3204,9 +3186,9 @@ msgstr "Pełne pytanie brzmi naturalniej, a „proszę” jest uprzejme w rozm
 
 #. The situation of an example practice call on a public page.
 #: src/components/demo/demo-call-story.ts
-msgctxt "marketing._P135c"
-msgid "You’re visiting a flat to rent. Ask about it and agree on a day to move in."
-msgstr "Oglądasz mieszkanie do wynajęcia. Zapytaj o nie i ustal dzień przeprowadzki."
+msgctxt "marketing.EsN4gR"
+msgid "You’re calling the landlord about a flat for rent."
+msgstr "Dzwonisz do właściciela mieszkania w sprawie wynajmu."
 
 #. The title of an example practice call on a public page.
 #: src/components/demo/demo-call-story.ts

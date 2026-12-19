@@ -170,8 +170,6 @@ function onMessage(message: ServerMessage, state: CallState) {
  * - production instructions: the setup's system instruction;
  * - a commentary cue (the opening, a typed reply, goodbye): a user turn that completes, which
  *   starts the character's reply as GPT-Live's commentary does;
- * - a thinking note (objective progress): a user turn that doesn't complete, sent before the
- *   learner's line so it's in context when the character answers; it starts no reply of its own;
  * - client delegation and its "nothing to look up" reply: no tools, so nothing to delegate;
  * - `store: false`: no setting; the paid tier's terms cover retention;
  * - hanging up: the server closes its socket, since Gemini has no hang-up call.
@@ -220,10 +218,7 @@ export async function openGeminiLiveCall({
 
   const sendCue = (cue: LiveCallCue) =>
     sendJson({
-      clientContent: {
-        turnComplete: cue.channel !== "thinking",
-        turns: [{ parts: [{ text: cue.text }], role: "user" }],
-      },
+      clientContent: { turnComplete: true, turns: [{ parts: [{ text: cue.text }], role: "user" }] },
     });
 
   socket.addEventListener("message", (message) => {
@@ -310,7 +305,7 @@ export async function openGeminiLiveCall({
 
   return {
     close,
-    exchange: async (cue, note) => {
+    exchange: async (cue) => {
       await waitFor(() => {
         check();
         return isQuiet();
@@ -319,10 +314,6 @@ export async function openGeminiLiveCall({
       const before = takeHeard();
       state.firstTextAt = 0;
       const sentAt = Date.now();
-
-      if (note) {
-        sendCue(note);
-      }
 
       sendCue(cue);
 

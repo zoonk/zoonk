@@ -48,7 +48,6 @@ export const conversationScenarioSchema = z.object({
     .transform((pairs) => hintPairs.safeParse(pairs).data)
     .optional(),
   hints: z.array(z.string()),
-  objectives: z.array(z.object({ description: z.string(), label: z.string() })),
   openingLine: z.string(),
   situation: z.string(),
   title: z.string(),
@@ -56,11 +55,13 @@ export const conversationScenarioSchema = z.object({
 
 export type ConversationScenario = z.infer<typeof conversationScenarioSchema>;
 
-export const speakingMockScenarioSchema = conversationScenarioSchema.extend({
+const objectives = z.array(z.object({ description: z.string(), label: z.string() }));
+const testScenarioSchema = conversationScenarioSchema.extend({ objectives });
+export const speakingMockScenarioSchema = testScenarioSchema.extend({
   exam: speakingMockExamSchema,
 });
 
-export const examSpeakingScenarioSchema = conversationScenarioSchema.extend({
+export const examSpeakingScenarioSchema = testScenarioSchema.extend({
   examTask: examTaskSnapshotSchema,
 });
 
@@ -139,7 +140,6 @@ export const languageConversationCompletionInputSchema = z
     spokenSeconds: z.int().min(0).max(MAX_SPOKEN_SECONDS),
     timeZone: answerTimeZoneSchema,
     turns: conversationTurnsSchema,
-    usedHelp: z.boolean().meta({ description: "The learner used Help" }),
   })
   .meta({ id: "LanguageConversationCompletionInput" });
 
@@ -147,9 +147,7 @@ export type LanguageConversationCompletionInput = z.infer<
   typeof languageConversationCompletionInputSchema
 >;
 
-const objectiveViewSchema = conversationScenarioSchema.shape.objectives.element.extend({
-  met: z.boolean(),
-});
+const objectiveViewSchema = objectives.element.extend({ met: z.boolean() });
 
 export const checkpointChallengeSchema = z.enum(["boss", "finalBoss", "weekly"]);
 
@@ -183,7 +181,10 @@ export const languageConversationViewSchema = z
           "True when a call requires Plus and the learner lacks it. Checkpoints require Plus, including completed results. A language unit's call, an older plan's weekly call, a practice call longer than the free plan allows and certificate exam speaking calls require Plus until completed",
       }),
     minutes: z.int().min(1).max(MAX_CALL_MINUTES),
-    objectives: z.array(objectiveViewSchema),
+    objectives: z
+      .array(objectiveViewSchema)
+      .optional()
+      .meta({ description: "The parts of a speaking mock or exam task" }),
     openingLine: z.string(),
     planned: z
       .boolean()
@@ -193,9 +194,7 @@ export const languageConversationViewSchema = z
       .object({
         brainPower: activityBrainPowerSchema,
         feedback: conversationFeedbackViewSchema.nullable(),
-        passed: z.boolean(),
         spokenSeconds: z.int(),
-        stars: z.int().min(0).max(3),
       })
       .nullable()
       .meta({
@@ -313,16 +312,15 @@ export const languageConversationObjectiveCheckSchema = z
       .boolean()
       .meta({
         description:
-          "This check read the transcript sent and found it ending with the learner and the character saying goodbye to each other: end the call without a goodbye cue, unless the learner spoke or typed after sending it. False when it found none or read nothing new",
+          "A mutual goodbye. End without another cue unless the learner spoke or typed since this check.",
       }),
-    objectivesMet: z
-      .array(z.string())
-      .meta({ description: "Labels of every objective the learner has achieved so far" }),
+    objectivesMet: z.array(z.string()).optional().describe("Exam parts completed so far"),
     progress: liveCallCueSchema
       .nullable()
+      .optional()
       .meta({
         description:
-          "Tell the character what the learner achieved, and once every objective is met to ask nothing new. Send it once the learner speaks or sends a typed reply, never into their silence, which the character would answer aloud, and drop it when the goodbye cue goes. Null when this check found nothing new or a goodbye",
+          "Exam calls only. Tell the examiner what the learner achieved, and once every objective is met to ask nothing new. Send it once the learner speaks or sends a typed reply, never into their silence, which the character would answer aloud, and drop it when the goodbye cue goes. Null when this check found nothing new or a goodbye",
       }),
   })
   .meta({ id: "LanguageConversationObjectiveCheck" });

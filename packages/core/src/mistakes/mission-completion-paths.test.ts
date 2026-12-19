@@ -1,3 +1,4 @@
+import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { auth } from "@zoonk/auth";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -128,8 +129,37 @@ async function interruptMissions({
   }
 }
 
+const VISIT = [
+  { speaker: "learner" as const, text: "¿Está disponible?" },
+  { speaker: "character" as const, text: "Sí." },
+  { speaker: "learner" as const, text: "¿Puedo verlo mañana?" },
+];
+
 describe("missions completed outside a study block", () => {
   beforeEach(async () => {
+    vi.mocked(writeConversationFeedback).mockResolvedValue({
+      data: {
+        communication: "You arranged a visit.",
+        corrections: [],
+        pronunciation: [],
+        strength: null,
+        understood: 2,
+      },
+      provenance: {
+        generatedAt: new Date().toISOString(),
+        latencyMs: 1,
+        model: "openai/gpt-6-luna",
+        promptVersion: "v-test",
+        provider: "openai",
+        requestedModel: "openai/gpt-6-luna",
+        runId: "run-test",
+        usage: {},
+      },
+      systemPrompt: "",
+      usage: undefined as never,
+      userPrompt: "",
+    });
+
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
     vi.mocked(headers).mockResolvedValue(new Headers());
   });
@@ -283,7 +313,6 @@ describe("missions completed outside a study block", () => {
           language: "en",
           level: "A2",
           minutes: 2,
-          objectivesMet: won ? RENTING_SCENARIO.objectives.map((objective) => objective.label) : [],
           scenario: RENTING_SCENARIO,
           startedAt: NOW,
           studyBlockId: block.id,
@@ -298,8 +327,7 @@ describe("missions completed outside a study block", () => {
       const input = testCallCompletionInput(row.id, {
         spokenSeconds: 30,
         timeZone: TIME_ZONE,
-        turns: [],
-        usedHelp: false,
+        turns: won ? VISIT : [],
       });
 
       const completed = await completeLanguageConversation({
@@ -365,7 +393,6 @@ describe("missions completed outside a study block", () => {
           language: "en",
           level: "A2",
           minutes: 2,
-          objectivesMet: RENTING_SCENARIO.objectives.map((objective) => objective.label),
           scenario: RENTING_SCENARIO,
           startedAt: NOW,
           studyBlockId: block.id,
@@ -380,8 +407,7 @@ describe("missions completed outside a study block", () => {
       const input = testCallCompletionInput(row.id, {
         spokenSeconds: 30,
         timeZone: TIME_ZONE,
-        turns: [],
-        usedHelp: false,
+        turns: VISIT,
       });
 
       await interruptMissions({
@@ -466,7 +492,6 @@ describe("missions completed outside a study block", () => {
         language: "en",
         level: "A2",
         minutes: 2,
-        objectivesMet: [],
         scenario: RENTING_SCENARIO,
         startedAt: NOW,
         studyBlockId: linked.id,
@@ -482,7 +507,6 @@ describe("missions completed outside a study block", () => {
       spokenSeconds: 30,
       timeZone: TIME_ZONE,
       turns: [],
-      usedHelp: false,
     });
 
     await expect(
@@ -517,7 +541,6 @@ describe("missions completed outside a study block", () => {
         language: "en",
         level: "A2",
         minutes: 2,
-        objectivesMet: ["Is it available?"],
         scenario: RENTING_SCENARIO,
         startedAt: NOW,
         targetLanguage: "es",
@@ -531,8 +554,7 @@ describe("missions completed outside a study block", () => {
     const input = testCallCompletionInput(row.id, {
       spokenSeconds: 30,
       timeZone: "UTC",
-      turns: [],
-      usedHelp: false,
+      turns: VISIT,
     });
 
     await interruptMissions({
@@ -547,7 +569,7 @@ describe("missions completed outside a study block", () => {
 
     await expect(
       prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
-    ).resolves.toMatchObject({ totalBrainPower: 10n });
+    ).resolves.toMatchObject({ totalBrainPower: 20n });
 
     const completed = await completeLanguageConversation({
       conversationId: row.id,
@@ -556,13 +578,13 @@ describe("missions completed outside a study block", () => {
     });
 
     expect(completed).toMatchObject({
-      conversation: { result: { brainPower: 10 } },
+      conversation: { result: { brainPower: 20 } },
       missionMoment: { completed: ["call"] },
       status: "completed",
     });
 
     await expect(getLanguageConversation(row.id)).resolves.toMatchObject({
-      conversation: { result: { brainPower: 10 } },
+      conversation: { result: { brainPower: 20 } },
       status: "ready",
     });
 

@@ -52,8 +52,7 @@ type LiveExchange = {
 export type LiveCallUsage = { seconds: number; inputTokens: number; outputTokens: number };
 
 export type LiveCall = {
-  /** `note` goes right after `cue`, as the app sends a check's note with the learner's reply. */
-  exchange: (cue: LiveCallCue, note?: LiveCallCue) => Promise<LiveExchange>;
+  exchange: (cue: LiveCallCue) => Promise<LiveExchange>;
   close: () => Promise<LiveCallUsage>;
 };
 
@@ -235,7 +234,7 @@ export async function openLiveCall({
 
   return {
     close,
-    exchange: async (cue, note) => {
+    exchange: async (cue) => {
       await waitFor(() => {
         check();
         return isQuiet();
@@ -245,10 +244,6 @@ export async function openLiveCall({
       state.firstTextAt = 0;
       const sentAt = Date.now();
       send(cue, null);
-
-      if (note) {
-        send(note, null);
-      }
 
       await waitFor(() => {
         check();

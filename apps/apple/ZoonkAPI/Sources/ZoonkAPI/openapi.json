@@ -6985,7 +6985,7 @@
     },
     "/language-conversations/{conversationId}": {
       "get": {
-        "description": "A live conversation: the character, the call's goals with the ones met and hints; after the call, the result with the feedback. The voice model's instructions stay on the server, which sends them when it creates the session.",
+        "description": "A live conversation: the character, the hints and any exam parts; after the call, the result with the feedback. The voice model's instructions stay on the server, which sends them when it creates the session.",
         "operationId": "getLanguageConversation",
         "security": [
           {
@@ -7079,7 +7079,7 @@
     },
     "/language-conversations/{conversationId}/completions": {
       "post": {
-        "description": "Requires the originating connectionId. A durable run claims the call's review, so it takes no new connections, hangs that connection up, then finishes the call with its transcript, help used and time spoken. The goals met are those marked during the call plus any the full transcript shows; a separate model writes feedback, kept on the call before it settles so a retry never grades it again; a review that keeps failing completes the call with result.feedback null; a won checkpoint closes the unit. A run that fails anyway returns CALL_RETRYABLE (503): send the same completion again. The response also says what the call did to the day's missions (`missionMoment`, null when it completed none). Repeating it returns the same result. A takeover cannot award feedback to the old call (CALL_TAKEN_OVER). Completion from a superseded connection returns CONVERSATION_ENDED and cannot end the current connection or write feedback.",
+        "description": "Requires the originating connectionId. A durable run claims the call's review, so it takes no new connections, hangs that connection up, then finishes the call with its transcript and time spoken. Feedback is kept before settlement so a retry never grades it again. A failed review still completes the call with null feedback. A run that fails anyway returns CALL_RETRYABLE (503): send the same completion again. The response also says what the call did to the day's missions (`missionMoment`, null when it completed none). Repeating it returns the same result. A takeover cannot award feedback to the old call (CALL_TAKEN_OVER). Completion from a superseded connection returns CONVERSATION_ENDED and cannot end the current connection or write feedback.",
         "operationId": "completeLanguageConversation",
         "security": [
           {
@@ -7609,7 +7609,7 @@
     },
     "/language-conversations/{conversationId}/objective-checks": {
       "post": {
-        "description": "Marks the call's goals while the learner talks: send what was said so far after each of the learner's turns. A separate model reads it and says which goals the learner's own words achieved; they stay met for the rest of the call. Each check reads only the turns no earlier check on the same connection read (with the exchange before them), so send the whole transcript the learner's screen holds each time, with the connection it's on: a new connection's checks read from its first turn, so a call that started over, or a screen that lost the call so far, sends only what it has. A transcript with no new turns, one sent again at once, or one past the call's live checks (about four per minute of the call) answers the goals met so far without a new check. The same check says whether the call just ended with the learner and the character saying goodbye to each other, and gives the cue that tells the character what the learner achieved. Exam tasks are never checked, and a check without open goals asks no model, so neither reports a goodbye. The call's review still checks every goal when it ends. Only while that connection is live.",
+        "description": "Checks the latest exchange for a mutual goodbye on a live connection. Speaking mocks also return parts achieved and a progress cue. Exam tasks skip the check. Each request takes the transcript so far. Repeated turns and requests beyond the call budget do not run another check.",
         "operationId": "checkLanguageConversationObjectives",
         "security": [
           {
@@ -7619,7 +7619,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Check a live conversation's goals",
+        "summary": "Check for a goodbye or speaking test progress",
         "tags": [
           "Language"
         ],
@@ -7649,7 +7649,7 @@
         },
         "responses": {
           "200": {
-            "description": "Every goal met so far, the progress cue and whether the call ended with a goodbye",
+            "description": "Mutual goodbye and any speaking test progress",
             "content": {
               "application/json": {
                 "schema": {
@@ -27540,17 +27540,12 @@
               "$ref": "#/components/schemas/LanguageConversationTurn"
             },
             "description": "What was said so far, in order, as the voice model transcribed it"
-          },
-          "usedHelp": {
-            "type": "boolean",
-            "description": "The learner used Help"
           }
         },
         "required": [
           "connectionId",
           "spokenSeconds",
-          "turns",
-          "usedHelp"
+          "turns"
         ],
         "additionalProperties": false
       },
@@ -34456,28 +34451,6 @@
               "characterName": {
                 "type": "string"
               },
-              "goals": {
-                "nullable": true,
-                "description": "What to get across; null until the unit's call is written",
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "description": {
-                      "type": "string",
-                      "description": "Why or how, in the learner's language"
-                    },
-                    "label": {
-                      "type": "string",
-                      "description": "What to get across, in `targetLanguage`"
-                    }
-                  },
-                  "required": [
-                    "description",
-                    "label"
-                  ]
-                }
-              },
               "level": {
                 "type": "string",
                 "enum": [
@@ -34514,7 +34487,6 @@
               }
             },
             "required": [
-              "goals",
               "level",
               "minutes",
               "targetLanguage",
@@ -35757,28 +35729,6 @@
             "minimum": 1,
             "maximum": 20
           },
-          "objectives": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "description": {
-                  "type": "string"
-                },
-                "label": {
-                  "type": "string"
-                },
-                "met": {
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "description",
-                "label",
-                "met"
-              ]
-            }
-          },
           "situation": {
             "type": "string"
           },
@@ -35804,7 +35754,6 @@
           "kind",
           "level",
           "minutes",
-          "objectives",
           "situation",
           "targetLanguage",
           "title"
@@ -42508,26 +42457,10 @@
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
-          "goals": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
           "level": {
             "type": "string"
           },
-          "met": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
           "rated": {
-            "nullable": true,
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "stars": {
             "nullable": true,
             "type": "integer",
             "minimum": -9007199254740991,
@@ -42544,11 +42477,8 @@
           "character",
           "conversationId",
           "endedAt",
-          "goals",
           "level",
-          "met",
           "rated",
-          "stars",
           "title"
         ]
       },
@@ -42775,6 +42705,7 @@
             "maximum": 20
           },
           "objectives": {
+            "description": "The parts of a speaking mock or exam task",
             "type": "array",
             "items": {
               "type": "object",
@@ -42832,26 +42763,16 @@
                 ],
                 "type": "object"
               },
-              "passed": {
-                "type": "boolean"
-              },
               "spokenSeconds": {
                 "type": "integer",
                 "minimum": -9007199254740991,
                 "maximum": 9007199254740991
-              },
-              "stars": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 3
               }
             },
             "required": [
               "brainPower",
               "feedback",
-              "passed",
-              "spokenSeconds",
-              "stars"
+              "spokenSeconds"
             ]
           },
           "runningMockId": {
@@ -42922,7 +42843,6 @@
           "level",
           "locked",
           "minutes",
-          "objectives",
           "openingLine",
           "result",
           "runningMockId",
@@ -42936,29 +42856,42 @@
       "LanguageCallFeedback": {
         "type": "object",
         "properties": {
-          "encouragement": {
+          "communication": {
             "type": "string"
           },
-          "improve": {
-            "nullable": true,
-            "description": "The one thing to fix, with what the learner said and a better way",
-            "type": "object",
-            "properties": {
-              "better": {
-                "type": "string"
+          "corrections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "occurrences": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "better": {
+                        "type": "string"
+                      },
+                      "said": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "better",
+                      "said"
+                    ]
+                  }
+                },
+                "why": {
+                  "type": "string"
+                }
               },
-              "said": {
-                "type": "string"
-              },
-              "why": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "better",
-              "said",
-              "why"
-            ]
+              "required": [
+                "occurrences",
+                "why"
+              ]
+            }
           },
           "kind": {
             "type": "string",
@@ -42966,44 +42899,14 @@
               "call"
             ]
           },
-          "missedGoals": {
-            "default": [],
-            "description": "A note on each goal the learner didn't reach. Empty when they reached every goal, and on calls reviewed before notes were written",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "better": {
-                  "type": "string",
-                  "description": "A line that would have reached the goal, at the call's level"
-                },
-                "label": {
-                  "type": "string",
-                  "description": "The goal's `label`, one of `objectives`"
-                },
-                "said": {
-                  "nullable": true,
-                  "description": "The learner's closest attempt, copied from one thing they said; null when nothing they said tried it",
-                  "type": "string"
-                },
-                "why": {
-                  "type": "string",
-                  "description": "What was missing, in the learner's language"
-                }
-              },
-              "required": [
-                "better",
-                "label",
-                "said",
-                "why"
-              ]
-            }
-          },
           "pronunciation": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
+                "heard": {
+                  "type": "string"
+                },
                 "respelling": {
                   "type": "string"
                 },
@@ -43015,28 +42918,24 @@
                 }
               },
               "required": [
+                "heard",
                 "respelling",
                 "tip",
                 "word"
               ]
-            },
-            "description": "Words the learner said that are often hard to say, usually none to two"
+            }
           },
-          "wentWell": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Phrases the learner said well"
+          "strength": {
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
-          "encouragement",
-          "improve",
+          "communication",
+          "corrections",
           "kind",
-          "missedGoals",
           "pronunciation",
-          "wentWell"
+          "strength"
         ]
       },
       "LanguageSpeakingMockFeedback": {
@@ -43532,6 +43431,7 @@
             "maximum": 20
           },
           "objectives": {
+            "description": "The parts of a speaking mock or exam task",
             "type": "array",
             "items": {
               "type": "object",
@@ -43589,26 +43489,16 @@
                 ],
                 "type": "object"
               },
-              "passed": {
-                "type": "boolean"
-              },
               "spokenSeconds": {
                 "type": "integer",
                 "minimum": -9007199254740991,
                 "maximum": 9007199254740991
-              },
-              "stars": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 3
               }
             },
             "required": [
               "brainPower",
               "feedback",
-              "passed",
-              "spokenSeconds",
-              "stars"
+              "spokenSeconds"
             ]
           },
           "runningMockId": {
@@ -43915,7 +43805,6 @@
           "level",
           "locked",
           "minutes",
-          "objectives",
           "openingLine",
           "result",
           "runningMockId",
@@ -44131,7 +44020,11 @@
             "$ref": "#/components/schemas/LiveCallCue"
           },
           "goodbyeDone": {
-            "$ref": "#/components/schemas/LiveCallCue"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LiveCallCue"
+              }
+            ]
           },
           "noBackend": {
             "$ref": "#/components/schemas/LiveCallCue"
@@ -44146,12 +44039,11 @@
         "required": [
           "checkIn",
           "goodbye",
-          "goodbyeDone",
           "noBackend",
           "opening",
           "typedReply"
         ],
-        "description": "`opening` once the session starts, and once more when no character transcript arrives within `timing.openingRetryMs`. `goodbye` ends the call at its talk time or after a long silence, `goodbyeDone` once the objective check says every objective is met. `checkIn` once in a silence episode. `noBackend` answers every delegation, with its delegation id. `typedReply` sends a typed reply as its `text` followed by the reply as a JSON string literal (`text + JSON.stringify(reply)`)"
+        "description": "`opening` once the session starts, and once more when no character transcript arrives within `timing.openingRetryMs`. `goodbye` ends the call at its talk time or after a long silence, `goodbyeDone` once every part of a speaking mock is done. `checkIn` once in a silence episode. `noBackend` answers every delegation, with its delegation id. `typedReply` sends a typed reply as its `text` followed by the reply as a JSON string literal (`text + JSON.stringify(reply)`)"
       },
       "LiveCallCue": {
         "type": "object",
@@ -44297,18 +44189,18 @@
         "properties": {
           "goodbye": {
             "type": "boolean",
-            "description": "This check read the transcript sent and found it ending with the learner and the character saying goodbye to each other: end the call without a goodbye cue, unless the learner spoke or typed after sending it. False when it found none or read nothing new"
+            "description": "A mutual goodbye. End without another cue unless the learner spoke or typed since this check."
           },
           "objectivesMet": {
+            "description": "Exam parts completed so far",
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "description": "Labels of every objective the learner has achieved so far"
+            }
           },
           "progress": {
+            "description": "Exam calls only. Tell the examiner what the learner achieved, and once every objective is met to ask nothing new. Send it once the learner speaks or sends a typed reply, never into their silence, which the character would answer aloud, and drop it when the goodbye cue goes. Null when this check found nothing new or a goodbye",
             "nullable": true,
-            "description": "Tell the character what the learner achieved, and once every objective is met to ask nothing new. Send it once the learner speaks or sends a typed reply, never into their silence, which the character would answer aloud, and drop it when the goodbye cue goes. Null when this check found nothing new or a goodbye",
             "allOf": [
               {
                 "$ref": "#/components/schemas/LiveCallCue"
@@ -44317,9 +44209,7 @@
           }
         },
         "required": [
-          "goodbye",
-          "objectivesMet",
-          "progress"
+          "goodbye"
         ]
       },
       "PronunciationReviews": {

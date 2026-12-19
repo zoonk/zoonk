@@ -18,70 +18,34 @@ export const PT_RENTING_CALL = {
     targetRegion: null,
     title: "Ligar para marcar uma visita",
     unit: "Alugando um apartamento",
-    usedHelp: false,
   },
   examTask: null,
   language: "pt",
-  objectives: [
-    {
-      description: "Pergunte se o apartamento ainda está disponível.",
-      label: "Is it available?",
-      met: true,
-      note: null,
-    },
-    {
-      description: "Combine um dia e um horário para visitar o apartamento.",
-      label: "Book a viewing",
-      met: false,
-      note: {
-        better: "Saturday at ten works for me.",
-        said: "Can I see it Saturday?",
-        why: "Você pediu para ver o apartamento, mas não escolheu um dos horários que a Linda ofereceu.",
-      },
-    },
-    {
-      description: "Pergunte quanto é o depósito.",
-      label: "Ask about the deposit",
-      met: true,
-      note: null,
-    },
-  ],
-  result: {
-    brainPower: 20,
-    challenge: null,
-    passed: true,
-    stars: { everyGoal: false, withoutHelp: true },
-  },
+  result: { brainPower: 20, challenge: null },
   review: {
-    encouragement: "Você perguntou do depósito com clareza.",
-    improve: {
-      better: "Is it still available?",
-      said: "It is available?",
-      why: "Em perguntas com is, o verbo vem antes do sujeito.",
-    },
+    communication: "Você perguntou do depósito com clareza.",
+    corrections: [
+      {
+        occurrences: [{ better: "Is it still available?", said: "It is available?" }],
+        why: "Em perguntas com is, o verbo vem antes do sujeito.",
+      },
+    ],
     kind: "call",
     pronunciation: [
       {
+        heard: "a valuable",
         respelling: "a-VEI-la-bou",
         tip: "A sílaba forte é VEI; o final soa como bou, sem o l forte do português.",
         word: "available",
       },
     ],
-    wentWell: ["How much is the deposit?", "Can I see it Saturday?"],
+    strength: "How much is the deposit?",
   },
   scenario: RENTING_SCENARIO,
   scope: { kind: "call" },
   version: 1,
 } satisfies CallScopeContext;
 
-/** The same call reviewed before notes were written: no note on the missed viewing. */
-export const PT_RENTING_CALL_BEFORE_NOTES = {
-  ...PT_RENTING_CALL,
-  objectives: PT_RENTING_CALL.objectives.map((objective) => ({ ...objective, note: null })),
-  review: { ...PT_RENTING_CALL.review, wentWell: ["How much is the deposit?"] },
-} satisfies CallScopeContext;
-
-/** A US learner's Spanish checkpoint call: the fix is about "ser"/"estar", the miss about the price. */
 export const EN_CAFE_CHECKPOINT = {
   call: {
     kind: "checkpoint",
@@ -92,30 +56,21 @@ export const EN_CAFE_CHECKPOINT = {
     targetRegion: null,
     title: "Order at a café",
     unit: "En la cafetería",
-    usedHelp: true,
   },
   examTask: null,
   language: "en",
-  objectives: [
-    { description: "Order a drink.", label: "Pedir una bebida", met: true, note: null },
-    { description: "Ask how much it costs.", label: "Preguntar el precio", met: false, note: null },
-  ],
-  result: {
-    brainPower: 15,
-    challenge: "boss",
-    passed: false,
-    stars: { everyGoal: false, withoutHelp: false },
-  },
+  result: { brainPower: 20, challenge: "boss" },
   review: {
-    encouragement: "You ordered your coffee clearly.",
-    improve: {
-      better: "El café está muy rico.",
-      said: "El café es muy rico.",
-      why: "For how something tastes right now, Spanish uses estar.",
-    },
+    communication: "You ordered your coffee clearly.",
+    corrections: [
+      {
+        occurrences: [{ better: "El café está muy rico.", said: "El café es muy rico." }],
+        why: "For how something tastes right now, Spanish uses estar.",
+      },
+    ],
     kind: "call",
     pronunciation: [],
-    wentWell: ["Quiero un café con leche, por favor."],
+    strength: "Quiero un café con leche, por favor.",
   },
   scenario: {
     character: { name: "Marisol", place: "Café Central", role: "barista" },
@@ -138,14 +93,13 @@ export const PT_IELTS_MOCK_CALL = {
     targetRegion: "GB",
     title: "IELTS Speaking",
     unit: null,
-    usedHelp: false,
   },
   examTask: null,
   language: "pt",
   objectives: [
-    { description: "Responda às perguntas sobre você.", label: "Part 1", met: true, note: null },
-    { description: "Fale por dois minutos sobre o tema.", label: "Part 2", met: true, note: null },
-    { description: "Discuta o tema mais a fundo.", label: "Part 3", met: true, note: null },
+    { description: "Responda às perguntas sobre você.", label: "Part 1", met: true },
+    { description: "Fale por dois minutos sobre o tema.", label: "Part 2", met: true },
+    { description: "Discuta o tema mais a fundo.", label: "Part 3", met: true },
   ],
   result: null,
   review: {
@@ -191,7 +145,6 @@ export const PT_DELE_TYPED_TASK = {
     targetRegion: null,
     title: "Valorar propuestas",
     unit: null,
-    usedHelp: false,
   },
   examTask: {
     card: {
@@ -213,12 +166,7 @@ export const PT_DELE_TYPED_TASK = {
   },
   language: "pt",
   objectives: [
-    {
-      description: "Valore as propostas e converse sobre elas.",
-      label: "Tarea 1",
-      met: true,
-      note: null,
-    },
+    { description: "Valore as propostas e converse sobre elas.", label: "Tarea 1", met: true },
   ],
   result: null,
   review: {
@@ -252,18 +200,8 @@ export const EN_TOEFL_MOCK_CALL = {
   call: { ...PT_IELTS_MOCK_CALL.call, targetRegion: null, title: "TOEFL iBT Speaking" },
   language: "en",
   objectives: [
-    {
-      description: "Repeat each sentence exactly.",
-      label: "Listen and Repeat",
-      met: true,
-      note: null,
-    },
-    {
-      description: "Answer the four questions.",
-      label: "Take an Interview",
-      met: true,
-      note: null,
-    },
+    { description: "Repeat each sentence exactly.", label: "Listen and Repeat", met: true },
+    { description: "Answer the four questions.", label: "Take an Interview", met: true },
   ],
   review: {
     criteria: [

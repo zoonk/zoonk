@@ -78,11 +78,8 @@ const pastCallSchema = z
     character: z.string(),
     conversationId: uuidSchema(),
     endedAt: z.iso.datetime(),
-    goals: z.int(),
     level: z.string(),
-    met: z.int(),
     rated: z.int().nullable(),
-    stars: z.int().nullable(),
     title: z.string(),
   })
   .meta({ id: "PastCall" });

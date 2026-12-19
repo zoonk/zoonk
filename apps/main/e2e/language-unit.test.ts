@@ -37,7 +37,7 @@ test.describe("Language unit page", () => {
 
       await page.getByRole("button", { exact: true, name: "End" }).click();
 
-      await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Call ended" })).toBeVisible();
 
       const conversation = await prisma.languageConversation.findFirstOrThrow({
         where: { kind: "practice", userId: user.id },

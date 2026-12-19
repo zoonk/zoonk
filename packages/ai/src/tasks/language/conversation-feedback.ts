@@ -19,7 +19,7 @@ import {
   type ConversationTurn,
   formatConversationTranscript,
 } from "./_utils/conversation-transcript";
-import { type MissedGoalNote, checkMissedGoalNotes } from "./_utils/missed-goal-notes";
+import { checkLearnerQuotes } from "./_utils/learner-quotes";
 import { fillRespellingRules } from "./_utils/respelling-rules";
 import taskPrompt from "./conversation-feedback.prompt.md";
 
@@ -28,72 +28,37 @@ export type { ConversationTurn } from "./_utils/conversation-transcript";
 const basePrompt = `${taskPrompt}\n${regionalFormsPrompt}`;
 
 /**
- * Flash Lite over Luna, which costs less: the learner waits on this after a call. On 10 cases × 2
- * runs (9 Dec 2026), Flash Lite answered in 1.4 s p50 against Luna's 5.0 s, with judge scores of
- * 8.96 and 9.13, at $1.58 and $0.61 per 1k. Haiku 5.5 scored 8.74 but took 9.6 s p50.
+ * conversation-feedback/open-topic-luna (19 Dec 2026, 22 cases × 2): both met the 8/18 s p50/p95
+ * budget. Luna caught 106/106 planted errors after accepting "online" in the key (105 frozen)
+ * at $0.96/1k and 3.03/10.14 s, Flash Lite 101/106 at $2.77/1k and 1.20/2.96 s. Readers favored
+ * Luna 31 to 5, but unverified major claims left 20 cases unresolved, so Flash Lite stays.
+ * Haiku caught 102/106 and Flash 3.8 exceeded the budget at 8.32/26.26 s.
  */
 const defaultModel = "google/gemini-3.5-flash-lite";
 const fallbackModels = ["openai/gpt-6-luna"] as const;
 
-/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: what went well comes before the one fix, a missed goal's note after it, and the kind line last. */
-const wentWell = z.array(z.string());
-const improve = z.object({ said: z.string(), better: z.string(), why: z.string() }).nullable();
-const hardWord = z.object({ word: z.string(), respelling: z.string(), tip: z.string() });
-const pronunciation = z.array(hardWord);
-const encouragement = z.string();
+/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: what came across comes before the corrections, and the count of understood answers comes last, after every sentence was read. */
+const occurrence = z.object({ said: z.string(), better: z.string() });
 
-type WrittenFeedback = Omit<WriteConversationFeedbackSchema, "missedGoals"> & {
-  missedGoals?: MissedGoalNote[];
-};
-
-/**
- * A note's label is one of the goals the learner missed, so the model can't name another. A call
- * with every goal reached asks for no notes at all.
- */
-function buildSchema(missed: readonly string[]): z.ZodType<WrittenFeedback> {
-  const [first, ...rest] = missed;
-
-  if (!first) {
-    return z.object({ wentWell, improve, pronunciation, encouragement });
-  }
-
-  return z.object({
-    wentWell,
-    improve,
-    missedGoals: z.array(
-      z.object({
-        label: z.enum([first, ...rest]),
-        said: z.string().nullable(),
-        better: z.string(),
-        why: z.string(),
-      }),
-    ),
-    pronunciation,
-    encouragement,
-  });
-}
+const schema = z.object({
+  communication: z.string(),
+  strength: z.string().nullable(),
+  corrections: z.array(z.object({ why: z.string(), occurrences: z.array(occurrence) })),
+  pronunciation: z.array(
+    z.object({ heard: z.string(), word: z.string(), respelling: z.string(), tip: z.string() }),
+  ),
+  understood: z.int().min(0),
+});
 /* oxlint-enable eslint/sort-keys */
 
-export type WriteConversationFeedbackSchema = {
-  encouragement: string;
-  improve: z.infer<typeof improve>;
-  missedGoals: MissedGoalNote[];
-  pronunciation: z.infer<typeof pronunciation>;
-  wentWell: string[];
-};
+export type WriteConversationFeedbackSchema = z.infer<typeof schema>;
 
 export type WriteConversationFeedbackParams = {
   addressForm?: AddressForm;
-  scenario: {
-    title: string;
-    situation: string;
-    characterName: string;
-    objectives: { description: string; label: string }[];
-  };
+  scenario: { title: string; situation: string; characterName: string };
   level: CefrLevel;
   /** Learner turns are untrusted input. */
   turns: ConversationTurn[];
-  objectivesMet: string[];
   targetLanguage: string;
   targetRegion?: string | null;
   learnerLanguage: string;
@@ -102,22 +67,6 @@ export type WriteConversationFeedbackParams = {
   reasoning?: Reasoning;
   analytics?: AiGenerationContext;
 };
-
-function formatList(values: readonly string[]): string {
-  return values.length > 0 ? values.map((value) => `- ${value}`).join("\n") : "none";
-}
-
-function formatObjective({ description, label }: { description: string; label: string }) {
-  return `"${label}": ${description}`;
-}
-
-function listMissedGoals(params: WriteConversationFeedbackParams): string[] {
-  const met = new Set(params.objectivesMet);
-
-  return params.scenario.objectives
-    .map((objective) => objective.label)
-    .filter((label) => !met.has(label));
-}
 
 function buildUserPrompt(params: WriteConversationFeedbackParams): string {
   const languages = getLanguagePromptContext({
@@ -138,10 +87,6 @@ function buildUserPrompt(params: WriteConversationFeedbackParams): string {
     CALL_TITLE: ${params.scenario.title}
     SITUATION: ${params.scenario.situation}
     CHARACTER_NAME: ${params.scenario.characterName}
-    OBJECTIVES:
-${formatList(params.scenario.objectives.map((objective) => formatObjective(objective)))}
-    OBJECTIVES_MET:
-${formatList(params.objectivesMet)}
 
 ${formatUntrustedInput({ TRANSCRIPT: transcript })}
   `;
@@ -149,12 +94,10 @@ ${formatUntrustedInput({ TRANSCRIPT: transcript })}
 
 /**
  * A text model writes it from the transcript: the voice model that played the character never
- * grades.
+ * grades. Every quote of the learner's is checked against what they said before it's shown.
  */
 export async function writeConversationFeedback(params: WriteConversationFeedbackParams) {
   const { analytics, model = defaultModel, reasoning, useFallback = true } = params;
-
-  const missed = listMissedGoals(params);
 
   const taskTemplate = fillRespellingRules({
     learnerLanguage: params.learnerLanguage,
@@ -165,7 +108,7 @@ export async function writeConversationFeedback(params: WriteConversationFeedbac
     ...params,
     template: selectPromptVariants({
       template: `${taskTemplate}\n${getAddressFormPrompt(params.addressForm)}`,
-      variants: { bilingual: !isSameLanguage(params), missedGoals: missed.length > 0 },
+      variants: { bilingual: !isSameLanguage(params) },
     }),
   });
 
@@ -184,7 +127,7 @@ export async function writeConversationFeedback(params: WriteConversationFeedbac
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object({ schema: buildSchema(missed) }),
+        output: Output.object({ schema }),
         prompt: userPrompt,
         providerOptions,
         reasoning,
@@ -193,14 +136,7 @@ export async function writeConversationFeedback(params: WriteConversationFeedbac
     task: "conversation-feedback",
   });
 
-  const { output } = result;
-
-  const data = checkMissedGoalNotes({
-    feedback: { ...output, missedGoals: output.missedGoals ?? [] },
-    objectives: params.scenario.objectives.map((objective) => objective.label),
-    objectivesMet: params.objectivesMet,
-    turns: params.turns,
-  });
+  const data = checkLearnerQuotes({ review: result.output, turns: params.turns });
 
   return { data, provenance, systemPrompt, usage: result.usage, userPrompt };
 }

@@ -152,8 +152,8 @@ type LearningEvents = {
   };
   "Conversation Finished": {
     conversation_kind: ConversationKind;
-    objectives: number;
-    objectives_met: number;
+    corrections: number;
+    understood: number;
     spoken_seconds: number;
     target_language: string;
   };

@@ -14,6 +14,7 @@ import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
 import { startWrittenCall, writeTestCall } from "./_test-utils/write-test-call";
+import { checkLanguageConversationObjectives } from "./check-language-conversation-objectives";
 import { completeLanguageConversation } from "./complete-language-conversation";
 import { findNextCallWriting, prepareSpeakingMock } from "./prepare-language-calls";
 import { startLanguageConversation } from "./start-language-conversation";
@@ -65,12 +66,7 @@ const TURNS = [
   { speaker: "learner" as const, text: "I study with friends in the library." },
 ];
 
-const COMPLETION = {
-  spokenSeconds: 120,
-  timeZone: "America/Sao_Paulo",
-  turns: TURNS,
-  usedHelp: false,
-};
+const COMPLETION = { spokenSeconds: 120, timeZone: "America/Sao_Paulo", turns: TURNS };
 
 async function examGoalFixture(reason: string) {
   const setup = await languageGoalFixture();
@@ -193,6 +189,33 @@ describe("speaking mocks", () => {
     ).resolves.toStrictEqual({ status: "notLanguage" });
 
     expect(generateSpeakingMockScenario).not.toHaveBeenCalled();
+  });
+
+  it("advances the active mock part once and keeps it when the next check fails", async () => {
+    const { goal } = await examGoalFixture("Preciso do TOEFL para o mestrado");
+    const conversationId = await startMock(goal.id);
+
+    const check = (turns: typeof TURNS) =>
+      checkLanguageConversationObjectives({
+        conversationId,
+        input: testCallCompletionInput(conversationId, { turns }),
+      });
+
+    await expect(check(TURNS.slice(0, 2))).resolves.toMatchObject({
+      check: { objectivesMet: ["Listen and Repeat"], progress: { channel: "thinking" } },
+      status: "ready",
+    });
+
+    vi.mocked(checkConversationObjectives).mockRejectedValueOnce(new Error("model down"));
+
+    await expect(check(TURNS)).resolves.toStrictEqual({
+      check: { goodbye: false, objectivesMet: ["Listen and Repeat"], progress: null },
+      status: "ready",
+    });
+
+    expect(checkConversationObjectives).toHaveBeenLastCalledWith(
+      expect.objectContaining({ objectives: [TOEFL_SCENARIO.objectives[1]] }),
+    );
   });
 
   it("scores a TOEFL mock by TOEFL criteria and stores its feedback once", async () => {

@@ -26,11 +26,7 @@ import {
   examSpeakingScenarioSchema,
   speakingMockScenarioSchema,
 } from "../conversation-contract";
-import {
-  getConversationBrainPower,
-  getConversationStars,
-  hasPassedConversation,
-} from "../conversation-rules";
+import { getConversationBrainPower } from "../conversation-rules";
 import { type LiveCallScript } from "../live-call-script-contract";
 import { buildLiveCallScript } from "./live-call-script";
 
@@ -39,6 +35,7 @@ export type ConversationRow = LanguageConversation & {
 };
 
 export type SavedScenario = ConversationScenario & {
+  objectives?: { description: string; label: string }[];
   exam: SpeakingMockExam | null;
   examTask: ExamTaskSnapshot | null;
 };
@@ -86,21 +83,13 @@ export function getCheckpointOutcome({
   row,
 }: {
   checkpointKind: CheckpointKind;
-  row: Pick<LanguageConversation, "kind" | "objectivesMet"> & { objectives: number };
+  row: Pick<LanguageConversation, "kind" | "unitEvidence">;
 }) {
   if (row.kind !== "checkpoint") {
     return null;
   }
 
-  return {
-    kind: checkpointKind,
-    passed:
-      checkpointKind === "weekly" ||
-      hasPassedConversation({
-        objectives: row.objectives,
-        objectivesMet: row.objectivesMet.length,
-      }),
-  };
+  return { kind: checkpointKind, passed: checkpointKind === "weekly" || row.unitEvidence };
 }
 
 /** A grade whose criterion the task doesn't rate has no level mark to stand against, so it's left out. */
@@ -140,13 +129,11 @@ function toFeedbackView({
 function toResult({
   checkpointKind,
   examTask,
-  objectives,
   row,
   settledBrainPower,
 }: {
   checkpointKind: CheckpointKind;
   examTask: ExamTaskView | null;
-  objectives: number;
   row: ConversationRow;
   settledBrainPower?: number;
 }): LanguageConversationView["result"] {
@@ -154,23 +141,22 @@ function toResult({
     return null;
   }
 
-  const checkpoint = getCheckpointOutcome({ checkpointKind, row: { ...row, objectives } });
+  const checkpoint = getCheckpointOutcome({ checkpointKind, row });
   const feedback = conversationFeedbackSchema.safeParse(row.feedback);
 
   return {
     brainPower:
       settledBrainPower ??
-      getConversationBrainPower({ checkpoint, objectivesMet: row.objectivesMet.length }),
+      getConversationBrainPower({
+        checkpoint,
+        spoke: row.spoke,
+        testParts:
+          row.kind === "speakingMock" || row.kind === "examSpeaking"
+            ? row.objectivesMet.length
+            : null,
+      }),
     feedback: feedback.success ? toFeedbackView({ examTask, feedback: feedback.data }) : null,
-    passed:
-      checkpoint?.passed ??
-      hasPassedConversation({ objectives, objectivesMet: row.objectivesMet.length }),
     spokenSeconds: row.spokenSeconds,
-    stars: getConversationStars({
-      objectives,
-      objectivesMet: row.objectivesMet.length,
-      usedHelp: row.usedHelp,
-    }),
   };
 }
 
@@ -276,23 +262,19 @@ export function toConversationView({
     level: row.level,
     locked: false,
     minutes: row.minutes,
-    objectives: data.objectives.map((objective) => ({
-      ...objective,
-      met: met.has(objective.label),
-    })),
+    ...(data.objectives && {
+      objectives: data.objectives.map((objective) => ({
+        ...objective,
+        met: met.has(objective.label),
+      })),
+    }),
     openingLine: data.openingLine,
     ...(row.kind === "practice" && row.studyBlockId && { planned: true }),
     ...(row.kind === "practice" &&
       !row.chapterId &&
       isJsonObject(row.scenario) &&
       isUuid(row.scenario.scenarioId) && { scenarioId: row.scenario.scenarioId }),
-    result: toResult({
-      checkpointKind,
-      examTask,
-      objectives: data.objectives.length,
-      row,
-      settledBrainPower,
-    }),
+    result: toResult({ checkpointKind, examTask, row, settledBrainPower }),
     runningMockId: null,
     situation: data.situation,
     status: row.status,

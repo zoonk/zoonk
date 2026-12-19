@@ -51,11 +51,15 @@ const PROVENANCE = {
 };
 
 const FEEDBACK = {
-  encouragement: "Muito bem!",
-  improve: { better: "Is it still available?", said: "It is available?", why: "Ordem." },
-  missedGoals: [],
+  communication: "Você perguntou se o apartamento estava livre.",
+  corrections: [
+    {
+      occurrences: [{ better: "Is it available?", said: "It is available?" }],
+      why: "Em perguntas, o verbo vem antes do sujeito.",
+    },
+  ],
   pronunciation: [],
-  wentWell: ["It is available?"],
+  strength: null,
 };
 
 const TURNS = [
@@ -125,7 +129,9 @@ async function liveCall() {
 
 describe(conversationReviewWorkflow, () => {
   beforeEach(() => {
-    vi.mocked(writeConversationFeedback).mockReset().mockResolvedValue(modelAnswer(FEEDBACK));
+    vi.mocked(writeConversationFeedback)
+      .mockReset()
+      .mockResolvedValue(modelAnswer({ ...FEEDBACK, understood: 1 }));
 
     vi.mocked(extractMemoryFacts)
       .mockReset()
@@ -152,12 +158,12 @@ describe(conversationReviewWorkflow, () => {
     vi.mocked(writeConversationFeedback).mockRejectedValueOnce(new Error("The model is busy"));
 
     const run = await start(conversationReviewWorkflow, [
-      { ...call, spokenSeconds: 20, timeZone: "UTC", turns: TURNS, usedHelp: false },
+      { ...call, spokenSeconds: 20, timeZone: "UTC", turns: TURNS },
     ]);
 
     await expect(run.returnValue).resolves.toMatchObject({ status: "completed" });
     expect(writeConversationFeedback).toHaveBeenCalledTimes(2);
-    expect(checkConversationObjectives).toHaveBeenCalledOnce();
+    expect(checkConversationObjectives).not.toHaveBeenCalled();
 
     const [conversation, events, connection] = await Promise.all([
       prisma.languageConversation.findUniqueOrThrow({ where: { id: call.conversationId } }),
@@ -180,7 +186,7 @@ describe(conversationReviewWorkflow, () => {
     vi.mocked(writeConversationFeedback).mockRejectedValue(new Error(BLOCKED_TEST_CALL));
 
     const run = await start(conversationReviewWorkflow, [
-      { ...call, spokenSeconds: 20, timeZone: "UTC", turns: TURNS, usedHelp: false },
+      { ...call, spokenSeconds: 20, timeZone: "UTC", turns: TURNS },
     ]);
 
     await expect(run.returnValue).resolves.toMatchObject({ status: "completed" });
@@ -206,7 +212,6 @@ describe(conversationReviewWorkflow, () => {
           spokenSeconds: 20,
           timeZone: "UTC",
           turns: TURNS,
-          usedHelp: false,
         },
         runs: conversationReviewRuns,
       });
@@ -228,7 +233,6 @@ describe(conversationReviewWorkflow, () => {
       spokenSeconds: 20,
       timeZone: "UTC",
       turns: [...TURNS, { speaker: "learner" as const, text: "I move to Toronto next month." }],
-      usedHelp: false,
     };
 
     const run = await start(conversationReviewWorkflow, [completion]);
@@ -315,7 +319,6 @@ describe(conversationReviewWorkflow, () => {
         spokenSeconds: 20,
         timeZone: "UTC",
         turns: TURNS,
-        usedHelp: false,
         userId: user.id,
       },
     ]);

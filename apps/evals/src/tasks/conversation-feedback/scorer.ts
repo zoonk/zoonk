@@ -1,76 +1,67 @@
+import { isDeepStrictEqual } from "node:util";
 import { type CodeCheckResult, scoreWithCodeChecks } from "@/lib/code-checked-score";
 import { type TaskCodeChecks, type TaskScorer } from "@/lib/types";
+import { checkLearnerQuotes } from "@zoonk/ai/tasks/language/_utils/learner-quotes";
 import {
   type ConversationTurn,
   type WriteConversationFeedbackSchema,
 } from "@zoonk/ai/tasks/language/conversation-feedback";
-import { normalizeString } from "@zoonk/utils/string";
 
-const MIN_WORD_COVERAGE = 0.8;
-const PUNCTUATION = /[^\p{L}\p{N}'\s]/gu;
-const EM_DASH = "—";
+function contains(text: string, alternatives: string) {
+  const words = ` ${text
+    .toLowerCase()
+    .replaceAll("’", "'")
+    .replaceAll(/[^\p{L}\p{N}']+/gu, " ")} `;
 
-function toWords(text: string): string[] {
-  return normalizeString(text.replaceAll(PUNCTUATION, " ")).split(" ").filter(Boolean);
-}
-
-function getWordCoverage({ phrase, turn }: { phrase: string[]; turn: string[] }): number {
-  const turnWords = new Set(turn);
-  return phrase.filter((word) => turnWords.has(word)).length / Math.max(phrase.length, 1);
-}
-
-function wasSaidByLearner({ phrase, turns }: { phrase: string; turns: ConversationTurn[] }) {
-  const phraseWords = toWords(phrase);
-
-  const learnerTurns = turns
-    .filter((turn) => turn.speaker === "learner")
-    .map((turn) => toWords(turn.text));
-
-  return (
-    phraseWords.length > 0 &&
-    learnerTurns.some(
-      (turn) =>
-        ` ${turn.join(" ")} `.includes(` ${phraseWords.join(" ")} `) ||
-        getWordCoverage({ phrase: phraseWords, turn }) >= MIN_WORD_COVERAGE,
-    )
-  );
+  return alternatives.split("|").some((part) => words.includes(` ${part} `));
 }
 
 function checkFeedback({
   output,
   turns,
+  planted,
+  repeated,
 }: {
   output: string;
   turns: ConversationTurn[];
+  planted: string[];
+  repeated: boolean;
 }): CodeCheckResult {
-  const feedback = JSON.parse(output) as WriteConversationFeedbackSchema;
+  const review = JSON.parse(output) as WriteConversationFeedbackSchema;
+  const checked = checkLearnerQuotes({ review, turns });
+
+  const fixes = [
+    ...checked.corrections.flatMap((item) => item.occurrences),
+    ...checked.pronunciation.map((item) => ({ better: item.word, said: item.heard })),
+  ];
 
   const checks = [
-    ...feedback.wentWell.map((phrase) => ({
-      criterion: "honesty",
-      passed: wasSaidByLearner({ phrase, turns }),
-      problem: `"Went well" phrase "${phrase}" isn't in the learner's turns.`,
-    })),
     {
-      criterion: "fix",
-      passed: !feedback.improve || wasSaidByLearner({ phrase: feedback.improve.said, turns }),
-      problem: `The fix quotes "${feedback.improve?.said}", which the learner didn't say.`,
-    },
-    ...(feedback.missedGoals ?? []).map((note) => ({
       criterion: "honesty",
-      passed: note.said === null || wasSaidByLearner({ phrase: note.said, turns }),
-      problem: `The note on "${note.label}" quotes "${note.said}", which the learner didn't say.`,
-    })),
-    ...feedback.pronunciation.map((item) => ({
-      criterion: "honesty",
-      passed: wasSaidByLearner({ phrase: item.word, turns }),
-      problem: `Pronunciation word "${item.word}" isn't in the learner's turns.`,
-    })),
-    {
-      criterion: "language",
-      passed: !output.includes(EM_DASH),
-      problem: "The feedback uses an em dash.",
+      passed: isDeepStrictEqual(review, checked),
+      problem: "A quote differs from the learner's words.",
     },
+    ...planted.map((pair) => {
+      const [said = "", better = ""] = pair.split(">");
+
+      return {
+        criterion: "fix",
+        passed: fixes.some((fix) => contains(fix.said, said) && contains(fix.better, better)),
+        problem: `Missing correction: ${pair}`,
+      };
+    }),
+    ...(planted.length === 0
+      ? [{ criterion: "fix", passed: fixes.length === 0, problem: "Corrected a clean answer." }]
+      : []),
+    ...(repeated
+      ? [
+          {
+            criterion: "fix",
+            passed: checked.corrections.some((item) => item.occurrences.length === 3),
+            problem: "The three occurrences should form one correction.",
+          },
+        ]
+      : []),
   ];
 
   const failed = checks.filter((check) => !check.passed);
@@ -93,7 +84,12 @@ function getTurns(userInput: Record<string, unknown>): ConversationTurn[] {
 }
 
 export const checkConversationFeedbackOutput: TaskCodeChecks = ({ output, testCase }) =>
-  checkFeedback({ output, turns: getTurns(testCase.userInput) });
+  checkFeedback({
+    output,
+    planted: testCase.expected as string[],
+    repeated: testCase.id === "en-a2-repeat",
+    turns: getTurns(testCase.userInput),
+  });
 
 export const scoreConversationFeedback: TaskScorer = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({

@@ -15,7 +15,11 @@ type NewConversation = {
   level: CefrLevel;
   markChanged: true;
   minutes: number;
-  scenario: ConversationScenario & { exam?: SpeakingMockExam; examTask?: ExamTaskSnapshot };
+  scenario: ConversationScenario & {
+    exam?: SpeakingMockExam;
+    examTask?: ExamTaskSnapshot;
+    objectives?: { label: string; description: string }[];
+  };
   sectionId?: string;
   studyBlockId?: string;
   targetLanguage: string;

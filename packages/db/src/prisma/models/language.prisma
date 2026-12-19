@@ -88,8 +88,8 @@ model PronunciationReview {
   @@map("pronunciation_reviews")
 }
 
-/// Neither the audio nor the transcript is saved here: the transcript only travels as the input of
-/// the runs that read the call. The tasks of one exam speaking paper share a `sectionId`.
+/// Audio and full transcripts are never stored here. Feedback can quote the learner's phrases.
+/// The tasks of one exam speaking paper share a sectionId.
 model LanguageConversation {
   id                  String                     @id @default(dbgenerated("uuidv7()")) @db.Uuid
   userId              String                     @map("user_id") @db.Uuid
@@ -123,7 +123,10 @@ model LanguageConversation {
   checkedConnectionId String?                    @map("checked_connection_id") @db.Uuid
   /// Live goal checks so far; a call gets a few per minute of it.
   objectiveChecks     Int                        @default(0) @map("objective_checks") @db.SmallInt
-  usedHelp            Boolean                    @default(false) @map("used_help")
+  /// Unused.
+  usedHelp            Boolean                    @default(false) @map("used_help") @ignore
+  spoke               Boolean                    @default(false)
+  unitEvidence        Boolean                    @default(false) @map("unit_evidence")
   spokenSeconds       Int                        @default(0) @map("spoken_seconds")
   feedback            Json?
   model               String?

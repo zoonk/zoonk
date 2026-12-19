@@ -154,7 +154,6 @@ async function readSource({
     kind: "practice",
     level,
     minutes,
-    objectives: scenario.objectives.map((item) => ({ ...item, met: false })),
     situation: scenario.situation,
     targetLanguage,
     title: scenario.title,

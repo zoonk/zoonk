@@ -114,6 +114,10 @@ export async function checkLanguageConversationObjectives({
         userId,
       });
 
+  if (!scenario.objectives) {
+    return { check: { goodbye: found.goodbye }, status: "ready" };
+  }
+
   const newlyMet = found.met;
 
   const labels =

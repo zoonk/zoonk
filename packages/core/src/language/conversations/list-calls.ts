@@ -18,7 +18,7 @@ function toPastCall(row: LanguageConversation): PastCall[] {
     return [];
   }
 
-  const { feedback, stars } = view.result;
+  const { feedback } = view.result;
   const band = feedback?.kind === "speakingMock" ? feedback.overall : null;
   const criteria = feedback?.kind === "examSpeaking" ? feedback.criteria : null;
 
@@ -30,11 +30,8 @@ function toPastCall(row: LanguageConversation): PastCall[] {
       character: view.character.name,
       conversationId: view.id,
       endedAt: row.endedAt.toISOString(),
-      goals: view.objectives.length,
       level: view.level,
-      met: view.objectives.filter((goal) => goal.met).length,
       rated: criteria?.length ?? null,
-      stars: view.exam || view.examTask ? null : stars,
       title: view.title,
     },
   ];

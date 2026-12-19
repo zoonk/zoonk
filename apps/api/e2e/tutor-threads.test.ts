@@ -114,27 +114,19 @@ function callFixture({ status, userId }: { status: "completed" | "ready"; userId
       feedback:
         status === "completed"
           ? {
-              encouragement: "You asked about the apartment.",
-              improve: null,
+              communication: "You asked about the apartment.",
+              corrections: [],
               kind: "call",
-              missedGoals: [
-                {
-                  better: "Can I see it on Saturday at ten?",
-                  label: "Book a viewing",
-                  said: "Can I see it on Saturday?",
-                  why: "Você pediu para ver, mas não combinou um horário.",
-                },
-              ],
               pronunciation: [],
-              wentWell: ["Is it still available?"],
+              strength: "Is it still available?",
             }
           : undefined,
       kind: "practice",
       language: "pt",
       level: "A2",
       minutes: 2,
-      objectivesMet: status === "completed" ? ["Is it available?"] : [],
       scenario: RENTING_SCENARIO,
+      spoke: status === "completed",
       status,
       targetLanguage: "en",
       titleSnapshot: RENTING_SCENARIO.title,
@@ -601,7 +593,7 @@ test.describe("Tutor threads beyond lessons", () => {
         api,
         context: { kind: "call" },
         path: callQuestionsPath(first.id),
-        question: "Why didn't I get every goal across?",
+        question: "What should I practice next?",
       }),
     );
 

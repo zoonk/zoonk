@@ -33,7 +33,7 @@ test("a finished unit call reopens its result after the subscription ends", asyn
 
   await page.getByRole("button", { exact: true, name: "End" }).click();
 
-  await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Call ended" })).toBeVisible();
   await expect(page.getByText(RENTING_SCENARIO.title, { exact: true })).toBeVisible();
 
   await expect(
@@ -52,7 +52,7 @@ test("a finished unit call reopens its result after the subscription ends", asyn
   await page.goto(`/checkpoint/${block.id}`);
 
   await expect(page).toHaveURL(/\/conversation\//u);
-  await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Call ended" })).toBeVisible();
 
   await page.context().close();
 });

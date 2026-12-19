@@ -29,11 +29,15 @@ const PROVENANCE = {
 };
 
 const FEEDBACK = {
-  encouragement: "Muito bem!",
-  improve: { better: "Is it still available?", said: "It is available?", why: "Ordem." },
-  missedGoals: [],
+  communication: "Você perguntou se o apartamento estava livre.",
+  corrections: [
+    {
+      occurrences: [{ better: "Is it available?", said: "It is available?" }],
+      why: "Em perguntas, o verbo vem antes do sujeito.",
+    },
+  ],
   pronunciation: [],
-  wentWell: ["Can I see it on Saturday?"],
+  strength: null,
 };
 
 const TURNS = [
@@ -78,7 +82,7 @@ function complete({
 }) {
   return completeLanguageConversation({
     conversationId,
-    input: { connectionId, spokenSeconds: 20, timeZone: "UTC", turns: TURNS, usedHelp: false },
+    input: { connectionId, spokenSeconds: 20, timeZone: "UTC", turns: TURNS },
     runs: reviewRunsInline,
   });
 }
@@ -128,7 +132,9 @@ describe("a completed call's review", () => {
         }),
       );
 
-    vi.mocked(writeConversationFeedback).mockClear().mockResolvedValue(modelAnswer(FEEDBACK));
+    vi.mocked(writeConversationFeedback)
+      .mockClear()
+      .mockResolvedValue(modelAnswer({ ...FEEDBACK, understood: 1 }));
   });
 
   afterEach(cleanupTestCalls);
@@ -172,8 +178,8 @@ describe("a completed call's review", () => {
     const claimFor = claim({ ...call, userId: call.user.id });
     const runId = `wrun_${randomUUID()}`;
 
-    await expect(claimFor(runId)).resolves.toStrictEqual({ status: "owner" });
-    await expect(claimFor(runId)).resolves.toStrictEqual({ status: "owner" });
+    await expect(claimFor(runId)).resolves.toStrictEqual({ status: "owner", test: false });
+    await expect(claimFor(runId)).resolves.toStrictEqual({ status: "owner", test: false });
 
     await expect(claimFor(`wrun_${randomUUID()}`)).resolves.toStrictEqual({
       runId,
@@ -194,24 +200,19 @@ describe("a completed call's review", () => {
     expect(claims.filter((outcome) => outcome.status === "joined")).toHaveLength(1);
   });
 
-  it("[3] completes the call without feedback, with the goals marked during it, when the review keeps failing", async () => {
+  it("[3] completes the call without feedback, with participation credit, when the review keeps failing", async () => {
     const call = await connectedCall();
-
-    await prisma.languageConversation.update({
-      data: { objectivesMet: ["Is it available?"] },
-      where: { id: call.conversationId },
-    });
 
     vi.mocked(writeConversationFeedback).mockRejectedValue(new Error("The model is down"));
 
     await expect(complete(call)).resolves.toMatchObject({
-      conversation: { result: { feedback: null }, status: "completed" },
+      conversation: { result: { brainPower: 20, feedback: null }, status: "completed" },
       status: "completed",
     });
 
     await expect(
       prisma.languageConversation.findUniqueOrThrow({ where: { id: call.conversationId } }),
-    ).resolves.toMatchObject({ feedback: null, objectivesMet: ["Is it available?"] });
+    ).resolves.toMatchObject({ feedback: null, spoke: true, unitEvidence: false });
   });
 
   it("[3] completes an exam task the candidate spoke in with its goal when its scoring keeps failing", async () => {
@@ -254,6 +255,6 @@ describe("a completed call's review", () => {
     });
 
     expect(writeConversationFeedback).toHaveBeenCalledOnce();
-    expect(checkConversationObjectives).toHaveBeenCalledOnce();
+    expect(checkConversationObjectives).not.toHaveBeenCalled();
   });
 });

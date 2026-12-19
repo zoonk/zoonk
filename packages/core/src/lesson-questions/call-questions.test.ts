@@ -23,19 +23,16 @@ import { getLessonQuestionThread } from "./get-lesson-question-thread";
 const CALL_CONTEXT = { kind: "call" } as const;
 
 const ROLE_PLAY_FEEDBACK = {
-  encouragement: "Você perguntou se o apartamento estava livre.",
-  improve: { better: "Is it still available?", said: "It is available?", why: "Ordem." },
-  kind: "call",
-  missedGoals: [
+  communication: "Você perguntou se o apartamento estava livre.",
+  corrections: [
     {
-      better: "Can I see it on Saturday at ten?",
-      label: "Book a viewing",
-      said: "Can I see it Saturday?",
-      why: "Você pediu para ver, mas não combinou um horário.",
+      occurrences: [{ better: "Is it still available?", said: "It is available?" }],
+      why: "Ordem.",
     },
   ],
-  pronunciation: [{ respelling: "a-VEI-la-bou", tip: "Acento no VEI.", word: "available" }],
-  wentWell: ["Can I see it Saturday?"],
+  kind: "call",
+  pronunciation: [],
+  strength: "Can I see it Saturday?",
 };
 
 const IELTS_FEEDBACK = {
@@ -66,8 +63,8 @@ async function finishedCall({
       endedAt: new Date(),
       feedback: feedback ?? undefined,
       goalId,
-      objectivesMet: ["Is it available?"],
       scenario: kind === "speakingMock" ? { ...RENTING_SCENARIO, exam: "ielts" } : undefined,
+      spoke: true,
       spokenSeconds: 90,
       status: "completed",
     },
@@ -85,7 +82,7 @@ function ask({
   requestId?: string;
 }) {
   return createLessonQuestion({
-    input: { context, question: "Why didn't I get every goal across?", requestId },
+    input: { context, question: "How else could I say it?", requestId },
     target: { callId, kind: "call" },
   });
 }
@@ -111,7 +108,7 @@ async function plannedGoal(userId: string, title: string) {
 }
 
 describe("questions about a call", () => {
-  it("sees a role-play's result as the learner does, with each missed goal's note, never its private notes", async () => {
+  it("sees a role-play's result as the learner does, with the learner’s quoted phrases, never its private notes", async () => {
     const user = await userFixture();
     const call = await finishedCall({ userId: user.id });
     mockSession(user.id);
@@ -119,21 +116,10 @@ describe("questions about a call", () => {
     const { snapshot } = await askedSnapshot(call.id);
 
     expect(snapshot).toMatchObject({
-      call: { kind: "practice", level: "A2", targetLanguage: "en", usedHelp: false },
+      call: { kind: "practice", level: "A2", targetLanguage: "en" },
       examTask: null,
       language: "pt",
-      objectives: [
-        { label: "Is it available?", met: true, note: null },
-        {
-          description: "Marcar uma visita",
-          label: "Book a viewing",
-          met: false,
-          note: { better: "Can I see it on Saturday at ten?", said: "Can I see it Saturday?" },
-        },
-        { label: "Ask about the deposit", met: false, note: null },
-      ],
-      result: { passed: false, stars: { everyGoal: false, withoutHelp: true } },
-      review: { kind: "call", wentWell: ["Can I see it Saturday?"] },
+      review: ROLE_PLAY_FEEDBACK,
       scenario: { character: { name: "Linda" }, openingLine: RENTING_SCENARIO.openingLine },
       scope: { kind: "call" },
     });

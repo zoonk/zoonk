@@ -5,8 +5,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
-import { callHints, scenarioSchema } from "./_utils/scenario-schema";
-import { type GenerateConversationScenarioSchema } from "./conversation-scenario";
+import { callHints, mockScenarioSchema } from "./_utils/scenario-schema";
 import { type SpeakingMockExam } from "./exam-speaking-exams";
 import ieltsPrompt from "./speaking-mock-scenario-ielts.prompt.md";
 import toeflPrompt from "./speaking-mock-scenario-toefl.prompt.md";
@@ -71,7 +70,7 @@ export async function generateSpeakingMockScenario(params: GenerateSpeakingMockS
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object({ schema: scenarioSchema }),
+        output: Output.object({ schema: mockScenarioSchema }),
         prompt: userPrompt,
         providerOptions,
         reasoning,
@@ -80,10 +79,7 @@ export async function generateSpeakingMockScenario(params: GenerateSpeakingMockS
     task: "speaking-mock-scenario",
   });
 
-  const data: GenerateConversationScenarioSchema = {
-    ...result.output,
-    ...callHints(result.output.hints),
-  };
+  const data = { ...result.output, ...callHints(result.output.hints) };
 
   return { data, provenance, systemPrompt, usage: result.usage, userPrompt };
 }
