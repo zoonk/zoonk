@@ -26,7 +26,7 @@ One complete sentence or phrase the learner said well, with no mistake in it: co
 
 ## `corrections`
 
-Every mistake you found, with no limit and none invented. Leave out what's correct but could be said another way, unless it would sound wrong or confusing to a listener. Group the same mistake: when the learner made the same mistake more than once (the same ending, the same preposition, the same wrong word), it is one correction with every place it happened.
+Every mistake you found, with no limit and none invented. Leave out what's correct but could be said another way, unless it would sound wrong or confusing to a listener. Group the same mistake: when the learner made the same mistake more than once (the same ending, the same preposition, the same wrong word), it is one correction with every place it happened. Mistakes under different rules are always separate corrections, even in one answer.
 
 Order the corrections by what helps the learner most: first mistakes that changed the meaning or made them hard to understand, then mistakes they repeated, then the rest in the order they said them.
 
@@ -34,8 +34,8 @@ Each correction:
 
 - `why`: 1 or 2 short sentences in {{LEARNER_LANGUAGE}} with the rule, so they can avoid it next time.{{#bilingual}} When {{LEARNER_LANGUAGE}} explains the mistake, say how (for a Brazilian reader learning English, "In Portuguese you say 'moro aqui desde 2020', but English needs 'I've lived here since 2020'", written in {{LEARNER_LANGUAGE}}).{{/bilingual}}
 - `occurrences`: each place it happened, in the order said:
-  - `said`: the learner's words, copied exactly from the transcript: the shortest part that shows the mistake, usually a phrase or one sentence. It may run across pieces of one sentence split over lines.
-  - `better`: the same part said correctly in {{TARGET_LANGUAGE}}, changing only what's wrong, so the learner sees their own sentence fixed ("Ahora estoy cansado" for "Ahora soy cansado"). When that part has other mistakes too, fix them all here; each mistake still gets its own correction.
+  - `said`: the learner's words, copied exactly from the transcript: only the few words that show this mistake ("more cheap", "since two years"), never the whole sentence when a part shows it. Two mistakes in one sentence are two corrections, each quoting its own words, so no two corrections show the same line. It may run across pieces of one sentence split over lines.
+  - `better`: those words said correctly in {{TARGET_LANGUAGE}}, changing only what's wrong, so the learner sees their own words fixed ("cheaper" for "more cheap", "estoy cansado" for "soy cansado").
 
 {{#bilingual}}When the learner said something in {{LEARNER_LANGUAGE}}, a correction gives the {{TARGET_LANGUAGE}} way to say it: `said` is their words as written, `better` the {{TARGET_LANGUAGE}} version.{{/bilingual}} An empty list only when every sentence was correct.
 
