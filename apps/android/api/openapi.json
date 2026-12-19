@@ -41435,12 +41435,19 @@
       "ActivityExpectedSelection": {
         "type": "object",
         "properties": {
+          "count": {
+            "description": "Number of distinct selections required when any subset of this size is correct",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
           "ids": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "The ids to select, in any order"
+            "description": "Accepted ids in any order. All are required when count is absent."
           },
           "kind": {
             "type": "string",
@@ -41537,6 +41544,20 @@
         "additionalProperties": false
       },
       "ActivityReadings": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SheetReadings"
+          },
+          {
+            "$ref": "#/components/schemas/MapRegionReadings"
+          },
+          {
+            "$ref": "#/components/schemas/ActivityReadingsUnknown"
+          }
+        ],
+        "type": "object"
+      },
+      "SheetReadings": {
         "type": "object",
         "properties": {
           "amounts": {
@@ -41568,7 +41589,8 @@
             "type": "string",
             "enum": [
               "sheet"
-            ]
+            ],
+            "x-zoonk-closed-enum": true
           },
           "remainder": {
             "type": "number"
@@ -41587,6 +41609,36 @@
           "remainder",
           "total",
           "unit"
+        ],
+        "additionalProperties": false
+      },
+      "MapRegionReadings": {
+        "type": "object",
+        "properties": {
+          "correct": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mapExplorer"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "picked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "correct",
+          "kind",
+          "picked"
         ],
         "additionalProperties": false
       },
@@ -74306,6 +74358,23 @@
         ],
         "type": "object"
       },
+      "ActivityReadingsUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "sheet",
+              "mapExplorer",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string",
+            "x-zoonk-unknown-tag": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "LanguageLevelTestPreparing": {
         "type": "object",
         "properties": {
@@ -79108,7 +79177,7 @@
                 "description": "Aim for 60 characters or fewer."
               },
               "places": {
-                "minItems": 2,
+                "minItems": 0,
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -79149,6 +79218,59 @@
                   "additionalProperties": false
                 },
                 "description": "Aim for 8 or fewer."
+              },
+              "target": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 5
+                  },
+                  "ids": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    }
+                  },
+                  "legend": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "category": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "count",
+                  "ids"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
@@ -84847,7 +84969,7 @@
                 "description": "Aim for 60 characters or fewer."
               },
               "places": {
-                "minItems": 2,
+                "minItems": 0,
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -84888,6 +85010,59 @@
                   "additionalProperties": false
                 },
                 "description": "Aim for 8 or fewer."
+              },
+              "target": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 5
+                  },
+                  "ids": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    }
+                  },
+                  "legend": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "category": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "count",
+                  "ids"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
@@ -91185,7 +91360,7 @@
                 "description": "Aim for 60 characters or fewer."
               },
               "places": {
-                "minItems": 2,
+                "minItems": 0,
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -91226,6 +91401,59 @@
                   "additionalProperties": false
                 },
                 "description": "Aim for 8 or fewer."
+              },
+              "target": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 5
+                  },
+                  "ids": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    }
+                  },
+                  "legend": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "category": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "count",
+                  "ids"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [

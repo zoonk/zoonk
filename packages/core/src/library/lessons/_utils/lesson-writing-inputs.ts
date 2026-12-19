@@ -187,7 +187,9 @@ export function toWritingContext(inputs: LessonWritingInputs): LessonWritingCont
     shortAnswers: inputs.shortAnswers,
     sources: inputs.sources.length > 0 ? formatMaterialPages(inputs.sources) : undefined,
     spec: inputs.spec,
-    thematicMaps: inputs.spec.screens.some((screen) => screen.visualKind === "map")
+    thematicMaps: inputs.spec.screens.some(
+      (screen) => screen.visualKind === "map" || screen.activityTemplate === "mapExplorer",
+    )
       ? formatThematicMapIds()
       : undefined,
     usedSituations: inputs.usedSituations,

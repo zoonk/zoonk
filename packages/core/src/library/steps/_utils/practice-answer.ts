@@ -1,6 +1,10 @@
 import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
 import { getActivityExpected } from "../../activities/activity-expected";
-import { type ActivityStepContent } from "../../activities/activity-templates";
+import {
+  type ActivityContentFor,
+  type ActivityStepContent,
+} from "../../activities/activity-templates";
+import { mapRegions, regionName } from "../../activities/map-regions";
 import { practicePromptProblem } from "../../quality/_utils/reading-level";
 
 function numbers(text: string, locale: string) {
@@ -61,6 +65,38 @@ function choiceProblem(content: ActivityStepContent, locale: string): string | n
   return null;
 }
 
+function mapAnswerProblem({
+  content,
+  lines,
+  locale,
+}: {
+  content: ActivityContentFor<"mapExplorer">;
+  lines: string[];
+  locale: string;
+}) {
+  const { baseMapId, target } = content.fields;
+
+  if (!target) {
+    return null;
+  }
+
+  const names = new Intl.DisplayNames([locale], { type: "region" });
+  const given = ` ${words(content.prompt)} `;
+
+  const answers = mapRegions(baseMapId)
+    .flatMap((region) =>
+      target.ids.includes(region.id) ? [region.name, regionName(region, names)] : [],
+    )
+    .map((name) => ` ${words(name)} `)
+    .filter((name) => !given.includes(name));
+
+  if (lines.some((line) => answers.some((name) => ` ${words(line)} `.includes(name)))) {
+    return "practice: Keep the correct region out of hints and bridge unless it is the stated target.";
+  }
+
+  return null;
+}
+
 export function practiceAnswerProblem({
   content,
   locale,
@@ -87,7 +123,7 @@ export function practiceAnswerProblem({
   ];
 
   if (check.kind !== "numeric" && check.kind !== "choice") {
-    return null;
+    return content.template === "mapExplorer" ? mapAnswerProblem({ content, lines, locale }) : null;
   }
 
   const choice = check.kind === "choice" ? check.options.find((option) => option.isCorrect) : null;

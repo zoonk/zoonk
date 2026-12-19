@@ -31,3 +31,4 @@ export const activityContentFixtures = {
 export { engineModeFixtures } from "./activity-contents/engine-modes";
 export { programInputFixtures } from "./activity-contents/program-input";
 export { sandboxCodeRunnerFixtures } from "./activity-contents/sandbox-code-runners";
+export { regionPractice } from "./activity-contents/society-reasoning";

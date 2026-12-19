@@ -10,6 +10,7 @@ import {
 import { getActivityExpected } from "../library/activities/activity-expected";
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
 import { type ActivityReadings } from "../library/activities/activity-schemas";
+import { readRegions } from "../library/activities/map-regions";
 import { matchActivityCredit } from "../library/activities/match-attempts";
 import { timelineOrder } from "../library/activities/templates/_utils/timeline";
 import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-schema";
@@ -91,6 +92,19 @@ function gradeActivityChoice({
   };
 }
 
+function regionSubmission({
+  answer,
+  step,
+}: Grade<"activity"> & { step: PlayableTeachingStepOf<"activity"> }) {
+  return step.content.template === "mapExplorer" && step.content.fields.target
+    ? readRegions({
+        answer: answer.answer,
+        baseMapId: step.content.fields.baseMapId,
+        target: step.content.fields.target,
+      })
+    : null;
+}
+
 function gradeActivity({
   answer,
   language,
@@ -122,6 +136,12 @@ function gradeActivity({
     return null;
   }
 
+  const map = regionSubmission({ answer, step });
+
+  if (map && !map.complete) {
+    return null;
+  }
+
   const credit = matchActivityCredit(step.content, answer.answer);
   const isCorrect = credit !== null || checkActivityAnswer(step.content, answer.answer);
 
@@ -133,6 +153,7 @@ function gradeActivity({
       feedback: check.explanation,
       isCorrect,
       ...(credit && { score: credit.score }),
+      ...(map && { readings: map.readings }),
     };
   }
 

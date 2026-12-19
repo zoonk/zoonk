@@ -56,7 +56,8 @@ type FieldsRule<TFields> = boolean | ((fields: TFields) => boolean);
 
 /** The published cells of a confirmed table, in the order `count` lists the values they fill. */
 export type DrawnCells = {
-  cells: readonly (DataObservation & { value: number })[];
+  cells: readonly DataObservation[];
+  language: string;
   unit: string | null;
 };
 

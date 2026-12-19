@@ -43,6 +43,9 @@ type LessonWriterInput = Omit<
 function toInput(input: Omit<LessonWriterInput, "activityTemplates">): LessonWriterInput {
   return {
     ...input,
+    ...(input.spec.screens.some((screen) => screen.activityTemplate === "mapExplorer") && {
+      thematicMaps: formatThematicMapIds(),
+    }),
     activityTemplates: describeActivityTemplates(
       input.spec.screens.flatMap((screen) => screen.activityTemplate ?? []),
     ),

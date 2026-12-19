@@ -74,7 +74,28 @@ function fieldIssues(
 ): ActivityIssue[] {
   const problem = runnerLanguageProblem({ before, content });
 
+  const map = content.template === "mapExplorer" ? content.fields.target : undefined;
+  const source = content.data && "source" in content.data ? content.data.drawnFrom : null;
+
   return [
+    ...(map && (!("practice" in content) || !content.practice || content.image)
+      ? [
+          issue(
+            "invalidSchema",
+            "practice",
+            "A map target needs a practice without a separate picture.",
+          ),
+        ]
+      : []),
+    ...(map?.legend && (!source || source.observations.length !== map.legend.length)
+      ? [
+          issue(
+            "missingDataSource",
+            "data",
+            "Draw every region value or class from a confirmed table.",
+          ),
+        ]
+      : []),
     ...(problem ? [issue("inconsistentFields", "fields.language", problem)] : []),
     ...dataIssues(template, content),
     ...formulaIssues(template, content.fields),
