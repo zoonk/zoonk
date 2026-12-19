@@ -117,7 +117,39 @@ const CONFINED_ELECTRON = {
     "A energia mínima aumenta. A onda precisa variar mais para caber no espaço menor, mesmo sem aquecimento.",
 };
 
+const WRITING_REVISION = {
+  keyPoints: [
+    "Sua frase diz qual informação você precisa: se o acesso às pastas compartilhadas vai parar.",
+    "Sua frase liga a dúvida à manutenção dos computadores.",
+    "Sua frase pergunta, sem pedir que Rosana adie a manutenção ou mude algo.",
+    "The learner has already done what this suggestion asks in their answer: Experimente escrever a mesma dúvida como uma pergunta direta e compare as duas versões.",
+  ],
+  language: "pt",
+  question:
+    "Para Rosana, colega da equipe de tecnologia. Os computadores vão passar por manutenção. Você quer saber se o acesso às pastas compartilhadas vai ser interrompido durante a manutenção.\nEscreva a abertura para Rosana",
+  sampleAnswer:
+    "Primeira frase depois da saudação: Quero confirmar se a manutenção dos computadores vai interromper o acesso às pastas compartilhadas.",
+};
+
 export const TEST_CASES: TestCase<GradeTypedAnswerExpected, GradeTypedAnswerInput>[] = [
+  {
+    expected: { isCorrect: true, keyPoints: [true, true, true, true] },
+    id: "pt-writing-direct-question-1",
+    userInput: {
+      ...WRITING_REVISION,
+      answer:
+        "Primeira frase depois da saudação: Durante a manutenção dos computadores, vamos conseguir acessar as pastas compartilhadas?",
+    },
+  },
+  {
+    expected: { isCorrect: true, keyPoints: [true, true, true, true] },
+    id: "pt-writing-direct-question-3",
+    userInput: {
+      ...WRITING_REVISION,
+      answer:
+        "Primeira frase depois da saudação: O acesso às pastas compartilhadas continuará disponível durante a manutenção?",
+    },
+  },
   {
     expected: { isCorrect: true, keyPoints: null },
     id: "en-scientific-notation-code-match",
