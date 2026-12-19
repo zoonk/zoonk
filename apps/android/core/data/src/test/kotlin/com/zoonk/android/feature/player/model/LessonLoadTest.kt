@@ -13,6 +13,20 @@ import org.junit.Test
 
 class LessonLoadTest {
     @Test
+    fun anExplorationOrANewerCheckLeavesTheRestOfTheLessonPlayable() {
+        val sheet =
+            """
+            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity",
+             "content":{"template":"sheet","prompt":"Split","check":{"kind":"explore","explanation":"Total"},
+             "practice":{"bridge":{"title":"Try","text":"Budget"},"hints":[{"text":"A"},{"text":"B"}]},
+             "fields":{"rows":[{"id":"rent","label":"Rent","initial":20},
+             {"id":"food","label":"Food","initial":0,"edit":{"min":0,"max":20,"step":1}}],"total":30,"unit":"BRL"}}}
+            """.trimIndent()
+        assertOpensWithPlaceholder(sheet)
+        assertOpensWithPlaceholder(sheet.replace("explore", "future"))
+    }
+
+    @Test
     fun aLessonWithAnUnknownStepKindOpensWithAPlaceholder() {
         val placeholder = assertOpensWithPlaceholder("""{"kind":"futureQuestion","id":"$UNSUPPORTED_ID","position":1}""")
         assertEquals(StepKind.Unsupported, placeholder.kind)

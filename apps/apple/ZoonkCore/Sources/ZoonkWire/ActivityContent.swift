@@ -150,8 +150,11 @@ public enum ActivityCheck: Codable, Hashable, Sendable {
         explanation: try container.decode(String.self, forKey: .explanation),
         inputs: try container.decodeIfPresent([Input].self, forKey: .inputs),
         output: try container.decodeIfPresent(String.self, forKey: .output))
-    default:
+    case "interaction":
       self = .interaction(explanation: try container.decode(String.self, forKey: .explanation))
+    default:
+      throw DecodingError.dataCorruptedError(
+        forKey: .kind, in: container, debugDescription: "Unsupported activity check")
     }
   }
 

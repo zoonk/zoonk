@@ -101,6 +101,14 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
         listening: try container.decodeIfPresent(LanguageExercise.self, forKey: .listening))
     case "activity":
       var activity = try container.decode(ActivityStepContent.self, forKey: .content)
+      if activity.template == "sheet"
+        || (activity.payload["practice"] != nil
+          && ["formulaModel", "unitCircle", "distributionExplorer"].contains(activity.template)
+          && activity.payload["check"]?["kind"] == .string("numeric"))
+      {
+        content = .unsupported
+        return
+      }
       activity.minTolerance = try container.decodeIfPresent(
         ActivityCheck.Tolerance.self, forKey: .minTolerance)
       activity.roundedAnswer = try container.decodeIfPresent(

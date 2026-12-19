@@ -3,6 +3,21 @@ import XCTest
 @testable import ZoonkCore
 
 final class LessonPlayerStateTests: XCTestCase {
+  func testNewPracticeDoesNotPreventOpeningOlderScreens() throws {
+    let json = """
+      [{"kind":"activity","position":0,"id":"old","content":{"template":"codeRunner",
+        "prompt":"Run","fields":{},"check":{"kind":"interaction","explanation":"Output"}}},
+       {"kind":"activity","position":1,"id":"new","content":{"template":"sheet",
+        "prompt":"Split","fields":{},"check":{"kind":"explore","explanation":"Total"},
+        "practice":{"bridge":{"title":"Try","text":"Budget"},"hints":[{"text":"A"},{"text":"B"}]}}},
+       {"kind":"activity","position":2,"id":"future","content":{"template":"codeRunner",
+        "prompt":"Run","fields":{},"check":{"kind":"future","explanation":"Output"}}}]
+      """
+    let steps = try JSONDecoder().decode([LessonStep].self, from: Data(json.utf8))
+    XCTAssertEqual(steps.map(\.kind), [.activity, .unsupported, .unsupported])
+    XCTAssertEqual(steps.map(\.id), ["old", "new", "future"])
+  }
+
   func testALateRunsFirstMissSurvivesCheckingAPreservedCorrectDraft() throws {
     var state = LessonPlayerState(lessonId: "lesson", steps: try lessonSteps())
     state.continueLesson()

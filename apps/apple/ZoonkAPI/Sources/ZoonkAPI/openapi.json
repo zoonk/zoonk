@@ -28003,6 +28003,12 @@
               "$ref": "#/components/schemas/LessonPlaceMissing"
             }
           },
+          "round": {
+            "description": "Zero for a first visit, one for the end-of-lesson retry.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          },
           "samples": {
             "maxItems": 100,
             "type": "array",
@@ -28018,6 +28024,16 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "description": "The furthest screen reached in the lesson"
+          },
+          "view": {
+            "description": "The view within a practice. A debrief needs a saved submission.",
+            "type": "string",
+            "enum": [
+              "bridge",
+              "exercise",
+              "debrief",
+              "__unknown_api_value__"
+            ]
           }
         },
         "required": [
@@ -28162,7 +28178,7 @@
             "type": "string"
           },
           "usedHelp": {
-            "description": "The learner saw the explanation first (\"Explain first\") before answering",
+            "description": "The learner saw a hint or explanation before answering",
             "type": "boolean"
           }
         },
@@ -28210,6 +28226,22 @@
           }
         ],
         "type": "object"
+      },
+      "ActivityNamedValue": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Z_a-z]\\w*$"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "value"
+        ]
       },
       "ActivityHintRequest": {
         "type": "object",
@@ -39923,7 +39955,7 @@
         "properties": {
           "checked": {
             "type": "boolean",
-            "description": "False when no answer was graded. In mistake practice an explicit reveal counts as a practice step with an answerId. A typed answer past the grading limit (with a sample answer) or an answer to a screen corrected during the run (without a sample answer) is not recorded."
+            "description": "False when no answer was graded. A completed exploration or revealed practice is saved without a score. In mistake practice an explicit reveal counts as a practice step with an answerId. A typed answer past the grading limit (with a sample answer) or an answer to a screen corrected during the run (without a sample answer) is not recorded."
           },
           "correctAnswer": {
             "nullable": true,
@@ -39987,6 +40019,13 @@
                 "text"
               ]
             }
+          },
+          "readings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityReadings"
+              }
+            ]
           },
           "savedMistake": {
             "type": "boolean",
@@ -40553,6 +40592,12 @@
       "ActivityExpectedNumeric": {
         "type": "object",
         "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityNamedValue"
+            }
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -40566,6 +40611,59 @@
         "required": [
           "kind",
           "value"
+        ]
+      },
+      "ActivityReadings": {
+        "type": "object",
+        "properties": {
+          "amounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityNamedValue"
+            }
+          },
+          "derived": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ]
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sheet",
+              "__unknown_api_value__"
+            ]
+          },
+          "remainder": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amounts",
+          "derived",
+          "kind",
+          "remainder",
+          "total",
+          "unit"
         ]
       },
       "SpokenWordResult": {
@@ -45781,6 +45879,9 @@
             "$ref": "#/components/schemas/ActivityCheckChoice"
           },
           {
+            "$ref": "#/components/schemas/ActivityCheckExplore"
+          },
+          {
             "$ref": "#/components/schemas/ActivityCheckInteraction"
           },
           {
@@ -45824,6 +45925,53 @@
           "table"
         ],
         "description": "The confirmed table and its cells the values were copied from, in the order the template lists its values"
+      },
+      "ActivityPractice": {
+        "type": "object",
+        "properties": {
+          "bridge": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^\\r\\n]+$",
+                "description": "Aim for 40 characters or fewer."
+              }
+            },
+            "required": [
+              "text",
+              "title"
+            ]
+          },
+          "hints": {
+            "minItems": 2,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 240 characters or fewer."
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          }
+        },
+        "required": [
+          "bridge",
+          "hints"
+        ]
       },
       "KeyboardTarget": {
         "oneOf": [
@@ -46027,7 +46175,7 @@
         "properties": {
           "checked": {
             "type": "boolean",
-            "description": "False when no answer was graded. In mistake practice an explicit reveal counts as a practice step with an answerId. A typed answer past the grading limit (with a sample answer) or an answer to a screen corrected during the run (without a sample answer) is not recorded."
+            "description": "False when no answer was graded. A completed exploration or revealed practice is saved without a score. In mistake practice an explicit reveal counts as a practice step with an answerId. A typed answer past the grading limit (with a sample answer) or an answer to a screen corrected during the run (without a sample answer) is not recorded."
           },
           "correctAnswer": {
             "nullable": true,
@@ -46091,6 +46239,13 @@
                 "text"
               ]
             }
+          },
+          "readings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityReadings"
+              }
+            ]
           },
           "savedMistake": {
             "type": "boolean",
@@ -66150,6 +66305,9 @@
                 "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerNotes"
               },
               {
+                "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerInputs"
+              },
+              {
                 "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerNumeric"
               },
               {
@@ -66418,6 +66576,30 @@
         ],
         "additionalProperties": false
       },
+      "LessonStepAnswerActivityAnswerInputs": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityNamedValue"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "inputs"
+            ]
+          }
+        },
+        "required": [
+          "inputs",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
       "LessonStepAnswerActivityAnswerNumeric": {
         "type": "object",
         "properties": {
@@ -66520,7 +66702,7 @@
           "kind"
         ],
         "additionalProperties": false,
-        "description": "The learner asked for the working solution of a code runner or SQL playground instead of answering; graded as a miss"
+        "description": "The learner requested a solution. Unscored on a practice, a miss on older code and SQL activities."
       },
       "LessonStepAnswerActivityAnswerRhythm": {
         "type": "object",
@@ -73582,6 +73764,9 @@
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentBeforeAfter"
               },
               {
+                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentSheet"
+              },
+              {
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentUnknown"
               }
             ],
@@ -73936,6 +74121,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -74054,6 +74246,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -74126,6 +74325,13 @@
             "required": [
               "alt",
               "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
             ]
           },
           "prompt": {
@@ -74444,6 +74650,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -74598,6 +74811,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -74712,6 +74932,13 @@
             "required": [
               "alt",
               "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
             ]
           },
           "prompt": {
@@ -74921,6 +75148,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -75022,6 +75256,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -75094,6 +75335,13 @@
             "required": [
               "alt",
               "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
             ]
           },
           "prompt": {
@@ -75562,6 +75810,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -75776,6 +76031,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -75925,6 +76187,13 @@
             "required": [
               "alt",
               "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
             ]
           },
           "prompt": {
@@ -76147,6 +76416,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -76230,6 +76506,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -76305,6 +76588,13 @@
             "required": [
               "alt",
               "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
             ]
           },
           "prompt": {
@@ -76718,6 +77008,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -76853,6 +77150,13 @@
             "required": [
               "alt",
               "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
             ]
           },
           "prompt": {
@@ -77054,6 +77358,13 @@
             "required": [
               "alt",
               "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
             ]
           },
           "prompt": {
@@ -77277,6 +77588,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -77349,6 +77667,13 @@
             "required": [
               "alt",
               "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
             ]
           },
           "prompt": {
@@ -77453,20 +77778,7 @@
                   "minItems": 1,
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "name": {
-                        "type": "string",
-                        "pattern": "^[A-Z_a-z]\\w*$"
-                      },
-                      "value": {
-                        "type": "number"
-                      }
-                    },
-                    "required": [
-                      "name",
-                      "value"
-                    ]
+                    "$ref": "#/components/schemas/ActivityNamedValue"
                   }
                 },
                 "output": {
@@ -77697,6 +78009,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -77832,6 +78151,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -77946,6 +78272,13 @@
             "required": [
               "alt",
               "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
             ]
           },
           "prompt": {
@@ -78074,6 +78407,13 @@
             "required": [
               "alt",
               "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
             ]
           },
           "prompt": {
@@ -78243,6 +78583,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -78376,6 +78723,13 @@
             "required": [
               "alt",
               "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
             ]
           },
           "prompt": {
@@ -78513,6 +78867,13 @@
             "required": [
               "alt",
               "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
             ]
           },
           "prompt": {
@@ -78664,6 +79025,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -78795,6 +79163,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -78890,6 +79265,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -78976,6 +79358,13 @@
             "required": [
               "alt",
               "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
             ]
           },
           "prompt": {
@@ -79074,6 +79463,13 @@
             "required": [
               "alt",
               "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
             ]
           },
           "prompt": {
@@ -79257,6 +79653,13 @@
               "prompt"
             ]
           },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
           "prompt": {
             "type": "string",
             "minLength": 1,
@@ -79266,6 +79669,176 @@
             "type": "string",
             "enum": [
               "beforeAfter"
+            ]
+          }
+        },
+        "required": [
+          "check",
+          "fields",
+          "prompt",
+          "template"
+        ]
+      },
+      "PlayableLibraryStepActivityContentSheet": {
+        "type": "object",
+        "properties": {
+          "check": {
+            "$ref": "#/components/schemas/ActivityCheck"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "derived": {
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    },
+                    "periods": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true,
+                      "maximum": 1000
+                    },
+                    "row": {
+                      "type": "string",
+                      "pattern": "^[A-Z_a-z]\\w*$"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "periods",
+                    "row"
+                  ]
+                }
+              },
+              "rows": {
+                "minItems": 2,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "edit": {
+                      "type": "object",
+                      "properties": {
+                        "max": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000000000
+                        },
+                        "min": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000000000
+                        },
+                        "step": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000000000
+                        }
+                      },
+                      "required": [
+                        "max",
+                        "min",
+                        "step"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Z_a-z]\\w*$"
+                    },
+                    "initial": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000000000
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 40 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "initial",
+                    "label"
+                  ]
+                }
+              },
+              "total": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "unit": {
+                "type": "string",
+                "pattern": "^(?:number|[A-Z]{3})$",
+                "description": "number or a three-letter currency code"
+              }
+            },
+            "required": [
+              "rows",
+              "total",
+              "unit"
+            ]
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 160 characters or fewer."
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "parts": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 80 characters or fewer."
+                }
+              }
+            },
+            "required": [
+              "alt",
+              "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "sheet"
             ]
           }
         },
@@ -79313,6 +79886,7 @@
               "notationPlayer",
               "rhythmTapper",
               "beforeAfter",
+              "sheet",
               "__unknown_api_union_tag__"
             ],
             "type": "string"
@@ -83101,20 +83675,7 @@
                   "minItems": 1,
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "name": {
-                        "type": "string",
-                        "pattern": "^[A-Z_a-z]\\w*$"
-                      },
-                      "value": {
-                        "type": "number"
-                      }
-                    },
-                    "required": [
-                      "name",
-                      "value"
-                    ]
+                    "$ref": "#/components/schemas/ActivityNamedValue"
                   }
                 },
                 "output": {
@@ -87277,20 +87838,7 @@
           "inputs": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "pattern": "^[A-Z_a-z]\\w*$"
-                },
-                "value": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "name",
-                "value"
-              ]
+              "$ref": "#/components/schemas/ActivityNamedValue"
             }
           },
           "output": {
@@ -87353,6 +87901,26 @@
           "question"
         ]
       },
+      "ActivityCheckExplore": {
+        "type": "object",
+        "properties": {
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "explore"
+            ]
+          }
+        },
+        "required": [
+          "explanation",
+          "kind"
+        ]
+      },
       "ActivityCheckInteraction": {
         "type": "object",
         "properties": {
@@ -87379,20 +87947,7 @@
           "inputs": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "pattern": "^[A-Z_a-z]\\w*$"
-                },
-                "value": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "name",
-                "value"
-              ]
+              "$ref": "#/components/schemas/ActivityNamedValue"
             }
           },
           "output": {
@@ -87459,6 +88014,7 @@
           "kind": {
             "enum": [
               "choice",
+              "explore",
               "interaction",
               "numeric",
               "__unknown_api_union_tag__"
@@ -95237,6 +95793,9 @@
                 "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerNotes"
               },
               {
+                "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerInputs"
+              },
+              {
                 "$ref": "#/components/schemas/LessonStepAnswerOutputActivityAnswerNumeric"
               },
               {
@@ -95499,6 +96058,29 @@
           "notes"
         ]
       },
+      "LessonStepAnswerOutputActivityAnswerInputs": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityNamedValue"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "inputs"
+            ]
+          }
+        },
+        "required": [
+          "inputs",
+          "kind"
+        ]
+      },
       "LessonStepAnswerOutputActivityAnswerNumeric": {
         "type": "object",
         "properties": {
@@ -95596,7 +96178,7 @@
         "required": [
           "kind"
         ],
-        "description": "The learner asked for the working solution of a code runner or SQL playground instead of answering; graded as a miss"
+        "description": "The learner requested a solution. Unscored on a practice, a miss on older code and SQL activities."
       },
       "LessonStepAnswerOutputActivityAnswerRhythm": {
         "type": "object",
@@ -95753,6 +96335,7 @@
               "links",
               "molecule",
               "notes",
+              "inputs",
               "numeric",
               "order",
               "output",
