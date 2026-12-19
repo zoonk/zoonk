@@ -33,8 +33,17 @@ fun choiceAnswer(optionId: String): ActivityAnswer =
 
 val ActivityAnswer?.choiceId: String? get() = (this as? ChoiceAnswerValue)?.value?.optionId
 
-fun numericAnswer(value: Double): ActivityAnswer =
-    NumericAnswerValue(LessonStepAnswerActivityAnswerNumeric(LessonStepAnswerActivityAnswerNumeric.Kind.NUMERIC, value))
+fun numericAnswer(
+    value: Double,
+    previous: ActivityAnswer? = null,
+): ActivityAnswer =
+    NumericAnswerValue(
+        LessonStepAnswerActivityAnswerNumeric(
+            LessonStepAnswerActivityAnswerNumeric.Kind.NUMERIC,
+            value,
+            operations = (previous as? NumericAnswerValue)?.value?.operations,
+        ),
+    )
 
 val ActivityAnswer?.numericValue: Double? get() = (this as? NumericAnswerValue)?.value?.`value`
 
