@@ -1,5 +1,6 @@
 import "server-only";
-import { type CefrLevel, isCefrLevel, parseCefrScore } from "@zoonk/utils/cefr";
+import { type CefrLevel, isCefrLevel } from "@zoonk/utils/cefr";
+import { z } from "zod";
 import { type AnalyticsEvent, CONVERSATION_EVENT_KINDS } from "../../analytics/events";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -9,9 +10,7 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { type OnboardingMissionKey } from "../../onboarding-missions/catalog";
 import { trackFinishedMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { type ProgressChange } from "../../stats/credit-activity";
-import { getExamTaskEvidence } from "../exam-speaking/speaking-evidence";
 import { loadLanguageSkillEvidence } from "../levels/record-language-evidence";
-import { type LevelEvidence } from "../levels/skill-level-rules";
 import {
   type ExamScore,
   type WrittenFeedback,
@@ -26,9 +25,10 @@ import {
   readSavedScenario,
 } from "./_utils/conversation-view";
 import { settleConversation } from "./_utils/settle-conversation";
+import { getSpeakingEvidence } from "./_utils/speaking-evidence";
 import { type ReviewClaim } from "./claim-conversation-review";
 import { type ConversationTurn, conversationFeedbackSchema } from "./conversation-contract";
-import { getMetObjectives, hasPassedConversation } from "./conversation-rules";
+import { getMetObjectives } from "./conversation-rules";
 import { type OwnedConversation, findOwnedConversation } from "./get-language-conversation";
 
 export type ConversationReview = { feedback: WrittenFeedback | null; objectivesMet: string[] };
@@ -40,7 +40,6 @@ export type ConversationReviewInput = {
   spokenSeconds: number;
   timeZone: string;
   turns: ConversationTurn[];
-  usedHelp: boolean;
   userId: string;
 };
 
@@ -73,6 +72,8 @@ async function loadReviewedCall({
   return { level: owned.row.level, owned, scenario };
 }
 
+const keptCount = z.object({ understood: z.int().nonnegative().default(0) });
+
 function readKeptReview(row: ConversationRow): ConversationReview | null {
   const feedback = conversationFeedbackSchema.safeParse(row.feedback);
 
@@ -83,6 +84,9 @@ function readKeptReview(row: ConversationRow): ConversationReview | null {
   return {
     feedback: {
       feedback: feedback.data,
+      ...(feedback.data.kind === "call" && {
+        understood: keptCount.parse(row.feedback).understood,
+      }),
       provenance: {
         generatedAt: row.generatedAt,
         model: row.model,
@@ -109,7 +113,8 @@ async function keepReview({
     return;
   }
 
-  const { feedback, provenance } = review.feedback;
+  const { feedback: content, provenance, understood } = review.feedback;
+  const feedback = understood === undefined ? content : { ...content, understood };
 
   await writeLearnerChange({ userId }, async (transaction) => {
     await lockUsageForViewer({ transaction, userId });
@@ -142,7 +147,7 @@ export async function checkConversationCallObjectives(input: ReviewStepInput): P
   return kept ? kept.objectivesMet : checkReviewedObjectives(call);
 }
 
-/** An exam's score, the review's other model call; a practice call's feedback needs its objectives. */
+/** The exam score runs alongside the part check. */
 export async function scoreConversationCall(input: ReviewStepInput): Promise<ExamScore> {
   const { call, kept } = await readReview(input);
   return kept ? { exam: true, feedback: kept.feedback } : scoreReviewedExam(call);
@@ -165,9 +170,7 @@ export async function writeConversationCallReview({
     return kept;
   }
 
-  const feedback = score.exam
-    ? score.feedback
-    : await writeCallReviewFeedback({ ...call, objectivesMet });
+  const feedback = score.exam ? score.feedback : await writeCallReviewFeedback(call);
 
   const review = { feedback, objectivesMet };
 
@@ -175,47 +178,20 @@ export async function writeConversationCallReview({
   return review;
 }
 
-function getSpeakingEvidence({
-  feedback,
-  level,
-  objectivesMet,
-  scenario,
-  spokenSeconds,
-}: {
-  feedback: WrittenFeedback | null;
-  level: CefrLevel;
-  objectivesMet: number;
-  scenario: SavedScenario;
-  spokenSeconds: number;
-}): LevelEvidence | null {
-  if (spokenSeconds === 0) {
-    return null;
-  }
-
-  if (scenario.examTask) {
-    return getExamTaskEvidence({
-      feedback: feedback?.feedback.kind === "examSpeaking" ? feedback.feedback : null,
-      snapshot: scenario.examTask,
-    });
-  }
-
-  return {
-    ceiling: parseCefrScore(level) ?? 0,
-    correct: objectivesMet,
-    total: scenario.objectives.length,
-  };
-}
+const UNDERSTOOD_FOR_UNIT = 2;
 
 async function trackCall({
-  objectives,
-  objectivesMet,
+  answers,
+  corrections,
+  understood,
   owned,
   spokenSeconds,
   userId,
   won,
 }: {
-  objectives: number;
-  objectivesMet: number;
+  answers: number;
+  corrections: number;
+  understood: number;
   owned: OwnedConversation;
   spokenSeconds: number;
   userId: string;
@@ -225,19 +201,16 @@ async function trackCall({
     name: "Conversation Finished",
     properties: {
       conversation_kind: CONVERSATION_EVENT_KINDS[owned.row.kind],
-      objectives,
-      objectives_met: objectivesMet,
+      corrections,
       spoken_seconds: spokenSeconds,
       target_language: owned.row.targetLanguage,
+      understood,
     },
   };
 
   const challenge: AnalyticsEvent =
     owned.checkpointKind === "weekly"
-      ? {
-          name: "Big Challenge Finished",
-          properties: { correct: objectivesMet, questions: objectives },
-        }
+      ? { name: "Big Challenge Finished", properties: { correct: understood, questions: answers } }
       : { name: "Boss Finished", properties: { boss: "language", passed: won } };
 
   await trackLearnerEvents({
@@ -255,7 +228,6 @@ export async function settleConversationReview({
   runId,
   spokenSeconds,
   timeZone,
-  usedHelp,
   userId,
   turns,
 }: Omit<ConversationReviewInput, "connectionId"> & {
@@ -268,15 +240,28 @@ export async function settleConversationReview({
     feedback: null,
     objectivesMet: scenario.examTask
       ? getExamTaskObjectives({ scenario, turns })
-      : getMetObjectives({ labels: owned.row.objectivesMet, objectives: scenario.objectives }),
+      : getMetObjectives({
+          labels: owned.row.objectivesMet,
+          objectives: scenario.objectives ?? [],
+        }),
   };
 
+  const answers = turns.filter(
+    (turn, index) => turn.speaker === "learner" && turns[index - 1]?.speaker !== "learner",
+  ).length;
+
+  // A review that failed after its retries never costs the learner the unit: their answers count.
+  const understood = Math.min(answers, feedback?.understood ?? answers);
+  const won = understood >= UNDERSTOOD_FOR_UNIT;
+
   const evidence = getSpeakingEvidence({
+    answers,
     feedback,
     level,
     objectivesMet: objectivesMet.length,
     scenario,
     spokenSeconds,
+    understood,
   });
 
   const speakingEvidence =
@@ -292,32 +277,29 @@ export async function settleConversationReview({
     settleConversation({
       checkpointKind: owned.checkpointKind,
       feedback,
-      objectives: scenario.objectives.length,
       objectivesMet,
       reviewRunId: runId,
       row: owned.row,
       speakingEvidence,
+      spoke: answers > 0,
       spokenSeconds,
+      testParts: scenario.objectives?.length ?? null,
       timeZone,
-      usedHelp,
+      unitEvidence: won,
       userId,
     }),
   );
-
-  const won = hasPassedConversation({
-    objectives: scenario.objectives.length,
-    objectivesMet: objectivesMet.length,
-  });
 
   if (!progress) {
     return { onboardingFinished, progress: null, status: "completed", won };
   }
 
   await trackCall({
-    objectives: scenario.objectives.length,
-    objectivesMet: objectivesMet.length,
+    answers,
+    corrections: feedback?.feedback.kind === "call" ? feedback.feedback.corrections.length : 0,
     owned,
     spokenSeconds,
+    understood,
     userId,
     won,
   });

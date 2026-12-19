@@ -2,11 +2,9 @@ package com.zoonk.android.feature.speaking
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -27,11 +25,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -41,8 +37,6 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.conversation.CallLimitMessage
-import com.zoonk.android.feature.conversation.CallStar
-import com.zoonk.android.feature.conversation.GoalCount
 import com.zoonk.android.feature.conversation.bandRange
 import com.zoonk.android.feature.conversation.offeredLimit
 import com.zoonk.android.feature.conversation.taskMinutes
@@ -58,7 +52,6 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
@@ -376,7 +369,6 @@ private fun PastRow(
 private fun CallScore(call: PastCall) {
     val low = call.bandLow
     val high = call.bandHigh
-    val stars = call.stars?.toInt()
     val rated = call.rated
     val atLevel = call.atLevel
     val style = MaterialTheme.typography.bodyMedium
@@ -395,14 +387,6 @@ private fun CallScore(call: PastCall) {
                 Modifier.clearAndSetSemantics { contentDescription = score },
                 style = style,
             )
-        }
-
-        stars != null -> {
-            if (call.goals > 0) GoalCount(call.met.toInt(), call.goals.toInt())
-            val score = pluralStringResource(R.plurals.conversation_stars, stars, stars)
-            Row(Modifier.semantics { contentDescription = score }) {
-                repeat(3) { index -> CallStar(index < stars, Modifier.size(16.dp * glyphScale())) }
-            }
         }
     }
 }

@@ -457,11 +457,11 @@ describe("language view models", () => {
         language: "pt",
         level: "A2",
         minutes: 2,
-        objectivesMet: RENTING_SCENARIO.objectives.map((objective) => objective.label),
         scenario: RENTING_SCENARIO,
         status: "completed",
         targetLanguage: "en",
         titleSnapshot: RENTING_SCENARIO.title,
+        unitEvidence: true,
         userId: user.id,
       },
     });

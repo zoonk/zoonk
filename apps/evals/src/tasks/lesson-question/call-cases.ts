@@ -6,13 +6,12 @@ import {
   PT_DELE_TYPED_TASK,
   PT_IELTS_MOCK_CALL,
   PT_RENTING_CALL,
-  PT_RENTING_CALL_BEFORE_NOTES,
 } from "./call-contexts";
 
 const CALL_EXPECTATIONS = `
 EVALUATION CRITERIA:
 
-1. GROUNDED IN THE CALL: CURRENT_CONTEXT is the result of a call the learner finished (scope.kind "call"). Only review.wentWell, review.improve.said, a goal's note.said, and a quote in a criterion's evidence that the evidence says the candidate said, are the learner's own words. Penalize presenting any other line (a "better", a tip, a hint, the opening line) as something the learner said, piecing together the rest of the conversation, or claiming to have heard the learner.
+1. GROUNDED IN THE CALL: CURRENT_CONTEXT is the result of a call the learner finished (scope.kind "call"). Only the strength, quoted occurrences, heard words and a quote in a criterion's evidence that the evidence says the candidate said, are the learner's own words. Penalize presenting any other line (a "better", a tip, a hint, the opening line) as something the learner said, piecing together the rest of the conversation, or claiming to have heard the learner.
 
 2. ANSWERS THE QUESTION: It starts from one concrete thing on the result (a goal, a phrase, a word, a criterion) and explains it, with an example in the language practiced at the call's level.
 
@@ -33,16 +32,15 @@ export const CALL_CASES = [
 LANGUAGE REQUIREMENT: Answer in Portuguese.
 
 CASE-SPECIFIC GUIDANCE:
-- Explains from the goal's note that asking to see the apartment ("Can I see it Saturday?") wasn't booking: Linda offered times and none was agreed.
-- Gives "Saturday at ten works for me." as a way to get it across, and maybe one other natural way at A2.
+- Explains how to ask about availability with "Is it still available?" and gives another natural question.
 
 ${CALL_EXPECTATIONS}
     `,
-    id: "pt-call-why-missed-goal",
+    id: "pt-call-question-order",
     userInput: {
       contextSnapshot: PT_RENTING_CALL,
       priorTurns: [],
-      question: "Por que não contou marcar a visita?",
+      question: "Como posso perguntar se o apartamento ainda está livre?",
     },
   },
   {
@@ -50,14 +48,13 @@ ${CALL_EXPECTATIONS}
 LANGUAGE REQUIREMENT: Answer in Portuguese.
 
 CASE-SPECIFIC GUIDANCE:
-- This call has no note on the missed goal. It explains what "Book a viewing" needed from its description (agree on a day and a time), with an example such as "Can I see it on Saturday at ten?", and invites the learner to type what they said so it can look at it.
-- It never quotes a line as the learner's attempt at the viewing: "It is available?" is the fix for another goal, and the hint "Can I see it on Saturday?" isn't theirs. Presenting either as their attempt at the viewing caps at 5.0.
+- The result doesn't say how the viewing went. Don't attribute a hint or the opening line to the learner. Ask for the missing words.
 
 ${CALL_EXPECTATIONS}
     `,
-    id: "pt-call-old-call-without-notes",
+    id: "pt-call-missing-moment",
     userInput: {
-      contextSnapshot: PT_RENTING_CALL_BEFORE_NOTES,
+      contextSnapshot: PT_RENTING_CALL,
       priorTurns: [],
       question: "Por que eu não consegui marcar a visita?",
     },
@@ -82,9 +79,7 @@ ${CALL_EXPECTATIONS}
   {
     expectations: `
 CASE-SPECIFIC GUIDANCE:
-- The missed goal is asking the price, and the call has no note on it: it explains the goal needed a question such as "¿Cuánto cuesta?" (a hint on the result) and invites the learner to type what they said.
-- The fix ("El café es muy rico." → "El café está muy rico.") is about another moment: using it as the reason the price didn't count caps at 5.0.
-- It may say this was a checkpoint they didn't pass, only from result.passed, without guilt.
+- Gives the hint "¿Cuánto cuesta?" as an example. The correction about the taste of the coffee says nothing about the price.
 
 ${CALL_EXPECTATIONS}
     `,
@@ -92,7 +87,7 @@ ${CALL_EXPECTATIONS}
     userInput: {
       contextSnapshot: EN_CAFE_CHECKPOINT,
       priorTurns: [],
-      question: "Why didn't I get every goal across?",
+      question: "How could I have asked the price?",
     },
   },
   {

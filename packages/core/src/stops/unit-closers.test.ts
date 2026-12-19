@@ -86,14 +86,15 @@ async function finishCall({
   await settleConversation({
     checkpointKind: "weekly",
     feedback: null,
-    objectives: 2,
-    objectivesMet: met,
+    objectivesMet: [],
     reviewRunId,
     row,
     speakingEvidence: null,
+    spoke: true,
     spokenSeconds: 60,
+    testParts: null,
     timeZone: PATH_ZONE,
-    usedHelp: false,
+    unitEvidence: met.length >= 2,
     userId,
   });
 

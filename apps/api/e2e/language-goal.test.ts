@@ -219,6 +219,7 @@ test.describe("Language goal API", () => {
             level: "B2",
             task: "p1",
           },
+          objectives: [{ description: "Answer the examiner's questions", label: "Part 1" }],
         },
         targetLanguage: "en",
         titleSnapshot: "Part 1: Interview",
@@ -340,12 +341,7 @@ test.describe("Language goal API", () => {
 
     expect(connected.status()).toBe(201);
 
-    const completion = {
-      connectionId: setup.connectionId,
-      spokenSeconds: 0,
-      turns,
-      usedHelp: true,
-    };
+    const completion = { connectionId: setup.connectionId, spokenSeconds: 0, turns };
 
     const [first, again] = [
       await apiContext.post(`/v1/language-conversations/${conversationId}/completions`, {
@@ -359,12 +355,12 @@ test.describe("Language goal API", () => {
     expect(first.status()).toBe(200);
 
     expect(await first.json()).toMatchObject({
-      result: { brainPower: 0, feedback: null, stars: 1 },
+      result: { brainPower: 0, feedback: null },
       status: "completed",
     });
 
     expect(await again.json()).toStrictEqual(await first.json());
-    expect(await history()).toMatchObject({ items: [{ conversationId, stars: 1 }] });
+    expect(await history()).toMatchObject({ items: [{ conversationId }] });
 
     const [reconnect, lateCheck] = await Promise.all([
       apiContext.post(`/v1/language-conversations/${conversationId}/connections`),

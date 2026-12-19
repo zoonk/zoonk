@@ -89,9 +89,7 @@ sealed interface TutorScope {
             ) : Kind
         }
 
-        /** What a practice call's review shows: a goal it didn't get across, a better way to say something, a word to practice. */
         data class Feedback(
-            val missedGoal: Boolean,
             val fix: Boolean,
             val word: String?,
         )

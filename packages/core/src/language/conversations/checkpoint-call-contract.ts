@@ -12,7 +12,6 @@ export const languageConversationIntroSchema = languageConversationViewSchema
     kind: true,
     level: true,
     minutes: true,
-    objectives: true,
     situation: true,
     targetLanguage: true,
     title: true,

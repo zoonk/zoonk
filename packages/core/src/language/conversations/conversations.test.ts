@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
@@ -20,11 +21,7 @@ import {
   testCallCompletionInput,
 } from "../../_test-utils/connect-test-call";
 import { freezeClock } from "../../_test-utils/frozen-clock";
-import {
-  LEARNER_LOCK,
-  holdLearnerLock,
-  waitForBlockedStatement,
-} from "../../_test-utils/learner-lock";
+import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
 import { getUsageCounts, loadUsageTotals } from "../../entitlements/_utils/usage-counts";
@@ -55,20 +52,21 @@ const PROVENANCE = {
 };
 
 const FEEDBACK = {
-  encouragement: "Muito bem!",
-  improve: {
-    better: "Is it still available?",
-    said: "It is available?",
-    why: "Em perguntas, o verbo vem antes.",
-  },
-  missedGoals: [],
+  communication: "Você perguntou se o apartamento estava livre.",
+  corrections: [
+    {
+      occurrences: [{ better: "Is it available?", said: "It is available?" }],
+      why: "Em perguntas, o verbo vem antes do sujeito.",
+    },
+  ],
   pronunciation: [],
-  wentWell: ["Can I see it on Saturday?"],
+  strength: null,
 };
 
 const TURNS = [
   { speaker: "character" as const, text: "Hi! Are you calling about the apartment?" },
   { speaker: "learner" as const, text: "It is available?" },
+  { speaker: "character" as const, text: "Yes, it is." },
   { speaker: "learner" as const, text: "Can I see it on Saturday?" },
 ];
 
@@ -78,16 +76,11 @@ const GOODBYE_TURNS = [
   { speaker: "character" as const, text: "Bye, see you Saturday!" },
 ];
 
-const COMPLETION = {
-  spokenSeconds: 42,
-  timeZone: "America/Sao_Paulo",
-  turns: TURNS,
-  usedHelp: false,
-};
+const COMPLETION = { spokenSeconds: 42, timeZone: "America/Sao_Paulo", turns: TURNS };
 
-function objectivesAnswer(labels: string[], { goodbye = false } = {}) {
+function goodbyeAnswer(goodbye: boolean) {
   return {
-    data: { goodbye, met: labels.map((label) => ({ label, learnerWords: "It is available?" })) },
+    data: { goodbye },
     provenance: PROVENANCE,
     systemPrompt: "",
     usage: undefined as never,
@@ -157,12 +150,10 @@ describe("language conversations", () => {
     freezeClock();
     vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));
 
-    vi.mocked(checkConversationObjectives).mockResolvedValue(
-      objectivesAnswer(["Is it available?", "Book a viewing"]),
-    );
+    vi.mocked(checkCallGoodbye).mockResolvedValue(goodbyeAnswer(false));
 
     vi.mocked(writeConversationFeedback).mockResolvedValue({
-      data: FEEDBACK,
+      data: { ...FEEDBACK, understood: 2 },
       provenance: PROVENANCE,
       systemPrompt: "",
       usage: undefined as never,
@@ -682,9 +673,7 @@ describe("language conversations", () => {
 
     expect(sessions[0]?.greeting).toContain("as a native speaker of English (United Kingdom)");
 
-    expect(checkConversationObjectives).toHaveBeenCalledWith(
-      expect.objectContaining({ targetRegion: "GB" }),
-    );
+    expect(checkConversationObjectives).not.toHaveBeenCalled();
 
     expect(writeConversationFeedback).toHaveBeenCalledWith(
       expect.objectContaining({ addressForm: "feminine", targetRegion: "GB" }),
@@ -719,52 +708,6 @@ describe("language conversations", () => {
     expect(createLiveCallSession).not.toHaveBeenCalled();
   });
 
-  it("marks the goals the learner's words achieved and keeps them for the call", async () => {
-    const { renting, user } = await languageGoalFixture();
-    mockSession(user.id);
-    const call = await connectPractice(renting.id);
-
-    vi.mocked(checkConversationObjectives).mockResolvedValueOnce(
-      objectivesAnswer(["Is it available?"]),
-    );
-
-    await expect(checkGoals(call, TURNS.slice(0, 2))).resolves.toStrictEqual({
-      check: {
-        goodbye: false,
-        objectivesMet: ["Is it available?"],
-        progress: {
-          channel: "thinking",
-          text: expect.stringContaining('achieved "Is it available?". This note needs no reply'),
-        },
-      },
-      status: "ready",
-    });
-
-    vi.mocked(checkConversationObjectives).mockResolvedValueOnce(
-      objectivesAnswer(["Book a viewing"]),
-    );
-
-    await expect(checkGoals(call, TURNS)).resolves.toStrictEqual({
-      check: {
-        goodbye: false,
-        objectivesMet: ["Is it available?", "Book a viewing"],
-        progress: expect.objectContaining({ channel: "thinking" }),
-      },
-      status: "ready",
-    });
-
-    expect(vi.mocked(checkConversationObjectives).mock.calls[1]?.[0]).toMatchObject({
-      learnerLanguage: "pt",
-      objectives: [{ label: "Book a viewing" }, { label: "Ask about the deposit" }],
-      targetLanguage: "en",
-      turns: TURNS,
-    });
-
-    await expect(getLanguageConversation(call.conversationId)).resolves.toMatchObject({
-      conversation: { objectives: [{ met: true }, { met: true }, { met: false }] },
-    });
-  });
-
   it("reads each turn once: a transcript sent again or at once asks no model, a longer one only its new turns", async () => {
     const { renting, user } = await languageGoalFixture();
     mockSession(user.id);
@@ -776,7 +719,7 @@ describe("language conversations", () => {
     await check(TURNS);
     await checkGoals(shouted, TURNS);
 
-    expect(checkConversationObjectives).toHaveBeenCalledOnce();
+    expect(checkCallGoodbye).toHaveBeenCalledOnce();
 
     const longer = [
       ...TURNS,
@@ -786,10 +729,10 @@ describe("language conversations", () => {
 
     await check(longer);
 
-    expect(checkConversationObjectives).toHaveBeenCalledTimes(2);
+    expect(checkCallGoodbye).toHaveBeenCalledTimes(2);
 
-    expect(vi.mocked(checkConversationObjectives).mock.calls[1]?.[0]).toMatchObject({
-      turns: longer.slice(1),
+    expect(vi.mocked(checkCallGoodbye).mock.calls[1]?.[0]).toMatchObject({
+      turns: longer.slice(2),
     });
   });
 
@@ -817,10 +760,10 @@ describe("language conversations", () => {
     await row.done;
     await Promise.all(sent);
 
-    expect(checkConversationObjectives).toHaveBeenCalledOnce();
+    expect(checkCallGoodbye).toHaveBeenCalledOnce();
   });
 
-  it("checks a call's goals live about as often as its minutes hold exchanges", async () => {
+  it("checks a call for goodbyes about as often as its minutes hold exchanges", async () => {
     const { renting, user } = await languageGoalFixture();
     mockSession(user.id);
     const call = await connectPractice(renting.id);
@@ -834,73 +777,22 @@ describe("language conversations", () => {
       Promise.resolve<unknown>(null),
     );
 
-    expect(checkConversationObjectives).toHaveBeenCalledTimes(8);
+    expect(checkCallGoodbye).toHaveBeenCalledTimes(8);
   });
 
-  it("marks a goal two overlapping checks both found only once", async () => {
+  it("returns only a mutual goodbye on practice calls, with no progress cue", async () => {
     const { renting, user } = await languageGoalFixture();
     mockSession(user.id);
     const call = await connectPractice(renting.id);
-    const check = (turns: typeof TURNS) => checkGoals(call, turns);
-
-    vi.mocked(checkConversationObjectives).mockResolvedValue(
-      objectivesAnswer(["Is it available?"]),
-    );
-
-    const writer = holdLearnerLock({ userId: user.id });
-    const pid = await writer.pid;
-    const first = check(TURNS.slice(0, 2));
-    await waitForBlockedStatement(pid, LEARNER_LOCK, 1);
-    const second = check(TURNS);
-    await waitForBlockedStatement(pid, LEARNER_LOCK, 2);
-    writer.release();
-    await writer.done;
-
-    await expect(Promise.all([first, second])).resolves.toMatchObject([
-      { check: { objectivesMet: ["Is it available?"] }, status: "ready" },
-      { check: { objectivesMet: ["Is it available?"] }, status: "ready" },
-    ]);
-
-    await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: call.conversationId } }),
-    ).resolves.toMatchObject({ objectivesMet: ["Is it available?"] });
-  });
-
-  it("keeps the goals already met when a check fails", async () => {
-    const { renting, user } = await languageGoalFixture();
-    mockSession(user.id);
-    const call = await connectPractice(renting.id);
-
-    await checkGoals(call, TURNS);
-    vi.mocked(checkConversationObjectives).mockRejectedValueOnce(new Error("model down"));
-    const longer = [...TURNS, { speaker: "learner" as const, text: "And the deposit?" }];
-
-    await expect(checkGoals(call, longer)).resolves.toStrictEqual({
-      check: {
-        goodbye: false,
-        objectivesMet: ["Is it available?", "Book a viewing"],
-        progress: null,
-      },
-      status: "ready",
-    });
-  });
-
-  it("sends no progress with a goodbye, though goals are left: the character has already said goodbye", async () => {
-    const { renting, user } = await languageGoalFixture();
-    mockSession(user.id);
-    const call = await connectPractice(renting.id);
-
-    vi.mocked(checkConversationObjectives).mockResolvedValueOnce(
-      objectivesAnswer(["Is it available?"], { goodbye: true }),
-    );
+    vi.mocked(checkCallGoodbye).mockResolvedValueOnce(goodbyeAnswer(true));
 
     await expect(checkGoals(call, GOODBYE_TURNS)).resolves.toStrictEqual({
-      check: { goodbye: true, objectivesMet: ["Is it available?"], progress: null },
+      check: { goodbye: true },
       status: "ready",
     });
   });
 
-  it("checks goals only on the learner's live connection of the call", async () => {
+  it("checks goodbyes only on the learner's live connection of the call", async () => {
     const { renting, user } = await languageGoalFixture();
     mockSession(user.id);
     const notConnected = await startPractice(renting.id);
@@ -930,7 +822,7 @@ describe("language conversations", () => {
 
     await expect(checkGoals(call, TURNS)).resolves.toStrictEqual({ status: "invalid" });
 
-    expect(checkConversationObjectives).not.toHaveBeenCalled();
+    expect(checkCallGoodbye).not.toHaveBeenCalled();
   });
 
   it("reviews nothing for a call that never connected, whatever turns it's sent: only connecting claims call time", async () => {
@@ -952,7 +844,7 @@ describe("language conversations", () => {
     });
 
     expect(writeConversationFeedback).not.toHaveBeenCalled();
-    expect(checkConversationObjectives).not.toHaveBeenCalled();
+    expect(checkCallGoodbye).not.toHaveBeenCalled();
   });
 
   it("finishes a call once with feedback, Brain Power, the ledger and speaking evidence", async () => {
@@ -974,13 +866,7 @@ describe("language conversations", () => {
 
     expect(first).toMatchObject({
       conversation: {
-        objectives: [{ met: true }, { met: true }, { met: false }],
-        result: {
-          brainPower: 20,
-          feedback: { ...FEEDBACK, kind: "call" },
-          spokenSeconds: 42,
-          stars: 2,
-        },
+        result: { brainPower: 20, feedback: { ...FEEDBACK, kind: "call" }, spokenSeconds: 42 },
         status: "completed",
       },
       status: "completed",
@@ -1000,12 +886,21 @@ describe("language conversations", () => {
 
     expect(events[0]).toMatchObject({
       brainPower: 20,
-      correctAnswers: 2,
-      incorrectAnswers: 1,
+      correctAnswers: 0,
+      incorrectAnswers: 0,
       seconds: 42,
     });
 
-    expect(speaking).toMatchObject({ windowCorrect: 2, windowTotal: 3 });
+    expect(speaking).toMatchObject({ windowCorrect: 3, windowTotal: 3 });
+
+    await expect(
+      prisma.languageConversation.findUniqueOrThrow({ where: { id: conversationId } }),
+    ).resolves.toMatchObject({
+      feedback: { kind: "call" },
+      objectivesMet: [],
+      spoke: true,
+      unitEvidence: true,
+    });
   });
 
   it("records a call's speaking evidence when the settle that wrote it failed and the call is finished again", async () => {
@@ -1043,38 +938,16 @@ describe("language conversations", () => {
     ]);
 
     expect(events).toBe(1);
-    expect(speaking).toMatchObject({ windowCorrect: 2, windowTotal: 3 });
-  });
+    expect(speaking).toMatchObject({ windowCorrect: 3, windowTotal: 3 });
 
-  it("counts the goals marked during the call with the ones the full transcript shows", async () => {
-    const { renting, user } = await languageGoalFixture();
-    mockSession(user.id);
-    const call = await connectPractice(renting.id);
-    const { conversationId } = call;
-
-    vi.mocked(checkConversationObjectives).mockResolvedValueOnce(
-      objectivesAnswer(["Ask about the deposit"]),
-    );
-
-    await checkGoals(call, TURNS);
-
-    vi.mocked(checkConversationObjectives).mockResolvedValueOnce(
-      objectivesAnswer(["Book a viewing"]),
-    );
-
-    const result = await completeLanguageConversation({
-      conversationId,
-      input: testCallCompletionInput(conversationId, COMPLETION),
-      runs: reviewRunsInline,
+    await expect(
+      prisma.languageConversation.findUniqueOrThrow({ where: { id: conversationId } }),
+    ).resolves.toMatchObject({
+      feedback: { kind: "call" },
+      objectivesMet: [],
+      spoke: true,
+      unitEvidence: true,
     });
-
-    expect(result).toMatchObject({
-      conversation: { objectives: [{ met: false }, { met: true }, { met: true }] },
-    });
-
-    expect(writeConversationFeedback).toHaveBeenCalledWith(
-      expect.objectContaining({ objectivesMet: ["Book a viewing", "Ask about the deposit"] }),
-    );
   });
 
   it("plays a language goal's checkpoint as the unit's call and closes it when won", async () => {
@@ -1113,10 +986,6 @@ describe("language conversations", () => {
     const conversationId = first.status === "ready" ? first.conversationId : "";
     await connectTestCall(conversationId);
 
-    vi.mocked(checkConversationObjectives).mockResolvedValue(
-      objectivesAnswer(RENTING_SCENARIO.objectives.map((item) => item.label)),
-    );
-
     const result = await completeLanguageConversation({
       conversationId,
       input: testCallCompletionInput(conversationId, COMPLETION),
@@ -1124,7 +993,7 @@ describe("language conversations", () => {
     });
 
     expect(result).toMatchObject({
-      conversation: { kind: "checkpoint", minutes: 2, result: { passed: true, stars: 3 } },
+      conversation: { kind: "checkpoint", minutes: 2, result: { brainPower: 420 } },
     });
 
     const [savedBlock, item, event] = await Promise.all([
@@ -1135,7 +1004,7 @@ describe("language conversations", () => {
 
     expect(savedBlock.status).toBe("completed");
     expect(item.status).toBe("done");
-    expect(event).toMatchObject({ correctAnswers: 3, lessonKind: "boss" });
+    expect(event).toMatchObject({ correctAnswers: 1, incorrectAnswers: 0, lessonKind: "boss" });
   });
 
   it("says a checkpoint of another goal kind isn't a call", async () => {

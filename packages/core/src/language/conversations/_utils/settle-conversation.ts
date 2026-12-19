@@ -31,14 +31,15 @@ const LEDGER_KINDS = {
 type ConversationSettlement = {
   checkpointKind: CheckpointKind;
   feedback: WrittenFeedback | null;
-  objectives: number;
+  testParts: number | null;
+  spoke: boolean;
+  unitEvidence: boolean;
   objectivesMet: string[];
   row: ConversationRow;
   speakingEvidence: SkillEvidence | null;
   spokenSeconds: number;
   reviewRunId: string;
   timeZone: string;
-  usedHelp: boolean;
   userId: string;
 };
 
@@ -160,11 +161,22 @@ export async function settleConversation(
 
   const checkpoint = getCheckpointOutcome({
     checkpointKind,
-    row: { ...row, objectives: input.objectives, objectivesMet },
+    kind: row.kind,
+    unitEvidence: input.unitEvidence,
   });
 
-  const brainPower = getConversationBrainPower({ checkpoint, objectivesMet: objectivesMet.length });
-  const missed = input.objectives - objectivesMet.length;
+  const partsMet = input.testParts === null ? 0 : objectivesMet.length;
+
+  const brainPower = getConversationBrainPower({
+    checkpoint,
+    spoke: input.spoke,
+    testParts: input.testParts === null ? null : partsMet,
+  });
+
+  // A checkpoint call counts as one question, passed or not, so the ledger's fight results read it.
+  const passed = checkpoint ? Number(checkpoint.passed) : null;
+  const correct = passed ?? partsMet;
+  const missed = passed === null ? (input.testParts ?? 0) - partsMet : 1 - passed;
 
   return writeLearnerChange({ planInputs: true, userId }, async (tx) => {
     const timeZone = await adoptStudyZone(tx, {
@@ -191,9 +203,10 @@ export async function settleConversation(
         endedAt: lock.completedAt,
         feedback: feedback?.feedback ?? undefined,
         objectivesMet,
+        spoke: input.spoke,
         spokenSeconds,
         status: "completed",
-        usedHelp: input.usedHelp,
+        unitEvidence: input.unitEvidence,
         ...feedback?.provenance,
       },
       where: { id: row.id, reviewRunId: input.reviewRunId, status: "ready" },
@@ -213,8 +226,8 @@ export async function settleConversation(
         {
           brainPower,
           contentIds: getLedgerContentIds({ block, glasses, planItemId, row }),
-          correctAnswers: objectivesMet.length,
-          energyDelta: getAnswersEnergyDelta({ correct: objectivesMet.length, incorrect: missed }),
+          correctAnswers: correct,
+          energyDelta: getAnswersEnergyDelta({ correct, incorrect: missed }),
           goalId: row.goalId,
           incorrectAnswers: missed,
           kind: LEDGER_KINDS[row.kind],

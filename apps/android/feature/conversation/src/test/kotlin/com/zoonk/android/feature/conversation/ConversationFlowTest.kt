@@ -56,7 +56,6 @@ class ConversationFlowTest {
         show()
 
         compose.onNodeWithText("Order at the café").assertExists()
-        seen("Ask for a coffee")
 
         goLive()
         assertTrue(transport.microphone)
@@ -85,15 +84,12 @@ class ConversationFlowTest {
 
         val saved = api.completions.single()
         assertEquals(2L, saved.spokenSeconds)
-        assertTrue(saved.usedHelp)
         assertEquals("Europe/Madrid", saved.timeZone)
         assertEquals(listOf("¡Hola! ¿Qué le pongo?", "Un café, por favor.", "Con leche"), saved.turns.map { it.text })
 
-        compose.onNodeWithText("Order at the café").assertExists()
-        compose.onNodeWithText(appString(R.string.conversation_went_well)).performClick()
-        compose.onNodeWithText("Un café, por favor", substring = true).assertExists()
-        compose.onNodeWithText(appString(R.string.conversation_to_improve)).performClick()
-        compose.onNodeWithText("Add please.").assertExists()
+        compose.onNodeWithText("You ordered a coffee with milk.").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_review)).performClick()
+        compose.onNodeWithText("Un café, por favor.", substring = true).assertExists()
         compose.onNodeWithText(appString(R.string.steps_continue)).performClick()
         compose.onNodeWithText(appString(R.string.conversation_brain_power)).assertExists()
         compose.onNodeWithText(appString(R.string.conversation_call_again)).performClick()
@@ -178,7 +174,6 @@ class ConversationFlowTest {
         assertEquals(SECOND, saved.connectionId)
         assertEquals(earlier + "Con leche", saved.turns.map { it.text })
         assertEquals(3L, saved.spokenSeconds)
-        assertTrue(saved.usedHelp)
     }
 
     /** End while a dropped call rings again ends the call, on what was said, as End does on a live call. */
@@ -250,7 +245,7 @@ class ConversationFlowTest {
                 .turns
                 .map { it.text },
         )
-        compose.onNodeWithText("Order at the café").assertExists()
+        compose.onNodeWithText(appString(R.string.conversation_call_ended)).assertExists()
     }
 
     private companion object {

@@ -30,7 +30,6 @@ describe(generateConversationScenario, () => {
         character: { name: "Alex", place: "Station", role: "Atendente" },
         characterBrief: "Sell the caller a train ticket.",
         hints,
-        objectives: [{ description: "Pergunte o preço.", label: "Ask the price" }],
         openingLine: "How can I help?",
         situation: "Ligue para comprar uma passagem.",
         title: "Comprar uma passagem",

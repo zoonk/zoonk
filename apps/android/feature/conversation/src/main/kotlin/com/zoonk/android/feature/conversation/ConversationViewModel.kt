@@ -150,7 +150,6 @@ class ConversationViewModel(
                 summary.connectionId,
                 summary.spokenSeconds,
                 summary.turns,
-                summary.usedHelp,
                 timeZone(),
             )
         save =
@@ -190,8 +189,8 @@ val LanguageConversation.callTask: LiveCallTask?
                     LanguageConversation.Kind.SPEAKING_MOCK -> "speaking_mock"
                     LanguageConversation.Kind.EXAM_SPEAKING -> "exam_speaking"
                 },
-            objectives = objectives.map { it.label },
-            met = objectives.filter { it.met }.map { it.label },
+            objectives = objectives.orEmpty().map { it.label },
+            met = objectives.orEmpty().filter { it.met }.map { it.label },
             talkSeconds = talkSeconds,
             examCues = examTask?.cues,
         )

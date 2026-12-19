@@ -54,10 +54,7 @@ extension TutorSuggestion {
         localized: "What should I practice first?", table: "Tutor"))
   }
 
-  /// Main's one-tap questions about a practice or checkpoint call, the first two that apply: a goal
-  /// not got across, a better way to say a line, a word to practice saying, then what's next. A
-  /// call without feedback asks only how to go about it.
-  static func call(hasFeedback: Bool, missedGoal: Bool, betterWay: Bool, word: String?)
+  static func call(hasFeedback: Bool, betterWay: Bool, word: String?)
     -> [TutorSuggestion]
   {
     guard hasFeedback else {
@@ -69,15 +66,6 @@ extension TutorSuggestion {
     }
 
     let applying: [TutorSuggestion?] = [
-      missedGoal
-        ? TutorSuggestion(
-          id: "goals",
-          label: String(
-            localized: "Why didn’t I get every goal across?", table: "Tutor",
-            comment:
-              "A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for."
-          ))
-        : nil,
       betterWay
         ? TutorSuggestion(
           id: "better",

@@ -8,12 +8,12 @@ export type CallEndingEvent =
   | { at: number; type: "typing" }
   | { at: number; type: "sent" }
   | { at: number; id: string; startMs: number | null; type: "acknowledged" }
-  /** An objective check's answer for the transcript as it was at `snapshotAt`. */
+  /** A transcript check's answer for the transcript as it was at `snapshotAt`. */
   | {
-      allMet: boolean;
+      allMet?: boolean;
       at: number;
       goodbye: boolean;
-      progress: boolean;
+      progress?: boolean;
       snapshotAt: number;
       type: "checked";
     }

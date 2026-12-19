@@ -283,8 +283,9 @@ export function CallPreview(props: PreviewProps) {
       <TaskFrame exitHref={exitHref} footer={footer} headerEnd={menu}>
         <h1 className="text-title text-balance">{title}</h1>
         {choose && <Situation value={draft} onChange={changeDraft} />}
-        {!choose && topics.length > 0 && <CallTopics topics={topics} />}
-        {source.kind === "practice" && topics.length === 0 && (
+        {(source.kind === "speakingMock" || source.kind === "examSpeaking") &&
+          topics.length > 0 && <CallTopics topics={topics} />}
+        {source.kind === "practice" && (
           <p className="text-muted-foreground">
             {t("A short voice call with an AI character, about this unit.")}
           </p>

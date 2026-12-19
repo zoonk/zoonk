@@ -25,7 +25,6 @@ const scenario = {
   character: { name: "Ana", place: "Cafe", role: "Waiter" },
   characterBrief: "Help the guest",
   hints: ["Greet"],
-  objectives: [{ description: "Order coffee", label: "Order" }],
   openingLine: "Hello",
   situation: "A cafe",
   title: "Coffee",

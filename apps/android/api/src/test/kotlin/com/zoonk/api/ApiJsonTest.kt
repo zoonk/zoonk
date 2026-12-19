@@ -33,7 +33,7 @@ class ApiJsonTest {
             ApiJson.decodeFromString<LanguageConversationIntro>(
                 """
                 {"challenge":null,"character":{"name":"Linda","place":"Toronto","role":"Landlord"},
-                "exam":null,"examTask":null,"kind":"practice","level":"A2","minutes":2,"objectives":[],
+                "exam":null,"examTask":null,"kind":"practice","level":"A2","minutes":2,
                 "situation":"Call about a flat","targetLanguage":"en","title":"Renting a flat",
                 "weeklyActivity":"conversation"}
                 """.trimIndent(),

@@ -2,6 +2,7 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { getTaughtRegion } from "@zoonk/utils/language-regions";
+import { z } from "zod";
 import { type ConversationScenario, conversationScenarioSchema } from "../conversation-contract";
 
 type ScenarioKey = { chapterId: string; level: CefrLevel; targetRegion: string };
@@ -18,6 +19,17 @@ export function getScenarioRegion(goal: Pick<Goal, "targetLanguage" | "targetReg
     : "";
 }
 
+/**
+ * A scenario written with goals, by the release that ran while the open-topic one deployed, counts
+ * as missing, so its unit's next call writes it again.
+ */
+const withoutGoals = z
+  .unknown()
+  .refine((content) => !hasGoals.safeParse(content).success)
+  .pipe(conversationScenarioSchema);
+
+const hasGoals = z.object({ objectives: z.array(z.unknown()).min(1) });
+
 export async function findUnitScenario(
   chapterLevelRegion: ScenarioKey,
 ): Promise<ConversationScenario | null> {
@@ -31,6 +43,6 @@ export async function findSavedScenario(chapterLevelRegion: ScenarioKey) {
     where: { chapterLevelRegion },
   });
 
-  const parsed = conversationScenarioSchema.safeParse(saved?.content);
+  const parsed = withoutGoals.safeParse(saved?.content);
   return { previewId: saved?.id ?? null, scenario: parsed.data ?? null };
 }

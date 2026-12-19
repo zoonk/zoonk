@@ -32,22 +32,24 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
         <Stage
           notes={[
             { at: 0.32, side: "left", text: t("A situation you’ll be in") },
-            { at: 0.8, side: "left", text: t("What to get across") },
-            { at: 0.32, side: "right", text: t("What went well") },
-            { at: 0.68, side: "right", text: t("Phrases you said well") },
+            { at: 0.8, side: "left", text: t("Who you’ll talk to") },
+            { at: 0.32, side: "right", text: t("What you said") },
+            { at: 0.68, side: "right", text: t("A better way to say it") },
           ]}
         >
           <Pair>
             {[
               <Plate
                 alt={t(
-                  "A practice call about renting a flat, with the landlord’s name and what to get across.",
+                  "A practice call about renting a flat, with the landlord’s name and the situation.",
                 )}
                 key="call"
                 name="callHeroCall"
               />,
               <Plate
-                alt={t("After the call: what went well, and the phrases you said well.")}
+                alt={t(
+                  "After the call: each mistake, with what you said and a better way to say it.",
+                )}
                 key="feedback"
                 name="callHeroFeedback"
               />,

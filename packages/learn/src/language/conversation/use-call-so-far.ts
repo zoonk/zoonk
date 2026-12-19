@@ -25,8 +25,6 @@ export function useCallSoFar({
   const before = useRef(earlier);
   const examCuesSent = useRef(earlier.examCuesSent);
   const [startedOver, setStartedOver] = useState(false);
-  const [helped, setHelped] = useState(false);
-  const usedHelp = (earlier.usedHelp && !startedOver) || helped;
   const transcript = useCallTranscript(earlier.turns);
   const { turnsRef, updateTurns } = transcript;
 
@@ -61,12 +59,9 @@ export function useCallSoFar({
         live,
         metLabels,
         turns: turnsRef.current,
-        usedHelp,
       }),
-    [getConnectionId, turnsRef, usedHelp],
+    [getConnectionId, turnsRef],
   );
-
-  const markHelpUsed = useCallback(() => setHelped(true), []);
 
   return {
     ...transcript,
@@ -74,8 +69,6 @@ export function useCallSoFar({
     continuing: earlier.connectionId !== null && !startedOver,
     examCuesSent,
     getConnectionTurns,
-    markHelpUsed,
     prepare,
-    usedHelp,
   };
 }

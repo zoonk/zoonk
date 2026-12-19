@@ -11,7 +11,7 @@ struct CallIntent {
     return !conversation.locked && current.title == intro.title
       && current.character == intro.character
       && current.situation == intro.situation && current.targetLanguage == intro.targetLanguage
-      && current.level == intro.level && current.objectives == intro.objectives
+      && current.level == intro.level && current.callsCharacter == intro.callsCharacter
       && current.speakingTask == intro.speakingTask && current.minutes == intro.minutes
   }
 }

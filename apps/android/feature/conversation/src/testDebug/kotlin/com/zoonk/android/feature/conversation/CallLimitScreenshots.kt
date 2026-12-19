@@ -183,11 +183,8 @@ class CallLimitScreenshots {
                 character = "Lucía",
                 conversationId = UUID.randomUUID(),
                 endedAt = kotlin.time.Instant.parse("2026-03-24T12:00:00Z"),
-                goals = 3,
                 level = "A2",
-                met = 2,
                 rated = null,
-                stars = 2,
                 title = "Order at the café",
             )
         val page =

@@ -39,8 +39,10 @@ class LiveCallTest {
     private val transport get() = transports.single()
     private val events = mutableListOf<AnalyticsEvent>()
     private val task =
-        LiveCallTask(kind = "practice", objectives = listOf("Order a coffee", "Ask the price"), met = emptyList(), talkSeconds = 300)
+        LiveCallTask(kind = "practice", objectives = emptyList(), met = emptyList(), talkSeconds = 300)
+    private val mock = task.copy(kind = "speaking_mock", objectives = listOf("Order a coffee", "Ask the price"))
     private val cues = SCRIPT.cues
+    private val mockGoodbye = LiveCallCue(LiveCallCue.Channel.COMMENTARY, "Thank them and say goodbye")
 
     private fun TestScope.call(
         task: LiveCallTask = this@LiveCallTest.task,
@@ -69,7 +71,8 @@ class LiveCallTest {
 
     /** A call whose talk time ends 20 s in, and whose server hangs up 45 s later; the character greets the learner first. */
     private fun TestScope.greeted(task: LiveCallTask = this@LiveCallTest.task): LiveCall {
-        val call = live(call(task), setup(talkSeconds = 20))
+        val script = if (task == mock) SCRIPT.copy(cues = cues.copy(goodbyeDone = mockGoodbye)) else SCRIPT
+        val call = live(call(task), setup(talkSeconds = 20, script = script))
         characterTalks(until = 1.seconds)
         return call
     }
@@ -107,7 +110,7 @@ class LiveCallTest {
         runCurrent()
     }
 
-    private val FakeTransport.goodbyes get() = appended.filter { it.content == cues.goodbye.text || it.content == cues.goodbyeDone.text }
+    private val FakeTransport.goodbyes get() = appended.filter { it.content == cues.goodbye.text || it.content == mockGoodbye.text }
 
     private val FakeTransport.checkIns get() = commentary.count { it.content == cues.checkIn.text }
 
@@ -259,7 +262,7 @@ class LiveCallTest {
             val progress = LiveCallCue(LiveCallCue.Channel.THINKING, "They ordered; the price is left")
             client.check =
                 { LanguageConversationObjectiveCheck(goodbye = false, objectivesMet = listOf("Order a coffee"), progress = progress) }
-            val call = live()
+            val call = live(call(mock))
 
             transport.onEvent(characterSays("¿Qué desea?"))
             wait(LiveCall.REPLY_SETTLED)
@@ -508,8 +511,8 @@ class LiveCallTest {
     fun everyGoalMetEndsTheCallWithAThankYouGoodbye() =
         runTest(dispatcher) {
             val wrapUp = LiveCallCue(LiveCallCue.Channel.THINKING, "They did everything; ask nothing new")
-            client.check = { LanguageConversationObjectiveCheck(goodbye = false, objectivesMet = task.objectives, progress = wrapUp) }
-            val call = greeted()
+            client.check = { LanguageConversationObjectiveCheck(goodbye = false, objectivesMet = mock.objectives, progress = wrapUp) }
+            val call = greeted(mock)
 
             learnerAnswers()
             characterTalks(until = 4.seconds)
@@ -517,7 +520,7 @@ class LiveCallTest {
             assertEquals(EndingReason.Done, call.state.value.ending)
 
             wait(8.seconds)
-            assertEquals(listOf(cues.goodbyeDone.text), transport.goodbyes.map { it.content })
+            assertEquals(listOf(mockGoodbye.text), transport.goodbyes.map { it.content })
             assertTrue("The goodbye ends the call, so the note is dropped", transport.thinking.isEmpty())
         }
 
@@ -525,8 +528,8 @@ class LiveCallTest {
     fun theWrapUpNoteGoesWithATypedReplyBeforeTheGoodbye() =
         runTest(dispatcher) {
             val wrapUp = LiveCallCue(LiveCallCue.Channel.THINKING, "They did everything; ask nothing new")
-            client.check = { LanguageConversationObjectiveCheck(goodbye = false, objectivesMet = task.objectives, progress = wrapUp) }
-            val call = greeted()
+            client.check = { LanguageConversationObjectiveCheck(goodbye = false, objectivesMet = mock.objectives, progress = wrapUp) }
+            val call = greeted(mock)
 
             learnerAnswers()
             characterTalks(until = 4.seconds)
@@ -542,7 +545,7 @@ class LiveCallTest {
     @Test
     fun aMutualGoodbyeTheCheckFoundEndsTheCallWithoutACue() =
         runTest(dispatcher) {
-            client.check = { LanguageConversationObjectiveCheck(goodbye = true, objectivesMet = emptyList(), progress = null) }
+            client.check = { LanguageConversationObjectiveCheck(goodbye = true) }
             val call = greeted()
 
             learnerAnswers()
@@ -561,7 +564,7 @@ class LiveCallTest {
         runTest(dispatcher) {
             val gate = CompletableDeferred<Unit>()
             client.checkGate = gate
-            client.check = { LanguageConversationObjectiveCheck(goodbye = true, objectivesMet = emptyList(), progress = null) }
+            client.check = { LanguageConversationObjectiveCheck(goodbye = true) }
             val call = greeted()
 
             learnerAnswers()
@@ -1008,7 +1011,7 @@ class LiveCallTest {
         runTest(dispatcher) {
             val checked = CompletableDeferred<Unit>()
             client.checkGate = checked
-            client.check = { LanguageConversationObjectiveCheck(goodbye = true, objectivesMet = emptyList(), progress = null) }
+            client.check = { LanguageConversationObjectiveCheck(goodbye = true) }
             val closing = CompletableDeferred<Unit>()
             client.endGate = closing
             val call = greeted()
@@ -1036,7 +1039,7 @@ class LiveCallTest {
     @Test
     fun aMutualGoodbyeFoundAfterTheGoodbyeCueWentWaitsForTheCuesWords() =
         runTest(dispatcher) {
-            client.check = { LanguageConversationObjectiveCheck(goodbye = true, objectivesMet = emptyList(), progress = null) }
+            client.check = { LanguageConversationObjectiveCheck(goodbye = true) }
             val call = greeted()
             waitUntil(19.seconds)
             learnerTalks(until = 21.seconds)
@@ -1261,12 +1264,11 @@ class LiveCallTest {
             assertEquals(LiveCallPhase.Failed, call.phase)
         }
 
-    /** A call that dropped after the character greeted, the learner answered and asked for help. */
+    /** A call that dropped after the learner answered the greeting. */
     private fun TestScope.dropped(): CallSoFar {
         val first = live()
         transport.onEvent(characterSays("¿Qué desea?", 0.0, 900.0))
         transport.onEvent(learnerSays("Un café", 1000.0, 2600.0))
-        first.help()
         transport.onLost()
         runCurrent()
         transports.clear()
@@ -1308,7 +1310,6 @@ class LiveCallTest {
             runCurrent()
             assertEquals(client.checks.last(), summary?.turns)
             assertEquals(2L, summary?.spokenSeconds)
-            assertTrue("Help asked before the drop counts", summary?.usedHelp == true)
         }
 
     @Test
@@ -1381,7 +1382,6 @@ class LiveCallTest {
             val call = call()
             call.start(microphone = true)
             call.sendText("Hola")
-            call.help()
             runCurrent()
 
             call.leave()
@@ -1440,10 +1440,10 @@ class LiveCallTest {
         }
 
     @Test
-    fun aCallTheServerStartsOverLeavesTheEarlierWordsAndHelpButKeepsTheGoalsMet() =
+    fun aCallTheServerStartsOverLeavesTheEarlierWordsButKeepsThePartsMet() =
         runTest(dispatcher) {
             val soFar = dropped().copy(metLabels = listOf("Order a coffee"))
-            val call = call(soFar = soFar)
+            val call = call(mock, soFar)
             client.reservations = ArrayDeque(listOf(CallReservation.Ready(setup(continuesCall = false))))
             call.start(microphone = true)
             call.sendText("Hola")
@@ -1455,7 +1455,6 @@ class LiveCallTest {
                     .map { it.text },
             )
             assertEquals(emptyList<LanguageConversationTurn>(), client.offeredTurns.last())
-            assertFalse(call.state.value.usedHelp)
             assertEquals(listOf("Order a coffee"), call.state.value.metLabels)
             transport.onEvent(LiveServerEvent.Started)
             runCurrent()

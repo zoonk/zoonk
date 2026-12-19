@@ -18,7 +18,6 @@ const NOTHING_YET: CallSoFar = {
   metLabels: [],
   spokenMs: 0,
   turns: [],
-  usedHelp: false,
 };
 
 function carryFirstConnection() {
@@ -29,7 +28,6 @@ function carryFirstConnection() {
     live: true,
     metLabels: ["Ask about the rent"],
     turns: FIRST_CONNECTION,
-    usedHelp: true,
   });
 }
 
@@ -43,7 +41,6 @@ function carryReconnect({ connectionId, live }: { connectionId: string | null; l
     live,
     metLabels: before.metLabels,
     turns: before.turns,
-    usedHelp: before.usedHelp,
   });
 }
 
@@ -58,7 +55,6 @@ describe(carryCallSoFar, () => {
         { endMs: null, speaker: "character", startMs: null, text: "Hi, this is Sarah." },
         { endMs: null, speaker: "learner", startMs: null, text: "Is the flat free?" },
       ],
-      usedHelp: true,
     });
   });
 
@@ -73,7 +69,6 @@ describe(carryCallSoFar, () => {
         live: false,
         metLabels: before.metLabels,
         turns: addTypedReply([], "Hello?"),
-        usedHelp: true,
       }),
     ).toStrictEqual(before);
   });
@@ -116,7 +111,6 @@ describe(toCallCompletion, () => {
         { speaker: "learner", text: "Is the flat free?" },
         { speaker: "learner", text: "And the rent?" },
       ],
-      usedHelp: true,
     });
   });
 });

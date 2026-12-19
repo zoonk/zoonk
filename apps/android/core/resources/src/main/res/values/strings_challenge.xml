@@ -41,18 +41,6 @@
     <string name="challenge_call_detail">A live call where you get your point across. Speak or type.</string>
     <!-- %1$s is the call's length; %2$s its level, like B1. -->
     <string name="challenge_call_level">%1$s · Level %2$s</string>
-    <plurals name="challenge_call_goals">
-        <item quantity="one">%d goal</item>
-        <item quantity="other">%d goals</item>
-    </plurals>
-    <!-- %1$s is how many goals win the call. -->
-    <string name="challenge_call_to_win">%1$s to win</string>
-    <string name="challenge_call_passed">Challenge passed</string>
-    <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->
-    <plurals name="challenge_call_result">
-        <item quantity="one">%1$d of %2$d goals</item>
-        <item quantity="other">%1$d of %2$d goals</item>
-    </plurals>
 
     <!-- [start-button] Starts the challenge from its opening screen. -->
     <string name="challenge_start">Start</string>

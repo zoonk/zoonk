@@ -7,6 +7,14 @@ struct TranscriptTurn: Equatable, Sendable {
   var text: String
   let startMs: Double?
   var endMs: Double?
+  var fragments: [TranscriptFragment] = []
+}
+
+struct TranscriptFragment: Equatable, Sendable {
+  let speaker: ConversationSpeaker
+  let text: String
+  let startMs: Double
+  let endMs: Double
 }
 
 /// The longest turn and the most turns the API takes (core's `conversation-turn-limits`): a longer
@@ -17,23 +25,41 @@ private let maxTurns = 300
 private let utterancePauseMs = 1000.0
 
 extension [TranscriptTurn] {
-  /// Fragments carry their own spaces, so they're appended as received, except the first of words
-  /// said after a pause, which comes without one.
   func adding(
     _ delta: String, speaker: ConversationSpeaker, startMs: Double, endMs: Double
   ) -> [TranscriptTurn] {
+    let fragment = TranscriptFragment(speaker: speaker, text: delta, startMs: startMs, endMs: endMs)
     var turns = self
 
-    if let last = turns.last, last.speaker == speaker, last.startMs != nil {
-      let paused = last.endMs.map { startMs - $0 >= utterancePauseMs } ?? false
-      let spaced = last.text.last?.isWhitespace == true || delta.first?.isWhitespace == true
-      turns[turns.count - 1].text += (paused && !spaced ? " " : "") + delta
-      turns[turns.count - 1].endMs = endMs
-      return turns
+    // A late caption can split a turn already on screen. A typed reply ends that timeline.
+    if let latest = last?.fragments.last, startMs < latest.startMs {
+      let boundary = lastIndex { $0.startMs == nil }.map { $0 + 1 } ?? 0
+      var fragments = self[boundary...].flatMap(\.fragments)
+      fragments.append(fragment)
+      turns.removeSubrange(boundary...)
+      for item in fragments.sorted(by: { $0.startMs < $1.startMs }) {
+        turns.appendFragment(item)
+      }
+    } else {
+      turns.appendFragment(fragment)
+    }
+    return turns
+  }
+
+  private mutating func appendFragment(_ fragment: TranscriptFragment) {
+    guard let last, last.speaker == fragment.speaker, let end = last.endMs else {
+      append(
+        TranscriptTurn(
+          speaker: fragment.speaker, text: fragment.text,
+          startMs: fragment.startMs, endMs: fragment.endMs, fragments: [fragment]))
+      return
     }
 
-    turns.append(TranscriptTurn(speaker: speaker, text: delta, startMs: startMs, endMs: endMs))
-    return turns
+    let paused = fragment.startMs - end >= utterancePauseMs
+    let spaced = last.text.last?.isWhitespace == true || fragment.text.first?.isWhitespace == true
+    self[count - 1].text += (paused && !spaced ? " " : "") + fragment.text
+    self[count - 1].endMs = Swift.max(end, fragment.endMs)
+    self[count - 1].fragments.append(fragment)
   }
 
   func addingTypedReply(_ text: String) -> [TranscriptTurn] {

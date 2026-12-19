@@ -29,14 +29,14 @@ async function runReview(
 
   await endLiveCall({ connectionId: input.connectionId, reason: "completion" }).catch(() => null);
 
-  const review = await Promise.all([
-    checkConversationCallObjectives(input),
-    scoreConversationCall(input),
-  ])
-    .then(([objectivesMet, score]) =>
-      writeConversationCallReview({ ...input, objectivesMet, runId, score }),
-    )
-    .catch(() => null);
+  const review = await (
+    claim.test
+      ? Promise.all([checkConversationCallObjectives(input), scoreConversationCall(input)]).then(
+          ([objectivesMet, score]) =>
+            writeConversationCallReview({ ...input, objectivesMet, runId, score }),
+        )
+      : writeConversationCallReview({ ...input, objectivesMet: [], runId, score: { exam: false } })
+  ).catch(() => null);
 
   return settleConversationReview({ ...input, review, runId });
 }

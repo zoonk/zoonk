@@ -35,7 +35,7 @@ export function DemoCall({ back, call }: { back: string; call: LanguageConversat
     );
   }
 
-  // A still opens on the feedback, past the stars the result opens on.
+  // A still opens on the feedback, past the done mark the result opens on.
   return (
     <div data-still-enter={1}>
       <ConversationResult

@@ -3,7 +3,7 @@ package com.zoonk.android.feature.livecall
 import com.zoonk.api.models.LanguageConversationTurn.Speaker
 
 /**
- * When the call's goals are checked, as on web and Apple: once the transcript has settled, if it
+ * When to check for a goodbye or a completed exam part: once the transcript has settled, if it
  * holds learner words no check read and the character answered them. The learner's words come back
  * 1.3 to 1.8 s late, often after that answer, so who spoke last is read from the session's timeline,
  * not from when the words arrived.

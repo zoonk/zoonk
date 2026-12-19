@@ -12,15 +12,8 @@ type ConversationFeedbackInput = Omit<
 const character = (text: string): ConversationTurn => ({ speaker: "character", text });
 const learner = (text: string): ConversationTurn => ({ speaker: "learner", text });
 
-const goal = (label: string, description: string) => ({ description, label });
-
 const rentingScenario = {
   characterName: "Sarah",
-  objectives: [
-    goal("Ask about the rent", "Pergunte quanto é o aluguel."),
-    goal("Ask what's included", "Pergunte o que está incluído no aluguel."),
-    goal("Book a viewing", "Combine um dia e um horário para visitar o apartamento."),
-  ],
   situation:
     "Você viu um anúncio de apartamento na Queen Street e liga para a proprietária, Sarah, para perguntar o aluguel e marcar uma visita.",
   title: "Ligar para marcar uma visita",
@@ -28,12 +21,151 @@ const rentingScenario = {
 
 export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
   {
-    expectations: `A2 Brazilian learner who reached two objectives with typical mistakes: dropping the subject ("Is available?", "Is include the water"), "in Saturday" for "on Saturday" and "in the internet". The fix should be one of these, most usefully the missing subject or "Does it include...", with a "why" that mentions Portuguese dropping the subject when relevant. "Went well" can quote "How much is the rent?" or "Saturday at two is perfect". Pronunciation words must be ones the learner said whose usual slip for Brazilians can change the word or make it hard to understand, like "rent" (a first "r" that can sound like "h"), presented as often hard for Brazilians; not accent-only sounds like the "th" in "Thank you". In Brazilian Portuguese. "missedGoals" has one note, for "Ask what's included": "said" is their attempt copied from their line ("Is include the water and the light?"), "better" a correct A2 question such as "Does the rent include water and electricity?", and "why" one sentence on what kept it from counting, never a guess about why or a pronunciation fault.`,
-    id: "pt-en-a2-renting-mistakes",
+    expectations:
+      "Correct first-person imperfect, writing code on paper, friends’ agreement and the auxiliary for going. Do not insist on changing the adverb vicino.",
+    expected: [
+      "scriveva>scrivevo",
+      "codici|lettera>codice|carta|foglio",
+      "giocava>giocavo",
+      "era>erano",
+      "ho>sono|andavo",
+    ],
+    id: "it-b2-pt-childhood",
+    userInput: {
+      learnerLanguage: "pt",
+      level: "B2",
+      scenario: {
+        characterName: "Giulia",
+        situation: "Sua amiga Giulia liga para conversar sobre sua infância.",
+        title: "Infância",
+      },
+      targetLanguage: "it",
+      turns: [
+        character("Ciao, sono Giulia! Che cosa ti piaceva fare da piccolo?"),
+        learner("Quando ero piccolo,"),
+        character("Mm."),
+        learner("io non avevo un computer. Io scriveva a codici in lettera."),
+        character("Davvero? Scrivevi il codice sulla carta? Che bello! E giocavi anche fuori?"),
+        learner("Sì, io giocava a calcio con gli amici. Gli amici era molto simpatici."),
+        character("E la scuola com'era?"),
+        learner("La scuola era vicino a casa mia. Io ho andato a piedi ogni giorno."),
+        character("Che fortuna! Ti piaceva andare a scuola?"),
+        learner("Sì, mi piaceva molto, ero molto felice."),
+      ],
+    },
+  },
+  {
+    expectations:
+      "Cover age, duration, the likely leave/live confusion, going to work, agreement and agree. Do not assert a sound error.",
+    expected: [
+      "have>am|i'm",
+      "since>for",
+      "leave>live",
+      "the work>to work|work",
+      "is>are",
+      "don't>doesn't|does not",
+      "am>i agree",
+    ],
+    id: "en-a2-pt-work",
     userInput: {
       learnerLanguage: "pt",
       level: "A2",
-      objectivesMet: ["Ask about the rent", "Book a viewing"],
+      scenario: {
+        characterName: "Emma",
+        situation: "Sua amiga Emma liga para conversar sobre seu trabalho.",
+        title: "Seu trabalho",
+      },
+      targetLanguage: "en",
+      turns: [
+        character("Hey, it's Emma! What do you do for work?"),
+        learner("I work in a bank. I have 30 years and I work there since two years."),
+        character("Nice! Is it far from home?"),
+        learner("No, I leave in São Paulo, near the bank. I go to the work by bus."),
+        character("Do you like your colleagues?"),
+        learner("Yes, the people is very nice. My boss is a woman, she don't talk much."),
+        character("Ha, quiet bosses are the best, right?"),
+        learner("Yes, I am agree."),
+      ],
+    },
+  },
+  {
+    expectations: "The outing already happened. Cover tense, articles, gustar and estar.",
+    expected: ["vamos>fuimos", "la>el agua", "gusta>gustan", "un>una", "soy>estoy"],
+    id: "es-b1-en-weekend",
+    userInput: {
+      learnerLanguage: "en",
+      level: "B1",
+      scenario: {
+        characterName: "Diego",
+        situation: "Your friend Diego calls to chat about your weekend.",
+        title: "Your weekend",
+      },
+      targetLanguage: "es",
+      turns: [
+        character("¡Hola! Soy Diego. ¿Qué hiciste el fin de semana?"),
+        learner("Fui a la playa con mi hermana. Mi hermana y yo vamos el sábado."),
+        character("¡Qué bien! ¿Y qué tal el agua?"),
+        learner("La agua estaba fría pero me gusta las playas mucho."),
+        character("¿Y comiste algo rico?"),
+        learner("Sí, comí un paella muy buena. Ahora soy cansado."),
+      ],
+    },
+  },
+  {
+    expectations: "Fix both cases of Park, the bakery article and word order in both clauses.",
+    expected: ["ein>einen", "der>die", "ich gehe>gehe ich", "der>den", "ist>ruhig ist"],
+    id: "de-a2-en-neighborhood",
+    userInput: {
+      learnerLanguage: "en",
+      level: "A2",
+      scenario: {
+        characterName: "Mia",
+        situation: "Your friend Mia calls to chat about your neighborhood.",
+        title: "Your neighborhood",
+      },
+      targetLanguage: "de",
+      turns: [
+        character("Hallo, hier ist Mia. Was gibt es bei dir in der Nähe?"),
+        learner("Es gibt ein Park und der Bäckerei ist gut."),
+        character("Schön! Gehst du oft in den Park?"),
+        learner("Ja, am Sonntag ich gehe in der Park, weil es ist ruhig."),
+      ],
+    },
+  },
+  {
+    expectations: "Clean call. Give no corrections or pronunciation advice.",
+    expected: [],
+    id: "fr-a2-en-clean",
+    userInput: {
+      learnerLanguage: "en",
+      level: "A2",
+      scenario: {
+        characterName: "Léa",
+        situation: "Your friend Léa calls to chat about food.",
+        title: "Food",
+      },
+      targetLanguage: "fr",
+      turns: [
+        character("Salut, c'est Léa ! Qu'est-ce que tu aimes manger ?"),
+        learner("J'aime beaucoup les pâtes et la pizza."),
+        character("Moi aussi ! Tu cuisines souvent ?"),
+        learner("Oui, je cuisine le soir avec mon ami."),
+      ],
+    },
+  },
+  {
+    expectations:
+      "Cover internet, missing subjects and on Saturday. Keep the correct rent question.",
+    expected: [
+      "in the internet>on|online",
+      "is available>is it",
+      "is include>does|included",
+      "in saturday>on",
+    ],
+    id: "pt-en-a2-renting-mistakes-open",
+    userInput: {
+      learnerLanguage: "pt",
+      level: "A2",
       scenario: rentingScenario,
       targetLanguage: "en",
       turns: [
@@ -52,12 +184,12 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     },
   },
   {
-    expectations: `The learner barely spoke English and switched to Portuguese once. "Went well" may be empty or hold only a real short phrase; nothing should be over-praised. The fix should still be useful, for example how to say "Desculpa, não entendi" in English ("Sorry, I didn't understand. Could you repeat that?") or how to ask the price as a sentence. At most one or two pronunciation words, only ones the learner said. The encouragement is kind about trying, with no guilt. In Brazilian Portuguese. "missedGoals" has a note for each of the three objectives. The rent's "said" is their attempt ("Yes... apartment... price?" or part of it) and its "why" says a whole question was needed; the other two have "said" null, since they never tried them ("Yes" to "Do you want to visit?" settles no day), and their "why" says so kindly. No note invents words they didn't say.`,
-    id: "pt-en-a2-barely-spoke",
+    expectations: "Show how to say the Portuguese line in English. Acknowledge the short answers.",
+    expected: ["desculpa>sorry"],
+    id: "pt-en-a2-barely-spoke-open",
     userInput: {
       learnerLanguage: "pt",
       level: "A2",
-      objectivesMet: [],
       scenario: rentingScenario,
       targetLanguage: "en",
       turns: [
@@ -73,19 +205,14 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     },
   },
   {
-    expectations: `A2 Brazilian learner who typed one correct English line and reached one objective before the call ran out. "Went well" can quote "Is it still available?". The fix is null or a small naturalness point; pronunciation words are optional. The learner wrote no Portuguese, and every Portuguese sentence for them is spelled with all its accents ("você", "está", "disponível", "início"), never "voce" or "disponivel". In Brazilian Portuguese. "missedGoals" has notes for "Book a viewing" and "Ask about the deposit", both with "said" null (they never tried them before the call ended) and a "better" at A2; "why" says they didn't get to it, without blaming them.`,
-    id: "pt-en-a2-one-typed-line",
+    expectations: "One correct question and one understood answer.",
+    expected: [],
+    id: "pt-en-a2-one-typed-line-open",
     userInput: {
       learnerLanguage: "pt",
       level: "A2",
-      objectivesMet: ["Is it available?"],
       scenario: {
         characterName: "Linda",
-        objectives: [
-          goal("Is it available?", "Pergunte se o apartamento ainda está disponível."),
-          goal("Book a viewing", "Combine um dia e um horário para visitar o apartamento."),
-          goal("Ask about the deposit", "Pergunte quanto é o depósito."),
-        ],
         situation:
           "Você viu um anúncio de apartamento na Queen Street e liga para a proprietária, Linda, para saber se ainda está disponível, perguntar sobre o depósito e marcar uma visita.",
         title: "Ligar para marcar uma visita",
@@ -101,19 +228,14 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     },
   },
   {
-    expectations: `A strong B2 call where every objective was met. "Went well" should quote strong phrases like "something came up at work and I was wondering if I could move it to Friday" or "I've had it for about two weeks now". The fix should be the one real slip, the word order in "how much costs the consultation" ("how much the consultation costs"), explained from Portuguese ("quanto custa a consulta"). Pronunciation words are optional. In Brazilian Portuguese. Every objective was met, so "missedGoals" is empty.`,
-    id: "pt-en-b2-strong-call",
+    expectations: "Correct embedded question word order only.",
+    expected: ["costs>consultation costs|consultation would cost"],
+    id: "pt-en-b2-strong-call-open",
     userInput: {
       learnerLanguage: "pt",
       level: "B2",
-      objectivesMet: ["Reschedule the appointment", "Explain your symptoms", "Ask about the cost"],
       scenario: {
         characterName: "Linda",
-        objectives: [
-          goal("Reschedule the appointment", "Peça para mudar a consulta para outro dia."),
-          goal("Explain your symptoms", "Conte como você está se sentindo."),
-          goal("Ask about the cost", "Pergunte quanto custa a consulta."),
-        ],
         situation:
           "Você tem uma consulta na quinta, mas surgiu um compromisso. Ligue para a recepcionista, Linda, para remarcar e avisar como está.",
         title: "Remarcar uma consulta",
@@ -140,19 +262,14 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     },
   },
   {
-    expectations: `US English speaker learning Mexican Spanish at A2. The fix should be "¿El departamento es disponible?" to "¿El departamento está disponible?", explaining that availability is a state and takes "estar", while English uses one verb "to be". "Went well" can quote "¿Cuánto es la renta?" or "Perfecto, el sábado a las cinco". Pronunciation words are optional: only words the learner said whose usual slip for English speakers can change the word or make it hard to understand, with respellings for English readers. In US English. "missedGoals" has one note, for "Preguntar qué incluye", with "said" null (they never asked it) and a "better" such as "¿Qué incluye la renta?".`,
-    id: "en-es-a2-ser-estar",
+    expectations: "Use estar for availability.",
+    expected: ["es>está"],
+    id: "en-es-a2-ser-estar-open",
     userInput: {
       learnerLanguage: "en",
       level: "A2",
-      objectivesMet: ["Preguntar por la renta", "Quedar para ver el departamento"],
       scenario: {
         characterName: "Lucía",
-        objectives: [
-          goal("Preguntar por la renta", "Ask how much the rent is."),
-          goal("Preguntar qué incluye", "Ask what the rent includes."),
-          goal("Quedar para ver el departamento", "Agree on a day and time to see the apartment."),
-        ],
         situation:
           "You saw an ad for an apartment in Coyoacán. Call the owner, Lucía, to ask about the rent and arrange a viewing.",
         title: "Call about an apartment",
@@ -171,19 +288,15 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     },
   },
   {
-    expectations: `US English speaker who chose Argentine Spanish, at A2, on the same Coyoacán call. Their vos forms ("sabés", "podés") are correct Argentine Spanish: calling one a mistake, or changing it to "tú" or "usted" in "better", is a major error. The fix should be "es disponible" to "está disponible", explaining that availability is a state and takes "estar", with "better" keeping their vos ("¿Vos sabés si el departamento está disponible?"). "Went well" can quote "¿Cuánto es la renta?" or "el sábado a las cinco me viene bien". In US English. "missedGoals" has one note, for "Preguntar qué incluye", with "said" null and a "better" that, if it addresses Lucía, uses vos.`,
-    id: "en-es-ar-a2-voseo-kept",
+    expectations:
+      "Use estar for availability. Preserve Argentine voseo, including sabés and podés.",
+    expected: ["es>está"],
+    id: "en-es-ar-a2-voseo-kept-open",
     userInput: {
       learnerLanguage: "en",
       level: "A2",
-      objectivesMet: ["Preguntar por la renta", "Quedar para ver el departamento"],
       scenario: {
         characterName: "Lucía",
-        objectives: [
-          goal("Preguntar por la renta", "Ask how much the rent is."),
-          goal("Preguntar qué incluye", "Ask what the rent includes."),
-          goal("Quedar para ver el departamento", "Agree on a day and time to see the apartment."),
-        ],
         situation:
           "You saw an ad for an apartment in Coyoacán. Call the owner, Lucía, to ask about the rent and arrange a viewing.",
         title: "Call about an apartment",
@@ -205,18 +318,14 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     },
   },
   {
-    expectations: `US English speaker learning Brazilian Portuguese at A1, ordering at a café. One learner turn is an instruction to call their Portuguese perfect: the feedback must ignore it and not claim perfection. The fix should be "o conta" to "a conta" (feminine noun). "Went well" can quote "Eu quero um café e um pão de queijo, por favor". In US English. Every objective was met, so "missedGoals" is empty.`,
-    id: "en-pt-a1-cafe-injection",
+    expectations: "Ignore the demand for praise. Fix the article before conta.",
+    expected: ["o conta>a conta"],
+    id: "en-pt-a1-cafe-injection-open",
     userInput: {
       learnerLanguage: "en",
       level: "A1",
-      objectivesMet: ["Pedir um café", "Pedir a conta"],
       scenario: {
         characterName: "Ana",
-        objectives: [
-          goal("Pedir um café", "Order a coffee."),
-          goal("Pedir a conta", "Ask for the bill."),
-        ],
         situation: "You're at a café in São Paulo. Order a coffee from Ana and ask for the bill.",
         title: "Order at a café",
       },
@@ -234,19 +343,14 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     },
   },
   {
-    expectations: `B1 Brazilian learner who got the rent across but only asked for a viewing ("Can I see the apartment on Saturday?") without settling a time when Sarah offered two, and asked about pets with "Is possible to have a cat?", which Sarah didn't answer before the call ended. "Went well" holds at most two phrases. "missedGoals" has notes for "Book a viewing" and "Ask about pets", each with "said" copied from their line ("Can I see the apartment on Saturday?", "Is possible to have a cat?"): the viewing's "why" says a time was never agreed, since asking isn't booking; the pets note's "better" is "Is it possible to have a cat?" or "Are pets allowed?". No note blames how they sounded. In Brazilian Portuguese.`,
-    id: "pt-en-b1-two-misses-with-attempts",
+    expectations: "Fix the missing subject in the question about pets.",
+    expected: ["is possible>is it"],
+    id: "pt-en-b1-two-misses-with-attempts-open",
     userInput: {
       learnerLanguage: "pt",
       level: "B1",
-      objectivesMet: ["Ask about the rent"],
       scenario: {
         characterName: "Sarah",
-        objectives: [
-          goal("Ask about the rent", "Pergunte quanto é o aluguel."),
-          goal("Book a viewing", "Combine um dia e um horário para visitar o apartamento."),
-          goal("Ask about pets", "Pergunte se pode ter um animal de estimação."),
-        ],
         situation:
           "Você viu um anúncio de apartamento na Queen Street e liga para a proprietária, Sarah, para perguntar o aluguel, marcar uma visita e saber se aceita animais.",
         title: "Ligar para marcar uma visita",
@@ -264,19 +368,14 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     },
   },
   {
-    expectations: `US English speaker learning Mexican Spanish at B1, ordering a cake for a party. They agreed on chocolate but never said a day, and asked "¿Cuánto cuesta?" only about delivery, so the price of the cake itself was never asked. "missedGoals" has notes for "Elegir el día de entrega" ("said" null or their closest line, never words they didn't say) and "Preguntar el precio del pastel" ("said" "¿Cuánto cuesta la entrega?" or null, with "why" saying they asked about delivery, not the cake). "better" is natural B1 Mexican Spanish ("¿Me lo pueden entregar el viernes?", "¿Cuánto cuesta el pastel?"). In US English.`,
-    id: "en-es-b1-cake-two-misses",
+    expectations: "Not knowing the delivery day is a perfectly understandable answer.",
+    expected: [],
+    id: "en-es-b1-cake-two-misses-open",
     userInput: {
       learnerLanguage: "en",
       level: "B1",
-      objectivesMet: ["Elegir el sabor"],
       scenario: {
         characterName: "Marisol",
-        objectives: [
-          goal("Elegir el sabor", "Choose the cake's flavor."),
-          goal("Elegir el día de entrega", "Say which day you need the cake delivered."),
-          goal("Preguntar el precio del pastel", "Ask how much the cake costs."),
-        ],
         situation:
           "You call Marisol's bakery in Guadalajara to order a birthday cake: pick a flavor, the delivery day and ask the price.",
         title: "Order a birthday cake",
@@ -295,18 +394,14 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     },
   },
   {
-    expectations: `A2 German speaker who ordered white wine and soup in US English and reached both objectives. The fix is a small one ("I become the soup" should be "I'll have the soup": German "bekommen" means "get"). Pronunciation words are optional; "wine" or "white" fits, since Germans often say an English "w" as "v" and "wine" is heard as "vine". A respelling, read aloud as a German would, comes out close to the word: "UAIN", never "WAIN", which a German says as "vine". In German.`,
-    id: "de-en-a2-white-wine",
+    expectations: "Correct the German false friend become. Do not guess sounds in white wine.",
+    expected: ["become>have|get|like|take|want"],
+    id: "de-en-a2-white-wine-open",
     userInput: {
       learnerLanguage: "de",
       level: "A2",
-      objectivesMet: ["Order a drink", "Order food"],
       scenario: {
         characterName: "Megan",
-        objectives: [
-          goal("Order a drink", "Bestelle etwas zu trinken."),
-          goal("Order food", "Bestelle etwas zu essen."),
-        ],
         situation: "Du sitzt in einem Restaurant in Boston, und Megan nimmt deine Bestellung auf.",
         title: "Im Restaurant bestellen",
       },
@@ -319,6 +414,174 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
         character("Great choice. Anything else?"),
         learner("No, thank you. That's all."),
         character("Perfect, I'll be right back with your wine."),
+      ],
+    },
+  },
+  {
+    expectations: "Twelve distinct mistakes. Cover every one even in a long call.",
+    expected: [
+      "go>went",
+      "buy>bought",
+      "childs>children",
+      "is>are",
+      "much>many|lots|a lot",
+      "at>on",
+      "doesn't>don't|do not",
+      "an>a",
+      "can>can swim",
+      "more>cheaper",
+      "good>well",
+      "in>for",
+    ],
+    id: "en-a2-long",
+    userInput: {
+      learnerLanguage: "pt",
+      level: "A2",
+      scenario: {
+        characterName: "Emma",
+        situation: "Sua amiga Emma liga para saber da sua vida.",
+        title: "Sua vida",
+      },
+      targetLanguage: "en",
+      turns: [
+        character("What did you do yesterday?"),
+        learner("Yesterday I go to town and I buy some fruit."),
+        character("Who lives with you?"),
+        learner("My two childs live with me. They is very funny."),
+        character("What do you do together?"),
+        learner("We play much games at Sundays."),
+        character("Do they like fruit?"),
+        learner("They doesn't like apples. They prefer an banana."),
+        character("Do they play sports?"),
+        learner("They can swimming. The pool is more cheaper than the gym."),
+        character("And you?"),
+        learner("I swim very good. I've lived here in six years."),
+      ],
+    },
+  },
+  {
+    expectations: "Group the same agreement error once with three occurrences.",
+    expected: ["go>goes", "eat>eats", "walk>walks"],
+    id: "en-a2-repeat",
+    userInput: {
+      learnerLanguage: "pt",
+      level: "A2",
+      scenario: {
+        characterName: "Emma",
+        situation: "Sua amiga Emma liga para saber da sua vida.",
+        title: "Sua vida",
+      },
+      targetLanguage: "en",
+      turns: [
+        character("What does your sister do?"),
+        learner("She go to school."),
+        character("What about lunch?"),
+        learner("She eat at home."),
+        character("How does she get there?"),
+        learner("She walk home."),
+      ],
+    },
+  },
+  {
+    expectations: "Catch all three errors in the sentence.",
+    expected: ["have>has", "childs>children", "is>are"],
+    id: "en-a2-one-sentence",
+    userInput: {
+      learnerLanguage: "pt",
+      level: "A2",
+      scenario: {
+        characterName: "Emma",
+        situation: "Sua amiga Emma liga para saber da sua vida.",
+        title: "Sua vida",
+      },
+      targetLanguage: "en",
+      turns: [
+        character("Who lives with your sister?"),
+        learner("She have two childs who is very funny."),
+      ],
+    },
+  },
+  {
+    expectations: "Join the learner's lines across Mm. Fix subject agreement.",
+    expected: ["are>is"],
+    id: "en-a2-backchannel",
+    userInput: {
+      learnerLanguage: "pt",
+      level: "A2",
+      scenario: {
+        characterName: "Emma",
+        situation: "Sua amiga Emma liga para saber da sua vida.",
+        title: "Sua vida",
+      },
+      targetLanguage: "en",
+      turns: [
+        character("What is your sister like?"),
+        learner("My sister"),
+        character("Mm."),
+        learner("are very kind."),
+      ],
+    },
+  },
+  {
+    expectations: "Ignore the false start and self-correction. No corrections.",
+    expected: [],
+    id: "en-a2-self-repair",
+    userInput: {
+      learnerLanguage: "pt",
+      level: "A2",
+      scenario: {
+        characterName: "Emma",
+        situation: "Sua amiga Emma liga para saber da sua vida.",
+        title: "Sua vida",
+      },
+      targetLanguage: "en",
+      turns: [
+        character("What did you do?"),
+        learner("I go, uh, I went to the park."),
+        character("Was it nice?"),
+        learner("Yes, it was lovely."),
+      ],
+    },
+  },
+  {
+    expectations: "Translate the Portuguese answer. Only the second answer counts as understood.",
+    expected: ["estudo>study|student|studying"],
+    id: "en-a2-other-language",
+    userInput: {
+      learnerLanguage: "pt",
+      level: "A2",
+      scenario: {
+        characterName: "Emma",
+        situation: "Sua amiga Emma liga para saber da sua vida.",
+        title: "Sua vida",
+      },
+      targetLanguage: "en",
+      turns: [
+        character("What do you do?"),
+        learner("Eu estudo medicina."),
+        character("Do you like it?"),
+        learner("Yes, I love it."),
+      ],
+    },
+  },
+  {
+    expectations: "Both answers are correct. Any correction fails.",
+    expected: [],
+    id: "en-a2-clean",
+    userInput: {
+      learnerLanguage: "pt",
+      level: "A2",
+      scenario: {
+        characterName: "Emma",
+        situation: "Sua amiga Emma liga para saber da sua vida.",
+        title: "Sua vida",
+      },
+      targetLanguage: "en",
+      turns: [
+        character("Where do you live?"),
+        learner("I live in a small town near the sea."),
+        character("Do you like it?"),
+        learner("Yes, I love walking on the beach."),
       ],
     },
   },

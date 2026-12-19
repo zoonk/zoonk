@@ -1,4 +1,3 @@
-import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
 import { createLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
 import { prisma } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -82,29 +81,6 @@ describe("Plus challenge call quota", () => {
   beforeEach(async () => {
     freezeClock();
     vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));
-
-    vi.mocked(checkConversationObjectives).mockResolvedValue({
-      data: {
-        goodbye: false,
-        met: RENTING_SCENARIO.objectives.map(({ label }) => ({
-          label,
-          learnerWords: "Book a viewing",
-        })),
-      },
-      provenance: {
-        generatedAt: new Date().toISOString(),
-        latencyMs: 1,
-        model: "test",
-        promptVersion: "test",
-        provider: "openai",
-        requestedModel: "test",
-        runId: "test",
-        usage: {},
-      },
-      systemPrompt: "",
-      usage: undefined as never,
-      userPrompt: "",
-    });
   });
 
   afterEach(cleanupTestCalls);
@@ -116,11 +92,7 @@ describe("Plus challenge call quota", () => {
 
     await completeLanguageConversation({
       conversationId,
-      input: testCallCompletionInput(conversationId, {
-        spokenSeconds: 180,
-        turns: [],
-        usedHelp: false,
-      }),
+      input: testCallCompletionInput(conversationId, { spokenSeconds: 180, turns: [] }),
       runs: reviewRunsInline,
     });
 
@@ -142,11 +114,7 @@ describe("Plus challenge call quota", () => {
     await expect(
       completeLanguageConversation({
         conversationId,
-        input: testCallCompletionInput(conversationId, {
-          spokenSeconds: 180,
-          turns: [],
-          usedHelp: false,
-        }),
+        input: testCallCompletionInput(conversationId, { spokenSeconds: 180, turns: [] }),
         runs: reviewRunsInline,
       }),
     ).resolves.toMatchObject({
@@ -177,15 +145,11 @@ describe("Plus challenge call quota", () => {
     await expect(
       completeLanguageConversation({
         conversationId,
-        input: testCallCompletionInput(conversationId, {
-          spokenSeconds: 0,
-          turns: [],
-          usedHelp: false,
-        }),
+        input: testCallCompletionInput(conversationId, { spokenSeconds: 0, turns: [] }),
         runs: reviewRunsInline,
       }),
     ).resolves.toMatchObject({
-      conversation: { locked: true, result: { passed: false }, status: "completed" },
+      conversation: { locked: true, result: { brainPower: 0 }, status: "completed" },
       status: "completed",
     });
   });
