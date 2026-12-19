@@ -106,8 +106,8 @@ describe(getReveal, () => {
 });
 
 describe("whole canvas controls", () => {
-  it("keeps every protected part whole without cutting fitting feedback", () => {
-    fc.assert(
+  it("keeps every protected part whole without cutting fitting feedback", async () => {
+    await fc.assert(
       fc.property(
         fc.array(
           fc.record({

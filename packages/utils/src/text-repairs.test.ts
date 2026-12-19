@@ -186,10 +186,10 @@ describe(repairMarkdown, () => {
     }
   });
 
-  it("leaves no emphasis mark the check would still flag", () => {
+  it("leaves no emphasis mark the check would still flag", async () => {
     const pieces = constantFrom("a", " ", "**", "*", "_", "`", "$", "\n", "```", "- ");
 
-    assert(
+    await assert(
       property(
         string({ maxLength: 16, unit: pieces }),
         constantFrom("blocks", "inline"),

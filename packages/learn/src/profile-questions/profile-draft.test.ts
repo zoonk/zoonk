@@ -49,8 +49,8 @@ function input({
 }
 
 describe(getProfileJobPrefill, () => {
-  it("every earlier role produces a sendable work answer", () => {
-    assert(
+  it("every earlier role produces a sendable work answer", async () => {
+    await assert(
       property(string({ maxLength: 200, minLength: MAX_PROFILE_JOB_LENGTH }), (role) => {
         const text = getProfileJobPrefill(role);
 

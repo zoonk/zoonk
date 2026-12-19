@@ -328,7 +328,7 @@ const learners = record({
 }));
 
 describe("placement with a learner who answers consistently", () => {
-  it("settles, asking no skill more often than its own answers need", () => {
+  it("settles, asking no skill more often than its own answers need", async () => {
     const knowsHarderNotEasier: Learner = {
       knownAreas: [],
       knows: new Set(["principles", "stateLaw"]),
@@ -336,7 +336,7 @@ describe("placement with a learner who answers consistently", () => {
       skills: CONTRADICTED,
     };
 
-    assert(
+    await assert(
       property(learners, (learner) => {
         const evidence = walk(learner);
         const asked = Map.groupBy(evidence, (placementAnswer) => placementAnswer.skillId);

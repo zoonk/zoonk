@@ -159,7 +159,7 @@ describe(wrapBareLatex, () => {
     expect(texts.filter((text) => find(text).length === 0)).toStrictEqual([]);
   });
 
-  it("leaves no raw power in any line it changes, and changes nothing the second time", () => {
+  it("leaves no raw power in any line it changes, and changes nothing the second time", async () => {
     const pieces = constantFrom(
       "10^{-5}",
       "10^3",
@@ -190,7 +190,7 @@ describe(wrapBareLatex, () => {
       " ",
     );
 
-    assert(
+    await assert(
       property(string({ maxLength: 12, unit: pieces }), (line) => {
         const wrapped = wrap(line);
 

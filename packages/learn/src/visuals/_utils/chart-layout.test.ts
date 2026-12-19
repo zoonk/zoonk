@@ -242,10 +242,10 @@ describe(getLayout, () => {
     },
   );
 
-  it("names every bar in full and keeps values inside the chart, whatever the names and width", () => {
+  it("names every bar in full and keeps values inside the chart, whatever the names and width", async () => {
     const name = stringMatching(/^[A-Za-zÀ-ú]{1,12}(?:[ -][A-Za-zÀ-ú]{1,12}){0,3}$/u);
 
-    assert(
+    await assert(
       property(
         uniqueArray(name, { maxLength: 12, minLength: 2 }),
         integer({ max: 900, min: 200 }),
