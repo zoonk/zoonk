@@ -1,5 +1,6 @@
 import { type FeedbackContentKind, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
+import { stepsPlayableBy } from "../../library/lessons/lesson-versions";
 
 type ContentProvenance = {
   model: string | null;
@@ -83,7 +84,7 @@ const provenanceLookups: Record<FeedbackContentKind, ProvenanceLookup> = {
   step: ({ contentId, userId }) =>
     prisma.step.findFirst({
       select: provenanceSelect,
-      where: { id: contentId, lesson: libraryRowsVisibleTo(userId) },
+      where: { id: contentId, ...stepsPlayableBy(userId) },
     }),
 };
 

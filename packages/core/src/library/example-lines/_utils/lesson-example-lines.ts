@@ -9,6 +9,7 @@ import { markMemoryFactsUsed } from "../../../memory/_utils/mark-facts-used";
 import { findMemoryForStep, findMemoryForTask } from "../../../memory/get-memory-for-task";
 import { toProvenanceData } from "../../_utils/library-rows";
 import { getLessonCountry } from "../../content-country";
+import { stepsPlayableBy } from "../../lessons/lesson-versions";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
 import { type ExampleLineContext, loadExampleLineContext } from "./example-line-context";
 import { meterExampleLines } from "./meter-example-lines";
@@ -64,20 +65,18 @@ function getSlot(content: unknown) {
     : undefined;
 }
 
-export async function loadLessonOfStep(stepId: string) {
-  const step = await prisma.step.findUnique({
+export async function loadLessonOfStep({ stepId, userId }: { stepId: string; userId: string }) {
+  const step = await prisma.step.findFirst({
     include: {
       lesson: {
         select: {
           homeChapter: { select: { homeCourse: { select: { country: true } } } },
           language: true,
-          ownerId: true,
-          visibility: true,
         },
       },
       skill: { select: { country: true } },
     },
-    where: { id: stepId },
+    where: { id: stepId, ...stepsPlayableBy(userId) },
   });
 
   if (!step) {
@@ -89,7 +88,6 @@ export async function loadLessonOfStep(stepId: string) {
     hasSlot: step.kind === "explanation" && Boolean(getSlot(step.content)),
     kind: step.kind,
     language: step.lesson.language,
-    lesson: step.lesson,
     lessonId: step.lessonId,
     version: step.version,
   };

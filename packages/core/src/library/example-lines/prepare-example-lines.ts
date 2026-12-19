@@ -132,7 +132,7 @@ export async function writeLessonExampleLines({
   }
 
   const [firstSlot] = await loadSlotScreens({ lessonId, version });
-  const lesson = firstSlot ? await loadLessonOfStep(firstSlot.id) : null;
+  const lesson = firstSlot ? await loadLessonOfStep({ stepId: firstSlot.id, userId }) : null;
 
   if (!lesson) {
     return "skipped";
