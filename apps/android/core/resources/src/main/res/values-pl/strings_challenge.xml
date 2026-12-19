@@ -5,12 +5,8 @@
   "challenge_call_detail": "c65d2d76b8173c841017c4bdbc08879db70540c9c5f7be3de3984086cca46645",
   "challenge_call_gate": "7b0bed6cee9fec67b8866048db5f23061f0919b0e02b84c80b5963613a9a71df",
   "challenge_call_gate_line": "6a6d9bfcbb1606971eac2802d564cd92e425e958ca88e3fec5451761cc88675e",
-  "challenge_call_goals": "3f5afe5ab99350e574bf0355f7af4909ed993323abdf069d26b3fa396e7b17cc",
   "challenge_call_level": "2b348fdd168d09fa421ab89f385177790a709b89804874b3136b169854eb4fea",
-  "challenge_call_passed": "116a6e34b3f380f036bfc54e2d4bcceef4d7dc05b68980b77466e535e01707af",
-  "challenge_call_result": "803482c00ac894577b3a1d188120f2d299c0ce34ffd6b6c4c391e9666cc38afb",
   "challenge_call_title": "0d7faa3e0166ac8ce59f41ff78d947d720813ddc6fb898302937348f0561cde7",
-  "challenge_call_to_win": "3d0b1c2d4366030ca53cd1dd4562841487d83d6d94ac9cd0c3bcf13b52569469",
   "challenge_continue": "3b24536f83d762bbeab3d6fe962c5cb4c4fb9203e0b66f66dbdbaf1b016a5d00",
   "challenge_mock_gate": "78e200bb739ccf6044edfa33c02cfc4a77b738df9cdebf1a41cec7e35f588a5c",
   "challenge_prize": "a798dd367dc5e07ab49d6cd55bea6545c7986e4b5414dc78bc9e8e7a647f01ed",
@@ -75,22 +71,6 @@
     <string name="challenge_call_detail">Rozmowa na żywo, w której jasno przekazujesz swoje myśli. Mów lub pisz.</string>
     <!-- %1$s is the call's length; %2$s its level, like B1. -->
     <string name="challenge_call_level">%1$s · Poziom %2$s</string>
-    <plurals name="challenge_call_goals">
-        <item quantity="one">%d cel</item>
-        <item quantity="few">%d cele</item>
-        <item quantity="many">%d celów</item>
-        <item quantity="other">%d celu</item>
-    </plurals>
-    <!-- %1$s is how many goals win the call. -->
-    <string name="challenge_call_to_win">%1$s do wygranej</string>
-    <string name="challenge_call_passed">Wyzwanie zaliczone</string>
-    <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->
-    <plurals name="challenge_call_result">
-        <item quantity="one">%1$d z %2$d celów</item>
-        <item quantity="few">%1$d z %2$d celów</item>
-        <item quantity="many">%1$d z %2$d celów</item>
-        <item quantity="other">%1$d z %2$d celów</item>
-    </plurals>
     <!-- [start-button] Starts the challenge from its opening screen. -->
     <string name="challenge_start">Zacznij</string>
     <string name="challenge_mock_gate">Egzaminy próbne wymagają subskrypcji</string>

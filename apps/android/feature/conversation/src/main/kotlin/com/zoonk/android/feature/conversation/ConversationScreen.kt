@@ -349,7 +349,6 @@ private fun Conversation(
                                 speech = speech,
                                 onContinue = exits::close,
                                 onClose = exits::close,
-                                onSubscribe = onSubscribe,
                                 ask = callAsk,
                                 page = page,
                                 actions = resultActions,
@@ -421,7 +420,7 @@ private fun Conversation(
                 val prepStartedAt by model.prepStartedAt.collectAsStateWithLifecycle(null)
                 ExamTaskIntro(conversation, examTask, prepStartedAt, model::startPrep, exits::close, actions = action)
             } else {
-                CallIntro(intro, onClose = exits::close, actions = action)
+                CallIntro(intro, onClose = exits::close, actions = action, objectives = conversation.objectives)
             }
         }
 
@@ -450,7 +449,6 @@ private fun Conversation(
                 actions =
                     LiveCallActions(
                         onEnd = model::end,
-                        onHelp = call::help,
                         onMute = call::toggleMute,
                         onSend = call::sendText,
                         onTyping = call::typed,
@@ -506,8 +504,7 @@ internal fun callTutorScope(conversation: LanguageConversation): TutorScope.Call
                 TutorScope.Call.Kind.Practice(
                     feedback?.let {
                         TutorScope.Call.Feedback(
-                            missedGoal = conversation.objectives.any { objective -> !objective.met },
-                            fix = it.improve != null,
+                            fix = it.corrections.isNotEmpty(),
                             word = it.pronunciation.firstOrNull()?.word,
                         )
                     },

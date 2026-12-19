@@ -52,7 +52,6 @@
   "conversation_cancel": "13b0ae0affca9fcc60f6cc7d91b671ff9938045a708d009255a2ae39acacb1a9",
   "conversation_challenge_gate_line": "b1fcbdca59a232f0df6156ffcf96e424a8a77a8348295cf174a42c139a15720b",
   "conversation_challenge_gate_title": "780e6ec922491ec518fcd770182c3b513746648ff9d0e2c985708177cc482370",
-  "conversation_challenge_passed": "cda489cb3315d7e50998fb908fb23cf025e82c90080e54d2f5a0081bb64fbba5",
   "conversation_character_detail": "30b35c9fabed058b45ce7560515b887d9911747f61277acacdf0b0b3d6a4107c",
   "conversation_character_said": "25ac743252f51f560b64f7e3cb454806ee027aa0c9d389b42d63e97dbee38ff7",
   "conversation_criterion_accuracy": "99fb0d976c98d4694a58d32eb018ec8f7105f4cf8584e153e927d7145d7965de",
@@ -88,7 +87,7 @@
   "conversation_getting_ready": "55b6d78fec14499db377255d2bdced0ff6d00535b1144c5997dbf0e7861400ba",
   "conversation_goal_done": "eb89004df5f6822ee0a57b8c2ae19655e1547604e001d64c7b2a3a15f45d6133",
   "conversation_goal_not_yet": "5af3fff0f14accae2be14869b96d567b275459627917147070a27f2635c982aa",
-  "conversation_goals": "19ce2e66e62fca77c6964c017ebff347c367f2ba000f95cc70eded765312f8f6",
+  "conversation_goals": "362953d2388f671c2947f19444cff89b371c26b0485d6c204fe27e6b1218c62d",
   "conversation_goals_met": "551feb7eefcce2f758fb33bdf5b9cae20d60ea0c1e028700f2d0c148e4463f3f",
   "conversation_help": "f959f39c5a317f0a079d11d8592052e2c1aee90f467c355bc20df8a3e8666ea3",
   "conversation_ielts_mock": "f54caacdc8bb5e1e86cd35577e6c5d2f6390c3b25682def90292a5176b0be6f7",
@@ -124,7 +123,6 @@
   "conversation_not_connected": "fb61bcef91aae1fcd92b8532079073382d5dfcd15bcf7003aa3cae524f21ad0e",
   "conversation_not_connected_title": "84d4856dea28b5e3cc13fb4d0e96d286400ef57362f812a450723cb44dca3a38",
   "conversation_not_rated": "9a20237407a6f5d05a820dc6c78e036bb1d08943b2c0c011cc78fb43e246477b",
-  "conversation_not_this_time": "81e4fb4b8e351c924c9d279356904ec1db5109985d581be9e4bfbaaf06981b09",
   "conversation_opens_here": "e7767a6bdc5930ec8e6794bbcfaa9aac4f387b4af1119afab75f0aa2f52e331f",
   "conversation_paused": "b88777696ac806d336ad76b963436b8170bdbc2263ba10c64f5f4937da20e06f",
   "conversation_paused_title": "6125b319140e9a2349c1658db434b0654328a1b2f4a233d0ea68df7931b0775c",
@@ -141,36 +139,27 @@
   "conversation_rating": "124d8b445a5fc60663520892931097effd79dbdd07ab82551db9e464b98b41b4",
   "conversation_rating_slow": "fbb2696c0944d3ce4b91ddd65e8cdde396b4796f61663052ba9d4cd3113c0e54",
   "conversation_reconnecting": "35631ffb07e79ab226e7a7122daf588e24dba36e2f2a83db5bcb8a799fba4dc0",
+  "conversation_review": "1822847c11baa2fe9187ae9bd11ddbfd4f8d8769df56f24c61acda5c48e37907",
   "conversation_role_examiner": "2bfcb1f21021aea85e80cb21f32d197ebf68b42faf24a9271ea7f0235c546ffc",
   "conversation_role_examiner_label": "44298cef51df0b94fbcf88a50c27f6c44e37344ebd1ffb5288166fbb6074ff7d",
   "conversation_role_partner": "54cb4566ec86a25d7a632b966e97bfdf3292b277dbee764a816dde64ea798451",
   "conversation_role_partner_label": "4b76426c3c91b9f93f015190e4e4f64322ec0852a41ed46381873db2c6fdb905",
   "conversation_row_paused": "16e60fcd7bdb41f5166f92e7abd821ff1df7ea33535290f398f49fb63e720985",
-  "conversation_said_well": "0ba8d76488ce9eda5e8a13a2b09562a1295298b6053a7f3e80ab14d5babd0df6",
   "conversation_save_failed": "0b289082441881955d642ab21e7c7d56380ab7ae07304e1685cf7ca2a6f61ad9",
   "conversation_saying_goodbye": "21f1cb20305ab2abf590ecd6e767c0e9b75322b64e7c03bb38a77d7a62a3708c",
   "conversation_scroll_to_latest": "90bfb911151ee978987aaf9712a02c65be30b9e000b733e51299815595485d0e",
   "conversation_send": "2f138c8176ffaad15b0aa9f9ecc98c738d334ac1dfd2e91e9a02ec4984acb8e2",
-  "conversation_star_earned": "2357b46fdbe2fbc5683a054805111795214dd4c4a189284244d897a3c1a05346",
-  "conversation_star_finished": "43855952d6a98046d647dc27e356d525ceb35188320dfaaf70c8901b75b113d3",
-  "conversation_star_goals_met": "be9dc913e066adb348c8861ae8ebf020c1814f97f765565b138902309f7a57f8",
-  "conversation_star_no_help": "47a97b93a1a2dcc06a46bc42ee07eb06629e9ddeae5c48b71d89b2665a288578",
-  "conversation_star_not_earned": "8f146996f0a5908e05c541d53e7cbffd8b59309dd3487d36c073d27b97b20f38",
-  "conversation_stars": "df88215f9b14fafcaad9856b9b26cb3bb6c09d3eeeafc8b47b951b563da8251b",
   "conversation_start": "0b181a145246b047ea8a9009480749c5781256045de1b9999bd56be6a9965268",
   "conversation_start_failed": "e5d2c5078313383e75f8575f62a8d7cdaf9a9b3d965ed34f33772b6658976dc4",
   "conversation_start_preparing": "06daed1770416273515317d3cae894ab153b7d42ccd1cbb1a9899c968a003737",
   "conversation_still_closing": "273752f549ceeb91137ce806a71ab1c8fabca7996a449cdf148f542bd413c14b",
-  "conversation_still_to_get_across": "bdab040420d137407153f92b227cac9bd2cd91f4a1c0810919eec59062ff0a15",
   "conversation_take_over": "66feaffff746b04a35dd09b4dd11226a421157e3073d9dec949a1635f1bc742d",
   "conversation_take_your_time": "02711d9eb7dad27e5e4e72a8f26c83dcfcd1e54991b2f26f0d33d5b85bdedfb5",
   "conversation_taken_over": "41ed3612c3e2d9b8a8c9684da01a69e10ce2d86e6d7958fb9af2ce1d0f57e760",
   "conversation_talking": "4e22448f97e3c342fd0a1685b114bcf570689a4661e7d8228b029f911ed74661",
   "conversation_tip": "a817b9edc3601bbaf830d3d9d7827c34bdcc17c9d67cd87a9643d3601b22532b",
-  "conversation_to_improve": "a1f298c11370ce2a50c48065e74e875bc1f787e381089b25107230de9341088b",
   "conversation_toefl_mock": "a86776e8532976537ec777d14660679538720d5d2d27988859221b3235df0f0b",
   "conversation_try_again": "a8b5beeddf383a7cf99449e3223698951412ef02fa22be50e87d5458acd4dffb",
-  "conversation_try_again_later": "11f6ea78543565e0b9c128039bfbb69a22302ef97a6b8cd05420b86664e79c9c",
   "conversation_try_another_mock": "689689ed733ca370e683fbcbd8439ada91ecd11c37f0dd87c58c9953dd8c2ec6",
   "conversation_type_below": "19b4a1df754403557ce66990b423d3e2838984b75847ead3ebf14a792da4aef3",
   "conversation_type_instead": "8d01b22b1074a3447abb14f08079f33d4af9e1480810bf98a9a7955525765b1c",
@@ -285,32 +274,12 @@
     <string name="conversation_rating_slow">아직 말하기를 평가하고 있어요. 평소보다 오래 걸리고 있어요.</string>
     <string name="conversation_still_closing">아직 대화를 마무리하고 있어요. 잠시 후 다시 시도해 보세요.</string>
     <string name="conversation_save_failed">대화를 저장하지 못했어요.</string>
-    <plurals name="conversation_stars">
-        <item quantity="other">별 3개 중 %1$d개</item>
-    </plurals>
-    <!-- The learner passed this challenge, not just finished it. -->
-    <string name="conversation_challenge_passed">챌린지 통과</string>
-    <string name="conversation_not_this_time">이번엔 아쉬워요</string>
     <string name="conversation_brain_power">두뇌력</string>
-    <string name="conversation_star_finished">완료</string>
-    <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
-    <plurals name="conversation_star_goals_met">
-        <item quantity="other">목표 %1$d개 달성 (전체 %2$s개)</item>
-    </plurals>
-    <!-- Under the star a call earns when the learner didn't use Help. -->
-    <string name="conversation_star_no_help">도움 없이</string>
-    <!-- [star-status] Said by TalkBack after a star's label: the learner has that star. -->
-    <string name="conversation_star_earned">획득</string>
-    <string name="conversation_star_not_earned">미획득</string>
     <!-- A week's live voice call in the language being learned, a lesson with no pass mark.
 The name of a study step: the week's live voice call in the language being learned. -->
     <string name="conversation_weekly">대화</string>
-    <string name="conversation_try_again_later">다음 학습 때 재대결</string>
+    <string name="conversation_review">복습</string>
     <string name="conversation_went_well">잘한 점</string>
-    <string name="conversation_said_well">잘 사용한 표현</string>
-    <string name="conversation_to_improve">보완할 점</string>
-    <!-- The call's goals, things to say, that the learner hasn't said yet. -->
-    <string name="conversation_still_to_get_across">아직 말하지 않은 내용</string>
     <string name="conversation_words_to_practice">발음을 연습할 단어</string>
     <!-- [correction-label] Labels of a correction: what the learner said, then a better way to say it. -->
     <string name="conversation_you_said_label">내가 한 말</string>

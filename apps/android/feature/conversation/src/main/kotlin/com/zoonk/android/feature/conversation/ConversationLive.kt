@@ -59,7 +59,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -98,6 +97,7 @@ import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LanguageConversation
+import com.zoonk.api.models.LanguageConversationObjectivesInner
 import com.zoonk.api.models.LanguageConversationTurn.Speaker
 import com.zoonk.api.models.SpeakingTask
 import kotlinx.coroutines.delay
@@ -107,7 +107,6 @@ import kotlinx.coroutines.launch
 /** What the learner can do during the call. */
 internal class LiveCallActions(
     val onEnd: () -> Unit,
-    val onHelp: () -> Unit,
     val onMute: () -> Unit,
     val onSend: (String) -> Unit,
     val onTyping: () -> Unit,
@@ -122,7 +121,7 @@ internal class EndedCall(
 )
 
 /**
- * Main's live call: who's talking and the goals over the transcript, which follows the newest words;
+ * Main's live call: who's talking over the transcript, which follows the newest words;
  * the bar under it says whose turn it is, takes typed replies and holds Help, Mute and End. Back and
  * the close action ask before ending a live call or a dropped one ringing again, which End does at once;
  * while a first call rings, they go back to the intro as End does. Once it ends the transcript stays, and
@@ -139,7 +138,8 @@ internal fun ConversationLive(
 ) {
     val listState = rememberLazyListState()
     val examTask = conversation.examTask
-    val metCount = conversation.objectives.count { it.label in call.metLabels }
+    val objectives = conversation.objectives
+    var phrasesOpen by rememberSaveable { mutableStateOf(false) }
     val character = conversation.character
 
     val asksFirst = ended == null && !ringsFirst(call.phase, continuing)
@@ -156,12 +156,7 @@ internal fun ConversationLive(
             null
         }
 
-    val said =
-        call.turns.size to
-            call.turns
-                .lastOrNull()
-                ?.text
-                ?.length
+    val said = call.turns.size to call.turns.lastOrNull()?.text
     // The learner starts and stops following the newest words by scrolling, drags and flings alike;
     // the app's own scrolling never passes through nested scrolling, and words arriving never change
     // it, however far a growing turn reaches past the view.
@@ -192,12 +187,16 @@ internal fun ConversationLive(
         onClose = ended?.onClose ?: actions.onEnd,
         listState = listState,
         exitConfirmation = endFirst,
-        header = {
-            if (ended == null) CallClock(call, conversation.talkSeconds)
-            if (examTask == null && !taskAsideBeside()) {
-                LiveGoals(conversation, call, metCount)
-            }
-        },
+        lonePage = objectives == null,
+        header =
+            objectives?.let { parts ->
+                {
+                    if (ended == null) CallClock(call, conversation.talkSeconds)
+                    if (examTask == null && !taskAsideBeside()) {
+                        LiveGoals(conversation, call, parts)
+                    }
+                }
+            },
         floating = {
             if (!following) {
                 ScrollToLatest {
@@ -207,18 +206,24 @@ internal fun ConversationLive(
             }
         },
         listModifier = if (call.phase == LiveCallPhase.Live) transcript.keepScreenOn() else transcript,
-        bottomBar = { LiveBar(conversation, call, actions, ended, speech) },
-        aside = {
-            if (examTask == null) {
-                Column {
-                    SectionHeader(stringResource(R.string.conversation_goals)) { GoalCount(metCount, conversation.objectives.size) }
-                    Checklist(conversation.objectives, conversation.targetLanguage, met = { it in call.metLabels })
-                }
+        bottomBar = {
+            if (ended != null) {
+                EndedStatus(ended)
             } else {
-                SpeakingCardView(examTask.card, conversation.targetLanguage, compact = true)
+                LiveBar(conversation, call, actions, speech, phrasesOpen, onHelp = { phrasesOpen = it })
             }
-            if (call.usedHelp) Phrases(conversation, speech)
         },
+        aside =
+            objectives?.let { parts ->
+                {
+                    if (examTask == null) {
+                        MockParts(conversation, call, parts)
+                    } else {
+                        SpeakingCardView(examTask.card, conversation.targetLanguage, compact = true)
+                    }
+                    if (phrasesOpen) Phrases(conversation, speech)
+                }
+            },
     ) { beside ->
         if (!beside && examTask != null) {
             item(key = "card") { SpeakingCardView(examTask.card, conversation.targetLanguage, Modifier.callItem(), compact = true) }
@@ -230,10 +235,11 @@ internal fun ConversationLive(
                 } else {
                     stringResource(R.string.conversation_character_detail, character.role, character.place)
                 }
-            CharacterRow(character.name, detail, Modifier.callItem())
+            CharacterRow(character.name, detail, Modifier.callItem()) {
+                CharacterAvatar(character.name, talking = call.characterTalking)
+            }
         }
         call.turns.forEachIndexed { index, turn ->
-            // Turns only grow at the end, so their position identifies them.
             item(key = "turn-$index", contentType = turn.speaker) {
                 Turn(turn.speaker, turn.text, conversation, Modifier.callItem())
             }
@@ -242,15 +248,16 @@ internal fun ConversationLive(
 }
 
 @Composable
-internal fun GoalCount(
-    met: Int,
-    total: Int,
+private fun PartCount(
+    objectives: List<LanguageConversationObjectivesInner>,
+    call: LiveCallState,
 ) {
     val locale = currentLocale()
-    val count = formatNumber(total.toDouble(), locale)
-    val description = pluralStringResource(R.plurals.conversation_star_goals_met, met, met, count)
+    val met = formatNumber(objectives.count { it.label in call.metLabels }.toDouble(), locale)
+    val count = formatNumber(objectives.size.toDouble(), locale)
+    val description = stringResource(R.string.conversation_goals_met, met, count)
     Text(
-        "${formatNumber(met.toDouble(), locale)}/$count",
+        "$met/$count",
         Modifier.clearAndSetSemantics { contentDescription = description },
         style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
     )
@@ -261,23 +268,32 @@ internal fun GoalCount(
 private fun LiveGoals(
     conversation: LanguageConversation,
     call: LiveCallState,
-    metCount: Int,
+    objectives: List<LanguageConversationObjectivesInner>,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     ListRow(
         headline = { Text(stringResource(R.string.conversation_goals)) },
         leading = { MarkIcon(R.drawable.ic_target) },
-        meta = { GoalCount(metCount, conversation.objectives.size) },
+        meta = { PartCount(objectives, call) },
         onClick = { open = true },
     )
     if (open) {
         ModalBottomSheet(onDismissRequest = { open = false }) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp)) {
-                SectionHeader(stringResource(R.string.conversation_goals)) { GoalCount(metCount, conversation.objectives.size) }
-                Checklist(conversation.objectives, conversation.targetLanguage, met = { it in call.metLabels })
+                MockParts(conversation, call, objectives)
             }
         }
     }
+}
+
+@Composable
+private fun MockParts(
+    conversation: LanguageConversation,
+    call: LiveCallState,
+    objectives: List<LanguageConversationObjectivesInner>,
+) {
+    SectionHeader(stringResource(R.string.conversation_goals)) { PartCount(objectives, call) }
+    Checklist(objectives, conversation.targetLanguage, met = { it in call.metLabels })
 }
 
 @Composable
@@ -393,31 +409,23 @@ private fun LiveBar(
     conversation: LanguageConversation,
     call: LiveCallState,
     actions: LiveCallActions,
-    ended: EndedCall?,
     speech: SpeechPlayer,
+    phrasesOpen: Boolean,
+    onHelp: (Boolean) -> Unit,
 ) {
-    if (ended != null) {
-        EndedStatus(ended)
-        return
-    }
     val beside = taskAsideBeside()
-    var phrasesOpen by rememberSaveable { mutableStateOf(false) }
-    val next = if (conversation.examTask == null) conversation.objectives.firstOrNull { it.label !in call.metLabels } else null
+    val parts = conversation.objectives.takeIf { conversation.examTask == null }.orEmpty()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        val goals = if (conversation.examTask == null) conversation.objectives.map { it.description } else emptyList()
-        CallTurn(call, conversation.character.name, next?.description, goals)
+        CallTurn(call, conversation.character.name, parts)
         TypedReply(call.isOpen, actions.onSend, actions.onTyping, focusOnStart = call.micBlocked, language = conversation.targetLanguage)
         CallControls(
             call,
             actions,
-            onHelp = {
-                actions.onHelp()
-                if (!beside) phrasesOpen = true
-            },
+            onHelp = { onHelp(true) },
         )
     }
     if (phrasesOpen && !beside) {
-        ModalBottomSheet(onDismissRequest = { phrasesOpen = false }) {
+        ModalBottomSheet(onDismissRequest = { onHelp(false) }) {
             Phrases(conversation, speech, Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp))
         }
     }
@@ -433,8 +441,7 @@ private enum class TurnState { Calling, Reconnecting, Goodbye, Character, Muted,
 private fun CallTurn(
     call: LiveCallState,
     name: String,
-    nextGoal: String?,
-    goals: List<String>,
+    parts: List<LanguageConversationObjectivesInner>,
 ) {
     val state =
         when {
@@ -473,7 +480,7 @@ private fun CallTurn(
             TurnState.Muted -> wrapUp ?: stringResource(R.string.conversation_muted_detail)
             TurnState.Typed -> wrapUp ?: stringResource(R.string.conversation_type_below)
             TurnState.Listening -> wrapUp
-            TurnState.Yours -> wrapUp ?: yourTurnDetail(call, name, nextGoal)
+            TurnState.Yours -> wrapUp ?: yourTurnDetail(call, name, parts.firstOrNull { it.label !in call.metLabels }?.description)
         }
 
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -504,7 +511,7 @@ private fun CallTurn(
             Column(Modifier.reservesRoom()) {
                 Text(title, style = MaterialTheme.typography.titleSmall)
                 Box {
-                    turnDetails(name, goals).forEach {
+                    turnDetails(name, parts).forEach {
                         Text(it, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
@@ -513,11 +520,11 @@ private fun CallTurn(
     }
 }
 
-/** Every line the turn row can show under its title, for [name]'s call with [goals]. */
+/** Every line the turn row can show under its title, for [name]'s call with [parts]. */
 @Composable
 private fun turnDetails(
     name: String,
-    goals: List<String>,
+    parts: List<LanguageConversationObjectivesInner>,
 ): List<String> =
     listOf(
         stringResource(R.string.conversation_answers_first, name),
@@ -527,8 +534,13 @@ private fun turnDetails(
         stringResource(R.string.conversation_take_your_time),
         stringResource(R.string.conversation_answer_out_loud, name),
         stringResource(R.string.conversation_wrap_up_time, name),
-        stringResource(R.string.conversation_wrap_up_done, name),
-    ) + goals.map { stringResource(R.string.conversation_tip, it) }
+    ) +
+        if (parts.isEmpty()) {
+            emptyList()
+        } else {
+            listOf(stringResource(R.string.conversation_wrap_up_done, name)) +
+                parts.map { stringResource(R.string.conversation_tip, it.description) }
+        }
 
 @Composable
 private fun yourTurnDetail(

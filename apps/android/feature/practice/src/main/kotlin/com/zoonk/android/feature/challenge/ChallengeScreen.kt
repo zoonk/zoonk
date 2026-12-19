@@ -52,8 +52,6 @@ import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.catalog.toUuidOrNull
-import com.zoonk.android.feature.checkpoint.checkpointName
-import com.zoonk.android.feature.conversation.ChecklistRow
 import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.session.StudyBlockSkipAction
@@ -142,7 +140,7 @@ fun ChallengeScreen(
         is LoadState.Loaded -> {
             val challenge = read.value
             val blockId = challenge.blockId
-            // A language call opens on its own screen until it's won or locked.
+            // A language call opens on its own screen until it's finished or locked.
             if (challenge.call != null && blockId != null && challenge.status != Challenge.Status.DONE && !challenge.locked) {
                 LaunchedEffect(blockId) {
                     navigator.closeTask()
@@ -360,44 +358,10 @@ private class Aside(
 
 @Composable
 private fun asideFor(challenge: Challenge): Aside? {
-    val topicsTitle = topicsTitle(challenge)
-    val name = name(challenge)
-    return when {
-        challenge.call != null -> {
-            challenge.call?.goals?.takeIf { challenge.status != Challenge.Status.DONE }?.let { goals ->
-                val title = stringResource(R.string.conversation_goals)
-                Aside(title) { titled ->
-                    Column {
-                        if (titled) SectionHeader(title)
-                        goals.forEach { goal ->
-                            ChecklistRow(buildAnnotatedString { append(goal.label) }, done = false, description = goal.description)
-                        }
-                    }
-                }
-            } ?: challenge.call?.topics?.takeIf { it.isNotEmpty() && challenge.status != Challenge.Status.DONE }?.let { topics ->
-                val title = stringResource(R.string.conversation_practice_topics)
-                Aside(title) { titled ->
-                    Column {
-                        if (titled) SectionHeader(title)
-                        topics.forEach { topic -> ChecklistRow(buildAnnotatedString { append(topic) }, done = false) }
-                    }
-                }
-            }
-        }
-
-        topicsTitle != null -> {
-            Aside(topicsTitle) { titled -> Topics(challenge, if (titled) topicsTitle else null) }
-        }
-
-        else -> {
-            null
-        }
-    }
+    if (challenge.call != null) return null
+    val title = topicsTitle(challenge) ?: return null
+    return Aside(title) { titled -> Topics(challenge, if (titled) title else null) }
 }
-
-@Composable
-private fun name(challenge: Challenge): String =
-    checkpointName(challenge.kind != Challenge.Kind.WEEKLY || challenge.weeklyActivity == Challenge.WeeklyActivity.TRICKSTER)
 
 @Composable
 private fun topicsTitle(challenge: Challenge): String? =
@@ -419,23 +383,14 @@ private fun Intro(challenge: Challenge) {
             ?.let { pluralStringResource(R.plurals.challenge_questions, it, it) }
     val weekly = challenge.kind == Challenge.Kind.WEEKLY
     val rematch = stringResource(R.string.session_block_rematch).takeIf { challenge.rematch }
-    val result = challenge.result
     val call = challenge.call
 
     when {
         call != null && challenge.status == Challenge.Status.DONE -> {
-            if (weekly) {
-                IntroHeading(
-                    title = call.title ?: stringResource(R.string.challenge_call_title),
-                    eyebrow = stringResource(R.string.conversation_weekly),
-                )
-            } else {
-                IntroHeading(title = stringResource(R.string.challenge_call_passed))
-            }
-            result?.let {
-                val correct = it.correct.toInt()
-                Facts(listOf(pluralStringResource(R.plurals.challenge_call_result, correct, correct, it.total.toInt())))
-            }
+            IntroHeading(
+                title = call.title ?: challenge.title,
+                eyebrow = stringResource(R.string.conversation_weekly),
+            )
         }
 
         call != null -> {
@@ -445,11 +400,7 @@ private fun Intro(challenge: Challenge) {
                 detail = stringResource(R.string.challenge_call_detail),
             )
             Facts(
-                listOfNotNull(
-                    stringResource(R.string.challenge_call_level, formatMinutes(call.minutes.toInt(), locale), call.level.value),
-                    call.goals?.let { pluralStringResource(R.plurals.challenge_call_goals, it.size, it.size) },
-                    challenge.passMark?.takeIf { !weekly && it > 0 }?.let { stringResource(R.string.challenge_call_to_win, it.toString()) },
-                ),
+                listOf(stringResource(R.string.challenge_call_level, formatMinutes(call.minutes.toInt(), locale), call.level.value)),
                 prize,
             )
         }

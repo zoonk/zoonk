@@ -5,12 +5,8 @@
   "challenge_call_detail": "0c1479282051881a41cccba08870737b1531fcef68489e2d578d245acc744d80",
   "challenge_call_gate": "332884a90f8ecbb8b5caf3602b28f2e42a29e6a22e678976014549e188a8b29d",
   "challenge_call_gate_line": "0949284f2e1f0d018b6e407fa53c634651286d842d9ca77938adac5de3d23b04",
-  "challenge_call_goals": "ec04de5fc8c945d28d924fb77fe2fb81d318148e1b4e275871e1546a0c5e78f0",
   "challenge_call_level": "39ddb167ab41e643b22c1aa65152583ba7d37c3d822d5f6970c7ee70ddab2c1b",
-  "challenge_call_passed": "cbb222981b692fb67b3461bffdccaee28527fa0d00ad6cb9537436a941b76828",
-  "challenge_call_result": "4bc350c73406a0720d6e94e16f0c82d69ae3f9ed15909fdcd1792d185e2f0a97",
   "challenge_call_title": "f0950b7c3f4d7911c75ac0bd9111d1bd19f7add6efcdf11ce7a409b5fb11dca1",
-  "challenge_call_to_win": "77e8b897d553b4c6939578e89d781c26f424a9f48fe827ba8a8a88b106c7693b",
   "challenge_continue": "f085aff2732baa2b1a4133f0ab70b795d83e1240df2c8683cddc28e74058f867",
   "challenge_mock_gate": "dea30a3b9576c1f54d05e3e9a8a81616a952223ebafe5efc126259ab09f3bd2a",
   "challenge_prize": "ad2742407a34122a89ebddbec4102cd0b33243b176a1e51fe34d637b6268d118",
@@ -72,20 +68,6 @@
     <string name="challenge_call_detail">Una conversazione in tempo reale per farti capire. Parla o scrivi.</string>
     <!-- %1$s is the call's length; %2$s its level, like B1. -->
     <string name="challenge_call_level">%1$s · Livello %2$s</string>
-    <plurals name="challenge_call_goals">
-        <item quantity="one">%d obiettivo</item>
-        <item quantity="many">%d obiettivi</item>
-        <item quantity="other">%d obiettivi</item>
-    </plurals>
-    <!-- %1$s is how many goals win the call. -->
-    <string name="challenge_call_to_win">%1$s per vincere</string>
-    <string name="challenge_call_passed">Sfida superata</string>
-    <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->
-    <plurals name="challenge_call_result">
-        <item quantity="one">%1$d obiettivo su %2$d</item>
-        <item quantity="many">%1$d obiettivi su %2$d</item>
-        <item quantity="other">%1$d obiettivi su %2$d</item>
-    </plurals>
     <!-- [start-button] Starts the challenge from its opening screen. -->
     <string name="challenge_start">Inizia</string>
     <string name="challenge_mock_gate">Per le simulazioni serve un abbonamento</string>

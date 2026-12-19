@@ -130,7 +130,6 @@
   "tutor_step_open_failed": "9ae972f36572e9166161a57d90210077ab9a08538e6d31c125afad6049bd0473",
   "tutor_suggest_call_approach": "8c91459c99e0a02c6956a9bb302af10cb5264c6126ed4553edf2f72ca4e9d06c",
   "tutor_suggest_call_fix": "802b68251d201508f0bdf217e0d7c1e5a9164b052cd5d554463fbd288f8f5cfc",
-  "tutor_suggest_call_goals": "5c2f519a0758443282054396868abad7cc50c62cb19e6c0bcfb958caa2068838",
   "tutor_suggest_call_next": "b4ae53548406ed6c2c46f4f1c46141b669b17163f4bb0498fd51a74d8027e670",
   "tutor_suggest_call_word": "7676fc3fb2385254e04813d0c926e4621f0a49b89842896758a86ef5f1356b11",
   "tutor_suggest_chapter": "a0cf82e56b55758f56df103fcbd2eea55063b0820b99f9e91756594c0d04086c",
@@ -235,8 +234,6 @@
     <string name="tutor_suggest_subject_cover">Est-ce que mon plan couvre tout ça ?</string>
     <string name="tutor_suggest_item_asking">Que demande cette question ?</string>
     <string name="tutor_suggest_item_idea">Sur quelle notion porte cette question ?</string>
-    <!-- A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for. -->
-    <string name="tutor_suggest_call_goals">Pourquoi je n’ai pas parlé de tous les objectifs ?</string>
     <!-- A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better. -->
     <string name="tutor_suggest_call_fix">Comment je pourrais le dire autrement ?</string>
     <!-- A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning. -->

@@ -52,7 +52,6 @@
   "conversation_cancel": "ae35e1445eb24dde06cb0744ae6ecbc289e14e4c267c6a6cc485959a7797b766",
   "conversation_challenge_gate_line": "5a3a48c1deeb0de00b98a316eb513f73eb2be7d8ad7c0455d984874dc290fc41",
   "conversation_challenge_gate_title": "2490822e9a323d68f57a3bd67597156cbb5e3d7227f477c980e5fd8a7e073c1e",
-  "conversation_challenge_passed": "c97531855de212d09051773273ba0ee8b4045d85f442522cc55e1a87d19e3f18",
   "conversation_character_detail": "76f7ffbf241e81b6b847a3b840efe71990e875549216081e276d18d9a02e19e6",
   "conversation_character_said": "8e0c90a070c89bcc7dec7b71cabfad954bb983cb4ba3a8c5519b037c710c27d6",
   "conversation_criterion_accuracy": "d9eda3b18378bbf0c8b09ddd1bbaf598defe262c70caacf0b310592936a106a0",
@@ -88,7 +87,7 @@
   "conversation_getting_ready": "00db70a4f547e5bd08a0f2c96c970b76e7f19e4be744f21afe89e9de26dfbf1c",
   "conversation_goal_done": "c604c2caaba4ed3b131c8608797c7bd3d9f1494f552f1b33c61102c256dd0e7d",
   "conversation_goal_not_yet": "74f403bda1ad5305a72829e41b444b7bf61ff4d08094080928ea737850f3d47b",
-  "conversation_goals": "833f23a4ed1b6d054a5394f62a07ed4a5f6b053ca61b806b46a64b4f7249538c",
+  "conversation_goals": "b6b4610e02095d05b2dc5dd143f0e64a7e797e562ebcc88b47da99e30e5fd978",
   "conversation_goals_met": "179ebcb3dad8c5c8c72a8d8ea8d2fedf93ebb342ec5fcfce57507834b5abf5c9",
   "conversation_help": "e0a7ef86d86b284f387de5e16a291579130f352924d4847f046ef83d5c202d8d",
   "conversation_ielts_mock": "f1c63c4c6b9b0060597711bc5345994301d7251cd7de5efbc436e36ca2aa8a8b",
@@ -124,7 +123,6 @@
   "conversation_not_connected": "765e0bbad6626c3f92b1e3364e1e2f704f52325a84685803bb0ace1fd5ae057a",
   "conversation_not_connected_title": "3ec84db33b439a75673cbcc38aa655fc247e5f0dc9ff014ff3018c48356d74df",
   "conversation_not_rated": "25e07a8a5837b77f563081da373dad50953b0ea9d0e7b62ac6821020fe2c11ab",
-  "conversation_not_this_time": "56aa468d1359f4b23ab2c53f4371460ce5ed646ed0e639cd64dff46c580f286f",
   "conversation_opens_here": "2e70142eb226121a3776a81e1c24df11173c9d7cdd6855f8bb14b0ee25b5ff0c",
   "conversation_paused": "4406f295523e5e03936fa880d71dd7fb39b5d14f04c3768f03461d22f9cf3419",
   "conversation_paused_title": "92b769e489033eee9a8af0b9987d251065f7540d9d93ce4fb8c4b22ecbf0131c",
@@ -141,36 +139,27 @@
   "conversation_rating": "e69f60598874d123f0355a397fcf2434b9c51317331d9a5d214e5a7ad81e89a9",
   "conversation_rating_slow": "3f3f4519d7782c142084b53a241eb3d9c842672c45ad69fd6c94367231f87b16",
   "conversation_reconnecting": "a02613e9a9e9ee04a2200f1aca6bfb82506dc2e304884f58a3866f7dd326c738",
+  "conversation_review": "0d620f94e523da97d9a65b6c855a573a43c0fd3a0af708d2baf69bc7753c9b74",
   "conversation_role_examiner": "cad6a33e66a259dfd09386bd7bb2976fee977b92ea13a0b3ab8d8c7b8eaf4436",
   "conversation_role_examiner_label": "9ed8ce9cc8b18e96bb9ea7f9271b09f9bbec8bb33386bce9ef11901b20c115b9",
   "conversation_role_partner": "ae0923ee11e1438bb622e89f91470acb975cc7991c33fbe468c81874327a468f",
   "conversation_role_partner_label": "882f298d1cbe961a93cdd0ca8d8888e1653aacdbeefa01aba3fe9a1d058b15d4",
   "conversation_row_paused": "2897131c8616b539c361fe41ce30e4d0ac0a2e97b887de59067de82da13a0d13",
-  "conversation_said_well": "72737098be5e23974c58229a9be49b01c9c26b98a297d1996eeb20c1365ee771",
   "conversation_save_failed": "ad7081745d29fb67248e5e973bf0689c2de6cad0d87d3aaba9e2c3dca64ee530",
   "conversation_saying_goodbye": "75433b1f56e4033f71ca07e685130bbc973961c0b59be128bc939125a56097b3",
   "conversation_scroll_to_latest": "edb34a9161f29f703f23db92d626f665820229194f5976935ff67ef5cdbd2e02",
   "conversation_send": "455b05871ffe41d4370c9387a968131356d1864005bf2e583dfe2c239109ce79",
-  "conversation_star_earned": "a90943ac6d983eb5167c41427873c272a4bc1106a3fc53e9bb0e6acaf52d329a",
-  "conversation_star_finished": "f08fc3853726454e5f209b7057992d677b1350c2867b3bb65fddaaaa5603aed4",
-  "conversation_star_goals_met": "9dd45f4439a68b54c2b9d3a6479c204dda32df53b02a1ef08016139d75011188",
-  "conversation_star_no_help": "be564faf4e713f317d898294d842b15bb27bb7488e0bab6737af9cbba903aa41",
-  "conversation_star_not_earned": "94cd7b3c56b9bbd97585bd6904fed55faa61679ac3cf9c4c28d783974499629b",
-  "conversation_stars": "a554fbed8c65f644ca9f8b168d587d247b8eb64851530828f3154045a4a229a4",
   "conversation_start": "9424009ba6cfabe6fedbd0a6d653c4ddd6dcb79e36c3cac0cef482065c9658e8",
   "conversation_start_failed": "254599ab6bcdfa136118f1fbf2d1113ee07edd3ba4534dc87a238f149fff8a84",
   "conversation_start_preparing": "af65331c6f8ece45ee889dadd4217f2818991d0dafa78b59d6d31b34b9198b5a",
   "conversation_still_closing": "3d3be337f612203d938e80813effb134e253683b418e25567cfc5bb6c4bb318a",
-  "conversation_still_to_get_across": "e7515811d2c6469f5b708f58d63611e052b1e5dcdf284e2f500152781aafd3b1",
   "conversation_take_over": "beb46ecf254ea39f50d99a381164348875bc07d6b01de74a3e81c6c3c50c1c16",
   "conversation_take_your_time": "f9c538ef19e9c6009815fcf6b188ce017965057748e02cf0d0b120292eaf783b",
   "conversation_taken_over": "f4182f963190402d5f532e6f26cdb8065e8cd00b2e5d0643c73d7fe575b1da92",
   "conversation_talking": "0d9f48be85ac58407464fe0753bb4a8de2abbb90ec481c4a7df3d597b1db2aa5",
   "conversation_tip": "8cf10a2c07b697ac9899da479f35cec8d3d774874d7ee167e9173850a3494429",
-  "conversation_to_improve": "d6650a87e38113b15214d64cf39a3bdea7b9fdde7823819f5f92e550b187ab7e",
   "conversation_toefl_mock": "03cc9ef9f9163eab3b5e47cdceb38012e78700dd930967c9f25a099a94a0bec2",
   "conversation_try_again": "1919433f2fe25b9edc8a07246e614a5447c0b86c2e1a1592a8383b4b08d85214",
-  "conversation_try_again_later": "7bbddaef598a56b2b4da6fcf5d3ab201e2fc9f0c82541c841b0d4d60a3dae1af",
   "conversation_try_another_mock": "a233ee73ca32186cd16f432e77265346a325845c3b2acf0aa76d4292d2d3c200",
   "conversation_type_below": "f5883e9d7279f689bd24f0fb0051d65a160c9d8f4a713862b44a03512fd7eb22",
   "conversation_type_instead": "8f04dee3e5d6f6505ef0bd305fa26fc6fa1bbee2a770f25aa704f53c382b4941",
@@ -227,7 +216,7 @@
     <!-- [call-timer] Names the bar under the call's clock, which fills toward the call's length. -->
     <string name="conversation_call_time">Sohbet süresi</string>
     <string name="conversation_scroll_to_latest">En sona kaydır</string>
-    <string name="conversation_goals">Sohbetin hedefleri</string>
+    <string name="conversation_goals">Sohbet hedefleri</string>
     <string name="conversation_goals_met">%1$s / %2$s</string>
     <!-- [goal-status] Indicates that the learner met a conversation goal. -->
     <string name="conversation_goal_done">Tamamlandı</string>
@@ -285,34 +274,12 @@
     <string name="conversation_rating_slow">Konuşmanı hâlâ değerlendiriyoruz. Normalden uzun sürüyor.</string>
     <string name="conversation_still_closing">Sohbeti hâlâ kapatıyoruz. Birazdan tekrar dene.</string>
     <string name="conversation_save_failed">Sohbeti kaydedemedik.</string>
-    <plurals name="conversation_stars">
-        <item quantity="one">%1$d / 3 yıldız</item>
-        <item quantity="other">%1$d / 3 yıldız</item>
-    </plurals>
-    <!-- The learner passed this challenge, not just finished it. -->
-    <string name="conversation_challenge_passed">Meydan okuma başarıyla tamamlandı</string>
-    <string name="conversation_not_this_time">Bu kez olmadı</string>
     <string name="conversation_brain_power">Beyin Gücü</string>
-    <string name="conversation_star_finished">Tamamlandı</string>
-    <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
-    <plurals name="conversation_star_goals_met">
-        <item quantity="one">%1$d / %2$s hedef</item>
-        <item quantity="other">%1$d / %2$s hedef</item>
-    </plurals>
-    <!-- Under the star a call earns when the learner didn't use Help. -->
-    <string name="conversation_star_no_help">Yardım almadan</string>
-    <!-- [star-status] Said by TalkBack after a star's label: the learner has that star. -->
-    <string name="conversation_star_earned">Kazanıldı</string>
-    <string name="conversation_star_not_earned">Kazanılmadı</string>
     <!-- A week's live voice call in the language being learned, a lesson with no pass mark.
 The name of a study step: the week's live voice call in the language being learned. -->
     <string name="conversation_weekly">Sohbet</string>
-    <string name="conversation_try_again_later">Bir sonraki çalışmanda rövanş</string>
+    <string name="conversation_review">Gözden geçir</string>
     <string name="conversation_went_well">İyi gidenler</string>
-    <string name="conversation_said_well">İyi kullandığın ifadeler</string>
-    <string name="conversation_to_improve">Geliştirilecekler</string>
-    <!-- The call's goals, things to say, that the learner hasn't said yet. -->
-    <string name="conversation_still_to_get_across">Henüz söylemediklerin</string>
     <string name="conversation_words_to_practice">Sesli söyleyerek çalışacağın kelimeler</string>
     <!-- [correction-label] Labels of a correction: what the learner said, then a better way to say it. -->
     <string name="conversation_you_said_label">Söylediğin</string>
