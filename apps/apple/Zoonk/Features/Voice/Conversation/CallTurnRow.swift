@@ -142,7 +142,7 @@ struct CallTurnRow: View {
     }
 
     guard conversation.speakingTask == nil,
-      let next = conversation.objectives.first(where: { !call.metLabels.contains($0.label) })
+      let next = conversation.objectives?.first(where: { !call.metLabels.contains($0.label) })
     else {
       return nil
     }

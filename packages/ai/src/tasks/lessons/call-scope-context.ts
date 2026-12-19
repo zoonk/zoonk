@@ -1,24 +1,11 @@
 type CallRange = { high: number; low: number };
 
-/**
- * `note` is the review's on a goal they missed: `said` copies their closest attempt word for word
- * (null when there was none), `better` is an example to try. Null when the goal was met, and on
- * calls reviewed before notes were written.
- */
-export type CallObjectiveContext = {
-  description: string;
-  label: string;
-  met: boolean;
-  note: { better: string; said: string | null; why: string } | null;
-};
-
-/** Only `wentWell` and `improve.said` copy the learner's words; `better` and `tip` are examples. */
 type RolePlayCallReview = {
-  encouragement: string;
-  improve: { better: string; said: string; why: string } | null;
+  communication: string;
+  corrections: { why: string; occurrences: { said: string; better: string }[] }[];
   kind: "call";
-  pronunciation: { respelling: string; tip: string; word: string }[];
-  wentWell: string[];
+  pronunciation: { heard: string; word: string; respelling: string; tip: string }[];
+  strength: string | null;
 };
 
 /** Estimates on the exam's band scale, never an official score. */
@@ -54,7 +41,7 @@ type ExamTaskCallReview = {
 
 /**
  * A call the learner finished, as its result shows it; the call's audio and transcript are never
- * kept. `result` holds the stars and pass of a role-play (`practice`, `checkpoint`); `examTask` the
+ * kept. `examTask` the
  * exam task an `examSpeaking` call practiced. `review` is null when the call has none.
  */
 export type CallScopeContext = {
@@ -67,7 +54,6 @@ export type CallScopeContext = {
     targetRegion: string | null;
     title: string;
     unit: string | null;
-    usedHelp: boolean;
   };
   examTask: {
     card: {
@@ -84,13 +70,8 @@ export type CallScopeContext = {
     task: { brief: string | null; name: string; role: "examiner" | "partner" };
   } | null;
   language: string;
-  objectives: CallObjectiveContext[];
-  result: {
-    brainPower: number;
-    challenge: "boss" | "finalBoss" | "weekly" | null;
-    passed: boolean;
-    stars: { everyGoal: boolean; withoutHelp: boolean };
-  } | null;
+  objectives?: { description: string; label: string; met: boolean }[];
+  result: { brainPower: number; challenge: "boss" | "finalBoss" | "weekly" | null } | null;
   review: ExamTaskCallReview | RolePlayCallReview | SpeakingMockCallReview | null;
   scenario: {
     character: { name: string; place: string; role: string };

@@ -134,7 +134,6 @@
   "tutor_step_open_failed": "6b696386ab90e3d34ec81df885f33261b1316da849e2aa468298eed1a616f94d",
   "tutor_suggest_call_approach": "acf6749de66a05120e6b0abb7d6d1d20969a2fce212c84e5363954a97325dabf",
   "tutor_suggest_call_fix": "a36b2e10d55d912aa0f6ea008778fc4e29ef188934b7ade3d5a4a349ae96577e",
-  "tutor_suggest_call_goals": "c3c4839f95623481baee46619a959d25c4316a4595809fc93e396abceed44fce",
   "tutor_suggest_call_next": "c1cc1c237fe1e270b5b9592cf082587d5c1480f0a03d4b500dcba10f57c039eb",
   "tutor_suggest_call_word": "7370b02c9ff4c7e486031d8b05af7687bc2a07f941229fd1dcb863ed40109607",
   "tutor_suggest_chapter": "bf8a758cc426173535b28d09158a484a4a4d862455cdf7aa2307d33f805d8de9",
@@ -243,8 +242,6 @@
     <string name="tutor_suggest_subject_cover">내 계획에 이 내용이 다 들어 있나요?</string>
     <string name="tutor_suggest_item_asking">이 문제는 뭘 묻고 있나요?</string>
     <string name="tutor_suggest_item_idea">이 문제는 어떤 개념을 다루나요?</string>
-    <!-- A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for. -->
-    <string name="tutor_suggest_call_goals">왜 모든 목표를 다 전달하지 못했을까요?</string>
     <!-- A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better. -->
     <string name="tutor_suggest_call_fix">다른 표현으로 어떻게 말할 수 있을까요?</string>
     <!-- A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning. -->

@@ -5,12 +5,8 @@
   "challenge_call_detail": "8b7a3a35fba96b4d2e527bf8cf7d488f26e6bb710660b0df1fc06aa96612c499",
   "challenge_call_gate": "8993c53322363daac7da98d87838a897822a142655306c3c0120d17db2fc7ffc",
   "challenge_call_gate_line": "c3a813d6163ae643f2c5efe8b068992cafc156f6dc0ce7cf347109235a9f4f3d",
-  "challenge_call_goals": "60d67923745e5589b581147954c837f705cdcb8d0f5c4f7799c83f68293d5859",
   "challenge_call_level": "2725e301322bbc3dcda48d49f8a8f2e5d107864118f134d412f42970e21694a3",
-  "challenge_call_passed": "fbff66295bfe03341745fd75c28e19e428dfc5c7e30979d18e54d5862e3f31ac",
-  "challenge_call_result": "c1405120388d9a441ad562b2da304dab86a6e9a394c14e3e41b4d49234b25155",
   "challenge_call_title": "176247954b49dafe29a04f0e1d1d580fa2a2a74587d977d779b6f9f405bc5a18",
-  "challenge_call_to_win": "745f9bc31c9ab6143d84e3673fb356e551bd5922d42ec09d76a10915635eb6ea",
   "challenge_continue": "04c8ecb517b8af4543060ede133a168dbb0e38a17e1151392f93ec26749eb2bb",
   "challenge_mock_gate": "2eff569650928353cf683c5c154d05c59515250afade6d9f886a61d2fdc8ef45",
   "challenge_prize": "ac56a9f65c1ada5cd0ce55feed897ed5d1f1ea2c6176c18930f4b165675944d6",
@@ -66,16 +62,6 @@
     <string name="challenge_call_detail">실시간 대화에서 하고 싶은 말을 전해 보세요. 말하거나 글로 입력하세요.</string>
     <!-- %1$s is the call's length; %2$s its level, like B1. -->
     <string name="challenge_call_level">%1$s · 레벨 %2$s</string>
-    <plurals name="challenge_call_goals">
-        <item quantity="other">목표 %d개</item>
-    </plurals>
-    <!-- %1$s is how many goals win the call. -->
-    <string name="challenge_call_to_win">%1$s개 달성 시 승리</string>
-    <string name="challenge_call_passed">챌린지 통과</string>
-    <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->
-    <plurals name="challenge_call_result">
-        <item quantity="other">목표 %1$d개 달성(전체 %2$d개)</item>
-    </plurals>
     <!-- [start-button] Starts the challenge from its opening screen. -->
     <string name="challenge_start">시작</string>
     <string name="challenge_mock_gate">모의고사를 보려면 구독이 필요해요</string>

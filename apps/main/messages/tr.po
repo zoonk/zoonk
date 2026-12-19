@@ -3178,24 +3178,6 @@ msgctxt "marketing.B3hjRR"
 msgid "Landlord"
 msgstr "Ev sahibi"
 
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.7h9deJ"
-msgid "Ask how much the rent is"
-msgstr "Kiranın ne kadar olduğunu sor"
-
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.BvqpxD"
-msgid "Ask what the rent includes"
-msgstr "Kiraya nelerin dahil olduğunu sor"
-
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.uoPfwm"
-msgid "Agree on a day to move in"
-msgstr "Taşınacağın günü kararlaştır"
-
 #. Encouragement after an example practice call on a public page, from the app to the learner.
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.ndMiKz"
@@ -3210,9 +3192,9 @@ msgstr "Soruyu tam sormak daha doğal, tanımadığın birine “lütfen” deme
 
 #. The situation of an example practice call on a public page.
 #: src/components/demo/demo-call-story.ts
-msgctxt "marketing._P135c"
-msgid "You’re visiting a flat to rent. Ask about it and agree on a day to move in."
-msgstr "Kiralamak için bir daireyi görmeye gidiyorsun. Daireyle ilgili sorular sor ve taşınacağın günü kararlaştır."
+msgctxt "marketing.EsN4gR"
+msgid "You’re calling the landlord about a flat for rent."
+msgstr "Kiralık bir daire için ev sahibini arıyorsun."
 
 #. The title of an example practice call on a public page.
 #: src/components/demo/demo-call-story.ts
@@ -5214,9 +5196,9 @@ msgstr "Genel puanı ve branşlara göre dağılımı gösteren bir deneme sına
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions-index.tsx
-msgctxt "marketing.3u75Ll"
-msgid "A practice call about to start, with what to get across."
-msgstr "Başlamak üzere olan bir pratik sohbeti ve anlatılacaklar."
+msgctxt "marketing.A-i1cg"
+msgid "A practice call about to start, with who you’ll talk to and why."
+msgstr "Başlamak üzere olan bir pratik sohbeti; kiminle ve neden konuşacağını gösteriyor."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/writing-feedback.tsx
@@ -6087,29 +6069,29 @@ msgid "A situation you’ll be in"
 msgstr "İçinde bulunacağın bir durum"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.oTjSo7"
-msgid "What to get across"
-msgstr "Anlatman gerekenler"
+msgctxt "marketing.NPttlh"
+msgid "Who you’ll talk to"
+msgstr "Kiminle konuşacağın"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.emrMOH"
-msgid "What went well"
-msgstr "İyi gidenler"
+msgctxt "marketing.r3RuFD"
+msgid "What you said"
+msgstr "Söylediklerin"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.sCsjxI"
-msgid "Phrases you said well"
-msgstr "İyi kullandığın ifadeler"
+msgctxt "marketing.ehf94S"
+msgid "A better way to say it"
+msgstr "Bunu söylemenin daha iyi bir yolu"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.OjHNKi"
-msgid "A practice call about renting a flat, with the landlord’s name and what to get across."
-msgstr "Ev kiralama üzerine, ev sahibinin adını ve anlatman gerekenleri içeren bir pratik sohbet."
+msgctxt "marketing.7umC1q"
+msgid "A practice call about renting a flat, with the landlord’s name and the situation."
+msgstr "Daire kiralama üzerine bir pratik sohbet; ev sahibinin adını ve durumu gösteriyor."
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.wJSSTZ"
-msgid "After the call: what went well, and the phrases you said well."
-msgstr "Sohbetten sonra: neler iyi gitti ve iyi söylediğin ifadeler."
+msgctxt "marketing.wPtulJ"
+msgid "After the call: each mistake, with what you said and a better way to say it."
+msgstr "Sohbetten sonra: her hata, söylediklerin ve bunu söylemenin daha iyi bir yolu."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.J00rQG"

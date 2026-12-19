@@ -3178,24 +3178,6 @@ msgctxt "marketing.B3hjRR"
 msgid "Landlord"
 msgstr "大家さん"
 
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.7h9deJ"
-msgid "Ask how much the rent is"
-msgstr "家賃を尋ねる"
-
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.BvqpxD"
-msgid "Ask what the rent includes"
-msgstr "家賃に何が含まれるか聞く"
-
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.uoPfwm"
-msgid "Agree on a day to move in"
-msgstr "入居日を決める"
-
 #. Encouragement after an example practice call on a public page, from the app to the learner.
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.ndMiKz"
@@ -3210,9 +3192,9 @@ msgstr "質問を最後まで言うと、より自然です。初対面の人に
 
 #. The situation of an example practice call on a public page.
 #: src/components/demo/demo-call-story.ts
-msgctxt "marketing._P135c"
-msgid "You’re visiting a flat to rent. Ask about it and agree on a day to move in."
-msgstr "借りる部屋を見に来ています。部屋について尋ね、入居日を決めましょう。"
+msgctxt "marketing.EsN4gR"
+msgid "You’re calling the landlord about a flat for rent."
+msgstr "賃貸物件について大家さんに電話しています。"
 
 #. The title of an example practice call on a public page.
 #: src/components/demo/demo-call-story.ts
@@ -5214,9 +5196,9 @@ msgstr "模試の総合スコアと科目ごとの内訳。"
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions-index.tsx
-msgctxt "marketing.3u75Ll"
-msgid "A practice call about to start, with what to get across."
-msgstr "会話練習の開始画面と伝えるポイント"
+msgctxt "marketing.A-i1cg"
+msgid "A practice call about to start, with who you’ll talk to and why."
+msgstr "会話練習の開始画面。話す相手と理由が表示されています。"
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/writing-feedback.tsx
@@ -6087,29 +6069,29 @@ msgid "A situation you’ll be in"
 msgstr "実際に経験する場面"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.oTjSo7"
-msgid "What to get across"
-msgstr "伝えること"
+msgctxt "marketing.NPttlh"
+msgid "Who you’ll talk to"
+msgstr "話す相手"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.emrMOH"
-msgid "What went well"
-msgstr "よかったところ"
+msgctxt "marketing.r3RuFD"
+msgid "What you said"
+msgstr "話した内容"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.sCsjxI"
-msgid "Phrases you said well"
-msgstr "うまく言えたフレーズ"
+msgctxt "marketing.ehf94S"
+msgid "A better way to say it"
+msgstr "よりよい伝え方"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.OjHNKi"
-msgid "A practice call about renting a flat, with the landlord’s name and what to get across."
-msgstr "アパートを借りる練習会話。大家さんの名前と伝える内容が表示されています。"
+msgctxt "marketing.7umC1q"
+msgid "A practice call about renting a flat, with the landlord’s name and the situation."
+msgstr "部屋を借りるときの会話練習。大家さんの名前と状況が表示されています。"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.wJSSTZ"
-msgid "After the call: what went well, and the phrases you said well."
-msgstr "会話の後：うまくできたことと、上手に言えたフレーズ。"
+msgctxt "marketing.wPtulJ"
+msgid "After the call: each mistake, with what you said and a better way to say it."
+msgstr "会話練習の後に、間違いごとに話した内容とよりよい伝え方が表示されています。"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.J00rQG"

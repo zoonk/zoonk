@@ -447,10 +447,8 @@ describe("what the objective check ends", () => {
   });
 
   const mutualGoodbye: CallEndingEvent = {
-    allMet: false,
     at: 13_000,
     goodbye: true,
-    progress: false,
     snapshotAt: 11_500,
     type: "checked",
   };

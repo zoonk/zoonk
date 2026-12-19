@@ -2,8 +2,7 @@ import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { type AnalyticsEvent } from "../../analytics/events";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
-import { conversationScenarioSchema } from "../conversations/conversation-contract";
-import { hasPassedConversation } from "../conversations/conversation-rules";
+import { readCallOutcome } from "../conversations/conversation-rules";
 import { type LanguageUnit, isUnitFinished, loadLanguageUnits } from "./language-units";
 
 type UnitGoal = Pick<Goal, "id">;
@@ -20,8 +19,16 @@ async function loadWonCallUnitIds({
   userId: string;
 }): Promise<Set<string>> {
   const calls = await db.languageConversation.findMany({
-    select: { chapterId: true, objectivesMet: true, scenario: true },
+    select: {
+      chapterId: true,
+      objectivesMet: true,
+      scenario: true,
+      spoke: true,
+      spokenSeconds: true,
+      unitEvidence: true,
+    },
     where: {
+      OR: [{ unitEvidence: true }, { unitEvidence: null }],
       chapterId: { in: [...chapterIds] },
       id: exceptId ? { not: exceptId } : undefined,
       status: "completed",
@@ -30,13 +37,9 @@ async function loadWonCallUnitIds({
   });
 
   return new Set(
-    calls.flatMap((call) => {
-      const scenario = conversationScenarioSchema.safeParse(call.scenario);
-      const objectives = scenario.success ? scenario.data.objectives.length : 0;
-      const won = hasPassedConversation({ objectives, objectivesMet: call.objectivesMet.length });
-
-      return won && call.chapterId ? [call.chapterId] : [];
-    }),
+    calls.flatMap((call) =>
+      call.chapterId && readCallOutcome(call).unitEvidence ? [call.chapterId] : [],
+    ),
   );
 }
 

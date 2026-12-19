@@ -23,7 +23,6 @@ val SCRIPT =
             LiveCallCues(
                 checkIn = commentary("Check in"),
                 goodbye = commentary("Say goodbye"),
-                goodbyeDone = commentary("Thank them and say goodbye"),
                 noBackend = LiveCallCue(LiveCallCue.Channel.THINKING, "Nothing to look up"),
                 opening = commentary("Open the call"),
                 typedReply = commentary("They typed: "),
@@ -47,11 +46,12 @@ fun setup(
     seconds: Long = talkSeconds + 45,
     continuesCall: Boolean = false,
     connectionId: UUID = CONNECTION,
+    script: LiveCallScript = SCRIPT,
 ) = LanguageConversationSetup(
     connectionId = connectionId,
     continuesCall = continuesCall,
     deadlineAt = Instant.parse("2026-10-29T12:05:00Z"),
-    script = SCRIPT,
+    script = script,
     seconds = seconds,
     sessionUrl = "",
     talkSeconds = talkSeconds,
@@ -131,7 +131,7 @@ class FakeCallClient : LiveCallClient {
     var check: (
         List<LanguageConversationTurn>,
     ) -> LanguageConversationObjectiveCheck? = {
-        LanguageConversationObjectiveCheck(goodbye = false, objectivesMet = emptyList(), progress = null)
+        LanguageConversationObjectiveCheck(goodbye = false)
     }
 
     /** Holds the reservation with that number (from 1) until completed. */

@@ -18,9 +18,10 @@ export const conversationFeedbackTask: Task<
   codeChecks: checkConversationFeedbackOutput,
   criteria: [...CONVERSATION_FEEDBACK_CRITERIA, PLAIN_LANGUAGE_CRITERION, LEARNER_INSTRUCTIONS],
   description:
-    "Write feedback after a live call: phrases said well, one fix, hard words for the learner's language and a kind line: code checks, then a judge",
+    "Write feedback after a live call: what came across, every mistake and likely word confusions",
   generate: writeConversationFeedback,
   id: "conversation-feedback",
+  latencyBudget: { p50: 8, p95: 18 },
   name: "Conversation feedback",
   priorities: {
     comparison: {
@@ -39,7 +40,8 @@ export const conversationFeedbackTask: Task<
     distribution: "private",
     first: "latency",
     reads: "A learner reads it right after a call",
-    reason: "The learner waits for it, so a faster model was chosen over a cheaper one",
+    reason:
+      "The learner waits on a full review. Within the wait budget, favor complete corrections and true explanations.",
     waits: "A learner waits right after the call ends",
   },
   score: scoreConversationFeedback,

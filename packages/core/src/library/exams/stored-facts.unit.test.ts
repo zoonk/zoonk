@@ -215,6 +215,10 @@ function readTopicsAgain({
 const without = (...numbers: string[]) =>
   CODIFIER.filter((topic) => !numbers.some((number) => topic.startsWith(`${number} `)));
 
+function scoringPart(name: string, questions: number) {
+  return { citation: CITATION, maxPoints: null, minimum: null, name, qualifying: false, questions };
+}
+
 describe(keepStoredFacts, () => {
   it("fills what a re-read of the same notice missed part by part and task by task, keeping what it confirmed", () => {
     const scale = {
@@ -320,6 +324,47 @@ describe(keepStoredFacts, () => {
     expect(keepStoredFacts({ isCited: () => true, read, stored }).structure.mock).toBe(
       stored.structure.mock,
     );
+  });
+
+  it("keeps the stored scoring parts when a re-read of the same notice confirmed a day the stored reading's check refused", () => {
+    const conditions = mock([{ ...PAPER[0]!, day: null }]);
+    const parts = [scoringPart("Habilidades", 138), scoringPart("Información diagnóstica", 30)];
+
+    const stored = content({
+      conditions: { ...conditions, scoring: { ...conditions.scoring, parts } },
+    });
+
+    const read = content({
+      conditions: {
+        ...conditions,
+        scoring: { ...conditions.scoring, parts: parts.slice(1) },
+        sections: [PAPER[0]!],
+      },
+    });
+
+    const kept = keepStoredFacts({ isCited: () => true, read, stored }).structure.mock;
+
+    expect(kept?.sections[0]?.day).toBe(1);
+    expect(kept?.scoring.parts).toStrictEqual(parts);
+  });
+
+  it("pairs parts of one name only by their days, even when a re-read confirmed none of them", () => {
+    const morning = { ...PAPER[0]!, minutes: 90, questions: 60 };
+    const afternoon = { ...PAPER[0]!, day: 2, minutes: 60, questions: 40 };
+    const stored = content({ conditions: mock([morning, afternoon]) });
+
+    const read = content({
+      conditions: mock([
+        { ...afternoon, day: null, minutes: null },
+        { ...morning, day: null, minutes: null },
+      ]),
+    });
+
+    const kept = keepStoredFacts({ isCited: () => true, read, stored }).structure.mock;
+
+    expect(
+      kept?.sections.map(({ minutes, questions }) => ({ minutes, questions })),
+    ).not.toContainEqual({ minutes: 90, questions: 40 });
   });
 
   it("takes a re-read's corrected grading over a richer stored one with other maxima", () => {

@@ -8,8 +8,10 @@ import { AdminPagination } from "@/components/pagination";
 import { listDisputedRecordings } from "@/data/disputed-recordings/list-disputed-recordings";
 import { getInbox } from "@/data/inbox/get-inbox";
 import { buildAdminHref } from "@/lib/admin-href";
+import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
+import { DISPUTED_TAKES_PAGE_SIZE } from "@zoonk/core/spoken-takes/spoken-take-contract";
 import { RECORDING_VIEWS, type RecordingView, parseRecordingView } from "./_utils/recording-labels";
 import { RecordingRow } from "./recording-row";
 
@@ -63,8 +65,12 @@ export async function RecordingList({
   const { page } = parseSearchParams(params);
   const view = parseRecordingView(params);
 
-  const [{ pageSize, takes, total }, now] = await Promise.all([
-    listDisputedRecordings(view, page),
+  const [{ page: shownPage, takes, totalPages }, now] = await Promise.all([
+    loadAdminPage({
+      limit: DISPUTED_TAKES_PAGE_SIZE,
+      load: (slice) => listDisputedRecordings(view, slice.page),
+      page,
+    }),
     getRequestInstant(),
   ]);
 
@@ -82,10 +88,10 @@ export async function RecordingList({
 
       <AdminPagination
         basePath="/feedback/recordings"
-        limit={pageSize}
-        page={page}
+        limit={DISPUTED_TAKES_PAGE_SIZE}
+        page={shownPage}
         queryParams={viewQuery(view)}
-        totalPages={Math.ceil(total / pageSize)}
+        totalPages={totalPages}
       />
     </>
   );

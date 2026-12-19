@@ -134,7 +134,6 @@
   "tutor_step_open_failed": "790a212bf31db543f59cd210fa8a82c03eb38478249534e7eb7ff4582227dd37",
   "tutor_suggest_call_approach": "080d60b5bd92f50ebfec0477199e56b952394b3ce63c802cc4c3d2014fbfbb67",
   "tutor_suggest_call_fix": "8bb7a19c8c3e606a79db73ee44e3df78d58ea611474f7d521bb056a395be63ac",
-  "tutor_suggest_call_goals": "8cb10ccca99cf3aaca80eb1fda6b1971446939c48f51d717a6dbbb2a822e9e21",
   "tutor_suggest_call_next": "f58425ab410d38de9402144c6ff04bfeeb5d53a5417f496ce32f218f2aec77da",
   "tutor_suggest_call_word": "9d184eb5b79bf0e91b3f3a760202c88f990115c132b55ccb4c3e83a3db98e240",
   "tutor_suggest_chapter": "796f3551f96cd2aa09c5f69ab8770410d286db1adfb195ba68d6530baff52c0c",
@@ -243,8 +242,6 @@
     <string name="tutor_suggest_subject_cover">この科目の内容はすべて学習計画に入っていますか？</string>
     <string name="tutor_suggest_item_asking">この問題では何を答えればいいですか？</string>
     <string name="tutor_suggest_item_idea">この問題はどんな考え方を扱っていますか？</string>
-    <!-- A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for. -->
-    <string name="tutor_suggest_call_goals">どうして目標をすべて伝えられなかったのですか？</string>
     <!-- A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better. -->
     <string name="tutor_suggest_call_fix">ほかにどんな言い方がありますか？</string>
     <!-- A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning. -->

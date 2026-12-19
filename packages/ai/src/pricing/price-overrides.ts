@@ -41,6 +41,10 @@ function perMillionCharacters(usd: number): ModelPricing {
 const AZURE_FAST_TRANSCRIPTION_USD_PER_HOUR = 0.36;
 const SECONDS_PER_HOUR = 3600;
 
+/** OpenAI's price for GPT-Live-1.2 (19 Dec 2026), the same as 1.1's; the gateway doesn't list it yet. */
+const GPT_LIVE_USD_PER_MINUTE = 0.05;
+const SECONDS_PER_MINUTE = 60;
+
 /**
  * Models the gateway's list doesn't price, from the providers' pricing pages (6 Oct 2026), and
  * Muse Ember 1.1, which the gateway lists free until 15 Dec 2026, at its announced price after.
@@ -56,6 +60,11 @@ export const PRICE_OVERRIDES: Readonly<Record<string, ModelPricing>> = {
   "google/gemini-3.8-flash-tts": geminiSpeech({ audio: 9, text: 0.5 }),
   "meta/muse-ember-1.1": perMillionTokens({ cacheRead: 0.002, input: 0.07, output: 0.35 }),
   "microsoft/mai-voice-2.1-flash": perMillionCharacters(MAI_VOICE_FLASH_USD_PER_MILLION_CHARACTERS),
+  "openai/gpt-live-1.2": {
+    input: 0,
+    output: 0,
+    perSecond: GPT_LIVE_USD_PER_MINUTE / SECONDS_PER_MINUTE,
+  },
 };
 
 /** From `from` (UTC), it replaces the current price. */

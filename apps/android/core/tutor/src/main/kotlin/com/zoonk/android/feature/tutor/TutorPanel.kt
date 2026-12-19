@@ -461,7 +461,6 @@ private fun callSuggestions(kind: TutorScope.Call.Kind): List<TutorSuggestion> =
                 listOf(suggestion(R.string.tutor_suggest_call_approach))
             } else {
                 listOfNotNull(
-                    suggestion(R.string.tutor_suggest_call_goals).takeIf { feedback.missedGoal },
                     suggestion(R.string.tutor_suggest_call_fix).takeIf { feedback.fix },
                     feedback.word?.let { TutorSuggestion(stringResource(R.string.tutor_suggest_call_word, it)) },
                     suggestion(R.string.tutor_suggest_call_next),

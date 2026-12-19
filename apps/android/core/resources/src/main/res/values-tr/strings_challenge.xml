@@ -5,12 +5,8 @@
   "challenge_call_detail": "27088cb346522508c4c9c4d6dc61890ae77f146d35bbbefca15cac3f60c90e5b",
   "challenge_call_gate": "12b6e0097a9f68ec905c2d0da92c6ed42192acfb006030f3bc4522e6c06cd3c4",
   "challenge_call_gate_line": "bc65db44613905ceb575394b9e2788a89cd5d37c1fef899bc5770f0b14411cb2",
-  "challenge_call_goals": "13bd26f572ac00b79c6ece0ef9dfaec46ef49af8c438d8415531cfc58881ffcd",
   "challenge_call_level": "2029435e015798cac8a7c3cad1d495ab1f18d77ab4d8edde09d81e38e536bf4d",
-  "challenge_call_passed": "4805a0e25bf650e7e011540d7b5beb47d48639d04d998a71eb0a75667660b741",
-  "challenge_call_result": "c50248137a3ed31c071b3613489290ff261430d324f9a03dc0535851aff75114",
   "challenge_call_title": "a94bfc3bc8d15db4a31e7618715bfc9296d38aa4016fab8566589e7d482c79c4",
-  "challenge_call_to_win": "77433963e7f5bdadd5dec9d489b1817f97931786235de06f67c932048ebb3a72",
   "challenge_continue": "6339892df6812ab0b742027ac2ae28f7418ed2f8d72f56bcc0ac71c283454134",
   "challenge_mock_gate": "985a216ac299334b9363c45002529eb6a717147412698b37a3d814f83f52808d",
   "challenge_prize": "d89ef011e01d214068bffb6697c672f0727943fd7832b366080ae16fc1e1ba08",
@@ -69,18 +65,6 @@
     <string name="challenge_call_detail">Kendini ifade edeceğin canlı bir sohbet. Konuş ya da yaz.</string>
     <!-- %1$s is the call's length; %2$s its level, like B1. -->
     <string name="challenge_call_level">%1$s · Seviye %2$s</string>
-    <plurals name="challenge_call_goals">
-        <item quantity="one">%d hedef</item>
-        <item quantity="other">%d hedef</item>
-    </plurals>
-    <!-- %1$s is how many goals win the call. -->
-    <string name="challenge_call_to_win">Kazanmak için %1$s</string>
-    <string name="challenge_call_passed">Meydan okuma başarıyla tamamlandı</string>
-    <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->
-    <plurals name="challenge_call_result">
-        <item quantity="one">%1$d/%2$d hedef</item>
-        <item quantity="other">%1$d/%2$d hedef</item>
-    </plurals>
     <!-- [start-button] Starts the challenge from its opening screen. -->
     <string name="challenge_start">Başla</string>
     <string name="challenge_mock_gate">Deneme sınavları için abonelik gerekiyor</string>

@@ -19,11 +19,7 @@ import { type BlockCheckpoint } from "../../sessions/block-payload";
 import { type ChallengeCall } from "../challenge-contract";
 import { type OwnedChallenge } from "./owned-challenge";
 
-function toGoals(scenario: ConversationScenario | null): ChallengeCall["goals"] {
-  return scenario?.objectives.map(({ description, label }) => ({ description, label })) ?? null;
-}
-
-/** Resume with the call's original level and goals, even if the learner's level changed. */
+/** Resume with the call's original level, even if the learner's level changed. */
 async function findOpenedCall(blockId: string | null): Promise<ChallengeCall | null> {
   const opened = blockId
     ? await prisma.languageConversation.findUnique({
@@ -46,7 +42,6 @@ async function findOpenedCall(blockId: string | null): Promise<ChallengeCall | n
 
   return {
     ...(scenario.success && { characterName: scenario.data.character.name }),
-    goals: toGoals(scenario.success ? scenario.data : null),
     level: opened.level,
     minutes: opened.minutes,
     targetLanguage: opened.targetLanguage,
@@ -107,7 +102,6 @@ export async function loadChallengeCall({
 
   return {
     ...(chapterId && scenario && { characterName: scenario.character.name }),
-    goals: toGoals(scenario),
     level,
     minutes: checkpoint?.unitCall?.minutes ?? getUnitCallMinutes(level),
     targetLanguage,

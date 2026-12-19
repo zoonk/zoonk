@@ -35,6 +35,7 @@ type ReviewInput = {
 
 export type WrittenFeedback = {
   feedback: ConversationFeedback;
+  understood?: number;
   provenance: ReturnType<typeof toProvenanceData>;
 };
 
@@ -94,9 +95,7 @@ async function writeExamTaskFeedback({
   return { feedback: { ...data, kind: "examSpeaking" }, provenance: toProvenanceData(provenance) };
 }
 
-async function writeCallFeedback(
-  input: ReviewInput & { objectivesMet: string[] },
-): Promise<WrittenFeedback> {
+async function writeCallFeedback(input: ReviewInput): Promise<WrittenFeedback> {
   const profile = await prisma.userLearningProfile.findUnique({
     select: { addressForm: true },
     where: { userId: input.userId },
@@ -107,10 +106,8 @@ async function writeCallFeedback(
     analytics: { contentScope: "personal", distinctId: input.userId },
     learnerLanguage: input.row.language,
     level: input.level,
-    objectivesMet: input.objectivesMet,
     scenario: {
       characterName: input.scenario.character.name,
-      objectives: input.scenario.objectives,
       situation: input.scenario.situation,
       title: input.scenario.title,
     },
@@ -119,7 +116,13 @@ async function writeCallFeedback(
     turns: input.turns,
   });
 
-  return { feedback: { ...data, kind: "call" }, provenance: toProvenanceData(provenance) };
+  const { understood, ...feedback } = data;
+
+  return {
+    feedback: { ...feedback, kind: "call" },
+    provenance: toProvenanceData(provenance),
+    understood,
+  };
 }
 
 async function writeFeedback({
@@ -144,7 +147,10 @@ export function getExamTaskObjectives({
   turns: ConversationTurn[];
 }): string[] {
   const spoke = turns.some((turn) => turn.speaker === "learner");
-  return spoke ? scenario.objectives.map((objective) => objective.label) : [];
+
+  return spoke && scenario.objectives
+    ? scenario.objectives.map((objective) => objective.label)
+    : [];
 }
 
 async function findObjectivesMet(input: ReviewInput): Promise<string[]> {
@@ -152,7 +158,7 @@ async function findObjectivesMet(input: ReviewInput): Promise<string[]> {
 
   return getMetObjectives({
     labels: [...input.row.objectivesMet, ...met],
-    objectives: input.scenario.objectives,
+    objectives: input.scenario.objectives ?? [],
   });
 }
 
@@ -190,8 +196,6 @@ export async function scoreReviewedExam(input: ReviewInput): Promise<ExamScore> 
   return { exam: false };
 }
 
-export function writeCallReviewFeedback(
-  input: ReviewInput & { objectivesMet: string[] },
-): Promise<WrittenFeedback | null> {
+export function writeCallReviewFeedback(input: ReviewInput): Promise<WrittenFeedback | null> {
   return writeFeedback({ turns: input.turns, write: () => writeCallFeedback(input) });
 }

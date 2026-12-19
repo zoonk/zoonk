@@ -3178,24 +3178,6 @@ msgctxt "marketing.B3hjRR"
 msgid "Landlord"
 msgstr "Proprietária"
 
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.7h9deJ"
-msgid "Ask how much the rent is"
-msgstr "Perguntar quanto custa o aluguel"
-
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.BvqpxD"
-msgid "Ask what the rent includes"
-msgstr "Perguntar o que está incluído no aluguel"
-
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.uoPfwm"
-msgid "Agree on a day to move in"
-msgstr "Combinar um dia para se mudar"
-
 #. Encouragement after an example practice call on a public page, from the app to the learner.
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.ndMiKz"
@@ -3210,9 +3192,9 @@ msgstr "Uma pergunta completa soa mais natural, e dizer “por favor” é educa
 
 #. The situation of an example practice call on a public page.
 #: src/components/demo/demo-call-story.ts
-msgctxt "marketing._P135c"
-msgid "You’re visiting a flat to rent. Ask about it and agree on a day to move in."
-msgstr "Você vai visitar um apartamento para alugar. Pergunte sobre ele e combine um dia para se mudar."
+msgctxt "marketing.EsN4gR"
+msgid "You’re calling the landlord about a flat for rent."
+msgstr "Você está falando com o proprietário sobre um apartamento para alugar."
 
 #. The title of an example practice call on a public page.
 #: src/components/demo/demo-call-story.ts
@@ -5214,9 +5196,9 @@ msgstr "Resultado de um simulado com a pontuação geral e o detalhamento por ma
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions-index.tsx
-msgctxt "marketing.3u75Ll"
-msgid "A practice call about to start, with what to get across."
-msgstr "Uma conversa de prática prestes a começar, com os pontos a abordar."
+msgctxt "marketing.A-i1cg"
+msgid "A practice call about to start, with who you’ll talk to and why."
+msgstr "Uma conversa de prática prestes a começar, com quem você vai falar e por quê."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/writing-feedback.tsx
@@ -6087,29 +6069,29 @@ msgid "A situation you’ll be in"
 msgstr "Uma situação que você vai viver"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.oTjSo7"
-msgid "What to get across"
-msgstr "O que comunicar"
+msgctxt "marketing.NPttlh"
+msgid "Who you’ll talk to"
+msgstr "Com quem você vai falar"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.emrMOH"
-msgid "What went well"
-msgstr "O que foi bem"
+msgctxt "marketing.r3RuFD"
+msgid "What you said"
+msgstr "O que você falou"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.sCsjxI"
-msgid "Phrases you said well"
-msgstr "Frases que você falou bem"
+msgctxt "marketing.ehf94S"
+msgid "A better way to say it"
+msgstr "Uma forma melhor de dizer isso"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.OjHNKi"
-msgid "A practice call about renting a flat, with the landlord’s name and what to get across."
-msgstr "Uma conversa de prática sobre alugar um apartamento, com o nome do proprietário e o que você precisa comunicar."
+msgctxt "marketing.7umC1q"
+msgid "A practice call about renting a flat, with the landlord’s name and the situation."
+msgstr "Uma conversa de prática sobre aluguel de apartamento, com o nome do proprietário e a situação."
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.wJSSTZ"
-msgid "After the call: what went well, and the phrases you said well."
-msgstr "Depois da conversa: o que deu certo e as frases que você falou bem."
+msgctxt "marketing.wPtulJ"
+msgid "After the call: each mistake, with what you said and a better way to say it."
+msgstr "Depois da conversa: cada erro, com o que você falou e uma forma melhor de dizer."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.J00rQG"

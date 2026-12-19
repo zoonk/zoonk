@@ -17,8 +17,6 @@ async function finishLesson({ lessonId, userId }: { lessonId: string; userId: st
 }
 
 function renting({ renting: unit, user }: Setup, { won }: { won: boolean }) {
-  const objectives = RENTING_SCENARIO.objectives.map((objective) => objective.label);
-
   return prisma.languageConversation.create({
     data: {
       chapterId: unit.id,
@@ -27,11 +25,11 @@ function renting({ renting: unit, user }: Setup, { won }: { won: boolean }) {
       language: "pt",
       level: "A2",
       minutes: 1,
-      objectivesMet: won ? objectives : [],
       scenario: RENTING_SCENARIO,
       status: "completed",
       targetLanguage: "en",
       titleSnapshot: RENTING_SCENARIO.title,
+      unitEvidence: won,
       userId: user.id,
     },
   });

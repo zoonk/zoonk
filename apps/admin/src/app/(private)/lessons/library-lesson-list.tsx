@@ -14,6 +14,7 @@ import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatCount, formatDate, toWords } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { type LibraryLessonStatus, libraryLessonStatusLabels } from "@/lib/library-lesson-filters";
+import { loadAdminPage } from "@/lib/load-admin-page";
 import { TableCell } from "@zoonk/ui/components/table";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 
@@ -74,7 +75,6 @@ async function LessonRow({ lesson }: { lesson: ListedLibraryLesson }) {
 export async function LibraryLessonList({
   limit,
   model,
-  offset,
   page,
   promptVersion,
   search,
@@ -82,7 +82,6 @@ export async function LibraryLessonList({
 }: {
   limit: number;
   model?: string;
-  offset: number;
   page: number;
   promptVersion?: string;
   search?: string;
@@ -90,13 +89,15 @@ export async function LibraryLessonList({
 }) {
   "use cache: private";
 
-  const { lessons, total } = await listLibraryLessons({
+  const {
+    lessons,
+    page: shownPage,
+    totalPages,
+  } = await loadAdminPage({
     limit,
-    model,
-    offset,
-    promptVersion,
-    search,
-    status,
+    load: ({ offset }) =>
+      listLibraryLessons({ limit, model, offset, promptVersion, search, status }),
+    page,
   });
 
   return (
@@ -114,10 +115,10 @@ export async function LibraryLessonList({
       <AdminPagination
         basePath="/lessons"
         limit={limit}
-        page={page}
+        page={shownPage}
         queryParams={{ model, promptVersion, status: status === "all" ? undefined : status }}
         search={search}
-        totalPages={Math.ceil(total / limit)}
+        totalPages={totalPages}
       />
     </>
   );

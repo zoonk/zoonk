@@ -47,14 +47,7 @@ function QuestionsIntro() {
  * list drops it rather than keep an empty rail on screen.
  */
 export function useChallengeIntroAside(): TaskFrameAside | null {
-  const t = useExtracted();
-  const { challenge } = useChallengeScreen();
-  const callGoals = challenge.call?.goals && challenge.status !== "done";
-
-  const hasTopics = challenge.call?.topics?.length && challenge.status !== "done";
-  const previewTitle = hasTopics ? t("What you’ll practice") : null;
-  const title = useTopicsTitle() ?? (callGoals ? t("Call goals") : previewTitle);
-
+  const title = useTopicsTitle();
   return title ? { label: title, title } : null;
 }
 

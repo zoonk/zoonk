@@ -25,9 +25,6 @@ const ROLE_PLAY_GOODBYES = {
   goodbye: commentary(
     "Say now, in your role and in one or two short sentences: sorry, you have to go, and goodbye. Ask nothing more.",
   ),
-  goodbyeDone: commentary(
-    "Say now, in your role: thank the learner and say goodbye in one or two short sentences, or just a short bye if you already said goodbye. Ask nothing more, and if they haven't answered your last question, let it go.",
-  ),
 };
 
 const EXAMINER_GOODBYE = commentary(

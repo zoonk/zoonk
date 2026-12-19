@@ -19,13 +19,14 @@ import {
   writeReviewStep,
 } from "./steps/conversation-review-steps";
 
-/**
- * One model call per step: an exam's score runs alongside the objective check, and a practice
- * call's feedback, which says which objectives were met, after it. A failed step retries alone.
- */
 async function reviewCall(
+  test: boolean,
   input: ConversationReviewInput & { runId: string },
 ): Promise<ConversationReview | null> {
+  if (!test) {
+    return writeReviewStep({ ...input, objectivesMet: [], score: { exam: false } });
+  }
+
   const [objectivesMet, score] = await Promise.all([
     checkObjectivesStep(input),
     scoreCallStep(input),
@@ -64,7 +65,7 @@ export async function conversationReviewWorkflow(
 
   await endReviewedCallStep(input.connectionId);
 
-  const review = await reviewCall({ ...input, runId }).catch(async (error: unknown) => {
+  const review = await reviewCall(claim.test, { ...input, runId }).catch(async (error: unknown) => {
     await reportFromWorkflow("Reviewing a call failed", { error });
     return null;
   });

@@ -5,25 +5,20 @@ import { LIVE_CONVERSATION_CRITERIA } from "./criteria";
 import { MEMORY_TEST_CASES } from "./memory-test-cases";
 import { type LiveConversationInput, runLiveCall } from "./run-call";
 import {
-  type LiveConversationExpected,
   type LiveConversationOutput,
   checkLiveConversationOutput,
   scoreLiveConversation,
 } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
-export const liveConversationTask: Task<
-  LiveConversationInput,
-  LiveConversationOutput,
-  LiveConversationExpected
-> = {
+export const liveConversationTask: Task<LiveConversationInput, LiveConversationOutput> = {
   codeChecks: checkLiveConversationOutput,
   criteria: LIVE_CONVERSATION_CRITERIA,
   description:
-    "Play a practice call's character on a live voice model (GPT-Live or Gemini Live) with the production instructions and cues, against a text model playing the learner through the app's typed replies, with objectives marked by the production check: code checks the opening, objectives, reply length, that the character waits while the learner writes and that a learner's note is never quoted, then a judge reads the call for role, level, objectives and how the character used the note",
+    "Play a practice call's character on a live voice model (GPT-Live or Gemini Live) with the production instructions and cues, against a text model playing the learner through the app's typed replies, checking the opening, the character’s level, replies and use of memory",
   generate: async ({ call, learner, model }) => {
     // The run's cost is the voice model's (GPT-Live's seconds, Gemini Live's tokens); the learner's
-    // lines and objective checks are spent too.
+    // lines and goodbye checks are spent too.
     const { instructions, latencies, learnerPrompt, turns, usage } = await meterAsExtra(() =>
       runLiveCall({ call, learner, model }),
     );
@@ -45,7 +40,7 @@ export const liveConversationTask: Task<
   output: "realtime",
   priorities: {
     comparison: {
-      criteria: { level: "counts", memory: "counts", objectives: "counts", role: "counts" },
+      criteria: { level: "counts", memory: "counts", role: "counts" },
       preference: "separates",
       trade: COMPARISON_TRADES.private,
     },

@@ -9,16 +9,16 @@ const SPOKEN = {
   en: {
     better: "Could you tell me how much the rent is, please?",
     hints: ["How much is the rent?", "Is the electricity included?", "When could I move in?"],
-    openingLine: "Hi, you're here about the flat? Come in!",
+    openingLine: "Hi, it’s Emma. Are you calling about the flat?",
     said: "How much is rent?",
-    wentWell: ["Is the electricity included?", "I'd like to see the bedroom."],
+    strength: "Is the electricity included?",
   },
   es: {
     better: "¿Me podría decir cuánto es la renta, por favor?",
     hints: ["¿Cuánto es la renta?", "¿Incluye la luz?", "¿Cuándo me podría mudar?"],
-    openingLine: "¡Hola! ¿Vienes a ver el departamento? ¡Pásale!",
+    openingLine: "¡Hola! Soy Lucía. ¿Llamas por el departamento?",
     said: "¿Cuánto renta?",
-    wentWell: ["¿Incluye la luz?", "Me gustaría ver la recámara."],
+    strength: "¿Incluye la luz?",
   },
 } as const;
 
@@ -65,69 +65,38 @@ export async function getCallStory({
     level: "B1",
     locked: false,
     minutes: 3,
-    objectives: [
-      {
-        description: "",
-        label: t({
-          description:
-            "A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).",
-          message: "Ask how much the rent is",
-        }),
-        met: true,
-      },
-      {
-        description: "",
-        label: t({
-          description:
-            "A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).",
-          message: "Ask what the rent includes",
-        }),
-        met: true,
-      },
-      {
-        description: "",
-        label: t({
-          description:
-            "A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).",
-          message: "Agree on a day to move in",
-        }),
-        met: false,
-      },
-    ],
     openingLine: spoken.openingLine,
     result: completed
       ? {
-          brainPower: 40,
+          brainPower: 20,
           feedback: {
-            encouragement: t({
+            communication: t({
               description:
                 "Encouragement after an example practice call on a public page, from the app to the learner.",
               message: "You kept the conversation going and asked clear questions.",
             }),
-            improve: {
-              better: spoken.better,
-              said: spoken.said,
-              why: t({
-                description:
-                  "Why a phrasing is better, after an example practice call on a public page.",
-                message:
-                  "A full question sounds more natural, and “please” is polite with a stranger.",
-              }),
-            },
+            corrections: [
+              {
+                occurrences: [{ better: spoken.better, said: spoken.said }],
+                why: t({
+                  description:
+                    "Why a phrasing is better, after an example practice call on a public page.",
+                  message:
+                    "A full question sounds more natural, and “please” is polite with a stranger.",
+                }),
+              },
+            ],
             kind: "call",
-            missedGoals: [],
             pronunciation: [],
-            wentWell: [...spoken.wentWell],
+            strength: spoken.strength,
           },
-          passed: true,
           spokenSeconds: 140,
-          stars: 2,
         }
       : null,
     runningMockId: null,
     situation: t({
       description: "The situation of an example practice call on a public page.",
-      message: "You’re visiting a flat to rent. Ask about it and agree on a day to move in.",
+      message: "You’re calling the landlord about a flat for rent.",
     }),
     status: completed ? "completed" : "ready",
     targetLanguage,
@@ -167,7 +136,7 @@ export async function getSpeakingTaskStory(): Promise<LanguageConversationView> 
     objectives: [],
     openingLine: "Let's talk about where you like to spend your free time.",
     result: {
-      brainPower: 40,
+      brainPower: 20,
       feedback: {
         criteria: [
           {
@@ -198,9 +167,7 @@ export async function getSpeakingTaskStory(): Promise<LanguageConversationView> 
         kind: "speakingMock",
         overall: { bandHigh: 7, bandLow: 6.5 },
       },
-      passed: true,
       spokenSeconds: 160,
-      stars: 2,
     },
     situation: t({
       description: "The situation of an example speaking exam practice on a public page.",

@@ -52,7 +52,6 @@
   "conversation_cancel": "7aea9dd4a9073dc8ea9b53772366039c318fd3bbf24a8e3c8656c4f23aad8025",
   "conversation_challenge_gate_line": "d820e588f0aca166a4ea0d32a7b232abf4242af5adb5253d37b685f6cb4cd5e4",
   "conversation_challenge_gate_title": "9711d81e4e23b481041b36ccc50b5a0719d24913c601e1f9f13a980c8549edd1",
-  "conversation_challenge_passed": "f15a18ef4593aab7ed1082128a1ea64da35420d128446040a7f91ea3e0cb9846",
   "conversation_character_detail": "82fc2e658e484a6afaa6724160f7f2f47b9b0606a698ffdcb7b84043d020ce2a",
   "conversation_character_said": "68dabb76ec2b5f5f626a1f52be6e4d607f7828b00f0403b34de8e9de213010bb",
   "conversation_criterion_accuracy": "b52e8e923c6694e5dc308cbed44ad8b49bf40277350073849b1706535dee59aa",
@@ -88,7 +87,7 @@
   "conversation_getting_ready": "9f828ff43234b28b695b012435b4379bb454a8700953bcf3fe84e573eb220482",
   "conversation_goal_done": "49a9b4b965299d4bcde590cbd21c9780709355e40fcb9651b3dd3d89d09f4ef2",
   "conversation_goal_not_yet": "67728058d3e62da67cbad828769e9a6476771276433d6396857a0355803a26ce",
-  "conversation_goals": "608c8785d7e65b841abac0aa36c1c100a13fe26a7ec5d1828fa216058ce42ef9",
+  "conversation_goals": "eead94968fec12e1bd1ae37c66ac151916a7d76fb02b571f1a719171cc27530a",
   "conversation_goals_met": "a6ae761c5e0b80cd888b513a12256f8e6412c2b56c2bae9bf05a7b71649a6e2b",
   "conversation_help": "67e357e586c1ac46e4bd38e414794d6b975b92e19dbfabeb96783c05ef6b5f40",
   "conversation_ielts_mock": "cdea5ef41c807d54716c0c871e49918db5b6db185b09d839282ed4a3371a0793",
@@ -124,7 +123,6 @@
   "conversation_not_connected": "5ab0689bc16734097cda175ca8976ba1a665dbd45e8bfd3232cb777d73af30de",
   "conversation_not_connected_title": "c7a155896d1130c387edde8082d03cd27e66c69d286e23d58b2d9895cee39644",
   "conversation_not_rated": "3fc218aaff34af3025d6984ed2ab0addd06cdde7aac3972158f5e34c6dc36657",
-  "conversation_not_this_time": "8b38d454082f677cd5b0fd0512584a8ea28239e8b48bffdd375938749164f5d7",
   "conversation_opens_here": "f8f77ee3f9172f9a862c1b39b2b6ef517b4b3d62df315fd047225c63d6bde11f",
   "conversation_paused": "c7f206d317997aab0ee974491f3a2ec66ce0e87a588835de6b170b8f0bcf6c84",
   "conversation_paused_title": "7d47f6dec00ca1bf7d62519e3e16ac2bef9c65a119b26b8070205b5733b3731c",
@@ -141,36 +139,27 @@
   "conversation_rating": "ce64d6b60e0b0f99b93caf369a8e54b70698585afc826018833faa9e97956d1c",
   "conversation_rating_slow": "8b899e3b0edd66ef72d27e208ef5ab035c19fd52267af2e6a37955360f2750f9",
   "conversation_reconnecting": "e68afb07f90e537b691b91ddcbb578a51d5d05a473ea5c55528fe29bb0ebc08a",
+  "conversation_review": "f84bc2f3c8420fa39bc6ac128d9a9d90f5f66ec95b6c028d16dc33699e9ec229",
   "conversation_role_examiner": "ebe1fa2039a296c9876bb3b49058a1f19e955ffff7862476bf41bbc3143f7c12",
   "conversation_role_examiner_label": "8623e13979d3916f53f1b4f290a8d5fadb692f9b12213a5bc23bb98f932d3874",
   "conversation_role_partner": "e7debfae48258bb53cee468fb4a5d412c7c0ff242dba5df7813b215f4a0fe1b0",
   "conversation_role_partner_label": "19933e4aa257ab0733468759d22e8d578e3bc4279af9d914bfb77e70f3827133",
   "conversation_row_paused": "510c29be21725b3dcd0d3b1a986e9020f8737e096c48393d27bcdf8ff39d5b16",
-  "conversation_said_well": "eec7e3b6981e399d0f22673d9bd75b812ebf94b0087efc2a3876ee25f60eb2bb",
   "conversation_save_failed": "c4e7d790d589a7c4121ccbc402336ff95bf868874921772dd3f72b96a48a98c6",
   "conversation_saying_goodbye": "3c00d7e6ccb008a77edd6853afdc6ae5a7abb74613352dc15f228d3f734c908c",
   "conversation_scroll_to_latest": "5f80ea5aff502265852c32d5a6710e434732db561e9fc4ecc35d8065304d1d1c",
   "conversation_send": "5687f93c1fc1e15a1db91f2d56012e07e50d7075912d40e58fe1b316bdcafe3c",
-  "conversation_star_earned": "3f5e1f4846f25dd796776941cbcff73368ec0944d685001b27b9795b724143af",
-  "conversation_star_finished": "19bf5ba72b4efee0aee9079eece60db24be4245f8e0dcd4812d20d5578ed3cb7",
-  "conversation_star_goals_met": "03c425ca72663a7b6c99360290ef135be1ea93e8950a179caab6f10d85d92e4d",
-  "conversation_star_no_help": "a26edfcc941fe019fc5356d1b036e3e41258949af85956bfe9e90ab108683820",
-  "conversation_star_not_earned": "4e7f34dada1f233ac9708a1344495ad0e8157075853f479b9245e7d909094240",
-  "conversation_stars": "cbf1aadb0545874d60eae9acb34079e19ad9ee72c1530413160b1f05ed9b7828",
   "conversation_start": "0c0ce7004e44605391bf3491599502ed0752d45f1e5254d530068e6bb4f4c011",
   "conversation_start_failed": "a9ca91d77c6fc95f7e5eb6b6074a206df3477afc71ec283d336a10c935b33f3c",
   "conversation_start_preparing": "4886c7eb21efc24ca3fa3fa398443c4aa54943382e58367863debd2233591a15",
   "conversation_still_closing": "27de0396ef3cfd4767817efdd588bc4179bf5798d08cf037a3cdd2a11265fcb2",
-  "conversation_still_to_get_across": "8c7caa10974b3c03bf1151517e2e7474da71ff0f9bec0e3c3b3b0b9203615082",
   "conversation_take_over": "92ade70060e077050d5c81cc0c32574b98235874b8abf8700625474a4a651e1f",
   "conversation_take_your_time": "90be5ab34a633d501f509236445f5e536d633480dd2c54ac8d0e3751b1ba7549",
   "conversation_taken_over": "0233f0cf67d5f777b1e65464a8f06b5f624a5b9d267ef16bc006aba4005ed86a",
   "conversation_talking": "227fda9f983f90d331ec1f32abff8e9f6f5a9f58b29255e7645cd4e8938c673f",
   "conversation_tip": "21f4592127e2325f8248f7edc812f3bf97657913435981a30cd9bff30e965a77",
-  "conversation_to_improve": "f69786c962575df361c97d42108e0fe611b023acae0e469861828cedcaa2bab4",
   "conversation_toefl_mock": "286044fea36a4187ed8f1690d62c8bd9c66e030142ad1177d25818b3d321e7f8",
   "conversation_try_again": "e82e03479c07173332e7def5b59740e6902f69220f37ac78a337b7e749bff18e",
-  "conversation_try_again_later": "7404533b161717f1936ef7801671cfb6a8da470833dc21d9999ff479713ff915",
   "conversation_try_another_mock": "cc191e86ce352c4082c0963c76bcd74fb507bf16d1f1fa1794413130baee38fb",
   "conversation_type_below": "8bb9d14b583144a9f928b0fa040077193eb6471f953c334faec0d4830f7ade99",
   "conversation_type_instead": "d0e1bee0fc5c34e1060bd8e8ed037ef5490049b87bcbfc7f8bbc270e68a1f0c7",
@@ -285,32 +274,13 @@
     <string name="conversation_rating_slow">引き続きスピーキングを評価しています。通常より時間がかかっています。</string>
     <string name="conversation_still_closing">会話の終了処理を進めています。少し待ってからもう一度お試しください。</string>
     <string name="conversation_save_failed">会話を保存できませんでした。</string>
-    <plurals name="conversation_stars">
-        <item quantity="other">星%1$d個（3個中）</item>
-    </plurals>
-    <!-- The learner passed this challenge, not just finished it. -->
-    <string name="conversation_challenge_passed">チャレンジクリア</string>
-    <string name="conversation_not_this_time">今回はクリアできませんでした</string>
     <string name="conversation_brain_power">脳力</string>
-    <string name="conversation_star_finished">完了</string>
-    <!-- Under the call's second star, earned by getting every goal across: how many of its goals the learner got across. -->
-    <plurals name="conversation_star_goals_met">
-        <item quantity="other">目標を%1$d個達成（全%2$s個）</item>
-    </plurals>
-    <!-- Under the star a call earns when the learner didn't use Help. -->
-    <string name="conversation_star_no_help">ヘルプなし</string>
-    <!-- [star-status] Said by TalkBack after a star's label: the learner has that star. -->
-    <string name="conversation_star_earned">獲得済み</string>
-    <string name="conversation_star_not_earned">未獲得</string>
     <!-- A week's live voice call in the language being learned, a lesson with no pass mark.
 The name of a study step: the week's live voice call in the language being learned. -->
     <string name="conversation_weekly">会話</string>
-    <string name="conversation_try_again_later">次の学習で再戦</string>
+    <!-- [noun] A kind of study step: the review of the call, with every correction -->
+    <string name="conversation_review">復習</string>
     <string name="conversation_went_well">よかったところ</string>
-    <string name="conversation_said_well">うまく言えたフレーズ</string>
-    <string name="conversation_to_improve">改善点</string>
-    <!-- The call's goals, things to say, that the learner hasn't said yet. -->
-    <string name="conversation_still_to_get_across">まだ伝えていないこと</string>
     <string name="conversation_words_to_practice">声に出して練習する単語</string>
     <!-- [correction-label] Labels of a correction: what the learner said, then a better way to say it. -->
     <string name="conversation_you_said_label">使った表現</string>

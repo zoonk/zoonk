@@ -3178,24 +3178,6 @@ msgctxt "marketing.B3hjRR"
 msgid "Landlord"
 msgstr "Landlord"
 
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.7h9deJ"
-msgid "Ask how much the rent is"
-msgstr "Ask how much the rent is"
-
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.BvqpxD"
-msgid "Ask what the rent includes"
-msgstr "Ask what the rent includes"
-
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.uoPfwm"
-msgid "Agree on a day to move in"
-msgstr "Agree on a day to move in"
-
 #. Encouragement after an example practice call on a public page, from the app to the learner.
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.ndMiKz"
@@ -3210,9 +3192,9 @@ msgstr "A full question sounds more natural, and “please” is polite with a s
 
 #. The situation of an example practice call on a public page.
 #: src/components/demo/demo-call-story.ts
-msgctxt "marketing._P135c"
-msgid "You’re visiting a flat to rent. Ask about it and agree on a day to move in."
-msgstr "You’re visiting a flat to rent. Ask about it and agree on a day to move in."
+msgctxt "marketing.EsN4gR"
+msgid "You’re calling the landlord about a flat for rent."
+msgstr "You’re calling the landlord about a flat for rent."
 
 #. The title of an example practice call on a public page.
 #: src/components/demo/demo-call-story.ts
@@ -5214,9 +5196,9 @@ msgstr "A mock exam result with the overall score and a breakdown by subject."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions-index.tsx
-msgctxt "marketing.3u75Ll"
-msgid "A practice call about to start, with what to get across."
-msgstr "A practice call about to start, with what to get across."
+msgctxt "marketing.A-i1cg"
+msgid "A practice call about to start, with who you’ll talk to and why."
+msgstr "A practice call about to start, with who you’ll talk to and why."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/writing-feedback.tsx
@@ -6087,29 +6069,29 @@ msgid "A situation you’ll be in"
 msgstr "A situation you’ll be in"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.oTjSo7"
-msgid "What to get across"
-msgstr "What to get across"
+msgctxt "marketing.NPttlh"
+msgid "Who you’ll talk to"
+msgstr "Who you’ll talk to"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.emrMOH"
-msgid "What went well"
-msgstr "What went well"
+msgctxt "marketing.r3RuFD"
+msgid "What you said"
+msgstr "What you said"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.sCsjxI"
-msgid "Phrases you said well"
-msgstr "Phrases you said well"
+msgctxt "marketing.ehf94S"
+msgid "A better way to say it"
+msgstr "A better way to say it"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.OjHNKi"
-msgid "A practice call about renting a flat, with the landlord’s name and what to get across."
-msgstr "A practice call about renting a flat, with the landlord’s name and what to get across."
+msgctxt "marketing.7umC1q"
+msgid "A practice call about renting a flat, with the landlord’s name and the situation."
+msgstr "A practice call about renting a flat, with the landlord’s name and the situation."
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.wJSSTZ"
-msgid "After the call: what went well, and the phrases you said well."
-msgstr "After the call: what went well, and the phrases you said well."
+msgctxt "marketing.wPtulJ"
+msgid "After the call: each mistake, with what you said and a better way to say it."
+msgstr "After the call: each mistake, with what you said and a better way to say it."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.J00rQG"

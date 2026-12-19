@@ -429,11 +429,7 @@ test.describe("Checkpoints API", () => {
       schema: languageConversationViewSchema,
     });
 
-    expect(completed).toMatchObject({
-      locked: false,
-      result: { passed: false },
-      status: "completed",
-    });
+    expect(completed).toMatchObject({ locked: false, status: "completed" });
 
     await prisma.planItem.update({ data: { status: "done" }, where: { id: boss.id } });
 

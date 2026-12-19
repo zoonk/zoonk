@@ -26,7 +26,7 @@ const ROW = 392;
 const RESULT_CUT = 240;
 /** A plan's Mind maps page ends with its list, above the bottom bar's button. */
 const LIBRARY_CUT = 360;
-/** A call ends with what to get across, above the button at the screen's foot. */
+/** A call's intro ends with its situation, above the button at the screen's foot. */
 const CALL_CUT = 440;
 /** A speaking task's result ends with its criteria, above the button at the screen's foot. */
 const CRITERIA_CUT = 320;

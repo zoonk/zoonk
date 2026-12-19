@@ -9643,65 +9643,6 @@
         }
       }
     },
-    "Why didn’t I get every goal across?" : {
-      "comment" : "A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warum habe ich nicht alle Ziele erwähnt?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Por qué no comuniqué todos los objetivos?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pourquoi je n’ai pas parlé de tous les objectifs ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perché non sono riuscito a comunicare tutti gli obiettivi?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "どうして目標をすべて伝えられなかったのですか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "왜 모든 목표를 다 전달하지 못했을까요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dlaczego nie udało mi się omówić wszystkich celów?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por que não consegui cumprir todos os objetivos?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neden tüm hedefleri dile getiremedim?"
-          }
-        }
-      }
-    },
     "Worked steps" : {
       "comment" : "Title of a worked example.",
       "localizations" : {

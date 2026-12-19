@@ -9,6 +9,7 @@ import { isCefrLevel } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type ReadingScript } from "@zoonk/utils/reading-script";
 import { isUuid } from "@zoonk/utils/uuid";
+import { z } from "zod";
 import { type CheckpointKind } from "../../../sessions/brain-power";
 import { type ExamTaskSnapshot, type ExamTaskView } from "../../exam-speaking/speaking-contract";
 import { getSpeakingFormat, getSpeakingTask } from "../../exam-speaking/speaking-formats";
@@ -26,11 +27,7 @@ import {
   examSpeakingScenarioSchema,
   speakingMockScenarioSchema,
 } from "../conversation-contract";
-import {
-  getConversationBrainPower,
-  getConversationStars,
-  hasPassedConversation,
-} from "../conversation-rules";
+import { getConversationBrainPower, readCallOutcome } from "../conversation-rules";
 import { type LiveCallScript } from "../live-call-script-contract";
 import { buildLiveCallScript } from "./live-call-script";
 
@@ -39,6 +36,7 @@ export type ConversationRow = LanguageConversation & {
 };
 
 export type SavedScenario = ConversationScenario & {
+  objectives?: { description: string; label: string }[];
   exam: SpeakingMockExam | null;
   examTask: ExamTaskSnapshot | null;
 };
@@ -83,23 +81,48 @@ function toLiveRole(data: SavedScenario) {
 
 export function getCheckpointOutcome({
   checkpointKind,
-  row,
+  kind,
+  unitEvidence,
 }: {
   checkpointKind: CheckpointKind;
-  row: Pick<LanguageConversation, "kind" | "objectivesMet"> & { objectives: number };
+  kind: LanguageConversation["kind"];
+  unitEvidence: boolean;
 }) {
-  if (row.kind !== "checkpoint") {
+  if (kind !== "checkpoint") {
     return null;
   }
 
+  return { kind: checkpointKind, passed: checkpointKind === "weekly" || unitEvidence };
+}
+
+const legacyReview = z.object({
+  encouragement: z.string(),
+  improve: z.object({ better: z.string(), said: z.string(), why: z.string() }).nullable(),
+  kind: z.literal("call"),
+});
+
+/**
+ * A review the release before open-topic calls saved while this one deployed, in its own shape, as
+ * the migration converts the ones before it. Required once released: the follow-up converts these
+ * rows and drops this read.
+ */
+function readLegacyReview(feedback: unknown): unknown {
+  const legacy = legacyReview.safeParse(feedback).data;
+
+  if (!legacy) {
+    return feedback;
+  }
+
+  const { encouragement, improve } = legacy;
+
   return {
-    kind: checkpointKind,
-    passed:
-      checkpointKind === "weekly" ||
-      hasPassedConversation({
-        objectives: row.objectives,
-        objectivesMet: row.objectivesMet.length,
-      }),
+    communication: encouragement,
+    corrections: improve
+      ? [{ occurrences: [{ better: improve.better, said: improve.said }], why: improve.why }]
+      : [],
+    kind: "call",
+    pronunciation: [],
+    strength: null,
   };
 }
 
@@ -140,13 +163,11 @@ function toFeedbackView({
 function toResult({
   checkpointKind,
   examTask,
-  objectives,
   row,
   settledBrainPower,
 }: {
   checkpointKind: CheckpointKind;
   examTask: ExamTaskView | null;
-  objectives: number;
   row: ConversationRow;
   settledBrainPower?: number;
 }): LanguageConversationView["result"] {
@@ -154,23 +175,23 @@ function toResult({
     return null;
   }
 
-  const checkpoint = getCheckpointOutcome({ checkpointKind, row: { ...row, objectives } });
-  const feedback = conversationFeedbackSchema.safeParse(row.feedback);
+  const outcome = readCallOutcome(row);
+  const checkpoint = getCheckpointOutcome({ checkpointKind, kind: row.kind, ...outcome });
+  const feedback = conversationFeedbackSchema.safeParse(readLegacyReview(row.feedback));
 
   return {
     brainPower:
       settledBrainPower ??
-      getConversationBrainPower({ checkpoint, objectivesMet: row.objectivesMet.length }),
+      getConversationBrainPower({
+        checkpoint,
+        spoke: outcome.spoke,
+        testParts:
+          row.kind === "speakingMock" || row.kind === "examSpeaking"
+            ? row.objectivesMet.length
+            : null,
+      }),
     feedback: feedback.success ? toFeedbackView({ examTask, feedback: feedback.data }) : null,
-    passed:
-      checkpoint?.passed ??
-      hasPassedConversation({ objectives, objectivesMet: row.objectivesMet.length }),
     spokenSeconds: row.spokenSeconds,
-    stars: getConversationStars({
-      objectives,
-      objectivesMet: row.objectivesMet.length,
-      usedHelp: row.usedHelp,
-    }),
   };
 }
 
@@ -276,23 +297,19 @@ export function toConversationView({
     level: row.level,
     locked: false,
     minutes: row.minutes,
-    objectives: data.objectives.map((objective) => ({
-      ...objective,
-      met: met.has(objective.label),
-    })),
+    ...(data.objectives && {
+      objectives: data.objectives.map((objective) => ({
+        ...objective,
+        met: met.has(objective.label),
+      })),
+    }),
     openingLine: data.openingLine,
     ...(row.kind === "practice" && row.studyBlockId && { planned: true }),
     ...(row.kind === "practice" &&
       !row.chapterId &&
       isJsonObject(row.scenario) &&
       isUuid(row.scenario.scenarioId) && { scenarioId: row.scenario.scenarioId }),
-    result: toResult({
-      checkpointKind,
-      examTask,
-      objectives: data.objectives.length,
-      row,
-      settledBrainPower,
-    }),
+    result: toResult({ checkpointKind, examTask, row, settledBrainPower }),
     runningMockId: null,
     situation: data.situation,
     status: row.status,

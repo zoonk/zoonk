@@ -163,6 +163,7 @@ const TRANSCRIPTION_MODELS: ListedModel[] = [
 ];
 
 const REALTIME_MODELS: ListedModel[] = [
+  { id: "openai/gpt-live-1.2", name: "gpt-live-1.2" },
   { id: "openai/gpt-live-1.1", name: "gpt-live-1.1" },
   {
     id: "openai/gpt-live-1",

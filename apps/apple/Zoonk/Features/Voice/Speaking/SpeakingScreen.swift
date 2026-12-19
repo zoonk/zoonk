@@ -236,23 +236,7 @@ private struct CallStanding: View {
   let call: Components.Schemas.PastCall
 
   var body: some View {
-    if let stars = call.stars {
-      HStack(spacing: 4) {
-        if call.goals > 0 {
-          Text(verbatim: "\(call.met)/\(call.goals)")
-            .accessibilityLabel(Text("\(call.met) of \(call.goals) goals", tableName: "Voice"))
-        }
-        HStack(spacing: 1) {
-          ForEach(0..<3, id: \.self) { index in
-            Image(systemName: index < stars ? "star.fill" : "star")
-              .foregroundStyle(index < stars ? Color.success : .faint)
-          }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(
-          Text("\(stars) of 3 stars", tableName: "Voice", comment: "A call’s stars"))
-      }
-    } else if let low = call.bandLow, let high = call.bandHigh {
+    if let low = call.bandLow, let high = call.bandHigh {
       Text(low == high ? low.formatted() : "\(low.formatted())–\(high.formatted())")
     } else if let atLevel = call.atLevel, let rated = call.rated, rated > 0 {
       Text(verbatim: "\(call.level) \(atLevel)/\(rated)")

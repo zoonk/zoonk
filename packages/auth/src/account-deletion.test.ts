@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { del, list } from "@vercel/blob";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { feedbackFixture } from "@zoonk/testing/fixtures/feedback";
 import { spokenTakeFixture } from "@zoonk/testing/fixtures/spoken-takes";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -60,6 +61,32 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
     await expect(
       prisma.liveCallConnection.findUnique({ where: { id: call.id } }),
     ).resolves.toStrictEqual({ ...call, userId: null });
+  });
+
+  it("clears the email on feedback the learner sent signed out, and only theirs", async () => {
+    const id = randomUUID();
+
+    const user = await prisma.user.create({
+      data: { email: `ana_maria-${id}@example.test`, id, name: "Deletion Test User" },
+    });
+
+    const [theirs, someoneElses] = await Promise.all([
+      feedbackFixture({ email: user.email }),
+      feedbackFixture({ email: `ana.maria-${id}@example.test` }),
+    ]);
+
+    await deleteUserDependenciesBeforeAuthDelete(user);
+
+    await expect(
+      prisma.feedback.findMany({
+        orderBy: { email: "asc" },
+        select: { email: true, id: true },
+        where: { id: { in: [theirs.id, someoneElses.id] } },
+      }),
+    ).resolves.toStrictEqual([
+      { email: someoneElses.email, id: someoneElses.id },
+      { email: null, id: theirs.id },
+    ]);
   });
 
   it("cancels Stripe billing before removing the local subscription", async () => {

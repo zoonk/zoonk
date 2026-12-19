@@ -73,14 +73,15 @@ describe("conversation settlement during queue changes", () => {
     await settleConversation({
       checkpointKind: "boss",
       feedback: null,
-      objectives: 1,
-      objectivesMet: ["Completed the goal"],
+      objectivesMet: [],
       reviewRunId: REVIEW_RUN_ID,
       row,
       speakingEvidence: null,
+      spoke: true,
       spokenSeconds: 5,
+      testParts: null,
       timeZone: "UTC",
-      usedHelp: false,
+      unitEvidence: true,
       userId: user.id,
     });
 
@@ -126,14 +127,15 @@ describe("conversation settlement during queue changes", () => {
       settleConversation({
         checkpointKind: "boss",
         feedback: null,
-        objectives: 1,
-        objectivesMet: ["Completed the goal"],
+        objectivesMet: [],
         reviewRunId: REVIEW_RUN_ID,
         row,
         speakingEvidence: null,
+        spoke: true,
         spokenSeconds: 20,
+        testParts: null,
         timeZone: "UTC",
-        usedHelp: false,
+        unitEvidence: true,
         userId: user.id,
       }),
     ).resolves.not.toBeNull();
@@ -182,14 +184,15 @@ describe("conversation settlement during queue changes", () => {
       const settlement = settleConversation({
         checkpointKind: "boss",
         feedback: null,
-        objectives: 1,
-        objectivesMet: ["Completed the goal"],
+        objectivesMet: [],
         reviewRunId: REVIEW_RUN_ID,
         row,
         speakingEvidence: null,
+        spoke: true,
         spokenSeconds: 20,
+        testParts: null,
         timeZone: "UTC",
-        usedHelp: false,
+        unitEvidence: true,
         userId: user.id,
       });
 

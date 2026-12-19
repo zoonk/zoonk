@@ -96,7 +96,7 @@ class TutorApiTest {
             val scope = TutorScope.Call(CALL, GOAL, TutorScope.Call.Kind.Practice(feedback = null))
             val reviewed =
                 scope.copy(
-                    kind = TutorScope.Call.Kind.Practice(TutorScope.Call.Feedback(missedGoal = true, fix = true, word = "café")),
+                    kind = TutorScope.Call.Kind.Practice(TutorScope.Call.Feedback(fix = true, word = "café")),
                 )
             server.enqueue(
                 json(

@@ -3178,24 +3178,6 @@ msgctxt "marketing.B3hjRR"
 msgid "Landlord"
 msgstr "집주인"
 
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.7h9deJ"
-msgid "Ask how much the rent is"
-msgstr "월세가 얼마인지 묻기"
-
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.BvqpxD"
-msgid "Ask what the rent includes"
-msgstr "월세에 포함된 항목 묻기"
-
-#. A goal of an example practice call on a public page, worded like the call's other goals (“Ask how much the rent is”, “Agree on a day to move in”).
-#: src/components/demo/demo-call-story.ts
-msgctxt "marketing.uoPfwm"
-msgid "Agree on a day to move in"
-msgstr "입주 날짜 정하기"
-
 #. Encouragement after an example practice call on a public page, from the app to the learner.
 #: src/components/demo/demo-call-story.ts
 msgctxt "marketing.ndMiKz"
@@ -3210,9 +3192,9 @@ msgstr "완전한 문장이 더 자연스럽고, 모르는 사람에게는 “pl
 
 #. The situation of an example practice call on a public page.
 #: src/components/demo/demo-call-story.ts
-msgctxt "marketing._P135c"
-msgid "You’re visiting a flat to rent. Ask about it and agree on a day to move in."
-msgstr "세 들어 살 집을 보러 왔어요. 집에 대해 물어보고 입주 날짜를 정해 보세요."
+msgctxt "marketing.EsN4gR"
+msgid "You’re calling the landlord about a flat for rent."
+msgstr "임대할 아파트를 알아보려고 집주인에게 전화하고 있어요."
 
 #. The title of an example practice call on a public page.
 #: src/components/demo/demo-call-story.ts
@@ -5214,9 +5196,9 @@ msgstr "모의고사 결과와 총점, 과목별 점수."
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/solutions-index.tsx
-msgctxt "marketing.3u75Ll"
-msgid "A practice call about to start, with what to get across."
-msgstr "곧 시작되는 말하기 연습 대화와 전달할 내용."
+msgctxt "marketing.A-i1cg"
+msgid "A practice call about to start, with who you’ll talk to and why."
+msgstr "곧 시작될 연습 대화와 대화 상대, 대화하는 이유"
 
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/pages/writing-feedback.tsx
@@ -6087,29 +6069,29 @@ msgid "A situation you’ll be in"
 msgstr "겪게 될 상황"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.oTjSo7"
-msgid "What to get across"
-msgstr "전달할 내용"
+msgctxt "marketing.NPttlh"
+msgid "Who you’ll talk to"
+msgstr "대화 상대"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.emrMOH"
-msgid "What went well"
-msgstr "잘한 점"
+msgctxt "marketing.r3RuFD"
+msgid "What you said"
+msgstr "내가 한 말"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.sCsjxI"
-msgid "Phrases you said well"
-msgstr "잘 사용한 표현"
+msgctxt "marketing.ehf94S"
+msgid "A better way to say it"
+msgstr "더 나은 표현"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.OjHNKi"
-msgid "A practice call about renting a flat, with the landlord’s name and what to get across."
-msgstr "집을 빌리는 상황을 연습하는 대화. 집주인의 이름과 전해야 할 내용이 나와 있어요"
+msgctxt "marketing.7umC1q"
+msgid "A practice call about renting a flat, with the landlord’s name and the situation."
+msgstr "집을 빌리는 연습 대화와 집주인 이름, 상황"
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.wJSSTZ"
-msgid "After the call: what went well, and the phrases you said well."
-msgstr "대화 후: 잘한 점과 잘 말한 표현"
+msgctxt "marketing.wPtulJ"
+msgid "After the call: each mistake, with what you said and a better way to say it."
+msgstr "대화가 끝난 뒤: 각 실수와 내가 한 말, 더 나은 표현"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.J00rQG"

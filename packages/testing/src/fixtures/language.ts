@@ -20,11 +20,6 @@ export const RENTING_SCENARIO = {
   character: { name: "Linda", place: "Queen Street", role: "proprietária" },
   characterBrief: "A friendly landlord. Rent is $2,400; viewings on Saturday.",
   hints: ["Is it still available?", "Can I see it on Saturday?"],
-  objectives: [
-    { description: "Perguntar se está livre", label: "Is it available?" },
-    { description: "Marcar uma visita", label: "Book a viewing" },
-    { description: "Perguntar a caução", label: "Ask about the deposit" },
-  ],
   openingLine: "Hi! Are you calling about the apartment?",
   situation: "Você liga para a proprietária de um apartamento.",
   title: "Ligar para marcar uma visita",

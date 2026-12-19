@@ -134,7 +134,6 @@
   "tutor_step_open_failed": "3e1939da8cbafaafa9b188a81164f20c84930f2b017a8b0c6b4893436772a527",
   "tutor_suggest_call_approach": "c109f26b96ee94facfe15b63ab9fec22ed55faf39315213e09783520d7f39bc3",
   "tutor_suggest_call_fix": "d7f851eea2ce3444517107a83d8226d310f68635be43ba52ecdeef8898ce244b",
-  "tutor_suggest_call_goals": "9ef37c8c3691ea06e8d75cba383ef1330a2784aeb6382452fdea350116093a52",
   "tutor_suggest_call_next": "79e20038ca8693ba5145db64f8958fef6a9b38ccb5393ca257a207d3969d4eff",
   "tutor_suggest_call_word": "31a61063a3f8f2f3ada3245c509844e4568c241093b117b0d70ab5c2fca326b7",
   "tutor_suggest_chapter": "dfc5b06d671d323676bfffef23180a163a6385507b07ab0103b8d6fe689e6a4f",
@@ -243,8 +242,6 @@
     <string name="tutor_suggest_subject_cover">Planım hepsini kapsıyor mu?</string>
     <string name="tutor_suggest_item_asking">Bu soruda ne isteniyor?</string>
     <string name="tutor_suggest_item_idea">Bu soru hangi kavramla ilgili?</string>
-    <!-- A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for. -->
-    <string name="tutor_suggest_call_goals">Neden tüm hedefleri dile getiremedim?</string>
     <!-- A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better. -->
     <string name="tutor_suggest_call_fix">Başka nasıl söyleyebilirim?</string>
     <!-- A question the learner can send their study buddy after a call; {word} is a word they said, in the language they're learning. -->

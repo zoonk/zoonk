@@ -169,11 +169,13 @@ struct RemindersView: View {
 }
 
 /// Main's `ReminderTimeReadout`: the time a reminder goes out, large, and Change, which opens the
-/// system's time picker. Under it, how often, and another time zone than the device's.
+/// system's time wheel. Under it, how often, and another time zone than the device's.
 private struct ReminderTimeReadout: View {
   @Binding var time: Date
   let zone: String?
   let canChange: Bool
+
+  @State private var isPicking = false
 
   private var everyDay: String {
     String(
@@ -198,34 +200,24 @@ private struct ReminderTimeReadout: View {
           let change = String(
             localized: "Change", table: "Reminders",
             comment: "Opens the times to pick when the study reminder goes out")
-          Label {
-            Text(verbatim: change)
-          } icon: {
-            Image(systemName: "clock")
-          }
-          .labelStyle(.titleAndIcon)
-          .typeStyle(.smallButton)
-          .padding(.horizontal, 14)
-          .frame(minHeight: 44)
-          .overlay {
-            RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-              .strokeBorder(Color.border)
-          }
-          .accessibilityHidden(true)
-          .overlay {
-            // The system's picker lies over Change, so a tap there opens it.
-            let timeLabel = String(
-              localized: "Time", table: "Reminders",
-              comment: "The time of day a study reminder goes out, not an amount of time")
-            DatePicker(selection: $time, displayedComponents: .hourAndMinute) {
-              Text(verbatim: timeLabel)
+          let timeLabel = String(
+            localized: "Time", table: "Reminders",
+            comment: "The time of day a study reminder goes out, not an amount of time")
+          Button {
+            isPicking = true
+          } label: {
+            Label {
+              Text(verbatim: change)
+            } icon: {
+              Image(systemName: "clock")
             }
-            .labelsHidden()
-            .environment(\.timeZone, .gmt)
-            .opacity(0.02)
-            .accessibilityLabel(Text(verbatim: [change, timeLabel].joinedFacts()))
-            .accessibilityInputLabels([Text(verbatim: change), Text(verbatim: timeLabel)])
           }
+          .buttonStyle(.outline)
+          .controlSize(.regular)
+          .reminderTimePicker(isPresented: $isPicking, selection: $time)
+          .accessibilityLabel(Text(verbatim: [change, timeLabel].joinedFacts()))
+          .accessibilityValue(Text(verbatim: ReminderTime.formatted(ReminderTime.string(time))))
+          .accessibilityInputLabels([Text(verbatim: change), Text(verbatim: timeLabel)])
         }
       }
 

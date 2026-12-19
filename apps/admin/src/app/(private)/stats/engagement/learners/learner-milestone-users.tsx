@@ -1,6 +1,7 @@
 import { AdminPagination } from "@/components/pagination";
 import { listLearnerMilestoneUsers } from "@/data/stats/get-learner-milestones";
 import { type LearnerMilestoneKind } from "@/lib/learner-milestone-filters";
+import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import {
   LearnerMilestoneUsersTable,
@@ -18,14 +19,13 @@ export function LearnerMilestoneUsers({
   params: Awaited<PageProps<"/stats/engagement/learners">["searchParams"]>;
   threshold: number;
 }) {
-  const { limit, offset, page } = parseSearchParams(params);
+  const { limit, page } = parseSearchParams(params);
 
   return (
     <CachedLearnerMilestoneUsers
       emptyMessage={emptyMessage}
       kind={kind}
       limit={limit}
-      offset={offset}
       page={page}
       threshold={threshold}
     />
@@ -37,21 +37,26 @@ async function CachedLearnerMilestoneUsers({
   emptyMessage,
   kind,
   limit,
-  offset,
   page,
   threshold,
 }: {
   emptyMessage: string;
   kind: LearnerMilestoneKind;
   limit: number;
-  offset: number;
   page: number;
   threshold: number;
 }) {
   "use cache: private";
 
-  const { total, users } = await listLearnerMilestoneUsers(kind, threshold, limit, offset);
-  const totalPages = Math.ceil(total / limit);
+  const {
+    users,
+    page: shownPage,
+    totalPages,
+  } = await loadAdminPage({
+    limit,
+    load: ({ offset }) => listLearnerMilestoneUsers(kind, threshold, limit, offset),
+    page,
+  });
 
   return (
     <>
@@ -60,7 +65,7 @@ async function CachedLearnerMilestoneUsers({
       <AdminPagination
         basePath="/stats/engagement/learners"
         limit={limit}
-        page={page}
+        page={shownPage}
         queryParams={{ kind, threshold: threshold.toString() }}
         totalPages={totalPages}
       />

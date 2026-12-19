@@ -1,4 +1,5 @@
 import { Prisma } from "./generated/prisma/client";
+import { escapeLike } from "./utils";
 import { type TransactionClient } from "./index";
 
 /**
@@ -123,7 +124,9 @@ export async function anonymizeLearnerRecords({
     where: {
       OR: [
         byUser,
-        ...emails.map((email) => ({ email: { equals: email, mode: "insensitive" as const } })),
+        ...emails.map((email) => ({
+          email: { equals: escapeLike(email), mode: "insensitive" as const },
+        })),
       ],
     },
   });

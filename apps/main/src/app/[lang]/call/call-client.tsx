@@ -68,9 +68,7 @@ function matchesIntro({
     conversation.title === intro.title &&
     conversation.situation === intro.situation &&
     conversation.level === intro.level &&
-    conversation.character.name === intro.character.name &&
-    conversation.objectives.length === intro.objectives.length &&
-    conversation.objectives.every((item, index) => item.label === intro.objectives[index]?.label)
+    conversation.character.name === intro.character.name
   );
 }
 

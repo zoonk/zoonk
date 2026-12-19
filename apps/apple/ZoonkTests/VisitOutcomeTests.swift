@@ -12,6 +12,7 @@ final class VisitOutcomeTests: XCTestCase {
     await api.holdUpdates()
     let window = try await host(RemindersView {}, reminders: api)
 
+    try await activate(where: { $0.hasPrefix(Self.change) }, in: window)
     try await waitForTestCondition("The reminder time picker did not appear") {
       !views(UIDatePicker.self, in: window).isEmpty
     }
@@ -19,6 +20,7 @@ final class VisitOutcomeTests: XCTestCase {
     picker.date = picker.date.addingTimeInterval(3_600)
     picker.sendActions(for: .valueChanged)
     await api.waitForHeldUpdate()
+    window.rootViewController?.dismiss(animated: false)
     try await activate(where: { $0.hasPrefix(Self.email) }, in: window)
     await api.releaseUpdate()
     try await waitForTestCondition("The email's change did not save") {
@@ -34,6 +36,7 @@ final class VisitOutcomeTests: XCTestCase {
   private static let didntSave = String(
     localized: "That didn’t save. Try again.", table: "Settings")
   private static let email = String(localized: "Email reminders", table: "Reminders")
+  private static let change = String(localized: "Change", table: "Reminders")
 
   /// Shows the page once what it reads has loaded.
   private func host(_ page: some View, reminders: VisitRemindersAPI) async throws -> UIWindow {

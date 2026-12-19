@@ -69,6 +69,10 @@ class CallResultScreenshots {
     fun tablet() = results("tablet")
 
     @Test
+    @Config(qualifiers = "w700dp-h1000dp-xhdpi")
+    fun medium() = results("medium", contrast = true)
+
+    @Test
     @Config(qualifiers = "w852dp-h883dp-xhdpi")
     fun book() {
         folded = true
@@ -79,10 +83,11 @@ class CallResultScreenshots {
     private fun results(
         size: String,
         dark: Boolean = false,
+        contrast: Boolean = false,
     ) {
         val harnesses = RESULTS.map { (_, json) -> ConversationHarness().also { it.api.stored = conversationOf(json(it.id)) } }
         var shown by mutableIntStateOf(0)
-        compose.setContent { ZoonkTheme(darkTheme = dark) { key(shown) { harnesses[shown].Conversation() } } }
+        compose.setContent { ZoonkTheme(darkTheme = dark, moreContrast = contrast) { key(shown) { harnesses[shown].Conversation() } } }
 
         RESULTS.forEachIndexed { index, (name, _) ->
             shown = index
@@ -90,6 +95,10 @@ class CallResultScreenshots {
             var step = 0
             while (harness.closed == 0 && harness.opened.isEmpty()) {
                 shot("$name-$step-$size")
+                if (name == "practice" && step == 1 && size == "phone") {
+                    compose.onNode(hasText("La cuenta, por favor.")).tapForRender()
+                    shot("practice-expanded-$size")
+                }
                 compose.onNode(NEXT.map { hasText(appString(it)) and hasClickAction() }.first(::present)).tapForRender()
                 step++
             }
@@ -107,8 +116,7 @@ class CallResultScreenshots {
         /** What each step's main action can say, the next step's title first. */
         val NEXT =
             listOf(
-                R.string.conversation_went_well,
-                R.string.conversation_to_improve,
+                R.string.conversation_review,
                 R.string.conversation_next_task,
                 R.string.steps_continue,
             )
@@ -128,13 +136,12 @@ class CallResultScreenshots {
             """
             {"character":{"name":"Lucía","place":"Café in Madrid","role":"Waiter"},"exam":null,"examTask":null,"goalId":"$GOAL",
             "hints":["¿Me pone…?"],"id":"$id","kind":"practice","level":"A2","locked":false,"minutes":3,
-            "objectives":[{"description":"Order a coffee with milk","label":"Pedir un café con leche","met":true},
-            {"description":"Ask what it costs","label":"Preguntar el precio","met":true},
-            {"description":"Ask for the bill","label":"Pedir la cuenta","met":false}],
-            "openingLine":"¡Hola! ¿Qué le pongo?","result":{"brainPower":12,"passed":true,"spokenSeconds":95,"stars":2,
-            "feedback":{"kind":"call","encouragement":"Nice work.","wentWell":["¿Cuánto cuesta?","Un café con leche, por favor"],
-            "improve":{"said":"Quiero un café con leche.","better":"¿Me pone un café con leche, por favor?","why":"“¿Me pone…?” sounds friendlier when you order."},
-            "missedGoals":[],"pronunciation":[{"word":"cuenta","respelling":"KWEN-tah","tip":"Say *kw* together, as in *quick*."}]}},
+            "openingLine":"¡Hola! ¿Qué le pongo?","result":{"brainPower":12,"spokenSeconds":95,
+            "feedback":{"kind":"call","communication":"You ordered coffee and asked for the bill.","strength":null,
+            "corrections":[{"why":"Use “con” for what goes in your coffee.","occurrences":[{"said":"Un café de leche.","better":"Un café con leche."}]},
+            {"why":"Use “la” with feminine nouns.","occurrences":[{"said":"El cuenta, por favor.","better":"La cuenta, por favor."},
+            {"said":"¿Tiene el carta?","better":"¿Tiene la carta?"}]}],
+            "pronunciation":[{"heard":"ku-enta","word":"cuenta","respelling":"KWEN-tah","tip":"Say *kw* together, as in *quick*."}]}},
             "runningMockId":null,"situation":"You're at a café in Madrid.","status":"completed","targetLanguage":"es",
             "title":"Coffee in Madrid","unit":{"chapterId":"00000000-0000-4000-8000-0000000000f1","title":"At the café"}}
             """.trimIndent()
@@ -143,7 +150,7 @@ class CallResultScreenshots {
             """
             {"character":{"name":"Emma","place":"IELTS test centre","role":"Examiner"},"exam":"ielts","examTask":null,"goalId":"$GOAL",
             "hints":[],"id":"$id","kind":"speakingMock","level":"B2","locked":false,"minutes":11,"objectives":[],
-            "openingLine":"Good morning.","result":{"brainPower":0,"passed":true,"spokenSeconds":610,"stars":0,
+            "openingLine":"Good morning.","result":{"brainPower":0,"spokenSeconds":610,
             "feedback":{"kind":"speakingMock","exam":"ielts","overall":{"bandLow":6.0,"bandHigh":6.5},"focus":"grammar","criteria":[
             {"criterion":"fluencyCoherence","bandLow":6.5,"bandHigh":6.5,"evidence":"You kept going with few pauses.","tip":"Link ideas with “because” and “so”."},
             {"criterion":"lexicalResource","bandLow":6.0,"bandHigh":6.5,"evidence":"You used “commute” and “rush hour” well.","tip":"Try one less common word per answer."},
@@ -158,7 +165,7 @@ class CallResultScreenshots {
             {"character":{"name":"Marta","place":"Instituto Cervantes","role":"Examiner"},"exam":null,
             "examTask":${com.zoonk.android.feature.speaking.EXAM_TASK},
             "goalId":"$GOAL","hints":[],"id":"$id","kind":"examSpeaking","level":"B2","locked":false,"minutes":7,"objectives":[],
-            "openingLine":"Buenos días.","result":{"brainPower":0,"passed":true,"spokenSeconds":400,"stars":0,
+            "openingLine":"Buenos días.","result":{"brainPower":0,"spokenSeconds":400,
             "feedback":{"kind":"examSpeaking","brief":false,"heard":true,"focus":"range","criteria":[
             {"criterion":"fluency","bandLow":2,"bandHigh":2,"estimate":{"display":"band","low":2,"high":2,"max":3},"standing":"at",
             "evidence":"Hablaste con pocas pausas.","tip":"Usa “además” para unir ideas."},

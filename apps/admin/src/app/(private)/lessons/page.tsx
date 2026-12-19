@@ -62,15 +62,12 @@ async function StateViews({ searchParams }: Params) {
 }
 
 async function Lessons({ searchParams }: Params) {
-  const { limit, model, offset, page, promptVersion, search, status } = await readFilters({
-    searchParams,
-  });
+  const { limit, model, page, promptVersion, search, status } = await readFilters({ searchParams });
 
   return (
     <LibraryLessonList
       limit={limit}
       model={model}
-      offset={offset}
       page={page}
       promptVersion={promptVersion}
       search={search}

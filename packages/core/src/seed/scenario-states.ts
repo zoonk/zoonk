@@ -118,12 +118,12 @@ async function makeGoalNarrow(goalId: string) {
   ]);
 }
 
-/** The copy's newest finished call that met a goal, so its result has stars and what it earned. */
+/** The copy's newest finished call with a learner turn. */
 export async function findSeededCallResult(goalId: string): Promise<string> {
   const call = await prisma.languageConversation.findFirst({
     orderBy: { endedAt: "desc" },
     select: { id: true },
-    where: { goalId, objectivesMet: { isEmpty: false }, status: "completed" },
+    where: { goalId, spoke: true, status: "completed" },
   });
 
   if (!call) {

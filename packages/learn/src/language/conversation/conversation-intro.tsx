@@ -74,7 +74,7 @@ export function CallIntro({
   footer,
   menu,
 }: {
-  conversation: LanguageConversationIntro;
+  conversation: LanguageConversationIntro & Pick<LanguageConversationView, "objectives">;
   exitHref: string;
   footer: ReactNode;
   menu?: ReactNode;
@@ -89,7 +89,9 @@ export function CallIntro({
 
   return (
     <TaskFrame
-      aside={{ label: t("Call goals"), title: t("Call goals") }}
+      aside={
+        conversation.objectives ? { label: t("Call goals"), title: t("Call goals") } : undefined
+      }
       exitHref={exitHref}
       footer={footer}
       headerEnd={menu}
@@ -107,27 +109,29 @@ export function CallIntro({
       <CharacterRow detail={character.role} place={character.place} name={character.name} />
 
       <p>{conversation.situation}</p>
-      <TaskAsideContent
-        aria-labelledby="call-goals"
-        className="flex w-full flex-col gap-1"
-        role="region"
-      >
-        <PageSectionTitle className="with-aside:sr-only" id="call-goals">
-          {t("Call goals")}
-        </PageSectionTitle>
-        <ChecklistRows>
-          {conversation.objectives.map((objective) => (
-            <ChecklistRow
-              description={objective.description}
-              done={false}
-              key={objective.label}
-              lang={conversation.targetLanguage}
-            >
-              {objective.label}
-            </ChecklistRow>
-          ))}
-        </ChecklistRows>
-      </TaskAsideContent>
+      {conversation.objectives && (
+        <TaskAsideContent
+          aria-labelledby="call-goals"
+          className="flex w-full flex-col gap-1"
+          role="region"
+        >
+          <PageSectionTitle className="with-aside:sr-only" id="call-goals">
+            {t("Call goals")}
+          </PageSectionTitle>
+          <ChecklistRows>
+            {conversation.objectives.map((objective) => (
+              <ChecklistRow
+                description={objective.description}
+                done={false}
+                key={objective.label}
+                lang={conversation.targetLanguage}
+              >
+                {objective.label}
+              </ChecklistRow>
+            ))}
+          </ChecklistRows>
+        </TaskAsideContent>
+      )}
 
       {lengths}
       {note}

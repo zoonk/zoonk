@@ -2,7 +2,7 @@ import { type LanguageConversationView } from "@zoonk/core/language/conversation
 import { type CallAbout, getCallAbout } from "./call-about";
 
 export type CallSuggestion =
-  | { kind: "approach" | "estimate" | "missedGoal" | "otherWay" | "practiceFirst" | "practiceNext" }
+  | { kind: "approach" | "estimate" | "otherWay" | "practiceFirst" | "practiceNext" }
   | { kind: "word"; word: string };
 
 type CallSubject = { about: CallAbout; suggestions: CallSuggestion[] };
@@ -10,10 +10,9 @@ type CallSubject = { about: CallAbout; suggestions: CallSuggestion[] };
 type CallFacts = {
   examTask: { criteria: readonly { key: string }[] } | null;
   kind: LanguageConversationView["kind"];
-  objectives: readonly { met: boolean }[];
   result: {
     feedback:
-      | { improve: object | null; kind: "call"; pronunciation: readonly { word: string }[] }
+      | { corrections: readonly object[]; kind: "call"; pronunciation: readonly { word: string }[] }
       | { criteria: readonly { criterion: string }[]; kind: "examSpeaking" }
       | { kind: "speakingMock" }
       | null;
@@ -22,7 +21,7 @@ type CallFacts = {
 
 const MAX_SUGGESTIONS = 2;
 
-function pickPracticeSuggestions({ objectives, result }: CallFacts): CallSuggestion[] {
+function pickPracticeSuggestions({ result }: CallFacts): CallSuggestion[] {
   const feedback = result?.feedback?.kind === "call" ? result.feedback : null;
 
   if (!feedback) {
@@ -32,8 +31,7 @@ function pickPracticeSuggestions({ objectives, result }: CallFacts): CallSuggest
   const word = feedback.pronunciation[0]?.word;
 
   const fitting: (CallSuggestion | false)[] = [
-    objectives.some((objective) => !objective.met) && { kind: "missedGoal" },
-    feedback.improve !== null && { kind: "otherWay" },
+    feedback.corrections.length > 0 && { kind: "otherWay" },
     word !== undefined && { kind: "word", word },
     { kind: "practiceNext" },
   ];

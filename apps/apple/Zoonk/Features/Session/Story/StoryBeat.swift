@@ -392,7 +392,7 @@ extension StoryBeat {
     }
   }
 
-  /// What a result with a page of its own (a mock's report, a call's stars, a test's score) earned,
+  /// What a result with a page of its own (a mock's report, a call's review, a test's score) earned,
   /// read from the fields it carries, in the story's order: the week's rings, level, Energy,
   /// missions, an onboarding mission it finished, milestone, certificates, chapter, then the block or
   /// stage a call finished.
