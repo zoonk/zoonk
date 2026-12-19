@@ -33,6 +33,7 @@ func requestError(from error: Error) -> Error {
 /// transport cancellations and network errors keep their meaning across every API client.
 func apiError(from error: Error) -> Error {
   if let clientError = error as? ClientError {
+    FailedRequests.shared.heard(clientError)
     return apiError(from: clientError.underlyingError)
   }
 

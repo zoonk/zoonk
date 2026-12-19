@@ -62,6 +62,11 @@ struct ShownFailureReport: Equatable, Sendable {
   let fingerprint: [String]
   /// Main's `failure.route` tag.
   let route: String
+  var requests: [FailedRequest] = []
+
+  var request: FailedRequest? {
+    requests.count == 1 ? requests.first : nil
+  }
 }
 
 /// Reports a failure a learner was shown, such as a change that didn't save, which the API may have
@@ -70,6 +75,7 @@ struct ShownFailureReport: Equatable, Sendable {
 struct ShownFailures: Equatable {
   var screen = FailureScreen.today
   var isOnline: @MainActor @Sendable () -> Bool = { true }
+  var failedRequests: @Sendable () -> [FailedRequest] = { [] }
   var send: @MainActor (ShownFailureReport) -> Void = { _ in }
 
   /// The app sets where reports go once, at launch, so only the screen tells two apart, and the
@@ -88,7 +94,7 @@ struct ShownFailures: Equatable {
       ShownFailureReport(
         message: "A learner was shown: \(failure.rawValue)",
         fingerprint: ["shown-failure", failure.rawValue, screen.rawValue],
-        route: "/\(screen.rawValue)"))
+        route: "/\(screen.rawValue)", requests: failedRequests()))
   }
 }
 

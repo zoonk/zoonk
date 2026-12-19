@@ -57,6 +57,7 @@ struct FeedbackAPI: FeedbackAPIClient, @unchecked Sendable {
         throw FeedbackFailure.network
       }
 
+      (error as? ClientError).map(FailedRequests.shared.heard)
       throw FeedbackFailure.unavailable
     }
   }
