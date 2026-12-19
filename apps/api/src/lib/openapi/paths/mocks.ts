@@ -19,23 +19,12 @@ import {
 import { goalPathParamsSchema, mockPathParamsSchema } from "../schemas/paths";
 import { planChangedWhileSavingResponse } from "../schemas/plan-errors";
 import {
-  conflictResponse,
+  authenticatedResourceErrors,
+  errorResponse,
   forbiddenResponse,
-  notFoundResponse,
-  paymentRequiredResponse,
-  unauthorizedResponse,
-  unprocessableEntityResponse,
-  validationErrorResponse,
+  jsonBody,
+  jsonResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
-
-const TAGS = ["Exams"];
-
-const commonErrors = {
-  "400": validationErrorResponse,
-  "401": unauthorizedResponse,
-  "404": notFoundResponse,
-};
 
 export const mockPaths = {
   "/goals/{goalId}/mock-writing": {
@@ -45,15 +34,10 @@ export const mockPaths = {
       operationId: "getMockWriting",
       requestParams: { path: goalPathParamsSchema, query: mockWritingQuerySchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: mockWritingSchema } },
-          description: "Whether a run is writing the paper",
-        },
-        ...commonErrors,
+        "200": jsonResponse(mockWritingSchema, "Whether a run is writing the paper"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get the run writing a mock's questions",
-      tags: TAGS,
     },
   },
   "/goals/{goalId}/mocks": {
@@ -63,31 +47,23 @@ export const mockPaths = {
       operationId: "listMocks",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: mockOptionsResponseSchema } },
-          description: "The goal's mocks",
-        },
-        ...commonErrors,
-        "422": { ...unprocessableEntityResponse, description: "The goal isn't an exam" },
+        "200": jsonResponse(mockOptionsResponseSchema, "The goal's mocks"),
+        ...authenticatedResourceErrors,
+        "422": errorResponse("The goal isn't an exam"),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "List the mocks to take any time",
-      tags: TAGS,
     },
     post: {
       description:
         "Starts the requested mock option at its exam length, or resumes the running sitting. While a part needs questions, the request is saved and the clock stays stopped. The first ten on-demand sittings in a rolling 30 days use unseen questions. Later sittings may include questions last seen in earlier mocks, oldest first.",
       operationId: "startAnytimeMock",
-      requestBody: {
-        content: { "application/json": { schema: anytimeMockInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(anytimeMockInputSchema),
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: anytimeMockResponseSchema } },
-          description: "A mock was running already, or the bank needs questions first",
-        },
+        "200": jsonResponse(
+          anytimeMockResponseSchema,
+          "A mock was running already, or the bank needs questions first",
+        ),
         "201": {
           content: { "application/json": { schema: anytimeMockResponseSchema } },
           description: "The mock started",
@@ -95,18 +71,13 @@ export const mockPaths = {
             Location: z.string().meta({ description: "The mock: GET /mocks/{id}" }),
           }),
         },
-        ...commonErrors,
-        "402": { ...paymentRequiredResponse, description: "Mock exams come with Plus" },
+        ...authenticatedResourceErrors,
+        "402": errorResponse("Mock exams come with Plus"),
         "403": forbiddenResponse,
-        "409": {
-          ...conflictResponse,
-          description:
-            "The goal is paused, or the written test requires an exam choice (`EXAM_CHOICE_REQUIRED`, with `details.choiceGroups`)",
-        },
-        "422": {
-          ...unprocessableEntityResponse,
-          description: "The goal is not an exam or does not offer the requested option",
-        },
+        "409": errorResponse(
+          "The goal is paused, or the written test requires an exam choice (`EXAM_CHOICE_REQUIRED`, with `details.choiceGroups`)",
+        ),
+        "422": errorResponse("The goal is not an exam or does not offer the requested option"),
         "429": {
           content: {
             "application/json": {
@@ -127,9 +98,7 @@ export const mockPaths = {
             "The extra writing allowance is used for the day. `error.details.returnsOn` is the date it renews.",
         },
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Take a mock now",
-      tags: TAGS,
     },
   },
   "/mocks/{blockId}": {
@@ -139,15 +108,10 @@ export const mockPaths = {
       operationId: "getMock",
       requestParams: { path: mockPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: mockViewResponseSchema } },
-          description: "The mock",
-        },
-        ...commonErrors,
+        "200": jsonResponse(mockViewResponseSchema, "The mock"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a mock exam",
-      tags: TAGS,
     },
   },
   "/mocks/{blockId}/essay-grades": {
@@ -155,22 +119,17 @@ export const mockPaths = {
       description:
         "Grades a finished mock's submitted writing tasks using the admissions issued at its start. Each answer is graded once, and concurrent requests replay the saved results.",
       operationId: "gradeMockEssays",
-      requestBody: {
-        content: { "application/json": { schema: mockTimeZoneInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(mockTimeZoneInputSchema),
       requestParams: { path: mockPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: mockEssayGradesResponseSchema } },
-          description: "Every written essay has its grade: GET /mocks/{blockId} shows them",
-        },
-        ...commonErrors,
-        "409": { ...conflictResponse, description: "The mock isn't handed in yet" },
+        "200": jsonResponse(
+          mockEssayGradesResponseSchema,
+          "Every written essay has its grade: GET /mocks/{blockId} shows them",
+        ),
+        ...authenticatedResourceErrors,
+        "409": errorResponse("The mock isn't handed in yet"),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Grade a mock's essays",
-      tags: TAGS,
     },
   },
   "/mocks/{blockId}/export": {
@@ -184,12 +143,10 @@ export const mockPaths = {
           content: { "text/markdown": { schema: z.string() } },
           description: "The mock, sent as an attachment",
         },
-        ...commonErrors,
-        "409": { ...conflictResponse, description: "The mock isn't scored yet" },
+        ...authenticatedResourceErrors,
+        "409": errorResponse("The mock isn't scored yet"),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Export a finished mock exam",
-      tags: TAGS,
     },
   },
   "/mocks/{blockId}/finishes": {
@@ -197,22 +154,17 @@ export const mockPaths = {
       description:
         "Ends the mock now, like leaving the exam early: unanswered questions count as blank. It answers with the graded mock at once, while what it earned is recorded in the learner model and settled (in its session, for the plan's) in the background (`settling`).",
       operationId: "finishMock",
-      requestBody: {
-        content: { "application/json": { schema: mockTimeZoneInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(mockTimeZoneInputSchema),
       requestParams: { path: mockPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: mockStepResponseSchema } },
-          description: "Finished, or expired (its time ran out while the learner was away)",
-        },
-        ...commonErrors,
-        "409": { ...conflictResponse, description: "The mock isn't running" },
+        "200": jsonResponse(
+          mockStepResponseSchema,
+          "Finished, or expired (its time ran out while the learner was away)",
+        ),
+        ...authenticatedResourceErrors,
+        "409": errorResponse("The mock isn't running"),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Finish a mock exam",
-      tags: TAGS,
     },
   },
   "/mocks/{blockId}/plan-changes": {
@@ -220,22 +172,14 @@ export const mockPaths = {
       description:
         "The learner's yes to what a finished mock offers (`adapt` on GET /mocks/{blockId}), never applied without it: `skip` tests out the plan's lessons on the topics the mock showed they know (every question on them right, at least three), as a change with an undo. `unchanged` when nothing moved.",
       operationId: "adaptPlanFromMock",
-      requestBody: {
-        content: { "application/json": { schema: mockPlanOfferInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(mockPlanOfferInputSchema),
       requestParams: { path: mockPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: mockPlanOfferResultSchema } },
-          description: "Applied, or why nothing moved",
-        },
-        ...commonErrors,
+        "200": jsonResponse(mockPlanOfferResultSchema, "Applied, or why nothing moved"),
+        ...authenticatedResourceErrors,
         "409": planChangedWhileSavingResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Change the plan from a mock",
-      tags: TAGS,
     },
   },
 };

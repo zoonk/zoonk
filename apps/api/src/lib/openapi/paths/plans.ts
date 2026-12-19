@@ -20,21 +20,17 @@ import {
 } from "../schemas/plan-errors";
 import { planLinkResponseSchema, planResponseSchema } from "../schemas/plans";
 import {
+  authenticatedResourceErrors,
   conflictResponse,
   guestRefusalResponse,
+  jsonBody,
+  jsonResponse,
   notFoundResponse,
   tooManyRequestsResponse,
-  unauthorizedResponse,
   unprocessableEntityResponse,
   validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY, OPTIONAL_AUTHENTICATION_SECURITY } from "../security";
-
-const planErrors = {
-  "400": validationErrorResponse,
-  "401": unauthorizedResponse,
-  "404": notFoundResponse,
-} as const;
+import { OPTIONAL_AUTHENTICATION_SECURITY } from "../security";
 
 export const planPaths = {
   "/goals/{goalId}/plan": {
@@ -44,15 +40,10 @@ export const planPaths = {
       operationId: "getGoalPlan",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        ...planErrors,
-        "200": {
-          content: { "application/json": { schema: planResponseSchema } },
-          description: "The plan",
-        },
+        ...authenticatedResourceErrors,
+        "200": jsonResponse(planResponseSchema, "The plan"),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a goal's plan",
-      tags: ["Plans"],
     },
   },
   "/goals/{goalId}/plan/additions": {
@@ -60,23 +51,17 @@ export const planPaths = {
       description:
         "Brings back one row of the plan's `skipped`, or one lesson of a row: what the learner skipped, what a test found known, a subject or a basic left out. Its lessons go back to the chapter they came from. A key the plan no longer lists changes nothing.",
       operationId: "addBackToPlan",
-      requestBody: {
-        content: { "application/json": { schema: planAdditionSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(planAdditionSchema),
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        ...planErrors,
-        "200": {
-          content: { "application/json": { schema: onboardingMissionsResponseSchema } },
-          description:
-            "It's back in the plan; the onboarding missions after it, `finished` naming those it finished",
-        },
+        ...authenticatedResourceErrors,
+        "200": jsonResponse(
+          onboardingMissionsResponseSchema,
+          "It's back in the plan; the onboarding missions after it, `finished` naming those it finished",
+        ),
         "409": planChangedWhileSavingResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Add back what the plan left out",
-      tags: ["Plans"],
     },
   },
   "/goals/{goalId}/plan/changes": {
@@ -84,23 +69,15 @@ export const planPaths = {
       description:
         "Changes what the learner studies or sets an exam date. The effect counts lessons added and removed and names affected topics. Applying a change prepares the lessons it brings into the next blocks.",
       operationId: "createPlanChange",
-      requestBody: {
-        content: { "application/json": { schema: pathChangeInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(pathChangeInputSchema),
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        ...planErrors,
-        "200": {
-          content: { "application/json": { schema: planChangeResultSchema } },
-          description: "The applied change",
-        },
+        ...authenticatedResourceErrors,
+        "200": jsonResponse(planChangeResultSchema, "The applied change"),
         "409": planChangedWhileSavingResponse,
         "422": planDateChangeInvalidResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Change a plan",
-      tags: ["Plans"],
     },
   },
   "/goals/{goalId}/plan/changes/{changeId}": {
@@ -108,23 +85,15 @@ export const planPaths = {
       description:
         "Accepts, declines or undoes a change. An acceptance includes the quote for the effect the learner saw. If the effect has since changed, the response returns the current proposal for another decision. A change that is no longer available returns 409.",
       operationId: "decidePlanChange",
-      requestBody: {
-        content: { "application/json": { schema: pathChangeDecisionInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(pathChangeDecisionInputSchema),
       requestParams: { path: planChangePathParamsSchema },
       responses: {
-        ...planErrors,
-        "200": {
-          content: { "application/json": { schema: pathChangeViewSchema } },
-          description: "The change",
-        },
+        ...authenticatedResourceErrors,
+        "200": jsonResponse(pathChangeViewSchema, "The change"),
         "409": conflictResponse,
         "422": planChangeInvalidResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Answer or undo a plan change",
-      tags: ["Plans"],
     },
   },
   "/goals/{goalId}/plan/chapter-lessons": {
@@ -132,19 +101,14 @@ export const planPaths = {
       description:
         "Applies the lessonChange quote from a goal chapter or language unit. Adds its omitted lessons in order or undoes that selection. Finished lessons keep their progress. A stale quote returns 409.",
       operationId: "changeChapterLessons",
-      requestBody: {
-        content: { "application/json": { schema: changeChapterLessonsSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(changeChapterLessonsSchema),
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        ...planErrors,
+        ...authenticatedResourceErrors,
         "204": { description: "The plan changed" },
         "409": planChangedWhileSavingResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Add or undo a chapter’s lessons",
-      tags: ["Plans"],
     },
   },
   "/goals/{goalId}/plan/own-level": {
@@ -152,23 +116,17 @@ export const planPaths = {
       description:
         "Changes the learner's own level (nothing yet, basic, intermediate or advanced) from the plan. Past work is never undone: known skills and passed test-outs stay. A lower level adds the foundations the plan left out, right before the skills they prepare for, as a change with an undo. A higher level skips nothing: it returns test-outs for the chapters the new level covers. Placement starts from the new level. An `audience` sets whom the lessons are written for, as the learner's own choice: a new one writes the lessons ahead again while the current ones stay playable, and finished lessons stay done. The server prepares the next lessons; ask for nothing after it.",
       operationId: "updateOwnLevel",
-      requestBody: {
-        content: { "application/json": { schema: ownLevelChangeInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(ownLevelChangeInputSchema),
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        ...planErrors,
-        "200": {
-          content: { "application/json": { schema: ownLevelChangeSchema } },
-          description:
-            "The new level, with the foundations added or the test-outs offered, and the audience switch it made",
-        },
+        ...authenticatedResourceErrors,
+        "200": jsonResponse(
+          ownLevelChangeSchema,
+          "The new level, with the foundations added or the test-outs offered, and the audience switch it made",
+        ),
         "409": planChangedWhileSavingResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Change your own level or whom your lessons are written for",
-      tags: ["Plans"],
     },
   },
   "/plan-links/{planId}": {
@@ -178,16 +136,12 @@ export const planPaths = {
       operationId: "getPlanLink",
       requestParams: { path: planLinkPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: planLinkResponseSchema } },
-          description: "The plan's outline",
-        },
+        "200": jsonResponse(planLinkResponseSchema, "The plan's outline"),
         "400": validationErrorResponse,
         "404": notFoundResponse,
       },
       security: OPTIONAL_AUTHENTICATION_SECURITY,
       summary: "Get a plan link",
-      tags: ["Plans"],
     },
   },
   "/plan-links/{planId}/goals": {
@@ -205,22 +159,14 @@ export const planPaths = {
       },
       requestParams: { path: planLinkPathParamsSchema },
       responses: {
-        ...planErrors,
-        "200": {
-          content: { "application/json": { schema: goalStartResponseSchema } },
-          description: "The learner's existing goal from this plan",
-        },
-        "201": {
-          content: { "application/json": { schema: goalStartResponseSchema } },
-          description: "The new goal",
-        },
+        ...authenticatedResourceErrors,
+        "200": jsonResponse(goalStartResponseSchema, "The learner's existing goal from this plan"),
+        "201": jsonResponse(goalStartResponseSchema, "The new goal"),
         "403": guestRefusalResponse,
         "422": unprocessableEntityResponse,
         "429": tooManyRequestsResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Start a goal from a plan link",
-      tags: ["Plans"],
     },
   },
 };

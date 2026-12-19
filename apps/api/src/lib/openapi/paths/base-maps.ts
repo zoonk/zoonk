@@ -36,7 +36,6 @@ export const baseMapPaths = {
       },
       security: [],
       summary: "Get a base-map drawing",
-      tags: ["Library"],
     },
   },
 } satisfies ZodOpenApiPathsObject;

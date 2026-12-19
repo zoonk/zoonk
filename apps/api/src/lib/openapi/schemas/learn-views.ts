@@ -11,13 +11,13 @@ const stillNeededAreaSchema = z.object({
     .array(z.object({ name: z.string(), skillId: uuidSchema() }))
     .meta({ description: "The area's skills still below their bar, in plan order" }),
   title: z.string(),
-  total: z.number().int().min(0).meta({ description: "The area's skills in the goal" }),
+  total: z.int().min(0).meta({ description: "The area's skills in the goal" }),
 });
 
 const stillNeededSchema = z
   .object({
     areas: z.array(stillNeededAreaSchema),
-    left: z.number().int().min(0),
+    left: z.int().min(0),
     rule: z
       .enum(["examWeighted", "solid"])
       .meta({
@@ -39,7 +39,7 @@ export const goalProgressResponseSchema = z
       title: z.string(),
     }),
     mistakes: z.object({
-      open: z.number().int().min(0).meta({ description: "Open entries in the mistakes notebook" }),
+      open: z.int().min(0).meta({ description: "Open entries in the mistakes notebook" }),
     }),
     preparation: goalPreparationResponseSchema
       .nullable()

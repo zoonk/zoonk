@@ -11,28 +11,18 @@ import {
   pronunciationRoundPathParamsSchema,
 } from "../schemas/pronunciation";
 import {
+  authenticatedResourceErrors,
+  jsonBody,
   jsonResponse,
-  notFoundResponse,
   smallAiHelpRefusalResponses,
-  unauthorizedResponse,
   unprocessableEntityResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
 
-const errorResponses = {
-  "400": validationErrorResponse,
-  "401": unauthorizedResponse,
-  "404": notFoundResponse,
-  "422": unprocessableEntityResponse,
-};
-
-const common = { security: AUTHENTICATED_SECURITY, tags: ["Language"] };
+const errorResponses = { ...authenticatedResourceErrors, "422": unprocessableEntityResponse };
 
 export const pronunciationPaths = {
   "/goals/{goalId}/pronunciation-reviews": {
     get: {
-      ...common,
       description:
         "Words a language goal's learner mispronounced in spoken answers that are due to be said again today, a round's worth at a time, each inside the sentence it was missed in: the sentence split around the word, a native recording of the sentence, its romanization, and the word's respelling and sound tip for the learner's language. `NOT_LANGUAGE` for other goals.",
       operationId: "listPronunciationReviews",
@@ -46,7 +36,6 @@ export const pronunciationPaths = {
   },
   "/pronunciation-reviews/{reviewId}/answers": {
     post: {
-      ...common,
       description:
         "The learner said a review's sentence. Only the review's word is graded, every time it appears: an audio model judges whether a listener would recognize it, not the accent (falling back to transcription). The answer counts as time spoken in the language, and the word comes back after 1, 3 then 7 days while it's said right, or tomorrow again when it isn't. `NO_SPEECH` when no words were heard, or only the review's word without the rest of the sentence. `MISSED_START` when `micStartupMs` shows the microphone started too late to hear the opening words and the review's word wasn't heard right. Neither outcome records or schedules anything. A wrong take is held, with its `disputeId`, until the word is said again, the round ends or an hour passes, so `POST /spoken-takes/{takeId}/dispute` can take it back. The audio is kept only if the learner disputes the take and sends it.",
       operationId: "answerPronunciationReview",
@@ -68,14 +57,10 @@ export const pronunciationPaths = {
   },
   "/pronunciation-rounds/{roundId}/completions": {
     post: {
-      ...common,
       description:
         "Counts a finished round of pronunciation reviews like any practice: Brain Power, today's time and answers, Energy and the activity ledger, after its last held take. Repeating it returns the same result.",
       operationId: "completePronunciationRound",
-      requestBody: {
-        content: { "application/json": { schema: pronunciationRoundInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(pronunciationRoundInputSchema),
       requestParams: { path: pronunciationRoundPathParamsSchema },
       responses: {
         "200": jsonResponse(pronunciationRoundResultSchema, "What the round earned"),

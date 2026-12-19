@@ -195,7 +195,7 @@ export const chapterResourceSchema = chapterFieldsSchema
 
 const courseChapterSchema = chapterFieldsSchema
   .extend({
-    lessonCount: z.number().int().min(0),
+    lessonCount: z.int().min(0),
     lessons: z
       .array(
         z.object({
@@ -223,7 +223,7 @@ const lessonResourceSchema = z
     }),
     id: uuidSchema(),
     language: z.string(),
-    position: z.number().int().min(0).meta({ description: "0-based position in the chapter" }),
+    position: z.int().min(0).meta({ description: "0-based position in the chapter" }),
     slug: z.string(),
     title: z.string().nullable(),
   })

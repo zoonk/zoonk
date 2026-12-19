@@ -3,20 +3,7 @@ import { pathChapterViewSchema } from "@zoonk/core/view-models/map/path-chapter-
 import { pathSyllabusViewSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { replacementGoalResponseSchema } from "../schemas/goals";
 import { goalChapterPathParamsSchema, goalPathParamsSchema } from "../schemas/paths";
-import {
-  conflictResponse,
-  notFoundResponse,
-  unauthorizedResponse,
-  unprocessableEntityResponse,
-  validationErrorResponse,
-} from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
-
-const readErrors = {
-  "400": validationErrorResponse,
-  "401": unauthorizedResponse,
-  "404": notFoundResponse,
-};
+import { authenticatedResourceErrors, errorResponse, jsonResponse } from "../schemas/responses";
 
 export const goalMapPaths = {
   "/goals/{goalId}/chapters/{chapterId}": {
@@ -26,13 +13,9 @@ export const goalMapPaths = {
       operationId: "getGoalChapter",
       requestParams: { path: goalChapterPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: pathChapterViewSchema } },
-          description: "The chapter",
-        },
-        ...readErrors,
+        "200": jsonResponse(pathChapterViewSchema, "The chapter"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a chapter of a goal's plan",
       tags: ["Learner"],
     },
@@ -44,13 +27,9 @@ export const goalMapPaths = {
       operationId: "getGoalMap",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: fieldMapViewSchema } },
-          description: "The goal's map",
-        },
-        ...readErrors,
+        "200": jsonResponse(fieldMapViewSchema, "The goal's map"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a goal's map",
       tags: ["Learner"],
     },
@@ -62,19 +41,15 @@ export const goalMapPaths = {
       operationId: "continueGoalAtNextLevel",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: replacementGoalResponseSchema } },
-          description: "The next level that was already started",
-        },
-        "201": {
-          content: { "application/json": { schema: replacementGoalResponseSchema } },
-          description: "The goal for the next level",
-        },
-        ...readErrors,
-        "409": { ...conflictResponse, description: "The plan still has lessons to do" },
-        "422": { ...unprocessableEntityResponse, description: "The goal has no next level" },
+        "200": jsonResponse(
+          replacementGoalResponseSchema,
+          "The next level that was already started",
+        ),
+        "201": jsonResponse(replacementGoalResponseSchema, "The goal for the next level"),
+        ...authenticatedResourceErrors,
+        "409": errorResponse("The plan still has lessons to do"),
+        "422": errorResponse("The goal has no next level"),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Continue a goal at the next level",
       tags: ["Goals"],
     },
@@ -86,13 +61,9 @@ export const goalMapPaths = {
       operationId: "getGoalSyllabus",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: pathSyllabusViewSchema } },
-          description: "The goal's syllabus",
-        },
-        ...readErrors,
+        "200": jsonResponse(pathSyllabusViewSchema, "The goal's syllabus"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a goal's syllabus",
       tags: ["Learner"],
     },

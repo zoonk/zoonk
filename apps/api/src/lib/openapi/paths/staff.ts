@@ -25,7 +25,6 @@ export const staffPaths = {
       },
       security: [{ staffCliAuth: [] }],
       summary: "Read a lesson for a content fix",
-      tags: ["Content fixes"],
     },
     servers: [{ url: "/" }],
   },

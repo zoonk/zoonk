@@ -4,18 +4,7 @@ import {
   savedLessonStateSchema,
 } from "@zoonk/core/saved-lessons/contract";
 import { goalPathParamsSchema } from "../schemas/paths";
-import {
-  notFoundResponse,
-  unauthorizedResponse,
-  validationErrorResponse,
-} from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
-
-const accessErrors = {
-  "400": validationErrorResponse,
-  "401": unauthorizedResponse,
-  "404": notFoundResponse,
-} as const;
+import { authenticatedResourceErrors, jsonBody, jsonResponse } from "../schemas/responses";
 
 export const savedLessonPaths = {
   "/goals/{goalId}/saved-lessons": {
@@ -25,35 +14,22 @@ export const savedLessonPaths = {
       operationId: "listSavedLessons",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: savedLessonListSchema } },
-          description: "The goal's saved lessons",
-        },
-        ...accessErrors,
+        "200": jsonResponse(savedLessonListSchema, "The goal's saved lessons"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "List saved lessons",
-      tags: ["Learner"],
     },
     post: {
       description:
         "Sets the learner's desired saved state for a lesson. Saving requires a lesson available to start and keeps the first save time on repeats. Removing needs only the learner's own save, from any goal.",
       operationId: "saveLesson",
-      requestBody: {
-        content: { "application/json": { schema: saveLessonSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(saveLessonSchema),
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: savedLessonStateSchema } },
-          description: "The lesson's saved state",
-        },
-        ...accessErrors,
+        "200": jsonResponse(savedLessonStateSchema, "The lesson's saved state"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Save or remove a lesson",
-      tags: ["Learner"],
     },
   },
 };

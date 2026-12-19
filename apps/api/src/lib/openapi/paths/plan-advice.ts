@@ -1,17 +1,6 @@
 import { pathBasesAdviceSchema } from "@zoonk/core/plans/plan-bases-advice-contract";
 import { goalPathParamsSchema } from "../schemas/paths";
-import {
-  notFoundResponse,
-  unauthorizedResponse,
-  validationErrorResponse,
-} from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
-
-const planErrors = {
-  "400": validationErrorResponse,
-  "401": unauthorizedResponse,
-  "404": notFoundResponse,
-} as const;
+import { authenticatedResourceErrors, jsonResponse } from "../schemas/responses";
 
 export const planAdvicePaths = {
   "/goals/{goalId}/plan/bases-advice": {
@@ -21,15 +10,10 @@ export const planAdvicePaths = {
       operationId: "createPlanBasesAdvice",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        ...planErrors,
-        "200": {
-          content: { "application/json": { schema: pathBasesAdviceSchema } },
-          description: "What the app recommends for the plan's bases",
-        },
+        ...authenticatedResourceErrors,
+        "200": jsonResponse(pathBasesAdviceSchema, "What the app recommends for the plan's bases"),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a recommendation for a plan's bases",
-      tags: ["Plans"],
     },
   },
 };
