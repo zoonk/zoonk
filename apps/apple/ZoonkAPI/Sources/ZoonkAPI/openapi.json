@@ -27543,7 +27543,7 @@
           },
           "usedHelp": {
             "deprecated": true,
-            "description": "Ignored. Sent by a web tab opened before calls stopped scoring Help; remove once that release is gone",
+            "description": "Ignored",
             "type": "boolean"
           }
         },
