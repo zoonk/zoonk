@@ -157,9 +157,8 @@ async function StepsContent({ params, searchParams }: Props) {
       <StepsClient
         initialPlan={initialPlan}
         initialTest={toInitialTest(result)}
-        // The router keeps this page's state behind a lesson: once lesson 1 was started, or the
-        // questions left are asked for, it opens on what's ahead now.
-        key={`${goalId}:${tailor}:${opensOnPlan}`}
+        // The router keeps setup behind lesson 1, even when its return opens the same plan step.
+        key={`${goalId}:${tailor}:${opensOnPlan}:${onboarding.firstLesson?.status === "done"}`}
         onboarding={onboarding}
         overview={query[OVERVIEW_PARAM] === "true"}
         questionsLeft={opensOnPlan && onboarding.canTailor}
