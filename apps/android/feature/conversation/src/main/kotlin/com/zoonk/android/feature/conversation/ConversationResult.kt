@@ -138,7 +138,14 @@ private fun CorrectionRow(
             if (expanded) {
                 Text(correction.why, style = MaterialTheme.typography.bodyMedium)
             } else {
-                Text(inLanguage(example.better, language))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        inLanguage(example.said, language),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(inLanguage(example.better, language))
+                }
             }
         },
         modifier = Modifier.bleed(LIST_ITEM_INSET),

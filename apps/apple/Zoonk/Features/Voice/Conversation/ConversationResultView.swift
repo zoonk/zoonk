@@ -357,12 +357,17 @@ private struct CallCorrection: View {
           Group {
             if expanded {
               Text(correction.why)
+                .typeWeight(.medium)
             } else {
-              Text(example.better)
-                .typesettingLanguage(.init(identifier: language))
+              VStack(alignment: .leading, spacing: 2) {
+                Text(example.said)
+                  .foregroundStyle(.mutedForeground)
+                Text(example.better)
+                  .typeWeight(.medium)
+              }
+              .typesettingLanguage(.init(identifier: language))
             }
           }
-          .typeWeight(.medium)
           .layoutPart(.label, text: Text(expanded ? correction.why : example.better))
           .multilineTextAlignment(.leading)
           .fixedSize(horizontal: false, vertical: true)
