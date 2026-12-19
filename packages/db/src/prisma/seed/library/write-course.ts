@@ -12,7 +12,7 @@ import { writeLevelTest } from "./write-level-test";
 import { type SkillIds, skillIdOf, writeItems, writeSkills, writeVocabulary } from "./write-skills";
 
 const SEEDED_COURSES_CREATED_AT = new Date("2026-01-01T00:00:00.000Z");
-const STEP_POSITION_OFFSET = 1_000_000;
+const POSITION_OFFSET = 1_000_000;
 
 type CourseContext = {
   course: SeedCourse;
@@ -109,7 +109,7 @@ async function writeSteps(
   const move = movesSteps
     ? [
         prisma.step.updateMany({
-          data: { position: { increment: STEP_POSITION_OFFSET } },
+          data: { position: { increment: POSITION_OFFSET } },
           where: { lessonId, runId: SEED_PROVENANCE.runId, version },
         }),
       ]
@@ -331,14 +331,31 @@ async function writeChapter(context: CourseContext, chapter: SeedChapter) {
     lessonIds.map((lessonId, position) => ({ id: lessonId, position })),
   );
 
-  await Promise.all(
-    slots.map(({ id: lessonId, position }) =>
-      prisma.chapterLesson.upsert({
-        create: { chapterId: id, lessonId, position },
-        update: { position },
-        where: { chapterId_lessonId: { chapterId: id, lessonId } },
-      }),
-    ),
+  const movesLessons = placed.some((row) =>
+    slots.some((slot) => slot.id === row.lessonId && slot.position !== row.position),
+  );
+
+  const move = movesLessons
+    ? [
+        prisma.chapterLesson.updateMany({
+          data: { position: { increment: POSITION_OFFSET } },
+          where: { chapterId: id, lessonId: { in: lessonIds } },
+        }),
+      ]
+    : [];
+
+  await prisma.$transaction(
+    [
+      ...move,
+      ...slots.map(({ id: lessonId, position }) =>
+        prisma.chapterLesson.upsert({
+          create: { chapterId: id, lessonId, position },
+          update: { position },
+          where: { chapterId_lessonId: { chapterId: id, lessonId } },
+        }),
+      ),
+    ],
+    SEED_TRANSACTION,
   );
 }
 
