@@ -59,6 +59,29 @@ describe(validateSituation, () => {
     expect(codes(situation)).toContain("rounding");
   });
 
+  it("refuses a rounding boundary a plan twist's facts reach, as it does the situation's own", () => {
+    const situation = edited(parcelamento, (draft) => {
+      draft.twists = [
+        {
+          accept: ["closes"],
+          facts: { installment: 8001 },
+          id: "pricier",
+          kind: "plan",
+          prompt: "Outra loja cobra R$ 80,01 por parcela. Faça março fechar.",
+        },
+      ];
+
+      draft.beats[0]!.moves[0]!.ops[1] = {
+        amount: "-installment / 2",
+        count: "installments",
+        op: "schedule",
+        record: "parcela",
+      };
+    });
+
+    expect(codes(situation)).toContain("rounding");
+  });
+
   it("refuses a real compared inside the margin", () => {
     const situation = edited(atomicLight, (draft) => {
       draft.eachTurn.end[0] = {

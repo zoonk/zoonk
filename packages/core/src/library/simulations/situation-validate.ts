@@ -91,7 +91,11 @@ function exhaustiveIssues(situation: Situation): SituationIssue[] {
 
   for (const twist of situation.twists) {
     const context = { facts: twist.facts };
-    const onEnd = (run: Ended) => reached.add(run.outcome.id);
+
+    const onEnd = (run: Ended, choices: SituationChoice[]) => {
+      reached.add(run.outcome.id);
+      issues.push(...flagIssues(run, `Twist "${twist.id}": ${describe(choices)}`));
+    };
 
     if (!enumerate(situation, [], { budget, context, onEnd }, [])) {
       return [TOO_MANY_COMBINATIONS];
