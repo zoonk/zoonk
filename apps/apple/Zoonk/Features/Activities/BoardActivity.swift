@@ -32,12 +32,21 @@ private struct BoardCanvas: View {
     VStack(alignment: .leading, spacing: 16) {
       if case .checked = context.phase {
         Divider()
-        HStack(alignment: .top, spacing: 12) {
-          if let previous = run.previous {
-            result(fields.play(limit: previous, day: fields.days))
+        BoardSections(count: 2, spacing: 12) {
+          HStack(alignment: .top, spacing: 12) {
+            if let previous = run.previous {
+              result(fields.play(limit: previous, day: fields.days))
+            }
+            result(run)
+            if run.previous == nil { Color.clear.frame(maxWidth: .infinity).frame(height: 1) }
           }
-          result(run)
-          if run.previous == nil { Color.clear.frame(maxWidth: .infinity).frame(height: 1) }
+        } stacked: {
+          VStack(alignment: .leading, spacing: 16) {
+            if let previous = run.previous {
+              result(fields.play(limit: previous, day: fields.days))
+            }
+            result(run)
+          }
         }
       } else {
         if !context.preview {
@@ -104,6 +113,25 @@ private struct BoardCanvas: View {
 
 }
 
+/// Side by side while each column is at least six of its cards' letters wide; narrower, as at the
+/// largest text, one under the other, so no word breaks inside a column.
+private struct BoardSections<Columns: View, Stacked: View>: View {
+  let count: Int
+  let spacing: CGFloat
+  @ViewBuilder let columns: Columns
+  @ViewBuilder let stacked: Stacked
+
+  @ScaledMetric(relativeTo: .footnote) private var em = 13.0
+
+  var body: some View {
+    let least = CGFloat(count) * 6 * em + CGFloat(count - 1) * spacing
+    ViewThatFits(in: .horizontal) {
+      columns.frame(minWidth: least, idealWidth: least, maxWidth: .infinity)
+      stacked
+    }
+  }
+}
+
 private struct BoardColumns<Face: View>: View {
   let names: BoardFields.Columns
   let groups: [[Int]]
@@ -112,39 +140,55 @@ private struct BoardColumns<Face: View>: View {
   @ViewBuilder let face: (Int) -> Face
   private let stages = BoardFields.Stage.allCases
   var body: some View {
-    VStack(spacing: 8) {
-      HStack(alignment: .bottom, spacing: 8) {
+    BoardSections(count: stages.count, spacing: 8) {
+      VStack(spacing: 8) {
+        HStack(alignment: .bottom, spacing: 8) {
+          ForEach(stages.indices, id: \.self) { index in heading(index) }
+        }
+        Divider()
+        HStack(alignment: .top, spacing: 8) {
+          ForEach(stages.indices, id: \.self) { index in cards(index) }
+        }.frame(minHeight: height, alignment: .top)
+      }
+    } stacked: {
+      VStack(spacing: 16) {
         ForEach(stages.indices, id: \.self) { index in
-          let heading = HStack(alignment: .lastTextBaseline, spacing: 4) {
-            Text(verbatim: names[stages[index]]).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            Text(verbatim: groups[index].count.formatted()).typeWeight(.medium)
-          }.padding(.horizontal, height == nil ? 8 : 0).frame(
-            maxWidth: .infinity, minHeight: height == nil ? 44 : nil)
-          if let move {
-            Button {
-              move(stages[index])
-            } label: {
-              heading.background(Color.vizAccentSoft, in: RoundedRectangle(cornerRadius: Radius.xl))
-                .overlay(
-                  RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(
-                    Color.vizAccent, style: StrokeStyle(lineWidth: 1, dash: [4, 2])))
-            }.buttonStyle(.plain)
-          } else {
-            heading.foregroundStyle(.mutedForeground).accessibilityElement(children: .combine)
+          VStack(spacing: 8) {
+            heading(index)
+            Divider()
+            cards(index)
           }
         }
       }
-      Divider()
-      HStack(alignment: .top, spacing: 8) {
-        ForEach(stages.indices, id: \.self) { index in
-          VStack(alignment: .leading, spacing: 8) {
-            ForEach(groups[index], id: \.self) { job in face(job) }
-          }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .contain)
-            .accessibilityLabel(Text(verbatim: names[stages[index]]))
-        }
-      }.frame(minHeight: height, alignment: .top)
     }
+  }
+
+  @ViewBuilder private func heading(_ index: Int) -> some View {
+    let heading = HStack(alignment: .lastTextBaseline, spacing: 4) {
+      Text(verbatim: names[stages[index]]).fixedSize(horizontal: false, vertical: true)
+      Spacer(minLength: 0)
+      Text(verbatim: groups[index].count.formatted()).typeWeight(.medium)
+    }.padding(.horizontal, height == nil ? 8 : 0).frame(
+      maxWidth: .infinity, minHeight: height == nil ? 44 : nil)
+    if let move {
+      Button {
+        move(stages[index])
+      } label: {
+        heading.background(Color.vizAccentSoft, in: RoundedRectangle(cornerRadius: Radius.xl))
+          .overlay(
+            RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(
+              Color.vizAccent, style: StrokeStyle(lineWidth: 1, dash: [4, 2])))
+      }.buttonStyle(.plain)
+    } else {
+      heading.foregroundStyle(.mutedForeground).accessibilityElement(children: .combine)
+    }
+  }
+
+  private func cards(_ index: Int) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      ForEach(groups[index], id: \.self) { job in face(job) }
+    }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .contain)
+      .accessibilityLabel(Text(verbatim: names[stages[index]]))
   }
 }
 private struct BoardCard: View {
