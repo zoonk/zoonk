@@ -51,7 +51,7 @@ export function ClarificationStep({
       canContinue={answer.length > 0 && (Boolean(question) || answer !== initial.trim())}
       pending={pending}
       onContinue={() => onAnswer(answer)}
-      notice={<GoalErrorAlert error={error} signUpHref={signUpHref} />}
+      notice={error && <GoalErrorAlert error={error} signUpHref={signUpHref} />}
     >
       {choices.length === 0 ? (
         field
