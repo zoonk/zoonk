@@ -12,8 +12,19 @@ const SHARED_EXPECTATIONS = `
   - Don't evaluate JSON formatting
 `;
 
-/** The highest band the first skill may sit in. */
-export type GoalOpeningExpected = { maxLevel?: CourseLevel };
+export type GoalOpeningExpected = {
+  /** The highest band the first skill may sit in. */
+  maxLevel?: CourseLevel;
+  /**
+   * The first skill and its first three lessons are about the goal's own work: each holds a term of
+   * `terms`, and none holds a term of `none`, such as a field's generic basics.
+   */
+  firstLessons?: { none?: string[]; terms: string[] };
+};
+
+const OCCASION_EXPECTATIONS = `
+  - The goal is bounded by an occasion: the first skill is a first real piece of what that occasion asks of the learner, never the general basics of the field it belongs to, a portfolio or career advice
+`;
 
 export const TEST_CASES: TestCase<GoalOpeningExpected, GoalOpeningParams>[] = [
   {
@@ -212,6 +223,60 @@ export const TEST_CASES: TestCase<GoalOpeningExpected, GoalOpeningParams>[] = [
       ownLevel: "none",
       practitioner: true,
       purpose: "deep",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - Preparing for technical support engineer interviews: the first skill works a support case the way such interviews pose it (diagnosing what a customer reports, asking the right questions, answering them clearly), and its first lessons are support work, never how HTTP, APIs or the web work in general
+      ${OCCASION_EXPECTATIONS}
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: {
+      firstLessons: {
+        none: ["http request", "http method", "status code", "what is an api", "rest api"],
+        terms: [
+          "customer",
+          "ticket",
+          "troubleshoot",
+          "diagnos",
+          "issue",
+          "support",
+          "case",
+          "reproduc",
+          "question",
+        ],
+      },
+    },
+    id: "en-occasion-support-engineer-interview",
+    userInput: {
+      breadth: "bounded",
+      goal: "Prepare for technical support engineer interviews",
+      language: "en",
+      ownLevel: "basic",
+      purpose: "interview",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - Preparing for data analyst interviews at an intermediate level: the first skill is a kind of question such interviews ask (a SQL question or a metrics case), worked the way the interviewer asks it, never what data analysis is
+      ${OCCASION_EXPECTATIONS}
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: {
+      firstLessons: {
+        none: ["o que e analise de dados", "o que sao dados"],
+        terms: ["sql", "consulta", "caso", "metrica", "indicador", "entrevista", "pergunta"],
+      },
+    },
+    id: "pt-occasion-data-analyst-interview",
+    userInput: {
+      breadth: "bounded",
+      goal: "Preparar para entrevistas de analista de dados",
+      language: "pt",
+      ownLevel: "intermediate",
+      purpose: "interview",
     },
   },
 ];

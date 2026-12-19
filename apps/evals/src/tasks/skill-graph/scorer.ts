@@ -383,10 +383,21 @@ function checkNarrowShape({
   expected: SkillGraphExpected;
   graph: SkillGraphOutput;
 }): ExpectedCheck[] {
-  const { ask, maxHours, minHours, noSkillTerms, outcomeWithinLessons, practitionerCourse } =
-    expected;
+  const {
+    ask,
+    maxHours,
+    maxPhaseOneLessons,
+    minHours,
+    noSkillTerms,
+    outcomeWithinLessons,
+    practitionerCourse,
+  } = expected;
 
   const hours = graph.estimatedHours;
+
+  const phaseOneLessons = graph.skills
+    .filter((skill) => skill.phase === 1)
+    .reduce((total, skill) => total + skill.estimatedLessons, 0);
 
   return [
     ...(ask ? [checkAsk({ ask, graph })] : []),
@@ -405,6 +416,17 @@ function checkNarrowShape({
             problem:
               hours > maxHours
                 ? `${hours} hours for a narrow goal; expected at most ${maxHours}.`
+                : null,
+          },
+        ]),
+    ...(maxPhaseOneLessons === undefined
+      ? []
+      : [
+          {
+            criterion: "granularity",
+            problem:
+              phaseOneLessons > maxPhaseOneLessons
+                ? `${phaseOneLessons} lessons in the first phase; expected at most ${maxPhaseOneLessons}.`
                 : null,
           },
         ]),

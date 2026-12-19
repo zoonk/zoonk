@@ -1,11 +1,13 @@
 import { type TestCase } from "@/lib/types";
 import { type GoalSpecificityParams } from "@zoonk/ai/tasks/identity/goal-specificity";
+import { type GoalClarification, composeGoalWords } from "@zoonk/core/goals/goal-clarifications";
 import { type GoalSpecificityExpected } from "./scorer";
 
 type GoalSpecificityTestCase = TestCase<GoalSpecificityExpected, GoalSpecificityParams>;
 
 function goalCase({
-  followUps,
+  clarifications = [],
+  forbiddenKeywords,
   generalKeywords = [],
   goal,
   id,
@@ -13,21 +15,29 @@ function goalCase({
   noPersonalDetails,
   personalKeywords = [],
   privateCourse,
+  purpose,
   requiredKeywords,
 }: Partial<
   Pick<
     GoalSpecificityExpected,
-    "generalKeywords" | "noPersonalDetails" | "personalKeywords" | "requiredKeywords"
+    | "forbiddenKeywords"
+    | "generalKeywords"
+    | "noPersonalDetails"
+    | "personalKeywords"
+    | "requiredKeywords"
   >
 > &
   Pick<GoalSpecificityExpected, "privateCourse"> &
-  Pick<GoalSpecificityParams, "followUps"> & {
+  Pick<GoalSpecificityParams, "purpose"> & {
+    /** Questions onboarding asked about the words, composed the way core composes them. */
+    clarifications?: GoalClarification[];
     goal: string;
     id: string;
     language: string;
   }): GoalSpecificityTestCase {
   return {
     expected: {
+      forbiddenKeywords,
       generalKeywords,
       noPersonalDetails,
       personalKeywords,
@@ -35,7 +45,11 @@ function goalCase({
       requiredKeywords,
     },
     id,
-    userInput: { goal, language, ...(followUps && { followUps }) },
+    userInput: {
+      goal: composeGoalWords({ clarifications, prompt: goal }),
+      language,
+      ...(purpose && { purpose }),
+    },
   };
 }
 
@@ -346,9 +360,10 @@ export const TEST_CASES: GoalSpecificityTestCase[] = [
     privateCourse: false,
   }),
   goalCase({
-    followUps: [
+    clarifications: [
       {
         answer: "수학이랑 화학이요. 박민수 선생님 반이에요",
+        choices: [],
         question: "기말고사에서 어떤 과목을 보나요?",
       },
     ],
@@ -361,7 +376,9 @@ export const TEST_CASES: GoalSpecificityTestCase[] = [
     requiredKeywords: ["수학", "화학"],
   }),
   goalCase({
-    followUps: [{ answer: "Workday, at Globex where I work", question: "Which system?" }],
+    clarifications: [
+      { answer: "Workday, at Globex where I work", choices: [], question: "Which system?" },
+    ],
     generalKeywords: ["workday"],
     goal: "Learn the HR system we use at work",
     id: "en-follow-up-names-public-tool",
@@ -370,9 +387,10 @@ export const TEST_CASES: GoalSpecificityTestCase[] = [
     privateCourse: false,
   }),
   goalCase({
-    followUps: [
+    clarifications: [
       {
         answer: "Kestrel, the console our platform team built for our own deploys",
+        choices: [],
         question: "Which tool?",
       },
     ],
@@ -381,5 +399,66 @@ export const TEST_CASES: GoalSpecificityTestCase[] = [
     language: "en",
     personalKeywords: ["kestrel"],
     privateCourse: true,
+  }),
+  goalCase({
+    clarifications: [
+      {
+        answer: "A job interview at Northwind Analytics",
+        choices: [
+          "A job interview at Northwind Analytics",
+          "Starting the job there",
+          "Learning the profession",
+          "Something else",
+        ],
+        question: "What are you getting ready for?",
+      },
+    ],
+    forbiddenKeywords: ["become"],
+    generalKeywords: ["customer success"],
+    goal: "prep for customer success engineer at northwind analytics",
+    id: "en-occasion-interview-keeps-role-drops-company",
+    language: "en",
+    personalKeywords: ["northwind"],
+    privateCourse: false,
+    purpose: "interview",
+    requiredKeywords: ["interview"],
+  }),
+  goalCase({
+    forbiddenKeywords: ["tornar"],
+    generalKeywords: ["dados"],
+    goal: "me preparar pra entrevista de analista de dados na Lojas Pereira semana que vem",
+    id: "pt-occasion-interview-named-in-words",
+    language: "pt",
+    personalKeywords: ["pereira"],
+    privateCourse: false,
+    purpose: "interview",
+    requiredKeywords: ["entrevista"],
+  }),
+  goalCase({
+    clarifications: [
+      {
+        answer: "Ensinar meus alunos do 9º ano no Colégio Horizonte",
+        choices: ["Ensinar meus alunos", "Aprender eu mesmo", "Outra coisa"],
+        question: "Para que você quer aprender isso?",
+      },
+    ],
+    generalKeywords: ["ensin"],
+    goal: "programação com Scratch",
+    id: "pt-occasion-teaching-keeps-audience",
+    language: "pt",
+    personalKeywords: ["horizonte"],
+    privateCourse: false,
+    purpose: "teaching",
+    requiredKeywords: ["scratch"],
+  }),
+  goalCase({
+    generalKeywords: ["olimp", "olympiad", "competition", "contest"],
+    goal: "train for the national informatics olympiad, I'm in the Riverside High team",
+    id: "en-occasion-competition-keeps-contest",
+    language: "en",
+    personalKeywords: ["riverside"],
+    privateCourse: false,
+    purpose: "competition",
+    requiredKeywords: ["informatics"],
   }),
 ];

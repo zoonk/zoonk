@@ -1,3 +1,4 @@
+import { isOccasionPurpose } from "@zoonk/utils/goal-purpose";
 import { fillPromptLanguages, getPromptVarietyName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import {
@@ -72,6 +73,7 @@ export function buildSkillGraphSystemPrompt({
     variants: {
       bounded,
       budget: Boolean(lessonBudget),
+      careerChange: goalKind === "learn" && purpose === "careerChange",
       courseLevel: Boolean(getGraphCourseLevel(shape)),
       domainShares: Boolean(examBlueprint?.subjects.some((subject) => subject.topicGroups?.length)),
       exam: goalKind === "exam",
@@ -83,6 +85,7 @@ export function buildSkillGraphSystemPrompt({
       libraryCourses: goalKind === "exam" && libraryCourses.length > 0,
       librarySkills: goalKind === "exam" && librarySkills,
       material: hasMaterial,
+      occasion: bounded && isOccasionPurpose(purpose),
       planCourses: goalKind === "learn" && planCourses.length > 0,
       practitioner,
       product: Boolean(product),

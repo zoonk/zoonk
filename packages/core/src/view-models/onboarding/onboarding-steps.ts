@@ -107,7 +107,7 @@ export function isPlacementAhead(details: Record<string, unknown>): boolean {
 }
 
 /** A skipped question keeps a null answer. */
-export function getFollowUps(
+function getFollowUps(
   details: Record<string, unknown>,
 ): { answer: string | null; question: string }[] {
   const followUps = details.followUps;
