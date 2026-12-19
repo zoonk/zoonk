@@ -24,6 +24,7 @@ Rules for the native iPhone and iPad app. The commands, local setup, the API cli
 - Extract stable, independently owned domains or sufficiently large features into local Swift packages when real module boundaries emerge.
 - Use Swift concurrency and value types by default. Keep observable state at the narrowest owning feature boundary and avoid introducing view models that only relay data without adding domain behavior.
 - Scope every asynchronous result and credential mutation to the full session identity that started it. Before publishing or deleting state, confirm that identity is still current and test meaningful request-order races.
+- Error reports name the account by its id alone, as main's do.
 - Fire usage analytics with `UsageAnalytics.track(_:)` where main fires the same browser event, adding its case to `AnalyticsEvent` with main's name and properties. Never track an outcome a write makes, which core already sends, and don't gate an event yourself: `UsageAnalytics` decides what reaches PostHog.
 
 ## Data loading and caching

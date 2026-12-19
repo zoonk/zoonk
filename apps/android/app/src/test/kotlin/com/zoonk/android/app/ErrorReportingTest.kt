@@ -12,6 +12,7 @@ import io.sentry.protocol.SentryId
 import io.sentry.protocol.SentrySpan
 import io.sentry.protocol.SentryTransaction
 import io.sentry.protocol.TransactionInfo
+import io.sentry.protocol.User
 import io.sentry.util.PropagationTargetsUtils
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -93,6 +94,23 @@ class ErrorReportingTest {
             unreadable.tags,
         )
         assertEquals("missing rebuild", unreadable.getExtra("failure.reason"))
+    }
+
+    @Test
+    fun aReportNamesItsAccountByTheIdAlone() {
+        val event =
+            SentryEvent().apply {
+                user =
+                    User().apply {
+                        id = "account-7"
+                        email = "learner@example.com"
+                        username = "learner"
+                        ipAddress = "203.0.113.7"
+                    }
+            }
+        val user = options.beforeSend?.execute(event, Hint())?.user
+        assertEquals("account-7", user?.id)
+        assertEquals(listOf(null, null, null), listOf(user?.email, user?.username, user?.ipAddress))
     }
 
     @Test

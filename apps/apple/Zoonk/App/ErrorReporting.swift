@@ -38,6 +38,11 @@ enum ErrorReporting {
         span.removeData(key: "http.fragment")
         return span
       }
+      // As on the web, a report names its account by the opaque id alone.
+      options.beforeSend = { event in
+        event.user = event.user?.userId.map { User(userId: $0) }
+        return event
+      }
     }
 
     return ShownFailures(
@@ -71,6 +76,23 @@ enum ErrorReporting {
     let api = NSRegularExpression.escapedPattern(
       for: AppConfiguration.current.apiBaseURL.absoluteString)
     return try! NSRegularExpression(pattern: "^\(api)/")
+  }
+}
+
+extension View {
+  /// Reports name the signed-in account, a guest's included, and none once the learner signs out.
+  func reportsAccount() -> some View {
+    modifier(ReportsAccount())
+  }
+}
+
+private struct ReportsAccount: ViewModifier {
+  @Environment(SessionStore.self) private var session
+
+  func body(content: Content) -> some View {
+    content.onChange(of: session.state.account?.user.id, initial: true) { _, id in
+      SentrySDK.setUser(id.map { User(userId: $0) })
+    }
   }
 }
 

@@ -3,6 +3,7 @@ package com.zoonk.android.app
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.ShownFailureReport
 import com.zoonk.android.data.ShownFailures
 import io.sentry.Breadcrumb
@@ -14,6 +15,12 @@ import io.sentry.SpanDataConvention
 import io.sentry.android.core.SentryAndroid
 import io.sentry.protocol.Message
 import io.sentry.protocol.SentrySpan
+import io.sentry.protocol.User
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import java.util.regex.Pattern
 
 /** Starts Sentry in release builds, the only ones that name a DSN. */
@@ -25,6 +32,19 @@ internal fun startErrorReporting(context: Context) {
     }
     ShownFailures.reporter = shownFailureReporter(online = context::isOnline, capture = Sentry::captureEvent)
 }
+
+/** Reports name the signed-in account, a guest's included, and none once the learner signs out. */
+internal fun CoroutineScope.reportAccount(sessions: Flow<SessionState>) {
+    if (BuildConfig.SENTRY_DSN.isEmpty()) return
+    launch {
+        sessions
+            .map { (it as? SessionState.SignedIn)?.session?.accountId }
+            .distinctUntilChanged()
+            .collect { id -> Sentry.setUser(id?.let(::accountUser)) }
+    }
+}
+
+private fun accountUser(id: String) = User().apply { this.id = id }
 
 /** As main's `reportShownFailure`: nothing while offline, else one event that Sentry groups by kind and screen. */
 internal fun shownFailureReporter(
@@ -52,8 +72,9 @@ private fun Context.isOnline(): Boolean {
 }
 
 internal fun SentryOptions.configureReporting(apiBaseUrl: String) {
-    // Reports name no learner: PII, screenshots, view hierarchy, session replay and profiling keep Sentry's
-    // off defaults and no user is set, so only the SDK's random installation id links reports.
+    // PII, screenshots, view hierarchy, session replay and profiling keep Sentry's off defaults. As on the web,
+    // a report names its account by the opaque id alone, or by the SDK's random installation id while signed out.
+    beforeSend = SentryOptions.BeforeSendCallback { event, _ -> event.apply { user = user?.id?.let(::accountUser) } }
     tracesSampleRate = 0.1
     // The SDK sends trace headers to a URL that contains a target or matches it whole as a regex,
     // so this one is a regex for the API's URLs only.

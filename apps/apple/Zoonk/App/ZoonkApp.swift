@@ -41,6 +41,7 @@ struct ZoonkApp: App {
         #endif
         .loads(dependencies.learnerSummaryStore.summary, refreshable: false)
         .usageAnalytics()
+        .reportsAccount()
         .task(id: dependencies.learnerSummaryStore.summary.value?.nextChangeAt) {
           await dependencies.learnerSummaryStore.refreshAtNextChange()
         }

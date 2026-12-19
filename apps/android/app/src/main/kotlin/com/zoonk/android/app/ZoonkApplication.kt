@@ -20,6 +20,7 @@ class ZoonkApplication :
         super.onCreate()
         startErrorReporting(this)
         container = AppContainer(this, resolveApiBaseUrl(), productAnalytics(this))
+        container.scope.reportAccount(container.sessions.state)
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader = container.images.loader
