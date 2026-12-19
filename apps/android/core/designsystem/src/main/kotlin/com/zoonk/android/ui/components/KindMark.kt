@@ -31,7 +31,7 @@ enum class LearnKind(
     Conversation(R.drawable.ic_forum),
 
     /** lucide PenLine, SF pencil.line. */
-    Essay(R.drawable.ic_border_color),
+    Essay(R.drawable.ic_pencil_line),
 
     /** lucide BookOpen, SF book. */
     Lesson(R.drawable.ic_menu_book),

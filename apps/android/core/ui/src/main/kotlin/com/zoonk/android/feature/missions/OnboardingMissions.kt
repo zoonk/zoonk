@@ -147,7 +147,7 @@ private fun stepIcon(key: String): Int =
         "goal" -> R.drawable.ic_target
         "personalize" -> R.drawable.ic_tune
         "lesson" -> R.drawable.ic_play_arrow
-        "courseGoal" -> R.drawable.ic_psychology
+        "courseGoal" -> R.drawable.ic_neurology
         "plan" -> R.drawable.ic_map
         "askBuddy" -> R.drawable.ic_contact_support
         "explain" -> R.drawable.ic_bolt
