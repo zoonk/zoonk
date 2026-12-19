@@ -2,7 +2,7 @@ import { PostList } from "@/components/post-list";
 import { MailIcon } from "lucide-react";
 
 const INTRO = {
-  newsletter: "Newsletter",
+  newsletter: "News and offers",
   text: "Zoonk turns your goal into a plan of short lessons. Here's what we're building, and why.",
   title: "Zoonk blog",
 };

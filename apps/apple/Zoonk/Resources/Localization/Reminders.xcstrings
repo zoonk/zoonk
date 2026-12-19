@@ -294,61 +294,61 @@
         }
       }
     },
-    "Newsletter" : {
-      "comment" : "Switch for getting Zoonk's newsletter at the account's email",
+    "News and offers" : {
+      "comment" : "A switch on the Reminders page: Zoonk's newsletter, emailed to the address shown under it.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Newsletter"
+            "value" : "Neuigkeiten und Angebote"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Boletín"
+            "value" : "Novedades y ofertas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lettre d’information"
+            "value" : "Actualités et offres"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Newsletter"
+            "value" : "Novità e offerte"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ニュースレター"
+            "value" : "ニュースとお得な情報"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "뉴스레터"
+            "value" : "소식과 혜택"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Newsletter"
+            "value" : "Nowości i oferty"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Newsletter"
+            "value" : "Novidades e ofertas"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bülten"
+            "value" : "Haberler ve fırsatlar"
           }
         }
       }

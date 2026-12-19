@@ -8408,10 +8408,11 @@ msgctxt "gbmq_x"
 msgid "Couldn’t subscribe. Try again."
 msgstr "구독할 수 없어요. 다시 시도해 보세요."
 
+#. Above the email field in the site's footer: signing up for Zoonk's newsletter.
 #: src/components/public/public-footer.tsx
-msgctxt "mmPYWx"
-msgid "Newsletter"
-msgstr "뉴스레터"
+msgctxt "qu34d4"
+msgid "News and offers"
+msgstr "소식과 혜택"
 
 #: src/components/public/public-footer.tsx
 msgctxt "sy-pv5"

@@ -51,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   done="Thanks for subscribing."
                   failed="Couldn’t subscribe. Try again."
                   inputId="newsletter-email"
-                  label="Newsletter"
+                  label="News and offers"
                   placeholder="Email"
                   submit="Subscribe"
                 />

@@ -68,8 +68,11 @@ struct RemindersView: View {
                   newsletterSave.run { [reminders] in await reminders.setNewsletter(on) }
                 }),
               title: Text(
-                "Newsletter", tableName: "Reminders",
-                comment: "Switch for getting Zoonk's newsletter at the account's email"))
+                "News and offers", tableName: "Reminders",
+                comment:
+                  "A switch on the Reminders page: Zoonk's newsletter, emailed to the address shown under it."
+              ),
+              description: reminder.emailAddress.map { Text(verbatim: $0) })
           }
         }
       }
