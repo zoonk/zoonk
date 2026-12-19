@@ -51,6 +51,27 @@ describe("practice controls", () => {
     expect(validateActivity({ ...content, check: sheet.check }).ok).toBe(false);
   });
 
+  it.each([0, 0.01])("grades every displayed 0.5 A alike at tolerance %s", (value) => {
+    const model = ohm(1);
+    const check = { ...target, tolerance: { ...target.tolerance, value } };
+    const content = activityContentSchema.parse({ ...model, check });
+
+    expect(validateActivity(content).ok).toBe(true);
+
+    for (const resistance of [11, 12, 13]) {
+      expect(
+        checkActivityAnswer(content, {
+          inputs: [{ name: "R", value: resistance }],
+          kind: "inputs",
+        }),
+      ).toBe(true);
+    }
+
+    const variables = model.fields.variables.map((item) => ({ ...item, initial: 11 }));
+
+    expect(validateActivity({ ...content, fields: { ...model.fields, variables } }).ok).toBe(false);
+  });
+
   it("uses the handle and angle steps chosen by the canvases", () => {
     const distribution = activityContentSchema.parse({
       ...fixtures.distributionExplorer,

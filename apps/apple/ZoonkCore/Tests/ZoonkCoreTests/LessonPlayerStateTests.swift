@@ -1412,6 +1412,14 @@ final class LessonGradingTests: XCTestCase {
                "explanation": "Why.", "tolerance": {"kind": "absolute", "value": \#(tolerance)}}}
             """#))
     }
+    let current = try numeric(0.5, 0, #"{"places": 1, "value": 0.5}"#)
+    for resistance in [11.0, 12.0, 13.0, 14.0] {
+      let grade = LessonGrading.grade(
+        .activity(.controls(["R": resistance])), step: current, locale: Locale(identifier: "en"),
+        controlValue: 6 / resistance)
+      XCTAssertEqual(grade?.isCorrect, resistance != 14)
+      XCTAssertEqual(grade?.answerText, resistance == 14 ? "0.4" : "0.5")
+    }
     let whole = try numeric(251.54, 0.5, #"{"places": 0, "value": 252}"#)
     let hundredths = try numeric(0.1667, 0.005, #"{"places": 2, "value": 0.17}"#)
 

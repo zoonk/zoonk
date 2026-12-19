@@ -126,7 +126,7 @@ private fun UnitCircleActivity(props: ActivityProps) {
         mutableDoubleStateOf(answered ?: UnitCircleAngle.snap(start, step))
     }
     val formatAngle = angleFormat(fields.angleUnit)
-    val formatTrig = trigFormat()
+    val formatTrig = trigFormat(props.roundedAnswer?.places?.toInt().takeIf { content.value.practice != null })
     val names = trigNames()
     val values = fields.show.associateWith { UnitCircleAngle.value(it, degrees) }
     val valueList = values.entries.joinToString(", ") { (trig, value) -> "${names.getValue(trig)} = ${formatTrig(value)}" }
@@ -506,10 +506,10 @@ private fun angleFormat(unit: AngleUnit): (Double) -> String {
 }
 
 @Composable
-private fun trigFormat(): (Double?) -> String {
+private fun trigFormat(places: Int?): (Double?) -> String {
     val locale = currentLocale()
     val undefined = stringResource(R.string.activities_geometry_undefined)
-    return { value -> value?.let { formatNumber(it, locale, VALUE_DIGITS) } ?: undefined }
+    return { value -> value?.let { formatNumber(it, locale, places ?: VALUE_DIGITS) } ?: undefined }
 }
 
 private fun onCircle(

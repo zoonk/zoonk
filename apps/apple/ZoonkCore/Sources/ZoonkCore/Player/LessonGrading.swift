@@ -115,10 +115,13 @@ public enum LessonGrading {
       return gradeOptions(
         options.map { ($0.id, $0.text, $0.isCorrect, $0.reason) }, optionId: optionId)
     case .numeric(_, let expected, let tolerance, let unit, let explanation, _, _):
-      guard let value = controlValue ?? answer.number else {
+      guard let raw = controlValue ?? answer.number else {
         return nil
       }
 
+      let value = controlValue.flatMap { number in
+        content.roundedAnswer?.places.map { roundToPlaces(number, $0) }
+      } ?? raw
       let isCorrect =
         if controlValue != nil {
           ([tolerance] + [content.minTolerance].compactMap { $0 }).contains {

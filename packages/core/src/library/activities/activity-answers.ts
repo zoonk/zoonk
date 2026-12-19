@@ -1,13 +1,9 @@
-import {
-  exactFractionDigitsFor,
-  formatLocalizedNumber,
-  fractionDigitsFor,
-  parseLocalizedNumber,
-} from "@zoonk/utils/localized-number";
+import { exactFractionDigitsFor, fractionDigitsFor } from "@zoonk/utils/localized-number";
 import { countDecimalPlaces, isRoundedAnswer } from "@zoonk/utils/rounded-answer";
 import { type ActivityAnswer, submittedControls } from "./activity-answer-schema";
 import { type ActivityTolerance } from "./activity-schemas";
 import { type ActivityStepContent, getActivityTemplate } from "./activity-templates";
+import { controlPlaces, controlReading, roundToPlaces } from "./control-reading";
 import { matchActivityCredit } from "./match-attempts";
 import { matchesExpectedAnswer } from "./templates/_utils/grade-interaction";
 import { isKeyboardMelody } from "./templates/_utils/music";
@@ -29,7 +25,8 @@ export function numericSubmission(
 
   if (controls) {
     const inputs = submittedControls(answer);
-    return inputs ? controls.submit(fields, inputs, check) : null;
+    const value = inputs ? controls.submit(fields, inputs, check) : null;
+    return value === null ? null : controlReading(content, value);
   }
 
   if (answer.kind !== "numeric") {
@@ -93,20 +90,6 @@ export function checkActivityAnswer(content: ActivityStepContent, answer: Activi
 /** A `numeric` answer as every app writes it; `places` is null for a whole-number answer, which needs no rounding. */
 export type ActivityRoundedAnswer = { places: number | null; value: number };
 
-/** Rounds half away from zero, as the apps' number formatting does. */
-function roundToPlaces(value: number, places: number): number {
-  const locale = "en";
-
-  const text = formatLocalizedNumber({
-    grouping: false,
-    locale,
-    maximumFractionDigits: places,
-    value,
-  });
-
-  return parseLocalizedNumber({ locale, text }) ?? value;
-}
-
 /**
  * The coarsest rounding the check accepts: the places its hint names, used by every number written
  * for the answer. A guess placed on a scale (a template with a `minTolerance`) is never typed and
@@ -120,6 +103,10 @@ export function getActivityRoundedAnswer(
 
   if (check.kind !== "numeric") {
     return null;
+  }
+
+  if (content.practice && getActivityTemplate(content.template)?.controls) {
+    return { places: controlPlaces(content), value: check.answer };
   }
 
   if (Number.isInteger(check.answer)) {
@@ -170,6 +157,10 @@ export function getCheckedAnswerDigits({
 
   if (check.kind !== "numeric") {
     return ownDigits;
+  }
+
+  if (content.practice && getActivityTemplate(content.template)?.controls) {
+    return controlPlaces(content) ?? ownDigits;
   }
 
   const keepsGrade = (places: number) =>

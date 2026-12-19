@@ -1,3 +1,4 @@
+import { modelHasReading, readingPlaces, roundToPlaces } from "../../control-reading";
 import { type ActivityCheckTarget, type CheckContent } from "../../define-activity-template";
 import { evaluateExpression } from "../../expression/evaluate-expression";
 import { parseExpression } from "../../expression/parse-expression";
@@ -16,7 +17,7 @@ const DISPLAY_PRECISION = 6;
 export function modelProof({ fields, check, practice: bridge }: CheckContent<Fields>) {
   const problems = controlIssues({ check, fields, practice: bridge });
 
-  if (problems.length > 0 || !fields.shapes) {
+  if (problems.length > 0 || (!fields.shapes && !bridge)) {
     return problems;
   }
 
@@ -122,8 +123,16 @@ function predictionInputs(
   return { checked, comparison, index };
 }
 
-function meetsTarget(check: NumericCheck | undefined, value: number) {
-  return check && withinTolerance({ expected: check.answer, tolerance: check.tolerance, value });
+function meetsTarget(fields: Fields, check: NumericCheck | undefined, result: number) {
+  if (!check) {
+    return false;
+  }
+
+  const value = modelHasReading(fields, check.output)
+    ? roundToPlaces(result, readingPlaces(check.answer))
+    : result;
+
+  return withinTolerance({ expected: check.answer, tolerance: check.tolerance, value });
 }
 
 function drawingIssues(
@@ -236,7 +245,7 @@ function compareResults({
     const answer = outputs[index];
 
     if (answer?.ok) {
-      if (start && meetsTarget(practice, answer.value)) {
+      if (start && meetsTarget(fields, practice, answer.value)) {
         return [
           issue("answerMismatch", "check.inputs", "The starting controls already meet the target."),
         ];

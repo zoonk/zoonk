@@ -68,7 +68,8 @@ struct FormulaModelCanvas: View {
   }
 
   private func board(_ view: FormulaModelView) -> some View {
-    let readouts = view.readouts().filter { entry == nil || !$0.isPrimary }
+    let readouts = view.readouts(places: context.isPractice ? context.roundedAnswer?.places : nil)
+      .filter { entry == nil || !$0.isPrimary }
 
     return ChartsCanvas {
       if let title = fields.title {
