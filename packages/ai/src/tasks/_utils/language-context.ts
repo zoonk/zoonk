@@ -1,48 +1,12 @@
 import {
-  getContentCurrency,
-  getLanguageCountry,
-  getTaughtCountry,
-  isCountryCode,
-} from "@zoonk/utils/countries";
-import { type SupportedLocale, getContentLocale, getFormattingLocale } from "@zoonk/utils/locale";
+  type ContentPlace,
+  getContentFormattingLocale,
+  resolveContentCountry,
+} from "@zoonk/utils/content-place";
+import { getContentCurrency } from "@zoonk/utils/countries";
+import { type SupportedLocale, getContentLocale } from "@zoonk/utils/locale";
 import { COUNTRY_PACKS, type CountryPack, getRegister } from "./country-packs";
 import { getPromptVarietyName } from "./prompt-language";
-
-export type ContentPlace = {
-  language: string;
-  /**
-   * The country the content is set in; null is the language's own country, for content learners of
-   * every country share.
-   */
-  country: string | null;
-  /** The language practiced: without a country of its own, content happens where it's spoken. */
-  targetLanguage?: string | null;
-};
-
-/**
- * The one decision of which country content is set in: its own when it names one (an exam's, such
- * as DELE's Spain). Otherwise a language course, which is general, happens where its language is
- * spoken, whatever language its learners read, and other content in the country its language has
- * always been written for. Null when there's no such country.
- */
-export function resolveContentCountry({
-  country,
-  language,
-  targetLanguage,
-}: ContentPlace): string | null {
-  if (country && isCountryCode(country)) {
-    return country;
-  }
-
-  return targetLanguage ? getTaughtCountry(targetLanguage) : getLanguageCountry(language);
-}
-
-/** The language's own country formats as the language always has; any other as the language does there. */
-function getFormattingLocaleFor({ country, locale }: { country: string; locale: SupportedLocale }) {
-  return country === getLanguageCountry(locale)
-    ? getFormattingLocale(locale)
-    : `${locale}-${country}`;
-}
 
 const SAMPLE_NUMBER = 1234.56;
 const SAMPLE_DATE = new Date("2026-09-27T14:30:00Z");
@@ -106,7 +70,7 @@ function formatPackLines({
   pack: CountryPack;
 }): string[] {
   const ownWriting = pack.language === locale;
-  const formattingLocale = getFormattingLocaleFor({ country, locale });
+  const formattingLocale = getContentFormattingLocale({ country, language: locale });
   const money = ownWriting ? pack.money : formatMoneyLine({ country, formattingLocale });
   const numbers = ownWriting ? pack.numbers : formatNumbersLine(formattingLocale);
 
@@ -125,7 +89,7 @@ function formatPackLines({
 /** Only what's known for sure of a country without a written pack: no rates, laws or names. */
 function formatDerivedLines({ country, locale }: { country: string; locale: SupportedLocale }) {
   const place = getCountryName(country);
-  const formattingLocale = getFormattingLocaleFor({ country, locale });
+  const formattingLocale = getContentFormattingLocale({ country, language: locale });
   const money = formatMoneyLine({ country, formattingLocale });
 
   return [
@@ -221,7 +185,7 @@ export function formatMoneyForms(place: ContentPlace): string | null {
     return null;
   }
 
-  const formattingLocale = getFormattingLocaleFor({ country, locale });
+  const formattingLocale = getContentFormattingLocale({ country, language: locale });
   const withCents = new Intl.NumberFormat(formattingLocale, { currency, style: "currency" });
 
   const whole = new Intl.NumberFormat(formattingLocale, {

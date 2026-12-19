@@ -11,6 +11,7 @@ export async function lessonBlockingProblems({
   output: string;
 }) {
   const lesson = repairWrittenLesson({
+    country: context.country,
     language: context.language,
     lesson: JSON.parse(output) as WrittenLesson,
     spec: context.spec,

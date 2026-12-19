@@ -68,6 +68,10 @@ function listStatuses(built: BuiltPath) {
   return built.items.flatMap(({ lessonId, status }) => (lessonId ? [[lessonId, status]] : []));
 }
 
+function listSkills({ items }: BuiltPath) {
+  return [...new Set(items.flatMap(({ skillId }) => (skillId ? [skillId] : [])))];
+}
+
 describe(buildPath, () => {
   it("cuts topics not outlined yet by their lessons, in stages of blocks with what closes each", () => {
     const input = pathInput();
@@ -277,5 +281,56 @@ describe(buildPath, () => {
       ["a", "todo"],
       ["c", "todo"],
     ]);
+  });
+
+  describe("a career change", () => {
+    const career = [
+      skill("run", { area: "Python" }),
+      skill("values", { area: "Python" }),
+      skill("small-project", { area: "Portfolio", outcome: true }),
+      skill("small-case-study", { area: "Portfolio", outcome: true }),
+      skill("web", { area: "Web", round: 1 }),
+      skill("web-project", { area: "Portfolio", outcome: true, round: 1 }),
+      skill("resume", { area: "Job search", outcome: true, round: 2 }),
+      skill("openings", { area: "Job search", outcome: true, round: 2 }),
+    ];
+
+    // A shared case study's listed prerequisites can sit later in this graph, so none is kept, and
+    // the job search lists only that first case study.
+    const prerequisites = new Map([
+      ["values", ["run"]],
+      ["small-project", ["values"]],
+      ["web", ["values"]],
+      ["web-project", ["web"]],
+      ["resume", ["small-case-study"]],
+      ["openings", ["resume"]],
+    ]);
+
+    it("builds each project after its phase's skills and ends with the job search", () => {
+      const built = buildPath(pathInput({ graph: { skills: career }, prerequisites }));
+
+      expect(listSkills(built)).toStrictEqual(career.map(({ skillId }) => skillId));
+    });
+
+    it("moves a job search an older path brought forward back to the end", () => {
+      const early = career.map((item) =>
+        item.area === "Job search" ? { ...item, round: 0 } : item,
+      );
+
+      const first = buildPath(pathInput({ graph: { skills: early }, prerequisites }));
+
+      expect(listSkills(first).indexOf("resume")).toBeLessThan(listSkills(first).indexOf("web"));
+
+      const again = buildPath(
+        pathInput({
+          graph: { skills: career },
+          items: save(first),
+          lastStage: first.lastStage,
+          prerequisites,
+        }),
+      );
+
+      expect(listSkills(again)).toStrictEqual(career.map(({ skillId }) => skillId));
+    });
   });
 });

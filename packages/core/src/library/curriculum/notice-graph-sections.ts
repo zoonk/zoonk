@@ -15,6 +15,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { matchNoticeAreas } from "../../exams/_utils/match-areas";
 import { applyGraphCoverage } from "./add-coverage-skills";
 import { type PlannedSkillGraph } from "./goal-plan-graph";
+import { isScoredSubject } from "./prune-notice-skills";
 
 type Frame = SkillsPart["frame"];
 type WrittenSection = Parameters<typeof normalizeNoticeSections>[0]["written"][number];
@@ -33,7 +34,8 @@ export function listMissingNoticeSubjects({
   const taught = new Set(matches.values());
 
   return outline.subjects.flatMap((subject, index) =>
-    !taught.has(index) && (subject.topics.length > 0 || subject.writtenTasks?.length)
+    !taught.has(index) &&
+    (subject.topics.length > 0 || subject.writtenTasks?.length || isScoredSubject(subject))
       ? [`S${index + 1}`]
       : [],
   );

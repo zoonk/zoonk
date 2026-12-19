@@ -1,10 +1,7 @@
-import { getBaseLanguage } from "@zoonk/utils/languages";
+import { groupingMark, readLocalizedNumber } from "@zoonk/utils/localized-number";
 import { evaluateFormula } from "../../activities/expression/evaluate-expression";
 import { type ScreenText } from "./screen-texts";
 
-const DECIMAL_COMMA_LANGUAGES: ReadonlySet<string> = new Set(["de", "es", "fr", "it", "pt"]);
-
-const THOUSANDS_GROUP_DIGITS = 3;
 const ROUNDING_SLACK = 0.5;
 const APPROXIMATE_RELATIVE_SLACK = 0.01;
 const FLOAT_SLACK = 1e-9;
@@ -13,13 +10,15 @@ const EQUALS = /(?<sign>=|≈)/u;
 const PREVIOUS_RESULT = /^\s*-?\d[\d.,]*[.,]\s+/u;
 const TRAILING_ARITHMETIC = /[\d\s.,+\-*/^()]+$/u;
 const LEADING_PUNCTUATION = /^[\s.,]*/u;
-const LEADING_NUMBER = /^\s*(?<number>-?\d[\d.,]*\d|-?\d)(?<after>.?)/u;
+const LEADING_NUMBER = /^\s*(?<number>-?\d[\d.,]*\d|-?\d)(?=(?<after>.?))/u;
 const NUMBER_TOKEN = /\d[\d.,]*\d|\d/gu;
 const BINARY_OPERATION = /[\d)]\s*[+\-*/^]\s*[\d(-]/u;
-const ATTACHED_BEFORE = /[\p{L}^_\\]/u;
+const ATTACHED_BEFORE = /[\p{L}^_\\%]/u;
 const ATTACHED_AFTER = /[\p{L}\d%^*/]/u;
 
-type ParsedNumber = { decimals: number; value: number };
+const JOINED_GROUPING_MARK = /^[\s\u00A0\u202F'’]$/u;
+const MARKED_THOUSANDS = /(?<![\d.,])\d{1,3}(?:[ \u00A0\u202F'’]\d{3})+(?!\d)/gu;
+const RESULT_AS_PERCENT = /^\\?%/u;
 
 function normalizeMath(text: string): string {
   return text
@@ -27,8 +26,8 @@ function normalizeMath(text: string): string {
     .replaceAll(/\\(?:times|cdot)|[×·⋅]/gu, "*")
     .replaceAll(/\\div|÷/gu, "/")
     .replaceAll("−", "-")
-    .replaceAll(/\\d?frac\{(?<top>[^{}]+)\}\{(?<bottom>[^{}]+)\}/gu, "(($<top>)/($<bottom>))")
     .replaceAll("{,}", ",")
+    .replaceAll(/\\d?frac\{(?<top>[^{}]+)\}\{(?<bottom>[^{}]+)\}/gu, "(($<top>)/($<bottom>))")
     .replaceAll(/\\[ ,;:!]/gu, " ")
     .replaceAll(String.raw`\approx`, "≈")
     .replaceAll("{", "(")
@@ -36,33 +35,18 @@ function normalizeMath(text: string): string {
     .replaceAll("$", " ");
 }
 
-function isDecimalComma(language: string): boolean {
-  return DECIMAL_COMMA_LANGUAGES.has(getBaseLanguage(language));
+/** Numbers as the lesson writes them: "12 000" in Polish and "12'000" in Swiss German are one number. */
+function readMath(text: string, locale: string): string {
+  const math = normalizeMath(text);
+
+  return JOINED_GROUPING_MARK.test(groupingMark(locale))
+    ? math.replaceAll(MARKED_THOUSANDS, (number) => number.replaceAll(/\D/gu, ""))
+    : math;
 }
 
-function parseNumber(token: string, language: string): ParsedNumber | null {
-  const thousands = isDecimalComma(language) ? "." : ",";
-  const separators = [...token.matchAll(/[.,]/gu)].map((match) => match[0]);
-  const last = separators.at(-1);
-  const lastIndex = last ? token.lastIndexOf(last) : -1;
-  const digitsAfter = lastIndex === -1 ? 0 : token.length - lastIndex - 1;
-
-  const isGrouping =
-    last !== undefined &&
-    new Set(separators).size === 1 &&
-    (separators.length > 1 || (last === thousands && digitsAfter === THOUSANDS_GROUP_DIGITS));
-
-  const decimals = last === undefined || isGrouping ? 0 : digitsAfter;
-  const integerPart = decimals === 0 ? token : token.slice(0, lastIndex);
-  const digits = `${integerPart.replaceAll(/[.,]/gu, "")}${decimals > 0 ? `.${token.slice(lastIndex + 1)}` : ""}`;
-  const value = Number(digits);
-
-  return Number.isFinite(value) ? { decimals, value } : null;
-}
-
-function toExpression(text: string, language: string): string | null {
+function toExpression(text: string, locale: string): string | null {
   const tokens = [...text.matchAll(NUMBER_TOKEN)].map((match) => match[0]);
-  const parsed = tokens.map((token) => parseNumber(token, language));
+  const parsed = tokens.map((token) => readLocalizedNumber({ locale, text: token }));
 
   if (parsed.some((number) => number === null)) {
     return null;
@@ -94,7 +78,12 @@ function getRightNumber(segment: string): string | null {
   const after = match?.groups?.after ?? "";
   const rest = segment.slice(match?.[0].length ?? 0).trimStart();
 
-  if (!match?.groups?.number || ATTACHED_AFTER.test(after) || /^[+\-*/^]/u.test(rest)) {
+  if (
+    !match?.groups?.number ||
+    ATTACHED_AFTER.test(after) ||
+    /^[+\-*/^]/u.test(rest) ||
+    RESULT_AS_PERCENT.test(rest)
+  ) {
     return null;
   }
 
@@ -105,17 +94,17 @@ type Equation = { expression: string; error: string | null };
 
 function checkEquation({
   approximate,
-  language,
   left,
+  locale,
   right,
 }: {
   approximate: boolean;
-  language: string;
   left: string;
+  locale: string;
   right: string;
 }): Equation | null {
-  const expression = toExpression(left, language);
-  const stated = parseNumber(right.replace(/^-/u, ""), language);
+  const expression = toExpression(left, locale);
+  const stated = readLocalizedNumber({ locale, text: right.replace(/^-/u, "") });
 
   if (!expression || !stated) {
     return null;
@@ -128,7 +117,7 @@ function checkEquation({
     return null;
   }
 
-  const rounding = ROUNDING_SLACK * 10 ** -stated.decimals;
+  const rounding = ROUNDING_SLACK * 10 ** -stated.fractionDigits;
   const slack = approximate ? Math.abs(result.value) * APPROXIMATE_RELATIVE_SLACK : 0;
   const allowed = Math.max(rounding, slack) + Math.abs(statedValue) * FLOAT_SLACK;
 
@@ -140,8 +129,8 @@ function checkEquation({
   return { error, expression: expression.replaceAll(/\s/gu, "") };
 }
 
-function readEquations({ language, text }: { language: string; text: string }): Equation[] {
-  const parts = normalizeMath(text).split(EQUALS);
+function readEquations({ locale, text }: { locale: string; text: string }): Equation[] {
+  const parts = readMath(text, locale).split(EQUALS);
 
   return parts.flatMap((segment, index) => {
     const sign = parts[index + 1];
@@ -158,18 +147,19 @@ function readEquations({ language, text }: { language: string; text: string }): 
       return [];
     }
 
-    return checkEquation({ approximate: sign === "≈", language, left, right }) ?? [];
+    return checkEquation({ approximate: sign === "≈", left, locale, right }) ?? [];
   });
 }
 
+/** `locale` is the one the lesson writes its numbers in (`getContentFormattingLocale`). */
 export function findArithmeticErrors({
   answers = [],
-  language,
+  locale,
   role,
   text,
 }: {
   answers?: readonly string[];
-  language: string;
+  locale: string;
   role?: ScreenText["role"];
   text: string;
 }): string[] {
@@ -177,14 +167,14 @@ export function findArithmeticErrors({
     return [];
   }
 
-  const equations = readEquations({ language, text });
+  const equations = readEquations({ locale, text });
 
   if (!equations.some(({ error }) => error)) {
     return [];
   }
 
   const answersToCheck = role === "question" ? answers : [];
-  const corrections = answersToCheck.flatMap((answer) => readEquations({ language, text: answer }));
+  const corrections = answersToCheck.flatMap((answer) => readEquations({ locale, text: answer }));
 
   const corrected = new Set(
     corrections.filter(({ error }) => !error).map(({ expression }) => expression),
@@ -205,8 +195,8 @@ export function findArithmeticErrors({
   return errors.toReversed();
 }
 
-export function readNumbers({ language, text }: { language: string; text: string }): number[] {
-  return [...normalizeMath(text).matchAll(NUMBER_TOKEN)].flatMap(
-    (match) => parseNumber(match[0], language)?.value ?? [],
+export function readNumbers({ locale, text }: { locale: string; text: string }): number[] {
+  return [...readMath(text, locale).matchAll(NUMBER_TOKEN)].flatMap(
+    (match) => readLocalizedNumber({ locale, text: match[0] })?.value ?? [],
   );
 }

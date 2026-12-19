@@ -26,6 +26,7 @@ type ImageRequest = { alt: string; prompt: string };
 
 type LessonInput = {
   chapterTitle?: string;
+  country?: string | null;
   courseTitle?: string;
   data?: ConfirmedDataTable[];
   language: string;
@@ -342,9 +343,10 @@ function sections({
   input: Record<string, unknown>;
   output: string;
 }): Section[] {
-  const { data = [], language, spec } = readInput(input);
+  const { country, data = [], language, spec } = readInput(input);
 
   const lesson = repairWrittenLesson({
+    country,
     language,
     lesson: JSON.parse(output) as WrittenLesson,
     spec,

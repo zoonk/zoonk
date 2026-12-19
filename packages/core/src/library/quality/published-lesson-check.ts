@@ -297,7 +297,8 @@ export async function redraftPublishedLesson({
       replaces: version,
       version: {
         lesson: repairWrittenLesson({
-          language: inputs.language,
+          country: gate.context.country,
+          language: gate.context.language,
           lesson: draft.data,
           spec: inputs.spec,
         }),

@@ -10,14 +10,30 @@ type NoticeSkill = {
   topics?: readonly string[];
 };
 
-type NoticeSubject = { name: string; shortName?: string | null; topics: readonly string[] };
+type NoticeSubject = {
+  name: string;
+  questions?: number | null;
+  shortName?: string | null;
+  topics: readonly string[];
+  weight?: number | null;
+};
+
+/** A subject the notice scores is asked even when it lists no syllabus, such as a language paper. */
+export function isScoredSubject({
+  questions,
+  weight,
+}: Pick<NoticeSubject, "questions" | "weight">) {
+  return (questions ?? 0) > 0 || (weight ?? 0) > 0;
+}
 
 export function noticeSubjects(structure: ExamStructure | null): readonly NoticeSubject[] {
   return (
-    structure?.subjects.map(({ name, shortName, topics }) => ({
+    structure?.subjects.map(({ name, questions, shortName, topics, weight }) => ({
       name,
+      questions,
       shortName: shortName ?? null,
       topics,
+      weight,
     })) ?? []
   );
 }
@@ -45,13 +61,17 @@ export function findOutsideNoticeSkills({
   const areas = [...new Set(skills.flatMap((skill) => skill.area || []))];
   const named = matchAreasToSubjects({ areas, subjects });
 
+  const isNoticeContent = (skill: NoticeSkill) => {
+    const subject = skill.area === null ? undefined : subjects[named.get(skill.area) ?? -1];
+
+    return (
+      subject !== undefined &&
+      (skill.topics?.length !== 0 || (subject.topics.length === 0 && isScoredSubject(subject)))
+    );
+  };
+
   const roots = skills.filter(
-    (skill) =>
-      teachesNotice(skill) ||
-      (!protectedIds.has(skill.id) &&
-        skill.area !== null &&
-        named.has(skill.area) &&
-        skill.topics?.length !== 0),
+    (skill) => teachesNotice(skill) || (!protectedIds.has(skill.id) && isNoticeContent(skill)),
   );
 
   const byId = new Map(skills.map((skill) => [skill.id, skill]));

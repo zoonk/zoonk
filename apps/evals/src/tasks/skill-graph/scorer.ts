@@ -568,6 +568,10 @@ function checkExpected({
           ...checkLevels({ expected, graph }),
         ]
       : []),
+    ...(expected?.taughtAreas ?? []).map((area) => ({
+      criterion: "coverage",
+      problem: graph.skills.some((skill) => skill.area === area) ? null : `No skills in ${area}.`,
+    })),
     ...(later
       ? [
           {
