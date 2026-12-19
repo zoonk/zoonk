@@ -11,14 +11,20 @@ export const metadata: Metadata = { title: "Newsletter" };
 
 type Params = Pick<PageProps<"/newsletter">, "searchParams">;
 
-function ExportButton({ href }: { href: string }) {
+/** Disabled until the filters resolve, so the file is never one the list isn't showing. */
+function ExportButton({ href }: { href?: string }) {
+  const icon = <DownloadIcon aria-hidden="true" />;
+
+  if (!href) {
+    return (
+      <Button disabled icon={icon} size="bar" variant="outline">
+        Export CSV
+      </Button>
+    );
+  }
+
   return (
-    <Button
-      icon={<DownloadIcon aria-hidden="true" />}
-      render={<a href={href} />}
-      size="bar"
-      variant="outline"
-    >
+    <Button icon={icon} render={<a href={href} />} size="bar" variant="outline">
       Export CSV
     </Button>
   );
@@ -35,7 +41,7 @@ export default function NewsletterPage({ searchParams }: PageProps<"/newsletter"
     <AdminPage>
       <AdminPageHeader
         actions={
-          <Suspense fallback={<ExportButton href="/newsletter/export" />}>
+          <Suspense fallback={<ExportButton />}>
             <ExportAction searchParams={searchParams} />
           </Suspense>
         }
