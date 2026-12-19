@@ -6,6 +6,7 @@ import {
 } from "@/components/admin-table-columns";
 import { AdminPagination } from "@/components/pagination";
 import { listNewsletterSubscribers } from "@/data/newsletter/list-newsletter-subscribers";
+import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { type NewsletterSource } from "@zoonk/db/enums";
 import { getNewsletterQueryParams, parseNewsletterFilters } from "./_utils/newsletter-list-params";
@@ -24,14 +25,13 @@ export async function NewsletterList({
   searchParams,
 }: Pick<PageProps<"/newsletter">, "searchParams">) {
   const params = await searchParams;
-  const { limit, offset, page } = parseSearchParams(params);
+  const { limit, page } = parseSearchParams(params);
   const { language, search, source } = parseNewsletterFilters(params);
 
   return (
     <CachedNewsletterList
       language={language}
       limit={limit}
-      offset={offset}
       page={page}
       search={search}
       source={source}
@@ -42,24 +42,27 @@ export async function NewsletterList({
 async function CachedNewsletterList({
   language,
   limit,
-  offset,
   page,
   search,
   source,
 }: {
   language?: string;
   limit: number;
-  offset: number;
   page: number;
   search?: string;
   source?: NewsletterSource;
 }) {
   "use cache: private";
 
-  const { subscribers, total } = await listNewsletterSubscribers({
-    filters: { language, search, source },
+  const {
+    subscribers,
+    page: shownPage,
+    totalPages,
+  } = await loadAdminPage({
     limit,
-    offset,
+    load: ({ offset }) =>
+      listNewsletterSubscribers({ filters: { language, search, source }, limit, offset }),
+    page,
   });
 
   return (
@@ -77,10 +80,10 @@ async function CachedNewsletterList({
       <AdminPagination
         basePath="/newsletter"
         limit={limit}
-        page={page}
+        page={shownPage}
         queryParams={getNewsletterQueryParams({ language, source })}
         search={search}
-        totalPages={Math.ceil(total / limit)}
+        totalPages={totalPages}
       />
     </>
   );

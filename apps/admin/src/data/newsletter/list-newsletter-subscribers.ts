@@ -2,6 +2,7 @@ import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { prisma } from "@zoonk/db";
 import { type NewsletterSource } from "@zoonk/db/enums";
+import { escapeLike } from "@zoonk/db/utils";
 
 export type NewsletterFilters = { language?: string; search?: string; source?: NewsletterSource };
 
@@ -10,7 +11,7 @@ function getActiveSubscriberWhere({ language, search, source }: NewsletterFilter
   const email = search?.trim().toLowerCase();
 
   return {
-    ...(email && { email: { contains: email } }),
+    ...(email && { email: { contains: escapeLike(email) } }),
     ...(language && { locale: language }),
     ...(source && { source }),
     unsubscribedAt: null,
