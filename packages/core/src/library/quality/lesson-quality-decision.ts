@@ -109,19 +109,19 @@ export function writtenPracticeLosses({
 
     if (
       !plan?.activityTemplate ||
-      screen.kind !== "check" ||
-      (!screen.practiceGap && !fallbackScreens?.includes(index))
+      (!fallbackScreens?.includes(index) && (screen.kind !== "check" || !screen.practiceGap))
     ) {
       return [];
     }
 
+    const gap = screen.kind === "check" ? screen.practiceGap : undefined;
     const failure = blocking?.find((problem) => problem.screen === index);
 
     return [
       {
-        action: screen.practiceGap?.action ?? plan.brief,
-        limitation: screen.practiceGap?.limitation ?? failure?.problem,
-        reason: screen.practiceGap ? "missingTool" : (failure?.code ?? "review"),
+        action: gap?.action ?? plan.brief,
+        limitation: gap?.limitation ?? failure?.problem,
+        reason: gap ? "missingTool" : (failure?.code ?? "review"),
         screen: index,
         skill: plan.skills.flatMap((i) => spec.skills[i]?.name ?? []).join(", ") || spec.canDo,
         stage,
