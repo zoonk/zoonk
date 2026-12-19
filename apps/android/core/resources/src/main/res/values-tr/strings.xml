@@ -85,6 +85,7 @@
   "verdict_count_of": "9a45aa6637536f6d7c5345773c893f7ae9f2849351e82b2ec9f4946a1a5c8c83",
   "verdict_explain": "faa4c02b4925b6fcdfa13e6584bfe2028d0e5561bf0c8ab06473be1f3b013bce",
   "verdict_fixed": "324f84601a82108526bf930af7ead9451358735c517d973d4fe87b147508fa11",
+  "verdict_later": "86cb30f70d5d247270219a6cf7adf5a12991eda8b0635c1923ee17aba88f4c05",
   "verdict_missing": "5617b4c1ff80cb36da8832c250d45f125dc01af6b388c88b8dbc458e8fb5b965",
   "verdict_saved": "c70e60cced3a0e0913ef4792da948d68990725ea08d90839e5eca70577018d68",
   "verdict_saved_said": "1fcfc1dab6fd92381529499ca39d98cc80f2b861312fe50870542d51f880d3cd",
@@ -206,6 +207,7 @@
     <string name="verdict_saved_said">Yanlış defterine kaydedildi</string>
     <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">Düzeltildi</string>
+    <string name="verdict_later">Yarın</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">Açıklama</string>
