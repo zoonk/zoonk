@@ -37,22 +37,9 @@ class SayingsStore(
             val saved = result.value
             sayings.update { view ->
                 val rows = view.sayings
-                view.copy(
-                    sayings =
-                        if (rows.none { it.id == saved.id }) {
-                            rows + saved
-                        } else {
-                            rows.map {
-                                if (it.id ==
-                                    saved.id
-                                ) {
-                                    saved
-                                } else {
-                                    it
-                                }
-                            }
-                        },
-                )
+                val index = rows.indexOfFirst { it.id == saved.id }
+                val updated = if (index < 0) rows + saved else rows.toMutableList().apply { this[index] = saved }
+                view.copy(sayings = updated)
             }
         }
         result

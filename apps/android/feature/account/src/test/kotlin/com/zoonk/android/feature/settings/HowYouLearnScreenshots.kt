@@ -2,12 +2,9 @@ package com.zoonk.android.feature.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
@@ -17,7 +14,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.profile.SayingsStore
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
-import com.zoonk.android.ui.testing.captureRender
+import com.zoonk.android.ui.testing.captureScreenRender
 import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -86,22 +83,24 @@ class HowYouLearnScreenshots {
         store.sayings.replace(HowYouLearn(emptyList()))
         compose.setContent { ZoonkTheme(darkTheme = dark, moreContrast = dark) { HowYouLearnScreen(app, rememberAppNavigator(), store) } }
 
-        fun picture(
-            name: String,
-            sheet: Boolean = false,
-        ) {
+        fun picture(name: String) {
             compose.waitForIdle()
-            val node = if (sheet) compose.onAllNodes(isRoot()).onLast() else compose.onRoot()
-            writeRender(File(folder, "$name-$suffix.png"), node.captureRender().asAndroidBitmap())
+            writeRender(File(folder, "$name-$suffix.png"), compose.captureScreenRender().asAndroidBitmap())
         }
         picture("empty")
         compose.onNodeWithText(appString(R.string.profile_questions_add)).tapForRender()
-        picture("add", true)
+        picture("add")
         compose.onNodeWithText(appString(R.string.settings_cancel)).tapForRender()
         compose.runOnIdle { store.sayings.replace(HowYouLearn(listOf(mine, goal))) }
         picture("saved")
         compose.onNodeWithContentDescription(appString(R.string.memory_fact_options, mine.text)).tapForRender()
+        if (suffix == "phone") picture("options")
         compose.onNodeWithText(appString(R.string.memory_edit)).tapForRender()
-        picture("edit", true)
+        picture("edit")
+        if (suffix == "phone") {
+            compose.onNodeWithText(appString(R.string.settings_cancel)).tapForRender()
+            compose.runOnIdle { store.sayings.replace(HowYouLearn(listOf(mine))) }
+            picture("removed")
+        }
     }
 }
