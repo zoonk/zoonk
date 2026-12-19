@@ -144,6 +144,16 @@ msgctxt "5nJ3sB"
 msgid "The sound couldn’t load. You can still see every note."
 msgstr "소리를 불러오지 못했어요. 그래도 모든 음표를 볼 수 있어요."
 
+#: src/activities/_components/activity-stepper.tsx
+msgctxt "O4g91c"
+msgid "Decrease {label}"
+msgstr "{label} 줄이기"
+
+#: src/activities/_components/activity-stepper.tsx
+msgctxt "6G5ylH"
+msgid "Increase {label}"
+msgstr "{label} 늘리기"
+
 #. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
 #: src/activities/_components/guess-format.ts
 msgctxt "da0cNH"
@@ -551,6 +561,36 @@ msgstr "{times}분의 1로 줄어듦"
 msgctxt "8JMvOf"
 msgid "{times} times more"
 msgstr "{times}배로 늘어남"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "PfW4AI"
+msgid "No limit"
+msgstr "제한 없음"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "zu7dh5"
+msgid "Limit of {count}"
+msgstr "최대 {count}개"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "oqurXX"
+msgid "Day {day} of {days}"
+msgstr "총 {days}일 중 {day}일째"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "vILjId"
+msgid "Limit in “{column}”"
+msgstr "‘{column}’ 한도"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "cLnYrE"
+msgid "Advance one day"
+msgstr "하루 진행하기"
+
+#: src/activities/board/board-result.tsx
+msgctxt "FBHA1h"
+msgid "Finished in {days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, other {#일 동안 완료한 작업}}"
 
 #: src/activities/categorize/categorize-activity.tsx
 msgctxt "COrd83"
@@ -2587,16 +2627,6 @@ msgstr "탭 시작하기"
 msgctxt "eP7OeM"
 msgid "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hits}, over a click on every beat."
 msgstr "리듬은 총 {length}칸이고 {perBeat}칸마다 한 박자예요. 박자마다 나는 클릭 소리를 들으며 {hits}번 칸에서 탭하세요."
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "O4g91c"
-msgid "Decrease {label}"
-msgstr "{label} 줄이기"
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "6G5ylH"
-msgid "Increase {label}"
-msgstr "{label} 늘리기"
 
 #: src/activities/sheet/sheet-activity.tsx
 msgctxt "PTTmrC"

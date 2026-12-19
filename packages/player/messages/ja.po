@@ -144,6 +144,16 @@ msgctxt "5nJ3sB"
 msgid "The sound couldn’t load. You can still see every note."
 msgstr "音を読み込めませんでした。音符はすべて表示されます。"
 
+#: src/activities/_components/activity-stepper.tsx
+msgctxt "O4g91c"
+msgid "Decrease {label}"
+msgstr "{label}を減らす"
+
+#: src/activities/_components/activity-stepper.tsx
+msgctxt "6G5ylH"
+msgid "Increase {label}"
+msgstr "{label}を増やす"
+
 #. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
 #: src/activities/_components/guess-format.ts
 msgctxt "da0cNH"
@@ -551,6 +561,36 @@ msgstr "{times}分の1"
 msgctxt "8JMvOf"
 msgid "{times} times more"
 msgstr "{times}倍"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "PfW4AI"
+msgid "No limit"
+msgstr "制限なし"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "zu7dh5"
+msgid "Limit of {count}"
+msgstr "上限 {count}"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "oqurXX"
+msgid "Day {day} of {days}"
+msgstr "{days}日中{day}日目"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "vILjId"
+msgid "Limit in “{column}”"
+msgstr "「{column}」の上限"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "cLnYrE"
+msgid "Advance one day"
+msgstr "1日進める"
+
+#: src/activities/board/board-result.tsx
+msgctxt "FBHA1h"
+msgid "Finished in {days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, other {#日間で完了した作業}}"
 
 #: src/activities/categorize/categorize-activity.tsx
 msgctxt "COrd83"
@@ -2587,16 +2627,6 @@ msgstr "タップを始める"
 msgctxt "eP7OeM"
 msgid "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hits}, over a click on every beat."
 msgstr "全{length}ステップのリズムで、{perBeat}ステップが1拍です。拍ごとのクリック音を聞きながら、ステップ{hits}でタップしてください。"
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "O4g91c"
-msgid "Decrease {label}"
-msgstr "{label}を減らす"
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "6G5ylH"
-msgid "Increase {label}"
-msgstr "{label}を増やす"
 
 #: src/activities/sheet/sheet-activity.tsx
 msgctxt "PTTmrC"

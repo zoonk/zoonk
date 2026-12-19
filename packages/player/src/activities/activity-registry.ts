@@ -12,6 +12,7 @@ import { languageRenderers } from "./activity-registry-languages";
 import { musicRenderers } from "./activity-registry-music";
 import { scienceRenderers } from "./activity-registry-science";
 import { societyMoneyRenderers } from "./activity-registry-society-money";
+import { boardResult } from "./board/board-result";
 import { sheetResult } from "./sheet/sheet-result";
 import { writingResult } from "./short-writing/writing-result";
 
@@ -50,6 +51,15 @@ export const activityRenderers: {
     load: () =>
       import("./before-after/before-after-activity").then((module) => module.BeforeAfterActivity),
     template: "beforeAfter",
+  }),
+  board: defineActivityRenderer({
+    distance: ({ fields }, answer) => {
+      const { day, previous } = submittedControls(answer) ?? {};
+      return fields.days * (previous === undefined ? 2 : 1) - (day ?? 0);
+    },
+    load: () => import("./board/board-activity").then((module) => module.BoardActivity),
+    result: boardResult,
+    template: "board",
   }),
   categorize: defineActivityRenderer({
     explain: {

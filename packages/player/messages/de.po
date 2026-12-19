@@ -144,6 +144,16 @@ msgctxt "5nJ3sB"
 msgid "The sound couldn’t load. You can still see every note."
 msgstr "Der Ton konnte nicht geladen werden. Du kannst weiterhin alle Noten sehen."
 
+#: src/activities/_components/activity-stepper.tsx
+msgctxt "O4g91c"
+msgid "Decrease {label}"
+msgstr "{label} verringern"
+
+#: src/activities/_components/activity-stepper.tsx
+msgctxt "6G5ylH"
+msgid "Increase {label}"
+msgstr "{label} erhöhen"
+
 #. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
 #: src/activities/_components/guess-format.ts
 msgctxt "da0cNH"
@@ -551,6 +561,36 @@ msgstr "{times}-mal weniger"
 msgctxt "8JMvOf"
 msgid "{times} times more"
 msgstr "{times}-mal mehr"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "PfW4AI"
+msgid "No limit"
+msgstr "Kein Limit"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "zu7dh5"
+msgid "Limit of {count}"
+msgstr "Limit von {count}"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "oqurXX"
+msgid "Day {day} of {days}"
+msgstr "Tag {day} von {days}"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "vILjId"
+msgid "Limit in “{column}”"
+msgstr "Limit für „{column}“"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "cLnYrE"
+msgid "Advance one day"
+msgstr "Einen Tag weiter"
+
+#: src/activities/board/board-result.tsx
+msgctxt "FBHA1h"
+msgid "Finished in {days, plural, one {# day} other {# days}}"
+msgstr "In {days, plural, one {# Tag} other {# Tagen}} erledigt"
 
 #: src/activities/categorize/categorize-activity.tsx
 msgctxt "COrd83"
@@ -2587,16 +2627,6 @@ msgstr "Tippen starten"
 msgctxt "eP7OeM"
 msgid "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hits}, over a click on every beat."
 msgstr "Ein Rhythmus mit {length} Schritten und einem Taktschlag alle {perBeat} Schritte. Tippe bei den Schritten {hits}. Bei jedem Taktschlag hörst du ein Klicken."
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "O4g91c"
-msgid "Decrease {label}"
-msgstr "{label} verringern"
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "6G5ylH"
-msgid "Increase {label}"
-msgstr "{label} erhöhen"
 
 #: src/activities/sheet/sheet-activity.tsx
 msgctxt "PTTmrC"

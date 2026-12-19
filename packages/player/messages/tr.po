@@ -144,6 +144,16 @@ msgctxt "5nJ3sB"
 msgid "The sound couldn’t load. You can still see every note."
 msgstr "Ses yüklenemedi. Yine de tüm notaları görebilirsin."
 
+#: src/activities/_components/activity-stepper.tsx
+msgctxt "O4g91c"
+msgid "Decrease {label}"
+msgstr "{label} değerini azalt"
+
+#: src/activities/_components/activity-stepper.tsx
+msgctxt "6G5ylH"
+msgid "Increase {label}"
+msgstr "{label} değerini artır"
+
 #. Labels a scale's numbers with what they count or measure; {unit} is the activity's own unit text, such as days, km/h or times.
 #: src/activities/_components/guess-format.ts
 msgctxt "da0cNH"
@@ -551,6 +561,36 @@ msgstr "{times} kat daha az"
 msgctxt "8JMvOf"
 msgid "{times} times more"
 msgstr "{times} kat daha fazla"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "PfW4AI"
+msgid "No limit"
+msgstr "Sınırsız"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "zu7dh5"
+msgid "Limit of {count}"
+msgstr "Sınır {count}"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "oqurXX"
+msgid "Day {day} of {days}"
+msgstr "{day}. gün / {days} gün"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "vILjId"
+msgid "Limit in “{column}”"
+msgstr "“{column}” sınırı"
+
+#: src/activities/board/board-activity.tsx
+msgctxt "cLnYrE"
+msgid "Advance one day"
+msgstr "Bir gün ilerle"
+
+#: src/activities/board/board-result.tsx
+msgctxt "FBHA1h"
+msgid "Finished in {days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, one {# günde tamamlananlar} other {# günde tamamlananlar}}"
 
 #: src/activities/categorize/categorize-activity.tsx
 msgctxt "COrd83"
@@ -2587,16 +2627,6 @@ msgstr "Dokunmaya başla"
 msgctxt "eP7OeM"
 msgid "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hits}, over a click on every beat."
 msgstr "{length} adımlık ritimde her {perBeat} adımda bir vuruş var. Her vuruşta duyulan tık sesi eşliğinde şu adımlarda dokun: {hits}."
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "O4g91c"
-msgid "Decrease {label}"
-msgstr "{label} değerini azalt"
-
-#: src/activities/sheet/sheet-activity.tsx
-msgctxt "6G5ylH"
-msgid "Increase {label}"
-msgstr "{label} değerini artır"
 
 #: src/activities/sheet/sheet-activity.tsx
 msgctxt "PTTmrC"

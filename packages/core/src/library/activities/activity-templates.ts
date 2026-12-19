@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { beforeAfterTemplate } from "./templates/any-subject";
 import { balanceTemplate } from "./templates/balance";
+import { boardTemplate } from "./templates/board";
 import { combinationGridTemplate } from "./templates/combination-grid";
 import {
   codeRunnerTemplate,
@@ -78,6 +79,7 @@ export const activityTemplates = [
   beforeAfterTemplate,
   sheetTemplate,
   shortWritingTemplate,
+  boardTemplate,
 ] as const;
 
 export type ActivityTemplate = (typeof activityTemplates)[number];

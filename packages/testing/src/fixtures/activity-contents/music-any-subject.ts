@@ -25,6 +25,39 @@ export const musicAnySubjectActivities = {
     prompt: "What did the moving line change?",
     template: "beforeAfter",
   },
+  board: {
+    check: {
+      explanation:
+        "With fewer jobs in progress, each gets a larger share of the day. A job can finish while others are still waiting.",
+      kind: "explore",
+    },
+    fields: {
+      capacity: 6,
+      cards: [
+        { label: "Invitations", work: 4 },
+        { label: "Posters", work: 6 },
+        { label: "Badges", work: 6 },
+        { label: "Flyers", work: 9 },
+        { label: "Signs", work: 8 },
+        { label: "Tickets", work: 8 },
+      ],
+      columns: { active: "Doing", done: "Done", waiting: "To do" },
+      days: 5,
+      limits: { high: 6, low: 2 },
+    },
+    practice: {
+      bridge: {
+        text: "Six jobs are waiting. The team divides each day evenly between active jobs. Try different limits to see what gets delivered. There's no single right choice.",
+        title: "Let's run a print shop.",
+      },
+      hints: [
+        { text: "Advance a day and watch the bars on the jobs in progress." },
+        { text: "After the last day, change the limit to compare the same week." },
+      ],
+    },
+    prompt: "Run the shop for five days and see which jobs finish.",
+    template: "board",
+  },
   keyboardFretboard: {
     check: {
       explanation:

@@ -65,6 +65,22 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
     userInput: { ...input, activityTemplates: ACTIVITY_TEMPLATES },
   })),
   practiceCase({
+    chapterTitle: "Quadro Kanban",
+    country: null,
+    courseTitle: "Kanban",
+    expectations:
+      "Use board to follow the same tasks from waiting through active to finished over days. Invite a change in how many may start together. A single sort of descriptions or a check about where a card belongs misses the changing state.",
+    expected: { practiceTemplates: ["board"] },
+    id: "pt-kanban-flow",
+    language: "pt",
+    lessonCanDo: "Montar um quadro de tarefas e atualizar o que já começou.",
+    lessonDescription:
+      "Um quadro simples mostra o andamento das tarefas pela posição de cada anotação.",
+    lessonTitle: "Quadro Kanban",
+    level: "beginner",
+    skills: ["Criar um quadro Kanban"],
+  }),
+  practiceCase({
     chapterTitle: "Orçamento pessoal mensal",
     country: null,
     courseTitle: "Finanças pessoais",
