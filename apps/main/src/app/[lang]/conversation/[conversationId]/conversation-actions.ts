@@ -15,7 +15,6 @@ import {
 import { type ConversationConnection } from "@zoonk/learn/language/conversation/conversation-screen";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { hasLocale } from "next-intl";
-import { revalidatePath } from "next/cache";
 import { readConnectionRefusal } from "./connection-refusal";
 
 /** Reserves through the API so every transport has a durable deadline receipt before SDP. */
@@ -146,8 +145,5 @@ export async function completeConversationAction(
     return { status: "failed" };
   }
 
-  // The API's write can't reach the exam, unit, allowance and progress pages the browser keeps.
-  // Revalidating any path drops them all; this route's own leaves the server's other pages cached.
-  revalidatePath("/[lang]/conversation/[conversationId]", "page");
   return { conversation: result.data, status: "completed" };
 }

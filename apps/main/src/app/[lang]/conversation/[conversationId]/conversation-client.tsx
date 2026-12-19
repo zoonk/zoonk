@@ -2,6 +2,7 @@
 
 import { type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { useRouter } from "@/i18n/navigation";
+import { noteAppWrite } from "@/lib/http/app-write-ledger";
 import { type CallOrigin, callHref } from "@/lib/language/call-href";
 import { readLearnerSummaryAgain } from "@/lib/learner/learner-store";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
@@ -161,10 +162,9 @@ export function ConversationClient({
     () => ({
       checkObjectives: (input) => checkObjectivesAction(id, input),
       complete: async (input) => {
-        const saved = await completeConversationAction(id, {
-          ...input,
-          timeZone: getLocalTimeZone(),
-        });
+        const saved = await noteAppWrite(
+          completeConversationAction(id, { ...input, timeZone: getLocalTimeZone() }),
+        );
 
         if (saved.status === "completed") {
           readLearnerSummaryAgain();
@@ -172,8 +172,9 @@ export function ConversationClient({
 
         return saved;
       },
-      connect: (input) => connectConversationAction({ conversationId: id, input, locale }),
-      end: (connectionId) => endConversationConnectionAction(id, connectionId),
+      connect: (input) =>
+        noteAppWrite(connectConversationAction({ conversationId: id, input, locale })),
+      end: (connectionId) => noteAppWrite(endConversationConnectionAction(id, connectionId)),
     }),
     [id, locale],
   );
