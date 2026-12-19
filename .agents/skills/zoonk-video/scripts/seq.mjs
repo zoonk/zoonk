@@ -58,6 +58,17 @@ async function drag(locator, to, steps = 14, every = 1) {
   await wait(500);
 }
 
+async function percentPick(query, option) {
+  await open(query);
+  await shot("start", 3);
+  await page.getByText(option, { exact: true }).first().click();
+  await wait(250);
+  await shot("picked", 2);
+  await page.getByRole("button", { name: pt ? "Conferir" : "Check" }).click();
+  await wait(1100);
+  await shot("checked", 4);
+}
+
 const scenarios = {
   async timeline() {
     await open("view=act&k=timeline");
@@ -166,6 +177,44 @@ const scenarios = {
     await page.getByRole("button", { name: pt ? "Conferir" : "Check" }).click();
     await wait(1100);
     await shot("wrong", 4);
+  },
+  // The exam story's discount question: picked wrong, picked right, and the one that comes back later.
+  async "percent-wrong"() {
+    await percentPick("view=percent", pt ? "R$ 48" : "$48");
+  },
+  async "percent-right"() {
+    await percentPick("view=percent", pt ? "R$ 50" : "$50");
+  },
+  async "percent-later"() {
+    await percentPick("view=percent&which=later", pt ? "R$ 160" : "$160");
+  },
+  async "percent-tutor"() {
+    await open("view=percent-tutor");
+    await page
+      .getByText(pt ? "R$ 48" : "$48", { exact: true })
+      .first()
+      .click();
+    await page.getByRole("button", { name: pt ? "Conferir" : "Check" }).click();
+    await wait(1100);
+    await shot("wrong", 3);
+    await page
+      .getByRole("button", { name: pt ? /Pergunte para Zu|Zu/ : /Ask Zu/ })
+      .first()
+      .click();
+    await wait(1000);
+    await shot("sheet", 3);
+    await page
+      .getByRole("button", {
+        name: pt ? /Explique de um jeito mais simples/ : /Explain it more simply/,
+      })
+      .first()
+      .click();
+    for (let i = 0; i < 28; i++) {
+      await wait(160);
+      await shot("stream");
+    }
+    await wait(1200);
+    await shot("answered", 4);
   },
   async tutor() {
     await open("view=tutor");

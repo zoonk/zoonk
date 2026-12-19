@@ -152,6 +152,11 @@ function activityContent(key: string, lang: Lang): { title: string; content: Act
       if (pt) {
         c.prompt = "Corrija o laço para somar todos os números inteiros de 1 a 100.";
         c.fields.mistakes[0]!.feedback = "O range para antes do fim.";
+        c.check = {
+          ...c.check,
+          explanation:
+            "range(1, 101) para antes do 101, então o laço soma de 1 a 100 e imprime 5050.",
+        };
       }
       return { content: c, title: pt ? "Laços em Python" : "Loops in Python" };
     }
@@ -256,6 +261,98 @@ function averagesLesson(lang: Lang, withSecond = false) {
   });
 }
 
+/* A discount question from the exam story: the trap answer adds the percent back. `later` is the one that comes back. */
+const PERCENT = {
+  en: {
+    first: {
+      options: [
+        [
+          "48",
+          "$48",
+          false,
+          "The 20% came off the original price, not off $40. Adding 20% of $40 doesn't undo it.",
+        ],
+        ["50", "$50", true, "$40 is 80% of the original price: 40 ÷ 0.8 = $50."],
+        ["60", "$60", false, "$60 with 20% off would be $48, not $40."],
+      ],
+      question: "A shirt costs $40 after a 20% discount. What was the original price?",
+    },
+    later: {
+      options: [
+        [
+          "150",
+          "$150",
+          false,
+          "The 25% came off the original price, so adding 25% of $120 falls short.",
+        ],
+        ["160", "$160", true, "$120 is 75% of the original price: 120 ÷ 0.75 = $160."],
+        ["145", "$145", false, "$145 with 25% off would be about $109, not $120."],
+      ],
+      question: "Sneakers cost $120 after a 25% discount. What was the original price?",
+    },
+    title: "Percent change",
+    zu: "The 20% came off the **original** price, not off the $40.\n\nSo $40 is **80%** of the original. To go back: 40 ÷ 0.8 = **$50**.\n\nAdding 20% of $40 only gives $8, because 20% of a smaller number is less money.",
+  },
+  pt: {
+    first: {
+      options: [
+        [
+          "48",
+          "R$ 48",
+          false,
+          "Os 20% saíram do preço original, não dos R$ 40. Somar 20% de R$ 40 não desfaz o desconto.",
+        ],
+        ["50", "R$ 50", true, "R$ 40 são 80% do preço original: 40 ÷ 0,8 = R$ 50."],
+        ["60", "R$ 60", false, "R$ 60 com 20% de desconto dariam R$ 48, não R$ 40."],
+      ],
+      question: "Uma camiseta custa R$ 40 depois de um desconto de 20%. Qual era o preço original?",
+    },
+    later: {
+      options: [
+        [
+          "150",
+          "R$ 150",
+          false,
+          "Os 25% saíram do preço original, então somar 25% de R$ 120 não chega lá.",
+        ],
+        ["160", "R$ 160", true, "R$ 120 são 75% do preço original: 120 ÷ 0,75 = R$ 160."],
+        ["145", "R$ 145", false, "R$ 145 com 25% de desconto dariam uns R$ 109, não R$ 120."],
+      ],
+      question: "Um tênis custa R$ 120 depois de um desconto de 25%. Qual era o preço original?",
+    },
+    title: "Porcentagem e descontos",
+    zu: "O desconto de 20% saiu do preço **original**, não dos R$ 40.\n\nEntão R$ 40 são **80%** do preço original. Para voltar: 40 ÷ 0,8 = **R$ 50**.\n\nSomar 20% de R$ 40 dá só R$ 8, porque 20% de um valor menor é menos dinheiro.",
+  },
+} as const;
+
+type PercentQuestion = "first" | "later";
+
+function percentLesson(lang: Lang, which: PercentQuestion, withSecond = false) {
+  const copy = PERCENT[lang][which];
+  const check = {
+    basis: null,
+    options: copy.options.map(([id, text, isCorrect, reason]) => ({ id, isCorrect, reason, text })),
+    question: copy.question,
+  };
+  const steps = [
+    contentStep("check", { content: check, id: "6e3b1d4f-2c80-4d9f-8b72-3a4c5d6e7f01" }),
+  ];
+  if (withSecond)
+    steps.push(
+      contentStep("check", { content: check, id: "6e3b1d4f-2c80-4d9f-8b72-3a4c5d6e7f02" }),
+    );
+  return buildLesson(steps, {
+    id: "6e3b1d4f-2c80-4d9f-8b72-3a4c5d6e7f00",
+    language: lessonLanguage(lang),
+    title: PERCENT[lang].title,
+  });
+}
+
+function Percent({ lang, which }: { lang: Lang; which: PercentQuestion }) {
+  const lesson = useMemo(() => percentLesson(lang, which), [lang, which]);
+  return <PlayerPreview lesson={lesson} state="answering" />;
+}
+
 function Averages({ lang }: { lang: Lang }) {
   const lesson = useMemo(() => averagesLesson(lang), [lang]);
   return <PlayerPreview lesson={lesson} state="answering" />;
@@ -320,7 +417,7 @@ const ZU_ANSWER = {
   pt: "Pense em seis amigos num jantar. Cinco ganham uns R$ 4 mil, e um ganha R$ 200 mil.\n\nA **média** dá uns R$ 36 mil, mas ninguém na mesa ganha nada perto disso. A **mediana** é o salário do meio, R$ 4 mil, então ela descreve uma pessoa típica aqui.",
 };
 
-function installTutorApi(lang: Lang) {
+function installTutorApi(lang: Lang, answer: string = ZU_ANSWER[lang]) {
   if (globalThis.__tutorApi) return;
   globalThis.__tutorApi = true;
   const realFetch = globalThis.fetch.bind(globalThis);
@@ -333,7 +430,7 @@ function installTutorApi(lang: Lang) {
     const m = /^\/v1\/questions\/([^/]+)(\/answers)?$/.exec(url.pathname);
     if (m && m[2]) {
       const enc = new TextEncoder();
-      const text = ZU_ANSWER[lang];
+      const text = answer;
       const words = text.split(/(?<=\s)/);
       const stream = new ReadableStream({
         async start(c) {
@@ -384,7 +481,10 @@ function installTutorApi(lang: Lang) {
         updatedAt: now(),
       };
       questions = [...questions, q];
-      return Response.json({ ...q, missionMoment: null }, { status: 201 });
+      return Response.json(
+        { ...q, missionMoment: null, onboardingMissions: null },
+        { status: 201 },
+      );
     }
     return Response.json(
       questions.length
@@ -408,9 +508,20 @@ function PlainLink({ children, className, href, ref }: LearnLinkComponentProps) 
   );
 }
 
-function Tutored({ lang, finish = false }: { finish?: boolean; lang: Lang }) {
-  installTutorApi(lang);
-  const lesson = useMemo(() => averagesLesson(lang, !finish), [lang, finish]);
+function Tutored({
+  lang,
+  finish = false,
+  percent = false,
+}: {
+  finish?: boolean;
+  lang: Lang;
+  percent?: boolean;
+}) {
+  installTutorApi(lang, percent ? PERCENT[lang].zu : ZU_ANSWER[lang]);
+  const lesson = useMemo(
+    () => (percent ? percentLesson(lang, "first", !finish) : averagesLesson(lang, !finish)),
+    [lang, finish, percent],
+  );
   const adapters = useMemo<LessonPlayerAdapters>(() => {
     const local = localAdapters(lesson);
     const checks = new Map<string, boolean>();
@@ -501,6 +612,10 @@ export const views: Record<
   activity: ({ q, state }) => <Activity id={q.get("id")!} state={previewState(state)} />,
   act: ({ lang, q, state }) => <Act k={q.get("k")!} lang={lang} state={previewState(state)} />,
   averages: ({ lang }) => <Averages lang={lang} />,
+  percent: ({ lang, q }) => (
+    <Percent lang={lang} which={q.get("which") === "later" ? "later" : "first"} />
+  ),
+  "percent-tutor": ({ lang }) => <Tutored lang={lang} percent />,
   word: ({ lang }) => <Word lang={lang} />,
   tutor: ({ lang }) => <Tutored lang={lang} />,
   complete: ({ lang }) => <Tutored finish lang={lang} />,

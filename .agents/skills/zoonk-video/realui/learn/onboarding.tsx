@@ -129,8 +129,10 @@ function usePressedDontKnow(on: boolean) {
   }, [on]);
 }
 
+/** `goal=exam` asks the exam story's placement question instead of the career one. */
 function DiagnosticView({ lang, state, q }: ViewProps) {
   const c = S(lang).career;
+  const exam = q.get("goal") === "exam" ? S(lang).exam.placement : null;
   const number = Number(q.get("number") ?? 3);
   usePressedDontKnow(state === "picked");
 
@@ -152,13 +154,13 @@ function DiagnosticView({ lang, state, q }: ViewProps) {
             context: null,
             format: "multipleChoice",
             image: null,
-            itemId: "placement-chart",
-            options: [...c.diagnosticOptions],
-            question: c.diagnosticQuestion,
-            skillId: "skill-chart-choice",
+            itemId: exam ? "placement-percent" : "placement-chart",
+            options: exam ? [...exam.options] : [...c.diagnosticOptions],
+            question: exam ? exam.question : c.diagnosticQuestion,
+            skillId: exam ? "skill-percent" : "skill-chart-choice",
             visual: null,
           }}
-          subject={c.title}
+          subject={exam ? exam.subject : c.title}
           total={COURSE_QUESTION_LIMIT}
         />
       </StepsBar>

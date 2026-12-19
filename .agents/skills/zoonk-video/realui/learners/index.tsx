@@ -35,7 +35,7 @@ const TODAY_ACTIONS = actions<TodayActions>({
   weekSummaryHref: "/logbook",
 });
 
-/** Today on the plan's first day, before any lesson. */
+/** Today on the plan's first day; `done` finishes that many of its first lessons. */
 function TodayTab({ q }: ViewProps) {
   const learner = getLearner(q.get("learner"));
 
@@ -53,7 +53,12 @@ function TodayTab({ q }: ViewProps) {
       missions={null}
       tab="today"
     >
-      <TodayScreen actions={TODAY_ACTIONS} buddy={null} readAt={0} today={todayView(learner)} />
+      <TodayScreen
+        actions={TODAY_ACTIONS}
+        buddy={null}
+        readAt={0}
+        today={todayView(learner, Number(q.get("done") ?? 0))}
+      />
     </TabShell>
   );
 }

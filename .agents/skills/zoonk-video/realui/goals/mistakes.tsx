@@ -31,7 +31,7 @@ const DETAILS: Record<Lang, [string, string, string][]> = {
     ["Words in context", "fictional", "new"],
   ],
   pt: [
-    ["Porcentagem e juros", "R$ 105,00", "R$ 100,00"],
+    ["Porcentagem e descontos", "R$ 48", "R$ 50"],
     [
       "Interpretação de texto",
       "O texto elogia o consumo.",

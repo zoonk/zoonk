@@ -61,14 +61,15 @@ export function goalView(learner: SampleLearner): GoalView {
 }
 
 /** The plan's first block, before any lesson: its opening chapter and what follows it. */
-export function firstBlock(learner: SampleLearner): GoalNextStudy {
+/** The first block, with its first `done` lessons finished: a learner coming back opens on the next one. */
+export function firstBlock(learner: SampleLearner, done = 0): GoalNextStudy {
   const blocks = openingBlocks(learner.chapters);
   const stops: GoalStop[] = learner.lessons
     .slice(0, blocks[0]!.lessons)
     .map((lesson, position) => ({
-      answeredShare: 0,
+      answeredShare: position < done ? 1 : 0,
       blockId: null,
-      canSkip: true,
+      canSkip: position >= done,
       characterName: null,
       closes: null,
       fullPaper: false,
@@ -83,7 +84,7 @@ export function firstBlock(learner: SampleLearner): GoalNextStudy {
       questions: null,
       sessionId: null,
       stage: null,
-      status: "todo",
+      status: position < done ? "done" : "todo",
       summary: null,
       title: lesson.title,
       wait: null,
@@ -95,10 +96,13 @@ export function firstBlock(learner: SampleLearner): GoalNextStudy {
     datedMock: null,
     exam: null,
     following: blocks[1] ?? null,
-    nextKey: stops[0]?.key ?? null,
+    nextKey: stops.find((stop) => stop.status !== "done")?.key ?? null,
     returning: null,
     review: null,
-    stage: planView(learner).stages[0] ?? null,
+    stage: (() => {
+      const stage = planView(learner).stages[0];
+      return stage ? { ...stage, lessonsDone: done } : null;
+    })(),
     status: "study",
   };
 }
@@ -150,8 +154,8 @@ export function revealedPlan(learner: SampleLearner): RevealedPlan {
 }
 
 /** The first day, before any lesson counts toward a mission. */
-export function todayView(learner: SampleLearner): GoalTodayView {
-  const next = firstBlock(learner);
+export function todayView(learner: SampleLearner, done = 0): GoalTodayView {
+  const next = firstBlock(learner, done);
   const monday = new Date(`${today}T12:00:00Z`);
   monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
 

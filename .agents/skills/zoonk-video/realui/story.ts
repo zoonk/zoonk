@@ -88,6 +88,11 @@ export const story = {
         ['What does "novel" most nearly mean in line 12?', "guessed"],
       ],
       speaking: { exam: "IELTS", band: "6.5–7.0" },
+      placement: {
+        question: "What is 15% of $200?",
+        options: ["$15", "$30", "$35"],
+        subject: "Math",
+      },
     },
     language: {
       title: "Speak Spanish in Mexico City",
@@ -234,13 +239,21 @@ export const story = {
         ],
       },
       mistakes: [
-        ["Um produto custava R$ 80 e subiu 25%. Qual o novo preço?", "contentGap"],
+        [
+          "Uma camiseta custa R$ 40 depois de um desconto de 20%. Qual era o preço original?",
+          "trap",
+        ],
         ["Segundo o texto, qual é a principal crítica do autor?", "misread"],
         ["Após dois descontos de 10%, qual o desconto total?", "trap"],
         ["Qual alternativa explica a função da vírgula no trecho?", "time"],
         ['O termo "efêmero" no poema significa…', "guessed"],
       ],
       essay: { title: "Redação", total: 760, comps: [160, 160, 120, 160, 160] },
+      placement: {
+        question: "Quanto é 15% de R$ 200?",
+        options: ["R$ 15", "R$ 30", "R$ 35"],
+        subject: "Matemática e suas Tecnologias",
+      },
     },
     language: {
       title: "Falar inglês para morar em Londres",
