@@ -15,6 +15,9 @@ import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../_test-utils/guest-ou
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-utils/merged-upload";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { analytics } from "../../_test-utils/test-boundaries";
+import { findGoalClarifications } from "../../goals/find-goal-clarifications";
+import { readingKey } from "./_utils/understanding-cache";
+import { createPathOnboardingGoals } from "./create-onboarding-goals";
 import { startGoalUnderstanding, startPathGoalUnderstanding } from "./start-goal-understanding";
 
 function uniqueGoal(text: string) {
@@ -104,6 +107,70 @@ describe(startGoalUnderstanding, () => {
         sourceIds: [source.id],
       },
     ]);
+  });
+
+  it("keeps a clarified interview and its answers on the confirmed goal", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const prompt = "Study for a support role at Acme";
+
+    const pending = {
+      choices: ["Interview", "Starting there"],
+      question: "What are you preparing for?",
+    };
+
+    const turns = [{ ...pending, answer: "Interview" }];
+
+    const details = {
+      breadth: "bounded",
+      institution: "Acme",
+      purpose: "interview",
+      targetPosition: "Support engineer",
+    };
+
+    const draft = await onboardingDraftFixture({
+      prompt,
+      understanding: { ...pending, status: "unclear" },
+      userId: user.id,
+    });
+
+    await goalUnderstandingFixture({
+      goal: readingKey({ clarifications: turns, prompt }),
+      result: {
+        goals: [
+          {
+            ...details,
+            countryDependent: false,
+            kind: "learn",
+            subject: "Developer support",
+            subjectIsDiscipline: false,
+            title: "Support interview",
+          },
+        ],
+        route: "goals",
+      },
+      userId: user.id,
+    });
+
+    const result = await startPathGoalUnderstanding({
+      answering: { answer: "Interview", draftId: draft.id },
+      goal: prompt,
+      language: "en",
+    });
+
+    if (result.status !== "understood" || result.draft.understanding?.status !== "goals") {
+      throw new Error("Expected a saved interview card");
+    }
+
+    const goals = result.draft.understanding.goals.map((item) => item.draft);
+    const created = await createPathOnboardingGoals({ goals, timeZone: "UTC" });
+
+    expect(created.status).toBe("created");
+
+    const goal = await prisma.goal.findFirstOrThrow({ where: { userId: user.id } });
+
+    expect(goal).toMatchObject({ details, onboardingDraftId: result.draft.id, prompt });
+    await expect(findGoalClarifications(goal)).resolves.toStrictEqual(turns);
   });
 
   it("keeps a question open until its answer is admitted", async () => {
