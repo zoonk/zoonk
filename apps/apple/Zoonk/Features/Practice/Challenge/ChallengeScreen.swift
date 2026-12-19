@@ -150,7 +150,7 @@ struct ChallengeScreen: View {
   @ViewBuilder
   private func leadingIntro(_ challenge: Components.Schemas.Challenge, won: Bool) -> some View {
     VStack(alignment: .leading, spacing: 6) {
-      if isCall(challenge), challenge.kind == .weekly {
+      if isCall(challenge), won || challenge.kind == .weekly {
         Chip(
           Text(
             "Conversation", tableName: "Practice", comment: "Over a practice call's title")
@@ -166,21 +166,7 @@ struct ChallengeScreen: View {
         .accessibilityAddTraits(.isHeader)
         .heroTitle()
 
-      if won {
-        if let result = challenge.result {
-          Group {
-            if challenge.call != nil {
-              Text(
-                "\(result.correct) of \(result.total) goals", tableName: "Practice",
-                comment: "How a passed challenge call went, as in “2 of 3 goals”.")
-            } else {
-              Text(DuelCopy.rightOf(result.correct, total: result.total))
-            }
-          }
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
-        }
-      } else {
+      if !won {
         Text(description(challenge))
           .typeStyle(.reading)
           .foregroundStyle(.mutedForeground)
@@ -191,17 +177,6 @@ struct ChallengeScreen: View {
       FactSegments(facts: meta)
         .typeStyle(.data)
         .foregroundStyle(.mutedForeground)
-    }
-
-    if let goals = challenge.call?.goals, !goals.isEmpty, !won {
-      ChallengeGoalRows(
-        goals: goals.map { (label: $0.label, description: $0.description) },
-        language: challenge.call?.targetLanguage)
-    } else if let topics = challenge.call?.topics, !topics.isEmpty, !won {
-      SectionTitle(Text("What you’ll practice", tableName: "Voice", comment: "Topics for a call"))
-      ForEach(topics, id: \.self) { topic in
-        Label(topic, systemImage: "circle")
-      }
     }
   }
 
@@ -306,22 +281,15 @@ struct ChallengeScreen: View {
   }
 
   private func titleString(_ challenge: Components.Schemas.Challenge) -> String {
-    if let title = challenge.call?.title, isCall(challenge),
-      challenge.status != .done || challenge.kind == .weekly
-    {
-      title
-    } else {
-      String(localized: title(challenge))
+    if let call = challenge.call {
+      return call.title
+        ?? (challenge.status == .done ? challenge.title : String(localized: title(challenge)))
     }
+    return String(localized: title(challenge))
   }
 
   private func title(_ challenge: Components.Schemas.Challenge) -> LocalizedStringResource {
     if isCall(challenge) {
-      if challenge.status == .done {
-        return LocalizedStringResource(
-          "Challenge passed", table: "Practice", comment: "A finished challenge.")
-      }
-
       return LocalizedStringResource(
         "The unit’s call", table: "Practice",
         comment:
@@ -420,7 +388,7 @@ struct ChallengeScreen: View {
     }
 
     if let call = challenge.call {
-      return callFacts(call, passMark: challenge.kind == .weekly ? nil : challenge.passMark)
+      return [callLength(minutes: call.minutes, level: call.level.rawValue)]
     }
 
     if let questions = challenge.questions, questions > 0 {
@@ -430,31 +398,6 @@ struct ChallengeScreen: View {
           locale: .appLanguage,
           comment: "[practice-count] The number of practice or challenge questions outside an exam."
         ))
-    }
-
-    return facts
-  }
-
-  /// Main's `CallIntro` facts.
-  private func callFacts(_ call: Components.Schemas.Challenge.CallPayload, passMark: Int?)
-    -> [String]
-  {
-    var facts = [
-      String(
-        localized: "\(studyDuration(minutes: call.minutes))\u{00A0}· Level \(call.level.rawValue)",
-        table: "Voice", comment: "A call's length and level, over its title")
-    ]
-
-    if let goals = call.goals {
-      facts.append(
-        String(
-          localized: "\(goals.count) goals", table: "Practice", locale: .appLanguage))
-    }
-
-    if let passMark {
-      facts.append(
-        String(
-          localized: "\(passMark) to win", table: "Practice", locale: .appLanguage))
     }
 
     return facts
@@ -592,38 +535,6 @@ struct ChallengeScreen: View {
   private static let notDone = LocalizedStringResource(
     "That didn’t go through. Try again in a moment.", table: "Practice",
     comment: "A challenge's start or move failed.")
-}
-
-/// Main's `CallGoals`.
-private struct ChallengeGoalRows: View {
-  let goals: [(label: String, description: String)]
-  let language: String?
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      SectionTitle(
-        Text(
-          "Call goals", tableName: "Voice", comment: "Goals for the conversation"))
-
-      ForEach(goals.indices, id: \.self) { index in
-        if index > 0 {
-          Rectangle()
-            .fill(.border)
-            .frame(height: 1)
-        }
-
-        VStack(alignment: .leading, spacing: 2) {
-          Text(goals[index].label)
-            .typesettingLanguage(.init(identifier: language ?? ""))
-          Text(goals[index].description)
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
-        }
-        .padding(.vertical, 11)
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-      }
-    }
-  }
 }
 
 /// Main's `ChallengeTopics`: a row per area with its topics and how many, or a topic on its own

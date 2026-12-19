@@ -39,13 +39,17 @@ final class ResultStepsPictures: XCTestCase {
     let calls: [(String, String, Bool, [String])] = [
       (
         "practice", CallFixtures.practiceCall, true,
-        ["What went well", "To improve", "Continue", "Continue"]
+        ["Review", "Continue", "Continue"]
       ),
       (
         "practice-reopened", CallFixtures.practiceCall, false,
-        ["What went well", "To improve", "Continue"]
+        ["Review", "Continue"]
       ),
-      ("boss", CallFixtures.bossCall, false, ["What went well", "To improve", "Continue"]),
+      (
+        "repeated", CallFixtures.practiceCall, false,
+        ["Review", "Use “con”", "La cuenta, por favor."]
+      ),
+      ("boss", CallFixtures.bossCall, false, ["Review", "Continue"]),
       (
         "boss-locked",
         CallFixtures.bossCall.replacingOccurrences(
@@ -81,7 +85,7 @@ final class ResultStepsPictures: XCTestCase {
     let panels: [(String, TutorScope.CallTopic, [TutorSuggestion])] = [
       (
         "call", .call,
-        TutorSuggestion.call(hasFeedback: true, missedGoal: true, betterWay: true, word: "cuenta")
+        TutorSuggestion.call(hasFeedback: true, betterWay: true, word: "cuenta")
       ),
       ("speaking-mock", .speakingMock, TutorSuggestion.speaking(graded: true)),
       ("task", .task, TutorSuggestion.speaking(graded: true)),
@@ -203,12 +207,20 @@ final class ResultStepsPictures: XCTestCase {
       LanguageConversation.self, from: Data(CallFixtures.practiceCall.utf8))
     conversation.result = nil
     conversation.status = .ready
-    for index in conversation.objectives.indices {
-      conversation.objectives[index].met = false
-    }
     conversation.minutes = 2
     conversation.hintMeanings = ["Could I have…?"]
-    for size in [Size.phone, .phoneLarge, .phoneDark, .wide] {
+    for size in [Size.phone, .phoneLarge, .phoneDark, .ipad, .wide] {
+      try await capture("intro", size: size, walk: [], returns: false) {
+        ConversationIntro(intro: CallIntro(conversation)) {
+          Button {
+          } label: {
+            CallButtonTitle(callee: conversation.character.name)
+          }
+          .buttonStyle(.mainAction)
+        }
+        .taskTitle(ConversationTitle(conversation: conversation).text)
+        .navigationBarTitleDisplayMode(.inline)
+      }
       try await capture("dropped", size: size, walk: [], returns: false) {
         DroppedCallView(dropped: .init(reason: nil, retry: .callAgain), limit: nil, name: "Lucía") {
           _ in
@@ -227,11 +239,13 @@ final class ResultStepsPictures: XCTestCase {
           transport.onEvent?(
             .transcript(
               speaker: .learner, delta: "Quiero un café con leche.", startMs: 1500, endMs: 2600))
-          call.useHelp()
         }
         try await capture(live ? "live" : "ringing", size: size, walk: [], returns: false) {
           ConversationLiveView(
-            call: call, conversation: conversation, saving: nil, onEnd: {}, onRetrySave: {})
+            call: call, conversation: conversation, saving: nil, onEnd: {}, onRetrySave: {}
+          )
+          .taskTitle(Text(conversation.title))
+          .navigationBarTitleDisplayMode(.inline)
         }
       }
     }
@@ -262,7 +276,7 @@ final class ResultStepsPictures: XCTestCase {
       window.isHidden = true
       window.rootViewController = nil
     }
-    window.frame = size.frame
+    if size == .ipad || size == .wide { window.frame = size.frame }
     window.rootViewController?.traitOverrides.horizontalSizeClass =
       size.frame.width > 700 ? .regular : .compact
     window.rootViewController?.traitOverrides.verticalSizeClass =
@@ -299,7 +313,7 @@ final class ResultStepsPictures: XCTestCase {
   }
 
   private func settle(afterPresentation: Bool = false) async throws {
-    try await Task.sleep(for: .milliseconds(afterPresentation ? 1300 : 600))
+    try await Task.sleep(for: .milliseconds(afterPresentation ? 1300 : 1000))
   }
 
   private func save(_ name: String) throws {
@@ -491,10 +505,10 @@ private struct CallThreadTransport: ClientTransport {
       "nextCursor": null,
       "questions": [
         {
-          "answer": "You asked for the coffee and the price, but not for the bill. Next time, try “¿Me trae la cuenta, por favor?” when you're ready to go.",
+          "answer": "Try “¿Me pone un café con leche, por favor?” when ordering in Spain.",
           "context": {"kind": "call"}, "createdAt": "2026-12-05T10:00:00.000Z",
           "id": "66666666-6666-4666-8666-666666666666", "planChange": null,
-          "question": "Why didn't I get every goal across?", "status": "completed",
+          "question": "How else could I say it?", "status": "completed",
           "toolOffer": null, "updatedAt": "2026-12-05T10:00:05.000Z"
         }
       ]
@@ -540,8 +554,8 @@ private struct CallPageTransport: ClientTransport {
     case "listCalls":
       json = """
         {"items":[{"atLevel":null,"bandHigh":null,"bandLow":null,"character":"Lucía",
-          "conversationId":"\(goal)","endedAt":"2026-12-05T10:00:00.000Z","goals":3,
-          "level":"A2","met":2,"rated":null,"stars":2,"title":"Coffee in Madrid"}],"nextCursor":null}
+          "conversationId":"\(goal)","endedAt":"2026-12-05T10:00:00.000Z",
+          "level":"A2","rated":null,"title":"Coffee in Madrid"}],"nextCursor":null}
         """
     case "getCallPage" where screen == "exam-unwritten":
       json = """

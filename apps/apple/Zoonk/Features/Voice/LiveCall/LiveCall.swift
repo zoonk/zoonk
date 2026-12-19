@@ -26,12 +26,11 @@ struct LiveCallClient {
 struct CallSoFar {
   var turns: [TranscriptTurn] = []
   var metLabels: [String]
-  var usedHelp = false
   var examCuesSent = 0
   var connectionId: String?
 
   static func newCall(_ conversation: LanguageConversation) -> Self {
-    .init(metLabels: conversation.objectives.filter(\.met).map(\.label))
+    .init(metLabels: conversation.objectives?.filter(\.met).map(\.label) ?? [])
   }
 }
 
@@ -94,10 +93,6 @@ final class LiveCall {
   /// Earlier connections' turns: this connection's fragments never join them.
   private var earlierTurns: [TranscriptTurn] = []
   private var connectionTurns: [TranscriptTurn] = []
-  /// Earlier connections' help goes with them when the setup opens a new call; help used while
-  /// this one rang stays.
-  private var helpedEarlier = false
-  private var helped = false
   /// The dropped call's connection this one continues, which completion names if it never goes
   /// live: nil for a new call.
   private var droppedConnectionId: String?
@@ -150,10 +145,6 @@ final class LiveCall {
     earlierTurns + connectionTurns
   }
 
-  var usedHelp: Bool {
-    helpedEarlier || helped
-  }
-
   /// There's a dropped call to save, whatever happens to this reconnect.
   var continuing: Bool {
     droppedConnectionId != nil
@@ -167,7 +158,7 @@ final class LiveCall {
     }
 
     return .init(
-      turns: turns, metLabels: metLabels, usedHelp: usedHelp, examCuesSent: examCuesSent,
+      turns: turns, metLabels: metLabels, examCuesSent: examCuesSent,
       connectionId: connectionId ?? droppedConnectionId)
   }
 
@@ -405,10 +396,6 @@ final class LiveCall {
     advance()
   }
 
-  func useHelp() {
-    helped = true
-  }
-
   func toggleMute() {
     guard phase == .live, !micBlocked else {
       return
@@ -438,8 +425,7 @@ final class LiveCall {
       connectionId: connectionId,
       spokenSeconds: min(turns.spokenSeconds, 1260),
       timeZone: TimeZone.current.identifier,
-      turns: turns.conversationTurns,
-      usedHelp: usedHelp)
+      turns: turns.conversationTurns)
   }
 
   /// True once the server confirmed the hangup. The connection's ID stays, so asking again after a
@@ -655,7 +641,9 @@ final class LiveCall {
       case .send(.goodbye, let whileLearnerSpeaks):
         sendGoodbye(script.cues.goodbye, whileLearnerSpeaks: whileLearnerSpeaks)
       case .send(.goodbyeDone, let whileLearnerSpeaks):
-        sendGoodbye(script.cues.goodbyeDone, whileLearnerSpeaks: whileLearnerSpeaks)
+        sendGoodbye(
+          script.cues.goodbyeDone?.value1 ?? script.cues.goodbye,
+          whileLearnerSpeaks: whileLearnerSpeaks)
       case .send(.progress, _):
         if let progressNote {
           send(progressNote)
@@ -756,15 +744,15 @@ final class LiveCall {
       return
     }
 
-    if check.objectivesMet.count > metLabels.count {
-      metLabels = check.objectivesMet
+    let parts = conversation.objectives
+    if parts != nil, let met = check.objectivesMet, met.count > metLabels.count {
+      metLabels = met
     }
 
     let now = Date.now
-    let allGoalsMet = conversation.objectives.allSatisfy {
-      check.objectivesMet.contains($0.label)
-    }
-    let note = check.progress?.value1
+    let allGoalsMet =
+      parts.map { !$0.isEmpty && $0.allSatisfy { metLabels.contains($0.label) } } ?? false
+    let note = parts == nil ? nil : check.progress?.value1
     progressNote = note ?? progressNote
 
     ending?.checked(
@@ -857,7 +845,6 @@ final class LiveCall {
   private func carry(_ soFar: CallSoFar) {
     earlierTurns = soFar.turns
     metLabels = soFar.metLabels
-    helpedEarlier = soFar.usedHelp
     examCuesSent = soFar.examCuesSent
     droppedConnectionId = soFar.connectionId
   }

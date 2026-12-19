@@ -236,7 +236,9 @@ private struct ConversationLoad: View {
           day = saved
           await resource.refresh()
         }
-        .taskTitle(ConversationTitle(conversation: value).text)
+        .taskTitle(
+          isInCall && value.callsCharacter
+            ? Text(value.title) : ConversationTitle(conversation: value).text)
       }
     }
   }
