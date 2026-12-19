@@ -9,6 +9,7 @@ import { type ScreenList } from "../../staff/content-fixes/handlers/lesson-scree
 import {
   type LanguageDraftState,
   checkLanguageDraft,
+  draftsLanguageAgain,
   prepareLanguageDraft,
   readLanguageDraftKey,
   writeLanguageDraft,
@@ -224,9 +225,14 @@ async function start(
 
   const draft = saved?.draft;
 
-  // A tip the writer got wrong or the check flagged is kept only for the job's report: another
-  // draft may pass.
-  if (isSavedDraft(draft) && !(path.path === "tip" && draft.status === "skipped")) {
+  // A tip, conversation or table the writer got wrong or the check flagged is kept only for the
+  // job's report: another draft may pass.
+  const draftAgain =
+    isSavedDraft(draft) &&
+    ((path.path === "tip" && draft.status === "skipped") ||
+      (path.path === "language" && draftsLanguageAgain(draft)));
+
+  if (isSavedDraft(draft) && !draftAgain) {
     if (
       path.path === "lesson" &&
       draft.status === "skipped" &&
