@@ -125,8 +125,10 @@ model LanguageConversation {
   objectiveChecks     Int                        @default(0) @map("objective_checks") @db.SmallInt
   /// Unused.
   usedHelp            Boolean                    @default(false) @map("used_help") @ignore
-  spoke               Boolean                    @default(false)
-  unitEvidence        Boolean                    @default(false) @map("unit_evidence")
+  /// Required once released.
+  spoke               Boolean?
+  /// Required once released.
+  unitEvidence        Boolean?                   @map("unit_evidence")
   spokenSeconds       Int                        @default(0) @map("spoken_seconds")
   feedback            Json?
   model               String?

@@ -1,6 +1,6 @@
 -- AlterTable
-ALTER TABLE "language_conversations" ADD COLUMN     "spoke" BOOLEAN NOT NULL DEFAULT false,
-ADD COLUMN     "unit_evidence" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "language_conversations" ADD COLUMN     "spoke" BOOLEAN,
+ADD COLUMN     "unit_evidence" BOOLEAN;
 
 UPDATE language_conversations
 SET spoke = spoken_seconds > 0 OR cardinality(objectives_met) > 0,

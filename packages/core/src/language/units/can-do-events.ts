@@ -2,6 +2,7 @@ import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
 import { type AnalyticsEvent } from "../../analytics/events";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
+import { readCallOutcome } from "../conversations/conversation-rules";
 import { type LanguageUnit, isUnitFinished, loadLanguageUnits } from "./language-units";
 
 type UnitGoal = Pick<Goal, "id">;
@@ -18,17 +19,28 @@ async function loadWonCallUnitIds({
   userId: string;
 }): Promise<Set<string>> {
   const calls = await db.languageConversation.findMany({
-    select: { chapterId: true },
+    select: {
+      chapterId: true,
+      objectivesMet: true,
+      scenario: true,
+      spoke: true,
+      spokenSeconds: true,
+      unitEvidence: true,
+    },
     where: {
+      OR: [{ unitEvidence: true }, { unitEvidence: null }],
       chapterId: { in: [...chapterIds] },
       id: exceptId ? { not: exceptId } : undefined,
       status: "completed",
-      unitEvidence: true,
       userId,
     },
   });
 
-  return new Set(calls.flatMap((call) => (call.chapterId ? [call.chapterId] : [])));
+  return new Set(
+    calls.flatMap((call) =>
+      call.chapterId && readCallOutcome(call).unitEvidence ? [call.chapterId] : [],
+    ),
+  );
 }
 
 export async function loadDoneUnitIds({

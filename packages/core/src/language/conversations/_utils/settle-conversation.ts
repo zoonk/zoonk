@@ -161,7 +161,8 @@ export async function settleConversation(
 
   const checkpoint = getCheckpointOutcome({
     checkpointKind,
-    row: { kind: row.kind, unitEvidence: input.unitEvidence },
+    kind: row.kind,
+    unitEvidence: input.unitEvidence,
   });
 
   const correct = input.testParts === null ? 0 : objectivesMet.length;

@@ -26,7 +26,7 @@ import {
   examSpeakingScenarioSchema,
   speakingMockScenarioSchema,
 } from "../conversation-contract";
-import { getConversationBrainPower } from "../conversation-rules";
+import { getConversationBrainPower, readCallOutcome } from "../conversation-rules";
 import { type LiveCallScript } from "../live-call-script-contract";
 import { buildLiveCallScript } from "./live-call-script";
 
@@ -80,16 +80,18 @@ function toLiveRole(data: SavedScenario) {
 
 export function getCheckpointOutcome({
   checkpointKind,
-  row,
+  kind,
+  unitEvidence,
 }: {
   checkpointKind: CheckpointKind;
-  row: Pick<LanguageConversation, "kind" | "unitEvidence">;
+  kind: LanguageConversation["kind"];
+  unitEvidence: boolean;
 }) {
-  if (row.kind !== "checkpoint") {
+  if (kind !== "checkpoint") {
     return null;
   }
 
-  return { kind: checkpointKind, passed: checkpointKind === "weekly" || row.unitEvidence };
+  return { kind: checkpointKind, passed: checkpointKind === "weekly" || unitEvidence };
 }
 
 /** A grade whose criterion the task doesn't rate has no level mark to stand against, so it's left out. */
@@ -141,7 +143,8 @@ function toResult({
     return null;
   }
 
-  const checkpoint = getCheckpointOutcome({ checkpointKind, row });
+  const outcome = readCallOutcome(row);
+  const checkpoint = getCheckpointOutcome({ checkpointKind, kind: row.kind, ...outcome });
   const feedback = conversationFeedbackSchema.safeParse(row.feedback);
 
   return {
@@ -149,7 +152,7 @@ function toResult({
       settledBrainPower ??
       getConversationBrainPower({
         checkpoint,
-        spoke: row.spoke,
+        spoke: outcome.spoke,
         testParts:
           row.kind === "speakingMock" || row.kind === "examSpeaking"
             ? row.objectivesMet.length
