@@ -84,6 +84,16 @@ function toFixedPickPassages({
   ]);
 }
 
+/** The least a candidate takes when they choose how many; null when each takes `take`. */
+function toFewest({ fewest, take }: Extraction["choiceGroups"][number]): number | null {
+  return fewest !== null && fewest >= 1 && fewest < take ? fewest : null;
+}
+
+function describeCount(group: Extraction["choiceGroups"][number]): string {
+  const fewest = toFewest(group);
+  return fewest ? `from ${fewest} to ${group.take}` : String(group.take);
+}
+
 /**
  * A choice where one option fills every place alone states that exception, since a passage that
  * names it contradicts "each candidate takes two"; it cites the exception's passages too, since a
@@ -107,7 +117,7 @@ function countFacts({
   const statement =
     lone.length > 0
       ? `Each candidate's test has ${group.take} places for the options of "${group.name}", which an option can fill alone`
-      : `Each candidate takes ${group.take} of the options of "${group.name}"`;
+      : `Each candidate takes ${describeCount(group)} of the options of "${group.name}"`;
 
   return toFacts({
     claims: [{ id: `choiceGroups.${index}`, statement }],
@@ -148,7 +158,16 @@ export function toChoiceGroups({ extraction, kept }: { extraction: Extraction; k
       kept.has(`choiceGroups.${index}.fixedPicks.${pickIndex}`) ? [pick.options] : [],
     );
 
-    return [{ ...(fixedPicks.length > 0 && { fixedPicks }), name: group.name, take: group.take }];
+    const fewest = toFewest(group);
+
+    return [
+      {
+        ...(fewest !== null && { fewest }),
+        ...(fixedPicks.length > 0 && { fixedPicks }),
+        name: group.name,
+        take: group.take,
+      },
+    ];
   });
 }
 

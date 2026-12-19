@@ -36,6 +36,7 @@ describe(listBlueprintFacts, () => {
       extraction: blueprintExtraction({
         choiceGroups: [
           {
+            fewest: null,
             fixedPicks: [],
             name: "Optional papers",
             passages: [{ document: 1, passage: "set by the course each candidate applies to" }],

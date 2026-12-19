@@ -89,6 +89,37 @@ describe(findNamedChoices, () => {
     ).toStrictEqual([{ group: MODULES, subjects: ["Premedicina"] }]);
   });
 
+  it("picks electives when the learner names any number of them that candidates may take", () => {
+    const electives = "Przedmioty dodatkowe";
+    const options = ["Biologia", "Chemia", "Fizyka", "Geografia"];
+
+    const matura: ExamStructure = {
+      ...ENEM,
+      choiceGroups: [{ fewest: 1, name: electives, take: 3 }],
+      subjects: [
+        subject("Matematyka"),
+        ...options.map((name) => subject(name, { choiceGroup: electives })),
+      ],
+    };
+
+    const answer = (text: string) =>
+      named({ followUps: [{ answer: text, question: "?" }] }, matura);
+
+    expect(answer("Biologia")).toStrictEqual([{ group: electives, subjects: ["Biologia"] }]);
+
+    expect(
+      named(
+        {
+          followUps: [
+            { answer: "Biologia", question: "Które przedmioty?" },
+            { answer: "Chemia", question: "A drugi?" },
+          ],
+        },
+        matura,
+      ),
+    ).toStrictEqual([{ group: electives, subjects: ["Biologia", "Chemia"] }]);
+  });
+
   it("asks when a typed answer says more than an option, such as a refusal or a doubt", () => {
     expect(named({ targetPosition: "Ainda não sei, mas não quero Auditoria" })).toStrictEqual([]);
     expect(named({ targetPosition: "Possivelmente Auditoria" })).toStrictEqual([]);

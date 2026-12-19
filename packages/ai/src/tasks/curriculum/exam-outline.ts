@@ -6,6 +6,8 @@ type ExamSubject = {
   choiceGroup?: string | null;
   /** How many of the choice's options each candidate takes; one when absent. */
   choiceTake?: number;
+  /** The least each takes when candidates choose how many, up to `choiceTake`. */
+  choiceFewest?: number;
   name: string;
   /** The options whose candidates alone sit it: like an option's, no other skill builds on its. */
   onlyFor?: string[];
@@ -46,9 +48,16 @@ function toTopicId({ subject, topic }: { subject: number; topic: number }): stri
   return `S${subject + 1}.${topic + 1}`;
 }
 
-function describeChoice({ choiceGroup, choiceTake = 1 }: ExamSubject): string {
-  const taken = choiceTake > 1 ? `${choiceTake} of its options` : "only one option";
-  return `an option of "${choiceGroup}": each candidate takes ${taken}`;
+function countTaken({ choiceFewest, choiceTake = 1 }: ExamSubject): string {
+  if (choiceFewest !== undefined && choiceFewest < choiceTake) {
+    return `from ${choiceFewest} to ${choiceTake} of its options, as they choose`;
+  }
+
+  return choiceTake > 1 ? `${choiceTake} of its options` : "only one option";
+}
+
+function describeChoice(subject: ExamSubject): string {
+  return `an option of "${subject.choiceGroup}": each candidate takes ${countTaken(subject)}`;
 }
 
 function describeSubject({

@@ -11,6 +11,7 @@ import { toTestedLanguage } from "./blueprint-language";
 import { toMock } from "./blueprint-mock-content";
 import { type ExtractionDocument } from "./blueprint-passages";
 import { findKeptGroups, toSubject } from "./blueprint-subject-content";
+import { toChoiceGroup } from "./choice-counts";
 import { keepExamParts } from "./format-sections";
 import {
   getFormatShares,
@@ -57,9 +58,9 @@ function keepRealChoices({
   const isReal = (name: string) => choices.some((choice) => choice.name === name);
 
   return {
-    choiceGroups: choiceGroups?.flatMap(({ name, take }) => {
-      const fixedPicks = choices.find((choice) => choice.name === name)?.fixedPicks ?? [];
-      return isReal(name) ? [{ ...(fixedPicks.length > 0 && { fixedPicks }), name, take }] : [];
+    choiceGroups: choiceGroups?.flatMap((group) => {
+      const fixedPicks = choices.find((choice) => choice.name === group.name)?.fixedPicks;
+      return isReal(group.name) ? [toChoiceGroup({ ...group, fixedPicks })] : [];
     }),
     subjects: subjects.map(({ choiceGroup, onlyFor, partOf, ...subject }) => {
       const options = choiceGroup ? [] : keepRealOptions({ choices, onlyFor: onlyFor ?? [] });
