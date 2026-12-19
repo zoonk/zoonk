@@ -102,7 +102,7 @@ function boardIssues(fields: Fields) {
 export const boardTemplate = defineActivityTemplate({
   checks: ["explore"],
   description:
-    "Follow individual cards through a board, queue or pipeline over several days. Change the limit on work in progress between runs and compare what finishes with the same capacity. Use for flow through stages over time, never one-time sorting. Each morning the first waiting cards fill open slots. Work is shared equally for the day, and finished cards leave at day's end. Use explore. Explain the sharing rule and invite a comparison without predicting the counts or promising a lower limit always wins.",
+    "Watch work move over days. Follow individual cards through a board, queue or pipeline. The learner sets the limit, not the columns or card positions. Change the limit on work in progress between runs and compare what finishes with the same capacity. Use for flow through stages over time, never one-time sorting. Each morning the first waiting cards fill open slots. Work is shared equally for the day, and finished cards leave at day's end. Use explore. Explain the sharing rule and invite a comparison without predicting the counts or promising a lower limit always wins.",
   fields: fieldsSchema,
   id: "board",
   needsData: false,

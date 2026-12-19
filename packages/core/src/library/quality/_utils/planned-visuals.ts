@@ -72,7 +72,7 @@ export function findMissingPlannedVisual(input: VisualInput): string | null {
   }
 
   if (specScreen.visualKind === "template") {
-    return `The plan shows the ${String(specScreen.activityTemplate)} template to explore on this screen, but it shows none.${describeExploreIssues(input.screen)} Write its fields so they pass.`;
+    return `The plan shows the ${String(specScreen.activityTemplate)} template to explore on this screen, but it shows none.${describeExploreIssues(input.screen)} Use a standalone explanation without instructions to operate the missing tool.`;
   }
 
   return `The plan shows a ${specScreen.visualKind} on this screen, but it shows none. Add it with the brief's data.`;

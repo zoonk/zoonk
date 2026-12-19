@@ -139,7 +139,8 @@ export async function runLessonQualityGate({
   const needsReview =
     review === true ||
     (review === "practice" &&
-      checked.screens.some((screen) => screen.ok && screen.kind === "activity") &&
+      (context.spec.screens.some((screen) => screen.activityTemplate) ||
+        checked.screens.some((screen) => screen.ok && screen.kind === "activity")) &&
       codeProblems.every((entry) => entry.isMinor));
 
   const reviewer = needsReview

@@ -126,7 +126,7 @@ export const mapExplorerTemplate = defineActivityTemplate({
 
     return null;
   },
-  description: `Locate a country, continent, state or region by tapping its shape on a map. Grade one or a few taps, accepting any of the valid regions. Use this for locating places instead of a picture with numbered choices. A result can shade regions by confirmed DATA. For exploring clues instead, tap marked places with real coordinates inside the map and answer a choice question. Base maps: ${describeBaseMaps()}.`,
+  description: `Tap where a place is. Select one or more regions directly by shape on an unlabeled map of countries, continents or states. Grade one or a few taps, accepting any of the valid regions. Use this for locating places instead of a picture with numbered choices. A result can shade regions by confirmed DATA. For exploring clues instead, tap marked places with real coordinates inside the map and answer a choice question. Base maps: ${describeBaseMaps()}.`,
   drawsData: {
     acceptsCategories: true,
     count: (fields) => fields.target?.legend?.length ?? 0,

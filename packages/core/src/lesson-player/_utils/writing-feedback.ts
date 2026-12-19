@@ -33,7 +33,10 @@ async function assess({ content, language, readings, userId }: Input) {
   const { data } = await gradeTypedAnswer({
     analytics: { contentScope: "personal", distinctId: userId },
     answer: parts.map(({ label }, index) => `${label}: ${readings.parts[index]?.text}`).join("\n"),
-    keyPoints: criteria.map(({ observed }) => observed),
+    keyPoints: [
+      ...criteria.map(({ observed }) => observed),
+      `The learner has already done what this suggestion asks in their answer: ${stretch}`,
+    ],
     language,
     question: [situation, ...originals, content.prompt].join("\n"),
     sampleAnswer: parts.map(({ label, sample }) => `${label}: ${sample}`).join("\n"),
@@ -45,9 +48,16 @@ async function assess({ content, language, readings, userId }: Input) {
     return null;
   }
 
+  const [observation, ...alsoMet] = criteria.flatMap(({ observed }, index) =>
+    points[index]?.met ? [observed] : [],
+  );
+
+  const missing = criteria.find((_, index) => !points[index]?.met);
+  const alreadyTried = points[criteria.length]?.met;
+
   return {
-    observation: criteria.find((_, index) => points[index]?.met)?.observed ?? null,
-    suggestion: criteria.find((_, index) => !points[index]?.met)?.suggestion ?? stretch,
+    observation: observation ?? null,
+    suggestion: missing?.suggestion ?? (alreadyTried ? alsoMet.join(" ") : stretch),
   };
 }
 

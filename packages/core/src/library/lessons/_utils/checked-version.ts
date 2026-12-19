@@ -218,13 +218,18 @@ export async function fixVersionDraft({
   first: GateResult;
   gate: LessonGate;
 }): Promise<WrittenVersion> {
+  const droppedVisuals = first.minor.filter(({ code, screen }) => {
+    const written = screen === null ? undefined : draft.lesson.screens[screen];
+    return code === "plannedVisual" && written?.kind === "explanation" && written.explore;
+  });
+
   const fix = await fixLessonDraft({
     ...gate.context,
     analytics: gate.analytics,
     checkInstead: gate.fallbackScreens,
     lesson: draft.lesson,
     model: gate.writerModel,
-    problems: first.blocking.map((problem) => ({
+    problems: [...first.blocking, ...droppedVisuals].map((problem) => ({
       ...problem,
       source: problem.source === "code" ? "check" : "review",
     })),

@@ -1385,6 +1385,51 @@ describe("short writing feedback", () => {
   const content = activityContentFixtures.shortWriting;
   const steps = [{ content, kind: "activity" as const }];
 
+  it.each([
+    "Durante a manutenção dos computadores, vamos conseguir acessar as pastas compartilhadas?",
+    "O acesso às pastas compartilhadas continuará disponível durante a manutenção?",
+  ])("acknowledges the completed revision without assigning it again: %s", async (message) => {
+    const criteria = [
+      { observed: "Você diz qual informação precisa.", suggestion: "Diga qual informação falta." },
+      { observed: "Você liga a dúvida à manutenção.", suggestion: "Mencione a manutenção." },
+    ];
+
+    const stretch =
+      "Experimente escrever a mesma dúvida como uma pergunta direta e compare as duas versões.";
+
+    const writing = { ...content, fields: { ...content.fields, criteria, stretch } };
+    const setup = await setupRun({ steps: [{ content: writing, kind: "activity" }] });
+    const stepId = stepOfKind(setup.steps, "activity").id;
+    const grade = typedGrade({ feedback: "", isCorrect: true, score: 1 });
+
+    vi.mocked(gradeTypedAnswer).mockImplementationOnce(async ({ keyPoints }) => ({
+      ...grade,
+      data: { ...grade.data, keyPoints: keyPoints.map((text) => ({ met: true, text })) },
+    }));
+
+    await expect(
+      check({
+        answer: writtenMessage(message),
+        attemptId: randomUUID(),
+        runId: setup.run.id,
+        stepId,
+      }),
+    ).resolves.toMatchObject({
+      result: {
+        readings: {
+          feedback: { observation: criteria[0]?.observed, suggestion: criteria[1]?.observed },
+        },
+      },
+      status: "checked",
+    });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        keyPoints: expect.arrayContaining([expect.stringContaining(stretch)]),
+      }),
+    );
+  });
+
   it("admits original work once, ignores the model’s verdict and wording, and reopens the same unscored result", async () => {
     const setup = await setupRun({ steps });
     const stepId = stepOfKind(setup.steps, "activity").id;
@@ -1466,7 +1511,12 @@ describe("short writing feedback", () => {
     await expect(prisma.attempt.count({ where: { stepId, userId } })).resolves.toBe(0);
 
     const revised = "Sam, can you send me the price list today?";
-    grade.data.keyPoints = grade.data.keyPoints.map((point) => ({ ...point, met: true }));
+
+    grade.data.keyPoints = [
+      ...grade.data.keyPoints.map((point) => ({ ...point, met: true })),
+      { met: false, text: content.fields.stretch },
+    ];
+
     vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(grade);
 
     const retry = {
