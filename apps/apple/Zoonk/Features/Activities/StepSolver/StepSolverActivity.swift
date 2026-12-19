@@ -3,10 +3,10 @@ import SwiftUI
 extension ActivityRenderer {
   static let stepSolver = ActivityRenderer(
     template: "stepSolver", badge: .always(.stepByStep),
-    grade: ActivityExpectedAnswer.grader(StepSolverFields.self) { $0.expected }
-  ) { context, fields in
-    StepSolverCanvas(fields: fields, context: context)
-  }
+    expected: { $0.expected },
+    canvas: { context, fields in
+      StepSolverCanvas(fields: fields, context: context)
+    })
 }
 
 struct StepSolverFields: Decodable, Hashable, Sendable {
@@ -135,6 +135,9 @@ private struct StepSolverCanvas: View {
     VStack(alignment: .leading, spacing: 16) {
       LessonRichText(fields.problem)
         .typeWeight(.medium)
+        .practiceProgress(
+          current,
+          failed: current < fields.steps.count && !(picks[fields.steps[current].id] ?? []).isEmpty)
 
       ForEach(Array(fields.steps.enumerated()), id: \.element.id) { index, step in
         stepView(step, index: index, current: current, maxValue: maxValue)

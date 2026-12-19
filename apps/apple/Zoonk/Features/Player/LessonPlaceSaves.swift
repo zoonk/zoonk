@@ -48,6 +48,28 @@ final class LessonPlaceSaves {
     }
   }
 
+  func restoring(_ server: LessonPlace?, order: [String]) -> LessonPlace? {
+    let local = pending.compactMap { entry -> LessonPlace? in
+      let place = entry.input.place
+      guard place.view == .exercise, place.draft != nil else { return nil }
+      guard let index = order.firstIndex(of: place.stepId) else { return nil }
+      if let server {
+        guard !server.atMap else { return nil }
+        if server.round == place.round && server.stepId == place.stepId {
+          guard server.view != .debrief,
+            (server.draft?.revision ?? 0) < (place.draft?.revision ?? 0)
+          else { return nil }
+        } else if server.round == 1
+          || (place.round != 1 && (order.firstIndex(of: server.stepId) ?? 0) > index)
+        {
+          return nil
+        }
+      }
+      return place
+    }.max { ($0.draft?.revision ?? 0) < ($1.draft?.revision ?? 0) }
+    return local ?? server
+  }
+
   func keep(_ place: LessonPlace, runId: String) {
     guard cache.session.authenticatedSession == identity else { return }
     let next = Pending(visit: visit, date: .now, input: .init(place: place, runId: runId))

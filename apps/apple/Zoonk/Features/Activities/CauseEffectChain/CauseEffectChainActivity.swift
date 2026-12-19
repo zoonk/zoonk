@@ -3,7 +3,7 @@ import SwiftUI
 extension ActivityRenderer {
   static let causeEffectChain = ActivityRenderer(
     template: "causeEffectChain",
-    grade: ActivityExpectedAnswer.grader(CauseEffectFields.self) { .links($0.expected) },
+    expected: { .links($0.expected) },
     explain: { (checked: ActivityChecked, fields: CauseEffectFields) in
       guard case .interaction = checked.content.check else { return nil }
       return AnyView(CauseEffectExplain(fields: fields, learnerLinks: checked.answer?.links ?? []))
@@ -15,7 +15,7 @@ extension ActivityRenderer {
 }
 
 struct CauseEffectFields: Decodable, Hashable, Sendable {
-  struct Link: Decodable, Hashable, Sendable {
+  struct Link: Codable, Hashable, Sendable {
     let from: String
     let to: String
     let why: String

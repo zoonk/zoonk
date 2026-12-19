@@ -3,10 +3,10 @@ import SwiftUI
 extension ActivityRenderer {
   static let sourceComparison = ActivityRenderer(
     template: "sourceComparison",
-    grade: ActivityExpectedAnswer.grader(SourceComparisonFields.self) { $0.expected }
-  ) { context, fields in
-    SourceComparisonCanvas(fields: fields, context: context)
-  }
+    expected: { $0.expected },
+    canvas: { context, fields in
+      SourceComparisonCanvas(fields: fields, context: context)
+    })
 }
 
 struct SourceComparisonFields: Decodable, Hashable, Sendable {

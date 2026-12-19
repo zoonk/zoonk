@@ -14,6 +14,9 @@ struct ShownVerdict: Equatable {
     if state.phase == .playing, state.isSelfCorrecting {
       self.init(step: step, answer: state.currentAnswer, result: nil, fixing: true)
     } else if state.phase == .feedback, let result = state.currentResult {
+      if case .activity(let content) = step.content, content.practice != nil, !result.checked {
+        return nil
+      }
       self.init(step: step, answer: state.currentAnswer, result: result, fixing: false)
     } else {
       return nil

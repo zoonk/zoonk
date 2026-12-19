@@ -106,6 +106,7 @@ private struct SQLPlaygroundCanvas: View {
   let context: ActivityCanvasContext
   let fields: SQLPlaygroundFields
 
+  @Environment(ActivityWork.self) private var work: ActivityWork?
   @Environment(CodeHints.self) private var hints: CodeHints?
   @ActivityState("toggled") private var toggled = false
   @State private var runner = CodeSQLRunner()
@@ -169,7 +170,7 @@ private struct SQLPlaygroundCanvas: View {
 
       if opensToAnswer || !query.isEmpty || revealed { editor }
 
-      CodeHintNote(checked: isChecked)
+      if !context.isPractice { CodeHintNote(checked: isChecked) }
 
       if showsSolution {
         if let result {
@@ -395,6 +396,9 @@ private struct SQLPlaygroundCanvas: View {
         queryRun = run
       }
       editorRun.show(ran: sql, current: query)
+      if !isStale, result.map(fields.expected.matches) != true, run != .unavailable {
+        work?.progress(0, failed: true)
+      }
       hints?.progress.finish(error: result == nil, matches: [])
       // A worker a timeout ended reloads sql.js on the next run, which can fail offline.
       if run == .unavailable {

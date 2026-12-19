@@ -3,7 +3,7 @@ import SwiftUI
 extension ActivityRenderer {
   static let argumentBuilder = ActivityRenderer(
     template: "argumentBuilder",
-    grade: ActivityExpectedAnswer.grader(ArgumentFields.self) { .selection($0.strongIds) },
+    expected: { .selection($0.strongIds) },
     explain: { (checked: ActivityChecked, fields: ArgumentFields) in
       AnyView(ArgumentBuilderExplain(fields: fields, ids: checked.answer?.ids ?? []))
     },

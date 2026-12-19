@@ -247,7 +247,7 @@ struct LessonStageView: View {
               Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(Self.verdictRise))
                 withAnimation(reduceMotion ? nil : .default) {
-                  if step.showsSortedBoard || shown?.isSolution == true {
+                  if step.practice != nil || step.showsSortedBoard || shown?.isSolution == true {
                     scroll.scrollTo(Self.screenId, anchor: .top)
                   } else {
                     scroll.scrollTo(ActivityStepView.answerId)
@@ -268,7 +268,7 @@ struct LessonStageView: View {
             }
           }
           .bottomBar(
-            note: checkNote ?? recordInBar.note
+            note: checkNote ?? recordInBar.note ?? state.practiceNote
               ?? (shown == nil ? nil : store.spokenDisputes[step.id]?.barNote),
             band: band(shown, step: step, explains: explains)
           ) {
@@ -326,12 +326,14 @@ struct LessonStageView: View {
       // A screen whose answer starts over (a missed question coming straight back) is made anew,
       // as another screen would be, so its canvas starts over too.
       .modifier(
-        LessonCodeHints(state: state, step: step, onShown: { store.usedHint(on: step.id) }) {
+        LessonCodeHints(
+          state: state, step: step, work: work, onShown: { store.usedHint(on: step.id) }
+        ) {
           request in
           await store.hint(stepId: step.id, request: request)
         }
       )
-      .id(reply?.partner ?? visit(step))
+      .id(reply?.partner ?? (visit(step) + (state.practiceView?.rawValue ?? "")))
       .announcesBuddyOffer(.misses, isShown: store.showsStruggleOffer)
       // A first miss's verdict leaves when the learner presses Try again or changes the answer,
       // which VoiceOver can't see: it hears this once, and Check is back.
@@ -490,6 +492,21 @@ struct LessonActionBar: View {
         }
       }
 
+      if state.practiceView == .exercise {
+        PracticeHintAction(
+          state: state, personal: state.personalHints,
+          visible: store.isVisible && !store.isAsking && store.explaining == nil,
+          next: store.showPracticeHint
+        ) {
+          store.select(.activity(.solution))
+          Task { await store.check(gradeActivity: activityGrade) }
+        }
+      }
+
+      if state.practiceView == .debrief, state.currentResult?.checked == true {
+        PracticeRetry(action: store.repeatPractice)
+      }
+
       if showsDontKnow {
         Button {
           store.dontKnow()
@@ -631,6 +648,13 @@ struct LessonActionBar: View {
       return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
     }
 
+    if state.practiceView == .bridge {
+      return PrimaryAction(
+        action: .continueLesson,
+        title: LocalizedStringResource(
+          "Start", table: "Player", comment: "Start the exercise after its introduction"))
+    }
+
     if step.isRead {
       if case .workedExample(let content) = step.content,
         (state.revealed[step.id] ?? 1) < content.steps.count
@@ -658,6 +682,10 @@ struct LessonActionBar: View {
   }
 
   private func checkTitle(_ step: LessonStep) -> LocalizedStringResource {
+    if case .activity(let content) = step.content, content.check.isExplore {
+      return LocalizedStringResource(
+        "See result", table: "Player", comment: "See how a completed plan turns out")
+    }
     if step.kind == .reply { return Self.sendTitle }
     if step.kind == .hook {
       return LocalizedStringResource(
@@ -708,6 +736,11 @@ extension LessonStep {
       return false
     }
 
+    if case .activity(let activity) = content, case .activity(let value) = answer,
+      activity.usesControls
+    {
+      return value.kind == "revealed" || activity.reading(value) != nil
+    }
     return switch answer {
     case .typedAnswer(let text), .spokenAnswer(let text):
       !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

@@ -3,7 +3,7 @@ import SwiftUI
 extension ActivityRenderer {
   static let categorize = ActivityRenderer(
     template: "categorize",
-    grade: ActivityExpectedAnswer.grader(CategorizeFields.self) { $0.expected },
+    expected: { $0.expected },
     explain: { (checked: ActivityChecked, fields: CategorizeFields) in
       guard !checked.isCorrect, case .assignment(let expected) = fields.expected else {
         return nil
