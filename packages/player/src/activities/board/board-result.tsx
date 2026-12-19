@@ -15,11 +15,21 @@ function BoardTitle({ days, id }: { days: number; id: string }) {
 }
 
 function boardResult({ fields }: ActivityContentFor<"board">) {
+  if ("mode" in fields) {
+    return;
+  }
+
   return { title: (id: string) => <BoardTitle id={id} days={fields.days} /> };
 }
 
 export const practice: ActivityPractice<"board"> = {
   distance: ({ fields }, answer) => {
+    if ("mode" in fields) {
+      return (
+        fields.cards.length - (answer?.kind === "assignment" ? Object.keys(answer.pairs).length : 0)
+      );
+    }
+
     const { day, previous } = submittedControls(answer) ?? {};
     return fields.days * (previous === undefined ? 2 : 1) - (day ?? 0);
   },

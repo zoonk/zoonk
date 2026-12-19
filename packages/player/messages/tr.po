@@ -583,6 +583,22 @@ msgctxt "cLnYrE"
 msgid "Advance one day"
 msgstr "Bir gün ilerle"
 
+#: src/activities/board/board-columns.tsx
+#: src/activities/map-explorer/region-practice.tsx
+#: src/activities/mark-text/mark-text-activity.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "mhiTW7"
+msgid "Correct answer"
+msgstr "Doğru cevap"
+
+#: src/activities/board/board-columns.tsx
+#: src/activities/timeline/timeline-event-card.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/components/fill-blank-step.tsx
+msgctxt "Ypr9T5"
+msgid "Incorrect"
+msgstr "Yanlış"
+
 #: src/activities/board/board-result.tsx
 msgctxt "FBHA1h"
 msgid "Finished in {days, plural, one {# day} other {# days}}"
@@ -1620,13 +1636,6 @@ msgstr "Bu harita gösterilemiyor. Sonraki ekrana geç."
 msgctxt "1nJY2_"
 msgid "Your answer"
 msgstr "Cevabın"
-
-#: src/activities/map-explorer/region-practice.tsx
-#: src/activities/mark-text/mark-text-activity.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "mhiTW7"
-msgid "Correct answer"
-msgstr "Doğru cevap"
 
 #. A place labeled on a map: use its usual name in your language.
 #: src/activities/map-explorer/use-base-map-words.ts
@@ -2875,13 +2884,6 @@ msgstr "{year}. Tahminin: {guess}"
 msgctxt "wordPlacementCorrect"
 msgid "Correct"
 msgstr "Doğru"
-
-#: src/activities/timeline/timeline-event-card.tsx
-#: src/components/arrange-words-answer-area.tsx
-#: src/components/fill-blank-step.tsx
-msgctxt "Ypr9T5"
-msgid "Incorrect"
-msgstr "Yanlış"
 
 #: src/activities/timeline/timeline-event-card.tsx
 msgctxt "fTQI64"

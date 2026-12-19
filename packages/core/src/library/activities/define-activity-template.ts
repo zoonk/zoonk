@@ -86,7 +86,7 @@ type ActivityTemplateHooks<TFields, T> = {
   verifyCheck?: (content: CheckContent<TFields>) => ActivityIssue[];
   readAnswer?: (fields: TFields, answer: ActivityAnswer) => Exploration<T> | null | undefined;
   read?: (fields: TFields, inputs: Readonly<Record<string, number>>) => Exploration<T> | null;
-  expected?: (fields: TFields) => ActivityExpectedAnswer | null;
+  expected?: (fields: TFields, submitted?: ActivityAnswer) => ActivityExpectedAnswer | null;
   formulas?: (fields: TFields) => ActivityFormula[];
   value?: (fields: TFields, target: ActivityCheckTarget) => number | null;
   verify?: (fields: TFields) => ActivityIssue[];
@@ -203,9 +203,12 @@ export function defineActivityTemplate<const TId extends string, TFields extends
     },
     choicesNeedValues: (input: unknown): boolean =>
       applyRule(choicesNeedValues, parseFields(input)),
-    computeExpected: (input: unknown): ActivityExpectedAnswer | null => {
+    computeExpected: (
+      input: unknown,
+      submitted?: ActivityAnswer,
+    ): ActivityExpectedAnswer | null => {
       const parsed = parseFields(input);
-      return parsed === null || !expected ? null : expected(parsed);
+      return parsed === null || !expected ? null : expected(parsed, submitted);
     },
     computeValue: (input: unknown, target: ActivityCheckTarget): number | null => {
       const parsed = parseFields(input);

@@ -583,6 +583,22 @@ msgctxt "cLnYrE"
 msgid "Advance one day"
 msgstr "Avanzar un día"
 
+#: src/activities/board/board-columns.tsx
+#: src/activities/map-explorer/region-practice.tsx
+#: src/activities/mark-text/mark-text-activity.tsx
+#: src/lesson/feedback/lesson-explain.tsx
+msgctxt "mhiTW7"
+msgid "Correct answer"
+msgstr "Respuesta correcta"
+
+#: src/activities/board/board-columns.tsx
+#: src/activities/timeline/timeline-event-card.tsx
+#: src/components/arrange-words-answer-area.tsx
+#: src/components/fill-blank-step.tsx
+msgctxt "Ypr9T5"
+msgid "Incorrect"
+msgstr "Incorrecto"
+
 #: src/activities/board/board-result.tsx
 msgctxt "FBHA1h"
 msgid "Finished in {days, plural, one {# day} other {# days}}"
@@ -1620,13 +1636,6 @@ msgstr "No se puede mostrar este mapa. Pasa a la siguiente pantalla."
 msgctxt "1nJY2_"
 msgid "Your answer"
 msgstr "Tu respuesta"
-
-#: src/activities/map-explorer/region-practice.tsx
-#: src/activities/mark-text/mark-text-activity.tsx
-#: src/lesson/feedback/lesson-explain.tsx
-msgctxt "mhiTW7"
-msgid "Correct answer"
-msgstr "Respuesta correcta"
 
 #. A place labeled on a map: use its usual name in your language.
 #: src/activities/map-explorer/use-base-map-words.ts
@@ -2875,13 +2884,6 @@ msgstr "{year}. Tu suposición: {guess}"
 msgctxt "wordPlacementCorrect"
 msgid "Correct"
 msgstr "Correcta"
-
-#: src/activities/timeline/timeline-event-card.tsx
-#: src/components/arrange-words-answer-area.tsx
-#: src/components/fill-blank-step.tsx
-msgctxt "Ypr9T5"
-msgid "Incorrect"
-msgstr "Incorrecto"
 
 #: src/activities/timeline/timeline-event-card.tsx
 msgctxt "fTQI64"

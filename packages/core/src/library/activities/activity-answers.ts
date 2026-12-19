@@ -87,7 +87,7 @@ export function checkActivityAnswer(content: ActivityStepContent, answer: Activi
     return matchActivityCredit(content, answer) !== null;
   }
 
-  const expected = template?.computeExpected(content.fields) ?? null;
+  const expected = template?.computeExpected(content.fields, answer) ?? null;
 
   const ordered = content.template === "keyboardFretboard" && isKeyboardMelody(content.fields);
 
