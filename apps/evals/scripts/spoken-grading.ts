@@ -1,6 +1,7 @@
 import { appendFile, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { routeEvalCalls } from "@/lib/eval-tier";
 import {
   REAL_VOICE_CASES,
   REAL_VOICE_DIR,
@@ -200,7 +201,7 @@ function describe(label: string, graded: GradedRun[]) {
       `  right readings heard as silence: ${share(clear.filter((run) => run.heardNothing).length, clear.length)}`,
       `  wrong words caught: ${share(wrongWords.filter(Boolean).length, wrongWords.length)}`,
       `  words flagged that were said right: ${flaggedRightWords.length}`,
-      `  wait: p50 ${seconds(ms, 0.5)}, p90 ${seconds(ms, 0.9)}`,
+      `  wait on flex, not the learner's: p50 ${seconds(ms, 0.5)}, p90 ${seconds(ms, 0.9)}`,
     ].join("\n"),
   );
 }
@@ -295,5 +296,6 @@ async function benchmark() {
 if (values["dry-run"]) {
   printCases();
 } else {
+  routeEvalCalls();
   await benchmark();
 }

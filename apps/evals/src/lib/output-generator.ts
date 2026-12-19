@@ -10,7 +10,7 @@ import { hash, hashJson } from "./comparisons/identity";
 import { settleWithCheckpoints } from "./concurrency";
 import { getFailedRunsCost, priceAtProductionTier } from "./cost";
 import { getImageRunsToReplace } from "./eval-runner";
-import { measuredTier, productionTier, runAtProductionTier } from "./eval-tier";
+import { isProductionWait, outputWait, runAtProductionTier } from "./eval-tier";
 import {
   type ModelConfig,
   assertTakesNewRuns,
@@ -303,11 +303,12 @@ function latencyRunsToReplace({
   model: ModelConfig;
   taskId: RegisteredTask["id"];
 }): Set<string> {
-  const production = productionTier({ modelId: model.gatewayModelId, taskId }) ?? "standard";
-
   return new Set(
     existingOutputs.outputs
-      .filter((entry) => measuredTier(entry.calls) !== production)
+      .filter(
+        (entry) =>
+          !isProductionWait(outputWait({ modelId: model.gatewayModelId, output: entry, taskId })),
+      )
       .map((entry) => entry.testCaseId),
   );
 }

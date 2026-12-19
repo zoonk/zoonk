@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import path from "node:path";
 import { promisify } from "node:util";
+import { logWarning } from "@zoonk/utils/logger";
 import { taskPromptFiles } from "./comparisons/generation-source";
 
 const run = promisify(execFile);
@@ -11,18 +12,34 @@ async function output(command: string, args: string[]): Promise<string> {
   return stdout.trim();
 }
 
-/** The open pull request's base, else main. */
-async function baseBranch(): Promise<string> {
-  const base = await output("gh", [
-    "pr",
-    "view",
-    "--json",
-    "baseRefName",
-    "-q",
-    ".baseRefName",
-  ]).catch(() => "");
+function stderrOf(error: unknown): string {
+  return error instanceof Error && "stderr" in error ? String(error.stderr) : "";
+}
 
-  return base || "main";
+/**
+ * The open pull request's base, else main. A lookup that fails for another reason stops the run,
+ * since guessing main would skip a stacked branch's base.
+ */
+async function baseBranch(): Promise<string> {
+  try {
+    return (
+      (await output("gh", ["pr", "view", "--json", "baseRefName", "-q", ".baseRefName"])) || "main"
+    );
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      logWarning("GitHub CLI isn't installed, so prompts are checked against origin/main.");
+      return "main";
+    }
+
+    if (stderrOf(error).includes("no pull requests found")) {
+      return "main";
+    }
+
+    throw new Error(
+      `Couldn't read this branch's pull request to check its prompts against the base: ${stderrOf(error).trim()}`,
+      { cause: error },
+    );
+  }
 }
 
 /**
@@ -43,6 +60,10 @@ export async function assertPromptsCurrent(taskIds: readonly string[]): Promise<
   const stale = await Promise.all(
     taskIds.map(async (taskId) => {
       const files = await taskPromptFiles(taskId);
+
+      if (files.length === 0) {
+        return null;
+      }
 
       const commits = await output("git", [
         "log",

@@ -26,7 +26,7 @@ import {
   formatFailureCounts,
   formatKeyFlaws,
 } from "@/lib/eval-summary";
-import { routeEvalCalls } from "@/lib/eval-tier";
+import { LATENCY_SAMPLE, routeEvalCalls } from "@/lib/eval-tier";
 import {
   formatDollars,
   formatLatencyBudget,
@@ -136,13 +136,6 @@ function parseLimitUsd(value: string | undefined): number {
 
   return limitUsd;
 }
-
-/**
- * Quality runs every case on flex. A latency sample needs few runs at the production tier: one
- * run of a case varied little from the next on saved runs, and only a model near the budget needs
- * more cases.
- */
-const LATENCY_SAMPLE = { cases: 10, runs: 1 };
 
 function defaultRuns({ latency }: { latency: boolean }): number {
   return latency ? LATENCY_SAMPLE.runs : RUNS_PER_TEST_CASE;

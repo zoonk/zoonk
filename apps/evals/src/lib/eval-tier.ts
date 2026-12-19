@@ -17,6 +17,12 @@ import { type ModelCall, type OutputEntry } from "./types";
  */
 const EVAL_SERVICE_TIER: ServiceTier = "flex";
 
+/**
+ * One run of a case varied little from the next on saved runs, and only a model near the budget
+ * needs more cases than this to settle it.
+ */
+export const LATENCY_SAMPLE = { cases: 10, runs: 1 };
+
 const latencySample = new AsyncLocalStorage<TaskId>();
 
 /** Runs `work` at the task's production tier, so its waits are the learner's. */
@@ -77,7 +83,7 @@ export function productionTier({ modelId, taskId }: { modelId: string; taskId: T
   });
 }
 
-export type MeasuredTier = "flex" | "priority" | "standard";
+type MeasuredTier = "flex" | "priority" | "standard";
 
 const SPEED: Record<MeasuredTier, number> = { flex: 0, priority: 2, standard: 1 };
 
@@ -86,42 +92,76 @@ function toMeasuredTier(tier: string | undefined): MeasuredTier {
 }
 
 /**
- * A run waits on its slowest call, so a single flex call makes it a flex wait. The gateway reports
- * no tier for a standard call, and outputs saved before calls were recorded ran at standard.
+ * What a run's wait says about the learner's. The run waits on its slowest call, so it's named by
+ * that call's tier. Each call is held against the tier production runs its own model at, since a
+ * model with no tiers (Anthropic's, a decision model) answers at standard in production too. The
+ * gateway reports no tier for a standard call, and a run saved before calls were recorded ran its
+ * model at standard.
  */
-export function measuredTier(calls: Pick<ModelCall, "serviceTier">[] | undefined): MeasuredTier {
-  const tiers = (calls ?? []).map((call) => toMeasuredTier(call.serviceTier));
-  return tiers.toSorted((a, b) => SPEED[a] - SPEED[b])[0] ?? "standard";
+export type RunWait = {
+  durationMs: number;
+  /** "unrecorded" for a sealed comparison slot that kept no calls. */
+  tier: MeasuredTier | "unrecorded";
+  /** No call ran faster than production runs it, so meeting a budget shows production meets it. */
+  provesMeet: boolean;
+  /** No call ran slower than production runs it, so missing a budget shows production misses it. */
+  provesMiss: boolean;
+};
+
+function runWait({
+  calls,
+  durationMs,
+  modelId,
+  taskId,
+}: {
+  calls: Pick<ModelCall, "modelId" | "serviceTier">[] | undefined;
+  durationMs: number;
+  modelId: string;
+  taskId: TaskId;
+}): RunWait {
+  const recorded = calls?.length ? calls : [{ modelId, serviceTier: undefined }];
+
+  const speeds = recorded.map((call) => ({
+    production: SPEED[toMeasuredTier(productionTier({ modelId: call.modelId, taskId }))],
+    served: SPEED[toMeasuredTier(call.serviceTier)],
+  }));
+
+  const slowest = recorded
+    .map((call) => toMeasuredTier(call.serviceTier))
+    .toSorted((a, b) => SPEED[a] - SPEED[b])[0];
+
+  return {
+    durationMs,
+    provesMeet: speeds.every(({ production, served }) => served <= production),
+    provesMiss: speeds.every(({ production, served }) => served >= production),
+    tier: slowest ?? "standard",
+  };
+}
+
+export function isProductionWait(wait: Pick<RunWait, "provesMeet" | "provesMiss">): boolean {
+  return wait.provesMeet && wait.provesMiss;
 }
 
 export type RunLatency = {
   p50: number;
   p95: number;
-  /** Unset when the waits were measured at the tier production runs the model at. */
-  measuredAt?: MeasuredTier | "mixed";
-  /** Whether a run at this tier meeting a budget shows the production run meets it too, and so for a miss. */
+  /** Unset when the waits were measured at the tiers production runs at. */
+  measuredAt?: RunWait["tier"] | "mixed";
   provesMeet: boolean;
   provesMiss: boolean;
 };
 
 /**
  * Waits measured at the production tier are the learner's, so they're used when there are any.
- * Otherwise the waits are a different tier's and say so: a slower tier's pass still shows the
- * production run meets a budget, and a faster tier's miss that it doesn't.
+ * Otherwise the waits are another tier's and say so: a slower tier's pass still shows production
+ * meets a budget, and a faster tier's miss that it doesn't.
  */
-export function summarizeRunLatency({
-  production,
-  runs,
-}: {
-  production: ServiceTier | undefined;
-  runs: { durationMs: number; tier: MeasuredTier }[];
-}): RunLatency | null {
+export function summarizeRunLatency(runs: RunWait[]): RunLatency | null {
   if (runs.length === 0) {
     return null;
   }
 
-  const target = toMeasuredTier(production);
-  const atProduction = runs.filter((run) => run.tier === target);
+  const atProduction = runs.filter((run) => isProductionWait(run));
 
   if (atProduction.length > 0) {
     return {
@@ -131,17 +171,24 @@ export function summarizeRunLatency({
     };
   }
 
-  const speeds = runs.map((run) => SPEED[run.tier]);
   const tiers = [...new Set(runs.map((run) => run.tier))];
 
   return {
     ...summarizeLatency(runs.map((run) => run.durationMs)),
     measuredAt: tiers.length === 1 ? tiers[0] : "mixed",
-    provesMeet: Math.max(...speeds) <= SPEED[target],
-    provesMiss: Math.min(...speeds) >= SPEED[target],
+    provesMeet: runs.every((run) => run.provesMeet),
+    provesMiss: runs.every((run) => run.provesMiss),
   };
 }
 
-export function outputLatency(output: Pick<OutputEntry, "calls" | "duration">) {
-  return { durationMs: output.duration, tier: measuredTier(output.calls) };
+export function outputWait({
+  modelId,
+  output,
+  taskId,
+}: {
+  modelId: string;
+  output: Pick<OutputEntry, "calls" | "duration">;
+  taskId: TaskId;
+}): RunWait {
+  return runWait({ calls: output.calls, durationMs: output.duration, modelId, taskId });
 }

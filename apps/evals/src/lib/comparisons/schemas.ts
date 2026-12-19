@@ -132,15 +132,24 @@ export const variantSchema = z.object({
 });
 export type Variant = z.infer<typeof variantSchema>;
 const slotSchema = z.object({
+  /** Priced at the tier production runs the model at, so both sides compare as a learner pays. */
   costUsd: z.number().nonnegative(),
   durationMs: z.number().nonnegative(),
   hash: digest,
-  /** The tier the wait was measured at; unset on slots sealed when evals ran at production's. */
-  latencyTier: z.enum(["flex", "priority", "standard"]).optional(),
   mediaType: z.literal("image/webp").optional(),
   reasoning: text.optional(),
+  /** What generating the slot paid, at the tier it ran at. */
+  spentUsd: z.number().nonnegative().optional(),
   systemPromptHash: digest.optional(),
   userPromptHash: digest,
+  /** How the wait compares with production's; unset on slots sealed when evals ran at its tier. */
+  wait: z
+    .object({
+      provesMeet: z.boolean(),
+      provesMiss: z.boolean(),
+      tier: z.enum(["flex", "priority", "standard", "unrecorded"]),
+    })
+    .optional(),
 });
 
 const selectionCase = z.object({

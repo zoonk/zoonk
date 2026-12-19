@@ -8,7 +8,7 @@ import {
   getRunCost,
   priceAtProductionTier,
 } from "./cost";
-import { type RunLatency, outputLatency, productionTier, summarizeRunLatency } from "./eval-tier";
+import { type RunLatency, outputWait, summarizeRunLatency } from "./eval-tier";
 import { average, sum } from "./math";
 import { getModelById } from "./models";
 import { type TaskEvalResults } from "./types";
@@ -84,10 +84,11 @@ export function getStatsFromResults({
       calls: evalResults.scoringCalls ?? results.flatMap((result) => result.judge ?? []),
       prices,
     }),
-    latency: summarizeRunLatency({
-      production: productionTier({ modelId: model.gatewayModelId, taskId: evalResults.taskId }),
-      runs: outputs.map((output) => outputLatency(output)),
-    }),
+    latency: summarizeRunLatency(
+      outputs.map((output) =>
+        outputWait({ modelId: model.gatewayModelId, output, taskId: evalResults.taskId }),
+      ),
+    ),
     runCost: sum(runCosts) + failedCost,
   };
 }

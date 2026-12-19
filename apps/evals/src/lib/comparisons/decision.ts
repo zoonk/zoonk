@@ -337,7 +337,7 @@ function assess(comparison: Comparison, cases: Cases, claims: Claims, rows: Deci
     );
   }
 
-  return assessEligibleChallenger({
+  const eligible = assessEligibleChallenger({
     cases,
     challenger,
     comparison,
@@ -347,6 +347,28 @@ function assess(comparison: Comparison, cases: Cases, claims: Claims, rows: Deci
     rules,
     unchecked,
   });
+
+  return eligible.choice.outcome !== "retain" && lacksLearnerWait({ challenger, manifest })
+    ? assessment(
+        result(
+          "insufficient evidence",
+          "The challenger's wait wasn't measured at the production tier. Start a new comparison that generates it, which samples the wait there.",
+        ),
+        hard,
+      )
+    : eligible;
+}
+
+/** A task that weighs the wait can't let a challenger win on a wait a learner never had. */
+function lacksLearnerWait({
+  challenger,
+  manifest,
+}: {
+  challenger: TableRow;
+  manifest: Comparison["manifest"];
+}) {
+  const weighsWait = Boolean(manifest.latencyBudget) || manifest.priorities.first === "latency";
+  return weighsWait && challenger.succeeded > 0 && challenger.p95 === null;
 }
 
 function missingMatchMatters({

@@ -1,7 +1,5 @@
-import { TASK_WAITS } from "@zoonk/ai/task-waits";
-import { productionTier, summarizeRunLatency } from "../eval-tier";
+import { summarizeRunLatency } from "../eval-tier";
 import { meetsLatencyBudget } from "../latency";
-import { getModelById } from "../models";
 import { checkCriteria, criterionWeight, hasBlockingCheck, hasCheckFailure } from "./check-policy";
 import { type Decision } from "./decision-schema";
 import { type caseVotes, opposite, sides, type verifiedClaims } from "./evidence";
@@ -55,11 +53,9 @@ export function deliveryTable(
       );
 
       const languagesByCase = new Map(cases.map((item) => [item.caseId, item.language]));
-      const production = sideProductionTier(comparison, subject);
 
       const delivery = measureDelivery({
         paired: Boolean(manifest.variants.incumbent),
-        production,
         runs: manifest.runsCompared,
         subject,
       });
@@ -74,7 +70,6 @@ export function deliveryTable(
             language,
             measureDelivery({
               paired: Boolean(manifest.variants.incumbent),
-              production,
               runs: measured,
               subject,
             }),
@@ -228,29 +223,17 @@ function checkFailures({
   });
 }
 
-/** The tier production runs the side's model at; unset for a model no longer listed. */
-function sideProductionTier(comparison: Comparison, subject: (typeof sides)[number]) {
-  const { taskId, variants } = comparison.manifest;
-  const model = getModelById(variants[subject]?.model ?? "");
-
-  return model && taskId in TASK_WAITS
-    ? productionTier({ modelId: model.gatewayModelId, taskId: taskId as keyof typeof TASK_WAITS })
-    : undefined;
-}
-
 /**
  * Waits measured at another tier than production's never stand in for the learner's, so p50 and
- * p95 stay unknown and only the budget check reads them. A slot sealed before slots named their
- * tier ran at production's.
+ * p95 stay unknown and only the budget check reads them. A slot sealed before slots recorded their
+ * wait ran at production's tier, and its decision replays as it was made.
  */
 function measureDelivery({
   paired,
-  production,
   runs,
   subject,
 }: {
   paired: boolean;
-  production: ReturnType<typeof sideProductionTier>;
   runs: Comparison["manifest"]["runsCompared"];
   subject: (typeof sides)[number];
 }) {
@@ -264,13 +247,12 @@ function measureDelivery({
 
   const cost = matched.reduce((sum, slot) => sum + slot.costUsd, failedCost);
 
-  const latency = summarizeRunLatency({
-    production,
-    runs: matched.map((slot) => ({
+  const latency = summarizeRunLatency(
+    matched.map((slot) => ({
       durationMs: slot.durationMs,
-      tier: slot.latencyTier ?? production ?? "standard",
+      ...(slot.wait ?? { provesMeet: true, provesMiss: true, tier: "standard" as const }),
     })),
-  });
+  );
 
   const learner = latency && !latency.measuredAt ? latency : null;
 
