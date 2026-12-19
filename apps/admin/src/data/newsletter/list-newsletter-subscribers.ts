@@ -64,23 +64,22 @@ export async function listNewsletterSubscribers({
 
 const EXPORT_BATCH_SIZE = 1000;
 
-const cachedExportBatch = cacheAdminData(
-  async (filters: NewsletterFilters, afterId: string | undefined) =>
-    prisma.newsletterSubscriber.findMany({
-      orderBy: { id: "asc" },
-      select: SUBSCRIBER_FIELDS,
-      take: EXPORT_BATCH_SIZE,
-      where: { ...getActiveSubscriberWhere(filters), ...(afterId && { id: { gt: afterId } }) },
-    }),
-);
-
-/** Every row the list shows across all its pages, read in id order a batch at a time. */
+/**
+ * Every row the list shows across all its pages, read in id order a batch at a time. It runs while
+ * the CSV streams, after the request's own scope has ended, so the export route checks staff access
+ * before it starts instead of each batch.
+ */
 export async function* readNewsletterSubscribersForExport(filters: NewsletterFilters) {
   let afterId: string | undefined;
 
   while (true) {
     // oxlint-disable-next-line no-await-in-loop -- each batch starts after the last one's id
-    const batch = await cachedExportBatch(filters, afterId);
+    const batch = await prisma.newsletterSubscriber.findMany({
+      orderBy: { id: "asc" },
+      select: SUBSCRIBER_FIELDS,
+      take: EXPORT_BATCH_SIZE,
+      where: { ...getActiveSubscriberWhere(filters), ...(afterId && { id: { gt: afterId } }) },
+    });
 
     yield* batch;
 
