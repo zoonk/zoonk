@@ -69,6 +69,7 @@ import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ExplainLine
 import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.LocalPracticeHelp
+import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.activities.jsonSaver
 import com.zoonk.android.feature.activities.rememberWorkText
@@ -101,6 +102,7 @@ import com.zoonk.api.models.TutorActivitySqlPlaygroundFields as SqlFields
 
 val sqlPlaygroundRenderer =
     ActivityRenderer(
+        practice = PracticeTool(sandbox = true),
         badge = { null },
         canvas = { SqlPlaygroundActivity(it) },
         showsData = { true },

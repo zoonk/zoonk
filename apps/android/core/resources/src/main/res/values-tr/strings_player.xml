@@ -16,6 +16,12 @@
   "player_back": "2cd980caf4c032575f9bdaeae3c55e77e04951cee34db17aa52873ccd2ac1915",
   "player_back_to_chapter": "c9fade0c18023a45274b8a3393927db3cce5cd16773ce3a2ca45aa4fa88b4006",
   "player_back_to_unit": "637faaea21a78bc36c210895c2b75cb9ac23815faa9d45e2ebf33ea8466d27f9",
+  "player_board_advance": "38a9d0ab197575dac53b3254474ff2e6e9042261541d7d52a261414946ea9488",
+  "player_board_cap": "9a1417164e04cd52e22eebda39d54e63a8fc2d5cdb19e1ff6d34a928755802f9",
+  "player_board_day": "5c77a9b4dc3c8bc317a89f6015ed2027a285b005f5b80fd948643a996b3587e5",
+  "player_board_finished": "936278ffee76376a1e0251f1776f93c6a60948c6422a421aa45084dbaf85cc81",
+  "player_board_limit": "f8048dc1895d34bad22a9477015926daf19e14897777a48610e62539512d016f",
+  "player_board_unlimited": "582455f79f336a9664536ff81cc9235fbc85d482edbd14101025e188d159a553",
   "player_build_my_plan": "e2f5c84df1374865b2f8687e948a634ba49b44f8c10118f37101b233fae7a595",
   "player_can_listen_now": "6614d8c1576f8bf40c94e21b8e72680895dfb1bb030e92b89a628020f12779de",
   "player_can_talk_now": "8155685cb2b5fd099f8e197264ebfed449d0e022ccdac3e1c5aeeb5599b52275",
@@ -347,4 +353,13 @@ Marks the learner's answer as wrong. -->
     <string name="player_remaining">Dağıtılacak %1$s kaldı.</string>
     <string name="player_over">Toplamı %1$s aştın.</string>
     <string name="player_full">Tamamını dağıttın.</string>
+    <string name="player_board_unlimited">Sınırsız</string>
+    <string name="player_board_limit">Sınır %1$d</string>
+    <string name="player_board_day">%1$d. gün / %2$d gün</string>
+    <string name="player_board_cap">“%1$s” sınırı</string>
+    <string name="player_board_advance">Bir gün ilerle</string>
+    <plurals name="player_board_finished">
+        <item quantity="one">%1$d günde tamamlananlar</item>
+        <item quantity="other">%1$d günde tamamlananlar</item>
+    </plurals>
 </resources>

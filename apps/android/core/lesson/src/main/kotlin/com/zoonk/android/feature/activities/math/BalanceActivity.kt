@@ -529,7 +529,7 @@ private fun DrawScope.drawPan(
     val layout = panLayout(pan, ITEMS_WIDTH)
     layout.bags.forEach { bag ->
         val corner = view.at(itemsLeft + bag.x, itemsBottom - bag.y)
-        translate(corner.x, corner.y) { scale(view.unit, Offset.Zero) { drawPath(BAG, colors.bag) } }
+        translate(corner.x, corner.y) { scale(view.unit, Offset.Zero) { drawPath(bagPath, colors.bag) } }
         centeredText(symbol, itemsLeft + bag.x + BAG_SYMBOL_X, itemsBottom - bag.y + BAG_SYMBOL_Y)
     }
     layout.blocks.forEach { block ->
@@ -585,10 +585,11 @@ private val HistorySaver =
         restore = { values -> values.chunked(PAN_VALUES).map { BalanceState(Pan(it[0], it[1]), Pan(it[2], it[3])) } },
     )
 
-private val BAG =
+private val bagPath by lazy {
     PathParser()
         .parsePathString("M13 2 H21 L19.5 8 C26 10 33 16 33 26 C33 37 26 43 17 43 C8 43 1 37 1 26 C1 16 8 10 14.5 8 Z")
         .toPath()
+}
 
 private const val PAN_VALUES = 4
 private const val TILT_MS = 500

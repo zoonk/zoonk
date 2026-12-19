@@ -2,6 +2,7 @@ package com.zoonk.android.feature.activities
 
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.ActivityFrame
+import com.zoonk.android.feature.player.steps.renderer
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityExpectedAnswer
@@ -118,11 +119,7 @@ fun linksAnswer(links: List<Pair<String, String>>): ActivityAnswer =
 val ActivityAnswer?.links: List<Pair<String, String>>? get() = (this as? LinksAnswerValue)?.value?.links?.map { it.from to it.to }
 
 val ActivityFrame.usesControls: Boolean get() =
-    template == "sheet" ||
-        (
-            practice != null && check is ActivityCheck.ActivityCheckNumericValue &&
-                template in setOf("formulaModel", "unitCircle", "distributionExplorer")
-        )
+    practice != null && check is ActivityCheck.ActivityCheckNumericValue && renderer?.practice?.numeric != null
 
 fun controlAnswer(values: Map<String, Double>): ActivityAnswer =
     InputsValue(

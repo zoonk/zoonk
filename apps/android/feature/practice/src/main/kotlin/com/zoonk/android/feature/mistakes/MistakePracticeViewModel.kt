@@ -25,6 +25,7 @@ import com.zoonk.android.feature.player.engine.nextDraft
 import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.practiceReady
 import com.zoonk.android.feature.player.engine.restorePractice
+import com.zoonk.android.feature.player.engine.retryAnswer
 import com.zoonk.android.feature.player.engine.showHint
 import com.zoonk.android.feature.player.language.sentText
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -487,12 +488,14 @@ class MistakePracticeViewModel(
         val lesson = state.lesson ?: return
         val step = lesson.currentStep ?: return
         if (step.practice == null || state.lessonGrade?.answerId == null || state.run.phase !is RunPhase.Checked) return
+        val retry = step.retryAnswer(lesson.answers[step.id])
         mutableState.value =
             state.copy(
                 run = state.run.copy(phase = RunPhase.Answering),
                 lesson =
                     lesson.copy(
-                        answers = emptyMap(),
+                        answers = if (retry == null) emptyMap() else mapOf(step.id to retry),
+                        practiceWork = emptyMap(),
                         results = emptyMap(),
                         revealed = emptyMap(),
                         rounds = mapOf(step.id to (lesson.rounds[step.id] ?: 0) + 1),

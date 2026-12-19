@@ -49,6 +49,7 @@ import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityPlot
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.controlAnswer
 import com.zoonk.android.feature.activities.controls
 import com.zoonk.android.feature.activities.geometry.UnitCircleAngle.FULL_TURN
@@ -75,6 +76,13 @@ import com.zoonk.api.models.TutorActivityUnitCircleFields.Show as Trig
 
 val unitCircleRenderer =
     ActivityRenderer(
+        practice =
+            PracticeTool(numeric = { content, inputs, output ->
+                val fields = (content as UnitCircleContent).value.fields
+                val angle = inputs["angle"] ?: fields.startAngle
+                val trig = fields.show.firstOrNull { it.value == output } ?: fields.show.first()
+                UnitCircleAngle.value(trig, if (fields.angleUnit.value == "degrees") angle else Math.toDegrees(angle))
+            }),
         badge = { ActivityBadge(R.string.activities_geometry_badge_turn_it, R.drawable.ic_rotate_right) },
         canvas = { UnitCircleActivity(it) },
     )

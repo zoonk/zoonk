@@ -41,6 +41,7 @@ import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.LocalAskSimpler
 import com.zoonk.android.feature.player.steps.StepActions
+import com.zoonk.android.feature.player.steps.renderer
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.BuddyLook
@@ -113,7 +114,10 @@ internal fun PracticeButton(
     val task = step.content as? StepContent.Activity ?: return
     val practice = step.practice ?: return
     val solution = (state.revealed[step.id] ?: 0) >= practice.hints.size
-    val sandbox = task.frame.template in setOf("codeRunner", "sqlPlayground")
+    val sandbox =
+        task.frame.renderer
+            ?.practice
+            ?.sandbox == true
     if (solution && (step.exploration || (sandbox && state.original == null && LocalExerciseHelp.current?.hints != null))) return
     OutlinedButton(onClick = {
         if (solution) {

@@ -1,25 +1,19 @@
 package com.zoonk.android.feature.player.engine
 
 import com.zoonk.android.feature.activities.code.isRevealed
-import com.zoonk.android.feature.activities.complete
 import com.zoonk.android.feature.activities.controls
-import com.zoonk.android.feature.activities.geometry.UnitCircleAngle
-import com.zoonk.android.feature.activities.math.Interval
-import com.zoonk.android.feature.activities.math.formulaValue
-import com.zoonk.android.feature.activities.math.percentBetween
 import com.zoonk.android.feature.activities.numericValue
-import com.zoonk.android.feature.activities.remaining
 import com.zoonk.android.feature.activities.usesControls
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.steps.renderer
 import com.zoonk.api.ApiRequestJson
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.PracticeDraft
 import kotlin.math.abs
-import com.zoonk.api.models.PlayableLibraryStepActivityContent as Canvas
 
 val LessonStep.practice get() = (content as? StepContent.Activity)?.frame?.practice
 val LessonStep.exploration get() = (content as? StepContent.Activity)?.frame?.check is ActivityCheck.ActivityCheckExploreValue
@@ -36,42 +30,29 @@ fun StepContent.Activity.practiceValue(answer: ActivityAnswer?): Double? {
     val numeric = (frame.check as? ActivityCheck.ActivityCheckNumericValue)?.value ?: return null
     if (!frame.usesControls) return answer.numericValue
     val inputs = answer.controls ?: if (answer == null) emptyMap() else return null
-    return when (val canvas = content) {
-        is Canvas.PlayableLibraryStepActivityContentFormulaModelValue -> {
-            val fields = canvas.value.fields
-            if (answer != null &&
-                inputs.keys != (fields.variables.map { it.name } + fields.events.orEmpty().map { it.name }).toSet()
-            ) {
-                return null
-            }
-            formulaValue(fields, inputs, numeric.output)
-        }
+    if (answer != null && inputs.isEmpty()) return null
+    return frame.renderer
+        ?.practice
+        ?.numeric
+        ?.invoke(content, inputs, numeric.output)
+}
 
-        is Canvas.PlayableLibraryStepActivityContentSheetValue -> {
-            inputs.values.singleOrNull()
-        }
-
-        is Canvas.PlayableLibraryStepActivityContentUnitCircleValue -> {
-            val fields = canvas.value.fields
-            val angle = inputs["angle"] ?: fields.startAngle
-            val trig = fields.show.firstOrNull { it.value == numeric.output } ?: fields.show.first()
-            UnitCircleAngle.value(trig, if (fields.angleUnit.value == "degrees") angle else Math.toDegrees(angle))
-        }
-
-        is Canvas.PlayableLibraryStepActivityContentDistributionExplorerValue -> {
-            val fields = canvas.value.fields
-            percentBetween(fields.distribution, Interval(inputs["from"] ?: fields.handles.from, inputs["to"] ?: fields.handles.to))
-        }
-
-        else -> {
-            null
-        }
-    }
+fun LessonStep.retryAnswer(answer: LessonAnswer?): LessonAnswer? {
+    val task = content as? StepContent.Activity ?: return null
+    val given = (answer as? LessonAnswer.Activity)?.answer ?: return null
+    return task.frame.renderer
+        ?.practice
+        ?.retry
+        ?.invoke(task.content, given)
+        ?.let(LessonAnswer::Activity)
 }
 
 internal fun StepContent.Activity.distance(answer: ActivityAnswer?): Double {
-    val sheet = (content as? Canvas.PlayableLibraryStepActivityContentSheetValue)?.value
-    if (sheet != null) return abs(sheet.fields.remaining(answer.controls.orEmpty()).toDouble())
+    frame.renderer
+        ?.practice
+        ?.read
+        ?.invoke(this, answer)
+        ?.let { return it.distance }
     val check = (frame.check as? ActivityCheck.ActivityCheckNumericValue)?.value ?: return Double.POSITIVE_INFINITY
     return practiceValue(answer)?.let { abs(it - check.answer) } ?: Double.POSITIVE_INFINITY
 }
@@ -80,8 +61,11 @@ fun LessonStep.practiceReady(answer: LessonAnswer?): Boolean {
     val task = content as? StepContent.Activity ?: return true
     val value = (answer as? LessonAnswer.Activity)?.answer ?: return false
     if (value.isRevealed) return !exploration
-    val sheet = (task.content as? Canvas.PlayableLibraryStepActivityContentSheetValue)?.value
-    if (sheet != null) return value.controls?.let(sheet.fields::complete) == true
+    task.frame.renderer
+        ?.practice
+        ?.read
+        ?.invoke(task, value)
+        ?.let { return it.ready }
     return task.frame.check !is ActivityCheck.ActivityCheckNumericValue || task.practiceValue(value) != null
 }
 

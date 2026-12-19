@@ -36,6 +36,7 @@ import com.zoonk.android.feature.activities.ActivityPlaceHandle
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityReadout
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.SnapRange
 import com.zoonk.android.feature.activities.activityCanvasColor
@@ -61,6 +62,11 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentDistributionExplor
 
 val distributionExplorerRenderer =
     ActivityRenderer(
+        practice =
+            PracticeTool(numeric = { content, inputs, _ ->
+                val fields = (content as DistributionExplorerContent).value.fields
+                percentBetween(fields.distribution, Interval(inputs["from"] ?: fields.handles.from, inputs["to"] ?: fields.handles.to))
+            }),
         badge = { null },
         canvas = { DistributionExplorerActivity(it) },
         showsData = { true },

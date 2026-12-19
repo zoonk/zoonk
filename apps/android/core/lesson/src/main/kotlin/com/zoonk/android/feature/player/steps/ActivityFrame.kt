@@ -22,6 +22,7 @@ import com.zoonk.android.feature.activities.LocalPracticeWork
 import com.zoonk.android.feature.activities.PracticeButton
 import com.zoonk.android.feature.activities.PracticeWork
 import com.zoonk.android.feature.activities.beforeAfterRenderer
+import com.zoonk.android.feature.activities.boardRenderer
 import com.zoonk.android.feature.activities.chartReaderRenderer
 import com.zoonk.android.feature.activities.choiceAnswer
 import com.zoonk.android.feature.activities.choiceId
@@ -52,9 +53,11 @@ import com.zoonk.android.feature.activities.patternTableRenderer
 import com.zoonk.android.feature.activities.reasoning.argumentBuilderRenderer
 import com.zoonk.android.feature.activities.reasoning.combinationGridRenderer
 import com.zoonk.android.feature.activities.reasoning.mapExplorerRenderer
+import com.zoonk.android.feature.activities.reasoning.markTextRenderer
 import com.zoonk.android.feature.activities.reasoning.sourceComparisonRenderer
 import com.zoonk.android.feature.activities.rememberPracticeHelp
 import com.zoonk.android.feature.activities.sheetRenderer
+import com.zoonk.android.feature.activities.shortWritingRenderer
 import com.zoonk.android.feature.activities.sorting.categorizeRenderer
 import com.zoonk.android.feature.activities.sorting.causeEffectChainRenderer
 import com.zoonk.android.feature.activities.sorting.labeledDiagramRenderer
@@ -112,6 +115,7 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "argumentBuilder" to argumentBuilderRenderer,
         "balance" to balanceRenderer,
         "beforeAfter" to beforeAfterRenderer,
+        "board" to boardRenderer,
         "categorize" to categorizeRenderer,
         "causeEffectChain" to causeEffectChainRenderer,
         "chartReader" to chartReaderRenderer,
@@ -127,6 +131,7 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "labeledDiagram" to labeledDiagramRenderer,
         "lineCrossing" to lineCrossingRenderer,
         "mapExplorer" to mapExplorerRenderer,
+        "markText" to markTextRenderer,
         "matchPairs" to matchPairsRenderer,
         "moleculeBuilder" to moleculeBuilderRenderer,
         "notationPlayer" to notationPlayerRenderer,
@@ -140,6 +145,7 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "sqlPlayground" to sqlPlaygroundRenderer,
         "stepSolver" to stepSolverRenderer,
         "sheet" to sheetRenderer,
+        "shortWriting" to shortWritingRenderer,
         "timeline" to timelineRenderer,
         "unitCircle" to unitCircleRenderer,
     )
@@ -151,7 +157,7 @@ internal val ActivityFrame.renderer: ActivityRenderer?
 val StepContent.Activity.isPlayable: Boolean
     get() =
         frame.check is ChoiceCheckValue || frame.check is NumericCheckValue ||
-            (frame.template != "mapExplorer" && frame.renderer != null)
+            frame.renderer != null
 
 /** Main's `ActivityStep`: the badge and prompt, the picture, the check and the template's canvas, then its own feedback. */
 @Composable
@@ -178,11 +184,7 @@ internal fun ActivityView(
     val onAnswerChange = { next: ActivityAnswer? -> if (!locked) actions.select(next?.let(LessonAnswer::Activity)) }
     val ownsAnswer = canvasOwnsAnswer(frame.template) || frame.usesControls
     val rounded = content.roundedAnswer
-    val numericQuestion =
-        (frame.check as? NumericCheckValue)?.value?.question?.takeIf {
-            frame.template == "guessReveal" ||
-                frame.template == "beforeAfter"
-        }
+    val numericQuestion = (frame.check as? NumericCheckValue)?.value?.question?.takeIf { renderer?.numericQuestionAsTitle == true }
     val check: @Composable () -> Unit = {
         if (!ownsAnswer) {
             ActivityCheckArea(
@@ -221,6 +223,7 @@ internal fun ActivityView(
             stepId = step.id,
             navigator = navigator,
             codeLanguage = content.codeLanguage,
+            readings = result?.readings,
         )
 
     // On a spread, a canvas the question asks about sits under its prompt; an interaction's canvas is the answer, so it stays
@@ -251,7 +254,7 @@ internal fun ActivityView(
                     when {
                         preview && practice != null -> practice.bridge.title
                         solution -> stringResource(R.string.activities_code_solution)
-                        step.exploration && result != null -> stringResource(R.string.player_full)
+                        step.exploration && result != null -> renderer?.practice?.title?.invoke(props) ?: frame.prompt
                         practice != null -> frame.prompt
                         else -> numericQuestion ?: frame.prompt
                     }
@@ -271,7 +274,7 @@ internal fun ActivityView(
 
         if (part.showsTurn) {
             // The question keeps one place as the book folds, so a number half typed stays as typed.
-            if (!canvasOnScreen && (!preview || frame.template in setOf("sheet", "formulaModel"))) canvas()
+            if (!canvasOnScreen && (!preview || renderer?.practice?.preview?.invoke(content.content) == true)) canvas()
             if (!preview) check()
             if (!preview && practice != null) {
                 if (result == null) {
@@ -302,10 +305,8 @@ internal fun ActivityView(
                             }
                         }
                     if (why != null && (!result.checked || result.feedback != why)) {
-                        RichText(
-                            why,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
+                        val explanation: @Composable () -> Unit = { RichText(why, style = MaterialTheme.typography.bodyLarge) }
+                        renderer?.practice?.feedback?.invoke(props, explanation) ?: explanation()
                     }
                     if (!state.notebook && !result.checked) {
                         OutlinedButton(onClick = actions::replay) { Text(stringResource(R.string.player_action_try_again)) }

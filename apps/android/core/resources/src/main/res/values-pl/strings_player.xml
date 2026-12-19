@@ -16,6 +16,12 @@
   "player_back": "4292461ad3103e83e79f61e9972b80dc8dc2d80adc4749cafbd4b961fbf1f6d6",
   "player_back_to_chapter": "50eeacee4b965022fb4402ea788bd942b12bd810a4cbf04ace297b4a519fda93",
   "player_back_to_unit": "52d85a2cf981e392a7ac01259db481425ee05487506f5038f83e4b285b475977",
+  "player_board_advance": "b4b036f01939b82295d1e80837579515d2af1c5bb36473c23de25c25ac6cd09c",
+  "player_board_cap": "c15f4ccd352a5f652a10b6945236f2303fc9cbdfcbfdca0f99ea5cbb0ece1102",
+  "player_board_day": "1f004b294bda3687f2af951dae797d1525409516de5dde27531e94b6dd292733",
+  "player_board_finished": "7f45cb763c932114741906863ee7e005700869daedcecfb4b3d1127ab1e24534",
+  "player_board_limit": "aa12763d3a4b2c28f632d77b8573f27ba27f151a5453ee71462e2550de837718",
+  "player_board_unlimited": "c9eda2e48d6dfcd9c15176671b6fb0020b41c9e2bda9332ce7c734831fbcf65d",
   "player_build_my_plan": "049a85b511b74455dbe98cc88cd280f5f6293a8d8e9fbb5a6e09f92c0615bd58",
   "player_can_listen_now": "b16c9d0ef510229b4af1220a047ed64b22bf914ed29ef1ef7ae6f8f71bfeb5dd",
   "player_can_talk_now": "5dacba1257cc6e024471bb3f1d93aaa312dfa7c39d1a14d07989b084ef9dd0cf",
@@ -359,4 +365,15 @@ Marks the learner's answer as wrong. -->
     <string name="player_remaining">Do rozdzielenia pozostało %1$s.</string>
     <string name="player_over">Przekraczasz sumę o %1$s.</string>
     <string name="player_full">Całość rozdzielona.</string>
+    <string name="player_board_unlimited">Bez limitu</string>
+    <string name="player_board_limit">Limit %1$d</string>
+    <string name="player_board_day">Dzień %1$d z %2$d</string>
+    <string name="player_board_cap">Limit w kolumnie „%1$s”</string>
+    <string name="player_board_advance">Przejdź o dzień dalej</string>
+    <plurals name="player_board_finished">
+        <item quantity="one">Ukończono w %1$d dzień</item>
+        <item quantity="few">Ukończono w %1$d dni</item>
+        <item quantity="many">Ukończono w %1$d dni</item>
+        <item quantity="other">Ukończono w %1$d dnia</item>
+    </plurals>
 </resources>

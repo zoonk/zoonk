@@ -16,6 +16,12 @@
   "player_back": "f8316b4205950cc8032be1d861aee7cd24e1b50fb37b30dade548034d6ff2f6b",
   "player_back_to_chapter": "8036bd30b88eaee506bdf10d6917d040bf9cc75eada0d1b65105057c6d5a8866",
   "player_back_to_unit": "e7b6438962d51467b8f5359cee1657de01bf0a82120cfa53eb904f52e8f4ed45",
+  "player_board_advance": "f0849b6dc0a46fcd4841c7a8444c46f80372660d09aa68c96af319a5c9f85c27",
+  "player_board_cap": "4338ab0e6bbae00ae5f545960f74e14944b1ab45c6e27fc114853e4becb67857",
+  "player_board_day": "a4b6a156875e7cab16801ceab8c74ce7755eebd0ab2151211293dc17c9094fae",
+  "player_board_finished": "6387a4e1e0e44d4a1bdea5093b693d60817fede6fc1099054b905a7e63c71c6a",
+  "player_board_limit": "ffcbc0d8369dda75d9cfe5718fd99dabce775d7b441aac7e9e5ee684961604a5",
+  "player_board_unlimited": "445bb724f27ee75571173a284f8c0e464b9c38ead4498e75b30971a7381a44bf",
   "player_build_my_plan": "c8951096e4400454a8cf2f6e52e90a48df8085425dde23a2da8b84e4a0beca7e",
   "player_can_listen_now": "0a3218c12e7f15b9ed333c93b491f74d48963f55d5ebda57a5c6bf198396d329",
   "player_can_talk_now": "efebcffb84a15cf3a327f4fdc118e3bfb380533e90ab8f1d561ecce7524a5274",
@@ -353,4 +359,14 @@ Marks the learner's answer as wrong. -->
     <string name="player_remaining">Falta dar destino a %1$s.</string>
     <string name="player_over">Você passou %1$s do total.</string>
     <string name="player_full">Você deu um destino a todo o valor.</string>
+    <string name="player_board_unlimited">Sem limite</string>
+    <string name="player_board_limit">Limite de %1$d</string>
+    <string name="player_board_day">Dia %1$d de %2$d</string>
+    <string name="player_board_cap">Limite em “%1$s”</string>
+    <string name="player_board_advance">Avançar um dia</string>
+    <plurals name="player_board_finished">
+        <item quantity="one">Concluído em %1$d dia</item>
+        <item quantity="many">Concluído em %1$d dias</item>
+        <item quantity="other">Concluído em %1$d dias</item>
+    </plurals>
 </resources>

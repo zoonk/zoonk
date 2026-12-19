@@ -16,6 +16,12 @@
   "player_back": "0b35ae88d3b6a0a2ce1d32955404917d15c29a252a2fdb181135bfa2f9ca0ae9",
   "player_back_to_chapter": "e42f1bc9d787999f980711b92845b5df766c8a04b0ebd269d2429d44ed5303e7",
   "player_back_to_unit": "bf95351079063f4273fee41fec9c3fd0409699c5fe977b6ce001fa4d2f4ef08f",
+  "player_board_advance": "d0f1b774c02b95d9f40667259541caebb486c3faf16c79a1897ec3811792eb92",
+  "player_board_cap": "a62dfe635dc6d7ef79877b5081db3e7fd034210119f2bd96b13ce3380930e398",
+  "player_board_day": "1d358593c01061abc70958a45629aa16a4e99a6b0107f829577d4eef4a7e0955",
+  "player_board_finished": "ad8c63181c03c66cbc9639cb80a10c7178481c148e3bf26dd10182362adead1e",
+  "player_board_limit": "0f6be3acec27eacef6b5941ac0f8909a109d41cea3e3d5e6ec1fe588a3c704f6",
+  "player_board_unlimited": "9c23fc353eeb9c26a036dfa9aacef10950d217f6e5383383de96bc714261e5ff",
   "player_build_my_plan": "dbc5c8cd601f1be6657e64906e4e34091972b8071ea09209b526008ddae9e92d",
   "player_can_listen_now": "2125df4649cdef3d052b79d5f83b7b55cf9920144986d8d4f0be95d3a7e8ce61",
   "player_can_talk_now": "e68e360b23136ebacedd8a083997354198b86b11875012be1c6a974a287a5b32",
@@ -341,4 +347,12 @@ Marks the learner's answer as wrong. -->
     <string name="player_remaining">あと%1$sを振り分けましょう。</string>
     <string name="player_over">合計を%1$s超えています。</string>
     <string name="player_full">すべて振り分けました。</string>
+    <string name="player_board_unlimited">上限なし</string>
+    <string name="player_board_limit">上限 %1$d</string>
+    <string name="player_board_day">%2$d日中%1$d日目</string>
+    <string name="player_board_cap">「%1$s」の上限</string>
+    <string name="player_board_advance">1日進める</string>
+    <plurals name="player_board_finished">
+        <item quantity="other">%1$d日間で完了した作業</item>
+    </plurals>
 </resources>

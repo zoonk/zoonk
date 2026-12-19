@@ -30,6 +30,7 @@ val guessRevealRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_badge_estimate_first, R.drawable.ic_target) },
         canvas = { GuessRevealActivity(it) },
+        numericQuestionAsTitle = true,
         showsData = { (it as GuessRevealContent).value.fields.truth is CitedTruth },
         explain = ActivityExplain { GuessRevealExplain(it) },
     )

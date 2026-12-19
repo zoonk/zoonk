@@ -26,6 +26,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -250,6 +251,18 @@ class BoardCheckKeepsPlaceTest(
                     "“${place.text.take(48)}” moved ${shift.roundToInt()}dp from ${place.top.roundToInt()}"
                 }
             }
+        if (template == "markText") {
+            val fields = ActivityFixtures.fields(fixture)
+            val excerpt = (fields.getValue("excerpt") as JsonPrimitive).content
+            val top = before.places.single { it.text == excerpt }.top
+            assertEquals(top, after.places.single { it.text == excerpt }.top, 1f)
+            val targets = (fields.getValue("passages") as JsonArray).mapNotNull { (it as JsonObject)["target"] as? JsonObject }
+            for (reason in texts(JsonArray(targets), "reason")) {
+                assertTrue(reason, after.places.any { reason in it.text && it.top > top })
+            }
+            assertEquals("$case, a miss, $sizeName", emptyList<String>(), moved)
+            return
+        }
         // Words a check adds go to the bar or to Explain, and what it takes away keeps its room, so the board keeps its size.
         val grown =
             before.ends.mapNotNull { (page, end) ->
