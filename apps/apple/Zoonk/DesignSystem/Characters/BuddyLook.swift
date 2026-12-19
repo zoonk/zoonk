@@ -50,6 +50,20 @@ struct BuddyLook: Equatable, Sendable {
   }
 }
 
+extension BuddyLook {
+  /// The look the buddy's tab drew last; nil when any part no longer names one.
+  init?(_ remembered: RememberedBuddyTab) {
+    guard let kind = BuddyKind(rawValue: remembered.kind),
+      let glasses = BuddyGlasses(rawValue: remembered.glasses),
+      let belt = ProgressBelt(rawValue: remembered.belt)
+    else {
+      return nil
+    }
+
+    self.init(kind: kind, glasses: glasses, belt: belt, energy: remembered.energy)
+  }
+}
+
 /// Brain Power only goes up, so belts never regress and neither does the buddy.
 enum BuddyStage: Int, Comparable, Sendable {
   case baby, young, adult

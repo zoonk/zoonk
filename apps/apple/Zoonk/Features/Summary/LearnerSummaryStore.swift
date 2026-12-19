@@ -32,14 +32,26 @@ final class LearnerSummaryStore {
     }
   }
 
+  /// Until the summary arrives, the tab draws the buddy it drew last, so its name and face never
+  /// change on launch.
   var buddyTabName: String {
-    summary.value?.buddyDisplayName ?? cache.session.rememberedBuddyTabName ?? BuddyKind.zu.name
+    summary.value?.buddyDisplayName ?? cache.session.rememberedBuddyTab?.name ?? BuddyKind.zu.name
   }
 
-  func rememberBuddyTabName() {
+  var buddyTabLook: BuddyLook {
+    summary.value?.buddy ?? cache.session.rememberedBuddyTab.flatMap(BuddyLook.init) ?? BuddyLook()
+  }
+
+  func rememberBuddyTab() {
     guard let summary = summary.value else { return }
 
-    cache.session.rememberBuddyTabName(summary.buddyDisplayName, accountID: summary.identity.userID)
+    let look = summary.buddy
+
+    cache.session.rememberBuddyTab(
+      RememberedBuddyTab(
+        name: summary.buddyDisplayName, kind: look.kind.rawValue, glasses: look.glasses.rawValue,
+        belt: look.belt.rawValue, energy: look.energy),
+      accountID: summary.identity.userID)
   }
 
   /// Run in a task keyed by `nextChangeAt`, so a newer summary reschedules it.

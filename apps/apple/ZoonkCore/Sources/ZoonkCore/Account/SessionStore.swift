@@ -87,18 +87,18 @@ public final class SessionStore {
     state.account
   }
 
-  public var rememberedBuddyTabName: String? {
+  public var rememberedBuddyTab: RememberedBuddyTab? {
     if let id = account?.user.id {
-      return buddyTabMemory?.name(for: id)
+      return buddyTabMemory?.tab(for: id)
     }
 
     let restoresStoredSession = restoringToken != nil || (!didRestore && hadStoredSessionAtLaunch)
-    return state == .restoring && restoresStoredSession ? buddyTabMemory?.lastName : nil
+    return state == .restoring && restoresStoredSession ? buddyTabMemory?.last : nil
   }
 
-  public func rememberBuddyTabName(_ name: String, accountID: String) {
+  public func rememberBuddyTab(_ tab: RememberedBuddyTab, accountID: String) {
     guard account?.user.id == accountID else { return }
-    buddyTabMemory?.remember(name, accountID: accountID)
+    buddyTabMemory?.remember(tab, accountID: accountID)
   }
 
   public var authenticatedSession: AuthenticatedSession? {

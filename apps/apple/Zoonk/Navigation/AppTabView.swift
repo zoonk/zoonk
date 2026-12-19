@@ -24,13 +24,13 @@ struct AppTabView: View {
       .onChange(of: session.account?.user.id) { previous, current in
         router.accountChanged(
           from: previous, to: current, guestID: guestID, isSigningIn: session.isWorking)
-        learner.rememberBuddyTabName()
+        learner.rememberBuddyTab()
       }
       .onChange(of: learner.summary.value, initial: true) { _, summary in
         if let identity = summary?.identity {
           guestID = identity.isAnonymous ? identity.userID : nil
         }
-        learner.rememberBuddyTabName()
+        learner.rememberBuddyTab()
       }
       .onChange(of: isStudyShown) {
         if !isStudyShown {
@@ -272,7 +272,7 @@ private struct BuddyTabIcon: View {
     let renderer = ImageRenderer(
       content: MissionsRing(done: missions.count(where: \.isDone), total: missions.count) {
         BuddyCharacter(
-          look: learner.summary.value?.buddy ?? BuddyLook(), expression: .happy, crop: .face
+          look: learner.buddyTabLook, expression: .happy, crop: .face
         )
         .frame(width: 22, height: 22)
       }
