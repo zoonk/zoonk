@@ -223,7 +223,7 @@ export async function loadVisitRuns({
 
   const runs = await prisma.learningEvent.findMany({
     orderBy: { startedAt: "asc" },
-    select: { contentIds: true, id: true, place: true, startedAt: true },
+    select: { contentIds: true, goalId: true, id: true, place: true, startedAt: true },
     where: {
       ...lessonRunsWhere({ lessonId, userId }),
       AND: [NOT_A_CAPSULE],

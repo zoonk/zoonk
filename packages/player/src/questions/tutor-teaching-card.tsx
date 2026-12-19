@@ -40,16 +40,6 @@ function useFormName(): (form: Form) => string {
 }
 
 function FigureFrame({ figure, labelId }: { figure: TutorFigureView; labelId: string }) {
-  const t = useExtracted();
-
-  if (figure.status === "failed") {
-    return (
-      <p className="px-4 text-sm" role="status">
-        {t("Something went wrong. Try again.")}
-      </p>
-    );
-  }
-
   const drawing = <TeachingDrawing form={figure.form} />;
 
   if (figure.status === "drawing" || !figure.content) {
@@ -65,15 +55,9 @@ function FigureFrame({ figure, labelId }: { figure: TutorFigureView; labelId: st
 
 function useStatusLine(status: TeachingChangeView["status"]): string | null {
   const t = useExtracted();
-  return status === "undone" ? t("Undone. Your lessons stay as they were.") : null;
+  return status === "undone" ? t("Undone.") : null;
 }
 
-/**
- * A change to how the goal's lessons teach: Apply, labeled with what it reaches, comes right under
- * the title so a phone reaches it without scrolling past the drawing of this screen in the new
- * form, which follows as its preview. Apply shows once the drawing passed its checks, and again
- * after Undo.
- */
 export function TutorTeachingCard({
   change,
   question,
@@ -86,7 +70,7 @@ export function TutorTeachingCard({
   const cardRef = useRef<HTMLElement>(null);
   const t = useExtracted();
   const formName = useFormName();
-  const applyLabel = t("Apply here and to next lessons");
+  const applyLabel = t("Prefer for explanations");
   const undoLabel = t("Undo");
   const statusLine = useStatusLine(change.status);
 
@@ -104,7 +88,7 @@ export function TutorTeachingCard({
         {figure ? formName(figure.form) : change.text}
       </h3>
 
-      <p className="text-sm">{change.text}</p>
+      {figure && <p className="text-sm">{change.text}</p>}
 
       <TeachingDecision
         applyLabel={applyLabel}
@@ -116,7 +100,7 @@ export function TutorTeachingCard({
 
       <StatusRegion className="text-muted-foreground text-sm">{statusLine}</StatusRegion>
 
-      {figure && (
+      {figure && figure.status !== "failed" && (
         <div className={DOCKED_BLEED_CLASS}>
           <FigureFrame figure={figure} labelId={titleId} />
         </div>

@@ -4,7 +4,10 @@ import {
   type AppliedFigure,
   type TeachingChangeAnswerView,
 } from "@zoonk/core/lesson-questions/teaching-change-contract";
-import { type ReactNode, createContext, useCallback, useState } from "react";
+import { type ReactNode, createContext, useCallback, useEffect, useState } from "react";
+import { type LessonPlayerAdapters } from "../lesson-player-types";
+
+const DRAWING_INTERVAL = 4000;
 
 export const AppliedFigures = createContext<AppliedFigure[]>([]);
 export const UpdateFigure = createContext<
@@ -14,31 +17,108 @@ export const UpdateFigure = createContext<
 export function AppliedFiguresProvider({
   children,
   initial,
+  pendingChangeId,
+  read,
+  started,
+  stepId,
 }: {
   children: ReactNode;
   initial?: AppliedFigure[];
+  pendingChangeId?: string;
+  read?: LessonPlayerAdapters["getLessonFigures"];
+  started: boolean;
+  stepId?: string;
 }) {
   const [figures, setFigures] = useState(initial ?? []);
+  const [pending, setPending] = useState(pendingChangeId);
 
-  const update = useCallback((stepId: string, { change, figure }: TeachingChangeAnswerView) => {
-    const changeId = change.id;
+  const [opened, setOpened] = useState({
+    pending,
+    ready: figures.some((item) => item.stepId === stepId),
+    stepId,
+  });
 
-    if (change.status === "undone") {
-      setFigures((saved) => saved.filter((item) => item.changeId !== changeId));
+  if (opened.stepId !== stepId) {
+    setOpened({ pending, ready: figures.some((item) => item.stepId === stepId), stepId });
+  }
+
+  useEffect(() => {
+    if (!stepId || !pending || !read || (!started && pending === pendingChangeId)) {
       return;
     }
 
-    if (change.status !== "applied" || !figure?.content) {
-      return;
+    let cancelled = false;
+    let remaining = 15;
+    let timer: ReturnType<typeof setTimeout>;
+
+    async function refresh() {
+      const fresh = await read?.().catch(() => null);
+
+      if (!fresh || cancelled) {
+        return;
+      }
+
+      setFigures(fresh.appliedFigures ?? []);
+      setPending(fresh.pendingChangeId);
+      remaining -= 1;
+
+      if (fresh.pendingChangeId && remaining > 0) {
+        timer = setTimeout(refresh, DRAWING_INTERVAL);
+      }
     }
 
-    const next = { changeId, content: figure.content, stepId } satisfies AppliedFigure;
-    setFigures((saved) => [next, ...saved.filter((item) => item.changeId !== changeId)]);
-  }, []);
+    timer = setTimeout(refresh, DRAWING_INTERVAL);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [pending, pendingChangeId, read, started, stepId]);
+
+  const update = useCallback(
+    (idOfRequest: string, { change, figure }: TeachingChangeAnswerView) => {
+      const changeId = change.id;
+
+      if (change.status === "undone") {
+        setPending((id) => (id === changeId ? undefined : id));
+        setFigures((saved) => saved.filter((item) => item.changeId !== changeId));
+        return;
+      }
+
+      if (change.status !== "applied") {
+        return;
+      }
+
+      setPending(changeId);
+
+      if (!figure?.content) {
+        setFigures([]);
+        return;
+      }
+
+      const next = {
+        changeId,
+        content: figure.content,
+        stepId: idOfRequest,
+      } satisfies AppliedFigure;
+
+      setFigures((saved) => [
+        next,
+        ...saved.filter((item) => item.stepId === idOfRequest && item.changeId !== changeId),
+      ]);
+
+      setOpened({ pending: changeId, ready: true, stepId: idOfRequest });
+    },
+    [],
+  );
+
+  const visible = opened.ready
+    ? figures
+    : figures.filter((item) => item.stepId !== stepId || item.changeId !== opened.pending);
 
   return (
     <UpdateFigure value={update}>
-      <AppliedFigures value={figures}>{children}</AppliedFigures>
+      <AppliedFigures value={visible}>{children}</AppliedFigures>
     </UpdateFigure>
   );
 }

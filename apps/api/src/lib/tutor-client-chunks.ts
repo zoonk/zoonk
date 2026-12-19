@@ -33,7 +33,9 @@ function toToolParts({
     return card
       ? [
           { data: card.change, type: LESSON_QUESTION_TEACHING_CHANGE_PART },
-          { data: card.figure, type: LESSON_QUESTION_FIGURE_PART },
+          ...(card.figure
+            ? [{ data: card.figure, type: LESSON_QUESTION_FIGURE_PART } satisfies UIMessageChunk]
+            : []),
         ]
       : [];
   }

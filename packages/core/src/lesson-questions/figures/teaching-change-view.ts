@@ -21,5 +21,14 @@ export function toTeachingChangeView({
   figure: TutorFigureView | null;
 }): TeachingChangeView {
   const { id, status, text } = change;
-  return { canApply: figure?.status === "ready" && figure.content !== null, id, status, text };
+
+  return {
+    canApply:
+      !figure ||
+      figure.status === "failed" ||
+      (figure.status === "ready" && figure.content !== null),
+    id,
+    status,
+    text,
+  };
 }

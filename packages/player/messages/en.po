@@ -1873,6 +1873,7 @@ msgid "Removed {atom}."
 msgstr "Removed {atom}."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "W-k6u9"
 msgid "Undone."
 msgstr "Undone."
@@ -4016,7 +4017,6 @@ msgid "We couldn’t send this question. Try again."
 msgstr "We couldn’t send this question. Try again."
 
 #: src/questions/lesson-question-errors.tsx
-#: src/questions/tutor-teaching-card.tsx
 msgctxt "3kJE8G"
 msgid "Something went wrong. Try again."
 msgstr "Something went wrong. Try again."
@@ -4343,14 +4343,9 @@ msgid "Worked steps"
 msgstr "Worked steps"
 
 #: src/questions/tutor-teaching-card.tsx
-msgctxt "lDAxhf"
-msgid "Undone. Your lessons stay as they were."
-msgstr "Undone. Your lessons stay as they were."
-
-#: src/questions/tutor-teaching-card.tsx
-msgctxt "M5LSLS"
-msgid "Apply here and to next lessons"
-msgstr "Apply here and to next lessons"
+msgctxt "pPo9Xq"
+msgid "Prefer for explanations"
+msgstr "Prefer for explanations"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

@@ -89,7 +89,6 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
     }),
     transaction.mistake.updateMany({ data: toAccount, where: fromGuest }),
     transaction.memoryFact.updateMany({ data: toAccount, where: fromGuest }),
-    transaction.tutorFigure.updateMany({ data: toAccount, where: fromGuest }),
     transaction.teachingChange.updateMany({ data: toAccount, where: fromGuest }),
     transaction.learnerSaying.updateMany({ data: toAccount, where: fromGuest }),
     transaction.$executeRaw`

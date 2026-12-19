@@ -220,6 +220,7 @@ export const playableLessonSchema = z.object({
   canDo: z.string().nullable().meta({ description: "What the learner will be able to do" }),
   chapter: lessonChapterSchema,
   level: z.enum(CourseLevel),
+  pendingChangeId: uuidSchema().optional(),
   skills: z.array(lessonSkillSchema),
   steps: z.array(playableStepSchema),
   summary: lessonMapSchema

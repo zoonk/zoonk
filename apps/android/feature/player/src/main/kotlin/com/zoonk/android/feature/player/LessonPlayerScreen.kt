@@ -561,8 +561,15 @@ fun LessonPlayer(
                 } else {
                     if (screen.showProgress) Segments(screen.segments, state)
                     // The player's number keys pick a screen's options (`handleKey`), so its options show their keys.
+                    val deferred =
+                        remember(screen.step?.id) {
+                            lesson.pendingChangeId?.takeUnless { lesson.appliedFigures.any { it.stepId.toString() == screen.step?.id } }
+                        }
+                    LaunchedEffect(lesson.pendingChangeId, screen.step?.id) {
+                        if (lesson.pendingChangeId != null) viewModel.followDrawings()
+                    }
                     CompositionLocalProvider(
-                        LocalAppliedFigures provides lesson.appliedFigures,
+                        LocalAppliedFigures provides lesson.appliedFigures.filterNot { it.changeId == deferred },
                         LocalAnswerArrives provides !state.reviewing,
                         LocalPrimaryFocus provides primaryFocus,
                         LocalAskSimpler provides

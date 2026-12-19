@@ -23,11 +23,10 @@ export const lessonQuestionResourceOmit = { contextSnapshot: true } as const;
 
 export const lessonQuestionResourceQuery = {
   include: {
-    figure: true,
     planChange: {
       include: { plan: { select: { goal: { select: changeGoalSelect }, version: true } } },
     },
-    teachingChange: true,
+    teachingChange: { include: { figure: true } },
   },
   omit: lessonQuestionResourceOmit,
 } as const;
@@ -38,7 +37,7 @@ export type LessonQuestionResourceSource = LessonQuestionGetPayload<{
   Partial<
     Pick<
       LessonQuestionGetPayload<typeof lessonQuestionResourceQuery>,
-      "figure" | "planChange" | "teachingChange"
+      "planChange" | "teachingChange"
     >
   >;
 
@@ -113,7 +112,7 @@ export async function toLessonQuestionResource(
   question: LessonQuestionResourceSource,
 ): Promise<LessonQuestionResource> {
   const { planChange } = question;
-  const figure = toTutorFigureView(question.figure ?? null);
+  const figure = toTutorFigureView(question.teachingChange?.figure ?? null);
 
   return {
     answer: question.answer,

@@ -15,7 +15,9 @@ import {
 export type ProposeTeachingChange = (input: {
   form: DrawnForm;
   sentence: string;
-}) => Promise<{ status: "proposed" | "notPossible" | "notQuoted" }>;
+}) => Promise<
+  { status: "proposed"; upcomingOnly: boolean } | { status: "notPossible" | "notQuoted" }
+>;
 
 const MAX_CHANGES = 10;
 
@@ -198,7 +200,7 @@ export function createCardTools({
     ...(proposeTeachingChange && {
       proposeTeachingChange: tool({
         description:
-          "Draw this lesson screen in the form requested by the learner. This creates a preview. Only the learner can apply it here and keep the request for this goal.",
+          "Offer the requested form for upcoming explanations in this goal. The learner decides whether to use it. The current screen stays unchanged for upcomingOnly.",
         execute: (input) => inTurn(() => proposeTeachingChange(input)),
         inputSchema: z.object({
           form: z.enum(DRAWN_FORMS),

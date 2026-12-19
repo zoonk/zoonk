@@ -1832,65 +1832,6 @@
         }
       }
     },
-    "Apply here and to next lessons" : {
-      "comment" : "Keeps this drawing on this lesson screen and the request for the goal.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hier und auf kommende Lektionen anwenden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aplicar aquí y a las próximas lecciones"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appliquer ici et aux prochaines leçons"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Applica a questa lezione e alle successive"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ここに適用し、次のレッスンにも反映"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "여기와 다음 레슨에 적용"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zastosuj tutaj i na kolejnych lekcjach"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aplicar aqui e às próximas aulas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu derse ve sonraki derslere uygula"
-          }
-        }
-      }
-    },
     "Ask %@" : {
       "localizations" : {
         "de" : {
@@ -8365,65 +8306,6 @@
         }
       }
     },
-    "Undone. Your lessons stay as they were." : {
-      "comment" : "The learner undid a change to how a lesson is shown.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rückgängig gemacht. Deine Lektionen bleiben, wie sie waren."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se deshizo el cambio. Tus lecciones siguen igual."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annulé. Tes leçons restent comme avant."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifica annullata. Le tue lezioni restano come prima."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "取り消しました。レッスンは変更前のままです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "되돌렸어요. 레슨은 이전 상태 그대로예요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cofnięto. Lekcje pozostają bez zmian."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desfeito. Suas aulas continuam como estavam."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geri alındı. Derslerin değişmeden kaldı."
-          }
-        }
-      }
-    },
     "Undone. Your plan is back as it was." : {
       "localizations" : {
         "de" : {
@@ -10228,6 +10110,12 @@
           }
         }
       }
+    },
+    "Prefer for explanations" : {
+      "comment" : "Keeps this drawing on this lesson screen and the request for the goal."
+    },
+    "Undone." : {
+      "comment" : "The learner undid a change to how a lesson is shown."
     }
   },
   "version" : "1.0"

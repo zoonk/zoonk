@@ -3,8 +3,6 @@ import { checkScreenFigure } from "@zoonk/ai/tasks/tutor/check-screen-figure";
 import { drawFigure } from "@zoonk/ai/tasks/tutor/draw-figure";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { toUsageClaimTarget } from "../../entitlements/_utils/usage-claim-target";
-import { claimUsageFor } from "../../entitlements/claim-usage";
 import { type ActivityIssue } from "../../library/activities/define-activity-template";
 import { type FigureContent } from "../teaching-change-contract";
 import { describeFigureAtStart } from "./figure-at-start";
@@ -41,28 +39,20 @@ function readScreen(content: unknown): { text: string; title: string | null } | 
 const stepSelect = {
   content: true,
   id: true,
-  lesson: { select: { language: true, title: true, visibility: true } },
+  lesson: { select: { language: true, ownerId: true, title: true } },
 } as const;
 
-async function readFigure(figureId: string) {
+async function readFigure(figureId: string, userId: string) {
   const figure = await prisma.tutorFigure.findUnique({
-    select: {
-      form: true,
-      question: { select: { teachingChange: true } },
-      status: true,
-      step: { select: stepSelect },
-      userId: true,
-    },
+    select: { form: true, status: true, step: { select: stepSelect } },
     where: { id: figureId },
   });
 
-  const change = figure?.question.teachingChange;
-
-  if (!figure?.step || !change || figure.status !== "drawing" || !isDrawnForm(figure.form)) {
+  if (!figure?.step || figure.status !== "drawing" || !isDrawnForm(figure.form)) {
     return null;
   }
 
-  const { step, userId, form } = figure;
+  const { step, form } = figure;
   const screen = readScreen(step.content);
 
   if (!screen) {
@@ -70,39 +60,36 @@ async function readFigure(figureId: string) {
   }
 
   return {
-    analytics: { contentScope: "personal" as const, distinctId: userId, goalId: change.goalId },
-    brief: change.text,
+    analytics: {
+      contentScope: step.lesson.ownerId ? ("personal" as const) : ("shared" as const),
+      distinctId: userId,
+    },
     form,
     language: step.lesson.language,
     screen,
     step,
-    userId,
   };
 }
 export async function drawTutorFigure({
   figureId,
+  userId,
   earlier,
 }: {
   figureId: string;
+  userId: string;
   earlier?: { fields: unknown; problems: ActivityIssue[] };
 }): Promise<FigureTry> {
-  const figure = await readFigure(figureId);
+  const figure = await readFigure(figureId, userId);
 
   if (!figure) {
     return { status: "gone" };
   }
 
-  const { analytics, brief, form, language, screen, step, userId } = figure;
-  const targetId = toUsageClaimTarget(`tutor-figure:${figureId}`);
-  const claim = await claimUsageFor({ kind: "assist", targetId, userId });
-
-  if (claim.status !== "allowed") {
-    return { status: "gone" };
-  }
+  const { analytics, form, language, screen, step } = figure;
 
   const { data, provenance } = await drawFigure({
     analytics,
-    brief,
+    brief: form,
     earlier: earlier?.fields,
     language,
     lessonTitle: step.lesson.title,
@@ -163,12 +150,14 @@ export async function finishTutorFigure({
 
 export async function checkTutorFigure({
   figureId,
+  userId,
   drawn,
 }: {
   figureId: string;
+  userId: string;
   drawn: Extract<FigureTry, { status: "valid" }>;
 }): Promise<FigureTry> {
-  const figure = await readFigure(figureId);
+  const figure = await readFigure(figureId, userId);
 
   if (!figure) {
     return { status: "gone" };

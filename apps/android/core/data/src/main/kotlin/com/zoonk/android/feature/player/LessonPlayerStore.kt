@@ -311,15 +311,25 @@ class LessonPlayerStore(
         val current = resource.state.value.value as? LessonLoad.Ready ?: return null
         val lesson = current.lesson
         val change = decision.change
-        val kept = lesson.appliedFigures.filterNot { it.changeId == change.id }
-        val figures =
+        val updated =
             if (change.status == TeachingChange.Status.APPLIED) {
-                val applied = AppliedFigure(change.id, decision.figure.content ?: return null, UUID.fromString(stepId))
-                listOf(applied) + kept
+                val figure = decision.figure?.content?.let { AppliedFigure(change.id, it, UUID.fromString(stepId)) }
+                lesson.copy(
+                    appliedFigures =
+                        listOfNotNull(figure) + lesson.appliedFigures.filter { it.stepId.toString() == stepId && it.changeId != change.id },
+                    pendingChangeId = change.id,
+                )
             } else {
-                kept
+                lesson.copy(
+                    appliedFigures = lesson.appliedFigures.filterNot { it.changeId == change.id },
+                    pendingChangeId =
+                        lesson.pendingChangeId?.takeUnless {
+                            it ==
+                                change.id
+                        },
+                )
             }
-        return resource.replacing(current.copy(lesson = lesson.copy(appliedFigures = figures)))
+        return resource.replacing(current.copy(lesson = updated))
     }
 
     /** The learner's own example on an explanation screen; empty when none fits or none is written yet. */

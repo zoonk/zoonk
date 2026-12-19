@@ -50,8 +50,18 @@ class AppliedDrawingTest {
             val apply = TeachingChangeDecisionInput(TeachingChangeDecisionInput.Status.APPLIED)
             store.decideTeachingChange(key, card, apply)
             assertEquals(listOf(AppliedFigure(request.id, content, step), original), figures())
+            assertEquals(request.id, (resource.state.value.value as LessonLoad.Ready).lesson.pendingChangeId)
             store.decideTeachingChange(key, card, TeachingChangeDecisionInput(TeachingChangeDecisionInput.Status.UNDONE))
             assertEquals(listOf(original), figures())
+
+            val check = TutorThreadKey.Step(LESSON_ID, UUID.randomUUID().toString())
+            val preference = card.copy(figure = null)
+            store.threads[check].replace(TutorThread.Empty.copy(turns = listOf(preference)))
+            api.teachingDecision = { _, _ -> TeachingChangeDecision(request.copy(status = TeachingChange.Status.APPLIED), null) }
+            store.decideTeachingChange(check, preference, apply)
+            assertEquals(emptyList<AppliedFigure>(), figures())
+            assertEquals(request.id, (resource.state.value.value as LessonLoad.Ready).lesson.pendingChangeId)
+
             api.teachingDecision = { _, _ ->
                 session.session = AuthenticatedSession("bia", "token-b", "local-b")
                 resource.replace(LessonLoad.Ready(playable(emptyList())))

@@ -21,6 +21,7 @@ struct PlayableLesson: Hashable, Sendable {
   /// also offers to say why they're studying it.
   var tutorAsksWhy = false
   var appliedFigures: [Components.Schemas.AppliedFigure] = []
+  var pendingChangeId: String? = nil
 }
 
 private func lessonRunAnswer(_ answer: Components.Schemas.LibraryLessonRunAnswer) -> LessonRunAnswer
@@ -55,7 +56,12 @@ extension LessonLoad {
     guard case .ready(var lesson) = self else { return self }
     let id = answer.change.id
     lesson.appliedFigures.removeAll { $0.changeId == id }
-    if answer.change.status == .applied, let content = answer.figure.content?.value1 {
+    if lesson.pendingChangeId == id { lesson.pendingChangeId = nil }
+    if answer.change.status == .applied {
+      lesson.appliedFigures.removeAll { $0.stepId != stepId }
+      lesson.pendingChangeId = id
+    }
+    if answer.change.status == .applied, let content = answer.figure?.value1.content?.value1 {
       lesson.appliedFigures.insert(.init(changeId: id, content: content, stepId: stepId), at: 0)
     }
     return .ready(lesson)
@@ -162,7 +168,8 @@ struct LessonPlayerAPI: Sendable {
             scripts: ReadingScripts(
               language: lesson.targetLanguage, current: lesson.readingScript?.value1,
               choices: lesson.scriptChoices),
-            tutorAsksWhy: ready.goalConnection != nil, appliedFigures: lesson.appliedFigures ?? []))
+            tutorAsksWhy: ready.goalConnection != nil, appliedFigures: lesson.appliedFigures ?? [],
+            pendingChangeId: lesson.pendingChangeId))
       case .PlayableLibraryLessonResponseNotGenerated(let outline):
         let lesson = outline.lesson
         return .notGenerated(

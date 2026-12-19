@@ -65,7 +65,7 @@ final class LessonPlayerDependencies {
           id: lesson.id, title: host.title, language: lesson.language,
           targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapterTitle,
           steps: host.steps, summary: lesson.summary, tutorSuggestions: lesson.tutorSuggestions,
-          appliedFigures: lesson.appliedFigures))
+          appliedFigures: lesson.appliedFigures, pendingChangeId: lesson.pendingChangeId))
     }
     lessons[key] = lesson
     return lesson
@@ -258,6 +258,9 @@ private struct LessonPlayerContent: View {
 
       store.playable = activityRenderers.playable
       await store.load()
+    }
+    .task(id: [store.pendingChangeId, store.state?.currentStep?.id]) {
+      await store.followDrawings()
     }
     // Per opening: a lesson written on the learner's tap opens after `load()` has returned.
     .task(id: store.openedAt) {

@@ -1,37 +1,60 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { readActiveGoal } from "../../learner/facts/learning-profile";
+import { readOpenedLessonGoal } from "../../learner/facts/lesson-progress-runs";
 import { type AppliedFigure } from "../teaching-change-contract";
+import { isDrawnForm } from "./figure-template";
 import { toTutorFigureView } from "./teaching-change-view";
 
+export async function preferredForm(db: TransactionClient, goalId: string, userId: string) {
+  const change = await db.teachingChange.findFirst({
+    orderBy: [{ decidedAt: "desc" }, { id: "desc" }],
+    select: { form: true, id: true },
+    where: { goalId, saying: { removedAt: null, userId }, status: "applied", userId },
+  });
+
+  return change && isDrawnForm(change.form) ? { form: change.form, id: change.id } : null;
+}
+
 export async function appliedFigures({
+  lessonId,
   stepIds,
   userId,
 }: {
+  lessonId: string;
   stepIds: string[];
   userId: string;
-}): Promise<AppliedFigure[]> {
-  const goal = await readActiveGoal(userId);
-
-  if (!goal) {
-    return [];
+}): Promise<{ appliedFigures?: AppliedFigure[]; pendingChangeId?: string }> {
+  if (stepIds.length === 0) {
+    return {};
   }
 
-  const changes = await prisma.teachingChange.findMany({
-    orderBy: [{ decidedAt: "desc" }, { id: "desc" }],
-    select: { id: true, question: { select: { figure: true } } },
-    where: {
-      goalId: goal.id,
-      question: { figure: { status: "ready", stepId: { in: stepIds }, userId } },
-      saying: { removedAt: null, userId },
-      status: "applied",
-      userId,
-    },
+  const opened = await readOpenedLessonGoal(userId, lessonId);
+  const active = opened ? null : await readActiveGoal(userId);
+  const goalId = opened ?? active?.id;
+
+  const change = goalId && (await preferredForm(prisma, goalId, userId));
+
+  if (!change) {
+    return {};
+  }
+
+  const rows = await prisma.tutorFigure.findMany({
+    where: { form: change.form, stepId: { in: stepIds } },
   });
 
-  return changes.flatMap(({ id, question }) => {
-    const stepId = question.figure?.stepId;
-    const figure = toTutorFigureView(question.figure);
-    return stepId && figure?.content ? [{ changeId: id, content: figure.content, stepId }] : [];
+  const figures = rows.flatMap((row) => {
+    const figure = toTutorFigureView(row);
+
+    return figure?.content
+      ? [{ changeId: change.id, content: figure.content, stepId: row.stepId }]
+      : [];
   });
+
+  return {
+    ...(figures.length > 0 && { appliedFigures: figures }),
+    ...(rows.length < stepIds.length || rows.some((row) => row.status === "drawing")
+      ? { pendingChangeId: change.id }
+      : {}),
+  };
 }

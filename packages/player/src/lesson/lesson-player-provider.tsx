@@ -317,8 +317,10 @@ export function LessonPlayerProvider({
     <LessonPlayerConfigContext value={config}>
       <LessonPlayerRuntimeContext value={presented}>
         <LessonPlayerServices
-          figures={lesson.appliedFigures}
-          getLessonPictures={adapters.getLessonPictures}
+          lesson={lesson}
+          adapters={adapters}
+          started={state.run.status === "started" || Boolean(place) || resume.length > 0}
+          stepId={screen.step?.id}
           onPicturesLost={actions.skipSteps}
           steps={pictureSteps}
           tutor={tutor}

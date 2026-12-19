@@ -17,7 +17,7 @@ export async function readLessonPreferences({
     select: {
       teachingChanges: {
         orderBy: [{ decidedAt: "desc" }, { id: "desc" }],
-        select: { question: { select: { figure: { select: { form: true } } } } },
+        select: { form: true },
         take: 1,
         where: { status: "applied", userId },
       },
@@ -28,10 +28,7 @@ export async function readLessonPreferences({
   });
 
   return sayings
-    .map(({ teachingChanges, text }) => ({
-      form: teachingChanges[0]?.question.figure?.form ?? null,
-      text,
-    }))
+    .map(({ teachingChanges, text }) => ({ form: teachingChanges[0]?.form ?? null, text }))
     .toReversed();
 }
 

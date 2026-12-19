@@ -413,7 +413,7 @@ class TutorViewModel internal constructor(
                 }
 
                 TeachingChange.Status.PROPOSED, TeachingChange.Status.UNDONE -> {
-                    if (!change.canApply || turn.figure?.status != TutorFigure.Status.READY) return
+                    if (!change.canApply) return
                     TeachingChangeDecisionInput.Status.APPLIED
                 }
 

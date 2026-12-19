@@ -1,12 +1,12 @@
 import "server-only";
 import { type ProposeTeachingChange } from "@zoonk/ai/tasks/tutor/goal-tutor-cards";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { getSession } from "../../users/get-session";
 import { findAnsweringQuestion } from "../_utils/answering-question";
 import { findQuotedSentence } from "../_utils/quoted-sentence";
 import { type TeachingChangeAnswerView } from "../teaching-change-contract";
+import { claimFigures } from "./claim-figures";
 import { toTeachingChangeView, toTutorFigureView } from "./teaching-change-view";
 
 type Proposal =
@@ -46,7 +46,7 @@ export async function proposeTeachingChange({
 
   return writeLearnerChange<Proposal>({ userId }, async (tx) => {
     const current = await tx.lessonQuestion.findFirst({
-      select: { figure: true, teachingChange: true },
+      select: { teachingChange: { include: { figure: true } } },
       where: {
         generationRevision: revision,
         goalId,
@@ -57,38 +57,38 @@ export async function proposeTeachingChange({
     });
 
     const step = await tx.step.findFirst({
-      select: { id: true },
-      where: { ...CURRENT_STEPS, id: stepId, kind: "explanation" },
+      select: { kind: true },
+      where: { ...CURRENT_STEPS, id: stepId },
     });
 
     if (!current || !step) {
       return unchanged({ status: "notPossible" as const });
     }
 
-    const existing = toTutorFigureView(current.figure);
+    const existing = current.teachingChange;
+    const preview = step.kind === "explanation";
 
-    if (existing && current.teachingChange) {
-      const change = toTeachingChangeView({ change: current.teachingChange, figure: existing });
-      return unchanged({ card: { change, figure: existing }, status: "proposed" as const });
+    if (!existing && preview) {
+      await claimFigures({ form, stepIds: [stepId], tx, userId });
     }
 
-    const saved = await tx.teachingChange.create({ data: { goalId, questionId, text, userId } });
-    const row = await tx.tutorFigure.create({ data: { form, questionId, stepId, userId } });
-    const figure = toTutorFigureView(row);
+    const saved =
+      existing ??
+      (await tx.teachingChange.create({
+        data: {
+          ...(preview && { figure: { connect: { stepId_form: { form, stepId } } } }),
+          form,
+          goal: { connect: { id: goalId } },
+          question: { connect: { id: questionId } },
+          text,
+          user: { connect: { id: userId } },
+        },
+        include: { figure: true },
+      }));
 
-    if (!figure) {
-      throw new Error("Missing drawing");
-    }
-
-    await oweFollowUps({
-      db: tx,
-      followUps: [{ input: { figureId: row.id }, kind: "drawTutorFigure" }],
-      userId,
-    });
-
-    return {
-      card: { change: toTeachingChangeView({ change: saved, figure }), figure },
-      status: "proposed" as const,
-    };
+    const figure = toTutorFigureView(saved.figure);
+    const card = { change: toTeachingChangeView({ change: saved, figure }), figure };
+    const result = { card, status: "proposed" as const };
+    return existing ? unchanged(result) : result;
   });
 }
