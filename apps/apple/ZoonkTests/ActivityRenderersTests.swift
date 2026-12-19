@@ -424,6 +424,32 @@ final class ActivityRenderersTests: XCTestCase {
     XCTAssertFalse(grade(.sourceComparison, sources, .selection(["p1"])))
   }
 
+  func testRepeatedPassagesUseTheRequestedOccurrenceAndRequireDistinctMarks() throws {
+    let parts = ExcerptSegment.split(
+      "Here the birds whisper.\nThere the birds sing.",
+      passages: [
+        .init(id: "second", isTarget: true, text: "birds", occurrence: 2)
+      ])
+    XCTAssertEqual(parts.first?.text, "Here the birds whisper.\nThere the ")
+    XCTAssertEqual(parts.last?.text, " sing.")
+    let poem = try content(
+      #"""
+      {"template":"markText","prompt":"Find the two places.",
+       "practice":{"bridge":{"title":"Two places","text":"Read."},"hints":[]},
+       "check":{"kind":"interaction","explanation":"They point to different places."},
+       "fields":{"excerpt":"Here the birds whisper.\nThere the birds sing.",
+         "passages":[{"id":"a","text":"Here","target":{"reason":"Near"}},
+           {"id":"b","text":"whisper"},{"id":"c","text":"There","target":{"reason":"Far"}},
+           {"id":"d","text":"sing"}]}}
+      """#)
+    let tool = try XCTUnwrap(poem.tool)
+    XCTAssertFalse(tool.complete(.selection(["a", "a"])))
+    XCTAssertFalse(tool.complete(.selection(["a", "b", "c"])))
+    XCTAssertTrue(tool.complete(.selection(["a", "d"])))
+    XCTAssertFalse(grade(.markText, poem, .selection(["a", "d"])))
+    XCTAssertTrue(grade(.markText, poem, .selection(["c", "a"])))
+  }
+
   func testSplitsAnExcerptIntoTextAndPassagesLikeCore() {
     let passages = [
       SourceComparisonFields.Passage(id: "p2", isTarget: false, text: "behind a wall"),

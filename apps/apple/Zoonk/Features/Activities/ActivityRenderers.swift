@@ -16,6 +16,7 @@ extension ActivityRendererRegistry {
       .keyboardFretboard,
       .labeledDiagram,
       .mapExplorer,
+      .markText,
       .matchPairs,
       .notationPlayer,
       .processOrder,
