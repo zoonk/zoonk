@@ -1,8 +1,7 @@
 import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
 import { type Course, type Goal, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { readStoredUnderstanding } from "./_utils/goal-content-country";
-import { type GoalDraft } from "./goal-contract";
+import { type CardReading, readStoredUnderstanding } from "./_utils/goal-content-country";
 
 export const GOAL_BREADTHS = ["field", "bounded"] as const;
 
@@ -48,12 +47,12 @@ export async function resolveNewGoalReading({
   courseStart,
   draft,
   keptReading,
+  card,
   tx,
   userId,
-}: {
+}: CardReading & {
   /** A goal started from a course follows that course. */
   courseStart?: { courseId: string };
-  draft: GoalDraft;
   keptReading?: GoalReading;
   tx: TransactionClient;
   userId: string;
@@ -66,7 +65,7 @@ export async function resolveNewGoalReading({
     return keptReading;
   }
 
-  const understood = await readStoredUnderstanding({ draft, tx, userId });
+  const understood = await readStoredUnderstanding({ card, draft, tx, userId });
 
   if (!isJsonObject(understood)) {
     return { subjectIsDiscipline: false };

@@ -5,6 +5,7 @@ import {
   goalCreateInputSchema,
   goalDraftFields,
   goalUpdateInputSchema,
+  withoutDraftsCoreDetails,
 } from "./goal-contract";
 
 const examDate = z.iso.date().optional().meta({ description: "The day the exam takes place" });
@@ -31,7 +32,13 @@ export const pathGoalDraftSchema = goalDraftFields
   .meta({ id: "PathGoalDraft" });
 
 export const pathGoalCreateInputSchema = goalCreateInputSchema
-  .extend({ goals: pathGoalDraftSchema.array().min(1).max(MAX_GOALS_AT_ONCE) })
+  .extend({
+    goals: pathGoalDraftSchema
+      .array()
+      .min(1)
+      .max(MAX_GOALS_AT_ONCE)
+      .overwrite((drafts) => withoutDraftsCoreDetails(drafts)),
+  })
   .meta({ id: "PathGoalCreateInput" });
 
 export const pathGoalUpdateInputSchema = z
