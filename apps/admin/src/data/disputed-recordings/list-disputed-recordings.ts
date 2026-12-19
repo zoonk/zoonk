@@ -5,9 +5,9 @@ import { type DisputedTakeRow } from "@zoonk/core/spoken-takes/spoken-take-contr
 
 export type DisputedRecordingView = "labeled" | "unlabeled";
 
-type DisputedRecordingPage = { pageSize: number; takes: DisputedTakeRow[]; total: number };
+type DisputedRecordingPage = { takes: DisputedTakeRow[]; total: number };
 
-const EMPTY_PAGE: DisputedRecordingPage = { pageSize: 1, takes: [], total: 0 };
+const EMPTY_PAGE: DisputedRecordingPage = { takes: [], total: 0 };
 
 /** The layout's guard already sent anyone who isn't staff away, so a refusal here shows nothing. */
 export const listDisputedRecordings = cacheAdminData(

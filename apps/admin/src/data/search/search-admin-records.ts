@@ -2,6 +2,7 @@ import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import "server-only";
 import { getUserSearchWhere } from "@zoonk/core/users/user-search";
 import { prisma } from "@zoonk/db";
+import { escapeLike } from "@zoonk/db/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { normalizeString } from "@zoonk/utils/string";
 import { type Route } from "next";
@@ -22,7 +23,7 @@ function resultGroup({ href, items, label }: { href: Route; items: SearchItem[];
 }
 
 export const searchAdminRecords = cacheAdminData(async (query: string) => {
-  const normalizedTitle = { contains: normalizeString(query) };
+  const normalizedTitle = { contains: escapeLike(normalizeString(query)) };
   const params = new URLSearchParams({ search: query });
 
   const [users, courses, lessons, skills] = await Promise.all([
@@ -47,7 +48,10 @@ export const searchAdminRecords = cacheAdminData(async (query: string) => {
     prisma.skill.findMany({
       orderBy: [{ name: "asc" }, { id: "asc" }],
       take: RESULTS_PER_KIND,
-      where: { mergedIntoId: null, normalizedName: { contains: normalizeString(query) } },
+      where: {
+        mergedIntoId: null,
+        normalizedName: { contains: escapeLike(normalizeString(query)) },
+      },
     }),
   ]);
 

@@ -6,6 +6,7 @@ import {
 } from "@/components/admin-table-columns";
 import { AdminPagination } from "@/components/pagination";
 import { listSkills } from "@/data/skills/list-skills";
+import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { type LibraryVisibility } from "@zoonk/db";
 import { getSkillListQueryParams, parseSkillListFilters } from "./_utils/skill-list-params";
@@ -21,7 +22,7 @@ const columns: AdminTableColumn[] = [
 /** Resolves the URL into primitive filters so each list state is its own cache entry. */
 export async function SkillList({ searchParams }: Pick<PageProps<"/skills">, "searchParams">) {
   const params = await searchParams;
-  const { limit, offset, page } = parseSearchParams(params);
+  const { limit, page } = parseSearchParams(params);
   const filters = parseSkillListFilters(params);
 
   return (
@@ -29,7 +30,6 @@ export async function SkillList({ searchParams }: Pick<PageProps<"/skills">, "se
       includeMerged={filters.includeMerged}
       language={filters.language}
       limit={limit}
-      offset={offset}
       page={page}
       search={filters.search}
       visibility={filters.visibility}
@@ -41,7 +41,6 @@ async function CachedSkillList({
   includeMerged,
   language,
   limit,
-  offset,
   page,
   search,
   visibility,
@@ -49,20 +48,21 @@ async function CachedSkillList({
   includeMerged: boolean;
   language?: string;
   limit: number;
-  offset: number;
   page: number;
   search?: string;
   visibility?: LibraryVisibility;
 }) {
   "use cache: private";
 
-  const { skills, total } = await listSkills({
-    includeMerged,
-    language,
+  const {
+    skills,
+    page: shownPage,
+    totalPages,
+  } = await loadAdminPage({
     limit,
-    offset,
-    search,
-    visibility,
+    load: ({ offset }) =>
+      listSkills({ includeMerged, language, limit, offset, search, visibility }),
+    page,
   });
 
   return (
@@ -80,10 +80,10 @@ async function CachedSkillList({
       <AdminPagination
         basePath="/skills"
         limit={limit}
-        page={page}
+        page={shownPage}
         queryParams={getSkillListQueryParams({ includeMerged, language, visibility })}
         search={search}
-        totalPages={Math.ceil(total / limit)}
+        totalPages={totalPages}
       />
     </>
   );

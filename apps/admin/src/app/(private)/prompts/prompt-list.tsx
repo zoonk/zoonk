@@ -6,6 +6,7 @@ import {
 import { AdminPagination } from "@/components/pagination";
 import { type PromptOutcome } from "@/data/prompts/_utils/prompt-outcomes";
 import { listPrompts } from "@/data/prompts/list-prompts";
+import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { parsePromptOutcome } from "./_utils/prompt-labels";
 import { PromptRow } from "./prompt-row";
@@ -20,12 +21,11 @@ const columns: AdminTableColumn[] = [
 
 export async function PromptList({ searchParams }: Pick<PageProps<"/prompts">, "searchParams">) {
   const params = await searchParams;
-  const { limit, offset, page, search } = parseSearchParams(params);
+  const { limit, page, search } = parseSearchParams(params);
 
   return (
     <CachedPromptList
       limit={limit}
-      offset={offset}
       outcome={parsePromptOutcome(params)}
       page={page}
       search={search}
@@ -35,20 +35,26 @@ export async function PromptList({ searchParams }: Pick<PageProps<"/prompts">, "
 
 async function CachedPromptList({
   limit,
-  offset,
   outcome,
   page,
   search,
 }: {
   limit: number;
-  offset: number;
   outcome?: PromptOutcome;
   page: number;
   search?: string;
 }) {
   "use cache: private";
 
-  const { prompts, total } = await listPrompts({ limit, offset, outcome, search });
+  const {
+    prompts,
+    page: shownPage,
+    totalPages,
+  } = await loadAdminPage({
+    limit,
+    load: ({ offset }) => listPrompts({ limit, offset, outcome, search }),
+    page,
+  });
 
   return (
     <>
@@ -65,10 +71,10 @@ async function CachedPromptList({
       <AdminPagination
         basePath="/prompts"
         limit={limit}
-        page={page}
+        page={shownPage}
         queryParams={{ outcome }}
         search={search}
-        totalPages={Math.ceil(total / limit)}
+        totalPages={totalPages}
       />
     </>
   );

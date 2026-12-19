@@ -3,6 +3,7 @@ import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { readAnswerStatus } from "@zoonk/core/lesson-questions/answer-status";
 import { prisma } from "@zoonk/db";
+import { escapeLike } from "@zoonk/db/utils";
 import { lessonQuestionReviewInclude } from "./_utils/lesson-question-review-include";
 
 const cachedListLessonQuestions = cacheAdminData(
@@ -57,7 +58,7 @@ function getLessonQuestionSearchWhere({ search }: { search?: string }) {
     return {};
   }
 
-  const containsSearch = { contains: search, mode: "insensitive" as const };
+  const containsSearch = { contains: escapeLike(search), mode: "insensitive" as const };
 
   return {
     OR: [

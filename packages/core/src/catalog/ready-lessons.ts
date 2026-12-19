@@ -1,5 +1,6 @@
 import "server-only";
 import { type Course, getPublishedCourseWhere, prisma } from "@zoonk/db";
+import { escapeLike } from "@zoonk/db/utils";
 import { getLanguageFlagCode } from "@zoonk/utils/language-flags";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
@@ -101,7 +102,7 @@ async function loadReadyPage({
       id: { notIn: [...leftOut] },
       language,
       visibility: "public",
-      ...(query && { normalizedTitle: { contains: query } }),
+      ...(query && { normalizedTitle: { contains: escapeLike(query) } }),
       ...(after && {
         OR: [
           { normalizedTitle: { gt: after.title } },

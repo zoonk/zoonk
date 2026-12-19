@@ -3,6 +3,7 @@ import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { type LibraryLessonStatus } from "@/lib/library-lesson-filters";
 import { CURRENT_STEPS } from "@zoonk/core/library/lessons/lesson-versions";
 import { prisma } from "@zoonk/db";
+import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 
 type LibraryLessonFilter = {
@@ -29,7 +30,7 @@ const libraryLessonListInclude = {
  * prompt filters match lessons by their current screens.
  */
 function buildLibraryLessonWhere({ model, promptVersion, search, status }: LibraryLessonFilter) {
-  const containsSearch = search ? { contains: normalizeString(search) } : undefined;
+  const containsSearch = search ? { contains: escapeLike(normalizeString(search)) } : undefined;
   const hasProvenanceFilter = Boolean(model ?? promptVersion);
 
   return {
