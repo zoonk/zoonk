@@ -143,7 +143,7 @@ struct ReadDraftView: View {
         {
           BuddyFirst(
             asks: guide.firstGoal && !pickedBuddy, isSaving: creation.isCreating,
-            onPicked: { buddyPicked(understood: understood, goalKind: goal.kind) }
+            onPicked: { buddyPicked(understood: understood, guide: guide) }
           ) {
             GoalOverview(
               name: goal.displayName ?? goal.title, kind: GoalOverview.Kind(goal.kind.rawValue),
@@ -228,15 +228,14 @@ struct ReadDraftView: View {
     }
   }
 
-  /// An exam asks what it can't be planned without next, so its goal is made with the buddy's
-  /// press; any other goal shows its overview first.
+  /// A goal with a question it can't be planned without is made with the buddy's press, so its
+  /// setup asks that question next; any other goal shows its overview first.
   private func buddyPicked(
-    understood: Components.Schemas.PathGoalUnderstandingGoals,
-    goalKind: Components.Schemas.PathGoalDraftOutput.KindPayload
+    understood: Components.Schemas.PathGoalUnderstandingGoals, guide: OnboardingGuide
   ) {
     pickedBuddy = true
 
-    if goalKind == .exam {
+    if guide.requiredLeft {
       confirm(understood, press: nil)
     }
   }

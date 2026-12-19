@@ -313,6 +313,9 @@ extension OnboardingGuide {
     steps.first { $0.key == key }.map { GuideStep.State($0.state) } ?? .todo
   }
 
+  /// The goal's required questions are still ahead, such as an exam's country or version.
+  var requiredLeft: Bool { state(.goal) != .done }
+
   /// Personalize has something to ask: the plan's questions, About you or a level test.
   var asksAnything: Bool {
     planQuestions > 0 || aboutYouQuestions > 0 || testMinutes != nil
