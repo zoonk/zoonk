@@ -1008,6 +1008,7 @@ describe(proposeNoticeChange, () => {
       reading.id,
     ]);
   });
+
   it("asks once on a later repair when the notice's day never reached a plan, and not again after Keep mine", async () => {
     const { blueprint, goal } = await plannedExam({
       days: ["2020-11-08"],
