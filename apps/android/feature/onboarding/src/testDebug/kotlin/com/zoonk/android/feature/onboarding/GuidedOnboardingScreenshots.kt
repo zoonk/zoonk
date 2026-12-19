@@ -7,10 +7,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.AppCache
@@ -33,6 +37,7 @@ import com.zoonk.android.ui.testing.tapForRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.GoalClarification
 import com.zoonk.api.models.LearningProfile
 import com.zoonk.api.models.PathOnboarding
 import kotlinx.coroutines.CoroutineScope
@@ -72,10 +77,57 @@ class GuidedOnboardingScreenshots {
     fun laptopStart() = shot("22-laptop-start") { Start(FakeOnboardingApi(), AppRoute.StartGoal(), visitor = true) }
 
     @Test
-    fun unclear() =
-        shot("02-goal-unclear") {
-            Start(drafted(understoodDraft(prompt = "get better at work", understanding = UNCLEAR, guide = "null")))
+    fun goalQuestion() = shot("02-goal-question") { Start(drafted(asked())) }
+
+    @Test
+    fun questionInOwnWords() {
+        compose.setContent { ZoonkTheme { Surface { Start(drafted(asked())) } } }
+        compose.onNodeWithText(appString(R.string.onboarding_something_else)).tapForRender()
+        compose.onNode(hasSetTextAction()).performTextInput("A promotion review")
+        compose.waitForIdle()
+        write("02-goal-question-own-words", compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
+    @Test
+    fun openQuestion() =
+        shot("02-goal-open-question") {
+            Start(
+                drafted(
+                    understoodDraft(prompt = "get better at work", understanding = clarifyingUnderstanding(WORK_QUESTION), guide = "null"),
+                ),
+            )
         }
+
+    @Test
+    fun secondQuestion() = shot("02-goal-second-question") { Start(drafted(secondAsked())) }
+
+    @Test
+    fun backToTheFirstQuestion() {
+        compose.setContent { ZoonkTheme { Surface { Start(drafted(secondAsked())) } } }
+        compose.onNodeWithContentDescription(appString(R.string.navigation_back)).tapForRender()
+        compose.waitForIdle()
+        write("02-goal-question-back", compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
+    @Test
+    fun interviewCard() {
+        compose.setContent { ZoonkTheme { Surface { Start(drafted(interviewDraft())) } } }
+        compose.onNodeWithText(appString(R.string.onboarding_edit)).tapForRender()
+        compose.waitForIdle()
+        write("02-goal-interview-card", compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
+    @Test
+    fun purposePicker() {
+        compose.setContent { ZoonkTheme { Surface { Start(drafted(interviewDraft())) } } }
+        compose.onNodeWithText(appString(R.string.onboarding_edit)).tapForRender()
+        compose
+            .onNodeWithContentDescription(
+                appString(R.string.onboarding_edit_fact, appString(R.string.onboarding_row_for)),
+            ).tapForRender()
+        compose.waitForIdle()
+        write("02-goal-purpose-picker", compose.onNode(isDialog()).captureRender().asAndroidBitmap())
+    }
 
     @Test
     fun buddy() = shot("03-buddy") { Start(drafted(courseDraft()), buddyPicked = false) }
@@ -122,7 +174,7 @@ class GuidedOnboardingScreenshots {
         }
 
     @Test
-    fun question() = shot("08-question") { Setup(setupOf(setupView(listOf("level", "purpose", "plan"), guide = draftGuide()))) }
+    fun question() = shot("08-question") { Setup(setupOf(setupView(listOf("level", "plan"), guide = draftGuide()))) }
 
     @Test
     fun levelTestOffer() =
@@ -265,7 +317,39 @@ class GuidedOnboardingScreenshots {
         const val WRITING = """{$LESSON_ONE,"status":"writing"}"""
         const val READY = """{$LESSON_ONE,"status":"ready"}"""
         const val DONE = """{$LESSON_ONE,"status":"done"}"""
-        const val UNCLEAR = """{"status":"unclear","unclearReason":"vague"}"""
+        const val PROMPT = "study for developer support engineering at revenuecat"
+        const val FIRST_QUESTION = "What are you preparing for at RevenueCat?"
+        const val WORK_QUESTION = "What kind of work do you do?"
+        val FIRST_CHOICES = listOf("A job interview", "Starting a job there", "Studying to become a developer support engineer")
+
+        fun asked() =
+            understoodDraft(prompt = PROMPT, understanding = clarifyingUnderstanding(FIRST_QUESTION, FIRST_CHOICES), guide = "null")
+
+        fun secondAsked() =
+            understoodDraft(
+                prompt = PROMPT,
+                understanding =
+                    clarifyingUnderstanding(
+                        "Which part of the interview worries you most?",
+                        listOf("Debugging a customer's integration", "Explaining subscriptions", "The take-home task"),
+                    ),
+                guide = "null",
+            ).copy(clarifications = listOf(GoalClarification("A job interview", FIRST_CHOICES, FIRST_QUESTION)))
+
+        /** A learn goal for an interview at a named company, as the reading fills it after the learner's answer. */
+        fun interviewDraft() =
+            understoodDraft(
+                prompt = PROMPT,
+                understanding =
+                    goalsUnderstanding(
+                        title = "Developer support interview",
+                        details =
+                            """{"onboardingId":"$DRAFT_ID","purpose":"interview","institution":"RevenueCat",""" +
+                                """"targetPosition":"Developer support engineer","reason":"Job interview"}""",
+                    ).replace("\"kind\":\"exam\"", "\"kind\":\"learn\"")
+                        .replace("\"subjectIsDiscipline\":false,", "\"subjectIsDiscipline\":false,\"breadth\":\"bounded\","),
+                guide = draftGuide(preparationMinutes = 2),
+            ).copy(clarifications = listOf(GoalClarification("A job interview", FIRST_CHOICES, FIRST_QUESTION)))
 
         /** A whole subject read from the learner's words, as a course goal. */
         val COURSE = goalsUnderstanding(title = "Byzantine history").replace("\"kind\":\"exam\"", "\"kind\":\"learn\"")

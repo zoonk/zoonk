@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -57,6 +58,7 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.UPLOAD_ID
+import com.zoonk.android.feature.onboarding.clarifyingUnderstanding
 import com.zoonk.android.feature.onboarding.draftSource
 import com.zoonk.android.feature.onboarding.failedDraft
 import com.zoonk.android.feature.onboarding.goalsUnderstanding
@@ -72,6 +74,8 @@ import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CreateUploadRequest
+import com.zoonk.api.models.GoalClarification
+import com.zoonk.api.models.GoalClarificationAnswer
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.OnboardingResume
 import com.zoonk.api.models.PathOnboardingDraft
@@ -1051,6 +1055,41 @@ class StartGoalFlowTest {
 
         rule.onNodeWithText(appString(R.string.onboarding_learn_title)).assertIsDisplayed()
         assertFalse(store.wasSentHere(DRAFT_ID))
+    }
+
+    @Test
+    fun answersGoWithTheirDraftAndBackKeepsThemToChange() {
+        val asked = listOf("A job interview", "Starting the job")
+        val secondId = UUID.fromString("7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d")
+        val second =
+            understoodDraft(understanding = clarifyingUnderstanding("Which part of the job?", listOf("Debugging", "Writing docs")))
+                .copy(
+                    id = secondId,
+                    clarifications = listOf(GoalClarification("A job interview", asked, "What are you getting ready for?")),
+                )
+        api.draft = understoodDraft(understanding = clarifyingUnderstanding("What are you getting ready for?", asked))
+        api.understood = { second.also { api.draft = it } }
+        show(AppRoute.StartGoal(draftId = DRAFT_ID))
+        val back = rule.onNodeWithContentDescription(appString(R.string.navigation_back))
+        val next = rule.onNodeWithText(appString(R.string.onboarding_continue))
+
+        rule.onNodeWithText("A job interview").performClick()
+        next.performClick()
+        rule.onNodeWithText("Which part of the job?").assertIsDisplayed()
+        assertEquals(GoalClarificationAnswer("A job interview", UUID.fromString(DRAFT_ID)), api.understandCalls.single().answering)
+
+        back.performClick()
+        rule.onNodeWithText("A job interview").assertIsSelected()
+        next.performClick()
+        rule.onNodeWithText("Which part of the job?").assertIsDisplayed()
+        assertEquals(1, api.understandCalls.size)
+
+        back.performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_something_else)).performClick()
+        rule.onNode(hasSetTextAction()).performTextInput("A promotion")
+        next.performClick()
+        rule.waitForIdle()
+        assertEquals(GoalClarificationAnswer("A promotion", secondId, turn = 0), api.understandCalls.last().answering)
     }
 
     @Test

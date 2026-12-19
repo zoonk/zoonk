@@ -192,8 +192,6 @@
   "onboarding_purpose_career_change_description": "a76f65324badaf0dde35fc2b6c9d3db0ed087e619d7efe40040d03a8efa50f6b",
   "onboarding_purpose_deep": "aa85917fe2975afd0a6cd1271ce0889fcf61a14dc2fcb12a7f0ff3be1d6943e4",
   "onboarding_purpose_deep_description": "b03244cfe8bb70b3a396cd6351eecaa5f568d35c2712ed981263926caf31bbe8",
-  "onboarding_purpose_label": "71681cc1ea3ce82e587b403953f0e69133494038112d97bd66cc3b38ba63323e",
-  "onboarding_purpose_other": "c83c837c1479dc81a28e19f74a8de52e3c94b04a0b8251b13ff0405ad8205ddd",
   "onboarding_purpose_overview": "2d06dae382f6de67f39d4de0bd65c6ccf3664b42238c90d84a1e930bf71b3138",
   "onboarding_purpose_overview_description": "f323500148b71a0cc5dbf9605fc7ec137987c4c6ba3cdddd66690e27de1d4c48",
   "onboarding_purpose_refresh": "96ce908e6862c5dc2a3e88a998321b1657c456e53468d48729437e947c5e2166",
@@ -238,12 +236,6 @@
   "onboarding_reveal_start": "fdc11dd0e6a007e94efcd734c929500b6eebb2455b32bdc47465d6b14d3204af",
   "onboarding_reveal_start_here": "4b8c025a24736f618171768338abe1d479afe3f02589f9f9a8e4c82e1569eece",
   "onboarding_rewrite_hint": "1ac72223f509161b6f861694d2eaf7d3d43f473c063e266b9f325d8f7e616009",
-  "onboarding_role_now_placeholder": "10405472f375a698e45bc8ccfe851c5ae5ea8b3807cce89aea1b66979bd9adec",
-  "onboarding_role_placeholder": "39fa479f09fb5a8f093f601d2eb3ea845c18c60a6abc22a292cab02cf54d6c25",
-  "onboarding_role_tasks": "fe9e4014bb2345f05f25ca2c53fda494a512de3dd34153c393c2c035a9c3e906",
-  "onboarding_role_tasks_placeholder": "19a73034d71092cfa82acb012096dbf85678a2e002883cb3900c704925546b65",
-  "onboarding_role_wanted_placeholder": "558ca4eaa3cf5b0185ac3e05721de1839f6d192214f2db406ffaddce50b3eb11",
-  "onboarding_role_work_title": "dc6ac57167faff320a907c35672908ed79751e334a27385e6cff58e399ea7e91",
   "onboarding_row_course": "a76a927c5424dcb1abbed4a64f3378588350bb4f273029bf61cfd178208a4691",
   "onboarding_row_cutoff_score": "e47a865a745e49b787c982d77b3e03de889cc2aaacdca0327a4fc80d33211bdc",
   "onboarding_row_date_not_out_guide": "84b1a3de7beed578b05876fabd587d3830f00bda4ede2b87adf39de6f694154c",
@@ -305,9 +297,6 @@
   "onboarding_test_question_progress": "2a4db74faef15fa2e58b2579b41f016ba5839665fe088caad976d2ae2fc95a43",
   "onboarding_to_add_material": "673603cd8ddf6aebad524afb92789fc2e3510b1e842da48abfb78dcb73377a75",
   "onboarding_try_another_goal": "24670016e1ab5b4fcc827d007268e165049d223eb0da435a05e7166809c04d89",
-  "onboarding_unclear_description": "b1d9253f2f423a809b4e12931b8ddab3a20ca3d4e6a1fe39f7c32dbf69483d74",
-  "onboarding_unclear_exam_description": "46daf323351db93ef36ba2d0aa22834d953230e216f82e80f69604adfd17d55a",
-  "onboarding_unclear_exam_title": "7a6909e3cdaad91e9fc767f98d85a0a921b6041b588aa75b9ccfe21e73d7e30f",
   "onboarding_understanding_title": "5a62085d0501cc0403335c6a524babed1fb28b979ace6b8617728060036922a7",
   "onboarding_understood_free_account_title": "0f0f3b6cdc681147d46608c9841db880a46e707ba027454debc9d20e83ca37dd",
   "onboarding_understood_locked_line_more": "f26e8fc75537c49d5e2193eaa79d5f386b5f85ded4f12aff93b742778e8288a6",
@@ -327,10 +316,8 @@
   "onboarding_why_country_exam": "159a496efefdfe9594a2225da3450485d1c3fe98f149141f53c6893171b77634",
   "onboarding_why_exam_choice": "8e617fded362d7518c86d41a85c563fa3ff0037cde2607d7c77b26b036be3873",
   "onboarding_why_level": "1fbfa44d6676592722ecc5bad66188ef5edbccb903cb7599bd81d8db5239e204",
-  "onboarding_why_purpose": "45fc6690232c8eae8cc0fc4bfeb8d8fa2b27dd9673c1b1f830e85068bcb7b68f",
   "onboarding_why_reason": "78cef34a78821315479ff526b1d535b7524763ceb3ca73288c9361e29418d6f5",
   "onboarding_you_picked": "92a389f7953165ef09d2af58ad6171309f1005da76f941ee68ebccb1c9453d54",
-  "onboarding_your_answer": "451ec0b01a91c49ed7ec6ffdb88205703644a5653c3c66200a6cf4d48aed218c",
   "onboarding_your_question": "f737bb2d1b45163af1114013a0a3de060470d6faeaed2f999ad5ecf7a1726a07",
   "onboarding_your_text": "0f790053472cf8508eae1cbfb5244d5d51533168247d426d6b89c97f9e6a20bd"
 }
@@ -457,9 +444,6 @@
     <string name="onboarding_declined_description">Zoonk n’enseigne rien qui puisse te faire du mal ou en faire aux autres, ni les jeux d’argent ni les moyens de tricher. Y a-t-il autre chose que tu aimerais apprendre ?</string>
     <string name="onboarding_try_another_goal">Nouvel objectif</string>
     <string name="onboarding_learn_title">Que veux-tu apprendre ?</string>
-    <string name="onboarding_unclear_description">Essaie par exemple « parler français en voyage » ou « réussir mon permis ».</string>
-    <string name="onboarding_unclear_exam_title">Quel examen passes-tu ?</string>
-    <string name="onboarding_unclear_exam_description">Ajoute son nom ou son sujet, par exemple « IELTS » ou « un contrôle de biologie sur les cellules ».</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">%1$s : pas encore de cours</string>
     <string name="onboarding_instrument_description">Tu peux commencer dès aujourd’hui par les bases de la musique : lire les notes, comprendre le rythme et développer ton oreille.</string>
@@ -578,7 +562,6 @@
     <string name="onboarding_continue">Continuer</string>
     <string name="onboarding_skip">Sauter</string>
     <string name="onboarding_purpose_title">Qu’aimerais-tu en tirer ?</string>
-    <string name="onboarding_purpose_label">Ce que tu veux en retirer</string>
     <string name="onboarding_purpose_overview">Avoir une vue d’ensemble</string>
     <string name="onboarding_purpose_overview_description">Je veux un aperçu des notions clés</string>
     <string name="onboarding_purpose_deep">Bien comprendre</string>
@@ -588,7 +571,6 @@
     <string name="onboarding_purpose_career_change_description">Je veux apprendre ce qu’il me faut pour un nouveau poste et constituer un portfolio</string>
     <string name="onboarding_purpose_refresh">Revoir ce que j’ai appris</string>
     <string name="onboarding_purpose_refresh_description">Je veux retrouver mon ancien niveau</string>
-    <string name="onboarding_purpose_other">Autre chose</string>
     <string name="onboarding_level_title">À quel point connais-tu déjà le sujet ?</string>
     <string name="onboarding_level_label">Ton niveau</string>
     <!-- Screen reader, as a one-answer question moves on: the answer picked. -->
@@ -640,13 +622,6 @@
     <string name="onboarding_reason_title">Pourquoi apprends-tu cette langue ?</string>
     <string name="onboarding_score_title">De quel Score as-tu besoin ?</string>
     <string name="onboarding_score_placeholder">Ex. : niveau 7, 100 points</string>
-    <string name="onboarding_your_answer">Ta réponse</string>
-    <string name="onboarding_role_work_title">Que fais-tu dans ton travail ?</string>
-    <string name="onboarding_role_wanted_placeholder">Ex. : analyste de données, infirmier</string>
-    <string name="onboarding_role_now_placeholder">Ex. : enseignant, étudiant</string>
-    <string name="onboarding_role_placeholder">Ex. : infirmier, enseignant</string>
-    <string name="onboarding_role_tasks">Ce que tu en feras</string>
-    <string name="onboarding_role_tasks_placeholder">Ex. : rapports, tests A/B</string>
     <string name="onboarding_exam_expected">C’est la date prévue, en attendant sa confirmation dans l’avis d’examen.</string>
     <string name="onboarding_another_date">Une autre date</string>
     <string name="onboarding_date_title_booked">Quand a lieu ton examen ?</string>
@@ -797,7 +772,6 @@
     <string name="onboarding_why_exam_choice">Chaque option correspond à un examen différent, alors j’ai besoin de connaître le tien pour préparer ton plan.</string>
     <!-- The buddy on an optional question: what its answer changes. -->
     <string name="onboarding_why_level">Ça me permet de savoir par où tes leçons doivent commencer.</string>
-    <string name="onboarding_why_purpose">Ça m’indique jusqu’où approfondir tes leçons.</string>
     <string name="onboarding_why_reason">Ça me dit quelles situations pratiquer en premier.</string>
     <!-- A language goal's level test, offered once: "Already know some Hebrew?" -->
     <string name="onboarding_level_offer_title">Tu connais déjà un peu le %1$s ?</string>
@@ -835,4 +809,5 @@
     <string name="onboarding_lesson_one_done">Leçon 1 terminée</string>
     <string name="onboarding_lesson_one_why_plan">Voyons ce qui vient après ta première leçon.</string>
     <string name="onboarding_lesson_one_why_personalize">Dis-moi ce que tu sais déjà pour que je puisse adapter les prochaines leçons.</string>
+    <!-- The goal card's row for what the learner wants from a goal, like "Prepare for an interview". -->
 </resources>

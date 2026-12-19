@@ -188,7 +188,7 @@ fun GoalSetupScreen(
     val frame = view?.let { setupFrame(it, step, vm, route.personalize) } ?: SetupFrame.Required
     // A test's offer is one of the questions; only the test itself, once open, takes the bar.
     val testing = if (step == PathOnboardingStep.PLACEMENT) vm.placementProgress else null
-    val questionBack = inQuestions && (vm.flow.history.isNotEmpty() || vm.followUpIndex > 0)
+    val questionBack = inQuestions && vm.flow.history.isNotEmpty()
     val fromCard = navigator.previousRoute is AppRoute.StartGoal
     val pastCard = fromCard && (step == PathOnboardingStep.PLAN || vm.goalId != route.goalId)
 
@@ -269,13 +269,13 @@ fun GoalSetupScreen(
 
                 vm.tailor -> {
                     view
-                        ?.let { setupProgress(vm.flow, it.followUps.size, vm.followUpIndex) }
+                        ?.let { setupProgress(vm.flow) }
                         ?.let { StepDots(it.total, it.answered) }
                 }
 
                 (frame == SetupFrame.Optional || frame == SetupFrame.AboutYou) && step != PathOnboardingStep.PLAN &&
                     view?.guide?.firstGoal == true -> {
-                    val progress = setupProgress(vm.flow, view.followUps.size, vm.followUpIndex)
+                    val progress = setupProgress(vm.flow)
                     GuideDashes(progress?.let { it.answered.toFloat() / it.total.coerceAtLeast(1) } ?: 0f)
                 }
             }
@@ -298,7 +298,7 @@ fun GoalSetupScreen(
         },
     ) { padding ->
         var span by remember { mutableStateOf<PageSpan?>(null) }
-        val stepGuard = rememberPressGuard(step?.let { Triple(it, vm.followUpIndex, frame) }, afterOwnPress = true)
+        val stepGuard = rememberPressGuard(step?.let { it to frame }, afterOwnPress = true)
         var announced by remember { mutableStateOf("") }
         val announce = remember { { text: String -> announced = text } }
 
@@ -537,20 +537,6 @@ private fun ColumnScope.QuestionStep(
             )
         }
 
-        PathOnboardingStep.PURPOSE -> {
-            PurposeStep(subject, openingPurpose(given, details), pending, vm::answer)
-        }
-
-        PathOnboardingStep.ROLE -> {
-            val words = rememberUnsentWords(vm.goalId, step.value, count = 2, openingRole(given, details))
-            RoleStep(
-                subject,
-                careerChange = details.text("purpose") == "careerChange",
-                pending,
-                words,
-            ) { vm.answer(it, words = words.values) }
-        }
-
         PathOnboardingStep.REASON -> {
             val words = rememberUnsentWords(vm.goalId, step.value, count = 2, openingReason(given, details))
             ReasonStep(
@@ -587,14 +573,6 @@ private fun ColumnScope.QuestionStep(
                 pending,
                 vm::answer,
             )
-        }
-
-        PathOnboardingStep.FOLLOW_UPS -> {
-            val answered = openingFollowUps(given, details, view.followUps)
-            val words = rememberUnsentWords(vm.goalId, step.value, view.followUps.size, answered)
-            FollowUpsStep(subject, view.followUps, vm.followUpIndex, pending, words, vm::nextFollowUp) {
-                vm.answer(it, words = words.values)
-            }
         }
 
         PathOnboardingStep.EXAM_CHOICE -> {

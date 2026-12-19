@@ -192,8 +192,6 @@
   "onboarding_purpose_career_change_description": "0369b64d2daed0585cd8999648cba6fd3af92db3bf65683f3fe61fa821e161a4",
   "onboarding_purpose_deep": "ad62a45d933fde9d682a5b1236b0c5096abe0315faf94fbed0216052d2f6612c",
   "onboarding_purpose_deep_description": "b321d81ba3c4c1b3cdd3b9f5b1f2943494a2ab641dc349a1fef3f5555df8ee95",
-  "onboarding_purpose_label": "5b7b54f7f7610da309529925f6803cc9fab8330408768692ab0f4df6e73b4ed5",
-  "onboarding_purpose_other": "a9f6eeecefcd5eca26cad4fa1031d81e6046cbfc3fb2174e6a64505e6a4905b6",
   "onboarding_purpose_overview": "7c16f89b6fc55b58663fec08b8086b7b238ff4053ca652712709351d973455b7",
   "onboarding_purpose_overview_description": "249f2c1ac7742b32db40035a989455cdcbfba4b8e4a010044be833d3b328d159",
   "onboarding_purpose_refresh": "39606715698ab42544617b4662709ce03cc95c6f6724f633c7809edbd782e9f8",
@@ -238,12 +236,6 @@
   "onboarding_reveal_start": "e7e8a7f949028c503ea130409e0685677090dc19b60c0ae24d64ad7b960be178",
   "onboarding_reveal_start_here": "911a7b4adf000fa9811d712f80a203406cc72986cefebc145061de99144204f8",
   "onboarding_rewrite_hint": "468087cc26b772c427823d004976191bc3f10163a6a295c6ac4dd6f75c571400",
-  "onboarding_role_now_placeholder": "edbf976a13eae514b7152404f374aebedf21c59ee0c1c639b192dbc702b7be5d",
-  "onboarding_role_placeholder": "2423a479e11c01f5a4f721ee9dae9366a4f3b9a9de357c9025a390deed0638ae",
-  "onboarding_role_tasks": "65f2a10a93b7c79ecbe8f73695d10ab9c9b5aab6397fc65797b7c0c1da2a4f4c",
-  "onboarding_role_tasks_placeholder": "eac05c0123168f956d5f9927652acc873121df98c822bf4cb89db213d9a1ccf7",
-  "onboarding_role_wanted_placeholder": "a6593368832527a7dab1dbe8ddc200065f621c2980ed68b0541b13cd1e6ac2f5",
-  "onboarding_role_work_title": "292e4b805a231e2d1661a0bf4f3dd3b29fba6cb00ccff1b79f6155595e3140a8",
   "onboarding_row_course": "135b540e447cda859635c346cfa24b80bed4e8d731a416026b9be82aa434df91",
   "onboarding_row_cutoff_score": "1d26993f7b972715c865094ed59bb57707ade2e22d282a9a4b008cbae668897e",
   "onboarding_row_date_not_out_guide": "52abcdd016e6005173e52e83660f4316115304d5bf632acd8dadbd9be78bbee1",
@@ -305,9 +297,6 @@
   "onboarding_test_question_progress": "2b9e8318ccf650ea4c1a7f817f914de1ca5a517593ce9126f06cb5cfccd215e2",
   "onboarding_to_add_material": "73d9c4e4de8205be1f1468e442e9d6aed150ed940eb6ae0a50b45eda653a97a3",
   "onboarding_try_another_goal": "960517586a088fff0c63a8584b2687035c2e15a95da4dd8af1053e9a122e48eb",
-  "onboarding_unclear_description": "3eef8f77772d438438aade6a47f632af6262258625501c08729a1cced12354a0",
-  "onboarding_unclear_exam_description": "f8006460b8453b78d8380d4ae50c346301c89948fa59dfc65d48624a584c4605",
-  "onboarding_unclear_exam_title": "d6fb3db2969988bcdf07f9fc07bcfdbf5c15c5e30497d33827c4f7031aeb14c9",
   "onboarding_understanding_title": "82d2ec7ee65659994f0df07c4596ec58939145a8f559e008df5f6f3cf1b1188a",
   "onboarding_understood_free_account_title": "6056c10eb4172f6f121923f702c1c3c7c9528a6504342e1aec0b4ad172ea8512",
   "onboarding_understood_locked_line_more": "7bcc90e936cd0366968af0d2122bef91efbe7c1e3a601a799b3cf09b671c883e",
@@ -327,10 +316,8 @@
   "onboarding_why_country_exam": "13d2a55ccf056bafa3613bb34c0d06a6f7f5e4eb7fc9d6dd7ca61485263d6e20",
   "onboarding_why_exam_choice": "a265b98d4fe9a30fc068638c7d037853fa9c03832d3d46f2e763197932ed5f38",
   "onboarding_why_level": "6a343395d8da3400cf1bcfc7773daef2e779ecf474521972535723c86fbfad96",
-  "onboarding_why_purpose": "35ee57efc7e5ca0eeb9ddbea371566337fc46f185919ec18fcfeae7a9a0602bc",
   "onboarding_why_reason": "4a12c619debd66ed109fb41908c51d46c67cb0059d9cbbe70824ba296e9ad6b3",
   "onboarding_you_picked": "3a320d91b9f5a38dc66a710ff7948091c265ddeee7350edc7692bfde3816430c",
-  "onboarding_your_answer": "ea2f72bc844a555c625582584691793a07b7f69c21c10341d859e1d630e1894e",
   "onboarding_your_question": "bb5943a016abcf496657b734818630b41c15947bc4194287816bb04c50f01889",
   "onboarding_your_text": "bde0c1c3172676d3fbbdc9265a004e2f26a936e19a2bf1fe7ae8b55d9ee080ef"
 }
@@ -455,9 +442,6 @@
     <string name="onboarding_declined_description">Zoonkでは、自分やほかの人を傷つけるおそれのある内容、ギャンブル、不正をする方法は教えていません。ほかに学びたいことはありますか？</string>
     <string name="onboarding_try_another_goal">新しい目標</string>
     <string name="onboarding_learn_title">何を学びたいですか？</string>
-    <string name="onboarding_unclear_description">「旅行先でフランス語を話す」「運転免許試験に合格する」などと書いてみてください。</string>
-    <string name="onboarding_unclear_exam_title">何の試験を受けますか？</string>
-    <string name="onboarding_unclear_exam_description">「IELTS」や「細胞についての生物のテスト」のように、試験名や出題内容を追加してください。</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">まだ%1$sは教えられません</string>
     <string name="onboarding_instrument_description">今日から、音符の読み方やリズム、音感を鍛える練習など、音楽の基礎を学べます。</string>
@@ -574,7 +558,6 @@
     <string name="onboarding_continue">続ける</string>
     <string name="onboarding_skip">スキップ</string>
     <string name="onboarding_purpose_title">何のために学びたいですか？</string>
-    <string name="onboarding_purpose_label">学習の目的</string>
     <string name="onboarding_purpose_overview">全体像をつかむ</string>
     <string name="onboarding_purpose_overview_description">主なポイントをざっと知りたいです</string>
     <string name="onboarding_purpose_deep">しっかり理解する</string>
@@ -584,7 +567,6 @@
     <string name="onboarding_purpose_career_change_description">新しい仕事に必要なことを学び、ポートフォリオを作りたいです</string>
     <string name="onboarding_purpose_refresh">学んだことを復習する</string>
     <string name="onboarding_purpose_refresh_description">以前の実力を取り戻したいです</string>
-    <string name="onboarding_purpose_other">その他</string>
     <string name="onboarding_level_title">どのくらい知っていますか？</string>
     <string name="onboarding_level_label">レベル</string>
     <!-- Screen reader, as a one-answer question moves on: the answer picked. -->
@@ -630,13 +612,6 @@
     <string name="onboarding_reason_title">何のために学んでいますか？</string>
     <string name="onboarding_score_title">必要なスコアはどのくらいですか？</string>
     <string name="onboarding_score_placeholder">例：バンドスコア7、100点</string>
-    <string name="onboarding_your_answer">答え</string>
-    <string name="onboarding_role_work_title">どんな仕事をしていますか？</string>
-    <string name="onboarding_role_wanted_placeholder">例：データアナリスト、看護師</string>
-    <string name="onboarding_role_now_placeholder">例：教師、学生</string>
-    <string name="onboarding_role_placeholder">例：看護師、教師</string>
-    <string name="onboarding_role_tasks">仕事での使い道</string>
-    <string name="onboarding_role_tasks_placeholder">例：報告書、A/Bテスト</string>
     <string name="onboarding_exam_expected">要項で正式な日程が発表されるまでの予想日です。</string>
     <string name="onboarding_another_date">別の日付</string>
     <string name="onboarding_date_title_booked">試験日はいつですか？</string>
@@ -777,7 +752,6 @@
     <string name="onboarding_why_exam_choice">試験ごとに内容が異なるため、学習計画を作成するには受験する試験を知る必要があります。</string>
     <!-- The buddy on an optional question: what its answer changes. -->
     <string name="onboarding_why_level">これをもとに、レッスンを始めるレベルを決めます。</string>
-    <string name="onboarding_why_purpose">これで、レッスンの内容をどこまで深くするか決められます。</string>
     <string name="onboarding_why_reason">どんな場面を先に練習すればよいかがわかります。</string>
     <!-- A language goal's level test, offered once: "Already know some Hebrew?" -->
     <string name="onboarding_level_offer_title">%1$sを少し知っていますか？</string>
@@ -811,4 +785,5 @@
     <string name="onboarding_lesson_one_done">レッスン1完了</string>
     <string name="onboarding_lesson_one_why_plan">最初のレッスンの次に何があるか見てみましょう。</string>
     <string name="onboarding_lesson_one_why_personalize">この先のレッスンを調整できるように、知っていることを教えてください。</string>
+    <!-- The goal card's row for what the learner wants from a goal, like "Prepare for an interview". -->
 </resources>

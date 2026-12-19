@@ -34,13 +34,14 @@ import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-enum class EditorKind { Text, Date, Region, Script, Country, Focus }
+enum class EditorKind { Text, Date, Region, Script, Country, Focus, Purpose }
 
 enum class EditableField(
     val key: String,
     val kind: EditorKind,
 ) {
     DisplayName("displayName", EditorKind.Text),
+    Purpose("purpose", EditorKind.Purpose),
     TargetDate("targetDate", EditorKind.Date),
     Institution("institution", EditorKind.Text),
     Reason("reason", EditorKind.Text),
@@ -71,6 +72,7 @@ data class GoalFacts(
     val readingScript: ReadingScript? = null,
     /** The alphabets the learner can switch to on the card; empty where the alphabet doesn't change. */
     val scriptChoices: List<ScriptChoice> = emptyList(),
+    val isLearn: Boolean = false,
 )
 
 fun PathUnderstoodGoal.facts() =
@@ -84,10 +86,20 @@ fun PathUnderstoodGoal.facts() =
         draft.language,
         draft.readingScript,
         scriptChoices,
+        isLearn = draft.kind == PathGoalDraftOutput.Kind.LEARN,
     )
 
 fun PathGoal.facts() =
-    GoalFacts(kind == PathGoal.Kind.LANGUAGE, targetLanguage, targetRegion, regionChoices.taughtRegion(), details, displayName, language)
+    GoalFacts(
+        kind == PathGoal.Kind.LANGUAGE,
+        targetLanguage,
+        targetRegion,
+        regionChoices.taughtRegion(),
+        details,
+        displayName,
+        language,
+        isLearn = kind == PathGoal.Kind.LEARN,
+    )
 
 private fun List<RegionChoice>.taughtRegion() = firstOrNull { it.taught }?.code
 
@@ -143,7 +155,8 @@ class UnderstoodRows(
             subjectsRow(draft),
             dateRow(draft, goal.examDates),
             countryRow(goal),
-        ) + languageRows(goal.facts(), keepLanguage) + detailRows(goal.facts(), goal.cutoff, goal.languageAim) +
+        ) + languageRows(goal.facts(), keepLanguage) + listOfNotNull(purposeRow(goal)) +
+            detailRows(goal.facts(), goal.cutoff, goal.languageAim) +
             listOfNotNull(
                 focusRow(goal, callsRequirePlus),
                 levelNote?.let {
@@ -190,6 +203,23 @@ class UnderstoodRows(
                     else -> null
                 },
             editable = EditableField.ContentCountry.takeIf { country.editable },
+        )
+    }
+
+    /**
+     * Main's `usePurposeRow`: what a learn goal is for, one tap from its picker. A whole field whose purpose the words
+     * didn't say shows it too, so a quick overview or a refresh is one tap away.
+     */
+    private fun purposeRow(goal: PathUnderstoodGoal): UnderstoodRow? {
+        if (goal.draft.kind != PathGoalDraftOutput.Kind.LEARN) return null
+        val purpose = GoalPurpose.read(goal.draft.details.text("purpose"))
+        if (purpose == null && goal.breadth != PathUnderstoodGoal.Breadth.FIELD) return null
+        return UnderstoodRow(
+            id = "purpose",
+            label = text(R.string.onboarding_row_for),
+            value = purpose?.let { text(it.label) } ?: text(R.string.plan_choose),
+            editable = EditableField.Purpose,
+            editDefault = purpose?.value.orEmpty(),
         )
     }
 
@@ -305,7 +335,11 @@ class UnderstoodRows(
         cutoff: TargetCutoff?,
         languageAim: LanguageAim? = null,
     ): List<UnderstoodRow> {
-        fun unsaid(key: String) = draft.details.text(key)?.takeUnless { isSaidIn(draft.displayName, it) }
+        // A learn goal's place and position stay in view, even when its title names them.
+        fun unsaid(key: String) =
+            draft.details.text(key)?.takeUnless {
+                !(draft.isLearn && (key == "institution" || key == "targetPosition")) && isSaidIn(draft.displayName, it)
+            }
 
         val course = unsaid("targetCourse")
         val institution = unsaid("institution")
