@@ -68,4 +68,16 @@ describe(findOutsideNoticeSkills, () => {
 
     expect(findOutsideNoticeSkills({ skills, subjects })).toStrictEqual(["0", "1", "2", "3"]);
   });
+
+  it("keeps a subject the notice scores without a syllabus", () => {
+    const withLanguagePaper = [...subjects, { name: "English", topics: [] }];
+
+    const skills = [
+      { area: "Public Finance", id: "budget", topics: ["Budget laws"] },
+      { area: "English", id: "reading", prerequisites: ["grammar"], topics: [] },
+      { area: "English", id: "grammar", topics: [] },
+    ];
+
+    expect(findOutsideNoticeSkills({ skills, subjects: withLanguagePaper })).toStrictEqual([]);
+  });
 });

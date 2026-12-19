@@ -866,6 +866,70 @@ describe(proposeNoticeChange, () => {
     expect(after.extraSkills?.map((skill) => skill.skillId)).toStrictEqual([strategy.id]);
   });
 
+  it("adds a scored subject the notice gives no syllabus for from the shared graph", async () => {
+    const { blueprint, goal, library } = await plannedExam({
+      days: ["2020-11-08"],
+      targetDate: "2020-12-20",
+      year: 2020,
+    });
+
+    const [budgets] = library.graph.skills;
+
+    if (!budgets) {
+      throw new Error("The library needs a skill");
+    }
+
+    const reading = await skillFixture({ name: "Read short English texts" });
+
+    const english = {
+      ...budgets,
+      area: "English",
+      name: reading.name,
+      skillId: reading.id,
+      topics: [],
+    };
+
+    await prisma.examBlueprint.update({
+      data: {
+        structure: {
+          formats: [],
+          mock: null,
+          rules: [],
+          subjects: [
+            { citation, name: "Finance", questions: 10, topics: ["Budget laws"], weight: null },
+            { citation, name: "English", questions: 30, topics: [], weight: null },
+          ],
+        },
+      },
+      where: { id: blueprint.id },
+    });
+
+    const finance = { ...budgets, area: "Finance", topics: ["Budget laws"] };
+
+    await createGoalPath({ goalId: goal.id, graph: { ...library.graph, skills: [finance] } });
+
+    await prisma.examSkillGraph.create({
+      data: {
+        examBlueprintId: blueprint.id,
+        generatedAt: new Date(),
+        graph: { ...library.graph, skills: [finance, english] },
+        language: blueprint.language,
+        model: "test",
+        promptVersion: "test",
+        runId: "test",
+      },
+    });
+
+    await repairNoticePlan({ blueprintId: blueprint.id, goalId: goal.id, movesExamDays: false });
+
+    const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+
+    expect(parsePlanGraph(saved.graph).skills.map((skill) => skill.skillId)).toStrictEqual([
+      budgets.skillId,
+      reading.id,
+    ]);
+  });
+
   it("asks once on a later repair when the notice's day never reached a plan, and not again after Keep mine", async () => {
     const { blueprint, goal } = await plannedExam({
       days: ["2020-11-08"],

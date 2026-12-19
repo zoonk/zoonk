@@ -45,13 +45,18 @@ export function findOutsideNoticeSkills({
   const areas = [...new Set(skills.flatMap((skill) => skill.area || []))];
   const named = matchAreasToSubjects({ areas, subjects });
 
+  // A subject the notice lists no syllabus for, such as a language paper, is asked whole.
+  const isNoticeContent = (skill: NoticeSkill) => {
+    const subject = skill.area === null ? undefined : named.get(skill.area);
+
+    return (
+      subject !== undefined &&
+      (skill.topics?.length !== 0 || subjects[subject]?.topics.length === 0)
+    );
+  };
+
   const roots = skills.filter(
-    (skill) =>
-      teachesNotice(skill) ||
-      (!protectedIds.has(skill.id) &&
-        skill.area !== null &&
-        named.has(skill.area) &&
-        skill.topics?.length !== 0),
+    (skill) => teachesNotice(skill) || (!protectedIds.has(skill.id) && isNoticeContent(skill)),
   );
 
   const byId = new Map(skills.map((skill) => [skill.id, skill]));
