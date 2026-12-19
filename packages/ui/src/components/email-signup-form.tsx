@@ -8,6 +8,9 @@ import { parseFormField } from "@zoonk/utils/form";
 import { CheckIcon } from "lucide-react";
 import { useActionState, useId, useState } from "react";
 
+/** Browsers accept `name@host`; a mail address needs a dot in its domain, as the server's check does. */
+const DOTTED_DOMAIN = String.raw`[^@\s]+@[^@\s]+\.[^@\s]+`;
+
 export function EmailSignupForm({
   action,
   done,
@@ -68,6 +71,7 @@ export function EmailSignupForm({
                 id={inputId ?? id}
                 name="email"
                 onChange={(event) => setEmail(event.target.value)}
+                pattern={DOTTED_DOMAIN}
                 placeholder={placeholder}
                 readOnly={pending}
                 required

@@ -11,6 +11,7 @@ import { checkBotId } from "botid/server";
 import { headers } from "next/headers";
 
 const NO_CONTENT = 204;
+const BAD_REQUEST = 400;
 
 export async function subscribeToNewsletterAction(email: string): Promise<boolean> {
   const secret = process.env.NEWSLETTER_SIGNUP_SECRET?.trim();
@@ -39,6 +40,11 @@ export async function subscribeToNewsletterAction(email: string): Promise<boolea
       redirect: "error",
     }),
   );
+
+  // An address the API refuses is the reader's typo, not a failure to report.
+  if (data?.status === BAD_REQUEST) {
+    return false;
+  }
 
   if (error || data.status !== NO_CONTENT) {
     reportFailure("Blog newsletter signup failed", { details: data?.status, error });
