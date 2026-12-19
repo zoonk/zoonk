@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { libraryRowsVisibleTo } from "../../_utils/library-visibility";
+import { stepsPlayableBy } from "../../lessons/lesson-versions";
 import { getLessonCountry } from "../../content-country";
 import { parseStepContent } from "../../steps/contract/step-contract";
 import { type AnswerExplanationTarget } from "../answer-explanations";
@@ -62,7 +62,7 @@ async function getStepContext({
       },
       skill: { select: { country: true } },
     },
-    where: { id: stepId, kind: "typedAnswer", lesson: libraryRowsVisibleTo(userId) },
+    where: { id: stepId, kind: "typedAnswer", ...stepsPlayableBy(userId) },
   });
 
   if (!step) {
