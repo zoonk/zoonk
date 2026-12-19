@@ -95,8 +95,7 @@ public enum LessonGrading {
   ) -> LocalGrade? {
     if content.practice != nil && (answer.kind == "revealed" || content.check.isExplore) {
       if content.check.isExplore {
-        guard content.template == "sheet", let fields = try? content.fields(as: SheetFields.self),
-          let inputs = answer.positions, fields.remainder(inputs) == 0
+        guard let tool = content.tool, tool.explores, tool.complete(answer)
         else { return nil }
       }
       var grade = LocalGrade(
@@ -120,7 +119,7 @@ public enum LessonGrading {
 
       let isCorrect =
         if controlValue != nil {
-          content.template == "sheet"
+          content.tool?.explores == true
             ? value == expected
             : ([tolerance] + [content.minTolerance].compactMap { $0 }).contains {
               isWithin(value, of: expected, tolerance: $0)

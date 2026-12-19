@@ -3,6 +3,13 @@ import SwiftUI
 extension ActivityRenderer {
   static let timeline = ActivityRenderer(
     template: "timeline",
+    count: { content, answer in
+      guard answer.kind == "timeline" || answer.kind == "order",
+        let fields = try? content.fields(as: TimelineFields.self)
+      else { return nil }
+      let events = fields.trackEvents(placements: [], answer: answer, isChecked: true)
+      return (events.filter { $0.isRight == true }.count, events.count)
+    },
     grade: TimelineFields.grade,
     explain: { (_: ActivityChecked, fields: TimelineFields) in
       AnyView(TimelineGaps(fields: fields))

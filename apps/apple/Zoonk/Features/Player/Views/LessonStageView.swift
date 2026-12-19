@@ -545,6 +545,8 @@ struct LessonActionBar: View {
     let primary = primaryAction
     return BusyButton(isBusy: primary.isBusy) {
       switch primary.action {
+      case .advance(let answer):
+        store.select(.activity(answer))
       case .check:
         Task { await store.check(gradeActivity: activityGrade) }
       case .continueLesson:
@@ -603,6 +605,7 @@ struct LessonActionBar: View {
   }
 
   enum PrimaryKind {
+    case advance(ActivityAnswer)
     case check, continueLesson, dontKnow, tryAgain
   }
 
@@ -668,6 +671,12 @@ struct LessonActionBar: View {
       return PrimaryAction(action: .continueLesson, title: Self.continueTitle)
     }
 
+    if let next = state.practiceAdvance {
+      return PrimaryAction(
+        action: .advance(next.answer), title: next.title,
+        isDisabled: step.isRequiredPictureDrawing(openedAt: store.openedAt))
+    }
+
     // The opening guess reveals with or without a pick, under one label. The reveal often points at
     // the picture, so it waits for one still being drawn, as the options do.
     if state.revealsWithoutGuess {
@@ -693,7 +702,7 @@ struct LessonActionBar: View {
     }
 
     if case .activity(let activity) = step.content,
-      activity.template == ActivityRenderer.codeRunner.template
+      activity.renderer?.continuesAfterCheck == true
     {
       return Self.continueTitle
     }
@@ -713,7 +722,7 @@ extension LessonStep {
   @MainActor
   var showsSortedBoard: Bool {
     if case .activity(let content) = self.content,
-      content.template == ActivityRenderer.categorize.template
+      content.renderer?.showsSortedBoard == true
     {
       return true
     }
@@ -726,7 +735,7 @@ extension LessonStep {
   var checksEachPair: Bool {
     switch content {
     case .language(let exercise, _): exercise.kind == .matchColumns
-    case .activity(let content): content.template == ActivityRenderer.matchPairs.template
+    case .activity(let content): content.renderer?.checksEachPair == true
     default: false
     }
   }
@@ -736,10 +745,10 @@ extension LessonStep {
       return false
     }
 
-    if case .activity(let activity) = content, case .activity(let value) = answer,
-      activity.usesControls
-    {
-      return value.kind == "revealed" || activity.reading(value) != nil
+    if case .activity(let activity) = content, case .activity(let value) = answer {
+      if value.kind == "revealed" { return !activity.check.isExplore }
+      if let tool = activity.tool { return tool.complete(value) }
+      if activity.usesControls { return activity.reading(value) != nil }
     }
     return switch answer {
     case .typedAnswer(let text), .spokenAnswer(let text):

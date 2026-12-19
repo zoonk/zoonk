@@ -40,7 +40,7 @@ struct ActivityStepView: View {
           LessonQuestionText(text: practice.bridge.title)
         }
         LessonRichText(practice.bridge.text).typeStyle(.body)
-      } else if ["formulaModel", "sheet"].contains(content.template) {
+      } else if content.renderer?.preview(content) == true {
         canvas.disabled(true).environment(ActivityWork())
       }
     } else {
@@ -54,10 +54,10 @@ struct ActivityStepView: View {
         return String(
           localized: "Solution", table: "ActivitiesCode", comment: "Worked solution to a practice")
       }
-      if content.check.isExplore {
-        return String(
-          localized: "You’ve allocated the full amount.", table: "Activities",
-          comment: "The plan balances.")
+      if content.check.isExplore, let result = context.result,
+        let title = content.renderer?.resultTitle(content, result)
+      {
+        return title
       }
     }
     return content.prompt
@@ -73,7 +73,11 @@ struct ActivityStepView: View {
         Chip(Text(badge.title), systemImage: badge.systemImage)
       }
 
-      LessonQuestionText(text: title)
+      if content.practice != nil, context.result != nil {
+        QuestionTitle(text: title, isMuted: false)
+      } else {
+        LessonQuestionText(text: title)
+      }
       if let practice = content.practice, context.retryPractice == nil, context.result == nil {
         LessonRichText(practice.bridge.text).typeStyle(.body).foregroundStyle(.mutedForeground)
       }
@@ -86,7 +90,9 @@ struct ActivityStepView: View {
     case .turn:
       turn
       if content.practice != nil, let result = context.result {
-        if let explanation, !result.checked || explanation != result.feedback {
+        if let explanation, result.practiceFeedback == nil,
+          !result.checked || explanation != result.feedback
+        {
           LessonRichText(explanation).typeStyle(.body)
         }
         if !result.checked, let retry = context.retryPractice {
@@ -126,7 +132,7 @@ struct ActivityStepView: View {
   @ViewBuilder
   private var canvas: some View {
     let canvasContext = ActivityCanvasContext(
-      preview: context.practiceView == .bridge, template: content.template,
+      preview: context.practiceView == .bridge, result: context.result, template: content.template,
       payload: content.payload, check: content.check,
       phase: context.result.map { .checked(isCorrect: $0.isCorrect) } ?? .answering,
       answer: context.practiceView == .bridge ? nil : answer,
@@ -189,8 +195,8 @@ struct ActivityStepView: View {
         isRight: answer?.kind == "revealed" ? nil : context.result?.isCorrect,
         isLocked: context.isLocked
       ) { number in
-        let picks: StepSolver.Picks? = content.template == "stepSolver" ? work.value("picks") : nil
-        context.select(number.map { .activity(StepSolver.numeric($0, picks: picks)) })
+        context.select(
+          number.map { .activity(content.renderer?.numeric($0, work) ?? .numeric($0)) })
       }
       .id(Self.answerId)
     }

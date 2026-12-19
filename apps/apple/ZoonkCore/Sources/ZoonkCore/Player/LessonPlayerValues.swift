@@ -21,6 +21,15 @@ public struct LessonStepResult: Hashable, Sendable {
     }
   }
 
+  public struct PracticeFeedback: Hashable, Sendable {
+    public let observation: String?
+    public let suggestion: String
+    public init(observation: String?, suggestion: String) {
+      self.observation = observation
+      self.suggestion = suggestion
+    }
+  }
+  public var practiceFeedback: PracticeFeedback?
   public var isCorrect: Bool
   public var answerText: String?
   public var correctAnswer: String?

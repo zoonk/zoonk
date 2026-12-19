@@ -134,7 +134,7 @@ struct LessonCodeHints: ViewModifier {
     self.load = load
     result = state.currentResult
     if state.quickCheck == nil, case .activity(let activity) = step.content,
-      activity.template == "codeRunner" || activity.template == "sqlPlayground"
+      activity.renderer?.personalHints == true
     {
       _hints = State(
         initialValue: CodeHints(
@@ -211,13 +211,16 @@ struct CodeHintButton: View {
 }
 
 struct ActivityHintRow<Content: View>: View {
+  @Environment(LearnerSummaryStore.self) private var summary: LearnerSummaryStore?
   @ViewBuilder let content: Content
 
   var body: some View {
     Label {
       content.typeStyle(.body)
     } icon: {
-      Image(systemName: "lightbulb").foregroundStyle(.vizHighlight)
+      let buddy = summary?.summary.value?.buddy ?? BuddyLook()
+      BuddyFace(kind: buddy.kind, glasses: buddy.glasses).frame(width: 24, height: 24)
+        .accessibilityHidden(true)
     }
   }
 }

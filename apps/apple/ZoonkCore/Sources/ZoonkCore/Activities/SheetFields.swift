@@ -60,3 +60,16 @@ public struct SheetFields: Decodable, Sendable {
     return left / 100
   }
 }
+
+extension SheetFields: PracticeTool {
+  public static let template = "sheet"
+  public var explores: Bool { true }
+
+  public func complete(_ answer: ActivityAnswer) -> Bool {
+    answer.positions.flatMap(remainder) == 0
+  }
+
+  public func distance(_ answer: ActivityAnswer?) -> Double {
+    abs(remainder(answer?.positions ?? initial) ?? .infinity)
+  }
+}

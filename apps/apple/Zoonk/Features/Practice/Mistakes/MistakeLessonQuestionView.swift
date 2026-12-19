@@ -299,6 +299,10 @@ struct MistakeLessonQuestionView: View {
           action: goOn
         )
         .practiceFocus(.next)
+      } else if let next = state.practiceAdvance {
+        PracticeMainButton(title: next.title) {
+          state.select(.activity(next.answer), for: replay.step.id)
+        }.practiceFocus(.check)
       } else if let record = recordInBar.button, !speechChecking {
         record
           .practiceMainAction()

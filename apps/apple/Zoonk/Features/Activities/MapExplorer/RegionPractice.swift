@@ -1,0 +1,180 @@
+import SwiftUI
+
+struct RegionPractice: View {
+  let context: ActivityCanvasContext
+  let baseMapId: String
+  let target: RegionFields.Target
+  @Environment(BaseMapStore.self) private var maps: BaseMapStore?
+  @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.locale) private var locale
+  private var picked: [String] { context.answer?.ids ?? [] }
+  private var checked: Bool { if case .checked = context.phase { true } else { false } }
+  private var editable: Bool { !context.preview && !checked }
+
+  var body: some View {
+    let names = RegionFields.names(baseMapId)
+    let labels = Dictionary(
+      uniqueKeysWithValues: names.map { ($0.key, name($0.key, fallback: $0.value)) })
+    let colors = legendColors()
+    VStack(alignment: .leading, spacing: 16) {
+      if let geometry = maps?.map(baseMapId).value {
+        let crop = CGRect(x: 0, y: 0, width: geometry.width, height: geometry.height)
+        GeometryReader { proxy in
+          let transform = BaseMapFrame(crop: crop, width: proxy.size.width).transform
+          Canvas { graphics, _ in
+            let painter = BaseMapPainter(map: geometry, transform: transform)
+            let border = contrast == .increased ? Color(.foreground) : Color(.background)
+            painter.paint(in: graphics, border: border, borderWidth: 0.6, insets: .border) {
+              region in
+              guard names[region.id] != nil else { return .muted }
+              if checked {
+                if let color = colors[region.id] { return color }
+                if target.ids.contains(region.id) { return .success.opacity(0.4) }
+                if picked.contains(region.id) { return .destructive.opacity(0.2) }
+              }
+              return picked.contains(region.id) ? .vizAccent : Color(.foreground).opacity(0.1)
+            }
+            for region in geometry.regions {
+              let selected = picked.contains(region.id)
+              let correct = target.ids.contains(region.id)
+              if selected || (checked && correct) {
+                let color: Color =
+                  checked ? (correct ? .successText : .destructiveText) : .vizAccent
+                graphics.stroke(
+                  painter.path(region.path), with: .color(color),
+                  style: StrokeStyle(lineWidth: 2, lineJoin: .round, dash: selected ? [] : [4, 2]))
+              }
+            }
+          }
+          .accessibilityHidden(true).contentShape(.rect)
+          .onTapGesture { point in
+            if let id = BaseMapHit.region(
+              at: point, in: geometry, transform: transform, among: Set(names.keys))
+            {
+              change(target.tapping(id, picked: picked))
+            }
+          }.allowsHitTesting(editable)
+        }
+        .aspectRatio(crop.width / crop.height, contentMode: .fit)
+        .frame(maxHeight: checked ? (target.legend == nil ? 288 : 224) : nil)
+        .frame(maxWidth: .infinity)
+      }
+      if editable { pickers(labels) }
+      if checked { result(labels, colors: colors) }
+    }
+  }
+
+  private func name(_ id: String, fallback: String) -> String {
+    if id.count == 2 { return locale.localizedString(forRegionCode: id) ?? fallback }
+    if baseMapId == "world-continents" {
+      let key =
+        ["northAmerica": "North America", "southAmerica": "South America"][id] ?? id.capitalized
+      return Bundle.main.localizedString(forKey: key, value: key, table: "Activities")
+    }
+    if locale.language.languageCode == "pt" {
+      return [
+        "BR-DF": "Distrito Federal", "BR-CO": "Centro-Oeste", "BR-N": "Norte", "BR-NE": "Nordeste",
+        "BR-S": "Sul", "BR-SE": "Sudeste",
+      ][id] ?? fallback
+    }
+    return fallback
+  }
+
+  private func change(_ ids: [String]) {
+    context.setAnswer(ids.isEmpty ? nil : .selection(ids))
+  }
+
+  private func pickers(_ names: [String: String]) -> some View {
+    let ids = names.keys.sorted {
+      (names[$0] ?? "").compare(names[$1] ?? "", locale: locale) == .orderedAscending
+    }
+    let answer = String(localized: "Your answer", table: "Player")
+    return VStack(spacing: 8) {
+      ForEach(0..<target.count, id: \.self) { index in
+        let current = picked.indices.contains(index) ? picked[index] : ""
+        let label =
+          target.count == 1
+          ? answer : "\(answer) \((index+1).formatted())/\(target.count.formatted())"
+        Menu {
+          Picker(
+            selection: Binding(
+              get: { current },
+              set: { id in
+                var next = picked
+                if index < next.count { next[index] = id } else { next.append(id) }
+                change(next.filter { !$0.isEmpty })
+              })
+          ) {
+            Text(verbatim: label).tag("")
+            ForEach(ids, id: \.self) { id in
+              Text(verbatim: names[id] ?? id).tag(id).disabled(id != current && picked.contains(id))
+            }
+          } label: {
+            Text(verbatim: label)
+          }
+        } label: {
+          HStack {
+            Text(verbatim: names[current] ?? label)
+            Spacer()
+            Image(systemName: "chevron.down").foregroundStyle(.mutedForeground)
+          }.padding(.horizontal, 12).fieldBorder()
+        }.buttonStyle(.plain).disabled(index > picked.count)
+          .accessibilityLabel(Text(verbatim: label)).accessibilityValue(
+            Text(verbatim: names[current] ?? ""))
+      }
+    }.typeStyle(.body)
+  }
+
+  private func legendColors() -> [String: Color] {
+    guard let legend = target.legend else { return [:] }
+    let values = Set(legend.compactMap(\.value)).sorted()
+    var categories: [String] = []
+    for item in legend {
+      if let category = item.category, !categories.contains(category) {
+        categories.append(category)
+      }
+    }
+    let count = values.isEmpty ? categories.count : min(5, values.count)
+    let colors = LessonMapModel.colors(scale: values.isEmpty ? .categories : .ranges, count: count)
+    var result: [String: Color] = [:]
+    for entry in legend {
+      if let value = entry.value, let i = values.firstIndex(of: value) {
+        result[entry.id] = colors[i * count / values.count]
+      }
+      if let category = entry.category, let i = categories.firstIndex(of: category) {
+        result[entry.id] = colors[i]
+      }
+    }
+    return result
+  }
+
+  private func result(_ names: [String: String], colors: [String: Color]) -> some View {
+    func list(_ ids: [String]) -> Text {
+      Text(verbatim: ids.map { names[$0] ?? $0 }.formatted(.list(type: .and).locale(locale))).bold()
+    }
+    return VStack(alignment: .leading, spacing: 8) {
+      if !picked.isEmpty {
+        let answer = Text("Your answer", tableName: "Player").foregroundStyle(.mutedForeground)
+        Text("\(answer) \(list(picked))")
+      }
+      if Set(picked) != Set(target.ids) {
+        let correct = Text("Correct answer", tableName: "Player").foregroundStyle(.successText)
+        Text("\(correct) \(list(target.ids))")
+      }
+      ForEach(target.legend ?? [], id: \.id) { entry in
+        HStack(spacing: 8) {
+          if let color = colors[entry.id] { LessonMapSwatch(color: color) }
+          Text(verbatim: names[entry.id] ?? entry.id)
+          Spacer()
+          if let value = entry.value {
+            Text(
+              verbatim: ActivityNumberFormat.format(
+                value, unit: target.unit, digits: writtenFractionDigits(value)))
+          } else if let category = entry.category {
+            Text(verbatim: category)
+          }
+        }.accessibilityElement(children: .combine)
+      }
+    }.typeStyle(.note.monospacedDigit())
+  }
+}
