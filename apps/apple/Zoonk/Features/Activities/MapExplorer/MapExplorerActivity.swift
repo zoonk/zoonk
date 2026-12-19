@@ -1,7 +1,9 @@
 import SwiftUI
 
 extension ActivityRenderer {
-  static let mapExplorer = ActivityRenderer(template: "mapExplorer") {
+  static let mapExplorer = ActivityRenderer(
+    template: "mapExplorer", canAnswer: \.hasPlaces
+  ) {
     context, fields in
     MapExplorerDrawing(baseMap: context.baseMap) { map, places in
       MapExplorerCanvas(
@@ -57,6 +59,8 @@ struct MapExplorerFields: Decodable, Hashable, Sendable {
 
   let baseMapId: String
   let places: [Place]
+
+  var hasPlaces: Bool { !places.isEmpty }
 }
 
 private struct MapExplorerCanvas: View {
