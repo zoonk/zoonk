@@ -250,7 +250,8 @@ export async function settleConversationReview({
     (turn, index) => turn.speaker === "learner" && turns[index - 1]?.speaker !== "learner",
   ).length;
 
-  const understood = Math.min(answers, feedback?.understood ?? 0);
+  // A review that failed after its retries never costs the learner the unit: their answers count.
+  const understood = Math.min(answers, feedback?.understood ?? answers);
   const won = understood >= UNDERSTOOD_FOR_UNIT;
 
   const evidence = getSpeakingEvidence({

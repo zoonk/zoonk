@@ -3,7 +3,7 @@ import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation
 import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { prisma } from "@zoonk/db";
-import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   cleanupTestCalls,
@@ -12,7 +12,7 @@ import {
 } from "../../_test-utils/connect-test-call";
 import { mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
-import { liveCallFixture } from "./_test-utils/live-call-fixture";
+import { EXAM_TASK_PARTS, liveCallFixture } from "./_test-utils/live-call-fixture";
 import { claimConversationReview } from "./claim-conversation-review";
 import { completeLanguageConversation } from "./complete-language-conversation";
 import { startLanguageConversation } from "./start-language-conversation";
@@ -43,6 +43,8 @@ const FEEDBACK = {
 const TURNS = [
   { speaker: "character" as const, text: "Hi! Are you calling about the apartment?" },
   { speaker: "learner" as const, text: "It is available?" },
+  { speaker: "character" as const, text: "Yes! Do you want to see it?" },
+  { speaker: "learner" as const, text: "Yes, I can go Saturday." },
 ];
 
 function modelAnswer<T>(data: T) {
@@ -200,7 +202,7 @@ describe("a completed call's review", () => {
     expect(claims.filter((outcome) => outcome.status === "joined")).toHaveLength(1);
   });
 
-  it("[3] completes the call without feedback, with participation credit, when the review keeps failing", async () => {
+  it("[3] completes the call without feedback, with participation and unit credit, when the review keeps failing", async () => {
     const call = await connectedCall();
 
     vi.mocked(writeConversationFeedback).mockRejectedValue(new Error("The model is down"));
@@ -212,7 +214,7 @@ describe("a completed call's review", () => {
 
     await expect(
       prisma.languageConversation.findUniqueOrThrow({ where: { id: call.conversationId } }),
-    ).resolves.toMatchObject({ feedback: null, spoke: true, unitEvidence: false });
+    ).resolves.toMatchObject({ feedback: null, spoke: true, unitEvidence: true });
   });
 
   it("[3] completes an exam task the candidate spoke in with its goal when its scoring keeps failing", async () => {
@@ -231,9 +233,7 @@ describe("a completed call's review", () => {
 
     expect(saved).toMatchObject({ feedback: null, status: "completed" });
 
-    expect(saved.objectivesMet).toStrictEqual(
-      RENTING_SCENARIO.objectives.map((objective) => objective.label),
-    );
+    expect(saved.objectivesMet).toStrictEqual(EXAM_TASK_PARTS.map((part) => part.label));
   });
 
   it("[3] keeps a finished review when settling fails, and completes on retry without grading again", async () => {

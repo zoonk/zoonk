@@ -108,10 +108,11 @@ function CorrectionRow({
       <Collapsible defaultOpen={first} className="w-full min-w-0">
         <CollapsibleTrigger className="flex min-h-11 w-full items-center gap-3 py-2 text-left">
           <span
-            className="min-w-0 flex-1 font-medium wrap-anywhere in-aria-expanded:hidden"
+            className="flex min-w-0 flex-1 flex-col gap-0.5 wrap-anywhere in-aria-expanded:hidden"
             lang={language}
           >
-            {example.better}
+            <span className="text-muted-foreground">{example.said}</span>
+            <span className="font-medium">{example.better}</span>
           </span>
           <span className="hidden min-w-0 flex-1 wrap-anywhere in-aria-expanded:block">{why}</span>
           {occurrences.length > 1 && (

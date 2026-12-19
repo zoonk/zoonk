@@ -58,6 +58,24 @@ describe(checkLearnerQuotes, () => {
     );
   });
 
+  it("finds a quote whose apostrophes differ from what the learner typed", () => {
+    const checked = checkLearnerQuotes({
+      review: {
+        corrections: [
+          {
+            occurrences: [{ better: "L'anno scorso sono andato", said: "L'anno scorso ho andato" }],
+            why: "essere",
+          },
+        ],
+        pronunciation: [],
+        strength: null,
+      },
+      turns: [{ speaker: "learner", text: "L’anno scorso ho andato a Roma." }],
+    });
+
+    expect(checked.corrections[0]?.occurrences[0]?.said).toBe("L’anno scorso ho andato");
+  });
+
   it("never matches inside a longer word", () => {
     expect(review({ strength: "ero picco" }).strength).toBeNull();
   });

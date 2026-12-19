@@ -22,7 +22,7 @@ One sentence in {{LEARNER_LANGUAGE}}, to the learner as "you", on what came acro
 
 ## `strength`
 
-One complete sentence or phrase the learner said well, with no mistake in it: correct, natural and useful, copied from the transcript (you may join pieces split over lines and drop fillers). Prefer one that did real work in the conversation over "yes" or "okay". `null` when nothing they said was right.
+One complete sentence or phrase the learner said well, with no mistake in it: correct, natural and useful, copied word for word from the transcript (you may join pieces of one sentence split over lines). Prefer one that did real work in the conversation over "yes" or "okay". `null` when nothing they said was right.
 
 ## `corrections`
 
@@ -41,7 +41,7 @@ Each correction:
 
 ## `pronunciation`
 
-0 to 3 words where the transcript itself shows a word came through as a different word, and a sound that's often hard for speakers of {{LEARNER_LANGUAGE}} explains it: the learner clearly meant one word (the sentence or the character's reply shows it), but the transcript has another that differs by that sound ("leave" in "I leave in São Paulo" for a Brazilian, who often says "live" and "leave" alike). Never list a word just because it's often hard, and never a word that came through right. A word listed here is never also a correction. Most calls have none: then the list is empty.
+Every word where the transcript itself shows a word came through as a different word, and a sound that's often hard for speakers of {{LEARNER_LANGUAGE}} explains it: the learner clearly meant one word (the sentence or the character's reply shows it), but the transcript has another that differs by that sound ("leave" in "I leave in São Paulo" for a Brazilian, who often says "live" and "leave" alike). Never list a word just because it's often hard, and never a word that came through right. A word listed here is never also a correction. Most calls have none: then the list is empty.
 
 - `heard`: the word as it came through, copied exactly from a `LEARNER` line.
 - `word`: the word the learner meant, as written in {{TARGET_LANGUAGE}}.

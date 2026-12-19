@@ -48,9 +48,6 @@ WHERE context_snapshot #>> '{scope,kind}' = 'call'
   AND context_snapshot #>> '{call,kind}' IN ('practice', 'checkpoint')
   AND context_snapshot ? 'review';
 
-UPDATE language_conversations SET objectives_met = '{}'
-WHERE kind IN ('practice', 'checkpoint') AND cardinality(objectives_met) > 0;
-
 DELETE FROM conversation_scenarios;
 UPDATE learner_call_scenarios
 SET content = NULL, model = NULL, prompt_version = NULL, run_id = NULL, generated_at = NULL

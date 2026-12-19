@@ -56,17 +56,13 @@ export async function writeUnitScenario({
     unitTitle: unit.title,
   });
 
-  await prisma.conversationScenario.createMany({
-    data: [
-      {
-        content: checkedScenario(data),
-        ...toProvenanceData(provenance),
-        chapterId: unit.id,
-        level,
-        targetRegion,
-      },
-    ],
-    skipDuplicates: true,
+  const content = checkedScenario(data);
+  const saved = { content, ...toProvenanceData(provenance) };
+
+  await prisma.conversationScenario.upsert({
+    create: { ...saved, chapterId: unit.id, level, targetRegion },
+    update: saved,
+    where: { chapterLevelRegion: { chapterId: unit.id, level, targetRegion } },
   });
 }
 

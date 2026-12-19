@@ -3,6 +3,9 @@ import { type ConversationTurn } from "./conversation-transcript";
 
 const WORD_CHARACTER = /[\p{L}\p{N}']/u;
 
+/** A phone's keyboard types curly apostrophes and a model writes straight ones: "l’anno" is "l'anno". */
+const APOSTROPHES = /[’ʼ‘]/u;
+
 /** Scripts written without spaces between words, where an attempt can start or end mid-run. */
 const UNSPACED_SCRIPT =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
@@ -16,7 +19,8 @@ function fold(line: string): FoldedLine {
   let offset = 0;
 
   for (const character of source) {
-    const piece = WORD_CHARACTER.test(character) ? removeAccents(character).toLowerCase() : " ";
+    const letter = APOSTROPHES.test(character) ? "'" : character;
+    const piece = WORD_CHARACTER.test(letter) ? removeAccents(letter).toLowerCase() : " ";
     const repeatsSpace = piece === " " && (folded.text === "" || folded.text.endsWith(" "));
 
     if (!repeatsSpace) {

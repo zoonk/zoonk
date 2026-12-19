@@ -63,7 +63,14 @@ async function finishedCall({
       endedAt: new Date(),
       feedback: feedback ?? undefined,
       goalId,
-      scenario: kind === "speakingMock" ? { ...RENTING_SCENARIO, exam: "ielts" } : undefined,
+      scenario:
+        kind === "speakingMock"
+          ? {
+              ...RENTING_SCENARIO,
+              exam: "ielts",
+              objectives: [{ description: "Answer questions about yourself", label: "Part 1" }],
+            }
+          : undefined,
       spoke: true,
       spokenSeconds: 90,
       status: "completed",
