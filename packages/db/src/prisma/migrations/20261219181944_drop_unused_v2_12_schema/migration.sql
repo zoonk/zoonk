@@ -125,6 +125,9 @@ COMMIT;
 -- AlterEnum
 BEGIN;
 LOCK TABLE "library_steps" IN ACCESS EXCLUSIVE MODE;
+-- A staff fix could also add a challenge screen to an ordinary lesson. The lesson keeps its other
+-- screens; what pointed at the challenge goes with it or lets go of it.
+DELETE FROM "library_steps" WHERE "kind" = 'challenge';
 CREATE TYPE "LibraryStepKind_new" AS ENUM ('hook', 'explanation', 'worked_example', 'check', 'typed_answer', 'spoken_answer', 'activity', 'multiple_choice', 'fill_blank', 'match_columns', 'vocabulary', 'reading', 'reply', 'listening', 'translation', 'alphabet', 'summary');
 ALTER TABLE "library_steps" ALTER COLUMN "kind" TYPE "LibraryStepKind_new" USING ("kind"::text::"LibraryStepKind_new");
 ALTER TYPE "LibraryStepKind" RENAME TO "LibraryStepKind_old";
@@ -132,31 +135,19 @@ ALTER TYPE "LibraryStepKind_new" RENAME TO "LibraryStepKind";
 DROP TYPE "public"."LibraryStepKind_old";
 COMMIT;
 
--- DropForeignKey
-ALTER TABLE "step_variant_generations" DROP CONSTRAINT "step_variant_generations_step_id_fkey";
+-- The field-version tables and the goal columns drop in separate transactions: dropping a field-version table locks `library_steps`, and
+-- the running release reads `goals` before `library_steps` when it publishes a lesson, so holding
+-- both in one transaction can deadlock with it.
+BEGIN;
+DROP TABLE "step_variant_generations";
+DROP TABLE "step_variants";
+DROP TYPE "StepVariantKind";
+COMMIT;
 
--- DropForeignKey
-ALTER TABLE "step_variants" DROP CONSTRAINT "step_variants_step_id_fkey";
-
--- DropForeignKey
-ALTER TABLE "warm_ups" DROP CONSTRAINT "warm_ups_private_goal_id_fkey";
-
--- AlterTable
+BEGIN;
 ALTER TABLE "goals" DROP COLUMN "audience_wait_released_at",
 DROP COLUMN "audience_wait_until",
 DROP COLUMN "warm_up_id";
-
--- DropTable
-DROP TABLE "step_variant_generations";
-
--- DropTable
-DROP TABLE "step_variants";
-
--- DropTable
 DROP TABLE "warm_ups";
-
--- DropEnum
-DROP TYPE "StepVariantKind";
-
--- DropEnum
 DROP TYPE "WarmUpStatus";
+COMMIT;
