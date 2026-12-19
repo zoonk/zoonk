@@ -82,6 +82,7 @@ export type LessonPracticeRenderer = (props: {
   /** What the notebook adds to Explain, such as a drill's trap; null when it has nothing. */
   notes: React.ReactNode;
   onAnswer: (answer: PracticeAnswer | null) => void;
+  onHintShown?: () => void;
   onDontKnow: () => void;
   onCheck: (answer: PracticeAnswer) => void;
   onContinue: () => void;
@@ -287,6 +288,7 @@ function ReplayQuestion({
     onContinue: run.next,
     onDispute: run.dispute,
     onDontKnow: run.notSure,
+    onHintShown: run.hintShown,
     onRecord: run.record,
     recordIssue: run.recordIssue,
     result: graded?.feedback.lessonResult ?? null,
