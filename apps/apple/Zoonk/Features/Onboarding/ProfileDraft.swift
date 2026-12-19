@@ -30,8 +30,9 @@ struct ProfileDraft: Equatable {
     case ratherNotSay
   }
 
-  static let noSoundEffects = "noSoundEffects"
   static let otherOption = "other"
+  /// Core's `MAX_SAYING_LENGTH`: how the learner learns best is kept as one of their sayings.
+  static let sayingLimit = 300
   /// Core's limit on favorites, as saving joins them.
   static let favoritesLimit = 120
 
@@ -57,14 +58,13 @@ struct ProfileDraft: Equatable {
   private let offeredTools: [String: String]
 
   /// A declined question opens on the row that declined it; conditions have none, so they open
-  /// empty. With memory off, the support note is hidden, so it's left out of the answer and its
-  /// saved fact stays as it is.
-  init(_ view: ProfileQuestionView, memoryEnabled: Bool = true) {
+  /// empty.
+  init(_ view: ProfileQuestionView) {
     let isTools = view.id == .tools
 
     question = view.id
     picks = view.saved.picks
-    text = isTools || (view.id == .learningSupport && !memoryEnabled) ? "" : view.saved.text
+    text = isTools ? "" : view.saved.text
     subjects = [:]
     typedTools = isTools ? Self.favorites(in: view.saved.text) : []
     offeredTools =
@@ -215,25 +215,16 @@ struct ProfileDraft: Equatable {
     return draft
   }
 
-  /// Rows checked for what often helps with the conditions picked on the screen before. True when
-  /// any was checked.
-  mutating func precheck(for conditions: [String]) -> Bool {
-    guard question == .learningSupport, decline == nil else {
-      return false
+  /// A suggestion joins what's typed as its own sentence.
+  static func addingSentence(_ sentence: String, to text: String) -> String {
+    let typed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+
+    guard let last = typed.last else {
+      return sentence
     }
 
-    let suggested = conditions.flatMap { Self.helps[$0] ?? [] }.filter { !picks.contains($0) }
-    var seen = Set<String>()
-    picks.append(contentsOf: suggested.filter { seen.insert($0).inserted })
-    return !seen.isEmpty
+    return "\(typed)\(".!?。！？".contains(last) ? "" : ".") \(sentence)"
   }
-
-  private static let helps: [String: [String]] = [
-    "adhd": ["stepByStep", "shortAnswers"],
-    "autism": ["plainWords", "stepByStep", noSoundEffects],
-    "dyslexia": ["shortAnswers"],
-    "dyscalculia": ["stepByStep", "examplesFirst"],
-  ]
 
   /// Nothing picked, typed or declined.
   var isEmpty: Bool {
@@ -319,12 +310,7 @@ struct ProfileDraft: Equatable {
     case .addressForm:
       return ["declined": declined, "form": declined || picks.isEmpty ? NSNull() : picks[0]]
     case .learningSupport:
-      return [
-        "declined": declined,
-        "needs": declined ? [] : picks.filter { $0 != Self.noSoundEffects },
-        "note": text.isEmpty ? NSNull() : text,
-        "soundEffects": declined || !picks.contains(Self.noSoundEffects),
-      ]
+      return ["declined": declined, "text": declined || text.isEmpty ? NSNull() : text]
     case .tools:
       // Continue counts what's still in the field as added.
       var added = self
@@ -345,10 +331,10 @@ struct ProfileDraft: Equatable {
     ["answer": answer, "question": question.rawValue]
   }
 
-  /// Onboarding's Skip declines the question, so the next goal doesn't ask it again. Core fills the
-  /// rest of the answer; what helps keeps its sound effects setting.
   var skipInput: [String: Any] {
-    ["answer": ["declined": true], "question": question.rawValue]
+    var skipped: [String: Any] = ["declined": true]
+    if question == .learningSupport { skipped["text"] = NSNull() }
+    return ["answer": skipped, "question": question.rawValue]
   }
 }
 
