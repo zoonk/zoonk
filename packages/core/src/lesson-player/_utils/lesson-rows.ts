@@ -116,26 +116,28 @@ export async function findPlayableLessonRow({
 
 export async function findOpenedVersion({
   lessonId,
+  client = prisma,
   since,
   stepIds = [],
   userId,
 }: {
   lessonId: string;
+  client?: TransactionClient;
   since?: Date;
   stepIds?: readonly string[];
   userId: string;
 }): Promise<number | null> {
   const opened =
     stepIds.length > 0
-      ? await prisma.step.findFirst({
+      ? await client.step.findFirst({
           select: { version: true },
-          where: { id: { in: [...stepIds] }, lessonId },
+          where: { id: { in: [...stepIds] }, lessonId, staged: false },
         })
-      : await prisma.attempt
+      : await client.attempt
           .findFirst({
             orderBy: { answeredAt: "desc" },
             select: { step: { select: { version: true } } },
-            where: { answeredAt: { gte: since }, step: { lessonId }, userId },
+            where: { answeredAt: { gte: since }, step: { lessonId, staged: false }, userId },
           })
           .then((attempt) => attempt?.step ?? null);
 

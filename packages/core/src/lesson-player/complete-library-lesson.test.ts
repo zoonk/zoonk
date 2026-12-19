@@ -28,13 +28,16 @@ import { ensureSecondTake } from "../library/second-takes/ensure-second-take";
 import { getSecondTakeIdentityKey } from "../library/second-takes/second-take-identity";
 import { getLearningActivityTotals } from "../progress/get-learning-activity-totals";
 import { startStudyBlock } from "../sessions/start-study-block";
+import { lessonPlace } from "./_test-utils/lesson-place";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
 import { type LessonStepAnswer } from "./contract";
+import { getLessonVisit } from "./get-lesson-progress";
 import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
 import { startLibraryLesson } from "./start-library-lesson";
+import { updateLessonPlace } from "./update-lesson-place";
 
 const TIME_ZONE = "UTC";
 
@@ -1271,6 +1274,20 @@ describe(completeLibraryLesson, () => {
         value: { kind: "typedAnswer", text: RIGHT_TYPED },
       }),
     ).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
+
+    const lessonId = setup.lesson.id;
+    const stepId = stepOfKind(setup.steps, "typedAnswer").id;
+    const visit = await getLessonVisit({ lessonId });
+
+    expect(visit.resume).toContainEqual(expect.objectContaining({ isCorrect: true, stepId }));
+
+    const place = lessonPlace(stepId);
+
+    await expect(updateLessonPlace({ input: { place, runId }, lessonId })).resolves.toStrictEqual({
+      status: "updated",
+    });
+
+    await expect(getLessonVisit({ lessonId })).resolves.toMatchObject({ place });
 
     await expect(complete({ lessonId: setup.lesson.id, runId })).resolves.toMatchObject({
       completion: { brainPower: BOTH_RIGHT, correctCount: 2, incorrectCount: 0 },

@@ -1581,7 +1581,7 @@ async function retireRewrittenCase(): Promise<WriterCase> {
 async function retiredQuestionCase(): Promise<WriterCase> {
   const [lesson, skill] = await Promise.all([libraryLessonFixture(), skillFixture()]);
   const question = await itemFixture({ skillId: skill.id });
-  const retiredAt = new Date(Date.now() - 2 * MS_PER_DAY);
+  const retiredAt = new Date(Date.now() - 8 * MS_PER_DAY);
   await libraryStepFixture({ itemId: question.id, lessonId: lesson.id, retiredAt });
   const plan = await learnerPlan({ plan: { sourceSkillIds: [skill.id] } });
 

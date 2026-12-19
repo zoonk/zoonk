@@ -17,7 +17,10 @@ import {
 import { getReaderScriptView } from "../language/reading-script/_utils/reader-script";
 import { type ReaderScriptView } from "../language/reading-script/reading-script-contract";
 import { readActiveGoal } from "../learner/facts/learning-profile";
-import { readLastLessonFinish } from "../learner/facts/lesson-progress-runs";
+import {
+  readLastLessonFinish,
+  readLessonProgressRuns,
+} from "../learner/facts/lesson-progress-runs";
 import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { appliedFigures } from "../lesson-questions/figures/applied-figures";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
@@ -47,7 +50,7 @@ type LoadedPlayableLesson = {
   targetLanguage: string | null;
 };
 
-function findPlayableLessonRow(lessonId: string) {
+function findPlayableLessonRow({ lessonId, opened }: { lessonId: string; opened: number | null }) {
   return prisma.lesson.findUnique({
     include: {
       homeChapter: { select: { id: true, title: true } },
@@ -55,7 +58,14 @@ function findPlayableLessonRow(lessonId: string) {
         include: { skill: { select: { id: true, name: true } } },
         orderBy: { createdAt: "asc" },
       },
-      steps: { include: playableStepInclude, orderBy: { position: "asc" }, where: CURRENT_STEPS },
+      steps: {
+        include: playableStepInclude,
+        orderBy: { position: "asc" },
+        where:
+          opened === null
+            ? CURRENT_STEPS
+            : { lesson: { steps: { some: CURRENT_STEPS } }, staged: false, version: opened },
+      },
     },
     omit: { spec: true },
     where: { id: lessonId },
@@ -114,14 +124,16 @@ async function toLoadedPlayableLesson(lesson: PlayableLessonRow): Promise<Loaded
 
 async function getCachedPlayableLesson({
   lessonId,
+  opened,
 }: {
   lessonId: string;
+  opened: number | null;
   version: string;
 }): Promise<LoadedPlayableLesson | null> {
   "use cache";
   cacheTag(getLibraryLessonCacheTag(lessonId));
 
-  const lesson = await findPlayableLessonRow(lessonId);
+  const lesson = await findPlayableLessonRow({ lessonId, opened });
 
   if (!lesson) {
     return null;
@@ -146,9 +158,15 @@ async function findLessonVersion(lessonId: string): Promise<string | null> {
 }
 
 /** Each app has separate caches, so fresh version keys must detect publication changes made elsewhere. */
-async function getCurrentPlayableLesson(lessonId: string): Promise<LoadedPlayableLesson | null> {
+async function getSharedPlayableLesson({
+  lessonId,
+  opened = null,
+}: {
+  lessonId: string;
+  opened?: number | null;
+}): Promise<LoadedPlayableLesson | null> {
   const version = await findLessonVersion(lessonId);
-  return version ? getCachedPlayableLesson({ lessonId, version }) : null;
+  return version ? getCachedPlayableLesson({ lessonId, opened, version }) : null;
 }
 
 function toOutline(lesson: PlayableLibraryLesson): LessonOutline {
@@ -168,7 +186,7 @@ export async function getLibraryLessonOutline({
     return null;
   }
 
-  const cached = await getCurrentPlayableLesson(lessonId.toLowerCase());
+  const cached = await getSharedPlayableLesson({ lessonId: lessonId.toLowerCase() });
 
   if (!cached || !(await canViewLibraryRow(cached.access))) {
     return null;
@@ -210,10 +228,10 @@ export async function getPlayableLibraryLesson({
     return null;
   }
 
-  const [cached, session] = await Promise.all([
-    getCurrentPlayableLesson(lessonId.toLowerCase()),
-    getSession(),
-  ]);
+  const session = await getSession();
+  const id = lessonId.toLowerCase();
+  const progress = session ? await readLessonProgressRuns(session.user.id, id) : null;
+  const cached = await getSharedPlayableLesson({ lessonId: id, opened: progress?.version });
 
   if (!cached || !(await canViewLibraryRow(cached.access))) {
     return null;

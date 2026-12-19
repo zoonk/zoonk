@@ -1,5 +1,5 @@
-import "server-only";
 import { type Step } from "@zoonk/db";
+import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../cache/tags";
@@ -8,6 +8,7 @@ import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { safeParseStepContent } from "../library/steps/contract/step-contract";
 import { getSession } from "../users/get-session";
 import { loadProgressRuns } from "./_utils/lesson-runs";
+import { findProgressVersion } from "./_utils/progress-version";
 import { readPlaces } from "./_utils/saved-place";
 import { mergeLessonPlaces } from "./lesson-place";
 import {
@@ -98,10 +99,12 @@ export async function updateLessonPlace({
       return unchanged({ status: "notFound" });
     }
 
+    const version = await findProgressVersion({ client: tx, lessonId, runs, userId });
+
     const steps = await tx.step.findMany({
       orderBy: { position: "asc" },
       select: { content: true, id: true, itemId: true, kind: true },
-      where: { lessonId, ...CURRENT_STEPS },
+      where: { lessonId, ...(version === null ? CURRENT_STEPS : { staged: false, version }) },
     });
 
     if (!fitsLesson(place, steps)) {

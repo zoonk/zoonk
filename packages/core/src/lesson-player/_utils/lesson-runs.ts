@@ -7,12 +7,10 @@ import {
   type TransactionClient,
   prisma,
 } from "@zoonk/db";
-import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { getString } from "@zoonk/utils/json";
-import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { CURRENT_STEPS, LESSON_PROGRESS_WINDOW_MS } from "../../library/lessons/lesson-versions";
 import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
-
 /** Runs older than the counted lesson-time limit must restart rather than resume. */
 const RUN_RESUME_WINDOW_MS = 1_800_000;
 
@@ -177,10 +175,7 @@ export function findResumableRun(
   });
 }
 
-/** Progress survives a weekend, but a lesson left longer than a week starts over. */
-const PROGRESS_WINDOW_MS = MS_PER_WEEK;
-
-type ProgressRun = Pick<LearningEvent, "contentIds" | "id" | "place" | "startedAt">;
+export type ProgressRun = Pick<LearningEvent, "contentIds" | "id" | "place" | "startedAt">;
 
 export function lessonRunsWhere({ lessonId, userId }: { lessonId: string; userId: string }) {
   return {
@@ -210,7 +205,7 @@ export async function findLastLessonFinish({
 }
 
 function progressStart(finished: Date | null, until: Date) {
-  const windowStart = new Date(until.getTime() - PROGRESS_WINDOW_MS);
+  const windowStart = new Date(until.getTime() - LESSON_PROGRESS_WINDOW_MS);
   return finished && finished > windowStart ? finished : windowStart;
 }
 
