@@ -214,5 +214,6 @@ export async function loadGoalReferences({
 
   const researched = await loadResearchedInputs({ inputs, researchId });
 
-  return researched?.references ?? inputs.references;
+  // Material uploaded while research ran is the learner's own, never a shared plan's reference.
+  return researched && !researched.hasMaterial ? researched.references : inputs.references;
 }

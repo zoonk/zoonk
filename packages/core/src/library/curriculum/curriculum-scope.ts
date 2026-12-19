@@ -163,6 +163,17 @@ export function joinLevelBands(bands: readonly CourseBandNeed[]): CourseBandNeed
   );
 }
 
+/** Material linked after the scope was decided still keeps the goal's lessons the learner's own. */
+export function keepMaterialPrivate({
+  inputs,
+  scope,
+}: {
+  inputs: Pick<GoalCurriculumInputs, "goal" | "hasMaterial">;
+  scope: CurriculumScope;
+}): CurriculumScope {
+  return inputs.hasMaterial && !scope.ownerId ? toPrivateScope(inputs.goal) : scope;
+}
+
 export function toPrivateScope(goal: GoalCurriculumInputs["goal"]): CurriculumScope {
   return {
     audience: goal.audience ?? null,

@@ -9,45 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { getStreamedEvents } from "../../_test-utils/parse-stream-events";
 import { recordedOutput, taskResult } from "../../_test-utils/recorded-outputs";
 import { buildGoalSkillGraph } from "../goal-skill-graph";
-import { decideGoalScopeStep, keepMaterialPrivate } from "./goal-curriculum-steps";
-
-const goal = {
-  audience: null,
-  contentCountry: null,
-  examBlueprintId: null,
-  id: "goal",
-  kind: "learn" as const,
-  language: "pt",
-  prompt: "Biologia celular para a prova de sexta",
-  targetLanguage: null,
-  title: "Biologia celular",
-  userId: "learner",
-};
-
-const shared = {
-  generalGoal: "Biologia celular",
-  language: "pt",
-  ownerId: null,
-  targetLanguage: null,
-};
-
-describe(keepMaterialPrivate, () => {
-  it("makes a goal's curriculum private when its material linked after the scope was decided", () => {
-    expect(
-      keepMaterialPrivate({
-        inputs: { goal: { ...goal, audience: "practitioner" }, hasMaterial: true },
-        scope: shared,
-      }),
-    ).toStrictEqual({
-      audience: "practitioner",
-      country: null,
-      generalGoal: null,
-      language: "pt",
-      ownerId: "learner",
-      targetLanguage: null,
-    });
-  });
-});
+import { decideGoalScopeStep } from "./goal-curriculum-steps";
 
 async function loadInputs(goalId: string) {
   const inputs = await loadGoalCurriculumInputs(goalId);
@@ -110,11 +72,11 @@ describe(decideGoalScopeStep, () => {
     expect(scope).toMatchObject({ generalGoal: "Spanish", ownerId: null, targetLanguage: "es" });
   });
 
-  it("keeps a class test private: only its class decides what it covers, so it never writes shared courses", async () => {
+  it("shares a class test's subjects by the classifier's general goal, never by the name of the class's test", async () => {
     const user = await userFixture();
 
     const finals = await goalFixture({
-      details: { classTest: true, subject: "기말고사" },
+      details: { classTest: true, examName: "김지민 선생님 3반 기말고사", subject: "기말고사" },
       kind: "exam",
       language: "ko",
       prompt: "기말고사 국어, 수학, 영어 평균 90점",
@@ -124,8 +86,8 @@ describe(decideGoalScopeStep, () => {
 
     vi.mocked(classifyGoalSpecificity).mockResolvedValue(
       taskResult({
-        generalGoal: "기말고사 국어, 수학, 영어 대비",
-        personalDetails: [],
+        generalGoal: "고등학교 국어, 수학, 영어",
+        personalDetails: ["김지민 선생님", "3반"],
         privateCourse: false,
       }),
     );
@@ -135,7 +97,7 @@ describe(decideGoalScopeStep, () => {
       workflowRunId: "run",
     });
 
-    expect(scope).toMatchObject({ generalGoal: null, ownerId: user.id });
+    expect(scope).toMatchObject({ generalGoal: "고등학교 국어, 수학, 영어", ownerId: null });
   });
 
   it("keeps a goal private when nothing general remains to share, instead of sharing its title", async () => {
@@ -161,7 +123,7 @@ describe(decideGoalScopeStep, () => {
     expect(scope).toMatchObject({ generalGoal: null, ownerId: user.id });
   });
 
-  it("keeps a goal private when its reading asked the learner a question, since a shared plan never reads the answer", async () => {
+  it("finds a goal's shared subject from the learner's follow-up answers", async () => {
     const user = await userFixture();
 
     const finals = await goalFixture({
@@ -180,7 +142,7 @@ describe(decideGoalScopeStep, () => {
 
     vi.mocked(classifyGoalSpecificity).mockResolvedValue(
       taskResult({
-        generalGoal: "Preparing for end-of-semester exams",
+        generalGoal: "High school chemistry and history",
         personalDetails: [],
         privateCourse: false,
       }),
@@ -191,7 +153,18 @@ describe(decideGoalScopeStep, () => {
       workflowRunId: "run",
     });
 
-    expect(scope).toMatchObject({ generalGoal: null, ownerId: user.id });
+    expect(classifyGoalSpecificity).toHaveBeenCalledWith(
+      expect.objectContaining({
+        followUps: [
+          { answer: "Chemistry, history", question: "Which subjects do your finals cover?" },
+        ],
+      }),
+    );
+
+    expect(scope).toMatchObject({
+      generalGoal: "High school chemistry and history",
+      ownerId: null,
+    });
   });
 
   it("shares a started public course's content by the course's title, never by the goal's", async () => {
@@ -259,7 +232,12 @@ describe(buildGoalSkillGraph, () => {
 
     await buildGoalSkillGraph({
       inputs: await loadInputs(learnGoal.id),
-      scope: shared,
+      scope: {
+        generalGoal: "Biologia celular",
+        language: "pt",
+        ownerId: null,
+        targetLanguage: null,
+      },
       workflowRunId: "run",
     });
 

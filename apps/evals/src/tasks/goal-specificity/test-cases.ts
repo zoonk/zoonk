@@ -5,6 +5,7 @@ import { type GoalSpecificityExpected } from "./scorer";
 type GoalSpecificityTestCase = TestCase<GoalSpecificityExpected, GoalSpecificityParams>;
 
 function goalCase({
+  followUps,
   generalKeywords = [],
   goal,
   id,
@@ -19,7 +20,8 @@ function goalCase({
     "generalKeywords" | "noPersonalDetails" | "personalKeywords" | "requiredKeywords"
   >
 > &
-  Pick<GoalSpecificityExpected, "privateCourse"> & {
+  Pick<GoalSpecificityExpected, "privateCourse"> &
+  Pick<GoalSpecificityParams, "followUps"> & {
     goal: string;
     id: string;
     language: string;
@@ -33,7 +35,7 @@ function goalCase({
       requiredKeywords,
     },
     id,
-    userInput: { goal, language },
+    userInput: { goal, language, ...(followUps && { followUps }) },
   };
 }
 
@@ -309,5 +311,75 @@ export const TEST_CASES: GoalSpecificityTestCase[] = [
     noPersonalDetails: true,
     privateCourse: false,
     requiredKeywords: ["reichsbürger"],
+  }),
+  goalCase({
+    generalKeywords: ["calculo"],
+    goal: "Passar na prova de Cálculo 1 do professor Lima na UFPel, turma B",
+    id: "pt-class-test-names-teacher",
+    language: "pt",
+    personalKeywords: ["lima"],
+    privateCourse: false,
+  }),
+  goalCase({
+    generalKeywords: ["数学"],
+    goal: "2年B組の定期考査対策。田中先生の数学と化学で80点以上とりたい",
+    id: "ja-class-test-names-teacher",
+    language: "ja",
+    personalKeywords: ["田中", "80"],
+    privateCourse: false,
+    requiredKeywords: ["数学", "化学"],
+  }),
+  goalCase({
+    generalKeywords: ["enem"],
+    goal: "Quero tirar 750 no ENEM pra passar em Medicina na UFMG",
+    id: "pt-exam-target-score",
+    language: "pt",
+    personalKeywords: ["750", "ufmg"],
+    privateCourse: false,
+  }),
+  goalCase({
+    generalKeywords: ["ielts"],
+    goal: "Get band 7.5 on IELTS Academic for my nursing visa to Australia",
+    id: "en-exam-target-band",
+    language: "en",
+    personalKeywords: ["7.5"],
+    privateCourse: false,
+  }),
+  goalCase({
+    followUps: [
+      {
+        answer: "수학이랑 화학이요. 박민수 선생님 반이에요",
+        question: "기말고사에서 어떤 과목을 보나요?",
+      },
+    ],
+    generalKeywords: ["수학"],
+    goal: "기말고사 준비",
+    id: "ko-follow-up-names-the-subjects",
+    language: "ko",
+    personalKeywords: ["박민수"],
+    privateCourse: false,
+    requiredKeywords: ["수학", "화학"],
+  }),
+  goalCase({
+    followUps: [{ answer: "Workday, at Globex where I work", question: "Which system?" }],
+    generalKeywords: ["workday"],
+    goal: "Learn the HR system we use at work",
+    id: "en-follow-up-names-public-tool",
+    language: "en",
+    personalKeywords: ["globex"],
+    privateCourse: false,
+  }),
+  goalCase({
+    followUps: [
+      {
+        answer: "Kestrel, the console our platform team built for our own deploys",
+        question: "Which tool?",
+      },
+    ],
+    goal: "Learn the deployment tool we use",
+    id: "en-follow-up-names-internal-tool",
+    language: "en",
+    personalKeywords: ["kestrel"],
+    privateCourse: true,
   }),
 ];

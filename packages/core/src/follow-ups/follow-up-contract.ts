@@ -108,6 +108,8 @@ export const followUpSchema = z.discriminatedUnion("kind", [
       audience: z.enum(["general", "practitioner"]).optional(),
       goalId: uuidSchema(),
       otherChanges: z.literal(true).optional(),
+      /** Asked by a staff repair, so no run or retry of it comes out of the learner's allowance. */
+      staffRepair: z.literal(true).optional(),
     }),
     kind: z.literal("rebuildGoalCurriculum"),
   }),
