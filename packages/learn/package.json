@@ -150,6 +150,7 @@
     "./conversation/tutor-composer": "./src/conversation/tutor-composer.tsx",
     "./conversation/tutor-conversation-content": "./src/conversation/tutor-conversation-content.tsx",
     "./conversation/tutor-identity": "./src/conversation/tutor-identity.tsx",
+    "./conversation/tutor-offer-card": "./src/conversation/tutor-offer-card.tsx",
     "./course/course-release-label": "./src/course/course-release-label.tsx",
     "./exam/exam-screen": "./src/exam/exam-screen.tsx",
     "./explain/explain-ending": "./src/explain/explain-ending.tsx",

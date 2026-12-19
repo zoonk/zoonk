@@ -27,6 +27,8 @@ model User {
   learningProfile       UserLearningProfile?
   learnerLanguages      LearnerLanguage[]
   learnerSayings        LearnerSaying[]
+  tutorFigures          TutorFigure[]
+  teachingChanges       TeachingChange[]
   progress              UserProgress?
   dailyProgress         DailyProgress[]
   subscriptions         Subscription[]

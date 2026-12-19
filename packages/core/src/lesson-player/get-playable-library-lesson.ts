@@ -2,7 +2,11 @@ import "server-only";
 import { type LibraryVisibility, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
-import { getLibraryLessonCacheTag, getMediaAssetCacheTag } from "../cache/tags";
+import {
+  getLearningProfileCacheTag,
+  getLibraryLessonCacheTag,
+  getMediaAssetCacheTag,
+} from "../cache/tags";
 import { filterSkippedSteps } from "../language/activities/language-activities";
 import { loadSkippedActivities } from "../language/activities/skipped-activities";
 import { inReaderScript } from "../language/reading-script/_utils/in-reader-script";
@@ -15,6 +19,7 @@ import { type ReaderScriptView } from "../language/reading-script/reading-script
 import { readActiveGoal } from "../learner/facts/learning-profile";
 import { readLastLessonFinish } from "../learner/facts/lesson-progress-runs";
 import { readReadingScripts } from "../learner/facts/reading-scripts";
+import { appliedFigures } from "../lesson-questions/figures/applied-figures";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { getSession } from "../users/get-session";
@@ -228,7 +233,10 @@ export async function getPlayableLibraryLesson({
 
   const lesson = cached.result.lesson;
 
-  const [skippedActivities, finishedAt, scripts] = await Promise.all([
+  cacheTag(getLearningProfileCacheTag(userId));
+
+  const [figures, skippedActivities, finishedAt, scripts] = await Promise.all([
+    appliedFigures({ stepIds: lesson.steps.map((step) => step.id), userId }),
     loadLessonSkippedActivities({ lesson: cached.result.lesson, userId }),
     readLastLessonFinish(userId, cached.result.lesson.id),
     readReadingScripts(userId),
@@ -256,6 +264,7 @@ export async function getPlayableLibraryLesson({
     lesson: {
       ...inReaderScript(shown, { language: lesson.targetLanguage, script: reader.readingScript }),
       ...reader,
+      ...(figures.length > 0 && { appliedFigures: figures }),
     },
     status: "ready",
   };

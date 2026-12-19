@@ -5,6 +5,7 @@ import { lessonStepAnswerSchema } from "../lesson-player/contract";
 import { planChangeSchema } from "../plans/plan-change-contract";
 import { activityMissionsShape } from "../sessions/completion-contract";
 import { MAX_LESSON_QUESTION_LENGTH } from "./question-length";
+import { teachingChangeSchema, tutorFigureSchema } from "./teaching-change-contract";
 import { tutorToolOfferSchema } from "./tutor-tool-offer-contract";
 
 export type {
@@ -128,11 +129,13 @@ export const lessonQuestionResourceSchema = z
     answer: z.string().nullable(),
     context: lessonQuestionContextSummarySchema,
     createdAt: z.iso.datetime(),
+    figure: tutorFigureSchema.nullable(),
     id: uuidSchema(),
     /** Proposals require a learner tap before applying. */
     planChange: planChangeSchema.nullable(),
     question: z.string(),
     status: z.enum(["pending", "running", "completed", "failed"]),
+    teachingChange: teachingChangeSchema.nullable(),
     toolOffer: tutorToolOfferSchema.nullable(),
     updatedAt: z.iso.datetime(),
   })

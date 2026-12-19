@@ -489,6 +489,7 @@ msgstr "Diviser les deux côtés en {count} groupes égaux"
 #: src/activities/balance/balance-controls.tsx
 #: src/activities/categorize/categorize-sorting.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "Annuler"
@@ -735,6 +736,7 @@ msgstr "{count, plural, one {Modifie la ligne {lines}} other {Modifie les lignes
 
 #: src/activities/code-runner/code-runner-editor.tsx
 #: src/activities/code-tracer/tracer-parts.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "Code"
@@ -3525,6 +3527,11 @@ msgctxt "gybrDm"
 msgid "Everyday example"
 msgstr "Exemple du quotidien"
 
+#: src/lesson/steps/figure-body.tsx
+msgctxt "IeBejt"
+msgid "Table"
+msgstr "Tableau"
+
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
 msgctxt "cSoCkw"
@@ -3912,6 +3919,7 @@ msgid "We couldn’t send this question. Try again."
 msgstr "Nous n’avons pas pu envoyer cette question. Réessaie."
 
 #: src/questions/lesson-question-errors.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "3kJE8G"
 msgid "Something went wrong. Try again."
 msgstr "Un problème est survenu. Réessaie."
@@ -4206,6 +4214,46 @@ msgstr "Pourquoi est-ce que j’étudie ça ?"
 msgctxt "8ToTqX"
 msgid "Suggested questions"
 msgstr "Questions suggérées"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "7-XI7z"
+msgid "Diagrams"
+msgstr "Diagrammes"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "b7YdZ_"
+msgid "Tables"
+msgstr "Tableaux"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "KlQHun"
+msgid "Charts"
+msgstr "Graphiques"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "wqCmQm"
+msgid "Timelines"
+msgstr "Frises chronologiques"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "wb21Cr"
+msgid "Worked steps"
+msgstr "Étapes de résolution"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "BMtZzB"
+msgid "Drawing it…"
+msgstr "Dessin en cours…"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "lDAxhf"
+msgid "Undone. Your lessons stay as they were."
+msgstr "Annulé. Tes leçons restent comme avant."
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "M5LSLS"
+msgid "Apply here and to next lessons"
+msgstr "Appliquer ici et aux prochaines leçons"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

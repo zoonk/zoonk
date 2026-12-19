@@ -45,5 +45,12 @@ export async function changeSaying(
     where: { id },
   });
 
+  if (saying.source === "buddy") {
+    await tx.teachingChange.updateMany({
+      data: { decidedAt: new Date(), status: "undone" },
+      where: { sayingId: id, status: "applied", userId },
+    });
+  }
+
   return changed;
 }

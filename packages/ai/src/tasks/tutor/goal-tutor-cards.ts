@@ -1,5 +1,6 @@
 import { tool } from "ai";
 import { z } from "zod";
+import { DRAWN_FORMS, type DrawnForm } from "./figure-forms";
 import {
   GOAL_TUTOR_APP_TOOLS,
   GOAL_TUTOR_APP_TOOLS_DESCRIPTION,
@@ -10,6 +11,11 @@ import {
   type PlanChangeRequest,
   planChangeRequestSchema,
 } from "./plan-change-requests";
+
+export type ProposeTeachingChange = (input: {
+  form: DrawnForm;
+  sentence: string;
+}) => Promise<{ status: "proposed" | "alreadySaid" | "notPossible" | "notQuoted" }>;
 
 const MAX_CHANGES = 10;
 
@@ -120,9 +126,11 @@ export type OfferGoalAppTool = (input: GoalTutorAppToolRequest) => Promise<GoalT
 export function createCardTools({
   offerAppTool,
   proposePlanChange,
+  proposeTeachingChange,
 }: {
   offerAppTool: OfferGoalAppTool;
   proposePlanChange: ProposeGoalPlanChange;
+  proposeTeachingChange?: ProposeTeachingChange;
 }) {
   const shown = { feature: false, plan: false };
   const queue: { last: Promise<unknown> } = { last: Promise.resolve() };
@@ -185,6 +193,21 @@ export function createCardTools({
           .describe(
             'For startGoal: the subject in one to three words of their language, as a course would be titled ("Violão", "Inglês", "Python"); null for another tool',
           ),
+      }),
+    }),
+    ...(proposeTeachingChange && {
+      proposeTeachingChange: tool({
+        description:
+          "Draw this lesson screen in the form requested by the learner. This creates a preview. Only the learner can apply it here and keep the request for this goal.",
+        execute: (input) => inTurn(() => proposeTeachingChange(input)),
+        inputSchema: z.object({
+          form: z.enum(DRAWN_FORMS),
+          sentence: z
+            .string()
+            .describe(
+              "Quote the exact request from the learner’s latest message, unchanged and in their language.",
+            ),
+        }),
       }),
     }),
     proposePlanChange: tool({

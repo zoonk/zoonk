@@ -19,6 +19,7 @@ model LearnerSaying {
   /// asked in or the call; null for settings.
   sourceRef       String?          @map("source_ref")
   removedAt       DateTime?        @map("removed_at")
+  teachingChanges TeachingChange[]
   createdAt       DateTime         @default(now()) @map("created_at")
   updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at")
 

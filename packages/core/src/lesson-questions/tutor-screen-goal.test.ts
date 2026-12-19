@@ -12,13 +12,18 @@ import {
   setupPlayableLesson,
   stepOfKind,
 } from "../lesson-player/_test-utils/playable-lesson-setup";
+import { getPlayableLibraryLesson } from "../lesson-player/get-playable-library-lesson";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
+import { removeSaying } from "../profile/sayings/change-saying";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { planRequest } from "./_test-utils/plan-request";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
 import { type LessonQuestionContextInput, type TutorTarget } from "./contract";
 import { createLessonQuestion } from "./create-lesson-question";
+import { decideTeachingChange } from "./decide-teaching-change";
+import { finishTutorFigure } from "./figures/draw-tutor-figure";
+import { proposeTeachingChange } from "./figures/propose-teaching-change";
 import { lookUpTutorData } from "./look-up-tutor-data";
 import { proposeTutorPlanChange } from "./propose-tutor-plan-change";
 
@@ -118,6 +123,42 @@ async function askAndClaim({
   return { claim: claimed.claim, questionId: created.question.id };
 }
 
+async function requestTable() {
+  const { lesson, steps, user } = await setupPlayableLesson();
+  const goal = await goalWithEmptyPlan(user.id);
+  mockSession(user.id);
+  const step = stepOfKind(steps, "explanation");
+  const question = "Show a table";
+
+  const { claim, questionId } = await askAndClaim({
+    context: { kind: "step", stepId: step.id, stepNumber: 2 },
+    question,
+    target: { kind: "lesson", lessonId: lesson.id },
+  });
+
+  const proposal = await proposeTeachingChange({
+    questionId,
+    revision: claim.revision,
+    teaching: { form: "table", sentence: question },
+  });
+
+  assert(proposal.status === "proposed");
+  const { change, figure } = proposal.card;
+
+  const decide = (status: "applied" | "undone") =>
+    decideTeachingChange({ changeId: change.id, decision: { status } });
+
+  return {
+    change,
+    decide,
+    figureId: figure.id,
+    goalId: goal.id,
+    lessonId: lesson.id,
+    stepId: step.id,
+    userId: user.id,
+  };
+}
+
 describe("the buddy on a screen inside a goal", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -126,6 +167,72 @@ describe("the buddy on a screen inside a goal", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("keeps one checked drawing on reload until Undo or removal of its own saying", async () => {
+    const { change, decide, figureId, goalId, lessonId, stepId, userId } = await requestTable();
+
+    expect(change.canApply).toBe(false);
+    await expect(decide("applied")).resolves.toMatchObject({ status: "drawing" });
+
+    const content = {
+      fields: { headings: ["A", "B"], rows: [["1", "2"]] },
+      template: "table" as const,
+    };
+
+    await finishTutorFigure({
+      figureId,
+      result: {
+        content,
+        provenance: {
+          generatedAt: ANSWER_RUN.generatedAt,
+          model: MODEL,
+          promptVersion: ANSWER_RUN.promptVersion,
+          runId: ANSWER_RUN.runId,
+        },
+        status: "valid",
+      },
+    });
+
+    const reload = async () => {
+      const result = await getPlayableLibraryLesson({ lessonId });
+      assert(result?.status === "ready");
+      return result.lesson.appliedFigures ?? [];
+    };
+
+    const sayings = () =>
+      prisma.learnerSaying.findMany({ where: { goalId, removedAt: null, userId } });
+
+    await expect(reload()).resolves.toStrictEqual([]);
+
+    await Promise.all([decide("applied"), decide("applied")]);
+
+    await expect(sayings()).resolves.toMatchObject([{ source: "buddy", text: "Show a table" }]);
+    await expect(reload()).resolves.toStrictEqual([{ changeId: change.id, content, stepId }]);
+
+    await decide("undone");
+
+    await expect(reload()).resolves.toStrictEqual([]);
+    await expect(sayings()).resolves.toStrictEqual([]);
+
+    await decide("applied");
+    const [saying] = await sayings();
+    assert(saying);
+    await removeSaying({ id: saying.id });
+
+    await expect(reload()).resolves.toStrictEqual([]);
+
+    await expect(
+      prisma.teachingChange.findUniqueOrThrow({ where: { id: change.id } }),
+    ).resolves.toMatchObject({ status: "undone" });
+  });
+
+  it("does not keep a request when the picture fails", async () => {
+    const { decide, figureId, userId } = await requestTable();
+    await finishTutorFigure({ figureId, result: { status: "failed" } });
+
+    await expect(decide("applied")).resolves.toMatchObject({ status: "conflict" });
+    await expect(prisma.learnerSaying.count({ where: { userId } })).resolves.toBe(0);
   });
 
   it("reads the learner's goal and plan with the chapter they asked from", async () => {

@@ -489,6 +489,7 @@ msgstr "양쪽을 각각 {count}묶음으로 똑같이 나누기"
 #: src/activities/balance/balance-controls.tsx
 #: src/activities/categorize/categorize-sorting.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "실행 취소"
@@ -735,6 +736,7 @@ msgstr "{count, plural, other {{lines}번 줄을 수정하세요}}"
 
 #: src/activities/code-runner/code-runner-editor.tsx
 #: src/activities/code-tracer/tracer-parts.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "코드"
@@ -3525,6 +3527,11 @@ msgctxt "gybrDm"
 msgid "Everyday example"
 msgstr "일상 예시"
 
+#: src/lesson/steps/figure-body.tsx
+msgctxt "IeBejt"
+msgid "Table"
+msgstr "표"
+
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
 msgctxt "cSoCkw"
@@ -3912,6 +3919,7 @@ msgid "We couldn’t send this question. Try again."
 msgstr "이 질문을 보내지 못했어요. 다시 시도해 보세요."
 
 #: src/questions/lesson-question-errors.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "3kJE8G"
 msgid "Something went wrong. Try again."
 msgstr "문제가 생겼어요. 다시 시도해 보세요."
@@ -4206,6 +4214,46 @@ msgstr "이걸 왜 공부하고 있나요?"
 msgctxt "8ToTqX"
 msgid "Suggested questions"
 msgstr "추천 질문"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "7-XI7z"
+msgid "Diagrams"
+msgstr "도표"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "b7YdZ_"
+msgid "Tables"
+msgstr "표"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "KlQHun"
+msgid "Charts"
+msgstr "차트"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "wqCmQm"
+msgid "Timelines"
+msgstr "타임라인"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "wb21Cr"
+msgid "Worked steps"
+msgstr "풀이 과정"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "BMtZzB"
+msgid "Drawing it…"
+msgstr "그림을 그리고 있어요…"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "lDAxhf"
+msgid "Undone. Your lessons stay as they were."
+msgstr "되돌렸어요. 레슨은 이전 상태 그대로예요."
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "M5LSLS"
+msgid "Apply here and to next lessons"
+msgstr "여기와 다음 레슨에 적용"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

@@ -2,6 +2,7 @@ import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-
 import { libraryLessonRunSchema } from "@zoonk/core/lesson-player/contract";
 import { type TeachingStepKind } from "@zoonk/core/lesson-player/playable-lesson";
 import { lessonTutorSuggestionSchema } from "@zoonk/core/lesson-questions/contract";
+import { appliedFigureSchema } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { activityExpectedSchema } from "@zoonk/core/library/activities/activity-expected-answer";
 import { toleranceSchema } from "@zoonk/core/library/activities/activity-schemas";
 import { baseMapViewSchema } from "@zoonk/core/library/activities/base-maps/base-map-view";
@@ -215,6 +216,7 @@ const lessonOutlineShape = {
 /** A lesson's screens, as the lesson player and an explanation play them. */
 export const playableLessonSchema = z.object({
   ...lessonOutlineShape,
+  appliedFigures: z.array(appliedFigureSchema).optional(),
   canDo: z.string().nullable().meta({ description: "What the learner will be able to do" }),
   chapter: lessonChapterSchema,
   level: z.enum(CourseLevel),

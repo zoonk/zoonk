@@ -489,6 +489,7 @@ msgstr "İki tarafı da {count} eşit gruba ayır"
 #: src/activities/balance/balance-controls.tsx
 #: src/activities/categorize/categorize-sorting.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "Geri al"
@@ -735,6 +736,7 @@ msgstr "{count, plural, one {{lines} numaralı satırı düzenle} other {{lines}
 
 #: src/activities/code-runner/code-runner-editor.tsx
 #: src/activities/code-tracer/tracer-parts.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "Kod"
@@ -3525,6 +3527,11 @@ msgctxt "gybrDm"
 msgid "Everyday example"
 msgstr "Günlük hayattan örnek"
 
+#: src/lesson/steps/figure-body.tsx
+msgctxt "IeBejt"
+msgid "Table"
+msgstr "Tablo"
+
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
 msgctxt "cSoCkw"
@@ -3912,6 +3919,7 @@ msgid "We couldn’t send this question. Try again."
 msgstr "Bu soruyu gönderemedik. Tekrar dene."
 
 #: src/questions/lesson-question-errors.tsx
+#: src/questions/tutor-teaching-card.tsx
 msgctxt "3kJE8G"
 msgid "Something went wrong. Try again."
 msgstr "Bir sorun oluştu. Tekrar dene."
@@ -4206,6 +4214,46 @@ msgstr "Bunu neden çalışıyorum?"
 msgctxt "8ToTqX"
 msgid "Suggested questions"
 msgstr "Önerilen sorular"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "7-XI7z"
+msgid "Diagrams"
+msgstr "Diyagramlar"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "b7YdZ_"
+msgid "Tables"
+msgstr "Tablolar"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "KlQHun"
+msgid "Charts"
+msgstr "Grafikler"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "wqCmQm"
+msgid "Timelines"
+msgstr "Zaman çizelgeleri"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "wb21Cr"
+msgid "Worked steps"
+msgstr "Çözüm adımları"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "BMtZzB"
+msgid "Drawing it…"
+msgstr "Çiziliyor…"
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "lDAxhf"
+msgid "Undone. Your lessons stay as they were."
+msgstr "Geri alındı. Derslerin değişmeden kaldı."
+
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "M5LSLS"
+msgid "Apply here and to next lessons"
+msgstr "Bu derse ve sonraki derslere uygula"
 
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"

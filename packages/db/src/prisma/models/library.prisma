@@ -281,6 +281,7 @@ model Step {
   mistakes           Mistake[]
   questions          LessonQuestion[]
   sharedTutorAnswers TutorSharedAnswer[]
+  tutorFigures       TutorFigure[]
   sources            StepSource[]
 
   @@unique([lessonId, version, position], name: "lessonVersionPosition")

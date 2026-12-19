@@ -1,5 +1,4 @@
 "use client";
-
 import {
   type LessonQuestionContextSummary,
   type LessonQuestionMemoryChange,
@@ -22,6 +21,7 @@ import { useLessonQuestionNavigation } from "./lesson-question-navigation";
 import { useLessonQuestionController } from "./lesson-question-provider";
 import { isLessonQuestionAnswerInProgress, showsTutorCards } from "./lesson-question-status";
 import { useModuleSubject } from "./module-subject";
+import { TutorTeachingCard } from "./tutor-teaching-card";
 import { type LessonQuestionController } from "./use-lesson-questions";
 
 function QuestionContextLabel({
@@ -219,6 +219,9 @@ export function QuestionTurn({
       {showsTutorCards(question) && (
         <>
           <TutorActionVariant value={question === latestOffer ? "default" : "outline"}>
+            {question.teachingChange && (
+              <TutorTeachingCard change={question.teachingChange} question={question} />
+            )}
             {planChange}
           </TutorActionVariant>
           <TutorActionVariant
