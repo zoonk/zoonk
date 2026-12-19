@@ -2,6 +2,7 @@ import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-
 import { ITEM_NUMBER } from "@zoonk/utils/string";
 import { type ExamStructure } from "./blueprint-contract";
 import { type ExtractionDocument, findStatedTopics } from "./blueprint-passages";
+import { keepStatedSentences } from "./stated-sentences";
 import { type TopicGroup, groupTopicsByHeading } from "./topic-groups";
 
 type ExtractionSubject = BlueprintExtraction["subjects"][number];
@@ -73,7 +74,11 @@ export function toSubjectTopics({
   documents: ExtractionDocument[];
   subject: ExtractionSubject;
 }): Pick<ExamStructure["subjects"][number], "matrix" | "topicGroups" | "topics"> {
-  const read = withoutAddedNumbers({ documents, subject });
+  const read = withoutAddedNumbers({
+    documents,
+    subject: keepStatedSentences({ documents, subject }),
+  });
+
   const stated = findStatedTopics({ documents, subject: read });
 
   return {

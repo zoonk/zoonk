@@ -19,6 +19,7 @@ describe(toReadableTopics, () => {
         "3.2.3 Закон Ома для участка цепи",
         "3.1.6 Принцип суперпозиции электрических полей: 1 2 1 2 ... , ..",
         "3.6.4 Laws 1, 2 and 3 of refraction",
+        "3.1.7 Проводники в электростатическом поле. Условие равновесия зарядов: 0 E = , вн",
         "Composizione di funzioni. Esistenza e unicità delle soluzioni di equazioni del tipo f(x) = a, funzioni invertibili",
       ],
     });
@@ -31,6 +32,7 @@ describe(toReadableTopics, () => {
       "3.2.3 Закон Ома для участка цепи",
       "3.1.6 Принцип суперпозиции электрических полей",
       "3.6.4 Laws 1, 2 and 3 of refraction",
+      "3.1.7 Проводники в электростатическом поле. Условие равновесия зарядов",
       "Composizione di funzioni. Esistenza e unicità delle soluzioni di equazioni del tipo f(x) = a, funzioni invertibili",
     ]);
 

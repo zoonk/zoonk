@@ -20,10 +20,12 @@ const CLAUSE_END = /[:.]\s/gu;
 
 /**
  * Where a scattered formula starts: a symbol font's "=", which a PDF's text puts in the private
- * use area, or the single digits its fractions leave in a row ("1 2 1 2"). A plain "=" isn't one:
- * a syllabus written as text keeps its formulas whole ("equazioni del tipo f(x) = a").
+ * use area, an "=" with nothing after it ("0 E = ,"), or the single digits its fractions leave in
+ * a row ("1 2 1 2"). An "=" with its other side isn't one: a syllabus written as text keeps its
+ * formulas whole ("equazioni del tipo f(x) = a").
  */
-const FORMULA_START = /\uF03D|(?<![\p{L}\p{N}.])\d(?:[\s,]+\d(?![\p{L}\p{N}.])){2}/u;
+const FORMULA_START =
+  /\uF03D|=(?=\s*(?:[,;:]|$))|(?<![\p{L}\p{N}.])\d(?:[\s,]+\d(?![\p{L}\p{N}.])){2}/u;
 
 const PRIVATE_GLYPH = /[\uE000-\uF8FF]/gu;
 
