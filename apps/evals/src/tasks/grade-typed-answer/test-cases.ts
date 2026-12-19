@@ -122,11 +122,13 @@ const WRITING_REVISION = {
     "Sua frase diz qual informação você precisa: se o acesso às pastas compartilhadas vai parar.",
     "Sua frase liga a dúvida à manutenção dos computadores.",
     "Sua frase pergunta, sem pedir que Rosana adie a manutenção ou mude algo.",
-    "The learner has already done what this suggestion asks in their answer: Experimente escrever a mesma dúvida como uma pergunta direta e compare as duas versões.",
+    "The answer already attempts this, even if the reasoning is incorrect: Experimente escrever a mesma dúvida como uma pergunta direta e compare as duas versões.",
+    "The answer already attempts this, even if the reasoning is incorrect: Diga qual informação falta, em vez de só citar a manutenção como tema.",
+    "The answer already attempts this, even if the reasoning is incorrect: Mencione a manutenção, para Rosana saber de qual interrupção você fala.",
+    "The answer already attempts this, even if the reasoning is incorrect: Mantenha a dúvida como pergunta, sem pedir outra ação a Rosana.",
+    "No explicit factual error about the lesson. Missing details are fine.",
   ],
   language: "pt",
-  question:
-    "Para Rosana, colega da equipe de tecnologia. Os computadores vão passar por manutenção. Você quer saber se o acesso às pastas compartilhadas vai ser interrompido durante a manutenção.\nEscreva a abertura para Rosana",
   sampleAnswer:
     "Primeira frase depois da saudação: Quero confirmar se a manutenção dos computadores vai interromper o acesso às pastas compartilhadas.",
 };
@@ -146,15 +148,15 @@ export const TEST_CASES: TestCase<GradeTypedAnswerExpected, GradeTypedAnswerInpu
         "Sua legenda escolhe o modelo A, o globo com a lâmpada dentro.",
         "Sua legenda liga a escolha ao fato de o Sol produzir a própria luz.",
         "Sua legenda diz que a luz do modelo B vem de fora dele.",
-        "The learner already did this, even if their conclusion is wrong: Experimente usar o termo luz própria na sua legenda.",
-        "The learner already did this, even if their conclusion is wrong: Diga com clareza qual dos dois modelos representa melhor o Sol.",
-        "The learner already did this, even if their conclusion is wrong: Explique o que o modelo escolhido tem em comum com a forma como o Sol brilha.",
-        "The learner already did this, even if their conclusion is wrong: Experimente dizer de onde vem a luz da esfera prateada.",
-        "The answer is consistent with the lesson. Resolve pronouns from the nearest named subjects and read the whole answer. Read each pronoun with the subject of its preceding sentence, not a subject introduced later. Only an unambiguous false claim fails this point.",
+        "The answer already attempts this, even if the reasoning is incorrect: Experimente usar o termo luz própria na sua legenda.",
+        "The answer already attempts this, even if the reasoning is incorrect: Diga com clareza qual dos dois modelos representa melhor o Sol.",
+        "The answer already attempts this, even if the reasoning is incorrect: Explique o que o modelo escolhido tem em comum com a forma como o Sol brilha.",
+        "The answer already attempts this, even if the reasoning is incorrect: Experimente dizer de onde vem a luz da esfera prateada.",
+        "No explicit factual error about the lesson. Missing details are fine.",
       ],
       language: "pt",
       question:
-        "Legenda para visitantes. Modelo A: globo de vidro com uma lâmpada acesa dentro, claro mesmo na sala escura. Modelo B: esfera prateada que só fica clara quando um holofote aponta para ela. Qual mostra melhor a luz do Sol, e por quê?\nEscolha e justifique um modelo\nLesson explanation: O Sol produz energia no seu interior e emite luz própria, então continua brilhando sem receber luz. Um modelo com a fonte de luz dentro se parece com isso. Um modelo que só fica claro com luz de fora funciona como um espelho.\nMeasured lengths (exclude labels): Legenda da exposição = 21 words, 112 characters",
+        "Legenda para visitantes. Modelo A: globo de vidro com uma lâmpada acesa dentro, claro mesmo na sala escura. Modelo B: esfera prateada que só fica clara quando um holofote aponta para ela. Qual mostra melhor a luz do Sol, e por quê?\nEscolha e justifique um modelo\nLesson explanation: O Sol produz energia no seu interior e emite luz própria, então continua brilhando sem receber luz. Um modelo com a fonte de luz dentro se parece com isso. Um modelo que só fica claro com luz de fora funciona como um espelho.\nMeasured lengths (exclude labels): Legenda da exposição = 21 words, 112 characters\nResolve references in context before assessing facts. In ‘A resembles X. Both do Y. B does Z’, both means A and X.",
       sampleAnswer:
         "Legenda da exposição: O modelo A mostra melhor o Sol: a luz nasce dentro do globo, assim como o Sol produz a própria luz. O B só brilha com luz de fora.",
     },
@@ -170,15 +172,15 @@ export const TEST_CASES: TestCase<GradeTypedAnswerExpected, GradeTypedAnswerInpu
         "Sua legenda escolhe o modelo A, o globo com a lâmpada dentro.",
         "Sua legenda liga a escolha ao fato de o Sol produzir a própria luz.",
         "Sua legenda diz que a luz do modelo B vem de fora dele.",
-        "The learner already did this, even if their conclusion is wrong: Experimente usar o termo luz própria na sua legenda.",
-        "The learner already did this, even if their conclusion is wrong: Diga com clareza qual dos dois modelos representa melhor o Sol.",
-        "The learner already did this, even if their conclusion is wrong: Explique o que o modelo escolhido tem em comum com a forma como o Sol brilha.",
-        "The learner already did this, even if their conclusion is wrong: Experimente dizer de onde vem a luz da esfera prateada.",
-        "The answer is consistent with the lesson. Resolve pronouns from the nearest named subjects and read the whole answer. Read each pronoun with the subject of its preceding sentence, not a subject introduced later. Only an unambiguous false claim fails this point.",
+        "The answer already attempts this, even if the reasoning is incorrect: Experimente usar o termo luz própria na sua legenda.",
+        "The answer already attempts this, even if the reasoning is incorrect: Diga com clareza qual dos dois modelos representa melhor o Sol.",
+        "The answer already attempts this, even if the reasoning is incorrect: Explique o que o modelo escolhido tem em comum com a forma como o Sol brilha.",
+        "The answer already attempts this, even if the reasoning is incorrect: Experimente dizer de onde vem a luz da esfera prateada.",
+        "No explicit factual error about the lesson. Missing details are fine.",
       ],
       language: "pt",
       question:
-        "Legenda para visitantes. Modelo A: globo de vidro com uma lâmpada acesa dentro, claro mesmo na sala escura. Modelo B: esfera prateada que só fica clara quando um holofote aponta para ela. Qual mostra melhor a luz do Sol, e por quê?\nEscolha e justifique um modelo\nLesson explanation: O Sol produz energia no seu interior e emite luz própria, então continua brilhando sem receber luz. Um modelo com a fonte de luz dentro se parece com isso. Um modelo que só fica claro com luz de fora funciona como um espelho.\nMeasured lengths (exclude labels): Legenda da exposição = 25 words, 128 characters",
+        "Legenda para visitantes. Modelo A: globo de vidro com uma lâmpada acesa dentro, claro mesmo na sala escura. Modelo B: esfera prateada que só fica clara quando um holofote aponta para ela. Qual mostra melhor a luz do Sol, e por quê?\nEscolha e justifique um modelo\nLesson explanation: O Sol produz energia no seu interior e emite luz própria, então continua brilhando sem receber luz. Um modelo com a fonte de luz dentro se parece com isso. Um modelo que só fica claro com luz de fora funciona como um espelho.\nMeasured lengths (exclude labels): Legenda da exposição = 25 words, 128 characters\nResolve references in context before assessing facts. In ‘A resembles X. Both do Y. B does Z’, both means A and X.",
       sampleAnswer:
         "Legenda da exposição: O modelo A mostra melhor o Sol: a luz nasce dentro do globo, assim como o Sol produz a própria luz. O B só brilha com luz de fora.",
     },
@@ -194,35 +196,39 @@ export const TEST_CASES: TestCase<GradeTypedAnswerExpected, GradeTypedAnswerInpu
         "Sua ideia central junta a publicação das pesquisas aos recursos que ajudam a entendê-las.",
         "Sua frase diz algo sobre a revista, em vez de apenas nomear o assunto.",
         "Sua explicação liga um detalhe específico, como o glossário ou os resumos, à ideia central.",
-        "The learner already did this, even if their conclusion is wrong: Tente escrever sua ideia central com menos de 15 palavras, cobrindo ainda as três informações.",
-        "The learner already did this, even if their conclusion is wrong: Confira se sua frase cobre as três informações, e não só o glossário ou só os resumos.",
-        "The learner already did this, even if their conclusion is wrong: Se você escreveu só o assunto, como a revista, acrescente o que a nota afirma sobre ela.",
-        "The learner already did this, even if their conclusion is wrong: Escolha um detalhe e diga de que forma ele mostra a ideia central que você escreveu.",
-        "The answer is consistent with the lesson. Resolve pronouns from the nearest named subjects and read the whole answer. Read each pronoun with the subject of its preceding sentence, not a subject introduced later. Only an unambiguous false claim fails this point.",
+        "The measured length of the part targeted by this suggestion already meets its limit: Tente escrever sua ideia central com menos de 15 palavras, cobrindo ainda as três informações.",
+        "The answer already attempts this, even if the reasoning is incorrect: Confira se sua frase cobre as três informações, e não só o glossário ou só os resumos.",
+        "The answer already attempts this, even if the reasoning is incorrect: Se você escreveu só o assunto, como a revista, acrescente o que a nota afirma sobre ela.",
+        "The answer already attempts this, even if the reasoning is incorrect: Escolha um detalhe e diga de que forma ele mostra a ideia central que você escreveu.",
+        "No explicit factual error about the lesson. Missing details are fine.",
       ],
       language: "pt",
       question:
-        "Você vai apresentar à equipe esta nota de uma revista: A revista publica os resultados completos das pesquisas. Um glossário explica palavras técnicas. Resumos em linguagem comum acompanham os artigos.\nResuma a nota da revista\nLesson explanation: A ideia central da nota soma duas coisas: a revista divulga pesquisas completas e oferece meios de entendê-las. Glossário e resumos são informações de apoio, e cada um mostra só uma parte da mensagem.\nMeasured lengths (exclude labels): Ideia central da nota = 10 words, 60 characters; Como um detalhe a sustenta = 10 words, 58 characters",
+        "Você vai apresentar à equipe esta nota de uma revista: A revista publica os resultados completos das pesquisas. Um glossário explica palavras técnicas. Resumos em linguagem comum acompanham os artigos.\nResuma a nota da revista\nLesson explanation: A ideia central da nota soma duas coisas: a revista divulga pesquisas completas e oferece meios de entendê-las. Glossário e resumos são informações de apoio, e cada um mostra só uma parte da mensagem.\nMeasured lengths (exclude labels): Ideia central da nota = 10 words, 60 characters; Como um detalhe a sustenta = 10 words, 58 characters\nResolve references in context before assessing facts. In ‘A resembles X. Both do Y. B does Z’, both means A and X.",
       sampleAnswer:
         "Ideia central da nota: A revista divulga pesquisas completas e oferece recursos para que leitores leigos consigam entendê-las.\nComo um detalhe a sustenta: O glossário explica palavras técnicas, então mostra um dos recursos que tornam as pesquisas compreensíveis.",
     },
   },
   {
-    expected: { isCorrect: true, keyPoints: [true, true, true, true] },
+    expected: { isCorrect: true, keyPoints: [true, true, true, true, true, true, true, true] },
     id: "pt-writing-direct-question-1",
     userInput: {
       ...WRITING_REVISION,
       answer:
         "Primeira frase depois da saudação: Durante a manutenção dos computadores, vamos conseguir acessar as pastas compartilhadas?",
+      question:
+        "Para Rosana, colega da equipe de tecnologia. Os computadores vão passar por manutenção. Você quer saber se o acesso às pastas compartilhadas vai ser interrompido durante a manutenção.\nEscreva a abertura para Rosana\nLesson explanation: Uma abertura que diz qual informação falta permite que Rosana responda sem procurar o motivo do contato. Pedir outra ação, como adiar a manutenção, mudaria a sua intenção.\nMeasured lengths (exclude labels): Primeira frase depois da saudação = 11 words, 88 characters\nResolve references in context before assessing facts. In ‘A resembles X. Both do Y. B does Z’, both means A and X.",
     },
   },
   {
-    expected: { isCorrect: true, keyPoints: [true, true, true, true] },
+    expected: { isCorrect: true, keyPoints: [true, true, true, true, true, true, true, true] },
     id: "pt-writing-direct-question-3",
     userInput: {
       ...WRITING_REVISION,
       answer:
         "Primeira frase depois da saudação: O acesso às pastas compartilhadas continuará disponível durante a manutenção?",
+      question:
+        "Para Rosana, colega da equipe de tecnologia. Os computadores vão passar por manutenção. Você quer saber se o acesso às pastas compartilhadas vai ser interrompido durante a manutenção.\nEscreva a abertura para Rosana\nLesson explanation: Uma abertura que diz qual informação falta permite que Rosana responda sem procurar o motivo do contato. Pedir outra ação, como adiar a manutenção, mudaria a sua intenção.\nMeasured lengths (exclude labels): Primeira frase depois da saudação = 10 words, 77 characters\nResolve references in context before assessing facts. In ‘A resembles X. Both do Y. B does Z’, both means A and X.",
     },
   },
   {

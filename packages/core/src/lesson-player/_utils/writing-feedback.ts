@@ -49,10 +49,12 @@ async function assess({ content, language, readings, userId }: Input) {
     answer: parts.map(({ label }, index) => `${label}: ${readings.parts[index]?.text}`).join("\n"),
     keyPoints: [
       ...criteria.map(({ observed }) => observed),
-      ...suggestions.map(
-        (text) => `The learner already did this, even if their conclusion is wrong: ${text}`,
+      ...suggestions.map((text, index) =>
+        index === 0 && /\p{N}/u.test(text)
+          ? `The measured length of the part targeted by this suggestion already meets its limit: ${text}`
+          : `The answer already attempts this, even if the reasoning is incorrect: ${text}`,
       ),
-      "The answer is consistent with the lesson. Resolve pronouns from the nearest named subjects and read the whole answer. Read each pronoun with the subject of its preceding sentence, not a subject introduced later. Only an unambiguous false claim fails this point.",
+      "No explicit factual error about the lesson. Missing details are fine.",
     ],
     language,
     question: [
@@ -61,6 +63,7 @@ async function assess({ content, language, readings, userId }: Input) {
       content.prompt,
       `Lesson explanation: ${explanation}`,
       `Measured lengths (exclude labels): ${lengths.join("; ")}`,
+      "Resolve references in context before assessing facts. In ‘A resembles X. Both do Y. B does Z’, both means A and X.",
     ].join("\n"),
     sampleAnswer: parts.map(({ label, sample }) => `${label}: ${sample}`).join("\n"),
   });
