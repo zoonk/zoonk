@@ -146,6 +146,7 @@ function ExpectedMark({
 
 export function ActivityFormulaChart({
   baseline,
+  compact = false,
   compare = null,
   current,
   deltaLabel,
@@ -159,6 +160,7 @@ export function ActivityFormulaChart({
   yLabel,
 }: {
   baseline: Curve | null;
+  compact?: boolean;
   compare?: { x: number; y: number } | null;
   current: Curve;
   deltaLabel: string | null;
@@ -175,7 +177,7 @@ export function ActivityFormulaChart({
 
   return (
     <ActivityPlot
-      height={fitPlotHeight(PLOT_HEIGHT, MIN_PLOT_HEIGHT)}
+      height={compact ? MIN_PLOT_HEIGHT : fitPlotHeight(PLOT_HEIGHT, MIN_PLOT_HEIGHT)}
       padding={{ left, right, top: TOP_ROOM }}
       xDomain={xDomain}
       xLabel={xLabel}

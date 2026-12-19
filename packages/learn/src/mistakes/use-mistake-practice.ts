@@ -202,9 +202,11 @@ export function useMistakePractice({
   });
 
   const attempt = useRef<Attempt | null>(null);
+  const helped = useRef(false);
 
   function replaceBatch(next: PracticeBatch) {
     attempt.current = null;
+    helped.current = false;
     staleRef.current = false;
     recording.reset();
     clock.restart();
@@ -237,6 +239,7 @@ export function useMistakePractice({
           durationMs,
           roundId,
           runAnswerIds: state.answerIds,
+          ...(helped.current && { usedHelp: true }),
           step,
         }),
       )
@@ -295,7 +298,11 @@ export function useMistakePractice({
     check: (answer: PracticeAnswer) => check(answer, "check"),
     dispute,
     end: () => dispatch({ type: "end" }),
+    hintShown: () => {
+      helped.current = true;
+    },
     next: () => {
+      helped.current = false;
       recording.reset();
       clock.restart();
       dispatch({ type: "next" });

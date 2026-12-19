@@ -1,6 +1,7 @@
 import { t } from "../../_utils/localize";
 import { outlineLesson, withPractice } from "../content";
 import { type SeedCourse } from "../types";
+import { juneBudget } from "./lessons/june-budget";
 import { ownAShareLesson } from "./lessons/own-a-share";
 import { wherePriceComesFromLesson } from "./lessons/where-price-comes-from";
 import { marketUpExplanation } from "./market-up-explanation";
@@ -233,6 +234,7 @@ export const stockMarketCourse: SeedCourse = {
           },
           ["risk-horizon"],
         ),
+        juneBudget,
       ],
       level: "overview",
       objectives: [

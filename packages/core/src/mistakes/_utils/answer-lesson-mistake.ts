@@ -285,7 +285,12 @@ async function answerStoredLessonMistake({
         ...getPracticeAnswerKeys({ feedback, mistake, run: input.run }),
       },
       attemptId,
-      graded: { durationMs, isCorrect: drilled.isCorrect, score: verdict.score },
+      graded: {
+        durationMs,
+        isCorrect: drilled.isCorrect,
+        score: verdict.score,
+        usedHint: input.usedHelp,
+      },
       language: lesson.language,
       mistake: {
         questionText:

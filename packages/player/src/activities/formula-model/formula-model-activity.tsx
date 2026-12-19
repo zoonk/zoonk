@@ -1,5 +1,4 @@
 "use client";
-
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { niceTicks } from "@zoonk/utils/plot-scale";
@@ -12,6 +11,7 @@ import { ActivityOutputReadouts } from "../_components/activity-output-readouts"
 import { computeActivityValue } from "../_utils/compute-activity-value";
 import { type ModelValues } from "../_utils/formula-model";
 import { tickLabels } from "../_utils/plot-ticks";
+import { controlAnswer, controlPositions } from "../_utils/practice-controls";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { FormulaModelDescription } from "./formula-model-description";
 import { FormulaModelEvents, FormulaModelLegend } from "./formula-model-events";
@@ -73,7 +73,75 @@ export function FormulaModelActivity(props: FormulaModelProps) {
   return charted && axis ? <FormulaModelBoard {...props} axis={axis} charted={charted} /> : null;
 }
 
+function FormulaModelChart({
+  axis,
+  axisLabels,
+  charted,
+  content,
+  expected,
+  formatOutput,
+  formatX,
+  isChecked,
+  view,
+}: {
+  axis: Fields["variables"][number];
+  axisLabels: React.ComponentProps<typeof ActivityFormulaChart>["axisLabels"];
+  charted: Output;
+  content: Content;
+  expected: FormulaModelProps["expected"];
+  formatOutput: (output: Output, value: number | null) => string;
+  formatX: (value: number) => string;
+  isChecked: boolean;
+  view: ReturnType<typeof modelView>;
+}) {
+  const t = useExtracted();
+  const format = useFormatNumber();
+
+  return (
+    <div className="flex flex-col gap-1">
+      <ActivityFormulaChart
+        compact={Boolean(content.practice)}
+        baseline={view.baselineCurve ? { points: view.baselineCurve, y: view.chartedBefore } : null}
+        compare={view.compared}
+        current={{ points: view.current, y: view.chartedNow }}
+        deltaLabel={view.delta && format(view.delta.amount, changeFormat(view.delta, charted.unit))}
+        expected={
+          isChecked && !content.practice
+            ? expectedPoint({
+                axis,
+                content,
+                expected,
+                formatOutput: (value) => formatOutput(charted, value),
+              })
+            : null
+        }
+        axisLabels={axisLabels}
+        formatX={formatX}
+        x={view.x}
+        xDomain={[axis.min, axis.max]}
+        yDomain={view.yDomain}
+      />
+
+      {/* At the compared input this line would repeat the readout, so it keeps its room and says nothing. */}
+      {view.compared && (
+        <ActivityCanvasLabel
+          aria-hidden="true"
+          className={cn("tabular-nums", view.compared.x === view.x && "invisible")}
+        >
+          {t("{output} at {input}: {value}", {
+            input: formatX(view.compared.x),
+            output: charted.label,
+            value: formatOutput(charted, view.compared.y),
+          })}
+        </ActivityCanvasLabel>
+      )}
+    </div>
+  );
+}
+
 function FormulaModelBoard({
+  answer,
+  preview = false,
   axis,
   charted,
   content,
@@ -82,11 +150,16 @@ function FormulaModelBoard({
   onAnswerChange,
   phase,
 }: FormulaModelProps & { axis: Fields["variables"][number]; charted: Output }) {
-  const t = useExtracted();
   const formatter = useFormatter();
   const format = useFormatNumber();
   const { check, fields } = content;
-  const [model, setModel] = useState(() => startingModel({ content, phase }));
+  const [local, setLocal] = useState(() => startingModel({ content, phase }));
+
+  const model =
+    content.practice && check.kind === "numeric"
+      ? startingModel({ content, phase, positions: controlPositions(answer) })
+      : local;
+
   const { events, sliders } = model;
   const isChecked = phase === "checked";
 
@@ -103,7 +176,12 @@ function FormulaModelBoard({
   const formatX = (value: number) => format(value, { unit: axis.unit });
 
   function update(nextSliders: ModelValues, nextEvents: ModelValues) {
-    setModel({ events: nextEvents, sliders: nextSliders });
+    if (content.practice && check.kind === "numeric") {
+      onAnswerChange(controlAnswer({ ...nextSliders, ...nextEvents }));
+      return;
+    }
+
+    setLocal({ events: nextEvents, sliders: nextSliders });
 
     if (check.kind === "numeric") {
       const inputs = { ...nextSliders, ...nextEvents };
@@ -131,7 +209,7 @@ function FormulaModelBoard({
 
       {fields.events && fields.events.length > 0 && (
         <FormulaModelEvents
-          disabled={isChecked}
+          disabled={isChecked || preview}
           events={fields.events}
           onToggle={(name) => update(sliders, { ...events, [name]: events[name] === 1 ? 0 : 1 })}
           values={events}
@@ -145,47 +223,17 @@ function FormulaModelBoard({
       {fields.shapes ? (
         <ModelShapes shapes={fields.shapes} values={{ ...events, ...sliders }} />
       ) : (
-        <div className="flex flex-col gap-1">
-          <ActivityFormulaChart
-            baseline={
-              view.baselineCurve ? { points: view.baselineCurve, y: view.chartedBefore } : null
-            }
-            compare={view.compared}
-            current={{ points: view.current, y: view.chartedNow }}
-            deltaLabel={
-              view.delta && format(view.delta.amount, changeFormat(view.delta, charted.unit))
-            }
-            expected={
-              isChecked
-                ? expectedPoint({
-                    axis,
-                    content,
-                    expected,
-                    formatOutput: (value) => formatOutput(charted, value),
-                  })
-                : null
-            }
-            axisLabels={axisLabels}
-            formatX={formatX}
-            x={view.x}
-            xDomain={[axis.min, axis.max]}
-            yDomain={view.yDomain}
-          />
-
-          {/* At the compared input this line would repeat the readout, so it keeps its room and says nothing. */}
-          {view.compared && (
-            <ActivityCanvasLabel
-              aria-hidden="true"
-              className={cn("tabular-nums", view.compared.x === view.x && "invisible")}
-            >
-              {t("{output} at {input}: {value}", {
-                input: formatX(view.compared.x),
-                output: charted.label,
-                value: formatOutput(charted, view.compared.y),
-              })}
-            </ActivityCanvasLabel>
-          )}
-        </div>
+        <FormulaModelChart
+          axis={axis}
+          axisLabels={axisLabels}
+          charted={charted}
+          content={content}
+          expected={expected}
+          formatOutput={formatOutput}
+          formatX={formatX}
+          isChecked={isChecked}
+          view={view}
+        />
       )}
 
       <ActivityModelSliders
@@ -195,7 +243,7 @@ function FormulaModelBoard({
             ? undefined
             : { left: axisLabels.left, name: axis.name, right: axisLabels.right }
         }
-        disabled={isChecked}
+        disabled={isChecked || preview}
         onChange={(name, value) => update({ ...sliders, [name]: value }, events)}
         output={{ label: charted.label, value: formatOutput(charted, view.chartedNow) }}
         values={sliders}

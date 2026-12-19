@@ -1,5 +1,4 @@
 "use client";
-
 import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { usePreloadBaseMaps } from "@zoonk/learn/maps/base-map-store";
@@ -7,7 +6,6 @@ import { usePreloadMath } from "@zoonk/learn/rich-text/use-preload-math";
 import { type ScriptChoice } from "@zoonk/utils/reading-script";
 import { useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "react";
 import { type PlayerLinkComponent } from "../player-context";
-import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { showAttemptInView } from "./_utils/lesson-attempts";
 import { skipSteps } from "./_utils/lesson-flow";
 import { revealGuess } from "./_utils/lesson-results";
@@ -19,6 +17,7 @@ import {
 } from "./lesson-player-context";
 import { lessonPlayerReducer } from "./lesson-player-reducer";
 import { getLessonScreen } from "./lesson-player-screen";
+import { LessonPlayerServices } from "./lesson-player-services";
 import { type LessonPlayerState, createInitialState } from "./lesson-player-state";
 import {
   type LessonPlayerAdapters,
@@ -29,8 +28,6 @@ import {
   type PlayableLibraryLesson,
   type PlayableLibraryStep,
 } from "./lesson-player-types";
-import { AppliedFiguresProvider } from "./steps/applied-figures";
-import { LessonTutor } from "./tutor/lesson-tutor";
 import { type LessonTutorConfig } from "./tutor/lesson-tutor-context";
 import { useAbandonTracking } from "./use-abandon-tracking";
 import { useExampleLines } from "./use-example-lines";
@@ -38,6 +35,8 @@ import { useFirstSceneClock } from "./use-first-scene-clock";
 import { useLessonPlayerActions } from "./use-lesson-player-actions";
 import { useLessonSounds } from "./use-lesson-sounds";
 import { usePageLifecycle } from "./use-page-lifecycle";
+import { usePracticeDraft } from "./use-practice-draft";
+import { usePracticeReplay } from "./use-practice-replay";
 import { usePreloadActivityCanvases } from "./use-preload-activity-canvases";
 import { CANT_WRITE_TODAY, isChosenToday } from "./use-today-choice";
 
@@ -204,6 +203,10 @@ export function LessonPlayerProvider({
   usePreloadBaseMaps(lesson.steps);
   const shown = useMemo(() => showAttemptInView(state), [state]);
   const screen = useMemo(() => getLessonScreen(shown), [shown]);
+
+  const learnerId = adapters.updateLessonPlace ? viewer.learnerId : null;
+  usePracticeDraft({ dispatch, learnerId, screen, state: shown });
+
   const pictureSteps = useMemo(() => Object.values(state.steps), [state.steps]);
 
   function recoverPlaces(held?: LessonRunAnswers) {
@@ -303,20 +306,20 @@ export function LessonPlayerProvider({
     [actions, screen, shown, state],
   );
 
+  const presented = usePracticeReplay({ language: lesson.language, runtime });
+
   return (
     <LessonPlayerConfigContext value={config}>
-      <LessonPlayerRuntimeContext value={runtime}>
-        <AppliedFiguresProvider initial={lesson.appliedFigures}>
-          <LessonTutor tutor={tutor}>
-            <LessonPicturesProvider
-              getLessonPictures={adapters.getLessonPictures}
-              onPicturesLost={actions.skipSteps}
-              steps={pictureSteps}
-            >
-              {children}
-            </LessonPicturesProvider>
-          </LessonTutor>
-        </AppliedFiguresProvider>
+      <LessonPlayerRuntimeContext value={presented}>
+        <LessonPlayerServices
+          figures={lesson.appliedFigures}
+          getLessonPictures={adapters.getLessonPictures}
+          onPicturesLost={actions.skipSteps}
+          steps={pictureSteps}
+          tutor={tutor}
+        >
+          {children}
+        </LessonPlayerServices>
       </LessonPlayerRuntimeContext>
     </LessonPlayerConfigContext>
   );

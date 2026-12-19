@@ -1,5 +1,4 @@
 "use client";
-
 import { MatchBoard } from "@zoonk/learn/_components/match-board";
 import { MatchEntry } from "@zoonk/learn/_components/match-entry";
 import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
@@ -12,6 +11,7 @@ import { NotQuite } from "../../components/not-quite";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { usePlayerInteractionState } from "../../player-context";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
+import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { arrangeMatchColumns } from "./match-pairs-columns";
 import { boardFromAnswer, matchAnswer } from "./match-pairs-progress";
@@ -75,6 +75,7 @@ export function MatchPairsActivity({
     say: (side, index) => spoken.inline(cardsOf(side)[index]?.text ?? ""),
   });
 
+  usePracticeProgress(board.paired, Boolean(board.missed));
   const missedWhy = !isChecked && board.missed && whyOf(board.missed);
 
   return (

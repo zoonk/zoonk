@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { MAX_EXAM_QUESTIONS } from "../exams/mocks/mock-structure";
 import { answerTimeZoneSchema, itemAnswerInputSchema } from "../learner/contract";
-import { lessonStepAnswerSchema } from "../lesson-player/contract";
+import { lessonStepAnswerSchema, lessonStepCheckInputSchema } from "../lesson-player/contract";
 import { studyAnswerInputSchema } from "../sessions/contract";
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -143,6 +143,7 @@ export const mistakePracticeAnswerInputSchema = z
         answer: z.union([lessonStepAnswerSchema, z.object({ dontKnow: z.literal(true) }).strict()]),
         attemptId: uuidSchema(),
         stepId: uuidSchema(),
+        usedHelp: lessonStepCheckInputSchema.shape.usedHelp,
       })
       .strict(),
   ])

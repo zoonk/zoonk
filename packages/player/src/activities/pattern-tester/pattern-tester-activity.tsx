@@ -1,5 +1,4 @@
 "use client";
-
 import {
   isSpreadsheetFormula,
   readFormula,
@@ -16,6 +15,7 @@ import {
 } from "../_components/activity-canvas";
 import { CODE_INPUT_TEXT } from "../_components/activity-code";
 import { ActivitySnippetBar, useInsertSnippet } from "../_components/activity-snippet-bar";
+import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { type CodeSnippet } from "../_utils/insert-at-cursor";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { FormulaExamples } from "./formula-examples";
@@ -151,6 +151,12 @@ export function PatternTesterActivity({
   });
 
   const summary = passingSummary(fields, pattern, regexResults);
+
+  usePracticeProgress(
+    summary?.passing ?? 0,
+    Boolean(pattern.trim() && summary && summary.passing < summary.total),
+  );
+
   const status = patternState({ fields, pattern, summary });
   const names = inputNames(fields);
 
@@ -245,7 +251,7 @@ export function PatternTesterActivity({
         </p>
       )}
 
-      {!isExploring && (
+      {!isExploring && !content.practice && (
         <PatternHints hints={fields.hints} isChecked={isChecked} literalNumbers={isRegex} />
       )}
 

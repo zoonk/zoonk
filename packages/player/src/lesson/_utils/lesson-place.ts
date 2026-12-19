@@ -1,7 +1,11 @@
 import { mergeLessonPlaces } from "@zoonk/core/lesson-player/lesson-place";
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
-import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
+import {
+  type LessonPlayerAction,
+  type LessonPlayerState,
+  getCurrentStep,
+} from "../lesson-player-state";
 import { type PlayableLibraryStep } from "../lesson-player-types";
 import { revealGuess } from "./lesson-results";
 import { fromSampleAnswer } from "./sample-answer";
@@ -188,4 +192,31 @@ export function rememberPlace(
   });
 
   return JSON.stringify(localPlace) === JSON.stringify(prior) ? state : { ...state, localPlace };
+}
+
+export function markHelped(
+  state: LessonPlayerState,
+  stepId: string,
+  shown?: number,
+): LessonPlayerState {
+  const helped = state.helped.includes(stepId)
+    ? state
+    : { ...state, helped: [...state.helped, stepId] };
+
+  return shown ? { ...helped, revealed: { ...state.revealed, [stepId]: shown } } : helped;
+}
+
+export function restorePractice(
+  state: LessonPlayerState,
+  { answer, stepId, shown }: Extract<LessonPlayerAction, { type: "practiceRestored" }>,
+): LessonPlayerState {
+  if (getCurrentStep(state)?.id !== stepId || state.phase !== "playing" || state.answers[stepId]) {
+    return state;
+  }
+
+  const restored = shown ? markHelped(state, stepId, shown) : state;
+
+  return answer
+    ? { ...restored, answers: { ...state.answers, [stepId]: { answer, kind: "activity" } } }
+    : restored;
 }

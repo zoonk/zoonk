@@ -1,5 +1,4 @@
 "use client";
-
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -7,6 +6,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { NotQuite } from "../../components/not-quite";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
+import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { BalanceControls } from "./balance-controls";
 import { BalanceEquation } from "./balance-equation";
@@ -76,6 +76,8 @@ function BlockBalance({
     solution,
     steps: steps.map((step) => step.state),
   });
+
+  usePracticeProgress(reached, wrongMoves > 0);
 
   function update(next: BalanceState, previous: BalanceState[]) {
     setCurrent(next);

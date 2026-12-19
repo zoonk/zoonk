@@ -1,9 +1,9 @@
 "use client";
-
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
+import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { computeActivityValue } from "../_utils/compute-activity-value";
 import { type ActivityRendererProps } from "../activity-renderer";
 import {
@@ -41,6 +41,8 @@ export function StepSolverActivity({
 
   const isChecked = phase === "checked";
   const current = isChecked ? fields.steps.length : currentStepIndex(fields.steps, picks);
+
+  usePracticeProgress(current, Boolean(picks[fields.steps[current]?.id ?? ""]?.length));
 
   function handlePick(stepId: string, choiceId: string) {
     const next = addPick(picks, stepId, choiceId);

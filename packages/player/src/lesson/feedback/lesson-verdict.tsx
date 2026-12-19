@@ -71,6 +71,10 @@ export function useShownVerdict(): ShownVerdict | null {
 
   const result = state.results[step.id];
 
+  if (step.kind === "activity" && step.content.practice && !result?.checked) {
+    return null;
+  }
+
   return state.phase === "feedback" && result ? { answer, fixing: false, result, step } : null;
 }
 

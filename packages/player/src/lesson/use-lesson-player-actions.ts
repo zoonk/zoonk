@@ -1,5 +1,4 @@
 "use client";
-
 import { type AnalyticsEvent } from "@zoonk/core/analytics/events";
 import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { disputeSpokenTake } from "@zoonk/learn/speech/spoken-dispute";
@@ -172,6 +171,10 @@ export function useLessonPlayerActions(options: ActionsInput) {
 
     const graded = gradeStepAnswer({ answer, language: lesson.language, step });
 
+    if (step.kind === "activity" && step.content.practice && !graded) {
+      return;
+    }
+
     if (isServerGradedAnswer({ answer, isCorrect: graded?.isCorrect, step })) {
       void gradeOnServer({ answer, answerText: graded?.answerText, step });
       return;
@@ -258,7 +261,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
         writeExampleLines();
         dispatch({ direction: "prev", type: "navigate" });
       },
-      hintShown: (stepId) => dispatch({ stepId, type: "hintShown" }),
+      hintShown: (stepId, shown) => dispatch({ shown, stepId, type: "hintShown" }),
       knowThis: () => dispatch({ type: "knowThis" }),
       restoreSkipped: () => {
         const choice = state.notice === "speakingSkipped" ? CANT_TALK_TODAY : CANT_WRITE_TODAY;

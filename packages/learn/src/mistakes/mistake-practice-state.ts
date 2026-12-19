@@ -27,6 +27,7 @@ export type MistakePracticeAnswer = {
   mistakeId: string;
   roundId: string;
   runAnswerIds: string[];
+  usedHelp?: boolean;
 } & ({ itemId: string; showing: string } | { stepId: string });
 
 export type MistakePracticeFeedback =

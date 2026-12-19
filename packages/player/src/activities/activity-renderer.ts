@@ -16,6 +16,7 @@ type ActivityRendererSharedProps = {
   labelId: string;
   onAnswerChange: (answer: ActivityAnswer | null) => void;
   phase: ActivityPhase;
+  preview?: boolean;
 };
 
 /** Render only the canvas; ActivityStep owns the prompt, check, data note and feedback. */
@@ -48,6 +49,9 @@ export type ActivityStepProps = {
   answer: ActivityAnswer | null;
   content: ActivityStepContent;
   picture: React.ReactNode;
+  before?: React.ReactNode;
+  after?: React.ReactNode;
+  title?: string;
   isCorrect: boolean | null;
   isLocked?: boolean;
   onAnswerChange: (answer: ActivityAnswer | null) => void;

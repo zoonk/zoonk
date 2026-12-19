@@ -160,17 +160,23 @@ msgctxt "dgQ_kd"
 msgid "Don’t play this string"
 msgstr "이 줄은 연주하지 않음"
 
-#: src/activities/_sandbox/sandbox-hints.tsx
+#: src/activities/_sandbox/hint-surface.tsx
 msgctxt "_FQ6v7"
 msgid "We couldn’t get a hint. Try again in a moment."
 msgstr "힌트를 가져오지 못했어요. 잠시 후 다시 시도해 보세요."
 
-#: src/activities/_sandbox/sandbox-hints.tsx
+#: src/activities/_sandbox/hint-surface.tsx
 msgctxt "n6WpC1"
 msgid "Hint"
 msgstr "힌트"
 
-#: src/activities/_sandbox/sandbox-hints.tsx
+#: src/activities/_sandbox/hint-surface.tsx
+msgctxt "Uof99R"
+msgid "Show solution"
+msgstr "풀이 보기"
+
+#: src/activities/_sandbox/hint-surface.tsx
+#: src/lesson/steps/practice-view.tsx
 msgctxt "-37-LF"
 msgid "Solution"
 msgstr "해답"
@@ -227,6 +233,8 @@ msgstr "작동하는 코드 보기"
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/access/lesson-access-screen.tsx
+#: src/lesson/lesson-action-bar.tsx
+#: src/lesson/steps/practice-view.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
 msgctxt "FazwRl"
@@ -2579,6 +2587,47 @@ msgctxt "eP7OeM"
 msgid "A rhythm of {length} steps with a beat every {perBeat}. Tap on steps {hits}, over a click on every beat."
 msgstr "리듬은 총 {length}칸이고 {perBeat}칸마다 한 박자예요. 박자마다 나는 클릭 소리를 들으며 {hits}번 칸에서 탭하세요."
 
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "O4g91c"
+msgid "Decrease {label}"
+msgstr "{label} 줄이기"
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "6G5ylH"
+msgid "Increase {label}"
+msgstr "{label} 늘리기"
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "PTTmrC"
+msgid "{used} of {total} allocated"
+msgstr "전체 {total} 중 {used} 배분 완료"
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "giB_R7"
+msgid "You’re {amount} over the total."
+msgstr "총액을 {amount} 초과했어요."
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "3rHLKj"
+msgid "{amount} left to allocate."
+msgstr "아직 {amount} 남았어요."
+
+#: src/activities/sheet/sheet-activity.tsx
+#: src/lesson/steps/practice-view.tsx
+msgctxt "0_RRxd"
+msgid "You’ve allocated the full amount."
+msgstr "전부 나눴어요."
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "MJ2jZQ"
+msgid "Total"
+msgstr "합계"
+
+#: src/activities/sheet/sheet-activity.tsx
+msgctxt "l17CED"
+msgid "Left to allocate"
+msgstr "남은 금액"
+
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "Kl2YjL"
 msgid "What to mark: {passages}."
@@ -3542,6 +3591,11 @@ msgstr "예상일 뿐, 점수에는 반영되지 않아요"
 msgctxt "YAXwBl"
 msgid "Write your answer"
 msgstr "답을 써 주세요"
+
+#: src/lesson/steps/practice-view.tsx
+msgctxt "m3JTpF"
+msgid "In practice"
+msgstr "직접 해 보기"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx

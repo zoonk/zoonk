@@ -52,14 +52,15 @@ export function localAdapters(lesson: PlayableLibraryLesson): LessonPlayerAdapte
 
       return Promise.resolve({
         result: {
-          checked: true,
+          checked: graded.checked ?? true,
+          ...(graded.readings && { readings: graded.readings }),
           correctAnswer: graded.correctAnswer,
           corrections: [],
           expected: graded.expected,
           feedback: graded.feedback,
           isCorrect: graded.isCorrect,
           keyPoints: null,
-          savedMistake: !graded.isCorrect,
+          savedMistake: graded.checked !== false && !graded.isCorrect,
           score: graded.score ?? null,
           spelling: null,
         },
