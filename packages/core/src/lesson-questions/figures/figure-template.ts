@@ -31,8 +31,9 @@ export function isDrawnForm(form: string): form is DrawnForm {
 
 const FORM_RULES: Partial<Record<DrawnForm, string>> = {
   chart: "Give a plot of an output across a slider.",
-  diagram: "Plot the relationship in this example accurately, with a labeled axis and units.",
-  explorable: "Use sliders that let the learner vary the example and see what changes.",
+  diagram:
+    "Use shapes to draw the relationship in this example. Show the starting case on the screen. Leave out plot and compareAt.",
+  explorable: "Use shapes and sliders that let the learner vary the example and see what changes.",
 };
 
 export function describeFigureTemplate(form: DrawnForm): DrawFigureTemplate {
@@ -92,6 +93,22 @@ export function validateFigure({
   }
 
   if (template === "formulaModel" && isJsonObject(fields)) {
+    if ((form === "chart") === Boolean(fields.shapes)) {
+      return {
+        issues: [
+          {
+            code: "inconsistentFields",
+            message:
+              form === "chart"
+                ? "Use a plot instead of shapes"
+                : "Use shapes and leave out plot and compareAt",
+            path: "fields.shapes",
+          },
+        ],
+        ok: false,
+      };
+    }
+
     return validateExploreActivity({ data: { isExample: true }, fields, template });
   }
 

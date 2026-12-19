@@ -365,6 +365,7 @@
     "./library/activities/templates/computing": "./src/library/activities/templates/computing.ts",
     "./library/activities/templates/labeled-diagram": "./src/library/activities/templates/labeled-diagram.ts",
     "./library/activities/templates/line-crossing": "./src/library/activities/templates/line-crossing.ts",
+    "./library/activities/templates/shapes": "./src/library/activities/templates/shapes.ts",
     "./library/activities/writer-templates": "./src/library/activities/writer-templates.ts",
     "./library/claims/generation-claim": "./src/library/claims/generation-claim.ts",
     "./library/courses/course-details": "./src/library/courses/course-details.ts",

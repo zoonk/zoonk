@@ -7,6 +7,7 @@ import { toUsageClaimTarget } from "../../entitlements/_utils/usage-claim-target
 import { claimUsageFor } from "../../entitlements/claim-usage";
 import { type ActivityIssue } from "../../library/activities/define-activity-template";
 import { type FigureContent } from "../teaching-change-contract";
+import { describeFigureAtStart } from "./figure-at-start";
 import { describeFigureTemplate, isDrawnForm, validateFigure } from "./figure-template";
 
 const MAX_PROBLEMS = 12;
@@ -177,7 +178,7 @@ export async function checkTutorFigure({
 
   const { data } = await checkScreenFigure({
     analytics,
-    figureAtStart: JSON.stringify(drawn.content),
+    figureAtStart: describeFigureAtStart(drawn.content),
     language,
     screen: [screen.title, screen.text].filter(Boolean).join("\n\n"),
   });
