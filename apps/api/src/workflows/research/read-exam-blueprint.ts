@@ -20,7 +20,7 @@ import {
   writeNoticeStep,
 } from "./steps/save-blueprint-step";
 
-const NOT_READ: NoticeReading = { problems: [], read: false, subjects: [] };
+const NOT_READ: NoticeReading = { confirmed: null, problems: [], read: false };
 
 export type SavedBlueprint = {
   created: boolean;
@@ -153,7 +153,11 @@ export async function readExamBlueprint({
   const shared = identity.ownerId === null;
   const read = { analytics, background, exam: describeExam(identity), shared, sourceIds };
   // Plans, exam words and skill graphs know subjects by name, so a re-read keeps the stored names.
-  const earlier = { corrections: stored.problems, namedSubjects: stored.subjects };
+  const earlier = {
+    confirmed: stored.confirmed,
+    corrections: stored.problems,
+    namedSubjects: stored.confirmed?.subjects.map((subject) => subject.name),
+  };
   // A learner's research has no later check to try again, so a reading that fails after its retries
   // counts as one that found nothing usable, and the learner is asked for the notice.
   const reading = await extractBlueprintWithCorrections({ ...read, ...earlier }).catch(
