@@ -10,6 +10,7 @@ import { type ActivityTolerance } from "./activity-schemas";
 import { type ActivityStepContent, getActivityTemplate } from "./activity-templates";
 import { matchActivityCredit } from "./match-attempts";
 import { matchesExpectedAnswer } from "./templates/_utils/grade-interaction";
+import { isKeyboardMelody } from "./templates/_utils/music";
 import { withinTolerance } from "./templates/_utils/pattern-checks";
 
 /** Uses the same computed answer as publishing; numeric answers also accept rounding to the typed precision. */
@@ -45,7 +46,9 @@ export function checkActivityAnswer(content: ActivityStepContent, answer: Activi
 
   const expected = template?.computeExpected(content.fields) ?? null;
 
-  return expected !== null && matchesExpectedAnswer(expected, answer);
+  const ordered = content.template === "keyboardFretboard" && isKeyboardMelody(content.fields);
+
+  return expected !== null && matchesExpectedAnswer(expected, answer, ordered);
 }
 
 /** A `numeric` answer as every app writes it; `places` is null for a whole-number answer, which needs no rounding. */

@@ -102,18 +102,60 @@ describe(estimateDeviceDelay, () => {
   });
 });
 
+const changeNotes = (notes: string[]) =>
+  activityContentSchema.parse({
+    ...fixtures.keyboardFretboard,
+    fields: {
+      instruments: ["piano"],
+      start: { kind: "notes", notes: ["E", "G"] },
+      target: { kind: "notes", notes },
+    },
+  });
+
 describe("keyboard and fretboard", () => {
   it("rejects a start that already is the target", () => {
     const same = {
       ...fixtures.keyboardFretboard,
       fields: {
         ...fixtures.keyboardFretboard.fields,
-        start: { kind: "notes", notes: ["C", "Eb", "G"] },
+        start: { kind: "notes", notes: ["G", "Eb", "C", "G"] },
       },
     };
 
     expect(issueCodes(same)).toContain("missingInteraction");
     expect(issueCodes(fixtures.keyboardFretboard)).toStrictEqual([]);
+  });
+
+  it("edits distinct starting pitches as a set and keeps repeats playable", () => {
+    expect(issueCodes(changeNotes(["G", "E"]))).toContain("missingInteraction");
+
+    expect(checkActivityAnswer(changeNotes(["G", "F"]), { kind: "notes", notes: ["F", "G"] })).toBe(
+      true,
+    );
+
+    expect(
+      checkActivityAnswer(changeNotes(["G", "F", "G"]), { kind: "notes", notes: ["F", "G"] }),
+    ).toBe(false);
+
+    expect(
+      checkActivityAnswer(changeNotes(["G", "F", "G"]), { kind: "notes", notes: ["G", "F", "G"] }),
+    ).toBe(true);
+  });
+
+  it("requires every note of a melody, including repeats, in order", () => {
+    const melody = activityContentSchema.parse({
+      ...fixtures.keyboardFretboard,
+      fields: {
+        instruments: ["piano"],
+        target: { kind: "notes", notes: ["C4", "D4", "E4", "D4", "C4"] },
+      },
+    });
+
+    const grade = (notes: string[]) => checkActivityAnswer(melody, { kind: "notes", notes });
+
+    expect(grade(["C", "D", "E", "D", "C"])).toBe(true);
+    expect(grade(["C", "D", "E"])).toBe(false);
+    expect(grade(["C", "D", "E", "C", "D"])).toBe(false);
   });
 
   it("grades a sound found by ear by its notes, wherever they're played", () => {
@@ -124,7 +166,8 @@ describe("keyboard and fretboard", () => {
       pitchClasses: [0, 7],
     });
 
-    expect(checkActivityAnswer(fifth, { kind: "notes", notes: ["G3", "C4"] })).toBe(true);
+    expect(checkActivityAnswer(fifth, { kind: "notes", notes: ["C3", "G4"] })).toBe(true);
+    expect(checkActivityAnswer(fifth, { kind: "notes", notes: ["G3", "C4"] })).toBe(false);
     expect(checkActivityAnswer(fifth, { kind: "notes", notes: ["C4", "F4"] })).toBe(false);
   });
 });

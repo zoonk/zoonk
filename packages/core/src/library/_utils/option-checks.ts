@@ -3,11 +3,31 @@ import { readWholeCodeFence } from "@zoonk/utils/code-fence";
 import { parseInlineMarkupRanges } from "@zoonk/utils/inline-markup";
 import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
 import { findMarkdownTables } from "@zoonk/utils/markdown-table";
+import { splitAtMath } from "@zoonk/utils/math-spans";
 import { normalizeString } from "@zoonk/utils/string";
 
 const MARKS = /[*_`~"'“”‘’«»()[\]{}.,;:!?¿¡]/gu;
 
 const NUMBER_WITH_UNIT = /^(?<before>\D*?)\s*(?<number>[+\-−]?\d[\d.,\s]*?)\s*(?<after>\D*)$/u;
+
+const INTERVAL = /[([\]][^()[\],;]+[,;][^()[\]]+[)[\]]/gu;
+
+function hasWords(text: string): boolean {
+  return /\p{L}{2}/u.test(text.replaceAll(/\\[a-z]+/giu, " "));
+}
+
+/** Math punctuation carries meaning. Bare interval endpoints can also look like one decimal. */
+function notationKey(text: string): string {
+  return splitAtMath(text)
+    .flatMap((part) =>
+      part.kind === "text"
+        ? (part.text.match(INTERVAL) ?? []).filter((interval) => !hasWords(interval))
+        : [part.text],
+    )
+    .filter((formula) => !/^[+\-−]?\d[\d.,\s]*$/u.test(formula))
+    .map((formula) => formula.replace(/^\]/u, "(").replace(/\[$/u, ")").replaceAll(/\s+/gu, ""))
+    .join(" ");
+}
 
 /**
  * Words compare without case, accents or punctuation, but code compares character for character:
@@ -55,6 +75,10 @@ function isSameAnswer({
   language: string;
   second: string;
 }): boolean {
+  if (notationKey(first) !== notationKey(second)) {
+    return false;
+  }
+
   const isCode = hasCode(first) || hasCode(second);
   const firstNumber = isCode ? null : toNumberKey({ language, text: first });
 

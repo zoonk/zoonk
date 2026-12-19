@@ -2,6 +2,7 @@ package com.zoonk.android.feature.activities.music
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -66,6 +67,7 @@ internal fun GuitarFretboard(
     modifier: Modifier = Modifier,
     onChange: ((string: Int, fret: Int?) -> Unit)? = null,
     enabled: Boolean = true,
+    isMelody: Boolean = false,
 ) {
     val frets = (firstFret until firstFret + Guitar.FRETBOARD_SPAN).toList()
     val nameWidth = with(LocalDensity.current) { NAME_WIDTH.toDp() }
@@ -79,7 +81,15 @@ internal fun GuitarFretboard(
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ProvideLayoutDirection(LayoutDirection.Ltr) {
             BoxWithConstraints(Modifier.fillMaxWidth().then(shown)) {
-                val lead = nameWidth + if (onChange == null) INDICATOR_WIDTH else PICK_WIDTH * 2
+                val lead =
+                    nameWidth +
+                        if (onChange == null) {
+                            INDICATOR_WIDTH
+                        } else if (isMelody) {
+                            PICK_WIDTH
+                        } else {
+                            PICK_WIDTH * 2
+                        }
                 val fretWidth = max(if (onChange == null) 0.dp else PICK_WIDTH, (maxWidth - lead) / Guitar.FRETBOARD_SPAN)
 
                 Column(Modifier.fadingHorizontalScroll(rememberScrollState())) {
@@ -89,7 +99,18 @@ internal fun GuitarFretboard(
                             if (onChange == null) {
                                 StringRow(string, voicing[string], frets, firstFret, fretWidth, markOf, nameOf)
                             } else {
-                                StringPicker(string, voicing[string], frets, firstFret, fretWidth, labels, markOf, nameOf, enabled) {
+                                StringPicker(
+                                    string,
+                                    voicing[string],
+                                    frets,
+                                    firstFret,
+                                    fretWidth,
+                                    labels,
+                                    markOf,
+                                    nameOf,
+                                    enabled,
+                                    isMelody,
+                                ) {
                                     onChange(string, it)
                                 }
                             }
@@ -111,15 +132,15 @@ internal fun GuitarFretboard(
                 }
             }
         }
-        FretboardLegend()
+        FretboardLegend(isMelody)
     }
 }
 
 @Composable
-private fun FretboardLegend() {
+private fun FretboardLegend(isMelody: Boolean) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         LegendItem(stringResource(R.string.activities_music_legend_open)) { OpenMark(isPicked = true) }
-        LegendItem(stringResource(R.string.activities_music_legend_muted)) { MutedMark(isPicked = true) }
+        if (!isMelody) LegendItem(stringResource(R.string.activities_music_legend_muted)) { MutedMark(isPicked = true) }
     }
 }
 
@@ -183,15 +204,16 @@ private fun StringPicker(
     markOf: (Int) -> NoteMarkKind,
     nameOf: (Int) -> String,
     enabled: Boolean,
+    isMelody: Boolean,
     onPick: (Int?) -> Unit,
 ) {
-    val options = listOf(null, 0) + frets
+    val options = (if (isMelody) listOf(0) else listOf(null, 0)) + frets
     val roving = rememberRovingFocus(options.size, initial = options.indexOf(current).coerceAtLeast(0))
 
     Row(
         Modifier
             .fillMaxHeight()
-            .selectableGroup()
+            .then(if (isMelody) Modifier else Modifier.selectableGroup())
             .semantics {
                 contentDescription = labels.string(string)
                 isTraversalGroup = true
@@ -199,14 +221,18 @@ private fun StringPicker(
     ) {
         options.forEachIndexed { column, fret ->
             val isPicked = current == fret
+            val input = Modifier.semantics { contentDescription = labels.position(string, fret) }
             val pick =
-                Modifier
-                    .rovingFocus(roving, column) { if (enabled) onPick(options[it]) }
-                    .semantics { contentDescription = labels.position(string, fret) }
-                    .selectable(isPicked, enabled = enabled, role = Role.RadioButton) {
-                        roving.active = column
-                        onPick(fret)
-                    }
+                if (isMelody) {
+                    input.rovingFocus(roving, column).clickable(enabled = enabled, role = Role.Button) { onPick(fret) }
+                } else {
+                    input
+                        .rovingFocus(roving, column) { if (enabled) onPick(options[it]) }
+                        .selectable(isPicked, enabled = enabled, role = Role.RadioButton) {
+                            roving.active = column
+                            onPick(fret)
+                        }
+                }
 
             when (fret) {
                 null -> {
@@ -218,7 +244,13 @@ private fun StringPicker(
                 }
 
                 else -> {
-                    FretCell(isFirst = column == 2, firstFret = firstFret, width = fretWidth, minHeight = PICK_HEIGHT, modifier = pick) {
+                    FretCell(
+                        isFirst = fret == firstFret,
+                        firstFret = firstFret,
+                        width = fretWidth,
+                        minHeight = PICK_HEIGHT,
+                        modifier = pick,
+                    ) {
                         if (isPicked) NoteMark(markOf(string), nameOf(Guitar.noteMidi(string, fret)))
                     }
                 }

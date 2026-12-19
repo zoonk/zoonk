@@ -1,5 +1,5 @@
 import { type StepKind } from "@zoonk/db";
-import { showChoices } from "../../../sessions/_utils/choice-order";
+import { showLessonChoices } from "../../../sessions/_utils/choice-order";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
 
 type PublicOption = { id: string; text: string };
@@ -78,7 +78,7 @@ export function toPublicFirstScreen(step: {
   return screen.kind === "choice"
     ? {
         ...screen,
-        options: showChoices({ items: screen.options, language: step.language ?? "en" }),
+        options: showLessonChoices({ items: screen.options, language: step.language ?? "en" }),
       }
     : screen;
 }

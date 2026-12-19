@@ -1,16 +1,18 @@
 "use client";
 
-import { type ChordQuality } from "@zoonk/core/library/activities/templates/_utils/music";
+import {
+  type ChordQuality,
+  displayNoteName,
+} from "@zoonk/core/library/activities/templates/_utils/music";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
-import { displayNoteName } from "./music-notes";
 
 export function useNoteNames() {
   const t = useExtracted();
   const locale = useAppLocale();
 
   function display(name: string): string {
-    return displayNoteName(name.replace(/\d$/u, ""), locale);
+    return displayNoteName(name, locale);
   }
 
   function spoken(name: string): string {

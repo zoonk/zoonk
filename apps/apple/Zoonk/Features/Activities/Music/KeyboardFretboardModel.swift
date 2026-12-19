@@ -24,13 +24,22 @@ enum NoteTarget: Decodable, Hashable, Sendable {
     }
   }
 
-  /// Its pitch classes, sorted, or none when a note isn't one.
+  var isMelody: Bool {
+    if case .notes = self { true } else { false }
+  }
+
+  func pitches(of notes: [String]) -> [Int]? {
+    guard isMelody else { return MusicNotes.pitchClasses(of: notes) }
+    let played = notes.compactMap(MusicNotes.pitchClass)
+    return played.count == notes.count ? played : nil
+  }
+
   var pitches: [Int] {
     switch self {
     case .chord(let root, let quality):
       MusicNotes.chordPitchClasses(root: root, quality: quality) ?? []
     case .notes(let notes):
-      MusicNotes.pitchClasses(of: notes) ?? []
+      pitches(of: notes) ?? []
     }
   }
 
@@ -50,6 +59,20 @@ struct KeyboardFretboardFields: Decodable, Hashable, Sendable {
   let start: NoteTarget?
   let target: NoteTarget
 
+  var isMelody: Bool {
+    guard case .notes(let notes) = target else { return false }
+    return start == nil || notes.count > Guitar.tuning.count
+      || Set(target.pitches).count != notes.count
+  }
+
+  var expected: [Int] {
+    isMelody ? target.pitches : Array(Set(target.pitches)).sorted()
+  }
+
+  func pitches(of notes: [String]) -> [Int]? {
+    isMelody ? target.pitches(of: notes) : MusicNotes.pitchClasses(of: notes)
+  }
+
   var hasPlayableInstrument: Bool { showsPiano || showsGuitar }
   var isByEar: Bool { byEar == true }
   var showsPiano: Bool { instruments.contains("piano") }
@@ -59,6 +82,7 @@ struct KeyboardFretboardFields: Decodable, Hashable, Sendable {
 /// Mirrors main's `keyboard-fretboard-notes.ts`.
 enum KeyboardFretboard {
   /// The keyboard shows one octave from middle C: every note has one key.
+  static let maximumNotes = 200
   static let keyboardFrom = 60
   static let keyboardTo = 71
 
@@ -128,8 +152,16 @@ enum KeyboardFretboard {
   }
 
   /// A guitar shape for the pressed notes, or nil when one hand can't play them.
-  static func voicing(for pitches: [Int]) -> GuitarVoicing? {
-    pitches.isEmpty ? nil : Guitar.voicing(bass: bass(of: pitches), pitchClasses: pitches)
+  static func voicing(for pitches: [Int], single: String? = nil) -> GuitarVoicing? {
+    if pitches.count == 1, let single, let midi = MusicNotes.noteToMidi(single),
+      let string = Guitar.tuning.lastIndex(where: { $0 <= midi }),
+      midi - Guitar.tuning[string] <= MusicNotes.octave
+    {
+      var shape = Guitar.unplayed
+      shape[string] = midi - Guitar.tuning[string]
+      return shape
+    }
+    return pitches.isEmpty ? nil : Guitar.voicing(bass: bass(of: pitches), pitchClasses: pitches)
   }
 
   static func pitches(of voicing: GuitarVoicing) -> [Int] {
@@ -161,34 +193,38 @@ enum KeyboardFretboard {
     answer: ActivityAnswer?, fields: KeyboardFretboardFields, isInteraction: Bool,
     phase: ActivityPhase
   ) -> [Int] {
-    if let notes = answer?.notes, let answered = MusicNotes.pitchClasses(of: notes) {
+    if let notes = answer?.notes, let answered = fields.pitches(of: notes) {
       return answered
     }
 
-    let showsTarget = fields.isByEar ? phase == .explore : !isInteraction
-    return (fields.start ?? (showsTarget ? fields.target : nil))?.pitches ?? []
+    if phase == .explore { return fields.expected }
+    let showsTarget = !fields.isByEar && !isInteraction
+    let pitches = (fields.start ?? (showsTarget ? fields.target : nil))?.pitches ?? []
+    return fields.isMelody ? pitches : Array(Set(pitches)).sorted()
   }
 
-  /// How a target sounds when it's found by ear: a chord struck together, and notes one after
-  /// the other, each above the one before, so an interval is heard as a leap up.
-  static func targetSound(_ target: NoteTarget) -> [MusicSound] {
+  static func melody(_ midis: [Int]) -> [MusicSound] {
+    midis.enumerated().map { index, midi in
+      MusicSound(at: Double(index) * melodyGap, midi: midi, duration: melodyGap)
+    }
+  }
+
+  static func targetSound(_ target: NoteTarget, byEar: Bool = false) -> [MusicSound] {
     switch target {
     case .chord(let root, let quality):
       return MusicSound.together(MusicNotes.chordMidis(root: root, quality: quality), gap: chordGap)
     case .notes(let notes):
       var midis: [Int] = []
-
       for note in notes {
-        let midi = MusicNotes.noteToMidi(note) ?? keyboardFrom
-
-        if let previous = midis.last, midi <= previous {
-          midis.append(midi + MusicNotes.octave)
+        guard let midi = MusicNotes.noteToMidi(note) else { continue }
+        if byEar, let previous = midis.last, note.last?.isNumber != true {
+          let octave = MusicNotes.octave
+          midis.append(previous + ((midi - previous) % octave + octave) % octave)
         } else {
           midis.append(midi)
         }
       }
-
-      return MusicSound.together(midis, gap: melodyGap)
+      return melody(midis)
     }
   }
 
@@ -197,12 +233,12 @@ enum KeyboardFretboard {
   static func grade(_ content: ActivityStepContent, _ answer: ActivityAnswer) -> Bool {
     guard let fields = try? content.fields(as: KeyboardFretboardFields.self),
       answer.kind == "notes", let notes = answer.notes,
-      let played = MusicNotes.pitchClasses(of: notes)
+      let played = fields.pitches(of: notes)
     else {
       return false
     }
 
-    let expected = fields.target.pitches
+    let expected = fields.expected
     return !expected.isEmpty && played == expected
   }
 }

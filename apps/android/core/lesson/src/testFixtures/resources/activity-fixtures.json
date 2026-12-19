@@ -2640,7 +2640,7 @@
   "keyboardFretboard.byEar": {
     "baseMap": null,
     "content": {
-      "check": { "explanation": "The sound is C and G played together.", "kind": "interaction" },
+      "check": { "explanation": "The sound is C followed by G.", "kind": "interaction" },
       "fields": {
         "byEar": true,
         "instruments": ["piano"],
@@ -2669,7 +2669,7 @@
     "minTolerance": null,
     "roundedAnswer": null,
     "missed": { "kind": "notes", "notes": ["G"] },
-    "missedCheck": { "correctAnswer": null, "feedback": "The sound is C and G played together." },
+    "missedCheck": { "correctAnswer": "C, G", "feedback": "The sound is C followed by G." },
     "value": null
   },
   "keyboardFretboard.byEarChoice": {

@@ -27,7 +27,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -60,6 +64,7 @@ val keyboardFretboardRenderer =
             ActivityExplain({ checked ->
                 val content = (checked.content as KeyboardFretboardContent).value
                 !checked.isCorrect &&
+                    NoteTarget.of(content.fields.target)?.isMelody(content.fields.start?.let(NoteTarget::of)) == false &&
                     PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.PIANO !in content.fields.instruments &&
                     (content.check is InteractionCheckValue || content.fields.byEar == true)
             }) { KeyboardFretboardExplain(it) },
@@ -73,7 +78,9 @@ private class Board(
     val target: NoteTarget,
 ) {
     private val fields = fields(props.content)
+    val isLocked = props.isLocked
     val start = fields.start?.let(NoteTarget::of)
+    val isMelody = target.isMelody(start)
     val byEar = fields.byEar == true
     val showsGuitar = PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.GUITAR in fields.instruments
     val showsPiano = PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.PIANO in fields.instruments
@@ -86,8 +93,8 @@ private class Board(
     /** A sound named by ear is heard, not played: its keys wait for the explore. */
     val showsKeyboard = props.phase == ActivityPhase.Explore || !byEar || !isChoice
 
-    /** A target found by ear shows once answered, even when the question only asked to name it. */
-    private val revealsTarget = !props.isExploring && (isInteraction || byEar)
+    val isMelodyAnswer = isInteraction && isMelody && !props.isExploring
+    private val revealsTarget = !props.isExploring && !isMelodyAnswer && (isInteraction || byEar)
     val showsAnswer = props.isChecked && revealsTarget
     val phase = props.phase
 
@@ -98,9 +105,9 @@ private class Board(
         shown: List<Int>,
         isAnswering: Boolean,
     ): NoteTarget? {
-        if (byEar && isAnswering) return null
-        if (!(isAnswering && isInteraction) && shown.toSet() == target.pitches.toSet()) return target
-        return start?.takeIf { shown.toSet() == it.pitches.toSet() }
+        if (isMelodyAnswer || (byEar && isAnswering)) return null
+        if (!(isAnswering && isInteraction) && shown == expected) return target
+        return start?.takeIf { shown == it.pitches }
     }
 
     val spell = KeyboardFretboard.spelling(listOf(target, start))
@@ -124,6 +131,22 @@ private fun KeyboardFretboardActivity(props: ActivityProps) {
     }
 }
 
+private fun MusicAudio.playTarget(
+    board: Board,
+    instrument: MusicInstrument,
+) {
+    stop()
+    play(KeyboardFretboard.targetSound(board.target, board.byEar), instrument)
+}
+
+private fun MusicAudio.playMelody(
+    midis: List<Int>,
+    instrument: MusicInstrument,
+) {
+    stop()
+    play(KeyboardFretboard.melody(midis), instrument)
+}
+
 @Composable
 private fun PianoBoard(
     props: ActivityProps,
@@ -140,26 +163,45 @@ private fun PianoBoard(
             KeyboardFretboard.answeringMarks(pressed, board.start?.pitches.orEmpty())
         }
 
-    fun press(midi: Int) {
-        val pitch = midi % MusicNotes.OCTAVE
-        val next = KeyboardFretboard.toggle(pressed, pitch)
+    fun update(next: List<Int>) {
         pressed = next
-
-        if (pitch in next) audio.play(listOf(MusicSound(0.0, midi)), MusicInstrument.Piano) else audio.stop()
+        if (board.isMelody) audio.stop()
         if (board.isInteraction) props.onAnswerChange(next.takeIf { it.isNotEmpty() }?.let { notesAnswer(KeyboardFretboard.notes(it)) })
+    }
+
+    fun press(midi: Int) {
+        if (board.isMelody && pressed.size >= KeyboardFretboard.MAXIMUM_NOTES) return
+        val pitch = midi % MusicNotes.OCTAVE
+        val next = if (board.isMelody) pressed + pitch else KeyboardFretboard.toggle(pressed, pitch)
+        update(next)
+        if (pitch in next) audio.play(listOf(MusicSound(0.0, midi)), MusicInstrument.Piano) else audio.stop()
     }
 
     KeyboardFretboardHeader(
         board = board,
         played = pressed,
+        onUndo = { update(pressed.dropLast(1)) },
         labels = labels,
-        onPlayTarget = { audio.play(KeyboardFretboard.targetSound(board.target), MusicInstrument.Piano) }.takeIf { board.playsTarget },
+        onPlayTarget = { audio.playTarget(board, MusicInstrument.Piano) }.takeIf { board.playsTarget },
         onHear =
             {
-                audio.play(
-                    MusicSound.together(shown.map { KeyboardFretboard.KEYBOARD_FROM + it }, gap = KeyboardFretboard.CHORD_GAP),
-                    MusicInstrument.Piano,
-                )
+                val midis = shown.map { KeyboardFretboard.KEYBOARD_FROM + it }
+                when {
+                    !board.isMelody -> {
+                        audio.play(MusicSound.together(midis, gap = KeyboardFretboard.CHORD_GAP), MusicInstrument.Piano)
+                    }
+
+                    board.showsAnswer || (props.isExploring && shown == board.target.pitches) -> {
+                        audio.playTarget(
+                            board,
+                            MusicInstrument.Piano,
+                        )
+                    }
+
+                    else -> {
+                        audio.playMelody(midis, MusicInstrument.Piano)
+                    }
+                }
             }.takeIf { board.showsKeyboard },
     )
 
@@ -173,13 +215,15 @@ private fun PianoBoard(
         marks = marks,
         nameOf = { labels.display(board.spell(it)) },
         spokenNameOf = { labels.spoken(board.spell(it)) },
-        isPressed = { it % MusicNotes.OCTAVE in pressed },
+        isPressed = if (board.isMelody) null else { midi -> midi % MusicNotes.OCTAVE in pressed },
         onPress = if (props.isChecked) null else ::press,
         enabled = !props.isLocked,
     )
 
     ByEarHelp(board, props, audio.isUnavailable, labels, HelpLine.SoundAsText)
-    if (board.showsGuitar) GuitarMirror(shown, board.spell, isChecked = board.showsAnswer, labels = labels)
+    if (board.showsGuitar) {
+        GuitarMirror(if (board.isMelody) shown.takeLast(1) else shown, board.spell, isChecked = board.showsAnswer, labels = labels)
+    }
     ByEarHelp(board, props, audio.isUnavailable, labels, HelpLine.Instruction)
 }
 
@@ -201,6 +245,11 @@ private fun pianoLabel(
     }
 }
 
+private fun lastFret(midis: List<Int>): GuitarVoicing {
+    val last = midis.lastOrNull() ?: return Guitar.unplayed
+    return KeyboardFretboard.voicing(listOf(last % MusicNotes.OCTAVE), MusicNotes.midiToNote(last)) ?: Guitar.unplayed
+}
+
 @Composable
 private fun GuitarOnlyBoard(
     props: ActivityProps,
@@ -208,9 +257,33 @@ private fun GuitarOnlyBoard(
     audio: MusicAudio,
     labels: MusicLabels,
 ) {
-    var voicing by rememberSaveable { mutableStateOf(KeyboardFretboard.voicing(board.initialPitches) ?: Guitar.unplayed) }
+    val source = if (props.isExploring) board.target else board.start ?: board.target
+    val written = (source as? NoteTarget.Notes)?.notes?.takeIf { board.initialPitches.isNotEmpty() }
+    val notes = props.answer.notes ?: written
+    var melody by rememberSaveable {
+        mutableStateOf(
+            notes?.mapNotNull { MusicNotes.noteToMidi(it) }
+                ?: board.initialPitches.map { KeyboardFretboard.KEYBOARD_FROM + it },
+        )
+    }
+    var voicing by rememberSaveable {
+        mutableStateOf(
+            if (board.isMelody && props.answer.notes != null) {
+                lastFret(melody)
+            } else {
+                KeyboardFretboard.voicing(board.initialPitches, notes?.firstOrNull())
+                    ?: if (board.isMelody) lastFret(melody) else Guitar.unplayed
+            },
+        )
+    }
     var firstFret by rememberSaveable { mutableIntStateOf(KeyboardFretboard.fretWindowStart(voicing)) }
-    val played = KeyboardFretboard.pitches(voicing)
+    val played = if (board.isMelody) melody.map { it % MusicNotes.OCTAVE } else KeyboardFretboard.pitches(voicing)
+
+    fun update(next: List<Int>) {
+        audio.stop()
+        melody = next
+        if (board.isInteraction) props.onAnswerChange(next.takeIf { it.isNotEmpty() }?.let { notesAnswer(it.map(MusicNotes::midiToNote)) })
+    }
 
     fun markOf(string: Int): NoteMarkKind {
         val fret = voicing[string]
@@ -222,6 +295,14 @@ private fun GuitarOnlyBoard(
         string: Int,
         fret: Int?,
     ) {
+        if (board.isMelody) {
+            if (fret == null || melody.size >= KeyboardFretboard.MAXIMUM_NOTES) return
+            val midi = Guitar.noteMidi(string, fret)
+            voicing = Guitar.unplayed.mapIndexed { index, _ -> fret.takeIf { index == string } }
+            update(melody + midi)
+            audio.play(listOf(MusicSound(0.0, midi)), MusicInstrument.Guitar)
+            return
+        }
         val next = voicing.mapIndexed { index, current -> if (index == string) fret else current }
         voicing = next
 
@@ -236,9 +317,33 @@ private fun GuitarOnlyBoard(
         board = board,
         played = played,
         labels = labels,
-        onPlayTarget = { audio.play(KeyboardFretboard.targetSound(board.target), MusicInstrument.Guitar) }.takeIf { board.playsTarget },
+        onPlayTarget = { audio.playTarget(board, MusicInstrument.Guitar) }.takeIf { board.playsTarget },
+        onUndo = {
+            val next = melody.dropLast(1)
+            voicing = lastFret(next)
+            firstFret = KeyboardFretboard.fretWindowStart(voicing)
+            update(next)
+        },
         onHear = {
-            audio.play(MusicSound.together(KeyboardFretboard.midis(voicing), gap = KeyboardFretboard.STRUM_GAP), MusicInstrument.Guitar)
+            when {
+                !board.isMelody -> {
+                    audio.play(
+                        MusicSound.together(KeyboardFretboard.midis(voicing), gap = KeyboardFretboard.STRUM_GAP),
+                        MusicInstrument.Guitar,
+                    )
+                }
+
+                board.showsAnswer || (props.isExploring && played == board.target.pitches) -> {
+                    audio.playTarget(
+                        board,
+                        MusicInstrument.Guitar,
+                    )
+                }
+
+                else -> {
+                    audio.playMelody(melody, MusicInstrument.Guitar)
+                }
+            }
         },
     )
 
@@ -255,6 +360,7 @@ private fun GuitarOnlyBoard(
                 isTraversalGroup = true
             },
         onChange = ::change,
+        isMelody = board.isMelody,
         enabled = !props.isLocked && !props.isChecked,
     )
 
@@ -314,6 +420,7 @@ private fun KeyboardFretboardHeader(
     labels: MusicLabels,
     onPlayTarget: (() -> Unit)?,
     onHear: (() -> Unit)?,
+    onUndo: () -> Unit,
 ) {
     val checked = board.phase == ActivityPhase.Checked
     val answer = board.checkedPitches(played)
@@ -330,6 +437,7 @@ private fun KeyboardFretboardHeader(
                     answer.map(board.spell),
                     labels,
                     visible = board.phase != ActivityPhase.Answering,
+                    correction = board.expected.takeIf { checked && board.isMelodyAnswer },
                 )
             }
         }
@@ -341,8 +449,17 @@ private fun KeyboardFretboardHeader(
                         if (board.asksByEar) R.string.activities_music_hear_your_notes else R.string.activities_music_play_sound,
                     ),
                     it,
-                    enabled = shown.isNotEmpty() && !(board.asksByEar && checked),
+                    enabled = shown.isNotEmpty() && !(board.asksByEar && checked && !board.isMelody),
                 )
+            }
+            if (board.isMelody && onHear != null) {
+                OutlinedIconButton(
+                    onClick = onUndo,
+                    enabled = played.isNotEmpty() && !board.isLocked,
+                    modifier = if (checked) Modifier.reservesRoom() else Modifier,
+                ) {
+                    Icon(painterResource(R.drawable.ic_undo), contentDescription = stringResource(R.string.activities_sorting_undo))
+                }
             }
         }
     }
@@ -354,6 +471,7 @@ private fun NoteReadout(
     notes: List<String>,
     labels: MusicLabels,
     visible: Boolean,
+    correction: List<Int>? = null,
 ) {
     val title =
         when (heading) {
@@ -364,10 +482,25 @@ private fun NoteReadout(
     val noNotes = stringResource(R.string.activities_music_no_notes)
     val spoken = if (notes.isEmpty()) noNotes else stringResource(R.string.activities_music_on_the_keys, labels.spokenList(notes))
 
+    val wrong = SpanStyle(color = MaterialTheme.colorScheme.error, textDecoration = TextDecoration.Underline)
+    val line =
+        buildAnnotatedString {
+            if (notes.isEmpty()) append(noNotes)
+            notes.forEachIndexed { index, note ->
+                if (index > 0) append(", ")
+                val name = labels.display(note)
+                if (correction != null && correction.getOrNull(index) != MusicNotes.pitchClass(note)) {
+                    withStyle(wrong) { append(name) }
+                } else {
+                    append(name)
+                }
+            }
+        }
+
     Column(if (visible) Modifier else Modifier.reservesRoom(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
         Text(
-            if (notes.isEmpty()) noNotes else labels.displayList(notes),
+            line,
             Modifier.semantics {
                 contentDescription = spoken
                 liveRegion = LiveRegionMode.Polite

@@ -291,7 +291,11 @@ test("finishing lesson 1 ends on the goal's steps, See plan opens the plan, and 
   browser,
 }) => {
   const { goal, lesson, user } = await createStudySet({
-    goal: { details: { answered: ["buddy", "level"] }, planRevealedAt: null },
+    goal: {
+      details: { answered: ["buddy", "level"] },
+      openingStartedAt: new Date(),
+      planRevealedAt: null,
+    },
   });
 
   await prisma.goal.update({ data: { openingLessonId: lesson.id }, where: { id: goal.id } });
@@ -305,7 +309,8 @@ test("finishing lesson 1 ends on the goal's steps, See plan opens the plan, and 
 
   const page = await openAs(browser, user);
 
-  await page.goto(`/learn/${lesson.id}?from=${encodeURIComponent(`/start/${goal.id}`)}`);
+  await page.goto(`/start/${goal.id}`);
+  await page.getByRole("link", { exact: true, name: "Start lesson 1" }).click();
   await finishTo(page, page.getByRole("heading", { name: "Lesson 1 done" }));
   await page.getByRole("button", { exact: true, name: "See plan" }).click();
 

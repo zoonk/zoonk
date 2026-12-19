@@ -73,13 +73,49 @@ export function pitchClass(note: string): number | null {
   return (base + accidental + PITCH_CLASSES) % PITCH_CLASSES;
 }
 
-function sortedUnique(values: readonly number[]): number[] {
+function germanNoteName(name: string): string {
+  if (!name.startsWith("B")) {
+    return name;
+  }
+
+  return name.startsWith("Bb") ? `B${name.slice(2)}` : `H${name.slice(1)}`;
+}
+
+export function displayNoteName(note: string, locale: string): string {
+  const name = note.replace(/\d$/u, "");
+  const localName = locale.startsWith("de") ? germanNoteName(name) : name;
+
+  const accidental = /^(?:#{1,2}|b{1,2})/u.exec(localName.slice(1))?.[0] ?? "";
+  const signs = accidental.replaceAll("#", "♯").replaceAll("b", "♭");
+
+  return `${localName.charAt(0)}${signs}${localName.slice(1 + accidental.length)}`;
+}
+
+export function sortedUnique(values: readonly number[]): number[] {
   return [...new Set(values)].toSorted((a, b) => a - b);
 }
 
 export function notesPitchClasses(notes: readonly string[]): number[] | null {
   const classes = notes.map((note) => pitchClass(note));
-  return classes.every((value) => value !== null) ? sortedUnique(classes) : null;
+  return classes.every((value) => value !== null) ? classes : null;
+}
+
+const GUITAR_STRINGS = 6;
+
+export function isKeyboardMelody(fields: {
+  start?: unknown;
+  target: { kind: "chord" } | { kind: "notes"; notes: readonly string[] };
+}): boolean {
+  if (fields.target.kind === "chord") {
+    return false;
+  }
+
+  if (!fields.start || fields.target.notes.length > GUITAR_STRINGS) {
+    return true;
+  }
+
+  const pitches = fields.target.notes.map((note) => pitchClass(note));
+  return new Set(pitches).size !== pitches.length;
 }
 
 export function chordPitchClasses(root: string, quality: ChordQuality): number[] | null {

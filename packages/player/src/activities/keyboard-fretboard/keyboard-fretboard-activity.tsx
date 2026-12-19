@@ -1,5 +1,7 @@
 "use client";
 
+import { MAX_ANSWER_ITEMS } from "@zoonk/core/library/activities/answer-limits";
+import { isKeyboardMelody } from "@zoonk/core/library/activities/templates/_utils/music";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
@@ -25,8 +27,10 @@ import {
   expectedPitches,
   initialPitches,
   keyboardHeading,
+  melodySound,
   pitchSpelling,
   pitchesToNotes,
+  samePitches,
   targetPitches,
   targetSound,
   togglePitch,
@@ -44,13 +48,17 @@ function PianoBoard(props: KeyboardFretboardProps) {
   const { content, expected, labelId, onAnswerChange, phase } = props;
   const { check, fields } = content;
   const piano = useInstrument("piano");
+  const isMelody = isKeyboardMelody(fields);
   const [pressed, setPressed] = useState(() => initialPitches(props));
   const isChecked = phase === "checked";
   const showKeyboard = phase === "explore" || !fields.byEar || check.kind !== "choice";
   const start = targetPitches(fields.start);
   const target = targetPitches(fields.target);
   const spell = pitchSpelling([fields.target, fields.start]);
-  const showAnswer = isChecked && (check.kind === "interaction" || Boolean(fields.byEar));
+
+  const showAnswer =
+    isChecked && (check.kind === "interaction" ? !isMelody : Boolean(fields.byEar));
+
   const shown = showAnswer ? expectedPitches(expected, target) : pressed;
   const notes = pressed.map((pitch) => spell(pitch));
 
@@ -58,13 +66,10 @@ function PianoBoard(props: KeyboardFretboardProps) {
     ? checkedMarks({ expected: shown, pressed: check.kind === "interaction" ? pressed : shown })
     : answeringMarks({ pressed, start });
 
-  function handlePress(midi: number) {
-    const next = togglePitch(pressed, midi % OCTAVE);
+  function update(next: number[]) {
     setPressed(next);
 
-    if (next.includes(midi % OCTAVE)) {
-      void piano.play(together([midi]));
-    } else {
+    if (isMelody) {
       piano.stop();
     }
 
@@ -73,9 +78,42 @@ function PianoBoard(props: KeyboardFretboardProps) {
     }
   }
 
+  function handlePress(midi: number) {
+    if (isMelody && pressed.length >= MAX_ANSWER_ITEMS) {
+      return;
+    }
+
+    const pitch = midi % OCTAVE;
+    const next = isMelody ? [...pressed, pitch] : togglePitch(pressed, pitch);
+    update(next);
+
+    if (next.includes(pitch)) {
+      void piano.play(together([midi]));
+    } else {
+      piano.stop();
+    }
+  }
+
+  function playTarget() {
+    piano.stop();
+    void piano.play(targetSound(fields.target, fields.byEar));
+  }
+
+  function hearNotes() {
+    const midis = shown.map((pitch) => KEYBOARD_FROM + pitch);
+    piano.stop();
+
+    if (isMelody && phase === "explore" && samePitches(shown, target)) {
+      void piano.play(targetSound(fields.target, fields.byEar));
+      return;
+    }
+
+    void piano.play(isMelody ? melodySound(midis) : together(midis, { gap: CHORD_GAP }));
+  }
+
   const listening = useKeyboardListening({
     byEar: fields.byEar,
-    onPlay: () => void piano.play(targetSound(fields.target)),
+    onPlay: playTarget,
     phase,
     target: fields.target,
     unavailable: piano.status === "unavailable",
@@ -87,19 +125,12 @@ function PianoBoard(props: KeyboardFretboardProps) {
         <KeyboardFretboardHeader
           byEar={listening.earControls}
           checked={isChecked}
+          interaction={check.kind === "interaction"}
+          isMelody={isMelody}
           heading={keyboardHeading({ content, phase, shown })}
-          notes={showAnswer ? shown.map((pitch) => spell(pitch)) : notes}
-          onHear={
-            showKeyboard
-              ? () =>
-                  void piano.play(
-                    together(
-                      (showAnswer ? shown : pressed).map((pitch) => KEYBOARD_FROM + pitch),
-                      { gap: CHORD_GAP },
-                    ),
-                  )
-              : undefined
-          }
+          notes={shown.map((pitch) => spell(pitch))}
+          onHear={showKeyboard ? hearNotes : undefined}
+          onUndo={() => update(pressed.slice(0, -1))}
           start={fields.start}
           target={fields.target}
         />
@@ -112,7 +143,7 @@ function PianoBoard(props: KeyboardFretboardProps) {
             marks={marks}
             nameOf={(midi) => display(spell(midi))}
             onPress={isChecked ? undefined : handlePress}
-            pressed={(midi) => pressed.includes(midi % OCTAVE)}
+            pressed={isMelody ? undefined : (midi) => pressed.includes(midi % OCTAVE)}
             spokenNameOf={(midi) => spoken(spell(midi))}
             to={KEYBOARD_TO}
           />
@@ -124,7 +155,7 @@ function PianoBoard(props: KeyboardFretboardProps) {
           <GuitarMirror
             className="border-border border-t pt-3"
             kindOf={(pitch) => marks.get(KEYBOARD_FROM + pitch) ?? "new"}
-            pitches={shown}
+            pitches={isMelody ? shown.slice(-1) : shown}
             spell={spell}
           />
         )}
