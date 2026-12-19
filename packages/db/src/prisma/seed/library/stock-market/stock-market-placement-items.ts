@@ -1439,4 +1439,244 @@ export const stockMarketPlacementItems: SeedItem[] = [
     key: "placement-dividends-source",
     skill: "dividends",
   },
+  {
+    content: {
+      question: t(
+        "Order these months from least to most money left after bills.",
+        "Ordene os meses da menor para a maior sobra depois das contas.",
+      ),
+      reason: t(
+        "Subtract bills from income. The balances are R$0, R$50, R$150 and R$300.",
+        "Subtraia as contas da renda. Sobram R$ 0, R$ 50, R$ 150 e R$ 300.",
+      ),
+      steps: [
+        t("Earn R$900, pay R$900", "Receber R$ 900 e pagar R$ 900"),
+        t("Earn R$800, pay R$750", "Receber R$ 800 e pagar R$ 750"),
+        t("Earn R$950, pay R$800", "Receber R$ 950 e pagar R$ 800"),
+        t("Earn R$850, pay R$550", "Receber R$ 850 e pagar R$ 550"),
+      ],
+    },
+    difficulty: 0,
+    format: "order",
+    key: "placement-budget-balances",
+    skill: "monthly-budget",
+  },
+  {
+    content: {
+      pairs: [
+        { left: t("Save R$25 a month", "Guardar R$ 25 por mês"), right: t("R$150", "R$ 150") },
+        { left: t("Save R$50 a month", "Guardar R$ 50 por mês"), right: t("R$300", "R$ 300") },
+        { left: t("Save R$75 a month", "Guardar R$ 75 por mês"), right: t("R$450", "R$ 450") },
+        { left: t("Save R$100 a month", "Guardar R$ 100 por mês"), right: t("R$600", "R$ 600") },
+      ],
+      question: t(
+        "Match each plan to the total saved in six months, without interest.",
+        "Ligue cada plano ao total guardado em seis meses, sem juros.",
+      ),
+      reason: t(
+        "Six equal deposits add up to six times the monthly amount.",
+        "Com seis depósitos iguais, o total é seis vezes o valor mensal.",
+      ),
+    },
+    difficulty: -1,
+    format: "matchPairs",
+    key: "placement-budget-deposits",
+    skill: "monthly-budget",
+  },
+  {
+    content: {
+      pairs: [
+        { left: t("Spend R$80", "Gastar R$ 80"), right: t("Save R$220", "Guardar R$ 220") },
+        { left: t("Spend R$110", "Gastar R$ 110"), right: t("Save R$190", "Guardar R$ 190") },
+        { left: t("Spend R$160", "Gastar R$ 160"), right: t("Save R$140", "Guardar R$ 140") },
+        { left: t("Spend R$250", "Gastar R$ 250"), right: t("Save R$50", "Guardar R$ 50") },
+      ],
+      question: t(
+        "You have R$300 after bills. Match each spending choice to the most you can save.",
+        "Sobram R$ 300 após as contas. Ligue cada gasto ao máximo que dá para guardar.",
+      ),
+      reason: t(
+        "What you spend and what you save must add up to R$300.",
+        "O gasto e a reserva precisam somar R$ 300.",
+      ),
+    },
+    difficulty: 0,
+    format: "matchPairs",
+    key: "placement-budget-split",
+    skill: "monthly-budget",
+  },
+  {
+    content: {
+      pairs: [
+        {
+          left: t("June sales report", "Relatório de vendas de junho"),
+          right: t("Which file?", "Qual arquivo?"),
+        },
+        {
+          left: t("Please send me a copy", "Envie uma cópia, por favor"),
+          right: t("What action?", "Qual ação?"),
+        },
+        { left: t("By Friday", "Até sexta"), right: t("By when?", "Até quando?") },
+        {
+          left: t("For the board meeting", "Para a reunião do conselho"),
+          right: t("What for?", "Para quê?"),
+        },
+      ],
+      question: t(
+        "What does each part of the request tell Bea?",
+        "O que cada parte do pedido diz à Bia?",
+      ),
+      reason: t(
+        "The report names the file, send is the action, Friday is the deadline and the meeting explains why.",
+        "O relatório identifica o arquivo, enviar é a ação, sexta é o prazo e a reunião explica o motivo.",
+      ),
+    },
+    difficulty: -1,
+    format: "matchPairs",
+    key: "placement-request-details",
+    skill: "write-request",
+  },
+  {
+    content: {
+      question: t(
+        "Build a request that starts with the recipient and ends with the deadline.",
+        "Monte um pedido que comece pelo destinatário e termine com o prazo.",
+      ),
+      reason: t(
+        "Bea knows right away who should act, what to send and when.",
+        "A Bia entende logo quem deve agir, o que enviar e até quando.",
+      ),
+      steps: [
+        t("Bea,", "Bia,"),
+        t("could you send", "você pode enviar"),
+        t("the July invoice", "a fatura de julho"),
+        t("by noon?", "até o meio-dia?"),
+      ],
+    },
+    difficulty: -1,
+    format: "order",
+    key: "placement-request-opening",
+    skill: "write-request",
+  },
+  {
+    content: {
+      pairs: [
+        {
+          left: t("Send May’s sales figures", "Envie os números de vendas de maio"),
+          right: t("May sales report", "Relatório de vendas de maio"),
+        },
+        {
+          left: t("Check June’s expenses", "Confira os gastos de junho"),
+          right: t("June expense review", "Revisão de despesas de junho"),
+        },
+        {
+          left: t("Approve the May trip costs", "Aprove os gastos da viagem de maio"),
+          right: t("May travel expenses", "Despesas de viagem de maio"),
+        },
+        {
+          left: t("Share June’s sales targets", "Compartilhe as metas de vendas de junho"),
+          right: t("June sales goals", "Objetivos de vendas de junho"),
+        },
+      ],
+      question: t(
+        "Match each request to a subject you could search for later.",
+        "Ligue cada pedido a um assunto fácil de buscar depois.",
+      ),
+      reason: t(
+        "The month alone leaves two possibilities. The subject also needs the topic.",
+        "Só o mês deixa duas possibilidades. O assunto também precisa indicar o tema.",
+      ),
+    },
+    difficulty: 0,
+    format: "matchPairs",
+    key: "placement-request-subjects",
+    skill: "write-request",
+  },
+  {
+    content: {
+      pairs: [
+        {
+          left: t("Shareholders", "Acionistas"),
+          right: t("Who should listen?", "Quem deve prestar atenção?"),
+        },
+        {
+          left: t("Room 2 is closed", "A sala 2 está fechada"),
+          right: t("What changed?", "O que mudou?"),
+        },
+        {
+          left: t("Go to room 4", "Dirijam-se à sala 4"),
+          right: t("Where should we go?", "Para onde vamos?"),
+        },
+        { left: t("We start at 10", "Começamos às 10h"), right: t("What time?", "A que horas?") },
+      ],
+      question: t(
+        "Which question does each part of the announcement answer?",
+        "A que pergunta cada parte do aviso responde?",
+      ),
+      reason: t(
+        "A useful notice identifies the group, the change, the destination and the time.",
+        "Um bom aviso identifica o grupo, a mudança, o destino e o horário.",
+      ),
+    },
+    difficulty: -1,
+    format: "matchPairs",
+    key: "placement-notice-details",
+    skill: "write-notice",
+  },
+  {
+    content: {
+      question: t(
+        "Announce the change in one sentence, then give directions.",
+        "Anuncie a mudança em uma frase e depois dê a orientação.",
+      ),
+      reason: t(
+        "The first sentence names the event and what changed. The second tells people where to go.",
+        "A primeira frase diz qual é o evento e o que mudou. A segunda indica para onde ir.",
+      ),
+      steps: [
+        t("The annual meeting", "A reunião anual"),
+        t("has moved rooms.", "mudou de sala."),
+        t("Please follow", "Por favor, sigam"),
+        t("the blue signs.", "as placas azuis."),
+      ],
+    },
+    difficulty: -1,
+    format: "order",
+    key: "placement-notice-move",
+    skill: "write-notice",
+  },
+  {
+    content: {
+      pairs: [
+        {
+          left: t("The entrance moved", "A entrada mudou"),
+          right: t("Use the side door", "Usem a porta lateral"),
+        },
+        {
+          left: t("We start an hour later", "Começamos uma hora mais tarde"),
+          right: t("Update your calendar", "Atualizem a agenda"),
+        },
+        {
+          left: t("The vote is now online", "A votação agora é online"),
+          right: t("Open the ballot link", "Abram o link de votação"),
+        },
+        {
+          left: t("Seats are now assigned", "Agora os lugares são marcados"),
+          right: t("Check the number on your ticket", "Confiram o número no ingresso"),
+        },
+      ],
+      question: t(
+        "Match each change to the instruction the audience needs.",
+        "Ligue cada mudança à orientação de que o público precisa.",
+      ),
+      reason: t(
+        "The instruction should let people act on the change they just heard.",
+        "A orientação deve ajudar as pessoas a agir de acordo com a mudança anunciada.",
+      ),
+    },
+    difficulty: 0,
+    format: "matchPairs",
+    key: "placement-notice-instructions",
+    skill: "write-notice",
+  },
 ];
