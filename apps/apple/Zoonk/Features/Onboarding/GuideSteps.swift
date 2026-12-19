@@ -3,15 +3,19 @@ import SwiftUI
 typealias OnboardingGuide = Components.Schemas.OnboardingGuide
 
 /// Main's `BuddySays`: the learner's buddy, its face beside one sentence, under a step's title. It
-/// says why a required answer is needed, or what an optional one changes.
+/// says why a required answer is needed, or what an optional one changes. Its face is as wide as
+/// `GuideSteps`'s marks, so the steps under it line up with it.
 struct BuddySays: View {
+  static let face = 44.0
+  static let spacing = 12.0
+
   let words: Text
 
   @Environment(LearnerSummaryStore.self) private var learner
-  @ScaledMetric(relativeTo: .body) private var face = 36.0
+  @ScaledMetric(relativeTo: .body) private var face = BuddySays.face
 
   var body: some View {
-    HStack(alignment: .center, spacing: 12) {
+    HStack(alignment: .center, spacing: Self.spacing) {
       BuddyCharacter(
         look: learner.summary.value?.buddy ?? BuddyLook(), expression: .happy, crop: .face
       )
@@ -55,7 +59,8 @@ struct GuideSteps: View {
   let steps: [GuideStep]
 
   @ScaledMetric(relativeTo: .body) private var mark = 28.0
-  @ScaledMetric(relativeTo: .body) private var bigMark = 48.0
+  @ScaledMetric(relativeTo: .body) private var todoMark = 32.0
+  @ScaledMetric(relativeTo: .body) private var bigMark = BuddySays.face
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -69,8 +74,8 @@ struct GuideSteps: View {
   private func row(_ step: GuideStep, isFirst: Bool, isLast: Bool) -> some View {
     let isLarge = step.state == .current || step.state == .working
 
-    return HStack(alignment: .center, spacing: 16) {
-      GuideStepMark(step: step, size: isLarge ? bigMark : mark)
+    return HStack(alignment: .center, spacing: BuddySays.spacing) {
+      GuideStepMark(step: step, size: isLarge ? bigMark : step.state == .todo ? todoMark : mark)
         .frame(width: bigMark)
 
       VStack(alignment: .leading, spacing: 2) {

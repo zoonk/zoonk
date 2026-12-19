@@ -125,7 +125,8 @@ internal fun ColumnScope.PlanWait(
                     why =
                         when (wait) {
                             is SetupWait.LessonReady -> stringResource(R.string.onboarding_guide_why_ready)
-                            is SetupWait.Plan, SetupWait.PlanReady -> stringResource(R.string.onboarding_guide_why_plan)
+                            is SetupWait.Plan -> stringResource(R.string.onboarding_guide_why_plan)
+                            SetupWait.PlanReady -> stringResource(R.string.onboarding_lesson_one_why_plan)
                             is SetupWait.Lesson -> stringResource(R.string.onboarding_guide_why_wait)
                             is SetupWait.Stopped -> null
                         },

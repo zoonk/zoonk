@@ -186,11 +186,11 @@ private struct PlanWaitView: View {
         comment: "The buddy once the learner's first lesson is ready")
     case .plan:
       Text(
-        "I’m building the rest of your plan.", tableName: "Onboarding",
+        "I’m choosing what comes after your first lesson.", tableName: "Onboarding",
         comment: "The buddy while the learner's plan is built after lesson 1")
     case .planReady:
       Text(
-        "Your plan is ready. Let’s see what comes next.", tableName: "Onboarding",
+        "Let’s see what comes after your first lesson.", tableName: "Onboarding",
         comment: "The buddy once the learner's plan is ready")
     }
   }
@@ -236,10 +236,6 @@ private struct PlanWaitView: View {
     case .stopped:
       lesson = lessonRow(writtenTitle)
       plan = .plan()
-    }
-
-    guard guide.firstGoal else {
-      return [lesson, plan]
     }
 
     return [.goal(guide), personalize, lesson, plan]
