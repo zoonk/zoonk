@@ -12,7 +12,7 @@ let package = Package(
   dependencies: [
     .package(path: "../ZoonkCore"),
     .package(url: "https://github.com/apple/swift-openapi-runtime", from: "1.13.4"),
-    .package(url: "https://github.com/apple/swift-http-types", from: "1.8.0"),
+    .package(url: "https://github.com/apple/swift-http-types", from: "1.9.0"),
   ],
   targets: [
     .target(
