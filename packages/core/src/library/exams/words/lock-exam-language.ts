@@ -5,7 +5,7 @@ import { lockPlanInputWrite } from "../../_utils/plan-input-write";
 
 export function inLanguage(language: string) {
   return [
-    { language: { equals: language, mode: "insensitive" as const } },
+    { language: { equals: escapeLike(language), mode: "insensitive" as const } },
     { language: { mode: "insensitive" as const, startsWith: escapeLike(`${language}-`) } },
     { language: { mode: "insensitive" as const, startsWith: escapeLike(`${language}_`) } },
   ];
