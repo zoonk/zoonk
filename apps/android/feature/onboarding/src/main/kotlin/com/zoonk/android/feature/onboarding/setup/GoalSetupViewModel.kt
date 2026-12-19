@@ -19,7 +19,6 @@ import com.zoonk.android.feature.placementtest.Sitting
 import com.zoonk.android.feature.profile.ProfileDraft
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.profile.profileSkipAll
-import com.zoonk.android.feature.profile.suggestedSupports
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.PathOnboarding
@@ -108,8 +107,6 @@ internal class GoalSetupViewModel(
     private var saved by handle.saved { SetupFlow(goalId) }
     private var savedProfiles by handle.saved { emptyMap<ProfileQuestion, ProfileDraft>() }
     private var profileDrafts by mutableStateOf(savedProfiles)
-    var supportsSuggested by mutableStateOf(false)
-        private set
 
     fun profileDraft(
         question: ProfileQuestionView,
@@ -269,7 +266,7 @@ internal class GoalSetupViewModel(
      */
     fun answer(
         input: PathOnboardingAnswerInput,
-        profileAnswer: ProfileDraft? = null,
+        skipProfileQuestion: Boolean = false,
         words: List<String>? = null,
     ): Boolean {
         if (answerPending) return false
@@ -285,36 +282,14 @@ internal class GoalSetupViewModel(
             requiredAnswered = requiredAnswered + step.value
             handle[REQUIRED_ANSWERED] = ArrayList(requiredAnswered)
         }
-        step.profileQuestion?.let { keepProfile(it, profileAnswer, view) }
+        if (skipProfileQuestion) {
+            step.profileQuestion?.let {
+                profileDrafts = profileDrafts - it
+                savedProfiles = profileDrafts - ProfileQuestion.CONDITIONS
+            }
+        }
         send()
         return true
-    }
-
-    private fun keepProfile(
-        question: ProfileQuestion,
-        answer: ProfileDraft?,
-        view: PathOnboarding?,
-    ) {
-        if (answer == null) {
-            // Skipping conditions takes back the supports their picks prechecked.
-            val unchecks = question == ProfileQuestion.CONDITIONS && supportsSuggested
-            profileDrafts = profileDrafts - question - if (unchecks) setOf(ProfileQuestion.LEARNING_SUPPORT) else emptySet()
-            savedProfiles = profileDrafts - ProfileQuestion.CONDITIONS
-            if (unchecks) supportsSuggested = false
-            return
-        }
-        val support = view?.profile?.questions?.find { it.id == ProfileQuestion.LEARNING_SUPPORT }
-        val suggestions = suggestedSupports(answer.picks)
-        if (question == ProfileQuestion.CONDITIONS && flow.current == PathOnboardingStep.LEARNING_SUPPORT && support != null &&
-            suggestions.isNotEmpty() && ProfileQuestion.LEARNING_SUPPORT !in profileDrafts
-        ) {
-            val previous = ProfileDraft.from(support)
-            changeProfile(
-                ProfileQuestion.LEARNING_SUPPORT,
-                previous.copy(picks = (previous.picks + suggestions).distinct(), declined = false),
-            )
-            supportsSuggested = true
-        }
     }
 
     /** Sends the oldest answer not saved yet, unless one is out, a save failed or a refusal holds the rest. */
@@ -367,7 +342,6 @@ internal class GoalSetupViewModel(
         if (answer.skipsProfile) {
             profileDrafts = emptyMap()
             savedProfiles = emptyMap()
-            supportsSuggested = false
         }
         // "Pass an exam" moved a language goal to an exam goal, whose curriculum starts now.
         if (movedGoal) {

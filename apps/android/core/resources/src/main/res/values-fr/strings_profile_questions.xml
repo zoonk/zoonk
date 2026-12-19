@@ -15,7 +15,7 @@
   "profile_questions_description": "c4b93ce157a469a29ed58090be778c930ac3daf46adb1429262d9874da33b974",
   "profile_questions_earlier_answer": "817c74f735a4040672f6a2e425e0fa8a8dc8de4473d8d713f9d48bd2792e03eb",
   "profile_questions_for_fun": "c13e2ea7209622a4e315ae0db7e064007b3973554436027aebc44573dd11b42a",
-  "profile_questions_how_learn": "ab664db2b0a5e37f5c5017355ef75672cf80dadf18acc55dfef7e13f77c37480",
+  "profile_questions_how_learn": "cb66e41affbdcb6a402c2ca1dd056efae7922c96dc4069dc5910ff02e4052aca",
   "profile_questions_job": "692f6586a5230bd0c0a5fa130a3c82bbccd1de5b1aa5880338a7891d9c740019",
   "profile_questions_job_placeholder": "adecaf93065714c0a4a8de5b4127097d0e82d88dbe55ddd0b7285dba38100d1d",
   "profile_questions_listen_favorites": "6ed4ec42ccef935147b2683b10a33ce0910ebef9b8b1a40cc4e270cd2d7e836b",
@@ -46,20 +46,14 @@
   "profile_questions_row_watch": "f246dfbb7b1f6571e83afc9739a08cca91b7cf068bb4037a761675469f245172",
   "profile_questions_row_work": "10a9735da4c55383b63bcf2c7078c61113813b70242c63ea157cf682f2b23595",
   "profile_questions_saved": "3184804eea13ea3c0072655cee9d1fa22b29e8a9a157c8550c91048d73beb36b",
+  "profile_questions_short": "6c1599e3784d0b88bba24139399c566b1384cde446eb6fefe95e6886cf24185f",
   "profile_questions_skip_all": "ddc3f02ff85b9d6fc311f99a7361e64e230ff4a57937db16e1c3b1c2bfe34084",
   "profile_questions_skip_all_label": "e4089162c96fe4ed6d0fe27a3bf7b03cc70621f38ab8a0dcff925bc95314fae5",
-  "profile_questions_something_else": "57b216226c49c533ef3f0806e5552f685c7a199bcb2e43da58385ff544455e71",
   "profile_questions_studies_description": "a1b33105942f8e9e94b94fb223fe93c51b46b761c96e91ea13b29f19449af825",
   "profile_questions_studies_title": "75ee123040f6e9547ec1a30ec10816feb9e201100479bebca67561f0d8e8a663",
   "profile_questions_subject": "c33bc26a84c3455e94d473547d6aa178a2b19b92980e3997604db4dd7a31df36",
   "profile_questions_subject_placeholder": "5abf39ab71038a516d600767e688a17a56846443fdd8b1bf3d811105658d802c",
-  "profile_questions_suggested": "f7c23af15f2c13b546a84a7fae5be0e4ca343f4b5c1794c199a44cb9145d758a",
-  "profile_questions_support_description": "ce2319e90c9d496b5a260487c65e7afd0be5d307cf50cc06833d43fbd33346c6",
-  "profile_questions_support_note": "1436b254955edfba25d8bdf8ee3a1dbd7c5785c54df20fe26a63ec5db08f9694",
-  "profile_questions_support_note_help": "927e0a7264dbd73ff10c1c204cb581fe436e62edae05cf3da94a69359ffe684c",
-  "profile_questions_support_note_help_settings": "1d2feaaf336bc50a5e8ad6902237395905837b834c94794f5b92c2d1a6fa22c6",
-  "profile_questions_support_placeholder": "ffd17bc86f36d969912f372fc3a11bf3eea608e111d1fbee5828e548defc20e1",
-  "profile_questions_support_title": "e2b8b334ca1e422f1f3fa0d20dea34f71e1f13283d06925d09fdcefdc5088328",
+  "profile_questions_support_title": "e674f91321fa52fd1fc4b1c07b9b39b0a10ff2dc637402924d0e2176088bd6f9",
   "profile_questions_title": "facc83c35874ec64c39f8a82399416492c6d9f5b645dd88fd633462a5ead0fe7",
   "profile_questions_tools_other": "0e61b3d15b3a60abd82d5dc8f638a9253d70bfe2f0dd07724e9b901254f1f36e",
   "profile_questions_tools_placeholder": "5e87cb6220b96773d43aa54c61d934d7d5b0738ac90ec6bb0be46ebfaa843b08",
@@ -114,19 +108,13 @@
     <string name="profile_questions_conditions_description">Facultatif. Tes choix nous permettent d’adapter le contenu à tes besoins. Tu peux les supprimer à tout moment dans les Paramètres.</string>
     <string name="profile_questions_conditions_description_settings">Facultatif. Tes leçons s’adaptent à ce que tu choisis.</string>
     <string name="profile_questions_condition_note">Qu’est-ce qu’on devrait savoir ?</string>
-    <string name="profile_questions_support_title">Qu’est-ce qui t’aide à apprendre ?</string>
-    <string name="profile_questions_support_description">Choisis tout ce qui t’aide. Pas besoin d’étiquette ni de diagnostic.</string>
+    <string name="profile_questions_support_title">Comment apprends-tu le mieux ?</string>
+    <string name="profile_questions_short">Des explications courtes</string>
     <!-- Asks which grammatical forms (feminine, masculine or neutral wording) the app should use for words about the learner, such as "you're right". Not a question about pronouns or identity. -->
     <string name="profile_questions_address_title">Tu préfères le féminin, le masculin ou des mots neutres ?</string>
-    <string name="profile_questions_suggested">On a coché ce qui aide souvent dans les situations que tu as indiquées. Change ce que tu veux.</string>
-    <string name="profile_questions_something_else">+ Autre chose qui m’aide</string>
-    <string name="profile_questions_support_note">Ce qui t’aide, avec tes mots (facultatif)</string>
-    <string name="profile_questions_support_placeholder">Ex. : je comprends mieux avec des schémas qu’avec du texte</string>
-    <string name="profile_questions_support_note_help">On gardera cette information en mémoire. Tu peux la supprimer à tout moment dans les Paramètres.</string>
-    <string name="profile_questions_support_note_help_settings">On gardera ça en mémoire. Tu peux l’effacer à tout moment.</string>
     <string name="profile_questions_your_day">Ton quotidien</string>
     <string name="profile_questions_for_fun">Tes loisirs</string>
-    <string name="profile_questions_how_learn">Ta façon d’apprendre</string>
+    <string name="profile_questions_how_learn">Tes besoins</string>
     <string name="profile_questions_row_work">Ce que tu fais actuellement</string>
     <string name="profile_questions_row_tools">Applis et outils</string>
     <string name="profile_questions_row_studies">Ce que tu as étudié</string>

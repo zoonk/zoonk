@@ -27,7 +27,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -47,9 +46,11 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.CheckList
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ObserveEdits
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
@@ -99,10 +100,6 @@ fun profileQuestionDescription(
                 }
             }
 
-            ProfileQuestion.LEARNING_SUPPORT -> {
-                R.string.profile_questions_support_description
-            }
-
             else -> {
                 null
             }
@@ -116,13 +113,9 @@ fun ProfileQuestionBody(
     draft: ProfileDraft,
     onChange: (ProfileDraft) -> Unit,
     enabled: Boolean = true,
-    memoryEnabled: Boolean = true,
     role: String? = null,
-    suggested: Boolean = false,
     declineAsSkip: Boolean = false,
-    inSettings: Boolean = false,
 ) {
-    var noteOpen by rememberSaveable(question.id) { mutableStateOf(false) }
     val choices = question.options.map { Choice(it.id, it.label, it.description) }
     val label = profileQuestionTitle(question.id)
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -226,40 +219,31 @@ fun ProfileQuestionBody(
             }
 
             ProfileQuestion.LEARNING_SUPPORT -> {
-                if (suggested) {
-                    Text(
-                        stringResource(R.string.profile_questions_suggested),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                val field = remember { TextFieldState(draft.text) }
+                field.ObserveEdits { onChange(draft.copy(text = it, declined = false)) }
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        state = field,
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+                        maxLength = SAYING_LIMIT,
+                        enabled = enabled,
+                        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2),
                     )
-                }
-                CheckList(
-                    choices = choices,
-                    value = draft.picks,
-                    label = label,
-                    readOnly = !enabled,
-                    onToggle = { id -> onChange(draft.toggle(id)) },
-                )
-                if (memoryEnabled) {
-                    if (noteOpen || draft.text.isNotEmpty()) {
-                        ProfileText(
-                            draft.text,
-                            R.string.profile_questions_support_note,
-                            300,
-                            enabled,
-                            placeholder = R.string.profile_questions_support_placeholder,
-                            help =
-                                if (inSettings) {
-                                    R.string.profile_questions_support_note_help_settings
-                                } else {
-                                    R.string.profile_questions_support_note_help
-                                },
-                        ) { onChange(draft.copy(text = it, declined = false)) }
-                    } else {
-                        TextButton(
-                            onClick = { noteOpen = true },
-                            enabled = enabled,
-                        ) { Text(stringResource(R.string.profile_questions_something_else)) }
+                    val sentence = stringResource(R.string.profile_questions_short)
+                    val typed = field.text.toString().trimEnd()
+                    if (enabled && sentence !in typed) {
+                        val next =
+                            when {
+                                typed.isEmpty() -> sentence
+                                typed.last() in ".!?。！？" -> "$typed $sentence"
+                                else -> "$typed. $sentence"
+                            }
+                        OutlinedButton(
+                            onClick = { field.setTextAndPlaceCursorAtEnd(next) },
+                            leadingIcon = { ButtonIcon(R.drawable.ic_add) },
+                            enabled = next.length <= SAYING_LIMIT,
+                            size = ButtonSize.Small,
+                        ) { Text(sentence) }
                     }
                 }
             }
