@@ -5,8 +5,9 @@ import { LESSON_BODY_CLASS } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { cn } from "@zoonk/ui/lib/utils";
-import { use, useId } from "react";
+import { Suspense, use, useId } from "react";
 import { ActivityBadge } from "../../activities/_components/activity-badge";
+import { ActivityCanvasSkeleton } from "../../activities/_components/activity-canvas";
 import { ActivityExplore, exploreBadge } from "../../activities/activity-explore";
 import { PlayerReadScene } from "../../components/player-read-scene";
 import { LessonStepPicture, useIsExploredPictureLost } from "../_components/lesson-pictures";
@@ -56,7 +57,9 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
           <span hidden id={ideaId}>
             {spoken.blocks(idea)}
           </span>
-          <FigureBody key={applied.changeId} content={applied.content} labelId={ideaId} />
+          <Suspense fallback={<ActivityCanvasSkeleton />}>
+            <FigureBody key={applied.changeId} content={applied.content} labelId={ideaId} />
+          </Suspense>
         </div>
       ) : (
         <>

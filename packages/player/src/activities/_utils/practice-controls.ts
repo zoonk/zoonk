@@ -40,13 +40,7 @@ export function practiceReady(content: ActivityStepContent, answer: ActivityAnsw
   );
 }
 
-export function distanceToGoal(content: ActivityStepContent, answer: ActivityAnswer | null) {
-  const distance = activityRenderers[content.template].distance(content, answer);
-
-  if (distance !== undefined) {
-    return distance;
-  }
-
+export function numericDistance(content: ActivityStepContent, answer: ActivityAnswer | null) {
   if (content.check.kind === "numeric") {
     const value = answer
       ? numericSubmission(content, answer)

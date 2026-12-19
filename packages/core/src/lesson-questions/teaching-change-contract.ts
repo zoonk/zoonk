@@ -1,7 +1,7 @@
 import { DRAWN_FORMS } from "@zoonk/ai/tasks/tutor/figure-forms";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { exploreActivitySchema } from "../library/activities/activity-templates";
+import { exploreActivitySchema } from "../library/activities/explore-activity-schema";
 
 const cell = z.string().trim().min(1);
 export const tableFields = z

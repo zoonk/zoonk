@@ -25,16 +25,18 @@ export function exploreBadge(content: ExploreActivityContent): ActivityBadgeKind
 
 export function ActivityExplore({
   content,
+  fallback,
   labelId,
 }: {
   content: ExploreActivityContent;
+  fallback?: React.ReactNode;
   labelId: string;
 }) {
   return (
     <div className="flex w-full flex-col gap-2" data-slot="activity-explore">
       {/* The panel's tint is see-through, so on a reading screen's dotted paper it gets a plain ground. */}
       <div className="bg-background rounded-xl">
-        <CanvasBoundary>
+        <CanvasBoundary fallback={fallback}>
           <BrowserCanvas
             answer={null}
             content={toCanvasContent(content)}

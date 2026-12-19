@@ -1,9 +1,9 @@
-import {
-  type ActivityContentFor,
-  type ActivityReadings,
-} from "@zoonk/core/library/activities/activity-templates";
+import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
+import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
+import { readWriting } from "@zoonk/core/library/activities/templates/short-writing";
 import { useExtracted } from "next-intl";
 import { LessonBody, LessonQuestion } from "../../lesson/_components/lesson-step-text";
+import { type ActivityPractice } from "../_utils/define-activity-renderer";
 
 function WritingTitle({ id, observation }: { id: string; observation?: string | null }) {
   const t = useExtracted();
@@ -23,10 +23,7 @@ function Example({ content }: { content: ActivityContentFor<"shortWriting"> }) {
   );
 }
 
-export function writingResult(
-  content: ActivityContentFor<"shortWriting">,
-  readings?: ActivityReadings,
-) {
+function writingResult(content: ActivityContentFor<"shortWriting">, readings?: ActivityReadings) {
   const feedback = readings?.kind === "shortWriting" ? readings.feedback : undefined;
 
   return {
@@ -42,3 +39,8 @@ export function writingResult(
     title: (id: string) => <WritingTitle id={id} observation={feedback?.observation} />,
   };
 }
+
+export const practice: ActivityPractice<"shortWriting"> = {
+  distance: ({ fields }, answer) => readWriting(fields, answer).remaining,
+  result: writingResult,
+};

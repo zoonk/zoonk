@@ -6,7 +6,7 @@ import { createContext, use, useEffect, useEffectEvent, useState } from "react";
 import { useLessonPlayer, useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { usePlayerInteractionState } from "../../player-context";
-import { distanceToGoal } from "../_utils/practice-controls";
+import { numericDistance } from "../_utils/practice-controls";
 import { activityRenderers } from "../activity-registry";
 import { HintButton, HintNote } from "./hint-surface";
 import { useHintOffer } from "./use-hint-offer";
@@ -43,11 +43,13 @@ export function usePracticeHints({
   answer,
   content,
   stepId,
+  distance,
   locked,
 }: {
   answer: ActivityAnswer | null;
   content: ActivityStepContent;
   stepId: string;
+  distance: (answer: ActivityAnswer | null) => number | undefined;
   locked: boolean;
 }) {
   const { actions, screen, state } = useLessonPlayer();
@@ -73,10 +75,14 @@ export function usePracticeHints({
   const solution = shown >= count;
   const check = useCheckWhenAnswered(answer?.kind === "revealed");
 
+  function distanceToGoal(value: ActivityAnswer | null) {
+    return distance(value) ?? numericDistance(content, value);
+  }
+
   const { offered } = useHintOffer({
-    distance: progress > 0 ? -progress : distanceToGoal(content, answer),
+    distance: progress > 0 ? -progress : distanceToGoal(answer),
     enabled: enabled && active && shown === 0,
-    initialDistance: distanceToGoal(content, null),
+    initialDistance: distanceToGoal(null),
     isRunning: false,
   });
 

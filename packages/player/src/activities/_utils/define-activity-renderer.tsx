@@ -1,6 +1,6 @@
+import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import {
   type ActivityContentFor,
-  type ActivityReadings,
   type ActivityStepContent,
   type ActivityTemplateId,
 } from "@zoonk/core/library/activities/activity-templates";
@@ -22,15 +22,23 @@ type ResultPresentation = {
   feedback?: (explanation: React.ReactNode) => React.ReactNode;
 };
 
+export type ActivityPractice<TId extends ActivityTemplateId> = {
+  distance?: (content: ActivityContentFor<TId>, answer: Answer) => number | undefined;
+  result?: (
+    content: ActivityContentFor<TId>,
+    readings?: ActivityReadings,
+  ) => ResultPresentation | undefined;
+};
+
 export type ActivityRendererEntry<TId extends ActivityTemplateId> = {
   answersOnCanvas: boolean;
   sandbox: boolean;
   restoreOnServer: boolean;
-  distance: (content: ActivityStepContent, answer: Answer) => number | undefined;
-  result: (
-    content: ActivityStepContent,
-    readings?: ActivityReadings,
-  ) => ResultPresentation | undefined;
+  usePractice: (content: ActivityStepContent) => {
+    distance: (answer: Answer) => number | undefined;
+    result: (readings?: ActivityReadings) => ResultPresentation | undefined;
+  };
+  loadPractice: () => void;
   canvasAnswer: (
     content: ActivityStepContent,
     answer: Answer,
@@ -73,8 +81,7 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
   answersOnCanvas = false,
   sandbox = false,
   restoreOnServer = false,
-  distance,
-  result,
+  practice,
   canvasAnswer,
   badge,
   explain,
@@ -84,11 +91,7 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
   answersOnCanvas?: boolean;
   sandbox?: boolean;
   restoreOnServer?: boolean;
-  distance?: (content: ActivityContentFor<TId>, answer: Answer) => number | undefined;
-  result?: (
-    content: ActivityContentFor<TId>,
-    readings?: ActivityReadings,
-  ) => ResultPresentation | undefined;
+  practice?: () => Promise<ActivityPractice<TId>>;
   canvasAnswer?: (
     content: ActivityContentFor<TId>,
     answer: Answer,
@@ -114,6 +117,19 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
     }
 
     return <Renderer {...props} content={content} />;
+  }
+
+  const practicePiece = practice ? createOnDemand(practice) : null;
+
+  function usePractice(content: ActivityStepContent) {
+    const piece = practicePiece?.useRequiredModule();
+
+    return {
+      distance: (answer: Answer) =>
+        isTemplate(content, template) ? piece?.distance?.(content, answer) : undefined,
+      result: (readings?: ActivityReadings) =>
+        isTemplate(content, template) ? piece?.result?.(content, readings) : undefined,
+    };
   }
 
   const explainPiece = explain ? createOnDemand(explain.load) : null;
@@ -149,15 +165,13 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
     badge: badgeFor,
     canvasAnswer: (content, answer, shownAnswer) =>
       isTemplate(content, template) ? canvasAnswer?.(content, answer, shownAnswer) : undefined,
-    distance: (content, answer) =>
-      isTemplate(content, template) ? distance?.(content, answer) : undefined,
     explains,
     load: renderer.load,
     loadExplain: () => void explainPiece?.load(),
+    loadPractice: () => void practicePiece?.load(),
     restoreOnServer,
-    result: (content, readings) =>
-      isTemplate(content, template) ? result?.(content, readings) : undefined,
     sandbox,
     template,
+    usePractice,
   };
 }

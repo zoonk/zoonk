@@ -1,0 +1,48 @@
+import { z } from "zod";
+import { beforeAfterTemplate } from "./templates/any-subject";
+import { balanceTemplate } from "./templates/balance";
+import { combinationGridTemplate } from "./templates/combination-grid";
+import {
+  codeRunnerTemplate,
+  codeTracerTemplate,
+  sqlPlaygroundTemplate,
+} from "./templates/computing";
+import { formulaModelTemplate } from "./templates/formula-model";
+import { geometryBoardTemplate, unitCircleTemplate } from "./templates/geometry";
+import { causeEffectChainTemplate, timelineTemplate } from "./templates/history-society";
+import { labeledDiagramTemplate } from "./templates/labeled-diagram";
+import { lineCrossingTemplate } from "./templates/line-crossing";
+import { mapExplorerTemplate } from "./templates/map-explorer";
+import { keyboardFretboardTemplate, notationPlayerTemplate } from "./templates/music";
+import { areaModelTemplate, numberLineTemplate } from "./templates/numbers-algebra";
+import { patternTesterTemplate } from "./templates/pattern-tester";
+import { chartReaderTemplate, distributionExplorerTemplate } from "./templates/probability-data";
+import { randomSimulationTemplate } from "./templates/random-simulation";
+import { moleculeBuilderTemplate, processOrderTemplate } from "./templates/science";
+
+export const exploreActivitySchema = z.discriminatedUnion("template", [
+  formulaModelTemplate.explore,
+  numberLineTemplate.explore,
+  areaModelTemplate.explore,
+  balanceTemplate.explore,
+  geometryBoardTemplate.explore,
+  unitCircleTemplate.explore,
+  randomSimulationTemplate.explore,
+  distributionExplorerTemplate.explore,
+  chartReaderTemplate.explore,
+  labeledDiagramTemplate.explore,
+  processOrderTemplate.explore,
+  moleculeBuilderTemplate.explore,
+  combinationGridTemplate.explore,
+  lineCrossingTemplate.explore,
+  codeRunnerTemplate.explore,
+  codeTracerTemplate.explore,
+  sqlPlaygroundTemplate.explore,
+  patternTesterTemplate.explore,
+  timelineTemplate.explore,
+  mapExplorerTemplate.explore,
+  causeEffectChainTemplate.explore,
+  keyboardFretboardTemplate.explore,
+  notationPlayerTemplate.explore,
+  beforeAfterTemplate.explore,
+]);

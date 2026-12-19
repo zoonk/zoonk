@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { labelSchema, uniqueIdsSchema } from "../../steps/contract/content-schemas";
-import { identifierSchema, namedValueSchema } from "../activity-schemas";
+import { identifierSchema } from "../activity-schemas";
 import { defineActivityTemplate } from "../define-activity-template";
 import { issue } from "./_utils/template-helpers";
 
@@ -199,14 +199,6 @@ export const sheetTemplate = defineActivityTemplate({
   needsData: false,
   preview: true,
   read: readSheet,
-  readings: z.strictObject({
-    amounts: z.array(namedValueSchema),
-    derived: z.array(z.strictObject({ label: z.string(), value: z.number() })),
-    kind: z.literal("sheet"),
-    remainder: z.number(),
-    total: z.number(),
-    unit: z.string(),
-  }),
   requiresPractice: true,
   value: missingAmount,
   verify: sheetIssues,

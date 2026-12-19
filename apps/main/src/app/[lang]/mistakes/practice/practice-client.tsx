@@ -13,14 +13,34 @@ import {
   MistakePracticeRun,
   type PracticeBatch,
 } from "@zoonk/learn/mistakes/mistake-practice-run";
-import { LessonPracticeStep } from "@zoonk/player/lesson/lesson-practice-step";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { type ComponentProps } from "react";
+import dynamic from "next/dynamic";
+import { type ComponentProps, useEffect } from "react";
 import {
   acknowledgeMistakeIdeasAction,
   finishMistakePracticeAction,
   loadMistakePracticeAction,
 } from "./practice-actions";
+
+function loadLessonPractice() {
+  return import("@zoonk/player/lesson/lesson-practice-step");
+}
+
+const LessonPracticeStep = dynamic(() =>
+  loadLessonPractice().then((module) => module.LessonPracticeStep),
+);
+
+function preloadLessons(practice: PracticeBatch["practice"]) {
+  const lessons = practice.flatMap(({ lesson }) => (lesson ? [lesson] : []));
+
+  if (lessons.length > 0) {
+    void loadLessonPractice()
+      .then(({ preloadLessonPractice }) =>
+        lessons.forEach((lesson) => preloadLessonPractice(lesson)),
+      )
+      .catch(() => null);
+  }
+}
 
 type RunProps = ComponentProps<typeof MistakePracticeRun>;
 
@@ -56,6 +76,8 @@ export function MistakePracticeClient({
   const { blockId, mockId, skillId } = scope;
   const run = mockId ? { mockId } : { blockId, goalId, skillId };
 
+  useEffect(() => preloadLessons(practice), [practice]);
+
   return (
     <MistakePracticeRun
       actions={{
@@ -63,7 +85,15 @@ export function MistakePracticeClient({
           noteAppWrite(
             acknowledgeMistakeIdeasAction({ ...run, ...ideas, timeZone: getLocalTimeZone() }),
           ),
-        again: () => loadMistakePracticeAction({ ...run, timeZone: getLocalTimeZone() }),
+        again: async () => {
+          const batch = await loadMistakePracticeAction({ ...run, timeZone: getLocalTimeZone() });
+
+          if (batch) {
+            preloadLessons(batch.practice);
+          }
+
+          return batch;
+        },
         answer: ({ mistakeId, roundId: currentRound, runAnswerIds, ...answer }) =>
           postToApp<MistakePracticeFeedback | "stale">({
             body: {

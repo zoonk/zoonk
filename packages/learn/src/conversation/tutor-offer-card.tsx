@@ -7,9 +7,7 @@ import { use, useId, useState } from "react";
 import { SubscribeGate } from "../_components/subscribe-gate";
 import { SURFACE_CLASS } from "../_components/surface";
 import { LearnLink } from "../learn-link";
-import { TutorActionVariant } from "./tutor-cards";
-
-export const TUTOR_CARD_WIDTH_CLASS = "w-full max-w-130";
+import { TUTOR_CARD_WIDTH_CLASS, TutorActionVariant } from "./tutor-cards";
 
 export function OfferCard({
   children,

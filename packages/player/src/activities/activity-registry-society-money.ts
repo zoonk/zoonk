@@ -38,12 +38,9 @@ export const societyMoneyRenderers: ActivityRendererMap<
   mapExplorer: defineActivityRenderer({
     canvasAnswer: ({ fields }, answer) =>
       fields.target && answer?.kind === "revealed" ? answer : undefined,
-    distance: ({ fields }, answer) =>
-      fields.target
-        ? fields.target.count - (answer?.kind === "selection" ? answer.ids.length : 0)
-        : undefined,
     load: () =>
       import("./map-explorer/map-explorer-activity").then((module) => module.MapExplorerActivity),
+    practice: () => import("./map-explorer/region-practice").then((module) => module.practice),
     template: "mapExplorer",
   }),
   sourceComparison: defineActivityRenderer({

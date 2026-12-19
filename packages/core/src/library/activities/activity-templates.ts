@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { exploreActivitySchema } from "./explore-activity-schema";
 import { beforeAfterTemplate } from "./templates/any-subject";
 import { balanceTemplate } from "./templates/balance";
 import { boardTemplate } from "./templates/board";
@@ -99,51 +100,12 @@ export const activityContentSchema = z.discriminatedUnion(
   "template",
   nonempty(activityTemplates.map((template) => template.content)),
 );
-export const activityReadingsSchema = z
-  .discriminatedUnion(
-    "kind",
-    nonempty(
-      activityTemplates
-        .map((template) => template.readings)
-        .filter((schema) => schema !== undefined),
-    ),
-  )
-  .meta({ id: "ActivityReadings" });
-export type ActivityReadings = z.output<typeof activityReadingsSchema>;
-
 export type ActivityStepContent = z.infer<typeof activityContentSchema>;
 
 export type ActivityContentFor<TId extends ActivityTemplateId> = Extract<
   ActivityStepContent,
   { template: TId }
 >;
-
-export const exploreActivitySchema = z.discriminatedUnion("template", [
-  formulaModelTemplate.explore,
-  numberLineTemplate.explore,
-  areaModelTemplate.explore,
-  balanceTemplate.explore,
-  geometryBoardTemplate.explore,
-  unitCircleTemplate.explore,
-  randomSimulationTemplate.explore,
-  distributionExplorerTemplate.explore,
-  chartReaderTemplate.explore,
-  labeledDiagramTemplate.explore,
-  processOrderTemplate.explore,
-  moleculeBuilderTemplate.explore,
-  combinationGridTemplate.explore,
-  lineCrossingTemplate.explore,
-  codeRunnerTemplate.explore,
-  codeTracerTemplate.explore,
-  sqlPlaygroundTemplate.explore,
-  patternTesterTemplate.explore,
-  timelineTemplate.explore,
-  mapExplorerTemplate.explore,
-  causeEffectChainTemplate.explore,
-  keyboardFretboardTemplate.explore,
-  notationPlayerTemplate.explore,
-  beforeAfterTemplate.explore,
-]);
 
 export type ExploreActivityContent = z.infer<typeof exploreActivitySchema>;
 

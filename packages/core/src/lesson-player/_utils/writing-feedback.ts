@@ -4,10 +4,8 @@ import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { logWarning } from "@zoonk/utils/logger";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { runMetered } from "../../entitlements/run-metered";
-import {
-  type ActivityContentFor,
-  type ActivityReadings,
-} from "../../library/activities/activity-templates";
+import { type ActivityReadings } from "../../library/activities/activity-readings";
+import { type ActivityContentFor } from "../../library/activities/activity-templates";
 import { type PlayableLibraryStep } from "../playable-lesson";
 import { type LessonAnswerVerdict } from "./grade-lesson-answer";
 import { type PracticeAnswer } from "./practice-answers";

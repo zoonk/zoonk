@@ -1,11 +1,12 @@
-import { THEMATIC_BASE_MAP_IDS } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { z } from "zod";
 import { idSchema, uniqueIdsSchema } from "../steps/contract/content-schemas";
 import { type ActivityAnswer } from "./activity-answer-schema";
-import { type BaseMapRegionIndex, baseMapIndex } from "./base-maps/base-map-index";
+import { type BaseMapRegionIndex } from "./base-maps/base-map-index";
+import selectable from "./base-maps/generated/selectable.json" with { type: "json" };
 
 const MAX_PICKS = 5;
-const maps: ReadonlySet<string> = new Set([...THEMATIC_BASE_MAP_IDS, "world-continents"]);
+type Region = Pick<BaseMapRegionIndex, "aliases" | "id" | "name">;
+const maps: ReadonlyMap<string, readonly Region[]> = new Map(Object.entries(selectable));
 
 export const regionTargetSchema = z.strictObject({
   count: z.int().positive().max(MAX_PICKS),
@@ -22,15 +23,7 @@ export const regionTargetSchema = z.strictObject({
 });
 
 export function mapRegions(baseMapId: string) {
-  if (!maps.has(baseMapId)) {
-    return [];
-  }
-
-  return (
-    baseMapIndex[baseMapId]?.regions.filter(
-      (region) => region.assignable || baseMapId === "world-continents",
-    ) ?? []
-  );
+  return maps.get(baseMapId) ?? [];
 }
 
 const localNames: Readonly<Record<string, string>> = {
@@ -42,7 +35,7 @@ const localNames: Readonly<Record<string, string>> = {
   Southeast: "Sudeste",
 };
 
-export function regionName(region: BaseMapRegionIndex, names: Intl.DisplayNames) {
+export function regionName(region: Region, names: Intl.DisplayNames) {
   if (/^[A-Z]{2}$/u.test(region.id)) {
     return names.of(region.id) ?? region.name;
   }

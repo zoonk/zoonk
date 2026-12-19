@@ -6,28 +6,11 @@ import {
   type TutorFigureView,
 } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { StatusRegion } from "@zoonk/learn/_components/status-region";
-import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
-import { TUTOR_CARD_WIDTH_CLASS } from "@zoonk/learn/conversation/tutor-offer-card";
-import { ButtonSkeleton } from "@zoonk/ui/components/button";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { Suspense, lazy, useId, useRef } from "react";
-import { ActivityCanvasSkeleton } from "../activities/_components/activity-canvas";
+import { Suspense, useId, useRef } from "react";
 import { FigureBody } from "../lesson/steps/figure-body";
-
-const TeachingDecision = lazy(() =>
-  import("./teaching-decision").then((module) => ({ default: module.TeachingDecision })),
-);
-
-/**
- * In the laptop panel a drawing leaves the buddy's avatar indent (size-8 and gap-3) and, in a card,
- * the card's padding, so it gets the panel's whole width; the phone sheet keeps its layout.
- */
-const DOCKED_WIDE_CLASS =
-  "in-data-[slot=tutor-docked-conversation]:-ms-11 in-data-[slot=tutor-docked-conversation]:w-[calc(100%+2.75rem)]";
-
-const DOCKED_BLEED_CLASS = "in-data-[slot=tutor-docked-conversation]:-mx-4";
+import { TeachingDecision } from "./teaching-decision";
+import { CARD_CLASS, DOCKED_BLEED_CLASS, TeachingDrawing } from "./teaching-drawing";
 
 type Form = TutorFigureView["form"];
 
@@ -67,21 +50,15 @@ function FigureFrame({ figure, labelId }: { figure: TutorFigureView; labelId: st
     );
   }
 
+  const drawing = <TeachingDrawing form={figure.form} />;
+
   if (figure.status === "drawing" || !figure.content) {
-    return (
-      <div className="bg-muted/40 flex flex-col gap-3 rounded-xl p-4">
-        <Skeleton className="h-4 w-1/3" />
-        <Skeleton className="h-18 w-1/2" />
-        <Skeleton className="aspect-8/5 w-full rounded-xl" />
-        <Skeleton className="h-40 w-full rounded-xl" />
-        <span className="sr-only">{t("Drawing it…")}</span>
-      </div>
-    );
+    return drawing;
   }
 
   return (
-    <Suspense fallback={<ActivityCanvasSkeleton />}>
-      <FigureBody content={figure.content} labelId={labelId} />
+    <Suspense fallback={drawing}>
+      <FigureBody fallback={drawing} content={figure.content} labelId={labelId} />
     </Suspense>
   );
 }
@@ -118,12 +95,7 @@ export function TutorTeachingCard({
   return (
     <section
       aria-labelledby={titleId}
-      className={cn(
-        SURFACE_CLASS,
-        TUTOR_CARD_WIDTH_CLASS,
-        DOCKED_WIDE_CLASS,
-        "focus-visible:ring-ring/50 flex flex-col gap-4 p-4 outline-none focus-visible:ring-[3px]",
-      )}
+      className={CARD_CLASS}
       data-status={change.status}
       ref={cardRef}
       tabIndex={-1}
@@ -134,25 +106,13 @@ export function TutorTeachingCard({
 
       <p className="text-sm">{change.text}</p>
 
-      <Suspense
-        fallback={
-          change.status === "applied" ? (
-            <ButtonSkeleton className="self-start" size="sm" variant="outline">
-              {undoLabel}
-            </ButtonSkeleton>
-          ) : (
-            change.canApply && <ButtonSkeleton className="w-full">{applyLabel}</ButtonSkeleton>
-          )
-        }
-      >
-        <TeachingDecision
-          applyLabel={applyLabel}
-          cardRef={cardRef}
-          change={change}
-          question={question}
-          undoLabel={undoLabel}
-        />
-      </Suspense>
+      <TeachingDecision
+        applyLabel={applyLabel}
+        cardRef={cardRef}
+        change={change}
+        question={question}
+        undoLabel={undoLabel}
+      />
 
       <StatusRegion className="text-muted-foreground text-sm">{statusLine}</StatusRegion>
 

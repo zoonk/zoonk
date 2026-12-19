@@ -10,11 +10,8 @@ import {
 } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
 import { parseStepContent } from "../steps/contract/step-contract";
-import {
-  type ActivityTemplateId,
-  activityTemplates,
-  exploreActivitySchema,
-} from "./activity-templates";
+import { type ActivityTemplateId, activityTemplates } from "./activity-templates";
+import { exploreActivitySchema } from "./explore-activity-schema";
 import { DEFAULT_PROCESS_ICON } from "./process-icons";
 import { validateActivity, validateExploreActivity } from "./validate-activity";
 

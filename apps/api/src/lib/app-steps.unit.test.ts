@@ -1,8 +1,6 @@
 import { type PlayableLibraryStep } from "@zoonk/core/lesson-player/playable-lesson";
-import {
-  activityContentSchema,
-  exploreActivitySchema,
-} from "@zoonk/core/library/activities/activity-templates";
+import { activityContentSchema } from "@zoonk/core/library/activities/activity-templates";
+import { exploreActivitySchema } from "@zoonk/core/library/activities/explore-activity-schema";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import {
   numberedCheckContent,

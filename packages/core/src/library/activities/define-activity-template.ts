@@ -5,6 +5,7 @@ import { z } from "zod";
 import { promptSchema, stepImageRequestSchema } from "../steps/contract/content-schemas";
 import { type ActivityAnswer, submittedControls } from "./activity-answer-schema";
 import { type ActivityExpectedAnswer } from "./activity-expected-answer";
+import { type ActivityReadings } from "./activity-readings";
 import {
   type ActivityCheck,
   type ActivityCheckKind,
@@ -97,12 +98,12 @@ type DataDrawing<TFields> = {
   problems?: (fields: TFields, drawn: DrawnCells) => string[];
 };
 
+type ReadingsFor<TId extends string> = Extract<ActivityReadings, { kind: TId }>;
+
 type ActivityTemplateDefinition<
   TId extends string,
   TFields extends z.ZodType,
-  TReadings extends z.ZodObject,
-> = ActivityTemplateHooks<z.output<TFields>, z.output<TReadings>> & {
-  readings?: TReadings;
+> = ActivityTemplateHooks<z.output<TFields>, ReadingsFor<TId>> & {
   requiresPractice?: boolean;
   checks: readonly ActivityCheckKind[];
   checksFor?: (fields: z.output<TFields>) => readonly ActivityCheckKind[];
@@ -153,11 +154,9 @@ function buildExploreSchema<TId extends string, TFields extends z.ZodType>(
     .strict();
 }
 
-export function defineActivityTemplate<
-  const TId extends string,
-  TFields extends z.ZodType,
-  TReadings extends z.ZodObject = never,
->(definition: ActivityTemplateDefinition<TId, TFields, TReadings>) {
+export function defineActivityTemplate<const TId extends string, TFields extends z.ZodType>(
+  definition: ActivityTemplateDefinition<TId, TFields>,
+) {
   const {
     checksFor,
     cueProblem,
@@ -251,14 +250,14 @@ export function defineActivityTemplate<
     read: (
       input: unknown,
       inputs: Readonly<Record<string, number>>,
-    ): Exploration<z.output<TReadings>> | null => {
+    ): Exploration<ReadingsFor<TId>> | null => {
       const parsed = parseFields(input);
       return parsed && read ? read(parsed, inputs) : null;
     },
     readAnswer: (
       input: unknown,
       answer: ActivityAnswer,
-    ): Exploration<z.output<TReadings>> | null | undefined => {
+    ): Exploration<ReadingsFor<TId>> | null | undefined => {
       if (!read && !readAnswer) {
         return;
       }

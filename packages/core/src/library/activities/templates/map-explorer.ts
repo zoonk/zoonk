@@ -189,13 +189,6 @@ export const mapExplorerTemplate = defineActivityTemplate({
   preview: (fields) => Boolean(fields.target),
   readAnswer: ({ baseMapId, target }, answer) =>
     target ? readRegions({ answer, baseMapId, target }) : undefined,
-  readings: z
-    .strictObject({
-      correct: z.array(z.string()),
-      kind: z.literal("mapExplorer"),
-      picked: z.array(z.string()),
-    })
-    .meta({ id: "MapRegionReadings" }),
   verify: mapExplorerIssues,
   verifyCheck: ({ fields: { target }, data, practice, image }) => {
     const source = data && "source" in data ? data.drawnFrom : null;
