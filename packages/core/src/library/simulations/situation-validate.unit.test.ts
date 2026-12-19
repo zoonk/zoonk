@@ -82,6 +82,24 @@ describe(validateSituation, () => {
     expect(codes(situation)).toContain("rounding");
   });
 
+  it("refuses a rounding boundary a rule's practice case reaches", () => {
+    const situation = edited(parcelamento, (draft) => {
+      draft.ruleSlots[0] = {
+        ...draft.ruleSlots[0]!,
+        practice: { ...draft.ruleSlots[0]!.practice, facts: { installment: 8001 } },
+      };
+
+      draft.beats[0]!.moves[0]!.ops[1] = {
+        amount: "-installment / 2",
+        count: "installments",
+        op: "schedule",
+        record: "parcela",
+      };
+    });
+
+    expect(codes(situation)).toContain("rounding");
+  });
+
   it("refuses a real compared inside the margin", () => {
     const situation = edited(atomicLight, (draft) => {
       draft.eachTurn.end[0] = {

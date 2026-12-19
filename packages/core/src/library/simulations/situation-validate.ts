@@ -13,7 +13,7 @@ import {
   runContexts,
 } from "./situation-enumerate";
 import { readSituationValue, sameSituationValue } from "./situation-readings";
-import { type SituationRunContext, runSituation } from "./situation-run";
+import { type SituationRule, type SituationRunContext, runSituation } from "./situation-run";
 import { getSituationShapeIssues } from "./situation-shape";
 import { twistWordIssues } from "./situation-twist-words";
 
@@ -205,17 +205,27 @@ function ruleIssues(situation: Situation): SituationIssue[] {
         message: `Rule "${slot.id}": the practice case never plays "${trigger.move}", so "${trigger.label}" does nothing there. A trigger is the moment the rule waits for, which the practice case plays, never one of the moves the rule picks between`,
       }));
 
-    const protects = ruleOptions(situation).some((rule) => {
-      if (!rule || rule.slot !== slot.id) {
-        return false;
-      }
+    const issues = [...idle, ...flagIssues(without, `Rule "${slot.id}" practice case`)];
+    let protects = false;
 
+    const rules = [...ruleOptions(situation)].filter(
+      (rule): rule is SituationRule => rule?.slot === slot.id,
+    );
+
+    for (const rule of rules) {
+      const label = `Rule "${slot.id}" practice case at ${rule.trigger}, ${rule.action}, ${rule.value}`;
       const withRule = endOf(situation, slot.practice.choices, { ...context, rule });
-      return isBite(without) && typeof withRule !== "string" && !isBite(withRule);
-    });
+
+      if (typeof withRule === "string") {
+        issues.push({ code: "invalidPath", message: `${label}: ${withRule}` });
+      } else {
+        issues.push(...flagIssues(withRule, label));
+        protects ||= isBite(without) && !isBite(withRule);
+      }
+    }
 
     const message = `Rule "${slot.id}" never turns the practice case's bite into a safe end`;
-    return protects ? idle : [...idle, { code: "ruleProtectsNothing", message }];
+    return protects ? issues : [...issues, { code: "ruleProtectsNothing", message }];
   });
 }
 
