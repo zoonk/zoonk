@@ -66,20 +66,17 @@ struct ScrollingTextField: UIViewRepresentable {
     let look = Look(
       style: style, size: context.environment.dynamicTypeSize,
       legibility: context.environment.legibilityWeight)
-    let replaced = field.text != text || coordinator.shownLook != look
-    if replaced {
-      // Set from outside, such as text put back or an example picked: the caret goes after it.
-      field.attributedText = NSAttributedString(string: text, attributes: attributes)
-      coordinator.shownLook = look
-      field.invalidateIntrinsicContentSize()
+    if field.text == text {
+      coordinator.isAhead = false
     }
-
-    // Only with words set from outside, such as typing cut to the limit, and only a caret set from
-    // outside too: the field's own last caret belongs to the words it replaced.
-    if replaced, let range = selection.flatMap({ Self.range($0, in: text) }),
-      range != coordinator.reported
-    {
-      field.selectedRange = range
+    if coordinator.isAhead {
+      coordinator.settle(field)
+    }
+    if coordinator.shownLook != look {
+      coordinator.shownLook = look
+      show(coordinator.isAhead ? field.text : text, in: field, coordinator)
+    } else if !coordinator.isAhead, field.text != text {
+      show(text, in: field, coordinator)
     }
 
     // After this update: changing the first responder during it loops SwiftUI's graph. A tap can
@@ -102,6 +99,18 @@ struct ScrollingTextField: UIViewRepresentable {
           field.resignFirstResponder()
         }
       }
+    }
+  }
+
+  /// Words set from outside, such as text put back, an example picked or typing cut to the limit:
+  /// the caret goes after them, or where it was set from outside too. The field's own last caret
+  /// belongs to the words they replace.
+  private func show(_ words: String, in field: PastingTextView, _ coordinator: Coordinator) {
+    field.attributedText = NSAttributedString(string: words, attributes: coordinator.attributes)
+    field.invalidateIntrinsicContentSize()
+
+    if let range = selection.flatMap({ Self.range($0, in: words) }), range != coordinator.reported {
+      field.selectedRange = range
     }
   }
 
@@ -166,9 +175,27 @@ struct ScrollingTextField: UIViewRepresentable {
     var reported: NSRange?
     /// Between a change's start and its text being reported: its caret is reported after it.
     var isChanging = false
+    /// The field holds an edit SwiftUI hasn't handed back yet.
+    var isAhead = false
+    private var edits = 0
 
     init(_ parent: ScrollingTextField) {
       self.parent = parent
+    }
+
+    /// A screen that draws in several passes, such as one inside a `GeometryReader`, hands the field
+    /// the words from before an edit and then the edit. Taking the first would undo what was typed,
+    /// so words that differ are taken only if they still do once the passes end.
+    func settle(_ field: PastingTextView) {
+      let edit = edits
+      Task { @MainActor [weak self, weak field] in
+        guard let self, let field, isAhead, edits == edit else { return }
+        isAhead = false
+        guard field.text != parent.text else { return }
+        isUpdating = true
+        defer { isUpdating = false }
+        parent.show(parent.text, in: field, self)
+      }
     }
 
     /// What the paste would make of the words: the range it replaces and what it holds.
@@ -207,6 +234,8 @@ struct ScrollingTextField: UIViewRepresentable {
     /// The text first, then its caret, so the caret is never read against the text before it.
     func textViewDidChange(_ field: UITextView) {
       isChanging = false
+      isAhead = true
+      edits += 1
       parent.text = field.text
       report(field)
       field.invalidateIntrinsicContentSize()
