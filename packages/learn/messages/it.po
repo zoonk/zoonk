@@ -32,7 +32,6 @@ msgstr "La tua risposta e quella corretta"
 
 #: src/_components/answer-pair.tsx
 #: src/mock/mock-question.tsx
-#: src/onboarding/steps/question-steps.tsx
 #: src/questions/numeric-answer-field.tsx
 #: src/questions/typed-answer-field.tsx
 #: src/writing/writing-criterion-items.tsx
@@ -3507,6 +3506,7 @@ msgid "Mock exams need a subscription"
 msgstr "Per le simulazioni serve un abbonamento"
 
 #: src/conversation/tutor-tool-offer.tsx
+#: src/onboarding/understood/purpose-picker.tsx
 #: src/plan/plan-exam-choices.tsx
 #: src/today/today-exam-choice.tsx
 msgctxt "TuQ18m"
@@ -4040,7 +4040,7 @@ msgid "{detail}, according to <link>{site}</link>"
 msgstr "{detail}, secondo <link>{site}</link>"
 
 #: src/exam/target-cutoff.tsx
-#: src/onboarding/understood/use-understood-rows.ts
+#: src/onboarding/understood/use-cutoff-row.ts
 msgctxt "gPsxAN"
 msgid "Last cut-off"
 msgstr "Ultimo punteggio minimo"
@@ -5273,6 +5273,7 @@ msgstr "Su cosa esercitarti di più"
 
 #: src/language-aim/language-focus.tsx
 #: src/onboarding/understood/edit-material.tsx
+#: src/onboarding/understood/purpose-picker.tsx
 #: src/onboarding/understood/understood-aim-picker.tsx
 #: src/onboarding/understood/understood-country-picker.tsx
 #: src/onboarding/understood/understood-row.tsx
@@ -5350,12 +5351,14 @@ msgid "Pass an exam"
 msgstr "Superare un esame"
 
 #: src/language-aim/use-reason-copy.ts
+#: src/onboarding/entry/clarification-step.tsx
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "lZZnLn"
 msgid "In your own words"
 msgstr "Con parole tue"
 
 #: src/language-aim/use-reason-copy.ts
+#: src/onboarding/entry/clarification-step.tsx
 msgctxt "qm_eL5"
 msgid "Something else"
 msgstr "Altro"
@@ -9303,6 +9306,14 @@ msgctxt "uWk8g9"
 msgid "{count, number} is the most for one goal. Remove one to add another."
 msgstr "Per ogni obiettivo puoi aggiungere al massimo {count, number} elementi. Rimuovine uno per aggiungerne un altro."
 
+#: src/onboarding/entry/clarification-step.tsx
+#: src/onboarding/entry/goal-entry.tsx
+#: src/onboarding/onboarding-skeletons.tsx
+#: src/onboarding/start-bar.tsx
+msgctxt "9zLpJ_"
+msgid "What do you want to learn?"
+msgstr "Cosa vuoi imparare?"
+
 #: src/onboarding/entry/draft-goals.ts
 msgctxt "FMaXag"
 msgid "musicianship"
@@ -9326,7 +9337,6 @@ msgid "{exam, select, abitur {pass the Abitur, speak {language}…} bac {pass th
 msgstr "{exam, select, abitur {superare l’Abitur, parlare {language}…} bac {superare il bac, parlare {language}…} enem {superare l’ENEM, parlare {language}…} exani {superare l’EXANI-II, parlare {language}…} kyotsu {andare bene al Common Test, parlare {language}…} matura {superare la matura, parlare {language}…} maturita {superare la Maturità, parlare {language}…} suneung {andare bene al CSAT, parlare {language}…} yks {andare bene allo YKS, parlare {language}…} other {superare il SAT, parlare {language}…}}"
 
 #: src/onboarding/entry/goal-box.tsx
-#: src/onboarding/entry/unclear-goal.tsx
 msgctxt "lnZvgd"
 msgid "I want to"
 msgstr "Voglio"
@@ -9335,14 +9345,6 @@ msgstr "Voglio"
 msgctxt "ng8fsM"
 msgid "Start a goal"
 msgstr "Inizia un obiettivo"
-
-#: src/onboarding/entry/goal-entry.tsx
-#: src/onboarding/entry/use-clarification.ts
-#: src/onboarding/onboarding-skeletons.tsx
-#: src/onboarding/start-bar.tsx
-msgctxt "9zLpJ_"
-msgid "What do you want to learn?"
-msgstr "Cosa vuoi imparare?"
 
 #: src/onboarding/entry/goal-entry.tsx
 msgctxt "eMGSGz"
@@ -9555,21 +9557,6 @@ msgstr "Rimetti nella casella"
 msgctxt "QR4VbB"
 msgid "Understanding your goal"
 msgstr "Stiamo analizzando il tuo obiettivo"
-
-#: src/onboarding/entry/use-clarification.ts
-msgctxt "aqcIzP"
-msgid "Add its name or what it covers, like “IELTS” or “a biology test on cells”."
-msgstr "Aggiungi il nome o gli argomenti, come “IELTS” o “una verifica di biologia sulle cellule”."
-
-#: src/onboarding/entry/use-clarification.ts
-msgctxt "T17puQ"
-msgid "Which exam are you taking?"
-msgstr "Quale esame devi sostenere?"
-
-#: src/onboarding/entry/use-clarification.ts
-msgctxt "mY2D_V"
-msgid "Try something like “speak French on my trip” or “pass my driving test”."
-msgstr "Prova a scrivere “parlare francese in viaggio” o “superare l’esame di guida”."
 
 #: src/onboarding/entry/use-goal-creation.ts
 msgctxt "VWeoXs"
@@ -10103,71 +10090,6 @@ msgid "Your plan is ready"
 msgstr "Il tuo piano è pronto"
 
 #: src/onboarding/steps/question-steps.tsx
-msgctxt "SNyNNm"
-msgid "I want a quick look at the big ideas"
-msgstr "Voglio una rapida panoramica dei concetti principali"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "2ne17k"
-msgid "Get an overview"
-msgstr "Farmi un’idea generale"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "OviO7i"
-msgid "I want to go deeper, one level at a time"
-msgstr "Voglio approfondire, un livello alla volta"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "70ejro"
-msgid "Understand it well"
-msgstr "Capire a fondo"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "6SMSwM"
-msgid "Use it at work"
-msgstr "Usare al lavoro ciò che imparo"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "J3TL_F"
-msgid "I want to learn what I need for a new role and build a portfolio"
-msgstr "Voglio imparare quello che mi serve per un nuovo ruolo e creare un portfolio"
-
-#: src/onboarding/steps/question-steps.tsx
-#: src/onboarding/steps/role-step.tsx
-#: src/onboarding/use-step-label.ts
-msgctxt "D05Dha"
-msgid "Change careers"
-msgstr "Cambiare carriera"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "rOoGXV"
-msgid "I want to get back to the level I had"
-msgstr "Voglio tornare al livello di prima"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "Aicr0G"
-msgid "Refresh what I studied"
-msgstr "Ripassare quello che ho studiato"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "fIEubL"
-msgid "This tells me how deep your lessons should go."
-msgstr "Questo mi aiuta a capire quanto approfondire nelle tue lezioni."
-
-#. Asks what the learner hopes to get out of learning this subject.
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "u-tiM5"
-msgid "What do you want from it?"
-msgstr "Cosa vuoi ricavarne?"
-
-#. Asks what the learner hopes to get out of learning this subject.
-#: src/onboarding/steps/question-steps.tsx
-#: src/onboarding/use-step-label.ts
-msgctxt "VFiUAH"
-msgid "What you want from it"
-msgstr "Cosa vuoi ricavarne"
-
-#: src/onboarding/steps/question-steps.tsx
 msgctxt "1AVh7F"
 msgid "This tells me where your lessons should start."
 msgstr "Questo mi dice da dove dovrebbero iniziare le tue lezioni."
@@ -10252,56 +10174,6 @@ msgctxt "SB761m"
 msgid "{count, plural, one {# stage} other {# stages}}"
 msgstr "{count, plural, one {# fase} other {# fasi}}"
 
-#: src/onboarding/steps/role-step.tsx
-#: src/onboarding/use-step-label.ts
-msgctxt "mHYLmy"
-msgid "What do you do at work?"
-msgstr "Di cosa ti occupi al lavoro?"
-
-#: src/onboarding/steps/role-step.tsx
-#: src/onboarding/understood/use-understood-rows.ts
-msgctxt "vbbZdb"
-msgid "The role you want"
-msgstr "Il ruolo che vuoi"
-
-#: src/onboarding/steps/role-step.tsx
-msgctxt "KdnmmM"
-msgid "E.g., data analyst, nurse"
-msgstr "Es. analista di dati, infermiere"
-
-#: src/onboarding/steps/role-step.tsx
-#: src/onboarding/understood/use-understood-rows.ts
-#: src/profile-questions/about-you-names.tsx
-msgctxt "bFPvIH"
-msgid "What you do now"
-msgstr "Di cosa ti occupi ora"
-
-#: src/onboarding/steps/role-step.tsx
-msgctxt "sGZqa-"
-msgid "E.g., teacher, student"
-msgstr "Es. insegnante, studente"
-
-#: src/onboarding/steps/role-step.tsx
-#: src/onboarding/understood/use-understood-rows.ts
-msgctxt "8UHLr_"
-msgid "Your role"
-msgstr "Il tuo ruolo"
-
-#: src/onboarding/steps/role-step.tsx
-msgctxt "8wmIea"
-msgid "E.g., nurse, teacher"
-msgstr "Es. infermiere, insegnante"
-
-#: src/onboarding/steps/role-step.tsx
-msgctxt "v6An5_"
-msgid "What you’ll use it for"
-msgstr "A cosa ti servirà"
-
-#: src/onboarding/steps/role-step.tsx
-msgctxt "LHVFe7"
-msgid "E.g., reports, A/B tests"
-msgstr "Es. relazioni, test A/B"
-
 #: src/onboarding/steps/setup-strip.tsx
 msgctxt "fVhI44"
 msgid "Getting lesson 1 ready"
@@ -10333,6 +10205,77 @@ msgstr "Quali materie conosci già bene?"
 msgctxt "65ILOx"
 msgid "Subjects you know well"
 msgstr "Materie che conosci bene"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "SNyNNm"
+msgid "I want a quick look at the big ideas"
+msgstr "Voglio una rapida panoramica dei concetti principali"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "2ne17k"
+msgid "Get an overview"
+msgstr "Farmi un’idea generale"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "OviO7i"
+msgid "I want to go deeper, one level at a time"
+msgstr "Voglio approfondire, un livello alla volta"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "70ejro"
+msgid "Understand it well"
+msgstr "Capire a fondo"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "6SMSwM"
+msgid "Use it at work"
+msgstr "Usare al lavoro ciò che imparo"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "J3TL_F"
+msgid "I want to learn what I need for a new role and build a portfolio"
+msgstr "Voglio imparare quello che mi serve per un nuovo ruolo e creare un portfolio"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "D05Dha"
+msgid "Change careers"
+msgstr "Cambiare carriera"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "rOoGXV"
+msgid "I want to get back to the level I had"
+msgstr "Voglio tornare al livello di prima"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "Aicr0G"
+msgid "Refresh what I studied"
+msgstr "Ripassare quello che ho studiato"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "Ej_cWm"
+msgid "Prepare for an interview"
+msgstr "Prepararmi per un colloquio"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "yFUvGK"
+msgid "Enter a competition"
+msgstr "Partecipare a un concorso"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "cHtZGK"
+msgid "Teach others"
+msgstr "Insegnare agli altri"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "olByc0"
+msgid "For"
+msgstr "Per"
+
+#. Asks what the learner hopes to get out of learning this subject.
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "u-tiM5"
+msgid "What do you want from it?"
+msgstr "Cosa vuoi ricavarne?"
 
 #. [bare-year-row] An unconfirmed exam date with a bare year number.
 #: src/onboarding/understood/understood-date-row.ts
@@ -10505,9 +10448,25 @@ msgid "Where"
 msgstr "Dove"
 
 #: src/onboarding/understood/use-understood-rows.ts
+msgctxt "vbbZdb"
+msgid "The role you want"
+msgstr "Il ruolo che vuoi"
+
+#: src/onboarding/understood/use-understood-rows.ts
 msgctxt "AkCxS_"
 msgid "Reason"
 msgstr "Motivo"
+
+#: src/onboarding/understood/use-understood-rows.ts
+#: src/profile-questions/about-you-names.tsx
+msgctxt "bFPvIH"
+msgid "What you do now"
+msgstr "Di cosa ti occupi ora"
+
+#: src/onboarding/understood/use-understood-rows.ts
+msgctxt "8UHLr_"
+msgid "Your role"
+msgstr "Il tuo ruolo"
 
 #: src/placement-test/placement-test-offers.tsx
 msgctxt "mvfEjE"

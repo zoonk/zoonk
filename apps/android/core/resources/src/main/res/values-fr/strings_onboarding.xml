@@ -190,12 +190,15 @@
   "onboarding_position_title": "010e9450282d75b00259891ef08c542a4908c1903ad149fbec1bcfaf3a576311",
   "onboarding_purpose_career_change": "1d22ebfbe01ad09d0968131dd3a1b4f975c980c15958de0717d11d6289fc0163",
   "onboarding_purpose_career_change_description": "a76f65324badaf0dde35fc2b6c9d3db0ed087e619d7efe40040d03a8efa50f6b",
+  "onboarding_purpose_competition": "a12765b5b2070f238a28342ac46d488499470cb270c5f4f3a58b09ddddfcb8bf",
   "onboarding_purpose_deep": "aa85917fe2975afd0a6cd1271ce0889fcf61a14dc2fcb12a7f0ff3be1d6943e4",
   "onboarding_purpose_deep_description": "b03244cfe8bb70b3a396cd6351eecaa5f568d35c2712ed981263926caf31bbe8",
+  "onboarding_purpose_interview": "4c607c7ec71aac2b6a9737c7a881a15a1ebfb15266239b2fcda0dfa19a37b1ee",
   "onboarding_purpose_overview": "2d06dae382f6de67f39d4de0bd65c6ccf3664b42238c90d84a1e930bf71b3138",
   "onboarding_purpose_overview_description": "f323500148b71a0cc5dbf9605fc7ec137987c4c6ba3cdddd66690e27de1d4c48",
   "onboarding_purpose_refresh": "96ce908e6862c5dc2a3e88a998321b1657c456e53468d48729437e947c5e2166",
   "onboarding_purpose_refresh_description": "ab843c35d8e3902e6838574789c2ae07b1ad6161cd414e6a3450058f1a5e44d9",
+  "onboarding_purpose_teaching": "a257fb934b37a36830a7140260ac532f52f64c518ebb700deb2a7ca95338e054",
   "onboarding_purpose_title": "1698461d48bd16ef205954cf9f6e853aa238b914c7f3cc46d4b400d6ed63a287",
   "onboarding_purpose_work": "ead879b47dbca2bd09298cda50dbd03feb3ee13da9a98fc2e035180024801455",
   "onboarding_put_back_text": "2162558867a700745a3bdf0155bdfd9282f45ec8f9ef6b643fc1652ed4677acb",
@@ -246,6 +249,7 @@
   "onboarding_row_days_left": "9f27a455e2a769fc20c798ed47e8b03047f270278df58582605f241ea30ffa67",
   "onboarding_row_exam_date": "4c60008f0ddb3b6e6207c02d22ddc13cb122eca8a6fe3467eefb331140ccded3",
   "onboarding_row_exam_dates": "479f01ec75ad2492ebc9d625318a7fd4ed0a01dca622fb7890c3d54f8bfef02a",
+  "onboarding_row_for": "592beb9ad8825a1115fb99c3dfe13cbc3c4f61f5fa5c989441bc5eec5ec2bdd8",
   "onboarding_row_goal": "bec93abb72556f1f0d9b62f497681f0cc7250317eae55e65374ab9af18a97993",
   "onboarding_row_language": "3b7262f45257569ebb166d4a50c0c64544d1a6de8a1e9875bee8c58bd3696c90",
   "onboarding_row_last_cutoff": "bad8d1d54a7a372397adb24230f7c949b50d324bb06ba4483b96c8593cb3c3d0",
@@ -280,6 +284,7 @@
   "onboarding_score_title": "35aaef0bbbcf3b89313796309328f1c20645342409161af5ad715e0aa5a9d713",
   "onboarding_see_plan": "01087ba17449e42b5caa95e166ddb43e7db05ec7da9898895015bc32b4e069be",
   "onboarding_skip": "272a0073525644a5500a26984ca2109bf3621ad9fa891ab050eb2873b45e86a9",
+  "onboarding_something_else": "deff55ef50478b962a8004e198d1d125bd3e37e04f55c392745366dfcfa97983",
   "onboarding_source": "48941204c2e9deeaf68b143588cc141ed544ac2d5f0cd8b4193b1e5fa0e4cc53",
   "onboarding_start_description_shared": "20dab0edf8796317ce0945c0fe50191c8b11561b91e4fe49e50cc5197b4693c1",
   "onboarding_start_free": "b763808d40c5d9feef212413c393dfbc78469fbef2c8b93b3172d02dce366f74",
@@ -393,6 +398,8 @@
     <!-- Where the course is taught. %1$s is an institution's name, kept as a label because its article varies. -->
     <string name="onboarding_row_where_note">Où : %1$s</string>
     <string name="onboarding_row_where">Lieu</string>
+    <!-- The goal card's row for what the learner wants from a goal, like "Prepare for an interview". -->
+    <string name="onboarding_row_for">Pour</string>
     <!-- For someone changing careers. -->
     <string name="onboarding_row_role_you_want">Le poste que tu vises</string>
     <string name="onboarding_row_position">Poste</string>
@@ -571,6 +578,10 @@
     <string name="onboarding_purpose_career_change_description">Je veux apprendre ce qu’il me faut pour un nouveau poste et constituer un portfolio</string>
     <string name="onboarding_purpose_refresh">Revoir ce que j’ai appris</string>
     <string name="onboarding_purpose_refresh_description">Je veux retrouver mon ancien niveau</string>
+    <string name="onboarding_purpose_interview">Se préparer à un entretien</string>
+    <string name="onboarding_purpose_competition">Participer à un concours</string>
+    <string name="onboarding_purpose_teaching">Enseigner aux autres</string>
+    <string name="onboarding_something_else">Autre chose</string>
     <string name="onboarding_level_title">À quel point connais-tu déjà le sujet ?</string>
     <string name="onboarding_level_label">Ton niveau</string>
     <!-- Screen reader, as a one-answer question moves on: the answer picked. -->
@@ -809,5 +820,4 @@
     <string name="onboarding_lesson_one_done">Leçon 1 terminée</string>
     <string name="onboarding_lesson_one_why_plan">Voyons ce qui vient après ta première leçon.</string>
     <string name="onboarding_lesson_one_why_personalize">Dis-moi ce que tu sais déjà pour que je puisse adapter les prochaines leçons.</string>
-    <!-- The goal card's row for what the learner wants from a goal, like "Prepare for an interview". -->
 </resources>

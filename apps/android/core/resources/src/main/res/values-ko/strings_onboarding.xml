@@ -190,12 +190,15 @@
   "onboarding_position_title": "573deedea838da06042ec01c01121461562af48136723508501f5fcaf2f82661",
   "onboarding_purpose_career_change": "c38b261b7f7ba944f05f7fe41ec12b74851caf4a1eef289e54c47f59d138cd56",
   "onboarding_purpose_career_change_description": "1fafe340751ee4ee4a98668ffd6bc9ec3d71333b71f05fab0578e45c46424364",
+  "onboarding_purpose_competition": "295a77ca6c94aee822d76c0f72942a4d2402a722432a4ba4c2c0558b038ea6c7",
   "onboarding_purpose_deep": "9974d85bcbea3fa4a41279cd7bc7739eb6f19c393d2ab57c8f32a4134ddf38cd",
   "onboarding_purpose_deep_description": "50dd6d84b5ba5f49932fb0f0e862ebd76b558a5ac8244076448eec8a658f0bf0",
+  "onboarding_purpose_interview": "f4f821b3d62670e7c59dc846b03a9f59cf3d8a4e22ca49476f7900a322b18f12",
   "onboarding_purpose_overview": "b4610b3f4d2fcc446b774e829ddb60aee75a264574bf68b963b63cd927b32493",
   "onboarding_purpose_overview_description": "dc33e25b67e9c06a12843fd18f0caf519d01b63ff48000e36164ffff626cde5b",
   "onboarding_purpose_refresh": "358b72532753a29e4c7c6abcc270490294caaf8d116384253c176ceab2a29cf6",
   "onboarding_purpose_refresh_description": "d5b39953a7311a92c7d6bd6635f32fb632a962a4512a76f7d2101c3043ba09c7",
+  "onboarding_purpose_teaching": "b881ef82f26957b3cf361f941b4523df340a7210da8426a4a71917257bba42d2",
   "onboarding_purpose_title": "5769ed31ad1552f94b05dbe186dfefc41c8463e9cd4d07b6be92230c932b06d3",
   "onboarding_purpose_work": "aa8e9ed3cf94fc6f6c87d334b55f71430742a12fa2083d1363e84280b74a71e3",
   "onboarding_put_back_text": "05e84629acad8ea5c3d7cf3f92846bf4bae4964763c17e119291dd59eec6a450",
@@ -246,6 +249,7 @@
   "onboarding_row_days_left": "999ee620ff84d73562cae4b5e9d4e2729495a9753c531a44b9c1793d6748a25c",
   "onboarding_row_exam_date": "edc4d36ab5cb86b64a979a93d2ce4aa37cc3dc18fea87e470599f398b9a453a4",
   "onboarding_row_exam_dates": "29bf79bf15fb27fabbe13489ef97eb0f2eae4996f2048d657b1dfc7a750c1225",
+  "onboarding_row_for": "38c3d091c1684f9945d62cf8e16bf350e5716cc073630315a9728eb54288f806",
   "onboarding_row_goal": "2474023990fdda11804f68b03017d0847fa467014ee9dde8d7e6337880ecc7bc",
   "onboarding_row_language": "512b5272e75610d8915068bfb61d0c5fef10b4a7aa25cb34fb8ecdfd6832c4d3",
   "onboarding_row_last_cutoff": "13f2a4cd34b515418f2462e3f0d570c124323d6a5ea4b5460b5b8dfaa8df93ee",
@@ -280,6 +284,7 @@
   "onboarding_score_title": "44279bbd08aa267cf440fc077086190199fe0cab687832f2395d10bcc064eb4d",
   "onboarding_see_plan": "04a507a31e92750b17cc7897c61e89a7c3ad7bb54b5469d2259dd2952e8e0b68",
   "onboarding_skip": "21912bb22a12f3ce214f727508fece15c7c1d793584a37ef9fb595cd4b66d93b",
+  "onboarding_something_else": "e430055eff54d7f1c040e3e66debbd85fec88b6a3ca78345684eb4c28d7d0ee6",
   "onboarding_source": "11dcbda09c33491dba7d678c3191be2a9878f9f33b0dfa2457fc44cd201811c8",
   "onboarding_start_description_shared": "b31089d005e11c7e96420125154ca97baa56dd491e3223e1b4ffffdbf4f45e43",
   "onboarding_start_free": "8ed882dd4a207b46ca8bd04b783db5bafc3eed7d7ff29ca894d600ddb264b417",
@@ -393,6 +398,8 @@
     <!-- Where the course is taught. %1$s is an institution's name, kept as a label because its article varies. -->
     <string name="onboarding_row_where_note">기관: %1$s</string>
     <string name="onboarding_row_where">목표 학교</string>
+    <!-- The goal card's row for what the learner wants from a goal, like "Prepare for an interview". -->
+    <string name="onboarding_row_for">목적</string>
     <!-- For someone changing careers. -->
     <string name="onboarding_row_role_you_want">원하는 직무</string>
     <string name="onboarding_row_position">모집 분야</string>
@@ -567,6 +574,10 @@
     <string name="onboarding_purpose_career_change_description">새로운 직무에 필요한 내용을 배우고 포트폴리오를 만들고 싶어요</string>
     <string name="onboarding_purpose_refresh">배운 내용을 복습하고 싶어요</string>
     <string name="onboarding_purpose_refresh_description">예전 실력을 되찾고 싶어요</string>
+    <string name="onboarding_purpose_interview">면접 준비하기</string>
+    <string name="onboarding_purpose_competition">대회 참가하기</string>
+    <string name="onboarding_purpose_teaching">다른 사람 가르치기</string>
+    <string name="onboarding_something_else">다른 이유가 있어요</string>
     <string name="onboarding_level_title">이미 어느 정도 알고 있나요?</string>
     <string name="onboarding_level_label">내 수준</string>
     <!-- Screen reader, as a one-answer question moves on: the answer picked. -->
@@ -785,5 +796,4 @@
     <string name="onboarding_lesson_one_done">레슨 1 완료</string>
     <string name="onboarding_lesson_one_why_plan">첫 레슨 다음에 무엇이 있는지 볼게요.</string>
     <string name="onboarding_lesson_one_why_personalize">앞으로의 레슨을 조정할 수 있도록 이미 알고 있는 내용을 알려 주세요.</string>
-    <!-- The goal card's row for what the learner wants from a goal, like "Prepare for an interview". -->
 </resources>
