@@ -66,18 +66,25 @@ export function PublicPageSkeleton() {
         <Skeleton className="h-11 w-20 rounded-lg lg:h-10" />
       </div>
 
-      <div className={HERO_CLASS}>
-        <div className="flex min-w-0 flex-col">
-          <Skeleton className="h-4 w-40" />
-          <Skeleton className="mt-4 h-10 w-full" />
-          <Skeleton className="mt-2 h-10 w-2/3" />
-          <Skeleton className="mt-6 h-5 w-full max-w-[600px]" />
-          <Skeleton className="mt-2 h-5 w-4/5 max-w-[480px]" />
-          <Skeleton className="mt-9 h-11 w-full rounded-lg sm:w-48" />
-        </div>
+      <PublicHeroSkeleton />
+    </div>
+  );
+}
 
-        <Skeleton className="h-80 w-full rounded-xl lg:mt-3" />
+/** A public page's hero while its content loads, under a header that's already drawn. */
+export function PublicHeroSkeleton() {
+  return (
+    <div aria-hidden="true" className={HERO_CLASS}>
+      <div className="flex min-w-0 flex-col">
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="mt-4 h-10 w-full" />
+        <Skeleton className="mt-2 h-10 w-2/3" />
+        <Skeleton className="mt-6 h-5 w-full max-w-[600px]" />
+        <Skeleton className="mt-2 h-5 w-4/5 max-w-[480px]" />
+        <Skeleton className="mt-9 h-11 w-full rounded-lg sm:w-48" />
       </div>
+
+      <Skeleton className="h-80 w-full rounded-xl lg:mt-3" />
     </div>
   );
 }

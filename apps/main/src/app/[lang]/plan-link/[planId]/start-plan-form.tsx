@@ -12,19 +12,13 @@ import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useActionState, useRef } from "react";
 import { PlanLinkStartBar } from "./plan-link-start-bar";
-import { type StartPlanState } from "./start-plan-action";
+import { type StartPlanState, startPlanAction } from "./start-plan-action";
 
 /**
  * `note` says what starting gives, until a limit's own words take its place. A start that would be
  * refused again (the goal limit, a guest's one goal) also gives its button to the limit's way on.
  */
-export function StartPlanForm({
-  action,
-  note,
-}: {
-  action: (state: StartPlanState, formData: FormData) => Promise<StartPlanState>;
-  note: string;
-}) {
+export function StartPlanForm({ note, planId }: { note: string; planId: string }) {
   const t = useExtracted();
   const form = useRef<HTMLFormElement>(null);
 
@@ -34,7 +28,9 @@ export function StartPlanForm({
     async (previous: StartPlanState, formData: FormData) => {
       formData.set("timeZone", getLocalTimeZone());
 
-      const { data } = await safeAsync(() => answerHere(action(previous, formData), openingHere()));
+      const { data } = await safeAsync(() =>
+        answerHere(startPlanAction(planId, previous, formData), openingHere()),
+      );
 
       const answered = data ?? "failed";
 
