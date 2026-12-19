@@ -79,7 +79,13 @@ struct MistakePracticeEntry: Equatable, Identifiable {
   var questions: [PracticeQuestion]
   /// The order this entry laid out its options in, sent back with an answer to its question.
   var showing: String
+  struct Submission: Equatable {
+    let answer: ActivityAnswer
+    let grade: MistakePracticeGrade
+  }
   var lesson: MistakeLessonReplay? = nil
+  var draft: PracticeDraft?
+  var submitted: Submission?
   var tutorAvailable = true
   var missedQuestion = ""
 
@@ -262,7 +268,7 @@ struct PracticeAPI: Sendable {
       switch try await client.getCurrentUserMistakePractice(
         query: .init(
           blockId: scope.blockId, goalId: scope.goal(goalId), includeAllFormats: ._true,
-          mockId: scope.mockId, skillId: scope.skillId, timeZone: timeZone))
+          mockId: scope.mockId, resumePractice: ._true, skillId: scope.skillId, timeZone: timeZone))
       {
       case .ok(let response):
         let practice = try response.body.json
@@ -278,10 +284,38 @@ struct PracticeAPI: Sendable {
               questions: try entry.questions.map { try PracticeJSON.recode($0) },
               showing: entry.showing,
               lesson: try entry.lesson.map { try PracticeJSON.recode($0) },
+              draft: entry.draft?.value1,
+              submitted: try entry.submitted.map {
+                .init(
+                  answer: try PracticeJSON.recode($0.answer),
+                  grade: try MistakePracticeGrade($0.feedback))
+              },
               tutorAvailable: entry.tutorAvailable,
               missedQuestion: entry.snapshot.question)
           },
           trueFalseLabels: .init(practice.trueFalseLabels.value1))
+      case .unauthorized: throw APIError.unauthorized
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
+  func updateMistakePlace(token: String, mistakeId: String, run: MistakeRun, draft: PracticeDraft?)
+    async throws
+  {
+    var input: [String: JSONValue] = [
+      "roundId": .string(run.roundId), "mistakeId": .string(mistakeId),
+      "timeZone": .string(timeZone),
+      "draft": try draft.map { try JSONValue(encoding: $0) } ?? .null,
+    ]
+    input["blockId"] = run.blockId.map(JSONValue.string)
+    input["goalId"] = run.goalId.map(JSONValue.string)
+    input["mockId"] = run.mockId.map(JSONValue.string)
+    input["skillId"] = run.skillId.map(JSONValue.string)
+    let body = JSONValue.object(input)
+    try await clients.perform(token: token) { client in
+      switch try await client.updateMistakePracticePlace(body: .json(body)) {
+      case .noContent: return
       case .unauthorized: throw APIError.unauthorized
       default: throw APIError.unavailable
       }
@@ -316,12 +350,12 @@ struct PracticeAPI: Sendable {
 
   func answerLessonMistake(
     token: String, mistakeId: String, stepId: String, answer: LessonAnswer?, durationMs: Int,
-    attemptId: String, run: MistakeRun
+    attemptId: String, run: MistakeRun, usedHelp: Bool? = nil
   ) async throws -> MistakePracticeGrade {
     let request = MistakeAnswerRequest(
       answer: LessonMistakeAnswer(answer), durationMs: min(durationMs, 3_600_000),
       itemId: nil, showing: nil, stepId: stepId, attemptId: attemptId,
-      run: run, timeZone: timeZone)
+      run: run, timeZone: timeZone, usedHelp: usedHelp)
     return try await submitMistake(token: token, mistakeId: mistakeId, request: request)
   }
 
@@ -653,6 +687,7 @@ private struct MistakeAnswerRequest<Answer: Encodable>: Encodable {
   let attemptId: String
   let run: MistakeRun
   let timeZone: String
+  var usedHelp: Bool? = nil
 }
 
 /// Why a say-it was answered by listening instead of out loud.
