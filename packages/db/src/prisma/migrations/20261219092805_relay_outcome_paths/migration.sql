@@ -8,4 +8,6 @@ JOIN "goals" ON "goals"."id" = "plans"."goal_id"
 WHERE "goals"."kind" = 'learn'
   AND "goals"."status" = 'active'
   AND "plans"."graph" @> '{"skills":[{"outcome":true}]}'
-ON CONFLICT ("user_id", "kind", "key") DO UPDATE SET "failed_at" = NULL;
+-- A run that already listed an older ask must not end this one.
+ON CONFLICT ("user_id", "kind", "key") DO UPDATE
+SET "failed_at" = NULL, "requested_at" = now(), "revision" = "follow_ups"."revision" + 1;
