@@ -124,6 +124,24 @@ class LessonLoadTest {
     }
 
     @Test
+    fun aReopenedLessonKeepsTheDrawingOnItsOwnScreen() {
+        val lesson =
+            """
+            {"id":"00000000-0000-4000-8000-000000000001","description":"",
+             "language":"en","title":"Test","level":"beginner","skills":[],"readingScript":null,"scriptChoices":[],"steps":[],
+             "appliedFigures":[{"changeId":"00000000-0000-4000-8000-000000000002","stepId":"$UNSUPPORTED_ID",
+             "content":{"template":"workedSteps","fields":{"steps":["Multiply by 3","Add 1"]}}}]}
+            """.trimIndent()
+        val response =
+            ApiJson.decodeFromString<PlayableLibraryLessonResponse>(
+                """{"status":"ready","lesson":$lesson,"tutorSuggestions":[]}""",
+            )
+        val figure = (response.toLessonLoad() as LessonLoad.Ready).lesson.appliedFigures.single()
+        assertEquals(UNSUPPORTED_ID, figure.stepId.toString())
+        assertEquals(listOf("Multiply by 3", "Add 1"), (lessonDrawing(figure.content) as LessonDrawing.Worked).fields.steps)
+    }
+
+    @Test
     fun aLessonKeepsWhatItSettlesInANarrowGoalSoItsTutorCanSayWhy() {
         val lesson =
             """

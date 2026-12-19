@@ -109,6 +109,7 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.feature.player.model.lessonDrawing
 import com.zoonk.android.feature.questions.ChoiceRows
 import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.navigation.AppNavigator
@@ -438,10 +439,18 @@ internal fun ExplanationView(
     marking: LessonMarking?,
 ) {
     val explanation = content.content
+    val applied = LocalAppliedFigures.current.firstOrNull { it.stepId.toString() == step.id }
+    val drawing = remember(applied) { applied?.let { lessonDrawing(it.content) } }
 
     ReadScene {
         if (part.showsScreen && marking != null) IdeaStrip(marking.map, step.marks)
-        if (part.showsTurn) StepPicture(step, PictureFrame.Hero)
+        if (part.showsTurn) {
+            if (drawing != null && applied != null) {
+                key(applied.changeId) { LessonFigure(drawing, applied.changeId.toString(), navigator) }
+            } else {
+                StepPicture(step, PictureFrame.Hero)
+            }
+        }
         val tip = explanation.tip
         if (part.showsScreen && tip != null) {
             Column {
@@ -457,7 +466,7 @@ internal fun ExplanationView(
                     marking != null,
             )
         }
-        if (part.showsTurn) {
+        if (part.showsTurn && drawing == null) {
             LessonStepVisual(explanation.visual)
             content.explore?.takeUnless { step.isExploredPictureLost }?.let {
                 ExploredActivityCanvas(

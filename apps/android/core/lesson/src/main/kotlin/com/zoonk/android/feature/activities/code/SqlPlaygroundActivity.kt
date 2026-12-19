@@ -95,7 +95,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 import java.math.RoundingMode
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSqlPlaygroundValue as SqlPlaygroundContent
-import com.zoonk.api.models.PlayableLibraryStepActivityContentSqlPlaygroundFields as SqlFields
+import com.zoonk.api.models.TutorActivitySqlPlaygroundFields as SqlFields
 
 val sqlPlaygroundRenderer =
     ActivityRenderer(

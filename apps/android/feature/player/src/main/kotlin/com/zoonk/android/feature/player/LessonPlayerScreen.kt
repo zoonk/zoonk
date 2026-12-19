@@ -122,6 +122,7 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.AskSimpler
 import com.zoonk.android.feature.player.steps.FillingColumn
 import com.zoonk.android.feature.player.steps.LessonMapView
+import com.zoonk.android.feature.player.steps.LocalAppliedFigures
 import com.zoonk.android.feature.player.steps.LocalAskSimpler
 import com.zoonk.android.feature.player.steps.LocalBoardMisses
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
@@ -547,6 +548,7 @@ fun LessonPlayer(
                     if (screen.showProgress) Segments(screen.segments, state)
                     // The player's number keys pick a screen's options (`handleKey`), so its options show their keys.
                     CompositionLocalProvider(
+                        LocalAppliedFigures provides lesson.appliedFigures,
                         LocalAnswerArrives provides !state.reviewing,
                         LocalPrimaryFocus provides primaryFocus,
                         LocalAskSimpler provides

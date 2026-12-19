@@ -52,10 +52,10 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepActivityContentProcessOrderFieldsStepsInner
+import com.zoonk.api.models.TutorActivityProcessOrderFieldsStepsInner
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentProcessOrderValue as ProcessOrderContent
-import com.zoonk.api.models.PlayableLibraryStepActivityContentProcessOrderFieldsStepsInner.Icon as ProcessIconName
-private typealias ProcessStep = PlayableLibraryStepActivityContentProcessOrderFieldsStepsInner
+import com.zoonk.api.models.TutorActivityProcessOrderFieldsStepsInner.Icon as ProcessIconName
+private typealias ProcessStep = TutorActivityProcessOrderFieldsStepsInner
 
 val processOrderRenderer =
     ActivityRenderer(

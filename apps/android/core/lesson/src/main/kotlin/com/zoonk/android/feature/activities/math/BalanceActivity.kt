@@ -77,12 +77,12 @@ import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.richLine
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepActivityContentBalanceFields
+import com.zoonk.api.models.TutorActivityBalanceFields
 import kotlin.math.PI
 import kotlin.math.sin
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentBalanceValue as BalanceContent
 
-private typealias BalanceFields = PlayableLibraryStepActivityContentBalanceFields
+private typealias BalanceFields = TutorActivityBalanceFields
 
 val balanceRenderer =
     ActivityRenderer(

@@ -69,9 +69,9 @@ import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.LessonStepAnswerActivityAnswerCurveShift
-import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFields
-import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFieldsLinesInner
-import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFieldsShift.Direction
+import com.zoonk.api.models.TutorActivityLineCrossingFields
+import com.zoonk.api.models.TutorActivityLineCrossingFieldsLinesInner
+import com.zoonk.api.models.TutorActivityLineCrossingFieldsShift.Direction
 import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as InteractionCheckValue
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerCurveShiftValue as CurveShiftAnswerValue
@@ -85,8 +85,8 @@ val lineCrossingRenderer =
         explain = ActivityExplain({ !it.isCorrect }) { LineCrossingExplain(it) },
     )
 
-private typealias LineCrossingFields = PlayableLibraryStepActivityContentLineCrossingFields
-private typealias FieldLine = PlayableLibraryStepActivityContentLineCrossingFieldsLinesInner
+private typealias LineCrossingFields = TutorActivityLineCrossingFields
+private typealias FieldLine = TutorActivityLineCrossingFieldsLinesInner
 
 private fun curveShiftAnswer(
     curve: String,

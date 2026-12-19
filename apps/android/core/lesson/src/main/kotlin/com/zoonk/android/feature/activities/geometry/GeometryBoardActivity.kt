@@ -65,8 +65,8 @@ import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepActivityContentGeometryBoardFields.Measure
-import com.zoonk.api.models.PlayableLibraryStepActivityContentGeometryBoardFieldsPointsInner.Track
+import com.zoonk.api.models.TutorActivityGeometryBoardFields.Measure
+import com.zoonk.api.models.TutorActivityGeometryBoardFieldsPointsInner.Track
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.roundToInt

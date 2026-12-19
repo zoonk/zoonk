@@ -2,7 +2,7 @@ package com.zoonk.android.feature.activities.geometry
 
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.activities.PlaceOrientation
-import com.zoonk.api.models.PlayableLibraryStepActivityContentLineCrossingFieldsShift.Direction
+import com.zoonk.api.models.TutorActivityLineCrossingFieldsShift.Direction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

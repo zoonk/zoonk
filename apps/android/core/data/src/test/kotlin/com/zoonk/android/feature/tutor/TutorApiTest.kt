@@ -6,6 +6,8 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.startOnLoopback
 import com.zoonk.android.feature.missions.MissionMoments
+import com.zoonk.android.feature.player.model.LessonDrawing
+import com.zoonk.android.feature.player.model.lessonDrawing
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
@@ -127,6 +129,8 @@ class TutorApiTest {
     @Test
     fun streamsTheAnswerThenItsSavedWordsItsOfferAndWhatItRemembered() =
         runTest {
+            val change = """{"canApply":true,"id":"$FACT","status":"proposed","text":"Tables"}"""
+            val table = """{"template":"table","fields":{"headings":["Planet","Moons"],"rows":[["Earth","1"]]}}"""
             server.enqueue(
                 events(
                     chunk("""{"type":"start"}"""),
@@ -134,6 +138,8 @@ class TutorApiTest {
                     chunk("""{"type":"text-delta","id":"answer","delta":"is a path."}"""),
                     chunk("""{"type":"data-saved-answer","data":{"answer":"An orbit is a [path](/today)."}}"""),
                     chunk("""{"type":"data-tool-offer","data":{"kind":"stats"}}"""),
+                    chunk("""{"type":"data-teaching-change","data":$change}"""),
+                    chunk("""{"type":"data-figure","data":{"id":"$FACT","form":"table","status":"ready","content":$table}}"""),
                     chunk("""{"type":"data-unknown","data":{"x":1}}"""),
                     chunk("""{"type":"finish"}"""),
                     chunk(
@@ -157,10 +163,13 @@ class TutorApiTest {
                 events.take(3),
             )
             assertTrue(events[3] is TutorAnswerEvent.Offered)
-            assertEquals(TutorAnswerEvent.Finish, events[4])
+            assertEquals("Tables", (events[4] as TutorAnswerEvent.Teaching).change.text)
+            val content = requireNotNull((events[5] as TutorAnswerEvent.Drawing).figure.content)
+            assertEquals(listOf("Earth", "1"), (lessonDrawing(content) as LessonDrawing.Table).fields.rows.single())
+            assertEquals(TutorAnswerEvent.Finish, events[6])
             assertEquals(
                 "Likes space",
-                (events[5] as TutorAnswerEvent.Remembered)
+                (events[7] as TutorAnswerEvent.Remembered)
                     .changes
                     .single()
                     .fact

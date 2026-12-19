@@ -110,7 +110,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheck
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentTimelineValue as TimelineContent
-import com.zoonk.api.models.PlayableLibraryStepActivityContentTimelineFields as TimelineFields
+import com.zoonk.api.models.TutorActivityTimelineFields as TimelineFields
 
 val timelineRenderer =
     ActivityRenderer(

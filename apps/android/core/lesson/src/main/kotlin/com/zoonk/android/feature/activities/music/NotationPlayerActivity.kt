@@ -56,7 +56,7 @@ import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PlayableLibraryStepActivityContentNotationPlayerFields
+import com.zoonk.api.models.TutorActivityNotationPlayerFields
 import kotlin.math.roundToInt
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentNotationPlayerValue as NotationPlayerContent
 
@@ -76,7 +76,7 @@ private fun NotationPlayerActivity(props: ActivityProps) {
     val audio = rememberMusicAudio()
     val playback = rememberNotationPlayback(audio)
     val labels = rememberMusicLabels()
-    var showsTab by rememberSaveable { mutableStateOf(fields.view == PlayableLibraryStepActivityContentNotationPlayerFields.View.TAB) }
+    var showsTab by rememberSaveable { mutableStateOf(fields.view == TutorActivityNotationPlayerFields.View.TAB) }
     var tempo by rememberSaveable { mutableIntStateOf(fields.tempo.toInt()) }
     val bars = tune.outline
     val outline =

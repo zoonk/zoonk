@@ -130,6 +130,7 @@ private fun FormulaModelBoard(
     }
     val compared = view.compared?.let { (x, y) -> formatX(x) to formatOutput(charted, y) }
 
+    val shapes = fields.shapes
     ActivityCanvas(description = description(fields, axis, charted, view, readouts, compared)) {
         fields.title?.let { ActivityCanvasLabel(it) }
         if (!fields.events.isNullOrEmpty()) {
@@ -138,38 +139,45 @@ private fun FormulaModelBoard(
             }
         }
         OutputReadouts(readouts)
-        // At the compared input this line would repeat the readout, so it keeps its room and says nothing.
-        compared?.let { (x, y) ->
-            Text(
-                stringResource(R.string.activities_math_formula_compared, charted.label, x, y),
-                if (view.compared.first == view.x) Modifier.reservesRoom() else Modifier.clearAndSetSemantics {},
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-            )
-        }
-        val ticks = niceTicks(view.yDomain, Y_TICKS)
-        val short = ticks.any { formatAmount(it, locale, charted.unit).length > 8 }
-        val formatY = { tick: Double -> formatAmount(tick, locale, charted.unit, compact = short) }
-        val left = plotStart(ticks.map(formatY))
-        FormulaChart(
-            ticks = ticks,
-            formatY = formatY,
-            axis = axis,
-            charted = charted,
-            view = view,
-            expected =
-                numeric?.let { check ->
-                    props.expected.numericValue?.takeIf { props.isChecked }?.let { y ->
-                        AnswerPoint(
-                            x = answerX(check.inputs, axis),
-                            y = y,
-                            label = formatModelOutput(y, locale, charted.unit ?: check.unit, places),
-                        )
-                    }
-                },
-            formatX = formatX,
-        )
-        view.baseline?.let { ModelLegend(it.kind, view.activeLabels) }
+        val left =
+            if (shapes != null) {
+                ModelShapes(shapes.items, sliders + events)
+                null
+            } else {
+                // At the compared input this line would repeat the readout, so it keeps its room and says nothing.
+                compared?.let { (x, y) ->
+                    Text(
+                        stringResource(R.string.activities_math_formula_compared, charted.label, x, y),
+                        if (view.compared.first == view.x) Modifier.reservesRoom() else Modifier.clearAndSetSemantics {},
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+                    )
+                }
+                val ticks = niceTicks(view.yDomain, Y_TICKS)
+                val short = ticks.any { formatAmount(it, locale, charted.unit).length > 8 }
+                val formatY = { tick: Double -> formatAmount(tick, locale, charted.unit, compact = short) }
+                val inset = plotStart(ticks.map(formatY))
+                FormulaChart(
+                    ticks = ticks,
+                    formatY = formatY,
+                    axis = axis,
+                    charted = charted,
+                    view = view,
+                    expected =
+                        numeric?.let { check ->
+                            props.expected.numericValue?.takeIf { props.isChecked }?.let { y ->
+                                AnswerPoint(
+                                    x = answerX(check.inputs, axis),
+                                    y = y,
+                                    label = formatModelOutput(y, locale, charted.unit ?: check.unit, places),
+                                )
+                            }
+                        },
+                    formatX = formatX,
+                )
+                view.baseline?.let { ModelLegend(it.kind, view.activeLabels) }
+                inset
+            }
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             val drives = formatOutput(charted, view.chartedNow)
             fields.variables.forEach { variable ->
@@ -180,7 +188,7 @@ private fun FormulaModelBoard(
                 val reading = if (start == current) current else "$start → $current"
                 ActivitySlider(
                     trackModifier =
-                        if (variable.name == axis.name) {
+                        if (left != null && variable.name == axis.name) {
                             Modifier.absolutePadding(
                                 left = left - 2.dp,
                                 right = PLOT_RIGHT - 2.dp,
@@ -196,7 +204,7 @@ private fun FormulaModelBoard(
                     onValueChange = { update(sliders + (variable.name to it), events) },
                     disabled = props.isLocked,
                 ) {
-                    if (variable.name != axis.name) {
+                    if (left == null || variable.name != axis.name) {
                         Row(Modifier.fillMaxWidth()) {
                             SliderEnd(formatInput(variable.min))
                             Spacer(Modifier.weight(1f))
@@ -254,7 +262,7 @@ private fun description(
     compared: Pair<String, String>?,
 ): String =
     listOfNotNull(
-        stringResource(R.string.activities_math_formula_description, charted.label, axis.label),
+        fields.shapes?.alt ?: stringResource(R.string.activities_math_formula_description, charted.label, axis.label),
         when {
             fields.events.isNullOrEmpty() -> null
             view.activeLabels.isEmpty() -> stringResource(R.string.activities_math_formula_no_what_ifs)

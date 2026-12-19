@@ -26,6 +26,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -72,6 +73,7 @@ import com.zoonk.android.ui.components.rememberExpandedBottomSheetState
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.api.models.LessonTutorSuggestion
+import com.zoonk.api.models.TutorFigure
 import kotlinx.coroutines.launch
 
 /**
@@ -202,6 +204,17 @@ fun TutorPanel(
             LaunchedEffect(remote) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.followRemote(remote) } }
         }
 
+        for (turn in turns.orEmpty()) {
+            val figure = turn.figure ?: continue
+            if (figure.status == TutorFigure.Status.DRAWING) {
+                key(turn.id, figure.id) {
+                    val lifecycle = LocalLifecycleOwner.current.lifecycle
+                    LaunchedEffect(vm, lifecycle) {
+                        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.followFigure(turn.id, figure) }
+                    }
+                }
+            }
+        }
         TutorThreadView(vm, thread, state, identity, suggestions, routes, Modifier.weight(1f), page, quote)
         if (page != null) TurnSignals(turns, page)
         TutorComposer(

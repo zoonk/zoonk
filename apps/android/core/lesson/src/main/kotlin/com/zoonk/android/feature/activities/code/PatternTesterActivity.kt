@@ -92,7 +92,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterField
 import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFields.PlayableLibraryStepActivityContentPatternTesterFieldsRegexValue as RegexFieldsValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFieldsFormula as FormulaFields
 import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFieldsRegex as RegexFields
-import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTesterFieldsRegexHintsInner as PatternHint
+import com.zoonk.api.models.TutorActivityPatternTesterFieldsRegexHintsInner as PatternHint
 
 val patternTesterRenderer =
     ActivityRenderer(
