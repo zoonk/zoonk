@@ -11,7 +11,6 @@
     "./bare-latex": "./src/bare-latex.ts",
     "./belt-level": "./src/belt-level.ts",
     "./blocked-test-call": "./src/blocked-test-call.ts",
-    "./brain-power": "./src/brain-power.ts",
     "./brand": "./src/brand.ts",
     "./buddy": "./src/buddy.ts",
     "./calendar-day": "./src/calendar-day.ts",

@@ -8,40 +8,28 @@ import { AttentionTiles, AttentionTilesSkeleton, WeekTiles, WeekTilesSkeleton } 
 
 export const metadata: Metadata = { title: "Zoonk Admin" };
 
-async function HomeAttention() {
-  const { alerts, queues } = await loadAttention();
+async function HomeOverview() {
+  "use cache: private";
+
+  const [{ alerts, queues }, week] = await Promise.all([
+    loadAttention(),
+    getAdminTimeZone().then((timeZone) => loadWeek({ now: new Date(), timeZone })),
+  ]);
 
   return (
     <>
-      {queues.length > 0 || alerts.length === 0 ? (
-        <AdminSection title="Inbox">
-          <AttentionTiles items={queues} />
-        </AdminSection>
-      ) : null}
       {alerts.length > 0 ? (
         <AdminSection title="Library and AI alerts">
           <AttentionTiles items={alerts} />
         </AdminSection>
       ) : null}
+      <WeekTiles week={week} />
+      {queues.length > 0 || alerts.length === 0 ? (
+        <AdminSection title="Inbox">
+          <AttentionTiles items={queues} />
+        </AdminSection>
+      ) : null}
     </>
-  );
-}
-
-async function HomeWeek() {
-  "use cache: private";
-
-  return (
-    <WeekTiles week={await loadWeek({ now: new Date(), timeZone: await getAdminTimeZone() })} />
-  );
-}
-
-function Week() {
-  return (
-    <AdminSection title="Last 7 complete days">
-      <Suspense fallback={<WeekTilesSkeleton />}>
-        <HomeWeek />
-      </Suspense>
-    </AdminSection>
   );
 }
 
@@ -49,19 +37,20 @@ export default function Home() {
   return (
     <AdminPage>
       <AdminPageHeader title="Home" />
-
       <AdminPageBody className="gap-10">
-        {/* What follows the tiles arrives with them: how many there are isn't known before, so
-            anything drawn under their skeleton would jump when they load. */}
         <Suspense
           fallback={
-            <AdminSectionSkeleton>
-              <AttentionTilesSkeleton />
-            </AdminSectionSkeleton>
+            <>
+              <AdminSectionSkeleton>
+                <AttentionTilesSkeleton />
+              </AdminSectionSkeleton>
+              <AdminSectionSkeleton description>
+                <WeekTilesSkeleton />
+              </AdminSectionSkeleton>
+            </>
           }
         >
-          <HomeAttention />
-          <Week />
+          <HomeOverview />
         </Suspense>
       </AdminPageBody>
     </AdminPage>

@@ -1,10 +1,11 @@
-import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
+import "server-only";
 import {
-  completedLessonActivitySql,
-  trackedAnalyticsUserSql,
-  trackedAnalyticsUserWhere,
+  registeredAnalyticsUserSql,
+  registeredAnalyticsUserWhere,
 } from "@/data/stats/_utils/analytics-user-filter";
+import { getLearnerActivityDaysSql } from "@/data/stats/_utils/learner-activity";
+import { lessonRunSql } from "@/data/stats/_utils/lesson-run";
 import { type LearnerMilestoneKind } from "@/lib/learner-milestone-filters";
 import { type Sql, prisma, sql } from "@zoonk/db";
 
@@ -22,7 +23,7 @@ type LearnerMilestoneUserRow = {
 
 type LearnerMilestoneQueryParts = { havingFilter: Sql; primaryOrder: Sql };
 
-const completedLessonsSql = sql`SUM(daily_progress.lessons_completed)`;
+const completedLessonsSql = sql`SUM(days.lessons_completed)`;
 const learningDaysSql = sql`COUNT(*)`;
 
 export type LearnerMilestoneUser = {
@@ -53,7 +54,7 @@ export const getLearnerMilestoneSummary = cacheAdminData(
             threshold: learningDaysThreshold,
           }),
         }),
-        prisma.user.count({ where: trackedAnalyticsUserWhere }),
+        prisma.user.count({ where: registeredAnalyticsUserWhere }),
         getLessonsPerLearner(),
       ]);
 
@@ -102,18 +103,18 @@ function getLearnerMilestoneQueryParts({
 
 /** Lessons completed, all time, over the learners who completed at least one. */
 async function getLessonsPerLearner() {
-  const result = await prisma.$queryRaw<[{ learners: bigint; lessons: bigint | null }]>`
+  const result = await prisma.$queryRaw<[{ learners: bigint; lessons: bigint }]>`
     SELECT
-      SUM(daily_progress.lessons_completed) AS lessons,
-      COUNT(DISTINCT daily_progress.user_id) AS learners
-    FROM daily_progress
-    JOIN users ON users.id = daily_progress.user_id
-    WHERE ${trackedAnalyticsUserSql} AND daily_progress.lessons_completed > 0
+      COUNT(*) AS lessons,
+      COUNT(DISTINCT learning_events.user_id) AS learners
+    FROM learning_events
+    JOIN users ON users.id = learning_events.user_id
+    WHERE ${registeredAnalyticsUserSql} AND ${lessonRunSql} AND learning_events.ended_at IS NOT NULL
   `;
 
   const learners = Number(result[0].learners);
 
-  return learners === 0 ? 0 : Number(result[0].lessons ?? 0n) / learners;
+  return learners === 0 ? null : Number(result[0].lessons) / learners;
 }
 
 async function countUsersByLearnerMilestone({
@@ -125,9 +126,9 @@ async function countUsersByLearnerMilestone({
     SELECT COUNT(*) AS count
     FROM (
       SELECT user_id
-      FROM daily_progress
-      JOIN users ON users.id = daily_progress.user_id
-      WHERE ${trackedAnalyticsUserSql} AND ${completedLessonActivitySql}
+      FROM (${getLearnerActivityDaysSql()}) days
+      JOIN users ON users.id = days.user_id
+      WHERE ${registeredAnalyticsUserSql}
       GROUP BY user_id
       HAVING ${queryParts.havingFilter}
     ) qualifying_users
@@ -161,10 +162,10 @@ async function listUsersByLearnerMilestone({
         user_id,
         ${completedLessonsSql} AS completed_lessons,
         ${learningDaysSql} AS learning_days,
-        MAX(daily_progress.date) AS last_learning_date
-      FROM daily_progress
-      JOIN users ON users.id = daily_progress.user_id
-      WHERE ${trackedAnalyticsUserSql} AND ${completedLessonActivitySql}
+        MAX(days.activity_date) AS last_learning_date
+      FROM (${getLearnerActivityDaysSql()}) days
+      JOIN users ON users.id = days.user_id
+      WHERE ${registeredAnalyticsUserSql}
       GROUP BY user_id
       HAVING ${queryParts.havingFilter}
     ) learner_progress

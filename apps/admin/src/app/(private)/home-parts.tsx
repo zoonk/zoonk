@@ -1,20 +1,24 @@
-import { AdminSectionEmpty } from "@/components/admin-section";
+import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import {
   STAT_TILES_CLASS,
   STAT_TILE_ROWS_CLASS,
+  StatChangeAmount,
   StatTile,
   StatTileSkeleton,
 } from "@/components/stat-tile";
 import { StateMark } from "@/components/state-mark";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatUsd } from "@/lib/ai-format";
-import { formatCount, formatDate } from "@/lib/format";
+import { formatCount, formatDate, formatDayRange, formatPercent } from "@/lib/format";
 import { formatDuration } from "@/lib/format-duration";
+import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { Stat, StatIcon, StatLabel } from "@zoonk/ui/components/stat";
 import { cn } from "@zoonk/ui/lib/utils";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import {
+  BookCheckIcon,
+  CalendarDaysIcon,
   CheckIcon,
   ChevronRightIcon,
   ClockIcon,
@@ -22,9 +26,12 @@ import {
   UserPlusIcon,
   UsersIcon,
 } from "lucide-react";
+import { type Route } from "next";
 import Link from "next/link";
 import { pageIcon } from "./admin-navigation";
 import { type AttentionItem, type WeekNumber, type loadWeek } from "./home-data";
+import { toPercent } from "./stats/_utils/metric-trend";
+import { buildCustomPeriodQuery } from "./stats/_utils/stats-period";
 
 const formatNumber = (value: number) => value.toLocaleString("en");
 
@@ -115,7 +122,7 @@ async function AttentionDetail({ item }: { item: AttentionItem }) {
   );
 }
 
-const SKELETON_TILES = 3;
+const SKELETON_TILES = 2;
 
 export function AttentionTilesSkeleton() {
   return (
@@ -146,61 +153,148 @@ function trendOf(number: WeekNumber, title: string) {
   };
 }
 
-export function WeekTiles({
-  className = STAT_TILES_CLASS,
-  week,
+type Week = Awaited<ReturnType<typeof loadWeek>>;
+
+function ShareTile({
+  href,
+  share,
+  title,
+  signupDates,
 }: {
-  className?: string;
-  week: Awaited<ReturnType<typeof loadWeek>>;
+  href: Route;
+  share: Week["repeat"];
+  title: string;
+  signupDates?: string;
 }) {
+  const current = toPercent(share.current);
+  const previous = toPercent(share.previous);
+  const empty = signupDates ? "No signups" : "No active learners";
+
   return (
-    <div className={className}>
-      <StatTile
-        change={{ ...week.activeLearners, fall: "watch", format: formatNumber, rise: "good" }}
-        help="Users who completed at least 1 lesson"
-        href="/stats/engagement?view=active-learners"
-        icon={<UsersIcon />}
-        title="Active learners"
-        trend={trendOf(week.activeLearners, "Active learners")}
-        value={formatNumber(week.activeLearners.current)}
-      />
-
-      <StatTile
-        change={{ ...week.signups, fall: "watch", format: formatNumber, rise: "good" }}
-        href="/stats/growth?view=new-signups"
-        icon={<UserPlusIcon />}
-        title="New signups"
-        trend={trendOf(week.signups, "New signups")}
-        value={formatNumber(week.signups.current)}
-      />
-
-      <StatTile
-        change={{ ...week.time, fall: "watch", format: formatDuration, rise: "good" }}
-        help="Recorded study time across all learners"
-        href="/stats/engagement?view=total-learning-time"
-        icon={<ClockIcon />}
-        title="Learning time"
-        trend={trendOf(week.time, "Learning time")}
-        value={formatDuration(week.time.current)}
-      />
-
-      <StatTile
-        change={{ ...week.spend, format: formatUsd, rise: "watch" }}
-        href="/ai"
-        icon={<CpuIcon />}
-        plainValue
-        title="AI spend"
-        trend={trendOf(week.spend, "AI spend")}
-        value={formatUsd(week.spend.current)}
-      />
-    </div>
+    <StatTile
+      detail={
+        <span className="flex flex-col gap-1">
+          <span className="flex flex-wrap items-center gap-x-2">
+            <span>
+              {current === null
+                ? empty
+                : `${formatNumber(share.current.numerator)} of ${formatNumber(share.current.denominator)}`}
+            </span>
+            {current !== null && previous !== null ? (
+              <StatChangeAmount
+                change={{ by: "points", current, format: formatPercent, previous }}
+              />
+            ) : null}
+          </span>
+          {current === null ? null : (
+            <Meter as="span" className="my-1">
+              <MeterFill as="span" share={share.current.numerator / share.current.denominator} />
+            </Meter>
+          )}
+          {signupDates ? <span>{signupDates}</span> : null}
+        </span>
+      }
+      href={href}
+      icon={<CalendarDaysIcon />}
+      title={title}
+      value={formatPercent(current)}
+    />
   );
 }
 
-export function WeekTilesSkeleton({ className = STAT_TILES_CLASS }: { className?: string }) {
+function RetentionTile({ share, title }: { share: Week["week2"]; title: string }) {
+  const { end, previousStart } = share.cohort;
+  const query = buildCustomPeriodQuery({ end, start: previousStart });
+
   return (
-    <div className={className}>
-      {Array.from({ length: 4 }, (_, index) => (
+    <ShareTile
+      href={`/stats/learning?view=retention&${query}`}
+      share={share}
+      signupDates={formatDayRange(share.cohort)}
+      title={title}
+    />
+  );
+}
+
+const WEEK_GRID = "grid grid-cols-2 gap-2 lg:grid-cols-3";
+
+export function WeekTiles({ week }: { week: Week }) {
+  const query = buildCustomPeriodQuery(week.period);
+  const activeHref = `/stats/engagement?view=active-learners&${query}` as const;
+
+  return (
+    <>
+      <AdminSection
+        title="Last 7 complete days"
+        description={`${formatDayRange(week.period)} · Registered learners`}
+      >
+        <div className={WEEK_GRID}>
+          <StatTile
+            change={{ ...week.activeLearners, fall: "watch", format: formatNumber, rise: "good" }}
+            href={activeHref}
+            icon={<UsersIcon />}
+            title="Active learners"
+            trend={trendOf(week.activeLearners, "Active learners")}
+            value={formatNumber(week.activeLearners.current)}
+          />
+
+          <ShareTile href={activeHref} share={week.repeat} title="Studied 2+ days" />
+
+          <StatTile
+            change={{ ...week.signups, fall: "watch", format: formatNumber, rise: "good" }}
+            href={`/stats/growth?view=new-signups&${query}`}
+            icon={<UserPlusIcon />}
+            title="New signups"
+            trend={trendOf(week.signups, "New signups")}
+            value={formatNumber(week.signups.current)}
+          />
+
+          <StatTile
+            change={{ ...week.finishers, fall: "watch", format: formatNumber, rise: "good" }}
+            href={`/stats/engagement?view=lesson-finishers&${query}`}
+            icon={<BookCheckIcon />}
+            title="Lesson finishers"
+            trend={trendOf(week.finishers, "Lesson finishers")}
+            value={formatNumber(week.finishers.current)}
+          />
+
+          <StatTile
+            change={{ ...week.time, fall: "watch", format: formatDuration, rise: "good" }}
+            href={`/stats/engagement?view=total-learning-time&${query}`}
+            icon={<ClockIcon />}
+            title="Learning time"
+            trend={trendOf(week.time, "Learning time")}
+            value={formatDuration(week.time.current)}
+          />
+
+          <StatTile
+            change={{ ...week.spend, format: formatUsd, rise: "watch" }}
+            href="/ai"
+            icon={<CpuIcon />}
+            plainValue
+            title="All AI spend"
+            trend={trendOf(week.spend, "AI spend")}
+            value={formatUsd(week.spend.current)}
+          />
+        </div>
+      </AdminSection>
+      <AdminSection
+        title="Study after signup"
+        description="Signup weeks compared with the week before"
+      >
+        <div className={WEEK_GRID}>
+          <RetentionTile share={week.week2} title="Days 7–13" />
+          <RetentionTile share={week.week5} title="Days 28–34" />
+        </div>
+      </AdminSection>
+    </>
+  );
+}
+
+export function WeekTilesSkeleton() {
+  return (
+    <div className={WEEK_GRID}>
+      {Array.from({ length: 6 }, (_, index) => (
         <StatTileSkeleton key={index} trend="periods" />
       ))}
     </div>

@@ -1,8 +1,8 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { trackedAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
+import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
+import { timedLessonSql } from "@/data/stats/_utils/lesson-run";
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
-import { timedLessonSql } from "@/data/stats/_utils/timed-lesson";
 import { getZonedRange } from "@/lib/zoned-range";
 import { prisma, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
@@ -24,7 +24,7 @@ export const getAvgLessonTimeTrend = cacheAdminData(
       FROM learning_events
       JOIN users ON users.id = learning_events.user_id
       WHERE
-        ${trackedAnalyticsUserSql}
+        ${registeredAnalyticsUserSql}
         AND ${timedLessonSql}
         AND learning_events.ended_at >= ${range.start}
         AND learning_events.ended_at <= ${range.end}

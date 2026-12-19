@@ -14,17 +14,11 @@ function getAnalysisChangeAppearance(percentageChange: number) {
   return { Icon: MinusIcon, className: "text-muted-foreground" };
 }
 
+type Comparison = { comparisonLabel: string; current: number | null; previous: number | null };
+
 /** Computed apart from the chart, so the headline is the period's aggregate, not its last bucket. */
-function AnalysisChange({
-  comparisonLabel,
-  current,
-  previous,
-}: {
-  comparisonLabel: string;
-  current: number;
-  previous: number;
-}) {
-  if (previous === 0 || !comparisonLabel) {
+function AnalysisChange({ comparisonLabel, current, previous }: Comparison) {
+  if (current === null || previous === null || previous === 0 || !comparisonLabel) {
     return null;
   }
 
@@ -54,7 +48,7 @@ export function AdminAnalysisTrend({
   value,
 }: {
   children: React.ReactNode;
-  comparison?: { comparisonLabel: string; current: number; previous: number };
+  comparison?: Comparison;
   description: string;
   value: string;
 }) {
