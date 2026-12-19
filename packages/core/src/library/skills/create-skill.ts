@@ -71,43 +71,30 @@ export async function createSkill(
   return { created, skill: row };
 }
 
-function toUpdates(bySkill: ReadonlyMap<string, readonly string[]>) {
-  return [...bySkill].map(([skillId, prerequisiteIds]) => {
-    const kept = new Set(prerequisiteIds.filter((prerequisiteId) => prerequisiteId !== skillId));
-    return { kept: [...kept], skillId };
-  });
-}
+export async function addSkillsPrerequisites(
+  bySkill: ReadonlyMap<string, readonly string[]>,
+): Promise<void> {
+  const links = [...bySkill].flatMap(([skillId, prerequisiteIds]) =>
+    [...new Set(prerequisiteIds)]
+      .filter((prerequisiteId) => prerequisiteId !== skillId)
+      .map((prerequisiteId) => ({ prerequisiteId, skillId })),
+  );
 
-export async function setSkillsPrerequisites({
-  addedBySkill = new Map(),
-  among,
-  prerequisitesBySkill,
-}: {
-  /** Links a skill gains while it keeps every link it has. */
-  addedBySkill?: ReadonlyMap<string, readonly string[]>;
-  among: ReadonlySet<string>;
-  prerequisitesBySkill: ReadonlyMap<string, readonly string[]>;
-}): Promise<void> {
-  const updates = toUpdates(prerequisitesBySkill);
-  const added = toUpdates(addedBySkill);
-  const all = [...updates, ...added];
-
-  if (all.length === 0) {
+  if (links.length === 0) {
     return;
   }
 
   await writePlanInputs(async (tx) => {
     await lockSkillPlanInputs({
-      referencedSkillIds: all.flatMap((update) => update.kept),
-      skillIds: all.map((update) => update.skillId),
+      referencedSkillIds: links.map((link) => link.prerequisiteId),
+      skillIds: links.map((link) => link.skillId),
       tx,
     });
 
-    await writeSkillsPrerequisites(tx, { among, updates });
-    await writeSkillsPrerequisites(tx, { among: new Set(), updates: added });
+    await tx.skillPrerequisite.createMany({ data: links, skipDuplicates: true });
   });
 
-  revalidateCacheTags(all.map(({ skillId }) => getSkillCacheTag(skillId)));
+  revalidateCacheTags([...new Set(links.map(({ skillId }) => getSkillCacheTag(skillId)))]);
 }
 
 export async function writeSkillsPrerequisites(
