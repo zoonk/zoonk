@@ -77,6 +77,7 @@ export function listChoiceGroups<T extends Pick<Subject, "choiceGroup" | "name">
     .filter(
       (group) =>
         answered.some((choice) => choice.group === group.name) ||
+        group.fewest < Math.min(group.take, group.options.length) ||
         !isPossiblePick({ group, names: new Set(group.options.map((option) => option.name)) }),
     );
 }

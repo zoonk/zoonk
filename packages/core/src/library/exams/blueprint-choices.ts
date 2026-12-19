@@ -84,9 +84,14 @@ function toFixedPickPassages({
   ]);
 }
 
-/** The least a candidate takes when they choose how many; null when each takes `take`. */
-function toFewest({ fewest, take }: Extraction["choiceGroups"][number]): number | null {
-  return fewest !== null && fewest >= 1 && fewest < take ? fewest : null;
+/**
+ * The least a candidate takes when they choose how many; null when each takes `take`. An option
+ * that fills every place alone is a fixed pick, never a smaller count: EXANI-II's Premedicina
+ * doesn't let a candidate take one ordinary module.
+ */
+function toFewest({ fewest, fixedPicks, take }: Extraction["choiceGroups"][number]): number | null {
+  const isLone = fixedPicks.some((pick) => pick.options.length < take);
+  return !isLone && fewest !== null && fewest >= 1 && fewest < take ? fewest : null;
 }
 
 function describeCount(group: Extraction["choiceGroups"][number]): string {

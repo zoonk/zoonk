@@ -118,6 +118,36 @@ describe(findNamedChoices, () => {
         matura,
       ),
     ).toStrictEqual([{ group: electives, subjects: ["Biologia", "Chemia"] }]);
+
+    const allFit = { ...matura, subjects: matura.subjects.slice(0, 4) };
+
+    expect(named({ followUps: [{ answer: "Chemia", question: "?" }] }, allFit)).toStrictEqual([
+      { group: electives, subjects: ["Chemia"] },
+    ]);
+  });
+
+  it("picks only the option an answer names in full, not another choice's by its short name", () => {
+    const foreign = "Język obcy";
+    const electives = "Przedmioty dodatkowe";
+
+    const matura: ExamStructure = {
+      ...ENEM,
+      choiceGroups: [{ fewest: 1, name: electives, take: 2 }],
+      subjects: [
+        subject("Język angielski", { choiceGroup: foreign }),
+        subject("Język łaciński", { choiceGroup: foreign }),
+        subject("Język łaciński i kultura antyczna", {
+          choiceGroup: electives,
+          shortName: "Język łaciński",
+        }),
+        subject("Biologia", { choiceGroup: electives }),
+        subject("Chemia", { choiceGroup: electives }),
+      ],
+    };
+
+    expect(
+      named({ followUps: [{ answer: "Język łaciński", question: "?" }] }, matura),
+    ).toStrictEqual([{ group: foreign, subjects: ["Język łaciński"] }]);
   });
 
   it("asks when a typed answer says more than an option, such as a refusal or a doubt", () => {
