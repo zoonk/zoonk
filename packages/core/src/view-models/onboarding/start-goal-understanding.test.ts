@@ -226,6 +226,40 @@ describe(startGoalUnderstanding, () => {
     await expect(saved()).resolves.toMatchObject({ status: "archived" });
   });
 
+  it("changes an earlier answer once the goals confirmed from it are released, never under a live one", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const turn = { answer: "Interview", choices: ["Interview", "New job"], question: "What for?" };
+
+    const draft = await onboardingDraftFixture({
+      clarifications: [turn],
+      prompt: uniqueGoal("Study for a support role at Acme"),
+      userId: user.id,
+    });
+
+    const goal = await goalFixture({
+      details: { onboardingId: draft.id },
+      onboardingDraftId: draft.id,
+      onboardingPlace: 0,
+      userId: user.id,
+    });
+
+    const request = {
+      answering: { answer: "New job", draftId: draft.id, turn: 0 },
+      goal: draft.prompt,
+      language: "en",
+    };
+
+    await expect(startGoalUnderstanding(request)).resolves.toStrictEqual({ status: "conflict" });
+
+    await prisma.goal.update({ data: { status: "archived" }, where: { id: goal.id } });
+
+    await expect(startGoalUnderstanding(request)).resolves.toMatchObject({
+      draft: { clarifications: [{ ...turn, answer: "New job" }] },
+      status: "understanding",
+    });
+  });
+
   it("needs a session, which guests have", async () => {
     mockSession(null);
 

@@ -166,7 +166,7 @@ async function startReading({
       if (input.answering) {
         const released = await tx.onboardingDraft.deleteMany({
           where: {
-            goals: { none: {} },
+            goals: { none: { status: { not: "archived" } } },
             id: input.answering.draftId,
             status: "understood",
             updatedAt: input.answeredAt,
