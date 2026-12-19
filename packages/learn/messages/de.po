@@ -1616,6 +1616,12 @@ msgctxt "belts.E1okmE"
 msgid "White belt"
 msgstr "Weißer Gürtel"
 
+#. Under a question asking which options of an exam the learner will take, when they may take any number of them, such as the elective papers of a national exam. Until they pick, their plan has none of the options.
+#: src/_utils/use-choice-left-out.ts
+msgctxt "_ZpiVk"
+msgid "Your plan includes the ones you pick."
+msgstr "Dein Plan enthält die Optionen, die du auswählst."
+
 #. Under a question asking which options of an exam the learner will take, such as two of its subject modules. Until they pick, their plan has none of the options. {take} is how many they can pick, always 2 or more.
 #: src/_utils/use-choice-left-out.ts
 msgctxt "Wu7pJv"

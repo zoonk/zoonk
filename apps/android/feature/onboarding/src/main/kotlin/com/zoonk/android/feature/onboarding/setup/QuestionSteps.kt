@@ -887,7 +887,7 @@ internal fun ColumnScope.ExamChoiceStep(
                 SectionHeader(examChoiceQuestion(choice))
                 UnavailableChoice(choice)
                 if (choice.take > 1) {
-                    ExamPickLimit(choice.take)
+                    ExamPickLimit(choice)
                     ExamOptionChecks(
                         choice,
                         picked,
