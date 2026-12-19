@@ -95,18 +95,19 @@ describe(hintActivityStep, () => {
         version,
       });
 
-    const [, , step] = await Promise.all([
+    await Promise.all([
       explain("The first version's lesson.", 1),
       explain("The fixed version's lesson.", 2),
-      libraryStepFixture({
-        content: programInputFixtures.codeRunner,
-        kind: "activity",
-        lessonId: lesson.id,
-        position: 1,
-        retiredAt: replacedAt,
-        version: 1,
-      }),
     ]);
+
+    const step = await libraryStepFixture({
+      content: programInputFixtures.codeRunner,
+      kind: "activity",
+      lessonId: lesson.id,
+      position: 1,
+      retiredAt: replacedAt,
+      version: 1,
+    });
 
     mockHint("Look at what the last line prints.", null);
 
