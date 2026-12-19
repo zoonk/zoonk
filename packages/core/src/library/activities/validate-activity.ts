@@ -14,9 +14,8 @@ import {
 import { type ActivityIssue } from "./define-activity-template";
 import { sampleExpression } from "./expression/sample-expression";
 import { runnerLanguageProblem } from "./runner-languages";
-import { modelProof } from "./templates/_utils/model-proof";
 import { issue } from "./templates/_utils/template-helpers";
-import { checkIssues, checkTarget } from "./validate-check";
+import { checkIssues } from "./validate-check";
 
 type ActivityValidationResult =
   | { content: ActivityStepContent; ok: true }
@@ -81,7 +80,6 @@ function fieldIssues(
     ...formulaIssues(template, content.fields),
     ...template.verifyFields(content.fields),
     ...template.verifyCheck(content),
-    ...modelProof(content, checkTarget),
   ];
 }
 

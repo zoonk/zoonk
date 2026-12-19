@@ -1,16 +1,14 @@
-import {
-  type ActivityContentFor,
-  type ActivityStepContent,
-  type ExploreActivityContent,
-} from "../../activity-templates";
-import { type ActivityCheckTarget } from "../../define-activity-template";
+import { type ActivityCheckTarget, type CheckContent } from "../../define-activity-template";
 import { evaluateExpression } from "../../expression/evaluate-expression";
 import { parseExpression } from "../../expression/parse-expression";
+import { checkTarget } from "../../validate-check";
+import { type FormulaModelFields as Fields } from "../formula-model";
 import { drawShapes, findLabelClash } from "../shapes";
 import { combinations, inactiveControls } from "./combinations";
+import { withinTolerance } from "./pattern-checks";
 import { MAX_SLIDER_POSITIONS, isClose, issue } from "./template-helpers";
 
-type Fields = ActivityContentFor<"formulaModel">["fields"];
+type NumericCheck = Extract<CheckContent<Fields>["check"], { kind: "numeric" }>;
 
 const PRECISION = 14;
 const DISPLAY_PRECISION = 6;
@@ -27,22 +25,25 @@ function positions({ min, max, step }: Fields["variables"][number]) {
   );
 }
 
-export function modelProof(
-  content: ActivityStepContent | ExploreActivityContent,
-  checkTarget: (
-    check: Extract<ActivityStepContent["check"], { kind: "choice" | "numeric" }>,
-  ) => ActivityCheckTarget,
-) {
-  if (content.template !== "formulaModel" || !content.fields.shapes) {
+export function modelProof({ fields, check, practice: bridge }: CheckContent<Fields>) {
+  if (!fields.shapes) {
     return [];
   }
 
-  const { fields } = content;
+  const practice = bridge ? check : undefined;
+
+  if (practice && practice.kind !== "numeric") {
+    return [
+      issue(
+        "checkNotAllowed",
+        "check.kind",
+        "Grade the drawing's controls with a numeric target, not a choice.",
+      ),
+    ];
+  }
 
   const target =
-    "check" in content && (content.check.kind === "choice" || content.check.kind === "numeric")
-      ? checkTarget(content.check)
-      : undefined;
+    check?.kind === "choice" || check?.kind === "numeric" ? checkTarget(check) : undefined;
 
   const variables = fields.variables.map((variable) => ({
     ...variable,
@@ -96,6 +97,7 @@ export function modelProof(
     controls,
     fields,
     initial: Object.fromEntries(controls.map(({ name, initial: value }) => [name, value])),
+    practice,
     rows,
     target,
   });
@@ -112,15 +114,17 @@ function visibleProperty(key: string, value: unknown) {
 function predictionInputs(
   fields: Fields,
   initial: Record<string, number>,
-  target?: ActivityCheckTarget,
+  target: ActivityCheckTarget | undefined,
+  practice: boolean,
 ) {
   const events = fields.events ?? [];
 
   const checked = { ...initial, ...target?.inputs };
 
-  const comparison = events.some(({ name }) => checked[name] === 1)
-    ? { ...checked, ...Object.fromEntries(events.map(({ name }) => [name, 0])) }
-    : initial;
+  const comparison =
+    !practice && events.some(({ name }) => checked[name] === 1)
+      ? { ...checked, ...Object.fromEntries(events.map(({ name }) => [name, 0])) }
+      : initial;
 
   const asked = target?.output ?? fields.plot?.y ?? fields.outputs[0]?.id;
   const index = fields.outputs.findIndex((output) => output.id === asked);
@@ -128,14 +132,20 @@ function predictionInputs(
   return { checked, comparison, index };
 }
 
+function meetsTarget(check: NumericCheck | undefined, value: number) {
+  return check && withinTolerance({ expected: check.answer, tolerance: check.tolerance, value });
+}
+
 function compareResults({
   fields,
+  practice,
   rows,
   target,
   initial,
   controls,
 }: {
   fields: Fields;
+  practice: NumericCheck | undefined;
   rows: (readonly [string, number])[][];
   target: ActivityCheckTarget | undefined;
   initial: Record<string, number>;
@@ -144,7 +154,14 @@ function compareResults({
   const formulas = fields.outputs.map((output) => parseExpression(output.formula));
   const drawings = new Set<string>();
   const results: string[] = [];
-  const { checked, comparison, index } = predictionInputs(fields, initial, target);
+
+  const { checked, comparison, index } = predictionInputs(
+    fields,
+    initial,
+    target,
+    Boolean(practice),
+  );
+
   const predictions = new Set<string>();
 
   for (const row of rows) {
@@ -187,13 +204,17 @@ function compareResults({
 
     results.push(result);
 
-    if (
-      row.every(([name, value]) => comparison[name] === value) ||
-      row.every(([name, value]) => checked[name] === value)
-    ) {
-      const answer = outputs[index];
+    const start = row.every(([name, value]) => comparison[name] === value);
+    const answer = outputs[index];
 
-      if (answer?.ok) {
+    if (answer?.ok) {
+      if (start && meetsTarget(practice, answer.value)) {
+        return [
+          issue("answerMismatch", "check.inputs", "The starting controls already meet the target."),
+        ];
+      }
+
+      if (start || row.every(([name, value]) => checked[name] === value)) {
         predictions.add(answer.value.toPrecision(DISPLAY_PRECISION));
       }
     }

@@ -721,6 +721,7 @@
         "shape": "hub"
       }
     },
+    "plannerTemplates": ["formulaModel"],
     "templates": [],
     "expectations": "Compare measurements using the scale bars themselves. Choosing operations that supply the calculations does not count.",
     "question": "work"
@@ -1320,6 +1321,7 @@
         "shape": "hub"
       }
     },
+    "plannerTemplates": ["formulaModel"],
     "templates": [],
     "expectations": "Decide where the light comes from. Sorting familiar names or recalling one fact is a check.",
     "question": "work"

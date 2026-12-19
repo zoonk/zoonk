@@ -62,7 +62,11 @@ type ActivityTemplateHooks<TFields, T> = {
   cueProblem?: (cues: PracticeCues<TFields>) => string | null;
   controls?: {
     exact?: boolean;
-    solution: (fields: TFields, check: NumericCheck) => { name: string; value: number }[];
+    solution: (
+      fields: TFields,
+      check: NumericCheck,
+      purpose: "hints" | "reveal",
+    ) => { name: string; value: number }[];
     submit: (fields: TFields, inputs: Record<string, number>, check: NumericCheck) => number | null;
   };
   preview?: FieldsRule<TFields>;
@@ -200,9 +204,9 @@ export function defineActivityTemplate<
     content: buildContentSchema(definition.id, fields),
     controls: controls && {
       exact: controls.exact,
-      solution: (input: unknown, check: NumericCheck) => {
+      solution: (input: unknown, check: NumericCheck, purpose: "hints" | "reveal") => {
         const parsed = parseFields(input);
-        return parsed ? controls.solution(parsed, check) : undefined;
+        return parsed ? controls.solution(parsed, check, purpose) : undefined;
       },
       submit: (input: unknown, inputs: Record<string, number>, check: NumericCheck) => {
         const parsed = parseFields(input);

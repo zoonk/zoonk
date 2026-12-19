@@ -19,6 +19,7 @@ type Walk = {
     | "skills"
   >;
   lesson: CheckLessonQualityParams["lesson"];
+  plannerTemplates?: string[];
   question: "work" | "grading";
   spec: LessonSpec;
   templates: string[];
@@ -26,7 +27,10 @@ type Walk = {
 
 export const PRACTICE_WALKS = fixtures as Walk[];
 
-type PracticePlan = Pick<Walk, "expectations" | "id" | "input" | "spec" | "templates">;
+type PracticePlan = Pick<
+  Walk,
+  "expectations" | "id" | "input" | "spec" | "templates" | "plannerTemplates"
+>;
 
 function planForTools(walk: Walk): PracticePlan {
   if (walk.id !== "pt-walk-narrative") {

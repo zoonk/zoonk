@@ -67,6 +67,61 @@ describe(validateActivity, () => {
     expect(draw("20+300*x*(2-x)")).toMatchObject({ issues: [{ code: "formulaFails" }], ok: false });
   });
 
+  it("requires a visible measuring guide and a goal that needs a control move", () => {
+    const check = numericCheck(2, {
+      inputs: [
+        { name: "length", value: 2 },
+        { name: "guide", value: 1 },
+      ],
+    });
+
+    const measure = (opacity: string) => ({
+      check,
+      fields: {
+        events: [{ label: "Show guide", name: "guide" }],
+        outputs: [{ formula: "length", id: "reading", label: "Length" }],
+        shapes: {
+          alt: "A line beside a guide",
+          items: [
+            { kind: "line", x: "10", x2: "10+30*length", y: "30", y2: "30" },
+            {
+              kind: "line",
+              opacity,
+              when: { name: "guide", values: [1] },
+              x: "10",
+              x2: "40",
+              y: "40",
+              y2: "40",
+            },
+          ],
+        },
+        variables: [{ initial: 1, label: "Length", max: 3, min: 1, name: "length", step: 1 }],
+      },
+      practice: fixtures.sheet.practice,
+      prompt: "Measure the line.",
+      template: "formulaModel",
+    });
+
+    const model = measure("1");
+
+    expect(issueCodes(model)).toStrictEqual([]);
+    expect(issueCodes(measure("0"))).toStrictEqual(["missingInteraction"]);
+
+    expect(
+      issueCodes({ ...model, check: { ...check, tolerance: { kind: "absolute", value: 1 } } }),
+    ).toContain("answerMismatch");
+
+    expect(
+      issueCodes({
+        ...model,
+        check: choiceCheck("Which length?", [
+          ["Two", true],
+          ["Three", false],
+        ]),
+      }),
+    ).toContain("checkNotAllowed");
+  });
+
   it.each(activityTemplates.map((template) => template.id))("accepts the %s fixture", (id) => {
     const result = validateActivity(asWritten(fixtures[id]));
 

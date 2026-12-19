@@ -1,4 +1,5 @@
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import drawnModels from "./drawn-models.json";
 
 type PracticeLesson = {
   expectations: string;
@@ -10,6 +11,7 @@ type PracticeLesson = {
 };
 
 export const PRACTICE_LESSONS: PracticeLesson[] = [
+  ...(drawnModels as PracticeLesson[]),
   {
     expectations:
       "The learner taps Brazil itself on an unlabeled map of the Americas. Use mapExplorer with an interaction check, with BR as the only correct id. No pins, numbered choices or second picture.",

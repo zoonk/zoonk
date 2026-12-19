@@ -17,6 +17,9 @@ Report only these:
    - `instructions`: From the bridge and prompt alone, can a newcomer tell what to do and why? On replay without the bridge, are all necessary facts still visible in the tool and its short instruction before answering? Do hints help operate the tool and take the next step without giving away the solution?
    - `advice`: Would someone who does this work endorse the advice, including the explanation after different outcomes?
    - `grading`: Try to defend each rejected move on its own, even when only one complete arrangement works. Does the wording rule it out? Check for overlapping roles and claims of exclusivity. Give any legitimate alternative the key rejects. For a trade-off use unscored `explore` where supported, otherwise make the task unambiguous.
+{{#drawnPractice}}
+For a drawn model, trace the geometry and reading at the start, the target and a near miss, with each switch off and on. Under `advice` flag any misleading scale, contact, gap, direction or visible effect, even if the arithmetic is right. Under `work` reject a control that just selects a conclusion or a readout that does the learner's work. Under `grading` check every way to reach the accepted reading: only the final output is graded, never the path, other outputs or the drawing itself.
+{{/drawnPractice}}
 {{/practice}}
 
 Screens often come back to the same case, such as a program, a study or a person. Follow each case through every screen that mentions it, including tables, charts and the summary: its figures must agree everywhere, and whatever a screen concludes from them must hold when you work it out.

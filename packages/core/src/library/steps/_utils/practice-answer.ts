@@ -1,5 +1,5 @@
 import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
-import { getActivityExpected } from "../../activities/activity-expected";
+import { solutionInputs } from "../../activities/activity-expected";
 import { type ActivityStepContent, getActivityTemplate } from "../../activities/activity-templates";
 import { words } from "../../activities/templates/_utils/practice-words";
 import { practicePromptProblem } from "../../quality/_utils/reading-level";
@@ -95,9 +95,9 @@ export function practiceAnswerProblem({
     }
   }
 
-  const expected = getActivityExpected(content);
   const correct = check.kind === "choice" ? choice?.value : check.answer;
-  const inputs = expected?.kind === "numeric" ? expected.inputs : check.inputs;
+
+  const inputs = solutionInputs(content, "hints") ?? check.inputs;
   const stated = numbers(`${content.prompt} ${check.question}`, locale);
   const solution = new Set(inputs?.map((input) => input.value));
 

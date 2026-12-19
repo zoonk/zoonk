@@ -6,14 +6,14 @@ import {
   getActivityTemplate,
 } from "./activity-templates";
 
-function solutionInputs(content: ActivityStepContent) {
+export function solutionInputs(content: ActivityStepContent, purpose: "hints" | "reveal") {
   const { check, fields, template } = content;
 
   if (!content.practice || check.kind !== "numeric") {
     return;
   }
 
-  return getActivityTemplate(template)?.controls?.solution(fields, check);
+  return getActivityTemplate(template)?.controls?.solution(fields, check, purpose);
 }
 
 export function getActivityExpected(content: ActivityStepContent): ActivityExpected | null {
@@ -25,7 +25,7 @@ export function getActivityExpected(content: ActivityStepContent): ActivityExpec
   }
 
   if (check.kind === "numeric") {
-    const inputs = solutionInputs(content);
+    const inputs = solutionInputs(content, "reveal");
     return { ...(inputs && { inputs }), kind: "numeric", value: check.answer };
   }
 

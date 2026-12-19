@@ -1,0 +1,334 @@
+[
+  {
+    "id": "pt-model-cell-scale",
+    "expectations": "Draw a reference and a movable guide to the same scale. Let the learner measure and calculate unaided. The numeric check grades their proposed length regardless of guide position.",
+    "input": {
+      "courseTitle": "Biologia celular",
+      "chapterTitle": "Organização e diversidade das células",
+      "language": "pt",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Comparar tamanhos reais de células e estruturas mostradas em imagens",
+        "description": "Usar barras de escala para descobrir tamanhos reais sem se enganar pela ampliação das imagens.",
+        "estimatedMinutes": 4,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "kind": "hook",
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B, sem barras de escala: A com 120 unidades gráficas de diâmetro e B com 80, sem detalhes internos.",
+            "visualKind": "picture",
+            "brief": "Num relatório de laboratório, a célula A aparece maior que a B. Será que ela também é maior de verdade?",
+            "skills": []
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Imagine dividir 1 milímetro da régua em 1.000 partes iguais: cada parte é um micrômetro, escrito µm. Essa unidade permite expressar comprimentos pequenos, como os de muitas células.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "guess",
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B: A com diâmetro de 120 unidades gráficas e, abaixo, um traço de 40 unidades rotulado 5 µm; B com diâmetro de 80 unidades gráficas e, abaixo, um traço de 20 unidades rotulado 5 µm; sem detalhes internos.",
+            "visualKind": "picture",
+            "brief": "Qual célula tem o maior diâmetro real: A, B ou as duas têm o mesmo? Resposta: B; a alternativa tentadora é A, por ocupar mais espaço na tela.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B: A com diâmetro de 120 unidades gráficas e, abaixo, um traço de 40 unidades rotulado 5 µm; B com diâmetro de 80 unidades gráficas e, abaixo, um traço de 20 unidades rotulado 5 µm; sem detalhes internos.",
+            "visualKind": "picture",
+            "brief": "O traço é a barra de escala: seu comprimento representa a medida indicada. B é maior de verdade porque cabem quatro barras de 5 µm em sua largura, contra três em A.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "workedExample",
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como A e B: A com diâmetro de 120 unidades gráficas e, abaixo, um traço de 40 unidades rotulado 5 µm; B com diâmetro de 80 unidades gráficas e, abaixo, um traço de 20 unidades rotulado 5 µm; sem detalhes internos.",
+            "visualKind": "picture",
+            "brief": "Resolver em etapas: contar três barras em A; calcular 3 × 5 = 15 µm; contar quatro em B; calcular 4 × 5 = 20 µm. Comparar os resultados: B tem o maior diâmetro, apesar da imagem menor.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": "Duas imagens esquemáticas de células arredondadas, identificadas como C e D: C com diâmetro de 120 unidades gráficas e barra de 30 unidades rotulada 1 µm; D com diâmetro de 80 unidades gráficas e barra de 40 unidades rotulada 3 µm; sem medidas reais das células ou divisões adicionais.",
+            "visualKind": "picture",
+            "brief": "Pedir os diâmetros reais de C e D para decidir qual é maior: C = 4 µm e D = 6 µm, portanto D. Incluir a resposta tentadora C = 4 µm e D = 2 µm, que ignora o valor escrito na segunda barra.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Comparação de duas versões da mesma imagem, identificadas como 1 e 2: na versão 1, célula circular com diâmetro de 60 unidades gráficas e barra de 20 unidades rotulada 2 µm; na versão 2, célula idêntica com diâmetro de 120 unidades gráficas e barra de 40 unidades também rotulada 2 µm.",
+            "visualKind": "picture",
+            "brief": "Ampliar a imagem junto com sua barra não muda a medida real: nas duas versões, cabem três barras de 2 µm na célula. Seu diâmetro continua sendo 6 µm.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Uma célula oval esquemática com largura de 240 unidades gráficas, contendo uma estrutura interna oval horizontal com comprimento de 60 unidades, indicada pelo rótulo estrutura interna; abaixo da célula, barra de 20 unidades rotulada 1 µm.",
+            "visualKind": "picture",
+            "brief": "A barra também serve para medir estruturas internas da célula. Neste exemplo, a estrutura destacada tem três comprimentos da barra de 1 µm, portanto mede 3 µm.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "kind": "application",
+            "visual": null,
+            "visualKind": "template",
+            "brief": "Para registrar uma imagem de laboratório, medir a estrutura interna: shapes mostra célula de 320 unidades, estrutura horizontal de x=100 a x=220 e barra de 40 unidades valendo 2 µm. Arrastar uma guia de 40 unidades sem leitura automática e ajustar outro slider de 0 a 20 µm, passo 1, inicialmente em 1; conferir o valor informado, aceitando 6 µm em qualquer posição da guia.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": "Duas imagens esquemáticas de estruturas celulares ovais horizontais, identificadas como E e F: E com comprimento de 120 unidades gráficas e barra de 40 unidades rotulada 2 µm; F com comprimento de 60 unidades gráficas e barra de 30 unidades rotulada 3 µm; sem divisões auxiliares ou comprimentos reais informados.",
+            "visualKind": "picture",
+            "brief": "Sem guia móvel, comparar os comprimentos reais das estruturas E e F: E é maior, F é maior ou são iguais? Resposta: iguais, ambas com 6 µm; incluir E maior como opção tentadora pelo tamanho na tela.",
+            "skills": [0]
+          }
+        ],
+        "skills": [
+          {
+            "description": "Comparar comprimentos reais contando quantas barras de escala cabem em cada estrutura e multiplicando pelo valor da barra.",
+            "example": "Uma célula com três barras de 5 µm mede 15 µm; outra com quatro barras de 5 µm mede 20 µm.",
+            "hard": true,
+            "name": "Comparar estruturas celulares pela barra de escala",
+            "topic": "Escala de imagens celulares",
+            "useCase": "Interpretar imagens de microscopia em relatórios, livros e atividades de laboratório."
+          }
+        ],
+        "title": "Escala das células e organelas"
+      }
+    }
+  },
+  {
+    "id": "pt-model-closed-circuit",
+    "expectations": "Trace every pair of contacts. The lamp lights only across distinct contacts. Both orientations work, a gap stays open and the drawing warns about short circuits.",
+    "input": {
+      "courseTitle": "Física",
+      "chapterTitle": "Circuitos elétricos simples",
+      "language": "pt",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Completar as ligações entre uma pilha e uma lâmpada para acendê-la",
+        "description": "Como montar um caminho completo que passe pela lâmpada, sem ligar diretamente as duas pontas da pilha.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "kind": "hook",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Lorena troca a pilha de uma lanterninha, mas a lâmpada continua apagada. Que caminho precisa existir para ela acender?",
+            "skills": []
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Uma pequena lâmpada de filamento vista de lado, com vidro, lateral metálica marcada A e pontinha metálica da base marcada B; uma faixa não metálica separa A de B.",
+            "visualKind": "picture",
+            "brief": "Assim como um plugue precisa encostar na tomada, o fio precisa encostar no metal da lâmpada, não no vidro. Mostrar uma pequena lâmpada de filamento: os pontos de ligação são a lateral metálica e a pontinha metálica da base, separadas entre si.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "guess",
+            "visual": "Uma pilha com pontas + e − identificadas e uma pequena lâmpada de filamento sem indicação de brilho; um único fio liga + à pontinha metálica da base B, enquanto a lateral metálica A e a ponta − estão livres.",
+            "visualKind": "picture",
+            "brief": "Uma pilha boa tem apenas um fio ligando sua ponta + à base de uma lâmpada compatível; a lateral está livre: o que você espera observar? Opções: brilho normal, brilho fraco, nenhum brilho; correta: nenhum brilho; tentadora: brilho fraco.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Uma pilha com pontas + e − identificadas e uma pequena lâmpada de filamento acesa; um fio liga + à pontinha metálica da base B e outro liga a lateral metálica A a −, com o filamento visível unindo A e B por dentro da lâmpada.",
+            "visualKind": "picture",
+            "brief": "A lâmpada fica apagada: não basta receber uma ligação, é preciso um caminho completo de uma ponta da pilha à outra, passando por dentro dela. Essa montagem é um circuito fechado; mostrar + ligado à base e a lateral ligada a −.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "workedExample",
+            "visual": "Montagem de uma pilha com + e − identificados e uma pequena lâmpada de filamento com lateral A e base B; revelar sucessivamente o fio de − até A e o fio de + até B, mostrando brilho somente após a segunda ligação.",
+            "visualKind": "picture",
+            "brief": "Montar, passo a passo, uma pilha e uma lâmpada compatíveis: primeiro ligar − à lateral metálica; depois ligar + à pontinha metálica da base. Revelar uma ligação por vez e, ao completar o caminho pela lâmpada, mostrar que ela acende.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": "Uma pilha com + e − identificados e uma pequena lâmpada de filamento apagada; um fio liga + à lateral metálica A, enquanto outro sai de − e termina solto; vidro, lateral A e pontinha metálica da base B estão identificados.",
+            "visualKind": "picture",
+            "brief": "Com + já ligado à lateral A, o outro fio sai de −: onde sua ponta livre deve encostar para acender a lâmpada? Opções: base B, lateral A, vidro; correta: base B; tentadora: lateral A, por também ser metálica.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Uma pilha com + e − identificados e uma pequena lâmpada de filamento apagada; um fio liga + à lateral A e outro liga a base B até perto de −, deixando um pequeno espaço claramente visível entre o fio e a pilha.",
+            "visualKind": "picture",
+            "brief": "Uma única interrupção basta para apagar a lâmpada, mesmo que todo o resto continue ligado. Mostrar a montagem anterior com um pequeno espaço entre um fio e a ponta da pilha.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Uma pilha com + e − identificados, unidos diretamente por um único fio, sem lâmpada no caminho; símbolo de alerta ao lado da montagem e legenda 'Não fazer com pilha real'.",
+            "visualKind": "picture",
+            "brief": "Ligar + diretamente a − com um fio cria um curto-circuito: a pilha e o fio podem esquentar muito, sem precisar passar pela lâmpada. Mostrar essa ligação apenas como alerta na simulação; nunca fazê-la com uma pilha real.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "kind": "application",
+            "visual": null,
+            "visualKind": "template",
+            "brief": "Na simulação de uma lanterninha, usar shapes e dois controles para mover as pontas dos fios, já presos a + e −, entre posições físicas: solta, lateral A e base B. Começar com ambas soltas; mostrar brilho e leitura 1 somente com uma ponta em A e outra em B, aceitar as duas combinações e alertar para curto quando ambas encostarem no mesmo metal.",
+            "skills": [0]
+          }
+        ],
+        "skills": [
+          {
+            "description": "Completar um caminho entre as duas pontas da pilha que passe pela lâmpada, sem uni-las diretamente.",
+            "example": "Ligar + à base metálica da lâmpada e sua lateral metálica a − para fazê-la acender.",
+            "hard": true,
+            "name": "Completar um circuito de pilha e lâmpada",
+            "topic": "Circuito elétrico fechado",
+            "useCase": "Montar uma pequena iluminação a pilha ou identificar uma ligação solta em uma lanterninha."
+          }
+        ],
+        "title": "Circuito elétrico fechado"
+      }
+    }
+  },
+  {
+    "id": "pt-model-starlight",
+    "expectations": "Let the learner change external illumination. Only the source still shines without it. The drawing and reading must agree. Never turn the observation into a quiz on familiar names.",
+    "input": {
+      "courseTitle": "Astronomia",
+      "chapterTitle": "Astros e seus movimentos aparentes",
+      "language": "pt",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Reconhecer o Sol como estrela e evitar olhar diretamente para ele",
+        "description": "O Sol produz luz como as outras estrelas, mas sua proximidade exige cuidados para proteger os olhos.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "kind": "hook",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "O Sol ilumina o quintal de Cauê; à noite, as estrelas parecem só pontinhos. Por que o Sol parece tão diferente delas?",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Uma lâmpada acesa produz a luz que ilumina o quarto: essa luz nasce na própria fonte. É isso que queremos dizer com produzir luz própria.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "guess",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Se víssemos o Sol de uma distância semelhante à das estrelas do céu noturno, como ele apareceria? Opções: “Um pontinho luminoso” (correta) e “Um grande disco luminoso” (tentadora, por imaginar que seu tamanho real determina sozinho sua aparência).",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "O Sol produz sua própria luz: ele é uma estrela, assim como as que vemos à noite. Parecer um disco, em vez de um pontinho, não muda o que ele é.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Uma rua em perspectiva com dois postes idênticos acesos, um próximo e outro distante, identificados como “mais perto” e “mais longe”; o poste distante e sua lâmpada aparecem menores.",
+            "visualKind": "picture",
+            "brief": "Uma mesma luz parece menor quando está mais longe, como os postes ao longo de uma rua. O Sol parece maior porque está muito mais perto de nós que as outras estrelas; de muito longe, também pareceria um pontinho.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Uma legenda diz: “O Sol não é estrela, pois aparece como um disco”. Pedir que o learner escolha a correção: “A proximidade explica essa aparência” (correta) ou “Estrelas só produzem luz à noite” (tentadora).",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": "Esquema fora de escala com Sol, Lua e Terra identificados; setas mostram luz saindo do Sol, atingindo a Lua e seguindo da Lua até a Terra.",
+            "visualKind": "picture",
+            "brief": "A Lua aparece iluminada porque devolve parte da luz que recebe do Sol, não porque produz essa luz. Portanto, aparecer brilhante no céu não basta para ser uma estrela.",
+            "skills": [0]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Por estar tão perto de nós, a luz do Sol chega muito intensa e pode lesionar os olhos mesmo sem causar dor. Nunca olhe diretamente para ele.",
+            "skills": [1]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "explanation",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Óculos escuros comuns não tornam seguro olhar diretamente para o Sol. Para conhecer sua aparência sem esse risco, observe fotografias ou vídeos.",
+            "skills": [1]
+          },
+          {
+            "activityTemplate": null,
+            "kind": "check",
+            "visual": null,
+            "visualKind": "none",
+            "brief": "Rosana quer observar detalhes do Sol e tem óculos escuros comuns e uma fotografia feita por um observatório. Perguntar qual opção usar: “Examinar a fotografia” (correta) ou “Olhar para o Sol com os óculos” (tentadora).",
+            "skills": [1]
+          },
+          {
+            "activityTemplate": "formulaModel",
+            "kind": "application",
+            "visual": null,
+            "visualKind": "template",
+            "brief": "Num simulador de museu, mostrar os astros A e B recebendo luz externa: A também produz luz; B apenas devolve a recebida, sem revelar isso de início. O learner desliga a chegada de luz externa e observa qual continua luminoso; o desenho responde e a leitura mostra quantos permanecem luminosos, verificando o estado final com a iluminação externa desligada e um astro luminoso.",
+            "skills": [0]
+          }
+        ],
+        "skills": [
+          {
+            "description": "Reconhecer que o Sol é uma estrela que produz luz própria, apesar de parecer diferente das estrelas distantes.",
+            "example": "O Sol parece um disco por estar perto de nós, mas produz luz como as estrelas que parecem pontinhos.",
+            "hard": false,
+            "name": "Reconhecer o Sol como estrela",
+            "topic": "Sol e estrelas",
+            "useCase": "Interpretar imagens e explicações sobre os pontos luminosos do céu."
+          },
+          {
+            "description": "Escolher formas de observar imagens do Sol sem olhar diretamente para ele.",
+            "example": "Examinar uma fotografia do Sol em vez de olhar para ele usando óculos escuros comuns.",
+            "hard": false,
+            "name": "Evitar a observação solar direta",
+            "topic": "Segurança na observação solar",
+            "useCase": "Proteger os olhos ao conhecer a aparência do Sol."
+          }
+        ],
+        "title": "Estrelas e o Sol"
+      }
+    }
+  }
+]

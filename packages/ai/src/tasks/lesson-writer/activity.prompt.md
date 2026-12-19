@@ -13,7 +13,7 @@ Write this as one short practice in the lesson's language. Speak directly to the
   - `numeric`: give the computed `answer`, `tolerance` and `question`. For a control target, ask for the output to reach, put its solution in `inputs` and name the `output`. Never ask them to copy a number the tool shows.
   - `choice`: ask about what the learner observed, with exactly one correct option. When options carry a `value`, the correct one must be closest to what code computes.
 - The tool displays the learner's result. In `check.explanation` (for choice, each option's `reason`), explain why the result follows or how the trade-off works. It must be true after any attempt, even a wrong one. Never claim what they did or invent their numbers.
-- Formulas use the same expression language as `mathCheck`, and may only use the variables the template's fields declare (a slider's `name`). A template without sliders takes formulas with numbers only.
+- Formulas use the same expression language as `mathCheck`, and may only use the variables the template's fields declare (a slider or event's `name`). A template without sliders takes formulas with numbers only.
 - When the template shows data, set `data` as its template's rules say: for real figures, the `DATA` table and one of its cells per value the fields show, in order, picked by row and column, never by a remembered value (the app copies each cell's published value and names the table as the source); otherwise `{ "isExample": true }` for made-up numbers in a clearly invented case, which name no source anywhere. Never present made-up numbers as facts, and never put them on real places. A template that shows no data (sorting, matching, ordering) has no `data`.
 - Labels are short (aim for 40 characters or fewer).
 
