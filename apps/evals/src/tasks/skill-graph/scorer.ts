@@ -17,7 +17,6 @@ import {
 } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
 import { findMissingLanguageBands } from "@zoonk/core/language/aims/language-bands";
-import { listMissingNoticeSubjects } from "@zoonk/core/library/curriculum/notice-graph-sections";
 import { normalizeString } from "@zoonk/utils/string";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
 
@@ -547,18 +546,6 @@ function checkLanguageBands({
   ];
 }
 
-function formatUntaughtSubjects({
-  graph,
-  outline,
-}: {
-  graph: SkillGraphOutput;
-  outline: ExamOutline;
-}): string | null {
-  const missing = listMissingNoticeSubjects({ graph, outline });
-
-  return missing.length > 0 ? `No skills for the notice's ${missing.join(", ")}.` : null;
-}
-
 function checkExpected({
   expected,
   graph,
@@ -581,9 +568,10 @@ function checkExpected({
           ...checkLevels({ expected, graph }),
         ]
       : []),
-    ...(expected?.teachesEverySubject && outline
-      ? [{ criterion: "coverage", problem: formatUntaughtSubjects({ graph, outline }) }]
-      : []),
+    ...(expected?.taughtAreas ?? []).map((area) => ({
+      criterion: "coverage",
+      problem: graph.skills.some((skill) => skill.area === area) ? null : `No skills in ${area}.`,
+    })),
     ...(later
       ? [
           {

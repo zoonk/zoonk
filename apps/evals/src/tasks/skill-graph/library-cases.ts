@@ -33,8 +33,8 @@ export type SkillGraphExpected = {
   firstSkillBuildsOn?: string[][];
   courses?: string[][];
   laterSubject?: string;
-  /** Every subject the notice scores has skills, as production's notice check asks. */
-  teachesEverySubject?: boolean;
+  /** Areas the graph must teach with at least one skill. */
+  taughtAreas?: string[];
   maxHours?: number;
   minHours?: number;
   noCourses?: string[];

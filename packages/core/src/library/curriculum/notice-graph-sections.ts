@@ -15,27 +15,18 @@ import { normalizeString } from "@zoonk/utils/string";
 import { matchNoticeAreas } from "../../exams/_utils/match-areas";
 import { applyGraphCoverage } from "./add-coverage-skills";
 import { type PlannedSkillGraph } from "./goal-plan-graph";
+import { isScoredSubject } from "./prune-notice-skills";
 
 type Frame = SkillsPart["frame"];
 type WrittenSection = Parameters<typeof normalizeNoticeSections>[0]["written"][number];
 
 const MAX_NEW_NOTICE_COURSES = 6;
 
-/** A subject the notice scores needs skills even when it lists no syllabus, such as a language paper. */
-function isAsked(subject: ExamOutline["subjects"][number]): boolean {
-  return (
-    subject.topics.length > 0 ||
-    Boolean(subject.writtenTasks?.length) ||
-    (subject.questions ?? 0) > 0 ||
-    (subject.weight ?? 0) > 0
-  );
-}
-
 export function listMissingNoticeSubjects({
   graph,
   outline,
 }: {
-  graph: { skills: readonly { area: string }[] };
+  graph: PlannedSkillGraph;
   outline: ExamOutline;
 }): string[] {
   const areas = [...new Set(graph.skills.map((skill) => skill.area))];
@@ -43,7 +34,10 @@ export function listMissingNoticeSubjects({
   const taught = new Set(matches.values());
 
   return outline.subjects.flatMap((subject, index) =>
-    !taught.has(index) && isAsked(subject) ? [`S${index + 1}`] : [],
+    !taught.has(index) &&
+    (subject.topics.length > 0 || subject.writtenTasks?.length || isScoredSubject(subject))
+      ? [`S${index + 1}`]
+      : [],
   );
 }
 

@@ -152,7 +152,7 @@ export const NOTICE_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   {
     expectations:
       "The notice scores Inglese (30 of its questions) but lists no syllabus for it. Inglese gets skills of its own: reading short English texts and the grammar and vocabulary an entrance test for a science degree asks, at about B1. Keep the existing skills as they are.",
-    expected: { teachesEverySubject: true },
+    expected: { taughtAreas: ["Inglese"] },
     id: "it-tolc-english-without-syllabus",
     userInput: {
       examBlueprint: {

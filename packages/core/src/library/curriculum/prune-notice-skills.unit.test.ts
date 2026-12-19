@@ -69,15 +69,20 @@ describe(findOutsideNoticeSkills, () => {
     expect(findOutsideNoticeSkills({ skills, subjects })).toStrictEqual(["0", "1", "2", "3"]);
   });
 
-  it("keeps a subject the notice scores without a syllabus", () => {
-    const withLanguagePaper = [...subjects, { name: "English", topics: [] }];
+  it("keeps a subject the notice scores without a syllabus, not one it only names", () => {
+    const withPapers = [
+      ...subjects,
+      { name: "English", questions: 30, topics: [] },
+      { name: "Dance history", questions: null, topics: [], weight: null },
+    ];
 
     const skills = [
       { area: "Public Finance", id: "budget", topics: ["Budget laws"] },
       { area: "English", id: "reading", prerequisites: ["grammar"], topics: [] },
       { area: "English", id: "grammar", topics: [] },
+      { area: "Dance history", id: "dance", topics: [] },
     ];
 
-    expect(findOutsideNoticeSkills({ skills, subjects: withLanguagePaper })).toStrictEqual([]);
+    expect(findOutsideNoticeSkills({ skills, subjects: withPapers })).toStrictEqual(["dance"]);
   });
 });
