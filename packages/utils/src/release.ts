@@ -1,4 +1,5 @@
 import { MS_PER_MINUTE, MS_PER_SECOND } from "./date";
+import { API_URL } from "./url";
 
 const RELEASE_PATH = "/api/release";
 
@@ -112,10 +113,16 @@ function checkOnReturn() {
   }
 }
 
+/** The app's own writes and the API's, such as a spoken answer's recording on its way. */
 function isWrite(input: RequestInfo | URL, init: RequestInit | undefined) {
   const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
-  const url = new URL(input instanceof Request ? input.url : input, location.href);
-  return method !== "GET" && method !== "HEAD" && url.origin === location.origin;
+  const { origin } = new URL(input instanceof Request ? input.url : input, location.href);
+
+  return (
+    method !== "GET" &&
+    method !== "HEAD" &&
+    (origin === location.origin || origin === new URL(API_URL).origin)
+  );
 }
 
 async function sendWrite(request: Promise<Response>): Promise<Response> {

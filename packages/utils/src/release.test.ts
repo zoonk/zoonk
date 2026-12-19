@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { API_URL } from "./url";
 
 const OWN = "dpl_open_tab";
 const LIVE = "dpl_live";
@@ -75,8 +76,8 @@ async function openTab({
       listeners.get("visibilitychange")?.forEach((listener) => listener());
       await settle();
     },
-    save: async () => {
-      await globalThis.fetch("/en/learn/lesson", { method: "POST" });
+    save: async (url = "/en/learn/lesson") => {
+      await globalThis.fetch(url, { method: "POST" });
       await settle();
     },
   };
@@ -129,12 +130,12 @@ describe("an open tab after a release", () => {
     expect(tab.reload).toHaveBeenCalledOnce();
   });
 
-  it("waits for an answer still on its way before it reloads", async () => {
+  it("waits for an answer still on its way to the API before it reloads", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const answer = Promise.withResolvers<number>();
     const tab = await openTab({ served: LIVE, write: answer.promise });
 
-    const saving = tab.save();
+    const saving = tab.save(`${API_URL}/v1/spoken-answers`);
     vi.advanceTimersByTime(60_000);
     await tab.returnToTab();
 
