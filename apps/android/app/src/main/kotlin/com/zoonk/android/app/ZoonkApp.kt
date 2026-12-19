@@ -19,10 +19,12 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -64,6 +66,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -74,6 +77,8 @@ import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -134,6 +139,7 @@ import com.zoonk.android.ui.components.LocalNotFoundSearch
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.NotFoundSearch
 import com.zoonk.android.ui.components.PrivatePictures
+import com.zoonk.android.ui.components.Skeleton
 import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.fadingVerticalScroll
@@ -165,7 +171,6 @@ fun ZoonkApp(
 ) {
     val access = app.learnerAccess.collectAsStateWithLifecycle()
     val summary by app.learnerSummary.summary.collectShown()
-    val rememberedBuddy by app.rememberedBuddy.collectAsStateWithLifecycle()
     val entryProvider = remember(app, navigator) { gatedEntries(appEntries(app, navigator), access, app, navigator) }
     val session by app.sessions.state.collectAsStateWithLifecycle()
     var shown by rememberSaveable(stateSaver = ShownLearner.Saver) { mutableStateOf(ShownLearner()) }
@@ -231,7 +236,6 @@ fun ZoonkApp(
                 entryProvider,
                 sendFeedback::open,
                 summary = summary.value.takeIf { signedIn },
-                rememberedBuddy = rememberedBuddy,
                 visitor = visitor,
                 snackbarHostState = snackbars,
             )
@@ -319,7 +323,6 @@ fun AppShell(
     onSendFeedback: () -> Unit,
     modifier: Modifier = Modifier,
     summary: LearnerSummary? = null,
-    rememberedBuddy: LearnerSummaryBuddy? = null,
     visitor: Boolean = false,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -348,7 +351,7 @@ fun AppShell(
         Surface(modifier = modifier.layoutAppFrame()) {
             NavigationSuiteScaffoldLayout(
                 navigationSuite = {
-                    AppNavigationSuite(navigator, navigationSuiteType, summary, summary?.buddy ?: rememberedBuddy, visitor, onSendFeedback)
+                    AppNavigationSuite(navigator, navigationSuiteType, summary, visitor, onSendFeedback)
                 },
                 navigationSuiteType = navigationSuiteType,
             ) {
@@ -553,11 +556,12 @@ private fun AppNavigationSuite(
     navigator: AppNavigator,
     navigationSuiteType: NavigationSuiteType,
     summary: LearnerSummary?,
-    buddy: LearnerSummaryBuddy?,
     visitor: Boolean,
     onSendFeedback: () -> Unit,
 ) {
     val route = navigator.currentRoute
+    val buddy = summary?.buddy
+    val pendingBuddy = buddy == null && !visitor
     val missions = buddyTabMissions(summary?.missions)
     val search = LocalAppSearch.current
     val searchLabel = stringResource(R.string.navigation_search)
@@ -578,9 +582,9 @@ private fun AppNavigationSuite(
                         NavigationBarItem(
                             selected = isSelected,
                             onClick = { navigator.select(tab) },
-                            icon = { TabIcon(tab, isSelected, buddy, summary?.missions) },
+                            icon = { TabIcon(tab, isSelected, buddy, summary?.missions, pendingBuddy) },
                             modifier = Modifier.missionsState(tab, missions),
-                            label = { WholeWordsText(labels[index], labelStyle) },
+                            label = { TabTitle(tab, labels[index], pendingBuddy) { WholeWordsText(labels[index], labelStyle) } },
                         )
                     }
 
@@ -606,9 +610,9 @@ private fun AppNavigationSuite(
                     NavigationRailItem(
                         selected = isSelected,
                         onClick = { navigator.select(tab) },
-                        icon = { TabIcon(tab, isSelected, buddy, summary?.missions) },
+                        icon = { TabIcon(tab, isSelected, buddy, summary?.missions, pendingBuddy) },
                         modifier = Modifier.missionsState(tab, missions),
-                        label = { WholeWordsText(labels[index], labelStyle) },
+                        label = { TabTitle(tab, labels[index], pendingBuddy) { WholeWordsText(labels[index], labelStyle) } },
                     )
                 }
 
@@ -645,7 +649,8 @@ private fun AppNavigationSuite(
                             val isSelected = tab == navigator.selectedTab && !isShowingOwnPage
                             DrawerItem(
                                 label = tab.title(buddy),
-                                icon = { TabIcon(tab, isSelected, buddy, summary?.missions) },
+                                pending = tab == AppTab.Buddy && pendingBuddy,
+                                icon = { TabIcon(tab, isSelected, buddy, summary?.missions, pendingBuddy) },
                                 selected = isSelected,
                                 badge = null,
                                 modifier = Modifier.missionsState(tab, missions),
@@ -728,7 +733,13 @@ private fun DrawerLearnerPlaces(
         val belt = summary?.level?.takeIf { page == StatsPage.Level }?.let { Belt.fromKey(it.color.value) }
         DrawerItem(
             stringResource(page.label),
-            { if (belt != null) BeltMark(belt, Modifier.width(24.dp)) else NavigationIcon(page.icon.drawable(isSelected)) },
+            {
+                when {
+                    belt != null -> BeltMark(belt, Modifier.width(24.dp))
+                    page == StatsPage.Level && summary == null -> Skeleton(Modifier.size(24.dp), RoundedCornerShape(4.dp))
+                    else -> NavigationIcon(page.icon.drawable(isSelected))
+                }
+            },
             isSelected,
             null,
         ) {
@@ -757,10 +768,11 @@ private fun DrawerItem(
     selected: Boolean,
     badge: String?,
     modifier: Modifier = Modifier,
+    pending: Boolean = false,
     onClick: () -> Unit,
 ) {
     NavigationDrawerItem(
-        label = { NavigationLabel(label) },
+        label = { PendingTitle(label, pending) { NavigationLabel(label) } },
         selected = selected,
         onClick = onClick,
         icon = { NavigationMark(icon) },
@@ -821,11 +833,11 @@ private fun NavigationLabel(label: String) {
     WholeWordsText(label, LocalTextStyle.current, Modifier.layoutPart(LayoutPart.NAVIGATION, LayoutPart.Part.Label))
 }
 
-/** The buddy's tab carries the name the learner gave it. */
+/** The buddy's tab carries the name the learner gave it; until the summary says it, the tab's own name, for TalkBack. */
 @Composable
 private fun AppTab.title(buddy: LearnerSummaryBuddy?): String {
-    if (this != AppTab.Buddy) return stringResource(label)
-    return buddyName(buddy?.kind?.let { BuddyKind.of(it.value) } ?: BuddyKind.Zu, buddy?.name)
+    if (this != AppTab.Buddy || buddy == null) return stringResource(label)
+    return buddyName(BuddyKind.of(buddy.kind.value), buddy.name)
 }
 
 /** Pages main's phone tab bar marks no tab for: a page the sidebar lists on its own, settings and the catalog. */
@@ -875,15 +887,43 @@ private fun StudyPlace.isListed(
 
 private fun PlaceIcon.drawable(selected: Boolean) = if (selected) selectedIcon else icon
 
-/** The buddy's tab wears the learner's buddy: the summary's, or until it arrives the one the tab drew last. */
+/** The buddy's tab wears the learner's buddy, and holds its room with a placeholder until the summary says which, as main does. */
 @Composable
 private fun TabIcon(
     tab: AppTab,
     selected: Boolean,
     buddy: LearnerSummaryBuddy?,
     missions: LearnerSummaryMissions?,
+    pending: Boolean,
 ) {
-    if (tab == AppTab.Buddy && buddy != null) BuddyTabIcon(buddy, missions) else NavigationIcon(tab.icon.drawable(selected))
+    when {
+        tab == AppTab.Buddy && buddy != null -> BuddyTabIcon(buddy, missions)
+        tab == AppTab.Buddy && pending -> Skeleton(Modifier.size(24.dp), CircleShape)
+        else -> NavigationIcon(tab.icon.drawable(selected))
+    }
+}
+
+@Composable
+private fun TabTitle(
+    tab: AppTab,
+    label: String,
+    pendingBuddy: Boolean,
+    content: @Composable () -> Unit,
+) = PendingTitle(label, tab == AppTab.Buddy && pendingBuddy, content)
+
+/** The title's room, with its words hidden under a placeholder; TalkBack still reads [label]. */
+@Composable
+private fun PendingTitle(
+    label: String,
+    pending: Boolean,
+    content: @Composable () -> Unit,
+) {
+    if (!pending) return content()
+
+    Box(Modifier.clearAndSetSemantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+        Box(Modifier.alpha(0f)) { content() }
+        Skeleton(Modifier.matchParentSize().padding(vertical = 3.dp), RoundedCornerShape(4.dp))
+    }
 }
 
 /** Material's items hide their icon from TalkBack, so the item itself says the missions after its name, as main does. */
