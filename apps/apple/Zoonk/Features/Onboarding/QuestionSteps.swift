@@ -1473,11 +1473,14 @@ private struct ExamChoiceQuestion: View {
   }
 
   private func submit() {
+    let chosen = choices.compactMap { choice -> [String: Any]? in
+      let subjects = choice.options.map(\.name).filter((picks[choice.group] ?? []).contains)
+      return subjects.isEmpty ? nil : ["group": choice.group, "subjects": subjects]
+    }
+
+    // A screen Back reopens after research left the exam no choice has nothing to pick.
     onAnswer([
-      "choices": choices.compactMap { choice -> [String: Any]? in
-        let subjects = choice.options.map(\.name).filter((picks[choice.group] ?? []).contains)
-        return subjects.isEmpty ? nil : ["group": choice.group, "subjects": subjects]
-      },
+      "choices": chosen.isEmpty ? NSNull() : chosen,
       "question": "examChoice",
       "timeZone": TimeZone.current.identifier,
     ])

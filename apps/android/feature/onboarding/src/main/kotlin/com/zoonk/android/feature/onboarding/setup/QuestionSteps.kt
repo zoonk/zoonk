@@ -848,11 +848,21 @@ internal fun ColumnScope.ExamChoiceStep(
     // One choice that makes up the whole exam is the screen's question, with the buddy saying why.
     val asked = choices.singleOrNull()?.takeIf { it.required }
     val answer = { picked: Map<String, List<String>> ->
+        val chosen =
+            choices.mapNotNull { choice ->
+                val names = picked[choice.group].orEmpty()
+                choice.options
+                    .map { it.name }
+                    .filter { it in names }
+                    .takeIf { it.isNotEmpty() }
+                    ?.let { ExamChoicePick(choice.group, it) }
+            }
         onAnswer(
             PathOnboardingAnswerInput.PathOnboardingAnswerInputExamChoiceValue(
                 PathOnboardingAnswerInputExamChoice(
                     PathOnboardingAnswerInputExamChoice.Question.EXAM_CHOICE,
-                    choices = choices.mapNotNull { choice -> picked[choice.group]?.let { ExamChoicePick(choice.group, it) } },
+                    // A screen Back reopens after research left the exam no choice has nothing to pick.
+                    choices = chosen.ifEmpty { null },
                     timeZone = TimeZone.getDefault().id,
                 ),
             ),
