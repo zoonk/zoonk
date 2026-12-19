@@ -76,8 +76,8 @@ function decideStart(ledger: UsageLedger) {
 }
 
 describe("the window", () => {
-  it("refuses exactly at 20 in the window, and availableAt is the first instant a start is allowed", () => {
-    fc.assert(
+  it("refuses exactly at 20 in the window, and availableAt is the first instant a start is allowed", async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.integer({ max: 5 * MS_PER_DAY, min: -40 * MS_PER_DAY }), { maxLength: 60 }),
         (offsets) => {

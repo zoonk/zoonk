@@ -73,14 +73,14 @@ describe("profile steps", () => {
 });
 
 describe("profile statements", () => {
-  it("preserves favorites order and deduplicates every supported separator", () => {
+  it("preserves favorites order and deduplicates every supported separator", async () => {
     expect(splitProfileFavorites(" Star Trek; Fringe、STAR TREK，Dragon Ball\n ")).toStrictEqual([
       "Star Trek",
       "Fringe",
       "Dragon Ball",
     ]);
 
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(fc.string()), (items) => {
         const result = splitProfileFavorites(items.join(";"));
 

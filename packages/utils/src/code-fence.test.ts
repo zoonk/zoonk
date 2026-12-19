@@ -95,10 +95,10 @@ describe(editProse, () => {
     ).toBe("a função `f`, veja");
   });
 
-  it("keeps any text whole when the edit changes nothing", () => {
+  it("keeps any text whole when the edit changes nothing", async () => {
     const pieces = constantFrom("a", " ", "`", "```", "~~~", "\n", "\r\n", "—");
 
-    assert(
+    await assert(
       property(string({ maxLength: 16, unit: pieces }), (text) => {
         expect(editProse(text, (prose) => prose)).toBe(text);
       }),

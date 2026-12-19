@@ -6,7 +6,7 @@
   "code-common-lisp-8ec55299103c",
   "code-cpp-a7a48ad5d2a2",
   "code-csharp-605ac4dd6e24",
-  "code-dart-6e458525515f",
+  "code-dart-f9b3efce53aa",
   "code-elixir-7b5508db5941",
   "code-erlang-107c109ec21a",
   "code-fortran-d22ce3a1bff2",
@@ -27,6 +27,6 @@
   "code-ruby-326a53483584",
   "code-rust-8d731e601551",
   "code-scala-0e741715f54f",
-  "code-swift-35e8149d74db",
-  "code-typescript-6836b56bb3af"
+  "code-swift-0826d7da8884",
+  "code-typescript-39ffc1578e91"
 ]

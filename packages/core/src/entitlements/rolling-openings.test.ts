@@ -95,8 +95,8 @@ function mapClaims(lessons: number): BundleClaim[] {
 }
 
 describe("rolling request openings", () => {
-  it("admits each random chapter request at its promised instant, and not one millisecond before", () => {
-    fc.assert(
+  it("admits each random chapter request at its promised instant, and not one millisecond before", async () => {
+    await fc.assert(
       fc.property(ages, ages, fc.integer({ max: 20, min: 1 }), (lessonAges, mapAges, size) => {
         const rows = [
           ...lessonAges.map((at) => usageRow("lessonStart", at)),
@@ -125,8 +125,8 @@ describe("rolling request openings", () => {
     );
   });
 
-  it("admits random Plus chapters when all unprepared lessons clear fair use", () => {
-    fc.assert(
+  it("admits random Plus chapters when all unprepared lessons clear fair use", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ max: 210, min: 190 }),
         fc.integer({ max: 20, min: 1 }),
@@ -183,7 +183,7 @@ describe("rolling request openings", () => {
     );
   });
 
-  it("gives calls the same earliest date in allowance and refusal for random seconds and money histories", () => {
+  it("gives calls the same earliest date in allowance and refusal for random seconds and money histories", async () => {
     const seconds = fc.array(fc.record({ age, amount: fc.integer({ max: 600, min: 1 }) }), {
       maxLength: 30,
     });
@@ -193,7 +193,7 @@ describe("rolling request openings", () => {
       { maxLength: 20 },
     );
 
-    fc.assert(
+    await fc.assert(
       fc.property(
         seconds,
         money,
@@ -257,59 +257,62 @@ describe("rolling request openings", () => {
           : [];
       }),
     ),
-  )("reports the later daily or rolling cap for $tier $kind", ({ kind, tier, day, rolling }) => {
-    fc.assert(
-      fc.property(
-        fc.integer({ max: 2 * MS_PER_DAY, min: 1 }),
-        fc.integer({ max: 5, min: 0 }),
-        (delay, over) => {
-          const now = NOW;
-          const oldAt = new Date(now.getTime() - USAGE_WINDOW_MS + delay);
+  )(
+    "reports the later daily or rolling cap for $tier $kind",
+    async ({ kind, tier, day, rolling }) => {
+      await fc.assert(
+        fc.property(
+          fc.integer({ max: 2 * MS_PER_DAY, min: 1 }),
+          fc.integer({ max: 5, min: 0 }),
+          (delay, over) => {
+            const now = NOW;
+            const oldAt = new Date(now.getTime() - USAGE_WINDOW_MS + delay);
 
-          const rows =
-            kind === "conversation"
-              ? [
-                  usageRow(kind, 0, day),
-                  { at: oldAt, cost: 0, kind, seconds: rolling - day + over },
-                ]
-              : [
-                  ...Array.from({ length: day }, () => usageRow(kind, 0)),
-                  ...Array.from({ length: rolling - day + over }, () => ({
-                    at: oldAt,
-                    cost: 0,
-                    kind,
-                    seconds: 0,
-                  })),
-                ];
+            const rows =
+              kind === "conversation"
+                ? [
+                    usageRow(kind, 0, day),
+                    { at: oldAt, cost: 0, kind, seconds: rolling - day + over },
+                  ]
+                : [
+                    ...Array.from({ length: day }, () => usageRow(kind, 0)),
+                    ...Array.from({ length: rolling - day + over }, () => ({
+                      at: oldAt,
+                      cost: 0,
+                      kind,
+                      seconds: 0,
+                    })),
+                  ];
 
-          const decide = (at: Date) =>
-            evaluateUsage({
-              costMicros: 0,
-              counts: getUsageCounts(totalsAt(rows, [], at), kind),
-              generated: false,
-              kind,
-              now: at,
-              tier,
+            const decide = (at: Date) =>
+              evaluateUsage({
+                costMicros: 0,
+                counts: getUsageCounts(totalsAt(rows, [], at), kind),
+                generated: false,
+                kind,
+                now: at,
+                tier,
+              });
+
+            const first = decide(now);
+            const availableAt = new Date(now.getTime() + Math.max(delay, MS_PER_DAY / 2));
+
+            expect(first).toMatchObject({
+              limit: { availableAt, period: delay >= MS_PER_DAY / 2 ? "rolling30Days" : "day" },
+              status: "limitReached",
             });
 
-          const first = decide(now);
-          const availableAt = new Date(now.getTime() + Math.max(delay, MS_PER_DAY / 2));
+            expect(decide(availableAt)).toStrictEqual({ status: "allowed" });
+            expect(decide(new Date(availableAt.getTime() - 1)).status).toBe("limitReached");
+          },
+        ),
+        { numRuns: 100 },
+      );
+    },
+  );
 
-          expect(first).toMatchObject({
-            limit: { availableAt, period: delay >= MS_PER_DAY / 2 ? "rolling30Days" : "day" },
-            status: "limitReached",
-          });
-
-          expect(decide(availableAt)).toStrictEqual({ status: "allowed" });
-          expect(decide(new Date(availableAt.getTime() - 1)).status).toBe("limitReached");
-        },
-      ),
-      { numRuns: 100 },
-    );
-  });
-
-  it("does not hide a later rolling call-money opening behind daily time for random histories", () => {
-    fc.assert(
+  it("does not hide a later rolling call-money opening behind daily time for random histories", async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom("free" as const, "plus" as const),
         fc.integer({ max: 2 * MS_PER_DAY, min: 1 }),
@@ -359,7 +362,7 @@ describe("rolling request openings", () => {
     );
   });
 
-  it("does not date a goal opening when followed goals still require learner action", () => {
+  it("does not date a goal opening when followed goals still require learner action", async () => {
     const kinds = [
       "goal",
       "explanation",
@@ -370,7 +373,7 @@ describe("rolling request openings", () => {
       "assist",
     ] as const;
 
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.constantFrom(...kinds),
         age,

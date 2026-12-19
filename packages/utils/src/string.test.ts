@@ -366,7 +366,7 @@ describe(createEmDashReplacer, () => {
     expect(replacer.end()).toBe("");
   });
 
-  it("reads any text as the whole text would, wherever the stream cuts it", () => {
+  it("reads any text as the whole text would, wherever the stream cuts it", async () => {
     const pieces = constantFrom(
       "a",
       " ",
@@ -382,7 +382,7 @@ describe(createEmDashReplacer, () => {
       "\\",
     );
 
-    assert(
+    await assert(
       property(
         string({ maxLength: 16, unit: pieces }),
         nat({ max: 64 }),

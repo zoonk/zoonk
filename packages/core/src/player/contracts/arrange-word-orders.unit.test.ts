@@ -10,8 +10,8 @@ import {
 const ITALIAN = "Quando pioveva l'autobus è arrivato";
 
 describe(keepOtherArrangeOrders, () => {
-  it("never splits a joined candidate word into spaced bank tiles", () => {
-    fc.assert(
+  it("never splits a joined candidate word into spaced bank tiles", async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom("reading" as const, "listening" as const),
         fc.array(fc.stringMatching(/^[a-z]{2,8}$/u), { maxLength: 5, minLength: 2 }),

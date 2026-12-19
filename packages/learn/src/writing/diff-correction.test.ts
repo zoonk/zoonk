@@ -17,8 +17,8 @@ function read(parts: ReturnType<typeof diffCorrection>, without: "right" | "wron
 }
 
 describe(diffCorrection, () => {
-  it("reads back as what was written and as its correction", () => {
-    assert(
+  it("reads back as what was written and as its correction", async () => {
+    await assert(
       property(words, words, (wrote, fixed) => {
         const parts = diffCorrection({ correction: fixed.join(" "), quote: wrote.join(" ") });
 
