@@ -148,7 +148,7 @@ export const goalUnderstandingViewSchema = z
         .optional()
         .meta({
           description:
-            "Why a goal is unclear. An exam lacks a name or subject, a task asks for work to be done, or the goal is vague. Absent on older readings and declined goals.",
+            "Why a goal is unclear. An exam lacks a name or subject, or the goal is vague. Absent on older readings and declined goals.",
         }),
     }),
   ])

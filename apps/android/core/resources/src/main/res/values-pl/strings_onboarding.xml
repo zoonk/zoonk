@@ -308,8 +308,6 @@
   "onboarding_unclear_description": "df76cddad44d1c300b3385c650b29a7443c6314d3faadc78755a2db1bf268b38",
   "onboarding_unclear_exam_description": "76e463dbe1d420c5c349923eec5bbc778ce27a809eb497a43c1b54351dfce4ff",
   "onboarding_unclear_exam_title": "064a6dd76c4823ca4b476ca388ac834335bd5ec55e80b94542a52ddd669b5db5",
-  "onboarding_unclear_task_description": "5db4bc31e7d6db181ff59d926625d5157ae4210c81d6a256ca85028979f111b0",
-  "onboarding_unclear_task_title": "b5bd1789cece64cdb74fd57eec7cee7d71b6454a5f6af2a499010e1f3614237b",
   "onboarding_understanding_title": "ac327d7e0f7b39ce9e9a063b49068d6e1808f4af92af6753522fca7b535f8981",
   "onboarding_understood_free_account_title": "1c70b5eafc57cddc388bfaa7d58ad1ae008102ebe3f5b7fdd70143c6a11f703d",
   "onboarding_understood_locked_line_more": "672c0cd032667ab1906ecde2af0b4a7ae782b3b5d50d4d2ecc2d596860726fdc",
@@ -463,8 +461,6 @@
     <string name="onboarding_unclear_description">Napisz na przykład „mówić po francusku w podróży” lub „zdać egzamin na prawo jazdy”.</string>
     <string name="onboarding_unclear_exam_title">Do jakiego egzaminu się przygotowujesz?</string>
     <string name="onboarding_unclear_exam_description">Dodaj jego nazwę lub zakres, np. „IELTS” albo „sprawdzian z biologii o komórkach”.</string>
-    <string name="onboarding_unclear_task_title">Co chcesz umieć zrobić samodzielnie?</string>
-    <string name="onboarding_unclear_task_description">Możemy Cię nauczyć, jak samodzielnie napisać wypracowanie lub poprawić błąd w kodzie.</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">Tego jeszcze nie uczymy: %1$s</string>
     <string name="onboarding_instrument_description">Już dziś możesz zacząć od podstaw muzyki: czytania nut, rytmu i ćwiczenia słuchu.</string>

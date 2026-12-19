@@ -9567,16 +9567,6 @@ msgid "Which exam are you taking?"
 msgstr "¿Qué examen vas a hacer?"
 
 #: src/onboarding/entry/use-clarification.ts
-msgctxt "b6vwIf"
-msgid "We can teach you how to do it yourself, like writing an essay or fixing a bug."
-msgstr "Podemos enseñarte a hacerlo por tu cuenta, como escribir un ensayo o corregir un error de programación."
-
-#: src/onboarding/entry/use-clarification.ts
-msgctxt "P8ZvXd"
-msgid "What would you like to learn to do?"
-msgstr "¿Qué te gustaría aprender a hacer?"
-
-#: src/onboarding/entry/use-clarification.ts
 msgctxt "mY2D_V"
 msgid "Try something like “speak French on my trip” or “pass my driving test”."
 msgstr "Prueba con algo como «hablar francés en mi viaje» o «aprobar el examen de conducir»."

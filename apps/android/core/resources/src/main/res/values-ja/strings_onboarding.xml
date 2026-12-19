@@ -308,8 +308,6 @@
   "onboarding_unclear_description": "3eef8f77772d438438aade6a47f632af6262258625501c08729a1cced12354a0",
   "onboarding_unclear_exam_description": "f8006460b8453b78d8380d4ae50c346301c89948fa59dfc65d48624a584c4605",
   "onboarding_unclear_exam_title": "d6fb3db2969988bcdf07f9fc07bcfdbf5c15c5e30497d33827c4f7031aeb14c9",
-  "onboarding_unclear_task_description": "72a4aab33da2c236a97fe963039ddf0c0583e234a63f386eb1cf7dc1ad97cf68",
-  "onboarding_unclear_task_title": "ee995003194a3997f124e74737224941a18dc88d3ec80b15a0f3bfd33e48f7dd",
   "onboarding_understanding_title": "82d2ec7ee65659994f0df07c4596ec58939145a8f559e008df5f6f3cf1b1188a",
   "onboarding_understood_free_account_title": "6056c10eb4172f6f121923f702c1c3c7c9528a6504342e1aec0b4ad172ea8512",
   "onboarding_understood_locked_line_more": "7bcc90e936cd0366968af0d2122bef91efbe7c1e3a601a799b3cf09b671c883e",
@@ -460,8 +458,6 @@
     <string name="onboarding_unclear_description">「旅行先でフランス語を話す」「運転免許試験に合格する」などと書いてみてください。</string>
     <string name="onboarding_unclear_exam_title">何の試験を受けますか？</string>
     <string name="onboarding_unclear_exam_description">「IELTS」や「細胞についての生物のテスト」のように、試験名や出題内容を追加してください。</string>
-    <string name="onboarding_unclear_task_title">どんなことができるようになりたいですか？</string>
-    <string name="onboarding_unclear_task_description">作文の書き方やバグの直し方など、自分でできるようにお手伝いします。</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">まだ%1$sは教えられません</string>
     <string name="onboarding_instrument_description">今日から、音符の読み方やリズム、音感を鍛える練習など、音楽の基礎を学べます。</string>

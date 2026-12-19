@@ -308,8 +308,6 @@
   "onboarding_unclear_description": "ffc1de3e8a637dcc2d5a94711be95cb8fa7d4de498e0b0d51fbe12858ec13945",
   "onboarding_unclear_exam_description": "1864ae09002663465413c5049ba818a6eb18f0a7c7ccc395bb126bbd6fc52a17",
   "onboarding_unclear_exam_title": "dffb6eb7908312dc0bb94731740ca37ca977938c3c38966a20156fac47ec2a4b",
-  "onboarding_unclear_task_description": "a503fdcb22e0edc04fc765c463d8c32566b6317441cafce04395dfc55e471176",
-  "onboarding_unclear_task_title": "94879aaf6ea12e33392c2028681113183ec2b492c4d097a8603877ae9652f294",
   "onboarding_understanding_title": "d7adb4154f726d5ea3eecfe0d535013d68664bc1b2002b89ccad3341dcd95a1f",
   "onboarding_understood_free_account_title": "1b81c1742ac9c6ad8144b3a722e966e97820876e7a7921798f88fee9b9e2f0b9",
   "onboarding_understood_locked_line_more": "c7b1a5ed05aad6ff561e33b54683fbf04b0c57d7090b46fdadb7708a2e80dca3",
@@ -460,8 +458,6 @@
     <string name="onboarding_unclear_description">“여행 중에 프랑스어로 대화하기”나 “운전면허 시험에 합격하기”처럼 적어 보세요.</string>
     <string name="onboarding_unclear_exam_title">어떤 시험을 준비하고 있나요?</string>
     <string name="onboarding_unclear_exam_description">“IELTS”나 “세포에 관한 생물 시험”처럼 시험 이름이나 범위를 추가해 주세요.</string>
-    <string name="onboarding_unclear_task_title">어떤 일을 직접 해 보고 싶나요?</string>
-    <string name="onboarding_unclear_task_description">에세이를 쓰거나 코드 오류를 고치는 등 직접 하는 방법을 알려 드릴게요.</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">아직 %1$s을(를) 가르쳐 드릴 수 없어요</string>
     <string name="onboarding_instrument_description">오늘부터 악보 읽기, 리듬 익히기, 음을 듣고 구별하기 같은 음악 기초를 배울 수 있어요.</string>
