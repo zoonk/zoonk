@@ -32,18 +32,8 @@ enum StepKind {
   translation
   alphabet
   summary
-  /// Unused: chapter cases are retired. The release before this one could still write one, so the
-  /// migration that drops the value first retires any lesson whose identity key ends in
-  /// `challenge:<uuid>` the way 20261218224015_retire_chapter_cases does, and removes the
-  /// `challenges` key that release kept in `learning_events.place`.
-  challenge
 
   @@map("LibraryStepKind")
-}
-
-/// Unused.
-enum StepVariantKind {
-  field
 }
 
 enum MediaKind {
@@ -274,8 +264,6 @@ model Step {
   generatedAt        DateTime                @default(now()) @map("generated_at")
   createdAt          DateTime                @default(now()) @map("created_at")
   updatedAt          DateTime                @default(now()) @updatedAt @map("updated_at")
-  variantGenerations StepVariantGeneration[] @ignore
-  variants           StepVariant[]           @ignore
   exampleLines       StepExampleLine[]
   optionPictures     StepOptionPicture[]
   answerExplanations AnswerExplanation[]
@@ -344,41 +332,6 @@ model StepOptionPicture {
   @@id([stepId, optionId])
   @@index([mediaAssetId])
   @@map("library_step_option_pictures")
-}
-
-/// Unused.
-model StepVariantGeneration {
-  id             String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  stepId         String          @map("step_id") @db.Uuid
-  step           Step            @relation(fields: [stepId], references: [id], onDelete: Cascade)
-  kind           StepVariantKind
-  key            String
-  claimedRunIds  String[]        @default([]) @map("claimed_run_ids")
-  heldBackDrafts Json            @default("[]") @map("held_back_drafts")
-
-  @@unique([stepId, kind, key], name: "stepVariantGenerationKey")
-  @@map("step_variant_generations")
-  @@ignore
-}
-
-/// Unused.
-model StepVariant {
-  id              String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  stepId          String          @map("step_id") @db.Uuid
-  step            Step            @relation(fields: [stepId], references: [id], onDelete: Cascade)
-  kind            StepVariantKind
-  key             String
-  contractVersion Int             @default(1) @map("contract_version") @db.SmallInt
-  content         Json
-  model           String
-  promptVersion   String          @map("prompt_version")
-  runId           String          @map("run_id")
-  generatedAt     DateTime        @default(now()) @map("generated_at")
-  createdAt       DateTime        @default(now()) @map("created_at")
-
-  @@unique([stepId, kind, key], name: "stepVariantKey")
-  @@map("step_variants")
-  @@ignore
 }
 
 /// `contextKey` hashes what it was written from, so a change in those facts writes it again. `text`

@@ -1,6 +1,5 @@
 import "server-only";
-import { type FeedbackContentKind } from "@zoonk/core/feedback/contract";
-import { prisma } from "@zoonk/db";
+import { type FeedbackContentKind, prisma } from "@zoonk/db";
 
 type ContentRef = { contentId: string; contentKind: FeedbackContentKind };
 

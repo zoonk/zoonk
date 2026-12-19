@@ -15,8 +15,6 @@ enum ContentFixUnit {
   item
   levelTest          @map("level_test")
   skill
-  /// Unused: no goal gets a quiz deck.
-  warmUp             @map("warm_up")
   source
   mediaAsset         @map("media_asset")
   examBlueprint      @map("exam_blueprint")
