@@ -8,6 +8,7 @@ import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { EXAM_BLUEPRINT_DOCUMENT } from "../identity/_utils/search-documents";
 import { findRankedIds, orderByIds, toTextSearch } from "../identity/_utils/text-search-sql";
+import { isCurrentEdition } from "./blueprint-reading";
 import { type ExamIdentity, buildExamIdentityKey, findExamBlueprintByKey } from "./exam-identity";
 
 /**
@@ -64,16 +65,18 @@ async function inLanguageWhereStored({
   blueprints: ExamBlueprint[];
   language: string;
 }): Promise<ExamBlueprint[]> {
+  const own = getBaseLanguage(language);
+
   const elsewhere = blueprints.filter(
-    (blueprint) => blueprint.language !== language && !blueprint.ownerId,
+    (blueprint) => blueprint.language !== own && !blueprint.ownerId,
   );
 
-  const own =
+  const copies =
     elsewhere.length > 0
       ? await prisma.examBlueprint.findMany({
           where: {
             identityKey: { in: elsewhere.map((blueprint) => blueprint.identityKey) },
-            language,
+            language: own,
             ownerId: null,
             visibility: "public",
           },
@@ -82,7 +85,7 @@ async function inLanguageWhereStored({
 
   const picked = blueprints.map(
     (blueprint) =>
-      (!blueprint.ownerId && own.find((item) => item.identityKey === blueprint.identityKey)) ||
+      (!blueprint.ownerId && copies.find((item) => item.identityKey === blueprint.identityKey)) ||
       blueprint,
   );
 
@@ -132,7 +135,7 @@ export async function searchSameExam({
           lower(trim(coalesce(w.words ->> b.name, b.name)))=lower(trim(${request.name}::text))
           AND lower(trim(coalesce(w.words ->> b.role, b.role, '')))=lower(trim(${request.role ?? ""}::text))
         ))
-      ORDER BY b.language=${request.language} DESC, b.updated_at DESC, b.id LIMIT 1`;
+      ORDER BY b.language=${getBaseLanguage(request.language)} DESC, b.updated_at DESC, b.id LIMIT 1`;
 
     if (match) {
       const blueprint = await prisma.examBlueprint.findUnique({ where: { id: match.id } });
@@ -154,19 +157,52 @@ export async function searchSameExam({
   return { candidates, request, status: "undecided" };
 }
 
-export async function findSameExam(input: {
+/**
+ * The copy of the same exam that the goal already reads, in another language, while it's current:
+ * onboarding drew the goal's screens from it, and another copy's names would make their answers
+ * fail.
+ */
+async function keepLinkedCopy({
+  blueprint,
+  linkedBlueprintId,
+}: {
+  blueprint: ExamBlueprint | null;
+  linkedBlueprintId: string | null;
+}): Promise<ExamBlueprint | null> {
+  if (!blueprint || blueprint.ownerId || !linkedBlueprintId || linkedBlueprintId === blueprint.id) {
+    return blueprint;
+  }
+
+  const linked = await prisma.examBlueprint.findUnique({ where: { id: linkedBlueprintId } });
+
+  const isSameExam =
+    linked?.identityKey === blueprint.identityKey &&
+    !linked.ownerId &&
+    linked.visibility === "public" &&
+    isCurrentEdition({ blueprint: linked, now: new Date() });
+
+  return isSameExam ? linked : blueprint;
+}
+
+/** `linkedBlueprintId` is the notice the goal reads now, which it keeps when it's another copy of the match. */
+export async function findSameExam({
+  linkedBlueprintId = null,
+  ...input
+}: {
   contentCountry: string | null;
+  linkedBlueprintId?: string | null;
   request: ExamRequest;
   searchTerms: string[];
 }): Promise<ExamBlueprint | null> {
   const search = await searchSameExam(input);
 
   if (search.status === "settled") {
-    return search.blueprint;
+    return keepLinkedCopy({ blueprint: search.blueprint, linkedBlueprintId });
   }
 
   const { candidates, request } = search;
   const match = await decideExamIdentity({ candidates, request });
+  const blueprint = candidates.find((candidate) => candidate.id === match?.id) ?? null;
 
-  return candidates.find((candidate) => candidate.id === match?.id) ?? null;
+  return keepLinkedCopy({ blueprint, linkedBlueprintId });
 }

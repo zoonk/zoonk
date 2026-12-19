@@ -25,6 +25,8 @@ export type ResearchGoal = {
   awaitingCountry: boolean;
   contentCountry: string | null;
   details: string;
+  /** The notice the goal reads now, such as the one onboarding found. */
+  examBlueprintId: string | null;
   id: string;
   kind: GoalKind;
   language: string;
