@@ -24,6 +24,18 @@ function button(name: string | RegExp) {
 }
 
 describe("Hands-on practice", () => {
+  it("shows how much of each active job is finished as the days advance", async () => {
+    const content = activityContentSchema.parse(activityContentFixtures.board);
+    renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });
+    await button(/^Start/u).click();
+    await button(/^Advance one day/u).click();
+
+    const progress = page.getByRole("progressbar", { name: "Invitations" });
+
+    await expect.element(progress).toBeVisible();
+    await expect.element(progress).toHaveAttribute("aria-valuenow", "0.25");
+  });
+
   it("lets the learner move a placed card even after filling the board", async () => {
     const content = activityContentSchema.parse(engineModeFixtures.board.place);
     renderLessonPlayer({ lesson: buildLesson([activityStep({ content })]) });

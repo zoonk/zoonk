@@ -47,7 +47,13 @@ function CardFace({ card }: { card: Card }) {
       </span>
       {state && <span className="text-muted-foreground">{state}</span>}
       {progress !== undefined && progress > 0 && progress < 1 && (
-        <ProgressRoot locale={locale} value={progress} max={1} aria-label={label}>
+        <ProgressRoot
+          className="w-full"
+          locale={locale}
+          value={progress}
+          max={1}
+          aria-label={label}
+        >
           <ProgressTrack className="bg-muted-foreground/20 h-1">
             <ProgressIndicator className="bg-foreground/70" />
           </ProgressTrack>
