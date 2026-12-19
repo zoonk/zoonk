@@ -115,26 +115,13 @@ struct RefusalMiddleware: ClientMiddleware {
 }
 
 extension DecodingError {
-  /// Never the value the decoder met, which can carry what a learner wrote.
-  fileprivate var reason: String {
-    switch self {
-    case .keyNotFound(let key, let context):
-      "\(key.stringValue) is missing at \(context.answerPath)"
-    case .valueNotFound(let type, let context):
-      "\(type) is null at \(context.answerPath)"
-    case .typeMismatch(let type, let context):
-      "not a \(type) at \(context.answerPath)"
-    case .dataCorrupted(let context):
-      "an unreadable value at \(context.answerPath)"
-    @unknown default:
-      String(describing: type(of: self))
+  /// Only the field the contract names: a path can hold an answer's own keys, and a message its
+  /// values, which can carry what a learner wrote.
+  fileprivate var reason: String? {
+    guard case .keyNotFound(let key, _) = self else {
+      return nil
     }
-  }
-}
 
-extension DecodingError.Context {
-  /// As Android's decoder writes it: `$.summary.goals[0]`.
-  fileprivate var answerPath: String {
-    "$" + codingPath.map { key in key.intValue.map { "[\($0)]" } ?? ".\(key.stringValue)" }.joined()
+    return "missing \(key.stringValue)"
   }
 }

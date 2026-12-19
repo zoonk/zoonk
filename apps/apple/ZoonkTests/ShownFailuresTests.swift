@@ -75,7 +75,6 @@ final class ShownFailuresTests: XCTestCase {
     }
     let failures = FailedRequests()
 
-    failures.heard(failure(#"{"title":"Ana's private note"}"#))
     failures.heard(failure(#"{"goals":[{"kind":"Ana's private note"}]}"#))
     _ = try await answer(500, "Internal Server Error", through: failures)
     failures.heard(
@@ -91,15 +90,12 @@ final class ShownFailuresTests: XCTestCase {
     XCTAssertEqual(
       failures.take(),
       [
+        FailedRequest(operation: "getCurrentUserSummary", cause: "DecodingError"),
         FailedRequest(
-          operation: "getCurrentUserSummary", cause: "DecodingError",
-          reason: "an unreadable value at $.goals[0].kind"),
-        FailedRequest(
-          operation: "updateCurrentUserLearningProfile", status: 500, cause: "DecodingError",
-          reason: "an unreadable value at $"),
+          operation: "updateCurrentUserLearningProfile", status: 500, cause: "DecodingError"),
       ])
     failures.heard(failure(#"{"title":"Ana's private note"}"#))
-    XCTAssertEqual(failures.take().map(\.reason), ["goals is missing at $"])
+    XCTAssertEqual(failures.take().map(\.reason), ["missing goals"])
   }
 
   private func answer(
