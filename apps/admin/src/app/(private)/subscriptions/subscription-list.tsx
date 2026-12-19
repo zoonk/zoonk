@@ -9,6 +9,7 @@ import { AdminPagination } from "@/components/pagination";
 import { type AdminSubscription, listSubscriptions } from "@/data/subscriptions/list-subscriptions";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
+import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import {
   type SubscriptionFilter,
@@ -39,26 +40,32 @@ export async function SubscriptionList({
   searchParams: PageProps<"/subscriptions">["searchParams"];
 }) {
   const params = await searchParams;
-  const { limit, offset, page } = parseSearchParams(params);
+  const { limit, page } = parseSearchParams(params);
   const filter = parseSubscriptionFilter(params.status);
 
-  return <CachedSubscriptionList filter={filter} limit={limit} offset={offset} page={page} />;
+  return <CachedSubscriptionList filter={filter} limit={limit} page={page} />;
 }
 
 async function CachedSubscriptionList({
   filter,
   limit,
-  offset,
   page,
 }: {
   filter: SubscriptionFilter;
   limit: number;
-  offset: number;
   page: number;
 }) {
   "use cache: private";
 
-  const { subscriptions, total } = await listSubscriptions({ filter, limit, offset });
+  const {
+    subscriptions,
+    page: shownPage,
+    totalPages,
+  } = await loadAdminPage({
+    limit,
+    load: ({ offset }) => listSubscriptions({ filter, limit, offset }),
+    page,
+  });
 
   return (
     <>
@@ -79,9 +86,9 @@ async function CachedSubscriptionList({
       <AdminPagination
         basePath="/subscriptions"
         limit={limit}
-        page={page}
+        page={shownPage}
         queryParams={{ status: filter === "all" ? undefined : filter }}
-        totalPages={Math.ceil(total / limit)}
+        totalPages={totalPages}
       />
     </>
   );

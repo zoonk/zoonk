@@ -6,6 +6,7 @@ import {
 } from "@/components/admin-table-columns";
 import { AdminPagination } from "@/components/pagination";
 import { listSources } from "@/data/sources/list-sources";
+import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { type LibraryVisibility, type SourceKind } from "@zoonk/db";
 import { parseSourceListFilters } from "./_utils/source-list-params";
@@ -22,14 +23,13 @@ const SOURCE_COLUMNS: AdminTableColumn[] = [
 /** Resolves the URL into primitive filters so each list state is its own cache entry. */
 export async function SourceList({ searchParams }: Pick<PageProps<"/sources">, "searchParams">) {
   const params = await searchParams;
-  const { limit, offset, page } = parseSearchParams(params);
+  const { limit, page } = parseSearchParams(params);
   const filters = parseSourceListFilters(params);
 
   return (
     <CachedSourceList
       kind={filters.kind}
       limit={limit}
-      offset={offset}
       page={page}
       search={filters.search}
       visibility={filters.visibility}
@@ -40,21 +40,27 @@ export async function SourceList({ searchParams }: Pick<PageProps<"/sources">, "
 async function CachedSourceList({
   kind,
   limit,
-  offset,
   page,
   search,
   visibility,
 }: {
   kind?: SourceKind;
   limit: number;
-  offset: number;
   page: number;
   search?: string;
   visibility?: LibraryVisibility;
 }) {
   "use cache: private";
 
-  const { sources, total } = await listSources({ kind, limit, offset, search, visibility });
+  const {
+    sources,
+    page: shownPage,
+    totalPages,
+  } = await loadAdminPage({
+    limit,
+    load: ({ offset }) => listSources({ kind, limit, offset, search, visibility }),
+    page,
+  });
 
   return (
     <>
@@ -71,10 +77,10 @@ async function CachedSourceList({
       <AdminPagination
         basePath="/sources"
         limit={limit}
-        page={page}
+        page={shownPage}
         queryParams={{ kind, visibility }}
         search={search}
-        totalPages={Math.ceil(total / limit)}
+        totalPages={totalPages}
       />
     </>
   );

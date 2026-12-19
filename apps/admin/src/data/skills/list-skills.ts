@@ -2,6 +2,7 @@ import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { type LibraryVisibility, prisma } from "@zoonk/db";
+import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 
 /** A relation `_count` would count every skill's rows, not only the page's. */
@@ -58,7 +59,7 @@ const cachedListSkills = cacheAdminData(
       language,
       visibility,
       ...(includeMerged ? {} : { mergedIntoId: null }),
-      ...(search ? { normalizedName: { contains: normalizeString(search) } } : {}),
+      ...(search ? { normalizedName: { contains: escapeLike(normalizeString(search)) } } : {}),
     };
 
     const [skills, total] = await Promise.all([

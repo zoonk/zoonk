@@ -10,15 +10,13 @@ type SearchParamValue = string | string[] | undefined;
 export function parseSearchParams(params: Partial<Record<string, string | string[]>>): {
   page: number;
   limit: number;
-  offset: number;
   search?: string;
 } {
   const page = parsePageNumber(params.page);
   const limit = parsePageSize(params.limit);
-  const offset = (page - 1) * limit;
   const search = readQueryParam(params.search);
 
-  return { limit, offset, page, search };
+  return { limit, page, search };
 }
 
 function parsePageNumber(value: SearchParamValue): number {

@@ -2,6 +2,7 @@ import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { type LibraryVisibility, type SourceKind, prisma } from "@zoonk/db";
+import { escapeLike } from "@zoonk/db/utils";
 import { redactSourceTitle } from "./_utils/source-title";
 
 /** A private upload's title can be personal data, so it's never searchable. */
@@ -15,7 +16,10 @@ function buildSourceWhere({
   visibility?: LibraryVisibility;
 }) {
   const searchWhere = search
-    ? { title: { contains: search, mode: "insensitive" as const }, visibility: "public" as const }
+    ? {
+        title: { contains: escapeLike(search), mode: "insensitive" as const },
+        visibility: "public" as const,
+      }
     : {};
 
   return { AND: [{ kind, visibility }, searchWhere] };

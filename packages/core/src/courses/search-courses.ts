@@ -1,6 +1,6 @@
 import "server-only";
 import { type CourseGetPayload, type Organization, getListedCourseWhere, prisma } from "@zoonk/db";
-import { clampQueryItems } from "@zoonk/db/utils";
+import { clampQueryItems, escapeLike } from "@zoonk/db/utils";
 import { DEFAULT_SEARCH_LIMIT } from "@zoonk/utils/search";
 import { normalizeString } from "@zoonk/utils/string";
 import { getSearchLanguageFilter } from "../_utils/search-language-filter";
@@ -43,7 +43,7 @@ function getCourseSearchBuckets({
   const containsMatchWhere = {
     ...baseWhere,
     NOT: { normalizedTitle: normalizedSearch },
-    normalizedTitle: { contains: normalizedSearch, mode: "insensitive" as const },
+    normalizedTitle: { contains: escapeLike(normalizedSearch), mode: "insensitive" as const },
   };
 
   if (!language || filterByLanguage) {
