@@ -10,7 +10,7 @@ import {
   findWrittenTaskSubjects,
   listTaskSubjectInputs,
 } from "./find-written-task-subjects";
-import { readSubjectTopics } from "./read-subject-topics";
+import { readSubjectTopics, warmSubjectTopics } from "./read-subject-topics";
 import {
   applyWrittenGrading,
   listWrittenGradingInputs,
@@ -20,7 +20,7 @@ import { preferDocumentText } from "./research-documents";
 import { applySubjectTopics, isTopicsCorrection, listTopicSubjects } from "./subject-topics";
 
 /** Each subject's topics, by its index; one that fails fails the reading, as the API's step does. */
-function readAllSubjectTopics({
+async function readAllSubjectTopics({
   extraction,
   params,
 }: {
@@ -29,6 +29,15 @@ function readAllSubjectTopics({
 }) {
   const { analytics, corrections = [], documents, exam, serviceTier, useFallback } = params;
   const subjects = listTopicSubjects(extraction);
+
+  if (subjects.length > 1) {
+    await warmSubjectTopics({
+      analytics,
+      documents: preferDocumentText(documents),
+      exam,
+      serviceTier,
+    });
+  }
 
   return Promise.all(
     subjects.map(async ({ name }, subject) => {
