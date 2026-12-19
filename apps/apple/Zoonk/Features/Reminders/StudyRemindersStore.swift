@@ -134,7 +134,9 @@ final class StudyRemindersStore {
 
   /// Shows the switch at once and takes it back when it didn't save. False when it didn't save.
   func setNewsletter(_ on: Bool) async -> Bool {
-    let result = await newsletterSaves.save({ _ in on }, invalidating: [.newsletter]) { [api] in
+    let turnedOn = { (_: Bool) in on }
+
+    let result = await newsletterSaves.save(turnedOn, invalidating: [.newsletter]) { [api] in
       try await api.setNewsletter(token: $0.bearerToken, subscribed: on)
     } confirm: { _, saved in
       saved
