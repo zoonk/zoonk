@@ -138,6 +138,39 @@ describe("a lesson replaced by its background fix while the learner plays it", (
     },
   );
 
+  it("serves the replaced screens without the fix's map and ignores a save from the other version", async () => {
+    const { lesson, steps } = await setupPlayableLesson({ steps: ["explanation", "check"] });
+    const lessonId = lesson.id;
+
+    await prisma.lesson.update({
+      data: { summary: { ideas: [{ text: "The first map." }], shape: "hub" } },
+      where: { id: lessonId },
+    });
+
+    const run = await startRun(lessonId);
+    const place = lessonPlace(stepOfKind(steps, "explanation").id);
+
+    await updateLessonPlace({ input: { place, runId: run.runId }, lessonId });
+    await republish({ language: lesson.language, lessonId, steps });
+
+    await expect(getPlayableLibraryLesson({ lessonId })).resolves.toMatchObject({
+      lesson: { steps: steps.map((step) => ({ id: step.id })), summary: null },
+    });
+
+    const fixedCheck = await prisma.step.findFirstOrThrow({
+      where: { kind: "check", lessonId, version: 2 },
+    });
+
+    await expect(
+      updateLessonPlace({
+        input: { place: lessonPlace(fixedCheck.id), runId: run.runId },
+        lessonId,
+      }),
+    ).resolves.toStrictEqual({ status: "ignored" });
+
+    await expect(getLessonVisit({ lessonId })).resolves.toMatchObject({ place });
+  });
+
   it("starts the fixed version once the replaced one's screens are gone", async () => {
     const { lesson, steps } = await setupPlayableLesson({ steps: ["explanation", "check"] });
     const lessonId = lesson.id;

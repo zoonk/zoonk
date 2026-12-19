@@ -7,6 +7,7 @@ import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-c
 import { stepsOfVersion } from "../library/lessons/lesson-versions";
 import { safeParseStepContent } from "../library/steps/contract/step-contract";
 import { getSession } from "../users/get-session";
+import { findSittingVersion } from "./_utils/lesson-rows";
 import { loadProgressRuns } from "./_utils/lesson-runs";
 import { readPlaces } from "./_utils/saved-place";
 import { mergeLessonPlaces } from "./lesson-place";
@@ -82,13 +83,25 @@ export async function updateLessonPlace({
       return unchanged({ status: "notFound" });
     }
 
-    // The place names the version the learner plays, which a background fix may have replaced.
-    const placed = await tx.step.findFirst({
-      select: { version: true },
-      where: { id: place.stepId, lessonId, staged: false },
-    });
+    const places = readPlaces(runs, run);
 
-    if (!placed) {
+    // A background fix may have replaced the version the learner plays: the place names it, and a
+    // save from another version (a tab left open on it) never overwrites the one the sitting plays.
+    const [placed, played] = await Promise.all([
+      tx.step.findFirst({
+        select: { version: true },
+        where: { id: place.stepId, lessonId, staged: false },
+      }),
+      findSittingVersion({
+        client: tx,
+        lessonId,
+        places,
+        since: runs[0]?.startedAt ?? run.startedAt,
+        userId,
+      }),
+    ]);
+
+    if (!placed || (played !== null && placed.version !== played)) {
       return unchanged({ status: "ignored" });
     }
 
@@ -103,7 +116,7 @@ export async function updateLessonPlace({
     }
 
     const stepIds = steps.map((step) => step.id);
-    const previous = mergeLessonPlaces({ places: readPlaces(runs, run), stepIds });
+    const previous = mergeLessonPlaces({ places, stepIds });
     const next = mergeLessonPlaces({ places: previous ? [previous, place] : [place], stepIds });
 
     if (!next || JSON.stringify(previous) === JSON.stringify(next)) {

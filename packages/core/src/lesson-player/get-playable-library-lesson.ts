@@ -67,7 +67,11 @@ function findPlayableLessonRow(lessonId: string, version: number | null) {
 
 type PlayableLessonRow = NonNullable<Awaited<ReturnType<typeof findPlayableLessonRow>>>;
 
-async function toLoadedPlayableLesson(lesson: PlayableLessonRow): Promise<LoadedPlayableLesson> {
+/** A replaced version is served without the lesson map: its fix rewrote the map with its screens. */
+async function toLoadedPlayableLesson(
+  lesson: PlayableLessonRow,
+  replaced: boolean,
+): Promise<LoadedPlayableLesson> {
   const access = { ownerId: lesson.ownerId, visibility: lesson.visibility };
 
   const outline = {
@@ -94,7 +98,7 @@ async function toLoadedPlayableLesson(lesson: PlayableLessonRow): Promise<Loaded
   const { steps, summary } = await withLessonMarks({
     rows: lesson.steps,
     steps: playable,
-    summary: endsOnItsOwn ? null : lesson.summary,
+    summary: endsOnItsOwn || replaced ? null : lesson.summary,
     targetLanguage: lesson.targetLanguage,
   });
 
@@ -141,7 +145,7 @@ async function getCachedPlayableLesson({
     ),
   );
 
-  return toLoadedPlayableLesson(lesson);
+  return toLoadedPlayableLesson(lesson, version !== null);
 }
 
 async function findLessonSave(lessonId: string, version: number | null): Promise<string | null> {
