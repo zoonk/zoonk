@@ -93,7 +93,6 @@
   "onboarding_guide_optional": "cdf4ccc1834a3bdb9483b776d1a9b643456eec8ddf31783e9909d6fa059bd500",
   "onboarding_guide_personalize": "de9e19078c7210d773f3ed98f1db32b777a2e95fdedb43a42e6e94c790bf6522",
   "onboarding_guide_plan": "8bde6e68adf6386a9c476fce5c5d16f280b394021d6084643a40f08e9cf730b2",
-  "onboarding_guide_plan_line": "95a0a46bf13c10f501ea978e65cc452c68bfafb82be86f41ea477dbfdb7b2418",
   "onboarding_guide_play_lesson_one": "27deed1a5944e338eac1ae098d4c4f01e435228d0219bf352074601493fb1ef2",
   "onboarding_guide_questions": "0dfb76b4fb858f1ba1841989f7190288a1823a5487155c8a393bdad968f93993",
   "onboarding_guide_questions_and_test": "b8ec7d4e3534c550a79f660973805014de9bd0f6e778b0af69dfb20e1c11fca7",
@@ -755,7 +754,6 @@
     <!-- [personalize] The button that asks the optional questions shaping the plan. Verb. -->
     <string name="onboarding_guide_personalize">Personalisieren</string>
     <string name="onboarding_guide_plan">Deinen Plan ansehen</string>
-    <string name="onboarding_guide_plan_line">Was du als Nächstes lernst</string>
     <!-- Marks the step the learner is on now, for TalkBack. -->
     <string name="onboarding_guide_now">Jetzt</string>
     <!-- The optional questions the learner put off for lesson 1, on the step list. -->

@@ -93,7 +93,6 @@
   "onboarding_guide_optional": "59eaa6e86a7ef31125b2a86ff8a9b674a08c64399828ad01cf87f9f5a734bef2",
   "onboarding_guide_personalize": "211591feb9e3499d9fc4431a2be251988fe7beb39bda4461ef8cf207df3a14e5",
   "onboarding_guide_plan": "0e26084c11ba1903dc900275a194227edc2a522253c60f9e239499688de1a189",
-  "onboarding_guide_plan_line": "d4fd918f69e148a5b6f23139094b0d6df3b8b2dc2f507df742b73cb3e6e26e4f",
   "onboarding_guide_play_lesson_one": "e25c2045e0587f9c8cc239b3d279c3bbb27d0879942e8ad11ba58e6042136698",
   "onboarding_guide_questions": "e90644792228627ae79816fbad56d8e695644fb30f193553d88dea52d6183c54",
   "onboarding_guide_questions_and_test": "957853ad8d8022ebd7c1d944831938695fe793668969ca1c879b33834c595f32",
@@ -763,7 +762,6 @@
     <!-- [personalize] The button that asks the optional questions shaping the plan. Verb. -->
     <string name="onboarding_guide_personalize">Personalizza</string>
     <string name="onboarding_guide_plan">Visualizza il tuo piano</string>
-    <string name="onboarding_guide_plan_line">Cosa studiare dopo</string>
     <!-- Marks the step the learner is on now, for TalkBack. -->
     <string name="onboarding_guide_now">Ora</string>
     <!-- The optional questions the learner put off for lesson 1, on the step list. -->

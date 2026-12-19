@@ -93,7 +93,6 @@
   "onboarding_guide_optional": "bc4f5967282ad9c5c542984d582c0b562786b12ec400ee3911b95ad700203cd5",
   "onboarding_guide_personalize": "421864eb0371c75542b4ba54ed88c184ce6f8d3082894a92ac86a7ad62e4fd21",
   "onboarding_guide_plan": "0d61c9b59ab4ea6e6d48d583f4a2f31a023db89cf4395dbbedd98daf78b69252",
-  "onboarding_guide_plan_line": "805ee08b0e51888d97b13072126f50fc38d1196818e23e1b58f1d42eafb92a4d",
   "onboarding_guide_play_lesson_one": "2c9ccc3633c6b062369b4ad4c387318b48df9f2934192bdfbc813c097c9a2070",
   "onboarding_guide_questions": "6f4e655995cd7fa2e602f7b8c951b7bc180b0b23c73eda725bfca17e295511b8",
   "onboarding_guide_questions_and_test": "ba2024ef526a0c7ea82c5ccd1b68056d237a7800462b45b0de87fbd8d1b49d0a",
@@ -747,7 +746,6 @@
     <!-- [personalize] The button that asks the optional questions shaping the plan. Verb. -->
     <string name="onboarding_guide_personalize">맞춤 설정</string>
     <string name="onboarding_guide_plan">계획 보기</string>
-    <string name="onboarding_guide_plan_line">다음에 공부할 내용</string>
     <!-- Marks the step the learner is on now, for TalkBack. -->
     <string name="onboarding_guide_now">현재</string>
     <!-- The optional questions the learner put off for lesson 1, on the step list. -->

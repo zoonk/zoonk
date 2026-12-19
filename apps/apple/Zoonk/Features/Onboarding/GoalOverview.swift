@@ -97,7 +97,11 @@ struct GoalOverview: View {
       BusyButton(isBusy: busy == (asks ? .personalize : .lesson)) {
         onPress(asks ? .personalize : .lesson)
       } label: {
-        if asks {
+        if guide.requiredLeft {
+          Text(
+            "Continue", tableName: "Onboarding",
+            comment: "Asks a goal's required questions, such as an exam's country, before the rest")
+        } else if asks {
           Text(OnboardingCopy.personalize)
         } else {
           Text(isLessonReady ? OnboardingCopy.playLessonOne : OnboardingCopy.waitForLessonOne)

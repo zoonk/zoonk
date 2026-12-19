@@ -162,7 +162,6 @@ internal fun guideSteps(
                             mark,
                             R.drawable.ic_map,
                             stringResource(R.string.onboarding_guide_plan),
-                            stringResource(R.string.onboarding_guide_plan_line).takeIf { mark != GuideMark.Done },
                         )
                     }
                 }
@@ -252,7 +251,7 @@ internal fun GuideActions(
                     busy = busy == GuideChoice.Personalize,
                     enabled = !held,
                     focusableWhenDisabled = busy != null,
-                ) { Text(stringResource(R.string.onboarding_guide_personalize)) }
+                ) { Text(stringResource(if (guide.requiredLeft) R.string.onboarding_continue else R.string.onboarding_guide_personalize)) }
             } else {
                 Button(
                     onClick = { onChoose(GuideChoice.LessonFirst) },
