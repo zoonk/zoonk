@@ -1,5 +1,8 @@
 import { mergeLessonPlaces } from "@zoonk/core/lesson-player/lesson-place";
-import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
+import {
+  type LessonPlace,
+  practiceDraftSchema,
+} from "@zoonk/core/lesson-player/lesson-place-contract";
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
 import {
   type LessonPlayerAction,
@@ -111,7 +114,7 @@ export function practicePlace(
   return { round, view: started || entered || round > 0 ? "exercise" : "bridge" };
 }
 
-function getScreenPlace(
+export function getScreenPlace(
   state: LessonPlayerState,
   step: PlayableLibraryStep,
   started: boolean,
@@ -168,10 +171,79 @@ function changedPlace(
   );
 }
 
+export function exerciseDraft(state: LessonPlayerState, stepId: string) {
+  const place = state.localPlace ?? state.resumedPlace;
+  const round = state.queue.indexOf(stepId) === state.position ? 0 : 1;
+
+  return place?.stepId === stepId && place.view === "exercise" && (place.round ?? 0) === round
+    ? place.draft
+    : undefined;
+}
+
+type Edit = Extract<LessonPlayerAction, { type: "practiceEdited" }>;
+
+function withDraft(state: LessonPlayerState, place: LessonPlace, edit?: Edit): LessonPlace {
+  if (place.view !== "exercise") {
+    return place;
+  }
+
+  const prior = exerciseDraft(state, place.stepId);
+  const selected = state.answers[place.stepId];
+  const answer = selected?.kind === "activity" ? selected.answer : null;
+
+  if (answer?.kind === "revealed") {
+    return place;
+  }
+
+  const shown = state.revealed[place.stepId] ?? 0;
+  const work = edit ? { ...prior?.work, [edit.key]: edit.value } : (prior?.work ?? {});
+
+  const draft = practiceDraftSchema.safeParse({
+    answer,
+    revision: (prior?.revision ?? 0) + 1,
+    shown,
+    work,
+  });
+
+  return draft.success ? { ...place, draft: draft.data } : place;
+}
+
+export function restorePractice(state: LessonPlayerState) {
+  const step = getCurrentStep(state);
+
+  if (
+    state.phase !== "playing" ||
+    step?.kind !== "activity" ||
+    !step.content.practice ||
+    state.results[step.id]
+  ) {
+    return state;
+  }
+
+  const draft = exerciseDraft(state, step.id);
+
+  if (!draft) {
+    return state;
+  }
+
+  const restored = draft.shown ? markHelped(state, step.id, draft.shown) : state;
+
+  return draft.answer
+    ? {
+        ...restored,
+        answers: {
+          ...state.answers,
+          [step.id]: { answer: draft.answer, kind: "activity" as const },
+        },
+      }
+    : restored;
+}
+
 export function rememberPlace(
   before: LessonPlayerState,
   state: LessonPlayerState,
   started = false,
+  edit?: Edit,
 ): LessonPlayerState {
   const step = getCurrentStep(state);
 
@@ -179,11 +251,16 @@ export function rememberPlace(
     return state;
   }
 
-  if (!changedPlace(before, state, step, started)) {
+  const edited =
+    step.kind === "activity" &&
+    step.content.practice &&
+    (edit || before.answers[step.id] !== state.answers[step.id]);
+
+  if (!edited && !changedPlace(before, state, step, started)) {
     return state;
   }
 
-  const next = getScreenPlace(state, step, started);
+  const next = withDraft(state, getScreenPlace(state, step, started), edit);
   const prior = state.localPlace ?? state.resumedPlace;
 
   const localPlace = mergeLessonPlaces({
@@ -204,19 +281,4 @@ export function markHelped(
     : { ...state, helped: [...state.helped, stepId] };
 
   return shown ? { ...helped, revealed: { ...state.revealed, [stepId]: shown } } : helped;
-}
-
-export function restorePractice(
-  state: LessonPlayerState,
-  { answer, stepId, shown }: Extract<LessonPlayerAction, { type: "practiceRestored" }>,
-): LessonPlayerState {
-  if (getCurrentStep(state)?.id !== stepId || state.phase !== "playing" || state.answers[stepId]) {
-    return state;
-  }
-
-  const restored = shown ? markHelped(state, stepId, shown) : state;
-
-  return answer
-    ? { ...restored, answers: { ...state.answers, [stepId]: { answer, kind: "activity" } } }
-    : restored;
 }

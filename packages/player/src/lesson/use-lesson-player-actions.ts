@@ -132,6 +132,25 @@ function useCompletionSave({
   });
 }
 
+function practiceActions(
+  dispatch: Dispatch<LessonPlayerAction>,
+  ensureRun: () => unknown,
+): Pick<LessonPlayerActions, "editPractice" | "hintShown"> {
+  return {
+    editPractice: (stepId, key, value) => {
+      void ensureRun();
+      dispatch({ key, stepId, type: "practiceEdited", value });
+    },
+    hintShown: (stepId, shown) => {
+      if (shown) {
+        void ensureRun();
+      }
+
+      dispatch({ shown, stepId, type: "hintShown" });
+    },
+  };
+}
+
 export function useLessonPlayerActions(options: ActionsInput) {
   const { adapters, dispatch, lesson, learnerId, state, track, writeExampleLines } = options;
   const lessonRun = useLessonRun({ adapters, dispatch, learnerId, lesson, state });
@@ -241,14 +260,13 @@ export function useLessonPlayerActions(options: ActionsInput) {
       dontKnow: (stepId) => {
         writeExampleLines();
 
-        if (revealWithoutGuess({ dispatch, step: state.steps[stepId] })) {
-          void ensureRun();
-          return;
-        }
-
         void ensureRun();
-        dispatch({ stepId, type: "skipWriting" });
+
+        if (!revealWithoutGuess({ dispatch, step: state.steps[stepId] })) {
+          dispatch({ stepId, type: "skipWriting" });
+        }
       },
+      ...practiceActions(dispatch, ensureRun),
       engage: () => {
         dispatch({ type: "engaged" });
 
@@ -261,7 +279,6 @@ export function useLessonPlayerActions(options: ActionsInput) {
         writeExampleLines();
         dispatch({ direction: "prev", type: "navigate" });
       },
-      hintShown: (stepId, shown) => dispatch({ shown, stepId, type: "hintShown" }),
       knowThis: () => dispatch({ type: "knowThis" }),
       restoreSkipped: () => {
         const choice = state.notice === "speakingSkipped" ? CANT_TALK_TODAY : CANT_WRITE_TODAY;
@@ -297,6 +314,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
       resendUnsaved,
       state.results,
       state.run.status,
+
       state.notice,
       state.steps,
       submitSpokenAnswer,

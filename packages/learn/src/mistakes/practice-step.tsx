@@ -82,6 +82,8 @@ export type LessonPracticeRenderer = (props: {
   /** What the notebook adds to Explain, such as a drill's trap; null when it has nothing. */
   notes: React.ReactNode;
   onAnswer: (answer: PracticeAnswer | null) => void;
+  draft?: Step["entry"]["draft"];
+  savePlace?: Run["savePlace"];
   onHintShown?: () => void;
   onDontKnow: () => void;
   onCheck: (answer: PracticeAnswer) => void;
@@ -280,6 +282,7 @@ function ReplayQuestion({
     answer: getPracticeAnswer(run.state),
     disabled: phase.kind === "checking",
     dispute: graded?.dispute ?? null,
+    draft: step.entry.draft,
     explainBar: <ExplainBar ask={ask} run={run} />,
     lesson: step.lesson,
     notes: graded && getNotes({ drill: step.entry.drill, graded }),
@@ -292,6 +295,7 @@ function ReplayQuestion({
     onRecord: run.record,
     recordIssue: run.recordIssue,
     result: graded?.feedback.lessonResult ?? null,
+    savePlace: run.savePlace,
     spoken: graded?.spoken,
     spokenTakes: run.spokenTakes,
     verdictEnd: graded && getVerdictEnd(graded),

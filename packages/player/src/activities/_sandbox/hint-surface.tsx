@@ -1,7 +1,7 @@
 "use client";
 
 import { useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
-import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
+import { MainActionInBar } from "@zoonk/learn/_components/main-action-slot";
 import { useTutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { Button } from "@zoonk/ui/components/button";
@@ -68,29 +68,32 @@ export function HintNote({
     return null;
   }
 
+  if (practice && hint && !problem && !checked) {
+    const note = (
+      <div className="max-w-column mx-auto flex max-h-[40dvh] items-start gap-2.5 overflow-y-auto text-start text-sm leading-relaxed">
+        <AskTutorFace identity={identity} />
+        <p className="min-w-0 flex-1 wrap-anywhere">
+          <LessonRichText text={hint} />
+        </p>
+      </div>
+    );
+
+    return <MainActionInBar note={note}>{null}</MainActionInBar>;
+  }
+
   return (
     <div ref={row} className={cn("min-h-10", checked && "invisible")} role="status">
-      {practice && <RevealWhenShown key={hint} />}
       {limit && <LessonHelpLimitNotice limit={limit} />}
       {failed && (
         <p className="text-muted-foreground text-sm">
           {t("We couldn’t get a hint. Try again in a moment.")}
         </p>
       )}
-      {!problem &&
-        hint &&
-        (practice ? (
-          <div className="bg-muted flex items-start gap-2.5 rounded-xl p-3 text-sm leading-relaxed">
-            <AskTutorFace identity={identity} />
-            <p className="min-w-0 flex-1 wrap-anywhere">
-              <LessonRichText text={hint} />
-            </p>
-          </div>
-        ) : (
-          <ActivityHintRow>
-            <LessonRichText text={hint} />
-          </ActivityHintRow>
-        ))}
+      {!problem && hint && (
+        <ActivityHintRow>
+          <LessonRichText text={hint} />
+        </ActivityHintRow>
+      )}
     </div>
   );
 }

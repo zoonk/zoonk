@@ -745,6 +745,7 @@
     "./mistakes/mistake-replay": "./src/mistakes/mistake-replay.ts",
     "./mistakes/mistake-snapshot": "./src/mistakes/mistake-snapshot.ts",
     "./mistakes/open-mistake-lesson": "./src/mistakes/open-mistake-lesson.ts",
+    "./mistakes/update-mistake-practice-place": "./src/mistakes/update-mistake-practice-place.ts",
     "./mistakes/practice-feedback": "./src/mistakes/practice-feedback.ts",
     "./mistakes/resolve-mistake-cause": "./src/mistakes/resolve-mistake-cause.ts",
     "./navigation/decode-route-param": "./src/navigation/decode-route-param.ts",

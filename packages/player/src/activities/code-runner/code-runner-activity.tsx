@@ -8,11 +8,13 @@ import {
 } from "@zoonk/learn/_components/help-limit-notice";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { z } from "zod";
 import { LessonHelpLimitNotice } from "../../lesson/_components/help-limit-notice";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { type ProgramRun } from "../_sandbox/run-program";
 import { useSandboxHints } from "../_sandbox/sandbox-hints";
 import { SandboxRunBar, useRunProblem, useRunStatus } from "../_sandbox/sandbox-run-bar";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { CodeRunnerEditor } from "./code-runner-editor";
 import { CodeRunnerInput } from "./code-runner-input";
@@ -21,6 +23,8 @@ import { codeWork, programWithEdits, runHint, sameOutput } from "./code-runner-p
 import { type RunSource, useCodeRun } from "./use-code-run";
 import { useProgramInput } from "./use-program-input";
 import { useRunHintText } from "./use-run-hint-text";
+
+const editsSchema = z.record(z.string(), z.string());
 
 type CodeRunnerProps = ActivityRendererProps<"codeRunner">;
 
@@ -169,7 +173,7 @@ export function CodeRunnerActivity({
   const revealed = answer?.kind === "revealed";
   const showsSolution = isChecked && revealed !== toggled;
   const expected = isExploring ? null : fields.expectedOutput;
-  const [edits, setEdits] = useState<Record<number, string>>({});
+  const [edits, setEdits] = usePracticeState<Record<number, string>>("edits", editsSchema, {});
   const programInput = useProgramInput({ input: fields.input, showsSolution });
   const { activityInput, lines: input } = programInput;
   const onOwnInput = programInput.isEdited && !isExploring;

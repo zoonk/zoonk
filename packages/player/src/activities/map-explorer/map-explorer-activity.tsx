@@ -10,17 +10,21 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import {
   ACTIVITY_CARD_CLASS,
   ActivityCanvas,
   ActivityCanvasLabel,
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { BaseMapView, MapFrame, type MapPin } from "./base-map-view";
 import { spreadPins } from "./map-viewport";
 import { useBaseMapLabels, useBaseMapName, useBaseMapNote } from "./use-base-map-words";
+
+const selectedIdSchema = z.string().nullable();
+const visitedSchema = z.array(z.string());
 
 type MapExplorerProps = ActivityRendererProps<"mapExplorer">;
 type Place = MapExplorerProps["content"]["fields"]["places"][number];
@@ -149,8 +153,13 @@ function MapCanvas({
 
   const { ref, width } = useMeasuredWidth<HTMLDivElement>();
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [visited, setVisited] = useState<string[]>([]);
+  const [selectedId, setSelectedId] = usePracticeState<string | null>(
+    "selectedId",
+    selectedIdSchema,
+    null,
+  );
+
+  const [visited, setVisited] = usePracticeState<string[]>("visited", visitedSchema, []);
 
   const { crop, height, pins } = layoutPins({
     drawing,

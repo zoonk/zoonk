@@ -4,8 +4,11 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { Button } from "@zoonk/ui/components/button";
 import { Lightbulb } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import { ActivityHintRow } from "../_components/activity-hint";
+import { usePracticeState } from "../_utils/use-practice-state";
+
+const shownSchema = z.int().nonnegative();
 
 type Hint = { hint: string; mistake: string };
 
@@ -33,7 +36,7 @@ export function PatternHints({
   literalNumbers: boolean;
 }) {
   const t = useExtracted();
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = usePracticeState("shown", shownSchema, 0);
   const visible = hints.slice(0, shown);
   const hasMore = shown < hints.length;
 

@@ -30,6 +30,7 @@ import {
 import { LessonPrompt } from "./lesson-prompt";
 import { LessonStepView } from "./steps/lesson-step-view";
 import { NO_EXAMPLE_LINES } from "./use-example-lines";
+import { useNotebookWork } from "./use-notebook-work";
 
 type Props = Parameters<LessonPracticeRenderer>[0] &
   Pick<LessonPlayerAdapters, "runCode"> & { sayItAudio?: Blob };
@@ -168,7 +169,6 @@ export function LessonPracticeStep(props: Props) {
     explainBar,
     lesson,
     notes,
-    onAnswer,
     onDispute,
     onDontKnow,
     onCheck,
@@ -180,7 +180,8 @@ export function LessonPracticeStep(props: Props) {
   } = props;
 
   const { step } = lesson;
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useState(props.draft?.shown ?? 0);
+  const work = useNotebookWork(props);
   const selected = answer && "kind" in answer ? answer : undefined;
 
   const graded = getPracticeResult(props);
@@ -196,6 +197,7 @@ export function LessonPracticeStep(props: Props) {
     checkIssue: recordIssue,
     phase: getPhase({ disabled, graded: graded !== null }),
     results: graded ? { [step.id]: graded } : {},
+    resumedPlace: work.resumedPlace,
     revealed: { [step.id]: shown },
   };
 
@@ -226,6 +228,7 @@ export function LessonPracticeStep(props: Props) {
     },
     disputeSpokenAnswer: onDispute,
     dontKnow: onDontKnow,
+    editPractice: work.editPractice,
     engage: idle,
     explainFirst: idle,
     goBack: idle,
@@ -233,6 +236,7 @@ export function LessonPracticeStep(props: Props) {
       props.onHintShown?.();
 
       if (count) {
+        work.hint(count);
         setShown(count);
       }
     },
@@ -240,11 +244,7 @@ export function LessonPracticeStep(props: Props) {
     restoreSkipped: idle,
     retryCompletion: idle,
     retryStart: idle,
-    selectAnswer: (_id, next) => {
-      if (!next || next.kind !== "hook") {
-        onAnswer(next);
-      }
-    },
+    selectAnswer: (_id, next) => work.select(next),
     skipSpeaking: idle,
     skipSteps: idle,
     skipWriting: onDontKnow,
@@ -253,12 +253,6 @@ export function LessonPracticeStep(props: Props) {
     submitSpokenAnswer: onRecord ?? idle,
     tryAgain: idle,
   };
-
-  function select(next: LessonPlayerAnswer | null) {
-    if (!next || next.kind !== "hook") {
-      onAnswer(next);
-    }
-  }
 
   return (
     <LessonPlayerConfigContext
@@ -305,7 +299,7 @@ export function LessonPracticeStep(props: Props) {
                 disabled={disabled}
                 graded={graded}
                 notebook={{ explainBar, notes, verdictEnd }}
-                onAnswer={select}
+                onAnswer={work.select}
                 selected={selected}
                 sayItAudio={props.sayItAudio}
                 step={step}

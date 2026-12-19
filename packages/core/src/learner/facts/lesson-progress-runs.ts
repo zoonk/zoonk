@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag } from "../../cache/tags";
+import { findProgressVersion } from "../../lesson-player/_utils/lesson-rows";
 import {
   findLastLessonFinish,
   loadProgressAnswers,
@@ -33,6 +34,13 @@ async function readLessonProgressRuns(userId: string, lessonId: string) {
   return loadVisitRuns({ finishedAt, lessonId, until, userId });
 }
 
+export async function readLessonProgressVersion(userId: string, lessonId: string) {
+  "use cache: private";
+  cacheTag(getUserProgressCacheTag(userId));
+  const { runs } = await readLessonProgressRuns(userId, lessonId);
+  return findProgressVersion({ lessonId, runs, userId });
+}
+
 /** What the learner answered in the lesson's unfinished sittings. */
 export async function readLessonProgressAnswers(userId: string, lessonId: string) {
   "use cache: private";
@@ -53,7 +61,8 @@ export async function readLessonProgressAnswers(userId: string, lessonId: string
     };
   }
 
-  const progress = { lessonId, since: first.startedAt, userId };
+  const version = await readLessonProgressVersion(userId, lessonId);
+  const progress = { lessonId, since: first.startedAt, userId, version };
 
   // A held take can become an attempt between reads. Read takes first and prefer the
   // recorded attempt if both reads found it.

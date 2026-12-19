@@ -1,15 +1,28 @@
 "use client";
-import { type ActivityHintWorkInput } from "@zoonk/core/library/activities/hints/activity-hint-contract";
+import {
+  type ActivityHintWorkInput,
+  activityHintSchema,
+} from "@zoonk/core/library/activities/hints/activity-hint-contract";
 import { timedSlowDown } from "@zoonk/learn/_components/help-limit-notice";
 import { use, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { z } from "zod";
 import { useLessonPlayer, useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { type ActivityHintOutcome } from "../../lesson/lesson-player-types";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { initialHints, nextHints } from "./hint-ladder";
 import { HintButton, HintNote } from "./hint-surface";
 import { PracticeHintsContext } from "./practice-hints";
 import { useHintOffer } from "./use-hint-offer";
+
+const ladderSchema = z.object({
+  failed: z.boolean(),
+  hint: activityHintSchema.nullable(),
+  previous: z.string().optional(),
+  solution: z.boolean(),
+  written: z.int().nonnegative(),
+});
 
 type Problem = Exclude<ActivityHintOutcome, { status: "hinted" | "alreadyAsked" }>;
 
@@ -37,7 +50,7 @@ export function useSandboxHints({
   const checked = phase === "checked";
   const reveal = answer?.kind === "revealed";
   const check = useCheckWhenAnswered(reveal);
-  const [ladder, setLadder] = useState(initialHints);
+  const [ladder, setLadder] = usePracticeState("ladder", ladderSchema, initialHints);
   const { previous, hint, solution, written } = ladder;
   const [problem, setProblem] = useState<Problem | null>(null);
   const [loading, setLoading] = useState(false);

@@ -28,7 +28,7 @@ import {
 } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { waitForBlockedStatement } from "../_test-utils/learner-lock";
@@ -1581,7 +1581,7 @@ async function retireRewrittenCase(): Promise<WriterCase> {
 async function retiredQuestionCase(): Promise<WriterCase> {
   const [lesson, skill] = await Promise.all([libraryLessonFixture(), skillFixture()]);
   const question = await itemFixture({ skillId: skill.id });
-  const retiredAt = new Date(Date.now() - 2 * MS_PER_DAY);
+  const retiredAt = new Date(Date.now() - MS_PER_WEEK - MS_PER_DAY);
   await libraryStepFixture({ itemId: question.id, lessonId: lesson.id, retiredAt });
   const plan = await learnerPlan({ plan: { sourceSkillIds: [skill.id] } });
 

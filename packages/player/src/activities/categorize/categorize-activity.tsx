@@ -6,10 +6,12 @@ import { seededShuffle } from "@zoonk/utils/seeded-random";
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { z } from "zod";
 import { usePlayerInteractionState } from "../../player-context";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivityDragDrop } from "../_components/activity-drag-drop";
 import { expectedInteraction } from "../_utils/activity-expected";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { handDragId, rowDragItem } from "./categorize-drag-ids";
 import {
@@ -22,6 +24,11 @@ import {
 import { CategorizeSorted } from "./categorize-sorted";
 import { CategorizeSorting } from "./categorize-sorting";
 import { useSortAnnouncements } from "./use-sort-announcements";
+
+const stateSchema = z.object({
+  history: z.array(z.string()),
+  placements: z.record(z.string(), z.string()),
+});
 
 type CategorizeProps = ActivityRendererProps<"categorize">;
 
@@ -65,7 +72,7 @@ export function CategorizeActivity({
     content.fields.items.map((item) => item.id).join(" "),
   );
 
-  const [state, setState] = useState<SortState>(() => ({
+  const [state, setState] = usePracticeState<SortState>("state", stateSchema, () => ({
     history: [],
     placements: answer?.kind === "assignment" ? answer.pairs : {},
   }));

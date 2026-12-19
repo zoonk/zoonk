@@ -4,7 +4,7 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import {
   ACTIVITY_CARD_CLASS,
   ActivityCanvas,
@@ -14,9 +14,12 @@ import {
 import { ActivityDragDrop } from "../_components/activity-drag-drop";
 import { ACTIVITY_COLOR } from "../_utils/activity-colors";
 import { expectedInteraction } from "../_utils/activity-expected";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { ArgumentCandidates } from "./argument-candidates";
 import { type ArgumentPart, ArgumentSlot, ArgumentText } from "./argument-parts";
+
+const picksSchema = z.object({ evidence: z.string().nullable(), reasoning: z.string().nullable() });
 
 type ArgumentBuilderProps = ActivityRendererProps<"argumentBuilder">;
 type Picks = Record<ArgumentPart, string | null>;
@@ -52,7 +55,11 @@ export function ArgumentBuilderActivity({
   const t = useExtracted();
   const { fields } = content;
   const isChecked = phase === "checked";
-  const [picks, setPicks] = useState<Picks>(() => picksFromAnswer(answer, fields));
+
+  const [picks, setPicks] = usePracticeState<Picks>("picks", picksSchema, () =>
+    picksFromAnswer(answer, fields),
+  );
+
   const strongIds = expectedInteraction(expected, "selection")?.ids ?? null;
   const evidence = seededShuffle(fields.evidence, `evidence ${fields.claim}`);
   const reasoning = seededShuffle(fields.reasoning, `reasoning ${fields.claim}`);

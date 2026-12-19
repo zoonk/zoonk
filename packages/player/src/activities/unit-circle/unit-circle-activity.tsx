@@ -2,7 +2,7 @@
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import {
   ActivityCanvas,
   ActivityCanvasLabel,
@@ -10,6 +10,7 @@ import {
 } from "../_components/activity-canvas";
 import { computeActivityValue } from "../_utils/compute-activity-value";
 import { controlAnswer, controlPositions } from "../_utils/practice-controls";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { angleStep, fromDegrees, snapAngle, toDegrees } from "./unit-circle-angle";
 import { UnitCircleDial } from "./unit-circle-dial";
@@ -20,6 +21,8 @@ import {
   useFormatTrig,
   useTrigNames,
 } from "./use-unit-circle-format";
+
+const localDegreesSchema = z.number();
 
 type UnitCircleProps = ActivityRendererProps<"unitCircle">;
 type Content = UnitCircleProps["content"];
@@ -85,7 +88,9 @@ export function UnitCircleActivity({
   const startDegrees = toDegrees(fields.startAngle, fields.angleUnit);
   const step = angleStep(target ? [startDegrees, target.degrees] : [startDegrees]);
 
-  const [localDegrees, setLocalDegrees] = useState(
+  const [localDegrees, setLocalDegrees] = usePracticeState(
+    "localDegrees",
+    localDegreesSchema,
     () => answeredDegrees({ answer, content, target }) ?? snapAngle(startDegrees, step),
   );
 

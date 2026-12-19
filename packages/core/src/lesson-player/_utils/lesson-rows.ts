@@ -3,6 +3,10 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { citedSourceSelect } from "../../library/sources/source-citation";
+import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
+import { type loadProgressRuns } from "./lesson-runs";
+import { practiceAnswers } from "./practice-answers";
+import { readPlaces } from "./saved-place";
 
 export const playableStepInclude = {
   mediaAsset: true,
@@ -129,13 +133,18 @@ export async function findOpenedVersion({
     stepIds.length > 0
       ? await prisma.step.findFirst({
           select: { version: true },
-          where: { id: { in: [...stepIds] }, lessonId },
+          where: { id: { in: [...stepIds] }, lessonId, staged: false },
         })
       : await prisma.attempt
           .findFirst({
             orderBy: { answeredAt: "desc" },
             select: { step: { select: { version: true } } },
-            where: { answeredAt: { gte: since }, step: { lessonId }, userId },
+            where: {
+              ...NOT_MISTAKE_PRACTICE,
+              answeredAt: { gte: since },
+              step: { lessonId, staged: false },
+              userId,
+            },
           })
           .then((attempt) => attempt?.step ?? null);
 
@@ -192,4 +201,29 @@ export function getAnswerSkillId({
   stepSkillId: string | null;
 }): string | null {
   return stepSkillId ?? lessonSkillIds[0] ?? null;
+}
+
+export async function findProgressVersion({
+  lessonId,
+  runs,
+  userId,
+}: {
+  lessonId: string;
+  runs: Awaited<ReturnType<typeof loadProgressRuns>>;
+  userId: string;
+}) {
+  const since = runs[0]?.startedAt;
+
+  if (!since) {
+    return null;
+  }
+
+  const completed = practiceAnswers(runs).at(-1);
+  const place = readPlaces(runs).findLast((item) => item.view);
+  const stepId = completed?.stepId ?? place?.stepId;
+
+  return (
+    (await findOpenedVersion({ lessonId, since, userId })) ??
+    (stepId ? findOpenedVersion({ lessonId, stepIds: [stepId], userId }) : null)
+  );
 }

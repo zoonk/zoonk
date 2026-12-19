@@ -4,7 +4,6 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { safeParseStepContent } from "../library/steps/contract/step-contract";
 import { getSession } from "../users/get-session";
 import { loadProgressRuns } from "./_utils/lesson-runs";
@@ -40,6 +39,10 @@ function fitsExample(step: Screen | undefined, shown: number) {
 
 function fitsView(place: LessonPlace, step: Screen | undefined) {
   if (!step || (place.round === 1 && !isRetryStep(step))) {
+    return false;
+  }
+
+  if (place.draft && (place.view !== "exercise" || place.draft.answer?.kind === "revealed")) {
     return false;
   }
 
@@ -98,10 +101,24 @@ export async function updateLessonPlace({
       return unchanged({ status: "notFound" });
     }
 
+    const opened = await tx.step.findFirst({
+      select: { version: true },
+      where: {
+        OR: [{ retiredAt: null }, { retiredAt: { gte: runs[0]?.startedAt } }],
+        id: place.stepId,
+        lessonId,
+        staged: false,
+      },
+    });
+
+    if (!opened) {
+      return unchanged({ status: "ignored" });
+    }
+
     const steps = await tx.step.findMany({
       orderBy: { position: "asc" },
       select: { content: true, id: true, itemId: true, kind: true },
-      where: { lessonId, ...CURRENT_STEPS },
+      where: { lessonId, staged: false, version: opened.version },
     });
 
     if (!fitsLesson(place, steps)) {

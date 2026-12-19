@@ -9,6 +9,7 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { z } from "zod";
 import {
   ActivityCanvas,
   ActivityCanvasLabel,
@@ -23,10 +24,13 @@ import { SandboxRunBar, useRunProblem, useRunStatus } from "../_sandbox/sandbox-
 import { useEditorRun } from "../_sandbox/use-editor-run";
 import { useSandboxRuntime } from "../_sandbox/use-sandbox-runtime";
 import { expectedInteraction } from "../_utils/activity-expected";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { ExpectedSqlResult, SqlResult } from "./sql-result";
 import { sqlSnippets } from "./sql-snippets";
 import { SqlTableViewer } from "./sql-table";
+
+const querySchema = z.string();
 
 type SqlPlaygroundProps = ActivityRendererProps<"sqlPlayground">;
 
@@ -154,7 +158,7 @@ export function SqlPlaygroundActivity(props: SqlPlaygroundProps) {
   const isChecked = phase === "checked";
   const opensToAnswer = useFirstValue(!isChecked);
   const runtime = useSandboxRuntime("sql");
-  const [query, setQuery] = useState(() => initialQuery(props));
+  const [query, setQuery] = usePracticeState("query", querySchema, () => initialQuery(props));
   const [state, setState] = useState<QueryState>(() => stateFromAnswer(answer));
   const editorRun = useEditorRun({ isChecked, onAnswerChange });
   const { isRunning, isStale } = editorRun;

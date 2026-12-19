@@ -5,7 +5,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { hashSeed } from "@zoonk/utils/seeded-random";
 import { Play } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { z } from "zod";
 import {
   ActivityCanvas,
   ActivityCanvasLabel,
@@ -13,6 +14,7 @@ import {
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
 import { ActivitySlider } from "../_components/activity-slider";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { useReducedMotion } from "../_utils/use-reduced-motion";
 import { useRevealCount } from "../_utils/use-reveal-count";
 import { type RandomSimulationMode } from "./random-simulation-mode";
@@ -27,6 +29,9 @@ import {
 } from "./sampling";
 import { SamplingChart } from "./sampling-chart";
 import { useSamplingFormat } from "./use-sampling-format";
+
+const runIndexSchema = z.int().nonnegative();
+const sizeSchema = z.int().nonnegative();
 
 type SamplingProps = RandomSimulationMode<"sampling">;
 
@@ -56,9 +61,11 @@ export function SamplingSimulation({ content, labelId, phase }: SamplingProps) {
   const reducedMotion = useReducedMotion();
   const { fields } = content;
   const { format, formatMargin, formatSize, formatValue } = useSamplingFormat(fields);
-  const openingSizeIndex = fields.sampleSizes.length - 1;
-  const [sizeIndex, setSizeIndex] = useState(openingSizeIndex);
-  const [runIndex, setRunIndex] = useState(0);
+  const start = fields.sampleSizes.length - 1;
+
+  const [sizeIndex, setSizeIndex] = usePracticeState("sizeIndex", sizeSchema, start);
+
+  const [runIndex, setRunIndex] = usePracticeState("runIndex", runIndexSchema, 0);
   const isChecked = phase === "checked";
   const smallest = fields.sampleSizes[0] ?? 1;
   const size = fields.sampleSizes[sizeIndex] ?? smallest;
@@ -68,7 +75,7 @@ export function SamplingSimulation({ content, labelId, phase }: SamplingProps) {
   const baseline = useRuns({ content, runIndex, size: smallest });
 
   const revealed = useRevealCount({
-    instant: reducedMotion || (runIndex === 0 && sizeIndex === openingSizeIndex),
+    instant: reducedMotion || (runIndex === 0 && sizeIndex === start),
     runKey: selected.seed,
     total: fields.runs,
   });

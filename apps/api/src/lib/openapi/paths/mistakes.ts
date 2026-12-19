@@ -1,5 +1,6 @@
 import {
   mistakeIdeasInputSchema,
+  mistakePlaceInputSchema,
   mistakePracticeAnswerInputSchema,
   mistakePracticeFinishInputSchema,
   mistakePracticeInputSchema,
@@ -81,6 +82,24 @@ export const mistakePaths = {
       },
       security: AUTHENTICATED_SECURITY,
       summary: "Record a lesson recap during mistake practice",
+      tags: ["Mistakes"],
+    },
+  },
+  "/me/mistake-practice/place": {
+    post: {
+      operationId: "updateMistakePracticePlace",
+      requestBody: {
+        content: { "application/json": { schema: mistakePlaceInputSchema } },
+        required: true,
+      },
+      responses: {
+        "204": { description: "The practice place was received" },
+        "400": validationErrorResponse,
+        "401": unauthorizedResponse,
+        "404": notFoundResponse,
+      },
+      security: AUTHENTICATED_SECURITY,
+      summary: "Save unfinished work or acknowledge a practice result",
       tags: ["Mistakes"],
     },
   },

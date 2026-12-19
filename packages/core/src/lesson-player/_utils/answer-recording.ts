@@ -85,6 +85,28 @@ export async function findRunAttempt({
   return { attemptId, saved: key ? await findSavedAttempt({ attemptId, userId }) : null };
 }
 
+export async function finishPractice(
+  client: TransactionClient,
+  {
+    lessonId,
+    run,
+    stepId,
+    userId,
+  }: { lessonId: string; run: Pick<LearningEvent, "startedAt">; stepId: string; userId: string },
+) {
+  const runs = await loadProgressRuns({ client, lessonId, until: run.startedAt, userId });
+
+  const ids = runs.map(({ id }) => id);
+
+  await client.$executeRaw`
+    UPDATE learning_events
+       SET place = (place - 'draft') || '{"view":"debrief"}'::jsonb
+     WHERE id = ANY(${ids}::uuid[])
+       AND place->>'stepId' = ${stepId}
+       AND place->>'view' = 'exercise'
+  `;
+}
+
 export async function savePracticeAnswer({
   lessonId,
   run,
@@ -112,6 +134,8 @@ export async function savePracticeAnswer({
     if (closing) {
       return unchanged("closed");
     }
+
+    await finishPractice(tx, { lessonId, run, stepId: submission.stepId, userId });
 
     const current = await tx.learningEvent.findUniqueOrThrow({
       select: { contentIds: true },

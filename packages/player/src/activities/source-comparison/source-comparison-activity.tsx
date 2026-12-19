@@ -5,14 +5,17 @@ import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookOpenText, CheckIcon, ScrollText, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import {
   ACTIVITY_CARD_CLASS,
   ActivityCanvas,
   ActivityCanvasLabel,
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
+
+const learnerMarksSchema = z.array(z.string());
 
 type SourceComparisonProps = ActivityRendererProps<"sourceComparison">;
 type Source = SourceComparisonProps["content"]["fields"]["sources"][number];
@@ -202,7 +205,10 @@ export function SourceComparisonActivity({
   const space = useSentenceSpace();
   const { check, fields } = content;
 
-  const [learnerMarks, setLearnerMarks] = useState(() => startingMarks({ answer, phase }));
+  const [learnerMarks, setLearnerMarks] = usePracticeState("learnerMarks", learnerMarksSchema, () =>
+    startingMarks({ answer, phase }),
+  );
+
   const isChecked = phase === "checked";
   const passages = fields.sources.flatMap((source) => source.passages);
 

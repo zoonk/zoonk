@@ -9,6 +9,7 @@ import {
 import { type LessonRunAnswers } from "../lesson-player-types";
 import { isAtEnd, setCompletionStatus } from "./lesson-end";
 import { enterPosition, skipSteps } from "./lesson-flow";
+import { exerciseDraft } from "./lesson-place";
 import {
   addHeldAnswers,
   getRunVerdicts,
@@ -89,6 +90,8 @@ function showsSameAnswer({
 }): boolean {
   return (
     id in before.results === id in after.results &&
+    JSON.stringify(exerciseDraft(before, id)?.work) ===
+      JSON.stringify(exerciseDraft(after, id)?.work) &&
     JSON.stringify(before.answers[id]) === JSON.stringify(after.answers[id])
   );
 }

@@ -1,18 +1,13 @@
 "use client";
+import { solverPicksSchema } from "@zoonk/core/library/activities/activity-answer-schema";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useLayoutEffect } from "react";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { usePracticeProgress } from "../_sandbox/practice-hints";
-import { computeActivityValue } from "../_utils/compute-activity-value";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
-import {
-  type SolverPicks,
-  addPick,
-  currentStepIndex,
-  firstPicks,
-  picksFromFirst,
-} from "./step-solver-progress";
+import { addPick, currentStepIndex, firstPicks, picksFromFirst } from "./step-solver-progress";
 import { StepSolverStep, type StepStatus } from "./step-solver-step";
 
 type StepSolverProps = ActivityRendererProps<"stepSolver">;
@@ -35,32 +30,45 @@ export function StepSolverActivity({
   const t = useExtracted();
   const { check, fields } = content;
 
-  const [picks, setPicks] = useState<SolverPicks>(() =>
-    answer?.kind === "assignment" ? picksFromFirst(fields.steps, answer.pairs) : {},
-  );
+  const [picks, setPicks] = usePracticeState("picks", solverPicksSchema, () => {
+    if (answer?.kind === "assignment") {
+      return picksFromFirst(fields.steps, answer.pairs);
+    }
+
+    return answer?.kind === "numeric" ? (answer.operations ?? {}) : {};
+  });
 
   const isChecked = phase === "checked";
-  const current = isChecked ? fields.steps.length : currentStepIndex(fields.steps, picks);
+  const current = currentStepIndex(fields.steps, picks);
+  const target = check.kind === "numeric" ? (check.output ?? fields.steps.at(-1)?.id) : undefined;
+
+  useLayoutEffect(() => {
+    if (
+      phase === "answering" &&
+      answer?.kind === "numeric" &&
+      !answer.operations &&
+      Object.keys(picks).length > 0
+    ) {
+      onAnswerChange({ ...answer, operations: picks });
+    }
+  }, [answer, onAnswerChange, phase, picks]);
 
   usePracticeProgress(current, Boolean(picks[fields.steps[current]?.id ?? ""]?.length));
 
   function handlePick(stepId: string, choiceId: string) {
     const next = addPick(picks, stepId, choiceId);
-    const pairs = firstPicks(fields.steps, next);
     setPicks(next);
 
-    if (!pairs) {
-      onAnswerChange(null);
-      return;
-    }
-
     if (check.kind === "numeric") {
-      const value = computeActivityValue(content, { output: check.output });
-      onAnswerChange(value === null ? null : { kind: "numeric", value });
+      if (answer?.kind === "numeric") {
+        onAnswerChange({ ...answer, operations: next });
+      }
+
       return;
     }
 
-    onAnswerChange({ kind: "assignment", pairs });
+    const pairs = firstPicks(fields.steps, next);
+    onAnswerChange(pairs ? { kind: "assignment", pairs } : null);
   }
 
   return (
@@ -75,6 +83,7 @@ export function StepSolverActivity({
             key={step.id}
             onPick={(choiceId) => handlePick(step.id, choiceId)}
             picks={picks[step.id] ?? []}
+            showWork={isChecked || target !== step.id}
             status={statusOf(index, current)}
             step={step}
           />

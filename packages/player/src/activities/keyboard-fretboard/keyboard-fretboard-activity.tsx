@@ -1,7 +1,7 @@
 "use client";
 
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
 import { ActivitySoundNote } from "../_components/activity-sound-button";
 import { type NoteMarkKind } from "../_components/note-mark";
@@ -9,6 +9,7 @@ import { PianoKeyboard } from "../_components/piano-keyboard";
 import { together } from "../_utils/sound-events";
 import { useInstrument } from "../_utils/use-instrument";
 import { useNoteNames } from "../_utils/use-music-labels";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { GuitarMirror } from "./guitar-mirror";
 import { GuitarOnlyBoard } from "./guitar-only-board";
@@ -33,6 +34,8 @@ import {
 } from "./keyboard-fretboard-notes";
 import { useKeyboardListening } from "./use-keyboard-listening";
 
+const pressedSchema = z.array(z.number());
+
 type KeyboardFretboardProps = ActivityRendererProps<"keyboardFretboard">;
 
 const OCTAVE = 12;
@@ -44,7 +47,11 @@ function PianoBoard(props: KeyboardFretboardProps) {
   const { content, expected, labelId, onAnswerChange, phase } = props;
   const { check, fields } = content;
   const piano = useInstrument("piano");
-  const [pressed, setPressed] = useState(() => initialPitches(props));
+
+  const [pressed, setPressed] = usePracticeState("pressed", pressedSchema, () =>
+    initialPitches(props),
+  );
+
   const isChecked = phase === "checked";
   const showKeyboard = phase === "explore" || !fields.byEar || check.kind !== "choice";
   const start = targetPitches(fields.start);

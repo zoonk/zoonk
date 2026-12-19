@@ -5,7 +5,10 @@ import {
   MAX_INPUT_LINE_LENGTH,
   sameInput,
 } from "@zoonk/core/library/activities/programs/program-input";
-import { useState } from "react";
+import { z } from "zod";
+import { usePracticeState } from "../_utils/use-practice-state";
+
+const textSchema = z.string();
 
 function withoutTrailingBlanks(lines: readonly string[]): readonly string[] {
   const end = lines.findLastIndex((line) => line !== "") + 1;
@@ -47,7 +50,7 @@ export function useProgramInput({
   input?: readonly string[];
   showsSolution: boolean;
 }) {
-  const [text, setText] = useState(() => activityInput.join("\n"));
+  const [text, setText] = usePracticeState("text", textSchema, () => activityInput.join("\n"));
   const lines = showsSolution ? activityInput : inputLines(text, activityInput);
 
   function edit(next: string): readonly string[] {

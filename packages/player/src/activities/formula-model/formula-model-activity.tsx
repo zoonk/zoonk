@@ -3,7 +3,7 @@ import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { niceTicks } from "@zoonk/utils/plot-scale";
 import { useExtracted, useFormatter } from "next-intl";
-import { useState } from "react";
+import { z } from "zod";
 import { ActivityCanvas, ActivityCanvasLabel } from "../_components/activity-canvas";
 import { ActivityFormulaChart } from "../_components/activity-formula-chart";
 import { ActivityModelSliders } from "../_components/activity-model-sliders";
@@ -12,6 +12,7 @@ import { computeActivityValue } from "../_utils/compute-activity-value";
 import { type ModelValues } from "../_utils/formula-model";
 import { tickLabels } from "../_utils/plot-ticks";
 import { controlAnswer, controlPositions } from "../_utils/practice-controls";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { FormulaModelDescription } from "./formula-model-description";
 import { FormulaModelEvents, FormulaModelLegend } from "./formula-model-events";
@@ -24,6 +25,11 @@ import {
   useModelReadouts,
 } from "./formula-model-view";
 import { ModelShapes } from "./model-shapes";
+
+const localSchema = z.object({
+  events: z.record(z.string(), z.number()),
+  sliders: z.record(z.string(), z.number()),
+});
 
 type FormulaModelProps = ActivityRendererProps<"formulaModel">;
 type Content = FormulaModelProps["content"];
@@ -153,7 +159,10 @@ function FormulaModelBoard({
   const formatter = useFormatter();
   const format = useFormatNumber();
   const { check, fields } = content;
-  const [local, setLocal] = useState(() => startingModel({ content, phase }));
+
+  const [local, setLocal] = usePracticeState("local", localSchema, () =>
+    startingModel({ content, phase }),
+  );
 
   const model =
     content.practice && check.kind === "numeric"

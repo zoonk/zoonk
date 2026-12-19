@@ -3,7 +3,8 @@
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
+import { z } from "zod";
 import {
   ActivityCanvas,
   ActivityCanvasLabel,
@@ -15,10 +16,22 @@ import {
 } from "../_components/activity-canvas";
 import { ActivityPlot } from "../_components/activity-plot";
 import { hidesAskedTotal } from "../_utils/hides-asked-total";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { BarModel } from "./area-model-bar";
 import { cutsToParts, partsToCuts, splitStep } from "./area-model-cuts";
 import { AreaGrid, type SideCuts } from "./area-model-grid";
+
+const sidesSchema = z
+  .array(
+    z.object({
+      cuts: z.array(z.number()),
+      step: z.number().positive(),
+      total: z.number().positive(),
+    }),
+  )
+  .min(1)
+  .max(2);
 
 type AreaModelProps = ActivityRendererProps<"areaModel">;
 type Fields = AreaModelProps["content"]["fields"];
@@ -76,7 +89,7 @@ export function AreaModelActivity({ content, labelId, phase }: AreaModelProps) {
   const t = useExtracted();
   const format = useFormatNumber();
   const { check, fields } = content;
-  const [sides, setSides] = useState(() => initialCuts(fields));
+  const [sides, setSides] = usePracticeState("sides", sidesSchema, () => initialCuts(fields));
   const isChecked = phase === "checked";
   const parts = sides.map((side) => ({ parts: cutsToParts(side.cuts, side.total) }));
   const values = pieces(parts);

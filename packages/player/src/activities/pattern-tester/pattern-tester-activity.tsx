@@ -8,6 +8,7 @@ import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useId, useState } from "react";
+import { z } from "zod";
 import {
   ACTIVITY_FIELD_CLASS,
   ActivityCanvas,
@@ -17,6 +18,7 @@ import { CODE_INPUT_TEXT } from "../_components/activity-code";
 import { ActivitySnippetBar, useInsertSnippet } from "../_components/activity-snippet-bar";
 import { usePracticeProgress } from "../_sandbox/practice-hints";
 import { type CodeSnippet } from "../_utils/insert-at-cursor";
+import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { FormulaExamples } from "./formula-examples";
 import { formulaPlaceholder } from "./formula-notation";
@@ -26,6 +28,8 @@ import { formulaResults, inputNames, passingSummary, patternState } from "./patt
 import { PatternStatus } from "./pattern-status";
 import { PatternTask } from "./pattern-task";
 import { type RegexProblem, RegexSampleList } from "./regex-samples";
+
+const patternSchema = z.string();
 
 type PatternTesterProps = ActivityRendererProps<"patternTester">;
 type Fields = PatternTesterProps["content"]["fields"];
@@ -133,7 +137,7 @@ export function PatternTesterActivity({
   const isRegex = fields.mode === "regex";
   const isExploring = phase === "explore";
 
-  const [pattern, setPattern] = useState(() => {
+  const [pattern, setPattern] = usePracticeState("pattern", patternSchema, () => {
     if (isExploring) {
       return fields.solution;
     }

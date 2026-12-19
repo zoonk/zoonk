@@ -39,12 +39,21 @@ export function mergeLessonPlaces({
 
   const views = ["bridge", "exercise", "debrief"];
 
-  const view = current
-    .filter((place) => place.stepId === stepId)
+  const here = current.filter((place) => place.stepId === stepId);
+
+  const view = here
     .flatMap((place) => place.view ?? [])
     .toSorted((a, b) => views.indexOf(b) - views.indexOf(a))[0];
 
+  const draft =
+    view === "exercise"
+      ? here
+          .flatMap((place) => (place.view === "exercise" && place.draft ? [place.draft] : []))
+          .toSorted((a, b) => b.revision - a.revision)[0]
+      : undefined;
+
   return {
+    ...(draft && { draft }),
     ...((round || view) && { round }),
     ...(view && { view }),
     atMap: known.some((place) => place.atMap),
