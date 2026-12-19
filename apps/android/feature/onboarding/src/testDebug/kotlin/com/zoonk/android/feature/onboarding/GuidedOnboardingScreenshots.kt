@@ -169,6 +169,18 @@ class GuidedOnboardingScreenshots {
         }
 
     @Test
+    fun planReading() =
+        shot("25-plan-reading") {
+            Setup(
+                waitSetup(
+                    DONE,
+                    draftGuide(steps = listOf("done", "later", "done", "current"), questionsLater = true, lessonState = "done"),
+                ),
+                plans = FakePlanApi().apply { shownPlan = planOf(ready = false, notice = "reading") },
+            )
+        }
+
+    @Test
     fun secondGoal() =
         shot("21-second-goal") {
             Start(

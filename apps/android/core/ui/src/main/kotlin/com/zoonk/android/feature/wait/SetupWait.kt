@@ -127,7 +127,7 @@ data class WaitNotice(
 )
 
 @Composable
-private fun noticeTitle(notice: WaitNotice?): String =
+fun noticeTitle(notice: WaitNotice?): String =
     stringResource(
         if (notice?.lastEdition == true) R.string.onboarding_reveal_reading_last_title else R.string.onboarding_reveal_reading_title,
     )

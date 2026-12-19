@@ -29,6 +29,7 @@ import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.feature.wait.WaitNotice
 import com.zoonk.android.feature.wait.WaitStop
 import com.zoonk.android.feature.wait.lessonOneSeconds
+import com.zoonk.android.feature.wait.noticeTitle
 import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberEstimateShare
 import com.zoonk.android.feature.wait.rememberMinutesLeft
@@ -107,7 +108,7 @@ internal fun ColumnScope.PlanWait(
         }
     val guide = context.guide
     SetupContent {
-        if (guide == null || reading != null) {
+        if (guide == null) {
             val strip = @Composable {
                 SetupStrip(
                     wait,
@@ -133,7 +134,7 @@ internal fun ColumnScope.PlanWait(
                         },
                 )
             }
-            GuideSteps(guideSteps(guide.shownFor(wait), waitWriting(wait, context.goalKind, run)))
+            GuideSteps(guideSteps(guide.shownFor(wait), waitWriting(wait, context.goalKind, run, reading)))
             (wait as? SetupWait.Stopped)?.let { StoppedStrip(it.failure, it.retry) }
         }
         PageActions {
@@ -211,30 +212,33 @@ private fun OnboardingGuide.shownFor(wait: SetupWait): OnboardingGuide {
     }
 }
 
-/** Lesson 1's writing, or the plan's build, as its step's ring and the time left. */
+/** Lesson 1's writing, or the plan's build, as its step's ring and the time left, titled by the documents' [reading]. */
 @Composable
 private fun waitWriting(
     wait: SetupWait,
     kind: PathGoal.Kind,
     run: GenerationRun,
-): LessonWriting? =
-    when (wait) {
+    reading: WaitNotice?,
+): LessonWriting? {
+    val title = reading?.let { noticeTitle(it) }
+    return when (wait) {
         is SetupWait.Lesson -> {
             val seconds = lessonOneSeconds(kind)
             val since = run.startedAt()
             val share = rememberEstimateShare(seconds, since)
-            LessonWriting(share, rememberMinutesLeft(seconds, share, since))
+            LessonWriting(share, rememberMinutesLeft(seconds, share, since), title)
         }
 
         is SetupWait.Plan -> {
             val share = rememberGenerationProgress(GenerationKind.Curriculum, run)
-            LessonWriting(share, rememberMinutesLeft(GenerationKind.Curriculum.seconds(run), share, run.startedAt()))
+            LessonWriting(share, rememberMinutesLeft(GenerationKind.Curriculum.seconds(run), share, run.startedAt()), title)
         }
 
         else -> {
             null
         }
     }
+}
 
 /** The wait's own progress where no lesson can be played meanwhile: its title and every step of the build. */
 @Composable

@@ -30,10 +30,14 @@ import com.zoonk.api.models.OnboardingGuideLesson
 import com.zoonk.api.models.OnboardingGuideStepsInner
 import com.zoonk.api.models.PathGoal
 
-/** What lesson 1's step shows while the wait follows its writing: its ring's [share], and about how long is [left]. */
+/**
+ * What the step being written shows while the wait follows it: its ring's [share], about how long is left, and the
+ * exam documents' reading as its [title] while they're read.
+ */
 internal data class LessonWriting(
     val share: Float,
     val minutesLeft: Int?,
+    val title: String? = null,
 )
 
 /** Lesson 1 as the guide says it: ready, written, stopped or done. */
@@ -114,7 +118,7 @@ internal fun guideSteps(
                                 "lesson",
                                 mark,
                                 R.drawable.ic_menu_book,
-                                stringResource(R.string.wait_writing_lesson_one),
+                                writing.title ?: stringResource(R.string.wait_writing_lesson_one),
                                 writing.minutesLeft?.let {
                                     stringResource(R.string.onboarding_guide_time_left, formatDuration(it * 60L, locale))
                                 },
@@ -145,7 +149,7 @@ internal fun guideSteps(
                             "plan",
                             mark,
                             R.drawable.ic_map,
-                            stringResource(R.string.onboarding_reveal_building_title),
+                            writing.title ?: stringResource(R.string.onboarding_reveal_building_title),
                             writing.minutesLeft?.let {
                                 stringResource(R.string.onboarding_guide_time_left, formatDuration(it * 60L, locale))
                             },
