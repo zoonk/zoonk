@@ -11,6 +11,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
 import com.zoonk.android.ui.characters.Buddy
@@ -42,7 +43,10 @@ fun StepHeading(
     }
 }
 
-/** One sentence from the buddy, its face beside it: the onboarding's own voice, never a speech bubble. */
+/**
+ * One sentence from the buddy, its face beside it: the onboarding's own voice, never a speech bubble. Its face is as wide
+ * as `GuideSteps`'s marks, so the steps under it line up with it.
+ */
 @Composable
 fun BuddySays(
     text: String,
@@ -51,10 +55,13 @@ fun BuddySays(
 ) {
     Row(
         modifier.semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(BUDDY_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Buddy(buddy, Modifier.size(40.dp * glyphScale()), crop = BuddyCrop.Face)
+        Buddy(buddy, Modifier.size(BUDDY_FACE * glyphScale()), crop = BuddyCrop.Face)
         Text(text, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
     }
 }
+
+internal val BUDDY_FACE: Dp = 44.dp
+internal val BUDDY_GAP: Dp = 12.dp

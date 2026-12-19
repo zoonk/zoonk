@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -32,6 +33,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.onboarding.setup.BUDDY_FACE
+import com.zoonk.android.feature.onboarding.setup.BUDDY_GAP
 import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.components.glyphScale
@@ -110,10 +113,10 @@ private fun GuideRow(
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
             .semantics(mergeDescendants = true) { state?.let { stateDescription = it } },
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(BUDDY_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(MARK_COLUMN * glyphScale()).fillMaxHeight(), contentAlignment = Alignment.Center) {
+        Box(Modifier.width(BUDDY_FACE * glyphScale()).fillMaxHeight(), contentAlignment = Alignment.Center) {
             Column(Modifier.fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.width(1.dp).weight(1f).background(if (above) line else Color.Transparent))
                 Box(Modifier.width(1.dp).weight(1f).background(if (below) line else Color.Transparent))
@@ -157,7 +160,7 @@ private fun GuideStepMark(step: GuideStep) {
     val surface = MaterialTheme.colorScheme.surface
     when (step.mark) {
         GuideMark.Done -> {
-            Box(Modifier.size(SMALL * scale).clip(CircleShape).background(lit), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(PASSED * scale).clip(CircleShape).background(lit), contentAlignment = Alignment.Center) {
                 Icon(
                     painterResource(R.drawable.ic_check),
                     contentDescription = null,
@@ -170,15 +173,18 @@ private fun GuideStepMark(step: GuideStep) {
         GuideMark.Current -> {
             val progress = step.progress
             Box(
-                Modifier.size(LARGE * scale).clip(CircleShape).background(if (progress == null) lit.copy(alpha = HALO_ALPHA) else surface),
+                Modifier
+                    .requiredSize((BUDDY_FACE + HALO * 2) * scale)
+                    .clip(CircleShape)
+                    .background(if (progress == null) lit.copy(alpha = HALO_ALPHA) else surface),
                 contentAlignment = Alignment.Center,
             ) {
                 if (progress != null) {
-                    GoalRing(progress, size = RING * scale, moving = step.moving) { CurrentIcon(step.icon, scale) }
+                    GoalRing(progress, size = BUDDY_FACE * scale, moving = step.moving) { CurrentIcon(step.icon, scale) }
                 } else {
                     Box(
                         Modifier
-                            .size(RING * scale)
+                            .size(BUDDY_FACE * scale)
                             .clip(CircleShape)
                             .background(surface)
                             .border(2.dp, lit, CircleShape),
@@ -192,7 +198,7 @@ private fun GuideStepMark(step: GuideStep) {
             Box(
                 Modifier
                     .size(
-                        SMALL * scale,
+                        PASSED * scale,
                     ).background(surface, CircleShape)
                     .dashedBorder(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
                 contentAlignment = Alignment.Center,
@@ -210,7 +216,7 @@ private fun GuideStepMark(step: GuideStep) {
             Box(
                 Modifier
                     .size(
-                        SMALL * scale,
+                        UPCOMING * scale,
                     ).clip(CircleShape)
                     .background(surface)
                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
@@ -235,10 +241,10 @@ private fun CurrentIcon(
     Icon(painterResource(icon), contentDescription = null, Modifier.size(CURRENT_ICON * scale), tint = MaterialTheme.colorScheme.tertiary)
 }
 
-private val MARK_COLUMN: Dp = 56.dp
-private val LARGE: Dp = 56.dp
-private val RING: Dp = 46.dp
-private val SMALL: Dp = 32.dp
+/** The current step's glow around its mark, past the column. */
+private val HALO: Dp = 6.dp
+private val PASSED: Dp = 28.dp
+private val UPCOMING: Dp = 32.dp
 private val ICON: Dp = 16.dp
 private val CURRENT_ICON: Dp = 22.dp
 private const val HALO_ALPHA = 0.14f

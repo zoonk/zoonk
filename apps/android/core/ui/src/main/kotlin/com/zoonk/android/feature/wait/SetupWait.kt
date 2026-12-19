@@ -127,7 +127,7 @@ data class WaitNotice(
 )
 
 @Composable
-private fun noticeTitle(notice: WaitNotice?): String =
+fun noticeTitle(notice: WaitNotice?): String =
     stringResource(
         if (notice?.lastEdition == true) R.string.onboarding_reveal_reading_last_title else R.string.onboarding_reveal_reading_title,
     )
@@ -135,7 +135,7 @@ private fun noticeTitle(notice: WaitNotice?): String =
 private val WaitNotice?.kind: GenerationKind
     get() = if (this?.document == ExamDocument.GUIDE) GenerationKind.GuideReading else GenerationKind.NoticeReading
 
-private fun GenerationKind.seconds(run: GenerationRun): Int = progress(run).phases.sumOf { it.phase.seconds }
+fun GenerationKind.seconds(run: GenerationRun): Int = progress(run).phases.sumOf { it.phase.seconds }
 
 /** The documents' own reading, after the plan they're fitted into: what the notice's wait times itself by. */
 private val GenerationKind.readingSeconds: Int get() = phases.last().seconds

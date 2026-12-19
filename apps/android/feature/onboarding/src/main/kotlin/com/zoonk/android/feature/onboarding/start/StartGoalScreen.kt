@@ -22,7 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -104,11 +103,9 @@ import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.Buddy
 import com.zoonk.api.models.LearningProfile
 import com.zoonk.api.models.OnboardingFirstLesson
-import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeGoalValue
 import com.zoonk.api.models.PathGoalUnderstanding
 import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.SourceReadStatus
-import kotlinx.coroutines.launch
 
 @Composable
 fun StartGoalScreen(
@@ -295,7 +292,7 @@ fun StartGoalScreen(
                     SetupColumn {
                         when {
                             upFront == GoalLimitReason.Guest && screen == StartScreen.Entry -> {
-                                GuestGoalEntry(store, actions, onBackToToday = { navigator.showRoot(AppTab.Today) })
+                                GuestGoalGate(actions.createAccount, onBackToToday = { navigator.showRoot(AppTab.Today) })
                             }
 
                             upFront == GoalLimitReason.ActiveGoals && screen == StartScreen.Entry -> {
@@ -344,36 +341,6 @@ fun StartGoalScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun ColumnScope.GuestGoalEntry(
-    store: OnboardingStore,
-    actions: StartActions,
-    onBackToToday: () -> Unit,
-) {
-    val resume by store.resume.collectShown()
-    val fresh by store.resume.freshState.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
-    val read = resume.value
-    when {
-        fresh is LoadState.Loaded && read != null -> {
-            val goal = read.resume as? OnboardingResumeResumeGoalValue
-            if (goal == null) {
-                GuestGoalGate(actions.createAccount, onBackToToday)
-            } else {
-                LaunchedEffect(goal.value.goalId) { actions.toSetup(goal.value.goalId.toString()) }
-            }
-        }
-
-        fresh is LoadState.Failed -> {
-            LoadFailedMessage(onRetry = { scope.launch { store.resume.refresh() } })
-        }
-
-        else -> {
-            PageLoading()
         }
     }
 }

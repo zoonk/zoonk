@@ -4,10 +4,7 @@ import { getGoalSetupHref } from "@/lib/public/public-hrefs";
 import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
 import { getSession } from "@zoonk/core/users/get-session";
-import {
-  type PathOnboardingView,
-  getPathOnboarding,
-} from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Page } from "@zoonk/learn/_components/page";
 import { TitleBuddy, TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
@@ -37,8 +34,17 @@ async function loadSetup(goalId: string) {
 
   const { onboarding } = result;
 
-  const { canTailor, firstLesson, goal, guide, placement, planReadiness, planRevealed, steps } =
-    onboarding;
+  const {
+    canTailor,
+    firstLesson,
+    goal,
+    guide,
+    placement,
+    planReadiness,
+    planRevealed,
+    required,
+    steps,
+  } = onboarding;
 
   const ready = planReadiness.ready && !planRevealed;
 
@@ -54,35 +60,34 @@ async function loadSetup(goalId: string) {
     plan,
     questionsLeft: canTailor,
     readyLessons,
+    required: required.length > 0,
     test: steps[0] === "placement" && placement?.mode === "resume" ? placement : null,
     userId: session.user.id,
   };
 }
 
-async function TodayTest({
+/** Setup left halfway, such as a test or a required answer, leads back to it. */
+async function TodaySetupLeft({
+  action,
   banner,
   goalId,
-  test,
+  title,
 }: {
+  action: string;
   banner: React.ReactNode;
   goalId: string;
-  test: NonNullable<PathOnboardingView["placement"]>;
+  title: string;
 }) {
-  const [t, buddy] = await Promise.all([getExtracted(), getLearnerBuddy()]);
+  const buddy = await getLearnerBuddy();
 
   return (
     <Page className="gap-5" data-slot="today-goal-at-rest">
       {banner}
-      <TodayPageHeader
-        art={<TitleBuddy buddy={buddy} />}
-        title={test.resultReady ? t("Your test result is ready") : t("Continue your test")}
-      />
+      <TodayPageHeader art={<TitleBuddy buddy={buddy} />} title={title} />
 
       <BottomBar>
         <BottomBarActions>
-          <EnterLink href={getGoalSetupHref(goalId)}>
-            {test.resultReady ? t("See your result") : t("Continue")}
-          </EnterLink>
+          <EnterLink href={getGoalSetupHref(goalId)}>{action}</EnterLink>
         </BottomBarActions>
       </BottomBar>
     </Page>
@@ -90,16 +95,35 @@ async function TodayTest({
 }
 
 export async function TodaySetup({ banner, goalId }: { banner: React.ReactNode; goalId: string }) {
-  const setup = await loadSetup(goalId);
+  const [t, setup] = await Promise.all([getExtracted(), loadSetup(goalId)]);
 
   if (!setup) {
     return null;
   }
 
-  const { firstLesson, goal, guide, plan, questionsLeft, readyLessons, test, userId } = setup;
+  const { firstLesson, goal, guide, plan, questionsLeft, readyLessons, required, test, userId } =
+    setup;
+
+  if (required) {
+    return (
+      <TodaySetupLeft
+        action={t("Continue")}
+        banner={banner}
+        goalId={goalId}
+        title={goal.displayName}
+      />
+    );
+  }
 
   if (test) {
-    return <TodayTest banner={banner} goalId={goalId} test={test} />;
+    return (
+      <TodaySetupLeft
+        action={test.resultReady ? t("See your result") : t("Continue")}
+        banner={banner}
+        goalId={goalId}
+        title={test.resultReady ? t("Your test result is ready") : t("Continue your test")}
+      />
+    );
   }
 
   if (plan) {
