@@ -30,6 +30,10 @@ function toHost(url: string): string {
   return new URL(url).hostname.replace(WWW, "");
 }
 
+function isSamePage(a: string, b: string): boolean {
+  return toHost(a) === toHost(b) && toPath(a) === toPath(b);
+}
+
 /** The path after `base`'s on the same host ("" for `base` itself); null when `url` isn't under it. */
 function readPathUnder({ base, url }: { base: string; url: string }): string | null {
   const [basePath, path] = [toPath(base), toPath(url)];
@@ -175,11 +179,12 @@ async function inspectPage(url: string): Promise<InspectedPage | null> {
 }
 
 /**
- * A brand is a site, named by its homepage; one that redirects to another domain names none. With no
- * brand page found, a product site at its own domain's root is its maker's site, and a product on a
- * subdomain ("developer.lumen.example") belongs to its domain's homepage. A page with a path, such
- * as an organization on a code host, names no brand, nor does a product under a path on a host of
- * its own.
+ * A brand is a site, named by its homepage; one that redirects to another domain names none. A
+ * homepage at a path ("/en-us/home") counts when its site's root redirects to it. With no brand page
+ * found, a product site at its own domain's root is its maker's site, and a product on a subdomain
+ * ("developer.lumen.example") belongs to its domain's homepage. Any other page with a path, such as
+ * an organization on a code host, names no brand, nor does a product under a path on a host of its
+ * own.
  */
 async function inspectBrand({
   brandUrl,
@@ -193,9 +198,10 @@ async function inspectBrand({
   }
 
   const home = brandUrl ?? `https://${product.domain}/`;
-  const brand = toPath(home) === "" ? await inspectPage(home) : null;
+  const brand = await inspectPage(new URL("/", home).href);
+  const isHome = toPath(home) === "" || (brand !== null && isSamePage(brand.url, home));
 
-  return brand?.domain === toRegistrableDomain(home) ? brand : null;
+  return isHome && brand?.domain === toRegistrableDomain(home) ? brand : null;
 }
 
 /**

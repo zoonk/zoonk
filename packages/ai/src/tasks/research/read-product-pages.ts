@@ -32,15 +32,18 @@ const releasesSchema = z.object({ releases: z.array(releaseSchema) });
 
 const learnerReleaseSchema = releasesSchema.extend({ learnerRelease: z.string().nullable() });
 
+/** The page whose text writes its name; code checks the name is there. */
+const citedPage = { document: z.number().int() };
+
 const productSchema = z.object({
-  ...cited,
+  ...citedPage,
   aliases: z.array(z.string()),
   description: z.string(),
   name: z.string(),
 });
 
 const brandSchema = z.object({
-  ...cited,
+  ...citedPage,
   description: z.string(),
   name: z.string(),
   steward: z.boolean(),
@@ -53,7 +56,7 @@ const newProductSchema = learnerReleaseSchema.extend({
 
 export type ProductReleaseClaim = z.infer<typeof releaseSchema>;
 
-/** Every name, release and date is a claim until code finds its passage in the cited page. */
+/** Every name, release and date is a claim until code finds it in the cited page. */
 export type ProductReading = {
   brand: z.infer<typeof brandSchema> | null;
   learnerRelease: string | null;

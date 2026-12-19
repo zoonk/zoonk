@@ -106,21 +106,22 @@ function isQuoted({
   );
 }
 
-function isNamed({ name, passage }: { name: string; passage: string }): boolean {
-  return findNamesInDocument({ names: [name], text: passage }).size > 0;
+function isNamed({ name, text }: { name: string; text: string }): boolean {
+  return findNamesInDocument({ names: [name], text }).size > 0;
 }
 
-/** The cited page holds the passage word for word, and the passage names what the claim names. */
-function isClaimStated({
+/** The page a brand or product cites writes its name. */
+function isNamedOnPage({
   claim,
   name,
   pages,
 }: {
-  claim: { document: number; passage: string };
+  claim: { document: number };
   name: string;
   pages: readonly ReadProductPage[];
 }): boolean {
-  return isQuoted({ claim, pages }) && isNamed({ name, passage: claim.passage });
+  const page = pages[claim.document - 1];
+  return page !== undefined && isNamed({ name, text: page.text });
 }
 
 type ProductContext = {
@@ -176,7 +177,7 @@ function checkRelease({
     !isQuoted({ claim: release, pages }) ||
     !namesAnyProduct({ keys: productKeys, own: siblingKeys, text: release.name }) ||
     !(
-      isNamed({ name: release.name, passage: release.passage }) ||
+      isNamed({ name: release.name, text: release.passage }) ||
       isVersionRow({ context, page, release })
     )
   ) {
@@ -206,7 +207,7 @@ function checkProduct({
   pages: readonly ReadProductPage[];
   product: ProductReading["product"];
 }): ProductReading["product"] {
-  if (!product || !isClaimStated({ claim: product, name: product.name, pages })) {
+  if (!product || !isNamedOnPage({ claim: product, name: product.name, pages })) {
     return null;
   }
 
@@ -252,7 +253,7 @@ export function checkProductReading({
 
   return {
     brand:
-      brand && !brand.steward && isClaimStated({ claim: brand, name: brand.name, pages })
+      brand && !brand.steward && isNamedOnPage({ claim: brand, name: brand.name, pages })
         ? brand
         : null,
     learnerRelease: releases.some((release) => release.name === reading.learnerRelease)
