@@ -1,10 +1,14 @@
+import { scoreLibraryLesson } from "@repo/packages/core/src/lesson-player/lesson-score.ts";
 // Lesson player views: the real player components with the video's content per locale.
 import { type LessonQuestionResource } from "@repo/packages/core/src/lesson-questions/contract.ts";
 import { serializeExerciseSteps } from "@repo/packages/core/src/player/contracts/prepare-lesson-data.ts";
+import { scoreAnswers } from "@repo/packages/core/src/sessions/brain-power.ts";
+import { getReached } from "@repo/packages/core/src/sessions/reached.ts";
 import { type LearnLinkComponentProps } from "@repo/packages/learn/src/learn-context.tsx";
 import { SpeechPlayerProvider } from "@repo/packages/learn/src/speech/speech-player-provider.tsx";
 import { LessonPlayerProvider } from "@repo/packages/player/src/lesson/lesson-player-provider.tsx";
 import { LessonPlayerShell } from "@repo/packages/player/src/lesson/lesson-player-shell.tsx";
+import { type LessonPlayerAdapters } from "@repo/packages/player/src/lesson/lesson-player-types.ts";
 import { PlayerPreview } from "@repo/packages/player/src/preview/player-preview.tsx";
 import {
   getPreviewEntry,
@@ -16,7 +20,7 @@ import { activityStep, contentStep } from "@repo/packages/player/src/preview/pre
 import { activityContentFixtures } from "@repo/packages/testing/src/fixtures/activity-contents.ts";
 import { engineModeFixtures } from "@repo/packages/testing/src/fixtures/activity-contents/engine-modes.ts";
 import { type ComponentProps, useMemo } from "react";
-import { story } from "./story";
+import { DEFAULT_BP, story } from "./story";
 
 type Lang = "en" | "pt";
 type PreviewState = Parameters<typeof previewLesson>[1];
@@ -407,29 +411,46 @@ function PlainLink({ children, className, href, ref }: LearnLinkComponentProps) 
 function Tutored({ lang, finish = false }: { finish?: boolean; lang: Lang }) {
   installTutorApi(lang);
   const lesson = useMemo(() => averagesLesson(lang, !finish), [lang, finish]);
-  const adapters = useMemo(() => {
+  const adapters = useMemo<LessonPlayerAdapters>(() => {
     const local = localAdapters(lesson);
+    const checks = new Map<string, boolean>();
     return {
       ...local,
-      completeLesson: () =>
-        Promise.resolve({
+      checkStep: async (input) => {
+        const checked = await local.checkStep(input);
+        if (checked.status === "checked") checks.set(input.stepId, checked.result.isCorrect);
+        return checked;
+      },
+      completeLesson: async (input) => {
+        const outcome = await local.completeLesson(input);
+        if (outcome.status !== "completed") return outcome;
+        const answers = [...checks.values()].map((isCorrect) => ({
+          isCorrect,
+          material: "new" as const,
+          priorRightAnswers: 0,
+        }));
+        const correctCount = answers.filter((answer) => answer.isCorrect).length;
+        const counts = { correctCount, incorrectCount: answers.length - correctCount };
+        const score = scoreLibraryLesson({
+          ...counts,
+          answerPoints: scoreAnswers({ answers }).brainPower,
+          isFirstCompletion: true,
+        });
+        const totalBrainPower = DEFAULT_BP + score.brainPower;
+        return {
+          status: "completed",
           completion: {
-            brainPower: 24,
-            ceremony: null,
-            certificates: [],
-            correctCount: 5,
-            energyDelta: 1,
-            finishedChapter: null,
-            incorrectCount: 1,
-            isFirstCompletion: true,
-            planReveal: null,
-            reached: { energy: 80, level: null },
-            seconds: 190,
-            studyBlock: null,
-            totalBrainPower: 4364,
+            ...outcome.completion,
+            ...counts,
+            ...score,
+            totalBrainPower,
+            reached: getReached({
+              brainPower: { before: DEFAULT_BP, after: totalBrainPower },
+              energy: { before: 76, after: 76 + score.energyDelta },
+            }),
           },
-          status: "completed" as const,
-        }),
+        };
+      },
       getLessonPictures: () => Promise.resolve([]),
     };
   }, [lesson]);

@@ -1,4 +1,5 @@
 import { useBeltLabel } from "@repo/apps/main/src/lib/belt-label.ts";
+import { getActiveGoalLimit } from "@repo/packages/core/src/entitlements/limits.ts";
 // The frames Main composes around the learn routes on a phone, with no-op learn adapters
 // (apps/main/src/app/[lang]/(app)/(learn)/_components/learn-frame.tsx, learn-goal-menu.tsx, learn-bar-end.tsx).
 import { type LearnBuddy } from "@repo/packages/learn/src/buddies/use-buddy-name.ts";
@@ -9,6 +10,7 @@ import {
 import { LearnProvider } from "@repo/packages/learn/src/learn-provider.tsx";
 import { type MissionLinks } from "@repo/packages/learn/src/missions/mission-links.ts";
 import { OnboardingPage } from "@repo/packages/learn/src/onboarding/onboarding-host.tsx";
+import { getGoalRoom } from "@repo/packages/learn/src/shell/goal-room.ts";
 import { GoalSwitcher } from "@repo/packages/learn/src/shell/goal-switcher.tsx";
 import {
   LearnBottomNavigation,
@@ -65,6 +67,11 @@ export const MISSION_LINKS: MissionLinks = {
     call: (chapterId) => `/call/${chapterId}`,
     mockChooser: "/mock/new",
     pronunciation: "/pronunciation",
+  },
+  onboarding: {
+    restore: async () => true,
+    skip: async () => true,
+    targetOf: () => async () => true,
   },
   openStop: async () => true,
 };
@@ -135,6 +142,11 @@ type ShellGoal = Omit<
 > &
   Partial<Pick<SwitcherGoal, "languageFlag" | "targetLanguage" | "targetRegion">>;
 
+export function freeGoalRoom(active: number) {
+  const limit = getActiveGoalLimit("free");
+  return limit === null ? null : getGoalRoom({ active, limit });
+}
+
 export function StudioTabBar({
   color,
   level,
@@ -150,7 +162,7 @@ export function StudioTabBar({
     <LearnTabRootBar
       end={
         <>
-          <LearnLevelLink belt={belt} href="/level" level={{ color, level }} link={Link} />
+          <LearnLevelLink belt={belt} href="/stats" level={{ color, level }} link={Link} />
           <span className="relative size-7 shrink-0 rounded-full">
             <Avatar className="size-full">
               <AvatarFallback>
@@ -175,6 +187,7 @@ function TopBar({ goal }: { goal: ShellGoal }) {
           activeGoalId={goal.id}
           explanationHref="/explain"
           exploreHref="/courses"
+          goalRoom={freeGoalRoom(1)}
           goals={[
             {
               ...goal,

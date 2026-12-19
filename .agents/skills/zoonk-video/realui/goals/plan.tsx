@@ -5,7 +5,7 @@ import { toSyllabusSection } from "@repo/packages/learn/src/syllabus/syllabus-se
 import { type SyllabusView } from "@repo/packages/learn/src/syllabus/syllabus-types.ts";
 import { type ComponentProps, useEffect } from "react";
 import { actions } from "../learn/common";
-import { cells, chapter, pathPlan, pathStage, preparationAt } from "../learn/plan";
+import { ACTIVE_GOAL, cells, chapter, pathPlan, pathStage, preparationAt } from "../learn/plan";
 import { areaColor, story, type Lang } from "../story";
 import { AppFrame, NOOP } from "./shell";
 
@@ -35,7 +35,7 @@ export function examPlanView(lang: Lang): Props["plan"] {
       pathStage({
         chapters: [
           chapter({
-            cells: index === 0 ? cells(done % 6, 6) : null,
+            cells: index === 0 ? cells(done, total) : null,
             lessonsDone: index === 0 ? done : 0,
             lessonsTotal: total,
             state: index === 0 ? "current" : "upcoming",
@@ -144,7 +144,7 @@ export function ExamPlan({ lang }: { lang: Lang }) {
         actions={actions<Props["actions"]>({})}
         end={{ certificates: null, startNextLevel: async () => true }}
         goal={{ displayName: exam.title, kind: "exam", timeZone: "America/Sao_Paulo" }}
-        goalStatus={{ onSetStatus: async () => "saved", status: "active" }}
+        goalStatus={ACTIVE_GOAL}
         outliningNext={false}
         links={{
           call: ({ blockId }) => `/call/${blockId}`,

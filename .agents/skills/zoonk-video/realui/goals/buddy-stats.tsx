@@ -4,8 +4,8 @@ import { calculateBeltLevel, getNextBelt } from "@repo/packages/utils/src/belt-l
 import { getContributionCalendarDateRangeFromEndDate } from "@repo/packages/utils/src/contribution-calendar.ts";
 import { MS_PER_DAY } from "@repo/packages/utils/src/date.ts";
 import { useExtracted } from "next-intl";
-import { type Lang } from "../story";
-import { DEFAULT_BP, buddyStatus, tabBuddy } from "./buddy-energy";
+import { DEFAULT_BP, type Lang } from "../story";
+import { buddyStatus, tabBuddy, tabMissions } from "./buddy-energy";
 import { EnergyChart } from "./buddy-main-energy-chart";
 import { EnergyToday } from "./buddy-main-energy-today";
 import { LevelProgression } from "./buddy-main-level-progression";
@@ -43,7 +43,7 @@ function StatsFrame({
     bp: Number(q.get("bp") ?? DEFAULT_BP),
     energy: Number(q.get("energy") ?? 82),
     lang,
-    studied: true,
+    studied: q.get("studied") !== "0",
   });
 
   return (
@@ -51,7 +51,7 @@ function StatsFrame({
       buddy={tabBuddy(status)}
       goal="exam"
       lang={lang}
-      missions={{ done: 1, total: 3 }}
+      missions={tabMissions(status)}
       tab={null}
       topBar={false}
     >

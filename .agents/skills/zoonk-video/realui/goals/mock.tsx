@@ -1,3 +1,9 @@
+import { numberMockQuestions } from "@repo/packages/core/src/exams/mocks/_utils/mock-sections.ts";
+import {
+  getQuestionSeconds,
+  getSectionPace,
+} from "@repo/packages/core/src/exams/mocks/mock-pace.ts";
+import { BRAIN_POWER_BONUS } from "@repo/packages/core/src/sessions/brain-power.ts";
 // A mock exam (/mock/[blockId]): in progress, and its result, from story.exam.mock.
 import { MockScreen } from "@repo/packages/learn/src/mock/mock-screen.tsx";
 import { type ComponentProps } from "react";
@@ -78,26 +84,24 @@ function sections(lang: Lang, running: boolean): Mock["sections"] {
   ];
 }
 
-function runningSection(lang: Lang): NonNullable<Mock["current"]> {
+function runningSection(lang: Lang, parts: Mock["sections"]): NonNullable<Mock["current"]> {
   const { mock } = story[lang].exam;
-  const total = mock.right + mock.wrong + mock.blank;
-  const count = lang === "pt" ? total : total / 2;
-  const firstNumber = lang === "pt" ? 91 : 1;
+  const section = parts.find((part) => part.status === "current")!;
+  const count = section.questions;
   const at = lang === "pt" ? 46 : 6;
   const question = QUESTION[lang];
   const otherArea = lang === "pt" ? mock.areas[0][0] : question.area;
   type Question = NonNullable<Mock["current"]>["questions"][number];
 
-  const questions = Array.from({ length: count }, (_, index): Question => {
+  const items = Array.from({ length: count }, (_, index): Omit<Question, "number"> => {
     const own = index === at;
     return {
-      area: lang === "pt" ? (index < 45 ? otherArea : question.area) : question.area,
+      area: lang === "pt" ? (index < count / 2 ? otherArea : question.area) : question.area,
       context: null,
       entry: null,
       format: "multipleChoice",
       image: null,
       itemId: `item-${index}`,
-      number: firstNumber + index,
       options: own ? question.options : question.options.map((_, i) => String(i)),
       question: own ? question.text : `${index}`,
       select: null,
@@ -108,6 +112,10 @@ function runningSection(lang: Lang): NonNullable<Mock["current"]> {
     };
   });
 
+  const questions = numberMockQuestions(items).map(({ number, question }) => ({
+    ...question,
+    number,
+  }));
   const drafts = questions
     .slice(0, at)
     .map((item, index) => ({
@@ -127,23 +135,29 @@ function runningSection(lang: Lang): NonNullable<Mock["current"]> {
   }
 
   const minutesLeft = lang === "pt" ? 151 : 26;
+  const deadline = Date.now() + minutesLeft * 60_000 + 42_000;
 
   return {
     changedItemIds: [],
     changesLeft: null,
-    deadline: new Date(Date.now() + minutesLeft * 60_000 + 42_000).toISOString(),
+    deadline: new Date(deadline).toISOString(),
     drafts,
     kind: null,
-    pace: null,
+    pace: getSectionPace({
+      essays: section.essays,
+      minutes: section.minutes,
+      questions: count,
+      startedAt: new Date(deadline - section.minutes * 60_000),
+    }),
     plays: [],
     questionTotal: questions.length,
     questions,
     resume: at,
-    section: lang === "pt" ? 0 : 1,
+    section: section.index,
   };
 }
 
-function result(lang: Lang): NonNullable<Mock["result"]> {
+function result(lang: Lang, parts: Mock["sections"], minutes: number): NonNullable<Mock["result"]> {
   const { mock } = story[lang].exam;
   const total = mock.right + mock.wrong + mock.blank;
   const half = Math.round(total / 2);
@@ -164,7 +178,8 @@ function result(lang: Lang): NonNullable<Mock["result"]> {
         score: Math.round((areaLow + areaHigh) / 2),
       },
       secondsPerQuestion: lang === "pt" ? 175 : 92,
-      targetSecondsPerQuestion: lang === "pt" ? 180 : 95,
+      targetSecondsPerQuestion: getQuestionSeconds(parts[lang === "pt" ? 0 : index]!)
+        .questionSeconds,
       total: half,
     })),
     blank: mock.blank,
@@ -181,7 +196,7 @@ function result(lang: Lang): NonNullable<Mock["result"]> {
     },
     minutesUsed: lang === "pt" ? 271 : 61,
     net: null,
-    plannedMinutes: lang === "pt" ? 300 : 67,
+    plannedMinutes: minutes,
     points: null,
     preparation: {
       after: story[lang].exam.preparation + 0.04,
@@ -198,17 +213,19 @@ function result(lang: Lang): NonNullable<Mock["result"]> {
 function mockView(lang: Lang, state: "running" | "finished"): Mock {
   const exam = story[lang].exam;
   const running = state === "running";
+  const parts = sections(lang, running);
+  const minutes = parts.reduce((sum, part) => sum + part.minutes, 0);
   const total = exam.mock.right + exam.mock.wrong + exam.mock.blank;
 
   return {
     adapt: null,
     blockId: "mock",
-    brainPower: running ? 0 : 120,
+    brainPower: BRAIN_POWER_BONUS.weeklyChallenge,
     breakUntil: null,
     ceremony: null,
     certificates: [],
     checklist: [],
-    current: running ? runningSection(lang) : null,
+    current: running ? runningSection(lang, parts) : null,
     date: "2026-11-03",
     day: lang === "pt" ? 2 : null,
     leftOut: [],
@@ -218,7 +235,7 @@ function mockView(lang: Lang, state: "running" | "finished"): Mock {
     examQuestions: total,
     fullLength: lang === "pt",
     goalId: "exam",
-    minutes: lang === "pt" ? 300 : 67,
+    minutes,
     missionMoment: null,
     mockId: "mock",
     mistakes: [
@@ -233,12 +250,12 @@ function mockView(lang: Lang, state: "running" | "finished"): Mock {
     purpose: "planned",
     questions: total,
     reached: { energy: null, level: null },
-    result: running ? null : result(lang),
+    result: running ? null : result(lang, parts, minutes),
     reusedQuestions: 0,
     review: [],
     scoring: "irt",
     scoringNote: null,
-    sections: sections(lang, running),
+    sections: parts,
     sessionId: null,
     shape:
       lang === "pt"
@@ -246,6 +263,7 @@ function mockView(lang: Lang, state: "running" | "finished"): Mock {
         : { area: null, day: null, kind: "half" },
     scoreNotes: { counts: "rightAnswers", noticeScoring: null, relative: false, scale: null },
     speaking: null,
+    settling: false,
     sizeSource: {
       formats: "notice",
       material: false,

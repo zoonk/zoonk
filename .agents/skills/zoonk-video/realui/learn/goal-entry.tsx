@@ -1,23 +1,38 @@
-import { GoalEntry } from "@repo/packages/learn/src/onboarding/entry/goal-entry.tsx";
-import { OnboardingShell, S, noop, type ViewProps } from "./common";
+import { getGoalFocusTestHref } from "@repo/apps/main/src/lib/focus-test/focus-test-href.ts";
+import { GoalStartEntry } from "@repo/packages/learn/src/onboarding/entry/goal-attachments.tsx";
+import { useStartMaterial } from "@repo/packages/learn/src/onboarding/entry/material-goal.ts";
+import { type GoalAttachActions } from "@repo/packages/learn/src/onboarding/onboarding-actions.ts";
+import { OnboardingShell, S, actions, noop, type ViewProps } from "./common";
 
-/** The goal box with the story's career goal, or its exam goal with `goal=exam`, typed up to `typed` characters. */
-export function GoalEntryView({ lang, q }: ViewProps) {
-  const text = S(lang)[q.get("goal") === "exam" ? "exam" : "career"].goalText;
-  const typed = Number(q.get("typed") ?? text.length);
-  const value = text.slice(0, Math.max(0, Math.min(text.length, typed)));
+const attach = actions<GoalAttachActions>({});
 
+export function GoalBox({ hasAccount, value }: { hasAccount: boolean; value: string }) {
+  const material = useStartMaterial({ restore: false });
   return (
-    <OnboardingShell backHref="/">
-      <GoalEntry
+    <OnboardingShell backHref={hasAccount ? "/today" : "/"}>
+      <GoalStartEntry
         key={value}
+        atGoalLimit={false}
+        attach={attach}
+        canAttach={hasAccount}
         defaultGoal={value}
         error={null}
-        hasAccount={false}
-        onAttach={noop}
+        fromSharedPlan={false}
+        material={material}
         onSubmit={noop}
-        signUpHref="/login"
+        routes={{
+          focusTest: getGoalFocusTestHref,
+          lesson: ({ lessonId }) => `/learn/${lessonId}`,
+          signUp: "/login",
+          today: "/today",
+        }}
       />
     </OnboardingShell>
   );
+}
+
+export function GoalEntryView({ lang, q }: ViewProps) {
+  const text = S(lang)[q.get("goal") === "exam" ? "exam" : "career"].goalText;
+  const typed = Number(q.get("typed") ?? text.length);
+  return <GoalBox hasAccount={false} value={text.slice(0, Math.max(0, typed))} />;
 }

@@ -1,19 +1,14 @@
-import {
-  PRACTICE_MINUTES_PER_QUESTION,
-  toMinutes,
-} from "@repo/packages/core/src/sessions/block-minutes.ts";
 import { type GoalNext, type GoalStop } from "@repo/packages/core/src/stops/goal-next-contract.ts";
-// Today (/today) on a phone for the career goal, from the repo's TodayScreen with a realistic GoalTodayView.
-import { type GoalMission } from "@repo/packages/learn/src/missions/mission-links.ts";
 import { type TodayActions } from "@repo/packages/learn/src/today/today-context.tsx";
 import { TodayScreen } from "@repo/packages/learn/src/today/today-screen.tsx";
 import { type ComponentProps, useEffect } from "react";
 import { CAREER_GOAL_ID, MISSION_LINKS, S, TabShell, ZU, actions, type ViewProps } from "./common";
-import { careerLessonTotal } from "./plan";
+// Today (/today) on a phone for the career goal, from the repo's TodayScreen with a realistic GoalTodayView.
+import { firstMissions } from "./first-missions";
+import { careerChapters, careerLessonTotal, careerPlan, openingBlocks } from "./plan";
 
 type GoalTodayView = ComponentProps<typeof TodayScreen>["today"];
 
-const PRACTICE_QUESTIONS = 6;
 /** Each lesson's minutes, in path order: inside the 2 to 5 a lesson's outline allows. */
 const LESSON_MINUTES = [3, 4, 3, 4, 3, 4];
 const lessonId = (index: number) => `5b0e8a52-6f0b-4a8e-9a43-1f2d3c4b5b0${index}`;
@@ -44,13 +39,14 @@ function lessonStop(lang: "en" | "pt", index: number, done: boolean): GoalStop {
     answeredShare: done ? 1 : 0,
     blockId: null,
     canSkip: !done,
+    characterName: null,
     closes: null,
     fullPaper: false,
     hold: null,
     key: `lesson:${lessonId(index)}`,
     kind: "lesson",
     lessonId: lessonId(index),
-    minutes: LESSON_MINUTES[index]!,
+    minutes: null,
     number: null,
     planItemId: null,
     practiceKey: null,
@@ -65,21 +61,22 @@ function lessonStop(lang: "en" | "pt", index: number, done: boolean): GoalStop {
 }
 
 /** The questions on what a block taught that close it. */
-const PRACTICE: GoalStop = {
+export const PRACTICE: GoalStop = {
   answeredShare: 0,
   blockId: null,
   canSkip: true,
+  characterName: null,
   closes: "block",
   fullPaper: false,
   hold: null,
   key: "practice",
   kind: "practice",
   lessonId: null,
-  minutes: toMinutes(PRACTICE_QUESTIONS * PRACTICE_MINUTES_PER_QUESTION),
+  minutes: null,
   number: null,
   planItemId: null,
   practiceKey: null,
-  questions: PRACTICE_QUESTIONS,
+  questions: null,
   sessionId: null,
   stage: null,
   status: "todo",
@@ -94,78 +91,36 @@ const PRACTICE: GoalStop = {
  * lessons; with all three done, the second block is the open one.
  */
 export function firstBlock({ done, lang }: { done: number; lang: "en" | "pt" }): GoalNextStudy {
-  const career = S(lang).career;
-  const second = done >= 3;
-  const first = second ? 3 : 0;
-  const stops: GoalStop[] = [first, first + 1, first + 2].map((index) =>
-    lessonStop(lang, index, !second && index < done),
+  const blocks = openingBlocks(careerChapters(lang));
+  const position = done >= blocks[0]!.lessons ? 1 : 0;
+  const first = position === 0 ? 0 : blocks[0]!.lessons;
+  const block = blocks[position]!;
+  const stops = Array.from({ length: block.lessons }, (_, offset) =>
+    lessonStop(lang, first + offset, first + offset < done),
   );
   const all = [...stops, PRACTICE];
 
   return {
-    block: { kind: "lessons", stops: all, subject: null, title: career.lessons[first]![1] },
+    block: { kind: "lessons", stops: all, subject: null, title: block.title },
     datedMock: null,
     exam: null,
-    // The second module has more lessons than one block takes, so the block after it is its own too.
-    following: { lessons: 3, title: career.lessons[3]![1] },
+    following: blocks[position + 1] ?? null,
     nextKey: all.find((stop) => stop.status !== "done")?.key ?? null,
     returning: null,
     review: null,
-    stage: {
-      end: { kind: "trickster", planItemId: null, state: "todo", stopKey: "boss:1" },
-      lessonsDone: done,
-      lessonsTotal: 9,
-      number: 1,
-    },
+    stage: { ...careerPlan(lang).stages[0]!, lessonsDone: done },
     status: "study",
   };
-}
-
-/**
- * A new goal's day as core picks it: the lesson to start and, until the learner first asks the
- * buddy something, asking it. The plan's first block can't finish a chapter in two lessons, and a
- * first day has no review, practice or weak spot to offer.
- */
-function dayMissions({
-  lang,
-  lessonDone,
-  next,
-}: {
-  lang: "en" | "pt";
-  lessonDone: boolean;
-  next: GoalNextStudy;
-}): GoalMission[] {
-  const stop = next.block.stops.find((candidate) => candidate.key === next.nextKey) ?? null;
-  const opens = stop
-    ? { goalId: CAREER_GOAL_ID, kind: "stop" as const, stopKey: stop.key }
-    : undefined;
-
-  return [
-    lessonDone
-      ? { done: 1, kind: "somethingNew", status: "done", total: 1 }
-      : {
-          detail: { title: stop?.title ?? S(lang).career.lessons[0]![0] },
-          done: 0,
-          kind: "somethingNew",
-          opens,
-          status: "todo",
-          total: 1,
-        },
-    { done: 0, kind: "askBuddy", opens: { kind: "buddy" }, status: "todo", total: 1 },
-  ];
 }
 
 function buildToday({
   done,
   lang,
-  lessonDoneToday,
   studied,
   today,
 }: {
   done: number;
   lang: "en" | "pt";
-  /** Whether today's new-lesson mission is done: a day's missions start over the next day. */
-  lessonDoneToday: boolean;
   studied: Record<string, number>;
   today: string;
 }): GoalTodayView {
@@ -188,7 +143,13 @@ function buildToday({
     },
     insight: null,
     lessonStatus: Object.fromEntries(lessonStops.map((stop) => [stop.lessonId, "ready"])),
-    missions: dayMissions({ lang, lessonDone: lessonDoneToday, next }),
+    dailyMissionsTomorrow: false,
+    missions: [],
+    onboardingMissions: firstMissions({
+      goal: { id: CAREER_GOAL_ID, kind: "learn" },
+      lessonDone: done > 0,
+      next,
+    }),
     next,
     notice: null,
     progress: { lessons: { done, total }, measure: "lessons", value: done / total },
@@ -234,16 +195,15 @@ function Screen({ lang, today }: { lang: "en" | "pt"; today: GoalTodayView }) {
   const career = S(lang).career;
   const studiedToday = today.week.days.some((day) => day.date === today.week.today && day.studied);
   const buddy = { ...ZU, studiedToday };
-  const missionsDone = today.missions.filter((mission) => mission.status === "done").length;
 
   return (
     <TabShell
       buddy={buddy}
       goal={{ daysLeft: null, displayName: career.title, id: CAREER_GOAL_ID, kind: "learn" }}
-      missions={{ done: missionsDone, total: today.missions.length }}
+      missions={null}
       tab="today"
     >
-      <TodayScreen actions={ACTIONS} buddy={buddy} completedLessons readAt={0} today={today} />
+      <TodayScreen actions={ACTIONS} buddy={buddy} readAt={0} today={today} />
     </TabShell>
   );
 }
@@ -266,7 +226,6 @@ function TodayView({ lang, q }: ViewProps) {
       today={buildToday({
         done,
         lang,
-        lessonDoneToday: done > 0,
         studied: done > 0 ? { [today]: minutesOf(done) * 60 } : {},
         today,
       })}
@@ -276,7 +235,7 @@ function TodayView({ lang, q }: ViewProps) {
 
 /**
  * Thu, Nov 5, back after a day away, where `today&done=3` left Tuesday: the block it opened, Tuesday's
- * study time on its ring, Wednesday a plain ring, nothing owed, and a new day's missions.
+ * study time on its ring, Wednesday a plain ring, nothing owed, and the onboarding missions still there.
  */
 function TodayBackView({ lang, q }: ViewProps) {
   useScrollTo(q, "[data-slot=today-week]");
@@ -287,7 +246,6 @@ function TodayBackView({ lang, q }: ViewProps) {
       today={buildToday({
         done: 3,
         lang,
-        lessonDoneToday: false,
         studied: { "2026-11-03": minutesOf(3) * 60 },
         today: "2026-11-05",
       })}

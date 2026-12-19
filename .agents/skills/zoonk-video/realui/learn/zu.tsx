@@ -1,3 +1,5 @@
+import { getChooseFocusHref } from "@repo/apps/main/src/lib/focus-test/focus-test-href.ts";
+import { callHref } from "@repo/apps/main/src/lib/language/call-href.ts";
 import { type LessonQuestionResource } from "@repo/packages/core/src/lesson-questions/contract.ts";
 // The buddy tab (/buddy) on a phone: Zu's conversation with "I already use spreadsheets every day at work",
 // Zu's answer, and the real "Change to your plan" card (proposed, or applied with Undo).
@@ -190,13 +192,15 @@ function ZuTab({ lang, q, state }: ViewProps) {
           saveBuddy: async () => true,
           tools: actions<TutorToolActions>({
             hrefs: {
-              chooseFocus: "#",
+              call: ({ chapterId, goalId }) =>
+                callHref({ from: "buddy", source: { chapterId, goalId, kind: "practice" } }),
+              chooseFocus: getChooseFocusHref,
               chooseMock: "#",
               course: noopHref,
               logbook: "/logbook",
               memory: "/settings/memory",
               mistakes: "/mistakes",
-              pronunciation: "/speaking",
+              pronunciation: "/pronunciation",
               stats: "/stats",
               subject: noopHref,
             },

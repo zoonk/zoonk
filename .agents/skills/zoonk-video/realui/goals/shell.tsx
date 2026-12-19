@@ -14,9 +14,10 @@ import {
   LearnShellContent,
   LearnShellMain,
 } from "@repo/packages/learn/src/shell/learn-shell.tsx";
+import { calculateBeltLevel } from "@repo/packages/utils/src/belt-level.ts";
 import { type ComponentProps } from "react";
 import { ADAPTERS, StudioTabBar } from "../learn/common";
-import { daysLeft, story, type Lang } from "../story";
+import { DEFAULT_BP, daysLeft, story, type Lang } from "../story";
 
 export const NOOP = () => {};
 export const NOOP_ASYNC = async () => null;
@@ -84,15 +85,17 @@ export const DEFAULT_BUDDY_VIEW = {
 } as const;
 
 export function TopBar({ goal, lang }: { goal: GoalKey; lang: Lang }) {
+  const level = calculateBeltLevel(DEFAULT_BP);
   return (
     <StudioTabBar
-      color="yellow"
-      level={4}
+      color={level.color}
+      level={level.level}
       switcher={
         <GoalSwitcher
           activeGoalId={goal}
           explanationHref="/explain"
           exploreHref="/courses"
+          goalRoom={null}
           goals={switcherGoals(lang)}
           hasAccount
           newGoalHref="/start"

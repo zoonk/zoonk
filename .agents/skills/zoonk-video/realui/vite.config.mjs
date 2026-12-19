@@ -48,6 +48,8 @@ export default {
   publicDir: path.join(studio, "assets"),
   logLevel: "warn",
   plugins: [nextIntlMessages, react(), tailwindcss()],
+  // Prebundle the pace helpers so the unused Node-only written-task code drops out.
+  optimizeDeps: { include: ["@repo/packages/core/src/exams/mocks/mock-pace.ts"] },
   resolve: {
     alias: [
       { find: /^@repo\//, replacement: `${repo}/` },

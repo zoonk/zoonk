@@ -27,19 +27,12 @@ export type SampleLearner = {
     targetRegion: string | null;
     languageFlag: string | null;
   };
-  /** A language goal's path; an exam's plan shows its subjects instead. */
-  stages: Chapter[][];
+  chapters: Chapter[];
   subjects: Subject[];
   /** An exam option the learner picked, such as ENEM's foreign language. */
   choice: { group: string; options: string[]; picked: string } | null;
-  /** The capture uses the first three lesson titles in this order. */
+  /** The first lessons in path order. */
   lessons: Lesson[];
-  /** The chapter title above the first block. */
-  set: string;
-  /** The first day can offer finishing a chapter with at most two lessons left. */
-  finishesChapter: { title: string; lessons: number } | null;
-  /** The next block in Today's muted row. */
-  following: { lessons: number; title: string } | null;
 };
 
 /** "I want to speak Spanish before I move to Madrid in June.", the onboarded Madrid learner. */
@@ -59,29 +52,21 @@ const madrid: SampleLearner = {
   },
   // The lessons are the captured onboarding's; its chapters weren't captured, so they're named for
   // the lessons they hold, cut into stages the way core does (plans/path/cut-path-stages.ts).
-  stages: [
-    [
-      { title: "Greetings and introductions", lessons: 3 },
-      { title: "Asking to repeat and spell", lessons: 2 },
-      { title: "Numbers, days and times", lessons: 4 },
-      { title: "Getting around Madrid", lessons: 4 },
-    ],
-    [
-      { title: "Renting a flat", lessons: 4 },
-      { title: "Shopping and paying", lessons: 4 },
-      { title: "Opening a bank account", lessons: 3 },
-      { title: "Your first week at work", lessons: 4 },
-    ],
-    [
-      { title: "Making plans with friends", lessons: 4 },
-      { title: "At the doctor", lessons: 4 },
-      { title: "Talking about your past", lessons: 5 },
-    ],
-    [
-      { title: "Telling a story", lessons: 4 },
-      { title: "Giving your opinion", lessons: 4 },
-      { title: "Sorting out a problem", lessons: 4 },
-    ],
+  chapters: [
+    { title: "Greetings and introductions", lessons: 3 },
+    { title: "Asking to repeat and spell", lessons: 2 },
+    { title: "Numbers, days and times", lessons: 4 },
+    { title: "Getting around Madrid", lessons: 4 },
+    { title: "Renting a flat", lessons: 4 },
+    { title: "Shopping and paying", lessons: 4 },
+    { title: "Opening a bank account", lessons: 3 },
+    { title: "Your first week at work", lessons: 4 },
+    { title: "Making plans with friends", lessons: 4 },
+    { title: "At the doctor", lessons: 4 },
+    { title: "Talking about your past", lessons: 5 },
+    { title: "Telling a story", lessons: 4 },
+    { title: "Giving your opinion", lessons: 4 },
+    { title: "Sorting out a problem", lessons: 4 },
   ],
   subjects: [],
   choice: null,
@@ -92,10 +77,6 @@ const madrid: SampleLearner = {
     { title: "Requests for repetition and slower speech", minutes: 3 },
     { title: "Spelling and meaning questions", minutes: 3 },
   ],
-  // A block is named by its lessons' chapter.
-  set: "Greetings and introductions",
-  finishesChapter: null,
-  following: { lessons: 2, title: "Asking to repeat and spell" },
 };
 
 /**
@@ -116,7 +97,11 @@ const ana: SampleLearner = {
     targetRegion: null,
     languageFlag: null,
   },
-  stages: [],
+  chapters: [
+    { title: "Porcentagem", lessons: 2 },
+    { title: "Painéis visuais e representações de ondas", lessons: 3 },
+    { title: "Mapas temáticos e legendas", lessons: 1 },
+  ],
   subjects: [
     {
       name: "Linguagens, Códigos e suas Tecnologias",
@@ -214,11 +199,6 @@ const ana: SampleLearner = {
     { title: "Gráficos combinados em painéis", minutes: 3 },
     { title: "Amplitude e comprimento de onda", minutes: 5 },
   ],
-  // The seeded library gives "Porcentagem" two lessons. The third title in the capture belongs to
-  // "Painéis visuais e representações de ondas".
-  set: "Porcentagem",
-  finishesChapter: { title: "Porcentagem", lessons: 2 },
-  following: { lessons: 3, title: "Painéis visuais e representações de ondas" },
 };
 
 export const LEARNERS = { ana, madrid };

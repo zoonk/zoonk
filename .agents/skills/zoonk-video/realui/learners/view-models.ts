@@ -4,17 +4,17 @@
 import { type GoalView } from "@repo/packages/core/src/goals/goal-contract.ts";
 import { type PlanPathView } from "@repo/packages/core/src/plans/plan-path-view-contract.ts";
 import { type GoalNext, type GoalStop } from "@repo/packages/core/src/stops/goal-next-contract.ts";
-import { type GoalMission } from "@repo/packages/learn/src/missions/mission-links.ts";
 import { type RevealedPlan } from "@repo/packages/learn/src/onboarding/onboarding-actions.ts";
 import { type TodayScreen } from "@repo/packages/learn/src/today/today-screen.tsx";
 import { type ComponentProps } from "react";
-import { chapter } from "../learn/plan";
+import { firstMissions } from "../learn/first-missions";
+import { openingBlocks, studyStages, pathPlan } from "../learn/plan";
+import { PRACTICE } from "../learn/today";
 import { TODAY } from "../story";
 import { type SampleLearner } from "./learners";
 
 type GoalTodayView = ComponentProps<typeof TodayScreen>["today"];
 type GoalNextStudy = Extract<GoalNext, { status: "study" }>;
-type PathStage = PlanPathView["stages"][number];
 
 const today = TODAY.slice(0, 10);
 
@@ -48,6 +48,7 @@ export function goalView(learner: SampleLearner): GoalView {
     primaryCourseId: null,
     prompt: goal.text,
     readingScript: null,
+    rebuild: "none",
     regionChoices: [],
     scriptChoices: [],
     status: "active",
@@ -59,21 +60,23 @@ export function goalView(learner: SampleLearner): GoalView {
   };
 }
 
-/** The plan's first block, before any lesson: its first three lessons and what follows them. */
+/** The plan's first block, before any lesson: its opening chapter and what follows it. */
 export function firstBlock(learner: SampleLearner): GoalNextStudy {
+  const blocks = openingBlocks(learner.chapters);
   const stops: GoalStop[] = learner.lessons
-    .slice(0, 3)
+    .slice(0, blocks[0]!.lessons)
     .map((lesson, position) => ({
       answeredShare: 0,
       blockId: null,
       canSkip: true,
+      characterName: null,
       closes: null,
       fullPaper: false,
       hold: null,
       key: `lesson:${uuid(`${learner.goalId}-lesson-${position}`)}`,
       kind: "lesson",
       lessonId: uuid(`${learner.goalId}-lesson-${position}`),
-      minutes: lesson.minutes,
+      minutes: null,
       number: null,
       planItemId: null,
       practiceKey: null,
@@ -86,61 +89,26 @@ export function firstBlock(learner: SampleLearner): GoalNextStudy {
       wait: null,
     }));
 
+  stops.push(PRACTICE);
   return {
-    block: { kind: "lessons", stops, subject: null, title: learner.set },
+    block: { kind: "lessons", stops, subject: null, title: blocks[0]!.title },
     datedMock: null,
     exam: null,
-    following: learner.following,
+    following: blocks[1] ?? null,
     nextKey: stops[0]?.key ?? null,
     returning: null,
     review: null,
-    stage: null,
+    stage: planView(learner).stages[0] ?? null,
     status: "study",
-  };
-}
-
-/** Every lesson of the path: its stages' chapters, or an exam's first lessons when it has none. */
-function lessonTotal(learner: SampleLearner): number {
-  return learner.stages.reduce(
-    (sum, chapters) => sum + chapters.reduce((total, { lessons }) => total + lessons, 0),
-    0,
-  );
-}
-
-function stage(learner: SampleLearner, index: number): PathStage {
-  const chapters = learner.stages[index]!;
-  const lessons = chapters.reduce((sum, item) => sum + item.lessons, 0);
-  const current = index === 0;
-  return {
-    chapters: chapters.map((item, position) =>
-      chapter({
-        lessonsTotal: item.lessons,
-        state: current && position === 0 ? "current" : "upcoming",
-        title: item.title,
-      }),
-    ),
-    end: {
-      kind: learner.goal.kind === "language" ? "call" : "trickster",
-      planItemId: null,
-      state: "todo",
-      stopKey: `boss:${index + 1}`,
-    },
-    lessonsDone: 0,
-    lessonsTotal: lessons,
-    number: index + 1,
-    state: index === 0 ? "current" : "upcoming",
   };
 }
 
 export function planView(learner: SampleLearner): PlanPathView {
   const { goal } = learner;
-  const stages = learner.stages.map((_, index) => stage(learner, index));
+  const stages = studyStages(learner.chapters, goal.kind === "language");
   return {
-    access: { mocksRequirePlus: false },
-    areas: [],
-    bases: null,
-    changes: [],
-    course: null,
+    ...pathPlan({ goalId: learner.goalId, stages }),
+    planId: learner.planId,
     examChoices: learner.choice
       ? [
           {
@@ -152,7 +120,11 @@ export function planView(learner: SampleLearner): PlanPathView {
               points: null,
               questions: null,
             },
-            options: learner.choice.options.map((name) => ({ name, shortName: null })),
+            options: learner.choice.options.map((name) => ({
+              fixedPick: null,
+              name,
+              shortName: null,
+            })),
             required: false,
             subjects: [learner.choice.picked],
             take: 1,
@@ -170,93 +142,18 @@ export function planView(learner: SampleLearner): PlanPathView {
           over: false,
         }
       : null,
-    examDocument: "notice",
-    focusTest: null,
-    goalId: learner.goalId,
-    keepsStudying: false,
-    languageAim: null,
-    next: null,
-    notice: null,
-    numbers: { known: 0, studied: 0, total: lessonTotal(learner) },
-    ownLevel: null,
-    pendingRedos: [],
-    planId: learner.planId,
-    ready: true,
-    skipped: { lessons: 0, rows: [] },
-    stages,
-    state: null,
-    steering: {
-      difficultyBias: "standard",
-      lessonsStudied: 0,
-      mocks: null,
-      practice: { amount: "usual", until: null },
-      review: { off: false, until: null },
-      skippedActivities: [],
-    },
-    writtenPractice: null,
   };
 }
 
-/** What onboarding's last screen reads: the first block, the path's stages and an exam's subjects. */
 export function revealedPlan(learner: SampleLearner): RevealedPlan {
-  return {
-    next: firstBlock(learner),
-    plan: planView(learner),
-    subjects:
-      learner.subjects.length > 0
-        ? learner.subjects.map((subject, index) => ({
-            key: `subject-${index}`,
-            name: subject.name,
-            topics: [...subject.topics],
-          }))
-        : null,
-  };
+  return { next: firstBlock(learner), plan: planView(learner) };
 }
 
 /** The first day, before any lesson counts toward a mission. */
 export function todayView(learner: SampleLearner): GoalTodayView {
   const next = firstBlock(learner);
-  const first = next.block.stops[0]!;
   const monday = new Date(`${today}T12:00:00Z`);
   monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
-
-  const opens = { goalId: learner.goalId, kind: "stop", stopKey: first.key } as const;
-  // A new learner's day as core picks it (pickGoalMissions): the lesson, as finishing a chapter when
-  // the block holds that chapter's last lessons, then the buddy, which they've never asked.
-  const lesson: GoalMission = learner.finishesChapter
-    ? {
-        detail: {
-          chapterTitle: learner.finishesChapter.title,
-          count: learner.finishesChapter.lessons,
-          title: first.title ?? "",
-        },
-        done: 0,
-        firstStep: true,
-        kind: "finishChapter",
-        opens,
-        status: "todo",
-        total: learner.finishesChapter.lessons,
-      }
-    : {
-        detail: { title: first.title ?? "" },
-        done: 0,
-        firstStep: true,
-        kind: "somethingNew",
-        opens,
-        status: "todo",
-        total: 1,
-      };
-  const missions: GoalMission[] = [
-    lesson,
-    {
-      done: 0,
-      firstStep: true,
-      kind: "askBuddy",
-      opens: { kind: "buddy" },
-      status: "todo",
-      total: 1,
-    },
-  ];
 
   return {
     allowance: null,
@@ -274,14 +171,20 @@ export function todayView(learner: SampleLearner): GoalTodayView {
     lessonStatus: Object.fromEntries(
       next.block.stops.flatMap(({ lessonId }) => (lessonId ? [[lessonId, "ready"] as const] : [])),
     ),
-    missions,
+    dailyMissionsTomorrow: false,
+    missions: [],
+    onboardingMissions: firstMissions({ goal: goalView(learner), next }),
     next,
     notice: null,
     // An exam goal measures preparation; every other goal, its path's lessons.
     progress:
       learner.goal.kind === "exam"
         ? { measure: "preparation", value: 0, weekGain: 0 }
-        : { lessons: { done: 0, total: lessonTotal(learner) }, measure: "lessons", value: 0 },
+        : {
+            lessons: { done: 0, total: planView(learner).numbers.total },
+            measure: "lessons",
+            value: 0,
+          },
     rebuild: null,
     sourceChange: null,
     uploadRequest: null,

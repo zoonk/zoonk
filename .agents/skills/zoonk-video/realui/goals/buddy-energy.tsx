@@ -12,15 +12,10 @@ import {
   getBuddyStage,
   getNextBuddyStage,
 } from "@repo/packages/utils/src/buddy.ts";
-import { type ComponentProps, useEffect } from "react";
 // The Buddy tab: header with the Energy chip, the buddy and the tutor conversation.
 import { Link, actions } from "../learn/common";
-import { type Lang, story } from "../story";
+import { DEFAULT_BP, type Lang, story } from "../story";
 import { AppFrame } from "./shell";
-
-type BuddyActions = ComponentProps<typeof BuddyScreen>["actions"];
-
-export const DEFAULT_BP = 4340;
 
 /** The belt, stage and next growth the app derives in packages/core/src/milestones/get-buddy-status.ts. */
 export function buddyGrowth(bp: number) {
@@ -75,6 +70,14 @@ export function buddyStatus({
   };
 }
 
+export function tabMissions(status: BuddyStatusView) {
+  const missions = status.today?.missions ?? [];
+  return {
+    done: missions.filter((mission) => mission.status === "done").length,
+    total: missions.length,
+  };
+}
+
 export function tabBuddy(status: BuddyStatusView) {
   return {
     beltColor: status.belt.color,
@@ -84,16 +87,6 @@ export function tabBuddy(status: BuddyStatusView) {
     name: status.buddy.name,
     studiedToday: status.energy.studiedToday,
   };
-}
-
-/** Taps an element once the page has painted, to show a sheet or a later step. */
-export function AutoClick({ selector, when = true }: { selector: string; when?: boolean }) {
-  useEffect(() => {
-    if (!when) return;
-    const timer = setTimeout(() => document.querySelector<HTMLElement>(selector)?.click(), 150);
-    return () => clearTimeout(timer);
-  }, [selector, when]);
-  return null;
 }
 
 const EMPTY_THREAD = { hasMore: false, nextCursor: null, questions: [] };
@@ -135,24 +128,21 @@ export function BuddyTab({ lang, q }: { lang: Lang; q: URLSearchParams }) {
   const studied = (q.get("studied") ?? "1") === "1";
   const bp = Number(q.get("bp") ?? DEFAULT_BP);
   const status = buddyStatus({ bp, energy, lang, studied });
-  const missions = status.today?.missions ?? [];
 
   return (
     <AppFrame
       buddy={tabBuddy(status)}
       goal="exam"
       lang={lang}
-      missions={{
-        done: missions.filter((m) => m.status === "done").length,
-        total: missions.length,
-      }}
+      missions={tabMissions(status)}
       tab="buddy"
     >
       <BuddyScreen
-        actions={actions<BuddyActions>({
+        actions={{
+          decidePlanChange: async () => null,
           saveBuddy: async () => true,
           tools: actions<TutorToolActions>({}),
-        })}
+        }}
         conversations={NO_CONVERSATIONS}
         hrefs={{
           collection: "/collection",
@@ -165,7 +155,6 @@ export function BuddyTab({ lang, q }: { lang: Lang; q: URLSearchParams }) {
       >
         <Conversation />
       </BuddyScreen>
-      <AutoClick selector="button[data-slot=buddy-today]" when={q.get("sheet") === "1"} />
     </AppFrame>
   );
 }

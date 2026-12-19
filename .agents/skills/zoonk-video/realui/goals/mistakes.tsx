@@ -78,8 +78,8 @@ function notebook(lang: Lang): Notebook {
   for (const mistake of mistakes) byCause[mistake.cause ?? "unsorted"] += 1;
 
   return {
-    availability: { ready: mistakes.length },
-    counts: { byCause, fixed: 3, open: mistakes.length },
+    availability: { ready: mistakes.length, resume: false },
+    counts: { byCause, fixed: 3, open: mistakes.length, unavailable: 0 },
     hasMore: false,
     mistakes,
     status: "ready",

@@ -1,15 +1,11 @@
-import { GoalEntry } from "@repo/packages/learn/src/onboarding/entry/goal-entry.tsx";
-// The stage's views: ?view=learner-<screen>&learner=<id>&lang=<the learner's language>.
-import { type OnboardingActions } from "@repo/packages/learn/src/onboarding/onboarding-actions.ts";
-import { OnboardingFrame } from "@repo/packages/learn/src/onboarding/onboarding-frame.tsx";
-import { OnboardingRailProvider } from "@repo/packages/learn/src/onboarding/onboarding-rail.tsx";
-import { PlanReveal } from "@repo/packages/learn/src/onboarding/steps/plan-reveal.tsx";
 import { type TodayActions } from "@repo/packages/learn/src/today/today-context.tsx";
 import { TodayScreen } from "@repo/packages/learn/src/today/today-screen.tsx";
-import { OnboardingShell, TabShell, actions, noop, type ViewProps } from "../learn/common";
+import { MISSION_LINKS, TabShell, actions, type ViewProps } from "../learn/common";
+import { GoalBox } from "../learn/goal-entry";
+import { ReadyPlan } from "../learn/onboarding";
 import { daysLeft } from "../story";
 import { getLearner } from "./learners";
-import { revealedPlan, todayView } from "./view-models";
+import { goalView, revealedPlan, todayView } from "./view-models";
 
 /** The goal box with the first `typed` characters of the learner's sentence (all of it by default). */
 function GoalScreen({ q }: ViewProps) {
@@ -17,54 +13,24 @@ function GoalScreen({ q }: ViewProps) {
   const typed = Number(q.get("typed") ?? goal.text.length);
   const value = goal.text.slice(0, Math.max(0, typed));
 
-  return (
-    <OnboardingShell>
-      <GoalEntry
-        defaultGoal={value}
-        error={null}
-        hasAccount
-        key={value}
-        onAttach={noop}
-        onSubmit={noop}
-        signUpHref="/login"
-      />
-    </OnboardingShell>
-  );
+  return <GoalBox hasAccount value={value} />;
 }
 
-/** "Your plan is ready": the first block as a line of stops, its lessons, and the path or the exam's subjects. */
 function RevealScreen({ q }: ViewProps) {
   const learner = getLearner(q.get("learner"));
-  const revealed = revealedPlan(learner);
-
   return (
-    <OnboardingShell>
-      <OnboardingRailProvider rail={null}>
-        <OnboardingFrame bar={{ end: null, middle: null, onBack: undefined }}>
-          <PlanReveal
-            actions={actions<OnboardingActions>({
-              getPlan: async () => ({ status: "ready", ...revealed }),
-              markPlanRevealed: async () => true,
-            })}
-            firstLesson={null}
-            goalId={learner.goalId}
-            goalName={learner.goal.displayName}
-            initialPlan={revealed}
-            lessonHref={(id: string) => `/learn/${id}`}
-            library={null}
-            openStop={async () => true}
-            run={null}
-            toToday={noop}
-          />
-        </OnboardingFrame>
-      </OnboardingRailProvider>
-    </OnboardingShell>
+    <ReadyPlan
+      goal={goalView(learner)}
+      revealed={revealedPlan(learner)}
+      answers={learner.choice ? [learner.choice.picked] : []}
+    />
   );
 }
 
 const TODAY_ACTIONS = actions<TodayActions>({
   examHref: "/exam",
   lessonsHref: "/lessons",
+  missionLinks: MISSION_LINKS,
   mistakesHref: "/mistakes",
   weekSummaryHref: "/logbook",
 });
@@ -84,7 +50,7 @@ function TodayTab({ q }: ViewProps) {
         targetRegion: learner.goal.targetRegion,
         displayName: learner.goal.displayName,
       }}
-      missions={{ done: 0, total: 2 }}
+      missions={null}
       tab="today"
     >
       <TodayScreen actions={TODAY_ACTIONS} buddy={null} readAt={0} today={todayView(learner)} />

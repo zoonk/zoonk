@@ -1,3 +1,10 @@
+import { PRACTICE_CONVERSATION_MINUTES } from "@repo/packages/core/src/language/conversations/conversation-contract.ts";
+import {
+  getConversationBrainPower,
+  getConversationStars,
+  hasPassedConversation,
+} from "@repo/packages/core/src/language/conversations/conversation-rules.ts";
+import { SPEAKING_MOCK_MINUTES } from "@repo/packages/core/src/language/conversations/speaking-mock-format.ts";
 import { ConversationLive } from "@repo/packages/learn/src/language/conversation/conversation-live.tsx";
 // The practice call (/conversation/[id]) mid-call and after it, plus the IELTS speaking mock result.
 import { ConversationScreen } from "@repo/packages/learn/src/language/conversation/conversation-screen.tsx";
@@ -74,7 +81,7 @@ function conversationView(lang: Lang, met: readonly number[]): Conversation {
     kind: "practice",
     level: "A2",
     locked: false,
-    minutes: 5,
+    minutes: PRACTICE_CONVERSATION_MINUTES.at(-1)!,
     objectives: objectives.map(([label, description], index) => ({
       description,
       label,
@@ -103,8 +110,7 @@ export function CallLive({ lang }: { lang: Lang }) {
   }));
   const metLabels = [objectives[extra.met]?.[0] ?? ""];
   const live: LiveProps["call"] = {
-    cancel: NOOP,
-    cancelStart: NOOP,
+    end: NOOP,
     continuing: false,
     elapsedSeconds: 74,
     error: null,
@@ -117,7 +123,7 @@ export function CallLive({ lang }: { lang: Lang }) {
       turns: turns.map((turn) => ({ ...turn, endMs: null, startMs: null })),
       usedHelp: false,
     }),
-    hangUp: NOOP,
+    leave: NOOP,
     limit: null,
     markHelpUsed: NOOP,
     metLabels,
@@ -176,6 +182,14 @@ export function useAdvance(steps: number) {
 
 const FEEDBACK_STEPS = ["stars", "well", "improve"];
 
+function callScore(objectives: number, objectivesMet: number) {
+  return {
+    brainPower: getConversationBrainPower({ checkpoint: null, objectivesMet }),
+    passed: hasPassedConversation({ objectives, objectivesMet }),
+    stars: getConversationStars({ objectives, objectivesMet, usedHelp: false }),
+  };
+}
+
 export function CallFeedback({ lang, state }: { lang: Lang; state: string }) {
   const { call, extra, language, objectives } = callParts(lang);
   useAdvance(Math.max(0, FEEDBACK_STEPS.indexOf(state)));
@@ -195,7 +209,7 @@ export function CallFeedback({ lang, state }: { lang: Lang; state: string }) {
   const conversation: Conversation = {
     ...conversationView(lang, extra.metAfter),
     result: {
-      brainPower: 30,
+      ...callScore(objectives.length, extra.metAfter.length),
       feedback: {
         encouragement: call.wentWell,
         improve: { better: extra.better, said: extra.said, why: call.improve },
@@ -204,9 +218,7 @@ export function CallFeedback({ lang, state }: { lang: Lang; state: string }) {
         pronunciation,
         wentWell: call.lines.filter(([who]) => who === "me").map(([, text]) => text),
       },
-      passed: true,
       spokenSeconds: 160,
-      stars: 2,
     },
     status: "completed",
   };
@@ -233,7 +245,38 @@ export function SpeakingResult({ lang, state }: { lang: Lang; state: string }) {
   // The IELTS mock belongs to the English story's exam; both languages show its band.
   const { speaking } = story.en.exam;
   const [low = 0, high = low] = speaking.band.split(/[–-]/).map(Number);
-  const language = story[lang].language;
+  const notes =
+    lang === "pt"
+      ? [
+          [
+            "Você fez uma pausa longa antes de dar um exemplo.",
+            "Comece pelo exemplo e depois explique o motivo.",
+          ],
+          [
+            "Você repetiu a mesma palavra ao descrever o bairro.",
+            "Descreva uma rua ou um prédio específico.",
+          ],
+          [
+            "Você mudou para o presente ao contar como foi a mudança.",
+            "Mantenha os verbos no passado ao contar o que aconteceu.",
+          ],
+          ["Você destacou bem os nomes dos lugares.", "Faça uma pausa curta entre os nomes."],
+        ]
+      : [
+          [
+            "You paused for a long time before giving an example.",
+            "Start with the example and then explain why it matters.",
+          ],
+          [
+            "You repeated the same word to describe the neighborhood.",
+            "Describe a specific street or building.",
+          ],
+          [
+            "You switched to the present tense when describing the move.",
+            "Keep the verbs in the past as you tell the story.",
+          ],
+          ["You stressed the place names clearly.", "Pause briefly between names."],
+        ];
 
   const criteria = [
     ["fluencyCoherence", low, low],
@@ -241,21 +284,22 @@ export function SpeakingResult({ lang, state }: { lang: Lang; state: string }) {
     ["grammar", low, low],
     ["pronunciation", high, high],
   ] as const;
-  const scored = criteria.map(([criterion, bandLow, bandHigh]) => ({
+  const scored = criteria.map(([criterion, bandLow, bandHigh], index) => ({
     bandHigh,
     bandLow,
     criterion,
-    evidence: "",
-    tip: "",
+    evidence: notes[index]![0]!,
+    tip: notes[index]![1]!,
   }));
 
   const conversation: Conversation = {
     ...conversationView(lang, []),
     exam: "ielts",
     kind: "speakingMock",
+    minutes: SPEAKING_MOCK_MINUTES,
     objectives: [],
     result: {
-      brainPower: 40,
+      ...callScore(0, 0),
       feedback: {
         criteria: scored,
         exam: "ielts",
@@ -263,13 +307,12 @@ export function SpeakingResult({ lang, state }: { lang: Lang; state: string }) {
         kind: "speakingMock",
         overall: { bandHigh: high, bandLow: low },
       },
-      passed: true,
-      spokenSeconds: 660,
-      stars: 0,
+      spokenSeconds: 160,
     },
     status: "completed",
     targetLanguage: "en",
-    title: language.units[0][0],
+    title: speaking.exam,
+    unit: null,
   };
 
   return (

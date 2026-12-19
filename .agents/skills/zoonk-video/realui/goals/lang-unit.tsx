@@ -1,3 +1,5 @@
+import { callHref } from "@repo/apps/main/src/lib/language/call-href.ts";
+import { toPracticeCallLengths } from "@repo/packages/core/src/language/conversations/_utils/call-lengths.ts";
 import { LanguageUnitScreen } from "@repo/packages/learn/src/language/unit/language-unit-screen.tsx";
 import { AskTutor } from "@repo/packages/player/src/questions/ask-tutor.tsx";
 import { type ComponentProps } from "react";
@@ -31,11 +33,8 @@ export function unitView(lang: Lang, index = 0): Props["unit"] {
     canTestOut: false,
     conversation: {
       character: { name: language.call.character, role: language.call.role },
-      defaultMinutes: 5,
-      limit: null,
-      minutes: [3, 5, 10],
+      ...toPracticeCallLengths({ left: null, tier: "plus" }),
       paused: false,
-      plusMinutes: [],
     },
     goalId: id(1),
     grammarTips: [],
@@ -74,9 +73,17 @@ export function LanguageUnit({ lang, q }: { lang: Lang; q: URLSearchParams }) {
         }
         hrefs={{
           back: "/plan",
+          call: callHref({
+            from: "unit",
+            source: {
+              chapterId: unit.unit.chapterId,
+              goalId: unit.goalId ?? undefined,
+              kind: "practice",
+            },
+          }),
           lesson: (lessonId: string) => `/learn/${lessonId}`,
           pattern: (patternId: string) => `/pattern/${patternId}`,
-          pronunciation: "/pronunciation",
+          pronunciation: unit.goalId ? `/pronunciation?goal=${unit.goalId}` : "/pronunciation",
           unit: (chapterId: string) => `/content/units/${chapterId}`,
         }}
         renderLessonText={(text: string) => <p>{text}</p>}

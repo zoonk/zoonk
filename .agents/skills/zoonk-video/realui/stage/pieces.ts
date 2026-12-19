@@ -12,8 +12,8 @@ const PHONE = 430;
 const RISE: [number, number, number, number] = [0, 0, 18, 0];
 /** Today's missions and week rows. */
 export const STATUS_ROWS = '[data-slot="today-status"]';
-/** The reveal's path beside the first block: a stage or subject per row. */
-const REVEAL_PATH = '[data-slot="page-aside"] [data-slot="reveal-path"]';
+/** The reveal's path beside the first block: a stage per row. */
+const REVEAL_PATH = '[data-slot="page-aside"] [data-slot="journey-path-list"]';
 
 type Screen = "goal" | "reveal" | "today";
 
@@ -82,8 +82,7 @@ export const pieces = {
       radius: 0,
     }),
     /**
-     * The rest of the plan: a language goal's stages with their chapters, or an exam's subjects with
-     * their topics, as the wide layout lists them beside the first block (from 72rem, 1152 px).
+     * The rest of the plan: stages with their chapters, as the wide layout lists them beside the first block (from 72rem, 1152 px).
      */
     structure: (who, o) => ({
       ...base("reveal", who, { ...o, w: undefined, wide: true }, 1240),

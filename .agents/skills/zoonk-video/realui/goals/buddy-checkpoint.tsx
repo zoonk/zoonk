@@ -1,4 +1,12 @@
 // The stage fight opens on /challenge and ends on /checkpoint.
+import { getCheckpointMinutes } from "@repo/packages/core/src/checkpoints/checkpoint-minutes.ts";
+import { getCheckpointReward } from "@repo/packages/core/src/checkpoints/checkpoint-reward.ts";
+import {
+  FIGHT_QUESTIONS,
+  getPassMark,
+  hasPassedCheckpoint,
+} from "@repo/packages/core/src/checkpoints/checkpoint-rules.ts";
+import { scoreAnswers } from "@repo/packages/core/src/sessions/brain-power.ts";
 import { ChallengeScreen } from "@repo/packages/learn/src/challenge/challenge-screen.tsx";
 import { CheckpointScreen } from "@repo/packages/learn/src/checkpoints/checkpoint-screen.tsx";
 import { type ComponentProps, useEffect } from "react";
@@ -11,41 +19,87 @@ type ChallengeProps = ComponentProps<typeof ChallengeScreen>;
 type CheckpointProps = ComponentProps<typeof CheckpointScreen>;
 type Checkpoint = CheckpointProps["checkpoint"];
 
-/**
- * Answer options for story.exam.mistakes, by the same index; `right` is the correct option.
- * The passage question has none: it is answered before the one on screen.
- */
-const OPTIONS: Record<Lang, ({ options: string[]; right: number } | null)[]> = {
+type Choice = { options: string[]; right: number; text?: string; context?: string };
+const OPTIONS: Record<Lang, Choice[]> = {
   en: [
     { options: ["3", "5", "7", "15"], right: 1 },
-    null,
+    {
+      context:
+        "Every new highway draws more drivers. Within a year, traffic is back where it started.",
+      options: [
+        "Wider roads save fuel.",
+        "Traffic grows to fill new roads.",
+        "Few people drive.",
+        "Traffic is seasonal.",
+      ],
+      right: 1,
+    },
     { options: ["$48", "$50", "$52", "$60"], right: 1 },
-    { options: ["However", "For example", "As a result", "Similarly"], right: 2 },
-    { options: ["new", "fictional", "long", "famous"], right: 0 },
+    {
+      context: "The rains failed. ___, the harvest was small.",
+      options: ["However", "For example", "As a result", "Similarly"],
+      right: 2,
+    },
+    {
+      context: "12   The researchers tried a novel approach.",
+      options: ["new", "fictional", "long", "famous"],
+      right: 0,
+    },
+    { text: "What is 15% of 60?", options: ["6", "9", "12", "15"], right: 1 },
+    { text: "If 5x = 40, what is x?", options: ["5", "8", "35", "45"], right: 1 },
   ],
   pt: [
     { options: ["R$ 96", "R$ 100", "R$ 105", "R$ 120"], right: 1 },
-    null,
+    {
+      context: "Compramos por impulso e logo descartamos o que nem chegamos a usar.",
+      options: [
+        "A falta de oferta",
+        "O consumo sem reflexão",
+        "O preço dos produtos",
+        "A escassez de lojas",
+      ],
+      right: 1,
+    },
     { options: ["10%", "19%", "20%", "21%"], right: 1 },
     {
+      context: "Brasília, capital do Brasil, fica no Centro-Oeste.",
       options: [
         "Separa um aposto",
         "Isola um vocativo",
         "Marca a omissão de um verbo",
         "Separa orações coordenadas",
       ],
-      right: 2,
+      right: 0,
     },
-    { options: ["passageiro", "eterno", "delicado", "obscuro"], right: 0 },
+    {
+      context: "Efêmero brilho do sol, que em um instante se apaga.",
+      options: ["passageiro", "eterno", "delicado", "obscuro"],
+      right: 0,
+    },
+    { text: "Quanto é 15% de 60?", options: ["6", "9", "12", "15"], right: 1 },
+    { text: "Se 5x = 40, qual é o valor de x?", options: ["5", "8", "35", "45"], right: 1 },
   ],
 };
 
-const PASS_MARK = 7;
-const QUESTIONS = 10;
-const REWARD = { badge: false, brainPower: 200, glasses: null };
-
-/** The duel's order: the trap question comes fourth, after two right answers and one wrong. */
-const ORDER = [0, 1, 4, 2, 3];
+const PASS_MARK = getPassMark(FIGHT_QUESTIONS);
+const REWARD = getCheckpointReward({ kind: "boss", owned: ["round"] });
+const ORDER = [0, 1, 4, 2, 3, 5, 6].slice(0, FIGHT_QUESTIONS);
+const START = [true, true, false];
+const WIN = [
+  ...START,
+  ...Array.from({ length: PASS_MARK - START.filter(Boolean).length }, () => true),
+];
+const correct = WIN.filter(Boolean).length;
+const RESULT = {
+  correct,
+  passed: hasPassedCheckpoint({ correct, passMark: PASS_MARK }),
+  total: WIN.length,
+};
+const earned =
+  REWARD.brainPower +
+  scoreAnswers({
+    answers: WIN.map((isCorrect) => ({ isCorrect, material: "new", priorRightAnswers: 0 })),
+  }).brainPower;
 
 function topics(lang: Lang) {
   return story[lang].exam.subjects.flatMap((subject) =>
@@ -56,33 +110,24 @@ function topics(lang: Lang) {
 function challengeView(lang: Lang, won: boolean): ChallengeProps["challenge"] {
   return {
     access: "open",
-    blockId: "block",
+    blockId: won ? "block" : null,
     call: null,
-    estimatedMinutes: 12,
-    fullLength: false,
     goalId: "exam",
     kind: "boss",
-    leftOut: [],
     locked: false,
-    minutes: 12,
-    mock: false,
-    netScored: false,
-    number: null,
+    minutes: getCheckpointMinutes(FIGHT_QUESTIONS),
     passMark: PASS_MARK,
-    phase: { index: 0, name: "" },
+    stage: 1,
     planItemId: "boss-0",
-    questions: QUESTIONS,
+    questions: FIGHT_QUESTIONS,
     recordings: 0,
     reinforcementLessons: 0,
     rematch: false,
-    result: won ? { correct: 8, passed: true, total: QUESTIONS } : null,
+    result: won ? RESULT : null,
     reward: REWARD,
-    sections: [],
     status: won ? "done" : "ready",
-    title: "",
+    title: story[lang].exam.title,
     topics: topics(lang),
-    written: [],
-    wrongPenalty: 0,
   };
 }
 
@@ -91,14 +136,13 @@ function question(
   index: number,
   answered: { blank: boolean; isCorrect: boolean } | null,
 ): Checkpoint["questions"][number] {
-  const [text] = story[lang].exam.mistakes[index]!;
-  const choice = OPTIONS[lang][index];
+  const choice = OPTIONS[lang][index]!;
 
   return {
     answered,
     capsuleKey: null,
     citation: null,
-    context: null,
+    context: choice.context ?? null,
     drill: null,
     entry: null,
     format: "multipleChoice",
@@ -106,10 +150,9 @@ function question(
     itemId: `item-${index}`,
     key: null,
     mistakeId: null,
-    options: choice?.options ?? [],
-    placement: false,
+    options: choice.options,
     left: null,
-    question: text,
+    question: choice.text ?? story[lang].exam.mistakes[index]![0],
     quoted: false,
     right: null,
     select: 1,
@@ -121,46 +164,30 @@ function question(
 }
 
 function checkpointView(lang: Lang, won: boolean): Checkpoint {
-  const verdicts = [true, true, false];
-  const asked = ORDER.map((index, position) =>
-    question(
-      lang,
-      index,
-      won || position < verdicts.length
-        ? { blank: false, isCorrect: won ? position !== 2 : verdicts[position]! }
-        : null,
-    ),
-  );
+  const verdicts = won ? WIN : START;
+  const questions = ORDER.map((index, position) => {
+    const isCorrect = verdicts[position];
+    return question(lang, index, isCorrect === undefined ? null : { blank: false, isCorrect });
+  });
 
   return {
-    answeredQuestions: [
-      // The rest of the eight, asked before the five shown here.
-      { isCorrect: true, itemId: "earlier-1" },
-      { isCorrect: true, itemId: "earlier-2" },
-      { isCorrect: true, itemId: "earlier-3" },
-      { isCorrect: false, itemId: "earlier-4" },
-      { isCorrect: true, itemId: "earlier-5" },
-    ].slice(0, won ? 5 : 0),
+    answeredQuestions: questions.flatMap(({ answered, itemId }) =>
+      answered ? [{ isCorrect: answered.isCorrect, itemId }] : [],
+    ),
     blockId: "block",
     checklist: [],
     endedWithoutQuestions: false,
     kind: "boss",
     mock: false,
-    nextPhase: { index: 1, name: "" },
     passMark: PASS_MARK,
-    phase: { index: 0, name: "" },
+    stage: 1,
     planItemId: "boss-0",
-    questions: won
-      ? asked
-      : [
-          ...asked,
-          ...ORDER.map((index) => ({ ...question(lang, index, null), itemId: `item-${index}-b` })),
-        ],
+    questions,
     reinforcementLessons: 0,
     rematch: false,
-    result: won ? { correct: 8, passed: true, total: QUESTIONS } : null,
+    result: won ? { ...RESULT, brainPower: earned, wins: 1 } : null,
     retry: null,
-    reward: REWARD,
+    reward: won ? { ...REWARD, brainPower: earned } : REWARD,
     sessionId: "session",
     status: won ? "completed" : "active",
     timeLimitMinutes: null,

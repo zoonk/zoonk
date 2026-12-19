@@ -1,9 +1,11 @@
-// Onboarding screens after the goal box: understood card, placement question, plan reveal.
 import { type GoalView } from "@repo/packages/core/src/goals/goal-contract.ts";
+import { COURSE_QUESTION_LIMIT } from "@repo/packages/core/src/learner/placement/course-search.ts";
 import { type OnboardingStep } from "@repo/packages/core/src/view-models/onboarding/onboarding-contract.ts";
+// Onboarding screens after the goal box: understood card, placement question, plan reveal.
+import { toOnboardingGuide } from "@repo/packages/core/src/view-models/onboarding/onboarding-guide-contract.ts";
 import { StepDots } from "@repo/packages/learn/src/_components/step-dots.tsx";
 import { getSetupProgress } from "@repo/packages/learn/src/onboarding/_utils/setup-progress.ts";
-import { type OnboardingActions } from "@repo/packages/learn/src/onboarding/onboarding-actions.ts";
+import { type RevealedPlan } from "@repo/packages/learn/src/onboarding/onboarding-actions.ts";
 import { BAR_MIDDLE_CLASS } from "@repo/packages/learn/src/onboarding/onboarding-bar.tsx";
 import { OnboardingFrame } from "@repo/packages/learn/src/onboarding/onboarding-frame.tsx";
 import { OnboardingRailProvider } from "@repo/packages/learn/src/onboarding/onboarding-rail.tsx";
@@ -13,7 +15,8 @@ import { PlacementQuestionScreen } from "@repo/packages/learn/src/onboarding/ste
 import { PlanReveal } from "@repo/packages/learn/src/onboarding/steps/plan-reveal.tsx";
 import { UnderstoodScreen } from "@repo/packages/learn/src/onboarding/understood/understood-screen.tsx";
 import { type ReactNode, useEffect } from "react";
-import { OnboardingShell, S, actions, noop, type ViewProps } from "./common";
+import { OnboardingShell, S, noop, type ViewProps } from "./common";
+import { firstMissions } from "./first-missions";
 import { careerPlan } from "./plan";
 import { firstBlock } from "./today";
 
@@ -47,6 +50,7 @@ export function careerGoal(lang: "en" | "pt", extra: Partial<GoalView> = {}): Go
     primaryCourseId: null,
     prompt: c.goalText,
     readingScript: null,
+    rebuild: "none",
     regionChoices: [],
     scriptChoices: [],
     status: "active",
@@ -155,7 +159,7 @@ function DiagnosticView({ lang, state, q }: ViewProps) {
             visual: null,
           }}
           subject={c.title}
-          total={12}
+          total={COURSE_QUESTION_LIMIT}
         />
       </StepsBar>
     </OnboardingShell>
@@ -220,25 +224,46 @@ function UnderstoodView({ lang }: ViewProps) {
 
 // ---- 5. reveal ------------------------------------------------------------------------------
 
-function RevealView({ lang }: ViewProps) {
-  const c = S(lang).career;
-  const revealed = { next: firstBlock({ done: 0, lang }), plan: careerPlan(lang), subjects: null };
+export function ReadyPlan({
+  goal,
+  revealed,
+  answers = [],
+}: {
+  goal: GoalView;
+  revealed: RevealedPlan;
+  answers?: string[];
+}) {
+  const { next } = revealed;
+  const first = next?.status === "study" ? next.block.stops[0] : null;
+  const guide = toOnboardingGuide({
+    aboutYouQuestions: 0,
+    firstGoal: true,
+    goalAnswers: answers,
+    lesson: { preparationMinutes: null, state: "ready", title: first?.title ?? null },
+    personalized: true,
+    planQuestions: 0,
+    planRevealed: true,
+    questionsLater: false,
+    requiredLeft: false,
+    testMinutes: null,
+  });
 
   return (
     <OnboardingShell>
       <OnboardingRailProvider rail={null}>
         <OnboardingFrame bar={{ end: null, middle: null, onBack: undefined }}>
           <PlanReveal
-            actions={actions<OnboardingActions>({
+            actions={{
               getPlan: async () => ({ status: "ready", ...revealed }),
-              markPlanRevealed: async () => true,
-            })}
+              markPlanRevealed: async () => ({ onboardingMissions: firstMissions({ goal, next }) }),
+            }}
             firstLesson={null}
-            goalId={CAREER_ID}
-            goalName={c.title}
+            goal={goal}
+            guide={guide}
             initialPlan={revealed}
             lessonHref={(id: string) => `/learn/${id}`}
-            library={null}
+            planRevealed
+            subject={goal.displayName}
             openStop={async () => true}
             run={null}
             toToday={noop}
@@ -246,6 +271,15 @@ function RevealView({ lang }: ViewProps) {
         </OnboardingFrame>
       </OnboardingRailProvider>
     </OnboardingShell>
+  );
+}
+
+function RevealView({ lang }: ViewProps) {
+  return (
+    <ReadyPlan
+      goal={careerGoal(lang)}
+      revealed={{ next: firstBlock({ done: 0, lang }), plan: careerPlan(lang) }}
+    />
   );
 }
 

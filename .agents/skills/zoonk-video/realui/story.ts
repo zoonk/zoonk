@@ -6,6 +6,8 @@ import { type ExamAreaColorKey } from "@repo/packages/core/src/exams/exam-area-c
 
 export type Lang = "en" | "pt";
 
+export const DEFAULT_BP = 4340;
+
 export const TODAY = "2026-11-03T12:00:00-03:00";
 
 export function daysLeft(date: string | null): number | null {
@@ -29,6 +31,7 @@ export const story = {
         ["Reading a spreadsheet", "Spreadsheets"],
         ["Sorting and filtering data", "Spreadsheets"],
         ["Totals with SUM and COUNT", "Spreadsheets"],
+        ["Comparing averages", "Spreadsheets"],
       ],
       modules: [
         { name: "Thinking like an analyst" },
@@ -156,6 +159,7 @@ export const story = {
         ["Lendo uma planilha", "Planilhas"],
         ["Ordenar e filtrar dados", "Planilhas"],
         ["Somar e contar dados", "Planilhas"],
+        ["Comparar médias", "Planilhas"],
       ],
       modules: [
         { name: "Pensar como analista" },

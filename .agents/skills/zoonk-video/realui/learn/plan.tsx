@@ -1,5 +1,7 @@
-// Plan tab views (plan-career, plan-learn): the real JourneyScreen / SubjectScreen with view models built from story.ts.
 import { countSkillStates } from "@repo/packages/core/src/learner/mastery-state.ts";
+// Plan tab views (plan-career, plan-learn): the real JourneyScreen / SubjectScreen with view models built from story.ts.
+import { cutLevel } from "@repo/packages/core/src/plans/path/cut-path-stages.ts";
+import { getCloserKind } from "@repo/packages/core/src/plans/path/path-stages.ts";
 import { type PlanPathView } from "@repo/packages/core/src/plans/plan-path-view-contract.ts";
 import { getPreparationStage } from "@repo/packages/core/src/preparation/preparation-math.ts";
 import { measurePreparation } from "@repo/packages/core/src/preparation/section-preparation.ts";
@@ -144,29 +146,68 @@ const CAREER_LESSONS = [3, 14, 18, 12, 12, 10, 9, 7];
 /** Every lesson of the career plan. */
 export const careerLessonTotal = () => CAREER_LESSONS.reduce((sum, lessons) => sum + lessons, 0);
 
-export function careerPlan(lang: "en" | "pt"): PlanPathView {
-  const career = S(lang).career;
+type StudyChapter = { title: string; lessons: number };
 
-  const stages = career.modules.map((module, position) => {
-    const lessons = CAREER_LESSONS[position] ?? 8;
-    const current = position === 0;
+function cutChapters(chapters: StudyChapter[]) {
+  const items = chapters.map(({ title, lessons }) => ({
+    chapterId: uuid(title),
+    key: title,
+    lessons,
+    round: 0,
+    skillId: null,
+    status: "todo" as const,
+    title,
+  }));
+  return cutLevel(items);
+}
 
+export function studyStages(chapters: StudyChapter[], language = false): PathStage[] {
+  return cutChapters(chapters).map(({ blocks }, index) => {
+    const grouped = Map.groupBy(
+      blocks.flatMap((block) => block.items),
+      (item) => item.title,
+    );
+    const parts = [...grouped].map(([title, rows], position) => {
+      const lessonsTotal = rows.reduce((total, row) => total + row.lessons, 0);
+      const current = index === 0 && position === 0;
+      return chapter({
+        cells: current ? cells(0, lessonsTotal) : null,
+        lessonsTotal,
+        state: current ? "current" : "upcoming",
+        title,
+      });
+    });
     return pathStage({
-      chapters: [
-        chapter({
-          cells: current ? cells(0, lessons) : null,
-          lessonsTotal: lessons,
-          state: current ? "current" : "upcoming",
-          title: module.name,
-        }),
-      ],
-      lessonsTotal: lessons,
-      number: position + 1,
-      state: current ? "current" : "upcoming",
+      chapters: parts,
+      end: {
+        kind: getCloserKind({ calls: false, kind: language ? "checkpoint" : "boss" }),
+        planItemId: null,
+        state: "todo",
+        stopKey: `${language ? "practice" : "boss"}:${index + 1}`,
+      },
+      lessonsTotal: parts.reduce((sum, part) => sum + part.lessonsTotal, 0),
+      number: index + 1,
+      state: index === 0 ? "current" : "upcoming",
     });
   });
+}
 
-  return pathPlan({ goalId: CAREER_GOAL_ID, stages });
+export function careerChapters(lang: "en" | "pt") {
+  return S(lang).career.modules.map(({ name }, position) => ({
+    lessons: CAREER_LESSONS[position]!,
+    title: name,
+  }));
+}
+
+export function openingBlocks(chapters: StudyChapter[]) {
+  return cutChapters(chapters)[0]!.blocks.map(({ items }) => ({
+    lessons: items.reduce((sum, item) => sum + item.lessons, 0),
+    title: items[0]!.title,
+  }));
+}
+
+export function careerPlan(lang: "en" | "pt"): PlanPathView {
+  return pathPlan({ goalId: CAREER_GOAL_ID, stages: studyStages(careerChapters(lang)) });
 }
 
 export function careerSyllabus(lang: "en" | "pt"): SyllabusView {
@@ -256,7 +297,15 @@ function learnPlan(lang: "en" | "pt"): PlanPathView {
 
 // ---------- Screen wiring ----------
 
+export const ACTIVE_GOAL: ComponentProps<typeof JourneyScreen>["goalStatus"] = {
+  activeGoals: null,
+  limited: false,
+  onSetStatus: async () => "saved",
+  status: "active",
+};
+
 export const ACTIONS: ComponentProps<typeof JourneyScreen>["actions"] = {
+  addBack: async () => null,
   adviseOnBases: async () => null,
   change: async () => null,
   chooseExamOption: async () => null,
@@ -439,7 +488,7 @@ function CareerPlan({ lang, q }: ViewProps) {
         actions={ACTIONS}
         end={{ certificates: null, startNextLevel: async () => true }}
         goal={{ displayName: career.title, kind: "learn", timeZone: "America/Sao_Paulo" }}
-        goalStatus={{ onSetStatus: async () => "saved", status: "active" }}
+        goalStatus={ACTIVE_GOAL}
         links={LINKS}
         outliningNext={false}
         plan={careerPlan(lang)}
@@ -477,7 +526,7 @@ function PlanLearnView({ lang, q, state }: ViewProps) {
         actions={ACTIONS}
         end={{ certificates: null, startNextLevel: async () => true }}
         goal={{ displayName: learn.title, kind: "learn", timeZone: "America/Sao_Paulo" }}
-        goalStatus={{ onSetStatus: async () => "saved", status: "active" }}
+        goalStatus={ACTIVE_GOAL}
         links={LINKS}
         openAdjust={state === "adjust"}
         outliningNext={false}
